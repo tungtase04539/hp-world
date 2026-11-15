@@ -161,11 +161,14 @@ export async function runTest(file, expected, {evidence, mode = 'isolated', host
       const ownedProcesses = treeFor(tree, [child.pid, hold?.pid], seen);
       const pids = ownedProcesses.map(p => p.pid).sort((a, b) => a - b).join(',');
       const resource = cgroup(), now = Date.now();
+      const rss = ownedProcesses.reduce((n, p) => n + p.rss, 0);
       if (pids !== previousPids) { snapshots.push({event: 'process-tree', at: now, processes: ownedProcesses}); previousPids = pids; }
       if (now - lastSample >= 250) {
-        samples.push({at: now, rss: ownedProcesses.reduce((n, p) => n + p.rss, 0), ...resource}); lastSample = now;
+        samples.push({at: now, rss, ...resource}); lastSample = now;
       }
-      if (resource['memory.current'] !== null && +resource['memory.current'] > 6656 * 1024 * 1024) abortReason = '6656 MiB exceeded';
+      // A shared cgroup includes unrelated processes and file cache, not just this invocation.
+      // Preserve the cgroup fallback only when owned-process telemetry is unavailable.
+      if ((tree ? rss : +(resource['memory.current'] || 0)) > 6656 * 1024 * 1024) abortReason = '6656 MiB exceeded';
       const events = readEvents(eventsFile), ready = events.find(e => e.type === 'gate-ready');
       if (!splitSeen && fs.existsSync(splitReady)) {
         const writer = JSON.parse(fs.readFileSync(splitReady, 'utf8'));
