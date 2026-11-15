@@ -17,7 +17,7 @@ export async function nativeProbe({tree=fileURLToPath(new URL('../../../',import
  let browser;
  try{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  browser=await chromium.launch({executablePath:process.env.CHROME_PATH??(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':'/usr/bin/chromium'),headless:true,timeout:120000,args:[...gpuChromeArgs(),'--no-sandbox','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync']});
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH??(process.platform==='darwin'?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':process.platform==='win32'?'C:/Program Files/Google/Chrome/Application/chrome.exe':'/usr/bin/chromium'),headless:true,timeout:120000,args:[...gpuChromeArgs(),'--no-sandbox','--disable-background-networking','--disable-component-update','--no-first-run','--disable-sync']});
   const context=await browser.newContext({viewport:{width:320,height:180},deviceScaleFactor:1,serviceWorkers:'block',reducedMotion:'reduce'}),page=await context.newPage();
   page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());if(m.type()==='warning')warnings.push(m.text());});
   await context.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
