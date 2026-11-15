@@ -329,16 +329,27 @@ test('RGCLEAN3b canonical service table is registered, paired, entirely scanned,
 test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned fields stay byte-identical',()=>{
  const protectedFiles=['tools/build_pages.mjs','tools/source_text_context.mjs','tools/ci_brand_grep.mjs','js/shared/ui_text.js','tools/pages_manifest.json','tools/i18n_content_allow.json',
   ...execFileSync('git',['ls-tree','-r','--name-only',BASE],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024}).trim().split('\n').filter(f=>/baseline/i.test(f)||f.startsWith('tests/i18n/fixtures/nx128_service/'))]; // only files present at dispatch
- // Task 5: retain the entire dispatch manifest after subtracting the exact
- // include needed by the existing UiText school material. No other delta passes.
+ // Retain every dispatch byte except the reviewed school include and the
+ // exact CVHKHU2 sign-table include added by owner commit 3edab3624.
  const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
+ const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
  for(const file of new Set(protectedFiles)){
   let current=read(file);
-  if(file==='tools/pages_manifest.json'){assert.equal((current.match(schoolInclude)||[]).length,1,'exactly one reviewed school include');current=current.replace(schoolInclude,'');}
+  if(file==='tools/pages_manifest.json')for(const include of [schoolInclude,culturalInclude]){
+   assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
+  }
   assert.equal(sha(current),sha(old(file)),file);
  }
  for(const [file,names]of [['js/nq/flag.js',['NQ_DEFAULT','NQ_SYNC_DEFAULT']],['js/schools/flag.js',['SCHOOLS_DEFAULT']],['js/v2/flag.js',['V2_DEFAULT']]]){
-  assert.equal(read(file),old(file));for(const name of names)assert.match(read(file),new RegExp('^export const '+name+' = false;$','m'));
+  // Release-1 owner commit 1995c3693 enables only NQ and Schools.
+  let current=read(file);
+  for(const name of names){
+   const enabled=name==='NQ_DEFAULT'||name==='SCHOOLS_DEFAULT';
+   const declaration='export const '+name+' = '+enabled+';';
+   assert.match(current,new RegExp('^'+declaration+'$','m'));
+   if(enabled)current=current.replace(declaration,'export const '+name+' = false;');
+  }
+  assert.equal(current,old(file));
  }
  const original=JSON.parse(old('tests/fixtures/SENS1_preservation.json'));
  for(const file of OWN)original.files[file]=sha(read(file));

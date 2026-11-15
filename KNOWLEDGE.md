@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX116 — guard phát hành sau CVHKHU2 và Release-1
+
+- CVHKHU2 yêu cầu bảng biển JSON/UiText; owner commit `3edab3624` thêm đúng include `content/lm/cvhkhu2_signs.json`. Hai guard 3b/3d chỉ trừ include trường nên từ chối manifest hợp lệ, rồi làm đỏ dFU và hai wrapper heap. Chỉ trừ đúng block văn hóa, đủ một lần ở vị trí owner; giữ hash dispatch của mọi byte còn lại, không repin manifest hoặc bỏ JSON.
+- Sau khi qua manifest mới lộ oracle cờ cũ: Release-1 `1995c3693` được merge bởi HOTFIXEDGES `bd485478a` chủ đích bật NQ/Schools. Guard phải đòi đúng hai default true, trừ riêng hai flip trước khi so byte lịch sử; NQ sync/V2 vẫn false. Không tắt tính năng production để chiều snapshot cũ.
+- Regression `tests/pages/cifix116_cultural_sign_manifest.test.mjs` replay callback thật với filesystem/Git thật, bắt include thiếu/trùng/đổi/glob rộng/dịch vị trí, byte policy/checker/baseline và cả bốn default sai. Tự register đầu tệp; cùng byte đỏ trên base ghim ở plain/preload, xanh sau sửa. Giữ nguyên 6 controls dFU và các wrapper 256 MiB. Xem `docs/CIFIX116_REPORT.md`.
+
 ## 2026-11-15 CIFIX115 — phân biệt lite rebake trong cây và lite tại pin
 
 - Base `f149054c` chạy đúng lệnh CI `nqoe3f_lite` đạt 15/15, không skip; cả oracle tam giác từ `8870591` cũng đạt với bốn binary rebake không đổi. Không quy thành lỗi runtime hay nói FFUFU đã sửa predicate khi chưa có bằng chứng.
