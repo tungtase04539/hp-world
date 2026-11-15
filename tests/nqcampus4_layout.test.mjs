@@ -64,7 +64,15 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     const w=width(ref.E,ref.a,ref.n),w0=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-w0*1.0493)<.15);
     const d1=fsFor('D1')[0],rows=new Set();for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const y=bb.p[bb.i[i]*3+1]-2;if([.8,3.5,6.75,9.65].some(v=>Math.abs(v-y)<1e-6))rows.add(y.toFixed(3));}}assert.equal(rows.size,4,'four emitted D1 window rows');assert.equal(fsFor('D1_street_cross_gable').length,1);assert.ok(L.buildings.D1.groundFloor>=5.5&&L.buildings.D1.groundFloor<=6.8);assert.ok(height('D1')>=11.5&&height('D1')<=13.7);
     assert.ok(Math.abs(height('D2_parapet')-9.42)<.1);assert.ok(Math.abs(height('D4_roof')-11.66)<.3);assert.ok(height('G1a_roof')<height('G1_roof'));assert.ok(height('G1b_roof')<height('G1_roof'));
+    for(const [id,h]of [['D3_low',8.6],['D3_high',12.7],['D3_low_roof',10.77],['D3_roof',15.36],['G1_roof',6.92]])assert.ok(Math.abs(height(id)-h)<.1,id+' actual emitted height');
+    assert.deepEqual(C.features.filter(f=>f.id.startsWith('D4_')&&f.kind==='inward').map(f=>f.id),['D4_east_arcade'],'D4 only has the east arcade');
+    const d1a=ref.E.D1.poly[0],d1u=unit(sub(ref.E.D1.poly[1],d1a)),span=Math.hypot(...sub(ref.E.D1.poly[1],d1a)),cross=verts('D1_street_cross_gable').map(p=>dot(sub([p[0],p[2]],d1a),d1u)),fraction=1-(Math.min(...cross)+Math.max(...cross))/2/span;
+    assert.ok(fraction>=.46&&fraction<=.52,'actual street cross-gable centre '+fraction);
+    assert.ok(Math.abs(Math.max(...cross)-Math.min(...cross)-9)<.05,'actual street cross-gable width');
+    for(const id of ['D6_parapet_0',...C.features.filter(f=>f.id.startsWith('D6_parapet_')&&f.id!=='D6_parapet_0').map(f=>f.id)])assert.ok(height(id)>10.4+.9,'both A3 end parapets rise above the eave');
     const ramp=fsFor('D9')[0];assert.ok(ramp.rise>=3);assert.ok(ramp.maxSlope<=1/6);assert.ok(Math.abs(height('D9')-4.1)<.05,'ramp rail rises with the walking plane');
+    const slopes=[];for(const r of ramp.ranges){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i+=3){const p=bb.i.slice(i,i+3).map(j=>bb.p.slice(j*3,j*3+3)),a=p[1].map((v,j)=>v-p[0][j]),c=p[2].map((v,j)=>v-p[0][j]),n=[a[1]*c[2]-a[2]*c[1],a[2]*c[0]-a[0]*c[2],a[0]*c[1]-a[1]*c[0]];if(n[1]>.01&&Math.hypot(n[0],n[2])>.001)slopes.push(Math.hypot(n[0],n[2])/n[1]);}}
+    assert.ok(slopes.length>=2&&slopes.every(v=>v<=1/6),'emitted D9 slope planes '+slopes);
   });
   test('A3 three clock rays include real installed vegetation and the legacy world loop',async()=>{
     const target=[ref.E.C1.point[0],13.65,ref.E.C1.point[1]],normal=unit(sub(ref.E.G1.point,ref.E.C1.point)),theta=ref.E.G1.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)];
