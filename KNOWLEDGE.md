@@ -2,6 +2,10 @@
 
 - HOANBIENF §2.2 yêu cầu `hoanbien` bật mặc định/all và chỉ tắt ở off/only:other. Merge thêm đúng registry/target nhưng bỏ sót hai danh sách kỳ vọng trong `tests/lm/nx142_wave3_register.test.mjs`, gây 15 lỗi activation dù 9 ca hook/suppression vẫn xanh. Không gỡ module hay đưa vào opt-in để giữ snapshot cũ.
 - Thêm đúng `hoanbien` vào inventory và default oracle; giữ năm NX142 opt-in, thứ tự registry, off/only và dummy. Regression `tests/lm/cifix107_registry_oracle.test.mjs` chạy callback assertion thật với registry thật và các đối chứng thiếu/thừa/trùng module, rò opt-in, sai dummy/freeze; tự nạp register đầu tệp, đỏ trên base ghim và xanh plain/preload. Bằng chứng yêu cầu và hai kỳ vọng cũ → mới ở `docs/CIFIX107_REPORT.md`.
+## 2026-11-15 CIFIX108 — đồng bộ oracle NHAKEN2G với các landmark đã gộp
+
+- HOANBIENFFU tăng buffer Hồ An Biên 988/240 tris T3/T1 trong allocation đã duyệt; snapshot tổng NHAKEN2G cũng phải theo cùng sổ NX142. Ở base CIFIX108, snapshot 303647/133031 đã chứa lần tăng đó nhưng chưa chứa HOANBIENFFUFU (+1348/-16), THCSNQ2 (+964/+660) và việc THCSNQ2 bỏ đúng một cây phượng thủ tục (-1056/-562).
+- Hook hiện cài THCS Ngô Quyền 0 / Trần Phú 1 cây; không thêm lại cây để chiều oracle cũ. Tổng buffer thật 303847/132551 cộng cây 1056/562 = 304903/133113, giữ trần 340000/142000 và HVT báo riêng. Regression CIFIX108 chạy toàn bộ assertion gate thật trên output checker/hook thật, rồi bắt 13 ledger sai mỗi tier; tự nạp register, đỏ trên base và xanh plain/preload. Bằng chứng/ngoại lệ oracle: `docs/CIFIX108_REPORT.md`.
 
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
