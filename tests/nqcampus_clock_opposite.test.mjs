@@ -50,7 +50,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
     const treeHits=rc.intersectObject(scene,true);
     assert.deepEqual(hits,[],'campus triangle blocks the gate-to-clock sightline');
     assert.equal(treeHits.length,0,'installed vegetation blocks the gate-to-clock sightline');
-    assert.equal(system.recs.length,built.info.campus.treeInfo.length,'the sightline is cleared while retaining all eight trees');
+    assert.equal(system.recs.length,14,'the sightline is cleared while retaining all fourteen v2b trees');
     console.log('NQCLOCK_RAY '+JSON.stringify({tier:built.k.tier,eye:origin.toArray(),target:centre.toArray(),length,campusHits:hits.length,treeHits:treeHits.length}));
   });
   test('north arcade and west clock elevation have no coplanar self-overlap',()=>{

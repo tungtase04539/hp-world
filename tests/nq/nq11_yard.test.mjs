@@ -182,9 +182,10 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
   const {k,pend}=makeCtx('thptnq',TARGETS.thptnq,{world:{lmMasses:[],facadeMats:[],roadNet:null},LAND_H:2,groundHeightNoDeck},null);
   lm.build(k);
   const red=new THREE.Color(0xd02a22),points=[];
-  for(const B of pend.builders)for(const b of B.bufs.values())for(let i=0;i<b.p.length;i+=3)
-    if(Math.hypot(b.p[i]-SITE.flagpole.x,b.p[i+2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5))points.push(b.p.slice(i,i+3));
-  assert.ok(points.length>=8);
+  const seen=new Set();
+  for(const B of pend.builders)for(const b of B.bufs.values())for(const vertex of b.i){const i=vertex*3,p=b.p.slice(i,i+3),key=p.map(v=>v.toFixed(6)).join(',');
+    if(!seen.has(key)&&Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5)){seen.add(key);points.push(p);}}
+  assert.equal(points.length,8,'eight unique emitted corners on the two separated cloth faces');
   const [tx,tz]=pend.colliders.find(([, ,radius])=>Math.abs(radius-.4)<1e-9);
   // Keep the independently pinned cloth rectangle relative to the live pole.
   const pinned=[[tx,12.26,tz],[tx-.27643280257527,12.26,tz-1.47430828040146],[tx-.27643280257527,13.25,tz-1.47430828040146],[tx,13.25,tz]];

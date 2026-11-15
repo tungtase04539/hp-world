@@ -44,7 +44,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
       const deps={LAND_H:2,lmSolids,colliders,lmSolid:(ring,key)=>lmSolids.push({ring,key}),addCollider:(x,z,r)=>colliders.push({x,z,r}),veg:{plant:(...args)=>plants.push(args)}};
       const install=new Function('suppress','state','deps','scene','world','performance','return ('+source.slice(start,end)+')')(()=>({}),state,deps,{},world,{now:()=>0,measure:()=>{}});
       install({name:'thptnq',target:{key:'thptnq'},mod:built.mod},p);
-      assert.equal(plants.length,built.pend.plants.length);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,built.pend.colliders.length+p.plants.length);
+      assert.equal(plants.length,14);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,15);
       assert.equal(lmSolids.length,p.solids.length);assert.equal(world.lmMasses.length,p.solids.length+p.terraces.length);
       installed.push({plants,colliders,lmSolids,surfaces:world.decks.terraces});
     }

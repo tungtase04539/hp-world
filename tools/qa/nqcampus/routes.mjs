@@ -48,7 +48,9 @@ export function buildRoutes(built){
   {
     const upper=flight('S2_upper'),a=edge(upper.poly,0),d=edge(upper.poly,2),v=unit(sub(d,a)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
     const rear=Math.min(...C.footprints.D7.map(p=>dot(sub(p,a),v))),start=add(a,mul(v,rear-1));
-    routes.S2_passage=[...search(inside,start),start,a,d,add(d,mul(v,1.4))];
+    // Start on Y5 at grade. The G2-to-D9 route separately covers the lane;
+    // entering through the ramp's side would intentionally climb its deck.
+    routes.S2_passage=[start,a,d,add(d,mul(v,1.4))];
   }
   const d3=L.doors.D3,d3dir=unit(sub([d3.x,d3.z],mid(L.footprints.D3))),d3out=add([d3.x,d3.z],mul(d3dir,1)),d3in=add([d3.x,d3.z],mul(d3dir,-1));
   routes.D3=[...search(yard,d3out),d3in];

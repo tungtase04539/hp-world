@@ -170,7 +170,7 @@ export function buildCampus(k,{atlas,louvres}){
     const a=[at(f,um-.12,b.v1),at(f,b.u0+.12,b.v1),at(f,b.u0+.12,vb),at(f,um-.12,vb)];
     // PC12: the bay-3 passage continues to Y5 below the upper flight.
     // Its half landing needs enough underside clearance above the paving.
-    const c=rect(f,um+.12,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2;
+    const upperLeft=um+(q.id==='S2'?-.08:.12),c=rect(f,upperLeft,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2;
     flight(q.id+'_lower',a,.08,half,{steps:12});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps:12});
     const landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb);
@@ -183,7 +183,7 @@ export function buildCampus(k,{atlas,louvres}){
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
-      if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:um+.12-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
+      if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
       else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
       colour('soffit');B.flatPoly(q.poly,host.eave-.22,{up:false});
     },{footprint:q.poly});
@@ -207,7 +207,7 @@ export function buildCampus(k,{atlas,louvres}){
       else {
         const holes=[];
         if(id==='D7'&&uv(front,m)[1]<-4&&Math.abs(dot(unit(sub(b,a)),front.u))>.9){
-          const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle+.12,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
+          const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle-.08,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
           holes.push({u0:us[0],u1:us[1],v0:0,v1:2.3});
         }
         wallEdge(a,b,q.eave,{exterior:id,holes});
