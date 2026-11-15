@@ -1,3 +1,8 @@
+## 2026-11-15 CIFIX114 — số ca của gate bộ nhớ RGCLEAN3dFU
+
+- Trên base ghim `d2a77cf7`, `rgclean3dfu_oracles` đã xanh 6/6: RGCLEAN2bFU cho phép đúng include JSON trường đã duyệt trước khi so byte manifest lịch sử; commit `ce54bdbce` cho phép phần mô tả `why` do RGFIXTHCS sở hữu. Không sửa lại tệp đã xanh hoặc khôi phục manifest cũ.
+- Gate CIFIX104 vẫn ghim `tests 5` / `pass 5`, nên từ chối output hợp lệ có sáu ca và chấp nhận output thiếu ca manifest. Pin phải là 6/6 theo ca thứ sáu đã được RGCLEAN2bFU thêm; giữ heap 256 MiB, timeout, status và zero fail/cancel/skip. Regression CIFIX114 replay callback gate thật với output đủ/thiếu/thừa và lỗi child, kiểm cả plain/preload. Xem `docs/CIFIX114_REPORT.md`.
+
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
 - Helper bloom cũ bắt native ngay trong hook, nên hp-box/SwiftShader làm đỏ cả năm ca trước khi chạy assertion. Cùng blob trên Mac/Metal đạt 5/5 không chứng minh CI đã được sửa; đối chứng ép SwiftShader vẫn đỏ đúng `Native GPU required`.
