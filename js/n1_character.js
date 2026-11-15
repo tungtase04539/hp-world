@@ -15,21 +15,58 @@ import { attachHelmet } from './helmet.js';
 import { NQ_COSTUME_KEYS, getNqExtrasFactory } from './shared/nq_looks.js';
 
 const templates = new Map();
-// NQ templates are cached for the session. Bound the full cache itself so a
-// changing crowd cannot accumulate eight full templates through LOD swaps.
-const nqFullTemplates = new Set();
+// Slots include pending loads and shared users. Retired loads must finish and
+// dispose before a replacement starts, so eviction cannot exceed the GPU cap.
+const nqFullTemplates = new Map(), nqRetiring = new Set();
+let nqLocalUser = null;
 const NQ_FULL_TEMPLATE_LIMIT = 4;
 export function n1LiteFor(costume, tier = TIER) {
   return tier <= (NQ_COSTUME_KEYS.includes(costume) ? 2 : 1);
 }
-function templateLite(gender, costume, lite) {
+function retireNqTemplate(slot, demote = true) {
+  if (slot.retired) return;
+  slot.retired = true;
+  if (nqFullTemplates.get(slot.key) === slot) nqFullTemplates.delete(slot.key);
+  if (templates.get(slot.url) === slot.promise) templates.delete(slot.url);
+  const demotions = [];
+  for (const user of [...slot.users]) { user.slot = null; if (demote) demotions.push(user.demote(slot)); }
+  slot.users.clear();
+  const retired = Promise.allSettled([slot.promise, ...demotions]).then(([loaded]) => {
+    if (loaded.status === 'fulfilled' && loaded.value) disposeTemplate(loaded.value);
+  });
+  nqRetiring.add(retired);
+  retired.then(() => nqRetiring.delete(retired));
+}
+function releaseNqSlot(user) {
+  const slot = user.slot;
+  if (!slot) return;
+  user.slot = null; slot.users.delete(user);
+  if (!slot.users.size) retireNqTemplate(slot);
+}
+function templateLite(gender, costume, lite, user = null) {
   if (!NQ_COSTUME_KEYS.includes(costume)) return !!lite;
   if (lite || n1LiteFor(costume)) return true;
   const key = `${costume}/${gender}`;
-  if (nqFullTemplates.has(key)) return false;
-  if (nqFullTemplates.size >= NQ_FULL_TEMPLATE_LIMIT) return true;
-  // Reserve synchronously, including preloads and concurrent actor requests.
-  nqFullTemplates.add(key);
+  let slot = nqFullTemplates.get(key);
+  if (!slot) {
+    let victim = null, farthest = -1;
+    if (nqFullTemplates.size >= NQ_FULL_TEMPLATE_LIMIT) {
+      if (!user || user !== nqLocalUser) return true;
+      for (const candidate of nqFullTemplates.values()) {
+        if (candidate.users.has(nqLocalUser)) continue;
+        // A shared look stays full while any nearer remote still needs it.
+        const distance = Math.min(...[...candidate.users].map(u => u.distance));
+        if (distance > farthest) { victim = candidate; farthest = distance; }
+      }
+      if (!victim) return true;
+      nqFullTemplates.delete(victim.key);
+    }
+    slot = { key, url: n2AssetURL(costume, gender, false), users: new Set(), promise: null, retired: false };
+    // Reserve before demotion callbacks can request a replacement themselves.
+    nqFullTemplates.set(key, slot);
+    if (victim) retireNqTemplate(victim);
+  }
+  if (user) { slot.users.add(user); user.slot = slot; }
   return false;
 }
 const missingOutfits = new Set(), outfitUsers = new WeakMap(), maskedBodies = new WeakMap(), garmentGeometries = new WeakMap();
@@ -105,7 +142,13 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
   const sharedBody = !costume && (!lite || worn) && n2SharedBodyURL(gender, lite);
   const key = costume ? (split ? n2OutfitURL : n2AssetURL)(costume, gender, lite) : sharedBody || n1AssetURL(gender, lite);
   if (!templates.has(key)) {
+    const nqSlot = !lite && NQ_COSTUME_KEYS.includes(costume) ? nqFullTemplates.get(`${costume}/${gender}`) : null;
+    const retiring = nqSlot ? [...nqRetiring] : [];
     const promise = Promise.resolve().then(async () => {
+      if (nqSlot) {
+        await Promise.all(retiring);
+        if (nqSlot.retired) throw new Error('NQ template reservation retired');
+      }
       if (sharedBody) {
         if (!missingOutfits.has(key)) {
           try {
@@ -144,11 +187,12 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
       return gltf;
     });
     templates.set(key, promise);
+    if (nqSlot) nqSlot.promise = promise;
     // Failed loads can be retried by another actor or an explicit appearance change.
     promise.catch(() => {
       if (templates.get(key) === promise) {
         templates.delete(key);
-        if (!lite && NQ_COSTUME_KEYS.includes(costume)) nqFullTemplates.delete(`${costume}/${gender}`);
+        if (nqSlot) retireNqTemplate(nqSlot, false);
       }
     });
   }
@@ -196,6 +240,9 @@ function releaseOutfit(template) {
   const users = Math.max(0, (outfitUsers.get(template) || 0) - 1); outfitUsers.set(template, users);
   if (users) return;
   templates.delete(template.n2URL);
+  disposeTemplate(template);
+}
+function disposeTemplate(template) {
   const materials = new Set(), textures = new Set(), geometries = new Set(), skeletons = new Set();
   template.scene.traverse(m => {
     if (!m.isMesh) return;
@@ -379,8 +426,26 @@ export function makeN1Player(scheme = {}) {
   let clip = 'Idle', speed = 0, seated = false, riding = false, phone = false, waveLeft = 0, elapsed = 0, dead = false;
   let token = 0, lite = n1LiteFor(overrideKey), activeLite = lite, requested = '', activeRequest = '', error = null, transition = null, shadow = true, lastShadow = null;
   let lastDistance = 0;
-  const wantLite = () => templateLite(gender, liveOverride() ? overrideKey : costume,
-    n1LiteFor(liveOverride() ? overrideKey : costume) || lastDistance > (lite ? 22 : 30));
+  let activeNqSlot = null, nqBridge = 0;
+  const nqUser = { slot: null, distance: 0, demote(slot) {
+    const wasActive = activeNqSlot === slot;
+    if (!dead && !fallback && (wasActive || !lite)) {
+      token++; requested = '';
+      return rig.ready = request().finally(() => { if (activeNqSlot === slot) release(); });
+    }
+    if (wasActive) release();
+  } };
+  const wantLite = () => {
+    const selected = liveOverride() ? overrideKey : costume;
+    if (nqUser.slot && nqUser.slot.key !== `${selected}/${gender}`
+        && (NQ_COSTUME_KEYS.includes(selected) || activeNqSlot !== nqUser.slot)) {
+      if (nqBridge) return true;
+      if (activeNqSlot === nqUser.slot) release();
+      releaseNqSlot(nqUser);
+    }
+    const localNq = nqUser === nqLocalUser && NQ_COSTUME_KEYS.includes(selected);
+    return templateLite(gender, selected, n1LiteFor(selected) || (!localNq && lastDistance > (lite ? 22 : 30)), nqUser);
+  };
   let fallback = false, loading = true;
   let nqExtrasList = null, nqExtrasCtl = null;
   function disposeNqExtras() {
@@ -664,6 +729,7 @@ export function makeN1Player(scheme = {}) {
     rig.tris = 0; root.traverse(m => { if (m.isMesh) rig.tris += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; });
   }
   function release() {
+    activeNqSlot = null;
     disposeNqExtras();
     clubGeneration++;clubUndo?.();clubUndo=null;
     trafficHelmet?.dispose(); trafficHelmet = null;
@@ -685,10 +751,20 @@ export function makeN1Player(scheme = {}) {
     if (action && action !== a) action.fadeOut(0.22);
     a.fadeIn(0.22); action = a; clip = next;
   }
-  async function request() {
-    if (fallback) return Promise.resolve();
-    lite = wantLite();
+  async function request(bridge = false) {
+    if (dead || fallback) return;
     const selectedOverride = liveOverride() ? overrideKey : null;
+    const selected = selectedOverride || costume;
+    if (!bridge && NQ_COSTUME_KEYS.includes(selected) && nqUser.slot && activeNqSlot === nqUser.slot && nqUser.slot.key !== `${selected}/${gender}`) {
+      // Keep the visible actor until the new lite look is ready. That bridge
+      // frees its old full allocation before the replacement full load starts.
+      const pending = request(true), mine = token; nqBridge = mine;
+      await pending;
+      if (nqBridge === mine) nqBridge = 0;
+      if (dead || mine !== token || error) return;
+      return request();
+    }
+    lite = bridge ? true : wantLite();
     const key = `${gender}/${lite}/${selectedOverride ? 'ov:' + selectedOverride : costume ?? "base"}`;
     if (key === requested) return rig.ready;
     requested = key; loading = true; const mine = ++token, requestedLite = lite;
@@ -712,7 +788,7 @@ export function makeN1Player(scheme = {}) {
         // its rows against the new body mask so mounting cannot unhide clothes.
         trafficHelmet?.dispose(); trafficHelmet = null;
         attachOutfit(acquired, prepared, bodyChanges); acquired = null;
-        loading = false; error = null; activeRequest = key;
+        loading = false; error = null; activeRequest = key; activeLite = requestedLite;
         rig.mesh.visible = compatibility(); root.visible = !rig.mesh.visible;
         await updateClub();
         if (dead || mine !== token) return;
@@ -727,9 +803,12 @@ export function makeN1Player(scheme = {}) {
       let prepared;
       try { prepared = acquired ? prepareOutfit(nextRoot, acquired) : null; }
       catch (e) { const skeletons = new Set(); nextRoot.traverse(m => { if (m.skeleton) skeletons.add(m.skeleton); }); skeletons.forEach(s => s.dispose()); throw e; }
-      release(); root = nextRoot; clips = gltf.animations; baseClips = gltf.animations;
+      release();
+      if (!NQ_COSTUME_KEYS.includes(selected)) releaseNqSlot(nqUser);
+      root = nextRoot; clips = gltf.animations; baseClips = gltf.animations;
       sharedBaseKey = appearance.shared ? baseKey : '';
       mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
+      activeNqSlot = requestedLite ? null : nqUser.slot;
       attachOutfit(acquired, prepared); acquired = null;
       root.name = 'N1_' + gender; rig.group.add(root);
       // Both shared outfits and the legacy 404 fallback become visible only
@@ -830,11 +909,15 @@ export function makeN1Player(scheme = {}) {
   rig.setN1Shadow = (on) => { shadow = !!on; };
   rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; return ok; };
   rig.stopEmote = () => { waveLeft = 0; oldStop(); };
-  rig.tickN1 = (dt, distance = 0) => {
+  rig.tickN1 = (dt, distance) => {
     if (dead || !(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.25); waveLeft = Math.max(0, waveLeft - dt);
     nqExtrasCtl?.update(dt);
-    lastDistance = distance;
+    // The game ticks its local player without a distance; remotes always pass
+    // their measured distance. Keep the first local owner ahead of previews.
+    if (distance === undefined && !nqLocalUser) nqLocalUser = nqUser;
+    distance ??= 0;
+    lastDistance = distance; nqUser.distance = distance;
     const nextLite = wantLite();
     if (nextLite !== lite && !fallback) { lite = nextLite; rig.ready = request(); }
     syncHelmet();
@@ -862,10 +945,10 @@ export function makeN1Player(scheme = {}) {
   rig.useN1Fallback = () => {
     if (dead || fallback) return;
     fallback = true; loading = false; token++; requested = '';
-    release();
+    release(); releaseNqSlot(nqUser);
     rig.mesh.visible = true;
   };
-  rig.disposeN1 = () => { if (dead) return; dead = true; token++; release(); rig.disposeHelmet(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
+  rig.disposeN1 = () => { if (dead) return; dead = true; token++; release(); releaseNqSlot(nqUser); if (nqLocalUser === nqUser) nqLocalUser = null; rig.disposeHelmet(); rig.group.removeFromParent(); rig.mesh.skeleton.dispose();
     rig.mesh.geometry.dispose(); rig.blob.geometry.dispose(); rig.blob.material.dispose(); };
   return rig;
 }

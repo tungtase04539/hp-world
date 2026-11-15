@@ -15587,7 +15587,9 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Anim: input thật + mixer và 24 world joints; slide Walk/Run≤30/40mm, Hips drift≤2cm/loop, chân −2..+3cm, seam≤3°/bone, pop≤25°/frame 60Hz; ngồi phải đủ SitDown→Sit→Stand→Idle, hông cao hơn ghế 0..3cm.
 - Drape cn nam/nữ, le nữ: stretchRatio≤1.5 và crop kiểm xuyên chân T3/T1; nq_hsw không drape. DRAPE_FAIL của Q2 vẫn là finding; chỉ chứng nhận body-only sau khi thực sự ship và đo. Phê duyệt hình lần 1 không tạo PASS tự động.
 - Công cụ `nqoe_cert.mjs` giữ JSON/PNG/CSV ngoài Git; helper thuần từ chối thiếu bằng chứng. Checklist iphone15promax-lan chỉ URL LAN riêng, iPhone thật và thiết bị thứ hai do chủ dự án kiểm; giả lập không thay nghiệm thu iOS.
-- NQOE3F: riêng bốn khóa nq_* dùng lite ở TIER≤2; T3 giữ tối đa bốn template full theo thứ tự yêu cầu, chia sẻ cả preload/local/remote và hai giới; template còn lại dùng lite, cache không tăng full khi đổi LOD/crowd.
+- NQOE3FFU: nq_* dùng lite ở TIER≤2; T3 tối đa bốn full template dùng chung, local hiện tại được ưu tiên bằng cách hạ slot remote xa nhất; user cuối đổi look/dispose giải phóng slot, load thay thế đợi full cũ dispose kể cả khi đang tải.
+- NQOE3FFU perf: frameDue sản phẩm nguyên bản, không QA override/Chrome uncapped; square 1280×720 DPR1, tám look so none, fresh A/B + năm ABBA, mỗi cửa sổ ≥360 rendered/≥6s; ghi __hp.tier/__hp.gpu. Chỉ Apple M5 Ultra/Metal; rút claim uncapped cũ, xem addendum docs/NQOE3F_REPORT.md.
+- NQOE3FFU lite cn/hsw: rebake từ full rel1, khóa tay/midface và panel áo cn nữ; ≤14.9k tris, PNG1024 lọc theo chart/region, giữ skin/clip gốc; đối chiếu full/lite ở 3m và hash/protocol trong report addendum.
 - Far T1/T2M là marker, near hiển thị outfit; chủ dự án chấp nhận rel1. ANIM/DRAPE/WEAR thuộc NQOCQ3; verdict PERF mới và phép đo square hẹp nằm trong docs/NQOE3F_REPORT.md, báo cáo NQOE3 giữ lịch sử FAIL.
 - Guard golden→live bắt buộc ancestry + chỉ A assets*/n2/nq_ (envSkip duy nhất khi thiếu object); không cho pin bất kỳ vượt qua bằng cách chuẩn hóa metadata ảnh.
 
