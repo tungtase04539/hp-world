@@ -1,6 +1,7 @@
 import { lightningSchedule } from '../gfx/weather/lightning.js';
 import { WEATHER_DATA } from '../gfx/weather/weather_data.js';
 import { planThunderCues } from '../weather_audio/thunder_cues.js';
+import { qaAllowed } from '../qagate.js';
 
 export const WEATHER_SFX_VERSION = 'weather-sfx/1';
 export const GUST_MIN_WIND = .45;
@@ -101,11 +102,13 @@ export function installWeatherSfx({
   raf = globalThis.requestAnimationFrame, caf = globalThis.cancelAnimationFrame, seed = 0,
 } = {}) {
   const controller = createWeatherSfx({ audio, seed });
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  const frozen = qaAllowed() && params.get('qa') === '1' && params.get('timefreeze') === '1';
   let disposed = false, frameId;
   function frame() {
     if (disposed) return;
     const sample = getWeather();
-    if (sample) controller.update(sample, Number.isFinite(sample.now) ? sample.now : Date.now());
+    if (sample && !frozen) controller.update(sample, Number.isFinite(sample.now) ? sample.now : Date.now());
     if (!disposed) frameId = raf(frame);
   }
   if (typeof raf === 'function') frameId = raf(frame);

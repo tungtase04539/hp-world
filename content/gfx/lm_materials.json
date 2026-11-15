@@ -224,6 +224,7 @@
     "hoanbien:hoanbien_brick": "paving",
     "hoanbien:hoanbien_weather": "raw-uv",
     "hoanbien:hoanbien_rail": "cutout-atlas",
+    "hoanbien:hoanbien_vegetation": "hedge",
     "quanhoa:qh_flat": "double-sided",
     "quanhoa:qh_flowers": "double-sided",
     "quanhoa:qh_pave": "double-sided",

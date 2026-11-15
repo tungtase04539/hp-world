@@ -233,3 +233,51 @@ None. No census registry/count fixture, unrelated test, product source, checker,
 Tasks 1–3 pass. The timeout-only blocker in the original header is resolved with complete 243-file server coverage, identical failing-file base replays, passing owned regressions and identical native Metal badge frames. The selected inherited failures remain listed for Linux CI and their owners. Final report copies, scope/whitespace checks and local commit/acceptance receipts are recorded under E; the full suite is never run.
 
 STATUS: GO
+
+## RGCLEAN3dFUFU — census after later sibling cleanups, 15 November 2026
+
+Pinned base: `918a041fe1883460f25d485b257db25a82916046`. The two owned test files now follow the RGCLEAN3l occurrence-consuming multiset oracle: actual rows may shrink within the frozen dispatch ledger, while new/changed coordinates or reasons and excess duplicates fail. The completed 3c/3d/3e rows remain forbidden, and all four facade occurrences, including both identical `1207:26` rows, remain required. Runtime and content are unchanged.
+
+The follow-up regression executes the real census callback with individual and combined later sibling removals; its negative controls cover restored completed rows, added/changed/moved rows, excess duplicates and facade loss. Historical protected-file checks remain intact. Commands, pinned-base regression replay, before/after sibling outcomes, selector summary and final decision are recorded in [RGCLEAN3dFUFU_REPORT.md](/Users/macstudio/hp-world-work/jobs-out/RGCLEAN3dFUFU/RGCLEAN3dFUFU_REPORT.md).
+
+Owned validation uses `node --test --test-concurrency=2 --test-timeout=180000 tests/pages/rgclean3d_slice.test.mjs tests/pages/rgclean3dfu_oracles.test.mjs`, also with `--import ./tests/net/register.mjs`: **16/16 pass in each mode**, no skips/cancellations. The unchanged base initially gives the reported **13 pass / 2 fail**. The new `RGCLEAN3dFUFU` case fails **0 pass / 1 fail** against the exact pinned-base census callback in both modes (`ERR_ASSERTION`, `deepStrictEqual`, seven actual versus 33 expected rows); only the slice source read is overlaid, with the final regression bytes unchanged. Evidence: `final-plain.*`, `final-preload.*`, `final-plain-and-siblings.*`, `regression-base-{plain,preload}.*`, `base-oracle.mjs`, `regression-proof.json`.
+
+All eight required sibling files ran plain before/after, with identical case names and outcomes (`sibling-comparison.json`):
+
+| Slice | Pass / fail before | Pass / fail after |
+| --- | --- | --- |
+| 3b | 7 / 2 | 7 / 2 |
+| 3e | 10 / 0 | 10 / 0 |
+| 3f | 8 / 0 | 8 / 0 |
+| 3g | 6 / 0 | 6 / 0 |
+| 3i | 9 / 0 | 9 / 0 |
+| 3j | 8 / 1 | 8 / 1 |
+| 3l | 9 / 0 | 9 / 0 |
+| 3n | 9 / 2 | 9 / 2 |
+
+The five inherited sibling failures are 3b's census/protection pins, 3j's census, and both 3n project censuses. Their assertions remain untouched. The whole before/after command totals are 79/7 and 82/5; the extra case is the new passing shrinkage regression.
+
+### Test oracles updated (RGCLEAN3dFUFU)
+
+| File:line | Before | After | Owner decision |
+| --- | --- | --- | --- |
+| `tests/pages/rgclean3d_slice.test.mjs:186` | Sorted equality requires all 33 historical residuals; missing-row controls reject cleanups. | Occurrence-consuming subset check accepts shrinkage; completed rows, changed/new rows and excess duplicates fail; exact facade multiset stays required. | This task, item 1: adopt the RGCLEAN3l semantics. |
+| `tests/pages/rgclean3dfu_oracles.test.mjs:44` | No further-shrinkage positive case; unrelated loss is always rejected. | New real-callback shrinkage regression; controls independently reject restoration, changes, moves, duplicates and facade loss. Both old/new helper names are recognized for pinned-base replay. | This task, item 2: accept sibling cleanup and retain refusal controls. |
+
+No outside-WRITE_SET oracle or incidental fixture changed. `scope-audit.json` verifies the unchanged frozen ledger, historical protection guard, first-statement register loads, append-only report and empty product diff. No full suite, push, deploy, install/fetch, child agent, credential access or shared-process signal is performed.
+
+### Required selector and decision (RGCLEAN3dFUFU)
+
+Required command: `node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 918a041fe1883460f25d485b257db25a82916046 --run --no-cache --concurrency 2 --test-timeout 180000`, with a 7200-second cap. Selection is **70 files, full=no**; 69 execute after `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` (**base/env**, Linux CI reruns it). The documented Mac queue reaches `TEST_SELECT_WAIT_OVERFLOW 1200011` and then runs normally; no full suite is run. Literal result:
+
+```text
+TEST_SELECT pass=1014 fail=19 files=69 ms=557868 skip=18
+```
+
+All eight failed files are replayed, in matching loader modes and at concurrency 2, on the exact pinned-base tracked tree and candidate. Each base replay verifies an empty diff before execution and restores all three candidate files afterward. **Loaded group: 15/15 events match, ten base/env failures** (NX86 missing Linux `prctl`; NX07/NX75 require Linux `/proc`/subreaping). **Page group: 60/60 events match, seven base/pre-existing failures** (two build/release assertions, two 3b assertions, the 3c census and both 3n censuses). Only 3b's `execFileSync` Git-child PID (15482→77414) is normalized; the single raw delta is retained in `raw-event-differences.json`. All error/cause text and case locations remain exact. Durations/stacks are omitted from structured comparisons and retained in raw logs.
+
+**NX265 is a retained timing transient:** the original `negative calls` child hits its unchanged 20000 ms `spawnSync` deadline, producing child/parent failures. Its complete file then passes **64/64 events on both base and candidate**, with identical results. This is recorded separately from the 17 reproduced failures. Evidence: `selector-run.*`, `replay-plan.json`, `replay-{base,candidate}-{loaded,pages,other}*`, `replay-comparison.json`; commands and exit receipts are retained. No owned failure occurs.
+
+Incidental: none. Final scope/whitespace checks, unchanged selection coverage and the local commit receipt are retained under E. The repository report and E/`RGCLEAN3dFUFU_REPORT.md` have identical bytes. This follow-up satisfies tasks 1–4; this decision supersedes historical statuses above for RGCLEAN3dFUFU.
+
+STATUS: GO
