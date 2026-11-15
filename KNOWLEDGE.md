@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX99 — RGCLEAN3g đã xanh trước dispatch
+
+- Oracle RGCLEAN3g đóng băng toàn bộ diagnostic ở dispatch từng lát cắt; các merge RGCLEAN3c/d/e/f/i đã dọn tám hàng khác trước khi merge g. Đòi toàn bộ cây sau merge bằng snapshot cũ trừ đúng một hàng của g gây lỗi giả. Commit `fe3dd0fdc` đã sửa trước base CIFIX99; không khôi phục chữ thô để giữ diagnostic lịch sử.
+- Regression `tests/pages/cifix99_rgclean3g_oracle.test.mjs` gọi helper oracle hiện có với diagnostic của checker thật: chấp nhận các sibling đã sạch, vẫn từ chối hàng mới/đổi/dịch tọa độ/trùng quá số lần và cả fill/stroke thô của compound. Khi base đã xanh, phân biệt đối chứng đỏ trên oracle lịch sử với fails-on-base dispatch; giữ nguyên runtime/test đích. Xem `docs/CIFIX99_REPORT.md`.
+- I1e hỏng ở `/proc` trên Darwin có thể giữ fixture sống; worker và fixture cùng giữ FD `child.log`. Cleanup phải chọn leaf holder của FD, không chọn toàn bộ descendants của mọi holder; kiểm lại PID/start/ancestry/cwd trước từng signal.
+
 ## 2026-11-15 HOANBIENFFU — nét lan can theo mét và chẩn đoán ảnh
 
 - Atlas lan can T1 dùng nét rộng 0,08 m, không suy DPR thành độ đọc: ở fov dọc 55°, khung cao 390 CSS px, độ sâu 8 m, nét đạt khoảng 3,7 CSS px trước DPR. Tắt mip alpha T1 để nét không bị trung bình mất; alphaToCoverage chỉ hỗ trợ khi render target có MSAA, vẫn phải xem ảnh thật ban ngày/21:00.
