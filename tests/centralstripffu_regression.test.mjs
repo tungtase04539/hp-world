@@ -37,8 +37,8 @@ if(!process.env.CENTRALSTRIPFFU_CHILD){
   test('N018 side frontage and N014 varied verge edge exist without closing either driveway',()=>{
     assert.equal(F.parts(f,'fuel_frontage').length,1,'the north end needs a built frontage');
     assert.ok(F.parts(f,'fuel_verge_edge').length>=2,'separate kerb runs leave both entrances open');
-    for(const z of [20.1,50.1])for(let x=207.5;x<=213;x+=.25)for(const dz of [-1.5,0,1.5])assert.ok(F.capsuleFree(f.colliders,x,z+dz));
-    for(let z=13.3;z<=20.5;z+=.2)assert.equal(F.capsuleFree(f.colliders,214.15,z),false,'office wall must not have gaps between colliders');
+    for(const z of [20.1,50.1])for(let x=207.5;x<=220;x+=.25)for(let iz=0;iz<=20;iz++)assert.ok(F.capsuleFree(f.colliders,x,z-2+iz*.2));
+    for(let z=13.3;z<=16.9;z+=.2)assert.equal(F.capsuleFree(f.colliders,214.15,z),false,'shortened office wall must not have gaps between colliders');
     assert.ok(f.info.environment.triangles<=(+process.env.HP_TIER<=1?6000:14000));
     for(const m of f.scene.children)assert.deepEqual(F.badGeometry(f.T,m.geometry),{nan:0,badNormals:0,degenerate:0});
   });

@@ -3,6 +3,7 @@ import { LIGHTGRID_GLSL } from './gfx/light/lightgrid.js';
 import { TIER } from './device.js';
 import { waterSD, groundHeight, groundHeightNoDeck } from './terrain.js';
 import { qaAllowed } from './qagate.js';
+import { setTrafficClock } from './traffic_rules.js';
 import { createWeatherSchedule, weatherScheduleOptions, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, WEATHER_SURFACE_U, weatherLabel, weatherGrip } from './weather.js';
 
 // One non-shadow-casting GPU batch. Static random attributes; falling/wind in GLSL.
@@ -61,6 +62,10 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   const anchor=Date.now()-performance.now(); let enabled=true, disconnectLimit=null, wasLive=false;
   const qa=qaAllowed();
   const q=new URLSearchParams(location.search);
+  // Keep native schedule/server time. Only explicit local frozen QA uses the
+  // initial animation phase, shared by rain/splashes, wet surfaces and signals.
+  const frozenVisuals=qa&&q.get('qa')==='1'&&q.get('timefreeze')==='1';
+  if(frozenVisuals)setTrafficClock(()=>0);
   let soloClock=!q.has('time');
   const aliases={sun:'clear',sunny:'clear',rain:'showers',mist:'fog'};
   const resolve=s=>aliases[s]||s;
@@ -144,13 +149,14 @@ export function createWeather(scene, world, dayNight, net, footprints) {
       w.windVector={x:w.wind,z:w.wind*.3};
       if(xb4){w.now=ms;xb4.wet?.setSample(w);}
       rendered=w; WEATHER_WET_U.value=visualEffects?w.wetness:0;
-      WEATHER_SURFACE_U.time.value=(ms%3600000)/1000;
+      const visualSeconds=frozenVisuals?0:(ms%3600000)/1000;
+      WEATHER_SURFACE_U.time.value=visualSeconds;
       WEATHER_SURFACE_U.rain.value=visualEffects?w.precipitation:0;
       WEATHER_SURFACE_U.night.value=dayNight.night;
       if(lastState!==w.state){const from=lastState;lastState=w.state;window.dispatchEvent(new CustomEvent('weatherchange',{detail:{...current,from}}));}
       dayNight.setWeather(visualEffects?w:{...w,cloud:.4,precipitation:0,fog:0,wetness:0});
       rain.visible=visualEffects && w.precipitation>.005;
-      u.uTime.value=(ms%3600000)/1000; u.uRain.value=w.precipitation; u.uWind.value=w.wind;
+      u.uTime.value=visualSeconds; u.uRain.value=w.precipitation; u.uWind.value=w.wind;
       return w;
     },
     visuals(camera){

@@ -6,7 +6,7 @@ import { LM_POLY } from '../landmark_polys.js';
 import { roadHW, treePitLine } from '../xsection.js';
 import { v2Requested } from '../v2/flag.js';
 import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
-import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
+import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
 
 const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
 const BOUNDS = [-340, -240, 560, 260];
@@ -68,13 +68,20 @@ export function centralstripPlan() {
 // detaches that plant's collider. Exact trees are enqueued before generic slots.
 export function stripDropPlant(plan,x,z) {
   if(!stripContains(plan,x,z))return false;
-  if(stripAccessClear(plan,x,z))return true;
+  if(shelterAccessClear(plan,x,z))return true;
   // Quán Hoa's seven deliberate shade trees remain owned by its builder.
   if(Math.hypot(x+47,z-120)<31)return false;
   if(!plan.trees.some(t=>Math.hypot(t.x-x,t.z-z)<8.8))return false;
   return !plan.trees.some(t=>Math.hypot(t.x-x,t.z-z)<.08);
 }
 export function stripAccessClear(plan,x,z) {
+  const f=plan.fuel;
+  // The existing props avoid hook reserves the entrance before parking is
+  // generated. Include a parked car's half-length, not just its centre point.
+  if(x>f.x-15&&x<f.x+2.5&&f.driveways.some(centre=>Math.abs(z-centre)<f.drivewayWidth/2+2.5))return true;
+  return shelterAccessClear(plan,x,z);
+}
+function shelterAccessClear(plan,x,z) {
   const s=plan.shelter,dx=x-s.x,dz=z-s.z,c=Math.cos(s.yaw),sn=Math.sin(s.yaw);
   const lx=dx*c-dz*sn,lz=dx*sn+dz*c;
   return Math.abs(lx)<4.3&&lz>.2&&lz<2.5;
@@ -97,10 +104,13 @@ function fuelSignMaterial() {
   const c=document.createElement('canvas');c.width=1536;c.height=128;
   const g=c.getContext('2d'),label=contentText(LANDMARK_LABELS,'fuel','vi');
   g.fillStyle='#253c59';g.fillRect(0,0,c.width,c.height);
-  g.font='bold 88px Arial, sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
+  g.font='bold 104px Arial, sans-serif';g.textAlign='center';g.textBaseline='alphabetic';
+  const metrics=g.measureText(uiPlain(label));
+  // Centre the complete accented ink, including the circumflex/grave on Ầ.
+  const baseline=(c.height+metrics.actualBoundingBoxAscent-metrics.actualBoundingBoxDescent)/2;
   g.lineJoin='round';g.lineWidth=1.8;g.strokeStyle='#111e30';
-  drawUiText(g,label,768,101,undefined,{stroke:true});
-  g.fillStyle='#ffffff';drawUiText(g,label,768,101);
+  drawUiText(g,label,768,baseline,undefined,{stroke:true});
+  g.fillStyle='#ffffff';drawUiText(g,label,768,baseline);
   const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=HI?8:4;
   // Printed white stays white at the oblique street pose. No additional light
   // or animated material; retain the kit's texture filtering conventions.
@@ -112,7 +122,7 @@ function fuelSignMaterial() {
 // A static placement correction at publication, before freezeStatic/upload.
 // Both already-installed and deferred worker/cache meshes use the same path.
 function installFlagLayout(scene,world) {
-  const frame=world.lmProc?.planned?.trienlam?.frame,report={adjusted:0,lift:1.05,start:-10,end:26.7034862758};
+  const frame=world.lmProc?.planned?.trienlam?.frame,report={adjusted:0,lift:1.65,start:-10,end:26.7034862758};
   if(!frame)return report;
   const seen=new WeakSet(),colours=[0xbc242a,0xf6d65e,0xb7b8ad].map(c=>new THREE.Color(c));
   const adjust=mesh=>{
@@ -293,26 +303,27 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
     addCollider(fuel.x+px,fuel.z+z,.48);
   }
   part('fuel_frontage',()=>{
-    // North end office/service wall seen in N018, within the existing apron.
-    B.mat('stucco').color(0xc9cdca).box(0,2.1,-18.2,11.7,4.2,7.2,{skip:['bottom']});
-    B.color(0x253c59).box(0,4.28,-18.2,12,.23,7.4);
+    // Shorten the north office to z=13.3..16.9 in world space. Its roof and
+    // step also stop before the full north driveway at z=18.1..22.1.
+    B.mat('stucco').color(0xc9cdca).box(0,2.1,-20,11.7,4.2,3.6,{skip:['bottom']});
+    B.color(0x253c59).box(0,4.28,-20,12,.23,3.8);
     B.color(0xee7735).box(-5.97,4.28,-21.55,.08,.24,.6);
-    B.color(0x737a77).box(-5.87,1.53,-20.1,.06,2.9,2.15);
-    B.color(0x263638).box(-5.88,2.0,-16.9,.065,1.6,1.65);
-    for(const z0 of [-17.72,-16.9,-16.08])B.color(0xe4e7de).box(-5.925,2,z0,.035,1.66,.045);
-    B.color(0xe4e7de).box(-5.925,2.0,-16.9,.035,.045,1.69);
-    B.color(0x9b9f99).box(-6.05,.18,-18.2,.45,.26,7.4);
+    B.color(0x737a77).box(-5.87,1.53,-20.85,.06,2.9,1.3);
+    B.color(0x263638).box(-5.88,2.0,-19.05,.065,1.6,1.4);
+    for(const z0 of [-19.75,-19.05,-18.35])B.color(0xe4e7de).box(-5.925,2,z0,.035,1.66,.045);
+    B.color(0xe4e7de).box(-5.925,2.0,-19.05,.035,.045,1.44);
+    B.color(0x9b9f99).box(-6.05,.18,-20,.45,.26,3.8);
   });
   // Continuous wall coverage, including the gaps between the former six
   // interior circles. The perimeter stays east of both driveway approaches.
-  for(const [a,b] of [[[ -5.85,-21.8],[5.85,-21.8]],[[5.85,-21.8],[5.85,-14.6]],[[5.85,-14.6],[-5.85,-14.6]],[[-5.85,-14.6],[-5.85,-21.8]]]){
+  for(const [a,b] of [[[ -5.85,-21.8],[5.85,-21.8]],[[5.85,-21.8],[5.85,-18.2]],[[5.85,-18.2],[-5.85,-18.2]],[[-5.85,-18.2],[-5.85,-21.8]]]){
     const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.8);
     for(let i=0;i<n;i++)addCollider(fuel.x+a[0]+(b[0]-a[0])*i/n,fuel.z+a[1]+(b[1]-a[1])*i/n,.3);
   }
-  // A dark, varied stone edge along the otherwise flat olive verge. Break it
-  // at both driveways; it must never become a raised threshold across them.
-  for(const [a,b] of [[-21,-17.1],[-12.9,12.9],[17.1,21]])part('fuel_verge_edge',()=>{
-    for(let z=a;z<b;z+=1.2){const length=Math.min(1.2,b-z);B.mat('stucco').color((Math.round(z*10)%3)?0x626e59:0x78836a).box(-10.1,.065,z+length/2,.22,.13,length);}
+  // Broad weathered kerb tops read against the olive lawn at street distance.
+  // Leave an extra capsule radius beyond each four-metre driveway opening.
+  for(const [a,b] of [[-21,-17.45],[-12.55,12.55],[17.45,21]])part('fuel_verge_edge',()=>{
+    for(let z=a;z<b;z+=1.2){const length=Math.min(1.2,b-z);B.mat('stucco').color([0x9da395,0xb1b4a5,0x929b87][Math.abs(Math.round(z*10))%3]).box(-10.1,.065,z+length/2,.65,.13,length);}
   });
   part('fuel_sign',()=>{B.use('strip_sign',fuelSignMaterial());B.push().translate(-6.015,fuel.height+.12,0).rotateY(-Math.PI/2);B.quad([-4.5,-.375,0],[4.5,-.375,0],[4.5,.375,0],[-4.5,.375,0],[[0,0],[1,0],[1,1],[0,1]]);B.pop();});
   B.pop();

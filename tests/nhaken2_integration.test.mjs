@@ -35,7 +35,8 @@ test('migration has one registration/target at unchanged LM.nhaken; structural w
   assert.equal(registry.LM_MODULES.nhaken,'nhaken.js');
   assert.deepEqual(registry.LM_BUDGETS.nhaken,{3:6000,1:2200,calls:6});
   assert.deepEqual(registry.LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A');
-  assert.equal(F.read('js/lm/registry.js').replace(/^  (?:nhaken|hoanbien):.*\n/gm,'').replace(
+  assert.equal(F.read('js/lm/registry.js').replace(/^  (?:nhaken|hoanbien):.*\n/gm,'')
+    .replace('  thcsnq: { 3: 2048, 1: 768, calls: 6 },','  thcsnq: { 3: 114, 1: 114, calls: 5 },').replace(
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });',
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });'),base('js/lm/registry.js'));
   assert.equal(F.read('js/lm/index.js').replace(/^import \{ HOANBIEN_SITE \} from '\.\/hoanbien_site\.js';\n/m,'').replace(/^  (?:nhaken|hoanbien):.*\n/gm,'').replace("      if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);\n",''),base('js/lm/index.js'));

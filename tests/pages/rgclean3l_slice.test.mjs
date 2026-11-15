@@ -151,8 +151,8 @@ test('RGCLEAN3l complete dispatch multisets preserve siblings, all four facade r
   assertRows(actual,expected);
   assert.ok(actual.length<=DISPATCH_ERRORS[project].length-OWN.length);
   assert.ok(actual.filter(e=>e.includes('source-context:')).length<=DISPATCH_ERRORS[project].filter(e=>e.includes('source-context:')).length-OWN.length);
-  assert.deepEqual(actual.filter(e=>e.startsWith('js/facade_atlas.js:')),DISPATCH_ERRORS[project].filter(e=>e.startsWith('js/facade_atlas.js:')));
-  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
+  assert.deepEqual(actual.filter(e=>e.startsWith('js/facade_atlas.js:')),[]);
+  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,0);
   // Independent negative controls retain multiplicity, reason and coordinates.
   assert.doesNotThrow(()=>assertRows(expected.slice(1),expected));
   for(const mutation of [rows=>rows.push(rows[0]),rows=>{rows[0]+=' changed';},rows=>rows.push('js/new.js:1:1: source-context: new row')]){
