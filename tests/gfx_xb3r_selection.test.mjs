@@ -136,3 +136,20 @@ test('XB3R residency pins every local source even when CITYX is absent',()=>{
   assert.equal(source.sha256,createHash('sha256').update(bytes).digest('hex'),source.file);
  }
 });
+
+// Independent witnesses prevent an earlier stale local source from masking the
+// facade -> residency -> all four RING provenance edges.
+test('RGCLEAN2b residency has exactly one current facade source pin',()=>{
+ const file='js/facade_atlas.js';
+ const r=JSON.parse(fs.readFileSync(new URL('../content/gfx/material_residency.json',import.meta.url)));
+ const rows=r.sources.filter(s=>s.file===file);
+ assert.equal(rows.length,1,'one existing facade source record');
+ assert.equal(rows[0].sha256,createHash('sha256').update(fs.readFileSync(new URL('../'+file,import.meta.url))).digest('hex'),file);
+});
+for(const quadrant of ['nw','ne','se','sw'])for(const file of ['js/facade_atlas.js','content/gfx/material_residency.json']){
+ test(`RGCLEAN2b ${quadrant} independently pins ${file}`,()=>{
+  const pins=JSON.parse(fs.readFileSync(new URL(`../content/cityx/ring_a/${quadrant}/sector.json`,import.meta.url))).sources.toolShas;
+  assert.ok(Object.hasOwn(pins,file),quadrant+': existing source pin');
+  assert.equal(pins[file],createHash('sha256').update(fs.readFileSync(new URL('../'+file,import.meta.url))).digest('hex'),quadrant+': '+file);
+ });
+}
