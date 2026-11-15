@@ -11,7 +11,8 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
 // Frozen dispatch oracles; this hermetic suite does not require Git history.
 const BASE_CODE_SHA = Object.freeze({
-  "js/lm/registry.js": "6c06fc23b640dfadd9ec041f66851972165d7e784d7a13b8965705ef0c6201d6",
+  // THCSNQ2 authorizes only its 2048/768/6 budget row (cf6d549); activation is unchanged.
+  "js/lm/registry.js": "ec15ffa008819221a184ba0025cc94fd40196f0534c6f79f6661ed249e60a68e",
   "js/lm/index.js": "c19c8402673677615a812b001e003b431f520b091d55ff6e3b6dff74fee4641f"
 });
 const BASE_ACTIVE = Object.freeze({"":[["hoanbien","hoanbien.js"],["baotang","baotang.js"],["dennghe","dennghe.js"],["dentamky","dentamky.js"],["dinhhk","dinhhk.js"],["lechan","lechan.js"],["quanhoa","quanhoa.js"],["thptnq","thptnq.js"],["trienlam","trienlam.js"],["nhatho","nhatho.js"],["buudien","buudien.js"],["ga","ga.js"],["chuahang","chuahang.js"],["nhnn","nhnn.js"],["nhahat","nhahat.js"],["svd_lachtray","svd_lachtray.js"],["nhaken","nhaken.js"]],"?lmproc=all":[["hoanbien","hoanbien.js"],["baotang","baotang.js"],["dennghe","dennghe.js"],["dentamky","dentamky.js"],["dinhhk","dinhhk.js"],["lechan","lechan.js"],["quanhoa","quanhoa.js"],["thptnq","thptnq.js"],["trienlam","trienlam.js"],["nhatho","nhatho.js"],["buudien","buudien.js"],["ga","ga.js"],["chuahang","chuahang.js"],["nhnn","nhnn.js"],["nhahat","nhahat.js"],["svd_lachtray","svd_lachtray.js"],["nhaken","nhaken.js"]],"?lmproc=dummy":[["hoanbien","hoanbien.js"],["baotang","baotang.js"],["dennghe","dennghe.js"],["dentamky","dentamky.js"],["dinhhk","dinhhk.js"],["lechan","lechan.js"],["quanhoa","quanhoa.js"],["thptnq","thptnq.js"],["nhatho","nhatho.js"],["buudien","buudien.js"],["ga","ga.js"],["chuahang","chuahang.js"],["nhnn","nhnn.js"],["nhahat","nhahat.js"],["svd_lachtray","svd_lachtray.js"],["nhaken","nhaken.js"],["trienlam","_dummy.js"]]});

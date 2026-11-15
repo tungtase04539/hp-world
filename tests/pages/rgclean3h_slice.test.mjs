@@ -185,6 +185,28 @@ test('RGCLEAN3hF preserves export defaults and all FIVE frozen SC07 source block
  assert.deepEqual(blocks.map(m=>m[1]),['flag','flag','legacy','claim','init']);
 });
 
+// THCSNQ2 replaces this caller; retain the complete RGCLEAN3hF dispatch input
+// for shared school_kit parity, independently of the new gate architecture.
+const LEGACY_THCSNQ_SOURCE=String.raw`// The western teaching bar, southern wing and narrow north-east arm follow the
+// Ngô Quyền polygon; the old front gate and animated flag stay in place.
+import { buildSchool, schoolSuppress } from './school_kit.js';
+
+export function build(k) {
+  const signName = { vi: 'THCS NGÔ QUYỀN', en: 'NGO QUYEN SECONDARY SCHOOL' };
+  return buildSchool(k, {
+    title: signName.vi, subtitle: signName.en, facade: 'shutters',
+    wings: [
+      { edge: 3, depth: 8, floors: 3, roof: 'gable', start: 3, end: 3 },
+      { edge: 4, depth: 7, floors: 2, roof: 'gable', start: 11, end: 3 },
+      { edge: 9, depth: 6.5, floors: 2, roof: 'hip', start: 2, end: 2 },
+      { edge: 12, depth: 5, floors: 2, roof: 'gable', start: 2, end: 4 },
+    ],
+  });
+}
+const suppress = schoolSuppress('thcsnq');
+export default { build, suppress };
+`;
+
 const CAPTURE_PROGRAM=String.raw`
 await import((await import('node:url')).pathToFileURL(process.argv[1]+'/tests/net/register.mjs').href);
 const fs=await import('node:fs');
@@ -203,6 +225,7 @@ const raw=JSON.parse(read('content/v2/ui/landmark_labels.json'));
 const table=contentTable(raw,'content/v2/ui/landmark_labels.json');
 const {parse}=await load('tools/gfx/patch_audit.mjs');
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
+if(createHash('sha256').update(process.argv[4]).digest('hex')!=='e2cf1a88e3e04d371bf07ee2712e0e301df4b7a4061df4dfd39db2c2074bb87a')throw Error('frozen THCS dispatch caller changed');
 const material=m=>({type:m.type,name:m.name,color:m.color?.toArray(),emissive:m.emissive?.toArray(),emissiveIntensity:m.emissiveIntensity,opacity:m.opacity,transparent:m.transparent,side:m.side,vertexColors:m.vertexColors,map:m.map?{width:m.map.image?.width,height:m.map.image?.height,colorSpace:m.map.colorSpace,anisotropy:m.map.anisotropy,wrapS:m.map.wrapS,wrapT:m.map.wrapT,repeat:m.map.repeat.toArray(),offset:m.map.offset.toArray(),center:m.map.center.toArray(),rotation:m.map.rotation,minFilter:m.map.minFilter,magFilter:m.map.magFilter,generateMipmaps:m.map.generateMipmaps,premultiplyAlpha:m.map.premultiplyAlpha,flipY:m.map.flipY,unpackAlignment:m.map.unpackAlignment}:null});
 const original={document:globalThis.document,random:Math.random,observe:globalThis.__rgcleanObserve};
 let observedCase=null;const apiTypes=[];
@@ -225,7 +248,7 @@ try{
  for(const lang of ['vi','en']){
   setLang(lang);
   for(const id of ['thcsnq','thcstp'])for(const subtitle of ['paired','empty','omitted']){
-   const source=read('js/lm/'+id+'.js');
+   const source=id==='thcsnq'?process.argv[4]:read('js/lm/'+id+'.js');
    const exported=parse(source).body.find(n=>n.type==='ExportNamedDeclaration'&&n.declaration?.id?.name==='build').declaration;
    const fn=new vm.Script('('+source.slice(exported.start,exported.end)+')').runInNewContext({buildSchool:(_k,options)=>options});
    const options=fn({});
@@ -266,7 +289,7 @@ try{
 
 test('RGCLEAN3hF T1/T3 x VI/EN real paint, buffers, geometry, cache and RNG match independent BASE',()=>{
  for(const tier of ['1','3']){
-  const capture=version=>JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',CAPTURE_PROGRAM,fileURLToPath(new URL('../../',import.meta.url)).slice(0,-1),version,legacySchoolSource(read(FILE))],{
+  const capture=version=>JSON.parse(execFileSync(process.execPath,['--input-type=module','--eval',CAPTURE_PROGRAM,fileURLToPath(new URL('../../',import.meta.url)).slice(0,-1),version,legacySchoolSource(read(FILE)),LEGACY_THCSNQ_SOURCE],{
    cwd:root,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024,env:{...process.env,HP_TIER:tier},
   }).trim().split('\n').at(-1));
   const before=capture('base'),after=capture('candidate');

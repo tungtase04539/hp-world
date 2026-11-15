@@ -16,8 +16,9 @@ test('REL1 static worker imports match esbuild on every source and release closu
   assert.equal(typeof worker.workerImportSpecifiers, 'function');
   const entries = ['js/lm/index.js', 'js/lm/kit.js', 'js/terrain.js', 'js/roadnet.js',
     ...Object.values(LM_MODULES).filter(Boolean).map(file => 'js/lm/' + file)];
+  // The shipped closure is ESM, including THCSNQ2's font-loading top-level await.
   const meta = buildSync({ absWorkingDir: root, entryPoints: entries, bundle: true, metafile: true,
-    write: false, outdir: 'unused-rel1-output', external: ['three', 'three/addons/*'], logLevel: 'silent' }).metafile;
+    format: 'esm', write: false, outdir: 'unused-rel1-output', external: ['three', 'three/addons/*'], logLevel: 'silent' }).metafile;
   for (const [file, info] of Object.entries(meta.inputs)) {
     // esbuild 0.28 represents index.js's import('./' + file) as an external
     // synthetic glob edge. It has no source specifier; pin it independently.

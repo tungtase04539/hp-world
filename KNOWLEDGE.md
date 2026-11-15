@@ -1,3 +1,10 @@
+## 2026-11-15 CIFIX109 — oracle THCS sau khi thay builder
+
+- THCSNQ2 được phép đổi riêng hàng budget thành T3/T1/calls = 2048/768/6; hash registry của commit owner `cf6d549` là `ec15ffa0…`, khác hash trước merge `6c06fc23…`. Oracle off-graph M2L5 phải dùng blob owner đã duyệt, giữ pin index, danh sách kích hoạt và các guard không đăng ký Bến Nghiêng.
+- REL1 lấy đồ thị import bằng esbuild phải khai `format: 'esm'`, cùng định dạng của module phát hành. IIFE mặc định không nhận top-level await chờ ba subset font tiếng Việt của THCS; không bỏ barrier để chữa harness. Giữ so sánh mọi cạnh static/JSON và offset trên cả source/release.
+- Parity `school_kit` phải dùng caller THCS ở dispatch (`200088bc`, toàn nguồn SHA-256 `e2cf1a88…`), vì THCSNQ2 chủ đích thay builder generic. Không tách hàm build mới rồi chạy thiếu G1/helper. Giữ nguyên cả 12 tổ hợp trường/ngôn ngữ/subtitle ở mỗi tier, so paint/buffer/cache/RNG đầy đủ và vẫn đọc caller Trần Phú hiện tại.
+- Regression `tests/lm/cifix109_thcsnq_compat.test.mjs` gọi lại ba oracle thật, bắt drift ngân sách/global/opt-in/index, thiếu cạnh JSON/UiText, sai offset/release và drift fixture. Nó kiểm module trường chưa lộ painter khi chỉ hai trong ba font đã nạp. Plain/preload đỏ ba ca trên base ghim, xanh sau sửa. Xem `docs/CIFIX109_REPORT.md`.
+
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
 - Mask ảnh đánh dấu độc lập phải trừ hố mặt lát và silhouette cây/cột; mask model dùng tam giác buffer thật, z-buffer và alpha-test rail. Không dùng cùng ROI để che sai layout. Giữ pixel counts, mask riêng và overlay; camera chưa xác minh thì IoU vẫn chưa đủ điều kiện nghiệm thu.
