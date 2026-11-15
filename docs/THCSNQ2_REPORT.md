@@ -182,4 +182,6 @@ Further work needs a new survey/layout iteration that clears all prescribed imag
 
 Identify both physical entrances against retained world geometry before freezing the first camera. Measure the real phone glyph/background pixels and complete triangle/solid interiors; a geometry fixture, authored colour ratio or bounding-box duplicate count alone cannot establish image fidelity or installed-world correctness. Count the installed tree record and its actual pit flag, not an assumed vegetation cost. New material buckets and a mandated registry row require their shared inventory/source-pin owners; keep denied guards intact and record the integration failure.
 
+THCSNQ2FU lesson: the shared night clock overwrites facade emissive intensity, so reduce the serializable emissive colour to control night bloom. Fit both gate inscriptions to the portrait view and lift only the shaded boards' albedo; verify the resulting glyph/background pixels at both tiers. Transferred worker ImageBitmaps can already be vertically flipped: restore atlas orientation before projecting glyph bounds. The original camera chronology and photo scores above remain historical evidence.
+
 STATUS: NO-GO: photo fidelity, mobile sign contrast, camera chronology, shared integration and performance gates remain unresolved.
