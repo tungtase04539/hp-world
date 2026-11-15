@@ -20,6 +20,21 @@ export function frameCap(graphics={}, {isMobile=false,profile='T1',refreshHz=60}
   return graphics.fps==='120'&&!isMobile&&['T3','T2'].includes(id)?120:60;
 }
 const unchanged=value=>value,noop=()=>{},resolved=()=>Promise.resolve();
+const normalizedBloom=new WeakSet();
+function retainAuthoredBloom(bloom) {
+  if(!bloom?.copyUniforms?.opacity||normalizedBloom.has(bloom))return;
+  // XD6's strengths were authored with r160's alpha-based additive bloom:
+  // RGB=s*sum(mips), alpha=3*s, SrcAlpha/One => 3*s*s*sum(mips).
+  // r186 bakes 3 into RGB and uses One/One, losing one factor of s.
+  // Adapt that composition boundary; keep the recipe, threshold and blur intact.
+  const render=bloom.render;
+  bloom.render=function(...args) {
+    const opacity=this.copyUniforms.opacity,previous=opacity.value;
+    opacity.value=previous*this.strength;
+    try{return render.apply(this,args);}finally{opacity.value=previous;}
+  };
+  normalizedBloom.add(bloom);
+}
 let runtimeId=0;
 export function initGfx2({params=new URLSearchParams(),device={},graphics={},bootLite=false}={}) {
   const flags=parseGfx2(params,{qa:qaAllowed()});
@@ -112,6 +127,7 @@ export function initGfx2({params=new URLSearchParams(),device={},graphics={},boo
   }
   function install(options) {
     ctx={...ctx,...options};const gfx=options.hp.gfx ||= {};
+    retainAuthoredBloom(options.hp.bloomPass??options.bloomPass);
     Object.assign(gfx,{flags,profile,dynres,pipeline:{describe,resize,pool},warmup:warmupAPI(options.renderer),
       lut:{useIdentity(on=true){activeLut=on||!authored?identity:authored;final?.setLut(activeLut);},describe:()=>activeLut.describe(),
         describeAll:()=>({active:activeLut.describe(),authored:authored?.describe()??null}),get driver(){return activeLut;}},
