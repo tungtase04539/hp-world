@@ -203,7 +203,6 @@ function facade(B, L, sp) {
 // bands: [y], roof: {pitch, over, color} | 'flat', parapet }
 function block(B, L, D, sp) {
   const H = sp.H, ring = [[0, 0], [L, 0], [L, -D], [0, -D]];
-  const clockWing = sp.inward?.id === 'north';
   const lowerWing = sp.inward && sp.inward.top < H-.1;
   const start = lowerWing ? new Map([...B.bufs].map(([key,b])=>[key,b.i.length])) : null;
   // mặt trước
@@ -252,7 +251,9 @@ function block(B, L, D, sp) {
     B.mat('flat').color(0x8a857c); B.flatPoly(ring.map(([x, z]) => [x, z]), H + 0.25);
   } else {
     const r = sp.roof || {};
-    hipRoof(B, 0, -D, L, 0, H, { pitch: r.pitch ?? 0.42, over: r.over ?? 0.75, color: r.color ?? C.roof, fascia: 0.2, fasciaColor: C.trim });
+    const roof=()=>hipRoof(B, 0, -D, L, 0, H, { pitch: r.pitch ?? 0.42, over: r.over ?? 0.75, color: r.color ?? C.roof, fascia: 0.2, fasciaColor: C.trim });
+    if(sp.inwardFront?.id==='west')campusFeature(B,'clock_roof','clock-roof',roof,{storeys:2,eave:H,ridge:H+(D+2*(r.over??.75))/2*Math.tan(r.pitch??.42),slopes:2,hipEnds:2});
+    else roof();
   }
   B.nqKeepRoof=false;
   if (lowerWing) {
@@ -383,7 +384,9 @@ export default {
     };
     const N = side(iA, iD), E = side(iA, iF), Sd = side(iF, iE), W = side(iD, iE);
     const solids = [];
-    const solid = (ring, h) => { k.solid(ring, h); solids.push(h); };
+    const originalSolid=k.solid;
+    k.solid=(ring,h,...options)=>{solids.push(h);return originalSolid(ring,h,...options);};
+    const solid = (ring, h) => k.solid(ring, h);
     const rectRing = (Sx, u0, u1, v0, v1) => [Sx.at(u0, v0), Sx.at(u1, v0), Sx.at(u1, v1), Sx.at(u0, v1)];
     const wN0 = N.inset(N.L * 0.5), wE0 = E.inset(E.L * 0.5);
     const lay = { L: { N: +N.L.toFixed(1), E: +E.L.toFixed(1), S: +Sd.L.toFixed(1), W: +W.L.toFixed(1) } };
@@ -545,9 +548,6 @@ export default {
       }
       B.pop();
       inwardSolids(k,N,u0,u1,v0,v0+D,15,{pitch:4.8,stair:true});
-      // cột cờ giữa sân trước dãy chính
-      const fp = N.at((u0 + u1) / 2, v0 + D + 9);
-      pole = { fp, M: B.M.slice() }; k.collider(fp[0], fp[1], 0.4);
       lay.main = { u0: +u0.toFixed(1), u1: +u1.toFixed(1), v0: +v0.toFixed(2), L: +Lb.toFixed(1) };
     }
     // 4a'. GÓC TÂY-BẮC: dãy nhà phố thấp (pano_036 h135: nhà 2 tầng trắng, cửa hàng 1–2 tầng — KHÔNG tên/biển hiệu) trong lô OSM
@@ -628,9 +628,17 @@ export default {
         const Lb = face(B, Sx.at(u0, vF), Sx.at(u1, vF), Sx.n);
         const y1 = { y: 0, v0: 0.6, w: 1.5, h: 2.8, kind: seed % 2 ? 'shutterOpen' : 'shutterClosed' };
         const y2 = { y: 4.6, v0: 0.8, w: 1.5, h: 2.6, kind: 'shutterClosed' };
-        block(B, Lb, D, { color: C.wall, H, bands: [4.45], cornice: 1.2, front: { bay: 3.8, margin: 0.5, floors: [y1, y2] }, back: { bay: 4.5, margin: 0.8, floors: HI ? [{ ...y2, kind: 'casement', frame: 0, sill: false }] : [], pilasters: false }, ends: { bay: 4, margin: 1.5, floors: [y2] }, roof: { pitch: 0.42, over: 0.7 }, context:k, inwardFront:{id:seed===1?'south':'west',floors:[0,4.6],top:H,pitch:3.8,depth:2.2} });
+        const clock=seed===2;
+        block(B, Lb, D, { color: C.wall, H, bands: [4.45], cornice: 1.2, front: { bay: 3.8, margin: 0.5, floors: [y1, y2] }, back: { bay: 4.5, margin: 0.8, floors: HI ? [{ ...y2, kind: 'casement', frame: 0, sill: false }] : [], pilasters: false }, ends: { bay: 4, margin: 1.5, floors: [y2] }, roof: { pitch: 0.42, over: 0.7 }, context:k, inwardFront:{id:clock?'west':'south',floors:[0,4.6],top:H,pitch:clock?4.8:3.8,depth:2.2} });
         B.pop();
-        inwardSolids(k,Sx,u0,u1,vb,vF,H,{pitch:3.8});
+        inwardSolids(k,Sx,u0,u1,vb,vF,H,{pitch:clock?4.8:3.8});
+        if(clock){
+          // Owner: the clock building faces the main Mê Linh gate. Looking
+          // toward this east-facing wall, left is the south end of the range.
+          const fp=W.at((u0+u1)/2+3,vF+6);
+          pole={fp,M:B.M.slice()};k.collider(fp[0],fp[1],.4);
+          lay.clock={side:'W',u0,u1,v0:vb,v1:vF,h:H};
+        }
       };
       yard(Sd, 17.5, Sd.L - 14, 1.0, 11, 9.4, 1);
       yard(W, 17, W.L - 15, 1.0, 11, 9.4, 2);
@@ -652,7 +660,7 @@ export default {
     for(const b of B.bufs.values())if(b.mk==='sign_thptnq')for(let i=1;i<b.u.length;i+=2)if(!campusAtlasVertices.has((i-1)/2))b.u[i]=(2+b.u[i])/3;
     const { fp, M } = pole, bk = B.bk; B.push(); B.M = M; B.bk = 'core';
     campusFeature(B,'flagpole','pole',()=>flagpole(B, fp[0], fp[1], 0, 11),{height:11,radius:.4}); B.pop(); B.bk = bk;
-    const campus=buildCampus(k,B,N);
+    const campus=buildCampus(k,B,N,W);
     // NQ's optional yard cloth adapter discovers the landmark cloth at the end
     // of this flat index buffer. Keep that existing contract after the campus
     // adds its clock, treads and furniture; vertices/materials stay unchanged.
@@ -664,6 +672,7 @@ export default {
       r.start=buffer.i.length-r.count;
     }
     lay.solids = solids.length; lay.ins = { N: +wN0.toFixed(2), E: +wE0.toFixed(2) };
+    k.solid=originalSolid;
     k.log('layout', JSON.stringify(lay));
     return { layout: lay, campus };
   },

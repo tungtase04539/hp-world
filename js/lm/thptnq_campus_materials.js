@@ -46,10 +46,10 @@ export function paintCampusAtlas(g, W) {
   // main-thread fallback. No paving stroke reaches the street's last texel.
   g.save();g.beginPath();g.rect(0,W+1,W,2*W-1);g.clip();
   g.save();
-  g.translate(0, W); g.scale(W / 32.5, W / 38.5);
-  g.fillStyle = '#ddc1ac'; g.fillRect(0, 0, 32.5, 38.5);
+  g.translate(0, W); g.scale(W / 52, W / 32);
+  g.fillStyle = '#ddc1ac'; g.fillRect(0, 0, 52, 32);
   // Two cement motifs: inset squares and interlocking quarter-circle ribbons.
-  for (let x = 0; x < 32.5; x += .5) for (let y = 0; y < 38.5; y += .5) {
+  for (let x = 0; x < 52; x += .5) for (let y = 0; y < 32; y += .5) {
     let hash=(Math.imul(Math.round(x*2)+17,73856093)^Math.imul(Math.round(y*2)+23,19349663))>>>0;
     hash=Math.imul(hash^(hash>>>13),1274126177)>>>0;
     const odd = (hash>>>8)%2;
@@ -63,12 +63,12 @@ export function paintCampusAtlas(g, W) {
     g.restore();
   }
   g.strokeStyle = '#f7f4e7'; g.lineWidth = .05;
-  // Leave the planted row and the fixed flagpole outside the playing lines.
-  const x = 34.9 - 19.75, y = 24.5 - 14.5;
-  g.strokeRect(x, y, 15, 28); g.beginPath();
-  g.moveTo(x, y + 14); g.lineTo(x + 15, y + 14); g.stroke();
-  g.beginPath(); g.arc(x + 7.5, y + 14, 1.8, 0, Math.PI * 2); g.stroke();
-  for (const sy of [y, y + 28 - 5.8]) g.strokeRect(x + 5.05, sy, 4.9, 5.8);
+  // The long court axis runs from the west clock block toward the main gate.
+  const x = 36 - 23, y = 46.5 - 40;
+  g.strokeRect(x, y, 28, 15); g.beginPath();
+  g.moveTo(x + 14, y); g.lineTo(x + 14, y + 15); g.stroke();
+  g.beginPath(); g.arc(x + 14, y + 7.5, 1.8, 0, Math.PI * 2); g.stroke();
+  for (const sx of [x, x + 28 - 5.8]) g.strokeRect(sx, y + 5.05, 5.8, 4.9);
   g.restore();
   g.save(); g.translate(0, 2 * W);
   g.fillStyle = CAMPUS_COLOURS.cream; g.fillRect(0, 0, W, W);

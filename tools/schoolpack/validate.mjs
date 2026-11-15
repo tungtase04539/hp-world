@@ -341,8 +341,8 @@ function checkLegacy(pack, file, tables, add, read) {
   equal(l.qaApiKey, 'nq', '/legacy/qaApiKey');
   const teachers = tables.get(pack.teachers?.json);
   if (Array.isArray(teachers?.teachers)) equal(l.teacherIds, teachers.teachers.map(t => t.id), '/legacy/teacherIds');
-  // legacy.flag.default/syncDefault are HISTORICAL facts (pre-release defaults, frozen false — tests/schoolpack/sp_nq_drift.test.mjs);
-  // the live NQ_DEFAULT may be flipped by the release commit, so do not mirror it here.
+  // legacy.flag.default/syncDefault are frozen historical capture fields.
+  // Live release NQ/SCHOOLS defaults do not change those historical facts.
   equal(l.flag?.default, false, '/legacy/flag/default');
   equal(l.flag?.syncDefault, false, '/legacy/flag/syncDefault');
   if (!nqEnabled('?' + l.flag?.param + '=1') || nqEnabled('?' + l.flag?.param + '=0')) add(file, '/legacy/flag/param', 'legacy_drift');
