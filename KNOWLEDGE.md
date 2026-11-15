@@ -2,6 +2,10 @@
 
 - Trên base ghim `d2a77cf7`, `rgclean3dfu_oracles` đã xanh 6/6: RGCLEAN2bFU cho phép đúng include JSON trường đã duyệt trước khi so byte manifest lịch sử; commit `ce54bdbce` cho phép phần mô tả `why` do RGFIXTHCS sở hữu. Không sửa lại tệp đã xanh hoặc khôi phục manifest cũ.
 - Gate CIFIX104 vẫn ghim `tests 5` / `pass 5`, nên từ chối output hợp lệ có sáu ca và chấp nhận output thiếu ca manifest. Pin phải là 6/6 theo ca thứ sáu đã được RGCLEAN2bFU thêm; giữ heap 256 MiB, timeout, status và zero fail/cancel/skip. Regression CIFIX114 replay callback gate thật với output đủ/thiếu/thừa và lỗi child, kiểm cả plain/preload. Xem `docs/CIFIX114_REPORT.md`.
+## 2026-11-15 CIFIX111 — kiểm lại RGCLEAN3c sau CIFIX98
+
+- Đúng lệnh CI trên base `d2a77cf7` đã đạt 6/6: CIFIX98 sửa ledger sibling, RGCLEAN2bFU trừ bốn occurrence facade, CIFIX102 bỏ literal metadata `thcsnq.signText`. Lỗi lịch sử `5 !== 4` không chứng minh oracle hiện tại còn sai; chạy lại trước, giữ nguyên test/runtime đã xanh.
+- Census phải bắt cả finding mới ở source không có trong ledger dispatch. Regression CIFIX111 chạy nguyên callback census với checker/provider thật, rồi khôi phục riêng từng pass shadow/gold Bưu điện và chèn metadata trường ngoài tên địa danh đã duyệt để chứng minh không lọt hàng mới. Tên trường chính xác đã được RGCLEAN2bFU đăng ký public-place; không đòi checker từ chối lại tên đó. Base đã xanh thì đối chứng đỏ trên oracle lịch sử phải được ghi riêng, không gọi là fails-on-base dispatch. Xem `docs/CIFIX111_REPORT.md`.
 
 ## 2026-11-15 CIFIX110 — bloom GFX2FIXc trong CI không có GPU
 
