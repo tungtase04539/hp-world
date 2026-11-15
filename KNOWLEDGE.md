@@ -28699,6 +28699,12 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - `lm_check` chỉ cộng buffer LM; NX142 còn cộng hai cây phượng thật từ hook (2.112/1.124 tam giác). Vì vậy raw total 298.513/129.978 xanh không chứng minh tổng all-opt-in xanh. Không trừ pavilion cũ, bỏ module hay nới trần để chữa lỗi này.
 - Giải phóng hình học thật bằng `lathe_profile.js`, chỉ áp dụng tại hai wrapper cột NHNN/Nhà hát: gộp đoạn profile nông trong dung sai chi tiết A11 3/5 cm, giữ điểm đầu/cuối, bán kính/cao độ nhỏ nhất và lớn nhất cùng số cạnh quanh trục. Tiết kiệm 1.952/1.136 tam giác T3/T1; tổng cộng cây còn 298.673/129.966, dư 1.327/34. Nhà Kèn, cây, lối đi, toàn bộ hàng trần và công thức sổ giữ nguyên.
 - Regression `tests/lm/cifix93_profile_budget.test.mjs` đỏ đúng khoản vượt trần trên runtime base ghim, xanh plain/preload sau sửa. Nó chạy inventory/hook NX142 thật, đối chiếu hai builder với Git blob đã ghim, giữ byte geometry ngoài lathe và kế hoạch va chạm/cây, kiểm toàn mặt profile lệch tối đa 2,73 cm cùng khoản tiết kiệm buffer thật. Snapshot raw tổng phải cập nhật theo số đo, không dùng snapshot thay kiểm trần; xem `docs/CIFIX93_REPORT.md`.
+
+## 2026-11-15 CIFIX97 — snapshot NHAKEN2G đã được đồng bộ trên base mới
+
+- CIFIX93 giảm đúng 1.952/1.136 tam giác T3/T1 nhưng chỉ cập nhật snapshot NX142; snapshot NHAKEN2G cũ 298.930/129.970 vì thế đỏ với tổng thật 296.978/128.834. Đây là hai oracle của cùng sổ LM + cây, không phải hình học bị thiếu.
+- Trên base ghim `5cf861e26e867b739cb9bf3262e35b17c4c931e2`, NQCAMPUS3FU đã đồng bộ lại NHAKEN2G tại `69a4a4d8c553565ee66e191b9d4c93119cca0a87`: 301.175/131.851, gồm raw 299.063/130.727 và cây 2.112/1.124. Chạy lại đúng lệnh CI trước khi sửa; test đã xanh thì giữ nguyên mã/test. Xem `docs/CIFIX97_REPORT.md` và đừng áp delta lịch sử lên tổng của inventory mới.
+
 ## RGCLEAN3a (2026-11-14)
 
 - Nhãn NPC gốc dùng một bảng `content/v2/ui/npc_labels.json` theo ID; `captain.en` là `Captain Hai`. Atlas tra hữu hạn tên tác giả từ các bảng đã đăng ký, dùng lại catalogue nhiệm vụ và NPC80; không đưa tên tác giả qua bộ kiểm duyệt lời người chơi. Ô NPC rỗng không mint hoặc vẽ chữ rỗng.
