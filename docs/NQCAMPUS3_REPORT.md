@@ -1,223 +1,121 @@
-# NQCAMPUS3 — 2026-11-14
+# NQCAMPUS3FUFU — arcade and stair follow-up
 
-The inward campus replacement and the owner-mandated budget/pin corrections are implemented on `mac/NQCAMPUS3`. **Acceptance is NO-GO**: none of the 26 photo/tier rows reaches 16/20, most lack four matching structural ties, cream tiles fail the palette test, and the original survey estimates were amended beyond 5%. This report does not waive any C feature because geometry tests are green.
+Base: `b9559a1b82d7cb07579b59cf7b0bfe38bc91ebed`. Branch: `mac/NQCAMPUS3FUFU`.
+Evidence directory E: `/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3FUFU`.
 
-Pinned base: `ba67c3e6856dad6d0f72424f4c6c899fd75a4b9b`. Worktree: `/Users/macstudio/hp-world-work/macq/wt/NQCAMPUS3`. Evidence: `/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3`. Report generated at 163.1 minutes of the 180-minute job. Dependency proposal remains `NQCAMPUS3: []`, post-release-1, outside RGBUILD2. No push, deployment, installation, release or child agents. Commit provenance is in E/commit.json to avoid a self-referential report hash.
+The upper arcade now uses sampled shaded ochre rear walls and cream returns. The stair has a tall rear/far enclosure, a ceiling, landing returns, slab undersides and perimeter faces. Functional gates pass with the original school/global caps. The requested frozen-camera A4 re-score remains incomplete because its camera file was not supplied.
 
-## Delivered
+## Scope and review items
 
-One production `thptnq` module now calls `campusPlan()` through `buildCampus()`. The clock courtyard elevation has two storeys, a real red-tile hip roof with opposing slopes and hip ends, and one clock gable above its ridge. The street-facing north block retains three storeys. The inward eastN elevation is two storeys from N124; its street bar remains unchanged. Raised ochre beds, eight installed trees, the tile/court canvas, open verandas, supported stairs and landings, one red drum/stand, the rear wall/shed and the cheap classroom are present at all tiers. Short dark red/cream clock brackets remain below the eave.
+| Review item | Result |
+|---|---|
+| 1. Merged pins | Verified the pinned base contains the merged `291416/125988` NX142 and `301175/131851` nhaken2g literals. Re-measured and updated only exact totals for this job's geometry. All six focused files plus the new regression pass plain/preloaded. |
+| 2. Frozen A4 | Not re-scored. Exact inherited cameras and annotations are absent from this checkout and MAC_ATTACH. The prior 10–14/20 and 0/26 accepted rows are historical review results, not a measurement of this candidate. |
+| 3. N124 upper arcade | Rear walls use `#d1b989`, the RGB median [209,185,137] of the original N124 upper-wall patches. T3 has cream arch returns through the veranda depth. Cream ceilings sit below the retained dark roof underside. Bay instances, floor support and arcade collisions retain their layout. |
+| 4. Night stair | Closed the rear and far walls, both landing returns, ceiling, bridge/balcony undersides and slab perimeter. The ground corridor retains 2 m headroom; the upper far wall stops before the landing turn. Actual triangle rays, support/clearance and native W-input climbs pass at both tiers. Supplementary night captures show the closed enclosure; the frozen N081/N086/N087 re-score is still outstanding. |
+| 5. Mac selection | Required selector launched with a 6,600 s timeout. Selected failures were compared with the actual pinned sources. No full suite was run. Final selector counts and comparisons are recorded below. |
 
-The original capped inward faces and whole-block collision are replaced, not overlaid. The existing pole, .4 m interaction and trailing cloth-buffer contract survive. Only the recorded side-gate leaves open; their blocker is split into piers. A measured legacy 7.6 m collision circle in the north body is suppressed in addition to the unchanged original suppression names/masses. Walls, piers, curbs, support decks and steps remain separate. Existing Activities/Board/hold behaviour is not edited; NQ-on smoke verifies the single visible optional cloth and all routes.
+`js/lm/thptnq.js` is unchanged. No photos, brands or new sign strings enter the game. No camera, content, cap, shared lighting or source-text checker file was edited.
 
-The procedural atlas is deterministic and cached by TIER; it shares the existing sign material rather than adding per-bay materials. Standard emissiveMap/facadeMats provide the courtyard night fill through the existing day/night controller and survive material JSON hydration. No new frame callback is installed. The street/sign page receives a black emissive mask. No photo pixels or new sign strings enter runtime assets.
+## Functional gates and budgets
 
-## Scope and frozen survey
+Final commands, each bounded by `timeout 300`:
 
-[scope.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/scope.json) was recorded before initial edits: 11 queued/running metadata entries, 628 closed jobs, zero expanded intersections. Some FU records have no explicit globs, so this is the available scheduler census, not a claim to infer missing scopes. Queues/dependencies/logs were read only. KNOWLEDGE.md remains read only as requested.
+```sh
+node --test tests/nqcampus_geometry.test.mjs tests/nqcampus_access.test.mjs tests/nqcampus_followup.test.mjs tests/nx142_lm_budget.test.mjs tests/nq/nqflagfix.test.mjs tests/lm/nhaken2g_caps.test.mjs tests/nqcampus_fufu.test.mjs
+node --import ./tests/net/register.mjs --test tests/nqcampus_geometry.test.mjs tests/nqcampus_access.test.mjs tests/nqcampus_followup.test.mjs tests/nx142_lm_budget.test.mjs tests/nq/nqflagfix.test.mjs tests/lm/nhaken2g_caps.test.mjs tests/nqcampus_fufu.test.mjs
+```
 
-The original WRITE_SET contains the three school files, two new tests, tools/qa/nqcampus/** and this report. The owner explicitly overrides the denied registry scope for **only** LM_TOTAL_BUDGETS (142000/340000); the thptnq module caps remain 9000/25000 and six calls. Exact old test pins outside WRITE_SET are listed below under the orchestrator's 14/11 exception. No other world/index/shared-kit/tree/terrain/physics/NQ/content/asset/server/traffic file changes.
+Both pass **22/22 parent tests, no skips**: E/focused-plain-final.log and E/focused-preload-final.log. This includes A1 and the six requested focused files. The new test's first statement self-loads the register and all repository imports follow dynamically. It tests actual emitted wall/ceiling colours and normals, rays through the stair enclosure and slab faces, supported routes, all eight installed trees and the original six-call/whole-school caps.
 
-[survey.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/survey.json) preserves the initial metre estimates. [survey-amendments.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/survey-amendments.json) records the later roof-depth 6.5→12.5 m, pitch .37→.35, gable rise 2.4→3.2 m and eastN inward 3→2-storey corrections. They were driven by owner facts/roof continuity, but exceed the frozen +/-5% estimate gate. **Frozen-survey fidelity: FAIL.** All BASE/final images use the unchanged calibrated world eye/target/FOV in [cameras.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/cameras.json); cameras were not moved after scoring.
-
-## Geometry and access
+The same final regression fails on the actual archived pinned production sources in both invocation modes on the absent N124 shade and missing far stair wall, with no setup/import failures: E/new-regression-base-{plain,preload}-final.log. Each tier passes its independent geometry/support/cap subtest on that base.
 
 | Measurement | T1 | T3 |
 |---|---:|---:|
-| Whole school buffers | 7,818 | 13,888 |
-| Installed eight-tree geometry | 1,152 | 7,132 |
-| Installed school total | 8,970 / 9,000 | 21,020 / 25,000 |
-| School actual calls, including flat | 6 / 6 | 6 / 6 |
-| Extra shared vegetation call delta | 1 | 0 |
-| All-module geometry | 128,846 / 142,000 | 296,818 / 340,000 |
-| Classroom furniture | 90 / 300 | 256 / 800 |
-| Invalid vertices/indices/normals | 0 | 0 |
+| School triangles | 7,848 | 14,766 |
+| Actual installed eight-tree triangles | 1,152 | 7,132 |
+| Installed school / original cap | **9,000 / 9,000** | **21,898 / 25,000** |
+| School calls / original cap | **6 / 6** | **6 / 6** |
+| All-module geometry | 130,747 | 299,915 |
+| Queued flame triangles | 1,124 | 2,112 |
+| Complete ledger / global cap | **131,871 / 142,000** | **302,027 / 340,000** |
+| Geometry delta from pinned base | +20 | +852 |
+| Invalid vertices / bad normals | 0 / 0 | 0 / 0 |
 
-T0 matches T1 school buffers; T2 matches T3. HVT is separate: 58,326 triangles/five calls. The new aggregate caps are the owner's explicit NQCAMPUSF rejection decision; they do not hide school/vegetation excess. [lm-thptnq.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/lm-thptnq.json), [lm-all.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/lm-all.json), [lm-thptnq-T0.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/lm-thptnq-T0.json), [lm-thptnq-T2.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/lm-thptnq-T2.json) and [lm-base-all.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/lm-base-all.json) preserve checker output. Trees are measured after the real installer; the installed T1 school has only 30 triangles spare.
+`ci_brand_grep` is clean: `brand-grep: 0 hits, 77 allowed, 0 stale`; content: `0 hits in 47 files` (E/brand-final.log).
 
-Protected street **triangle attributes** (material/band key, world position at 1 mm, normal, colour and original-atlas UV): T1 1619/1619 and T3 2787/2787 retained; zero missing, zero exact old/new duplicates and zero positive-area coplanar overlaps. Protected roof triangles 37/37, measured drift 0 m. Full buffers, ownership and signatures: [ownership.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/ownership.json), [geometry-audit-T1.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/geometry-audit-T1.json), [geometry-audit-T3.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/geometry-audit-T3.json).
+`lm_check` passes all builders: E/lm-all-final.json and E/lm-all-final.log. T1 has **zero triangle headroom**; no cap was increased. Minimum route clearance remains .50 m, maximum sampled support rise is 1/6 m, and 27 support surfaces remain. E/acceptance-functional.json and E/geometry-audit-T{1,3}.json record the measurements.
 
-**Material preservation limitation:** the street shutter material side changes DoubleSide→FrontSide to stop inward-facing backs floating above the lowered courtyard roof. Outward triangle attributes are preserved, but the audit does not prove byte-identical Three.js material properties. The shared sign atlas also grows to three pages and gains an emissive map with the original street page masked black. Preserved texel sampling is an appearance argument, not byte-identical texture/material data. These strict material-data limitations are not presented as authorized opened-leaf changes.
+## Native inspection and preservation
 
-Capsule sampling uses .25 m intervals and .45 m required clearance for r=.35 m. The minimum measured clearance is .50 m; doors are >=1.4 m, veranda clear width 1.93 m, and maximum support rise is 1/6 m. Both main entries, centre, steps, both verandas, side gate, rear yard and stair landing connect; negative wall/bed crossings block. Collision/plants/surfaces/routes have the same layout hash across T0..T3. NQ-on/off live route sweeps have zero blockers. Night W-input climbs 2.0 m over 5.36/5.30 m in T1/T3 and reaches within .24/.30 m of the landing. No role-specific spawn exists on the traced pinned-base picker/install/main path; existing entry anchors are verified instead. [role-trace.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/role-trace.json), [nq-enabled.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/nq-enabled.json), [native.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/native.json).
+E/inspection-final-T{1,3}/native-preview.json records real headless ANGLE Metal on Apple M5 Ultra through gpulock, with `sourceFrozen=true` and source hashes matching E/source-freeze.json. Both live night W-input walks climb 2 m, move more than 5.3 m and reach within .30 m of the landing. No page or shader exceptions occur. Inherited asset HTTP/console errors remain: E/boot404-base-files.json verifies the 20 unique observed missing resource paths are absent from both pinned Git and the worktree. Capture completion does not certify performance, long soak or A4 acceptance.
 
-## C1–C10 and A1
+The diagnostic camera file explicitly has `frozen:false`. Its three poses inspect the arcade, stair and clock; it is not a replacement for the 13 frozen A4 poses. Final diagnostic images are under E/inspection-final-T{1,3}/preview/development-preview, with night-stair-T{1,3}.png beside them. They show brighter arch returns and enclosed landing walls. Coarse tier detail and dark received shadows remain visible; no ordinal photo scores are assigned to these views.
 
-[facts.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/facts.json) maps all ten owner rows to measurements, thresholds, originals/cleaned-photo labels, emitted ranges, installed plants/decks, tests and final shots. Feature metadata is retained beside emitted-buffer bounds; a feature-count assertion is not a complete visual proof.
+Final geometry audits retain all **1,627 T1 / 2,795 T3** protected triangle attributes at 1 mm quantization, including every protected roof triangle with **0 m drift**. There are zero missing protected triangles, exact old/new duplicates or positive-area old/new coplanar overlaps. All eight trees remain installed. Native canvas evidence E/atlas-pixels.json records zero changed original-street RGBA bytes for both tiers and both main-thread/worker authoring paths. Geometry-only changes after that atlas check do not alter its material source.
 
-| Gate | Measured forms | Remaining acceptance |
-|---|---|---|
-| C1 | One 32.5×38.5 m rectangular yard, two authored motifs, one 15×28 m court, .05 m lines, no tile meshes | T1 ground ΔE 15.93 >15; photo match fails |
-| C2 | Two 5.5×2.2×.4 m beds, three trees each, >=1.2 m gaps; ochre curb passes | N065 row direction/continuous bed composition differs |
-| C3 | One 2.6 m square corner bed and 7 m tree; perpendicular inward wings | L-corner framing/tree silhouette differs |
-| C4 | Two courtyard clock floors; north street three; white piers/cornice/divisions | Frozen metre/storey survey amendments; colonial relief/proportions incomplete |
-| C5 | Open arcades, upper rails, green doors/fanlights/louvres, existing/new hip roofs and brackets | Fine trim/arch/door fidelity and all-wing photograph ratios not certified; original corner flat street roof retained |
-| C6 | One round clock above ridge; 7.2 m steps; two .55 m front planters; one SITE pole, 11 m, r=.4 | Gable/window and steps/planter framing differs |
-| C7 | Original arch/red-tile side gate and both main entries; opened leaves, clear routes | N135 portal/roof proportions differ |
-| C8 | Connected rear route, 2.4 m wall, 7 m tree, one open 9×2.5 m corrugated shed | Shed orientation/rear composition differs |
-| C9 | Cream corridor, two supported 12-tread flights, >=4 rail motifs, one .85 m drum/stand; HSL passes | Cream palette fails; exposed stair/drum enclosure differs |
-| C10 | Four dark-wood desk/bench places, one green board, one static fan, zero added school calls | Room/furniture/ceiling composition differs; no classroom budget deferral |
+## Frozen A4 and palette input gap
 
-`D240 node --import ./tests/net/register.mjs --test tests/nqcampus_geometry.test.mjs tests/nqcampus_access.test.mjs`: exit 0, seven parent gates and 38 child checks, zero skips. Plain node --test also exits 0; each new file self-loads the register first and dynamically imports repo code. SAME latest files against TEST_TARGET_ROOT=E/base-tree: exit 1 at the pre-import campusPlan export assertion for the missing yard/clock/drum/access replacement, with no module-resolution or setup errors. The prior BASE run also preserves emitted-feature/access assertion failures; the final helper now checks both required exports before importing production code. Blocked-veranda, duplicate-pole and removed-planter mutations all fail as expected. [a1-final-preload.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/a1-final-preload.log), [a1-final-plain.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/a1-final-plain.log), [a1-base-final.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/a1-base-final.log).
+The tracked survey pins the camera bytes to SHA256 `a3b055d4944b7b6205d55193316328a8f93b33f8de48c8827b823ef80cf1d476` and requires the inherited camera file to remain byte-identical. That file and the prior correspondence annotations are absent from MAC_ATTACH and the worktree. The permitted attachments contain the rejection/report and owner photos, not those two evidence files.
 
-## A3 selected regressions
+A request to read only the prior job's cameras.json and scores.annotations.json is pending. The binding MAC rule permits work only in this worktree and task-named paths, so the unlisted prior-job directory was not read. No frozen pose, correspondence, score threshold or reference coordinate was invented or moved.
 
-Delivery manifest: `full=false`, 734/1816 files. Its 12462 changed paths consist of 21 deliverable paths and 12,441 unstaged absent audit paths. The authorized pinned-base run began with 726 files before that unrelated state appeared. The later CPU facts tool adds NX90, and the absent audit paths add seven more tests. The supplemental runner uses the attached selector's own exported runTests, grouping, Mac test semaphore and quarantine APIs for these exact eight files; it does not silently prune the new selection. NX90 also passes in required-extra.log. No full suite is run. Every selector invocation requests a >=5400 s outer timeout, clamped only by the total job deadline. The final selected run uses a 300000 ms per-file timeout. That Node option did not close the completed I1e file after its inherited /proc error left open handles. The owned I1e descendants were stopped only after verifying the PID chain to this session's shell and cwd within this task; the same selector runner then continued, with I1e still recorded as a failure. The older duplicate run and a queued redundant continuation were cancelled; neither is counted as completed coverage. [owned-process-cleanup.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/owned-process-cleanup.json) records the checks and a partial cleanup-log limitation. The final selector waited 507204 ms for Mac slot 4/6; waiting is not a NO-GO reason. Existing selected browser tests run headless as selected, including their fixed software profiles; no GPU/performance claim comes from those profiles.
+The earlier 7/7 palette result belongs to the previous job. This candidate uses the original N124 patch median for its new shaded wall colour, but the frozen-view palette audit cannot be repeated without the exact cameras. This report does not certify current 7/7 palette or improved A4 scores. Worst rows N081, N042, N041, N083, N124 and N086/N087 still require review in the inherited views.
 
-```text
-TEST_SELECT pass=6251 fail=32 files=725 ms=4891379 skip=24
-TEST_SELECT pass=76 fail=1 files=8 ms=10694 skip=9
+## Selected regression run
+
+```sh
+timeout 6600 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base b9559a1b82d7cb07579b59cf7b0bfe38bc91ebed --run --test-timeout 180000
 ```
 
-First selected run: cancelled after 4083 s while retained handles in tests/v2/i1e_activation.test.mjs; exit -15 in commands.jsonl.
+`TEST_SELECT_INFO base=b9559a1b82d7cb07579b59cf7b0bfe38bc91ebed changed=6 selected=462/1858 full=no graph_ms=603 parsed=5324 reparsed=6`
 
-[test-select-final-run.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/test-select-final-run.log), [test-select-delivery.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/test-select-delivery.json), [selector-extra.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/selector-extra.log), [selector-extra.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/selector-extra.json), [selector-coverage.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/selector-coverage.json), [test-select-run.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/test-select-run.log). The supplemental runner waited 1200009 ms, then used the selector's official fail-open path; it completed with 76 pass, one fail and nine existing sparse/environment fixture skips. Its E3b failure is ENOENT for the unstaged absent audit/herokit_keep_v1.json; the pinned BASE replay passes 1/1 in base-selector-e3b.log. This is recorded as a worktree-only missing fixture outside the commit, not an identical-base failure. Required regression files not selected (NQ role and schoolpack drift) and the additional NX90 test pass 44/44 in [required-extra.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/required-extra.log). Exact cap/source-hash oracles pass 38/38 in [oracles-final.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/oracles-final.log); the affected offGraph integrations pass 33/33 in [offgraph-final.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/offgraph-final.log).
+`TEST_SELECT pass=4531 fail=46 files=461 ms=3954295 skip=24`, exit 1 (E/test-select-run.log and E/test-select-exit.txt). The 18 failed files are all classified in E/regression-classification.json; no failed file is unclassified. Six intermediate pin failures were corrected and pass the final plain/preloaded gates. The remaining selected failures have actual pinned-base replay or equivalent pinned-input evidence below. E/test-select-final-summary.json records the reconciliation. The 461 executed files exclude the one supplied Darwin quarantine from the 462-file selection; 24 existing subtests are skipped.
 
-The main wrapper exited 124; its timeout interrupted server/test/quest3_review.test.js after quest3_metrics was terminated. A3 is INCOMPLETE despite the emitted footer. The server group was not fully executed; no base/environment exemption is claimed for that interruption.
+Final selection: `TEST_SELECT_INFO base=b9559a1b82d7cb07579b59cf7b0bfe38bc91ebed changed=7 selected=462/1858 full=no graph_ms=792 parsed=5324 reparsed=5`. E/test-select-reconciliation.json verifies the final seven-file change selects exactly the same 462 tests as launch: no added/removed selections and no FULL decision.
 
-Main/supplemental selector failed-file footer: [server] node thoát 1, tests/a10_lm_night.test.mjs, tests/gfx_xb10ardy_street.test.mjs, tests/gfx_xb2c_health_world_t1.test.mjs, tests/gfx_xb2c_health_world_t3.test.mjs, tests/gfx_xb5bsl_slices.test.mjs, tests/ltstadext_integration.test.mjs, tests/nx86_mackit_negative_fixture.test.mjs, tests/pages/build_pages.test.mjs, tests/pages/czp2_release_refs.test.mjs, tests/pages/glb_parts.test.mjs, tests/v2/i1e_activation.test.mjs, tests/v2/nx07_migration_scope.test.mjs, tests/v2/nx75_migration_fixture_lifetime.test.mjs, tests/v2/nx76_phone_fixture_ownership.test.mjs, tests/world1_ridge_dragons.test.mjs, tests/e3b_buildings.test.mjs.
+The initial Mac-wide slot wait was 202,678 ms. Waiting is not a failure. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` is the supplied base/env quarantine. Existing selected browser tests run headlessly as selected. The full suite is never run.
 
-Classification is in [regression-classification.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/regression-classification.json); unresolved failures are never silently treated as pass. Confirmed base/environment cases include unchanged a10 helper/ridge/dispatch hashes on arm64, both XB2c cache-health fixtures (worker fallback/no hits), NX86 prctl supervisor fixtures, NX07/NX75 unsupported-darwin supervisor fixtures, NX76 missing /opt/box/game-shot.mjs I1e /proc ENOENT/open handles, server I1a /work and I1e /proc/self/task, and all three NX140 fault/replay/RSS assertions. NX140 BASE/final focused assertion tuples match exactly in nx140-base-comparison.json; timing is not compared. The correct NX07/NX75/NX76 BASE replay uses the same preinstalled server dependency link and is preserved in base-selector-v2-deps.log (14 identical failed cases, three pass); the first replay before linking those dependencies is not used to classify its extra package-resolution error. LTSTADEXT's global terrace pin also fails on base (7 !=4), while final has 34 because this campus adds 27; the numeric result differs and is disclosed as inherited, not claimed identical. That unrelated stadium test is untouched. GBRc is recorded as transient/unresolved, not identical base/env: the selected injected-CLI case failed, focused final and Git-backed BASE replays passed, and a full final replay failed a different deadline case while a full BASE replay passed 23/23. An isolated-output full final replay now passes 23/23 (gbRc-isolated-final.log). Its concurrently launched BASE replay collided on the existing fixture's fixed port18270; that replay is invalid for classifying the original failure and is retained transparently in gbRc-isolated-base.log. The original failures remain disclosed; no unrelated assertion was weakened. HEAD-only page cases ran before the scoped commit while HEAD was the pinned BASE; [post-commit-release.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/post-commit-release.json) records the separate read-only comparison of the final committed tree and admission of all three production modules. Existing global release refusals remain blocking; no deployment is performed.
+Modelling continued while this long selection ran. Pin assertions were loaded while the final +2-triangle return wall was being added; transient 7848≠7846, 14766≠14764, 292268≠292266 and matching aggregate-pin failures are owned intermediate-state failures, corrected by the final literals and the 22/22 plain/preloaded final runs. They are not classified as base/env. CIFIX93 reaches its unrelated pre-existing public-metadata assertion on both final branch and base after the final ledger passes.
 
-## A4 private photo evidence
+| Failed selection family | Pinned-base comparison |
+|---|---|
+| centralstrip_integration | Same two outside-tree snapshot hashes on branch and actual base; E/base-centralstrip.log, E/retry-centralstrip.log. Base/pre-existing. |
+| nx86_mackit_negative_fixture | Same four Linux prctl fixture failures; E/base-nx86-prepared.log and E/retry-nx86.log. Base/env. |
+| v2/i1e_activation | Same /proc ENOENT in branch/base targeted replays; E/{base,retry}-i1e-final.log and controller records. Base/env. |
+| v2/nx07_migration_scope, nx75_migration_fixture_lifetime | Same six failures: Linux-only supervisor rejection and 35 s startup acquisition assertion. E/{base,retry}-mac-fixtures-final.log. Base/env. |
+| pages/build_pages, glb_parts | Same six unrelated source-context findings in facade_atlas.js and school_kit.js; three assertions fail on actual pinned base too. E/base-pages-final.log. The deploy preflight test uses dry-run/stub inputs; no deployment occurs. Base/pre-existing. |
+| pages/rgclean3b, 3c, 3d, 3n | Same stale diagnostic/catalogue assertions on base: 6≠33, 6≠36, the same removed-row multiset and 390≠391. E/base-rgclean-complete.log and E/retry-rgclean-final.log. The 3b historical protection blob is absent in its old c189e81 commit on both trees; E/base-rgclean-protection-proof.json records unchanged inputs. Base/pre-existing. |
+| lm/cifix93_profile_budget | Initial measurement-pin race fixed. Final retry and base reach the same nhahat public dimensions/metadata mismatch after the complete ledger passes; E/{base,retry}-ledger-registry-final.log. Base/pre-existing. |
+| lm/nx142_wave3_register | Same 15 stale activation-array assertions, with additional hoanbien on actual pinned base and final branch. E/{base,retry}-ledger-registry-final.log. Base/pre-existing. |
 
-All 13 required views have BASE/final T1/T3 images: 52 frozen-camera PNGs, 1600×1200, DPR1, FOV55, daylight10:00. Thirteen private original/BASE/final sheets and contacts are in E/A4. Cleaned images are labelled **AI-cleaned (small details may differ)** and are layout only. Originals and owner facts govern metres/colours. No people/plates/brands/slogans are reproduced. Four desktop T3 owner views day/night and three phone T1 views day/night (390×844 DPR3, buffer1170×2532), plus two real night stair walks, are retained. [Private comparison sheets](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/A4/sheets), [Owner frames](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/owner), [scores.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/scores.json), [68-image SHA/dimension manifest](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/capture-manifest.json).
+Server I1a/I1e targeted replays reproduce the same `/work/i1a-restart-*` mkdtemp and `/proc/self/task/*/children` ENOENT failures on actual pinned base and branch: E/{base,retry}-server-env-final.log. These are base/env.
 
-Scores are conservative manual ordinal P/D/Pa/G assessments (/5), with arithmetic in score.mjs. Each row requires >=16/20, each category >=3 and four ties within 5% of the 2000 px diagonal (100 px). Coordinates are approximate manual correspondences, not survey-grade registration; null landmarks fail. Only N037 in both tiers has four approximate passing ties. No row reaches 16. The current score range is 9–13/20.
+Server NX140 selection has one pass/two failures. The actual base replay has zero passes/three failures; the final branch replay has one pass/two failures, with the seeded case passing this time. Both replays fail the asynchronous rejection minimized-replay verification. The seeded child RSS ceiling at `resource-baseline` fails in the selection and on base, but passes on branch retry. This Mac variability is base/env, not a campus/server code regression. E/{base,retry}-nx140-final.log retains every outcome; no assertion or resource ceiling was changed. All selected server files completed; no additional failed file remains unclassified.
 
-| Photo | T1 P/D/Pa/G | T3 P/D/Pa/G | Passing ties T1;T3 | Main mismatch |
-|---|---|---|---|---|
-| N037 | 3/2/3/4 = 12 | 3/3/3/4 = 13 | 4/4; 4/4 | Clock wing has two floors and a pitched tile roof; gable and window widths remain too large. |
-| N041 | 2/2/3/4 = 11 | 2/3/3/4 = 12 | 0/4; 0/4 | Clock gable fills too much of the frozen view. |
-| N042 | 2/2/3/3 = 10 | 2/3/3/3 = 11 | 0/4; 0/4 | Square bed and large tree exist; canopy species, trunk position and stair silhouette differ. |
-| N065 | 2/3/3/4 = 12 | 2/4/3/4 = 13 | 0/4; 0/4 | Both raised beds and tree rows are visible, but their direction/length on the image differs. |
-| N083 | 1/2/3/3 = 9 | 1/3/3/3 = 10 | 0/4; 0/4 | Rear wall, tree and corrugated shed exist; the shed presents its length down the view rather than across it. |
-| N124 | 2/2/4/3 = 11 | 2/3/4/3 = 12 | 0/4; 0/4 | Two courtyard storeys and white segmental trim are retained. |
-| N043 | 3/3/2/3 = 11 | 3/3/2/3 = 11 | 0/4; 0/4 | Corridor connects and has green fanlights/louvres and patterned tiles. |
-| N049 | 3/2/3/3 = 11 | 3/3/3/3 = 12 | 1/4; 1/4 | Four desk/bench places, green board and static ceiling fan are present. |
-| N050 | 3/2/3/3 = 11 | 3/3/3/3 = 12 | 0/4; 0/4 | Board and classroom furniture are visible from the prescribed view. |
-| N081 | 1/2/3/3 = 9 | 1/3/3/3 = 10 | 0/4; 0/4 | Exactly one red drum/stand is present, but it sits too far left and under an exposed landing. |
-| N086 | 2/2/3/3 = 10 | 2/3/3/3 = 11 | 0/4; 0/4 | Accessible red stair and connected veranda are present. |
-| N087 | 2/2/3/3 = 10 | 2/3/3/3 = 11 | 1/4; 1/4 | Red treads and open iron rectangular motifs are present. |
-| N135 | 3/3/3/3 = 12 | 3/3/3/3 = 12 | 0/4; 0/4 | Side gate arch and red roof are preserved and both leaves are opened. |
+Incomplete archive setup attempts are superseded by the prepared/complete evidence named above. The base archive retains the pinned production/test bytes and uses the same host dependencies. Existing environment/pre-existing failures are not reasons for the deliverable decision below.
 
-Three unoccluded original 5×5 patches per class are recorded with xy/RGB/Lab. D65 Lab, scalar linear exposure normalized using white trim, no per-class colour fit or AI colour oracle. Invalid initial white/model patch coordinates and the reason for correction are preserved in [palette-corrections.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/palette-corrections.json) and the previous result; original class samples are unchanged after build. Cross-photo illumination remains an uncertainty, especially N116's amber-bounced tile shade versus N043's model floor. This is not a perfectly frozen colour-audit claim.
-
-| Class | T1 median ΔE76 | T3 median ΔE76 | <=15 |
-|---|---:|---:|---|
-| ochre | 6.34 | 4.65 | PASS |
-| trim | 4.69 | 5.06 | PASS |
-| curb | 14.40 | 13.29 | PASS |
-| green | 6.52 | 4.41 | PASS |
-| roof | 5.52 | 4.32 | PASS |
-| ground | 15.93 | 13.52 | FAIL |
-| cream | 51.84 | 46.69 | FAIL |
-
-[palette-original.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/palette-original.json), [palette-final.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/palette-final.json). Drum/tread/wood/board owner-only HSL gates pass on emitted colours. Cream and T1 ground are not waived.
-
-## A5 real Metal and inventory
-
-Every native run records actual __hp.tier and __hp.gpu. Renderer: ANGLE Metal, Apple M5 Ultra; gpulock owns one Apple lease, ephemeral loopback ports, headless Chrome. No D3D11 or SwiftShader is used for this job's native claims. Timing is reported, not gated; PHOTOPERF owns certification.
-
-Same-boot BASE/final 60-frame inventory from native.json (calls and triangles constant in these bins):
-
-| Tier/bin | BASE/final calls | BASE/final triangles | BASE/final textures | Final CPU p50/p95 ms | >100 ms stalls |
-|---|---:|---:|---:|---:|---:|
-| T1 yard | 403/404 | 1028012/1028024 | 262/263 | 2.90/3.30 | 0 |
-| T1 street | 279/280 | 906518/906530 | 262/263 | 2.40/2.80 | 0 |
-| T3 yard | 356/356 | 1957638/1963075 | 275/276 | 2.70/3.10 | 0 |
-| T3 street | 252/252 | 1677453/1682890 | 275/276 | 2.30/2.70 | 0 |
-
-All-tier final inventory from inventory.json:
-
-| Tier | Yard/street calls | Yard/street median triangles | Scene texture bytes estimate |
-|---|---:|---:|---:|
-| 0 | 381 / 270 | 1003884 / 904230 | 198,011,613 |
-| 1 | 404 / 280 | 1028012 / 906518 | 198,011,613 |
-| 2 | 353 / 249 | 1939300 / 1666944 | 633,890,699 |
-| 3 | 356 / 252 | 1963063 / 1682878 | 633,890,699 |
-
-Texture figures are resident dimensions × RGBA8 plus generated mips, not driver VRAM. The separate all-tier pass has up to 46 global scene triangles of yard-frame variation; street counts and calls are stable. School/plant buffers and layout are deterministic; all-tier whole-scene triangle determinism is not certified because of that observed variation. Added atlas/albedo+emissive estimates are reflected in +6,990,506 T1 / +27,962,026 T3 scene texture bytes against the paired base. These totals are not a wall-clock performance certificate.
-
-Page exceptions and shader errors are zero. Console/HTTP errors are not zero: 27 distinct requested asset paths are absent in both roots, including final-only footstep/voice events. [boot404-base-files.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/boot404-base-files.json) records their exact existence checks. Both BASE and final also take the same blob-module-worker fallback; full-page persistent worker/cache success is therefore not certified. Node production-installer/structured-clone/JSON parity proves equal eight plants, colliders and 27 surfaces for the serialized plans, and the material properties survive the existing JSON loader. Source hashes match before/after each final native run. Native browser/server/lease resources close in finally.
+The Linux-only I1e fixture left timers running. Only session-owned descendants were signalled after fresh PID ancestry, start-time and cwd verification. E/selector-fixture-cleanup.json, E/selector-file-cleanup.json and replay controller records retain that proof. No foreign process was signalled.
 
 ## Test oracles updated
 
-Authority: owner MUST FIX “cap raise 142000/340000 + nx142 re-pin”, attached NQCAMPUSF-REJECT.md, and the 14/11 orchestrator rule allowing minimal old-behaviour assertion updates outside WRITE_SET. No test is deleted; unrelated cloth, activation, stadium budget and graph assertions remain.
+Authority: this job's item 1 explicitly names the three pin files and requires pins to match its own geometry changes. Items 3–4 mandate arcade returns and stair closure while preserving school/global caps. The user also permits minimal old-behaviour oracle updates. Only exact totals changed; no cap/invariant was loosened and no test was deleted.
 
-| File:line | Before → after | Decision |
-|---|---|---|
-| tests/nx142_lm_budget.test.mjs:89 | T3/T1 298513/129978 → 296818/128846 | Mandated geometry totals, measured across all modules |
-| tests/nx142_lm_budget.test.mjs:92 | caps 300000/130000 →340000/142000 | Explicit owner cap decision |
-| tests/nq/nqflagfix.test.mjs:56 | T1/T3 8950/15583 →7818/13888 | Mandated school replacement changes only the triangle total; six calls/cloth tail remain |
-| tests/ltstada_stadium.test.mjs:181 | exact aggregate caps 300000/130000 →340000/142000 | Same owner global cap decision, no stadium-feature assertion change |
-| tests/nhaken2_integration.test.mjs:36 | raw BASE registry equality → same equality with only the two mandated cap literals substituted | Same owner global cap decision; every other byte still compared |
-| tests/lm/m2l5_ben_nghieng.test.mjs:14 | registry SHA d6a3ca0e… →474a419c… | Exact source-hash oracle changes only because of the mandated cap line |
-| tools/qa/i1_offgraph.mjs:34 | registry SHA d6a3ca0e… →474a419c… | Exact test-oracle pin used by eight offGraph integrations; no graph logic changes |
+| File:line | Before | After | Reason |
+|---|---|---|---|
+| tests/nx142_lm_budget.test.mjs:100 | T3 291416 / T1 125988 | T3 292268 / T1 126008 | Actual upstream subtotal +852 / +20. |
+| tests/nx142_lm_budget.test.mjs:101 | T3 291416 / T1 125988 plus HOANBIEN_COUNTS | T3 292268 / T1 126008 plus the unchanged HOANBIEN_COUNTS | Same complete-inventory delta. |
+| tests/nq/nqflagfix.test.mjs:56 | T1 7828 / T3 13914 | T1 7848 / T3 14766 | Actual school geometry; calls remain six. |
+| tests/lm/nhaken2g_caps.test.mjs:25 | T3 301175 / T1 131851 | T3 302027 / T1 131871 | Complete measured geometry plus unchanged queued flames. |
 
-Full old SHA: `d6a3ca0ea65dc56afd5d1ac64c2b4cc3fe0c4f6f4bea14d7a49ffb725f63c05c`. New SHA: `474a419c31ca51dfb443a5e87471c81c761d04b249f464e7f2494b0716c1a2c8`. Registry runtime edit is only js/lm/registry.js:76. The offGraph pin is an explicit outside-WRITE_SET test-oracle edit, not an incidental census exception.
+The merged base literals were correct and passed the inherited focused run before edits; the older nhaken2g staleness described in the review is already resolved in this pinned base. No further test oracles outside these named files were edited.
 
 ## Incidental
 
-None. No census/count/registry fixture edits are hidden under the <=10-line incidental rule.
+None. The seven changed/new files are the two campus modules, the new nqcampus_fufu test, the three named pin tests and this report. No census or registry fixture was adjusted. Private captures and reference evidence remain under E and are not committed.
 
-## A6 and review
+## Acceptance decision
 
-[self_review.md](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/self_review.md) records C/A status, command exits, scope, mutations and limitations. Provides/REQUIRES all 12 pass in [provides.json](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/provides.json). git diff --check passes. `D180 node tools/ci_brand_grep.mjs` exits 0 with zero content hits in [brand.log](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/brand.log); encoded legacy literals are diagnostics. The staged diff below includes only the allowed paths and disclosed owner/oracle exceptions. Commit is restricted to that allowlist and the current branch, with a Vietnamese message; no push follows.
+A1, all six focused files and the new regression pass plain/preloaded; school/global caps, six calls, installed trees, support, protected street geometry and clean brand gates hold. The frozen-camera A4 re-score and current-view palette verification remain incomplete. This job did not push, deploy, release, restart a host service, access credentials or spawn agents.
 
-The raw worktree also reports 12441 absent audit/** paths outside this task, first observed when collecting the full diff. They are unstaged and are not restored, opened or included in the commit. [worktree-status-all.txt](/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS3/worktree-status-all.txt) and E/diff-stat-host-all.txt retain the complete metadata listing; the table below uses git diff --cached against the pinned base so the deliverable remains reviewable. Their cause is not established by this job.
-
-```text
- docs/NQCAMPUS3_REPORT.md           | 221 +++++++++++++++
- js/lm/registry.js                  |   2 +-
- js/lm/thptnq.js                    | 123 ++++++--
- js/lm/thptnq_campus.js             | 567 +++++++++++++++++++++++++++++++++++++
- js/lm/thptnq_campus_materials.js   |  96 +++++++
- tests/lm/m2l5_ben_nghieng.test.mjs |   2 +-
- tests/ltstada_stadium.test.mjs     |   2 +-
- tests/nhaken2_integration.test.mjs |   2 +-
- tests/nq/nqflagfix.test.mjs        |   2 +-
- tests/nqcampus_access.test.mjs     |  62 ++++
- tests/nqcampus_geometry.test.mjs   | 134 +++++++++
- tests/nx142_lm_budget.test.mjs     |   4 +-
- tools/qa/i1_offgraph.mjs           |   2 +-
- tools/qa/nqcampus/audit.mjs        |  67 +++++
- tools/qa/nqcampus/facts.mjs        |  51 ++++
- tools/qa/nqcampus/native.mjs       | 302 ++++++++++++++++++++
- tools/qa/nqcampus/palette.mjs      |  44 +++
- tools/qa/nqcampus/photos.mjs       |  49 ++++
- tools/qa/nqcampus/probe.mjs        | 212 ++++++++++++++
- tools/qa/nqcampus/score.mjs        |  29 ++
- tools/qa/nqcampus/sheets.mjs       |  33 +++
- 21 files changed, 1971 insertions(+), 35 deletions(-)
-```
-
-```text
-A  docs/NQCAMPUS3_REPORT.md
-M  js/lm/registry.js
-M  js/lm/thptnq.js
-A  js/lm/thptnq_campus.js
-A  js/lm/thptnq_campus_materials.js
-M  tests/lm/m2l5_ben_nghieng.test.mjs
-M  tests/ltstada_stadium.test.mjs
-M  tests/nhaken2_integration.test.mjs
-M  tests/nq/nqflagfix.test.mjs
-A  tests/nqcampus_access.test.mjs
-A  tests/nqcampus_geometry.test.mjs
-M  tests/nx142_lm_budget.test.mjs
-M  tools/qa/i1_offgraph.mjs
-A  tools/qa/nqcampus/audit.mjs
-A  tools/qa/nqcampus/facts.mjs
-A  tools/qa/nqcampus/native.mjs
-A  tools/qa/nqcampus/palette.mjs
-A  tools/qa/nqcampus/photos.mjs
-A  tools/qa/nqcampus/probe.mjs
-A  tools/qa/nqcampus/score.mjs
-A  tools/qa/nqcampus/sheets.mjs
-```
-
-## NQCAMPUS3 (2026-11-14)
-
-Replacing a three-storey inward mass requires removing its back faces, returns, roof half and large collision together; overlaying a smaller clock facade leaves the wrong silhouette. Keep the original street attributes independently auditable. Measure trees after their installer and include them in the whole-school cap. Standard emissiveMap plus facadeMats survives worker/cache hydration; onBeforeCompile closures do not. Freeze trustworthy survey/colour patches before modelling, and distinguish geometry/route proofs from actual photograph fidelity. This lesson is reported here because KNOWLEDGE.md is owned by NQOE and read only.
-
-STATUS: NO-GO: A4 scores/ties and cream/T1-ground palette fail; frozen survey, strict street material preservation and full-mode/scene certification remain unmet.; A3 selected run incomplete
+STATUS: NO-GO: exact frozen cameras were not supplied; A4 re-score and current frozen-view palette acceptance remain unverified.

@@ -10,12 +10,18 @@ const SELF = fileURLToPath(import.meta.url);
 const KEYS = ['ubnd','rap78','thcsnq','thcstp','bvviettiep'];
 // Producer measurements, not target-derived baselines. Native pre-freeze GPU
 // inventory in NX142's --gpu lane must independently confirm all removals.
-const NEW = {3:{ubnd:5355,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:108,thcstp:100,bvviettiep:2585}};
+const NEW = {3:{ubnd:5355,rap78:60,thcsnq:1072,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:768,thcstp:100,bvviettiep:2585}};
+// THCSNQ2 replaces the measured 108-triangle BASE builder and retires exactly
+// one installed flame tree. Other allocations/removal credits remain their own.
+const THCS_BASE = {3:108,1:108}, THCS_DELTA = {3:964,1:660};
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
 const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls:6},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};
 const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{svd_lachtray:[3473,3],baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
+// HOANBIEN published index counts, independently captured before this oracle
+// update. Includes every merged plant and both road-paint meshes; no removal.
+const HOANBIEN_COUNTS = {3:8635,1:4979};
 
 async function measure() {
   await import('./net/register.mjs');
@@ -34,7 +40,7 @@ async function measure() {
     {cwd:ROOT,env:process.env,encoding:'utf8',timeout:60000,maxBuffer:8<<20});
   assert.equal(hook.status,0,hook.stdout+'\n'+hook.stderr);
   const queued = JSON.parse(hook.stdout.split('\n').find(s=>s.startsWith('NX142_HOOK ')).slice('NX142_HOOK '.length)).plants;
-  assert.equal(queued.length,2,'exactly one flame tree per school in the opt-in hook');
+  assert.equal(queued.length,1,'THCS0 / Tran Phu1 in the actual opt-in hook');
   assert.ok(queued.every(([kind,,,options])=>kind==='phuong'&&options.variant===0&&options.exact===1));
   const flames = queued.length*(tier===3?1056:562);
   for (const name of names) {
@@ -42,6 +48,7 @@ async function measure() {
     const {k,pend} = makeCtx(name,TARGETS[name]||{key:name,title:name},{world,LAND_H:2,groundHeightNoDeck},null);
     const mod = (await import('../js/lm/'+name+'.js')).default;
     await mod.build(k);
+    if(name==='hoanbien')assert.equal(pend.plants.length,0,'Ho An Bien plants are charged in its emitted buffers');
     if(name==='ubnd') {
       const sign = [...pend.builders[0].bufs.values()].find(b=>b.mk==='sign');
       const bottom = Math.min(...sign.p.filter((_,i)=>i%3===1))-k.F.y0;
@@ -56,7 +63,8 @@ async function measure() {
     modules[name]={geometryTris,calls,tris};
     if(KEYS.includes(name)) {
       assert.equal(geometryTris,NEW[tier][name],name+' producer geometry');
-      assert.ok(geometryTris<=REMOVED[name].tris,name+' only its own removed triangles');
+      if(name==='thcsnq')assert.ok(geometryTris-REMOVED[name].tris<=(tier===3?1860:580),'THCSNQ2 explicit own-replacement allowance');
+      else assert.ok(geometryTris<=REMOVED[name].tris,name+' only its own removed triangles');
       assert.ok(calls<=REMOVED[name].meshes,name+' pre-freeze mesh calls');
       bounds[name]=box;
     }
@@ -76,6 +84,17 @@ async function measure() {
   assert.deepEqual(Object.keys(r.LM_BUDGETS).sort(),names.slice().sort(),'budget keys equal all 19 inventory registrations');
   for(const [name,b]of Object.entries(OLD_BUDGETS))assert.deepEqual(r.LM_BUDGETS[name],b,'existing hard rows including the NHAKEN2 allocation unchanged');
   for(const [name,m]of Object.entries(modules))if(!OLD_BUDGETS[name]) {
+    if(name==='thcsnq'){
+      assert.deepEqual(r.LM_BUDGETS.thcsnq,{3:2048,1:768,calls:6},'THCSNQ2 sole registry row carve');
+      assert.equal(m.geometryTris-THCS_BASE[tier],THCS_DELTA[tier],'independent measured THCS replacement delta');
+      assert.ok(m.calls<=6);continue;
+    }
+    if(name==='hoanbien'){
+      assert.deepEqual(r.LM_BUDGETS.hoanbien,{3:14000,1:5000,calls:6},'fixed Ho An Bien allocation within settled global caps');
+      assert.equal(m.tris,HOANBIEN_COUNTS[tier],'independent Ho An Bien published index count');
+      assert.equal(m.geometryTris,HOANBIEN_COUNTS[tier]);assert.equal(m.calls,6);
+      assert.ok(m.tris<=(tier===3?14000:5000));continue;
+    }
     const t3=NEW[3][name]??OLD_COUNTS[3][name][0],t1=NEW[1][name]??OLD_COUNTS[1][name][0];
     const calls=KEYS.includes(name)?({ubnd:6,rap78:3,thcsnq:4,thcstp:4,bvviettiep:6}[name]):Math.max(OLD_COUNTS[3][name][1],OLD_COUNTS[1][name][1]);
     if(name==='bvviettiep'){const row=r.LM_BUDGETS[name];assert.ok(t3<=row[3]&&t1<=row[1]&&calls<=row.calls,name+' within NYAf row');continue;}
@@ -86,12 +105,15 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
+  const NHAKEN2H_DELTA={3:632,1:920};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  assert.equal(total,tier===3?294866:127710);
+  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier],tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20,'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852:125988+NHAKEN2H_DELTA[1]+20)+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier],'Ho An Bien allocation plus measured THCS replacement');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;
   const active=r.lmActiveList().map(([k])=>k);
+  assert.equal(active.filter(k=>k==='hoanbien').length,1,'default adds Ho An Bien exactly once');
   assert.ok(KEYS.every(k=>!active.includes(k)),'default has zero new geometry or removal credit');
   assert.ok(flames<=(tier===3?2112:1124),'aggregate flame ledger retains the SPECCHK ceiling');
   assert.ok(delta<=0,`T${tier} all-opt-in world delta ${delta} tris including actual queued flame trees`);

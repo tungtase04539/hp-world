@@ -9,6 +9,7 @@
 // ===== REGISTRY — MỘT DÒNG MỖI ĐỊA DANH: tệp builder trong js/lm/ hoặc null (chưa dựng ⇒ giữ cách cũ). Mỗi agent chỉ sửa dòng
 // của mình (không xung đột gộp). =====
 export const LM_MODULES = {
+  hoanbien: 'hoanbien.js',
   baotang: 'baotang.js',    // Bảo tàng Hải Phòng (66 Điện Biên Phủ) — key cũ 'museum'
   dennghe: 'dennghe.js',    // Đền Nghè (thờ Nữ tướng Lê Chân)
   dentamky: 'dentamky.js',   // Đền Tam Kỳ
@@ -51,6 +52,7 @@ export const LM_REPLACES = {
 // A11: trần cứng cho hình học module (kể cả band near). Calls = số mesh thật
 // trước freezeStatic, không trừ material flat. Băng rôn A10 tính riêng.
 export const LM_BUDGETS = Object.freeze({
+  hoanbien: { 3: 14000, 1: 5000, calls: 6 },
   nhaken: { 3: 6000, 1: 2200, calls: 6 },
   svd_lachtray: { 3: 15535, 1: 3647, calls: 5 },
   nhnn: { 3: 45000, 1: 16000, calls: 5 },
@@ -69,7 +71,7 @@ export const LM_BUDGETS = Object.freeze({
   chuahang: { 3: 34775, 1: 12347, calls: 7 },
   ubnd: { 3: 5623, 1: 4160, calls: 7 },
   rap78: { 3: 63, 1: 63, calls: 4 },
-  thcsnq: { 3: 114, 1: 114, calls: 5 },
+  thcsnq: { 3: 2048, 1: 768, calls: 6 },
   thcstp: { 3: 105, 1: 105, calls: 5 },
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
 });

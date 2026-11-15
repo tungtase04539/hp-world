@@ -92,7 +92,23 @@ test('G6e nearest source spot, exact kind/water mapping and deterministic id tie
   assert.ok(FISHING_SPOTS.every(s=>Math.hypot(s.x-c.position.x,s.z-c.position.z)>=distance));
   assert.equal(fisherPlugin.makeTask(9,'tho',c).spot.id,b.id); // Smaller id appears later in the source list.
   assert.deepEqual(fisherPlugin.makeTask(9,'tho',c),fisherPlugin.makeTask(9,'tho',structuredClone(c)));
-  assert.equal(fisherPlugin.makeTask(9,'tho',context()).boat.id,'river_boat_ghe');
+  assert.equal(fisherPlugin.makeTask(9,'tho',context()).boat.id,'wooden_river_boat');
+});
+
+test('RGCLEAN3b all ranks replay with the projected boat and unchanged dimensions and bow eye', () => {
+  for (const rank of ['hoc_viec', 'tho', 'tho_ca', 'chu']) for (const seed of [0, 0xffffffff, 'rgclean3b']) {
+    const ctx = context(['tho_ca', 'chu'].includes(rank) ? 23 : 10);
+    const task = fisherPlugin.makeTask(seed, rank, ctx);
+    assert.equal(task.kind, 'service_task');
+    assert.deepEqual(task, fisherPlugin.makeTask(seed, rank, structuredClone(ctx)));
+    assert.deepEqual(task, JSON.parse(JSON.stringify(task)));
+    assert.deepEqual(task.boat, rank === 'hoc_viec' ? null : { id: 'wooden_river_boat', LOA: 5.8, beam: 1.4, depth: .55, bowEyePort: 'D7/G5f' });
+    assert.ok(task.props.some(p => p.id === 'wooden_river_boat'));
+    assert.ok(!task.props.some(p => p.id === 'river_boat_ghe'));
+    const events = logs(task), score = validScore(task, events);
+    assert.equal(score.valid, true);
+    assert.deepEqual(score, validScore(JSON.parse(JSON.stringify(task)), structuredClone(events)));
+  }
 });
 
 test('G6e night gates use G0 nightShift, unique slots and solo NPC fill', () => {

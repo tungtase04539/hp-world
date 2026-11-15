@@ -106,7 +106,8 @@ function buildTreeBatch({THREE:T,scene,groups,recs,material,depthMaterial,profil
     }
     mesh.count=count;mesh.visible=valid.length>0;
   }
-  const shadowLimit=({T3:24,T2:12,T2M:8})[profile]||0;
+  const shadowLimit=({T3:48,T2:12,T2M:8})[profile]||0;
+  const shadowRosters=new WeakMap(),shadowRanks=new Float64Array(recs.length);
   mesh.userData.gfxPackedDepth=({proxy,camera,viewCamera})=>{
     // The proxy owns visibility and draw commands. It must never change the
     // source batch's instance metadata or its main-camera canopy coverage.
@@ -114,9 +115,23 @@ function buildTreeBatch({THREE:T,scene,groups,recs,material,depthMaterial,profil
     if(proxy._instanceInfo===source)proxy._instanceInfo=source.map(v=>({...v,visible:false}));
     projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);frustum.setFromProjectionMatrix(projection);
     const candidates=valid.filter(i=>frustum.intersectsSphere(bounds[i]));
-    candidates.sort((a,b)=>bounds[a].center.distanceToSquared(viewCamera.position)-bounds[b].center.distanceToSquared(viewCamera.position)||a-b);
+    let rosters,retained;
+    if(profile==='T3'){
+      // Each cascade/proxy retains near ties until a newcomer is 12 m closer.
+      // Keep that history separate from both other cascades and canopy culling.
+      rosters=shadowRosters.get(camera);
+      if(!rosters){rosters=new WeakMap();shadowRosters.set(camera,rosters);}
+      retained=rosters.get(proxy);
+    }
+    for(const i of candidates){
+      const distance=bounds[i].center.distanceToSquared(viewCamera.position);
+      shadowRanks[i]=profile==='T3'?Math.sqrt(distance)-(retained?.has(i)?12:0):distance;
+    }
+    candidates.sort((a,b)=>shadowRanks[a]-shadowRanks[b]||a-b);
+    const selected=candidates.slice(0,shadowLimit).sort((a,b)=>a-b);
+    if(rosters)rosters.set(proxy,new Set(selected));
     for(const info of proxy._instanceInfo)info.visible=false;
-    for(const i of candidates.slice(0,shadowLimit))proxy._instanceInfo[ids[i]].visible=true;
+    for(const i of selected)proxy._instanceInfo[ids[i]].visible=true;
     proxy._visibilityChanged=true;proxy.count=Math.min(shadowLimit,candidates.length);
   };
   scene.add(mesh);

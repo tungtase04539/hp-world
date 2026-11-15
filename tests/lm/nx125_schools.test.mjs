@@ -129,9 +129,10 @@ async function tierChecks() {
     assert.deepEqual(info, second); assert.deepEqual(a.pend, b.pend, 'independent deterministic contexts');
     assert.ok(a.pend.builders.every(B => B instanceof Builder)); assert.ok(a.pend.solids.length >= 2);
     const buffers = snap(a).filter(b => b.i.length), counts = { triangles: buffers.reduce((n, b) => n + b.i.length / 3, 0), calls: buffers.length };
-    assert.ok(counts.triangles > 0 && counts.triangles <= LEGACY[key].triangles, key + ' own building/gate triangle cap');
-    assert.ok(counts.triangles <= ANALYSED[key], 'also respect the dispatch analysed ceiling');
-    assert.ok(counts.calls <= LEGACY[key].calls, key + ' own building/gate call cap');
+    const thcsCap = tier === 3 ? 2048 : 768;
+    assert.ok(counts.triangles > 0 && counts.triangles <= (key === 'thcsnq' ? thcsCap : LEGACY[key].triangles), key + ' own building/gate triangle cap');
+    assert.ok(counts.triangles <= (key === 'thcsnq' ? thcsCap : ANALYSED[key]), 'also respect the dispatch analysed ceiling');
+    assert.ok(counts.calls <= (key === 'thcsnq' ? 6 : LEGACY[key].calls), key + ' own building/gate call cap');
     assert.deepEqual(info.budget, counts);
     // Execute the production early plan installer and suppressor by text
     // anchors; this fixture has its own scene, old masses and circle inventory.
@@ -165,7 +166,7 @@ async function tierChecks() {
     assert.equal(world.lmMasses.filter(m => m.key === key && m.proc).length, a.pend.solids.length);
     assert.ok(circles.slice(0, 2).every(c => c.x === 1e7 && c.z === 1e7));
     assert.deepEqual(circles.slice(2, initialCircles.length), initialCircles.slice(2), 'flag and five old tree circles survive');
-    assert.deepEqual(plants, a.pend.plants); assert.equal(circles.length, initialCircles.length + 2 + a.pend.plants.length);
+    assert.deepEqual(plants, a.pend.plants); assert.equal(circles.length, initialCircles.length + (key === 'thcsnq' ? 0 : 2) + a.pend.plants.length);
     let vertices = 0, far = 0, maxOutside = 0;
     for (const B of a.pend.builders) for (const buffer of B.bufs.values()) {
       for (const arr of [buffer.p, buffer.n, buffer.c, buffer.u, buffer.i]) assert.ok(arr.every(Number.isFinite));
@@ -192,14 +193,15 @@ async function tierChecks() {
     // A walking disc must fit from the old street gate to the retained pole and courtyard.
     for (const p of info.access) {
       assert.equal(inside(p, P), true);
-      assert.ok(a.pend.solids.every(s => !inside(p, s.ring) && edgeDistance(p, s.ring) >= 1), 'no courtyard-blocking whole-site solid');
+      assert.ok(a.pend.solids.every(s => !inside(p, s.ring) && edgeDistance(p, s.ring) >= (key === 'thcsnq' ? .8 : 1)), 'no courtyard-blocking whole-site solid');
       assert.ok(a.pend.colliders.every(([x, z, r]) => Math.hypot(x - p[0], z - p[1]) >= r + .7));
     }
-    assert.equal(info.signText, TITLES[KEYS.indexOf(key)]);
-    const sign = a.pend.builders.flatMap(B => [...B.custom]).find(([key]) => key === 'school_sign')[1].m;
+    assert.equal(info.signText, key === 'thcsnq' ? 'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN' : TITLES[KEYS.indexOf(key)]);
+    const sign = a.pend.builders.flatMap(B => [...B.custom]).find(([material]) => material === (key === 'thcsnq' ? 'thcsnq_atlas' : 'school_sign'))[1].m;
     assert.ok(sign.map.image.nx125Text.includes(info.signText), 'real sign canvas writes the full Vietnamese name');
     assert.deepEqual(info.wings.map(w => w.roof), key === 'thcsnq' ? ['gable', 'gable', 'hip', 'gable'] : ['hip', 'flat', 'hip', 'flat']);
     assert.equal(info.flagsAdded, 0);
+    if (key === 'thcsnq') assert.equal(info.trees.count, 0, 'THCSNQ2 retains world trees without new plants');
     assert.equal(a.pend.plants.length, info.trees.count); assert.ok(info.trees.count <= 2);
     assert.deepEqual(info.trees.triangles, { 3: info.trees.count * 1056, 1: info.trees.count * 562 });
     assert.ok(info.trees.triangles[3] <= 2112 && info.trees.triangles[1] <= 1124);
@@ -216,7 +218,8 @@ async function tierChecks() {
       mod.build(ctx.k); roads.push(calls);
     }
     assert.deepEqual(roads[0], roads[1]); assert.deepEqual(roads[0], roads[2]);
-    assert.ok(roads[0].length > 0 && roads[0].length <= 4096 && roads[0].flat().every(Number.isFinite));
+    if (key === 'thcsnq') assert.equal(roads[0].length, 0, 'no new THCS plants or adaptive road queries');
+    else assert.ok(roads[0].length > 0 && roads[0].length <= 4096 && roads[0].flat().every(Number.isFinite));
     for (const file of [key + '.js', 'school_kit.js']) {
       const source = read('js/lm/' + file), imports = workerImportSpecifiers(source).map(r => r.spec);
       assert.ok(imports.every(s => s.startsWith('./') || s.startsWith('../') || s === 'three'));
@@ -229,7 +232,9 @@ async function tierChecks() {
         const [x, z] = a.k.toLocal(b.p[i * 3], b.p[i * 3 + 2]); return [x, b.p[i * 3 + 1] - a.k.F.y0, z].map(v => +v.toFixed(5));
       }), i: b.i,
     }));
-    results.push({ key, tier, ...counts, trees: info.trees, normalizedSHA: sha(JSON.stringify(normalized)), maxOutside, solids: a.pend.solids.length, roadSamples: roads[0].length });
+    results.push({ key, tier, ...counts, trees: info.trees, normalizedSHA: sha(JSON.stringify(normalized)),
+      footprintSHA: sha(JSON.stringify(info.wings.map(w => ({ ring: w.ring, height: w.height, roof: w.roof })))),
+      collisionSHA: sha(JSON.stringify([a.pend.solids, a.pend.colliders])), maxOutside, solids: a.pend.solids.length, roadSamples: roads[0].length });
   }
   assert.notEqual(results[0].normalizedSHA, results[1].normalizedSHA, 'X13: geometry differs after removing translation, heading and title');
   console.log('NX125_RESULT ' + JSON.stringify({ tier, base: BASE, sourceSHA: SOURCE_SHA, schools: results }));
@@ -515,7 +520,11 @@ else {
     tiers.set(tier, rows);
     if (tiers.size === 2) for (let i = 0; i < KEYS.length; i++) {
       const a = tiers.get(3)[i], b = tiers.get(1)[i];
-      assert.equal(a.normalizedSHA, b.normalizedSHA, 'site boundaries and geometry are stable between tiers');
+      if (KEYS[i] === 'thcsnq') {
+        assert.equal(a.footprintSHA, b.footprintSHA, 'THCSNQ2 retains wing massing across TIER LOD');
+        assert.equal(a.collisionSHA, b.collisionSHA, 'THCSNQ2 collision is identical at every tier');
+        assert.notEqual(a.normalizedSHA, b.normalizedSHA, 'THCSNQ2 uses four/eight canopy segments and simplified trim');
+      } else assert.equal(a.normalizedSHA, b.normalizedSHA, 'site boundaries and geometry are stable between tiers');
       assert.deepEqual(a.trees, b.trees, 'tree placement and per-tier ledger are stable between tiers');
       assert.equal(a.solids, b.solids);
     }

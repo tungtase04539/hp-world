@@ -1,7 +1,10 @@
 import {tourPhotos} from './tour-photos.js';
 import {on} from '../gamehooks.js';
-import {loadContentTable,contentText,userText,uiFormat,drawUiText} from '../shared/ui_text.js';
+import {contentTable,loadContentTable,contentText,userText,uiFormat,drawUiText} from '../shared/ui_text.js';
 import {checkBoardText} from '../shared/board_text.js';
+import NAMETAGS from '../../content/v2/ui/nametags.json' with {type:'json'};
+
+const stampCopy=contentTable(NAMETAGS,'content/v2/ui/nametags.json');
 
 // Copy the actual rendered frame before WebGL discards its drawing buffer.
 function scenePhoto(){return new Promise(resolve=>{let off;const timer=setTimeout(()=>{off?.();resolve(null);},3000);off=on('rendered',()=>{off();clearTimeout(timer);try{const source=document.getElementById('scene'),c=document.createElement('canvas');c.width=source.width;c.height=source.height;c.getContext('2d').drawImage(source,0,0);c.toBlob(blob=>resolve(blob?{blob,tags:['tour']}:null),'image/png');}catch{resolve(null);}});});}
@@ -68,7 +71,7 @@ export function installPostcard(getName = () => '', getGame = () => null) {
           g.fillStyle='#092a2e'; g.font='600 38px "Be Vietnam Pro",sans-serif'; drawUiText(g,uiFormat(contentText(catalog,'title',L),{name}),48,740,1104);
           const i=total>=7?0:total>=4?1:2;
           g.font='28px "Be Vietnam Pro",sans-serif'; drawUiText(g,uiFormat(contentText(catalog,['captions',i],L),{n}),48,800,1000);
-          g.strokeStyle='#b83138'; g.lineWidth=3; g.setLineDash([8,6]); g.strokeRect(1054,764,80,80); g.setLineDash([]); g.font='bold 28px sans-serif'; g.fillText(String(total),1070,814,52);
+          g.strokeStyle='#b83138'; g.lineWidth=3; g.setLineDash([8,6]); g.strokeRect(1054,764,80,80); g.setLineDash([]); g.font='bold 28px sans-serif'; drawUiText(g,uiFormat(contentText(stampCopy,'disc',L),{d:total}),1070,814,52);
           const next = await new Promise(resolve => canvas.toBlob(resolve,'image/png'));
           if (rev !== revision || !dialog.open) return;
           if (!next) throw Error('blob'); blob = next; save.disabled=false;
