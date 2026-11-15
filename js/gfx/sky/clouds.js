@@ -5,6 +5,7 @@ import { transitionAt, weatherLight } from './tod.js';
 const clamp=x=>Math.max(0,Math.min(1,x));
 const mix=(a,b,t)=>a+(b-a)*t;
 const smooth=x=>{const t=clamp(x);return t*t*(3-2*t);};
+const unsmooth=x=>x<=0?0:x>=1?1:.5-Math.sin(Math.asin(1-2*x)/3);
 const wrap=(x,n)=>((x%n)+n)%n;
 /** View footprint for a horizontal cloud layer; sin(el) is the unit ray's Y. */
 export function cloudViewAt(sinEl,resolution,footprintTexels=1){
@@ -47,11 +48,17 @@ export function xd6TextureBudget(budget){
 function lattice(x,y,n,seed){let v=(Math.imul(wrap(x,n),0x1f123bb5)^Math.imul(wrap(y,n),0x5f356495)^seed)>>>0;v=Math.imul(v^(v>>>16),0x7feb352d);v=Math.imul(v^(v>>>15),0x846ca68b);return((v^(v>>>16))>>>0)/4294967295;}
 function noise(x,y,period,seed){const a=Math.floor(x),b=Math.floor(y),u=smooth(x-a),v=smooth(y-b);return mix(mix(lattice(a,b,period,seed),lattice(a+1,b,period,seed),u),mix(lattice(a,b+1,period,seed),lattice(a+1,b+1,period,seed),u),v);}
 function fbm(u,v,seed,grid){
-  // Include the low 64-cell octave, then reject every octave above Nyquist.
-  // No histogram stretch: it amplified aliased cells into camouflage edges.
-  let sum=0,total=0,weight=.25,period=64;
-  for(let i=0;i<6&&period<=grid/2;i++,period*=2){sum+=weight*noise(u*period,v*period,period,seed+i*1013);total+=weight;weight=i===0?1:weight*.5;}
-  return total?clamp(.45+(sum/total-.5)*1.15):.45;
+  // The envelope owns the mass; each detail octave has half its amplitude.
+  // Boosting the last, two-texel octave above the envelope left only isolated
+  // lattice peaks above clear-sky coverage (pink pinpoints at low sun).
+  // Keep the same periodic seeded field and a common band limit on all tiers.
+  // A low-frequency periodic warp removes the axis-aligned lattice silhouette
+  // without new randomness, a blur, or frame-dependent noise. Detail lives on
+  // this coherent envelope rather than defining hundreds of separate specks.
+  const x=u+.12*(noise(u*4,v*4,4,seed+701)-.5),y=v+.12*(noise(u*4,v*4,4,seed+907)-.5);
+  let sum=0,total=0,weight=1,period=8;
+  for(let i=0;i<6&&period<=grid/2;i++,period*=2){sum+=weight*noise(x*period,y*period,period,seed+i*1013);total+=weight;weight*=.5;}
+  return total?clamp(.5+(sum/total-.5)*1.15):.5;
 }
 function samplePlane(data,w,h,u,v,channel=0,channels=1){
   const x=wrap(u,1)*w-.5,y=wrap(v,1)*h-.5,x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
@@ -72,14 +79,21 @@ function resizePlane(data,w,h,size){if(w===size&&h===size)return new Uint8Array(
 export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
   const id=typeof profile==='string'?profile:profile.id,settings=SKY_DATA.profiles[id];if(!settings)throw new RangeError('Unknown cloud profile: '+id);
   const resolution=settings.resolution,states=SKY_DATA.states;let disposed=false,noted=false,fallback=true,loadError=null,cpuReady=true,sourceResolution=resolution;
-  let rawLayers=[],rawMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,motionForQA=false,styleMatches=[];
+  let rawLayers=[],rawMips=[],skyMips=[],pairMips=[],pairKey='',clock=0,lastState=null,forced=null,windowClock=null,motionForQA=false,styleMatches=[];
+  const baked=new Set(states.map((_,i)=>i));
   const offsetM=[0,0],grid=Math.min(256,resolution);
   for(let layer=0;layer<states.length;layer++){const small=new Uint8Array(grid*grid);for(let y=0;y<grid;y++)for(let x=0;x<grid;x++)small[y*grid+x]=Math.round(255*fbm((x+.5)/grid,(y+.5)/grid,(seed^Math.imul(layer+1,0x9e3779b1))>>>0,grid));rawLayers.push(resizePlane(small,grid,grid,resolution));}
   rawMips=rawLayers.map(data=>mipChain(data,resolution,resolution));
-  const arrayData=new Uint8Array(resolution*resolution*states.length);rawLayers.forEach((layer,i)=>arrayData.set(layer,i*resolution*resolution));
+  const arrayData=new Uint8Array(resolution*resolution*states.length);
+  function skyLayer(layer,i){const c=SKY_DATA.weather[states[i]].cloud;return baked.has(i)?Uint8Array.from(layer,x=>Math.round(255*coverageMask(x/255,c.coverage,c.soft))):layer;}
+  function prepareSky(layers){const planes=layers.map(skyLayer);skyMips=planes.map(data=>mipChain(data,resolution,resolution));planes.forEach((layer,i)=>arrayData.set(layer,i*resolution*resolution));}
+  // Coverage is nonlinear. Filter the resolved fallback coverage, rather than
+  // thresholding mip-averaged raw noise (which creates isolated lattice peaks
+  // and loses the mass between them). Authored masks retain their own contract.
+  prepareSky(rawLayers);
   const fallbackTexture=new DataArrayTexture(arrayData,resolution,resolution,states.length);fallbackTexture.format=RedFormat;fallbackTexture.type=UnsignedByteType;fallbackTexture.wrapS=fallbackTexture.wrapT=RepeatWrapping;fallbackTexture.minFilter=LinearMipmapLinearFilter;fallbackTexture.magFilter=LinearFilter;fallbackTexture.colorSpace=NoColorSpace;fallbackTexture.generateMipmaps=true;fallbackTexture.unpackAlignment=1;fallbackTexture.needsUpdate=true;
   const pairTexture=new DataTexture(null,resolution,resolution,RGBAFormat,UnsignedByteType);pairTexture.wrapS=pairTexture.wrapT=RepeatWrapping;pairTexture.minFilter=LinearMipmapLinearFilter;pairTexture.magFilter=LinearFilter;pairTexture.colorSpace=NoColorSpace;pairTexture.generateMipmaps=false;pairTexture.flipY=false;pairTexture.unpackAlignment=1;
-  const uniforms={gfx4a_cloudArray:{value:fallbackTexture},gfx4a_decodeArray:{value:fallbackTexture},gfx4a_cloudPair:{value:pairTexture},gfx4a_cloudIndices:{value:new Vector2()},gfx4a_cloudCoverage:{value:new Vector4()},gfx4a_cloudMix:{value:1},gfx4a_cloudProjection:{value:new Vector4()},gfx4a_cloudShape:{value:new Vector4()},gfx4a_cloudEnabled:{value:1}};
+  const uniforms={gfx4a_cloudArray:{value:fallbackTexture},gfx4a_decodeArray:{value:fallbackTexture},gfx4a_cloudPair:{value:pairTexture},gfx4a_cloudIndices:{value:new Vector2()},gfx4a_cloudBaked:{value:new Vector2()},gfx4a_cloudCoverage:{value:new Vector4()},gfx4a_cloudMix:{value:1},gfx4a_cloudProjection:{value:new Vector4()},gfx4a_cloudShape:{value:new Vector4()},gfx4a_cloudEnabled:{value:1}};
   let current={a:'clear',b:'clear',t:1,cloud:SKY_DATA.weather.clear.cloud,weather:{state:'clear'},light:weatherLight({state:'clear'})};
   // Browser policy is read only at construction, never on module import.
   const automation=typeof navigator!=='undefined'&&navigator.webdriver===true;
@@ -97,10 +111,22 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
     const key=states.indexOf(a)+':'+states.indexOf(b);if(pairKey===key)return;publishPair(derivePair(rawLayers,a,b));
   }
   function update(frame={}){
-    open();clock+=Math.max(0,frame.dt??0)*1000;const sample=frame.weather??{},state=states.includes(sample.state)?sample.state:'clear',hasWindow=Number.isFinite(sample.transitionStart)&&sample.transitionEnd>sample.transitionStart;
+    open();const elapsed=Math.max(0,frame.dt??frame.realDt??0)*1000;clock+=frame.timefreeze?0:elapsed;const sample=frame.weather??{},state=states.includes(sample.state)?sample.state:'clear',hasWindow=Number.isFinite(sample.transitionStart)&&sample.transitionEnd>sample.transitionStart;
     let a=state,b=state,t=1;
-    if(hasWindow){a=states.includes(sample.from)?sample.from:state;b=state;t=transitionAt(sample);forced=null;}
+    if(hasWindow){
+      a=states.includes(sample.from)?sample.from:state;b=state;
+      const key=[a,b,sample.transitionStart,sample.transitionEnd].join(':'),nativeT=transitionAt(sample);
+      if(windowClock?.key!==key)windowClock={key,t:nativeT,phase:unsmooth(nativeT),paused:!!frame.timefreeze};
+      else if(frame.timefreeze)windowClock.paused=true;
+      else if(windowClock.paused){
+        // Once paused, advance only active frame time. Native ENV5 timestamps
+        // may already be past the window on resume; they are not catch-up time.
+        windowClock.phase=clamp(windowClock.phase+elapsed/(sample.transitionEnd-sample.transitionStart));windowClock.t=smooth(windowClock.phase);
+      }else{windowClock.t=nativeT;windowClock.phase=unsmooth(nativeT);}
+      t=windowClock.t;forced=null;
+    }
     else{
+      windowClock=null;
       if(lastState!==null&&state!==lastState)forced={from:lastState,state,start:clock,end:clock+60000}; // ENV5 normal transition: 60 real seconds.
       if(forced?.state===state){a=forced.from;b=state;t=transitionAt({state,from:a,transitionStart:forced.start,transitionEnd:forced.end,now:clock});if(t===1)forced=null;}
     }
@@ -109,6 +135,7 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
     const normalized={...sample,state:b,from:a,transitionT:t},va=windAt({...sample,state:a}),vb=windAt({...sample,state:b}),vx=mix(va.x,vb.x,t),vz=mix(va.z,vb.z,t);
     const gameDt=settings.static||frame.timefreeze||automation&&!motionForQA?0:Math.max(0,frame.gameDt??0);offsetM[0]+=vx*gameDt;offsetM[1]+=vz*gameDt;
     uniforms.gfx4a_cloudIndices.value.set(states.indexOf(a),states.indexOf(b));uniforms.gfx4a_cloudCoverage.value.set(ca.coverage,ca.soft,cb.coverage,cb.soft);uniforms.gfx4a_cloudMix.value=t;
+    uniforms.gfx4a_cloudBaked.value.set(+baked.has(states.indexOf(a)),+baked.has(states.indexOf(b)));
     // Offset in the sample formula is positive: pattern velocity is -offset'.
     uniforms.gfx4a_cloudProjection.value.set(c.altitudeM,c.tileM,-offsetM[0],-offsetM[1]);uniforms.gfx4a_cloudShape.value.set(c.baseDark,c.silver,c.highVeil,0);
     current={a,b,t,cloud:c,weather:normalized,light:weatherLight(normalized),wind:{x:vx,z:vz,speedMs:Math.hypot(vx,vz),fromDeg:vb.fromDeg}};rebuildPair(a,b);return current;
@@ -135,27 +162,31 @@ export function createClouds({profile='T0',textures,texManifest,seed=1}={}){
         const {data,...style}=matchFallbackStyle(nextLayers[i],nextLayers[reference],resolution);nextLayers[i]=data;nextStyleMatches.push({state:states[i],reference:states[reference],footprint:'periodic bilinear',...style});
       }
     }
-    const nextMips=nextLayers.map(data=>mipChain(data,resolution,resolution)),nextPair=derivePair(nextLayers,current.a,current.b),nextArrayData=fallback?new Uint8Array(arrayData.length):null;
-    if(nextArrayData)nextLayers.forEach((layer,i)=>nextArrayData.set(layer,i*resolution*resolution));
+    const nextMips=nextLayers.map(data=>mipChain(data,resolution,resolution)),nextPair=derivePair(nextLayers,current.a,current.b);
+    // Published/decoded masks use the public raw-mask style contract. Baking
+    // is confined to the wholly procedural source; mixed authored arrays keep
+    // their original remap and immutable authored byte values.
+    baked.clear();
     rawLayers=nextLayers;rawMips=nextMips;styleMatches=nextStyleMatches;
     if(fallback){
       // Merge the decoded published subset with the seeded gaps once, before
       // warm-up. Both sky and shadow then use the same nine source layers.
-      arrayData.set(nextArrayData);fallbackTexture.needsUpdate=true;uniforms.gfx4a_cloudArray.value=fallbackTexture;
+      prepareSky(nextLayers);fallbackTexture.needsUpdate=true;uniforms.gfx4a_cloudArray.value=fallbackTexture;
     }
+    uniforms.gfx4a_cloudBaked.value.set(+baked.has(states.indexOf(current.a)),+baked.has(states.indexOf(current.b)));
     cpuReady=true;publishPair(nextPair);
   }
   update();lastState=null; // First caller sample is a snapshot, not a forced change from clear.
   const manifestRows=texManifest?.rows??(Array.isArray(texManifest)?texManifest:[]),rows=states.map(state=>manifestRows.find(row=>row.uid==='XD6/cloud_'+state));
   const authoredIndices=textures?states.map((_,i)=>i).filter(i=>rows[i]?.maps?.mask?.full&&rows[i].maps.mask.lite):[],missing=states.filter((_,i)=>!authoredIndices.includes(i));
   if(missing.length)note('unavailable states: '+missing.join(', '));
-  const ready=authoredIndices.length?Promise.resolve().then(()=>textures.loadArray(authoredIndices.map(i=>rows[i]),'mask')).then(texture=>{if(disposed)return;uniforms.gfx4a_decodeArray.value=texture;if(!missing.length)uniforms.gfx4a_cloudArray.value=texture;sourceResolution=texture.image.width;fallback=missing.length?{states:[...missing]}:false;cpuReady=false;}).catch(error=>{if(disposed)return;loadError=error.message;fallback=true;note(loadError);}):Promise.resolve();
+  const ready=authoredIndices.length?Promise.resolve().then(()=>textures.loadArray(authoredIndices.map(i=>rows[i]),'mask')).then(texture=>{if(disposed)return;uniforms.gfx4a_decodeArray.value=texture;if(!missing.length){uniforms.gfx4a_cloudArray.value=texture;baked.clear();uniforms.gfx4a_cloudBaked.value.set(0,0);}sourceResolution=texture.image.width;fallback=missing.length?{states:[...missing]}:false;cpuReady=false;}).catch(error=>{if(disposed)return;loadError=error.message;fallback=true;note(loadError);}):Promise.resolve();
   return {uniforms,ready,update,settings,states,state:()=>current,
-    raw(u,v,layer=0,lod=0){open();if(!cpuReady)throw Error('Cloud CPU mirror awaits decoded layers');return sampleMips(rawMips[layer],u,v,lod);},
+    raw(u,v,layer=0,lod=0,skyCoverage=false){open();if(!cpuReady)throw Error('Cloud CPU mirror awaits decoded layers');return sampleMips(skyCoverage&&baked.has(layer)?skyMips[layer]:rawMips[layer],u,v,lod);},
     sample:(u,v,lod=0)=>samplePair(u,v,lod).mask,samplePair,setDecodedLayers,
     setMotionForQA(enabled){motionForQA=enabled===true;},
     info(){return {profile:id,resolution,sourceResolution,states:[...states],fallback:fallback&&typeof fallback==='object'?{states:[...fallback.states]}:fallback,loadError,cpuReady,styleMatches:styleMatches.map(row=>({...row,before:{...row.before},target:{...row.target},after:{...row.after}})),layers:settings.layers,steps:settings.steps,static:settings.static,automationStill:automation&&!motionForQA,transition:current.t,from:current.a,state:current.b,offsetM:[...offsetM],wind:{...current.wind}};},
-    dispose(){if(disposed)return;disposed=true;fallbackTexture.dispose();pairTexture.dispose();rawLayers=[];rawMips=[];pairMips=[];},
+    dispose(){if(disposed)return;disposed=true;fallbackTexture.dispose();pairTexture.dispose();rawLayers=[];rawMips=[];skyMips=[];pairMips=[];},
   };
 }
 
@@ -174,6 +205,7 @@ vec2 gfx4a_remappedPair(vec2 gfx4a_uv, float gfx4a_lod) {
 }
 `+(sky?`
 uniform highp sampler2DArray gfx4a_cloudArray, gfx4a_decodeArray;
+uniform vec2 gfx4a_cloudBaked;
 float gfx4a_skyLod(vec2 gfx4a_uv,float gfx4a_minLod) {
   vec2 gfx4a_size=vec2(textureSize(gfx4a_cloudArray,0).xy);
   vec2 gfx4a_dx=dFdx(gfx4a_uv)*gfx4a_size,gfx4a_dy=dFdy(gfx4a_uv)*gfx4a_size;
@@ -183,5 +215,5 @@ float gfx4a_skyLod(vec2 gfx4a_uv,float gfx4a_minLod) {
 float gfx4a_skyMask(vec2 gfx4a_uv, float gfx4a_lod) {
   float gfx4a_a = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.x),gfx4a_lod).r;
   float gfx4a_b = textureLod(gfx4a_cloudArray,vec3(gfx4a_uv,gfx4a_cloudIndices.y),gfx4a_lod).r;
-  return mix(gfx4a_remap(gfx4a_a,gfx4a_cloudCoverage.x,gfx4a_cloudCoverage.y),gfx4a_remap(gfx4a_b,gfx4a_cloudCoverage.z,gfx4a_cloudCoverage.w),gfx4a_cloudMix);
+  return mix(mix(gfx4a_remap(gfx4a_a,gfx4a_cloudCoverage.x,gfx4a_cloudCoverage.y),gfx4a_a,gfx4a_cloudBaked.x),mix(gfx4a_remap(gfx4a_b,gfx4a_cloudCoverage.z,gfx4a_cloudCoverage.w),gfx4a_b,gfx4a_cloudBaked.y),gfx4a_cloudMix);
 }`:'');}

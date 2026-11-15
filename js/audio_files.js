@@ -1,6 +1,7 @@
 import { catalog } from './audio_catalog.js';
 import { BUDGETS, settingsFrom, musicFor, SpeechPolicy } from './audio_policy.js';
 import { CrossfadeLoop, AmbienceScheduler, ambienceDistrict, loadAmbienceRecipes, fadeCurve } from './ambience_layers.js';
+import { qaAllowed } from './qagate.js';
 
 // A self-authored 20 ms silent RFC 7845 stream (Opus comfort-noise packet).
 // One local decode probe per document: no asset request on unsupported iOS.
@@ -44,7 +45,12 @@ export class FileAudio {
     this.opusSupported = options.opusSupported ?? (typeof globalThis.Audio === 'function' ? null : true);
     this.opusReady = this.opusSupported === null ? supportsOpus(this.decoder).then(ok => { this.opusSupported = ok; return ok; }) : Promise.resolve(this.opusSupported);
     this.random = options.random || Math.random;
-    this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (() => performance.now()/1000);
+    const params = new URLSearchParams(globalThis.location?.search ?? '');
+    // A frozen local QA scene must not schedule ambient calls according to
+    // machine load or boot duration. Explicit playback and injected clocks work
+    // as before; the Web Audio sample clock itself is never replaced.
+    const frozen = qaAllowed() && params.get('qa') === '1' && params.get('timefreeze') === '1';
+    this.fetch = options.fetch || globalThis.fetch.bind(globalThis); this.clock = options.clock || (frozen ? () => 0 : () => performance.now()/1000);
     this.entries = catalog.entries.filter(entry => productionEnabled(entry.kind, entry.role)); this.cache = new Map(); this.pending = new Map(); this.failed = new Map(); this.sources = new Set();
     this.events = []; this.bytes = 0; this.pcm = 0; this.encoded = 0; this.reserved = 0; this.generation = 0;
     this.speech = new SpeechPolicy(this.random); this.decks = []; this.loops = new Map(); this.loopPending = new Set(); this.musicId = null; this.candidate = null;

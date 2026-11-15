@@ -16,6 +16,7 @@ import { Builder, initKit, signMaterial, HI, lod, seg, terraceSpec } from './kit
 import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
 import { entryPoint } from '../entrypoint.js';
 import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, hydrateGeometry, publishLandmark } from './idle_build.js';
+import { HOANBIEN_SITE } from './hoanbien_site.js';
 
 // ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
 // đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
@@ -29,6 +30,7 @@ const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i
 const ubndTitle = Object.freeze({ vi: 'Ủy ban nhân dân thành phố Hải Phòng', en: 'Hai Phong City People’s Committee' });
 const stadiumTitle = Object.freeze({ vi: 'Sân vận động Lạch Tray', en: 'Lach Tray Stadium' });
 export const TARGETS = {
+  hoanbien: { key: 'hoanbien', title: 'Hồ An Biên', legacy: {}, site: HOANBIEN_SITE },
   nhaken: { key: 'nhaken', title: 'Nhà Kèn', legacy: {} },
   svd_lachtray: { key:'svd_lachtray', title:stadiumTitle.vi, legacy:{}, site:[[726.58,724.43],[698.53,699.84],[686.11,688.61],[670.74,674.72],[661.11,666.02],[631.05,640.02],[616.13,627.1],[632.88,605.83],[632.44,590.16],[636.79,573.66],[644.88,561.17],[655.71,551],[670.8,544.72],[687.29,543.01],[695.93,539.92],[711.28,532.45],[719.29,538.52],[757.95,571.31],[779.73,590.16],[815.94,621.79],[821.77,627.65],[813.18,640.52],[816.37,656.75],[815.21,670.78],[810.68,686.7],[801.68,699.05],[789.19,707.85],[775.21,713.93],[760.97,716.1],[747.82,715.36],[746.15,719.53],[737.18,712.4],[733.77,716.39],[726.58,724.43]] },
   baotang: {

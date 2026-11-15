@@ -80,13 +80,47 @@ const DISPATCH_UNCHANGED={
   "js/lm/kit.js": "4fe5734e7ef86347da7fa0a0c3b6588c83021119b5a732848eec540cef2e50a3",
   "js/lm/school_kit.js": "929ef2d0873481b61ce0d8ca5837760a602b6ed6f2c13fced0d13f5c1e19289d",
   "js/lm/thcsnq.js": "e2cf1a88e3e04d371bf07ee2712e0e301df4b7a4061df4dfd39db2c2074bb87a",
-  "js/lm/thcstp.js": "9a8c7483aadee95509f2204f2dc98d804fd3d0e200e15ebf2774308dff7764d8",
-  "content/v2/ui/landmark_labels.json": "d57654c6123fdfa9fbb6ec85e6f1bc4173838bb3018c59b4e0886d0708266493"
+  "js/lm/thcstp.js": "9a8c7483aadee95509f2204f2dc98d804fd3d0e200e15ebf2774308dff7764d8"
 };
+// Frozen JSON.stringify({vi,en}) hashes of all 12 dispatch pairs. That table's
+// whole-file SHA was d57654c6123fdfa9fbb6ec85e6f1bc4173838bb3018c59b4e0886d0708266493;
+// later sibling keys (including CENTRALSTRIP's fuel) may extend it.
+const DISPATCH_LABEL_PAIRS={
+  dennghe:'e1bffeae57257d400d4208be02dba2f030ac1dba4b9acf57b4d1807b44c98022',
+  dinhhk:'ac71794a4997b9da06888b119da299c00c17ac218c3c9aeefeed6084139ec03d',
+  heritage:'2ea6d72b525fef6ccef09d64e871e4922ccafaa02c63b581398853d0e1e02282',
+  chuahang:'d5175fe2abbc00982b12c1fa127bafe9c26b36b37390543d6846883610c32849',
+  cinema:'08162cdda677670a83826c64d6bce931ca57490c2e0ae7ee80e0163f9e50fcc1',
+  thcsnq:'a06745bdffec93063a4d2615f643459e8fff0a8e81ef2d00f3c4764087ab4f1a',
+  thcstp:'a587dee44e4c1706a94a30a4b14c6866ef60aa63752f8493dc7bbb9f99a25fb5',
+  ubnd:'3a7d966c8df54e4bcf4663d8ceffd90af514673cc1dd0834ba36ba05795483bc',
+  guesthouse:'3b421485827eeb869f552cd12dc75a90717e3e77471bed566a998641f297a2f9',
+  office:'e107580e898fa7a6440a53313c1fec73d7447f84b2b382570f8eb6e5ed2ab348',
+  petrol:'c9f0826f57dfb36eb68adabc58d034c57ce90312ea24e5ec9eef13f875ba5e6c',
+  dummy:'965ab54cb406328b61a00f6e9c96df85d84c80096c4c65bc6934dda4ac8f84f2'
+};
+function sameLandmarkPairs(labels) {
+ const path='content/v2/ui/landmark_labels.json';
+ for(const [key,digest]of Object.entries(DISPATCH_LABEL_PAIRS)){
+  assert.ok(Object.hasOwn(labels,key),path+': '+key);
+  assert.equal(sha(JSON.stringify({vi:labels[key].vi,en:labels[key].en})),digest,path+': '+key+' vi/en');
+ }
+ assert.deepEqual(scanContentPairs(labels,{file:path}),[]);
+ const registered=contentTable(labels,path);
+ for(const lang of ['vi','en']){
+  const text=contentText(registered,'ubnd',lang);
+  assert.ok(isUiText(text));assert.equal(uiPlain(text),labels.ubnd[lang]);
+ }
+}
 const OWN_ROW='js/lm/ubnd.js:204:37: source-context: Non-string sign input';
 const expected=BASE_ERRORS.slice(),ownIndex=expected.indexOf(OWN_ROW);
 assert.ok(ownIndex>=0);assert.equal(expected.lastIndexOf(OWN_ROW),ownIndex);expected.splice(ownIndex,1);
-const exact=actual=>assert.deepEqual(actual.slice().sort(),expected);
+// Sibling cleanups may remove dispatch rows; consume each raw occurrence so no new row or extra duplicate can pass.
+const sameRows=actual=>{
+ const left=expected.slice(),extra=[];
+ for(const row of actual){const at=left.indexOf(row);if(at<0)extra.push(row);else left.splice(at,1);}
+ assert.deepEqual(extra,[],'no row outside the frozen dispatch multiset minus the owned UBND occurrence');
+};
 function moduleUrl(file,source,overrides={}) {
  const directory=new URL('.',new URL(file,root));
  const rewritten=source.replace(/(\bfrom\s*|\bimport\s*\(\s*)(['"])([^'"\n]+)\2/g,(all,start,quote,spec)=>{
@@ -154,19 +188,39 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
   assert.match(read(file),/contentTable\(LANDMARK_CONTENT, 'content\/v2\/ui\/landmark_labels\.json'\)/);
   for(const lang of ['vi','en'])assert.ok(read(file).includes("contentText(LANDMARK_LABELS, 'ubnd', '"+lang+"')"));
  });
- test('RGCLEAN3j full shipped dispatch multiset loses exactly the owned occurrence, preserving reasons and duplicates',()=>{
-  const actual=[...selected].flatMap(p=>check(p));exact(actual);
-  assert.equal(actual.length,BASE_ERRORS.length-1);
-  assert.equal(actual.filter(e=>e==='js/facade_atlas.js:1207:26: source-context: Unresolved member t').length,2);
+ test('RGCLEAN3j full shipped dispatch multiset permits sibling removals and excludes the owned occurrence, preserving reasons and duplicates',()=>{
+  const actual=[...selected].flatMap(p=>check(p));sameRows(actual);
+  assert.ok(actual.length<=BASE_ERRORS.length-1);
+  assert.ok(!actual.includes(OWN_ROW),'the owned UBND occurrence remains absent');
  });
- test('RGCLEAN3j exact census oracle rejects every missing, duplicate, changed or added row',()=>{
+ test('RGCLEAN3j subset census oracle permits removals and rejects every excess duplicate, changed or added row',()=>{
+  sameRows(expected);sameRows([]);
   for(let i=0;i<expected.length;i++){
-   const removed=expected.slice();removed.splice(i,1);assert.throws(()=>exact(removed),{code:'ERR_ASSERTION'});
-   assert.throws(()=>exact([...expected,expected[i]]),{code:'ERR_ASSERTION'});
-   const changed=expected.slice();changed[i]+=' changed reason';assert.throws(()=>exact(changed),{code:'ERR_ASSERTION'});
+   const removed=expected.slice();removed.splice(i,1);assert.doesNotThrow(()=>sameRows(removed));
+   assert.throws(()=>sameRows([...expected,expected[i]]),{code:'ERR_ASSERTION'});
+   const changed=expected.slice();changed[i]+=' changed reason';assert.throws(()=>sameRows(changed),{code:'ERR_ASSERTION'});
   }
-  assert.throws(()=>exact([...expected,OWN_ROW]),{code:'ERR_ASSERTION'});
-  assert.throws(()=>exact([...expected,'js/lm/ubnd.js:1:1: source-context: new row']),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([...expected,OWN_ROW]),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([...expected,'js/lm/ubnd.js:1:1: source-context: new row']),{code:'ERR_ASSERTION'});
+ });
+ test('RGCLEAN3jFU advanced dispatch accepts sibling removals and retains raw row identity and multiplicity',()=>{
+  const advanced=expected.slice();
+  for(const row of [
+   'js/jobs4/transport/route_sheet.js:42:247: source-context: Unresolved scalar conversion',
+   'js/life2.js:52:295: source-context: Unresolved scalar conversion',
+   'js/lm/buudien.js:93:52: source-context: Unresolved binding ch',
+   'js/lm/buudien.js:94:41: source-context: Unresolved binding ch',
+   'js/lm/bvviettiep.js:118:309: source-context: Unsupported call in text flow',
+   'js/lm/rap78.js:74:34: source-context: Non-string sign input',
+   'js/lm/rap78.js:76:40: source-context: Computed/spread/method object flow',
+   'js/lm/rap78.js:89:46: source-context: Non-string sign input',
+  ]){const at=advanced.indexOf(row);assert.ok(at>=0,row);advanced.splice(at,1);}
+  assert.doesNotThrow(()=>sameRows(advanced));
+  const twice='js/facade_atlas.js:1207:26: source-context: Unresolved member t';
+  assert.throws(()=>sameRows([...advanced,twice]),{code:'ERR_ASSERTION'});
+  const once=advanced.slice();once.splice(once.indexOf(twice),1);assert.doesNotThrow(()=>sameRows(once));
+  assert.throws(()=>sameRows([...advanced,twice.replace(':1207:26:',':1208:26:')]),{code:'ERR_ASSERTION'});
+  assert.throws(()=>sameRows([OWN_ROW]),{code:'ERR_ASSERTION'});
  });
  test('RGCLEAN3j restoring either raw expression or the original options object fails the whole-source caller gate',()=>{
   const source=read(file),legacy="const signName = { vi: 'ỦY BAN NHÂN DÂN THÀNH PHỐ HẢI PHÒNG', en: 'HAI PHONG CITY PEOPLE’S COMMITTEE' };";
@@ -186,6 +240,22 @@ if(process.env.RGCLEAN3J_RUNTIME==='1') {
  test('RGCLEAN3j shared kit remains clear and school family/table bytes retain dispatch state',()=>{
   assert.deepEqual(check('js/lm/kit.js'),[]);
   for(const [p,digest]of Object.entries(DISPATCH_UNCHANGED))assert.equal(sha(read(p)),digest,p);
+  const labels=JSON.parse(read('content/v2/ui/landmark_labels.json'));
+  sameLandmarkPairs(labels);
+  const sibling={...labels,rgclean3jfufu:{vi:'Nhãn kiểm thử',en:'Test label'}};
+  assert.doesNotThrow(()=>sameLandmarkPairs(sibling),'valid sibling pairs may extend the dispatch table');
+  for(const key of Object.keys(DISPATCH_LABEL_PAIRS)){
+   for(const lang of ['vi','en']){
+    const changed=structuredClone(sibling);changed[key][lang]+='!';
+    assert.throws(()=>sameLandmarkPairs(changed),{code:'ERR_ASSERTION'},key+' '+lang+' dispatch bytes remain pinned');
+   }
+   const removed=structuredClone(sibling);delete removed[key];
+   assert.throws(()=>sameLandmarkPairs(removed),{code:'ERR_ASSERTION'},key+' must remain present');
+  }
+  const one=structuredClone(sibling);delete one.rgclean3jfufu.en;
+  assert.throws(()=>sameLandmarkPairs(one),{code:'ERR_ASSERTION'},'new sibling pairs must retain both languages');
+  const mismatch=structuredClone(sibling);mismatch.rgclean3jfufu.vi+=' {name}';
+  assert.throws(()=>sameLandmarkPairs(mismatch),{code:'ERR_ASSERTION'},'new sibling pairs must retain placeholder parity');
   assert.deepEqual(check('js/lm/school_kit.js').sort(),BASE_ERRORS.filter(e=>e.startsWith('js/lm/school_kit.js:')));
  });
  for(const tier of [1,3])test('RGCLEAN3j independent BASE paint/style/buffers/flags/cache/RNG parity, both sessions, empty legacy subtitle T'+tier,()=>{

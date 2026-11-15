@@ -274,10 +274,12 @@ export function createLightGrid({renderer,profile,caps={}}={}){
   finally{renderer.setRenderTarget(prev);renderer.setClearColor(clear,alpha);renderer.autoClear=auto;renderer.info.autoReset=reset;if(dither)gl.enable(gl.DITHER);}
  }
  function update(frame={}){
-  open();elapsed+=Math.max(0,frame.realDt??frame.dt??0);uniforms.gfx4c_night.value=Math.max(0,Math.min(1,frame.night??1));
+  open();elapsed+=frame.timefreeze?0:Math.max(0,frame.realDt??frame.dt??0);uniforms.gfx4c_night.value=Math.max(0,Math.min(1,frame.night??1));
   const pos=frame.playerPos??frame.camera?.position??{x:0,y:0,z:0},c=uniforms.gfx4c_center.value,moved=!initialized||Math.hypot(pos.x-c.x,pos.z-c.y)>16;
   const hash=hashSources();if(hash!==sourceHash){sourceHash=hash;dirty=true;}
-  if(moved||forced||(dirty&&elapsed-lastStatic>=1)){
+  // A deliberate source edit or camera move still applies while frozen. Only
+  // the refresh clock stops; resuming never accrues the paused real seconds.
+  if(moved||forced||(dirty&&(frame.timefreeze||elapsed-lastStatic>=1))){
    if(moved){c.set(Math.floor(pos.x/(SPAN/size))*(SPAN/size),Math.floor(pos.z/(SPAN/size))*(SPAN/size));uniforms.gfx4c_groundY.value=frame.groundY??pos.y??0;}
    staticRows=rows(lamps).concat(rows(spill));
    if(!half){

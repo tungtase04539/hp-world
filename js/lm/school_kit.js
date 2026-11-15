@@ -1,8 +1,12 @@
 // Private to the two NX125 campuses. Metres, static buffers, no new frame work.
-import { hash2, COL } from './kit.js';
+import { hash2, COL, signMaterial } from './kit.js';
 import { obbOf } from './index.js';
 import { LM_POLY } from '../landmark_polys.js';
 import { LM_FACE } from '../mapdata.js';
+import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
+import { contentTable, contentText } from '../shared/ui_text.js';
+
+const CAMPUS_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
 
 const surfaces = new Map();
 function inside([x, z], P) {
@@ -172,8 +176,17 @@ export function buildSchool(k, options) {
     B.color(0xe5ca88).box(x, .7, gz, 14, 1.4, .4, { skip: ['bottom'] });
     solids.push(k.solid([[x - 7, gz - .2], [x + 7, gz - .2], [x + 7, gz + .2], [x - 7, gz + .2]], 1.4));
   }
-  const sign = k.sign(options.title, { sub: options.subtitle, w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e' });
-  B.use('school_sign', sign).color(0xffffff).quad([gx - 3.9, 3.3, gz + .501], [gx + 3.9, 3.3, gz + .501],
+  const titleId = options.title === CAMPUS_LABELS.thcsnq.vi ? 'thcsnq' : 'thcstp';
+  const subtitleId = options.subtitle === CAMPUS_LABELS.thcsnq.en ? 'thcsnq' : 'thcstp';
+  const absentSubtitle = options.subtitle === undefined || options.subtitle === '';
+  if (CAMPUS_LABELS[titleId].vi !== options.title || !absentSubtitle && CAMPUS_LABELS[subtitleId].en !== options.subtitle) {
+    throw TypeError('school_text_unknown');
+  }
+  const lettering = signMaterial(contentText(CAMPUS_LABELS, titleId, 'vi'), {
+    sub: absentSubtitle ? '' : contentText(CAMPUS_LABELS, subtitleId, 'en'),
+    w: 2048, h: 256, bg: '#28457d', fg: '#fff0cf', serif: false, border: '#e8d29e',
+  });
+  B.use('school_sign', lettering).color(0xffffff).quad([gx - 3.9, 3.3, gz + .501], [gx + 3.9, 3.3, gz + .501],
     [gx + 3.9, 4.5, gz + .501], [gx - 3.9, 4.5, gz + .501], [[0, 0], [1, 0], [1, 1], [0, 1]]);
   for (const [x, z, r] of old.posts) k.collider(x, z, r, { local: false });
   // Fixed query set: sample ALL points before filtering, also when roadAt is 0
