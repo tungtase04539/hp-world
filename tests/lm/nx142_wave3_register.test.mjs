@@ -233,14 +233,15 @@ async function flagsProbe() {
   await import('../net/register.mjs');
   location.search = '?qa=1&lmproc=' + option('flag','');
   const r = await import('../../js/lm/registry.js');
-  assert.deepEqual(Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]), [...OLD,...KEYS,'nhaken']);
+  // HOANBIENF §2.2 adds a default module; the five NX142 opt-ins stay gated.
+  assert.deepEqual(Object.keys(r.LM_MODULES).filter(k=>r.LM_MODULES[k]), ['hoanbien',...OLD,...KEYS,'nhaken']);
   assert.deepEqual(r.LM_OPT_IN, KEYS, 'unapproved golden-frustum changes remain opt-in');
   assert.equal(Object.isFrozen(r.LM_OPT_IN),true);
   const flag = option('flag',''), active = r.lmActiveList();
   if (flag === 'off') assert.deepEqual(active,[]);
   else if (flag.startsWith('only:')) assert.deepEqual(active.map(([k])=>k), KEYS);
   else {
-    assert.deepEqual(active.map(([k])=>k).sort(), OLD.concat('nhaken').sort());
+    assert.deepEqual(active.map(([k])=>k).sort(), OLD.concat('nhaken','hoanbien').sort());
     for (const key of KEYS) assert.ok(!active.some(([k])=>k===key),flag+': never opt in through a dummy');
     if (flag === 'dummy') assert.equal(active.find(([k])=>k==='trienlam')[1],'_dummy.js');
   }

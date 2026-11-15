@@ -3,6 +3,14 @@
 - RGCLEAN2b dọn cả bốn occurrence facade, gồm hai hàng trùng `1207:26`. Giữ ledger dispatch nguyên vẹn, trừ đúng các occurrence đã duyệt khỏi fixture chấp nhận; census và helper đều phải từ chối khôi phục facade. Với census thật rỗng, dFU vẫn dùng fixture đóng băng không rỗng, chứng minh chấp nhận trước rồi đổi/dịch/thêm trùng từng hàng.
 - Tên đầy đủ `TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN` là địa danh biểu tượng theo CLAUDE.md, đăng ký chính xác tại `LANDMARK_SIGNS`; JSON đã được UiText đăng ký trong `thcsnq_materials.js` cần include riêng trong Pages. Hai guard manifest chỉ trừ đúng block include đó trước khi đối chiếu từng byte dispatch.
 - Diễn tập Node dùng query NQ/SCHOOLS/v2 ON, sync OFF; các export mặc định vẫn OFF. Hai lỗi lịch sử b/hF không phải pin facade/residency: b đọc baseline mới không có ở commit dispatch; hF chỉ tách hàm build của THCSNQ2 vào VM thiếu binding `G1`. Xem `docs/RGCLEAN2bFU_REPORT.md`.
+## 2026-11-15 CIFIX107 — oracle NX142 sau đăng ký Hồ An Biên
+
+- HOANBIENF §2.2 yêu cầu `hoanbien` bật mặc định/all và chỉ tắt ở off/only:other. Merge thêm đúng registry/target nhưng bỏ sót hai danh sách kỳ vọng trong `tests/lm/nx142_wave3_register.test.mjs`, gây 15 lỗi activation dù 9 ca hook/suppression vẫn xanh. Không gỡ module hay đưa vào opt-in để giữ snapshot cũ.
+- Thêm đúng `hoanbien` vào inventory và default oracle; giữ năm NX142 opt-in, thứ tự registry, off/only và dummy. Regression `tests/lm/cifix107_registry_oracle.test.mjs` chạy callback assertion thật với registry thật và các đối chứng thiếu/thừa/trùng module, rò opt-in, sai dummy/freeze; tự nạp register đầu tệp, đỏ trên base ghim và xanh plain/preload. Bằng chứng yêu cầu và hai kỳ vọng cũ → mới ở `docs/CIFIX107_REPORT.md`.
+## 2026-11-15 CIFIX108 — đồng bộ oracle NHAKEN2G với các landmark đã gộp
+
+- HOANBIENFFU tăng buffer Hồ An Biên 988/240 tris T3/T1 trong allocation đã duyệt; snapshot tổng NHAKEN2G cũng phải theo cùng sổ NX142. Ở base CIFIX108, snapshot 303647/133031 đã chứa lần tăng đó nhưng chưa chứa HOANBIENFFUFU (+1348/-16), THCSNQ2 (+964/+660) và việc THCSNQ2 bỏ đúng một cây phượng thủ tục (-1056/-562).
+- Hook hiện cài THCS Ngô Quyền 0 / Trần Phú 1 cây; không thêm lại cây để chiều oracle cũ. Tổng buffer thật 303847/132551 cộng cây 1056/562 = 304903/133113, giữ trần 340000/142000 và HVT báo riêng. Regression CIFIX108 chạy toàn bộ assertion gate thật trên output checker/hook thật, rồi bắt 13 ledger sai mỗi tier; tự nạp register, đỏ trên base và xanh plain/preload. Bằng chứng/ngoại lệ oracle: `docs/CIFIX108_REPORT.md`.
 
 ## 2026-11-15 HOANBIENFFUFU — mask nhìn thấy và atlas phát sáng
 
@@ -2557,6 +2565,8 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 
 `?quest3=1` chỉ mở client thử; `QUEST3_ENABLED=false` trên server vẫn là cổng phát hành. Dashboard admin `/admin/api/quest3/metrics?day=YYYY-MM-DD` chỉ trả số gộp, ngày Việt Nam; bước/kẹt/bỏ qua là ảnh chụp hiện tại, không phải lịch sử theo ngày. Schema chưa có mốc bắt đầu/kết thúc tutorial nên thời lượng 20–30 phút trả `null`, không suy từ `updated_at`. `economy_daily` được dọn quá 180 ngày mỗi 6 giờ bằng timer quản lý của app. Probe an toàn: `node server/bots/quest3_probe.mjs`; không dùng dữ liệu thật. Số đo A/B bật/tắt phải ghi GPU/tier và không đánh đồng với A/B bản `dot3` tại thời điểm cắt nhánh.
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
+
+- **NPCPINB2aFUFU (15/11/2026):** Trước mỗi selector, kiểm lại BASE của ứng viên đã chứng nhận với nhánh tích hợp trước khi job phụ thuộc dùng; ngân sách selector phải gồm chờ slot và fixture Darwin bị treo.
 
 - **2026-11-14 RG2FFUFU:** Duyệt đủ 27 hunk world từ blob ghim `4291d89df` (`acba4d98…`): chỉ đổi bảng chữ, sân Nhà hát, props đèn và cleanup trường có guard; mọi dòng Đồ Sơn, import động và fetch giữ nguyên. `tests/fixtures/doson_m1c/boot_hashes.json` là bằng chứng byte M1c lịch sử, ĐÓNG BĂNG, không repin (oracle CIFIX69 so với `1b03aa73`). `live_pins.json` giữ snapshot review riêng của main/world; từ CIFIX86, `doson_rg2ffufu_boot` so hai Git blob tại `d353850399b1960e479313bff13804a882441d6b` và kiểm riêng byte/biên Đồ Sơn live, thay cho repin mỗi lần sửa độc lập. Xem `docs/RG2FFUFU_REPORT.md` và ghi chú CIFIX86 đầu tệp.
 - **2026-11-14 RG2FFU:** Đổi URL tệp sang đường dẫn bằng `fileURLToPath`, không lấy `.pathname`: ổ đĩa Windows và tên thư mục có khoảng trắng/Unicode/`#`/`%` phải giữ đúng đường dẫn, byte sinh không đổi. Pin boot Do Son chỉ cập nhật `main.js` sau khi duyệt đúng hai hunk khán đài/v2 không chạm cờ Do Son; pin `world.js` lệch riêng vẫn giữ và báo rõ. Duyệt đủ 14 nhãn chợ + 24 tên đường/cầu công cộng + 10 nhãn chung với dòng nguồn, không thu hẹp TARGETS hoặc đổi công cụ gate. Xem `docs/RG2FFU_REPORT.md`; kiểm release-look 56 tệp gfx bằng GPU thật thuộc RGBUILD.
