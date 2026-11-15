@@ -32,6 +32,8 @@ export const LM_MODULES = {
   thcstp: 'thcstp.js',
   bvviettiep: 'bvviettiep.js',
   nhaken: 'nhaken.js',
+  viettiep: 'viettiep.js',
+  cvhkhu: 'cvhkhu.js',
 };
 
 // Các khung mới giao frustum C1–C8; chờ duyệt cảnh Gate B, chỉ bật bằng qa=1&lmproc=only:<keys>.
@@ -74,6 +76,8 @@ export const LM_BUDGETS = Object.freeze({
   thcsnq: { 3: 2048, 1: 768, calls: 6 },
   thcstp: { 3: 105, 1: 105, calls: 5 },
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
+  viettiep: { 3: 9000, 1: 3500, calls: 6 },
+  cvhkhu: { 3: 18000, 1: 6500, calls: 6 },
 });
 export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });
 

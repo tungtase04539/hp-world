@@ -17,6 +17,7 @@ import { LM_FLAG, LM_DUMMY_AT, LM_REPLACED, lmActiveList } from './registry.js';
 import { entryPoint } from '../entrypoint.js';
 import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, hydrateGeometry, publishLandmark } from './idle_build.js';
 import { HOANBIEN_SITE } from './hoanbien_site.js';
+import { CVHKHU_SITE } from './cvhkhu_site.js';
 
 // ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
 // đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
@@ -29,9 +30,13 @@ const near = (o, p, d) => Math.abs(o.position.x - p[0]) < d && Math.abs(o.positi
 const inPoly = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
 const ubndTitle = Object.freeze({ vi: 'Ủy ban nhân dân thành phố Hải Phòng', en: 'Hai Phong City People’s Committee' });
 const stadiumTitle = Object.freeze({ vi: 'Sân vận động Lạch Tray', en: 'Lach Tray Stadium' });
+const palaceTitle = Object.freeze({ vi: 'Cung Văn hóa Lao động Hữu nghị Việt-Tiệp', en: 'Viet-Tiep Friendship Labour Cultural Palace' });
+const youthTitle = Object.freeze({ vi: 'Cung Văn hóa Thanh Thiếu nhi thành phố Hải Phòng', en: 'Hai Phong Youth Cultural Palace' });
 export const TARGETS = {
   hoanbien: { key: 'hoanbien', title: 'Hồ An Biên', legacy: {}, site: HOANBIEN_SITE },
   nhaken: { key: 'nhaken', title: 'Nhà Kèn', legacy: {} },
+  viettiep: { key: 'viettiep', title: palaceTitle.vi, legacy: {} },
+  cvhkhu: { key: 'cvhkhu', title: youthTitle.vi, legacy: {}, site: CVHKHU_SITE },
   svd_lachtray: { key:'svd_lachtray', title:stadiumTitle.vi, legacy:{}, site:[[726.58,724.43],[698.53,699.84],[686.11,688.61],[670.74,674.72],[661.11,666.02],[631.05,640.02],[616.13,627.1],[632.88,605.83],[632.44,590.16],[636.79,573.66],[644.88,561.17],[655.71,551],[670.8,544.72],[687.29,543.01],[695.93,539.92],[711.28,532.45],[719.29,538.52],[757.95,571.31],[779.73,590.16],[815.94,621.79],[821.77,627.65],[813.18,640.52],[816.37,656.75],[815.21,670.78],[810.68,686.7],[801.68,699.05],[789.19,707.85],[775.21,713.93],[760.97,716.1],[747.82,715.36],[746.15,719.53],[737.18,712.4],[733.77,716.39],[726.58,724.43]] },
   baotang: {
     key: 'museum', title: 'Bảo tàng Hải Phòng', legacy: { masses: 'glb' },
@@ -359,6 +364,21 @@ export async function buildProcLandmarks(scene, deps) {
       if(worker){packet=await (xb9?xb9.build(worker,e.name,initial):worker.build(e.name));meshes=await scheduler.run(hydrateGeometry(packet,THREE,materialCache,world,xb9?.library()));state.cache=packet.cache;}
       else {packet=e.local;meshes=xb9?await xb9.localMeshes(e.name,packet.meshes,initial):packet.meshes;if(xb9)packet.calls=meshes.map(m=>m.name);}
       const p=packet.plan;
+      // CVHKHU2's opaque batches own their surfaces and add no shadow draws.
+      // Apply once in both worker/cache and fallback, before publication/freeze.
+      if(e.name==='viettiep'||e.name==='cvhkhu'){
+        e.mod.finishMeshes(meshes,p.info);
+        const frame=p.info.towerFrame||p.frame;
+        let youthArchitecture=false;
+        for(const m of meshes){
+          m.castShadow=false;m.userData.noMerge=true;
+          if(m.name.endsWith('_far'))m.userData.farHide={x:frame.ox,z:frame.oz,r:220,far:true};
+          else if(e.name==='viettiep'||m.name==='lmp_cvhkhu_cvh_signs'||m.name==='lmp_cvhkhu_stucco'&&!youthArchitecture){
+            m.userData.farHide={x:frame.ox,z:frame.oz,r:220,far:false};
+            if(e.name==='cvhkhu'&&m.name==='lmp_cvhkhu_stucco')youthArchitecture=true;
+          }
+        }
+      }
       if(e.name==='nhaken')e.mod.bindNhakenSharedMaterials?.(meshes,world,scene);
       const publishStart=performance.now();
       if(!initial&&e.name==='lechan'&&world.lechanLighting){for(const m of meshes)if(m.name.startsWith('lmp_lechan_bronze')){
