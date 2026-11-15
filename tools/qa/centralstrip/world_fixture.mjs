@@ -6,6 +6,11 @@ import {createHash} from 'node:crypto';
 import {ROOT,production} from './fixture.mjs';
 import {outsideTreeHash} from './tree_hash.mjs';
 export async function fullWorld(){
+ // The immutable CENTRALSTRIP census predates release 1995c369 (NQ/schools ON).
+ // Keep that OFF scenario explicit, including when the caller supplied ON flags.
+ const query=new URLSearchParams(location.search);
+ for(const flag of ['nq2011','nq2011sync','schools2011','v2'])query.set(flag,'0');
+ location.search='?'+query.toString();
  globalThis.localStorage={getItem:()=>null,setItem(){},removeItem(){}};
  globalThis.matchMedia=()=>({matches:true});
  globalThis.fetch=async input=>{const u=new URL(input,'http://localhost/');if(!['file:','http:'].includes(u.protocol)||u.protocol==='http:'&&u.origin!=='http://localhost')throw Error('offline world fixture');const p=u.protocol==='file:'?fileURLToPath(u):path.join(ROOT,u.pathname);try{return new Response(await readFile(p));}catch{return new Response('',{status:404});}};

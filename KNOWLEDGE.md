@@ -1,3 +1,9 @@
+## 2026-11-15 CIFIX117 — oracle sau bật cờ phát hành HOTFIXEDGES
+
+- Commit phát hành `1995c369` chủ đích bật NQ/schools, được gộp sau duyệt ở `bd485478`; sync/v2 vẫn OFF. Không đảo cờ runtime để chữa test ghim OFF. NQ boot với save on/hs và query trống nay chọn `nq_hs`; query `nq2011=0` vẫn phải chặn preload.
+- Snapshot CENTRALSTRIP đo thế giới OFF trước phát hành: fixture phải đặt rõ nq/sync/schools/v2 OFF trước import world, giữ mọi assertion cây/cost/updater và byte baseline. RGCLEAN3m kiểm byte live theo commit phát hành, nhưng dựng cả hai plan OFF/ON từ dispatch bất biến, không thay input lịch sử bằng candidate.
+- Census RGCLEAN3h chỉ giữ chuỗi diagnostic sau lượt legacy, không giữ cả parser graph legacy lẫn current suốt tệp; giữ nguyên multiset và toàn bộ đối chứng. Gate heap 1536 MiB chạy đủ 7 ca: base hết heap, bản sửa đạt; SIGKILL trong CI không tự chứng minh OOM. Regression CIFIX117 replay oracle thật, bắt rollback cờ, bypass boot, drift SC07/byte nguồn và context fixture; đỏ trên base ghim cả plain/preload. Bằng chứng ngoại lệ oracle: `docs/CIFIX117_REPORT.md`.
+
 ## 2026-11-15 CIFIX115 — phân biệt lite rebake trong cây và lite tại pin
 
 - Base `f149054c` chạy đúng lệnh CI `nqoe3f_lite` đạt 15/15, không skip; cả oracle tam giác từ `8870591` cũng đạt với bốn binary rebake không đổi. Không quy thành lỗi runtime hay nói FFUFU đã sửa predicate khi chưa có bằng chứng.

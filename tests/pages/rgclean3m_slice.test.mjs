@@ -244,8 +244,12 @@ for(const mode of ['committed','release'])for(const project of ['phocang','haiph
   const make=()=>run(['-c','commit.gpgsign=false','commit-tree',run(['write-tree']).trim(),'-p',BASE],{input:'RGCLEAN3m isolated plan fixture\n'}).trim();
   const committed=make();
   for(const p of ['js/nq/flag.js','js/schools/flag.js','js/v2/flag.js']){
-   const current=disk(p);assert.equal(current,original(p));
-   const changed=current.replace(/(export const (?:NQ|SCHOOLS|V2)_DEFAULT = )false;/,'$1true;');assert.notEqual(changed,current);put(p,changed);
+   const historical=original(p),current=disk(p);
+   // Release 1995c369 flips NQ/schools only; retain the complete approved bytes
+   // and build BOTH historical OFF and release ON plans from the frozen input.
+   const approved=p==='js/v2/flag.js'?historical:git(['show','1995c3693357c4a0be49280f285cede645695caf:'+p]);
+   assert.equal(current,approved);
+   const changed=historical.replace(/(export const (?:NQ|SCHOOLS|V2)_DEFAULT = )false;/,'$1true;');assert.notEqual(changed,historical);put(p,changed);
   }
   const pin='tests/v2/v2def_flag.test.mjs',pinSource=disk(pin);assert.equal(pinSource,original(pin));
   const enabledPin=pinSource.replace("assert.equal(V2_DEFAULT, false, 'V2DEF noibo default');","assert.equal(V2_DEFAULT, true, 'V2DEF noibo default');");

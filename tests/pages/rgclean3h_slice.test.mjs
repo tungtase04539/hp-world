@@ -111,12 +111,16 @@ function configure(override={}){
  rules.sourceModules=createSourceModules({list:()=>paths,read:input});
  return {rules,paths,input};
 }
-const current=configure();
 function errors(file,configured=current){const s=configured.input(file);return checkContent(file,releaseText(file,s).check,configured.rules,s).errors;}
 // Self-relative census: the same tree with the legacy k.sign school source, minus exactly the two owned rows.
-const legacyConfigured=configure({[FILE]:legacySchoolSource(read(FILE))});
-LEGACY_ALL=legacyConfigured.paths.flatMap(file=>errors(file,legacyConfigured));
+// Retain only raw diagnostics; the legacy parser graph must be collectible
+// before constructing/scanning the current graph (the old pair used ~4 GB RSS).
+LEGACY_ALL=(()=>{
+ const configured=configure({[FILE]:legacySchoolSource(read(FILE))});
+ return configured.paths.flatMap(file=>errors(file,configured));
+})();
 EXPECTED=minusOccurrences(LEGACY_ALL,OWN_ERRORS).sort();
+const current=configure();
 function cleanSource(source){assert.ok(source.includes("signMaterial(contentText(CAMPUS_LABELS, titleId, 'vi')"),'registered title at material API');assert.ok(source.includes("sub: absentSubtitle ? '' : contentText(CAMPUS_LABELS, subtitleId, 'en')"),'registered optional subtitle');assert.deepEqual(errors(FILE,configure({[FILE]:source})),[],'whole school source must clear BOTH findings');}
 
 test('RGCLEAN3hF requires the whole campus source to clear with the real shipped provider',()=>{
@@ -179,7 +183,8 @@ test('RGCLEAN3hF registered existing campus content is shipped, paired, nonblank
 });
 
 test('RGCLEAN3hF preserves export defaults and all FIVE frozen SC07 source blocks',()=>{
- for(const [file,name]of [['js/nq/flag.js','NQ_DEFAULT'],['js/nq/flag.js','NQ_SYNC_DEFAULT'],['js/schools/flag.js','SCHOOLS_DEFAULT'],['js/v2/flag.js','V2_DEFAULT']])assert.match(read(file),new RegExp('^export const '+name+' = false;$','m'));
+ // Release 1995c369, approved in bd485478: NQ/schools ON, sync/v2 still OFF.
+ for(const [file,name,value]of [['js/nq/flag.js','NQ_DEFAULT',true],['js/nq/flag.js','NQ_SYNC_DEFAULT',false],['js/schools/flag.js','SCHOOLS_DEFAULT',true],['js/v2/flag.js','V2_DEFAULT',false]])assert.match(read(file),new RegExp('^export const '+name+' = '+value+';$','m'));
  const blocks=[...read('js/world.js').matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init|legacy)\n([\s\S]*?)^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
  assert.deepEqual(blocks.map(m=>({kind:m[1],sha256:createHash('sha256').update(m[0]).digest('hex')})),JSON.parse(read('tests/schools/fixtures/sc07_source_blocks.json')).blocks);
  assert.deepEqual(blocks.map(m=>m[1]),['flag','flag','legacy','claim','init']);
