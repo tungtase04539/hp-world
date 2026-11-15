@@ -1,7 +1,7 @@
 // PHOTOREF_1411 N173–181: permanent architecture only. Metres, static buffers.
 // schoolSuppress remains the exact legacy-compound recipe; world trees/pole stay.
 import { schoolSuppress } from './school_kit.js';
-import { schoolMaterials, PALETTE, atlasQuad } from './thcsnq_materials.js';
+import { schoolMaterials, PALETTE, atlasQuad, SIGN_TEXT } from './thcsnq_materials.js';
 import { buildTeachingWings, markFeature, countPrimitives } from './thcsnq_facade.js';
 
 // The retained decor/legacy entrance is the OPEN cream G2 portal. The dark G1
@@ -115,7 +115,7 @@ export function build(k) {
   return { center: [k.obb.cx, k.obb.cz], face: [...k.face], gate: [...G1.center],
     gates: [{ id: 'G1', center: [...G1.center], yaw: G1.yaw, opening: 5, closed: true },
       { id: 'G2', center: k.toWorld(g2, 0), yaw: G1.yaw, openings: [5.3, 2.6], closed: false }],
-    access, wings, features, signText: 'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN', flagsAdded: 0,
+    access, wings, features, signText: SIGN_TEXT, flagsAdded: 0,
     trees: { count: 0, positions: [], triangles: { 3: 0, 1: 0 } },
     budget: { triangles: [...B.thcsnqIndexCounts.values()].reduce((n, count) => n + count / 3, 0), calls: B.thcsnqIndexCounts.size } };
 }

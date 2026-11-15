@@ -4,6 +4,7 @@ import SIGNS from '../../content/lm/thcsnq_signs.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
 
 const COPY = contentTable(SIGNS, 'content/lm/thcsnq_signs.json');
+export const SIGN_TEXT = uiPlain(contentText(COPY, 'full'));
 const cached = new Map();
 // The shared worker loads fonts for Opera; school-only activation must also
 // paint with the already-vendored Vietnamese face before its cache snapshot.
