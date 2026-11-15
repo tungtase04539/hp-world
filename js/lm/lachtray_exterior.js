@@ -145,27 +145,41 @@ export function buildLachTrayExterior(k,B,plan,materials) {
       for(let j=1;j<rings.length;j++)for(const face of [0,sign<0?2:1]){
         const next=(face+1)%3;flat(face===0?palette.recess:palette.wall).quad(rings[j-1][face],rings[j-1][next],rings[j][next],rings[j][face]);
       }
-    }
-    if(k.hi){
-      const section=[[p.o+.05,y+p.height-.125],[p.o+.7,y+p.height-.65],[p.o+1.25,y+p.height-.83],[p.o+2.05,y+p.height-.70],[p.o+2.85,y+p.height-.35],[p.o+3.55,y+p.height-.125]];
-      const a=section.map(([o,h])=>local(p.t-2.15,h,o)),b=section.map(([o,h])=>local(p.t+2.15,h,o));
-      flat(palette.wall).poly(a).poly(b.slice().reverse());
-      for(const j of [0,1,2,3])B.quad(a[j],b[j],b[j+1],a[j+1]);
-    }else{
-      const section=[[p.o+.05,y+p.height-.125],[p.o+1.3,y+p.height-.8],[p.o+3.55,y+p.height-.125]];
-      const a=section.map(([o,h])=>local(p.t-2.15,h,o)),b=section.map(([o,h])=>local(p.t+2.15,h,o));
-      flat(palette.wall);for(const j of [0,1])B.quad(a[j],b[j],b[j+1],a[j+1]);
+      // A flat triangular closure meets the continuous soffit. No pointed
+      // concave fan is allowed to project above the roof connection.
+      flat(palette.wall).poly(rings.at(-1).slice().reverse());
     }
     // One underside strip between adjacent supports. It ends 2.7 m before
     // either support, so emission can never cross a leg or its curved knee.
     localRect(p.t+2.7,p.t+9.3,87.0,87.12,y+p.height-.16,atlas('soffit'));
   });
+  part('facade.soffit',()=>{
+    // One closed, curved concrete shell joins every V and the backing wall.
+    // Each curved strip has explicit rectangular end caps, not a concave fan.
+    const n=k.hi?22:3,y=ground(188,85.8)+14.25;
+    const top=Array.from({length:n+1},(_,j)=>[85.65+3.75*j/n,y-.7*Math.sin(Math.PI*j/n)]);
+    const a=top.map(([o,h])=>local(128,h,o)),b=top.map(([o,h])=>local(254,h,o));
+    const lower=p=>[p[0],p[1]-.28,p[2]],aa=a.map(lower),bb=b.map(lower);
+    flat(palette.wall);
+    for(let j=0;j<n;j++){
+      B.quad(a[j],b[j],b[j+1],a[j+1]);
+      B.quad(aa[j],aa[j+1],bb[j+1],bb[j]);
+      B.quad(a[j],a[j+1],aa[j+1],aa[j]);
+      B.quad(b[j],bb[j],bb[j+1],b[j+1]);
+    }
+    B.quad(aa[0],bb[0],b[0],a[0]);B.quad(aa[n],a[n],b[n],bb[n]);
+  });
   part('facade.floorLines',()=>{
-    for(const p of facade.supports)for(const h of [3.6,7.1,10.6]){
-      const y=ground(p.t,p.o)+h;flat(palette.wall);
-      const thickness=h>10?3.5:.22;
-      B.quad(local(p.t-5.8,y,88.15),local(p.t+5.8,y,88.15),local(p.t+5.8,y+thickness,88.15),local(p.t-5.8,y+thickness,88.15));
-      if(k.hi&&h<10)localRect(p.t-5.8,p.t+5.8,88.15,88.5,y+.22);
+    for(const h of [3.6,7.1,10.6]){
+      const y=ground(188,85.8)+h;flat(palette.wall);
+      // Full-depth beams pass through the legs and into the glazing plane.
+      // Front, underside, top, back and both end returns close each slab.
+      if(k.hi||h===3.6){
+        const section=[[85.65,y+.08],[85.73,y],[89.4,y],[89.4,y+.28],[85.73,y+.28],[85.65,y+.20]];
+        const a=section.map(([o,h])=>local(128,h,o)),b=section.map(([o,h])=>local(254,h,o));
+        B.poly(a.slice().reverse()).poly(b);
+        for(let j=0;j<a.length;j++){const next=(j+1)%a.length;B.quad(a[j],a[next],b[next],b[j]);}
+      }else B.box(191,y+.14,-87.525,126,.28,3.75);
     }
   });
   part('facade.portico',()=>{
@@ -173,9 +187,11 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     localRect(...p.along,...p.inward,y+.02,atlas('tile'));
     // Slender continuous fascia and wood-like underside, outside the frozen
     // solid-below terrace boundary. Nothing changes its collision semantics.
-    if(k.hi)flat(palette.wall).box(191,y+3.6,-87,126,.28,2.4,{skip:['bottom']});
-    else {const uv=atlas('white',palette.wall);B.quad(local(128,y+3.46,85.8),local(254,y+3.46,85.8),local(254,y+3.74,85.8),local(128,y+3.74,85.8),uv);}
-    localRect(...p.along,...p.inward,y+3.44,atlas('wood'));
+    flat(palette.wall).box(191,y+3.6,-87.525,126,.28,3.75,{skip:['bottom']});
+    // Downward-facing underside is inset into the solid shell, never a
+    // backwards single-sided card exposed as a black unsupported wedge.
+    const wood=atlas('wood');
+    B.quad(local(128,y+3.46,85.65),local(128,y+3.46,89.4),local(254,y+3.46,89.4),local(254,y+3.46,85.65),wood);
     for(const t of facade.glazing){const uv=atlas('glass');B.quad(local(t-4.8,t===facade.lobby.t?y+3.5:y+.4,88.3),local(t+4.8,t===facade.lobby.t?y+3.5:y+.4,88.3),local(t+4.8,y+10.2,88.3),local(t-4.8,y+10.2,88.3),uv);}
     // Open bays are framed, with no opaque rear card in their openings.
     for(const t of facade.open){
