@@ -126,7 +126,7 @@ test('NQCLASS2 local Images cover-crop into the sole atlas, never delay ready, a
    for(const p of school){
     assert.ok(photoFiles.some(f=>p.url.endsWith('/'+f)));const version=map.version;p.onload();assert.ok(map.version>version);
     const op=atlas.ops.filter(o=>o.kind==='image'&&o.args[0]===p).at(-1);assert.equal(op.args.length,9);
-    const [,sx,sy,sw,sh,, ,dw,dh]=op.args;assert.ok(sx>0&&sy===0&&sx+sw<=p.naturalWidth+.001&&sh<=p.naturalHeight+.001);assert.ok(Math.abs(sw/sh-dw/dh)<1e-9,'cover crop preserves aspect');
+    const [,sx,sy,sw,sh,, ,dw,dh]=op.args;assert.ok(sx>=0&&sy>=0&&sx+sw<=p.naturalWidth+.001&&sy+sh<=p.naturalHeight+.001);assert.ok(Math.abs(sw/sh-dw/dh)<1e-9,'cover crop preserves aspect');
    }
    assert.ok(Object.values(b.info.schoolPhotos).every(s=>s==='loaded'));
    const late=pending.map(p=>p.onload),version=map.version;b.dispose();
