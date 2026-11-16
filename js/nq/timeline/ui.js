@@ -217,6 +217,12 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
     bestLine = textElement('small',root,uiFormat(contentText(table,'labels.best',language()),{n:best}));
     actions = element('div',root);Object.assign(actions.style,{display:'flex',flexWrap:'wrap',gap:'8px',marginTop:'12px'});
     doc.body.append(root);
+    listen(root,'pointerdown',event=>{
+      if (event.target?.tagName === 'INPUT' && !event.target.disabled) return;
+      event.preventDefault();
+      const controls = [...root.querySelectorAll('input')].filter(node=>!node.disabled);
+      if (!controls.includes(doc.activeElement)) controls[0]?.focus();
+    });
     listen(doc,'keydown',keydown,true);
     listen(win,'pointermove',event=>{
       if (!drag || event.pointerId !== drag.pointerId) return;

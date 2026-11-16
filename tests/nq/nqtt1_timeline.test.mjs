@@ -284,7 +284,10 @@ test('NQTT1 real interior capture lets arrows reorder and Escape close, and leav
     await start();h.render();const before={...installation.state().room.player},ids=h.cards().map(n=>n.dataset.timelineCard);
     h.cards()[0].focus();h.key('ArrowDown');assert.deepEqual(h.cards().map(n=>n.dataset.timelineCard),[ids[1],ids[0],...ids.slice(2)]);
     h.advance(50);h.render();assert.deepEqual(installation.state().room.player,before);
-    h.key('e');assert.equal(h.cards().length,4);h.key('Escape');assert.equal(installation.state().cell,'nq_truyen_thong');assert.equal(h.cards().length,0);
+    h.key('e');assert.equal(h.cards().length,4);
+    h.doc.body.focus();h.nodes().find(n=>n.tagName==='H2'&&n.textContent===tableRaw.labels.title.vi).dispatchEvent({type:'pointerdown',button:0});
+    assert.equal(h.doc.activeElement.tagName,'INPUT','dialog copy keeps the keyboard on an input');
+    h.key('Escape');assert.equal(installation.state().cell,'nq_truyen_thong');assert.equal(h.cards().length,0);
     await installation.qa.leave();await start();await installation.qa.leave();h.advance(100);
     assert.equal(h.cards().length,0);assert.equal(h.jobs.size,0);
     await installation.dispose();assert.equal(h.doc.body.children.length,0);assert.equal(h.doc.head.children.length,0);assert.equal(h.count(),0);
