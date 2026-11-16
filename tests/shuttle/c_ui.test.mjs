@@ -82,6 +82,21 @@ test('C real ACTGEAR equipped storage persists solo and isolates accounts, inclu
  account='account-b';assert.equal(equip.equipment().shuttle,id('do_pho'));assert.equal(equip.setEquip(id('anh_sao')),false);progress.totalStars=30;assert.equal(equip.setEquip(id('anh_sao')),true);assert.equal(equip.validateEquip().shuttle,id('anh_sao'));
  account='account-a';assert.equal(equip.equipment().shuttle,id('song'));account=null;assert.equal(equip.equipment().shuttle,id('phuong'));
 });
+test('C progress arriving before the current account bag never resets saved ACTGEAR equipment',async()=>{
+ const source=read('js/life2.js'),bridge=source.indexOf(' const unbindShuttleGear='),start=source.lastIndexOf('\n };',bridge)+4,end=source.indexOf(' const issue=',bridge),progress={totalStars:30};let validations=0,renders=0;
+ assert.ok(start>0&&bridge>=start&&end>bridge);
+ const fixture=new Function('env',`let serverState=null,hydratedEquipAccount=null,shuttleProgress=null,installed;
+  const {game,current,validateEquip,gearView}=env;
+  const count=()=>0,owns=()=>false,equipment=()=>({}),setEquip=()=>{},command=()=>{},refresh=()=>{},balance=()=>0,shopOptions=()=>({}),directions=()=>{};
+  const bindShuttleGear=ports=>{installed=ports;return ()=>{};};
+  ${source.slice(start,end)}
+  return {ports:installed,hydrate(account){serverState={items:[]};hydratedEquipAccount=account;}};`)({
+   game:{net:{economyAccountId:()=> 'account-a'},shuttle:{getProgress:async()=>progress}},current:()=>true,validateEquip(){validations++;},gearView:{render(){renders++;}},
+  });
+ fixture.ports.setProgress(progress);assert.equal(validations,0);assert.equal(renders,1);assert.equal(await fixture.ports.getProgress(),progress);assert.equal(validations,0);
+ fixture.hydrate('previous-account');fixture.ports.setProgress(progress);assert.equal(validations,0,'a previous account bag is not ready');
+ fixture.hydrate('account-a');fixture.ports.setProgress(progress);assert.equal(validations,1);await fixture.ports.getProgress();assert.equal(validations,2);
+});
 test('C approved names have a two-line name class and all bilingual copy obeys its class limits',()=>{
  const copy=JSON.parse(read('content/shuttle/copy_c.json')),limits={notice:[30,37],label:[16,20],chip:[24,30],name:[22,28]};
  for(const [key,row]of Object.entries(copy))for(const [i,language]of ['vi','en'].entries()){assert.ok(row[language]);assert.equal(row[language],row[language].normalize('NFC'));assert.ok([...row[language]].length<=limits[row.kind][i],key+' '+language+' '+row[language]);}

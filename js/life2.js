@@ -127,9 +127,12 @@ export function initLife2(game){
   recordProgress(kind,patch){if(!/^[a-z][a-z0-9_]{0,31}$/.test(kind)||!patch||typeof patch!=='object')return;state.progress||={};state.progress[kind]={...(state.progress[kind]||{}),...patch};saveLocal();},
   useKite(provider){kiteProvider?.stop('unmount');if(kiteId)stopKite();kiteProvider=provider||null;clearGroup(kiteGroup);if(kiteProvider)kiteProvider.setRemote(current()?remote:[]);renderedHobby='';render();},
  };
+ // Progress may arrive before the account's ACTGEAR inventory. Let its normal
+ // hydration validate equipment; an empty/stale bag must not reset saved gear.
+ const shuttleGearReady=()=>!current()||serverState&&hydratedEquipAccount===game.net.economyAccountId?.();
  const unbindShuttleGear=bindShuttleGear({game,count,owns,equip:equipment,setEquip,command,refresh,balance,shopOptions,directions,
-  progress:()=>shuttleProgress,setProgress(value){if(value?.ok!==false){shuttleProgress=value;validateEquip();gearView?.render();}},
-  async getProgress(){const value=await game.shuttle?.getProgress();if(value?.ok!==false&&value){shuttleProgress=value;validateEquip();}return shuttleProgress;},
+  progress:()=>shuttleProgress,setProgress(value){if(value?.ok!==false&&value){shuttleProgress=value;if(shuttleGearReady())validateEquip();gearView?.render();}},
+  async getProgress(){const value=await game.shuttle?.getProgress();if(value?.ok!==false&&value){shuttleProgress=value;if(shuttleGearReady())validateEquip();}return shuttleProgress;},
  });
  const issue=(text)=>{message=text;if(notice)notice.textContent=text;notify({app:'activities',title:text});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
