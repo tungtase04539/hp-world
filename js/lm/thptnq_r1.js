@@ -10,7 +10,10 @@ export function buildDrumR1(B,E,{k,feature,surfaces=[]}) {
   const pose=drumPose({elements:E,surfaces}),tier=k.tier,segments=[12,12,24,32][tier],rings=[3,3,6,8][tier];
   const footprint=[[-.61,-D.length/2],[.61,-D.length/2],[.61,D.length/2],[-.61,D.length/2]].map(([u,n])=>[pose.centre.x+Math.cos(pose.yaw)*u+pose.axis[0]*n,pose.centre.z-Math.sin(pose.yaw)*u+pose.axis[1]*n]);
   const yokeRadius=(drumRadius(.35)+drumRadius(.40))/2;
-  return feature('R1','drum',()=>{
+  // This instrument uses scene lighting and the authored satin term, without
+  // the kit's generic height/underside darkening baked into its lacquer.
+  const originalColour=B._col;B._col=function(){return this.c;};
+  try{return feature('R1','drum',()=>{
     B.push().translate(pose.centre.x,pose.floorY,pose.centre.z).rotateY(pose.yaw);
     B.mat('flat').color(0x82060f);
     const bb=B._buf(),begin=bb.p.length/3;
@@ -63,6 +66,7 @@ export function buildDrumR1(B,E,{k,feature,surfaces=[]}) {
   },{headDiameter:D.headDiameter,bulgeDiameter:D.bulgeDiameter,length:D.length,axisHeight:D.axisHeight,
     facingDeg:E.R1.facing_deg,axis:pose.axis,frontHead:pose.frontHead,centre:pose.centre,floorY:pose.floorY,
     standFootprint:[1.08,D.legNS+.08],legCentres:[D.legEW,D.legNS],yokePlanes:[-.375,.375],yokeRadius,footprint});
+  }finally{B._col=originalColour;}
 }
 
 // Opaque quadrant, with continued edge pixels. No text, gradients, clipping or photo pixels.

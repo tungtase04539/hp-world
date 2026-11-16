@@ -32,6 +32,8 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
       for(const range of f.ranges.filter(r=>r.key==='sign_thptnq|core')){const buffer=b.buffers.get(range.key);for(const i of buffer.i.slice(range.start,range.start+range.count)){const uv=m.r1UV(frame,[buffer.p[i*3],buffer.p[i*3+2]]);if(Math.abs(uv[1]-plane)<1e-6)assert.ok(side*(buffer.n[i*3]*pose.axis[0]+buffer.n[i*3+2]*pose.axis[1])>.999,'the actual emitted head normals face outwards');}}
     }
     assert.deepEqual(f.standFootprint,[1.08,.88]);assert.deepEqual(f.legCentres,[.53,.80]);assert.equal(f.solidCount,1);
+    const baseColour=new b.T.Color(0x82060f).toArray(),standColour=new b.T.Color(0xc42a36).toArray(),sheen=[.2747,.0648,.0561].map((v,i)=>baseColour[i]+(v-baseColour[i])*.35);let standVertices=0,barrelVertices=0;
+    for(const r of f.ranges.filter(r=>r.key==='flat|core')){const buf=b.buffers.get(r.key);for(const i of new Set(buf.i.slice(r.start,r.start+r.count))){const colour=buf.c.slice(i*3,i*3+3);if(colour.every((v,k)=>Math.abs(v-standColour[k])<1e-8))standVertices++;else{barrelVertices++;assert.ok(colour.every((v,k)=>v>=Math.min(baseColour[k],sheen[k])-1e-8&&v<=Math.max(baseColour[k],sheen[k])+1e-8),'crimson barrel has at most 35 percent authored satin sheen');}}}assert.ok(standVertices>=32&&barrelVertices>=36);
     for(const x of [-.265,.265])for(const s of [-.4,.4])assert.ok(U.some(p=>Math.abs(p[0]-pose.local.u-x)<=.040001&&Math.abs(p[1]-pose.local.n-s)<=.040001&&Math.abs(p[2]-pose.floorY)<.001),'all four legs stand on the tiles');
     const radius=s=>.51+.10*(1-(2*s/.88)**2);
     for(const s of [-.40,-.35,.35,.40])assert.ok(Math.abs(radius(s)-f.yokeRadius)<=.010001,'yoke contact gap/penetration <= 1 cm');
