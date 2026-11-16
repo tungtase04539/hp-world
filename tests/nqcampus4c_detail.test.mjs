@@ -62,7 +62,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     assert.ok(get('detail_T7').cards>=10);assert.ok(get('detail_T7').bulbs>=8);assert.equal(get('detail_T7').text,false);
     const materials=b.pend.builders[0].custom,atlas=materials.get('sign_thptnq').m,paving=materials.get('nq_paving').m;
     assert.ok(atlas.emissive.r>.28,'stronger globe/cell emission uses the existing atlas');
-    assert.ok(paving.emissive.r>0&&paving.emissive.r<=1.25,'4M task 1b: visible globes and local pools use the existing night switch');
+    assert.deepEqual(paving.emissive.toArray(),[1.75,1.4,.9],'4M task 1b: final night tuning from c7c0ec7b8 uses the existing night switch');
     assert.ok(b.k.world.facadeMats.includes(atlas)&&b.k.world.facadeMats.includes(paving));
     assert.equal(paving.emissiveMap.name,'nq_local_night_pools','one baked map supplies Q1-Q3 and T7 without another draw call');
   });
