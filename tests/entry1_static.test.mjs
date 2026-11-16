@@ -1,11 +1,13 @@
 await import('./net/register.mjs');
+import { gitHas } from './helpers/env_gate.mjs';
 const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const fs = (await import('node:fs')).default;
 const { execFileSync } = await import('node:child_process');
 const {parse,walk} = await import('../tools/gfx/patch_audit.mjs');
 const BASE='811ae2d423b0199280664dc7951da234d2abab72';
-const read=f=>process.env.ENTRY1_COMPARE_BASE ? execFileSync('git',['show',BASE+':'+f],{encoding:'utf8'}) : fs.readFileSync(f,'utf8');
+const baseRead=f=>{const spec=BASE+':'+f;assert.ok(gitHas(spec),'ENTRY1 requires its immutable dispatch input: '+spec);return execFileSync('git',['show',spec],{encoding:'utf8',timeout:30000});};
+const read=f=>process.env.ENTRY1_COMPARE_BASE ? baseRead(f) : fs.readFileSync(f,'utf8');
 test('R1 regression: stored expired identity has explicit same-account recovery API',()=>{
  const src=read('js/entry.js');assert.match(src,/export async function resumeIdentity\(ctx\)/);assert.match(src,/exchangeIdentity\(session\.access_token\)/);assert.match(src,/session\.user\?\.id !== prev\.id/);
 });
@@ -27,7 +29,7 @@ test('R10/R19 DOM-only card has captcha before Play, keyboard viewport and modal
 });
 test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
  const slice=s=>s.slice(s.indexOf('  return new Promise(resolve => {',s.indexOf('export async function enterIdentity')));
- assert.equal(slice(fs.readFileSync('js/entry.js','utf8')),slice(execFileSync('git',['show',BASE+':js/entry.js'],{encoding:'utf8'})));
+ assert.equal(slice(fs.readFileSync('js/entry.js','utf8')),slice(baseRead('js/entry.js')));
 });
 test('R2/F10 every entry2 build claims ownership before bootguard import; legacy autoStart remains isolated',()=>{
  const src=read('js/brand.js');assert.match(src,/if\(extra\.entry2\)document\.documentElement\.dataset\.entryOwner='card'/);
