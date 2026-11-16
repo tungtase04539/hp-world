@@ -33,7 +33,7 @@ export function mountGearBag(host,api){
   for(const {slot,rows,vi,en}of categories){
    if(mode==='shop'&&slot!==category)continue;
    if(slot==='shuttle'){
-    mountShuttleGearSection(panel,{...api,progress:()=>api.shuttleProgress?.()||cProgress},{shop:mode==='shop',canBuy:!!here&&here.id===destination.id&&destination.market,params,rerender:render});continue;
+    mountShuttleGearSection(panel,{...api,progress:()=>api.shuttleProgress?api.shuttleProgress()||{}:cProgress},{shop:mode==='shop',canBuy:!!here&&here.id===destination.id&&destination.market,params,rerender:render});continue;
    }
    const section=el('section',null,'gear-section');section.append(el('h3',tr(vi,en)));panel.append(section);
    if(mode==='bag'){const using=rows.find(row=>row.id===equip()[slot])||rows[0];section.append(el('p',tr('Đang dùng','In use')+' · '+name(using),'gear-equipped'));}

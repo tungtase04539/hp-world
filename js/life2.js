@@ -97,8 +97,10 @@ export function initLife2(game){
  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  // The bait HUD reads count every frame; avoid allocating an online find callback.
  const count=id=>{if(!current())return Number(state.items[id]||0);const items=serverState?.items;if(items)for(let i=0;i<items.length;i++)if(items[i].item_id===id)return Number(items[i].quantity||0);return 0;};
- let shuttleProgress=game.shuttle?.soloStore?.getProgress()||null;
- const owns=id=>ownsGear(id,count(id),shuttleProgress);
+ let shuttleProgress=game.shuttle?.soloStore?.getProgress()||null,shuttleProgressAccount=null;
+ const shuttleAccount=()=>current()?game.net.economyAccountId?.()||'':null;
+ const shuttleProgressForAccount=()=>{const account=shuttleAccount();return account===null?game.shuttle?.soloStore?.getProgress()||(shuttleProgressAccount===null?shuttleProgress:null):shuttleProgressAccount===account?shuttleProgress:null;};
+ const owns=id=>ownsGear(id,count(id),shuttleProgressForAccount());
  const defaults={rod:'life2_rod',bait:'life2_bait_cam',kite:'life2_kite_giay',shuttle:'life2_cau_do_pho'};
  function equipment(){
   if(!current()){if(!state.equip||!Object.isFrozen(state.equip))state.equip=Object.freeze({...defaults,...state.equip});return state.equip;}
@@ -112,7 +114,7 @@ export function initLife2(game){
  }
  function validateEquip(){
   const before=equipment(),next={...before};let changed=false;
-  for(const slot of ['rod','bait','kite','shuttle']){if(slot==='shuttle'&&!shuttleProgress&&next[slot]==='life2_cau_anh_sao')continue;if(gearKind(next[slot])!==slot||!owns(next[slot])){next[slot]=defaults[slot];changed=true;}}
+  for(const slot of ['rod','bait','kite','shuttle']){if(slot==='shuttle'&&!shuttleProgressForAccount()&&next[slot]==='life2_cau_anh_sao')continue;if(gearKind(next[slot])!==slot||!owns(next[slot])){next[slot]=defaults[slot];changed=true;}}
   return changed?saveEquip(next):before;
  }
  function setEquip(id){const slot=gearKind(id);if(!slot||!owns(id))return false;saveEquip({...equipment(),[slot]:id});renderedHobby='';render();return true;}
@@ -131,8 +133,8 @@ export function initLife2(game){
  // hydration validate equipment; an empty/stale bag must not reset saved gear.
  const shuttleGearReady=()=>!current()||serverState&&hydratedEquipAccount===game.net.economyAccountId?.();
  const unbindShuttleGear=bindShuttleGear({game,count,owns,equip:equipment,setEquip,command,refresh,balance,shopOptions,directions,
-  progress:()=>shuttleProgress,setProgress(value){if(value?.ok!==false&&value){shuttleProgress=value;if(shuttleGearReady())validateEquip();gearView?.render();}},
-  async getProgress(){const value=await game.shuttle?.getProgress();if(value?.ok!==false&&value){shuttleProgress=value;if(shuttleGearReady())validateEquip();}return shuttleProgress;},
+  progress:shuttleProgressForAccount,setProgress(value){if(value?.ok!==false&&value){shuttleProgress=value;shuttleProgressAccount=shuttleAccount();if(shuttleGearReady())validateEquip();gearView?.render();}},
+  async getProgress(){const account=shuttleAccount(),value=await game.shuttle?.getProgress();if(account===shuttleAccount()&&value?.ok!==false&&value){shuttleProgress=value;shuttleProgressAccount=account;if(shuttleGearReady())validateEquip();}return shuttleProgressForAccount();},
  });
  const issue=(text)=>{message=text;if(notice)notice.textContent=text;notify({app:'activities',title:text});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
@@ -275,7 +277,7 @@ export function initLife2(game){
   }
   if(current()&&!serverState){shell.append(box('p',tr('Đang tải thú vui…','Loading leisure activities…'),'hobby-card'));root.append(shell);return;}
   if(active==='bag'||active==='shop'){
-   gearView=mountGearBag(shell,{game,mode:active,params:viewParams,count,owns,equip:equipment,setEquip,command,balance,shopOptions,directions,shuttleProgress:()=>shuttleProgress,
+   gearView=mountGearBag(shell,{game,mode:active,params:viewParams,count,owns,equip:equipment,setEquip,command,balance,shopOptions,directions,shuttleProgress:shuttleProgressForAccount,
     suggestions:async()=>{const h=await loadGearHint();return h?.enabled();},setSuggestions:async value=>{const h=await loadGearHint();h?.enable(value);}});
   }else if(active==='fish'){
    overlayContext?.overlay?.setHelp?.([tr('Cần, mồi có sẵn trong Túi đồ.','Your rod and bait are in your Bag.'),tr('Đi tới điểm câu, bấm E hoặc Câu cá trên bờ.','Walk to a fishing spot; press E or Fish on the bank.'),tr('Mang cá về chợ để bán.','Bring your fish to the market to sell.')]);

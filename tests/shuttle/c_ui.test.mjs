@@ -76,7 +76,7 @@ test('C real ACTGEAR equipped storage persists solo and isolates accounts, inclu
  const source=read('js/life2.js'),start=source.indexOf(' const defaults='),end=source.indexOf(' function loadGearHint()',start),disk=new Map(),state={items:{[id('phuong')]:1}},progress={totalStars:2};let account=null,saved=null;
  const owns=item=>life.ownsGear(item,account?item===id('song')?1:0:state.items[item],progress);
  const ports={gearKind:life.gearKind,owns,current:()=>!!account,state,localStorage:{getItem:key=>disk.get(key),setItem:(key,value)=>disk.set(key,value)},saveLocal(){saved=JSON.parse(JSON.stringify(state));},render(){},getAccount:()=>account,progress};
- const equip=new Function(...Object.keys(ports),'let equipAccount=null,onlineEquip=null,renderedHobby="",shuttleProgress=progress;const game={net:{economyAccountId:getAccount}};'+source.slice(start,end)+';return {equipment,setEquip,validateEquip};')(...Object.values(ports));
+ const equip=new Function(...Object.keys(ports),'let equipAccount=null,onlineEquip=null,renderedHobby="",shuttleProgress=progress;const shuttleProgressForAccount=()=>shuttleProgress;const game={net:{economyAccountId:getAccount}};'+source.slice(start,end)+';return {equipment,setEquip,validateEquip};')(...Object.values(ports));
  assert.equal(equip.equipment().shuttle,id('do_pho'));assert.equal(equip.setEquip(id('phuong')),true);assert.equal(saved.equip.shuttle,id('phuong'));assert.equal(saved.equip.rod,'life2_rod');assert.equal(equip.setEquip(id('song')),false);
  account='account-a';assert.equal(equip.setEquip(id('song')),true);assert.equal(JSON.parse(disk.get('hp3d.life2.equip.v1.account-a')).shuttle,id('song'));
  account='account-b';assert.equal(equip.equipment().shuttle,id('do_pho'));assert.equal(equip.setEquip(id('anh_sao')),false);progress.totalStars=30;assert.equal(equip.setEquip(id('anh_sao')),true);assert.equal(equip.validateEquip().shuttle,id('anh_sao'));
@@ -85,8 +85,9 @@ test('C real ACTGEAR equipped storage persists solo and isolates accounts, inclu
 test('C progress arriving before the current account bag never resets saved ACTGEAR equipment',async()=>{
  const source=read('js/life2.js'),bridge=source.indexOf(' const unbindShuttleGear='),start=source.lastIndexOf('\n };',bridge)+4,end=source.indexOf(' const issue=',bridge),progress={totalStars:30};let validations=0,renders=0;
  assert.ok(start>0&&bridge>=start&&end>bridge);
- const fixture=new Function('env',`let serverState=null,hydratedEquipAccount=null,shuttleProgress=null,installed;
+ const fixture=new Function('env',`let serverState=null,hydratedEquipAccount=null,shuttleProgress=null,shuttleProgressAccount=null,installed;
   const {game,current,validateEquip,gearView}=env;
+  const shuttleAccount=()=>current()?game.net.economyAccountId?.()||'':null,shuttleProgressForAccount=()=>shuttleProgress;
   const count=()=>0,owns=()=>false,equipment=()=>({}),setEquip=()=>{},command=()=>{},refresh=()=>{},balance=()=>0,shopOptions=()=>({}),directions=()=>{};
   const bindShuttleGear=ports=>{installed=ports;return ()=>{};};
   ${source.slice(start,end)}
@@ -96,6 +97,31 @@ test('C progress arriving before the current account bag never resets saved ACTG
  fixture.ports.setProgress(progress);assert.equal(validations,0);assert.equal(renders,1);assert.equal(await fixture.ports.getProgress(),progress);assert.equal(validations,0);
  fixture.hydrate('previous-account');fixture.ports.setProgress(progress);assert.equal(validations,0,'a previous account bag is not ready');
  fixture.hydrate('account-a');fixture.ports.setProgress(progress);assert.equal(validations,1);await fixture.ports.getProgress();assert.equal(validations,2);
+});
+test('C progress cache follows the current account and preserves a saved gift while canonical stars load',async()=>{
+ const source=read('js/life2.js'),start=source.indexOf(' let shuttleProgress='),end=source.indexOf(' function loadGearHint()',start),bridge=source.indexOf(' const unbindShuttleGear='),bridgeStart=source.lastIndexOf('\n };',bridge)+4,bridgeEnd=source.indexOf(' const issue=',bridge);
+ let account=null;const solo={levels:[],totalStars:0},canonical={levels:[],totalStars:30},disk=new Map([['hp3d.life2.equip.v1.account-a',JSON.stringify({shuttle:id('anh_sao')})]]);
+ const fixture=new Function('env',`const {game,current,count,ownsGear,gearKind,state,localStorage}=env;
+  let equipAccount=null,onlineEquip=null,renderedHobby='',serverState={items:[]},hydratedEquipAccount='account-a',gearView=null,installed;
+  const saveLocal=()=>{},render=()=>{},command=()=>{},refresh=()=>{},balance=()=>0,shopOptions=()=>({}),directions=()=>{};
+  const bindShuttleGear=ports=>{installed=ports;return ()=>{};};
+  ${source.slice(start,end)}
+  ${source.slice(bridgeStart,bridgeEnd)}
+  return {ports:installed,equipment,validateEquip,setEquip,owns,hydrate(value){hydratedEquipAccount=value;}};`)({
+   game:{net:{economyAccountId:()=>account},shuttle:{soloStore:{getProgress:()=>solo},getProgress:async()=>canonical}},current:()=>account!==null,count:()=>0,ownsGear:life.ownsGear,gearKind:life.gearKind,state:{},localStorage:{getItem:key=>disk.get(key),setItem:(key,value)=>disk.set(key,value)},
+  });
+ account='account-a';assert.equal(fixture.owns(id('anh_sao')),false);assert.equal(fixture.validateEquip().shuttle,id('anh_sao'),'solo zero stars cannot erase the online saved gift before canonical progress');
+ await fixture.ports.getProgress();assert.equal(fixture.owns(id('anh_sao')),true);
+ await withTestDOM(async({host})=>{
+  const view=mountGearBag(host,{...fixture.ports,game:{pState:{pos:{...life.MARKET}}},mode:'bag',params:{},balance:()=>10000,shopOptions:()=>({stallsLive:true}),shuttleProgress:fixture.ports.progress});
+  assert.equal(find(host,id('anh_sao')).dataset.state,'equipped');account='account-b';fixture.hydrate(account);view.render();
+  assert.equal(find(host,id('anh_sao')).dataset.state,'gift','an open bag cannot fall back to the previous account stars');view.dispose();
+ });
+ assert.equal(fixture.ports.progress(),null);assert.equal(fixture.owns(id('anh_sao')),false);assert.equal(fixture.setEquip(id('anh_sao')),false,'the previous account stars grant no entitlement');
+ canonical.totalStars=0;await fixture.ports.getProgress();assert.equal(fixture.owns(id('anh_sao')),false);
+ account='account-a';fixture.hydrate(account);assert.equal(fixture.validateEquip().shuttle,id('anh_sao'));canonical.totalStars=30;await fixture.ports.getProgress();assert.equal(fixture.owns(id('anh_sao')),true);
+ let resolve;fixture.ports.game.shuttle.getProgress=()=>new Promise(done=>{resolve=done;});const pending=fixture.ports.getProgress();account='account-b';resolve(canonical);assert.equal(await pending,null,'a response begun for another account is ignored');
+ account=null;assert.equal(fixture.owns(id('anh_sao')),false,'online stars never leak back into solo');solo.totalStars=30;assert.equal(fixture.owns(id('anh_sao')),true);
 });
 test('C approved names have a two-line name class and all bilingual copy obeys its class limits',()=>{
  const copy=JSON.parse(read('content/shuttle/copy_c.json')),limits={notice:[30,37],label:[16,20],chip:[24,30],name:[22,28]};
