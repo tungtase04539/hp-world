@@ -1,5 +1,22 @@
 # NQTT3 — ảnh lớp 20/11
 
+## Cập nhật NQTT3F — 17/11/2026
+
+Vòng sửa B đã xử lý đủ năm finding. Chi tiết hiện hành và log nằm trong [NQTT3F_REPORT.md](NQTT3F_REPORT.md); phần hồ sơ bên dưới giữ nguyên kết quả của lần giao NQTT3 trước sửa để đối chiếu.
+
+- Base hiện hành: `b249d32f9a39ce084eb869e27f59741d93951887`; nhánh `mac/NQTT3F`. Merge NQTT3: `3e4e54c90`; commit sửa mã: `589fc96c9fc4d8b9999148ee3bfb2c74885125de`.
+- Đã áp dụng ngoại lệ đúng một dòng bật classphoto riêng cho bootTestServer trong route_census. Default runtime vẫn false, positive control vẫn yêu cầu thành công. Bảy file census pass **84/84**, không skip.
+- Bảng đồng ý ẩn trong countdown; thanh đáy **366×66 CSS px** trên phone **390×844 DPR3** giữ nút Hủy/Rời ảnh 48 px. Camera chụp gần hơn **5,2 m**, nhìn cao **1,3 m**, nhóm lớn hơn khoảng 35%; giữ 12 slot, NPC theo TIER và target **1600×900**.
+- Chụp lại 10:00/21:00 bằng daynight/tone mapping thật; luma phần cảnh đêm/ngày = **0,3753**. Khung thêm accent hổ phách và hai hình thoi theo token Phố Cảng.
+- Gói ảnh mới: `/Users/macstudio/hp-world-work/jobs-out/NQTT3F/owner/index.html`; bốn ảnh `anh_lop_ngay.png`, `anh_lop_dem.png`, `anh_lop_dt.png`, `dem_nguoc_dt.jpg` cũng đã cập nhật byte-identical vào jobs-out/NQTT3/owner và E. Chromium Metal T3 qua gpulock; consent keep=[2], người đứng gần chưa tham gia không xuất hiện trong ảnh.
+- Client + regression mới + stage + API: **33/33** mỗi chế độ plain/preload. Toàn tests/nq: **724 pass, 10 skip, 0 fail** mỗi chế độ. Regression camera đỏ trên mã NQTT3 trước sửa và trên base ghim.
+- `TEST_SELECT pass=6829 fail=43 files=606 ms=4812830 skip=26`; 20 file lỗi đều tái hiện trên base ghim, không có lỗi mới. `SELECTOR_FULL_SKIPPED`: chỉ chạy hợp từng file, không chạy full suite.
+- Không push/deploy/release, cài dependency hoặc đổi mapdata/Activities/chess/fishing-kite. Chi tiết base/env và giới hạn Docker nằm trong báo cáo vòng sửa.
+
+## Hồ sơ NQTT3 trước vòng sửa
+
+Các số liệu, commit, cổng chưa đạt và kết luận trong phần này là lịch sử của NQTT3; ngoại lệ census đã được cấp và xử lý trong NQTT3F ở trên.
+
 - Nhánh: `mac/NQTT3`. Base ghim: `5e0a5302f2735328ba269df72c8c4bc7554b2af2`; không dùng ref noibo cục bộ.
 - Mã nguồn đã commit: `9c7563a95`, `ffaa767fa`, `b38d7cc443962ebbd8e56537b13dbb79caf8c348`, `a25ceca51`, `597964101c5546c61b93757d4e4f1545770e645f`, `18402c433`. Báo cáo được commit riêng sau các cổng.
 - Kết quả: tính năng và gói ảnh chủ đã hoàn tất; 31 kiểm thử mới xanh ở cả plain và preload. Route census còn lỗi mới do harness không bật cờ classphoto mặc định tắt theo R7.
@@ -135,4 +152,6 @@ Fetch log chỉ GET/POST JSON `/v1/nq/classphoto` với op/uuid/pose/netId, khô
 - waterbfs lần đầu dùng đường dẫn debug mặc định của công cụ tại /tmp/water_debug.png; không xóa file chung. Đã chạy lại với HPW_DEBUG_DIR trỏ E/water.
 - Tính năng đã đóng băng trước các cổng cuối; gói chủ đủ ảnh. Không còn hạng mục ảnh thiếu.
 
-STATUS: NO-GO: route census chưa bật classphoto trong harness bị cấm sửa; cần ngoại lệ một dòng
+Kết luận lịch sử của NQTT3: **NO-GO** vì route census chưa bật classphoto trong harness khi ngoại lệ một dòng chưa được cấp. Finding này đã được sửa trong NQTT3F.
+
+STATUS: GO
