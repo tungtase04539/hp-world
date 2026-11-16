@@ -23,12 +23,14 @@ export function createFlowerVase({win=globalThis.window,doc=globalThis.document,
   const present=()=>!!inSchool()||typeof getCell()==='string'&&getCell().startsWith('nq_');
   const read=key=>{try{return JSON.parse(storage?.getItem(key)??'null');}catch{return null;}};
   const save=()=>{try{storage?.setItem(KEY,JSON.stringify({v:1,queue}));storage?.setItem(CELEBRATED,JSON.stringify(celebrated));}catch{/* RAM remains usable. */}};
-  const saved=read(KEY),done=read(CELEBRATED);
-  if(saved?.v===1&&Array.isArray(saved.queue))for(const item of saved.queue){
-    if(item&&validDay(item.day)&&item.day===localDay()&&TEACHERS.has(item.teacherId)&&(item.khoa===null||typeof item.khoa==='string')&&!queue.some(q=>q.day===item.day&&q.teacherId===item.teacherId))queue.push({day:item.day,teacherId:item.teacherId,khoa:item.khoa,retryAt:0});
-    if(queue.length===8)break;
+  function restore(){
+    const saved=read(KEY),done=read(CELEBRATED),day=localDay();
+    if(saved?.v===1&&Array.isArray(saved.queue))for(const item of saved.queue){
+      if(item&&validDay(item.day)&&item.day===day&&TEACHERS.has(item.teacherId)&&(item.khoa===null||typeof item.khoa==='string')&&!queue.some(q=>q.day===item.day&&q.teacherId===item.teacherId))queue.push({day:item.day,teacherId:item.teacherId,khoa:item.khoa,retryAt:0});
+      if(queue.length===8)break;
+    }
+    if(Array.isArray(done))celebrated=done.filter(x=>x&&validDay(x.day)&&T.milestones.some(m=>m.at===x.at)).slice(-12);
   }
-  if(Array.isArray(done))celebrated=done.filter(x=>x&&validDay(x.day)&&T.milestones.some(m=>m.at===x.at)).slice(-12);
   function prune(){const day=localDay();if(day===savedDay)return;savedDay=day;queue=queue.filter(q=>q.day===day);celebrated=celebrated.filter(x=>x.day===day);save();}
   function current(){return snapshot?.day===localDay()?snapshot:null;}
   function text(hall=false){
@@ -116,7 +118,7 @@ export function createFlowerVase({win=globalThis.window,doc=globalThis.document,
   timer=win.setTimeout(async()=>{
     if(dead)return;
     try{await ready();}catch{return;}
-    if(dead)return;started=true;win.addEventListener('hp3d:nq',event);
+    if(dead)return;restore();started=true;win.addEventListener('hp3d:nq',event);
     if(qa&&qaAllowed(win.location)){
       win.__hp??={};qaApi=Object.freeze({inject({total,khoa=null}){if(!dead)accept({enabled:true,day:localDay(),total,khoa});},state:()=>({enabled:now()>=disabledUntil,day:current()?.day??null,total:current()?.total??null,khoa:current()?.khoa??null,queue:queue.map(q=>({...q})),celebrated:celebrated.map(c=>({...c}))})});win.__hp.nqVase=qaApi;
     }

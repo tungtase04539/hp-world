@@ -23,7 +23,7 @@ class Target{
   count(){return [...this.listeners.values()].reduce((n,s)=>n+s.size,0);}
 }
 function fixture({search='',khoa='2025–2028',total=0,online=true,enabled=true,reduced=false,tier=1,cell=null,school=true,publicHost=false,seed}={}){
-  const win=new Target(),doc={},timers=new Map(),calls=[],values=new Map();let clock=Date.parse(DAY+'T10:00:00+07:00'),serial=0,changes=0;
+  const win=new Target(),doc={},timers=new Map(),calls=[],values=new Map();let clock=Date.parse(DAY+'T10:00:00+07:00'),serial=0,changes=0,clockReads=0;
   class Element extends Target{
     constructor(tag){super();this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.attributes={};this.textContent='';}
     appendChild(n){n.parentNode=this;this.children.push(n);return n;}
@@ -45,14 +45,14 @@ function fixture({search='',khoa='2025–2028',total=0,online=true,enabled=true,
     if(method==='POST')total++;
     return {ok:true,data:{enabled:true,day:new Date(clock+7*3600000).toISOString().slice(0,10),total,khoa:khoa===null?null:{label:khoa,total:Math.floor(total/2)},...(method==='POST'?{counted:true}:{milestones:[100,500,1000]})}};
   }};
-  const vase=createFlowerVase({win,doc,storage,now:()=>clock,lang:()=> 'vi',tier,search,net,identity:{get:()=>khoa===null?null:{khoa}},getCell:()=>cell,inSchool:()=>school,onChange:()=>changes++,qa:true});
+  const vase=createFlowerVase({win,doc,storage,now:()=>{clockReads++;return clock;},lang:()=> 'vi',tier,search,net,identity:{get:()=>khoa===null?null:{khoa}},getCell:()=>cell,inSchool:()=>school,onChange:()=>changes++,qa:true});
   async function advance(ms){const end=clock+ms;for(let n=0;n<100000;n++){const entry=[...timers].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!entry)break;clock=entry[1].at;timers.delete(entry[0]);entry[1].fn();await settle();}clock=end;await settle();}
   const fire=(type,extra={})=>win.dispatchEvent({type:'hp3d:nq',detail:{type,...extra}});
-  return {vase,net,win,doc,nodes,timers,calls,values,storage,advance,fire,get changes(){return changes;},setCell:v=>cell=v,setSchool:v=>school=v,setKhoa:v=>khoa=v,setEnabled:v=>enabled=v,setTotal:v=>total=v,now:()=>clock,state:()=>win.__hp.nqVase?.state(),header:()=>vase.yardHeader()?uiPlain(vase.yardHeader().header):undefined,dispose:()=>vase.dispose()};
+  return {vase,net,win,doc,nodes,timers,calls,values,storage,advance,fire,get changes(){return changes;},get clockReads(){return clockReads;},setCell:v=>cell=v,setSchool:v=>school=v,setKhoa:v=>khoa=v,setEnabled:v=>enabled=v,setTotal:v=>total=v,now:()=>clock,state:()=>win.__hp.nqVase?.state(),header:()=>vase.yardHeader()?uiPlain(vase.yardHeader().header):undefined,dispose:()=>vase.dispose()};
 }
 
 test('NQTT2 callback-free factory; first pull follows deferred start and gives formatted n/m header',async()=>{
-  const h=fixture({total:18});try{assert.equal(h.calls.length,0);assert.equal(h.changes,0);assert.equal(h.header(),undefined);await h.advance(0);assert.equal(h.calls.length,1);assert.equal(h.header(),'Hôm nay cả trường gửi 18 bông · khóa bạn 9 bông');assert.equal(h.changes,1);assert.equal(h.nodes().length,0);}finally{h.dispose();}
+  const h=fixture({total:18,seed:{v:1,queue:[{day:'2026-11-19',teacherId:'nq_t01',khoa:null}]}});try{assert.equal(h.clockReads,0,'even a stored queue must not invoke the injected clock during creation');assert.equal(h.calls.length,0);assert.equal(h.changes,0);assert.equal(h.header(),undefined);await h.advance(0);assert.equal(h.calls.length,1);assert.equal(h.header(),'Hôm nay cả trường gửi 18 bông · khóa bạn 9 bông');assert.equal(h.changes,1);assert.equal(h.nodes().length,0);}finally{h.dispose();}
 });
 test('NQTT2 flower event sends one exact POST, pulls fresh totals and flies for 900ms',async()=>{
   const h=fixture();try{await h.advance(0);h.fire('flower_given',{teacherId:'nq_t01',day:DAY});await settle();assert.deepEqual(h.calls.filter(c=>c.method==='POST').map(c=>c.body),[{teacherId:'nq_t01',khoa:'2025–2028'}]);assert.equal(h.calls.filter(c=>c.method==='GET').length,2);const fly=h.nodes().find(n=>n.dataset.nqVase==='flying');assert.ok(fly);assert.equal(fly.animation.opts.duration,900);await h.advance(901);assert.ok(!h.nodes().some(n=>n.dataset.nqVase==='flying'));}finally{h.dispose();}
