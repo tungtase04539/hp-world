@@ -18,12 +18,12 @@
         1200
       ],
       "size": [
-        300,
-        404
+        380,
+        512
       ],
       "jpegQuality": 80,
-      "bytes": 22346,
-      "sha256": "06d95a06e804b7eb1a8806ec00bc3e3b01d24c2214d93836139fd0c32f7111ee",
+      "bytes": 34306,
+      "sha256": "979212fc12137ee65198bdbd094cd4343c28705448946fb4c7e4e0997076a6b0",
       "permission": "owner's own photo 14/11/2026, owner-permitted texture",
       "review": "Crop starts at x=595, excluding the event banner; school windows and roof only."
     }
