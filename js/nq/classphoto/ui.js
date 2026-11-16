@@ -11,16 +11,19 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
   const style=doc.createElement('style');style.textContent=`
     .nq-classphoto-panel,.nq-classphoto-preview{position:fixed;z-index:1300;right:20px;top:72px;width:min(370px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 96px);overflow:auto;padding:20px;border:1px solid #bca577;border-radius:18px;background:#123543f5;color:#fff3d7;font:16px/1.5 "Be Vietnam Pro",sans-serif;box-shadow:0 12px 42px #0006}
-    .nq-classphoto-panel[hidden],.nq-classphoto-countdown[hidden]{display:none}
+    .nq-classphoto-panel[hidden],.nq-classphoto-countdown-dock[hidden],.nq-classphoto-countdown[hidden]{display:none}
     .nq-classphoto-panel h2{font-size:21px;margin:0 0 12px}.nq-classphoto-panel p{margin:10px 0}.nq-classphoto-panel button,.nq-classphoto-preview button,.nq-classphoto-preview a{min-height:48px;box-sizing:border-box;border-radius:10px;border:1px solid #92b8b6;background:#ebd29d;color:#123543;font:inherit;padding:10px 12px;cursor:pointer}
     .nq-classphoto-panel button:disabled{opacity:.5;cursor:default}.nq-classphoto-panel button[aria-pressed=true]{outline:3px solid #7ddfc3;outline-offset:2px}.nq-classphoto-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.nq-classphoto-privacy{font-size:14px;color:#d1e8e4}
-    .nq-classphoto-countdown{position:fixed;z-index:1400;top:24%;left:50%;transform:translateX(-50%);font:700 96px/1.2 "Be Vietnam Pro",sans-serif;color:#fff3d7;text-shadow:0 4px 16px #123543;pointer-events:none}
+    .nq-classphoto-countdown-dock{position:fixed;z-index:1400;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;padding:8px 12px;border:1px solid #FFB347;border-radius:18px;background:#13263Af5;color:#FFF6E6;font:14px/1.4 "Be Vietnam Pro",sans-serif;box-shadow:0 4px 20px #0006}
+    .nq-classphoto-countdown{flex:0 0 48px;text-align:center;font:700 40px/48px "Be Vietnam Pro",sans-serif;color:#FFB347}.nq-classphoto-countdown-dock button{min-height:48px;padding:8px 12px;border:1px solid #FFB347;border-radius:10px;background:#13263A;color:#FFF6E6;font:inherit;cursor:pointer}
     .nq-classphoto-preview{left:50%;right:auto;transform:translateX(-50%);width:min(840px,calc(100vw - 24px));top:24px;max-height:calc(100dvh - 48px)}.nq-classphoto-preview img{width:100%;max-height:65dvh;object-fit:contain;display:block;margin-bottom:12px}.nq-classphoto-preview a{display:inline-block;margin-right:12px}
-    @media(max-width:600px){.nq-classphoto-panel{right:12px;top:60px;padding:16px}.nq-classphoto-panel button{flex:1 1 auto}.nq-classphoto-panel h2{font-size:20px}.nq-classphoto-countdown{top:auto;bottom:24%;font-size:80px}}
+    @media(max-width:600px){.nq-classphoto-panel{right:12px;top:60px;padding:16px}.nq-classphoto-panel button{flex:1 1 auto}.nq-classphoto-panel h2{font-size:20px}.nq-classphoto-countdown-dock{width:calc(100vw - 24px)}.nq-classphoto-countdown-dock span{flex:1;min-width:0}}
   `;doc.head.append(style);
   const panel=doc.createElement('section');panel.className='nq-classphoto-panel';panel.dataset.nqClassphoto='panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',uiPlain(contentText(COPY,'labels.start',lang())));
+  const dock=doc.createElement('div');dock.className='nq-classphoto-countdown-dock';dock.dataset.nqClassphoto='countdown-dock';dock.hidden=true;
   const countdown=doc.createElement('div');countdown.className='nq-classphoto-countdown';countdown.dataset.nqClassphoto='countdown';countdown.setAttribute('aria-live','assertive');countdown.setAttribute('aria-atomic','true');countdown.hidden=true;
-  doc.body.append(panel,countdown);
+  const joined=doc.createElement('span'),cancel=doc.createElement('button');cancel.type='button';cancel.addEventListener('click',()=>void action('leave'));dock.append(countdown,joined,cancel);
+  doc.body.append(panel,dock);
   const text=(key,vars)=>vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang());
   function node(tag,key,vars,parent=panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
   function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
@@ -34,12 +37,18 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(dead||!session)return;
     const snap=session.snapshot(),s=snap.session;
     countdown.hidden=snap.state!=='countdown';
+    dock.hidden=countdown.hidden;
     if(countdown.hidden)lastSecond=null;
     else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
-    panel.hidden=!open||snap.state==='capture';
-    if(!open)return;
+    panel.hidden=!open||['countdown','capture'].includes(snap.state);
     const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,locked(),lang()]);
     if(!force&&key===lastKey)return;lastKey=key;
+    if(snap.state==='countdown'){
+      setUiText(joined,uiFormat(contentText(COPY,'labels.joined',lang()),{n:s.participants.length}));
+      setUiText(cancel,contentText(COPY,s.self.slot===0?'labels.cancel':'labels.leave',lang()));cancel.disabled=snap.busy;
+      if(panel.contains?.(doc.activeElement))cancel.focus?.();return;
+    }
+    if(!open)return;
     const focused=doc.activeElement?.dataset?.classphotoControl;
     panel.replaceChildren();node('h2','labels.start');
     const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
@@ -91,5 +100,5 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
   doc.addEventListener('keydown',key);
   return {show,session,stage,action,
-    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);session.dispose();stage.dispose();panel.remove();countdown.remove();style.remove();}};
+    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
 }

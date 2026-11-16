@@ -145,6 +145,7 @@
 - E chỉ mở bảng có ghi chú riêng tư; nút “Chụp ảnh lớp”/“Vào ảnh” mới nhận đồng ý. Không ô nhập, tên, chat, tải ảnh lên hay đường platform photos. `remote_avatars.stage({keep,place,emote})` tạm ẩn mọi người ngoài danh sách đồng ý và mọi thẻ tên; vẫn tôn trọng hidden/block, không sửa Track hay tập hidden. `stage(null)` trả lại trạng thái trước đó.
 - Hai hàng 6 chỗ cách ngang 0,65 m, cách hàng 0,7 m; hàng sau cao 0,35 m. R10: ảnh dùng WebGLRenderTarget cố định 1600×900 và camera 16:9 riêng; camera xem trước điều chỉnh theo aspect màn hình. TIER chỉ giới hạn NPC lấp chỗ (4/8/11), NPC chỉ sống từ đếm ngược tới lúc sao chép ảnh.
 - Không dùng lease photo4: `preparePhoto` cần v2 đang tắt trong release 2. Dùng `game.photoMode={camera}`, đặt visual trong hook frame, đọc render target ở rendered qua FinalPass sẵn có (tone mapping/sRGB), lật hàng pixel rồi khôi phục; pState/vị trí mạng giữ nguyên. Pose bắt đầu trước ảnh khoảng 0,8 s. Khung được vẽ qua UiText sau khi nạp Be Vietnam Pro; PNG chỉ tải về thiết bị của từng người.
+- NQTT3F: ảnh QA ngày/đêm phải dùng `installToneMapping` + `attachSkyRenderer` + `createDayNight` thật (10:00/21:00); chỉ đổi màu nền/đèn giả dễ làm FinalPass mất khác biệt phơi sáng. Camera 16:9 cách 5,2 m, nhìn cao 1,3 m; thanh đếm ngược 66 px sát đáy giữ vùng ngắm trống trên điện thoại DPR3.
 
 ## 2026-11-15 CIFIX94 — khai báo đầu vào Git tùy chọn của NQOCQ3
 

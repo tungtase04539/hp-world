@@ -20,7 +20,7 @@ function copyTarget(renderer,scene,camera,canvas,ctx) {
     linear=new WebGLRenderTarget(width,height,{type:renderer.extensions?.has?.('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType});
     output=new WebGLRenderTarget(width,height,{depthBuffer:false});pass=new FinalPass();
     renderer.setRenderTarget(linear);renderer.render(scene,camera);
-    // Preserve the game's tone mapping and sRGB output before reading PNG bytes.
+    // Keep the live scene's day/night lights and exposure, then encode sRGB.
     pass.render(renderer,output,linear);
     const pixels=new Uint8Array(width*height*4);renderer.readRenderTargetPixels(output,0,0,width,height,pixels);
     canvas.width=width;canvas.height=height;const image=ctx.createImageData(width,height),stride=width*4;
@@ -127,8 +127,13 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     try{
       const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
       copyTarget(game.renderer,game.scene,captureCamera,canvas,ctx);
-      const h=Math.max(42,Math.round(canvas.height*.095));ctx.fillStyle='#173b49';ctx.fillRect(0,canvas.height-h,canvas.width,h);
-      let fontSize=Math.max(16,Math.round(h*.42));ctx.font='600 '+fontSize+'px "Be Vietnam Pro"';ctx.fillStyle='#fff3d7';ctx.textAlign='center';ctx.textBaseline='middle';
+      // Phố Cảng night bg / accent / day bg from design/v3/ds/tokens.json.
+      const h=Math.max(42,Math.round(canvas.height*.095)),top=canvas.height-h;ctx.fillStyle='#0E1B2A';ctx.fillRect(0,top,canvas.width,h);
+      ctx.fillStyle='#FFB347';ctx.fillRect(0,top,canvas.width,5);
+      for(const x of [48,canvas.width-48]){
+        const y=top+h/2;ctx.beginPath();ctx.moveTo(x,y-10);ctx.lineTo(x+10,y);ctx.lineTo(x,y+10);ctx.lineTo(x-10,y);ctx.closePath();ctx.fill();
+      }
+      let fontSize=Math.max(16,Math.round(h*.42));ctx.font='600 '+fontSize+'px "Be Vietnam Pro"';ctx.fillStyle='#FFF6E6';ctx.textAlign='center';ctx.textBaseline='middle';
       const khoa=identity?.get?.()?.khoa;
       const line=typeof khoa==='string'&&/^\d{4}–\d{4}$/.test(khoa)?uiFormat(contentText(COPY,'frame',lang()),{khoa}):contentText(COPY,'frameSchool',lang());
       const measured=ctx.measureText(uiPlain(line)).width;

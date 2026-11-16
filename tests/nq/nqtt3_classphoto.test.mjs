@@ -118,6 +118,21 @@ test('NQTT3 ceremony, mounted, riding, indoor and another photo refuse start/joi
     const h=host(),ui=createClassPhoto(h.options);change(h);assert.equal(await ui.action('start'),false);assert.equal(await ui.action('join',{id:ID}),false);assert.ok(!h.requests.some(r=>r.method==='POST'));ui.dispose();h.cleanup();
   }
 });
+test('NQTT3F countdown clears the consent panel and keeps an accessible cancel dock even after closing',async()=>{
+  for(const open of [false,true]){
+    const h=host({search:''}),ui=createClassPhoto(h.options);
+    if(open)ui.show();
+    await ui.action('start');
+    const nodes=h.all(h.doc.body),panel=nodes.find(n=>n.dataset.nqClassphoto==='panel'),dock=nodes.find(n=>n.dataset.nqClassphoto==='countdown-dock'),counter=nodes.find(n=>n.dataset.nqClassphoto==='countdown');
+    assert.ok(panel.hidden,'the large consent panel is hidden during framing');assert.ok(dock&&!dock.hidden);
+    assert.equal(counter.textContent,'5');assert.equal(counter.attributes['aria-live'],'assertive');
+    assert.ok(h.all(dock).some(n=>n.textContent==='1 bạn đã vào ảnh'));
+    const cancel=h.all(dock).find(n=>n.tagName==='BUTTON');assert.equal(cancel.textContent,'Hủy');
+    h.advance(2000);h.frame();assert.equal(counter.textContent,'3');cancel.click();await flush();
+    assert.equal(ui.session.snapshot().state,'idle');assert.ok(dock.hidden);assert.equal(h.downloads.length,0);
+    ui.dispose();assert.equal(h.doc.body.children.length,0);h.cleanup();
+  }
+});
 test('NQTT3 offline solo completes same countdown, NPC staging and download with no network',async()=>{
   for(const options of [{online:false},{search:''},{online:false,noRemote:true}]){
     const h=host(options);if(options.noRemote){h.game.net.ra=()=>null;h.game.net.photoStage=()=>false;}
