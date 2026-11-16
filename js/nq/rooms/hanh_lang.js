@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import HANH_IMPORT from '../../../content/nq/rooms/hanh_lang.json' with {type:'json'};
 import {contentTable,contentText,uiWrap,uiPlain,drawUiText} from '../../shared/ui_text.js';
+import {corridorMarker} from '../tex/corridor_marker.js';
 import {assertCell} from '../contract.js';
 import {buildCellGroup,canvasTexture,checkTier,createTracker,fontReady,instanced,measure,mergeParts} from '../kit.js';
 
@@ -98,7 +99,8 @@ export function buildCell({tier=1,lang='vi'}={}) {
       const face=canvasFace(CELL.parts.notice.find(p=>p.m==='paper'),texture,{tier,tracker,rect:r,lift:.005});
       group.add(face);
     }
-    const ready=Promise.all([fontReady(),document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))]).then(()=>{for(const paint of painters)paint();});
+    const marker=corridorMarker({tier,tracker,lang,isDisposed:()=>disposed});group.add(marker.mesh);
+    const ready=Promise.all([marker.ready,fontReady(),document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))]).then(()=>{for(const paint of painters)paint();});
     group.updateMatrixWorld(true);
     return {group,cell:CELL,ready,setLightSet(name){
       if(disposed)throw new Error('nq_cell_disposed');

@@ -4,6 +4,7 @@ const {default: assert} = await import('node:assert/strict');
 const {readFileSync} = await import('node:fs');
 const {validateCell} = await import('../../js/nq/contract.js');
 const {measure} = await import('../../js/nq/kit.js');
+const {createWalkGrid} = await import('../../js/nq/interior/layout.js');
 const {ROOM_BUDGETS} = await import('../../js/shared/interior.js');
 const THREE = await import('three');
 const {userText, contentTable, contentText} = await import('../../js/shared/ui_text.js');
@@ -25,16 +26,8 @@ const data = id => rooms.get(id)?.cellData() ?? empty;
 const STEP = .25, RADIUS = .3;
 // Same collision semantics as the shared contract; no runtime controller dependency.
 function grid(cell) {
-  const cols = Math.round(cell.W / STEP), rows = Math.round(cell.D / STEP);
-  const solids = cell.rects.filter(r => !['zone','decor'].includes(r.o?.kind));
-  const blocked = Array.from({length:cols * rows}, (_, n) => {
-    const x = (n % cols + .5) * STEP, z = (Math.floor(n / cols) + .5) * STEP;
-    return x < RADIUS || z < RADIUS || x > cell.W - RADIUS || z > cell.D - RADIUS ||
-      solids.some(r => x > r.x - RADIUS && x < r.x + r.w + RADIUS && z > r.z - RADIUS && z < r.z + r.d + RADIUS);
-  });
-  const index = p => Math.floor(p.z / STEP) * cols + Math.floor(p.x / STEP);
-  const canWalk = p => !!p && p.x >= 0 && p.z >= 0 && p.x < cell.W && p.z < cell.D && !blocked[index(p)];
-  return {cols,rows,blocked,index,canWalk};
+  const walk=createWalkGrid(cell,{step:STEP,radius:RADIUS});
+  return {...walk,index:p=>Math.floor(p.z/STEP)*walk.cols+Math.floor(p.x/STEP)};
 }
 function reached(cell, entry) {
   const g = grid(cell);
@@ -57,7 +50,7 @@ function reachableSeats(id) {
 }
 
 test('NQ02 every classroom seat is reachable from its corridor entry', () => {
-  assert.equal(reachableSeats('nq_lop_hoc').length, 40);
+  assert.equal(reachableSeats('nq_lop_hoc').length, 48);
 });
 
 test('NQ02 corridor links target exactly the three rooms by action and destination', () => {
@@ -75,7 +68,7 @@ test('NQ02 frozen data validates, bilingual labels and reciprocal links use cont
     assert.ok(mod, id); const cell = mod.cellData();
     assert.equal(mod.CELL_ID,id); assert.equal(mod.cellData(),cell); frozen(cell);
     assert.deepEqual(validateCell(cell),{ok:true,errors:[]});
-    assert.deepEqual([cell.W,cell.D,cell.H],id === 'nq_lop_hoc' ? [9,7.5,4.2] : [24,3,4.2]);
+    assert.deepEqual([cell.W,cell.D,cell.H],id === 'nq_lop_hoc' ? [7.4,7.6,3.4] : [24,3,4.2]);
     for (const p of cell.pointsOut) for (const lang of ['vi','en']) assert.ok(p.o.label[lang].trim());
     for (const time of ['day','dusk','night']) assert.ok(cell.lights[time]);
   }
@@ -85,26 +78,26 @@ test('NQ02 frozen data validates, bilingual labels and reciprocal links use cont
   assert.ok(hall.pointsOut.some(p => p.id === 'exit_d1' && p.act === 'exit' && p.o.to === 'world' && p.z > hall.D/2));
 });
 
-test('NQ02 seats are row-major, double desks have 0.9m longitudinal aisles and reachable actions', () => {
+test('NQ02 6 lines of long desks and benches use the two outer aisles', () => {
   assert.ok(rooms.get('nq_lop_hoc'));
-  const cls = data('nq_lop_hoc'), desks = cls.rects.filter(r => r.prop === 'desk');
-  assert.equal(desks.length,20);
-  const teaching = cls.rects.find(r=>r.prop==='teacher_desk');
-  assert.ok(Math.min(...desks.map(r=>r.z))-teaching.z-teaching.d >= .9-1e-8);
-  assert.ok(cls.D-Math.max(...cls.rects.filter(r=>r.prop==='chair').map(r=>r.z+r.d)) >= .9-1e-8);
-  assert.deepEqual(cls.seats.map(s => s.id),Array.from({length:40},(_,i) => 'seat_' + String(i+1).padStart(2,'0')));
-  assert.equal(new Set(cls.seats.map(s => s.id)).size,40);
-  for (let row = 0; row < 5; row++) {
-    const ds = desks.slice(row*4,row*4+4).sort((a,b) => a.x-b.x);
-    assert.equal(new Set(ds.map(d => d.z)).size,1);
-    assert.ok(ds[0].x >= .9 && cls.W - ds[3].x - ds[3].w >= .9);
-    for (let i = 1; i < ds.length; i++) assert.ok(ds[i].x - ds[i-1].x - ds[i-1].w >= .9-1e-8);
-    for (let col = 0; col < 4; col++) {
-      const pair = cls.seats.slice(row*8+col*2,row*8+col*2+2);
-      assert.equal(pair.length,2); assert.ok(pair[0].x < pair[1].x);
-      for (const s of pair) { assert.ok(s.z > ds[col].z); assert.equal(s.yaw,180); assert.ok(s.y > 0); }
+  const cls=data('nq_lop_hoc'),desks=cls.rects.filter(r=>['desk','desk_bow'].includes(r.prop)),benches=cls.rects.filter(r=>r.prop==='bench');
+  assert.equal(desks.length,12);assert.equal(benches.length,12);
+  const teaching=cls.rects.find(r=>r.prop==='teacher_desk');
+  assert.ok(Math.min(...desks.map(r=>r.z))-teaching.z-teaching.d>=.8-1e-8);
+  assert.ok(cls.D-Math.max(...benches.map(r=>r.z+r.d))>=.6-1e-8);
+  assert.deepEqual(cls.seats.map(s=>s.id),Array.from({length:48},(_,i)=>'seat_'+String(i+1).padStart(2,'0')));
+  assert.equal(new Set(cls.seats.map(s=>s.id)).size,48);
+  for(let row=0;row<6;row++){
+    const ds=desks.slice(row*2,row*2+2).sort((a,b)=>a.x-b.x);
+    assert.equal(new Set(ds.map(d=>d.z)).size,1);
+    assert.ok(ds[0].x>=1.2&&cls.W-ds[1].x-ds[1].w>=1.4-1e-8);
+    assert.ok(Math.abs(ds[1].x-ds[0].x-ds[0].w-.2)<1e-8);
+    for(let col=0;col<2;col++){
+      const four=cls.seats.slice(row*8+col*4,row*8+col*4+4);
+      assert.equal(four.length,4);assert.ok(col===0?four[0].x<four[3].x:four[0].x>four[3].x);
+      for(const s of four){assert.ok(s.z>ds[col].z);assert.equal(s.yaw,180);assert.equal(s.y,.43);assert.equal(s.approach.x,col===0?.6:6.7);}
     }
-    if (row) assert.ok(cls.seats[row*8].z > cls.seats[(row-1)*8].z);
+    if(row)assert.ok(cls.seats[row*8].z>cls.seats[(row-1)*8].z);
   }
   for (const id of rooms.keys()) {
     const cell = data(id), entry = cell.pointsOut.find(p => p.act === (id === 'nq_hanh_lang' ? 'exit' : 'cell_link'));
@@ -154,7 +147,7 @@ test('NQ02 exact geometry budgets at all tiers and idempotent complete resource 
         for (const m of [].concat(o.material ?? [])) if (m.userData.nqMaterialClass) assert.equal(!!m.envMap,tier >= 2);
       });
       assert.ok(instances.length > 0);
-      if (id === 'nq_lop_hoc') { assert.ok(instances.some(o => o.count === 20)); assert.ok(instances.some(o => o.count === 40)); }
+      if (id === 'nq_lop_hoc') { assert.ok(instances.some(o => o.count === 6)); assert.ok(instances.some(o => o.count === 12)); }
       const resources = inventory(cell.group), counts = new Map();
       for (const resource of resources) resource.addEventListener('dispose',() => counts.set(resource,(counts.get(resource)??0)+1));
       cell.dispose(); cell.dispose(); assert.equal(cell.group.children.length,0);

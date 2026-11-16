@@ -59,7 +59,7 @@ test('NQ02 newest full messages and signatures are drawn (six low / twelve high)
   for (const tier of [0,1,2,3]) await withCanvas(async ({drawn,canvases,loads}) => {
     const chalk = mod.createBlackboard({tier,lang:'vi'}), texture = chalk.texture, canvas = chalk.canvas;
     await Promise.resolve(); await Promise.resolve();
-    assert.deepEqual([canvas.width,canvas.height],tier < 2 ? [1024,512] : [2048,1024]);
+    assert.deepEqual([canvas.width,canvas.height],tier < 2 ? [1536,512] : [3072,1024]);
     assert.ok(loads.some(s => s.includes('Be Vietnam Pro')));
     const messages = Array.from({length:14},(_,i) => ({text:mint(String(i).padStart(2,'0')+' '+sample.slice(3)),sig:contentText(table,'signature','vi')}));
     const header = mint('Chào mừng khóa 1990–1993 về thăm lớp');

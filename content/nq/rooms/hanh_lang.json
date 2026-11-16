@@ -8,6 +8,7 @@
     "en": "Corridor"
   },
   "strings": {
+    "room11": {"line1":{"vi":"PHÒNG HỌC MANG DANH","en":"CLASSROOM DEDICATED TO"},"line2":{"vi":"THIẾU TƯỚNG","en":"MAJOR GENERAL"},"line3":{"vi":"HOÀNG THẾ THIỆN","en":"HOÀNG THẾ THIỆN"},"centenary":{"vi":"100","en":"100"},"years":{"vi":"năm","en":"years"},"fire":{"vi":"HỘP CHỮA CHÁY","en":"FIRE EQUIPMENT"}},
     "title": {"vi": "Hành lang","en": "Corridor"},
     "notices": [
       {
@@ -59,6 +60,8 @@
     {"id": "end_wall","side": "W","from": 0,"to": 3}
   ],
   "rects": [
+    {"id":"room11_marker","prop":"room11_marker","x":3.05,"z":0,"w":1.5,"d":0.13,"o":{"kind":"decor","permissionScope":"corridor_plaque_room11"}},
+    {"id":"room11_fire_equipment","prop":"fire_equipment","x":3.55,"z":0,"w":0.48,"d":0.35,"o":{"kind":"decor"}},
     {"id": "corridor_trim","prop": "wall_block","x": 0,"z": 0,"w": 24,"d": 3,"o": {"kind": "decor"}},
     {"id": "nq20_wall_slot","prop": "slot","x": 4.7,"z": 0,"w": 6,"d": 0.3,"o": {"kind": "zone"}},
     {"id": "bench","prop": "bench","x": 0.35,"z": 0.07,"w": 1.4,"d": 0.44,"o": {}},
@@ -99,6 +102,8 @@
     {"id": "notice_1","prop": "notice","x": 17.6,"z": 0,"w": 1.4,"d": 0.2,"o": {"kind": "decor","text": 1}}
   ],
   "parts": {
+    "room11_marker": [{"t":"box","p":[0.75,2.05,0.065],"s":[1.5,0.62,0.1],"m":"wood","c":"#774a24"}],
+    "fire_equipment": [{"t":"box","p":[0.24,0.8,0.15],"s":[0.48,0.65,0.3],"m":"matte","c":"#ac241f"},{"t":"box","p":[0.24,0.8,0.31],"s":[0.4,0.52,0.025],"m":"glass","c":"#cb4c3b"}],
     "wall_block": [
       {"t": "box","p": [12,0.18,0.035],"s": [24,0.36,0.07],"m": "stucco","c": "plinth"},
       {"t": "box","p": [12,4.08,0.09],"s": [24,0.18,0.18],"m": "stucco","c": "trim"}
