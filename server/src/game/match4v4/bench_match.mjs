@@ -29,7 +29,7 @@ async function run(count){
     INVITE_REQUIRED:'false',CAPACITY:String(total+100),CHANNELS_MAX:String(channels),HP_VOICE_CREDENTIALS:'does-not-exist-m4-bench.json',HPW_NO_DEPLOY:'1'}});
   const features=FEATURES.map(([name,mod])=>[name,name==='game/match4v4'?{register:app=>register(app,{env:{HPW_LT4V4:'1'},test:true})}:mod]);
   const app=await startServer({config,features,log:nullLogger,ports:{game:0,admin:0}}),gw=app.get('gateway').handlers,w=new Writer(512),bots=[],groups=[],ids=[];
-  let bytes=0,m4Bytes=0,judged=0,perfect=0,driver;
+  let bytes=0,m4Bytes=0,judged=0,perfect=0,driver;const nonPerfect=[];
   const delay=monitorEventLoopDelay({resolution:10});
   try{
     await until(()=>app.get('match4v4').live());
@@ -44,7 +44,7 @@ async function run(count){
         send(b){bytes+=b.length;if(b[0]===S2C.WELCOME)c.welcome=true;
           if(b[0]===S2C.MATCH_STATE){m4Bytes+=b.length;const m=decodeS2C(b);
             if(m.kind===O.TICK&&bots[i]?.match)bots[i].snapshot={vals:m.vals,serverMs:m.serverMs};
-            if(m.kind===O.EVENT&&m.vals[0]===E.JUDGE){judged++;if(m.vals[2]===2)perfect++;}}
+            if(m.kind===O.EVENT&&m.vals[0]===E.JUDGE){judged++;if(m.vals[2]===2)perfect++;else if(nonPerfect.length<32)nonPerfect.push({bot:i,seat:bots[i]?.seat,beat:m.vals[1],judgement:m.vals[2],dt:m.vals[3],serverMs:m.serverMs,snapshot:bots[i]?.snapshot});}}
           return 1;},cork(fn){fn();},bufferedAmount(){return 0;},close(code,reason){if(!c.closed){c.closed=true;c.closeCode=code;c.closeReason=reason;gw.close(c,code);}},terminate(){c.close(1006);}};
       const sp=SPAWNS[i%SPAWNS.length],theta=i*.61803398875*2*Math.PI;
       let p={x:sp.x+Math.sin(theta)*(30+i%230),z:sp.z+Math.cos(theta)*(30+i%230)};
@@ -100,7 +100,7 @@ async function run(count){
       closed:bots.filter(b=>b.conn.closed).map(b=>({code:b.conn.closeCode,reason:b.conn.closeReason})),spectators:spectatorN,players:count*8,ccu:app.get('sessions').count(),seconds,
       fixtureGroups:planned,setupMs:performance.now()-setupAt-seconds*1000,tick:{p95:tick.quantile(.95),p99:tick.quantile(.99)},worker:{p99:worker.quantile(.99)},
       eventLoopP99Ms:delay.percentile(99)/1e6,rssMiB:process.memoryUsage.rss()/1048576,egressBytesPerS:bytes/seconds,matchEgressBytesPerS:m4Bytes/seconds,
-      judged,perfect,perfectRate:judged?perfect/judged:1,cpuOneCorePercent:(cpu.user+cpu.system)/1000/(seconds*10),degrade:app.get('sim').level};
+      judged,perfect,perfectRate:judged?perfect/judged:1,nonPerfect,cpuOneCorePercent:(cpu.user+cpu.system)/1000/(seconds*10),degrade:app.get('sim').level};
   }finally{if(driver)clearInterval(driver);delay.disable();await app.stop('match bench');}
 }
 const report={machine:{platform:process.platform,arch:process.arch,cpu:os.cpus()[0]?.model,node:process.version,tier:'n/a (server, no GPU)'},runs:[]};
