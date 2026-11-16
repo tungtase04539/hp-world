@@ -100,7 +100,7 @@ test('NQ00 v2b live rings, doorway, podium and event anchors have geometric clea
   const rounded=v=>Array.isArray(v)?v.map(rounded):+v.toFixed(3);
   assert.deepEqual(s.yard.poly,rounded(live.layout.yard));assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);
   assert.ok(Math.hypot(s.d1.x-live.layout.clock.point[0]-.9*live.layout.clock.normal[0],s.d1.z-live.layout.clock.point[1]-.9*live.layout.clock.normal[1])<.002);
-  assert.equal(s.doors.L1.bay,2);assert.equal(s.stage.w,11);assert.equal(s.stage.d,9.7);assert.equal(s.stage.y,.8);assert.equal(s.stage.existingPodium,true);assert.deepEqual(s.stage.ring,rounded(live.layout.podium));
+  assert.equal(s.doors.L1.bay,2);assert.deepEqual(Object.keys(s.doors),['D3','L1','L2']);assert.equal(s.doors.L2.host,'D8');assert.equal(s.doors.L2.floor,1);assert.equal(s.doors.L2.bayFromEast,3);assert.equal(s.stage.w,11);assert.equal(s.stage.d,9.7);assert.equal(s.stage.y,.8);assert.equal(s.stage.existingPodium,true);assert.deepEqual(s.stage.ring,rounded(live.layout.podium));
   const anchors=[s.photo,s.board,...s.stalls,s.plant];
   for(const p of [s.gate,s.sideGate,...s.gateWalkways.flatMap(g=>[g,g.inner]),s.d1,s.stage,...anchors])assert.ok(site.inSite(p.x,p.z));
   for(const p of anchors){const radius=Math.hypot(p.w,p.d)/2;for(const {ring}of live.rings){assert.equal(pointIn(p,ring),false);assert.ok(ringDistance(p,ring)>=radius+.449);}assert.ok(edgeDistance(p,live.layout.gate.point,[s.stage.x,s.stage.z])>=radius+1.9);}

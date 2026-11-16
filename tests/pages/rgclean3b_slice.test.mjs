@@ -336,10 +336,11 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
  const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
  const maleIdleInclude=/    \{\n      "glob": "content\/npc4\/idle_male_m\{1,2\}\.json",\n      "why": "NPCIDLE3 reviewed Meshy male idle shortlist; compact numeric motion only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/idle_n1\.json")/g; // exact numeric shortlist include owned by NPCIDLE3
  const idleInclude=/    \{\n      "glob": "content\/npc4\/idle_n1\.json",\n      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/expand\.json")/g; // exact numeric animation include owned by NPCIDLE1
+ const namesakePhotoInclude=/    \{\n      "glob": "assets\/nq\/namesakes\/hoang_ngoc_phach\.jpg",\n      "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16\/11\/2026; provenance assets\/nq\/namesakes\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // owner 16/11 + NQDANHNHAN1 exact portrait include
  const classroomPhotosInclude=/    \{\n      "glob": "assets\/nq\/school_photos\/school_wall\.jpg",\n      "why": "NQCLASS2 owner school photo crops \(14\/11\/2026\); provenance assets\/nq\/school_photos\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // NQCLASS2 exact photo include and position
  for(const file of new Set(protectedFiles)){
   let current=read(file);
-  if(file==='tools/pages_manifest.json')for(const include of [campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){
+  if(file==='tools/pages_manifest.json')for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){
    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
   }
   assert.equal(sha(current),sha(old(file)),file);

@@ -9,6 +9,16 @@ export function corridorMarker({tier,tracker,lang,isDisposed}) {
   function paint(){
     if(isDisposed())return;
     ctx.clearRect(0,0,1024,512);
+    drawCorridorBook(ctx,{lang});
+    ctx.fillStyle='#a92320';ctx.fillRect(512,0,512,512);ctx.fillStyle='#fff0d4';ctx.font='600 38px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,'fire',lang),768,215,466);texture.needsUpdate=true;
+  }
+  const faces=[{key:'marker',p:[4.10,2.50,.135],s:[1.50,1.125,.004]},{key:'fire',p:[3.79,.80,.329],s:[.40,.20,.004]}];
+  const mesh=atlasFaces(faces,texture,{tier,tracker,keys:['marker','fire'],columns:2,rows:1});mesh.material.alphaTest=.5;mesh.userData.nqRoom11Marker=true;
+  paint();return {mesh,texture,ready:fontReady().then(paint)};
+}
+
+// Same original book contours, extended owner scope corridor_plaque_named_rooms_a2.
+export function drawCorridorBook(ctx,{lang,namesake,labels}={}) {
     // Open book, ascending right page and curled ribbon. Transparent corners
     // retain the outline on the wall; no photo pixels or rectangular backing.
     ctx.fillStyle='#18245b';ctx.strokeStyle='#e4bb61';ctx.lineWidth=9;ctx.lineJoin='round';
@@ -27,10 +37,5 @@ export function corridorMarker({tier,tracker,lang,isDisposed}) {
     ctx.font='700 23px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,'years',lang),354,173,90);
     // Dark red on gold: WCAG contrast > 5:1, including the full Vietnamese copy.
     ctx.fillStyle='#861820';
-    for(const [key,y,size] of [['line1',244,22],['line2',282,27],['line3',322,28]]){ctx.font='700 '+size+'px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,key,lang),251,y,282);}
-    ctx.fillStyle='#a92320';ctx.fillRect(512,0,512,512);ctx.fillStyle='#fff0d4';ctx.font='600 38px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,'fire',lang),768,215,466);texture.needsUpdate=true;
-  }
-  const faces=[{key:'marker',p:[4.10,2.50,.135],s:[1.50,1.125,.004]},{key:'fire',p:[3.79,.80,.329],s:[.40,.20,.004]}];
-  const mesh=atlasFaces(faces,texture,{tier,tracker,keys:['marker','fire'],columns:2,rows:1});mesh.material.alphaTest=.5;mesh.userData.nqRoom11Marker=true;
-  paint();return {mesh,texture,ready:fontReady().then(paint)};
+    for(const [key,y,size] of [['line1',244,22],['line2',282,27],['line3',322,28]]){ctx.font='700 '+size+'px "Be Vietnam Pro",sans-serif';drawUiText(ctx,namesake?contentText(key==='line1'?labels:namesake.tileLines,key,lang):contentText(COPY.strings.room11,key,lang),251,y,282);}
 }

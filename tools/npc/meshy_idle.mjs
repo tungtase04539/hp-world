@@ -58,9 +58,10 @@ function compact(track) {
     values: indices.flatMap(i => track.values.slice(i * size, (i + 1) * size).map(round)) };
 }
 
-export async function extractCandidates(inputs, { blendSeconds = .6, alignArms = true } = {}) {
+export async function extractCandidates(inputs, { blendSeconds = .6, alignArms = true, alignLegs = false,
+  folders = ['idle_a', 'idle_b', 't2m_1_rt', 't2m_2_rt'] } = {}) {
   const candidates = [];
-  for (const folder of ['idle_a', 'idle_b', 't2m_1_rt', 't2m_2_rt']) {
+  for (const folder of folders) {
     const dir = path.join(inputs, folder), files = fs.readdirSync(dir).filter(n => n.endsWith('.glb'));
     if (files.length !== 1) throw new Error(`expected_one_glb:${folder}`);
     const bytes = fs.readFileSync(path.join(dir, files[0])), rig = await numericRig(bytes);
@@ -88,10 +89,11 @@ export async function extractCandidates(inputs, { blendSeconds = .6, alignArms =
         license: 'Meshy paid output; attached LICENSE_NOTE.md (2026-10-24)' }, name: 'Idle', duration,
         loopBlendSeconds: blendSeconds, tracks };
       if (alignArms) candidate.armWorld = armWorldTracks(rig, candidate);
+      if (alignLegs) candidate.legWorld = legWorldTracks(rig, candidate);
       candidates.push(candidate);
     }
   }
-  if (candidates.length !== 14) throw new Error(`candidate_count:${candidates.length}`);
+  if (folders.length === 4 && candidates.length !== 14) throw new Error(`candidate_count:${candidates.length}`);
   return candidates;
 }
 
@@ -103,10 +105,22 @@ export function retargetClip(gltf, data) {
 // shoulder -> upper arm -> forearm without losing the carrier's motion. Hands
 // share the correction so the wrist does not inherit a different rest twist.
 export function armWorldTracks(rig, data) {
-  const g = rigFromNumeric(rig), parts = ['Shoulder', 'Arm', 'ForeArm', 'Hand'];
+  return limbWorldTracks(rig, data, ['Shoulder', 'Arm', 'ForeArm', 'Hand']);
+}
+
+// Leg rests differ just as much as arm rests (P3's right bind knee is 25°).
+// Capture the carrier's world motion, then align each target's bind direction.
+export function legWorldTracks(rig, data) {
+  return limbWorldTracks(rig, data, ['UpLeg', 'Leg', 'Foot']);
+}
+
+function limbWorldTracks(rig, data, parts) {
+  const g = rigFromNumeric(rig);
   const arms = ['Left', 'Right'].flatMap(side => parts.map((part, i) => {
     const bone = g.scene.getObjectByName(side + part);
-    const axis = i < 3 ? g.scene.getObjectByName(side + parts[i + 1]).position.clone().normalize() : new THREE.Vector3(0, 1, 0);
+    const child = i < parts.length - 1 ? g.scene.getObjectByName(side + parts[i + 1])
+      : parts[i] === 'Foot' ? g.scene.getObjectByName(side + 'ToeBase') : null;
+    const axis = child ? child.position.clone().normalize() : new THREE.Vector3(0, 1, 0);
     return { bone, restWorld: bone.getWorldQuaternion(new THREE.Quaternion()).toArray(), axis: axis.toArray(), values: [] };
   }));
   const times = Array.from({ length: Math.ceil(data.duration * 60) + 1 }, (_, i) => Math.min(i / 60, data.duration));

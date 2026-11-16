@@ -1,3 +1,6 @@
+import {ROOM_LOADERS,NAMED_CLASSROOM_IDS} from '../rooms/registry.js';
+import NAMES_IMPORT from '../../../content/nq/namesakes.json' with {type:'json'};
+import A2_IMPORT from '../../../content/nq/rooms/hanh_lang_a2.json' with {type:'json'};
 import * as THREE from 'three';
 import { assertCell, L, emit as emitEvent } from '../contract.js';
 import { SITE } from '../site.js';
@@ -18,23 +21,22 @@ import { readSavedNqLook } from '../../shared/nq_looks.js';
 const interiorCopy = contentTable(INTERIOR, 'content/nq/interior.json');
 const integrationCopy = contentTable(INTEGRATION, 'content/nq/integration.json');
 const uniformCopy = contentTable(UNIFORM, 'content/nq/uniform.json');
-const roomCopy = Object.freeze({
-  nq_hanh_lang: contentTable(HALL, 'content/nq/rooms/hanh_lang.json'),
-  nq_lop_hoc: contentTable(CLASSROOM, 'content/nq/rooms/lop_hoc.json'),
-  nq_truyen_thong: contentTable(TRADITION, 'content/nq/rooms/truyen_thong.json'),
-  nq_hoi_truong: contentTable(ASSEMBLY, 'content/nq/rooms/hoi_truong.json')
+const namesakeCopy=contentTable(NAMES_IMPORT,'content/nq/namesakes.json');
+const classroomCopy=contentTable(CLASSROOM,'content/nq/rooms/lop_hoc.json');
+const sameCopy=table=>({title:table,points:table});
+const roomCopy=Object.freeze({
+  nq_hanh_lang:sameCopy(contentTable(HALL,'content/nq/rooms/hanh_lang.json')),
+  nq_lop_hoc:sameCopy(classroomCopy),
+  nq_truyen_thong:sameCopy(contentTable(TRADITION,'content/nq/rooms/truyen_thong.json')),
+  nq_hoi_truong:sameCopy(contentTable(ASSEMBLY,'content/nq/rooms/hoi_truong.json')),
+  nq_hanh_lang_a2:sameCopy(contentTable(A2_IMPORT,'content/nq/rooms/hanh_lang_a2.json')),
+  ...Object.fromEntries(NAMED_CLASSROOM_IDS.map(id=>[id,{title:namesakeCopy.namesakes.find(p=>p.room.cellId===id).room,points:classroomCopy}]))
 });
 
 const DEG = Math.PI / 180, RANGE = 1.2, SPEED = 1.6;
-const roomLoaders = Object.freeze({
-  nq_hanh_lang: () => import('../rooms/hanh_lang.js'),
-  nq_truyen_thong: () => import('../rooms/truyen_thong.js'),
-  nq_lop_hoc: () => import('../rooms/lop_hoc.js'),
-  nq_hoi_truong: () => import('../rooms/hoi_truong.js')
-});
 async function defaultLoadRoom(id) {
-  if (!Object.hasOwn(roomLoaders, id)) throw new TypeError('nq_unknown_room');
-  return roomLoaders[id]();
+  if (!Object.hasOwn(ROOM_LOADERS, id)) throw new TypeError('nq_unknown_room');
+  return ROOM_LOADERS[id]();
 }
 async function proceduralActor() {
   const { makeHumanoid } = await import('../../character.js');
@@ -159,11 +161,11 @@ export function createNqInterior(game, {
     const source = roomCopy[cell?.id], plain = text(label), lang = language();
     if (source) {
       if (!point) {
-        const key = source.label ? 'label' : 'strings.title';
-        const typed = contentText(source, key, lang); if (uiPlain(typed) === plain) return typed;
+        const key = source.title.label ? 'label' : 'strings.title';
+        const typed = contentText(source.title, key, lang); if (uiPlain(typed) === plain) return typed;
       } else {
-        const i = source.pointsOut.findIndex(p => p.id === point.id);
-        if (i >= 0 && source.pointsOut[i].o?.label) { const typed = contentText(source, ['pointsOut', i, 'o', 'label'], lang); if (uiPlain(typed) === plain) return typed; }
+        const i = source.points.pointsOut.findIndex(p => p.id === point.id);
+        if (i >= 0 && source.points.pointsOut[i].o?.label) { const typed = contentText(source.points, ['pointsOut', i, 'o', 'label'], lang); if (uiPlain(typed) === plain) return typed; }
       }
     }
     for (const key of ['leave', 'sit', 'stand', 'goTo']) {
