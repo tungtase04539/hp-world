@@ -173,10 +173,10 @@ export function lightCampusPaving(m,THREE,plan){
   if(m.userData.nqLampUV)return;
   const W=256,P=plan.lot,x0=Math.min(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),dx=Math.max(...P.map(p=>p[0]))-x0,dz=Math.max(...P.map(p=>p[1]))-z0;
   const cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d');
-  const emission=[1.25,1.0,.65],background=new THREE.Color().setRGB(.025/emission[0],.023/emission[1],.018/emission[2]).getStyle();
+  const emission=[1.75,1.4,.9],background=new THREE.Color().setRGB(.025/emission[0],.023/emission[1],.018/emission[2]).getStyle();
   g.fillStyle=background;g.fillRect(0,0,W,W);
   for(const id of ['Q1','Q2','Q3','T7']){
-    const p=plan.elements[id].point,x=(p[0]-x0)/dx*W,y=(p[1]-z0)/dz*W,r=id==='T7'?4.0:3.8;
+    const p=plan.elements[id].point,x=(p[0]-x0)/dx*W,y=(p[1]-z0)/dz*W,r=id==='T7'?4.6:4.4;
     g.save();g.translate(x,y);g.scale(W/dx,W/dz);
     const glow=g.createRadialGradient(0,0,0,0,0,r);glow.addColorStop(0,'#b5aa8a');glow.addColorStop(.28,'#9b927b');glow.addColorStop(.65,'#625f55');glow.addColorStop(1,background);
     g.fillStyle=glow;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();g.restore();
