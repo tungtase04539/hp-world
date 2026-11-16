@@ -31,10 +31,16 @@ if(!process.env.NQCAMPUS4C_CHILD){
       assert.ok(f.plateGap>=.003);assert.ok(f.ranges.length&&probe.points(b,f).length>=12);
       const floor=C.surfaces.filter(s=>s.id.startsWith(f.host==='D7'?f.veranda:'J1_deck')&&Math.abs(s.y-(f.row*E[f.host].upperFloor+.08))<.02);
       assert.ok(floor.some(s=>probe.ringDist(f.position,s.poly)<.03),f.key+' faces an actual supported corridor');
-      for(const r of f.ranges)assert.equal(b.buffers.get(r.key).bk,'near');
+      for(const r of f.ranges)assert.equal(b.buffers.get(r.key).bk,'core','plates share the always-visible inherited atlas');
     }
     assert.equal(get('detail_A2').bayFromEast,2);assert.ok(!get('detail_room27'));
-    assert.equal(b.pend.builders[0].nearR,240);assert.ok(Math.hypot(b.pend.builders[0].f.ox-E.Y1.poly[0][0],b.pend.builders[0].f.oz-E.Y1.poly[0][1])<100);
+    const key='sign_thptnq|core',atlas=b.buffers.get(key);
+    assert.equal(atlas.bk,'core','inherited doors, tiles and archivolts must not acquire farHide');
+    for(const id of ['D7_arcade','D8_arcade'])assert.ok(get(id).ranges.some(r=>r.key===key),'inherited '+id+' uses the shared atlas');
+    const original=b.pend.builders[0],copy=new original.constructor({...original.f});copy.custom=new Map(original.custom);
+    copy.bufs.set(key,Object.fromEntries(Object.entries(atlas).map(([k,v])=>[k,Array.isArray(v)?v.slice():v])));
+    const flushed=copy.flush(new b.T.Group(),'atlas_visibility');
+    assert.equal(flushed.meshes.length,1);assert.equal(flushed.meshes[0].userData.farHide,undefined,'production flush keeps inherited faces visible beyond 240 m');
   });
   test('yard props extend U1-U4 and existing lamps, without duplicating R1 or stairs',()=>{
     assert.equal(C.features.filter(f=>f.kind==='basketball').length,2);
@@ -54,6 +60,11 @@ if(!process.env.NQCAMPUS4C_CHILD){
       const P=probe.points(b,shell);assert.ok(P.some(p=>Math.abs(Math.hypot(p[0]-E[id].point[0],p[2]-E[id].point[1])-.245)<1e-6));
     }
     assert.ok(get('detail_T7').cards>=10);assert.ok(get('detail_T7').bulbs>=8);assert.equal(get('detail_T7').text,false);
+    const materials=b.pend.builders[0].custom,atlas=materials.get('sign_thptnq').m,paving=materials.get('nq_paving').m;
+    assert.ok(atlas.emissive.r>.28,'stronger globe/cell emission uses the existing atlas');
+    assert.ok(paving.emissive.r>0&&paving.emissive.r<.04,'subtle yard fill uses the existing night switch');
+    assert.ok(b.k.world.facadeMats.includes(atlas)&&b.k.world.facadeMats.includes(paving));
+    assert.equal(paving.emissiveMap,null,'yard fill allocates no additional texture');
   });
   test('G2 name faces the street and the inward D1 cassette has a visible wall pocket',async()=>{
     const {basis,uv,at,centre,signedArea}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_geometry.js')));
@@ -70,6 +81,12 @@ if(!process.env.NQCAMPUS4C_CHILD){
   });
   test('WC remains a fitting; awning stays inward; all eleven routes and clear clock rays remain',()=>{
     const wc=get('detail_Y5_WC');assert.equal(wc?.kind,'fitting');assert.equal(wc.facing,'east');assert.equal(wc.footprint,undefined);
+    let stuccoWalls=0;
+    for(const r of wc.ranges){const buf=b.buffers.get(r.key);for(const i of buf.i.slice(r.start,r.start+r.count)){
+      if(buf.mk==='stucco'&&Math.abs(buf.n[i*3+1])<.1)stuccoWalls++;
+      if(buf.mk==='sign_thptnq')assert.ok(buf.u[i*2+1]>1/3&&buf.u[i*2+1]<2/3,'WC atlas faces are only middle-page doors and plates');
+    }}
+    assert.ok(stuccoWalls>=18,'three WC walls use non-emissive stucco');
     assert.ok(!Object.keys(C.footprints).some(id=>/WC/.test(id)));assert.ok(!Object.keys(C.buildings).some(id=>/WC/.test(id)));
     assert.equal(get('detail_Y5_floor').steps,2);assert.ok(get('detail_D1_awning').outerProjection<=0);
     const {routes}=buildRoutes(b),audit=probe.routeAudit(b,routes);assert.equal(audit.length,11);
@@ -97,7 +114,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?6696:9160);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,6);assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
+    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{
@@ -129,7 +146,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
       buildCampusDetail(B,elements,{k:{solid(){},collider(){}},feature:(...args)=>campusFeature(B,...args),colour:()=>B.mat('stucco').color(0xffffff),surface(){},footprints:{},doors:{},stairs:[]});
       return {B,centre:id=>{const f=B.nqCampusFeatures.find(f=>f.id===id),p=f.ranges.flatMap(r=>{const bb=B.bufs.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>bb.p.slice(i*3,i*3+3));});return [0,1,2].map(i=>p.reduce((s,p)=>s+p[i],0)/p.length);}};
     };
-    const metadata=run(structuredClone(E),true);assert.equal(metadata.B.bufs.size,0,'worker metadata must not require a tessellated atlas bucket');assert.equal(metadata.B.nearR,240);
+    const metadata=run(structuredClone(E),true);assert.equal(metadata.B.bufs.size,0,'worker metadata must not require a tessellated atlas bucket');assert.deepEqual(metadata.B.f,{ox:0,oz:0,th:0,y0:2});
     const a=run(structuredClone(E)),next=structuredClone(E),d=[2.5,-1.5];
     for(const id of ['D2','D4'])for(const key of ['poly','loggia'])if(next[id][key])next[id][key]=next[id][key].map(p=>p.map((v,i)=>v+d[i]));
     const c=run(next);for(const id of ['detail_D2','detail_D4_door']){const p=a.centre(id),q=c.centre(id);assert.ok(Math.abs(q[0]-p[0]-d[0])<1e-7);assert.ok(Math.abs(q[2]-p[2]-d[1])<1e-7);}

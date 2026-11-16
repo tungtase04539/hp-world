@@ -206,7 +206,7 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   const wf=basis(at(sf,2.56,3.25),at(sf,2.56,.12));
   feature('detail_Y5_WC','fitting',()=>{
     const edges=[[wc[0],wc[1]],[wc[2],wc[3]],[wc[3],wc[0]]];
-    for(const [a,b]of edges){const f=basis(a,b);colour('ochre');B.quad([a[0],.38,a[1]],[b[0],.38,b[1]],[b[0],2.95,b[1]],[a[0],2.95,a[1]]);solid(rect(f,0,f.L,-.07,.07),2.95);}
+    for(const [a,b]of edges){const f=basis(a,b);B.mat('stucco').color(0xf5d497);B.quad([a[0],.38,a[1]],[b[0],.38,b[1]],[b[0],2.95,b[1]],[a[0],2.95,a[1]]);solid(rect(f,0,f.L,-.07,.07),2.95);}
     B.mat('stucco').color(0xd8cda6).flatPoly(wc,2.95);
     for(const [i,key]of ['wcMale','wcFemale'].entries()){
       const u=wf.L*(.27+i*.46);card(wf,u,.38,.84,2.10,'door',.008);card(wf,u,2.53,1.25,.28,key,.014);
@@ -307,9 +307,15 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
       disc(q.point,4.505,.185,'globe',n);if(HI)disc(q.point,.089,1.15,'pool',12);
     },{host:id,shellGap:.005,usesExistingNightAtlas:true});
   }
-  // Share the existing atlas bucket for near details: no seventh draw call.
-  // Its stable range key is retained for earlier campus features. flush uses
-  // bk (the actual render band), and farHide needs the campus centre, not 0,0.
-  const atlas=B.bufs.get('sign_thptnq|core'),origin=centre(E.Y1.poly);
-  if(atlas)atlas.bk='near';B.f={...B.f,ox:origin[0],oz:origin[1]};B.nearR=240;
+  // Earlier walls are cut around atlas doors/tiles/archivolts by mesh finishing.
+  // Keep this shared bucket in core: farHide would also remove those faces.
+  // Standard material properties survive worker/cache hydration. The existing
+  // day/night switch supplies their intensity; no new texture, light or tick.
+  const atlas=B.custom.get('sign_thptnq')?.m;
+  if(atlas)atlas.emissive.setRGB(.30,.285,.257);
+  const paving=B.custom.get('nq_paving')?.m,night=k.world?.facadeMats;
+  if(paving&&night){
+    paving.emissive.setRGB(.025,.023,.018);
+    if(!night.includes(paving))night.push(paving);
+  }
 }
