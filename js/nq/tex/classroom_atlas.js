@@ -89,8 +89,9 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
       ctx.font='600 '+font+'px "Be Vietnam Pro", sans-serif';
       return {font,rows:uiWrap(contentText(COPY.strings.namesake,field,lang),w-68,s=>ctx.measureText(s).width)};
     });
-    const textHeight=blocks.reduce((sum,b)=>sum+b.rows.length*b.font*1.22,0)+40;
-    let y=(h-textHeight-104)/2;
+    const textHeight=blocks.reduce((sum,b)=>sum+b.rows.length*b.font*1.22+20,0);
+    // Text and the ribbon/star are centred together (star is 1.6x the first version).
+    let y=Math.max(24,(h-textHeight-110)/2);
     ctx.fillStyle='#342f27';
     for(const b of blocks){
       ctx.font='600 '+b.font+'px "Be Vietnam Pro", sans-serif';
@@ -98,10 +99,10 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
       y+=20;
     }
     // Original generic ribbon and star, not a reproduction of military insignia.
-    const cy=y+28;
-    ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-31,cy-32,21,40);ctx.fillRect(w/2+10,cy-32,21,40);
+    const cy=y+56;
+    ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-50,cy-50,34,64);ctx.fillRect(w/2+16,cy-50,34,64);
     ctx.fillStyle='#b88c38';ctx.beginPath();
-    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?15:36;const x=w/2+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?24:58;const x=w/2+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
     ctx.closePath();ctx.fill();
   });}
   function paint() {
