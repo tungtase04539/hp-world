@@ -36,6 +36,9 @@ test('SENS1: shipped code/data/sign sources contain no unit names or retired ide
     // “hai quán” = two food stalls, an unrelated authored talent title. Preserve
     // those exact accented words before folding; unaccented unit names still fail.
     let source=read(file);
+    // Owner 16/11 + NQDANHNHAN1: approved historical namesake facts and a work
+    // title. “quần chúng” here means the public, not a military service.
+    if(file==='content/nq/namesakes.json')source=source.replaceAll('Chính ủy Bộ Tư lệnh Trường Sơn','historical-commissar').replaceAll('Về công tác quần chúng','approved-work-title');
     // build_pages removes JS comments before publication. Scan every remaining
     // token, including identifiers and all canvas/atlas source string literals.
     if (/\.[cm]?js$/i.test(file)) source=lexJavaScript(source).spans.map(p=>

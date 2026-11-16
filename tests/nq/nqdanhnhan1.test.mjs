@@ -168,7 +168,7 @@ test('NQDANHNHAN1 panel fits vi/en at T1/T3 and meets both projected font floors
     if(r.kind==='body'){assert.ok(r.size>=24);assert.ok(pixels(evidence,r,1086)>=14);}
     if(r.kind==='header')assert.doesNotMatch(uiPlain(r.text),/\d/);
    }
-   assert.ok(panel.canvas.drawn.some(s=>s.includes(table().labels.portraitPending[lang])));assert.equal(panel.canvas.ops.some(o=>o[0]==='drawImage'),false);assert.equal(panel.entries().length,16);
+   assert.equal(panel.layout.filter(r=>r.kind==='pending').map(r=>uiPlain(r.text)).join(' ').replace(/\s+/g,' ').trim(),table().labels.portraitPending[lang]);assert.equal(panel.canvas.ops.some(o=>o[0]==='drawImage'),false);assert.equal(panel.entries().length,16);
   }finally{panel.dispose();tracker.dispose();}
  });follower.dispose();
 });
