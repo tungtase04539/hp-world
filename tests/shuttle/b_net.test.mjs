@@ -16,7 +16,7 @@ test('net: serve is wide, discrete out/net/ground faults, smash and distance nar
  const a={ok:230,good:140,perfect:80};assert.deepEqual(netWindows(a,{smash:true}),{ok:161,good:98,perfect:56});assert.deepEqual(netWindows(a,{far:true}),{ok:184,good:112,perfect:64});assert.equal(netWindows(a,{smash:true,far:true}).ok,129);
  for(const [aim,cause]of [[6,'out'],[7,'net']])assert.equal(netFault({aim,grade:'perfect'}),cause);assert.equal(netFault({aim:0,grade:'miss'}),'ground');
  assert.equal(netFault({aim:0,grade:'ok'}),'net');assert.equal(netFault({aim:5,grade:'ok'}),'out');assert.equal(netFault({aim:5,grade:'ok',lift:true}),null);assert.equal(netFault({aim:1,grade:'ok',kind:'smash'}),'net');
- let far=false;for(let seed=0;seed<50;seed++){const r=createNetRun(9,{seed});for(let i=0;i<20&&!r.result().ended;i++){const f=r.next();far||=f.far;r.press({t:f.due,aim:5,flags:0});}}assert.equal(far,true,'4m/s movement must expose unreachable corners');
+ let far=false;for(let seed=0;seed<50;seed++){const r=createNetRun(9,{seed});for(let i=0;i<20&&!r.result().ended;i++){const f=r.next();far||=f.far;r.press({t:f.due,aim:5,flags:0});}}assert.equal(far,true,'3m/s movement must expose unreachable corners');
 });
 test('net: seed AI, tightened close score and alternating corners are deterministic',()=>{
  assert.deepEqual(netAi(7,1,[2,1],9),netAi(7,1,[2,1],9));for(let seq=0;seq<12;seq++){assert.ok(netAi(7,seq,[2,1],9).aim>=3);assert.equal(netAi(7,seq,[6,0],10).aim,seq%2?3:5);}

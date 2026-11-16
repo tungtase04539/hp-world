@@ -2,7 +2,9 @@
 // Rendering may interpolate these facts; it never decides a point.
 import {shuttleHash} from './shuttle_judge.js';
 import {validateInputs,MAX_SIM_MS,MAX_INPUTS} from './shuttle_sim.js';
-export const NET_COURT=Object.freeze({w:10000,l:5000,net:1500,speed:4000});
+// The existing network pose is WALK (3m/s). Stay within that authority instead
+// of inventing a new movement mode; this is below the approved 4m/s ceiling.
+export const NET_COURT=Object.freeze({w:10000,l:5000,net:1500,speed:3000});
 export const NET_CELLS=Object.freeze([[-3333,625],[0,625],[3333,625],[-3333,1875],[0,1875],[3333,1875]].map(Object.freeze));
 export function swipeAim(dx,dy) {return (Math.hypot(dx,dy)>=60?3:0)+(dx< -18?0:dx>18?2:1);}
 export function netWindows(base,{smash=false,far=false,windowPct=0,serve=false}={}) {
@@ -42,7 +44,7 @@ export function createNetRun(level=9,opts={}) {
   if(at>=MAX_SIM_MS||seq>=2000){end(Math.min(at,MAX_SIM_MS),true);return;}
   const ai=netAi(seed,seq,s.score,level),cell=NET_CELLS[ai.aim],T=serve?1800:lift?1250:ai.T;
   const landing={xMm:cell[0],yMm:lift?1800:250,zMm:cell[1]},dx=landing.xMm-position.xMm,dz=landing.zMm-position.zMm;
-  const travel=Math.floor(4000*T/1000),far=dx*dx+dz*dz>travel*travel;
+  const travel=Math.floor(NET_COURT.speed*T/1000),far=dx*dx+dz*dz>travel*travel;
   const smash=!serve&&!lift&&ai.smash,win=level===9&&smash?{ok:180,good:110,perfect:65}:base;
   const windows=netWindows(win,{smash:smash&&ai.grade==='perfect',far,windowPct:opts.windowPct,serve});
   if(assist){for(const k of Object.keys(windows))windows[k]=Math.round(windows[k]*1.25);}

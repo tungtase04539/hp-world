@@ -20,9 +20,10 @@ export function createShuttleMesh(tier=1,skin=null) {
  const triangles=(baseGeometry.index?.count||baseGeometry.attributes.position.count)/3+positions.length/9;
  return {root,triangles,textureSize:texSize,dispose(){baseGeometry.dispose();featherGeometry.dispose();texture.dispose();ownBase.dispose();ownFeathers.dispose();}};
 }
-export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lang='vi',now=()=>performance.now()}={}) {
+export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lang='vi',now=()=>performance.now(),walkIn=false}={}) {
  let viewSide=0;
  const center={x:-9,z:102},height=(x,z)=>ctx.world.footSurfaceY?.(x,z,ctx.pState.pos.y)??ctx.surfaceY(x,z,ctx.pState.pos.y),ground=height(center.x,center.z),player={x:center.x,y:ground,z:center.z+2.4,yaw:Math.PI};
+ if(walkIn){player.x=ctx.pState.pos.x;player.z=ctx.pState.pos.z;}
  const group=new THREE.Group();group.name='shuttle2_court';ctx.scene.add(group);
  // Nearby story nameplates are 11m-wide billboards; hide them only for this
  // close camera, preserving their interaction provider and restoring on exit.
@@ -44,6 +45,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function arc(f,t) {const target={x:player.x+f.landing.xMm/1000,y:ground+f.landing.yMm/1000,z:player.z+f.landing.zMm/1000},source=f.beat===2?{x:player.x,y:ground+.9,z:player.z}:Number(level)<=5||level==='free'?missToss?{x:people[0].spec.x,y:ground+.9,z:people[0].spec.z}:{x:player.x,y:ground+.5,z:player.z}:{x:people[f.calledReceiver%people.length].spec.x,y:ground+.5,z:people[f.calledReceiver%people.length].spec.z};return {from:source,to:target,T:f.T,wind:{x:f.wind.xMm/1000,z:0}};}
  function update(f,s,t,aim,reducedMotion=false) {
   if(dead)return projection;const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
+  if(walkIn){const dx=center.x-player.x,dz=center.z+(viewSide?-2.4:2.4)-player.z,d=Math.hypot(dx,dz),step=Math.min(d,3*dt);if(d>.001){player.x+=dx*step/d;player.z+=dz*step/d;ctx.player.animate?.(dt,step/Math.max(dt,.001),t/1000,0);}}
   if(ctx.player.emoteId?.()===0)ctx.player.playClip?.(shuttleClip('stance',tier));
   const age=t-kickAt;ctx.player.group.position.y=player.y+shuttleJump(kickKind,age,tier);
   for(let i=0;i<people.length;i++){const p=people[i];p.rig.animate(dt,0,t/1000,0);p.rig.tickEmote(dt);if(p.rig.emoteId()===0)p.rig.playClip(shuttleClip('stance',tier));dummy.position.copy(p.rig.group.position);dummy.position.y+=.02;dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.setScalar(i===aim?1.15:1);dummy.updateMatrix();feet.setMatrixAt(i,dummy.matrix);colour.setHex(i===aim?0xffb347:0x9fb3c8);feet.setColorAt(i,colour);project(p.spec.x,p.rig.group.position.y+1.95*(p.spec.scale||1),p.spec.z,projection.receivers[i]);p.chip.style.left=projection.receivers[i].x+'px';p.chip.style.top=projection.receivers[i].y+'px';p.chip.classList.toggle('called',i===f?.calledReceiver);p.chip.classList.toggle('selected',i===aim);}
@@ -69,6 +71,6 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function kick(kind){kickAt=simTime;kickKind=kind;ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip(kind,tier));}
  function grade(v,t){missToss=v.grade==='miss';if(v.grade==='perfect')petalAt=t;if(v.grade==='miss')ctx.player.playClip?.(shuttleClip('miss',tier));}
  function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');for(const [material,visible]of labels)material.visible=visible;group.removeFromParent();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
- function setSide(side){viewSide=side===1?1:0;player.z=center.z+(viewSide?-2.4:2.4);player.yaw=viewSide?0:Math.PI;const partner=people[0];partner.spec.z=center.z+(viewSide?2.4:-2.4);partner.rig.group.position.z=partner.spec.z;}
+ function setSide(side){viewSide=side===1?1:0;if(!walkIn)player.z=center.z+(viewSide?-2.4:2.4);player.yaw=viewSide?0:Math.PI;const partner=people[0];partner.spec.z=center.z+(viewSide?2.4:-2.4);partner.rig.group.position.z=partner.spec.z;}
  return {update,kick,grade,destroy,projection,people,shuttle,group,setSide,stats:{tier,shuttleTriangles:shuttle.triangles,textureSize:shuttle.textureSize,drawCallsAdded:6,trailSegments:trailCount,npcs:people.length}};
 }

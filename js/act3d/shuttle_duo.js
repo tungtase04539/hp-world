@@ -5,7 +5,7 @@ import {createShuttleWorld,createShuttleMesh} from './shuttle.js';
 import {createNetWorld} from './shuttle_net.js';
 import {on,pose} from '../gamehooks.js';
 export function createDuoWorld(ctx,{mode='rally',...options}={}) {
- const world=mode==='net'?createNetWorld(ctx,{...options,level:9}):createShuttleWorld(ctx,{...options,level:6});
+ const world=mode==='net'?createNetWorld(ctx,{...options,level:9}):createShuttleWorld(ctx,{...options,level:6,walkIn:true});
  // The live remote avatar owns its body; suppress the local training stand-in.
  for(const p of world.people||[]){p.rig.group.visible=false;p.chip?.remove();}
  if(mode==='rally'){
