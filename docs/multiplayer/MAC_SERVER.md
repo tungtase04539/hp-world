@@ -137,7 +137,7 @@ node server/ops/mac/srvmac.mjs plan-down --json
 
 Up: game → đợi game healthy ≤120 s → auth/storage workers → cloudflared. Down: cloudflared → game với `-t 45` → workers. Cả up/down executor đều đòi preflight thành công theo hợp đồng hiện tại, nên down cũng từ chối nếu public còn sống; khi đang phục vụ, điều phối dùng thứ tự lệnh in bởi `plan-down` theo lệnh chủ để rút connector trước, rồi kiểm lại. Không bỏ cổng preflight hoặc giả public chết để vượt cổng.
 
-**O7 — release 2, chỉ khi chủ ra lệnh “phát hành”.** Giữ mặc định mã nguồn của các tính năng mới là tắt. Chủ kiểm và đặt rõ bốn dòng runtime sau; bản merge hoặc hotfix chưa phải lệnh bật tính năng. Đọc `plan-down`, rút connector theo lệnh chủ, tạo lại game bằng cùng quy trình O3/O6 và kiểm health đúng build/proto. SRVMAC1 không tự bật cờ ở production.
+**O7 — release 2, chỉ khi chủ nói “phát hành” (16/11; R7 ngày 17/11).** Client board/wall sync mặc định ON; `?nq2011sync=0` tắt. Server giữ board/look/flowers mặc định false; chủ đặt rõ bốn dòng runtime dưới đây trong editor của chủ (kể cả các biến đang false), rồi theo O3/O6 và kiểm health đúng build/proto. Không coi việc đổi default là đã phát hành; job NQTT2 không đổi runtime, không restart. `NQ_ID_ENABLED=false` và client identity mặc định OFF. Tắt từng tính năng bằng env `=false` + restart theo lệnh chủ.
 
 ```dotenv
 NQ_BOARD_ENABLED=true
@@ -146,11 +146,7 @@ NQ_FLOWERS_ENABLED=true
 NQ_CLASSPHOTO_ENABLED=true
 ```
 
-Trước phát hành, chạy smoke trên image đã duyệt với đủ bốn `--env`, thêm hook kiểm GET có bearer của tài khoản thử: `/v1/nq/board`, `/v1/nq/look`, `/v1/nq/flowers`, `/v1/nq/classphoto` đều trả `enabled:true`. Không dùng thông tin đăng nhập production cho smoke.
-
-```sh
-node server/ops/mac/smoke.mjs --image 'hpmac-game:<release-sha12>-arm64' --project hpmac-nqtt3-release --env NQ_BOARD_ENABLED=true --env NQ_LOOK_ENABLED=true --env NQ_FLOWERS_ENABLED=true --env NQ_CLASSPHOTO_ENABLED=true --hook "$E/check-nq.mjs" --json
-```
+Smoke sau phát hành: chạy `node server/ops/mac/smoke.mjs --image hpmac-game:<sha12>-arm64 --project hpmac-nqtt2 --env NQ_BOARD_ENABLED=true --env NQ_LOOK_ENABLED=true --env NQ_FLOWERS_ENABLED=true --env NQ_CLASSPHOTO_ENABLED=true --json`, và kiểm GET có bearer ở `/v1/nq/board?surface=board`, `/v1/nq/look`, `/v1/nq/flowers`, `/v1/nq/classphoto` trả `enabled:true` theo runbook tính năng. NQTT3 sở hữu classphoto; không bật riêng một phần khi chưa đủ batch. Khi tắt, GET trả `enabled:false`, POST503. Hội trường chưa có bục MC: số hoa hiện bằng chip màn hình, bục + bình hoa 3D chờ duyệt B1→B3.
 
 ```sh
 "$EDITOR" "$HOME/.hp-prod/runtime.env"

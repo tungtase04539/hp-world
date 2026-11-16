@@ -2055,6 +2055,20 @@ function build(deps) {
         return res.ok?{ok:true,data}:{ok:false,error:data?.error||'server_error',status:res.status};
       } catch {return {ok:false,error:'network'};}
     },
+    async nqFlowersApi(method='GET', body, query='') {
+      if(query!=='') {
+        if(typeof query!=='string'||!/^\?khoa=[^&]*$/.test(query))return {ok:false,error:'bad_query'};
+        try {query='?khoa='+encodeURIComponent(decodeURIComponent(query.slice(6)));} catch {return {ok:false,error:'bad_query'};}
+      }
+      if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
+      try {
+        const access=await session.ensureAccess();
+        if(!access.ok) return {ok:false,error:'unauthorized'};
+        const res=await fetch(cfg.http+'/v1/nq/flowers'+query,{method,headers:{authorization:'Bearer '+access.token,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000)});
+        const data=await res.json().catch(()=>null);
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||'server_error',status:res.status};
+      } catch {return {ok:false,error:'network'};}
+    },
     async platform(path, method='GET', body) {
       if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
       const access=await session.ensureAccess();

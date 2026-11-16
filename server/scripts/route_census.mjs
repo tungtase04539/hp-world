@@ -525,7 +525,7 @@ export async function runRouteCensus(options = {}) {
           return value;
         };
       } }];
-      server = await bootTestServer({ DATA_DIR: dir, TRUST_PROXY: 'cloudflare', NQ_BOARD_ENABLED: 'true', NQ_LOOK_ENABLED: 'true', NQ_CLASSPHOTO_ENABLED: 'true', NQ_ID_ENABLED: 'true', HP_VOICE_ENABLED: 'false', QUEST3_ENABLED: 'true', GOOGLE_CLIENT_ID: 'nx102-local',
+      server = await bootTestServer({ DATA_DIR: dir, TRUST_PROXY: 'cloudflare', NQ_BOARD_ENABLED: 'true', NQ_LOOK_ENABLED: 'true', NQ_CLASSPHOTO_ENABLED: 'true', NQ_ID_ENABLED: 'true', NQ_FLOWERS_ENABLED: 'true', HP_VOICE_ENABLED: 'false', QUEST3_ENABLED: 'true', GOOGLE_CLIENT_ID: 'nx102-local',
         ...(process.env.PLAYTIME_MINOR_DAILY_S === undefined ? {} : { PLAYTIME_MINOR_DAILY_S: process.env.PLAYTIME_MINOR_DAILY_S }),
         ...(options.configOverrides || {}) }, { features: [observe, ...FEATURES.flatMap(entry => entry[0] === 'game/ratelimit' ? [entry, observeLimits] : [entry]), ...(options.extraFeatures || [])],
         googleVerify: async idToken => ({ sub: idToken, aud: 'nx102-local', iss: 'https://accounts.google.com', exp: Math.floor(Date.now() / 1000) + 3600 }) });

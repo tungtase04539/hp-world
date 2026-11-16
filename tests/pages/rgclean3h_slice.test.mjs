@@ -184,7 +184,7 @@ test('RGCLEAN3hF registered existing campus content is shipped, paired, nonblank
 
 test('RGCLEAN3hF preserves export defaults and all FIVE frozen SC07 source blocks',()=>{
  // Release 1995c369, approved in bd485478: NQ/schools ON, sync/v2 still OFF.
- for(const [file,name,value]of [['js/nq/flag.js','NQ_DEFAULT',true],['js/nq/flag.js','NQ_SYNC_DEFAULT',false],['js/schools/flag.js','SCHOOLS_DEFAULT',true],['js/v2/flag.js','V2_DEFAULT',false]])assert.match(read(file),new RegExp('^export const '+name+' = '+value+';$','m'));
+ for(const [file,name,value]of [['js/nq/flag.js','NQ_DEFAULT',true],['js/nq/flag.js','NQ_SYNC_DEFAULT',true],['js/schools/flag.js','SCHOOLS_DEFAULT',true],['js/v2/flag.js','V2_DEFAULT',false]])assert.match(read(file),new RegExp('^export const '+name+' = '+value+';$','m'));
  const blocks=[...read('js/world.js').matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init|legacy)\n([\s\S]*?)^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
  assert.deepEqual(blocks.map(m=>({kind:m[1],sha256:createHash('sha256').update(m[0]).digest('hex')})),JSON.parse(read('tests/schools/fixtures/sc07_source_blocks.json')).blocks);
  assert.deepEqual(blocks.map(m=>m[1]),['flag','flag','legacy','claim','init']);

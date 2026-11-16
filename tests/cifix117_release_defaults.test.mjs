@@ -27,10 +27,10 @@ function between(source, begin, end) {
 
 test('CIFIX117 retains the approved release defaults and explicit kill switches', () => {
   // Owner release commit 1995c369, approved by merge bd485478: only NQ and schools flip.
-  assert.deepEqual([NQ_DEFAULT, SCHOOLS_DEFAULT, NQ_SYNC_DEFAULT, V2_DEFAULT], [true, true, false, false]);
+  assert.deepEqual([NQ_DEFAULT, SCHOOLS_DEFAULT, NQ_SYNC_DEFAULT, V2_DEFAULT], [true, true, true, false]);
   assert.equal(nqEnabled(''), true);
   assert.equal(schoolsEnabled(''), true);
-  assert.equal(nqSyncEnabled(''), false);
+  assert.equal(nqSyncEnabled(''), true);
   assert.equal(nqEnabled('?nq2011=0'), false);
   assert.equal(schoolsEnabled('?schools2011=0'), false);
   assert.equal(nqSyncEnabled('?nq2011=1&nq2011sync=1'), true);
@@ -92,7 +92,7 @@ test('CIFIX117 replays the campus default and SC07 oracle and rejects every defa
   const check = new Function('assert', 'read', 'createHash', body);
   check(assert, read, createHash);
   for (const [file, name, value] of [
-    ['js/nq/flag.js', 'NQ_DEFAULT', true], ['js/nq/flag.js', 'NQ_SYNC_DEFAULT', false],
+    ['js/nq/flag.js', 'NQ_DEFAULT', true], ['js/nq/flag.js', 'NQ_SYNC_DEFAULT', true],
     ['js/schools/flag.js', 'SCHOOLS_DEFAULT', true], ['js/v2/flag.js', 'V2_DEFAULT', false],
   ]) {
     const changed = read(file).replace(`export const ${name} = ${value};`, `export const ${name} = ${!value};`);
@@ -124,7 +124,7 @@ test('CIFIX117 replays the street-event release fixture without changing its his
     assert.notEqual(changed, read(file));
     assert.throws(() => run(p => p === file ? changed : read(p)), { code: 'ERR_ASSERTION' }, name);
   }
-  assert.match(receipts.get('js/nq/flag.js'), /^export const NQ_SYNC_DEFAULT = false;$/m);
+  assert.match(receipts.get('js/nq/flag.js'), /^export const NQ_SYNC_DEFAULT = true;$/m);
 });
 
 test('CIFIX117 the complete campus oracle releases the legacy graph under a 1536 MiB heap', () => {

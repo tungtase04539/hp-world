@@ -1,0 +1,25 @@
+{
+  "schema": "nq.vase/1",
+  "yardLine": {"vi": "Hôm nay cả trường gửi {n} bông · khóa bạn {m} bông", "en": "Today our school sent {n} flowers · your cohort sent {m}"},
+  "yardLineSchool": {"vi": "Hôm nay cả trường gửi {n} bông", "en": "Today our school sent {n} flowers"},
+  "hallChip": {
+    "cohort": {"vi": "Hôm nay cả trường gửi {n} bông · khóa bạn {m} bông", "en": "Today our school sent {n} flowers · your cohort sent {m}"},
+    "school": {"vi": "Hôm nay cả trường gửi {n} bông", "en": "Today our school sent {n} flowers"}
+  },
+  "flying": {"vi": "Một bông hoa gửi vào bình hoa chung của trường", "en": "A flower joins the shared school vase"},
+  "milestones": [
+    {"at": 100, "toast": {"vi": "Bình hoa chung đã nhận {n} bông hôm nay", "en": "Our shared vase has received {n} flowers today"}, "thanks": [
+      {"teacher": "nq_t01", "vi": "Thầy nhận được lời cảm ơn của các em rồi. Cùng giữ niềm vui này nhé.", "en": "I have received your thanks. Let us share this moment together."},
+      {"teacher": "nq_t02", "vi": "Cô cảm ơn từng bông hoa. Mong các em có một ngày học ấm áp.", "en": "Thank you for each flower. May your school day feel warm and welcoming."}
+    ]},
+    {"at": 500, "toast": {"vi": "Hôm nay cả trường cùng gửi {n} bông hoa", "en": "Together our school has sent {n} flowers today"}, "thanks": [
+      {"teacher": "nq_t03", "vi": "Nhìn những bông hoa, thầy nhớ từng giờ học có các em bên cạnh.", "en": "These flowers remind me of the lessons we have shared."},
+      {"teacher": "nq_t04", "vi": "Cô cảm ơn các em đã ghé lại. Một lời hỏi thăm cũng làm sân trường vui thêm.", "en": "Thank you for stopping by. A kind greeting brings warmth to our schoolyard."}
+    ]},
+    {"at": 1000, "toast": {"vi": "Bình hoa tri ân đã có {n} bông trong ngày", "en": "Our gratitude vase holds {n} flowers today"}, "thanks": [
+      {"teacher": "nq_t01", "vi": "Thầy cảm ơn những tấm lòng cùng về đây. Hẹn các em trong giờ học tới.", "en": "Thank you to everyone gathering here. I look forward to our next lesson."},
+      {"teacher": "nq_t02", "vi": "Cô nhận hoa và gửi lại các em một lời chúc bình an. Cùng chăm sóc nhau nhé.", "en": "With these flowers, I wish you well. Let us keep caring for one another."},
+      {"teacher": "nq_t03", "vi": "Mỗi bông hoa gợi một câu chuyện ở trường. Cảm ơn các em đã cùng viết tiếp.", "en": "Each flower recalls a school story. Thank you for adding to it together."}
+    ]}
+  ]
+}
