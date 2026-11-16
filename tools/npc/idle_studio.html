@@ -1,0 +1,64 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Chọn dáng đứng nam</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#d8e2e7;font-family:Arial,sans-serif;color:#183444}canvas{display:block}#title{position:absolute;top:10px;left:20px;font-size:21px;font-weight:bold}.labels{position:absolute;top:40px;left:0;width:1280px;height:680px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);pointer-events:none}.label{padding:9px 18px;border:1px solid #a5b9c5;font-size:16px}.label b{font-size:23px;color:#095a78;margin-right:9px}.single .labels,.single #title{display:none}#singleLabel{display:none;position:absolute;top:16px;left:20px;font-size:23px}.single #singleLabel{display:block}.empty{color:#607784;padding-top:100px;text-align:center}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script></head><body>
+<div id="title">Anh Hiển · hai dáng đứng đạt yêu cầu · chuyển động Meshy</div><div id="singleLabel"></div>
+<div class="labels">
+ <div class="label"><b>M1</b>Dáng gọn, cử động nhỏ</div>
+ <div class="label"><b>M2</b>Chờ bình thản, nhịp chuyển chậm</div>
+ <div class="label empty"><b>M3 · ĐÃ LOẠI</b><br><br>Idle 6: tay xuyên trang phục.</div>
+ <div class="label empty"><b>M4 · ĐÃ LOẠI</b><br><br>Idle 7: tay xuyên trang phục.</div>
+ <div class="label empty"><b>M5 · ĐÃ LOẠI</b><br><br>T2M 1: tay xuyên đồ công nhân.</div>
+ <div class="label empty"><b>M6 · ĐÃ LOẠI</b><br><br>Không còn clip đủ tự nhiên, đủ sạch.</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { prepareMaleIdle } from '/js/npc_idle_variant.js';
+import { actorMaterial } from '/js/actor_material.js';
+import { TIER, GPU_NAME } from '/js/device.js';
+const renderer = new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(1280,720);renderer.setPixelRatio(1);renderer.setScissorTest(true);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;document.body.prepend(renderer.domElement);
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),cache=new Map();let actors=[];
+const camera=new THREE.PerspectiveCamera(30,1280/3/340,.01,50),front=[1.65,1.32,3.7],target=[0,.98,0];
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+window.studioInfo={tier:TIER,gpu:GPU_NAME,renderer:gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),front,target};
+async function template(file){
+ if(!cache.has(file))cache.set(file,loader.loadAsync('/_idle-assets/'+file));return cache.get(file);
+}
+window.loadGrid=async(file='assets/npc4_P3_l0_f1.glb')=>{
+ for(const a of actors){a.mixer.stopAllAction();a.model.traverse(o=>o.skeleton?.dispose());}actors=[];
+ const original=await template(file);
+ for(let i=1;i<=2;i++){
+  const g={scene:clone(original.scene),animations:[...original.animations]};await prepareMaleIdle(g,'M'+i);
+  const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e2e7');scene.add(new THREE.HemisphereLight(0xffffff,0x778a95,2.25));
+  const light=new THREE.DirectionalLight(0xfff7ed,2.7);light.position.set(3,5,4);scene.add(light);
+  const fill=new THREE.DirectionalLight(0xd9ecff,1.2);fill.position.set(-3,2,-3);scene.add(fill);
+  const model=g.scene;model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model),height=box.max.y-box.min.y;
+  const targetHeight=file.includes('npc4_P3')?1.73:file.includes('npc4_P4')?1.67:file.includes('npc4_P5')?1.65:height;
+  const scale=targetHeight/height;model.scale.multiplyScalar(scale);if(file.includes('npc4_P3'))model.scale.x*=.93;
+  model.position.set(-(box.min.x+box.max.x)*.5*scale,-box.min.y*scale,-(box.min.z+box.max.z)*.5*scale);
+  model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.material=Array.isArray(o.material)?o.material.map(actorMaterial):actorMaterial(o.material);}});
+  scene.add(model);const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshLambertMaterial({color:0xbacbd3}));floor.rotation.x=-Math.PI/2;floor.position.y=-.007;scene.add(floor);
+  const mixer=new THREE.AnimationMixer(model);mixer.clipAction(g.maleIdleClip).play();
+  actors.push({scene,model,mixer,clip:g.maleIdleClip});
+ }
+ // Both actor kinds use the identical camera and rest-bounds normalization.
+ document.getElementById('title').replaceChildren(document.createTextNode(file.includes('npc4')?'Anh Hiển · hai dáng đứng đạt yêu cầu · chuyển động Meshy':'Người chơi nam · đồng phục học sinh Ngô Quyền · hai dáng đứng'));
+ window.drawFrame(0);return actors.map(a=>({duration:a.clip.duration}));
+};
+window.drawFrame=(time=0,side='front',single=-1)=>{
+ document.body.classList.toggle('single',single>=0);if(single>=0)document.getElementById('singleLabel').replaceChildren(document.querySelectorAll('.labels > .label')[single].cloneNode(true));renderer.setScissorTest(false);renderer.setClearColor('#d8e2e7');renderer.clear();renderer.setScissorTest(true);
+ for(let i=0;i<actors.length;i++){
+  if(single>=0&&single!==i)continue;const a=actors[i];a.mixer.setTime(time);a.scene.updateMatrixWorld(true);
+  const w=single>=0?1280:1280/3,h=single>=0?720:340,x=single>=0?0:(i%3)*w,y=single>=0?0:(i<3?340:0);
+  camera.aspect=w/h;camera.updateProjectionMatrix();camera.position.fromArray(side==='side'?[3.9,1.32,0]:side==='straight'?[0,1.32,3.9]:front);camera.lookAt(...target);
+  renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(a.scene,camera);
+ }
+};
+window.studioReady=true;
+</script></body></html>

@@ -402,6 +402,10 @@
       "why": "Đợt 0 (D0-11): biểu tượng PWA maskable — manifest.json (tools/gen_icons.mjs)"
     },
     {
+      "glob": "content/npc4/idle_male_m{1,2}.json",
+      "why": "NPCIDLE3 reviewed Meshy male idle shortlist; compact numeric motion only."
+    },
+    {
       "glob": "content/npc4/idle_n1.json",
       "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only."
     },
