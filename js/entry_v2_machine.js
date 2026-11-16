@@ -135,7 +135,7 @@ export function createEntryMachine(deps) {
       state('google-redirect'); return;
     }
     if (kind === 'solo') { state('solo'); return; }
-    if (kind === 'legacy') { state('legacy-age'); return; }
+    if (kind === 'legacy') { state('legacy-age', { returningCard: false }); return; }
     if (kind === 'down') { state(s.account ? 'returning-offline' : 'solo-fallback'); return; }
     if (recovery?.entry2 && !recovery.entered) { state('building+form', { returningCard: false }); return; }
     if (s.account) await resume(); else state('building+form');
@@ -156,7 +156,7 @@ export function createEntryMachine(deps) {
     try {
       const kind = await contextReady;
       if (kind === 'down') { state(s.account ? 'returning-offline' : 'solo-fallback'); return; }
-      if (kind === 'legacy') { state('legacy-age'); return; }
+      if (kind === 'legacy') { state('legacy-age', { returningCard: false }); return; }
     } catch { error('network'); return; }
     finally { submissionQueued = false; }
     if (!ctx?.client) { error('network'); return; }
@@ -204,7 +204,7 @@ export function createEntryMachine(deps) {
   function solo({ birthYear, trusted = false } = {}) {
     if (!trusted || s.pending) return;
     if (deps.soloLocked?.()) { error('playtime_over', s.state); return; }
-    if (!s.account && !checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked', s.state); return; }
+    if ((s.state === 'legacy-age' || !s.account) && !checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked', s.state); return; }
     gender(s.gender, true); build(); deps.releaseWarmGate?.();
     if (s.state === 'legacy-age') {
       if (!s.dispatched) { s.dispatched = true; deps.dispatchEntered?.({ identity: false, entry2: true }); }
@@ -256,7 +256,7 @@ export function createEntryMachine(deps) {
       let kind;
       try { kind = await contextReady; } catch { kind = 'down'; }
       if (kind === 'down') state(s.account ? 'returning-offline' : 'solo-fallback');
-      else if (kind === 'legacy') state('legacy-age');
+      else if (kind === 'legacy') state('legacy-age', { returningCard: false });
       else if (kind === 'solo') state('solo');
       else if (ctx.session?.hasAccount) await resume(); else state('building+form');
     },

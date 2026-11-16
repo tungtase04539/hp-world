@@ -67,6 +67,12 @@ test('R20 legacy-age resolves the card once and releases warm-up without auto-st
  let released=0,legacy=0;const f=fixture({kind:'legacy',deps:{releaseWarmGate:()=>released++,legacy:()=>legacy++}});await f.machine.open();
  await f.machine.solo({birthYear:2000,trusted:true});f.machine.ready();f.machine.arm();assert.equal(legacy,1);assert.ok(released>0);assert.equal(f.calls.enter.length,0);assert.equal(f.calls.closed,1);assert.deepEqual(f.calls.events,[{identity:false,entry2:true}]);
 });
+test('R15 stored legacy account shows the age form and validates the year before handoff',async()=>{
+ let handoffs=0;const f=fixture({kind:'legacy',account:{id:'same'},deps:{legacy:()=>handoffs++}});await f.machine.open();
+ assert.equal(f.machine.snapshot.state,'legacy-age');assert.equal(f.machine.snapshot.returningCard,false);
+ await f.machine.solo({birthYear:2020,trusted:true});assert.equal(f.machine.snapshot.error,'age_blocked');assert.equal(handoffs,0);assert.equal(f.calls.closed,0);
+ await f.machine.solo({birthYear:2000,trusted:true});assert.equal(handoffs,1);assert.equal(f.calls.closed,1);assert.equal(f.calls.enter.length,0);
+});
 test('R14 returning terms accepts only trusted Enter and sends consent without name/year/gender',async()=>{
  const f=fixture({account:{id:'same'},identity:{access_token:'fixture',user:{id:'same'}},deps:{resume:async()=>({status:'terms_required',account:{id:'same'}})}});await f.machine.open();assert.equal(f.machine.snapshot.state,'returning-terms');await f.machine.terms({trusted:false});assert.equal(f.calls.exchange.length,0);await f.machine.terms({trusted:true});assert.deepEqual(f.calls.exchange,[{acceptTerms:true,policyVersion:'policy-fixture'}]);
 });
