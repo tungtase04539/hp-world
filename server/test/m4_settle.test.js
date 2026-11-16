@@ -80,6 +80,17 @@ test('history authenticates like life, returns only own last 20; voice ends acti
     await voice.handle(a,{type:'voice.config',proximity:true});assert.equal(voice.peers(a).length,0);voice.leave(a);assert.equal(voice.size(),0);
   }finally{await f.app.stop();}
 });
+test('in-flight worker receipts and calibration cannot restore erased account data',async()=>{
+  const f=await fixture();try{
+    const receipt=f.match(),erased=f.ids[0];
+    await eraseAccount(f.app,erased);
+    await f.store.settle(receipt);
+    await f.store.calibrate({id:erased,device:'touch',calibMs:75});
+    const row=await f.app.db.one('SELECT account_id,net,reward FROM match4v4_players WHERE match_id=$1 AND seat=0',[receipt.id]);
+    assert.deepEqual({accountId:row.account_id,net:row.net,reward:row.reward,profile:await f.store.profile(erased)},
+      {accountId:null,net:{},reward:0,profile:null});
+  }finally{await f.app.stop();}
+});
 test('4v4 has no money-out or talent hooks and worker boundary has no database/socket imports',async()=>{
   const {readdirSync}=await import('node:fs');
   const walk=dir=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(new URL(e.name+'/',dir)):[new URL(e.name,dir)]);

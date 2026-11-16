@@ -28980,4 +28980,6 @@ Calibration completion refreshes the current lobby seat and carries its transpor
 
 Graceful shutdown closes connections before feature stop hooks. Abort cleanup must skip corrections for disconnected sessions while still clearing their flags. Service stop is idempotent, joins DB work, and always terminates the worker in finally even if cleanup throws; a stopped host reports live=false. The RESULT gateway regression checks the real app.stop path and exits without test-force-exit.
 
+Late worker receipts/calibration serialize on the account row with erasure. A non-active/missing account receives zero pay and its player row stays anonymous with empty net stats; calibration cannot recreate its deleted profile. This covers erasure that commits before async settlement, as well as erasure after a locked settlement.
+
 PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases, same-team echo, CAPS, two-way block and shadow rules; its receive path treats validated phrases as presets for u16. The earlier chat.handle channel allowlist still needs the explicit PARTY+matchPhrase guard extension (outside the enumerated line762 authorization); do not turn on until that integration blocker and PARTY report-context handling are resolved. The44 global quickchat phrases are untouched.

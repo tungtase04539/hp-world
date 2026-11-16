@@ -13,11 +13,12 @@ export function createSettlement({db,economy,now=Date.now}) {
         return Promise.all(rows.map(async p=>({id:p.account_id,reward:Number(p.reward),todayTotal:Number((await earned(q,p.account_id,at)).total),capped:Number((await earned(q,p.account_id,at)).total)>=R.dailyCap})));
       }
       const counts=[0,1].map(team=>m.players.filter(p=>p.accountId&&!p.npc&&p.team===team).length);
-      const enough=counts.every(n=>n>=R.minHumans),rewards=new Map();
+      const enough=counts.every(n=>n>=R.minHumans),rewards=new Map(),activeAccounts=new Set();
       // Stable lock order avoids a cross-match deadlock for the same people.
       for(const p of m.players.filter(p=>p.accountId).sort((a,b)=>a.accountId.localeCompare(b.accountId))){
         const account=await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[p.accountId]);
         if(!account){rewards.set(p.accountId,{id:p.accountId,reward:0,todayTotal:0,capped:false});continue;}
+        activeAccounts.add(p.accountId);
         const today=Number((await earned(q,p.accountId,at)).total),key=`m4:${m.id}:${p.accountId}`;
         const eligible=enough&&!m.aborted&&!p.npc&&!p.leftEarly&&!p.flagged&&!['afk','playtime','left_early'].includes(p.outcome);
         let grant=eligible?Math.max(0,Math.min(m.winner===p.team?R.win:R.loss,R.dailyCap-today)):0;
@@ -31,7 +32,7 @@ export function createSettlement({db,economy,now=Date.now}) {
         rewards.set(p.accountId,{id:p.accountId,reward:grant,todayTotal:today+(old?0:grant),capped:today+(old?0:grant)>=R.dailyCap});
       }
       for(const p of m.players)await q.query('INSERT INTO match4v4_players(match_id,seat,account_id,team,npc,outcome,reward,left_early,flagged,net) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
-        [m.id,p.seat,p.accountId,p.team,p.npc,p.outcome,rewards.get(p.accountId)?.reward||0,p.leftEarly,p.flagged,p.net]);
+        [m.id,p.seat,activeAccounts.has(p.accountId)?p.accountId:null,p.team,p.npc,p.outcome,rewards.get(p.accountId)?.reward||0,p.leftEarly,p.flagged,activeAccounts.has(p.accountId)?p.net:{}]);
       return [...rewards.values()];
     });
   }
@@ -52,7 +53,12 @@ export function createSettlement({db,economy,now=Date.now}) {
   async function profile(id){return await db.one('SELECT plays,calib_touch_ms,calib_key_ms FROM match4v4_profile WHERE account_id=$1',[id]);}
   async function calibrate({id,device,calibMs}){
     const column=device==='touch'?'calib_touch_ms':'calib_key_ms';
-    await db.query(`INSERT INTO match4v4_profile(account_id,${column}) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET ${column}=EXCLUDED.${column},updated_at=now()`,[id,Math.max(-120,Math.min(120,Math.round(calibMs)))]);
+    // Serialize with erasure: an old worker message must not recreate a profile
+    // after eraseAccount has removed it and tombstoned the account.
+    await db.tx(async q=>{
+      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))return;
+      await q.query(`INSERT INTO match4v4_profile(account_id,${column}) VALUES($1,$2) ON CONFLICT(account_id) DO UPDATE SET ${column}=EXCLUDED.${column},updated_at=now()`,[id,Math.max(-120,Math.min(120,Math.round(calibMs)))]);
+    });
   }
   return {settle,praise,profile,calibrate};
 }
