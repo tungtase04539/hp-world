@@ -2,6 +2,7 @@
 import SIGNS from '../../content/lm/thptnq_signs.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain, uiSlice } from '../shared/ui_text.js';
 import { HI } from './kit.js';
+import {DRUM_CELLS,paintDrumCells} from './thptnq_r1.js';
 import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect, difference } from './thptnq_geometry.js';
 
 const COPY = contentTable(SIGNS, 'content/lm/thptnq_signs.json');
@@ -25,7 +26,8 @@ export const DETAIL_CELLS = Object.freeze({
   mosaic: [.55,1.63,.25,.16], steel: [.82,1.63,.16,.06],
   blank: [.01,1.81,.25,.14], pool: [.28,1.81,.16,.16],
   ironGate: [.46,1.81,.25,.16], door: [.73,1.81,.09,.16],
-  blueFold: [.84,1.81,.14,.08],
+  blueFold: [.28,1.72,.14,.08],
+  drumHead: DRUM_CELLS.drumHead, drumRim: DRUM_CELLS.drumRim,
 });
 
 function fitted(g, text, x, y, w, h, size, ink) {
@@ -42,7 +44,8 @@ function fitted(g, text, x, y, w, h, size, ink) {
 export function paintDetailAtlas(g,W) {
   for(const [key,c]of Object.entries(DETAIL_CELLS)){
     const [x,y,w,h]=c.map(v=>v*W);g.save();g.translate(x,y);g.clearRect(0,0,w,h);
-    if(Object.hasOwn(COPY,key)){
+    if(key==='drumHead'||key==='drumRim')paintDrumCells(g,W,{[key]:[0,0,c[2],c[3]]});
+    else if(Object.hasOwn(COPY,key)){
       const numeric=key.startsWith('room'),name=key==='name',a2=key==='a2';
       g.fillStyle=numeric?'#242d42':name?'#eee1b6':a2?'#e9c87e':'#244e67';g.fillRect(0,0,w,h);
       g.strokeStyle=numeric?'#d7d7c9':name?'#8c3930':'#e4e6db';g.lineWidth=Math.max(1,W*.0012);g.strokeRect(w*.035,h*.045,w*.93,h*.91);
