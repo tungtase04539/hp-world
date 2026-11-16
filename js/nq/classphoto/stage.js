@@ -121,8 +121,8 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     dialog.append(message,img,link,close);doc.body.append(dialog);previews.add(dialog);link.click();close.focus?.();
   }
   function rendered() {
-    if(!armed||!ownSaved||game.photoMode!==mode)return;
-    if(!canCapture()){clear();return;}
+    if(!armed||!ownSaved)return;
+    if(game.photoMode!==mode||!canCapture()){clear();return;}
     const request=pending;pending=null;armed=null;
     try{
       const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
