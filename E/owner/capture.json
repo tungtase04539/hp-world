@@ -1,0 +1,1444 @@
+[
+  {
+    "file": "A_pc_ngay.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "building+form",
+      "phase": "",
+      "pct": 31
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852933439.4,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 976.2999999523163,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 1007.6000000238419,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2158.7000000476837,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2305.100000023842,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3056.2000000476837,
+          "pct": 31
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 171,
+          "at": 149.89999997615814,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 94,
+          "at": 705.8999999761581,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 104,
+          "at": 984.7999999523163,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 234,
+          "at": 1097.6000000238419,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 822,
+          "at": 1336.2000000476837,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 144,
+          "at": 2160.7999999523163,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 742,
+          "at": 2313.7000000476837,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 742,
+          "at": 3069.7000000476837,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 145,
+          "at": 3829.5,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…"
+      ],
+      "clicks": 1,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 150.89999997615814,
+      "cardAt": 397.5
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "B_pc_dem.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "pressed-waiting",
+      "phase": "waiting-build",
+      "pct": 68
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852937879.6,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 756.6999999284744,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 865.2999999523163,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2021.1000000238419,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2169.2999999523163,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2930.899999976158,
+          "pct": 31
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3832.899999976158,
+          "pct": 63
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 4075.7999999523163,
+          "pct": 68
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 178,
+          "at": 140.39999997615814,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 95,
+          "at": 552.6999999284744,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 75,
+          "at": 757.1999999284744,
+          "pct": 1,
+          "step": "Biên dịch mã thế giới… 1%"
+        },
+        {
+          "duration": 99,
+          "at": 843.6999999284744,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 237,
+          "at": 960.3999999761581,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 818,
+          "at": 1203.1999999284744,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 146,
+          "at": 2023.1000000238419,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 753,
+          "at": 2177.7999999523163,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 753,
+          "at": 2944.2999999523163,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 79,
+          "at": 3713.1999999284744,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 240,
+          "at": 3835.7999999523163,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        },
+        {
+          "duration": 143,
+          "at": 4087.2999999523163,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…",
+        "Đang trồng cây, lên đèn…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 141.10000002384186,
+      "cardAt": 445.1999999284744,
+      "submitAt": 758.8999999761581,
+      "enteredAt": 3705.1999999284744,
+      "entered": {
+        "identity": true,
+        "entry2": true
+      }
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "C_dien_thoai.jpg",
+    "tier": 1,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "building+form",
+      "phase": "",
+      "pct": 10
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852942616.3,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 742.8999999761581,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 776.7999999523163,
+          "pct": 10
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 171,
+          "at": 118.59999990463257,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 94,
+          "at": 494.7999999523163,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 69,
+          "at": 754.8999999761581,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 221,
+          "at": 838.7999999523163,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…"
+      ],
+      "clicks": 1,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 119.19999992847443,
+      "cardAt": 397.09999990463257
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "D_quay_lai.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "returning",
+      "phase": "",
+      "pct": 0
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852944123.9,
+      "events": [],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [],
+      "longTasks": [
+        {
+          "duration": 174,
+          "at": 120.80000007152557,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 139,
+          "at": 374.60000002384186,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 89,
+          "at": 602.2000000476837,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…"
+      ],
+      "clicks": 1,
+      "inputs": 0,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 121.90000009536743,
+      "cardAt": 513.5
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "E_mot_minh.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "solo-fallback",
+      "phase": "",
+      "pct": 0
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852945321.5,
+      "events": [],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [],
+      "longTasks": [
+        {
+          "duration": 185,
+          "at": 120.39999997615814,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 96,
+          "at": 511.39999997615814,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…"
+      ],
+      "clicks": 1,
+      "inputs": 0,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 121.10000002384186,
+      "cardAt": 404.89999997615814
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "console: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+    ],
+    "aborted": []
+  },
+  {
+    "file": "F_loi_ten.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "building+form",
+      "phase": "exchanging",
+      "pct": 68
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852946495.5,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 761.3999999761581,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 791.8999999761581,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2012.1000000238419,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2157.100000023842,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2911.3000000715256,
+          "pct": 31
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3821.399999976158,
+          "pct": 63
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 4080.5,
+          "pct": 68
+        }
+      ],
+      "keys": [
+        {
+          "name": "input",
+          "duration": 16,
+          "at": 525.8000000715256,
+          "pct": 0
+        }
+      ],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 203,
+          "at": 136.10000002384186,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 96,
+          "at": 562.2000000476837,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 97,
+          "at": 770.2000000476837,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 237,
+          "at": 875.5,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 72,
+          "at": 1115.5,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 819,
+          "at": 1193.3999999761581,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 142,
+          "at": 2014.5,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 746,
+          "at": 2165.100000023842,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 744,
+          "at": 2923.899999976158,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 50,
+          "at": 3676.899999976158,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 248,
+          "at": 3834,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        },
+        {
+          "duration": 146,
+          "at": 4093.399999976158,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…",
+        "Đang trồng cây, lên đèn…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 136.70000004768372,
+      "cardAt": 442.8000000715256,
+      "submitAt": 1116.1000000238419
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 409 (Conflict)"
+    ],
+    "aborted": []
+  },
+  {
+    "file": "G_loi_tuoi.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "building+form",
+      "phase": "exchanging",
+      "pct": 63
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852951223.4,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 757.9000000953674,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 792.5,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2021.2000000476837,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2167.5,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2924.100000023842,
+          "pct": 31
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3824,
+          "pct": 63
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 203,
+          "at": 128.10000002384186,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 95,
+          "at": 552.8000000715256,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 100,
+          "at": 770.9000000953674,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 238,
+          "at": 878.3000000715256,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 72,
+          "at": 1118.4000000953674,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 826,
+          "at": 1195,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 143,
+          "at": 2024.7000000476837,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 748,
+          "at": 2176,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 750,
+          "at": 2937.9000000953674,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 78,
+          "at": 3706.9000000953674,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…",
+        "Đang trồng cây, lên đèn…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 128.80000007152557,
+      "cardAt": 447.60000002384186,
+      "submitAt": 1119
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "aborted": []
+  },
+  {
+    "file": "H_xac_minh.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "pressed-waiting",
+      "phase": "verifying",
+      "pct": 10
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852955499.7,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 838.6999999284744,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 867,
+          "pct": 10
+        }
+      ],
+      "keys": [
+        {
+          "name": "input",
+          "duration": 16,
+          "at": 521.1000000238419,
+          "pct": 0
+        }
+      ],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 205,
+          "at": 136.39999997615814,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 95,
+          "at": 551.6999999284744,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 73,
+          "at": 678.8999999761581,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 99,
+          "at": 845,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 237,
+          "at": 949.6999999284744,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 137.39999997615814,
+      "cardAt": 449,
+      "submitAt": 680.7999999523163
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "I_dong_dang_ky.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "building+form",
+      "phase": "exchanging",
+      "pct": 68
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852957178.7,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 850.1999999284744,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 883.6999999284744,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2054.2999999523163,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2201.6999999284744,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2988.600000023842,
+          "pct": 31
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3881.7999999523163,
+          "pct": 63
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 4130.199999928474,
+          "pct": 68
+        }
+      ],
+      "keys": [
+        {
+          "name": "input",
+          "duration": 32,
+          "at": 483.6999999284744,
+          "pct": 0
+        },
+        {
+          "name": "input",
+          "duration": 24,
+          "at": 506,
+          "pct": 0
+        }
+      ],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 205,
+          "at": 130.89999997615814,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 73,
+          "at": 555.5,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 93,
+          "at": 637.3999999761581,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 105,
+          "at": 861,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 237,
+          "at": 972.3999999761581,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 840,
+          "at": 1214.1000000238419,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 145,
+          "at": 2056.6999999284744,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 777,
+          "at": 2211.899999976158,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 743,
+          "at": 3002.100000023842,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 81,
+          "at": 3761.399999976158,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 237,
+          "at": 3893.399999976158,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        },
+        {
+          "duration": 167,
+          "at": 4142.100000023842,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…",
+        "Đang trồng cây, lên đèn…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 131.5,
+      "cardAt": 442.6999999284744,
+      "submitAt": 556.1000000238419
+    },
+    "errors": [
+      "console: Failed to load resource: the server responded with a status of 403 (Forbidden)"
+    ],
+    "aborted": []
+  },
+  {
+    "file": "J_doi_nguoi_choi.jpg",
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "switch-confirm",
+      "phase": "",
+      "pct": 31
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852962006.1,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 831.6000000238419,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 864.1000000238419,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2019.8999999761581,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2167.600000023842,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2923.100000023842,
+          "pct": 31
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [],
+      "longTasks": [
+        {
+          "duration": 184,
+          "at": 125.80000007152557,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 140,
+          "at": 391.39999997615814,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 90,
+          "at": 633,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 105,
+          "at": 841.8000000715256,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 236,
+          "at": 957.5,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 822,
+          "at": 1197.8999999761581,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 146,
+          "at": 2021.5,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 748,
+          "at": 2175.2000000476837,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 758,
+          "at": 2937.2000000476837,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…"
+      ],
+      "clicks": 2,
+      "inputs": 0,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 126.39999997615814,
+      "cardAt": 532.2000000476837
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "file": "C2_dien_thoai_ban_phim.jpg",
+    "tier": 1,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "pressed-waiting",
+      "phase": "verifying",
+      "pct": 31
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852966197.9,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 813.8999999761581,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 846.2999999523163,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 1952.7999999523163,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2100,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2861.0999999046326,
+          "pct": 31
+        }
+      ],
+      "keys": [],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 184,
+          "at": 138.79999995231628,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 73,
+          "at": 524.8999999761581,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 92,
+          "at": 605.7999999523163,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 71,
+          "at": 824,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 218,
+          "at": 901.1999999284744,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 828,
+          "at": 1124.2999999523163,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 144,
+          "at": 1955.3999999761581,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 752,
+          "at": 2108.5999999046326,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 602,
+          "at": 2873.1999999284744,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 0,
+      "privacyLeaks": [],
+      "playAt": 139.39999997615814,
+      "cardAt": 427.6999999284744,
+      "submitAt": 525.6999999284744
+    },
+    "errors": [],
+    "aborted": []
+  },
+  {
+    "sequence": true,
+    "frames": 220,
+    "pctAtPlay": 0,
+    "tier": 3,
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)",
+    "entry": {
+      "state": "playing",
+      "phase": "waiting-build",
+      "pct": 100
+    },
+    "audio": "running",
+    "stats": {
+      "origin": 1794852970164.4,
+      "events": [
+        {
+          "event": "hp3d:boot-progress",
+          "at": 824.5,
+          "pct": 1
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 856.1999999284744,
+          "pct": 10
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2008.2999999523163,
+          "pct": 14
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2156.6999999284744,
+          "pct": 19
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 2927.899999976158,
+          "pct": 31
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 3830,
+          "pct": 63
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 4093.899999976158,
+          "pct": 68
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 5063.099999904633,
+          "pct": 73
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 5093.099999904633,
+          "pct": 75
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 8617.699999928474,
+          "pct": 78
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 8735.699999928474,
+          "pct": 85
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 9614.599999904633,
+          "pct": 86
+        },
+        {
+          "event": "hp3d:boot-progress",
+          "at": 11116.799999952316,
+          "pct": 100
+        },
+        {
+          "event": "hp3d:world-revealing",
+          "at": 11124.5
+        },
+        {
+          "event": "hp3d:world-started",
+          "at": 11672.699999928474
+        }
+      ],
+      "keys": [
+        {
+          "name": "keydown",
+          "duration": 32,
+          "at": 11805.599999904633,
+          "pct": 100
+        },
+        {
+          "name": "keypress",
+          "duration": 32,
+          "at": 11805.599999904633,
+          "pct": 100
+        },
+        {
+          "name": "keyup",
+          "duration": 40,
+          "at": 13845.399999976158,
+          "pct": 100
+        }
+      ],
+      "deliveredKeys": [],
+      "inputTrace": [
+        "Minh Cảng"
+      ],
+      "longTasks": [
+        {
+          "duration": 173,
+          "at": 129.69999992847443,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 97,
+          "at": 522.5999999046326,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 78,
+          "at": 739.7999999523163,
+          "pct": 0,
+          "step": "Đang tải mã…"
+        },
+        {
+          "duration": 100,
+          "at": 834.0999999046326,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 241,
+          "at": 942.6999999284744,
+          "pct": 10,
+          "step": "Mặt đất, sông hồ… 10%"
+        },
+        {
+          "duration": 818,
+          "at": 1190.2999999523163,
+          "pct": 14,
+          "step": "Đường phố, vỉa hè, cột đèn… 14%"
+        },
+        {
+          "duration": 146,
+          "at": 2010.3999999761581,
+          "pct": 19,
+          "step": "Công trình dựng tay… 19%"
+        },
+        {
+          "duration": 761,
+          "at": 2166.5,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 751,
+          "at": 2942.5,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 78,
+          "at": 3713.0999999046326,
+          "pct": 31,
+          "step": "Dãy nhà phố… 31%"
+        },
+        {
+          "duration": 241,
+          "at": 3852.7999999523163,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        },
+        {
+          "duration": 143,
+          "at": 4104.899999976158,
+          "pct": 68,
+          "step": "Cây xanh, vườn hoa… 68%"
+        },
+        {
+          "duration": 165,
+          "at": 4897.699999928474,
+          "pct": 73,
+          "step": "Biển tên phố, đèn giao thông… 73%"
+        },
+        {
+          "duration": 3551,
+          "at": 5066.199999928474,
+          "pct": 78,
+          "step": "Gộp hình khối tĩnh… 78%"
+        },
+        {
+          "duration": 107,
+          "at": 8628.399999976158,
+          "pct": 85,
+          "step": "Người, xe, giao thông… 85%"
+        },
+        {
+          "duration": 50,
+          "at": 8782.299999952316,
+          "pct": 85,
+          "step": "Người, xe, giao thông… 85%"
+        },
+        {
+          "duration": 901,
+          "at": 8838.399999976158,
+          "pct": 86,
+          "step": "Biên dịch shader… 86%"
+        },
+        {
+          "duration": 126,
+          "at": 9742.599999904633,
+          "pct": 86,
+          "step": "Biên dịch shader… 86%"
+        },
+        {
+          "duration": 823,
+          "at": 10076.699999928474,
+          "pct": 86,
+          "step": "Biên dịch shader… 86%"
+        },
+        {
+          "duration": 250,
+          "at": 11128.5,
+          "pct": 100,
+          "step": "Biên dịch shader… 86%"
+        },
+        {
+          "duration": 55,
+          "at": 13964.299999952316,
+          "pct": 100,
+          "step": "Thành phố đã sẵn sàng · 100%"
+        }
+      ],
+      "announcements": [
+        "Đang dựng đường phố…",
+        "Đang dựng nhà cửa…",
+        "Đang trồng cây, lên đèn…",
+        "Đang mời người ra phố…",
+        "Phố đã sẵn sàng"
+      ],
+      "clicks": 2,
+      "inputs": 2,
+      "keydowns": 1,
+      "privacyLeaks": [],
+      "playAt": 130.79999995231628,
+      "cardAt": 418.1999999284744,
+      "submitAt": 740.5999999046326,
+      "enteredAt": 3703.0999999046326,
+      "entered": {
+        "identity": true,
+        "entry2": true
+      },
+      "revealingAt": 11124.5,
+      "cardOpacityAfter200ms": 0,
+      "startedAt": 11672.699999928474,
+      "controlAt": 11741.099999904633,
+      "keysAtControl": 0
+    },
+    "gender": "male",
+    "move": {
+      "before": {
+        "x": 15,
+        "z": 80
+      },
+      "after": {
+        "x": 15,
+        "z": 73.86289999985716
+      }
+    }
+  }
+]

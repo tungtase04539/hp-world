@@ -1,8 +1,9 @@
-export function createTeacherTalk({ document: doc, L, content, flowers, onClose = () => {}, index = 0 }) {
+export function createTeacherTalk({ document: doc, L, content, flowers, onClose = () => {}, index = 0, extraActions = () => [] }) {
   const records = new Map(content.teachers.map(row => [row.id, row]));
   const cursors = new Map(), bindings = [];
   let root = null, previousFocus = null, disposed = false;
   let buttons, teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
+  let extras = [];
   function listen(target, type, handler, options) {
     target.addEventListener(type, handler, options);
     bindings.push({ target, type, handler, options });
@@ -68,6 +69,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     unlisten();
     root.remove(); root = null;
     teacher = buttons = line = gift = claimButton = nextButton = closeButton = null;
+    extras = [];
     const focus = previousFocus; previousFocus = null;
     focus?.focus?.();
     onClose();
@@ -76,7 +78,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (event.key === 'Escape') {
       event.preventDefault(); event.stopPropagation(); close();
     } else if (event.key === 'Tab') {
-      const buttons = [nextButton, claimButton, gift, closeButton].filter(node => node && !node.disabled);
+      const buttons = [nextButton, ...extras, claimButton, gift, closeButton].filter(node => node && !node.disabled);
       const current = buttons.indexOf(doc.activeElement);
       const next = (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
       event.preventDefault(); buttons[next]?.focus();
@@ -106,6 +108,11 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     buttons = element('div', root);
     Object.assign(buttons.style, { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' });
     nextButton = action(buttons, content.ui.next, () => { line.textContent = L(selectLine(kind, true)); refreshActions(); });
+    extras = extraActions({teacherId, role}).map(item => {
+      const node = action(buttons, item.label, () => { if (!node.disabled) { close(); item.run(); } });
+      node.disabled = item.disabled === true;
+      return node;
+    });
     if (teacher.spot === 'gate') claimButton = action(buttons, content.ui.claim, () => {
       const result = flowers.claim();
       line.textContent = L(result.ok ? content.ui.claimed : teacher.noFlower);

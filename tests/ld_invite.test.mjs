@@ -121,7 +121,7 @@ test('invitation uses the site mode and preserves legal, age, identity and boot 
   assert.match(brand, /hp3d:boot-ready/);
   assert.match(brand, /phocang:entered/);
   assert.match(brand, /mountGraphicsSettings\(\)/);
-  assert.match(brand, /year>now-17/);
+  assert.match(brand, /checkBirthYear\(year\)/);
   for (const path of ['privacy.html','terms.html']) assert.match(html, new RegExp(`href="${path}"`));
   assert.doesNotMatch(brand, /from ['"]\.\/net\//);
 });

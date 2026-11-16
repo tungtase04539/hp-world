@@ -53,6 +53,10 @@ export function siteNetworkSource(file, src, site) {
   if (file === 'js/main.js') return src.replace(/const NET_DEFAULT_ON\s*=\s*(true|false)\s*;/, `const NET_DEFAULT_ON = ${!!server};`);
   return src;
 }
+export function siteEntrySource(file, src, { entryV2 = false } = {}) {
+  return file === 'js/entry_flag.js' && entryV2
+    ? src.replace('export const ENTRY_V2_DEFAULT = false;', 'export const ENTRY_V2_DEFAULT = true;') : src;
+}
 const MiB = 1024 * 1024;
 
 // ---------- Glob ----------
@@ -817,7 +821,7 @@ export function nextSignBaseline(old, signLiterals) {
 }
 
 // Lập kế hoạch (không ghi đĩa): mọi kiểm tra chạy ở đây.
-export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, targetProject = null, signBaseline = null, date = new Date(), withCityx = false } = {}) {
+export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null, targetProject = null, signBaseline = null, date = new Date(), withCityx = false, entryV2 = false } = {}) {
   const sha = gitText(repo, ['rev-parse', '--verify', commit + '^{commit}']);
   const tree = lsTree(repo, sha);
   const byPath = new Map(tree.map((e) => [e.path, e]));
@@ -1051,7 +1055,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       try { src = qaOnlySource(e.path, src, rules); }
       catch (err) { errors.push(err.message); return; }
     }
-    src = siteNetworkSource(e.path, src, site);
+    src = siteEntrySource(e.path, siteNetworkSource(e.path, src, site), { entryV2 });
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
     let check = src;
     const orig = src;
@@ -1148,8 +1152,8 @@ export function summarize(plan) {
 }
 
 // Ghi bản dựng. Trả về { ...plan, summary }; ném lỗi (không ghi gì) nếu kế hoạch có lỗi.
-export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null, withCityx = false } = {}) {
-  const p = planBuild({ repo, commit, manifest, targetProject, withCityx });
+export function buildPages({ repo = repoRoot(), commit = 'HEAD', out = DEFAULT_OUT, manifest = null, targetProject = null, withCityx = false, entryV2 = false } = {}) {
+  const p = planBuild({ repo, commit, manifest, targetProject, withCityx, entryV2 });
   if (p.errors.length) { const e = new Error('TỪ CHỐI DỰNG:\n  - ' + p.errors.join('\n  - ')); e.errors = p.errors; throw e; }
   return withPagesPublication({out, protectPaths: [repo]}, publication => {
   out = publication.out;
@@ -1223,7 +1227,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       console.log(`${SIGN_BASELINE_PATH}: ${old ? n(old.files) : 0} → ${n(files)} băm${old ? ' (chỉ thu nhỏ)' : ' (khởi tạo)'}`);
       process.exit(0);
     }
-    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: get('project', null), withCityx: argv.includes('--with-cityx') });
+    const r = buildPages({ commit: get('commit', 'HEAD'), out: get('out', DEFAULT_OUT), targetProject: get('project', null), withCityx: argv.includes('--with-cityx'), entryV2: argv.includes('--entry2') });
     const s = r.summary;
     if (argv.includes('--json')) console.log(JSON.stringify({ sha: r.sha, out: r.out, ...s, skippedIp: r.skippedIp, partBytes: r.partBytes, split: r.split, provenance: r.provenance, provenanceHits: r.provenanceHits, signKnown: r.signKnown }, null, 1));
     else {

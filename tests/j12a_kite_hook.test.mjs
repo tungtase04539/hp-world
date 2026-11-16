@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,drawUiText} from '../js/shared/ui_text.js';
-const uiTextDependencies={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+import {mountGearBag} from '../js/hobby/gear_bag.js';
+const uiTextDependencies={mountGearBag,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
 import * as contract from '../js/shared/life2.js';
 const life2=fs.readFileSync(new URL('../js/life2.js',import.meta.url),'utf8');
-const executable=life2.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
+const executable=life2.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2').replaceAll("import('./hobby/gear_hint.js')","Promise.resolve({createGearHints:()=>({enabled:()=>true,enable(){},dispose(){}})})");
 const input=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
 const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
 // Execute the same LIFE2 app with the established DOM fixture; instrument only hook/poll boundaries.

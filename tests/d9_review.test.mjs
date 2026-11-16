@@ -15,7 +15,7 @@ globalThis.document={createElement:()=>({}),head:{append:s=>s.onload()}};
 function saved(rt='old-refresh'){mem.set(key,JSON.stringify({[origin]:{refreshToken:rt,account}}));}
 const response=(status,body)=>({ok:status===200,status,json:async()=>body,headers:{get:()=>null}});
 
-test('D9 review: legacy entry resumes before anonymous sign-in; failed resume cannot create or exchange',async()=>{
+test('D9 review R1: network failed resume must not inspect/create another identity',async()=>{
   const {enterIdentity}=await import('../js/entry.js');
   for (const ok of [true,false]) {
     let resumed=0;
@@ -24,6 +24,12 @@ test('D9 review: legacy entry resumes before anonymous sign-in; failed resume ca
     else await assert.rejects(enterIdentity(ctx),/network/);
     assert.equal(resumed,1);
   }
+});
+
+test('D9 review R1: expired game refresh recovers same identity without declaration',async()=>{
+  const {enterIdentity}=await import('../js/entry.js');let anonymous=0,body;
+  const ctx={session:{hasAccount:true,account,refresh:async()=>({ok:false,status:401,error:'unauthorized'}),exchangeIdentity:async(...args)=>{body=args;return {ok:true,account};}},client:{auth:{getSession:async()=>({data:{session:identity}}),signInAnonymously:()=>anonymous++}}};
+  assert.equal(await enterIdentity(ctx),true);assert.deepEqual(body,[identity.access_token]);assert.equal(anonymous,0);
 });
 
 test('D9 review: entry exchange -> new net session -> D14 refresh/join; expired access retries with current Supabase JWT',async()=>{
@@ -74,7 +80,7 @@ test('D9 review: solo static import graph never loads js/net; front door guards 
   await walk('js/brand.js');await walk('js/entry.js');
   const brand=await fs.readFile('js/brand.js','utf8');
   assert.ok(brand.indexOf('if (PUBLIC_SOLO)')<brand.indexOf("await import('./entry.js')"));
-  assert.match(brand,/if \(!PUBLIC_SOLO\) document\.querySelector\('\.brand-actions'\)\.append\(google\)/);
+  assert.match(brand,/if \(!PUBLIC_SOLO\) document\.querySelector\('\.brand-actions'\)\.append\(idp\)/);
   assert.match(brand,/if\(!PUBLIC_SOLO &&/);
 });
 
@@ -89,6 +95,6 @@ test('D9 review: pinned PUBLIC_SOLO blocks auth with both clean and stale truste
     mem.clear();if(stored){mem.set('hp3d.server',origin);mem.set('hp3d.serverTrust','["127.0.0.1:9804"]');saved();}
     assert.equal(await solo.entryContext(),null);
     assert.equal(await solo.enterIdentity({}),false);
-    await assert.rejects(solo.googleLink({}),/solo/);
+    await assert.rejects(solo.idpLink({}),/solo/);
   }
 });

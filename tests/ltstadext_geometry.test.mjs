@@ -60,8 +60,8 @@ async function measure(){
     assert.equal(p.ranges.reduce((n,r)=>n+(r.to-r.from)/3,0),2,'one cutout card per net side, no strand meshes');
     assert.ok(bounds(partVertices(B,p)).size[1]>=5);
   }
-  assert.equal(e.track.lanes,4);assert.ok(e.track.decalHeight>=.01&&e.track.decalHeight<=.03);
-  for(const [x,,z]of partVertices(B,e.parts.find(p=>p.id==='track.lanes'))){assert.ok(distanceToPolygon(x,z,survey.track.inner)>.45,'lane is outside the grass/track inner boundary');assert.ok(distanceToPolygon(x,z,survey.track.outer)<.05,'lane stays on the supplied track ground');}
+  assert.equal(e.track.lanes,6);assert.equal(e.track.laneWidth,1.22);assert.equal(e.track.lineWidth,.05);
+  assert.equal(e.track.ground,'landuse shader (js/shared/lachtray_track.js)');assert.ok(!e.parts.some(p=>p.id==='track.lanes'));
   assert.equal(e.dugouts.length,2);assert.ok(e.dugouts.every(p=>p.alpha>0&&p.alpha<1));
   const roof=stadium.terraces.find(t=>t.id==='W'),points=[...B.bufs.values()].flatMap(b=>b.p.reduce((out,_,i)=>{if(i%3===0)out.push(b.p.slice(i,i+3));return out;},[]));
   let ribs=0;
@@ -89,7 +89,7 @@ async function measure(){
   assert.ok(audit.requiredMargin<=130);assert.equal(audit.requiredMargin,81,'independent ceil(max distance)+1');
   const added=e.parts.flatMap(p=>partVertices(B,p));
   const group=new k.THREE.Group(),published=B.flush(group,'lmp_svd_lachtray');
-  assert.equal(published.tris,k.hi?14899:3577);assert.equal(published.meshes.length,5);
+  assert.equal(published.tris,k.hi?14715:3409);assert.equal(published.meshes.length,5);
   assert.equal(new Set(published.meshes.map(m=>m.name)).size,5,'five distinct actual meshes, no near/flat omissions');
   const addition=new k.THREE.BufferGeometry();addition.setAttribute('position',new k.THREE.Float32BufferAttribute(added.flat(),3));
   const blockerMesh=new k.THREE.Mesh(addition,new k.THREE.MeshBasicMaterial({side:k.THREE.DoubleSide}));blockerMesh.updateMatrixWorld(true);

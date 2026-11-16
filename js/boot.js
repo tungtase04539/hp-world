@@ -83,8 +83,15 @@ export function createBoot() {
     onLangChange(paintTip);
   }
 
+  let lastPct = -1;
+  function progress(pct) {
+    if (pct === lastPct) return; lastPct = pct;
+    window.__hpBootPct = pct;
+    window.dispatchEvent(new CustomEvent('hp3d:boot-progress', { detail: { pct } }));
+  }
   function render(frac) {
     const pct = Math.max(1, Math.min(99, Math.round(frac * 100)));
+    progress(pct);
     if (fill) fill.style.width = pct + '%';
     if (bar) bar.setAttribute('aria-valuenow', String(pct));
     const percent=document.getElementById('bootPercent');if(percent)percent.textContent=pct+'%';
@@ -150,6 +157,7 @@ export function createBoot() {
       if (PUBLIC_SOLO) btn.removeAttribute('data-i18n');
     }
     if (pendingStart && onStart) onStart();
+    progress(100);
     window.dispatchEvent(new Event('hp3d:boot-ready'));
     return { ms, durs };
   }
@@ -161,6 +169,8 @@ export function createBoot() {
     btn.setAttribute('aria-disabled', 'true');
     btn.removeAttribute('data-i18n');           // setLang không được ghi đè chữ "Đang dựng…" khi còn tải
     onLangChange(() => { if (!ready) render(doneW / total); });
+    if (btn.dataset) btn.dataset.armed = '1';
+    window.dispatchEvent(new Event('hp3d:boot-armed'));
     btn.addEventListener('click', () => {
       if (onEarlyGesture) onEarlyGesture();   // AudioContext phải tạo TRONG cử chỉ người dùng
       if (ready) { onStart(); return; }

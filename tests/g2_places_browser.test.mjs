@@ -19,6 +19,7 @@ test('G2 places browser harness targets the current activity and chess DOM', () 
   assert.match(source, /name:'Bán',exact:true/);
   assert.match(source, /life_achievements.*garden_chess/);
   assert.match(source, /life2_receipts.*cast.*reel.*sell/);
+  for(const contract of ['life2_rod_son','nearbyCasts','rod_id','gearshop','gear-hint'])assert.ok(source.includes(contract));
 });
 
 function fixture({status=200,timeout=false,downFails=false}={}) {

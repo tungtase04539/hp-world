@@ -62,8 +62,8 @@ test('installer consumes all optional J12a hooks and read-only solo / GET owners
    const world={active:()=>false,canLaunch:()=>true,setRemote(){},start:(s,id)=>{started.push(id);return true;},endFlight(){},destroy(){}};
    const provider=init(game,{load:async()=>{loads++;return {createKiteWorld:async()=>world};},market:async()=>{market++;}});
    assert.equal(loads,0);assert.ok(interactions(game.pState.pos,game).some(x=>x.kind==='kite'));
-   await provider.open({spotId:s.id});assert.equal(loads,kind==='broken-save'?0:1);
-   if(kind==='broken-save')assert.equal(market,1);else assert.equal(started[0],{hooks:'life2_kite_phuong',solo:'life2_kite_sao',online:'life2_kite_song'}[kind]);
+   await provider.open({spotId:s.id});assert.equal(loads,1);
+   assert.equal(market,0);assert.equal(started[0],{hooks:'life2_kite_phuong',solo:'life2_kite_giay',online:'life2_kite_giay','broken-save':'life2_kite_giay'}[kind]);
    assert.equal(registered.length,kind==='hooks'?1:0);provider.destroy();
   }
  }finally{globalThis.document=oldDocument;if(oldStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=oldStorage;}
