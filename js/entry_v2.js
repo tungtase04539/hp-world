@@ -28,6 +28,26 @@ export function latchEntryGender(gender, commit = false) {
 export function openEntry({ reason = 'play', lang = document.documentElement.lang, startBuild, buildStarted = false, recovery } = {}) {
   if (singleton) return singleton;
   const say = (vi, en) => lang === 'en' ? en : vi;
+  // Keep translated copy immutable while the DOM nodes change state.
+  const copy = Object.freeze({
+    male: say('Nam', 'Male'),
+    female: say('Nữ', 'Female'),
+    nameLabel: say('Tên trong phố (3–16 chữ)', 'Name in the city (3–16 letters)'),
+    yearLabel: say('Năm sinh', 'Birth year'),
+    yearHint: say('Từ 16 tuổi. Chỉ để kiểm tuổi, không ai thấy.', 'Ages 16+. Only used to check age, never shown.'),
+    waitNote: say('Đã bấm Chơi — phố dựng xong là vào ngay, không cần bấm thêm.', 'Play is pressed — you will enter as soon as the city is ready.'),
+    googleRow: say('Đã có nhân vật? Đăng nhập bằng Google', 'Already have a character? Sign in with Google'),
+    switchPlayer: say('Không phải bạn? Đổi người chơi', 'Not you? Switch player'),
+    retry: say('Thử lại', 'Try again'),
+    solo: say('Dạo một mình', 'Explore alone'),
+    googleGo: say('Tiếp tục với Google', 'Continue with Google'),
+    later: say('Để sau', 'Later'),
+    browserNote: say('Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.', 'Open the game in an external browser to sign in with Google.'),
+    linkFirst: say('Liên kết Google trước', 'Link Google first'),
+    confirmSwitch: say('Vẫn đổi', 'Switch anyway'),
+    keep: say('Giữ nhân vật', 'Keep character'),
+    home: say('Về trang chủ', 'Back to home'),
+  });
   document.documentElement.dataset.entryOwner = 'card';
   document.body.classList.add('entry-v2');
   if (entryDevice.TIER <= 1 && !window.__hpEntryWarmGate) {
@@ -51,17 +71,17 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const form = el('form', 'entry-form'); form.noValidate = true;
   const genders = el('fieldset', 'entry-genders'), legend = el('legend', '', say('Bạn là', 'You are'));
   const toggle = el('div', 'entry-toggle'); genders.append(legend, toggle);
-  const male = button(say('Nam', 'Male')), female = button(say('Nữ', 'Female')); toggle.append(male, female);
+  const male = button(copy.male), female = button(copy.female); toggle.append(male, female);
   const nameGroup = el('div', 'entry-name-group');
-  const nameLabel = el('label', '', say('Tên trong phố (3–16 chữ)', 'Name in the city (3–16 letters)')); nameLabel.htmlFor = 'entryV2Name';
+  const nameLabel = el('label', '', copy.nameLabel); nameLabel.htmlFor = 'entryV2Name';
   const name = el('input'); name.id = 'entryV2Name'; name.name = 'nickname'; name.minLength = 3; name.maxLength = 16; name.autocomplete = 'nickname'; name.placeholder = say('Ví dụ: Minh Cảng', 'For example: Minh Cảng');
   const nameError = el('p', 'entry-error'); nameError.id = 'entryV2NameError'; name.setAttribute('aria-describedby', nameError.id);
   const chips = el('div', 'entry-suggestions');
   nameGroup.append(nameLabel, name, nameError, chips);
   const yearGroup = el('div', 'entry-year-group');
-  const yearLabel = el('label', '', say('Năm sinh', 'Birth year')); yearLabel.htmlFor = 'entryV2Year';
+  const yearLabel = el('label', '', copy.yearLabel); yearLabel.htmlFor = 'entryV2Year';
   const year = el('input'); year.id = 'entryV2Year'; year.name = 'year'; year.type = 'number'; year.inputMode = 'numeric'; year.autocomplete = 'off'; year.min = minBirthYear(); year.max = maxBirthYear(); year.placeholder = String(new Date().getUTCFullYear() - 20); year.setAttribute('enterkeyhint', 'go');
-  const yearHint = el('p', 'entry-hint', say('Từ 16 tuổi. Chỉ để kiểm tuổi, không ai thấy.', 'Ages 16+. Only used to check age, never shown.'));
+  const yearHint = el('p', 'entry-hint', copy.yearHint);
   const yearError = el('p', 'entry-error'); yearError.id = 'entryV2YearError'; year.setAttribute('aria-describedby', 'entryV2YearHint entryV2YearError'); yearHint.id = 'entryV2YearHint';
   yearGroup.append(yearLabel, year, yearHint, yearError);
   // The visible captcha slot must precede the submit action, including on phones.
@@ -78,23 +98,23 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   }
   form.append(genders, nameGroup, captchaSlot, controls, consent);
   const alert = el('p', 'entry-error'); alert.setAttribute('role', 'alert'); alert.tabIndex = -1;
-  const waitNote = el('p', 'entry-hint', say('Đã bấm Chơi — phố dựng xong là vào ngay, không cần bấm thêm.', 'Play is pressed — you will enter as soon as the city is ready.'));
-  const googleRow = button(say('Đã có nhân vật? Đăng nhập bằng Google', 'Already have a character? Sign in with Google'), 'entry-google');
-  const switchBtn = button(say('Không phải bạn? Đổi người chơi', 'Not you? Switch player'), 'entry-link');
-  const retry = button(say('Thử lại', 'Try again'), 'entry-secondary');
-  const solo = button(say('Dạo một mình', 'Explore alone'), 'entry-secondary');
+  const waitNote = el('p', 'entry-hint', copy.waitNote);
+  const googleRow = button(copy.googleRow, 'entry-google');
+  const switchBtn = button(copy.switchPlayer, 'entry-link');
+  const retry = button(copy.retry, 'entry-secondary');
+  const solo = button(copy.solo, 'entry-secondary');
   const googlePanel = el('div', 'entry-panel');
   const googleConsent = el('p', '', say('Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.', 'Continue with Google to sign in. You agree to share the information needed for sign-in with Google.'));
-  const googleGo = button(say('Tiếp tục với Google', 'Continue with Google'), 'entry-play');
-  const googleLater = button(say('Để sau', 'Later'), 'entry-link');
-  const browserNote = el('p', 'entry-notice', say('Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.', 'Open the game in an external browser to sign in with Google.'));
+  const googleGo = button(copy.googleGo, 'entry-play');
+  const googleLater = button(copy.later, 'entry-link');
+  const browserNote = el('p', 'entry-notice', copy.browserNote);
   googlePanel.append(googleConsent, browserNote, googleGo, googleLater);
   const switchPanel = el('div', 'entry-panel'), switchNotice = el('p');
-  const link = button(say('Liên kết Google trước', 'Link Google first'), 'entry-secondary');
-  const confirm = button(say('Vẫn đổi', 'Switch anyway'), 'entry-secondary');
-  const keep = button(say('Giữ nhân vật', 'Keep character'), 'entry-link'); switchPanel.append(switchNotice, link, confirm, keep);
+  const link = button(copy.linkFirst, 'entry-secondary');
+  const confirm = button(copy.confirmSwitch, 'entry-secondary');
+  const keep = button(copy.keep, 'entry-link'); switchPanel.append(switchNotice, link, confirm, keep);
   const switchBrowserNote = browserNote.cloneNode(true); switchPanel.append(switchBrowserNote);
-  const home = button(say('Về trang chủ', 'Back to home'), 'entry-link entry-home');
+  const home = button(copy.home, 'entry-link entry-home');
   const progress = el('div', 'entry-progress');
   const progressLabel = el('span'), percent = el('span', 'entry-percent'), rail = el('div', 'entry-rail'), fill = el('div'); rail.append(fill); progress.append(progressLabel, percent, rail);
   const live = el('p', 'entry-sr'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true');
@@ -145,7 +165,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     male.setAttribute('aria-pressed', String(s.gender === 'male')); female.setAttribute('aria-pressed', String(s.gender === 'female'));
     if (lastState !== s.state && !name.value) name.value = s.name;
     play.disabled = s.pending || s.blocked; play.setAttribute('aria-busy', String(s.pending));
-    play.textContent = s.callbackGesture ? say('Vào phố', 'Enter the city') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : ['exchanging'].includes(s.phase) || s.state === 'entering' ? say('Đang vào phố…', 'Entering the city…') : s.phase === 'connecting' && s.pending ? say('Đang kết nối…', 'Connecting…') : s.phase === 'waiting-build' ? say(`Vào ngay khi xong… ${s.pct}%`, `Starting as soon as ready… ${s.pct}%`) : s.state === 'solo-fallback' ? say('Dạo một mình', 'Explore alone') : s.state === 'legacy-age' ? say('Tiếp tục', 'Continue') : s.state === 'returning-terms' ? say('Vào', 'Enter') : say('Chơi', 'Play');
+    play.textContent = s.callbackGesture ? say('Vào phố', 'Enter the city') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : ['exchanging'].includes(s.phase) || s.state === 'entering' ? say('Đang vào phố…', 'Entering the city…') : s.phase === 'connecting' && s.pending ? say('Đang kết nối…', 'Connecting…') : s.phase === 'waiting-build' ? say(`Vào ngay khi xong… ${s.pct}%`, `Starting as soon as ready… ${s.pct}%`) : s.state === 'solo-fallback' ? copy.solo : s.state === 'legacy-age' ? say('Tiếp tục', 'Continue') : s.state === 'returning-terms' ? say('Vào', 'Enter') : say('Chơi', 'Play');
     // Callback returning needs an explicit gesture before allocating a world.
     if (s.callbackGesture) { form.hidden = false; genders.hidden = nameGroup.hidden = yearGroup.hidden = captchaSlot.hidden = consent.hidden = true; play.disabled = false; }
     googleRow.hidden = s.state !== 'building+form' || (!!s.account && !s.lost);
@@ -189,7 +209,8 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const cfg = resolveServer();
   const account = cfg ? read(localStorage, 'hp3d.mp.v1')?.[cfg.origin]?.account : null;
   const releaseWarmGate = () => window.__hpEntryWarmRelease?.();
-  const machine = createEntryMachine({ account, buildStarted, publicSolo: PUBLIC_SOLO, storage: sessionStorage, locks: navigator.locks,
+  const machine = createEntryMachine({
+    lang, account, buildStarted, publicSolo: PUBLIC_SOLO, storage: sessionStorage, locks: navigator.locks,
     pct: window.__hpBootPct || 0, ready: window.__hpBootPct === 100, armed: document.getElementById('startBtn')?.dataset.armed === '1',
     savedGender: () => read(localStorage, 'hp3d.appearance.v1')?.gender, gender: latchEntryGender, startBuild, releaseWarmGate,
     resume: resumeIdentity, callback: c => identityCallback(c, { lang, beforeRedirect: () => bootSession().fail() }), view, soloLocked,

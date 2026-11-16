@@ -4,10 +4,12 @@ import { entryName } from './shared/entry-name.js';
 export const ENTRY_DRAFT = 'hp3d.entryDraft.v1';
 const pendingStates = new Set(['pressed-waiting', 'entering']);
 const names = new Set(['nick_taken', 'nick_invalid', 'nickname_invalid']);
-export function nameSuggestions(name) {
-  const base = String(name || 'An Cảng').normalize('NFC').trim();
+export function nameSuggestions(name, lang = 'vi') {
+  const say = (vi, en) => lang === 'en' ? en : vi;
+  // These are character names in both languages, rather than translated labels.
+  const base = String(name || say('An Cảng', 'An Cảng')).normalize('NFC').trim();
   // Digits are allowed; some digit patterns fail the personal-data moderator.
-  return [base + ' 2', ...[' Phố', ' Cảng', ' Hải', ' Phượng', ' Sông'].map(s => base + s)]
+  return [base + ' 2', ...[say(' Phố', ' Phố'), say(' Cảng', ' Cảng'), say(' Hải', ' Hải'), say(' Phượng', ' Phượng'), say(' Sông', ' Sông')].map(s => base + s)]
     .filter(n => [...n].length <= 16 && entryName(n).ok).slice(0, 2);
 }
 
@@ -70,7 +72,7 @@ export function createEntryMachine(deps) {
   function error(code = 'network', origin = 'building+form') {
     if (code === 'network' || code === 'timeout') networkFailures++;
     state(origin, { error: code, field: names.has(code) ? 'name' : code === 'age_blocked' ? 'year' : code === 'captcha_failed' ? 'captcha' : '',
-      suggestions: names.has(code) ? nameSuggestions(s.name) : [],
+      suggestions: names.has(code) ? nameSuggestions(s.name, deps.lang) : [],
       soloAvailable: ['registration_closed', 'maintenance'].includes(code) || networkFailures >= 2 });
     if (code === 'banned') s.blocked = true;
     paint();

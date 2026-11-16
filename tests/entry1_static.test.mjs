@@ -41,3 +41,7 @@ test('R17 card copy has a vi/en pair at every say call; only genuine activations
  walk(parse(src),node=>{if(node.type==='CallExpression'&&node.callee?.name==='say'){assert.equal(node.arguments.length,2);calls++;}});
  assert.ok(calls>30);assert.match(src,/const trusted = e\.isTrusted && playActivation/);assert.match(src,/playActivation = e\.isTrusted/);
 });
+test('R17 strict translation inventory resolves card labels and character-name suggestions without new debt',async()=>{
+ const {scanJsLiterals}=await import('../tools/check_i18n_js.mjs');
+ for(const file of ['js/entry_v2.js','js/entry_v2_machine.js'])assert.deepEqual(scanJsLiterals(read(file),{file}),[],file);
+});
