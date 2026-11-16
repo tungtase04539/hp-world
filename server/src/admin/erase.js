@@ -104,6 +104,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     if (app.config?.db?.schema === 'game' || app.config?.storage?.driver === 'supabase') await q.query('DELETE FROM private_images WHERE account_id=$1', [accountId]);
     if(app.has('clubs'))await app.get('clubs').erase(q,accountId);
     if(app.has('life'))await app.get('life').erase(q,accountId);
+    if(app.has('shuttle'))await app.get('shuttle').erase(q,accountId);
     if(app.has('homes'))await app.get('homes').erase(q,accountId);
     if(app.has('talents'))await app.get('talents').erase(q,accountId);
     const o = {};

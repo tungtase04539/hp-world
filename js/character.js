@@ -409,6 +409,17 @@ export function makeHumanoid(scheme = {}) {
         legs: bones.has('legL') || bones.has('legR'), hipY: B.hips.position.y };
       return true;
     },
+    playClip(clip) {
+      if (!clip || !Array.isArray(clip.keys) || !clip.keys.length || clip.keys.some(k => !Number.isFinite(k.t) || !k.bones)) return false;
+      restEm();
+      const bones = new Set();
+      for (const k of clip.keys) for (const n in k.bones) if (B[n]) bones.add(n);
+      const base = {};
+      for (const n of bones) base[n] = [B[n].rotation.x, B[n].rotation.y, B[n].rotation.z];
+      em = { id: -1, clip, t: 0, dur: Math.max(0.001, clip.keys[clip.keys.length - 1].t), base, bones, fade: 0, stopping: false,
+        legs: bones.has('legL') || bones.has('legR'), hipY: B.hips.position.y };
+      return true;
+    },
     stopEmote() {    // nhả dần 150 ms rồi trả tư thế đế (cả cử chỉ một lần đang dở — Opus sửa)
       if (!em || em.stopping) return;
       em.stopping = true;

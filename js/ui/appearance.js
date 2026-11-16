@@ -13,6 +13,8 @@ export function initAppearance({ ui, releaseKeys }) {
     if (valid(saved?.gender)) { gender = saved.gender; chosen = true; }
   } catch (e) { /* private mode / an older malformed profile */ }
 
+  if (valid(window.__hpEntryGender)) { gender = window.__hpEntryGender; chosen = true; }
+
   const row = document.createElement('fieldset');
   row.id = 'appearanceChoice';
   row.className = 'appearance-choice';
