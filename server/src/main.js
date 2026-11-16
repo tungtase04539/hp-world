@@ -37,6 +37,7 @@ import * as queue from './game/queue.js';
 import * as sim from './game/sim.js';
 import * as gateway from './game/gateway.js';
 import * as social from './social/index.js';
+import * as match4v4 from './game/match4v4/index.js';
 import * as voice from './game/voice.js';
 import * as auth from './api/auth.js';
 import * as operations from './api/operations.js';
@@ -93,6 +94,7 @@ export const FEATURES = Object.freeze([
   ['game/quest3_world', quest3World],
   ['game/gateway', gateway],
   ['social', social],
+  ['game/match4v4', match4v4],
   ['api/operations', operations],
   ['game/voice', voice],
   ['api/auth', auth],

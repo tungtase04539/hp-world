@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "phrases": [
+    {"key":"qc.go","vi":"Cố lên!","en":"Go team!","modes":["*"]},
+    {"key":"qc.nice","vi":"Hay lắm!","en":"Nice one!","modes":["*"]},
+    {"key":"qc.thanks","vi":"Cảm ơn bạn!","en":"Thanks!","modes":["*"]},
+    {"key":"qc.again","vi":"Không sao, làm lại!","en":"No worries, again!","modes":["*"]},
+    {"key":"qc.trust","vi":"Tin bạn đấy!","en":"I believe in you!","modes":["*"]},
+    {"key":"qc.unity","vi":"Đồng lòng nào!","en":"Together now!","modes":["tug"]},
+    {"key":"qc.brace","vi":"Ghì chặt nào!","en":"Brace hard!","modes":["tug"]},
+    {"key":"qc.pull","vi":"Kéo đi!","en":"Pull!","modes":["tug"]},
+    {"key":"qc.shot","vi":"Sút đẹp quá!","en":"Great shot!","modes":["penalty"]},
+    {"key":"qc.save","vi":"Bắt hay quá!","en":"Great save!","modes":["penalty"]}
+  ],
+  "praise": [
+    {"kind":1,"key":"praise.fair","vi":"Chơi đẹp","en":"Fair play"},
+    {"kind":2,"key":"praise.teammate","vi":"Đồng đội tốt","en":"Great teammate"},
+    {"kind":3,"key":"praise.move","vi":"Pha hay","en":"Great move"}
+  ]
+}

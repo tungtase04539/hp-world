@@ -14,7 +14,7 @@
 // Tin worker → luồng chính: status · welcome · snap{buf} · names · chat · event · system · correct · clock · world
 //   · needTicket{reason} · stats
 import {
-  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, encodeReport, decodeS2C, SnapState,
+  Writer, encodeHello, encodeReady, encodeState, encodePing, encodeChat, encodeAction, encodeReport, encodeMatchInput, decodeS2C, SnapState,
 } from '../shared/codec.js';
 import { S2C, SYS, CLOSE, SNAP_FLAG, PROTO_VERSION } from '../shared/protocol.js';
 import { NET, PING_FAST_S } from '../shared/constants.js';
@@ -206,6 +206,7 @@ function onMessage(data) {
     case S2C.NAMES: post({ t: 'names', names: m.names.map((n) => ({ netId: n.netId, name: n.name, badge: n.badge })) }); return;
     case S2C.CHAT: post({ t: 'chat', from: m.from, channel: m.channel, msgRef: m.msgRef, text: m.text }); return;
     case S2C.EVENT: post({ t: 'event', type: m.type, args: m.args.slice() }); return;
+    case S2C.MATCH_STATE: post({t:'match',kind:m.kind,matchRef:m.matchRef,seq:m.seq,serverMs:m.serverMs,vals:m.vals.slice()}); return;
     case S2C.CORRECT: post({ t: 'correct', x: m.x, z: m.z, y: m.y, yaw: m.yaw, epoch: m.epoch, reason: m.reason }); return;
     case S2C.WORLD: post({ t: 'world', dayEpoch: m.dayEpoch, dayLength: m.dayLength, weather: m.weather.map((w) => ({ ...w })) }); return;
     case S2C.SYSTEM: {
@@ -314,6 +315,7 @@ self.onmessage = (ev) => {
       case 'ready': readyWanted = true; sendReady(); break;
       case 'chat': if (phase === 'live') send(encodeChat(W, m.channel | 0, String(m.text || ''))); break;
       case 'action': if (phase === 'live') send(encodeAction(W, m.reqId | 0, m.type | 0, m.target >>> 0, m.arg >>> 0)); break;
+      case 'match': if (phase === 'live') send(encodeMatchInput(W,m.kind,m.seq,m.a,m.b,m.tMs)); break;
       case 'report': if (phase === 'live') send(encodeReport(W, m.target & 0xffff, m.reason | 0, m.chatRef >>> 0)); break;
       case 'close':
         intentional = true; resumeToken = null; clearTimeout(reconnectTimer); reconnectTimer = 0; stopPings();
