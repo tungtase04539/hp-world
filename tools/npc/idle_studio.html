@@ -1,0 +1,91 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Chọn dáng đứng nam</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:1280px;height:816px;overflow:hidden;background:#d8e2e7;font-family:Arial,sans-serif;color:#183444}canvas{display:block}.rejected{color:#3f5563}
+</style>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { prepareMaleIdle } from '/js/npc_idle_variant.js';
+import { actorMaterial } from '/js/actor_material.js';
+import { TIER, GPU_NAME } from '/js/device.js';
+
+// Only authored review copy is drawn here; no content JSON/player text enters
+// these captions. Two 640x720 cells plus a compact rejection strip, also in video.
+const WIDTH=1280,CELL_WIDTH=640,CELL_HEIGHT=720,HEIGHT=816;
+const labels=['M1 · Cử động nhỏ, tay buông theo clip nguồn','M2 · Chờ bình thản, chuyển động chậm'];
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setSize(WIDTH,HEIGHT);renderer.setPixelRatio(1);
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const reviewCanvas=document.createElement('canvas');reviewCanvas.width=WIDTH;reviewCanvas.height=HEIGHT;
+reviewCanvas.setAttribute('aria-label','Hai ứng viên idle nam M1 và M2');document.body.append(reviewCanvas);
+window.reviewCanvas=reviewCanvas;const ctx=reviewCanvas.getContext('2d');
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder),cache=new Map();let actors=[],kind='npc';
+const camera=new THREE.PerspectiveCamera(30,CELL_WIDTH/CELL_HEIGHT,.01,50),target=[0,.865,0];
+// A 1.73m figure occupies about 70% of the 720px cell, regardless of aspect.
+const distance=1.73/(.70*2*Math.tan(THREE.MathUtils.degToRad(camera.fov/2)));
+const front=new THREE.Vector3(1.65,.34,3.7).normalize().multiplyScalar(distance).add(new THREE.Vector3(...target));
+const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+window.studioInfo={tier:TIER,gpu:GPU_NAME,renderer:gl.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+  front:front.toArray(),target,cell:[CELL_WIDTH,CELL_HEIGHT],size:[WIDTH,HEIGHT],figureHeightFraction:.70};
+async function template(file){
+  if(!cache.has(file))cache.set(file,loader.loadAsync('/_idle-assets/'+file));return cache.get(file);
+}
+window.loadGrid=async(file='assets/npc4_P3_l0_f1.glb')=>{
+  for(const a of actors){a.mixer.stopAllAction();a.model.traverse(o=>o.skeleton?.dispose());}actors=[];
+  kind=file.includes('npc4')?'npc':'player';const original=await template(file);
+  for(let i=1;i<=2;i++){
+    const g={scene:clone(original.scene),animations:[...original.animations]};await prepareMaleIdle(g,'M'+i);
+    const scene=new THREE.Scene();scene.background=new THREE.Color('#d8e2e7');
+    scene.add(new THREE.HemisphereLight(0xffffff,0x778a95,2.25));
+    const light=new THREE.DirectionalLight(0xfff7ed,2.7);light.position.set(3,5,4);scene.add(light);
+    const fill=new THREE.DirectionalLight(0xd9ecff,1.2);fill.position.set(-3,2,-3);scene.add(fill);
+    const model=g.scene;model.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(model),height=box.max.y-box.min.y;
+    const targetHeight=kind==='npc'?1.73:1.70,scale=targetHeight/height;
+    model.scale.multiplyScalar(scale);if(kind==='npc')model.scale.x*=.93;
+    model.position.set(-(box.min.x+box.max.x)*.5*scale,-box.min.y*scale,-(box.min.z+box.max.z)*.5*scale);
+    // Preserve the same GLTF map colour spaces, normal/ORM maps and actor fill
+    // as the game. Never mutate a cached material while preparing another cell.
+    model.traverse(o=>{if(o.isMesh){o.frustumCulled=false;const material=m=>actorMaterial(m.clone());
+      o.material=Array.isArray(o.material)?o.material.map(material):material(o.material);}});
+    scene.add(model);const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshLambertMaterial({color:0xbacbd3}));
+    floor.rotation.x=-Math.PI/2;floor.position.y=-.007;scene.add(floor);
+    const mixer=new THREE.AnimationMixer(model);mixer.clipAction(g.maleIdleClip).play();
+    actors.push({scene,model,mixer,clip:g.maleIdleClip});
+  }
+  window.drawFrame(0);return actors.map(a=>({duration:a.clip.duration}));
+};
+function captions(side){
+  ctx.textBaseline='top';ctx.fillStyle='#183444';ctx.font='bold 21px Arial';
+  ctx.fillText(kind==='npc'?'Anh Hiển · hai ứng viên Meshy':'Người chơi nam · đồng phục học sinh Ngô Quyền',20,14);
+  ctx.font='18px Arial';
+  for(let i=0;i<2;i++)ctx.fillText(labels[i],i*CELL_WIDTH+20,48);
+  ctx.strokeStyle='#a5b9c5';ctx.beginPath();ctx.moveTo(640,0);ctx.lineTo(640,CELL_HEIGHT);ctx.stroke();
+  ctx.fillStyle='#d8e2e7';ctx.fillRect(0,CELL_HEIGHT,WIDTH,HEIGHT-CELL_HEIGHT);
+  ctx.fillStyle='#3f5563';ctx.font='17px Arial';
+  ctx.fillText('Đã loại: M3 / Idle 6 — xuyên đồ; M4 / Idle 7 — xuyên đồ; M5 / T2M 1 — xuyên đồ công nhân.',20,736);
+  ctx.fillText('M6: chưa có nguồn đủ sạch. Idle 9: 3 lần đảo đầu / 4 giây (giới hạn 2), chỉ là hướng xem tiếp.',20,763);
+  ctx.fillText(side==='side'?'Góc bên · mặc định trong game vẫn là C3':'Góc trước 3/4 · mặc định trong game vẫn là C3',20,790);
+}
+window.drawFrame=(time=0,side='front')=>{
+  renderer.setScissorTest(false);renderer.setClearColor('#d8e2e7');renderer.clear();renderer.setScissorTest(true);
+  for(let i=0;i<actors.length;i++){
+    const a=actors[i];a.mixer.setTime(time);a.scene.updateMatrixWorld(true);
+    camera.position.copy(side==='side'?new THREE.Vector3(1,.084,0).normalize().multiplyScalar(distance).add(new THREE.Vector3(...target)):front);
+    camera.lookAt(...target);camera.updateMatrixWorld(true);
+    renderer.setViewport(i*CELL_WIDTH,HEIGHT-CELL_HEIGHT,CELL_WIDTH,CELL_HEIGHT);
+    renderer.setScissor(i*CELL_WIDTH,HEIGHT-CELL_HEIGHT,CELL_WIDTH,CELL_HEIGHT);renderer.render(a.scene,camera);
+  }
+  ctx.drawImage(renderer.domElement,0,0);captions(side);
+};
+window.figureCoverage=()=>actors.map(a=>{
+  let low=Infinity,high=-Infinity;const v=new THREE.Vector3();
+  a.model.traverse(o=>{if(o.isMesh)for(let i=0;i<o.geometry.attributes.position.count;i++){
+    o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld).project(camera);low=Math.min(low,v.y);high=Math.max(high,v.y);
+  }});
+  return {heightPixels:(high-low)*CELL_HEIGHT/2,fraction:(high-low)/2};
+});
+window.studioReady=true;
+</script></body></html>

@@ -9,8 +9,9 @@ export function drawNamesakeMotif(ctx,motif,x,y,w,h,seed=1933) {
     ctx.beginPath();ctx.moveTo(163,132);ctx.bezierCurveTo(84,167,239,183,146,217);ctx.bezierCurveTo(102,233,93,248,108,275);ctx.stroke();
     ctx.beginPath();ctx.moveTo(173,135);ctx.bezierCurveTo(110,167,260,189,169,225);ctx.bezierCurveTo(137,241,139,258,154,275);ctx.stroke();
   } else if(motif==='music_brush') {
+    ctx.lineWidth=4;
     for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(22,100+i*17);ctx.lineTo(247,100+i*17);ctx.stroke();}
-    for(let i=0;i<7;i++){const px=37+i*29,py=102+next()*62;ctx.beginPath();ctx.ellipse(px,py,6,4,-.35,0,Math.PI*2);ctx.fill();}
+    for(let i=0;i<7;i++){const px=37+i*29,py=102+next()*62;ctx.beginPath();ctx.ellipse(px,py,7,5,-.35,0,Math.PI*2);ctx.fill();}
     ctx.beginPath();ctx.moveTo(240,202);ctx.lineTo(273,75);ctx.lineTo(281,79);ctx.lineTo(252,207);ctx.closePath();ctx.stroke();
     ctx.beginPath();ctx.moveTo(240,202);ctx.quadraticCurveTo(217,213,224,248);ctx.quadraticCurveTo(249,238,252,207);ctx.stroke();
   } else if(motif==='pen_paper') {

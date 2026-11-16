@@ -51,8 +51,6 @@ export function createNamesakePanel({tier,tracker,namesake,lang='vi',isDisposed=
     y=rows(text(namesake.facts[namesake.schoolLinkFact],lang),384,y,606,24,'body')+10;
     y=rows(text(NAMES.labels,'timeline'),384,y,606,24,'body',{weight:700})+4;
     for(const row of namesake.timeline)y=rows(uiFormat(text(NAMES.labels,'timelineRow'),{year:text(row,'year'),text:text(row,'text')}),384,y,606,24,'body')+4;
-    // Decorative marks only: no clef, signature, real melody, lyrics or work title.
-    if(namesake.id==='van_cao')drawNamesakeMotif(ctx,'music_brush',75,724,236,80,1923);
     ctx.restore();texture.needsUpdate=true;
   }
   function detach(){if(pending){pending.onload=null;pending.onerror=null;pending.removeAttribute?.('src');}photo=null;}

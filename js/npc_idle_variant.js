@@ -1,28 +1,29 @@
-import * as THREE from 'three';
+import * as THREE from '../lib/three.module.js';
 
-// Owner pick: change this line only. C4 was rejected by FK (right foot > 10°).
+// Owner pick: change this line only. M1–M2 are captured Meshy motion; C4 was rejected.
 export const MALE_IDLE_VARIANT = 'C3';
-export const MALE_IDLE_VARIANTS = Object.freeze(['C1', 'C2', 'C3']);
+export const MALE_IDLE_VARIANTS = Object.freeze(['C1', 'C2', 'C3', 'M1', 'M2']);
 export const MALE_IDLE_REJECTED = Object.freeze({ C4: 'Pocket: right-foot yaw exceeds 2°, open loop seam' });
 export const maleNpcBase = base => base === 'P3' || base === 'P4' || base === 'P5';
 let source;
+const motionSources = {
+  M1: () => import('../content/npc4/idle_male_m1.json', { with: { type: 'json' } }),
+  M2: () => import('../content/npc4/idle_male_m2.json', { with: { type: 'json' } }),
+};
+const motionData = new Map();
 const prepared = new WeakMap();
 export async function prepareMaleIdle(gltf, variant = MALE_IDLE_VARIANT) {
   if (!MALE_IDLE_VARIANTS.includes(variant)) throw new RangeError(`male_idle_unavailable:${variant}`);
   if (variant === 'C1' || prepared.get(gltf) === variant) return gltf;
-  const data = await (source ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
+  let data;
+  if (motionSources[variant]) {
+    if (!motionData.has(variant)) motionData.set(variant, motionSources[variant]().then(m => m.default)
+      .catch(e => { motionData.delete(variant); throw e; }));
+    data = await motionData.get(variant);
+  } else data = await (source ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
     .then(m => m.default).catch(e => { source = undefined; throw e; }));
   const input = variant === 'C2' ? data.female : data;
-  const tracks = input.tracks.map(t => {
-    const bone = gltf.scene.getObjectByName(t.bone);
-    if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
-    const delta = bone.quaternion.clone().multiply(new THREE.Quaternion().fromArray(t.rest).invert());
-    const values = new Float32Array(t.values.length), q = new THREE.Quaternion();
-    for (let i = 0; i < values.length; i += 4) q.fromArray(t.values, i).premultiply(delta).normalize().toArray(values, i);
-    return new THREE.QuaternionKeyframeTrack(`${t.bone}.quaternion`, t.times, values,
-      t.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear);
-  });
-  const idle = new THREE.AnimationClip('Idle', input.duration, tracks);
+  const idle = retargetMaleIdleClip(gltf, input);
   const hasIdle = gltf.animations.some(c => /^idle$/i.test(c.name));
   gltf.animations = hasIdle ? gltf.animations.map(c => /^idle$/i.test(c.name) ? idle : c) : [...gltf.animations, idle];
   // P4's authored Rest is still available for sitting. Standing uses this Idle.
@@ -30,6 +31,76 @@ export async function prepareMaleIdle(gltf, variant = MALE_IDLE_VARIANT) {
   gltf.createMaleIdlePose = (root, seed) => createMaleIdlePose(root, seed, variant);
   prepared.set(gltf, variant);
   return gltf;
+}
+
+// Bake once at template load; playback remains an ordinary mixer clip. Arm
+// rest directions differ between Meshy outfits, so local rest deltas alone
+// spread P3's elbows and wrists. Preserve source world motion after swinging
+// each target rest direction onto the carrier rest, retaining target bone roll.
+export function retargetMaleIdleClip(gltf, input) {
+  const tracks = input.tracks.map(t => {
+    const bone = gltf.scene.getObjectByName(t.bone);
+    if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
+    if (t.path === 'translation') {
+      // Preserve this rig's rest height and scale only the carrier displacement.
+      const ratio = bone.position.y / t.rest[1];
+      return new THREE.VectorKeyframeTrack(`${t.bone}.position`, t.times,
+        t.values.map((v, i) => bone.position.getComponent(i % 3) + (v - t.rest[i % 3]) * ratio));
+    }
+    const delta = bone.quaternion.clone().multiply(new THREE.Quaternion().fromArray(t.rest).invert());
+    const values = new Float32Array(t.values.length), q = new THREE.Quaternion();
+    for (let i = 0; i < values.length; i += 4) q.fromArray(t.values, i).premultiply(delta).normalize().toArray(values, i);
+    return new THREE.QuaternionKeyframeTrack(`${t.bone}.quaternion`, t.times, values,
+      t.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear);
+  });
+  const worldTracks = [...(input.armWorld ?? []), ...(input.legWorld ?? [])];
+  if (worldTracks.length) {
+    const root = gltf.scene.clone(true);
+    // Cosmetic actor width is applied after posing, as in C3's arm solver.
+    root.scale.setScalar(root.scale.y); root.updateMatrixWorld(true);
+    const children = { Shoulder: 'Arm', Arm: 'ForeArm', ForeArm: 'Hand', UpLeg: 'Leg', Leg: 'Foot', Foot: 'ToeBase' };
+    const limbs = worldTracks.map(t => {
+      const bone = root.getObjectByName(t.bone);
+      if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
+      const suffix = t.bone.replace(/^(Left|Right)/, ''), side = t.bone.startsWith('Left') ? 'Left' : 'Right';
+      const child = children[suffix] && root.getObjectByName(side + children[suffix]);
+      const targetAxis = child ? child.position.clone().normalize() : new THREE.Vector3(0, 1, 0);
+      const targetRest = bone.getWorldQuaternion(new THREE.Quaternion());
+      const sourceRest = new THREE.Quaternion().fromArray(t.restWorld).normalize();
+      const swing = new THREE.Quaternion().setFromUnitVectors(targetAxis.applyQuaternion(targetRest).normalize(),
+        new THREE.Vector3().fromArray(t.axis).applyQuaternion(sourceRest).normalize());
+      const offset = sourceRest.clone().invert().multiply(swing).multiply(targetRest).normalize();
+      const track = new THREE.QuaternionKeyframeTrack(t.bone + '.quaternion', t.times, t.values);
+      return { bone, offset, interpolant: track.createInterpolant(), values: [] };
+    });
+    // Parent first, including when a future export changes track order.
+    const depth = bone => { let n = 0; for (; bone.parent; bone = bone.parent) n++; return n; };
+    limbs.sort((a, b) => depth(a.bone) - depth(b.bone));
+    const names = new Set(limbs.map(a => a.bone.name));
+    const local = tracks.filter(t => !names.has(t.name.split('.')[0])).map(t => ({
+      bone: root.getObjectByName(t.name.split('.')[0]), property: t.name.split('.')[1], interpolant: t.createInterpolant(),
+    }));
+    const times = [...new Set([0, input.duration,
+      ...Array.from({ length: Math.ceil(input.duration * 60) }, (_, i) => i / 60),
+      ...input.tracks.flatMap(t => t.times.map(time => Math.min(time, input.duration))),
+    ])].sort((a, b) => a - b);
+    const world = new THREE.Quaternion(), parent = new THREE.Quaternion();
+    for (const time of times) {
+      for (const t of local) t.bone[t.property].fromArray(t.interpolant.evaluate(time));
+      root.updateMatrixWorld(true);
+      for (const a of limbs) {
+        world.fromArray(a.interpolant.evaluate(time)).normalize().multiply(a.offset);
+        a.bone.parent.getWorldQuaternion(parent).invert();
+        a.bone.quaternion.copy(parent.multiply(world)).normalize();
+        a.bone.quaternion.toArray(a.values, a.values.length);
+        a.bone.updateWorldMatrix(false, true);
+      }
+    }
+    const aligned = new Map(limbs.map(a => [a.bone.name + '.quaternion',
+      new THREE.QuaternionKeyframeTrack(a.bone.name + '.quaternion', times, a.values)]));
+    return new THREE.AnimationClip('Idle', input.duration, tracks.map(t => aligned.get(t.name) ?? t));
+  }
+  return new THREE.AnimationClip('Idle', input.duration, tracks);
 }
 
 const D = Math.PI / 180, smooth = t => t * t * (3 - 2 * t);
@@ -45,6 +116,9 @@ function identitySeed(value) {
 export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) {
   if (!MALE_IDLE_VARIANTS.includes(variant)) throw new RangeError(`male_idle_unavailable:${variant}`);
   if (variant === 'C1') return { restore() {}, apply() {} };
+  // Captured clips already contain breathing/weight shifts. The player keeps
+  // its standing grounding path, without C2/C3 IK or procedural pose changes.
+  if (motionSources[variant]) return { restore() {}, apply() {}, copyFrom() {}, influence: 1 };
   const names = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head',
     'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand',
     'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
