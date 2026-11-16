@@ -1,0 +1,41 @@
+await import('./net/register.mjs');
+const { test } = await import('node:test');
+const assert = (await import('node:assert/strict')).default;
+const fs = (await import('node:fs')).default;
+const { execFileSync } = await import('node:child_process');
+const {parse,walk} = await import('../tools/gfx/patch_audit.mjs');
+const BASE='811ae2d423b0199280664dc7951da234d2abab72';
+const read=f=>process.env.ENTRY1_COMPARE_BASE ? execFileSync('git',['show',BASE+':'+f],{encoding:'utf8'}) : fs.readFileSync(f,'utf8');
+test('R1 regression: stored expired identity has explicit same-account recovery API',()=>{
+ const src=read('js/entry.js');assert.match(src,/export async function resumeIdentity\(ctx\)/);assert.match(src,/exchangeIdentity\(session\.access_token\)/);assert.match(src,/session\.user\?\.id !== prev\.id/);
+});
+test('R6 audio priming is first in the original handlers; audio/media adopt primed objects',()=>{
+ assert.match(read('js/brand.js'),/function playEntry\(\)\{\s*primeAudio\(\);/);
+ const src=read('js/entry_v2.js');assert.match(src,/form\.onsubmit = e => \{\s*primeAudio\(\);/);assert.match(src,/solo\.onclick = e => \{\s*primeAudio\(\);/);
+ assert.match(read('js/audio.js'),/ctx = window\.__hpAudioCtx \|\| new/);assert.match(read('js/audio_files.js'),/__hpPrimedMedia\?\.shift\(\)/);
+ assert.doesNotMatch(read('js/audio_prime.js'),/^import /m);
+});
+test('R9 revealing dispatch precedes title animation; R18 render warm-up guard stays intact',()=>{
+ const src=read('js/main.js'),a=src.indexOf("new Event('hp3d:world-revealing')"),b=src.indexOf('const fade = titleScreen.animate');assert.ok(a>0&&a<b);assert.match(src,/\? 280 : 420/);assert.match(src,/if \(!_warm && !started\) return;/);
+});
+test('R10/R19 DOM-only card has captcha before Play, keyboard viewport and modal/inert/focus handling',()=>{
+ const src=read('js/entry_v2.js');assert.ok(src.indexOf("captchaSlot =")<src.indexOf("const play ="));
+ for(const text of ['aria-modal','MutationObserver','visualViewport','aria-live','keydown','entryV2Heading'])assert.ok(src.includes(text));
+ for(const f of ['js/entry_v2.js','js/entry_v2_machine.js','js/audio_prime.js'])assert.doesNotMatch(read(f),/fillText\(|strokeText\(|<text[\s>]/);
+ const css=read('css/ui3/entry_v2.css');assert.match(css,/#rotateHint/);assert.match(css,/z-index:calc\(var\(--z-toast\) \+ 10\)/);assert.match(css,/prefers-reduced-motion/);
+ assert.doesNotMatch(src,/googleLogin|googleLink\(\)|\/v1\/auth\/google|google\.accounts/);
+});
+test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
+ const slice=s=>s.slice(s.indexOf('  return new Promise(resolve => {',s.indexOf('export async function enterIdentity')));
+ assert.equal(slice(fs.readFileSync('js/entry.js','utf8')),slice(execFileSync('git',['show',BASE+':js/entry.js'],{encoding:'utf8'})));
+});
+test('R2/F10 every entry2 build claims ownership before bootguard import; legacy autoStart remains isolated',()=>{
+ const src=read('js/brand.js');assert.match(src,/if\(extra\.entry2\)document\.documentElement\.dataset\.entryOwner='card'/);
+ const launch=src.slice(src.indexOf('async function launch('),src.indexOf('function cardEntry('));assert.match(launch,/autoStart/);
+ const card=src.slice(src.indexOf('function cardEntry('),src.indexOf('let entering=false'));assert.doesNotMatch(card,/autoStart/);
+});
+test('R17 card copy has a vi/en pair at every say call; only genuine activations can submit consent',()=>{
+ const src=read('js/entry_v2.js');let calls=0;
+ walk(parse(src),node=>{if(node.type==='CallExpression'&&node.callee?.name==='say'){assert.equal(node.arguments.length,2);calls++;}});
+ assert.ok(calls>30);assert.match(src,/const trusted = e\.isTrusted && playActivation/);assert.match(src,/playActivation = e\.isTrusted/);
+});
