@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {FishKinematics,PHASE_END,floatReadabilityScale,floatGlowScale,floatGlowEnergy,reelFloatPosition} from './fish_sim.js';
 import {waterLevelAt} from '../terrain.js';
+import {ROD_IDS,rodLookIndex,paintRodLook,rodFittings} from './rod_looks.js';
 const opticalOnly=()=>{}; // Ripples/glow have no solid surface for world picking.
 function canvasMap(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 export function bambooTexture(){return canvasMap(64,256,(c,w,h)=>{
@@ -35,6 +36,21 @@ export function createFishMeshes(game){
  const rodGeo=new THREE.CylinderGeometry(.0025,.011,3.6,tier<=1?6:8,tier<=1?8:12,true);rodGeo.translate(0,1.8,0);
  const rest=rodGeo.attributes.position.array.slice(),rodMat=new THREE.MeshStandardMaterial({map:bamboo,roughness:.73});
  const rod=new THREE.Mesh(rodGeo,rodMat);rod.name='hobby_fish_rod';rod.userData.hobbyFish=true;rod.frustumCulled=false;
+ const rodCache=new Map([[ROD_IDS[0],{map:bamboo,fittings:null,rest:null}]]);let activeLook=rodCache.get(ROD_IDS[0]);
+ const fittingsMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.4,metalness:.3});
+ function setRod(rodId){
+  if(disposed)return;const id=ROD_IDS[rodLookIndex(rodId)];let look=rodCache.get(id);
+  if(!look){const map=canvasMap(64,256,(c,w,h)=>paintRodLook(c,w,h,id)),geometry=rodFittings(THREE,mergeGeometries,id,tier);
+   // Isotropic mipmaps stretch the tiny pearl flecks along this very thin shaft.
+   map.generateMipmaps=false;map.minFilter=THREE.LinearFilter;
+   const fittings=geometry?new THREE.Mesh(geometry,fittingsMat):null;if(fittings){fittings.name='hobby_fish_fittings';fittings.frustumCulled=false;}
+   look={map,fittings,rest:geometry?geometry.attributes.position.array.slice():null};rodCache.set(id,look);
+  }
+  if(activeLook===look)return;activeLook.fittings?.removeFromParent();activeLook=look;
+  rodMat.map=look.map;rodMat.roughness=id==='life2_rod_soi'?.35:.73;
+  if(look.fittings)rod.add(look.fittings);lastTension=-1;
+ }
+
  // Body, idle ring, event ripple and HDR core share one draw, including on TIER 0.
  const bodyGeo=floatGeometry(tier),bodyCount=bodyGeo.attributes.position.count;
  const idleGeo=new THREE.RingGeometry(.22,.26,24);idleGeo.rotateX(-Math.PI/2);
@@ -80,6 +96,10 @@ export function createFishMeshes(game){
    lastTension=tension;const a=rodGeo.attributes.position;
    for(let i=0;i<a.count;i++){const j=i*3,u=rest[j+1]/3.6;a.array[j+2]=rest[j+2]+.28*tension*u*u;}
    a.needsUpdate=true;
+   // Fittings use the exact quadratic rod bend, including the guides near the tip.
+   if(activeLook.fittings){const f=activeLook.fittings.geometry.attributes.position,r=activeLook.rest;
+    for(let i=0;i<f.count;i++){const j=i*3,u=r[j+1]/3.6;f.array[j+2]=r[j+2]+.28*tension*u*u;}f.needsUpdate=true;
+   }
   }
   rod.updateMatrixWorld(true);tip.set(0,3.6,tier>=1?.28*Math.max(0,lastTension):0);rod.localToWorld(tip);
  }
@@ -143,6 +163,6 @@ export function createFishMeshes(game){
   }).catch(()=>{}).finally(()=>{if(root.parent===warmScene){root.removeFromParent();fish.visible=glow.visible=false;}if(rod.parent===warmScene)rod.removeFromParent();target?.dispose();});
   return warmed;
  }
- function destroy(){disposed=true;hidden();for(const g of [rodGeo,floatGeo,solidGeo,lineGeo,fish.geometry])g?.dispose();for(const m of [rodMat,floatMat,line.material,fish.material,glow.material])m?.dispose();bamboo.dispose();floatMap.dispose();fishMap.dispose();glowMap.dispose();}
- return {root,rod,bobber,line,glow,fish,kin,tip,launch,prewarm,start,stop,release,burst,retrieve,catchFish,update,destroy};
+ function destroy(){if(disposed)return;disposed=true;hidden();for(const g of [rodGeo,floatGeo,solidGeo,lineGeo,fish.geometry])g?.dispose();for(const m of [rodMat,floatMat,line.material,fish.material,glow.material])m?.dispose();for(const look of rodCache.values()){look.map.dispose();look.fittings?.geometry.dispose();}fittingsMat.dispose();rodCache.clear();floatMap.dispose();fishMap.dispose();glowMap.dispose();}
+ return {root,rod,bobber,line,glow,fish,kin,tip,launch,prewarm,setRod,start,stop,release,burst,retrieve,catchFish,update,destroy};
 }
