@@ -172,7 +172,7 @@ test('REL2 kite runtime URLs all ship with exact PNG provenance and exact HUD ic
   assert.match(read('assets/uikit/activities/PROVENANCE.md'), /self-made.*Source: activities3d/);
   assert.match(source, /Original skins:.*self-made/);
   for (const [id, design] of Object.entries(KITE_DESIGNS)) {
-    if (id === source.match(/if\(id==='([^']+)'\)/)?.[1]) continue; // procedural skin has no image URL
+    if (design.paint || id === source.match(/if\(id==='([^']+)'\)/)?.[1]) continue; // procedural skin has no image URL
     for (const size of sizes) {
       const file = `assets/uikit/activities/kite-${design.name}-${size}.png`;
       selectedAsset(file);

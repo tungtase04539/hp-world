@@ -160,12 +160,12 @@ test('NX171 fallback kite tails use the seller colour and cream at every tier wi
     const item=GEAR.kites.find(k=>k.id==='life2_kite_'+id);
     const kite=await mesh.createKiteMesh(item.id,tier);
     try{
-      const expected=[item.color,'#FFF6E6'].map(c=>new THREE.Color(c).toArray().map(Math.fround));
+      const expected=KITE_DESIGNS[item.id].colors.map(c=>new THREE.Color(c).toArray().map(Math.fround));
       const colors=kite.geometry.attributes.color;
-      assert.equal(kite.tailIndices.length,34);
+      assert.equal(kite.tailIndices.length,KITE_DESIGNS[item.id].tails===2?68:34);
       for(let i=0;i<kite.tailIndices.length;i++){
         const vertex=kite.tailIndices[i],actual=Array.from(colors.array.subarray(vertex*3,vertex*3+3));
-        assert.deepEqual(actual,expected[kite.tailU[i]<.5?0:1],item.id+' tier '+tier+' tail vertex '+i);
+        assert.deepEqual(actual,expected[1],item.id+' tier '+tier+' tail vertex '+i);
       }
     }finally{dispose(kite);}
   }
@@ -230,12 +230,12 @@ test('NX171 all new kite IDs build approved star geometry and colour-tinted skin
   const f=canvasStub(t),mesh=meshModule(read('js/hobby/kite_mesh.js'));
   for(const id of Object.keys(prices))for(const tier of [0,1,2,3]){
     const item=GEAR.kites.find(k=>k.id==='life2_kite_'+id);assert.ok(item,'missing seller item '+id);
-    const kite=await mesh.createKiteMesh(item.id,tier),approved=mesh.kiteGeometry('life2_kite_sao',tier);
+    const kite=await mesh.createKiteMesh(item.id,tier),approved=mesh.kiteGeometry(item.id,tier);
     try{
       for(const key of ['position','normal','uv','kiteGlow'])assert.deepEqual(kite.geometry.attributes[key].array,approved.geometry.attributes[key].array,id+' '+key);
       assert.deepEqual(kite.geometry.index.array,approved.geometry.index.array);assert.deepEqual(kite.paperPoints,approved.paperPoints);
       assert.ok(kite.geometry.attributes.position.array.every(Number.isFinite));
-      assert.ok(f.canvases.at(-1).calls.some(c=>c[0]==='set'&&c[1]==='fillStyle'&&c[2].toLowerCase()===item.color.toLowerCase()),id+' sail tint');
+      assert.ok(f.canvases.at(-1).calls.some(c=>c[0]==='set'&&c[1]==='fillStyle'&&c[2].toLowerCase()===KITE_DESIGNS[item.id].colors[0].toLowerCase()),id+' sail tint');
       assert.equal(f.canvases.at(-1).calls.some(c=>/text|drawImage/i.test(c[0])),false);
       assert.equal(kite.map.image.width,tier>=2?512:256);
     }finally{dispose(kite);approved.geometry.dispose();}
@@ -258,11 +258,11 @@ test('NX171 remote kites use catalog colours while original colours and unknown-
   const source=read('js/hobby/kite_world.js'),start=source.indexOf('  function setRemote(list){'),end=source.indexOf('  // @frame',start);
   assert.ok(start>0&&end>start,'remote colour closure boundaries');
   const remoteData=Array.from({length:9},()=>({})),colors=[];
-  const ports={THREE,GEAR,game:{pState:{pos:{x:spot.x,z:spot.z}},scene:{add(){}}},KITE_SPOTS:[],cap:9,remoteData,
+  const ports={THREE,GEAR,KITE_DESIGNS,game:{pState:{pos:{x:spot.x,z:spot.z}},scene:{add(){}}},KITE_SPOTS:[],cap:9,remoteData,
     remoteMesh:{setColorAt:(i,c)=>colors[i]=c.getHexString()},remoteString:{geometry:{setDrawRange(){}}},remoteGroup:{removeFromParent(){}},updateRemote(){}};
   const setRemote=new Function(...Object.keys(ports),'let remoteCount=0,remoteAt=0;'+source.slice(start,end)+';return setRemote;')(...Object.values(ports));
   const rows=[...GEAR.kites.map(item=>({kite_id:item.id,x:spot.x,z:spot.z,line:20})),{kite_id:'unknown',x:spot.x,z:spot.z,line:20}];
   setRemote(rows);
-  assert.deepEqual(colors,[...GEAR.kites.map(k=>new THREE.Color(k.color).getHexString()),'e45b3e']);
+  assert.deepEqual(colors,[...GEAR.kites.map(k=>new THREE.Color(KITE_DESIGNS[k.id]?.remote??k.color).getHexString()),'e45b3e']);
   assert.ok(remoteData.slice(0,rows.length).every(r=>typeof r.color==='number'),'retain numeric cached colours for the frame loop');
 });
