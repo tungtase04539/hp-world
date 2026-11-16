@@ -19,7 +19,9 @@ async function loadRoom(spec) {
 }
 const rooms = new Map([
   ['nq_hanh_lang', await loadRoom('../../js/nq/rooms/hanh_lang.js')],
-  ['nq_lop_hoc', await loadRoom('../../js/nq/rooms/lop_hoc.js')]
+  ['nq_lop_hoc', await loadRoom('../../js/nq/rooms/lop_hoc.js')],
+  ['nq_hanh_lang_a2',await loadRoom('../../js/nq/rooms/hanh_lang_a2.js')],
+  ...await Promise.all(['nq_lop_van_cao','nq_lop_nguyen_van_linh','nq_lop_hoang_ngoc_phach'].map(async id=>[id,(await import('../../js/nq/rooms/named_classroom.js')).namedClassroom(id)]))
 ]);
 const empty = {W:0,D:0,rects:[],pointsOut:[],seats:[]};
 const data = id => rooms.get(id)?.cellData() ?? empty;
@@ -44,18 +46,18 @@ function reached(cell, entry) {
   return {g,seen};
 }
 function reachableSeats(id) {
-  const cell = data(id), entry = cell.pointsOut.find(p => p.act === 'cell_link' && p.o.to === 'nq_hanh_lang');
+  const cell = data(id), entry = cell.pointsOut.find(p => p.id === 'to_hanh_lang');
   const {g,seen} = reached(cell, entry);
   return cell.seats.filter(s => g.canWalk(s.approach) && seen.has(g.index(s.approach)));
 }
 
 test('NQ02 every classroom seat is reachable from its corridor entry', () => {
-  assert.equal(reachableSeats('nq_lop_hoc').length, 48);
+  for(const id of rooms.keys())if(id.startsWith('nq_lop_'))assert.equal(reachableSeats(id).length,48,id);
 });
 
-test('NQ02 corridor links target exactly the three rooms by action and destination', () => {
-  assert.deepEqual(data('nq_hanh_lang').pointsOut.filter(p => p.act === 'cell_link').map(p => p.o.to).sort(),
-    ['nq_hoi_truong','nq_lop_hoc','nq_truyen_thong']);
+test('NQ02 both corridors link exactly the six rooms by action and destination', () => {
+  assert.deepEqual([...data('nq_hanh_lang').pointsOut,...data('nq_hanh_lang_a2').pointsOut].filter(p => p.act === 'cell_link').map(p => p.o.to).sort(),
+    ['nq_hoi_truong','nq_lop_hoang_ngoc_phach','nq_lop_hoc','nq_lop_nguyen_van_linh','nq_lop_van_cao','nq_truyen_thong']);
 });
 
 test('NQ02 frozen data validates, bilingual labels and reciprocal links use contract fields', () => {
@@ -68,7 +70,7 @@ test('NQ02 frozen data validates, bilingual labels and reciprocal links use cont
     assert.ok(mod, id); const cell = mod.cellData();
     assert.equal(mod.CELL_ID,id); assert.equal(mod.cellData(),cell); frozen(cell);
     assert.deepEqual(validateCell(cell),{ok:true,errors:[]});
-    assert.deepEqual([cell.W,cell.D,cell.H],id === 'nq_lop_hoc' ? [7.4,7.6,3.4] : [24,3,4.2]);
+    assert.deepEqual([cell.W,cell.D,cell.H],id.startsWith('nq_lop_') ? [7.4,7.6,3.4] : [id==='nq_hanh_lang_a2'?16.4:24,3,4.2]);
     for (const p of cell.pointsOut) for (const lang of ['vi','en']) assert.ok(p.o.label[lang].trim());
     for (const time of ['day','dusk','night']) assert.ok(cell.lights[time]);
   }
@@ -100,7 +102,7 @@ test('NQ02 6 lines of long desks and benches use the two outer aisles', () => {
     if(row)assert.ok(cls.seats[row*8].z>cls.seats[(row-1)*8].z);
   }
   for (const id of rooms.keys()) {
-    const cell = data(id), entry = cell.pointsOut.find(p => p.act === (id === 'nq_hanh_lang' ? 'exit' : 'cell_link'));
+    const cell = data(id), entry = cell.pointsOut.find(p => p.act === (id.startsWith('nq_hanh_lang') ? 'exit' : 'cell_link'));
     const {g,seen} = reached(cell,entry);
     for (const p of cell.pointsOut) assert.ok(g.canWalk(p) && seen.has(g.index(p)),id + ':' + p.id);
   }
@@ -147,7 +149,7 @@ test('NQ02 exact geometry budgets at all tiers and idempotent complete resource 
         for (const m of [].concat(o.material ?? [])) if (m.userData.nqMaterialClass) assert.equal(!!m.envMap,tier >= 2);
       });
       assert.ok(instances.length > 0);
-      if (id === 'nq_lop_hoc') { assert.ok(instances.some(o => o.count === 6)); assert.ok(instances.some(o => o.count === 12)); }
+      if (id.startsWith('nq_lop_')) { assert.ok(instances.some(o => o.count === 6)); assert.ok(instances.some(o => o.count === 12)); }
       const resources = inventory(cell.group), counts = new Map();
       for (const resource of resources) resource.addEventListener('dispose',() => counts.set(resource,(counts.get(resource)??0)+1));
       cell.dispose(); cell.dispose(); assert.equal(cell.group.children.length,0);
@@ -211,7 +213,7 @@ test('NQ02 notice panels leave the three corridor door openings clear', () => {
 });
 
 test('NQ02 room geometry is produced through the NQ00 kit, including textured faces', () => {
-  for (const [id,file] of [['nq_hanh_lang','../../js/nq/rooms/hanh_lang.js'],['nq_lop_hoc','../../js/nq/rooms/lop_hoc.js']]) {
+  for (const [id,file] of [['nq_hanh_lang','../../js/nq/rooms/hanh_lang.js'],['nq_lop_hoc','../../js/nq/rooms/lop_hoc.js'],...['classroom','named_classroom','corridor','hanh_lang_a2'].map(file=>['nq_lop_hoc','../../js/nq/rooms/'+file+'.js']),...['namesake_panel','namesake_corridor','namesake_motifs'].map(file=>['nq_lop_hoc','../../js/nq/tex/'+file+'.js'])]) {
     assert.ok(rooms.get(id),id);
     assert.doesNotMatch(readFileSync(new URL(file,import.meta.url),'utf8'),/new\s+THREE\.(?:Plane|Box|Cylinder|Buffer)Geometry\b/);
   }

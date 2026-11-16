@@ -691,12 +691,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const tint = new THREE.Color(a.role.id==='22'?0xe5e8df:a.role.id==='21'?0x6faaa9:a.role.id==='25'?0x70787c:a.role.id==='17'?0xcba04b:SHIRTS[a.preset?.outfit ?? Number(a.role.id) % 4]);
       const materials = (Array.isArray(o.material) ? o.material : [o.material]).map(original => {
         const material = actorMaterial(original.clone());
-        material.onBeforeCompile = shader => {
+        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();
+        material.onBeforeCompile = function(shader, renderer) {
+          compile.call(this, shader, renderer);
           shader.uniforms.uNpcClothTint = { value: tint }; shader.uniforms.uNpcClothSolid = { value: ['21','22','25','17'].includes(a.role.id) ? .85 : 0 };
           shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float aNpcCloth; varying float vNpcCloth;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNpcCloth = aNpcCloth;');
           shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uNpcClothTint; uniform float uNpcClothSolid; varying float vNpcCloth;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), vec3(0.55) + uNpcClothTint * 0.65, vNpcCloth); diffuseColor.rgb=mix(diffuseColor.rgb,uNpcClothTint,vNpcCloth*uNpcClothSolid);');
         };
-        material.customProgramCacheKey = () => 'npc4_clothmask_v1'; a.ownedMaterials.push(material); return material;
+        material.customProgramCacheKey = () => cacheKey + ':npc4_clothmask_v1'; a.ownedMaterials.push(material); return material;
       });
       o.material = Array.isArray(o.material) ? materials : materials[0];
     });
@@ -709,8 +711,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if (!a.ownedMaterials.includes(material)) { material=original.clone(); a.ownedMaterials.push(material); }
         configureNpc4HairMaterial(material);
         const compile=material.onBeforeCompile, cacheKey=material.customProgramCacheKey();
-        material.onBeforeCompile=shader=>{
-          compile.call(material,shader);
+        material.onBeforeCompile=function(shader,renderer){
+          compile.call(this,shader,renderer);
           shader.uniforms.uNpcMeshFade=a.meshFade;
           shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcMeshFade;').replace('#include <alphatest_fragment>','#include <alphatest_fragment>\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) >= uNpcMeshFade) discard;');
         };

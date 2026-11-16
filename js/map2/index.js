@@ -18,8 +18,11 @@ const local=(vi,en)=>lang==='en'?en:vi;
 import { createLabelPlacer } from './labels.js';
 import { cdeImage } from '../ui/cde_art.js';
 import { TIER } from '../device.js';
+import {CITYX_BOUNDS} from '../cityx_policy.js';
+import {createRouteChip,routeUiHidden} from './route_chip.js';
+import {createRouteBeacon} from './route_beacon.js';
 
-const coachEvent=event=>document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event}}));
+const coachEvent=(event,extra)=>document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event,...extra}}));
 const $ = (id) => document.getElementById(id);
 const LAYER_LABELS = { landmarks: 'Địa danh', quests: 'Nhiệm vụ', jobs: 'Việc làm', friends: 'Bạn bè', parking: 'Bãi xe', food: 'Ăn uống', collectibles: 'Sưu tầm' };
 const LAYER_EN={landmarks:'Landmarks',quests:'Quests',jobs:'Jobs',friends:'Friends',parking:'Parking',food:'Food',collectibles:'Collections'};
@@ -62,6 +65,7 @@ function makeRoute() {
   state.lastRouteAttempt=performance.now();
   state._etaKey=null;
   if (!state.destination) { state.route = null; return; }
+  if (!validPoint(state.destination)) { state.mode=state.preferredMode||modeOf(pos());state.route=null;return; }
   const p = pos(); state.mode = state.preferredMode || modeOf(p);
   if (state.mode==='boat' && (waterSD(p.x,p.z)>-.5 || waterSD(state.destination.x,state.destination.z)>-.5)) { state.route=null; if($('map2Status'))$('map2Status').textContent=local('Thuyền cần điểm đến trên mặt nước','Boat destinations must be on water'); return; }
   const graph = state.mode === 'boat' ? waterGraph() : (roadGraph ||= buildRoadGraph(state.world?.trafficRoads?.() || ROADS_DT, { radius: LIMIT, margin: 50, includeFootways: true }));
@@ -88,9 +92,18 @@ export function registerLayer(id, layer) {
   state.custom.set(id, { label: String(layer.label || id).slice(0, 40), draw: layer.draw }); state.layers[id] = layer.enabled !== false; refreshControls(); return true;
 }
 export function unregisterLayer(id) { delete state.layers[id]; const ok = state.custom.delete(id); refreshControls(); return ok; }
-export function setDestination(p) { if (!validPoint(p)) return false; state.destination = { x: p.x, z: p.z, label: String(p.label || local('Điểm đến','Destination')).slice(0, 80),id:p.id,kind:p.kind }; reroutePolicy.reset(); makeRoute(); drawLarge(); if(state.route)coachEvent('map:destination');return true; }
+export function setDestination(p) {
+ const b=CITYX_BOUNDS;
+ const cityGuide=p?.guide===true&&state.world?.cityx&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ;
+ if(!validPoint(p)&&!cityGuide)return false;
+ state.destination={x:p.x,z:p.z,label:String(p.label||local('Điểm đến','Destination')).slice(0,80),id:p.id,kind:p.kind,guide: p.guide===true};
+ reroutePolicy.reset();makeRoute();drawLarge();
+ if(state.route||state.destination.guide)coachEvent('map:destination',{id:p.id,kind:p.kind});
+ if(!state.destination.guide){state.routeChip?.hide();state.routeBeacon?.hide();}
+ updateRouteUi(true);return true;
+}
 export function setTravelSpeed(kind, metresPerSecond) { if (!(kind in SPEED) || !Number.isFinite(metresPerSecond) || metresPerSecond<.5 || metresPerSecond>60) return false; state.speeds[kind]=metresPerSecond;state._etaKey=null;drawLarge();return true; }
-export function clearDestination() { state.destination = null; state.route = null; reroutePolicy.reset(); drawLarge(); }
+export function clearDestination() { state.destination = null; state.route = null; reroutePolicy.reset();state.routeChip?.hide();state.routeBeacon?.hide();drawLarge(); }
 export function openMap() { if (!state.big) return; if(!state.big.closest('#phone')){openPhone('maps');return;} state.open = true; state.big.hidden = false; state.center = { x: pos().x, z: pos().z }; fitDestination();refreshExperienceList();drawLarge(); receivePins(); }
 export function hudMapStatus() {const p=pos();return {nearPin:state.pins.some(q=>Math.hypot(q.x-p.x,q.z-p.z)<60)};}
 export function closeMap() { if (!state.big) return; state.open = false; state.big.hidden = true; state.stampView=(state.stampView||0)+1; }
@@ -338,6 +351,7 @@ function buildUI() {
   $('map2Style').textContent=state.style==='clean'?'Giấy phố Cảng':'Hiện đại sạch';$('map2Night').textContent=state.night?'Ngày':'Đêm';$('map2North').textContent=state.northUp?'Xoay theo hướng':'Bắc trên';$('map2Arrow').textContent=`Vệt sáng: ${state.arrows?'bật':'tắt'}`;$('map2Fog').textContent=`Sương mù: ${state.fog?'bật':'tắt'}`;
   const guide=document.createElement('canvas');guide.id='map2Guidance';document.body.append(guide);state.overlay=guide;
   const turn=document.createElement('div');turn.id='map2Turn';turn.hidden=true;document.body.append(turn);state.turn=turn;
+  state.routeChip=createRouteChip({cancel:clearDestination,open:()=>openPhone('maps'),local});
   $('minimap').setAttribute('role','button'); $('minimap').setAttribute('tabindex','0'); $('minimap').setAttribute('aria-label','Mở bản đồ trong điện thoại'); $('minimap').addEventListener('click',()=>openPhone('maps'));$('minimap').addEventListener('keydown',(e)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPhone('maps');}});
   $('map2Expand').onclick=()=>{document.getElementById('phone')?.classList.toggle('phoneExpanded');drawLarge();};
   $('map2Locate').onclick=()=>{state.center={x:pos().x,z:pos().z};drawLarge();};
@@ -363,13 +377,14 @@ function buildUI() {
 }
 // Empty colour follows the live palette; explicit colours from older pins remain overrides.
 function addPin(p) { const note=prompt(local('Ghi chú ghim (tối đa 80 ký tự, để trống nếu không cần):','Pin note (up to 80 characters, optional):'),'');if(note===null)return;if(state.pins.length>=12)state.pins.shift();state.pins.push({id:Date.now().toString(36),x:Math.round(p.x),z:Math.round(p.z),color:'',note:String(note).slice(0,80)});save();refreshPins();drawLarge(); }
-export function initMinimap({ world, provider, social }={}) { state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(()=>{fitDestination();drawLarge();});load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
+export function initMinimap({ world, provider, social, scene }={}) { state.scene=scene;state.world=world;state.provider=provider;state.social=social;state.mini=$('minimap');mapGeometry=createMapGeometry(()=>{fitDestination();drawLarge();});load();buildUI();mapGeometry.observe(state.mini);mapGeometry.observe($('map2Canvas')); }
 export function drawMinimap(px,pz,yaw,markers=[]) {
   if ((document.documentElement.dataset.pcColor || 'normal') !== state.paletteMode) syncMapPalette();
   if(!state.mini)return;state.markers=markers||[];const p=pos(),v=Math.abs(Number(p.speed)||0),metres=v>7?540:v>3?440:360;
   drawCanvas(state.mini,{x:px,z:pz},metres,yaw,state.northUp,false);
   const ix=Math.floor(px/120),iz=Math.floor(pz/120);let changed=false;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const key=(ix+dx+100)*1000+iz+dz+100;if(!state.visited.has(key)){state.visited.add(key);changed=true;}}if(changed)save();
-  if(state.destination){const m=state.preferredMode||modeOf(p); if(m!==state.mode||(!state.route&&performance.now()-state.lastRouteAttempt>2000)){reroutePolicy.reset();makeRoute();} else if(state.route&&reroutePolicy.update({position:p,points:state.route.points,mode:m,now:performance.now(),passenger:!!p.passenger})){makeRoute();if(state.route)coachEvent('map:reroute');notify({app:'maps',title:local('Đã tìm đường mới','New route found'),body:local('Tuyến từ vị trí hiện tại đã cập nhật.','Route updated from your current position.')});} if(Math.hypot(p.x-state.destination.x,p.z-state.destination.z)<12){clearDestination();coachEvent('map:arrive');notify({app:'maps',title:local('Đã tới nơi','You have arrived'),body:local('Chỉ đường đã kết thúc.','Directions have ended.')});}}
+  if(state.destination){const m=state.preferredMode||modeOf(p); if(m!==state.mode||(!state.route&&validPoint(state.destination)&&performance.now()-state.lastRouteAttempt>2000)){reroutePolicy.reset();makeRoute();} else if(state.route&&reroutePolicy.update({position:p,points:state.route.points,mode:m,now:performance.now(),passenger:!!p.passenger})){makeRoute();if(state.route)coachEvent('map:reroute');notify({app:'maps',title:local('Đã tìm đường mới','New route found'),body:local('Tuyến từ vị trí hiện tại đã cập nhật.','Route updated from your current position.')});} if(Math.hypot(p.x-state.destination.x,p.z-state.destination.z)<12){const {id,kind}=state.destination;clearDestination();coachEvent('map:arrive',{id,kind});notify({app:'maps',title:local('Đã tới nơi','You have arrived'),body:local('Chỉ đường đã kết thúc.','Directions have ended.')});}}
+  updateRouteUi();
   if(state.open&&performance.now()-(state.lastExperienceList||0)>5000){state.lastExperienceList=performance.now();refreshExperienceList();}
   if(state.open && (!state.lastLargeFrame || performance.now()-state.lastLargeFrame > (TIER<=1?200:100))){state.lastLargeFrame=performance.now();drawLarge();}
 }
@@ -391,20 +406,65 @@ function nextTurn(p,near) {
   }
   return `${local('Đi thẳng','Continue straight')} ${Math.round(near.remaining/10)*10} m`;
 }
+// DOM updates are capped at 2 Hz; beacon follows the same destination and hide rules.
+function updateRouteUi(force=false){
+ if(!state.routeChip)return;const now=performance.now();
+ if(!force&&now-(state.lastRouteUi??-Infinity)<500)return;state.lastRouteUi=now;
+ const info=getMapInfo(),p=info.position,near=state.route?distanceToPolyline(p,state.route.points):null;
+ state.routeChip.update(info,{now,force,lang,speed:routeSpeed(p),turnText:near?nextTurn(p,near):''});
+ const d=state.destination;
+ if(d?.guide&&state.scene&&!state.routeBeacon)state.routeBeacon=createRouteBeacon(state.scene,{tier:TIER});
+ if(state.routeBeacon){const distance=d?Math.hypot(d.x-p.x,d.z-p.z):0;state.routeBeacon.update(d,distance,d?groundHeightNoDeck(d.x,d.z):0,state.night,routeUiHidden());}
+}
+export function destroyMinimap(){state.routeChip?.destroy();state.routeBeacon?.destroy();state.overlay?.remove();state.turn?.remove();state.routeChip=state.routeBeacon=null;}
 // Vệt hướng nhẹ: canvas phủ trên scene, chiếu điểm thật trên đường qua camera. Không chiếm WebGL draw call.
+const guideA=[0,0],guideB=[0,0],projectA=[0,0],projectB=[0,0],edgePoint={x:0,y:0,angle:0};
+export const GUIDANCE_DOTS=Object.freeze([Object.freeze({end:30,step:4}),Object.freeze({end:80,step:2})]);
+function sampleGuidance(points,target,out){
+ let walked=0;for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+  if(walked+len>=target){const t=len?(target-walked)/len:0;out[0]=a[0]+(b[0]-a[0])*t;out[1]=a[1]+(b[1]-a[1])*t;return out;}walked+=len;}
+ const last=points[points.length-1];out[0]=last[0];out[1]=last[1];return out;
+}
+function projectGuidance(pt,camera,w,h,out){v3.set(pt[0],groundHeightNoDeck(pt[0],pt[1])+.28,pt[1]).project(camera);out[0]=w*(v3.x+1)/2;out[1]=h*(1-v3.y)/2;return v3.z<1&&v3.z>-1;}
+export function guidanceEdge(dx,dy,w,h,out){
+ if(Math.hypot(dx,dy)<.001){dx=1;dy=0;}
+ const cx=w/2,cy=(120+h-140)/2,halfW=Math.max(1,w/2-40),halfH=Math.max(1,(h-294)/2);
+ const scale=1/Math.max(Math.abs(dx)/halfW,Math.abs(dy)/halfH);
+ out.x=cx+dx*scale;out.y=cy+dy*scale;out.angle=Math.atan2(dy,dx)+Math.PI/2;return out;
+}
 export function drawGuidance(camera,p) {
-  const cv=state.overlay;if(!cv)return;
-  const turn=state.turn;
-  if(!state.route){if(!turn.hidden)turn.hidden=true;if(state.guidancePainted){const o=cv.getContext('2d');o.clearRect(0,0,cv.width,cv.height);state.guidancePainted=false;}return;}
-  const w=window.innerWidth,h=window.innerHeight,o=fitCanvas(cv,w,h);o.clearRect(0,0,w,h);state.guidancePainted=true;
-  const near=distanceToPolyline(p,state.route.points);if(near.metres>45){if(!turn.hidden)turn.hidden=true;return;}
-  if(turn.hidden)turn.hidden=false;const label=`${nextTurn(p,near)} · ${Math.ceil(near.remaining/routeSpeed(p)/60)} ${local('phút','min')}`;if(turn.textContent!==label)turn.textContent=label;
-  if(!state.arrows||state.mode==='boat')return;
-  const project=(pt)=>{v3.set(pt[0],groundHeightNoDeck(pt[0],pt[1])+.28,pt[1]).project(camera);return v3.z<1&&v3.z>-1?[w*(v3.x+1)/2,h*(1-v3.y)/2]:null;};
-  for(let d=near.along+12;d<Math.min(near.along+30,state.route.metres);d+=14){
-    const a=project(atDistance(state.route.points,d)),b=project(atDistance(state.route.points,d+4));if(!a||!b)continue;
-    const dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy);if(len<1||len>100)continue;
-    o.save();o.translate(a[0],a[1]);o.rotate(Math.atan2(dy,dx)+Math.PI/2);o.globalAlpha=Math.max(.24,.60-(d-near.along)/380);o.fillStyle='#ffe2a1';o.shadowColor='#ffe1a0';o.shadowBlur=8;o.beginPath();o.moveTo(0,-11);o.lineTo(8,9);o.lineTo(0,4);o.lineTo(-8,9);o.closePath();o.fill();o.restore();
-  }
+ const cv=state.overlay;if(!cv)return;const turn=state.turn,guide=state.destination?.guide===true;
+ if(!state.route&&!guide){if(!turn.hidden)turn.hidden=true;if(state.guidancePainted){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);state.guidancePainted=false;}state.routeChip?.setEdge(false);return;}
+ const w=window.innerWidth,h=window.innerHeight,o=fitCanvas(cv,w,h);o.clearRect(0,0,w,h);state.guidancePainted=true;
+ if(guide&&routeUiHidden()){if(!turn.hidden)turn.hidden=true;state.routeChip?.setEdge(false);return;}
+ const near=state.route?distanceToPolyline(p,state.route.points):null,onRoute=near&&near.metres<=45;
+ if(!guide&&onRoute){if(turn.hidden)turn.hidden=false;const label=`${nextTurn(p,near)} · ${Math.ceil(near.remaining/routeSpeed(p)/60)} ${local('phút','min')}`;if(turn.textContent!==label)turn.textContent=label;}
+ else if(!turn.hidden)turn.hidden=true;
+ if(guide){
+  const d=state.destination;v3.set(d.x,groundHeightNoDeck(d.x,d.z)+1,d.z).applyMatrix4(camera.matrixWorldInverse);
+  const behind=v3.z>=0,dx=v3.x*camera.projectionMatrix.elements[0],dy=-v3.y*camera.projectionMatrix.elements[5];v3.applyMatrix4(camera.projectionMatrix);
+  const sx=w*(v3.x+1)/2,sy=h*(1-v3.y)/2;
+  const show=state.arrows&&(behind||v3.z>1||sx<48||sx>w-48||sy<48||sy>h-48||!onRoute);
+  if(show){guidanceEdge(dx,dy,w,h,edgePoint);o.save();o.translate(edgePoint.x,edgePoint.y);o.rotate(edgePoint.angle);o.fillStyle='#ffe2a1';o.beginPath();o.moveTo(0,-17);o.lineTo(12,12);o.lineTo(0,6);o.lineTo(-12,12);o.closePath();o.fill();o.restore();}
+  // Keep the complete arrow and its 30px DOM label outside both HUD/control bands.
+  const edgeLabelY=edgePoint.y+52>h-140?edgePoint.y-52:edgePoint.y+22;
+  state.routeChip?.setEdge(show,Math.max(44,Math.min(w-100,edgePoint.x-25)),edgeLabelY);
+ }
+ if(!onRoute||!state.arrows||state.mode==='boat')return;
+ if(guide){
+  const dots=GUIDANCE_DOTS[TIER<=1?0:1];
+  for(let d=near.along+2;d<=Math.min(near.along+dots.end,state.route.metres);d+=dots.step){
+   sampleGuidance(state.route.points,d,guideA);if(!projectGuidance(guideA,camera,w,h,projectA))continue;
+   const distance=Math.hypot(camera.position.x-guideA[0],camera.position.y-groundHeightNoDeck(guideA[0],guideA[1]),camera.position.z-guideA[1]);
+   const radius=Math.max(2,Math.min(7,h*camera.projectionMatrix.elements[5]*.09/Math.max(1,distance)));
+   o.globalAlpha=.72*(1-(d-near.along)/(dots.end+12));o.fillStyle='#ffe2a1';o.beginPath();o.arc(projectA[0],projectA[1],radius,0,Math.PI*2);o.fill();
+  }o.globalAlpha=1;
+ }
+ for(let d=near.along+12;d<Math.min(near.along+30,state.route.metres);d+=14){
+  sampleGuidance(state.route.points,d,guideA);sampleGuidance(state.route.points,d+4,guideB);
+  if(!projectGuidance(guideA,camera,w,h,projectA)||!projectGuidance(guideB,camera,w,h,projectB))continue;
+  const dx=projectB[0]-projectA[0],dy=projectB[1]-projectA[1],len=Math.hypot(dx,dy);if(len<1||len>100)continue;
+  o.save();o.translate(projectA[0],projectA[1]);o.rotate(Math.atan2(dy,dx)+Math.PI/2);o.globalAlpha=Math.max(.24,.60-(d-near.along)/380);o.fillStyle='#ffe2a1';o.shadowColor='#ffe1a0';o.shadowBlur=8;o.beginPath();o.moveTo(0,-11);o.lineTo(8,9);o.lineTo(0,4);o.lineTo(-8,9);o.closePath();o.fill();o.restore();
+ }
 }
 export const map2State=state;

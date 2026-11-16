@@ -15,6 +15,8 @@ async function skin(id,tier,itemColor){
     for(let i=0;i<design.outline.length;i++){const p=design.outline[i];if(i)c.lineTo(p[0]*size/512,p[1]*size/512);else c.moveTo(p[0]*size/512,p[1]*size/512);}
     c.closePath();c.fill();c.stroke();c.strokeStyle='#9B602E';c.lineWidth=size*.0025;
     for(let i=0;i<10;i+=2){c.beginPath();c.moveTo(size/2,size/2);c.lineTo(design.outline[i][0]*size/512,design.outline[i][1]*size/512);c.stroke();}
+  }else if(design.paint){
+    const {paintKiteSkin}=await import('./kite_paint.js');paintKiteSkin(c,size,design);
   }else{
     const image=new Image();image.src=new URL('../../assets/uikit/activities/kite-'+design.name+'-'+size+'.png',import.meta.url).href;
     await image.decode();c.drawImage(image,0,0,size,size);
@@ -104,7 +106,7 @@ export function kiteGeometry(id,tier,outline=false,itemColor){
     const shape=new THREE.Shape(d.outline.map(([x,y])=>new THREE.Vector2((x/512-.5)*d.size,(195/512-y/512)*d.size)));
     const geo=new THREE.ShapeGeometry(shape),pos=geo.attributes.position;
     for(let i=0;i<pos.count;i++){
-      const x=pos.getX(i),y=pos.getY(i),bend=.035*(1-Math.min(1,x*x/(d.size*d.size*.25)));
+      const x=pos.getX(i),y=pos.getY(i),bend=.035*(1-Math.min(1,x*x/(d.size*d.size*.25)))+(d.paint==='leaf'?.04*Math.max(0,(y/d.size+.2)/.5)**2:0);
       vert(x,y,bend,x/d.size+.5,y/d.size+1-195/512);
     }
     for(let i=0;i<geo.index.count;i++)indices.push(geo.index.array[i]);geo.dispose();
@@ -121,16 +123,20 @@ export function kiteGeometry(id,tier,outline=false,itemColor){
   }
   // Follow the approved skin's bamboo paths; generic crossbars protrude beyond the paper outline.
   const paperSpar=(ax,ay,bx,by)=>spar((ax/512-.5)*d.size,(195-ay)/512*d.size,(bx/512-.5)*d.size,(195-by)/512*d.size);
-  if(id==='life2_kite_phuong'){
+  if(d.paint){
+    for(const [ax,ay,bx,by] of d.spars)paperSpar(ax/24*512,ay/24*512,bx/24*512,by/24*512);
+  }else if(id==='life2_kite_phuong'){
     paperSpar(60,142,452,370);paperSpar(452,142,60,370);
   }else if(id==='life2_kite_song'){
     paperSpar(256,40,256,376);
     for(let i=0;i<6;i++){const a=i/6,b=(i+1)/6;paperSpar(20+472*a,190-100*a*(1-a),20+472*b,190-100*b*(1-b));}
   }else{spar(-d.size*.18,0,d.size*.18,0);spar(0,d.size*.27,0,-d.size*.27);}
-  const tailStart=-d.size*.49;
-  for(let i=0;i<=16;i++){
-    const t=i/16,y=tailStart-d.tail*t,c=tailColors[Math.min(tailColors.length-1,Math.floor(t*tailColors.length))];
-    const a=vert(-.05,y,-t*.12,.994,.006,c,-1),b=vert(.05,y,-t*.12,.994,.006,c,-1);
+  const tailStart=d.tails===2?(195/512-13.5/24)*d.size:-d.size*.49,tailOffsets=d.tails===2?[]:null;
+  const ribbonCount=d.tails||1;
+  for(let ribbon=0;ribbon<ribbonCount;ribbon++)for(let i=0;i<=16;i++){
+    const t=i/16,y=tailStart-d.tail*t,c=d.paint?tailColors[1]:tailColors[Math.min(tailColors.length-1,Math.floor(t*tailColors.length))],offset=d.tails===2?(ribbon===0?-.16:.16)*d.size:0,width=d.tailWidth||.05;
+    const a=vert(offset-width,y,-t*.12,.994,.006,c,-1),b=vert(offset+width,y,-t*.12,.994,.006,c,-1);
+    if(tailOffsets)tailOffsets.push(offset,offset);
     tailIndices.push(a,b);tailU.push(t,t);
     if(i){tri(a-2,b-2,a);tri(b-2,b,a);}
   }
@@ -144,9 +150,9 @@ export function kiteGeometry(id,tier,outline=false,itemColor){
   const paperPoints=new Float32Array(d.outline.length*3);
   for(let i=0;i<d.outline.length;i++){
     const x=(d.outline[i][0]/512-.5)*d.size;paperPoints[i*3]=x;paperPoints[i*3+1]=(195-d.outline[i][1])/512*d.size;
-    paperPoints[i*3+2]=tier===0&&!outline?0:.035*(1-Math.min(1,x*x/(d.size*d.size*.25)));
+    paperPoints[i*3+2]=tier===0&&!outline?0:.035*(1-Math.min(1,x*x/(d.size*d.size*.25)))+(d.paint==='leaf'?.04*Math.max(0,((195-d.outline[i][1])/512+.2)/.5)**2:0);
   }
-  return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail,paperPoints};
+  return {geometry,tailIndices,tailU,tailStart,tailLength:d.tail,paperPoints,tailOffsets,tailWidth:d.tailWidth};
 }
 export async function createKiteMesh(id,tier){
   // Resolve the fallback tint once and share it between the paper and ribbon.
@@ -173,7 +179,7 @@ export function animateKiteTail(kite,time,wind,reduced,distance=0){
   const strength=reduced?.3:Math.min(1,wind/7);
   for(let i=0;i<kite.tailIndices.length;i++){
     const t=kite.tailU[i],j=kite.tailIndices[i]*3;
-    a[j]=(i%2?.05:-.05)*Math.max(1,distance/20)+Math.sin(time*3-t*9)*.20*t*strength;
+    a[j]=(kite.tailOffsets?.[i]||0)+(i%2?1:-1)*(kite.tailWidth||.05)*Math.max(1,distance/20)+Math.sin(time*3-t*9)*.20*t*strength;
     a[j+1]=kite.tailStart-kite.tailLength*t+Math.sin(time*2-t*8)*.04*t*strength;
     a[j+2]=-t*.24+Math.cos(time*3.3-t*10)*.13*t*strength;
   }

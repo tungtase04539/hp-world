@@ -128,9 +128,10 @@ test('NQCLASS1F bow ends have rounded thin lobes and real central slots while re
  }
 });
 
-test('NQCLASS1F keeps cell validation, reciprocal classroom link and every corridor walk route',()=>{
+test('NQCLASS1F keeps cell validation, reciprocal classroom link and every corridor walk route',async()=>{
  const c=classroom.cellData(),h=corridor.cellData();for(const cell of [c,h])assert.deepEqual(validateCell(cell),{ok:true,errors:[]});
  const grid=createWalkGrid(h),entry=entryPoint(h);for(const p of h.pointsOut)assert.ok(grid.reachable(entry,p),p.id);
  assert.deepEqual(h.pointsOut.find(p=>p.id==='to_lop_hoc'),{id:'to_lop_hoc',act:'cell_link',x:2.2,z:.625,yaw:180,o:{label:{vi:'Vào lớp học',en:'Enter the classroom'},to:'nq_lop_hoc'}});
- const errors=validateLinks([c,h,heritage(),assembly()]);assert.ok(errors.every(e=>e==='nq_hoi_truong:mc_spot: unreachable point'),JSON.stringify(errors));
+ const {ROOM_LOADERS}=await import('../../js/nq/rooms/registry.js');const extra=await Promise.all(['nq_hanh_lang_a2','nq_lop_van_cao','nq_lop_nguyen_van_linh','nq_lop_hoang_ngoc_phach'].map(async id=>(await ROOM_LOADERS[id]()).cellData()));
+ const errors=validateLinks([c,h,heritage(),assembly(),...extra]);assert.ok(errors.every(e=>e==='nq_hoi_truong:mc_spot: unreachable point'),JSON.stringify(errors));
 });

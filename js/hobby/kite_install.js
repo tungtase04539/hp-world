@@ -2,18 +2,18 @@
 import {KITE_SPOTS,kiteSpotById} from '../shared/kite_spots.js';
 import {kiteSkyOk} from '../shared/kite.js';
 import {addInteraction} from '../gamehooks.js';
-import {GEAR,KITE_FIELDS} from '../shared/life2.js';
+import {KITES,ownsGear,KITE_FIELDS} from '../shared/life2.js';
 // Legacy fields whose id now names a generated spot elsewhere (square: (60,80) -> opera spot 67 m away). Discover pins
 // still point at the legacy coordinate; once LIFE2 hands over (useKite) its 85 m prompt is gone, so route from there.
 const LEGACY=KITE_FIELDS.map(f=>({f,s:KITE_SPOTS.find(s=>s.id===f.id&&Math.hypot(s.x-f.x,s.z-f.z)>s.r-2)})).filter(x=>x.s);
-const IDS=GEAR.kites.map(k=>k.id);
+const IDS=KITES.map(k=>k.id);
 const en=()=>globalThis.document?.documentElement?.lang==='en';
 const tr=(vi,eng)=>en()?eng:vi;
 export function init(game,options={}){
   const memory={best:0,flights:0,lastKite:null},labels=KITE_SPOTS.map(s=>['<b>E</b> — Thả diều: '+s.vi,'<b>E</b> — Fly a kite: '+s.en]);
   const cityx=new URLSearchParams(globalThis.location?.search||'').get('cityx')==='1';
   let world=null,loading=null,pending=false,disposed=false,epoch=0,remote=[],items=[];
-  let feats=null,featLoading=null,practice=null,featEpoch=0;
+  let feats=null,featLoading=null,practice=null,featEpoch=0,flightStarted=null,featFlight=false;
   const featEnabled=()=>game.v2?.getV2Enabled?.()===true;
   // The flag is resolved before the dynamic feature import or its port I/O.
   async function feature(){
@@ -30,12 +30,13 @@ export function init(game,options={}){
   const featObserver={
     // begin owns the ready wait; a late import cannot start an ended flight.
     begin(spotId,kiteId){
-      const token=++featEpoch;
+      flightStarted=performance.now();featFlight=kiteId!=='life2_kite_giay';
+      const token=++featEpoch;if(!featFlight)return;
       void feature().then(f=>{if(!disposed&&token===featEpoch&&f?.current())void f.begin(spotId,kiteId);});
     },
     update(dt,steer,lineInput){feats?.update(dt,steer,lineInput);},
     // Removing practice restores live peers before discarding this flight's rows.
-    end(reason){featEpoch++;void feats?.end(reason);remote=[];},
+    end(reason){featEpoch++;if(featFlight)void feats?.end(reason);featFlight=false;if(flightStarted!==null){const seconds=(performance.now()-flightStarted)/1000;flightStarted=null;game.life2?.kitePause?.({seconds,reason});}remote=[];},
     cleanup(){featEpoch++;world=null;practice=null;return feats?.dispose();},
     get setRemote(){return feats?.current()||practice?setRemote:null;},
   };
@@ -64,13 +65,13 @@ export function init(game,options={}){
   }
   // @endframe
   async function owned(){
-    if(game.life2?.count)return IDS.filter(id=>game.life2.count?.(id)>0);
+    if(game.life2?.count)return IDS.filter(id=>ownsGear(id,game.life2.count(id)));
     if(game.net?.online){
-      const r=await game.net.life2();if(!r?.ok)return [];
+      const r=await game.net.life2();if(!r?.ok)return IDS.filter(id=>ownsGear(id,0));
       items=r.data?.items||[];setRemote(r.data?.nearbyKites||[]);
-      return IDS.filter(id=>items.some(x=>x.item_id===id&&Number(x.quantity)>0));
+      return IDS.filter(id=>ownsGear(id,items.find(x=>x.item_id===id)?.quantity));
     }
-    try{const save=JSON.parse(globalThis.localStorage?.getItem('hp3d.life2.solo.v1')||'null');return IDS.filter(id=>Number(save?.items?.[id])>0);}catch{return [];}
+    try{const save=JSON.parse(globalThis.localStorage?.getItem('hp3d.life2.solo.v1')||'null');return IDS.filter(id=>ownsGear(id,save?.items?.[id]));}catch{return IDS.filter(id=>ownsGear(id,0));}
   }
   async function route(s){
     if(options.route)return options.route(s);
@@ -93,7 +94,8 @@ export function init(game,options={}){
         return false;
       }
       const last=game.life2?.progress?.('kite')?.lastKite??memory.lastKite;
-      const kiteId=list.includes(params.kiteId)?params.kiteId:list.includes(last)?last:list[0];
+      const equipped=game.life2?.equip?.kite;
+      const kiteId=list.includes(params.kiteId)?params.kiteId:list.includes(equipped)?equipped:list.includes(last)?last:'life2_kite_giay';
       loading??=load().catch(e=>{loading=null;throw e;});const module=await loading;
       if(disposed||token!==epoch)return false;
       if(featEnabled())void feature();

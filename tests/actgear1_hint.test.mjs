@@ -1,0 +1,52 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {hintDecision,hintStateAfter,nearestGearShop,arrivalDecision}=await import('../js/hobby/gear_hint.js');
+const {RODS,BAITS,KITES}=await import('../js/shared/life2.js');
+const now=Date.parse('2026-11-16T12:00:00+07:00'),DAY=86400000;
+const input={hobby:'fish',event:{reason:'close',casts:3},now,balance:100000,preferences:{},items:{}};
+test('ACTGEAR1 hint decision enforces natural pauses, every state guard, VN day and global/weekly caps',()=>{
+ assert.equal(hintDecision(input).item.id,'life2_rod_son');
+ for(const key of ['cardShown','mounted','coach','activity','phone','session','interior','home','photo'])assert.equal(hintDecision({...input,[key]:true}),null,key);
+ for(const event of [{reason:'close',casts:2},{reason:'phone',casts:3},{reason:'escape',casts:0}])assert.equal(hintDecision({...input,event}),null);
+ for(const balance of [null,undefined,NaN,0,999])assert.equal(hintDecision({...input,balance}),null);
+ assert.equal(hintDecision({...input,event:{reason:'escape',casts:3}}).kind,'rod');
+ assert.equal(hintDecision({...input,preferences:{fish:{day:'2026-11-16'}}}),null);
+ for(const fish of [{off:true},{dismiss:3},{snoozeUntil:now+1}])assert.equal(hintDecision({...input,preferences:{fish}}),null);
+ assert.equal(hintDecision({...input,preferences:{lastShown:now-3*DAY+1}}),null);
+ assert.ok(hintDecision({...input,preferences:{lastShown:now-3*DAY}}));
+ const owned=Object.fromEntries(RODS.map(row=>[row.id,1]));
+ assert.equal(hintDecision({...input,items:owned}).item.id,'life2_bait');
+ assert.equal(hintDecision({...input,items:owned,bought:{life2_bait:true}}).item.id,'life2_bait_thinh');
+ assert.equal(hintDecision({...input,items:owned,preferences:{lastBaitShown:now-7*DAY+1}}),null);
+ assert.ok(hintDecision({...input,items:owned,preferences:{lastBaitShown:now-7*DAY}}));
+ assert.equal(hintDecision({...input,items:owned,bought:Object.fromEntries(BAITS.map(row=>[row.id,true]))}),null);
+ const kite={...input,hobby:'kite',event:{reason:'button',seconds:60}};assert.equal(hintDecision(kite).item.price,7000);
+ for(const reason of ['button','key','escape','stop','landed'])assert.ok(hintDecision({...kite,event:{reason,seconds:60}}));
+ for(const event of [{reason:'button',seconds:59.99},{reason:'phone',seconds:120}])assert.equal(hintDecision({...kite,event}),null);
+ assert.equal(hintDecision({...kite,items:Object.fromEntries(KITES.map(row=>[row.id,1]))}),null);
+});
+test('ACTGEAR1 hint preferences snooze three days, count dismissals and allow re-enabling',()=>{
+ let state={v:1,fish:{},kite:{}};
+ state=hintStateAfter(state,'fish','later',now);assert.equal(state.fish.snoozeUntil,now+3*DAY);
+ for(let i=0;i<3;i++)state=hintStateAfter(state,'kite','dismiss',now);assert.equal(state.kite.off,true);
+ state=hintStateAfter(state,'kite','enable',now);assert.equal(state.kite.off,false);assert.equal(state.kite.dismiss,0);
+ state=hintStateAfter(state,'fish','off',now);assert.equal(state.fish.off,true);
+ state=hintStateAfter(state,'fish','show',now,{kind:'bait'});assert.equal(state.lastShown,now);assert.equal(state.lastBaitShown,now);assert.equal(state.fish.day,'2026-11-16');
+});
+test('ACTGEAR1 directions rank the shortest walk route only among close candidates',()=>{
+ const shop=(id,x)=>({id,x,z:0,door:{x,z:0},r:15}),shops=[shop('a',100),shop('b',120),shop('c',150),shop('d',160)],calls=[];
+ const result=nearestGearShop({x:0,z:0},{shops,previewRoute:door=>{calls.push(door.x);return {metres:door.x===100?300:170};}});
+ assert.equal(result.shop.id,'b');assert.deepEqual(calls,[100,120]);assert.equal(result.metres,170);
+ assert.equal(nearestGearShop({x:0,z:0},{shops,previewRoute:()=>null}).shop.id,'a');
+ assert.equal(nearestGearShop({x:0,z:0},{shops,mode:'drive',previewRoute:()=>{throw Error('drive rank');},walkRoute:door=>({metres:300-door.x})}).shop.id,'b');
+});
+test('ACTGEAR1 arrival opens once on foot, waits through competing UI and cancels a cleared far route',()=>{
+ const shop={id:'a',x:0,z:0,r:15,door:{x:0,z:0}},watch={shop,until:now+1000},base={now,pos:{x:5,z:0},destination:{id:'gearshop:a'}};
+ assert.equal(arrivalDecision(watch,base),'open');assert.equal(arrivalDecision(null,base),'none');
+ for(const key of ['activity','phone','interior','home','photo','coach','session'])assert.equal(arrivalDecision(watch,{...base,[key]:true}),'wait');
+ assert.equal(arrivalDecision(watch,{...base,mounted:true}),'dismount');assert.equal(arrivalDecision({...watch,mountNotified:true},{...base,mounted:true}),'wait');
+ assert.equal(arrivalDecision(watch,{...base,now:now+1001}),'forget');assert.equal(arrivalDecision(watch,{...base,destination:{id:'elsewhere'}}),'forget');
+ assert.equal(arrivalDecision(watch,{...base,destination:null,pos:{x:40,z:0}}),'forget');assert.equal(arrivalDecision(watch,{...base,destination:null}),'open');
+ assert.equal(arrivalDecision({...watch,destinationAccepted:false},{...base,destination:null,pos:{x:40,z:0}}),'wait');
+});

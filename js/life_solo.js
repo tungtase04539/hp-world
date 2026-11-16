@@ -2,6 +2,7 @@ import { newGame,play,chooseMove,expire } from './shared/xiangqi.js';
 import { DRINKS,LAP_POINTS,near,morning,beatScore } from './shared/life.js';
 // Public solo never imports network code. Its wallet and awards stay on this device.
 let soloLifeWallet=null;
+export const soloLifeWalletRef=()=>soloLifeWallet;
 export function attachSoloLifeWallet(wallet){soloLifeWallet=wallet;}
 export function createSoloLife({storage,now=Date.now,hour,position}) {
   let state;try{state=JSON.parse(storage.getItem('hp3d.life.solo.v1'));}catch{}
