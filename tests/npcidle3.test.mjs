@@ -37,8 +37,8 @@ async function prepare(g, variant) {
   await api.prepareMaleIdle(g, variant);
 }
 
-test('NPCIDLE3 one-line owner pick keeps C3; only reviewed M1–M2 are available', async () => {
-  assert.equal(api.MALE_IDLE_VARIANT, 'C3');
+test('NPCIDLE3 one-line owner pick selects M2; only reviewed M1–M2 are available', async () => {
+  assert.equal(api.MALE_IDLE_VARIANT, 'M2');
   assert.deepEqual(api.MALE_IDLE_VARIANTS, ['C1', 'C2', 'C3', ...variants]);
   for (const file of ['js/npc4.js', 'js/n1_character.js']) assert.match(read(file), /MALE_IDLE_VARIANT.*prepareMaleIdle/);
   await assert.rejects(() => api.prepareMaleIdle(awaitableFixture(), 'M6'), /male_idle_unavailable:M6/);
