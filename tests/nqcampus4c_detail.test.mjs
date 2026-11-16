@@ -56,15 +56,15 @@ if(!process.env.NQCAMPUS4C_CHILD){
       assert.ok(pts(id).some(p=>Math.abs(p[1]-2-.086)<1e-7));
     }
     for(const id of ['Q1','Q2','Q3']){
-      const shell=get('detail_'+id+'_globe');assert.ok(shell?.usesExistingNightAtlas);assert.equal(shell.shellGap,.005);
-      const P=probe.points(b,shell);assert.ok(P.some(p=>Math.abs(Math.hypot(p[0]-E[id].point[0],p[2]-E[id].point[1])-.245)<1e-6));
+      const shell=get('detail_'+id+'_globe');assert.equal(shell?.nightMaterial,'nq_paving');assert.equal(shell.shellGap,.03);
+      const P=probe.points(b,shell);assert.ok(P.some(p=>Math.abs(Math.hypot(p[0]-E[id].point[0],p[2]-E[id].point[1])-.27)<1e-6));
     }
     assert.ok(get('detail_T7').cards>=10);assert.ok(get('detail_T7').bulbs>=8);assert.equal(get('detail_T7').text,false);
     const materials=b.pend.builders[0].custom,atlas=materials.get('sign_thptnq').m,paving=materials.get('nq_paving').m;
     assert.ok(atlas.emissive.r>.28,'stronger globe/cell emission uses the existing atlas');
-    assert.ok(paving.emissive.r>0&&paving.emissive.r<.04,'subtle yard fill uses the existing night switch');
+    assert.ok(paving.emissive.r>0&&paving.emissive.r<=1.25,'4M task 1b: visible globes and local pools use the existing night switch');
     assert.ok(b.k.world.facadeMats.includes(atlas)&&b.k.world.facadeMats.includes(paving));
-    assert.equal(paving.emissiveMap,null,'yard fill allocates no additional texture');
+    assert.equal(paving.emissiveMap.name,'nq_local_night_pools','one baked map supplies Q1-Q3 and T7 without another draw call');
   });
   test('G2 name faces the street and the inward D1 cassette has a visible wall pocket',async()=>{
     const {basis,uv,at,centre,signedArea}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_geometry.js')));
@@ -111,7 +111,9 @@ if(!process.env.NQCAMPUS4C_CHILD){
     console.log('NQCAMPUS4C_ROUTES '+JSON.stringify(audit));
   });
   test('actual indices stay inside the lot, unique and within the private 4C share',()=>{
-    const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?7571:15275);
+    // 4M task 1b opens D1's 36 street shutters at T1 (+444). That inherited
+    // geometry is independent of the original private 4C detail allocation.
+    const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
     assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));

@@ -3,7 +3,7 @@ import {buildCampusDetail} from './thptnq_detail.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
 import {HI,flagpole,holePoly} from './kit.js';
-import {campusColourUV,campusPavingMaterial,campusPanelUV,CAMPUS_UV} from './thptnq_campus_materials.js';
+import {campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,CAMPUS_UV} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
@@ -23,6 +23,7 @@ const point=p=>({x:p[0],z:p[1]});
 export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
   const B=k.builder();B.custom.set('nq_paving',{m:campusPavingMaterial(k.THREE),tile:1,raw:false});B.custom.set('sign_thptnq',{m:atlas,tile:1,raw:true});B.custom.set('nq_louvres',{m:louvres,tile:.5,raw:false});
+  lightCampusPaving(B.custom.get('nq_paving').m,k.THREE,NQ_PLAN);
   // The ground renderer has a 5 cm skin. Keep ground objects seated on the
   // paving without changing the surveyed elevations of eaves or podium.
   const boundaryPoint=p=>{
@@ -389,7 +390,10 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D1','building',()=>{for(let i=0;i<r1.length;i++){
     const a=r1[i],b=r1[(i+1)%r1.length],f=basis(a,b),south=f.n[1]>.5,holes=[];
     if(south&&f.L>25)for(let j=2;j<7;j++)holes.push({u0:j*f.L/9+.25,u1:(j+1)*f.L/9-.25,v0:0,v1:5.3});
-    const bays=Math.max(3,Math.round(f.L/4.3)),north=f.n[1]<-.5,recess=HI&&north?d1.windowReveal:0;
+    // The surveyed north edge is clamped inside the cadastral line. A card
+    // in front of it would be clamped onto the wall too, even at T1. Cut the
+    // same four rows at every tier and keep the low-tier shutters 8 cm in.
+    const bays=Math.max(3,Math.round(f.L/4.3)),north=f.n[1]<-.5,recess=north?(HI?d1.windowReveal:.08):0;
     if(recess)for(const y of [.8,3.5,6.75,9.65])for(let j=0;j<bays;j++){const bw=f.L/bays,w=Math.min(1.65,bw*.58),x=bw*(j+.5);holes.push({u0:x-w/2,u1:x+w/2,v0:y,v1:Math.min(y+1.9,d1.eave-.3),cap:false,depth:recess});}
     wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],bays,{openBays:south&&f.L>25?[2,3,4,5,6]:[],openRows:2,recess});
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
