@@ -37,7 +37,54 @@ export const CAMPUS_UV = Object.freeze({
   door: [[.015, .053], [.415, .053], [.415, .325], [.015, .325]],
   rail: [[.45,.04],[.99,.04],[.99,.055],[.45,.055]],
   corridor: [[.45, .055], [.99, .055], [.99, .18], [.45, .18]],
+  // Opaque iron backing and >=6 px bars at W=512 survive distant mipmaps.
+  gateLeaf: [[.02,.19],[.40,.19],[.40,.315],[.02,.315]],
 });
+
+// Replace only the map of the registered nq_louvres material. Four authored
+// cells: rectangular shutters, segmental shutters, green glass, blind panel.
+export function campusWindowMap(THREE){
+  const cv=document.createElement('canvas'),S=HI?512:256;cv.width=2*S;cv.height=2*S;
+  const g=cv.getContext('2d');
+  for(let cell=0;cell<4;cell++){
+    const x=(cell%2)*S,y=Math.floor(cell/2)*S;
+    g.save();g.translate(x,y);g.scale(S/256,S/256);
+    g.fillStyle='#e5c994';g.fillRect(0,0,256,256);
+    // The shaded inner rim, pale archivolt and lower sill read at T1 too.
+    g.fillStyle='#f3edda';g.fillRect(8,8,240,240);
+    g.fillStyle='#8a7b60';g.fillRect(18,18,220,220);
+    g.fillStyle=cell===3?'#d7b870':'#183e38';g.fillRect(26,26,204,204);
+    if(cell===1){
+      g.fillStyle='#d7bd87';g.beginPath();g.moveTo(8,8);g.lineTo(248,8);g.lineTo(248,57);
+      g.quadraticCurveTo(128,-7,8,57);g.closePath();g.fill();
+      g.strokeStyle='#f6f0dd';g.lineWidth=11;g.beginPath();g.moveTo(18,61);g.quadraticCurveTo(128,-3,238,61);g.stroke();
+      g.fillStyle='#fff5dd';g.fillRect(121,15,14,31);
+    }
+    if(cell<2){
+      for(let leaf=0;leaf<2;leaf++){
+        const lx=30+leaf*101;g.fillStyle='#386f58';g.fillRect(lx,56,95,166);
+        g.fillStyle='#1d4b3c';for(let i=0;i<17;i++)g.fillRect(lx+7,61+i*9,81,4);
+        g.fillStyle='#619077';for(let i=0;i<17;i++)g.fillRect(lx+7,60+i*9,81,2);
+        g.strokeStyle='#95ad87';g.lineWidth=3;g.strokeRect(lx+3,56,89,166);
+      }
+      g.fillStyle='#153f33';g.fillRect(125,48,6,180);
+    }else if(cell===2){
+      g.fillStyle='#547d78';g.fillRect(30,30,196,196);
+      g.fillStyle='#7da29a';g.beginPath();g.moveTo(34,34);g.lineTo(222,34);g.lineTo(34,190);g.fill();
+      g.fillStyle='#244d43';for(let i=0;i<4;i++)g.fillRect(28+i*65,27,6,202);g.fillRect(27,124,202,7);
+    }else{
+      g.fillStyle='#f3edda';g.fillRect(32,31,192,6);g.fillRect(32,219,192,6);g.fillRect(32,31,6,194);g.fillRect(218,31,6,194);
+    }
+    g.fillStyle='#fff3d8';g.fillRect(7,235,242,9);g.fillStyle='#8c7855';g.fillRect(14,244,228,6);
+    g.restore();
+  }
+  const map=new THREE.CanvasTexture(cv);map.name='nq_b3_window_panels';map.colorSpace=THREE.SRGBColorSpace;
+  map.wrapS=map.wrapT=THREE.ClampToEdgeWrapping;return map;
+}
+export function campusPanelUV(cell=0){
+  const u=cell%2*.5,v=cell<2?.5:0;
+  return [[u+.004,v+.004],[u+.496,v+.004],[u+.496,v+.496],[u+.004,v+.496]];
+}
 
 // The old square occupies the top third without resampling. Its UV transform
 // is v'=(2+v)/3; the new yard and detail pages share its existing draw call.
@@ -103,6 +150,12 @@ export function paintCampusAtlas(g, W) {
   g.strokeStyle=CAMPUS_COLOURS.trim;g.lineWidth=.035*ah;g.beginPath();
   for(let i=0;i<=48;i++){const t=i/48,x=ax+t*aw,y=ay+curve(t)*ah;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
   if(!HI){g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(ax,ay,aw*.045,ah);g.fillRect(ax+aw*.955,ay,aw*.045,ah);}
+  // A new leaf island, wholly below the byte-pinned street page. Opaque dark
+  // metal avoids the thin alpha-tested bars dissolving into dotted noise.
+  g.fillStyle='#263c33';g.fillRect(.02*W,.055*W,.38*W,.375*W);
+  g.fillStyle='#76806b';
+  for(let i=0;i<12;i++)g.fillRect((.024+i*.032)*W,.06*W,Math.max(6,W*.012),.365*W);
+  for(const y of [.07,.22,.39])g.fillRect(.02*W,y*W,.38*W,Math.max(6,W*.012));
   g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(.45*W,.84*W,.54*W,.04*W);
   g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(.47*W,.847*W,.50*W,.026*W);
   names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });

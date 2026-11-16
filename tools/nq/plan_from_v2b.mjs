@@ -19,22 +19,24 @@ const same=(a,b)=>Math.hypot(...sub(a,b))<.26;
 
 // Numerical decisions from task 3 / PC rows, never imported prose or pixels.
 const OVERRIDES={
-  D6:{pc:[22,23,25],eave:10.4,ridge:13.1,storeys:2,bays:9,projectingBays:3,projection:.55,upperFloor:5.0,roof:2},
-  D7:{pc:[5,12,24],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:2},
-  D8:{pc:[6,20],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:1},
-  J1:{pc:[22,24],eave:7.55,ridge:10.0,storeys:2,upperFloor:4.05,lightWell:[3,8],roof:1},
-  J2:{pc:[20,21,22],eave:8.1,ridge:10.7,storeys:2,upperFloor:4.05,verandaExtension:10,terraceBox:[-5.2,0,-13,-7],roof:2},
-  D1:{pc:[16,17,26],eave:12.4,ridge:15.3,storeys:3,windowRows:4,groundFloor:6.1,mezzanine:3.2,crossGables:1,crossGableFraction:.49,crossGableWidth:9,roof:1},
-  D2:{pc:[2,14],eave:8.85,ridge:9.42,storeys:2,roof:0,applySetback:0},
+  D6:{pc:[22,23,25],eave:10.4,ridge:13.1,storeys:2,bays:9,projectingBays:3,projection:.1,upperFloor:5.0,roof:2,overhang:.7,fascia:.35,stageWidth:6,stageReveal:.25,canopyDepth:.9,canopyHeight:3.95,windowReveal:.225,windowArchRise:.38,archivoltWidth:.2,archivoltProjection:.05,sillProjection:.15},
+  D7:{pc:[5,12,24],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:2,overhang:.5,yardOverhang:.95,fascia:.35,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
+  D8:{pc:[6,20],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:1,overhang:.5,yardOverhang:.95,fascia:.35,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
+  J1:{pc:[22,24],eave:7.55,ridge:10.0,storeys:2,upperFloor:4.05,lightWell:[3,8],roof:1,overhang:.5,fascia:.35,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
+  J2:{pc:[20,21,22],eave:8.1,ridge:10.7,storeys:2,upperFloor:4.05,verandaExtension:10,terraceBox:[-5.2,0,-13,-7],roof:2,overhang:.5,yardOverhang:.95,fascia:.35,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
+  D1:{pc:[16,17,26],eave:12.4,ridge:15.3,storeys:3,windowRows:4,groundFloor:6.1,mezzanine:3.2,crossGables:1,crossGableFraction:.49,crossGableWidth:9,roof:1,overhang:.5,streetOverhang:0,fascia:.35,windowReveal:.18},
+  D2:{pc:[2,14],eave:8.85,ridge:9.42,storeys:2,roof:2,eastFenceDistance:2.5,roofInset:1.8,tilePitch:27,slabDepth:1.6,slabHeight:4.65,slabThickness:.3,glassRecess:.22,fascia:.3,westPanelProjection:.08},
   // F1 owner decision: PC03's old street-half tower is contradicted by N036/N075/N129.
-  D3:{pc:[4,26],eave:8.6,ridge:10.77,storeys:2,roof:2,southGable:1,southPediment:1},
-  D4:{pc:[6,7,8],eave:9,ridge:11.66,storeys:2,roof:2,loggiaDepth:3,loggiaBays:8,westArcade:0,westWallShift:.3,applyNorthShift:0,southProjection:0},
+  D3:{pc:[4,26],eave:8.6,ridge:10.77,storeys:2,roof:2,southGable:1,southPediment:1,overhang:.5,fascia:.35,windowWidth:2.9,pilasterWidth:.6},
+  D4:{pc:[6,7,8],eave:9,ridge:11.66,storeys:2,roof:2,loggiaDepth:3,loggiaBays:8,westArcade:0,westWallShift:.3,northShift:0,frontFenceDistance:.65,southProjection:0,overhang:.5,fascia:.35,pierWidth:.8,pierDepth:.45,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
   D9:{pc:[18,19],rise:3.2,storeys:0,roof:0,parapet:.9},
-  G1:{pc:[10],passage:4.2,pedestrianWidth:1.8,pedestrianOffset:3.6,ridge:6.92,eave:5.05,roof:2},
-  G1a:{pc:[10],offset:6.2,inset:1.65,ridge:4.5,eave:3.25,storeys:1,roof:2},
-  G1b:{pc:[10],offset:-6.2,inset:1.65,ridge:4.5,eave:3.25,storeys:1,roof:2},
-  G2:{pc:[11],passage:5.6,ridge:6.2,eave:4.7,roof:1},
-  P1:{top:.8},F1:{base:.8,top:11.4,radius:.4},C1:{radius:.55,centre:11.65},C2:{base:10.4,top:14.02},
+  G1:{pc:[10],passage:4.2,pedestrianWidth:1.65,pedestrianOffset:3.725,pierWidth:.8,archCrown:3.5,archRise:.7,ridge:6.92,eave:5.05,roof:2,overhang:.5,fascia:.35},
+  G1a:{pc:[10],offset:6.2,inset:1.65,ridge:4.5,eave:3.25,storeys:1,roof:2,overhang:.25,fascia:.3},
+  G1b:{pc:[10],offset:-6.2,inset:1.65,ridge:4.5,eave:3.25,storeys:1,roof:2,overhang:.25,fascia:.3},
+  G2:{pc:[11],passage:5.6,ridge:6.2,eave:4.7,roof:1,overhang:.5,fascia:.35},
+  P1:{top:.8},F1:{base:.8,top:11.4,radius:.4},C1:{radius:.52,centre:10.5,frontOffset:.792,ringRadius:.65},C2:{base:10.4,top:13,span:8.55,vergeForward:.75,fascia:.45,moulding:.3,recess:.1,roofDepth:6.4,consoleOffset:2.25,consoleWidth:.87,consoleHeight:2.6,consoleDepth:.7},
+  W1:{relief:.1,copingHeight:.3,plinthHeight:.18,pilasterWidth:.35,capitalWidth:.5},W2:{relief:.1,copingHeight:.3,plinthHeight:.18,pilasterWidth:.35,capitalWidth:.5},W3:{relief:.1,copingHeight:.3,plinthHeight:.18,pilasterWidth:.35,capitalWidth:.5},
+  T24:{include:1,eastFenceDistance:1.45,northFenceDistance:1.55,height:12,crownRadius:4.3,planterWidth:1.8,planterHeight:.35},
   S2:{pc:[12],bay:3},S8:{pc:[5],bay:13},S9:{bay:13},L1:{pc:[12,13],bay:2},
   N1:{top:2.83,roof:3},T20:{include:1},T21:{include:1},T23:{include:1},
 };
@@ -94,6 +96,26 @@ export function derivePlan(data,kv=1.0493) {
   const d4=e.D4,dt=unit(sub(d4.poly[1],d4.poly[0])),east=[dt[1],-dt[0]];
   for(const i of [2,3])d4.poly[i]=add(d4.poly[i],east.map(x=>x*d4.westWallShift));
   d4.loggia=[d4.poly[0],d4.poly[1],add(d4.poly[1],east.map(x=>x*d4.loggiaDepth)),add(d4.poly[0],east.map(x=>x*d4.loggiaDepth))];
+  // Owner B2 16/11: being inside the cadastral lot did not clear the fences.
+  // D2: intersect its existing north/south lines with the new W1-parallel
+  // east face. Do not translate the approved west end or north face.
+  const fenceFrame=id=>{const [a,b]=e[id].line,u=unit(sub(b,a));let n=[-u[1],u[0]];if(dot(sub(centre(data.lot),a),n)<0)n=n.map(v=>-v);return {a,u,n};};
+  const w1=fenceFrame('W1'),w2=fenceFrame('W2'),w3=fenceFrame('W3');
+  const d2=e.D2,cut=p=>dot(sub(p,w1.a),w1.n)-d2.eastFenceDistance,out=[];
+  for(let i=0;i<d2.poly.length;i++){
+    const a=d2.poly[i],b=d2.poly[(i+1)%d2.poly.length],fa=cut(a),fb=cut(b);
+    if(fa>=0)out.push(a);if((fa>=0)!==(fb>=0))out.push(add(a,sub(b,a).map(v=>v*fa/(fa-fb))));
+  }d2.poly=out;
+  // D4: clearance first, then rotate the complete block/loggia about the
+  // SOUTH front end. A centre pivot would pinch the fixed D8 lane.
+  const pivot=d4.loggia[2],shift=w2.n.map(v=>v*(d4.frontFenceDistance-dot(sub(pivot,w2.a),w2.n))),movedPivot=add(pivot,shift);
+  const angle=Math.atan2(w2.u[1],w2.u[0])-Math.atan2(dt[1],dt[0]),c=Math.cos(angle),s=Math.sin(angle);
+  const rotate=p=>{const v=sub(add(p,shift),movedPivot);return add(movedPivot,[c*v[0]-s*v[1],s*v[0]+c*v[1]-d4.northShift]);};
+  d4.poly=d4.poly.map(rotate);d4.loggia=d4.loggia.map(rotate);
+  // Photo N139/N027: the corner tree has a raised planter INSIDE both walls.
+  const tree=data.overrides.T24,aa=dot(w1.a,w1.n)+tree.eastFenceDistance,bb=dot(w3.a,w3.n)+tree.northFenceDistance,den=w1.n[0]*w3.n[1]-w1.n[1]*w3.n[0];
+  e.T24={id:'T24',kind:'tree',...clone(tree),point:[(aa*w3.n[1]-w1.n[1]*bb)/den,(w1.n[0]*bb-aa*w3.n[0])/den],height_m:{top_est:tree.height,crown_radius:tree.crownRadius}};
+  const clockN=unit(sub(e.G1.point,e.C1.point));e.C1.point=add(e.C1.point,clockN.map(v=>v*e.C1.frontOffset));
   // Symmetric gatehouses, preserving their photographed 3.3 x 3.9 m forms.
   const g=e.G1,gdir=[Math.cos(g.facing_deg*Math.PI/180),Math.sin(g.facing_deg*Math.PI/180)];
   for(const id of ['G1a','G1b']){const q=e[id],target=add(add(g.point,gdir.map(v=>v*q.offset)),[-Math.sin(g.facing_deg*Math.PI/180)*q.inset,Math.cos(g.facing_deg*Math.PI/180)*q.inset]);rigid(q,sub(target,q.point));}
