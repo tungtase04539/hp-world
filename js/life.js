@@ -15,16 +15,20 @@ import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
 import { initBoardBoot } from './act3d/board-boot.js';
 import { mountBoardDirectory } from './ui3/board-directory.js';
+import { initShuttle } from './shuttle/index.js';
+import { shuttleClip } from './act3d/shuttle_anim.js';
+import { SHUTTLE_ACHIEVEMENTS } from './shared/shuttle_rewards.js';
 // Read-only TXP2 rendering snapshot; regression checks the engine table exactly.
 const GLYPHS = Object.freeze({k:'將',a:'士',e:'象',r:'車',c:'砲',h:'馬',p:'卒',K:'帥',A:'仕',E:'相',R:'俥',C:'炮',H:'傌',P:'兵'});
 const GLYPH_KEYS = Object.freeze(['k','a','e','r','c','h','p','K','A','E','R','C','H','P']);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const errors={come_closer:['Đến gần điểm này đã nhá.','Come closer first.'],join_first:['Ngồi vào chỗ trước nhé.','Join first.'],full:['Đủ người rồi, đứng xem nhé.','Full. You can watch.'],illegal_move:['Nước này chưa đúng luật.','Illegal move.'],waiting_opponent:['Đang chờ người cùng chơi.','Waiting for opponent.'],wait_turn:['Chờ đến lượt nhé.','Wait for your turn.'],missed:['Hụt rồi, thử nhịp sau nhé.','Missed. Try the next flight.'],morning_only:['Nhóm tập lúc 5–7 giờ sáng.','Exercise is 05:00–07:00.'],too_fast:['Chậm nhịp một chút nhé.','A little slower.'],insufficient_funds:['Ví chưa đủ tiền.','Insufficient balance.'],next_waypoint:['Đi tới điểm kế tiếp nhé.','Go to the next point.'],walk_slowly:['Đi đủ vòng mới tính nhé.','Walk the whole lap.'],start_exercise:['Bắt đầu bài tập trước nhé.','Start an exercise first.']};
 const awards={cafe_regular:['Khách quen vỉa hè','Sidewalk regular'],garden_chess:['Bạn cờ vườn hoa','Garden chess friend'],morning_rhythm:['Đều nhịp buổi sáng','Morning rhythm'],lake_lap:['Một vòng Tam Bạc','Tam Bạc lap'],shuttle_ten:['Chuyền cầu khéo','Shuttle rally']};
+Object.assign(awards,Object.fromEntries(Object.entries(SHUTTLE_ACHIEVEMENTS).map(([k,v])=>[k,[v.vi,v.en]])));
 Object.assign(errors,{sit_first:['Ngồi vào ghế trước nhé.','Sit down first.'],on_foot_only:['Xuống xe rồi đi bộ nhé.','Continue on foot.'],restart_lap:['Vòng bị ngắt, về điểm đầu.','Lap broken. Back to start.'],pending_request:['Còn yêu cầu chờ, bấm Thử lại.','Pending request. Tap Retry.'],network:['Mạng chậm, bấm Thử lại nhé.','No reply. Tap Retry.'],account_changed:['Đổi tài khoản, mở lại nhé.','Account changed. Reopen.'],not_eligible:['Chưa mở cho tài khoản này.','Not open for this account.'],offline:['Chưa nối được máy chủ.','Server disconnected.'],game_over:['Ván đã kết thúc rồi.','The game has ended.']});
 export function initLife(ctx) {
   const solo=createSoloLife({storage:localStorage,hour:()=>ctx.dayNight.activityHour(activityNow()),position:()=>({x:ctx.pState.pos.x,z:ctx.pState.pos.z,mode:ctx.pState.mounted?4:0})});
-  const states=new Map(),models=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
+  const states=new Map(),models=new Map(),visualFlights=new Map();let active=null,joinedPoint=null,walking=false,options={npc:false,level:1,clock:0},pending=null,busy=false,seating=false,serverSkew=0,inFlight=null,activeAction=null,queuedUser=false;
   const online=()=>!!ctx.net?.online;
   const activityNow=()=>Date.now()+(online()?serverSkew:0);
   async function command(point,action,extra={}) {
@@ -51,15 +55,16 @@ export function initLife(ctx) {
     if(action!=='poll'){try{sessionStorage.setItem(pendingKey,JSON.stringify(request));}catch{}}
     try{const body={point:request.point,action:request.action,requestId:request.requestId,...request.extra,...request.options};
       r=online()?await ctx.net.life(body,account):await solo.command(body,point);
-      if(r.ok){if(online())serverSkew=(r.serverNow??r.serverAt)-Date.now();states.set(point.id,r);pending=null;if(action==='join')joinedPoint=point;if(action==='leave')joinedPoint=null;}
+      if(r.ok){if(online())serverSkew=(r.serverNow??r.serverAt)-Date.now();states.set(point.id,r);if(r.flight&&visualFlights.get(point.id)?.sourceAt!==r.flight.at)visualFlights.set(point.id,{...r.flight,at:performance.now()+r.flight.at-r.serverAt,sourceAt:r.flight.at});pending=null;if(action==='join')joinedPoint=point;if(action==='leave')joinedPoint=null;}
       else if(action!=='poll'&&(r.status>=500||['network','offline','service_unavailable','rate_limited'].includes(r.error)))pending=request;else pending=null;
       if(!pending){try{sessionStorage.removeItem(pendingKey);}catch{}}
       return r;
     }catch{pending=action==='poll'?null:request;return {ok:false,error:'network'};}finally{busy=false;activeAction=null;inFlight=null;release();}
   }
   buildWorld();
-  const api={points:LIFE_POINTS,states,command,focus:pointId=>{active=LIFE_POINTS.find(p=>p.id===pointId)||null;},options,errorText:(code,en)=>errors[code]?.[en?1:0]||(en?'Incomplete: ':'Chưa xong: ')+code,boards:{apiVersion:1,get:solo.boardGet,set:solo.boardSet,record:solo.boardRecord},board3d:null,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));openActivity('activities',{point});},get active(){return active;}};
+  const api={points:LIFE_POINTS,states,command,suppressAmbient:new Set(),focus:pointId=>{active=LIFE_POINTS.find(p=>p.id===pointId)||null;},options,errorText:(code,en)=>errors[code]?.[en?1:0]||(en?'Incomplete: ':'Chưa xong: ')+code,boards:{apiVersion:1,get:solo.boardGet,set:solo.boardSet,record:solo.boardRecord},board3d:null,open:point=>{active=LIFE_POINTS.find(p=>p.id===point)||null;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:point}}));if(active?.kind==='shuttle'){if(joinedPoint?.id===point||states.get(point)?.you>=0)return openActivity('activities',{point,view:'circle'});return ctx.shuttle.open(point);}openActivity('activities',{point});},get active(){return active;}};
   ctx.life=api;
+  initShuttle(ctx);
   addPose(()=>{
     if(api.board3d?.active)return api.board3d.pose();
     if(api.board3d?.suppresses(joinedPoint?.id))return null;
@@ -68,9 +73,9 @@ export function initLife(ctx) {
     const z=p.z+(s.seat===0?1:-1),y=(ctx.world.footSurfaceY?.(p.x,z,ctx.pState.pos.y)??ctx.surfaceY(p.x,z,ctx.pState.pos.y))-.44;
     return {x:p.x,z,y,yaw:s.seat===0?Math.PI:0,sit:true};
   });
-  const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'activities',order:35,solo:true,mount};
+  const app={id:'activities',title:{vi:'Hoạt động',en:'Activities'},icon:'activities',order:35,solo:true,mount:(host,phone,params)=>{const p=LIFE_POINTS.find(p=>p.id===params?.point);if(p?.kind==='shuttle'&&params?.view!=='circle'){const view=ctx.shuttle.mountCard(host,phone,params);app.unmount=()=>view.destroy();return view;}return mount(host,phone,params);}};
   registerPhoneApp(app,ctx);
-  addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',experienceSource:p.id,experienceKind:p.kind,d:Math.hypot(pos.x-p.x,pos.z-p.z),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
+  addInteraction(pos=>LIFE_POINTS.filter(p=>p.kind!=='chess'&&near(pos,p,3.5)).map(p=>({kind:'life',experienceSource:p.id,experienceKind:p.kind,d:Math.hypot(pos.x-p.x,pos.z-p.z)*(p.kind==='shuttle'?.25:1),label:`<b>E</b> — ${document.documentElement.lang==='en'?'Try this':'Thử việc này'}: ${document.documentElement.lang==='en'?p.en:p.vi}`,run:()=>api.open(p.id)})));
   let lastPoll=0,lastSound=0,lastN4=0,lastWalk=0;let audioContext=null,rhythmMusic=false;
   function sound(kind,music=false){
     const settings=ctx.audio?.audioSettings?.();
@@ -86,10 +91,10 @@ export function initLife(ctx) {
   }
   on('frame',(dt,time)=>{
     const hour=ctx.dayNight.activityHour(activityNow()),t=activityNow();
-    for(const [id,m] of models){const p=LIFE_POINTS.find(p=>p.id===id),dist=Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z);m.root.visible=dist<120;
+    for(const [id,m] of models){const p=LIFE_POINTS.find(p=>p.id===id),dist=Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z);m.root.visible=dist<120&&!api.suppressAmbient.has(id);
       if(!m.root.visible)continue;const morningOn=morning(hour);
       if(p.kind==='exercise'){m.root.visible=morningOn;m.people.forEach((person,i)=>{person.animate(dt,i===4?.5:.1,time,.5);if(i===4){const phase=time*.12;person.group.position.set(Math.cos(phase)*4,0,Math.sin(phase)*2.5+4);person.group.rotation.y=-phase;return;}person.armL.rotation.z=.7+Math.sin(time*6.283+i*.1)*.5;person.armR.rotation.z=-person.armL.rotation.z;});}
-      if(p.kind==='shuttle'){const s=states.get(id),phase=Math.floor(t/1600),f=s?.flight||{at:phase*1600,from:phase%2,to:1-phase%2},a=shuttleAt(f,t,Math.max(2,s?.players||2));m.ball.position.set(a.x,a.y,a.z);m.people.forEach((person,i)=>{person.group.visible=!s||s.players<2;person.animate(dt,0,time,0);if(f.to===i&&t-f.at>1300)person.legR.rotation.x=-.65;});}
+      if(p.kind==='shuttle'){const visualNow=performance.now(),s=states.get(id),phase=Math.floor(visualNow/1600),f=visualFlights.get(id)||{at:phase*1600,from:phase%2,to:1-phase%2},a=shuttleAt(f,visualNow,Math.max(2,s?.players||2));m.ball.position.set(a.x,a.y,a.z);m.people.forEach((person,i)=>{person.group.visible=!s||s.players<2;person.animate(dt,0,visualNow/1000,0);if(f.to===i&&visualNow-f.at>=1520&&person.shuttleKickAt!==f.at){person.shuttleKickAt=f.at;person.playClip(shuttleClip('inside',ctx.tier));}person.tickEmote(dt);});}
     }
     if(active&&near(ctx.pState.pos,active,9)&&t-lastPoll>900&&!busy&&!pending&&!seating){lastPoll=t;command(active,'poll');}
     if(walking&&morning(hour)&&!busy&&!pending&&t-lastWalk>1000){

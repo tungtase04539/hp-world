@@ -1,0 +1,37 @@
+import {registry} from './registry.js';
+import {createSoloShuttle} from './solo_store.js';
+import {createShuttleController} from './controller.js';
+import {install as installB} from './ext_b.js';
+import {install as installC} from './ext_c.js';
+import {createI1ClientPorts} from '../v2/integration/ports.js';
+import {mountLadder,copyText} from '../ui3/shuttle-ladder.js';
+import {uiPlain} from '../shared/ui_text.js';
+import {openActivity} from '../phone/activities.js';
+import {closeActivity} from '../ui3/activity-overlay.js';
+import {setDestination} from '../map2/index.js';
+const defaultSettings=()=>({assist:false,offsetMs:0,reducedMotion:globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true});
+const TAB_COPY={ladder:{vi:'Bậc thang',en:'Ladder'},free:{vi:'Tự do',en:'Free play'}};
+let current=null;
+export function getShuttle(){return current;}
+export function initShuttle(ctx) {
+ if(ctx.shuttle)return ctx.shuttle;
+ if(!document.getElementById('shuttle-style')){const link=document.createElement('link');link.id='shuttle-style';link.rel='stylesheet';link.href=new URL('../../css/ui3/shuttle.css',import.meta.url).href;document.head.append(link);}
+ const solo=createSoloShuttle(),settings=defaultSettings();try{const s=JSON.parse(localStorage.getItem('hp3d.shuttle.settings'));if(s){settings.assist=s.assist===true;settings.offsetMs=Math.max(-80,Math.min(80,Math.round(s.offsetMs)||0));settings.reducedMotion=s.reducedMotion===true||settings.reducedMotion;}}catch{}
+ const saveSettings=()=>{try{localStorage.setItem('hp3d.shuttle.settings',JSON.stringify(settings));}catch{}};
+ let ports=null,net=null,view=null,mountTicket=0,progress=solo.getProgress();
+ async function command(body) {
+  if(!ctx.net?.online){ports?.dispose();ports=null;net=null;return solo.command(body);}
+  if(net!==ctx.net||!ports?.current()){ports?.dispose();net=ctx.net;ports=createI1ClientPorts(ctx);}
+  const reply=await ports.request({method:'POST',path:'/v1/shuttle',body});return reply.ok?reply.data:{ok:false,error:reply.error,code:reply.error,status:reply.status};
+ }
+ async function getProgress() {const p=await command({action:'state'});if(p.ok){progress=p;registry.events.dispatchEvent(new CustomEvent('progress',{detail:p}));}return p.ok?p:progress;}
+ registry.bindProgress(getProgress);
+ const controller=createShuttleController(ctx,{registry,command,getProgress,open:level=>api.open('shuttle-opera',level?{level}:undefined),settings,saveSettings});
+ const api={registry,controller,settings,command,getProgress,soloStore:solo,open(pointId='shuttle-opera',params={}){return openActivity('activities',{...params,point:pointId});},
+  circleCount:()=>ctx.life?.states.get('shuttle-opera')?.players||0,
+  mountCard(host,phone,params){const ticket=++mountTicket;let dead=false;const render=p=>{if(dead||ticket!==mountTicket)return;view?.destroy?.();view=mountLadder(host,phone,{registry,progress:p,selected:params?.level,api,start:level=>controller.start(level),openCircle:()=>openActivity('activities',{point:'shuttle-opera',view:'circle'}),directions:()=>{setDestination({x:-9,z:102,id:'shuttle-opera',kind:'activity',label:uiPlain(copyText('title')),guide:true});closeActivity();},close:()=>phone?.close?.()});};render(progress);void getProgress().then(render);return {destroy(){dead=true;if(ticket===mountTicket){mountTicket++;view?.destroy?.();view=null;}}};},
+  start:level=>controller.start(level),get active(){return controller.active;},destroy(){controller.destroy();ports?.dispose();view?.destroy?.();}};
+ ctx.shuttle=api;current=api;
+ registry.registerTab({id:'ladder',order:1,...TAB_COPY.ladder,mount(){}});registry.registerTab({id:'free',order:2,...TAB_COPY.free,mount(){}});
+ installB(api);installC(api);return api;
+}

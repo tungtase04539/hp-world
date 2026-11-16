@@ -18,6 +18,7 @@ import {createBlackboard} from '../tex/blackboard.js';
 import {createFlowers} from '../teachers/flowers.js';
 import {createTeacherRoster} from '../teachers/roster.js';
 import {createTeacherTalk} from '../teachers/talk.js';
+import {createNqTimeline} from '../timeline/ui.js';
 import {createBoardStore} from '../board/store.js';
 import {createBoardUI} from '../board/ui.js';
 import {createWallStore} from '../wall/wall.js';
@@ -83,7 +84,8 @@ export async function createInstallation(game, opts={}) {
   const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
     anchors:{duty_board:tables.classroom.pointsOut.find(p=>p.id==='duty_board')},getPos:()=>controller?.active?{...controller.snapshot.player,cell:controller.cell}:game.pState.pos});
   const picker=createRolePicker({doc,L:localise,identity,now:effectiveNow,onDone:()=>refresh()});
-  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers});
+  const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
+  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});

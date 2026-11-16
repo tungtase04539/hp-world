@@ -53,5 +53,12 @@ export function createLifeEvidence({append,now=Date.now}) {
   }
   return next;
  }
- return {action,verify};
+ async function run(q,{id,runId,fromMs,toMs,afkMs}) {
+  if(!Number.isSafeInteger(fromMs)||!Number.isSafeInteger(toMs)||toMs-fromMs<30000)return {xpDelta:0};
+  return save(q,{accountId:id,sourceId:'life:shuttle_run:'+runId,category:'sport',kind:'shuttle',fromMs,toMs,activeSeconds:(toMs-fromMs)/1000,evidence:{service:'life',entityId:runId,afkMs}},'shuttle-run:'+id);
+ }
+ async function bonus(q,{id,sourceId,seconds,at=now()}) {
+  return save(q,{accountId:id,sourceId,category:'sport',kind:'shuttle_bonus',fromMs:at,toMs:at,activeSeconds:0,bonusSeconds:seconds,evidence:{service:'life',entityId:sourceId}},'shuttle-bonus:'+id);
+ }
+ return {action,verify,run,bonus};
 }
