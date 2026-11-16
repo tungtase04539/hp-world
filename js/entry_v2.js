@@ -145,7 +145,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     play.textContent = s.callbackGesture ? say('Vào phố', 'Enter the city') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : ['exchanging'].includes(s.phase) || s.state === 'entering' ? say('Đang vào phố…', 'Entering the city…') : s.phase === 'connecting' && s.pending ? say('Đang kết nối…', 'Connecting…') : s.phase === 'waiting-build' ? say(`Vào ngay khi xong… ${s.pct}%`, `Starting as soon as ready… ${s.pct}%`) : s.state === 'solo-fallback' ? say('Dạo một mình', 'Explore alone') : s.state === 'legacy-age' ? say('Tiếp tục', 'Continue') : s.state === 'returning-terms' ? say('Vào', 'Enter') : say('Chơi', 'Play');
     // Callback returning needs an explicit gesture before allocating a world.
     if (s.callbackGesture) { form.hidden = false; genders.hidden = nameGroup.hidden = yearGroup.hidden = captchaSlot.hidden = consent.hidden = true; play.disabled = false; }
-    googleRow.hidden = s.state !== 'building+form' || (returning && !s.lost);
+    googleRow.hidden = s.state !== 'building+form' || (!!s.account && !s.lost);
     googleRow.classList.toggle('entry-emphasised', s.error === 'anonymous_provider_disabled');
     switchBtn.hidden = !s.account || !['returning', 'returning-offline', 'building+form'].includes(s.state);
     retry.hidden = s.state !== 'returning-offline' && !['start_blocked', 'network', 'timeout', 'rate_limited'].includes(s.error);
@@ -189,7 +189,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const machine = createEntryMachine({ account, buildStarted, publicSolo: PUBLIC_SOLO, storage: sessionStorage, locks: navigator.locks,
     pct: window.__hpBootPct || 0, ready: window.__hpBootPct === 100, armed: document.getElementById('startBtn')?.dataset.armed === '1',
     savedGender: () => read(localStorage, 'hp3d.appearance.v1')?.gender, gender: latchEntryGender, startBuild, releaseWarmGate,
-    resume: resumeIdentity, callback: c => identityCallback(c, { lang }), view, soloLocked,
+    resume: resumeIdentity, callback: c => identityCallback(c, { lang, beforeRedirect: () => bootSession().fail() }), view, soloLocked,
     chooseAccount: () => chooseAccount(lang === 'en'), googleLink, inAppBrowser, redirectTo: location.origin + location.pathname,
     failMarker: () => bootSession().fail(), markEntered: () => bootSession().markEntered(), resumeOnNextGesture,
     async loadContext() {

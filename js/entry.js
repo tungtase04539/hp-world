@@ -110,13 +110,20 @@ export async function resumeIdentity(ctx) {
       : result('error', 'identity_conflict');
     if (recovered.error === 'terms_required') return result('terms_required');
     if (recovered.error === 'banned' || recovered.error === 'age_blocked') return result('error', recovered.error);
+    if (recovered.error === 'supabase_auth_required') {
+      try {
+        const next = await ctx.client.auth.getSession();
+        if (next.error) return result('offline', 'identity_unavailable');
+        if (!next.data?.session || next.data.session.user?.id !== prev.id) return result('lost', recovered.error);
+      } catch { return result('offline', 'identity_unavailable'); }
+    }
     return result('offline', recovered.error);
   }
   if (r.status === 0 || r.status >= 500 || ['network', 'timeout', 'identity_unavailable'].includes(r.error)) return result('offline');
   return result('error');
 }
 
-export async function identityCallback(ctx, { lang = 'vi' } = {}) {
+export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () => {} } = {}) {
   const en = lang === 'en';
   const { data, error } = await ctx.client.auth.getSession();
   const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
@@ -130,6 +137,7 @@ export async function identityCallback(ctx, { lang = 'vi' } = {}) {
     sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup');
     history.replaceState(null, '', location.pathname);
     if (callbackError && useGoogle) {
+      beforeRedirect();
       const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
       if (r.error) throw r.error;
       return { status: 'redirected' };

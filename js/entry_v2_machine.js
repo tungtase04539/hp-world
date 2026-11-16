@@ -127,7 +127,7 @@ export function createEntryMachine(deps) {
     if (kind === 'solo') { state('solo'); return; }
     if (kind === 'legacy') { state('legacy-age'); return; }
     if (kind === 'down') { state(s.account ? 'returning-offline' : 'solo-fallback'); return; }
-    if (recovery?.entry2 && !recovery.entered) { state('building+form'); return; }
+    if (recovery?.entry2 && !recovery.entered) { state('building+form', { returningCard: false }); return; }
     if (s.account) await resume(); else state('building+form');
   }
   async function locked(fn) {
@@ -156,6 +156,9 @@ export function createEntryMachine(deps) {
         if (ctx.session.hasAccount && !s.lost) { s.account = ctx.session.account; await resume(); return; }
         const got = await ctx.client.auth.getSession();
         if (got.error) throw got.error;
+        // The SDK awaits its own cross-tab lock. A storage notification from the
+        // previous holder can arrive during that await, after the first check.
+        if (ctx.session.hasAccount && !s.lost) { s.account = ctx.session.account; await resume(); return; }
         let identity = got.data?.session;
         if (!identity) {
           state('pressed-waiting', { phase: 'verifying' });

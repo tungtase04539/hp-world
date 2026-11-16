@@ -80,6 +80,11 @@ test('R17 no trusted activation means no declaration; storage drafts have only n
  for(const [k,v]of f.writes){assert.equal(k,ENTRY_DRAFT);assert.deepEqual(Object.keys(JSON.parse(v)).sort(),['gender','name']);assert.doesNotMatch(v,/2000|birthYear|year/);}
  assert.equal('birthYear' in f.machine.snapshot,false);
 });
+test('R11 a cross-tab account arriving during SDK getSession resumes without a second declaration',async()=>{
+ const f=fixture();await f.machine.open();
+ f.ctx.client.auth.getSession=async()=>{f.setAccount({id:'same',displayName:'An Cảng'});return {data:{session:{access_token:'fixture',user:{id:'same'}}}};};
+ await submit(f);assert.equal(f.calls.signup,0);assert.equal(f.calls.exchange.length,0);assert.equal(f.machine.snapshot.state,'returning');assert.equal(f.calls.refresh,1);
+});
 test('R20 singleton open, callback wins recovery and needs gesture before one build',async()=>{
  const f=fixture();await f.machine.open({reason:'callback',recovery:{entry2:true,entered:true}});await f.machine.open({reason:'recovery'});assert.equal(f.calls.build,0);assert.equal(f.machine.snapshot.callbackGesture,true);await f.machine.submit({trusted:true});assert.equal(f.calls.build,1);f.machine.ready();f.machine.arm();assert.equal(f.calls.enter.length,1);assert.equal(f.calls.events.filter(x=>x.entry2).length,1);
 });

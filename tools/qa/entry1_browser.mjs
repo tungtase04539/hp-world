@@ -95,11 +95,11 @@ export async function fixtures(pg,{mode='new',captchaMs=800,optionsMs=0,buildDel
 }
 export async function launchEntry(server,{mode='new',mobile=false,viewport=mobile?{width:390,height:844}:{width:1280,height:800},quality=mobile?'lite':'full',entry2=true,captchaMs=800,optionsMs=0,buildDelayMs=0,beforeNavigate,theme='day'}={}){
  let log;
- const callback=mode==='callback';
- const g=await openGame({port:server.port,quality,qa:false,publicEntry:callback?'entry2-callback':'entry2',start:false,viewport,mobile,blockServiceWorkers:true,deviceScaleFactor:1,
-  initialStorage:callback?{'phocang.identity.v1-code-verifier':'fixture-verifier','phocang.identity.v1':JSON.stringify(cloudSession())}:['returning','expired','switch'].includes(mode)?savedStorage(server.origin):null,
+ const callback=mode==='callback', recovery=mode.startsWith('crash-');
+ const g=await openGame({port:server.port,quality,qa:false,publicEntry:callback||recovery?'entry2-callback':'entry2',start:false,viewport,mobile,blockServiceWorkers:true,deviceScaleFactor:1,
+  initialStorage:callback?{'phocang.identity.v1-code-verifier':'fixture-verifier','phocang.identity.v1':JSON.stringify(cloudSession())}:['returning','expired','switch','crash-entered'].includes(mode)?savedStorage(server.origin):null,
   extra:'&server='+encodeURIComponent(server.origin)+'&assetsrc=pages&entry2='+(entry2?'1':'0')+(callback?'&code=fixture-code':''),chromeArgs:['--autoplay-policy=user-gesture-required'],
-  beforeNavigate:async pg=>{log=await fixtures(pg,{mode,captchaMs,optionsMs,buildDelayMs});await pg.context().addInitScript(theme=>localStorage.setItem('hp3d.ui3.theme',theme),theme);if(mobile)await pg.context().addInitScript(()=>Object.defineProperty(navigator,'userAgent',{value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1'}));await beforeNavigate?.(pg);}
+  beforeNavigate:async pg=>{log=await fixtures(pg,{mode,captchaMs,optionsMs,buildDelayMs});await pg.context().addInitScript(theme=>localStorage.setItem('hp3d.ui3.theme',theme),theme);if(mobile)await pg.context().addInitScript(()=>Object.defineProperty(navigator,'userAgent',{value:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1'}));if(recovery)await pg.addInitScript(entered=>{sessionStorage.setItem('hp3d.booting.v1',JSON.stringify({at:Date.now(),identity:entered,entry2:true,entered}));sessionStorage.setItem('hp3d.entryDraft.v1',JSON.stringify({name:'An Phượng',gender:'female'}));},mode==='crash-entered');await beforeNavigate?.(pg);}
  });
  return {...g,log};
 }
@@ -204,4 +204,38 @@ export async function runMore(){
  }finally{await server.close();}
  console.log('ENTRY1_BROWSER_MORE '+JSON.stringify(results.map(r=>({label:r.label,error:r.error,tier:r.tier,gpu:r.gpu}))));
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await (process.argv.includes('--extended')?runMore():run());
+export async function runEdges(){
+ const server=await startServer(),results=[];
+ try{
+  for(const mode of (process.argv.includes('--two-tabs')?[]:['callback','crash-form','crash-entered'])){let g;try{
+   g=await launchEntry(server,{mode,quality:'lite',beforeNavigate:mode==='callback'?pg=>pg.addInitScript(()=>sessionStorage.setItem('hp3d.booting.v1',JSON.stringify({at:Date.now(),entry2:true,entered:true,identity:true}))):undefined});
+   await g.pg.locator('#entryV2').waitFor({timeout:15000});
+   if(mode==='callback'){
+    await g.pg.waitForFunction(()=>document.querySelector('#entryV2Play')?.textContent==='Vào phố',null,{timeout:15000});assert.equal(await g.pg.evaluate(()=>!!window.__hp),false);assert.equal(await g.pg.locator('#bootRecoveryNotice').count(),0);await g.pg.locator('#entryV2Play').click();
+   }else if(mode==='crash-form'){
+    assert.equal(await g.pg.locator('#entryV2Name').inputValue(),'An Phượng');assert.equal(await g.pg.locator('#entryV2Year').inputValue(),'');await g.pg.locator('#entryV2Year').fill('2000');await g.pg.locator('#entryV2Play').click();
+   }
+   const move=await playAndMove(g),data=await sample(g);assert.equal(data.stats.events.filter(e=>e.event==='hp3d:world-started').length,1);assert.equal(g.log.requests.some(r=>r.path==='/v1/auth/guest'),false);
+   const builds=await g.pg.evaluate(()=>performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname==='/js/bootguard.js').length);assert.equal(builds,1);
+   results.push({mode,...data,move,builds,requests:g.log.requests});
+  }catch(e){results.push({mode,error:String(e.stack||e),errors:g?.errors,sample:g?await sample(g).catch(()=>null):null});process.exitCode=1;}finally{await g?.close();}}
+  let g,p2,secondLog;try{
+   g=await launchEntry(server,{quality:'lite',beforeNavigate:pg=>pg.context().addInitScript(()=>{
+    window.__entry1Locks=[];const request=navigator.locks.request.bind(navigator.locks);
+    navigator.locks.request=function(name,options,callback){
+     const fn=typeof options==='function'?options:callback;
+     const wrap=async lock=>{window.__entry1Locks.push({name,event:'acquired',at:performance.now(),accountPresent:!!localStorage.getItem('hp3d.mp.v1')});try{return await fn(lock);}finally{window.__entry1Locks.push({name,event:'released',at:performance.now(),accountPresent:!!localStorage.getItem('hp3d.mp.v1')});}};
+     return typeof options==='function'?request(name,wrap):request(name,options,wrap);
+    };
+   })});p2=await g.ctx.newPage();secondLog=await fixtures(p2);
+   await p2.goto(server.origin+'/index.html?entry2=1&quality=lite&server='+encodeURIComponent(server.origin));await p2.locator('#brandPlay').click();
+   for(const pg of [g.pg,p2]){await pg.locator('#entryV2Name').fill('An Cảng');await pg.locator('#entryV2Year').fill('2000');}
+   await Promise.all([g.pg.locator('#entryV2Play').click(),p2.locator('#entryV2Play').click()]);
+   for(const pg of [g.pg,p2])await pg.waitForFunction(()=>['waiting-build'].includes(window.__hpEntry?.phase)||['entering','playing','returning'].includes(window.__hpEntry?.state),null,{timeout:30000});
+   const requests=[...g.log.requests,...secondLog.requests],signup=requests.filter(r=>r.path==='/auth/v1/signup').length,declared=requests.filter(r=>r.path.endsWith('/supabase/session')&&r.declaration?.acceptTerms).length;
+   assert.equal(signup,1);assert.equal(declared,1);results.push({mode:'two-tabs',signup,declared,first:await sample(g),second:await sample({pg:p2})});
+  }catch(e){results.push({mode:'two-tabs',error:String(e.stack||e),errors:g?.errors,requests:[...(g?.log.requests||[]),...(secondLog?.requests||[])],first:g?await sample(g).catch(()=>null):null,second:p2?await sample({pg:p2}).catch(()=>null):null,locks:g?await g.pg.evaluate(()=>__entry1Locks).catch(()=>null):null,locks2:p2?await p2.evaluate(()=>__entry1Locks).catch(()=>null):null});process.exitCode=1;}finally{await p2?.close();await g?.close();}
+ }finally{await server.close();fs.writeFileSync(path.join(E,'browser_edges.json'),JSON.stringify(results,null,2));}
+ console.log('ENTRY1_BROWSER_EDGES '+JSON.stringify(results.map(r=>({mode:r.mode,error:r.error,tier:r.tier,gpu:r.gpu,signup:r.signup,declared:r.declared}))));
+}
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await (process.argv.includes('--edges')?runEdges():process.argv.includes('--extended')?runMore():run());

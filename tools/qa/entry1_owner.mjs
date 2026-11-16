@@ -8,6 +8,40 @@ export async function caption(pg,text){await pg.evaluate(text=>{
  let bar=document.getElementById('entry1Caption');if(!bar){bar=document.createElement('div');bar.id='entry1Caption';bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--glass-solid,#fff8ee);color:var(--ink,#2a1b17);font:500 14px/20px var(--font-ui,system-ui);padding:8px 16px;pointer-events:none';document.body.append(bar);}bar.textContent=text;
 },text);}
 export async function shot(g,file,text){await caption(g.pg,text);await g.pg.screenshot({path:path.join(owner,file),type:'jpeg',quality:90});}
+export async function comparisons(){
+ fs.mkdirSync(owner,{recursive:true});const server=await startServer(),record=[];let g;
+ try{
+  for(const inApp of [false,true]){
+   try{
+    g=await launchEntry(server,{quality:'lite',beforeNavigate:inApp?pg=>pg.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{value:navigator.userAgent+' Zalo'})):undefined});
+    await g.pg.locator('#entryV2 .entry-google').click();await g.pg.waitForFunction(()=>window.__hpEntry?.state==='google-redirect');
+    await shot(g,inApp?'K_in_app.jpg':'K_consent.jpg',inApp?'Trình duyệt trong ứng dụng · Mở bằng trình duyệt ngoài':'Google · Xem và đồng ý trước khi chuyển trang');
+    record.push({inApp,...await sample(g),errors:g.errors});
+   }finally{await g?.close();g=null;}
+  }
+  // Recapture the phone form after options and the captcha mount have settled.
+  try{
+   g=await launchEntry(server,{mobile:true});await g.pg.waitForFunction(()=>window.__hpEntry?.state==='building+form'&&!window.__hpEntry.phase);
+   await g.pg.locator('#entryV2Name').fill('Minh Cảng');await g.pg.locator('#entryV2Year').fill('2000');
+   await shot(g,'C_dien_thoai.jpg','C · Điện thoại dọc · Xác minh ở trên nút Chơi');record.push({phone:true,...await sample(g),errors:g.errors});
+   const page=await g.ctx.newPage();await page.goto(server.origin+'/index.html');
+   const records=JSON.parse(fs.readFileSync(path.join(E,'entry_clicks.json'),'utf8')).records;
+   const compose=async(file,title,images,labels)=>{
+    await page.setViewportSize({width:1440,height:720});
+    await page.setContent('<!doctype html><html lang="vi"><head><meta charset="utf-8"><style>body{margin:0;background:#fff6e6;color:#29201b;font:500 16px/1.5 system-ui}h1{font-size:24px;margin:18px 24px}main{display:flex;gap:16px;padding:0 24px}figure{width:688px;margin:0}img{display:block;width:100%;height:560px;object-fit:contain;background:#f4e6d3}figcaption{padding:8px;font-size:17px}</style></head><body><h1></h1><main></main></body></html>');
+    await page.evaluate(({title,images,labels})=>{document.querySelector('h1').textContent=title;for(let i=0;i<images.length;i++){const figure=document.createElement('figure'),img=document.createElement('img'),text=document.createElement('figcaption');img.src=images[i];text.textContent=labels[i];figure.append(img,text);document.querySelector('main').append(figure);}},{title,images:images.map(name=>'data:image/jpeg;base64,'+fs.readFileSync(path.join(owner,name)).toString('base64')),labels});
+    await page.locator('img').evaluateAll(images=>Promise.all(images.map(img=>img.decode())));await page.screenshot({path:path.join(owner,file),type:'jpeg',quality:90});
+   };
+   await compose('K_google.jpg','K · Đăng nhập Google có lời giải thích trước khi chuyển trang',['K_consent.jpg','K_in_app.jpg'],['Trình duyệt thường: nút tiếp tục sau lời giải thích','Trong ứng dụng: hướng dẫn mở trình duyệt ngoài']);
+   const pc=records.filter(r=>r.device==='PC');
+   await compose('L_cu_moi.jpg','L · Cùng cách nhập: An Cảng, năm sinh 2000, nghỉ gõ 1,8 giây',['L_legacy.jpg','L_new.jpg'],pc.map(r=>(r.flow==='legacy'?'Cũ':'Mới')+': '+r.clicks+' lần bấm · '+(r.totalMs/1000).toFixed(2)+' giây tới điều khiển'));
+   await page.close();
+   const saved=device=>{const old=records.find(r=>r.device===device&&r.flow==='legacy'),now=records.find(r=>r.device===device&&r.flow==='ENTRY_V2');return `${device==='PC'?'Máy tính':'Điện thoại'}: ${old.clicks} → ${now.clicks} lần bấm; nhanh hơn ${((old.totalMs-now.totalMs)/1000).toFixed(2)} giây trong lượt đo.`;};
+   fs.writeFileSync(path.join(owner,'tom_tat.txt'),['Vào phố một chạm — bản xem thử entry2=1, chưa bật mặc định.',saved('PC'),saved('phone'),'A/B: máy tính ngày/đêm; C/C2: điện thoại và vùng bàn phím.','D: chào lại; E: máy chủ nghỉ; F: lỗi tên và gợi ý.','G–J: tuổi, xác minh, đóng đăng ký, đổi khách; K: Google; L: cũ/mới.','Chuỗi JPEG 15 fps: bấm Chơi sớm, khung tự biến mất, giữ W hai giây.','iPhone thật: ba lượt tải lạnh vừa gõ; không mất tab; có tiếng sau Chơi.','Còn vướng bộ kiểm chữ Google: đọc ENTRY1_REPORT.md trước khi duyệt.'].join('\n')+'\n');
+  }finally{await g?.close();g=null;}
+ }finally{await server.close();fs.writeFileSync(path.join(owner,'comparisons.json'),JSON.stringify(record,null,2));}
+ console.log('ENTRY1_OWNER_COMPARISONS '+JSON.stringify({files:['K_google.jpg','L_cu_moi.jpg','C_dien_thoai.jpg']}));
+}
 async function sequence(server){
  let g,cdp;const raw=[];
  try{
@@ -82,4 +116,4 @@ export async function runOwner(){
  ].join('\n')+'\n');
  console.log('ENTRY1_OWNER '+JSON.stringify({shots:record.filter(r=>r.file&&!r.error).length,frames:record.find(r=>r.sequence)?.frames||0}));
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await runOwner();
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await (process.argv.includes('--comparisons')?comparisons():runOwner());

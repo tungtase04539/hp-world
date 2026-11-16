@@ -37,6 +37,13 @@ test('R14 resume terms_required and stored-account age_blocked never create a ne
  assert.equal((await resumeIdentity(ctx({ok:false,status:401,error:'unauthorized'},undefined,{ok:false,error:'terms_required'}))).status,'terms_required');
  const r=await resumeIdentity(ctx({ok:false,status:401,error:'unauthorized'},undefined,{ok:false,error:'age_blocked'}));assert.equal(r.status,'error');assert.equal(r.error,'age_blocked');
 });
+test('R1/F4 identity rejected during recovery rechecks the SDK before choosing lost or offline',async()=>{
+ for(const next of [{data:{session:null}},{data:{session:{user:{id:'different'}}}},{error:{code:'network'}},{data:{session:identity}}]){
+  const c=ctx({ok:false,status:401,error:'unauthorized'},undefined,{ok:false,error:'supabase_auth_required'});let reads=0;
+  c.client.auth.getSession=async()=>reads++===0?{data:{session:identity}}:next;
+  const r=await resumeIdentity(c);assert.equal(reads,2);assert.equal(r.status,!next.error&&next.data?.session?.user?.id!==account.id?'lost':'offline');assert.equal(c.calls.anonymous,0);
+ }
+});
 test('R1 real createSession: refresh 401 → same-id session 200 stores new token and retains account',async()=>{
  globals();const origin='http://127.0.0.1:9804',requests=[];
  localStorage.setItem('hp3d.mp.v1',JSON.stringify({[origin]:{refreshToken:'expired-fixture',account}}));
