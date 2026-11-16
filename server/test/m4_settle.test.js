@@ -98,3 +98,19 @@ test('4v4 has no money-out or talent hooks and worker boundary has no database/s
   for(const f of files){const s=readFileSync(f,'utf8');assert.doesNotMatch(s,/\.debitTx\(|talentHooks|lifeParameters|lifeAction|from ['"][^'"]*talent/);}
   for(const path of ['worker.js','runtime.js'])assert.doesNotMatch(readFileSync(new URL('../src/game/match4v4/'+path,import.meta.url),'utf8'),/from ['"][^'"]*(?:\/db\/|\/net\/|\/main\.js)|\.query\(|\.send\(/);
 });
+
+test('AOR reward decisions: uncapped left_early/AFK/playtime pay zero; exactly two real per team is the boundary',async()=>{
+  const f=await fixture();try{
+    const absent=f.match();
+    absent.players[0].outcome='left_early';absent.players[1].outcome='afk';absent.players[2].outcome='playtime';
+    await f.store.settle(absent);
+    assert.deepEqual((await f.app.db.query('SELECT reward FROM match4v4_players WHERE match_id=$1 ORDER BY seat',[absent.id])).rows.map(p=>p.reward),[0,0,0,2000,1000,1000,1000,1000]);
+    const boundary=f.match();for(const seat of [2,3,6,7])Object.assign(boundary.players[seat],{accountId:null,npc:true});
+    await f.store.settle(boundary);
+    assert.deepEqual((await f.app.db.query('SELECT reward FROM match4v4_players WHERE match_id=$1 ORDER BY seat',[boundary.id])).rows.map(p=>p.reward),[2000,2000,0,0,1000,1000,0,0]);
+    const short=f.match();for(const seat of [1,2,3,6,7])Object.assign(short.players[seat],{accountId:null,npc:true});
+    await f.store.settle(short);
+    assert.ok((await f.app.db.query('SELECT reward FROM match4v4_players WHERE match_id=$1',[short.id])).rows.every(p=>p.reward===0));
+    assert.equal(Number((await f.app.db.one("SELECT count(*) n FROM wallet_ledger WHERE source='match4v4' AND amount<0")).n),0);
+  }finally{await f.app.stop();}
+});

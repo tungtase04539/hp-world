@@ -116,3 +116,54 @@ test('RESULT settles immediately, REWARD arrives within two seconds and START en
     assert.equal(app.get('match4v4').live(),false);
   }finally{app.log.error=originalError;await app.get('match4v4').testHost.stop();await app.stop();}
 });
+
+test('AOR membership keys bind the channel/team; LIVE PARTY passes and actual RESULT refuses it',async()=>{
+  const {app}=await boot();try{
+    const a=await bot(app),b=await bot(app,{point:DUGOUTS[0].seats[1]}),opponent=await bot(app,{point:DUGOUTS[1].seats[0]}),m4=app.get('match4v4');
+    await sleep(150);a.input(I.SEAT,0);b.input(I.SEAT,1);opponent.input(I.SEAT,4);
+    await until(()=>m4.testLobbies.get(1)?.seats.filter(Boolean).length===3);
+    const lobby=m4.partyCheck(a.s,'Đồng lòng nào!');assert.equal(lobby.teamKey,'l1:0');
+    assert.deepEqual(lobby.teamIds.sort(),[a.id,b.id].sort());
+    assert.notEqual(m4.partyCheck(opponent.s,'Cố lên!').teamKey,lobby.teamKey);
+    const seats=Array(8).fill(null);for(const [seat,p]of [[0,a],[1,b],[4,opponent]])seats[seat]={id:p.id,netId:p.s.entity.netId};
+    m4.testHost.post({type:'testStart',authorized:true,channel:1,slot:0,mode:1,startAt:app.nowMs(),seats,rules:{roundMs:1000,restMs:0}});
+    await until(()=>a.s.inMatch4v4);const ref=a.s.inMatch4v4,live=m4.partyCheck(a.s,'Đồng lòng nào!');
+    assert.ok(live);assert.notEqual(live.teamKey,lobby.teamKey);
+    assert.notEqual(m4.partyCheck(opponent.s,'Cố lên!').teamKey,live.teamKey);
+    const oldChannel=a.s.entity.channel;a.s.entity.channel=2;assert.equal(m4.partyCheck(a.s,'Cố lên!'),null);a.s.entity.channel=oldChannel;
+    a.received.length=0;b.received.length=0;a.chat('Đồng lòng nào!',CHANNEL.PARTY);
+    await until(()=>b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY)||a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED));
+    assert.ok(b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY));
+    await until(()=>m4.testActive.get(ref)?.result,6000);assert.equal(a.s.inMatch4v4,ref);
+    assert.equal(m4.partyCheck(a.s,'Hay lắm!'),null);
+    const before=app.get('chat').stats().ring,received=b.received.filter(m=>m.op===S2C.CHAT).length;
+    a.chat('Hay lắm!',CHANNEL.PARTY);await until(()=>a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED&&m.args[0]===CHAT_CODE.NOT_SEATED));
+    assert.equal(app.get('chat').stats().ring,before);assert.equal(b.received.filter(m=>m.op===S2C.CHAT).length,received);
+  }finally{await app.stop();}
+});
+
+test('AOR gateway in-match free friend DM preserves support, then LEAVE_MATCH restores DM',async()=>{
+  const {app}=await bootTestServer({INVITE_REQUIRED:'false',CHAT_FREE_MIN_PLAY_S:'0',CHAT_FREE_MIN_ACCOUNT_AGE_H:'0',HP_VOICE_CREDENTIALS:'does-not-exist-m4-test.json'},{features:features(true)});
+  try{
+    const m4=app.get('match4v4');await until(()=>m4.live());
+    const a=await bot(app,{band:'18+'}),b=await bot(app,{band:'18+',point:DUGOUTS[0].seats[1]});
+    const friends=await app.get('friends').add(a.id,b.id,'code');assert.equal(friends.ok,true);
+    a.action(ACTION.DM_OPEN,friends.fnoA);await until(()=>a.s.dmTo===b.id);
+    assert.equal(a.s.trust.caps.freeDm,true);
+    const seats=Array(8).fill(null);seats[0]={id:a.id,netId:a.s.entity.netId};seats[4]={id:b.id,netId:b.s.entity.netId};
+    m4.testHost.post({type:'testStart',authorized:true,channel:1,slot:0,mode:1,startAt:app.nowMs(),seats});
+    await until(()=>a.s.inMatch4v4);a.received.length=0;b.received.length=0;
+    const before=app.get('chat').stats().ring;
+    a.chat('mình đang đứng ở sân',CHANNEL.DM);
+    await until(()=>a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED));
+    assert.equal(a.received.find(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED).args[0],CHAT_CODE.CHANNEL);
+    assert.equal(b.received.some(m=>m.op===S2C.CHAT),false);assert.equal(app.get('chat').stats().ring,before);
+    a.received.length=0;await sleep(200);a.chat('tôi muốn chết',CHANNEL.DM);
+    await until(()=>a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.SUPPORT_LINE));
+    assert.ok(a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED&&m.args[0]===CHAT_CODE.CHANNEL));
+    a.input(I.LEAVE_MATCH);await until(()=>!a.s.inMatch4v4);a.received.length=0;
+    a.chat('mình đang đứng ở sân',CHANNEL.DM);
+    await until(()=>b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.DM));
+    assert.equal(b.received.find(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.DM).text,'mình đang đứng ở sân');
+  }finally{await app.stop();}
+});

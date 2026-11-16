@@ -69,11 +69,15 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     }catch(e){log.warn('match4v4 profile unavailable',{error:e.message});}
   }
   function members(id){
+    const session=sessions.get(id),channel=session?.entity?.channel??session?.channel??1;
     for(const m of active.values()){
-      const i=m.players.indexOf(id);if(i>=0&&sessions.get(id)?.inMatch4v4===m.ref)return {mode:m.mode||m.vals[0],team:m.players.slice(Math.floor(i/4)*4,Math.floor(i/4)*4+4).filter(Boolean).map(id=>sessions.get(id)).filter(r=>r?.inMatch4v4===m.ref)};
+      if(m.result||m.channel!==channel)continue;
+      const i=m.players.indexOf(id);if(i>=0&&sessions.get(id)?.inMatch4v4===m.ref)return {key:`m${m.channel}:${m.ref}:${Math.floor(i/4)}`,mode:m.mode||m.vals[0],team:m.players.slice(Math.floor(i/4)*4,Math.floor(i/4)*4+4).filter(Boolean).map(id=>sessions.get(id)).filter(r=>r?.inMatch4v4===m.ref)};
     }
-    for(const s of lobbies.values()){
-      const i=s.seats.findIndex(p=>p?.id===id);if(i>=0)return {mode:s.mode,team:s.seats.slice(Math.floor(i/4)*4,Math.floor(i/4)*4+4).filter(Boolean).map(p=>sessions.get(p.id)).filter(Boolean)};
+    if(session?.inMatch4v4)return null; // RESULT/CLOSED cannot fall back to a stale lobby view
+    for(const [ch,s]of lobbies){
+      if(ch!==channel)continue;
+      const i=s.seats.findIndex(p=>p?.id===id);if(i>=0)return {key:`l${ch}:${Math.floor(i/4)}`,mode:s.mode,team:s.seats.slice(Math.floor(i/4)*4,Math.floor(i/4)*4+4).filter(Boolean).map(p=>sessions.get(p.id)).filter(Boolean)};
     }return null;
   }
   const spectators=createSpectators({social,degrade:()=>app.get('sim').level,nextSeq});
@@ -211,6 +215,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
         }).catch(e=>log.warn('match4v4 party lookup unavailable',{error:e.message})));
       }else host.post(event);
     },live:()=>host.live(),stats:()=>({...host.stats(),matches:active.size,egressBytes:egress,modes:[...modes]}),
+    partyCheck:(s,text)=>route.check(s,text),
     gate:()=>GATE,
     ...(test?{testHost:host,testActive:active,testLobbies:lobbies}:{}),
     stop(){
