@@ -1,10 +1,10 @@
 // Original, deterministic artwork. Owner photographs are reference evidence only.
 import { HI } from './kit.js';
 export const CAMPUS_COLOURS = Object.freeze({
-  ochre: '#f5d497', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
+  ochre: '#f3d9a4', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
   curb: '#dfb044', tread: '#722e29', drum: '#af2833', wood: '#38251d',
   board: '#24543b', soil: '#55633b', iron: '#283b35', white: '#ffffff',
-  fascia: '#b66a4d', soffit: '#e4d7b7',
+  fascia: '#b66a4d', soffit: '#847d6a',
   // Median of the three unoccluded N124 upper-wall patches, not its dark
   // window recesses. Keep yellow in the shaded arcade instead of grey cream.
   shadedOchre: '#d1b989',

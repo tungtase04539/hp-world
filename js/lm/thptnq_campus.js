@@ -6,7 +6,7 @@ import {campusColourUV,campusPavingMaterial,campusPanelUV,CAMPUS_UV} from './thp
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
-const C={wall:0xe8c97c,trim:0xf3edda,roof:0xd29f91,green:0x275a49,iron:0x303b32,red:0x924c42,paving:0xb2b0a5};
+const C={wall:0xf0d796,trim:0xf3edda,roof:0xd29f91,green:0x275a49,iron:0x303b32,red:0x924c42,paving:0xb2b0a5};
 export function campusPlan(){return {...NQ_PLAN,yard:{poly:E.Y1.poly,court:{width:14.68,length:27.06,lineWidth:.05}},clock:{...E.C1,eave:E.D6.eave},pole:E.F1};}
 export function campusFeature(B,id,kind,draw,measurements={}){
   const before=new Map([...B.bufs].map(([key,b])=>[key,b.i.length]));
@@ -359,10 +359,11 @@ export function buildCampus(k,{atlas,louvres}){
       const top=base-.12,bottom=top-q.consoleHeight;
       for(const offset of [-q.consoleOffset,q.consoleOffset]){
         const x=half+offset,w=q.consoleWidth;colour('iron');
-        if(!HI){panel(x-w/2,bottom,x+w/2,top,.07);colour('soffit');for(const sign of [-1,1])B.quad([x-sign*w*.4,bottom+.2,.071],[x-sign*w*.4+.06,bottom+.2,.071],[x+sign*w*.4+.06,top-.2,.071],[x+sign*w*.4,top-.2,.071]);colour('iron');continue;}
+        if(!HI){panel(x-w/2,bottom,x+w/2,top,.07);colour('iron');for(const sign of [-1,1])B.quad([x-sign*w*.4,bottom+.2,.071],[x-sign*w*.4+.035,bottom+.2,.071],[x+sign*w*.4+.035,top-.2,.071],[x+sign*w*.4,top-.2,.071]);colour('iron');continue;}
         for(const side of [-1,1])B.box(x+side*(w/2-.05),(top+bottom)/2,.08,.1,q.consoleHeight,.1,{skip:['bottom','top','nz']});
         for(const y of [bottom+.15,top-.15])B.box(x,y,q.consoleDepth/2,w,.1,q.consoleDepth,{skip:['bottom','top','nz']});
-        for(const sign of [-1,1]){const dx=w*.8,dy=q.consoleHeight*.72;B.push().translate(x,(top+bottom)/2,.13).rotateZ(sign*Math.atan2(dy,dx));B.box(0,0,0,Math.hypot(dx,dy),.08,.08,{skip:['bottom','top','nz']});B.pop();}
+        for(const sign of [-1,1]){const dx=w*.8,dy=q.consoleHeight*.72;B.push().translate(x,(top+bottom)/2,.13).rotateZ(sign*Math.atan2(dy,dx));B.box(0,0,0,Math.hypot(dx,dy),.05,.05,{skip:['bottom','top','nz']});B.pop();}
+        colour('iron');for(const y of [bottom,top-.1])panel(x-w/2-.05,y,x+w/2+.05,y+.1,HI?.14:.072);
       }
     },{width:q.consoleWidth,height:q.consoleHeight,depth:q.consoleDepth});
     B.pop();
