@@ -110,10 +110,14 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
         border:wrong.includes(index)?'3px solid #ffb5a7':selected===index?'3px solid #f4cf7a':'1px solid #91aaa7',
         background:wrong.includes(index)?'#57382f':selected===index?'#48503a':'#24433f'});
       const slot = textElement('small',wrap,uiFormat(contentText(table,'labels.slot',language()),{n:index + 1})); slot.id = prefix + '-slot-' + index;
-      Object.assign(slot.style,{marginLeft:'auto',flexShrink:'0',fontSize:'11px',opacity:'.85'});
+      // "Vị trí n" sits on its own row above the text so the text column keeps the full card width.
+      Object.assign(slot.style,{order:'-1',flex:'0 0 100%',fontSize:'12px',opacity:'1',color:'#e6dcc4'});
+      wrap.style.flexWrap = 'wrap';
+      if (wrap.children[0]) Object.assign(wrap.children[0].style,{flex:'1 1 0',minWidth:'0'});
       if (stage === 'passed') {
         const year = cards.find(card=>card.id===id).year;
-        textElement('strong',wrap,uiFormat(contentText(table,'labels.result',language()),{year}));
+        const result = textElement('strong',wrap,uiFormat(contentText(table,'labels.result',language()),{year}));
+        Object.assign(result.style,{whiteSpace:'nowrap',flexShrink:'0'});
       }
       listen(input,'click',()=>{
         if (stage !== 'play') return;
