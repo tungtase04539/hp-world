@@ -111,7 +111,7 @@ function loopSrc(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.lo
 export function initAudio() {
   if (started) { ctx?.resume?.().catch(() => {}); fileAudio?.unlock(); return; }
   started = true;
-  try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; started = false; return; }
+  try { ctx = window.__hpAudioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; started = false; return; }
   master = ctx.createGain();
   master.gain.value = muted ? 0 : .55 * fallbackSettings.master;
   master.connect(ctx.destination);

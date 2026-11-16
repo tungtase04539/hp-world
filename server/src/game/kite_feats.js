@@ -2,7 +2,7 @@
 import {randomUUID,createHash} from 'node:crypto';
 import fs from 'node:fs';
 import {MODE} from '../../../js/shared/constants.js';
-import {GEAR} from '../../../js/shared/life2.js';
+import {KITES,ownsGear} from '../../../js/shared/life2.js';
 import {kiteSpotNear} from '../../../js/shared/kite_spots.js';
 import {kiteSkyOk} from '../../../js/shared/kite.js';
 import {collectibleProof} from '../../../js/shared/v2/collectibles/proof.js';
@@ -46,7 +46,7 @@ export function createKiteFeats({db,policy,catalog,position,environment,now=Date
   }
   async function owned(q,accountId,item){
     const model=kiteModelForItem(catalog,item);
-    if(!GEAR.kites.some(k=>k.id===item)||!model||Number((await q.one('SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id=$2',[accountId,item]))?.quantity??0)<=0)fail('gear_required',409);
+    if(!KITES.some(k=>k.id===item)||!model||!ownsGear(item,(await q.one('SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id=$2',[accountId,item]))?.quantity??0))fail('gear_required',409);
     return model;
   }
   async function closeFailure(q,row,error,status=409,fingerprint=null,at=clock()){

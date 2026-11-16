@@ -8,7 +8,7 @@ import { qaAllowed } from './qagate.js';
 const OPUS_PROBE = 'T2dnUwACAAAAAAAAAABQTzdBAAAAANO4i6YBE09wdXNIZWFkAQEAAIC7AAAAAABPZ2dTAAAAAAAAAAAAAFBPN0EBAAAACUU90gEmT3B1c1RhZ3MWAAAASGFpIFBob25nIEE3IFdlYkNvZGVjcwAAAABPZ2dTAATAAwAAAAAAAFBPN0ECAAAAzMCq7gED+P/+';
 // Five milliseconds of self-authored PCM silence keeps Safari's per-element
 // gesture authorization without requesting an asset before the Opus probe.
-const MEDIA_WARMUP = 'data:audio/wav;base64,UklGRgQCAABXQVZFZm10IBAAAAABAAEAgLsAAAB3AQACABAAZGF0YeABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=';
+import { MEDIA_WARMUP } from './audio_prime.js';
 let opusProbe;
 export function supportsOpus(decoder) {
   return opusProbe ||= (async () => {
@@ -205,7 +205,7 @@ export class FileAudio {
     if (!productionEnabled('music') || this.opusSupported === false || typeof globalThis.Audio !== 'function' || this.destroyed) return;
     this.mediaPool ||= [];
     while (this.mediaPool.length < 2) {
-      const el=new Audio(), node=this.ctx.createMediaElementSource(el), gain=this.ctx.createGain();
+      const el=window.__hpPrimedMedia?.shift() || new Audio(), node=this.ctx.createMediaElementSource(el), gain=this.ctx.createGain();
       gain.gain.value=0; node.connect(gain); gain.connect(this.buses.music);
       const slot={el,node,gain,active:false}; this.mediaPool.push(slot);
       el.src=MEDIA_WARMUP; void el.play().then(()=>{if(!slot.active){el.pause();el.removeAttribute('src');el.load();}}).catch(()=>{});

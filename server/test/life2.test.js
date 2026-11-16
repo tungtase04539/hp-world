@@ -10,11 +10,11 @@ test('riverbank position, minigame timing, fish inventory, ledger cap and replay
  await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[id,'fixture:'+id]);
  let pos={x:-1056,z:210,age:0,mode:0},clock=Date.now();const svc=createLife2({db,position:()=>pos,now:()=>clock});
  const cmd=(action,item,requestId=crypto.randomUUID())=>({action,item,requestId});
- const rod=cmd('buy','life2_rod');assert.deepEqual(await svc.command(id,rod),await svc.command(id,rod));
+ const rod=cmd('buy','life2_rod_son');assert.deepEqual(await svc.command(id,rod),await svc.command(id,rod));
  await assert.rejects(svc.command(id,{...rod,item:'life2_bait'}),/idempotency_conflict/);
  await svc.command(id,cmd('buy','life2_bait'));
  pos={...FISHING_SPOTS[0],age:0,mode:0};
- assert.deepEqual(await svc.command(id,rod),{action:'buy',item:'life2_rod'}); // replay works away from market
+ assert.deepEqual(await svc.command(id,rod),{action:'buy',item:'life2_rod_son'}); // replay works away from market
  const cast=await svc.command(id,cmd('cast',FISHING_SPOTS[0].id));
  assert.ok(Date.parse(cast.biteAt)>=clock+3000&&Date.parse(cast.biteAt)<=clock+15000);
  assert.equal(Date.parse(cast.expiresAt)-Date.parse(cast.biteAt),2800);

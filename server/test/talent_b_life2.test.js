@@ -33,7 +33,7 @@ test('TAL B proposed cast hook: real LIFE2 extended window, once-only reel and d
  }});
  const life=createLife2({db:bridgeDb,position:()=>pos,now:()=>clock});
  const command=(action,item)=>({action,item,requestId:crypto.randomUUID()});
- await life.command(id,command('buy','life2_rod'));await life.command(id,command('buy','life2_bait'));
+ await life.command(id,command('buy','life2_rod_son'));await life.command(id,command('buy','life2_bait'));
  pos={...FISHING_SPOTS[0],age:0,mode:0};
  const cast=await life.command(id,command('cast',pos.id));
  const persisted=await db.one('SELECT bite_at,expires_at FROM life2_casts WHERE account_id=$1',[id]);

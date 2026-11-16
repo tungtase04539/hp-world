@@ -15,7 +15,7 @@ globalThis.document={createElement:()=>({}),head:{append:s=>s.onload()}};
 function saved(rt='old-refresh'){mem.set(key,JSON.stringify({[origin]:{refreshToken:rt,account}}));}
 const response=(status,body)=>({ok:status===200,status,json:async()=>body,headers:{get:()=>null}});
 
-test('D9 review: legacy entry resumes before anonymous sign-in; failed resume cannot create or exchange',async()=>{
+test('D9 review R1: network failed resume must not inspect/create another identity',async()=>{
   const {enterIdentity}=await import('../js/entry.js');
   for (const ok of [true,false]) {
     let resumed=0;
@@ -24,6 +24,12 @@ test('D9 review: legacy entry resumes before anonymous sign-in; failed resume ca
     else await assert.rejects(enterIdentity(ctx),/network/);
     assert.equal(resumed,1);
   }
+});
+
+test('D9 review R1: expired game refresh recovers same identity without declaration',async()=>{
+  const {enterIdentity}=await import('../js/entry.js');let anonymous=0,body;
+  const ctx={session:{hasAccount:true,account,refresh:async()=>({ok:false,status:401,error:'unauthorized'}),exchangeIdentity:async(...args)=>{body=args;return {ok:true,account};}},client:{auth:{getSession:async()=>({data:{session:identity}}),signInAnonymously:()=>anonymous++}}};
+  assert.equal(await enterIdentity(ctx),true);assert.deepEqual(body,[identity.access_token]);assert.equal(anonymous,0);
 });
 
 test('D9 review: entry exchange -> new net session -> D14 refresh/join; expired access retries with current Supabase JWT',async()=>{

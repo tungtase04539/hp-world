@@ -37,8 +37,8 @@ async function prepare(g, variant) {
   await api.prepareMaleIdle(g, variant);
 }
 
-test('NPCIDLE3 one-line owner pick keeps C3; only reviewed M1–M2 are available', async () => {
-  assert.equal(api.MALE_IDLE_VARIANT, 'C3');
+test('NPCIDLE3 one-line owner pick selects M2; only reviewed M1–M2 are available', async () => {
+  assert.equal(api.MALE_IDLE_VARIANT, 'M2');
   assert.deepEqual(api.MALE_IDLE_VARIANTS, ['C1', 'C2', 'C3', ...variants]);
   for (const file of ['js/npc4.js', 'js/n1_character.js']) assert.match(read(file), /MALE_IDLE_VARIANT.*prepareMaleIdle/);
   await assert.rejects(() => api.prepareMaleIdle(awaitableFixture(), 'M6'), /male_idle_unavailable:M6/);
@@ -120,8 +120,14 @@ test('NPCIDLE3 rest-delta rotation and hip-height translation survive different 
 });
 
 test('NPCIDLE3 female runtime and legacy numeric source are byte-identical to dispatch', () => {
-  for (const file of ['js/npc4.js', 'js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
+  for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
     assert.equal(hash(read(file)), hash(base(file)), file);
+  // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
+  const npcBefore = base('js/npc4.js')
+    .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')
+    .replace("material.customProgramCacheKey = () => 'npc4_clothmask_v1';", "material.customProgramCacheKey = () => cacheKey + ':npc4_clothmask_v1';")
+    .replace('material.onBeforeCompile=shader=>{\n          compile.call(material,shader);', 'material.onBeforeCompile=function(shader,renderer){\n          compile.call(this,shader,renderer);');
+  assert.equal(read('js/npc4.js'), npcBefore, 'NPC4 retains dispatch bytes outside the authorized shader chain');
   assert.deepEqual(['P1', 'P2', 'P6', 'P7', 'P8'].filter(api.maleNpcBase), []);
 });
 
