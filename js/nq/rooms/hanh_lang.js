@@ -37,7 +37,7 @@ export function buildCell({tier=1,lang='vi'}={}) {
   const vaultMaterials = new Set();
   let base, fill, disposed = false;
   try {
-    base = buildCellGroup({...CELL,rects:CELL.rects.filter(r=>r.o.kind!=='zone' && !instanceKeys.has(r.prop))},{tier}); group.add(base.group);
+    base = buildCellGroup({...CELL,parts:{...CELL.parts,room11_door:partsAt('room11_door',tier)},rects:CELL.rects.filter(r=>r.o.kind!=='zone' && !instanceKeys.has(r.prop))},{tier}); group.add(base.group);
     for (const key of instanceKeys) {
       const batch = instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});
       batch.userData.nqPart=key;
@@ -63,10 +63,11 @@ export function buildCell({tier=1,lang='vi'}={}) {
     }
     if(tier>=2){fill=new THREE.HemisphereLight('#fff8e7','#f5e4be',.7);fill.userData.nqFill=true;group.add(fill);}
     const tiles = canvasTexture({width:128,height:128,tracker,draw:ctx=>{
-      ctx.fillStyle='#fff9e9';ctx.fillRect(0,0,128,128);ctx.fillStyle='#d8c7a7';ctx.fillRect(2,2,60,60);ctx.fillRect(66,66,60,60);
-      ctx.fillStyle='#a98c66';for(const [x,y] of [[59,59],[123,123]]) {ctx.beginPath();ctx.moveTo(x,y-4);ctx.lineTo(x+4,y);ctx.lineTo(x,y+4);ctx.lineTo(x-4,y);ctx.closePath();ctx.fill();}
+      // One plain cream tile per 0.6m repeat; the floor vertex colour supplies
+      // the cream, so the white map does not multiply it into a checkerboard.
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,128,128);ctx.fillStyle='#d3ccbd';ctx.fillRect(0,0,128,1.5);ctx.fillRect(0,0,1.5,128);
     }});
-    tiles.wrapS=tiles.wrapT=THREE.RepeatWrapping;tiles.repeat.set(CELL.W/1.2,CELL.D/1.2);
+    tiles.wrapS=tiles.wrapT=THREE.RepeatWrapping;tiles.repeat.set(CELL.W/.6,CELL.D/.6);
     base.group.traverse(o=>{if(o.isMesh && o.material.userData.nqMaterialClass==='floor'){o.material.map=tiles;o.material.needsUpdate=true;}});
     const yard = canvasTexture({width:tier<2?1024:2048,height:tier<2?256:512,tracker,draw:(ctx,canvas)=>{
       const w=canvas.width,h=canvas.height,sky=ctx.createLinearGradient(0,0,0,h);
