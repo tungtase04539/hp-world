@@ -1,4 +1,5 @@
 import {randomInt} from 'node:crypto';
+import {shuttleOffer,shuttleUnlock} from '../../../js/shared/shuttle_skins.js';
 import {FISH,GEAR,KITES,RODS,BAITS,ownsGear,gearKind,gearOffer,atGearShop,GEAR_STALLS_LIVE,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
 import {v2bus} from './v2/bus.js';
@@ -12,7 +13,7 @@ const change=async(q,id,what,delta)=>{
  const have=await item(q,id,what);if(have+delta<0||have+delta>1000)fail('no_item',409);
  await q.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,item_id) DO UPDATE SET quantity=EXCLUDED.quantity',[id,what,have+delta]);
 };
-export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0}),stallsLive=GEAR_STALLS_LIVE}) {
+export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0}),stallsLive=GEAR_STALLS_LIVE,shuttleProgress=async()=>({levels:[],totalStars:0})}) {
  async function state(id){const p=position(id);const nearbyIds=p?FISHING_SPOTS.filter(s=>near(p,s,220)).map(s=>s.id):[];const [items,stamps,cast,kites,casts]=await Promise.all([
   db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND (quantity>0 OR item_id=ANY($2::text[]))',[id,PURCHASED_BAITS]),
   db.query('SELECT stamp_id FROM life2_stamps WHERE account_id=$1',[id]),
@@ -35,9 +36,11 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
    let result={action:b.action,item:b.item};
    const atMarket=near(pos,MARKET,60);
    if(b.action==='buy'){
-    if(!atGearShop(pos,{stallsLive}))fail('market_required',409);
-    const offer=gearOffer(b.item);
+    const shuttle=gearKind(b.item)==='shuttle';
+    if(shuttle?!atMarket:!atGearShop(pos,{stallsLive}))fail('market_required',409);
+    const offer=shuttle?shuttleOffer(b.item):gearOffer(b.item);
     if(!offer)fail('bad_item');
+    if(shuttle&&!shuttleUnlock(b.item,await shuttleProgress(q,id)).ok)fail('stars_required',409);
     if(gearKind(b.item)!=='bait'&&await item(q,id,b.item))fail('already_owned',409);
     try { await ledger(q,id,`life2:${id}:${b.requestId}`,'life2_buy',-offer.price,'life2','expense'); }
     catch(e){if(e.message==='insufficient_funds')fail('insufficient_funds',409);throw e;}

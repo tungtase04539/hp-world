@@ -1,7 +1,9 @@
+import {SHUTTLES,DEFAULT_SHUTTLE,GIFT_SHUTTLE,shuttleUnlock} from './shuttle_skins.js';
+export {SHUTTLES,bindShuttleGear,shuttleOffer,shuttleUnlock} from './shuttle_skins.js';
 // Owner gate B1–B3, 16/11: flip only after the owner approves the new structures.
 export const GEAR_STALLS_LIVE = false;
-export const DEFAULT_IDS = Object.freeze(['life2_rod','life2_bait_cam','life2_kite_giay']);
-export const ownsGear = (id,qty) => DEFAULT_IDS.includes(id)||Number(qty)>0;
+export const DEFAULT_IDS = Object.freeze(['life2_rod','life2_bait_cam','life2_kite_giay',DEFAULT_SHUTTLE]);
+export const ownsGear = (id,qty,progress) => id===GIFT_SHUTTLE?shuttleUnlock(id,progress).ok:DEFAULT_IDS.includes(id)||Number(qty)>0;
 const freezeRows=rows=>Object.freeze(rows.map(row=>Object.freeze(row)));
 export const RODS = freezeRows([
  {id:'life2_rod',vi:'Cần tre mộc',en:'Plain bamboo rod',price:0,color:'#CFB36B',default:true},
@@ -20,7 +22,7 @@ export const BAITS = freezeRows([
 ].map(row=>({...row,bias:Object.freeze(row.bias),note:Object.freeze(row.note)})));
 export const DEFAULT_KITE = Object.freeze({id:'life2_kite_giay',vi:'Diều giấy',en:'Paper kite',color:'#F4E9CF',price:0,default:true});
 const KITE_IDS=Object.freeze(['life2_kite_giay','life2_kite_phuong','life2_kite_song','life2_kite_sao','life2_kite_dk04','life2_kite_dk05','life2_kite_dk06','life2_kite_dk07','life2_kite_dk08']);
-export const gearKind=id=>RODS.some(row=>row.id===id)?'rod':BAITS.some(row=>row.id===id)?'bait':KITE_IDS.includes(id)?'kite':null;
+export const gearKind=id=>RODS.some(row=>row.id===id)?'rod':BAITS.some(row=>row.id===id)?'bait':KITE_IDS.includes(id)?'kite':SHUTTLES.some(row=>row.id===id)?'shuttle':null;
 // Preview is deliberately unavailable on public hosts/builds, even with the URL flag.
 export function gearStallsPreview(search='',{hostname='',publicBuild=false}={}){
  return !publicBuild&&new URLSearchParams(search).get('gearstall')==='1'&&
