@@ -19,11 +19,11 @@ const {MODE}=await import('../../js/shared/constants.js');
 const {withRoleplay}=await import('../../js/shared/roleplay.js');
 
 test('NQOD4 DOT1 roleplay, protocol and codec remain BASE literals',()=>{
-  // Byte pins captured from the task's pinned base; no external Git input at test time.
+  // LT4V4A D2/R8 authorizes additive match opcodes/codecs; roleplay stays pinned.
   const literals={
   "js/shared/roleplay.js": "ecc2493eb9106b6a17987ffad89d64c6bbca669ac4403abd83826d56a643554f",
-  "js/shared/protocol.js": "a987a37902f92f245d9190dee2d54165457ea6d1acc9712100b576e064dd1b63",
-  "js/shared/codec.js": "e4f884180170b07bb3f9f38b5bd347b6d698f3d25eb5f2826a5d48cde28ae68b"
+  "js/shared/protocol.js": "dc06c585988380f8724ee801702d57689fb2c60f169f370a5f17680e98089151",
+  "js/shared/codec.js": "b5ae8660f9484946f2a55249e9828c8eed3f3adfab057ad1c575123f63e56541"
 };
   for(const [p,sha] of Object.entries(literals))assert.equal(createHash('sha256').update(read(p)).digest('hex'),sha,p);
 });
