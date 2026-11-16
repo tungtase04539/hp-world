@@ -161,19 +161,22 @@ function assertLocalOnly(f, {defaultLoader = false} = {}) {
   assert.equal(JSON.parse(f.h.values.get('hp3d.nq.wall.v1')).entries.length, 1);
 }
 
-test('NQSYNCOFF default boot stays local through board and wall posts', {timeout: 20000}, async t => {
+test('NQSYNCOFF release 2 default boot syncs board and wall posts', {timeout: 20000}, async t => {
   await withBoot(t, {search: '?nq2011=1'}, async f => {
     await drive(f);
     proof(t, f, 'a');
-    assertLocalOnly(f);
+    assert.equal(f.loads, 1);
+    assert.equal(f.calls.filter(call => call.method === 'POST').length, 2);
+    assert.equal(f.h.values.has('hp3d.nq.sync.v1'), true);
   });
 });
 
-test('NQSYNCOFF default boot with the real default loader stays local', {timeout: 20000}, async t => {
+test('NQSYNCOFF release 2 default boot with real loader syncs both surfaces', {timeout: 20000}, async t => {
   await withBoot(t, {search: '?nq2011=1', defaultLoader: true}, async f => {
     await drive(f);
     proof(t, f, 'a2', true);
-    assertLocalOnly(f, {defaultLoader: true});
+    assert.equal(f.calls.filter(call => call.method === 'POST').length, 2);
+    assert.equal(f.h.values.has('hp3d.nq.sync.v1'), true);
   });
 });
 
@@ -193,10 +196,16 @@ test('NQSYNCOFF explicit opt-in loads real sync and posts the board exactly once
   });
 });
 
-test('NQSYNCOFF flags pin NQ_SYNC_DEFAULT OFF and require an unambiguous opt-in', {timeout: 20000}, () => {
-  assert.equal(flags.NQ_SYNC_DEFAULT, false, 'NQ_SYNC_DEFAULT');
-  const OFF=[['',false],['?nq2011=1',false],['?nq2011sync=1',false],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',false],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',false]];
-  const ON=[['',false],['?nq2011=1',false],['?nq2011sync=1',true],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',false],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',true]];
+test('NQSYNCOFF explicit opt-out keeps board/wall local through real boot', {timeout:20000}, async t => {
+  for (const defaultLoader of [false,true]) await withBoot(t,{search:'?nq2011=1&nq2011sync=0',defaultLoader},async f=>{
+    await drive(f);assertLocalOnly(f,{defaultLoader});
+  });
+});
+
+test('NQSYNCOFF release 2 defaults ON and preserves explicit opt-out', {timeout:20000},()=>{
+  assert.equal(flags.NQ_SYNC_DEFAULT,true);
+  const OFF=[['',false],['?nq2011=1',true],['?nq2011sync=1',false],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',true],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',false]];
+  const ON=[['',true],['?nq2011=1',true],['?nq2011sync=1',true],['?nq2011=1&nq2011sync=0',false],['?nq2011=1&nq2011sync=1&nq2011sync=1',true],['?nq2011=1&nq2011sync=1',true],['?nq2011=0&nq2011sync=1',false],['?nq2011=1&nq2011=0&nq2011sync=1',true]];
   for(const [search,expected]of flags.NQ_DEFAULT?ON:OFF)assert.equal(flags.nqSyncEnabled(search),expected,search);
 });
 
@@ -214,8 +223,8 @@ test('NQSYNCOFF endpoint literals remain confined to net.js', {timeout: 20000}, 
   assert.deepEqual(hits, ['js/net/net.js']);
 });
 
-test('NQSYNCOFF flag source pins the client default OFF exactly once', {timeout: 20000}, () => {
+test('NQSYNCOFF flag source pins the client release 2 default ON exactly once', {timeout: 20000}, () => {
   const source = fs.readFileSync(new URL('../../js/nq/flag.js', import.meta.url), 'utf8');
-  assert.equal(source.match(/^export const NQ_SYNC_DEFAULT = false;$/gm)?.length, 1);
+  assert.equal(source.match(/^export const NQ_SYNC_DEFAULT = true;$/gm)?.length, 1);
   assert.equal(source.match(/NQ_SYNC_DEFAULT\s*=/g)?.length, 1);
 });

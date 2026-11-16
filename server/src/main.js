@@ -70,6 +70,7 @@ import * as talents from './api/talents.js';
 import * as nqBoard from './api/nq_board.js';
 import * as nqLook from './api/nq_look.js';
 import * as nqId from './api/nq_id.js';
+import * as nqFlowers from './api/nq_flowers.js';
 import * as admin from './admin/index.js';
 import * as tombstonePurge from './admin/purge.js';
 import * as v2registry from './game/v2/registry.js';
@@ -125,6 +126,7 @@ export const FEATURES = Object.freeze([
   ['api/nq-board', nqBoard],
   ['api/nq-look', nqLook],
   ['api/nq-id', nqId],
+  ['api/nq-flowers', nqFlowers],
   ['admin', admin],
   ['admin/tombstone-purge', tombstonePurge],
   ['game/v2', v2registry],
