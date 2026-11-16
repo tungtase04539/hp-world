@@ -137,7 +137,20 @@ node server/ops/mac/srvmac.mjs plan-down --json
 
 Up: game → đợi game healthy ≤120 s → auth/storage workers → cloudflared. Down: cloudflared → game với `-t 45` → workers. Cả up/down executor đều đòi preflight thành công theo hợp đồng hiện tại, nên down cũng từ chối nếu public còn sống; khi đang phục vụ, điều phối dùng thứ tự lệnh in bởi `plan-down` theo lệnh chủ để rút connector trước, rồi kiểm lại. Không bỏ cổng preflight hoặc giả public chết để vượt cổng.
 
-**O7 — ngày 20/11, chủ ra lệnh đổi NQ_BOARD_ENABLED.** Mở runtime bằng editor của chủ, đổi đúng biến; đọc `plan-down`, rút connector theo lệnh chủ, tạo lại game bằng cùng quy trình O3/O6 và kiểm health đúng build/proto. SRVMAC1 không bật cờ này ở production.
+**O7 — release 2, chỉ khi chủ ra lệnh “phát hành”.** Giữ mặc định mã nguồn của các tính năng mới là tắt. Chủ kiểm và đặt rõ bốn dòng runtime sau; bản merge hoặc hotfix chưa phải lệnh bật tính năng. Đọc `plan-down`, rút connector theo lệnh chủ, tạo lại game bằng cùng quy trình O3/O6 và kiểm health đúng build/proto. SRVMAC1 không tự bật cờ ở production.
+
+```dotenv
+NQ_BOARD_ENABLED=true
+NQ_LOOK_ENABLED=true
+NQ_FLOWERS_ENABLED=true
+NQ_CLASSPHOTO_ENABLED=true
+```
+
+Trước phát hành, chạy smoke trên image đã duyệt với đủ bốn `--env`, thêm hook kiểm GET có bearer của tài khoản thử: `/v1/nq/board`, `/v1/nq/look`, `/v1/nq/flowers`, `/v1/nq/classphoto` đều trả `enabled:true`. Không dùng thông tin đăng nhập production cho smoke.
+
+```sh
+node server/ops/mac/smoke.mjs --image 'hpmac-game:<release-sha12>-arm64' --project hpmac-nqtt3-release --env NQ_BOARD_ENABLED=true --env NQ_LOOK_ENABLED=true --env NQ_FLOWERS_ENABLED=true --env NQ_CLASSPHOTO_ENABLED=true --hook "$E/check-nq.mjs" --json
+```
 
 ```sh
 "$EDITOR" "$HOME/.hp-prod/runtime.env"

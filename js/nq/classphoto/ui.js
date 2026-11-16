@@ -1,0 +1,95 @@
+import copyJson from '../../../content/nq/classphoto.json' with {type:'json'};
+import {contentTable,contentText,uiFormat,uiPlain,setUiText} from '../../shared/ui_text.js';
+import {createClassPhotoSession} from './session.js';
+import {createClassPhotoStage} from './stage.js';
+import {classPhotoSlots} from './slots.js';
+
+const COPY=contentTable(copyJson,'content/nq/classphoto.json');
+export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
+  let dead=false,open=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null;
+  const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked()});
+  const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
+  const style=doc.createElement('style');style.textContent=`
+    .nq-classphoto-panel,.nq-classphoto-preview{position:fixed;z-index:1300;right:20px;top:72px;width:min(370px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 96px);overflow:auto;padding:20px;border:1px solid #bca577;border-radius:18px;background:#123543f5;color:#fff3d7;font:16px/1.5 "Be Vietnam Pro",sans-serif;box-shadow:0 12px 42px #0006}
+    .nq-classphoto-panel[hidden],.nq-classphoto-countdown[hidden]{display:none}
+    .nq-classphoto-panel h2{font-size:21px;margin:0 0 12px}.nq-classphoto-panel p{margin:10px 0}.nq-classphoto-panel button,.nq-classphoto-preview button,.nq-classphoto-preview a{min-height:48px;box-sizing:border-box;border-radius:10px;border:1px solid #92b8b6;background:#ebd29d;color:#123543;font:inherit;padding:10px 12px;cursor:pointer}
+    .nq-classphoto-panel button:disabled{opacity:.5;cursor:default}.nq-classphoto-panel button[aria-pressed=true]{outline:3px solid #7ddfc3;outline-offset:2px}.nq-classphoto-actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.nq-classphoto-privacy{font-size:14px;color:#d1e8e4}
+    .nq-classphoto-countdown{position:fixed;z-index:1400;top:24%;left:50%;transform:translateX(-50%);font:700 96px/1.2 "Be Vietnam Pro",sans-serif;color:#fff3d7;text-shadow:0 4px 16px #123543;pointer-events:none}
+    .nq-classphoto-preview{left:50%;right:auto;transform:translateX(-50%);width:min(840px,calc(100vw - 24px));top:24px;max-height:calc(100dvh - 48px)}.nq-classphoto-preview img{width:100%;max-height:65dvh;object-fit:contain;display:block;margin-bottom:12px}.nq-classphoto-preview a{display:inline-block;margin-right:12px}
+    @media(max-width:600px){.nq-classphoto-panel{right:12px;top:60px;padding:16px}.nq-classphoto-panel button{flex:1 1 auto}.nq-classphoto-panel h2{font-size:20px}.nq-classphoto-countdown{top:auto;bottom:24%;font-size:80px}}
+  `;doc.head.append(style);
+  const panel=doc.createElement('section');panel.className='nq-classphoto-panel';panel.dataset.nqClassphoto='panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',uiPlain(contentText(COPY,'labels.start',lang())));
+  const countdown=doc.createElement('div');countdown.className='nq-classphoto-countdown';countdown.dataset.nqClassphoto='countdown';countdown.setAttribute('aria-live','assertive');countdown.setAttribute('aria-atomic','true');countdown.hidden=true;
+  doc.body.append(panel,countdown);
+  const text=(key,vars)=>vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang());
+  function node(tag,key,vars,parent=panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
+  function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
+  async function action(op,extra={}) {
+    if(dead)return false;
+    if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
+    notice=null;const ok=await session.act(op,{pose,...extra});
+    if(!ok)notice='labels.unavailable';render(true);return ok;
+  }
+  function render(force=false) {
+    if(dead||!session)return;
+    const snap=session.snapshot(),s=snap.session;
+    countdown.hidden=snap.state!=='countdown';
+    if(countdown.hidden)lastSecond=null;
+    else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
+    panel.hidden=!open||snap.state==='capture';
+    if(!open)return;
+    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,locked(),lang()]);
+    if(!force&&key===lastKey)return;lastKey=key;
+    const focused=doc.activeElement?.dataset?.classphotoControl;
+    panel.replaceChildren();node('h2','labels.start');
+    const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
+    if(notice)node('p',notice).setAttribute('role','status');
+    if(locked())node('p','labels.locked');
+    if(snap.solo)node('p','labels.offline');
+    if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
+    if(['idle','hosting','joined'].includes(snap.state)){
+      node('p','labels.pose');const choices=node('div');choices.className='nq-classphoto-actions';
+      for(const value of ['wave','clap']){
+        const b=button('poses.'+value,()=>{pose=value;if(s)void action('join',{id:s.id});else render(true);},choices);
+        b.dataset.classphotoControl=value;b.setAttribute('aria-pressed',String(pose===value));b.disabled=snap.busy||locked()||s?.shootAt!=null;
+      }
+    }
+    const actions=node('div');actions.className='nq-classphoto-actions';
+    if(!s&&snap.state!=='done'){
+      if(!snap.enabled)node('p','labels.unavailable');
+      else if(snap.nearby.length){
+        for(const nearby of snap.nearby){const b=button('labels.join',()=>void action('join',{id:nearby.id}),actions);b.dataset.classphotoControl='join';b.disabled=snap.busy||locked();}
+      }else{const b=button('labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked();}
+    }
+    if(s&&['hosting','joined','countdown'].includes(snap.state)){
+      if(s.self.slot===0&&s.shootAt===null){const b=button('labels.shootNow',()=>void action('shoot'),actions);b.disabled=snap.busy||locked();}
+      button(s.self.slot===0?'labels.cancel':'labels.leave',()=>void action('leave'),actions).disabled=snap.busy;
+      if(s.self.slot===0&&s.shootAt===null)for(const p of s.participants)if(p.slot!==0){const b=button('labels.remove',()=>void action('kick',{netId:p.netId}),panel,{n:p.slot+1});b.disabled=snap.busy;}
+    }
+    if(snap.state==='done'){node('p','labels.saved');button('labels.leave',()=>void action('leave'),actions).disabled=snap.busy;}
+    button('labels.close',()=>{open=false;panel.hidden=true;game.releaseKeys?.();},actions).dataset.classphotoControl='close';
+    if(focused)panel.querySelector?.('[data-classphoto-control="'+focused+'"]')?.focus?.();
+  }
+  session=createClassPhotoSession({net:game.net,search,now,getPosition:()=>game.pState.pos,site,locked,
+    onChange(snap){
+      if(snap.state==='countdown'&&snap.session){
+        try{stage.begin(snap.session);if(snap.session.shootAt-snap.now<=800)stage.warm(snap.session);}catch{notice='labels.failed';stage.clear();void session.act('leave');}
+      }else if(['idle','done'].includes(snap.state))stage.clear();
+      render();
+    },
+    async onCapture(snap){const ok=await stage.capture(snap.session).catch(()=>false);if(!ok)notice='labels.failed';return ok;}
+  });
+  const layout=classPhotoSlots(site),anchor=anchors.photo??site.photo,rotation=layout[0].yaw;
+  const offer={x:anchor.x+Math.cos(rotation)*2.8+Math.sin(rotation)*1.8,z:anchor.z-Math.sin(rotation)*2.8+Math.cos(rotation)*1.8};
+  function show(){if(dead)return false;open=true;notice=locked()?'labels.locked':null;void session.poll();render(true);panel.querySelector?.('button')?.focus?.();return true;}
+  const offInteraction=hooks.addInteraction(pos=>{
+    if(dead||game.interior?.active||Math.hypot(pos.x-anchor.x,pos.z-anchor.z)>4)return [];
+    const d=Math.hypot(pos.x-offer.x,pos.z-offer.z);if(d>4)return [];
+    return [{kind:session.snapshot().nearby.length?'nq:class_photo_join':'nq:class_photo',label:uiPlain(text('labels.open')),d,run:show}];
+  });
+  const offFrame=hooks.on('frame',()=>{session.tick();render();});
+  const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
+  doc.addEventListener('keydown',key);
+  return {show,session,stage,action,
+    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);session.dispose();stage.dispose();panel.remove();countdown.remove();style.remove();}};
+}

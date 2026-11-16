@@ -260,6 +260,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     secrets,
     demo: { public: g.bool('DEMO_PUBLIC', false), perIpDay: g.int('REGISTER_PER_IP_DAY', 10, 1, 1000), wsPerIp: g.int('WS_PER_IP', 64, 1, 1000), siteKey: g.str('TURNSTILE_SITE_KEY', ''), hostname: g.str('TURNSTILE_HOSTNAME', ''), via: g.str('TURNSTILE_VIA', '') },
     capacity: g.int('CAPACITY', g.bool('DEMO_PUBLIC', false) ? 500 : CAPACITY_DEFAULT, 1, 100000),
+    nqClassPhoto: {enabled:g.bool('NQ_CLASSPHOTO_ENABLED', false)},
     inviteRequired: g.bool('INVITE_REQUIRED', true),
     nqBoard: {enabled:g.bool('NQ_BOARD_ENABLED', false)},
     nqLook: {enabled:g.bool('NQ_LOOK_ENABLED', false)},
