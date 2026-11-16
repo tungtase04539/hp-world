@@ -1,0 +1,47 @@
+{
+  "schema": "nq.timeline/1",
+  "labels": {
+    "button": {"vi": "Dòng thời gian 100 năm", "en": "A century in order"},
+    "title": {"vi": "Dòng thời gian 100 năm", "en": "A century in order"},
+    "intro": {"vi": "Thầy gửi em những thẻ ký ức. Hãy xếp từ mốc xa xưa đến mốc gần đây trong một phút.", "en": "Your teacher shares some memory cards. Arrange the events from earlier to later within a minute."},
+    "round": {"vi": "Vòng {n}/3", "en": "Round {n}/3"},
+    "timer": {"vi": "{s} giây", "en": "{s} seconds"},
+    "done": {"vi": "Xong", "en": "Check order"},
+    "retry": {"vi": "Thử lại", "en": "Try again"},
+    "close": {"vi": "Đóng", "en": "Close"},
+    "correct": {"vi": "Đúng rồi! Em đối chiếu các năm nhé.", "en": "Correct! Take a look at the dates."},
+    "wrong": {"vi": "Có thẻ chưa đúng chỗ. Mình đọc lại rồi thử nhé.", "en": "Some cards need another place. Read the display and try again."},
+    "timeout": {"vi": "Hết giờ rồi. Thầy cùng em xem lại một mốc nhé.", "en": "Time is up. Let's revisit an event together."},
+    "review": {"vi": "Em xem lại tấm mốc thầy đang chỉ nhé", "en": "Read the display your teacher is pointing to"},
+    "viewPanel": {"vi": "Xem tấm mốc", "en": "Read the display"},
+    "locked": {"vi": "Dòng thời gian · chờ lễ chào cờ xong nhé", "en": "Timeline · available after the flag ceremony"},
+    "result": {"vi": "Năm {year}", "en": "Year {year}"},
+    "allDone": {"vi": "Em đã nối trọn ba chặng ký ức của trường!", "en": "You have connected all three chapters of school memories!"},
+    "best": {"vi": "Kết quả đã lưu trên máy: {n}/3 vòng", "en": "Saved on this device: {n}/3 rounds"},
+    "howTo": {"vi": "Kéo thẻ, dùng phím ↑ ↓, hoặc chạm một thẻ rồi chạm vị trí muốn đổi.", "en": "Drag cards, use the ↑ ↓ keys, or tap a card and then a place to swap."},
+    "next": {"vi": "Vòng tiếp", "en": "Next round"},
+    "slot": {"vi": "Vị trí {n}", "en": "Position {n}"}
+  },
+  "cards": {
+    "m1920_opening": {"vi": "Bonnal đón học trò vào buổi khai trường", "en": "Bonnal welcomes pupils at its opening"},
+    "m1945_august": {"vi": "Học trò hòa vào Cách mạng tháng Tám", "en": "Pupils take part in the August Revolution"},
+    "m1946_binh_chuan": {"vi": "Mái trường đổi sang tên Bình Chuẩn", "en": "A change of school name to Bình Chuẩn"},
+    "m1948_ngo_quyen": {"vi": "Tên Ngô Quyền trở thành tên trường", "en": "Ngô Quyền becomes the school's name"},
+    "m1972_front": {"vi": "Từ lớp học, học sinh đi ra mặt trận", "en": "Pupils leave lessons behind for the front"},
+    "m1979_flower_basket": {"vi": "Trường nhận lẵng hoa của Chủ tịch nước", "en": "A presidential flower basket reaches the school"},
+    "m1980_labour_third": {"vi": "Đón huân chương hạng ba về lao động", "en": "Labour recognition at Third Class"},
+    "m1985_labour_second": {"vi": "Hai lần ghi nhận lao động ở hạng nhì", "en": "Two occasions of Second Class labour recognition"},
+    "m2000_labour_first": {"vi": "Đón huân chương hạng nhất về lao động", "en": "Labour recognition at First Class"},
+    "m2005_national_standard": {"vi": "Trường đạt chuẩn giáo dục cấp quốc gia", "en": "The school meets national education standards"},
+    "m2005_anniversary": {"vi": "Độc lập hạng ba trong ngày hội trường", "en": "An anniversary brings Third Class independence honours"},
+    "m2015_independence_second": {"vi": "Thêm huân chương hạng nhì về Độc lập", "en": "Second Class independence honours are added"},
+    "m2020_centenary": {"vi": "Các thế hệ hội ngộ khi trường tròn thế kỷ", "en": "Generations reunite for a century of memories"},
+    "m2021_named_classrooms": {"vi": "Danh nhân hiện diện qua tên các phòng học", "en": "Classroom names honour figures from school history"}
+  },
+  "rounds": [
+    {"cards": 4, "minGap": 15},
+    {"cards": 5, "minGap": 6},
+    {"cards": 6, "minGap": 1, "closePairs": 2, "closeGap": 10}
+  ],
+  "seconds": 60
+}
