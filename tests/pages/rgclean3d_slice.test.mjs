@@ -243,6 +243,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
    assert.match(current,new RegExp('^'+declaration+'$','m'));
    current=current.replace(declaration,'export const '+name+' = false;');
   }
-  assert.equal(hash(current),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+  // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
+  assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });
