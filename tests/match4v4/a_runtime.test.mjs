@@ -4,7 +4,7 @@ const {default:assert}=await import('node:assert/strict');
 const {createRuntime}=await import('../../server/src/game/match4v4/runtime.js');
 const {default:tug}=await import('../../server/src/game/match4v4/modes/tug.js');
 const {loadMode}=await import('../../server/src/game/match4v4/modes/index.js');
-const {M4_IN:I,M4_OUT:O,M4_EV:E}=await import('../../js/shared/match4v4/consts.js');
+const {M4_IN:I,M4_OUT:O,M4_EV:E,M4_PHASE:P}=await import('../../js/shared/match4v4/consts.js');
 const {lo32}=await import('../../js/shared/match4v4/wire.js');
 const {createSpectators,insideBowl}=await import('../../server/src/game/match4v4/spectators.js');
 const {FIELD,toWorld}=await import('../../js/shared/match4v4/field.js');
@@ -65,8 +65,14 @@ test('calibration starts during countdown only and clamped per device sample is 
   r.enqueue({type:'presence',id:'a',online:true,player:p});input(r,'a',I.DEVICE,1,0);r.tick(0);
   r.enqueue({type:'input',id:'a',kind:I.SEAT,a:0,b:0,player:p});input(r,'a',I.READY,1,0);const b=r.tick(0);
   const start=b.sends.find(m=>m.kind===O.CALIB_START);assert.ok(start);const t0=start.vals[0]>>>0;
-  let saved;for(let k=0;k<10;k++){const t=t0+k*900+200;input(r,'a',I.CALIB,k,t);saved=r.tick(t).profiles[0]||saved;}
+  let saved;for(let k=0;k<10;k++){
+    const t=t0+k*900+200;
+    r.enqueue({type:'input',id:'a',kind:I.CALIB,a:k,b:0,tMs:lo32(t),recv:t+150});saved=r.tick(t+150).profiles[0]||saved;
+  }
   assert.equal(saved.device,'touch');assert.equal(saved.calibMs,120);
+  r.tick(15000);const judge=r.matches.get(1).players[0].judge.stats();
+  assert.equal(judge.calibMs,120,'current match must use its countdown calibration');
+  assert.equal(judge.smooth,150,'calibration transport estimate seeds the match judge');
 });
 test('spectator bowl filter, cap150, five Hz ±1, first START, old-cap/out-of-zone excluded and degrade2Hz',()=>{
   const got=new Map(),all=Array.from({length:305},(_,i)=>({accountId:'s'+i,netId:i+1,state:'active',caps:CAPS.M4,conn:{},entity:{...toWorld((i%15)-7,20+Math.floor(i/15)*.05)}}));
@@ -86,6 +92,18 @@ test('worker snapshot cadence permits the main-thread two Hz degraded stream wit
   const spectators=createSpectators({degrade:()=>1,social:{sessionsNear(){times.push(now);},send(){}}});
   for(now=150;now<=1800;now+=50)for(const m of r.tick(now).spectate)spectators.tick(m);
   assert.ok(times.length>=3);assert.ok(times.slice(1).every((t,i)=>t-times[i]===500),JSON.stringify(times));
+});
+test('RESULT settles immediately but both slot reservations remain until CLOSED',()=>{
+  const r=createRuntime({modes:new Map([[1,tug]])});
+  const p={...player('c'),distance:0,playtimeRemaining:9999,newcomer:false};
+  r.enqueue({type:'presence',id:'c',online:true,player:p});
+  for(const slot of [0,1])r.enqueue({type:'testStart',authorized:true,mode:1,channel:1,slot,seats:Array(8).fill(null),rules:{roundMs:100,restMs:0}});
+  for(let t=0;t<=3000;t+=50)r.tick(t);
+  assert.ok([...r.matches.values()].every(m=>m.phase===P.RESULT));
+  r.enqueue({type:'input',id:'c',kind:I.SEAT,a:0,b:0,player:p});
+  r.enqueue({type:'input',id:'c',kind:I.READY,a:1,b:0});r.tick(3050);
+  assert.equal(r.lobbies.get(1).phase,P.READY);assert.deepEqual(r.lobbies.get(1).slots,[true,true]);
+  r.tick(40000);r.tick(40050);assert.equal(r.lobbies.get(1).phase,P.COUNTDOWN);
 });
 test('golden replay of sixteen matches equals independently stepped pure mode instances',()=>{
   const r=createRuntime({modes:new Map([[1,tug]]),seed:999}),pure=[];

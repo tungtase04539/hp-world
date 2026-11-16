@@ -79,8 +79,14 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
       const c=calibrations.get(e.id);if(!c||e.a<0||e.a>=10||c.samples.has(e.a)||now>c.t0+10000)return;
       const t=c.judge.press(e.tMs,e.recv),dt=t-(c.t0+e.a*900);
       if(Math.abs(dt)<=300)c.samples.set(e.a,dt);
-      if(e.a===9&&c.samples.size>=6){p.calibMs=c.judge.calibrate([...c.samples.values()]);p.needsCalib=false;
-        batch.profiles.push({id:e.id,device:p.device||'keys',calibMs:p.calibMs});calibrations.delete(e.id);}
+      if(e.a===9&&c.samples.size>=6){
+        p.calibMs=c.judge.calibrate([...c.samples.values()]);p.needsCalib=false;p.lagMs=c.judge.stats().smooth;
+        p[p.device==='touch'?'calibTouch':'calibKey']=p.calibMs;
+        // The lobby seat is a snapshot of presence. Refresh it before start so
+        // THIS match uses calibration and its measured transport seed (R6).
+        reduce(p.channel,{type:'presence',id:e.id,online:true,player:p},now);
+        batch.profiles.push({id:e.id,device:p.device||'keys',calibMs:p.calibMs});calibrations.delete(e.id);
+      }
       return;
     }
     if(e.kind===I.REJOIN){
@@ -131,7 +137,7 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     batch={sends:[],spectate:[],moves:[],flags:[],settle:[],praise:[],profiles:[],calls:[],starts:[],results:[],closed:[],views:[],stats:{late:0,live:0}};
     for(const e of pending.splice(0))event(e,now);
     for(const [ch,s]of lobbies){
-      const occupied=[false,false];for(const m of matches.values())if(m.channel===ch&&m.phase!==P.RESULT)occupied[m.slot]=true;
+      const occupied=[false,false];for(const m of matches.values())if(m.channel===ch)occupied[m.slot]=true;
       reduce(ch,{type:'slots',slots:occupied},now);
       const current=lobby(ch);
       const changed=current.revision!==current.sentRevision;

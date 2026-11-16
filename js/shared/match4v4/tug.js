@@ -76,6 +76,11 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
     if(score[winner]>=2){phase=P.RESULT;finished={winner,score:[...score],perSeat:players.map(p=>({perfect:p.perfect,tapped:p.tapped,beats:p.beats,stamina:p.stamina}))};}
     else{phase=P.PAUSED;restAt=at+cfg.restMs;emit('all',E.REST,lo32(restAt));}
   }
+  function refreshCaller(team){
+    const t=teams[team];if(human[t.caller])return;
+    const next=human.findIndex((h,i)=>h&&Math.floor(i/4)===team);
+    if(next>=0){t.caller=next;emit('team'+team,E.CALLER,next);}
+  }
   begin(startAt);
   const api={id:1,modeId:1,
     input(seat,kind,a,b,tJudge,meta={}){
@@ -137,8 +142,8 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
         staminaPacked:stamina,judgPacked:judg|braceBits<<16|(teams[0].unity?1<<24:0)|(teams[1].unity?1<<25:0),callerSeatR:teams[0].caller,callerSeatB:teams[1].caller});
     },
     drainEvents(){return events.splice(0);},phase:()=>phase,result:()=>finished,
-    toNpc(seat){human[seat]=false;emit('all',E.MATE_LOST,seat);},
-    toHuman(seat){human[seat]=true;emit('all',E.MATE_BACK,seat);},
+    toNpc(seat){human[seat]=false;refreshCaller(Math.floor(seat/4));emit('all',E.MATE_LOST,seat);},
+    toHuman(seat){human[seat]=true;refreshCaller(Math.floor(seat/4));emit('all',E.MATE_BACK,seat);},
     // Pure diagnostic surface used by deterministic replay/balance tests.
     inspect:()=>({round,marker,teams,players,score,phase,endAt,roundAt})
   };return api;

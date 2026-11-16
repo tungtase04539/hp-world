@@ -62,6 +62,13 @@ test('announced pace and segment become current at the beat boundary before that
   g.tick(boundary);const s=g.snapshot();assert.equal(s[5],2);assert.equal(s[7],-1);
   assert.equal(s[11]>>>0,boundary);assert.equal(g.inspect().teams[0].pace,2);
 });
+test('a disconnected caller passes to a connected human; NPC calls only while no teammate is human',()=>{
+  const seats=Array(8).fill(null);seats[0]={id:'a'};seats[1]={id:'b'};
+  const g=createTug({seats});g.drainEvents();g.toNpc(0);
+  assert.equal(g.inspect().teams[0].caller,1);
+  assert.ok(g.drainEvents().some(e=>e.vals[0]===E.CALLER&&e.vals[1]===1));
+  g.toNpc(1);g.toHuman(0);assert.equal(g.inspect().teams[0].caller,0);
+});
 function simulate(seed,types,strategy=false){
   const random=seeded(seed),seats=types.map((v,i)=>v?{id:'h'+i}:null),g=createTug({seed,seats}),sent=Array(8).fill(-1),rounds=[];
   let prevRound=1,roundAt=0;
