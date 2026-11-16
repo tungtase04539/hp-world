@@ -1,0 +1,22 @@
+{
+  "css/ui3/entry_v2.css": {
+    "beforeSource": 3,
+    "afterRenameSource": 0
+  },
+  "js/brand.js": {
+    "beforeSource": 21,
+    "afterRenameSource": 4
+  },
+  "js/entry.js": {
+    "beforeSource": 13,
+    "afterRenameSource": 9
+  },
+  "js/entry_v2.js": {
+    "beforeSource": 59,
+    "afterRenameSource": 22
+  },
+  "js/entry_v2_machine.js": {
+    "beforeSource": 24,
+    "afterRenameSource": 1
+  }
+}

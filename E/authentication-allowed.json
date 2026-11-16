@@ -1,0 +1,170 @@
+{
+  "changedKeys": [
+    "authenticationAllowed",
+    "_authenticationAllowedDoc"
+  ],
+  "entries": [
+    {
+      "path": "js/brand.js",
+      "tokens": [
+        {
+          "text": "Đăng nhập bằng Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign in with Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Google chưa sẵn sàng / Google unavailable",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    },
+    {
+      "path": "js/entry.js",
+      "tokens": [
+        {
+          "text": "Google may already have a character. Both sets of progress remain separate; money and items are never merged.",
+          "maxHits": 1
+        },
+        {
+          "text": "Google có thể đã có nhân vật khác. Hai tiến độ giữ riêng; tiền và đồ không tự gộp.",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign in to Google character",
+          "maxHits": 1
+        },
+        {
+          "text": "Dùng nhân vật Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.",
+          "maxHits": 1
+        },
+        {
+          "text": "Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.",
+          "maxHits": 1
+        },
+        {
+          "text": "googleLink",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    },
+    {
+      "path": "js/entry_v2.js",
+      "tokens": [
+        {
+          "text": "Đã có nhân vật? Đăng nhập bằng Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Already have a character? Sign in with Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Tiếp tục với Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Continue with Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Open the game in an external browser to sign in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Liên kết Google trước",
+          "maxHits": 1
+        },
+        {
+          "text": "Link Google first",
+          "maxHits": 1
+        },
+        {
+          "text": "Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Continue with Google to sign in. You agree to share the information needed for sign-in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Đang đăng nhập Google…",
+          "maxHits": 1
+        },
+        {
+          "text": "Signing in with Google…",
+          "maxHits": 1
+        },
+        {
+          "text": "Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Your old session expired. If your character is linked to Google, sign in with Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "Đăng xuất nhân vật này khỏi máy? Bạn đăng nhập lại bằng Google để quay về.",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign this character out of this device? Sign in with Google to return.",
+          "maxHits": 1
+        },
+        {
+          "text": "Nhân vật khách này chỉ lưu trên máy này. Đổi người chơi sẽ mất nhân vật nếu chưa liên kết Google.",
+          "maxHits": 1
+        },
+        {
+          "text": "This guest character lives only on this device. Switching will lose it unless you link Google.",
+          "maxHits": 1
+        }
+      ],
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
+    }
+  ],
+  "counts": {
+    "css/ui3/entry_v2.css": {
+      "beforeSource": 3,
+      "afterSource": 0,
+      "beforeRelease": 3,
+      "afterRelease": 0
+    },
+    "js/brand.js": {
+      "beforeSource": 21,
+      "afterSource": 4,
+      "beforeRelease": 21,
+      "afterRelease": 4
+    },
+    "js/entry.js": {
+      "beforeSource": 13,
+      "afterSource": 8,
+      "beforeRelease": 13,
+      "afterRelease": 8
+    },
+    "js/entry_v2.js": {
+      "beforeSource": 59,
+      "afterSource": 22,
+      "beforeRelease": 59,
+      "afterRelease": 22
+    },
+    "js/entry_v2_machine.js": {
+      "beforeSource": 24,
+      "afterSource": 0,
+      "beforeRelease": 24,
+      "afterRelease": 0
+    }
+  }
+}

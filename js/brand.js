@@ -54,7 +54,7 @@ function translate(){
  $('brandStopList').replaceChildren(...stops.map(([glyph,vi,en,description,english],index)=>{const item=document.createElement('li'),well=document.createElement('span'),number=document.createElement('span'),title=document.createElement('strong'),caption=document.createElement('span');well.className='brand-stop-icon';well.setAttribute('aria-hidden','true');well.append(icon(glyph));number.textContent=String(index+1);well.append(number);title.textContent=lang==='en'?en:vi;caption.textContent=lang==='en'?english:description;item.append(well,title,caption);return item;}));
  for(const id of ['brandGuide','brandGuideFooter'])$(id).href='cam-nang/'+(lang==='en'?'?lang=en':'');
  document.querySelectorAll('#welcome a[href]').forEach(a=>{const u=new URL(a.getAttribute('href'),location.href);if(u.origin===location.origin&&!u.hash&&u.pathname!==location.pathname){u.searchParams.set('lang',lang);a.href=u.pathname+u.search;}});
- if($('brandGoogleLabel'))$('brandGoogleLabel').textContent=lang==='vi'?'Đăng nhập bằng Google':'Sign in with Google';
+ if($('brandIdpLabel'))$('brandIdpLabel').textContent=lang==='vi'?'Đăng nhập bằng Google':'Sign in with Google';
  $('brandMenu').setAttribute('aria-label',lang==='vi'?'Mở danh mục':'Open menu');
  document.querySelector('[data-out-theme="auto"]').textContent=strings[lang].auto;
  document.querySelectorAll('[data-out-theme]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.outTheme===window.hp3dTheme.getMode())));
@@ -119,7 +119,7 @@ function playEntry(){
 }
 let entering=false;
 async function identityEntry(login=false){
-  if(entering||loading)return;entering=true;document.querySelectorAll('#brandPlay,#brandGoogle,[data-enter]').forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');});$('brandEntryStatus').textContent=strings[lang].loading;
+  if(entering||loading)return;entering=true;document.querySelectorAll('#brandPlay,#brandIdp,[data-enter]').forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');});$('brandEntryStatus').textContent=strings[lang].loading;
   try {
     if (PUBLIC_SOLO) { if (!login) { $('brandAge').showModal(); $('brandYear').focus(); } return; }
     const {entryContext,enterIdentity}=await import('./entry.js');
@@ -127,11 +127,11 @@ async function identityEntry(login=false){
     if(!ctx){if(login)throw new Error('Google chưa sẵn sàng / Google unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
     if(await enterIdentity(ctx,{login,lang}))await launch(true);
   }catch(e){$('brandEntryStatus').textContent=entryError(e,lang);}
-  finally{entering=false;document.querySelectorAll('#brandPlay,#brandGoogle,[data-enter]').forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});if($('brandEntryStatus').textContent===strings[lang].loading)$('brandEntryStatus').textContent='';}
+  finally{entering=false;document.querySelectorAll('#brandPlay,#brandIdp,[data-enter]').forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});if($('brandEntryStatus').textContent===strings[lang].loading)$('brandEntryStatus').textContent='';}
 }
 $('brandPlay').onclick=playEntry;
 document.querySelectorAll('[data-enter]').forEach(b=>b.onclick=playEntry);
-const google=document.createElement('button');google.id='brandGoogle';google.type='button';google.className='u3-button u3-button-secondary brand-account';const googleLabel=document.createElement('span');googleLabel.id='brandGoogleLabel';google.append(icon('user-landing'),googleLabel);google.onclick=()=>ENTRY_V2&&!qaBoot?cardEntry('google'):identityEntry(true);if (!PUBLIC_SOLO) document.querySelector('.brand-actions').append(google);
+const idp=document.createElement('button');idp.id='brandIdp';idp.type='button';idp.className='u3-button u3-button-secondary brand-account';const idpLabel=document.createElement('span');idpLabel.id='brandIdpLabel';idp.append(icon('user-landing'),idpLabel);idp.onclick=()=>ENTRY_V2&&!qaBoot?cardEntry('idp'):identityEntry(true);if (!PUBLIC_SOLO) document.querySelector('.brand-actions').append(idp);
 const hasIdentityCallback=!PUBLIC_SOLO&&(new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error'));
 
 $('brandAgeClose').onclick=()=>$('brandAge').close();

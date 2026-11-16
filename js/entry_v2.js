@@ -1,5 +1,5 @@
 import { createEntryMachine, loadEntryOptions } from './entry_v2_machine.js';
-import { resumeIdentity, identityCallback, googleLink, chooseAccount } from './entry.js';
+import { resumeIdentity, identityCallback, idpLink, signInIdp, chooseAccount } from './entry.js';
 import { PUBLIC_SOLO } from './solo.js';
 import { resolveServer } from './server-config.js';
 import { primeAudio, resumeOnNextGesture } from './audio_prime.js';
@@ -36,14 +36,19 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     yearLabel: say('Năm sinh', 'Birth year'),
     yearHint: say('Từ 16 tuổi. Chỉ để kiểm tuổi, không ai thấy.', 'Ages 16+. Only used to check age, never shown.'),
     waitNote: say('Đã bấm Chơi — phố dựng xong là vào ngay, không cần bấm thêm.', 'Play is pressed — you will enter as soon as the city is ready.'),
-    googleRow: say('Đã có nhân vật? Đăng nhập bằng Google', 'Already have a character? Sign in with Google'),
+    idpRow: say('Đã có nhân vật? Đăng nhập bằng Google', 'Already have a character? Sign in with Google'),
     switchPlayer: say('Không phải bạn? Đổi người chơi', 'Not you? Switch player'),
     retry: say('Thử lại', 'Try again'),
     solo: say('Dạo một mình', 'Explore alone'),
-    googleGo: say('Tiếp tục với Google', 'Continue with Google'),
+    idpGo: say('Tiếp tục với Google', 'Continue with Google'),
     later: say('Để sau', 'Later'),
     browserNote: say('Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.', 'Open the game in an external browser to sign in with Google.'),
     linkFirst: say('Liên kết Google trước', 'Link Google first'),
+    idpConsent: say('Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.', 'Continue with Google to sign in. You agree to share the information needed for sign-in with Google.'),
+    idpCallback: say('Đang đăng nhập Google…', 'Signing in with Google…'),
+    lostSession: say('Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.', 'Your old session expired. If your character is linked to Google, sign in with Google.'),
+    linkedSwitch: say('Đăng xuất nhân vật này khỏi máy? Bạn đăng nhập lại bằng Google để quay về.', 'Sign this character out of this device? Sign in with Google to return.'),
+    guestSwitch: say('Nhân vật khách này chỉ lưu trên máy này. Đổi người chơi sẽ mất nhân vật nếu chưa liên kết Google.', 'This guest character lives only on this device. Switching will lose it unless you link Google.'),
     confirmSwitch: say('Vẫn đổi', 'Switch anyway'),
     keep: say('Giữ nhân vật', 'Keep character'),
     home: say('Về trang chủ', 'Back to home'),
@@ -99,16 +104,16 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   form.append(genders, nameGroup, captchaSlot, controls, consent);
   const alert = el('p', 'entry-error'); alert.setAttribute('role', 'alert'); alert.tabIndex = -1;
   const waitNote = el('p', 'entry-hint', copy.waitNote);
-  const googleRow = button(copy.googleRow, 'entry-google');
+  const idpRow = button(copy.idpRow, 'entry-idp');
   const switchBtn = button(copy.switchPlayer, 'entry-link');
   const retry = button(copy.retry, 'entry-secondary');
   const solo = button(copy.solo, 'entry-secondary');
-  const googlePanel = el('div', 'entry-panel');
-  const googleConsent = el('p', '', say('Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.', 'Continue with Google to sign in. You agree to share the information needed for sign-in with Google.'));
-  const googleGo = button(copy.googleGo, 'entry-play');
-  const googleLater = button(copy.later, 'entry-link');
+  const idpPanel = el('div', 'entry-panel');
+  const idpConsent = el('p', '', copy.idpConsent);
+  const idpGo = button(copy.idpGo, 'entry-play');
+  const idpLater = button(copy.later, 'entry-link');
   const browserNote = el('p', 'entry-notice', copy.browserNote);
-  googlePanel.append(googleConsent, browserNote, googleGo, googleLater);
+  idpPanel.append(idpConsent, browserNote, idpGo, idpLater);
   const switchPanel = el('div', 'entry-panel'), switchNotice = el('p');
   const link = button(copy.linkFirst, 'entry-secondary');
   const confirm = button(copy.confirmSwitch, 'entry-secondary');
@@ -118,7 +123,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const progress = el('div', 'entry-progress');
   const progressLabel = el('span'), percent = el('span', 'entry-percent'), rail = el('div', 'entry-rail'), fill = el('div'); rail.append(fill); progress.append(progressLabel, percent, rail);
   const live = el('p', 'entry-sr'); live.setAttribute('aria-live', 'polite'); live.setAttribute('aria-atomic', 'true');
-  card.append(grabber, avatar, heading, subtitle, notice, form, waitNote, alert, retry, solo, googleRow, switchBtn, googlePanel, switchPanel, home);
+  card.append(grabber, avatar, heading, subtitle, notice, form, waitNote, alert, retry, solo, idpRow, switchBtn, idpPanel, switchPanel, home);
   root.append(progress, live);
   const inert = new Map();
   const exempt = n => n === root || !!n.querySelector?.('#outAccountChoice,#outBrowserHelp') || ['outAccountChoice', 'outBrowserHelp'].includes(n.id);
@@ -144,15 +149,15 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     card.classList.toggle('entry-returning', small);
     heading.replaceChildren();
     if (small) { heading.append(document.createTextNode(say('Chào lại, ', 'Welcome back, '))); const person = el('span'); const t = safeName(person, s.account?.displayName); heading.append(person, document.createTextNode('!')); if (t) setUiText(avatar, uiSlice(t, 0, [...(s.account?.displayName || '')][0]?.length || 1)); }
-    else heading.textContent = s.state === 'google-callback' ? say('Đang đăng nhập Google…', 'Signing in with Google…') : document.documentElement.dataset.theme === 'night' ? say('Phố lên đèn rồi!', 'The lights are on!') : say('Ghé phố chút nhé!', 'Drop by the city!');
+    else heading.textContent = s.state === 'idp-callback' ? copy.idpCallback : document.documentElement.dataset.theme === 'night' ? say('Phố lên đèn rồi!', 'The lights are on!') : say('Ghé phố chút nhé!', 'Drop by the city!');
     avatar.hidden = !small;
     subtitle.textContent = small ? say('Phố đang dựng, xong là vào luôn — không cần bấm gì thêm.', 'The city is building — you’ll enter automatically.') : document.documentElement.dataset.theme === 'night' ? say('Bạn khai tên trong lúc phố dựng nốt nhé.', 'Tell us your name while the city finishes.') : say('Phố đang lên đèn, bạn khai tên trong lúc chờ.', 'The city is lighting up. Tell us your name while you wait.');
-    subtitle.hidden = s.callbackGesture || ['returning-offline', 'returning-terms', 'switch-confirm', 'google-redirect', 'google-callback'].includes(s.state);
+    subtitle.hidden = s.callbackGesture || ['returning-offline', 'returning-terms', 'switch-confirm', 'idp-redirect', 'idp-callback'].includes(s.state);
     if (s.state === 'solo-fallback') subtitle.textContent = say('Tên đặt sau khi phố mở lại.', 'You can pick a name when the city reopens.');
     else if (['solo', 'legacy-age'].includes(s.state)) subtitle.textContent = say('Chọn dáng và năm sinh để tiếp tục.', 'Choose a character and birth year to continue.');
     const offline = ['solo-fallback', 'returning-offline'].includes(s.state);
     notice.hidden = !offline && !s.lost;
-    notice.textContent = s.lost ? say('Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.', 'Your old session expired. If your character is linked to Google, sign in with Google.') : say('Phố trực tuyến đang nghỉ, bạn vẫn dạo một mình được.', 'The online city is resting — you can still explore on your own.');
+    notice.textContent = s.lost ? copy.lostSession : say('Phố trực tuyến đang nghỉ, bạn vẫn dạo một mình được.', 'The online city is resting — you can still explore on your own.');
     const formStates = ['building+form', 'pressed-waiting', 'entering', 'solo', 'solo-fallback', 'legacy-age', 'returning-terms'];
     form.hidden = !formStates.includes(s.state) || (returning && s.state !== 'returning-terms') || s.blocked;
     genders.hidden = s.state === 'returning-terms';
@@ -168,17 +173,17 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     play.textContent = s.callbackGesture ? say('Vào phố', 'Enter the city') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : ['exchanging'].includes(s.phase) || s.state === 'entering' ? say('Đang vào phố…', 'Entering the city…') : s.phase === 'connecting' && s.pending ? say('Đang kết nối…', 'Connecting…') : s.phase === 'waiting-build' ? say(`Vào ngay khi xong… ${s.pct}%`, `Starting as soon as ready… ${s.pct}%`) : s.state === 'solo-fallback' ? copy.solo : s.state === 'legacy-age' ? say('Tiếp tục', 'Continue') : s.state === 'returning-terms' ? say('Vào', 'Enter') : say('Chơi', 'Play');
     // Callback returning needs an explicit gesture before allocating a world.
     if (s.callbackGesture) { form.hidden = false; genders.hidden = nameGroup.hidden = yearGroup.hidden = captchaSlot.hidden = consent.hidden = true; play.disabled = false; }
-    googleRow.hidden = s.state !== 'building+form' || (!!s.account && !s.lost);
-    googleRow.classList.toggle('entry-emphasised', s.error === 'anonymous_provider_disabled');
+    idpRow.hidden = s.state !== 'building+form' || (!!s.account && !s.lost);
+    idpRow.classList.toggle('entry-emphasised', s.error === 'anonymous_provider_disabled');
     switchBtn.hidden = !s.account || !['returning', 'returning-offline', 'building+form'].includes(s.state);
     retry.hidden = s.state !== 'returning-offline' && !['start_blocked', 'network', 'timeout', 'rate_limited'].includes(s.error);
     solo.hidden = !(s.state === 'returning-offline' || s.soloAvailable) || soloLocked();
     if (soloLocked() && s.state === 'solo-fallback') { play.disabled = true; }
-    home.disabled = googleRow.disabled = switchBtn.disabled = solo.disabled = googleGo.disabled = link.disabled = confirm.disabled = keep.disabled = s.pending;
-    if (!ctx?.client) googleRow.disabled = switchBtn.disabled = googleGo.disabled = link.disabled = confirm.disabled = true;
-    googlePanel.hidden = s.state !== 'google-redirect'; switchPanel.hidden = s.state !== 'switch-confirm';
-    browserNote.hidden = !inAppBrowser(); googleGo.hidden = inAppBrowser();
-    switchNotice.textContent = s.linked ? say('Đăng xuất nhân vật này khỏi máy? Bạn đăng nhập lại bằng Google để quay về.', 'Sign this character out of this device? Sign in with Google to return.') : say('Nhân vật khách này chỉ lưu trên máy này. Đổi người chơi sẽ mất nhân vật nếu chưa liên kết Google.', 'This guest character lives only on this device. Switching will lose it unless you link Google.');
+    home.disabled = idpRow.disabled = switchBtn.disabled = solo.disabled = idpGo.disabled = link.disabled = confirm.disabled = keep.disabled = s.pending;
+    if (!ctx?.client) idpRow.disabled = switchBtn.disabled = idpGo.disabled = link.disabled = confirm.disabled = true;
+    idpPanel.hidden = s.state !== 'idp-redirect'; switchPanel.hidden = s.state !== 'switch-confirm';
+    browserNote.hidden = !inAppBrowser(); idpGo.hidden = inAppBrowser();
+    switchNotice.textContent = s.linked ? copy.linkedSwitch : copy.guestSwitch;
     link.hidden = !!s.linked || inAppBrowser(); switchBrowserNote.hidden = !!s.linked || !inAppBrowser();
     alert.textContent = s.error && (!s.field || form.hidden) ? s.error === 'start_blocked' ? say('Chưa vào được phố. Thử lại hoặc về trang chủ nhé.', 'The city could not start. Try again or return home.') : entryError(s.error, lang) : '';
     nameError.textContent = s.field === 'name' ? say('Tên này có người dùng rồi, thử tên khác nhé.', 'This name is taken. Try another one.') : '';
@@ -218,7 +223,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       captcha?.remove(); captcha = null;
       if (ctx?.options?.siteKey) { const { captchaWidget } = await import('./net/supabase.js'); captcha = captchaWidget(ctx.options.siteKey, captchaSlot); }
     },
-    chooseAccount: () => chooseAccount(lang === 'en'), googleLink, inAppBrowser, redirectTo: location.origin + location.pathname,
+    chooseAccount: () => chooseAccount(lang === 'en'), idpLink, signInIdp, inAppBrowser, redirectTo: location.origin + location.pathname,
     failMarker: () => bootSession().fail(), markEntered: () => bootSession().markEntered(), resumeOnNextGesture,
     async loadContext() {
       if (PUBLIC_SOLO) return { kind: 'solo' };
@@ -279,10 +284,10 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   };
   male.onclick = () => machine.setGender('male'); female.onclick = () => machine.setGender('female');
   name.oninput = () => machine.setName(name.value);
-  googleRow.onclick = () => machine.google(); googleLater.onclick = () => machine.cancelGoogle();
-  googleGo.onclick = e => machine.googleContinue({ trusted: e.isTrusted });
+  idpRow.onclick = () => machine.idp(); idpLater.onclick = () => machine.cancelIdp();
+  idpGo.onclick = e => machine.idpContinue({ trusted: e.isTrusted });
   switchBtn.onclick = () => machine.switchPlayer(); confirm.onclick = () => machine.confirmSwitch(); keep.onclick = () => machine.cancelSwitch();
-  link.onclick = e => machine.googleContinue({ trusted: e.isTrusted, link: true });
+  link.onclick = e => machine.idpContinue({ trusted: e.isTrusted, link: true });
   retry.onclick = () => machine.retry(); home.onclick = () => machine.home();
   listen(root, 'pointerdown', () => machine.gesture());
   listen(root, 'keydown', e => {
