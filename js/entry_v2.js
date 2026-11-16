@@ -190,6 +190,10 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     pct: window.__hpBootPct || 0, ready: window.__hpBootPct === 100, armed: document.getElementById('startBtn')?.dataset.armed === '1',
     savedGender: () => read(localStorage, 'hp3d.appearance.v1')?.gender, gender: latchEntryGender, startBuild, releaseWarmGate,
     resume: resumeIdentity, callback: c => identityCallback(c, { lang, beforeRedirect: () => bootSession().fail() }), view, soloLocked,
+    async newPlayer() {
+      captcha?.remove(); captcha = null;
+      if (ctx?.options?.siteKey) { const { captchaWidget } = await import('./net/supabase.js'); captcha = captchaWidget(ctx.options.siteKey, captchaSlot); }
+    },
     chooseAccount: () => chooseAccount(lang === 'en'), googleLink, inAppBrowser, redirectTo: location.origin + location.pathname,
     failMarker: () => bootSession().fail(), markEntered: () => bootSession().markEntered(), resumeOnNextGesture,
     async loadContext() {
@@ -205,7 +209,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
         const { identityClient, captchaWidget } = await import('./net/supabase.js');
         ctx.client = await identityClient(r.body);
         const got = await ctx.client.auth.getSession();
-        if (!got.data?.session && r.body.siteKey) captcha = captchaWidget(r.body.siteKey, captchaSlot);
+        if (!got.data?.session && r.body.siteKey) { captcha?.remove(); captcha = captchaWidget(r.body.siteKey, captchaSlot); }
         return { kind: 'online', ctx };
       } catch (e) { window.__hpEntryContextError = e.code || e.message; return { kind: 'down', ctx }; }
     },
@@ -238,6 +242,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   play.onclick = e => {
     primeAudio();
     playActivation = e.isTrusted;
+    setTimeout(() => { playActivation = false; }, 0);
   };
   form.onsubmit = e => {
     primeAudio();
@@ -258,7 +263,10 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   listen(root, 'pointerdown', () => machine.gesture());
   listen(root, 'keydown', e => {
     machine.gesture(); e.stopPropagation();
-    if (e.key === 'Enter' && e.isTrusted && form.contains(e.target)) playActivation = true;
+    if (e.key === 'Enter' && e.isTrusted && [name, year, play].includes(e.target)) {
+      playActivation = true;
+      setTimeout(() => { playActivation = false; }, 0);
+    }
     if (e.key === 'Escape') { e.preventDefault(); if (machine.snapshot.state === 'switch-confirm') machine.cancelSwitch(); }
     if (e.key === 'Tab') {
       const nodes = [...root.querySelectorAll('button,input,a[href]')].filter(n => !n.disabled && !n.closest('[hidden]') && n.getClientRects().length);

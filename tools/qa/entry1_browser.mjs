@@ -156,12 +156,16 @@ export async function run(){
 }
 export async function runMore(){
  const server=await startServer(),results=[],clicks=[];
- const scenario=async(label,options,check)=>{let g;try{g=await launchEntry(server,options);const extra=await check(g);const data=await sample(g);assert.deepEqual(data.stats.privacyLeaks,[]);assert.deepEqual(g.log.aborted,[]);results.push({label,...extra,...data,requests:g.log.requests,bodyBytes:g.log.bodyBytes,errors:g.errors});}catch(e){results.push({label,error:String(e.stack||e),errors:g?.errors,sample:g?await sample(g).catch(()=>null):null,requests:g?.log.requests});process.exitCode=1;}finally{await g?.close();fs.writeFileSync(path.join(E,'browser_more.json'),JSON.stringify(results,null,2));}};
+ const phoneGate=process.argv.includes('--phone-gate');
+ const scenario=async(label,options,check)=>{let g;try{g=await launchEntry(server,options);const extra=await check(g);const data=await sample(g);assert.deepEqual(data.stats.privacyLeaks,[]);assert.deepEqual(g.log.aborted,[]);results.push({label,...extra,...data,requests:g.log.requests,bodyBytes:g.log.bodyBytes,errors:g.errors});}catch(e){results.push({label,error:String(e.stack||e),errors:g?.errors,sample:g?await sample(g).catch(()=>null):null,requests:g?.log.requests});process.exitCode=1;}finally{await g?.close();fs.writeFileSync(path.join(E,phoneGate?'browser_phone_final.json':'browser_more.json'),JSON.stringify(results,null,2));}};
  try{
   await scenario('phone-keyboard-captcha-inert-trusted',{mobile:true,viewport:{width:390,height:500},captchaMs:6000},async g=>{
    await g.pg.locator('#entryV2Name').fill('An Cảng');await g.pg.locator('#entryV2Year').fill('2000');
    await g.pg.evaluate(()=>{document.getElementById('entryV2Play').click();const node=document.createElement('div');node.id='entry1LateChild';node.append(document.createElement('button'));document.body.append(node);});
    await g.pg.waitForTimeout(100);assert.equal(g.log.requests.some(r=>r.path.endsWith('/supabase/session')),false);assert.equal(await g.pg.locator('#entry1LateChild').evaluate(n=>n.inert),true);
+   await g.pg.locator('.entry-toggle button').first().press('Enter');await g.pg.waitForTimeout(20);
+   await g.pg.evaluate(()=>document.querySelector('#entryV2 form').requestSubmit());await g.pg.waitForTimeout(100);
+   assert.equal(await g.pg.evaluate(()=>window.__hpEntry.state),'building+form','Enter on a gender toggle cannot authorize an automatic consent submission');
    assert.equal(await g.pg.locator('#mpPanel').evaluate(n=>getComputedStyle(n).display),'none');
    await g.pg.locator('#entryV2Play').click();await g.pg.waitForFunction(()=>window.__hpEntry?.phase==='verifying',null,{timeout:5000});
    const geometry=await g.pg.evaluate(()=>{const view=visualViewport.height;return ['.entry-captcha','#entryV2Play'].map(selector=>{const n=document.querySelector(selector),r=n.getBoundingClientRect();return {selector,top:r.top,bottom:r.bottom,view,topmost:!!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#entryV2')};});});
@@ -169,6 +173,7 @@ export async function runMore(){
    const move=await playAndMove(g);
    const hudTopmost=await g.pg.evaluate(()=>{const buttons=[...document.querySelectorAll('#hud button')].filter(n=>n.getBoundingClientRect().width&&n.getBoundingClientRect().height);const r=buttons[0].getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#hud');});assert.ok(hudTopmost);assert.equal(await g.pg.locator('#rotateHint').evaluate(n=>getComputedStyle(n).display),'none');return {geometry,hudTopmost,move};
   });
+  if(phoneGate){console.log('ENTRY1_PHONE_GATE '+JSON.stringify(results.map(r=>({label:r.label,error:r.error,tier:r.tier,gpu:r.gpu}))));return;}
   await scenario('callback-no-auto-build',{mode:'callback'},async g=>{
    await g.pg.getByRole('button',{name:'Vào phố',exact:true}).filter({visible:true}).last().waitFor({timeout:15000});
    await g.pg.waitForFunction(()=>document.querySelector('#entryV2')?.dataset.state==='returning',null,{timeout:15000});assert.equal(await g.pg.evaluate(()=>!!window.__hp),false);

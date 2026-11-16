@@ -20,7 +20,7 @@ test('R7 female before and after init reaches rig; profile merge preserves unrel
  const second=initAppearance({ui:{registerModal(){},toast:()=>assert.fail('must be chosen')},releaseKeys(){}});assert.equal(second.gender,'female');assert.equal(second.ensureChosen(()=>{}),true);
 });
 test('R7 stable gender preloads once per body; LITE waits 800ms or commits at Play without evicting either template',()=>{
- const src=fs.readFileSync('js/main.js','utf8'),begin=src.indexOf('const _entryPreloaded'),end=src.indexOf('// CHỈ nạp js/net/',begin);
+ const src=fs.readFileSync('js/main.js','utf8'),begin=src.indexOf('const _entryPreloaded'),end=src.indexOf('// NET_DEFAULT_ON',begin);
  for(const tier of [1,3]){
   const calls=['male'],jobs=new Map();let listener,serial=0;
   runInNewContext(src.slice(begin,end),{appearance:{gender:'male'},document:{documentElement:{dataset:{entryOwner:'card'}}},TIER:tier,

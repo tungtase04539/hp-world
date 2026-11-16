@@ -231,6 +231,7 @@ export function createEntryMachine(deps) {
       if (r?.error) throw r.error;
       ctx.session.forget(); deferredResume = null; s.account = null; s.returningCard = false; s.lost = false; resolved = false;
       switching = false; state(previousState === 'google-redirect' ? 'google-redirect' : 'building+form');
+      if (s.state === 'building+form') await deps.newPlayer?.(ctx);
     } catch (e) { switching = false; error(e.code || e.message, 'switch-confirm'); }
   }
   async function googleContinue({ trusted = false, link = false } = {}) {
@@ -249,7 +250,16 @@ export function createEntryMachine(deps) {
     arm() { armed = true; checkEnter(); }, ready() { ready = true; s.pct = 100; paint(); checkEnter(); },
     reveal() { if (!resolved || !requested || (s.error && s.error !== 'start_blocked')) return; revealed = true; timers.clearTimeout(watchdog); if (s.error) state('entering'); deps.fade?.(); },
     started() { if (!revealed) return; state('playing'); deps.close?.(); },
-    async retry() { if (s.error === 'start_blocked') { requested = false; state('entering'); checkEnter(); } else { state('returning'); await context(); if (ctx.session?.hasAccount) await resume(); else state('building+form'); } },
+    async retry() {
+      if (s.error === 'start_blocked') { requested = false; state('entering'); checkEnter(); return; }
+      state('returning'); contextReady = context();
+      let kind;
+      try { kind = await contextReady; } catch { kind = 'down'; }
+      if (kind === 'down') state(s.account ? 'returning-offline' : 'solo-fallback');
+      else if (kind === 'legacy') state('legacy-age');
+      else if (kind === 'solo') state('solo');
+      else if (ctx.session?.hasAccount) await resume(); else state('building+form');
+    },
     async google() {
       if (s.pending || (s.account && !s.lost)) return;
       googleReturn = s.state;

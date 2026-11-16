@@ -52,6 +52,10 @@ test('R12 an in-flight returning refresh cannot replace switch-confirm or save a
  finish({status:'ok',account:{id:'same'}});await Promise.all([opening,switching]);assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.calls.enter.length,0);
  await f.machine.confirmSwitch();assert.equal(f.calls.forgot,1);assert.equal(f.machine.snapshot.state,'building+form');assert.equal(f.calls.enter.length,0);
 });
+test('R12 local switch recreates the new-player verification after sign-out and forget',async()=>{
+ let fresh=0;const f=fixture({account:{id:'same'},deps:{newPlayer:()=>{assert.equal(f.calls.forgot,1);assert.deepEqual(f.calls.signout,[{scope:'local'}]);fresh++;}}});
+ await f.machine.open();await f.machine.switchPlayer();await f.machine.confirmSwitch();assert.equal(fresh,1);assert.equal(f.machine.snapshot.state,'building+form');
+});
 for(const [kind,account,state] of [['solo',null,'solo'],['legacy',null,'legacy-age'],['down',null,'solo-fallback'],['down',{id:'same'},'returning-offline']]) {
  test(`R15 state table: ${kind}, stored=${!!account} → ${state}`,async()=>{const f=fixture({kind,account});await f.machine.open();assert.equal(f.machine.snapshot.state,state);assert.equal(f.calls.signup,0);});
 }
@@ -128,4 +132,10 @@ test('R15 options timeout uses 6s and one retry; successful disabled options are
  let attempts=0;const tasks=[];const timers={setTimeout(fn,ms){assert.equal(ms,6000);tasks.push(fn);return tasks.length;},clearTimeout(){}};
  const p=loadEntryOptions({identityOptions:()=>{attempts++;return new Promise(()=>{});}},timers);tasks.shift()();await new Promise(r=>setImmediate(r));tasks.shift()();assert.equal((await p).error,'timeout');assert.equal(attempts,2);
  assert.deepEqual(await loadEntryOptions({identityOptions:async()=>({ok:true,body:{enabled:false}})}),{ok:true,body:{enabled:false}});
+});
+test('R15 retry reclassifies options as offline, legacy-age or online without losing form data',async()=>{
+ let kind='down';const f=fixture({deps:{loadContext:async()=>({kind,ctx:f.ctx})}});await f.machine.open();f.machine.setName('An Phượng');
+ await f.machine.retry();assert.equal(f.machine.snapshot.state,'solo-fallback');
+ kind='legacy';await f.machine.retry();assert.equal(f.machine.snapshot.state,'legacy-age');
+ kind='online';await f.machine.retry();assert.equal(f.machine.snapshot.state,'building+form');assert.equal(f.machine.snapshot.name,'An Phượng');
 });
