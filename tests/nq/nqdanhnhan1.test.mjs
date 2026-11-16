@@ -231,6 +231,8 @@ test('NQDANHNHAN1 all three upper-veranda door numbers remain visible below the 
   const b=room.buildCell({tier});await b.ready;b.group.updateMatrixWorld(true);
   try{for(const door of b.cell.rects.filter(r=>r.prop==='named_door')){
    const x=door.x+1.1,eye=new THREE.Vector3(x,1.75,2.55),target=new THREE.Vector3(x,2.99,.168);
+   const backing=b.cell.rects.find(r=>r.prop==='named_number'&&r.o.namesake===door.o.namesake);
+   assert.ok(Math.abs(backing.x+.15-x)<1e-9,'number backing follows the same door');
    const ray=new THREE.Raycaster(eye,target.clone().sub(eye).normalize());
    const first=ray.intersectObjects(b.group.children,true)[0];
    assert.ok(first?.object.userData.nqNamedCorridor,door.o.namesake+' number hidden behind ceiling geometry');
