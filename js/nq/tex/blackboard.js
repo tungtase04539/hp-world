@@ -38,12 +38,12 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     ctx.fillStyle = '#f1f4df';
     lines.forEach((t,i)=>drawUiText(ctx,t,margin,6+i*size*1.2,width-2*margin));
     ctx.fillStyle = 'rgba(236,241,218,.5)'; ctx.fillRect(margin,43,width-2*margin,scale);
-    // The measured 3.8 x 1.25m face needs three/four columns, with a
-    // second layout for 140-character cards. Never shrink the body fonts.
+    // Two rows leave the lower third green at high tiers. Keep the measured
+    // body sizes, including the fallback for 140-character cards.
     const columns=tier<2?3:4, bodySize=tier<2?37:48, sigSize=bodySize*(tier<2?.72:.74);
     const contentTop=48, colWidth=width/columns;
-    const layout=(count,rows,compact=false)=>{
-      const visible=cards.slice(-count), rowHeight=(height-contentTop)/rows;
+    const layout=(count,rows,compact=false,areaHeight=height)=>{
+      const visible=cards.slice(-count), rowHeight=(areaHeight-contentTop)/rows;
       const blocks=visible.map(card=>{
         setFont(bodySize);const body=linesFor(card.text,colWidth);
         setFont(sigSize);const signature=linesFor(card.sig,colWidth);
@@ -53,7 +53,9 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
       });
       return {visible,blocks,rowHeight,fits:blocks.every(b=>b.leading>=1.02 && b.body.length*bodySize*b.leading+b.signature.length*sigSize*1.28+3<=rowHeight+1e-6)};
     };
-    let page=layout(tier<2?6:12,tier<2?2:3);
+    const rows=2,writingHeight=tier<2?height:height*.68;
+    // Reserve empty chalkboard instead of stretching short cards over the face.
+    let page=layout(tier<2?6:8,rows,false,writingHeight);
     if(!page.fits)page=layout(tier<2?3:8,tier<2?1:2,true);
     page.blocks.forEach(({body,signature,leading},index)=>{
       const x=index%columns*colWidth,y=contentTop+Math.floor(index/columns)*page.rowHeight;

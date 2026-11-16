@@ -127,15 +127,21 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
     return {ok:true};
   }
   try {
-    const fixed=CELL.rects.filter(r=>!instances.has(r.prop)&&r.prop!=='ceiling');
+    const fixed=CELL.rects.filter(r=>!instances.has(r.prop)&&!['ceiling','dispenser'].includes(r.prop));
     // All static props are batched by material class. Shell is independently faded by the cutaway camera.
     const shell=fixed.filter(r=>r.prop==='enclosure'),props=fixed.filter(r=>r.prop!=='enclosure');
     const tierParts=Object.fromEntries(Object.keys(CELL.parts).map(key=>[key,partsAt(key,tier)]));
     base=buildCellGroup({...CELL,parts:tierParts,rects:props},{tier});group.add(base.group);
     const shellBatch=mergeParts(partsAt('enclosure',tier),CELL.palette,{tier,tracker,transforms:shell});
     shellBatch.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});group.add(shellBatch);
-    const ceiling=mergeParts(partsAt('ceiling',tier),CELL.palette,{tier,tracker});
-    ceiling.userData.nqCeiling=true;ceiling.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});group.add(ceiling);
+    // A down-facing Lambert/Standard ceiling receives the green hemisphere ground
+    // colour, not the warm sky. Bake neutral diffuse bounce into this surface only;
+    // the walls/floor keep their existing lighting and the tile grid keeps its ink.
+    const ceiling=mergeParts(partsAt('ceiling',tier).map(p=>({...p,m:'emissive'})),CELL.palette,{tier,tracker});
+    ceiling.userData.nqCeiling=true;ceiling.traverse(o=>{if(o.isMesh){o.userData.nqCutaway=true;o.material.reflectivity=0;}});group.add(ceiling);
+    // Keep the opaque white/black appliance out of the battens' switched material.
+    const dispenser=mergeParts(partsAt('dispenser',tier).map(p=>({...p,m:'emissive'})),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop==='dispenser')});
+    dispenser.userData.nqPart='dispenser';dispenser.traverse(o=>{if(o.isMesh)o.material.reflectivity=0;});group.add(dispenser);
     for(const key of ['desk','desk_bow','bench','fan']){
       const batch=instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});batch.userData.nqPart=key;
       if(key==='desk'||key==='desk_bow'||key==='bench')batch.traverse(o=>{if(o.material?.isMeshStandardMaterial){o.material.roughness=.22;o.material.envMapIntensity=.55;}});
