@@ -13,10 +13,15 @@ function entryPortrait(gender) {
 }
 
 const redirectUrl = () => location.origin + location.pathname;
-export async function googleLink(client) {
+// The SDK's wire value is fixed; callers and entry state stay provider-neutral.
+export function signInIdp(client, redirectTo = redirectUrl()) {
+  return client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+}
+export async function idpLink(client) {
   if (PUBLIC_SOLO) throw new Error('solo');
   if (await externalBrowserHelp()) return null;
-  return (await import('./net/supabase.js')).googleLink(client);
+  const { googleLink: linkIdp } = await import('./net/supabase.js');
+  return linkIdp(client);
 }
 
 // In-app browsers often cannot finish an OAuth redirect. Explain before leaving.
@@ -129,16 +134,16 @@ export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () =
   const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
   if (error && !callbackError) throw error;
   if (callbackError || (sessionStorage.getItem('phocang.linking') && data?.session && sessionStorage.getItem('phocang.linking') !== data.session.user.id)) {
-    const useGoogle = await chooseAccount(en);
-    if (!useGoogle) {
+    const useIdp = await chooseAccount(en);
+    if (!useIdp) {
       const backup = JSON.parse(sessionStorage.getItem('phocang.linkBackup') || 'null');
       if (backup) { const r = await ctx.client.auth.setSession(backup); if (r.error) throw r.error; }
     }
     sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup');
     history.replaceState(null, '', location.pathname);
-    if (callbackError && useGoogle) {
+    if (callbackError && useIdp) {
       beforeRedirect();
-      const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
+      const r = await signInIdp(ctx.client);
       if (r.error) throw r.error;
       return { status: 'redirected' };
     }
@@ -161,7 +166,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
   if (login) {
     if (await externalBrowserHelp(en)) return false;
     if (ctx.session.hasAccount && !await chooseAccount(en)) return false;
-    const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
+    const r = await signInIdp(ctx.client);
     if (r.error) throw r.error;
     return false;
   }

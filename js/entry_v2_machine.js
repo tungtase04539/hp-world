@@ -37,7 +37,7 @@ export function createEntryMachine(deps) {
   let ctx, opened = false, built = !!deps.buildStarted, resolved = false, requested = false;
   let armed = !!deps.armed, ready = !!deps.ready, revealed = false, watchdog, networkFailures = 0;
   let contextReady, submissionQueued = false, switching = false, activeResume = null, deferredResume = null;
-  let previousState = 'returning', switchUser = null, googleReturn = 'building+form';
+  let previousState = 'returning', switchUser = null, idpReturn = 'building+form';
   const s = { state: 'idle', phase: '', pct: deps.pct || 0, gender: 'male', name: '', account: deps.account || null, returningCard: !!deps.account,
     error: '', field: '', suggestions: [], pending: false, soloAvailable: false, callbackGesture: false, lost: false };
   try {
@@ -109,8 +109,8 @@ export function createEntryMachine(deps) {
   async function open({ reason = 'play', recovery } = {}) {
     if (opened) return; opened = true;
     gender(initialGender || (s.account?.gender === 1 || s.account?.gender === 'female' ? 'female' : s.gender));
-    if (reason !== 'callback' && reason !== 'google') build();
-    state(reason === 'callback' ? 'google-callback' : reason === 'google' ? 'google-redirect' : s.account ? 'returning' : 'building+form', { phase: 'connecting' });
+    if (reason !== 'callback' && reason !== 'idp') build();
+    state(reason === 'callback' ? 'idp-callback' : reason === 'idp' ? 'idp-redirect' : s.account ? 'returning' : 'building+form', { phase: 'connecting' });
     let kind;
     try { contextReady = context(); kind = await contextReady; } catch { kind = 'down'; }
     s.phase = '';
@@ -127,17 +127,17 @@ export function createEntryMachine(deps) {
           if (s.account && r.error === 'terms_required') state('returning-terms');
           else if (s.account && r.error === 'age_blocked') error('age_blocked', 'returning');
           else { s.buildOnGesture = true; state('building+form'); }
-        } else if (r.status !== 'redirected') error(r.error || 'identity_unavailable', 'google-callback');
-      } catch (e) { error(e.code || e.message, 'google-callback'); }
+        } else if (r.status !== 'redirected') error(r.error || 'identity_unavailable', 'idp-callback');
+      } catch (e) { error(e.code || e.message, 'idp-callback'); }
       return;
     }
-    if (reason === 'google') {
-      if (kind !== 'online') { error('identity_unavailable', 'google-redirect'); return; }
+    if (reason === 'idp') {
+      if (kind !== 'online') { error('identity_unavailable', 'idp-redirect'); return; }
       if (ctx.session.hasAccount) {
         try { switchUser = (await ctx.client.auth.getSession()).data?.session?.user; } catch {}
-        if (switchUser?.is_anonymous !== false) { previousState = 'google-redirect'; state('switch-confirm'); return; }
+        if (switchUser?.is_anonymous !== false) { previousState = 'idp-redirect'; state('switch-confirm'); return; }
       }
-      state('google-redirect'); return;
+      state('idp-redirect'); return;
     }
     if (kind === 'solo') { state('solo'); return; }
     if (kind === 'legacy') { state('legacy-age', { returningCard: false }); return; }
@@ -235,19 +235,19 @@ export function createEntryMachine(deps) {
       const r = await ctx.client.auth.signOut({ scope: 'local' });
       if (r?.error) throw r.error;
       ctx.session.forget(); deferredResume = null; s.account = null; s.returningCard = false; s.lost = false; resolved = false;
-      switching = false; state(previousState === 'google-redirect' ? 'google-redirect' : 'building+form');
+      switching = false; state(previousState === 'idp-redirect' ? 'idp-redirect' : 'building+form');
       if (s.state === 'building+form') await deps.newPlayer?.(ctx);
     } catch (e) { switching = false; error(e.code || e.message, 'switch-confirm'); }
   }
-  async function googleContinue({ trusted = false, link = false } = {}) {
+  async function idpContinue({ trusted = false, link = false } = {}) {
     if (!trusted || s.pending || deps.inAppBrowser?.()) return;
     try {
-      if (link) { deps.failMarker?.(); await deps.googleLink(ctx.client); }
-      else { deps.failMarker?.(); const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: deps.redirectTo } }); if (r.error) throw r.error; }
-    } catch (e) { error(e.code || e.message, 'google-redirect'); }
+      if (link) { deps.failMarker?.(); await deps.idpLink(ctx.client); }
+      else { deps.failMarker?.(); const r = await deps.signInIdp(ctx.client, deps.redirectTo); if (r.error) throw r.error; }
+    } catch (e) { error(e.code || e.message, 'idp-redirect'); }
   }
   return {
-    open, submit, terms, solo, switchPlayer, confirmSwitch, googleContinue,
+    open, submit, terms, solo, switchPlayer, confirmSwitch, idpContinue,
     get snapshot() { return { ...s }; },
     setName(name) { s.name = name; draft(); }, setGender: gender,
     gesture() { if (s.buildOnGesture) { s.buildOnGesture = false; build(); } },
@@ -265,15 +265,15 @@ export function createEntryMachine(deps) {
       else if (kind === 'solo') state('solo');
       else if (ctx.session?.hasAccount) await resume(); else state('building+form');
     },
-    async google() {
+    async idp() {
       if (s.pending || (s.account && !s.lost)) return;
-      googleReturn = s.state;
+      idpReturn = s.state;
       if (s.account) {
         try { switchUser = (await ctx.client.auth.getSession()).data?.session?.user; } catch {}
-        previousState = 'google-redirect'; state('switch-confirm', { linked: switchUser?.is_anonymous === false });
-      } else state('google-redirect');
+        previousState = 'idp-redirect'; state('switch-confirm', { linked: switchUser?.is_anonymous === false });
+      } else state('idp-redirect');
     },
-    cancelGoogle() { if (!s.pending) state(googleReturn); },
+    cancelIdp() { if (!s.pending) state(idpReturn); },
     cancelSwitch() { if (!s.pending) { state(previousState); if (deferredResume) { const r = deferredResume; deferredResume = null; applyResume(r); } else checkEnter(); } },
     async storageChanged() { if (!s.pending && s.state === 'building+form' && ctx?.session?.hasAccount && !s.lost) { s.account = ctx.session.account; await resume(); } },
     home() { if (s.pending) return; deps.failMarker?.(); deps.home?.(); },

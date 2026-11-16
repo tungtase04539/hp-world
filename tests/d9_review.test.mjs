@@ -80,7 +80,7 @@ test('D9 review: solo static import graph never loads js/net; front door guards 
   await walk('js/brand.js');await walk('js/entry.js');
   const brand=await fs.readFile('js/brand.js','utf8');
   assert.ok(brand.indexOf('if (PUBLIC_SOLO)')<brand.indexOf("await import('./entry.js')"));
-  assert.match(brand,/if \(!PUBLIC_SOLO\) document\.querySelector\('\.brand-actions'\)\.append\(google\)/);
+  assert.match(brand,/if \(!PUBLIC_SOLO\) document\.querySelector\('\.brand-actions'\)\.append\(idp\)/);
   assert.match(brand,/if\(!PUBLIC_SOLO &&/);
 });
 
@@ -95,6 +95,6 @@ test('D9 review: pinned PUBLIC_SOLO blocks auth with both clean and stale truste
     mem.clear();if(stored){mem.set('hp3d.server',origin);mem.set('hp3d.serverTrust','["127.0.0.1:9804"]');saved();}
     assert.equal(await solo.entryContext(),null);
     assert.equal(await solo.enterIdentity({}),false);
-    await assert.rejects(solo.googleLink({}),/solo/);
+    await assert.rejects(solo.idpLink({}),/solo/);
   }
 });

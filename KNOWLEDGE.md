@@ -1,3 +1,5 @@
+- ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
+
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)
 
 - `js/entry_flag.js` defaults to **false**. `brand.js` reads `readEntryV2` once; one explicit `?entry2=1|0` wins and persists in sessionStorage (`hp3d.entry2`). Other modules use `html.dataset.entryV2` / `entryOwner`. Duplicate/invalid URL values fall back to the stored/default value. Local `?qa=1` keeps its existing automation path.
