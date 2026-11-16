@@ -136,6 +136,7 @@
       "vi": "Đóng",
       "en": "Close"
     },
+    "namesake": {"title": {"vi": "Thiếu tướng Hoàng Thế Thiện (1922–1995)", "en": "Major General Hoàng Thế Thiện (1922–1995)"}, "origin": {"vi": "Tên khai sinh Lưu Văn Thi; lớn lên ở Hải Phòng", "en": "Born Lưu Văn Thi; grew up in Hải Phòng"}, "honour": {"vi": "Anh hùng Lực lượng vũ trang nhân dân", "en": "Hero of the People’s Armed Forces"}},
     "source": {
       "vi": "Nguồn: {domain}",
       "en": "Source: {domain}"
@@ -201,6 +202,224 @@
     }
   },
   "portraitSource": "assets/nhahat_portrait.jpg",
+  "schoolPhotos": {
+    "N062": {
+      "src": "assets/nq/school_photos/N062.jpg",
+      "caption": {
+        "vi": "Cửa chớp xanh",
+        "en": "Green school shutters"
+      }
+    }
+  },
+  "galleryFrames": [
+    {
+      "id": "gallery_00",
+      "key": "picture_0",
+      "p": [
+        1.65,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "gallery_01",
+      "key": "picture_1",
+      "p": [
+        2.6,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0.2,
+        0.6,
+        0.6
+      ]
+    },
+    {
+      "id": "gallery_02",
+      "key": "picture_2",
+      "p": [
+        3.55,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0.43,
+        0.57,
+        0.57
+      ]
+    },
+    {
+      "id": "gallery_03",
+      "key": "picture_3",
+      "p": [
+        4.5,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0.42,
+        0.18,
+        0.58,
+        0.58
+      ]
+    },
+    {
+      "id": "gallery_04",
+      "key": "picture_0",
+      "p": [
+        5.45,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0,
+        1,
+        1
+      ]
+    },
+    {
+      "id": "gallery_05",
+      "key": "picture_1",
+      "p": [
+        1.65,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0.2,
+        0.6,
+        0.6
+      ]
+    },
+    {
+      "id": "gallery_06",
+      "key": "picture_2",
+      "p": [
+        2.6,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0,
+        0.43,
+        0.57,
+        0.57
+      ]
+    },
+    {
+      "id": "gallery_07",
+      "key": "picture_3",
+      "p": [
+        3.55,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0.42,
+        0.18,
+        0.58,
+        0.58
+      ]
+    },
+    {
+      "id": "gallery_08",
+      "key": "picture_4",
+      "p": [
+        4.5,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "namesake_info"
+    },
+    {
+      "id": "gallery_09",
+      "key": "spare",
+      "p": [
+        5.45,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "namesake_photo",
+      "namesakePhoto": null
+    }
+  ],
   "louvres": [
     {
       "window": 0,
