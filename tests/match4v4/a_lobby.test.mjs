@@ -46,6 +46,9 @@ test('friend holds last 90 s, max three, rate 10 s; FIFO queue hold 20 s and blo
   refused(h.in('p1',I.INVITE,0,{target:target('p5')},30000),C.TEAM_FULL);
   h.put({type:'tick'},90000);assert.equal(h.s.holds.length,2);
   const q=harness();for(let i=0;i<8;i++)q.seat('p'+i,i);
+  refused(q.in('p9',I.QUEUE,1,{player:player('p9',{onFoot:false})}),C.ON_FOOT);
+  refused(q.in('p9',I.QUEUE,1,{player:player('p9',{busy:true})}),C.BUSY);
+  refused(q.in('p9',I.QUEUE,1,{player:player('p9',{playtimeRemaining:479})}),C.PLAYTIME);
   refused(q.in('p9',I.QUEUE,1,{player:player('p9',{blockedIds:['p1']})}),C.BLOCKED);
   refused(q.in('p9',I.QUEUE,1,{player:player('p9',{ageBand:'18+'})}),C.AGE);
   q.in('p9',I.QUEUE,1,{player:player('p9')});q.in('p10',I.QUEUE,1,{player:player('p10')});

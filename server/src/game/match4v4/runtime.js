@@ -2,16 +2,17 @@
 // batch and performs no socket/DB work. Also used for deterministic replays.
 import {createLobby,lobbyReduce,lobbyVals} from '../../../../js/shared/match4v4/engine.js';
 import {M4_IN as I,M4_OUT as O,M4_EV as E,M4_PHASE as P,M4_RULES as R,RULES_VERSION} from '../../../../js/shared/match4v4/consts.js';
-import {TUG as GEOMETRY,EXIT,DUGOUTS} from '../../../../js/shared/match4v4/field.js';
+import {EXIT,DUGOUTS} from '../../../../js/shared/match4v4/field.js';
 import {packStart,packResult,lo32} from '../../../../js/shared/match4v4/wire.js';
 import {moments,observe,flagged} from '../../../../js/shared/match4v4/autotap.js';
 import {createJudge} from './judging.js';
+import {standPoint} from './placement.js';
 export function createRuntime({modes,seed=7641,refBase=1}={}) {
   const lobbies=new Map(),matches=new Map(),presence=new Map(),pending=[],calibrations=new Map();let nextRef=refBase,serial=seed|0,batch;
   const lobby=ch=>{if(!lobbies.has(ch))lobbies.set(ch,createLobby(ch));return lobbies.get(ch);};
   const send=(to,kind,ref,now,vals)=>batch.sends.push({to,kind,matchRef:ref,serverMs:now,vals:vals.map(n=>n|0)});
   const find=id=>{for(const m of matches.values()){const seat=m.seats.findIndex(p=>p?.id===id);if(seat>=0)return {m,seat};}return null;};
-  function point(m,seat){return GEOMETRY[m.slot].teams[Math.floor(seat/4)][seat%4];}
+  function point(m,seat){return standPoint(m.mode,m.slot,seat);}
   function move(id,p){batch.moves.push({id,...p});}
   function start(effect,now){
     const mode=modes.get(effect.mode);if(!mode)return;
@@ -22,7 +23,7 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     const vals=packStart({mode:match.mode,slot:match.slot,seed:match.seed,netIds:match.seats.map(p=>p?.netId||0),npcMask:match.seats.reduce((mask,p,i)=>mask|(!p?1<<i:0),0),rulesVersion:RULES_VERSION});
     match.startVals=vals;
     match.seats.forEach((p,i)=>{if(!p)return;batch.flags.push({id:p.id,ref,seat:i,channel:match.channel,slot:match.slot,start:true});move(p.id,point(match,i));send(p.id,O.START,ref,now,vals);});
-    batch.starts.push({ref,channel:match.channel,slot:match.slot,startAt:now,vals,players:match.seats.map(p=>p?.id||null)});
+    batch.starts.push({ref,mode:match.mode,channel:match.channel,slot:match.slot,startAt:now,vals,players:match.seats.map(p=>p?.id||null)});
   }
   function effects(list,ch,now){
     for(const e of list){
@@ -167,7 +168,9 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
       if(m.instance.result()){m.phase=P.LIVE;result(m,now);continue;}
       const vals=m.instance.snapshot();
       if(now-m.lastTick>=100){m.lastTick=now;m.seats.forEach((p,i)=>{if(p&&m.players[i].online)send(p.id,O.TICK,m.ref,now,vals);});}
-      if(now-m.lastSpec>=200){m.lastSpec=now;batch.spectate.push({ref:m.ref,channel:m.channel,slot:m.slot,serverMs:now,vals,startVals:m.startVals,startAt:m.startAt});}
+      // Both 200 ms and degraded 500 ms streams divide this cadence. The main
+      // thread owns rate/AOI/fanout; sending only every 200 ms rounds 500 to 600.
+      if(now-m.lastSpec>=100){m.lastSpec=now;batch.spectate.push({ref:m.ref,channel:m.channel,slot:m.slot,serverMs:now,vals,startVals:m.startVals,startAt:m.startAt});}
       batch.stats.live++;
     }
     for(const [id,c]of calibrations)if(now>c.t0+11000)calibrations.delete(id);

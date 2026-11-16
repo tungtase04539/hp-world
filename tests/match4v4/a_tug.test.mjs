@@ -55,6 +55,13 @@ test('the fourth held beat removes no impulse, identically for red and blue',()=
   }
   for(const marker of markers)assert.ok(Math.abs(marker-1.2)<1e-8);
 });
+test('announced pace and segment become current at the beat boundary before that beat is closed',()=>{
+  const g=createTug({seats:humans(),rules:{line:100}});
+  g.input(0,I.PACE,2,0,100);const boundary=g.inspect().teams[0].next.at;
+  g.tick(boundary-1);assert.equal(g.snapshot()[5],1);assert.equal(g.snapshot()[7],2);
+  g.tick(boundary);const s=g.snapshot();assert.equal(s[5],2);assert.equal(s[7],-1);
+  assert.equal(s[11]>>>0,boundary);assert.equal(g.inspect().teams[0].pace,2);
+});
 function simulate(seed,types,strategy=false){
   const random=seeded(seed),seats=types.map((v,i)=>v?{id:'h'+i}:null),g=createTug({seed,seats}),sent=Array(8).fill(-1),rounds=[];
   let prevRound=1,roundAt=0;

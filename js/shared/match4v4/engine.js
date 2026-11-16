@@ -98,6 +98,9 @@ export function lobbyReduce(state,event,now) {
       case I.QUEUE:
         if(!a)s.queue=s.queue.filter(q=>q.id!==event.id);
         else if(i>=0||!s.seats.every(Boolean))refuse(C.BUSY);
+        else if(!event.player?.onFoot)refuse(C.ON_FOOT);
+        else if(event.player.busy)refuse(C.BUSY);
+        else if(event.player.playtimeRemaining<R.playtimeMinS)refuse(C.PLAYTIME);
         else if(s.queue.some(q=>q.id===event.id))break;
         else if(s.queue.length>=R.queueMax)refuse(C.QUEUE_FULL);
         else if(s.seats.some(q=>!compatible(event.player,q)))refuse(C.BLOCKED);

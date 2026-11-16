@@ -6,6 +6,7 @@ import {createSettlement} from './settle.js';
 import {registerHistory} from './http.js';
 import {createPartyRoute} from './party.js';
 import {createSpectators} from './spectators.js';
+import {standPoint,playRectangle} from './placement.js';
 import {TokenBucket} from '../ratelimit.js';
 import {Writer,encodeEvent,encodeMatchState} from '../../../../js/shared/codec.js';
 import {CAPS,EVENT,ACTION,ACTION_RESULT,CHANNEL,KICK_REASON} from '../../../../js/shared/protocol.js';
@@ -13,7 +14,7 @@ import {MODE} from '../../../../js/shared/constants.js';
 import {landOk,inStandZone} from '../../../../js/shared/move.js';
 import {canFriendByTea} from '../../../../js/shared/trust.js';
 import {M4_IN as I,M4_OUT as O,M4_EV as E,M4_RULES as R,RATE_M4,RULES_VERSION} from '../../../../js/shared/match4v4/consts.js';
-import {FIELD,DUGOUTS,TUG,EXIT,toField,toWorld} from '../../../../js/shared/match4v4/field.js';
+import {FIELD,DUGOUTS,EXIT,toField,toWorld} from '../../../../js/shared/match4v4/field.js';
 // exteriorPlan().gate.centre = LT(188,9); no renderer import in the server.
 export const GATE = Object.freeze({x:626.483,z:739.711,radius:3,action:ACTION.M4_ENTER,
   arrival:Object.freeze({...toWorld(0,41.5),yaw:FIELD.th+Math.PI})});
@@ -91,7 +92,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
       m.players.forEach((id,i)=>{const s=id&&sessions.get(id);if(s&&s.inMatch4v4===ref)app.get('serverMove').move(s,EXIT[Math.floor(i/4)]);});
       restoreFlags(m,ref);
     }
-    active.clear();lobbies.clear();spectators.clear();liveMetric.set(0);
+    active.clear();lobbies.clear();settled.clear();spectators.clear();liveMetric.set(0);
   }
   function batch(b){
     if(stopped)return;
@@ -152,7 +153,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     const s=conn?.data?.session;if(!s||s.conn&&s.conn!==conn)return;
     presence(s,false,conn.data?.m4Playtime?'playtime':null);
   });
-  app.bus.on('player:leave',({session:s})=>presence(s,false));
+  app.bus.on('player:leave',({session:s})=>{presence(s,false);profiles.delete(s.accountId);});
   // Session close/leave events discard the kick reason. Preserve it at the
   // public service boundary before the existing kick path runs (R19).
   const originalKick=sessions.kick;
@@ -166,12 +167,12 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     const m=s.inMatch4v4&&active.get(s.inMatch4v4),i=m?.players.indexOf(s.accountId);
     if(m&&i>=0&&!m.result){
       if((s.entity.channel??1)!==m.channel){host.post({type:'input',id:s.accountId,kind:I.LEAVE_MATCH,recv:t,tMs:t>>>0});return;}
-      const p=TUG[m.slot].teams[Math.floor(i/4)][i%4];
+      const p=standPoint(m.mode,m.slot,i);
       if(Math.hypot(s.x-p.x,s.z-p.z)>1.5){movedAt.set(s,t);app.get('serverMove').move(s,p);}return;
     }
     const p=toField(s.x,s.z);
     for(const match of active.values())if(!match.result&&match.channel===(s.entity.channel??1)){
-      const box=TUG[match.slot].play;
+      const box=playRectangle(match.mode,match.slot);
       if(p.u>box.u0&&p.u<box.u1&&p.d>box.d0&&p.d<box.d1){
         const edges=[{u:box.u0-.6,d:p.d},{u:box.u1+.6,d:p.d},{u:p.u,d:box.d0-.6},{u:p.u,d:box.d1+.6}].sort((a,b)=>Math.hypot(a.u-p.u,a.d-p.d)-Math.hypot(b.u-p.u,b.d-p.d));
         const target=edges.map(q=>toWorld(q.u,q.d)).find(q=>landOk(q.x,q.z)&&!inStandZone(q.x,q.z));
@@ -210,7 +211,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     },live:()=>host.live(),stats:()=>({...host.stats(),matches:active.size,egressBytes:egress,modes:[...modes]}),
     gate:()=>GATE,
     ...(test?{testHost:host,testActive:active,testLobbies:lobbies}:{}),
-    async stop(){stopped=true;sessions.kick=originalKick;await host.stop();for(const [ref,m]of active)restoreFlags(m,ref);await Promise.allSettled([...pendingDb]);}
+    async stop(){stopped=true;sessions.kick=originalKick;abortCrash();await host.stop();await Promise.allSettled([...pendingDb]);}
   };
   app.onStop(()=>service.stop());return service;
 }

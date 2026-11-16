@@ -48,19 +48,24 @@ test('feature OFF is inert, protocol stays 1; 0/2/3 reload 1, legacy no proof/no
     }finally{await app.stop('m4 test');}
   }
 });
-test('gateway PARTY reaches u16 teammate only, rejects free text/outside and honors two-way blocks; incoming/outgoing SAY isolated',async()=>{
+test('gateway PARTY reaches u16 teammate only, rejects free text/outside and honors two-way blocks',async()=>{
   const {app}=await boot();try{
     const a=await bot(app),b=await bot(app,{point:DUGOUTS[0].seats[1]}),opponent=await bot(app,{point:DUGOUTS[1].seats[0]}),outsider=await bot(app,{point:FIELD});
     await sleep(150);a.input(I.SEAT,0);b.input(I.SEAT,1);opponent.input(I.SEAT,4);
     await until(()=>app.get('match4v4').testLobbies.get(1)?.seats.filter(Boolean).length===3);
-    a.chat('Đồng lòng nào!',CHANNEL.PARTY);await until(()=>b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY));
+    a.chat('Đồng lòng nào!',CHANNEL.PARTY);
+    await until(()=>b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY)||a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED));
+    assert.ok(b.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY),'validated PARTY was rejected by chat.handle: '+JSON.stringify(a.received.filter(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED).map(m=>m.args)));
     assert.equal(b.s.trust.caps.readFree,false);assert.equal(opponent.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.PARTY),false);
     a.chat('xin viết chữ tự do',CHANNEL.PARTY);await until(()=>a.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED&&m.args[0]===CHAT_CODE.PRESET_ONLY));
     outsider.chat('Cố lên!',CHANNEL.PARTY);await until(()=>outsider.received.some(m=>m.op===S2C.EVENT&&m.type===EVENT.CHAT_REJECTED));
     const before=b.received.filter(m=>m.op===S2C.CHAT).length;b.s.blocked=new Set([a.id]);
     await sleep(2100);a.chat('Ghì chặt nào!',CHANNEL.PARTY);await sleep(150);assert.equal(b.received.filter(m=>m.op===S2C.CHAT).length,before);
-    // Same-radius spectator SAY still reaches another spectator, never a match participant.
-    app.get('serverMove').move(a.s,FIELD);app.get('serverMove').move(b.s,toWorld(3,0));app.get('serverMove').move(opponent.s,toWorld(4,0));
+  }finally{await app.stop();}
+});
+test('incoming and outgoing SAY are isolated from participants while spectators can still talk',async()=>{
+  const {app}=await boot();try{
+    const a=await bot(app,{point:FIELD}),b=await bot(app,{point:toWorld(3,0)}),opponent=await bot(app,{point:toWorld(4,0)}),outsider=await bot(app,{point:FIELD});
     a.s.inMatch4v4=999;b.s.inMatch4v4=999;a.received.length=0;b.received.length=0;opponent.received.length=0;
     outsider.chat('Xin chào!',CHANNEL.SAY);await until(()=>opponent.received.some(m=>m.op===S2C.CHAT&&m.channel===CHANNEL.SAY));
     assert.equal(a.received.some(m=>m.op===S2C.CHAT),false);assert.equal(b.received.some(m=>m.op===S2C.CHAT),false);

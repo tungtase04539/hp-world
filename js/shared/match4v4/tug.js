@@ -24,20 +24,23 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
       const hs=human.map((h,i)=>h&&Math.floor(i/4)===team?i:-1).filter(i=>i>=0);
       const caller=hs.length?hs[(round-1)%hs.length]:team*4;
       emit('team'+team,E.CALLER,caller);
-      return {segments:[{fromBeat:0,t0:at+1000,period:cfg.periods[1]}],pace:1,next:null,nextBeat:0,npcBeat:0,lastPace:-Infinity,caller,unity:false};
+      return {segments:[{fromBeat:0,t0:at+1000,period:cfg.periods[1],pace:1}],pace:1,next:null,nextBeat:0,npcBeat:0,lastPace:-Infinity,caller,unity:false};
     });
     emit('all',E.ROUND_START,round,lo32(endAt));
   }
   function requestPace(team,pace,now){
-    const t=teams[team];if(pace<0||pace>2||pace===t.pace||t.next||now-t.lastPace<cfg.paceGapMs)return false;
+    const t=teams[team];
+    if(t.next&&now>=t.next.at){t.pace=t.next.pace;t.next=null;}
+    if(pace<0||pace>2||pace===t.pace||t.next||now-t.lastPace<cfg.paceGapMs)return false;
     let k=t.nextBeat;while(beatTime(t,k)<now+cfg.paceNoticeMs)k++;
     const at=beatTime(t,k);t.next={pace,at,beat:k};t.lastPace=now;
-    t.segments.push({fromBeat:k,t0:at,period:cfg.periods[pace]});
+    t.segments.push({fromBeat:k,t0:at,period:cfg.periods[pace],pace});
     emit('all',E.PACE_NOTICE,team,pace,lo32(at));return true;
   }
   const braceAt=(p,t)=>{let held=false;for(const b of p.brace)if(b.t<=t)held=b.down;return held;};
   function close(team,k,t){
     const tm=teams[team],base=team*4,values=[],braces=[];
+    let segment=tm.segments[0];for(const s of tm.segments)if(s.fromBeat<=k)segment=s;
     for(let i=base;i<base+4;i++){
       const p=players[i],tap=p.taps.get(k);p.beats++;
       const held=braceAt(p,t);
@@ -52,7 +55,7 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
         const j=tap?.j||0;p.judgement=j===1?2:j>0?1:0;p.tapped+=tap?1:0;if(j===1)p.perfect++;
         values.push(j*(p.tired?cfg.exhaustedForce:1));
         // Drain on every attempted pull, including a miss, so idle does not bank stamina.
-        p.stamina=Math.max(0,p.stamina-cfg.drains[tm.pace]);
+        p.stamina=Math.max(0,p.stamina-cfg.drains[segment.pace]);
         if(p.stamina===0&&!p.tired){p.tired=true;emit(i,E.TIRED);}
       }
       p.taps.delete(k);
@@ -93,6 +96,7 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
       if(phase===P.PAUSED){if(now>=restAt)begin(restAt);else return;}
       for(let team=0;team<2;team++){
         const tm=teams[team];
+        if(tm.next&&now>=tm.next.at){tm.pace=tm.next.pace;tm.next=null;}
         if(!human[tm.caller]){
           const avg=players.slice(team*4,team*4+4).reduce((a,p)=>a+p.stamina,0)/4;
           const nearWin=team===0?marker<=-cfg.line+.8:marker>=cfg.line-.8;
@@ -112,7 +116,6 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
         const ts=teams.map(t=>beatTime(t,t.nextBeat)),t=Math.min(...ts);
         if(t>endAt||t+cfg.closeMs>now)break;
         for(let team=0;team<2;team++)if(ts[team]===t){const tm=teams[team];
-          if(tm.next&&t>=tm.next.at){tm.pace=tm.next.pace;tm.next=null;}
           close(team,tm.nextBeat++,t);
         }
         if(Math.abs(marker)>=cfg.line)win(marker<0?0:1,t+cfg.closeMs);
@@ -126,7 +129,7 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
     snapshot(){
       let stamina=0,judg=0,braceBits=0;
       players.forEach((p,i)=>{stamina|=Math.round(p.stamina*15/100)<<i*4;judg|=p.judgement<<i*2;if(braceAt(p,clock))braceBits|=1<<i;});
-      const seg=t=>{let s=t.segments[0];for(const x of t.segments)if(x.fromBeat<=t.nextBeat)s=x;return s;};
+      const seg=t=>{let s=t.segments[0];for(const x of t.segments)if(x.t0<=clock)s=x;return s;};
       const r=seg(teams[0]),b=seg(teams[1]);
       return packTug({round,roundsR:score[0],roundsB:score[1],markerMm:Math.round(marker*1000),roundEndLo32:lo32(endAt),
         paceR:teams[0].pace,paceB:teams[1].pace,nextPaceR:teams[0].next?.pace??-1,nextPaceB:teams[1].next?.pace??-1,

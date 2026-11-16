@@ -10,10 +10,18 @@ const {createSpectators,insideBowl}=await import('../../server/src/game/match4v4
 const {FIELD,toWorld}=await import('../../js/shared/match4v4/field.js');
 const {CAPS,S2C}=await import('../../js/shared/protocol.js');
 const {decodeS2C}=await import('../../js/shared/codec.js');
+const {standPoint,playRectangle}=await import('../../server/src/game/match4v4/placement.js');
+const {landOk,inStandZone}=await import('../../js/shared/move.js');
 const player=(id,ch=1)=>({id,netId:id==='a'?1:2,channel:ch,online:true,onFoot:true,ageBand:'18+'});
 function runtime(){const r=createRuntime({modes:new Map([[1,tug]])});for(const id of ['a','b'])r.enqueue({type:'presence',id,online:true,player:player(id)});r.tick(0);
   r.enqueue({type:'testStart',authorized:true,mode:1,channel:1,slot:0,startAt:100,seats:[player('a'),null,null,null,player('b'),null,null,null]});r.tick(100);return r;}
 function input(r,id,kind,a,t){r.enqueue({type:'input',id,kind,a,b:0,tMs:lo32(t),recv:t});}
+test('mode-specific initial stand and exclusion points are land and outside the stand walls',()=>{
+  for(const mode of [1,2])for(const slot of [0,1]){
+    assert.ok(playRectangle(mode,slot).u1>playRectangle(mode,slot).u0);
+    for(let seat=0;seat<8;seat++){const p=standPoint(mode,slot,seat);assert.ok(landOk(p.x,p.z));assert.equal(!!inStandZone(p.x,p.z),false);}
+  }
+});
 test('disconnect immediately proxies and next beat has NPC tap; resume 59s restores, 61s expires',()=>{
   for(const seconds of [59,61]){
     const r=runtime();r.enqueue({type:'presence',id:'a',online:false,player:player('a')});r.tick(200);
@@ -72,6 +80,12 @@ test('spectator bowl filter, cap150, five Hz ±1, first START, old-cap/out-of-zo
   level=1;queries=0;for(let t=2000;t<3000;t+=50)spectators.tick({...m,serverMs:t});assert.equal(queries,2);
   assert.equal(insideBowl(FIELD.x,FIELD.z),true);assert.equal(insideBowl(...Object.values(toWorld(0,120))),false);
   spectators.result(1,3000,0,[2,1]);assert.ok([...got.values()].every(rows=>rows.at(-1).kind===O.RESULT));
+});
+test('worker snapshot cadence permits the main-thread two Hz degraded stream without rounding to 600ms',()=>{
+  const r=runtime(),times=[];let now=100;
+  const spectators=createSpectators({degrade:()=>1,social:{sessionsNear(){times.push(now);},send(){}}});
+  for(now=150;now<=1800;now+=50)for(const m of r.tick(now).spectate)spectators.tick(m);
+  assert.ok(times.length>=3);assert.ok(times.slice(1).every((t,i)=>t-times[i]===500),JSON.stringify(times));
 });
 test('golden replay of sixteen matches equals independently stepped pure mode instances',()=>{
   const r=createRuntime({modes:new Map([[1,tug]]),seed:999}),pure=[];

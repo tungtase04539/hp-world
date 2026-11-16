@@ -59,11 +59,21 @@ test('VN midnight is a shared cap boundary; calibration persists per device; pra
 test('history authenticates like life, returns only own last 20; voice ends active calls and proximity in matches',async()=>{
   const f=await fixture();try{
     registerHistory(f.app);const m=f.match();await f.store.settle(m);
+    const own=[m.id];
+    for(let i=1;i<=20;i++){
+      f.setNow(baseTime+i*1000);const next=f.match();own.push(next.id);await f.store.settle(next);
+    }
+    const other=(await f.app.db.one("INSERT INTO accounts(kind,age_band) VALUES('full','18+') RETURNING id")).id;
+    const privateMatch=f.match({id:randomUUID(),endedAt:baseTime+30000});
+    privateMatch.players=privateMatch.players.map((p,i)=>({...p,accountId:i===0?other:null,npc:i!==0}));
+    await f.store.settle(privateMatch);
     const unauthorized=await getJson(f.game+'/v1/match4v4/history');assert.equal(unauthorized.status,401);
     const token=await f.app.get('auth').issueAccess({id:f.ids[0],kind:'full'});
     const value=typeof token==='string'?token:token.token||token.accessToken;
     const history=await getJson(f.game+'/v1/match4v4/history?account='+f.ids[7],{headers:{authorization:'Bearer '+value}});
-    assert.equal(history.status,200);assert.equal(history.body.matches.length,1);assert.equal(history.body.matches[0].team,0);
+    assert.equal(history.status,200);assert.equal(history.body.matches.length,20);
+    assert.deepEqual(history.body.matches.map(m=>m.id),own.slice(1).reverse());
+    assert.ok(history.body.matches.every(m=>m.team===0));assert.equal(history.body.matches.some(m=>m.id===privateMatch.id),false);
     const sent=[],a={state:'active',kind:'full',ageBand:'18+',trust:{level:2},lastSanctionMs:0,conn:{send:b=>sent.push(JSON.parse(new TextDecoder().decode(b)))},entity:{x:0,z:0,channel:1},accountId:'a'},b={...a,accountId:'b',entity:{x:1,z:0,channel:1}};
     assert.equal(voicePolicy(a).enabled,true);a.inMatch4v4=1;assert.equal(voicePolicy(a).enabled,false);
     const voice=createVoice({sessions:{active:[a,b]},social:{blocked:()=>false},friends:{fnoOf:()=>1},provider:{mode:'local-direct'},enabled:true});
