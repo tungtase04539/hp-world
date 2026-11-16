@@ -5,6 +5,7 @@ import fs from 'node:fs';
 const THREE=await import('three');
 const {createRemoteAvatars,encodeAppearance}=await import('../../js/net/remote_avatars.js');
 const camera=new THREE.PerspectiveCamera(50,16/9,.1,400);camera.position.set(0,3,12);camera.lookAt(0,3,0);camera.updateMatrixWorld(true);
+const matrixAt=(mesh,i,m=new THREE.Matrix4())=>m.fromArray(mesh.instanceMatrix.data.array,i*mesh.instanceMatrix.data.stride+mesh.instanceMatrix.offset);
 function fixture(factory=createRemoteAvatars){
   const scene=new THREE.Scene(),ra=factory({scene,camera,tier:3,surfaceY:()=>2});
   const bytes=encodeAppearance({outfit:1,shirt:2,mask:false});bytes[4]=1;
@@ -16,23 +17,27 @@ function fixture(factory=createRemoteAvatars){
 test('NQTT3 stage renders consent minus blocks, no tags/rings; matrices/yaw/emotes and exact restoration',()=>{
   const {ra,spec}=fixture();assert.equal(typeof ra.stage,'function');
   const before=ra.stats(),poses=[1,2,3,4].map(id=>ra.debug(id)),mesh=ra.meshes.find(m=>m.name==='mp_ped');
-  const transforms=Array.from({length:mesh.count},(_,i)=>{const m=new THREE.Matrix4();mesh.getMatrixAt(i,m);return m.elements;});
+  const transforms=Array.from({length:mesh.count},(_,i)=>matrixAt(mesh,i).elements);
   assert.equal(ra.stage(spec),true);assert.deepEqual([...spec.keep],[1,2]);
   for(let frame=0;frame<9;frame++)ra.frame(.1,1000+frame*100,camera.position);
   const during=ra.stats();assert.equal(during.drawn,2);assert.equal(during.tags,0);assert.equal(during.rings,0);assert.ok(during.drawCalls<=before.drawCalls);
   assert.equal(ra.tags.mesh.visible,false);assert.equal(mesh.count,2);
-  const m=new THREE.Matrix4();mesh.getMatrixAt(0,m);assert.ok(Math.abs(m.elements[12]-2)<1e-5);assert.ok(Math.abs(m.elements[13]-2.35)<1e-5);assert.ok(Math.abs(m.elements[14]-3)<1e-5);
+  const m=matrixAt(mesh,0);assert.ok(Math.abs(m.elements[12]-2)<1e-5);assert.ok(Math.abs(m.elements[13]-2.35)<1e-5);assert.ok(Math.abs(m.elements[14]-3)<1e-5);
   assert.ok(Math.abs(Math.atan2(m.elements[8],m.elements[10])-1.1)<1e-5);assert.ok(mesh.geometry.attributes.aWalk.getX(0)>1);
   assert.equal(ra.isHidden(4),true);ra.stage(null);ra.frame(0,1000,camera.position);
   assert.deepEqual([1,2,3,4].map(id=>ra.debug(id)),poses);assert.equal(ra.isHidden(4),true);assert.equal(ra.stats().drawn,before.drawn);
-  for(let i=0;i<mesh.count;i++){mesh.getMatrixAt(i,m);assert.deepEqual(m.elements,transforms[i]);}
+  for(let i=0;i<mesh.count;i++){matrixAt(mesh,i,m);assert.deepEqual(m.elements,transforms[i]);}
   ra.dispose();
 });
 test('NQTT3 stage keeps block changes, rejects malformed transforms, and hides a late arrival',()=>{
   const {ra,spec}=fixture();assert.equal(typeof ra.stage,'function');
   assert.equal(ra.stage({...spec,place:new Map()}),false);ra.stage(spec);
-  ra.enter(5,{x:0,z:0,y:2,yaw:0,spd:0,state:0},encodeAppearance({}),1000);ra.hide(2,true);ra.frame(.1,1100,camera.position);
-  assert.equal(ra.stats().drawn,1);ra.stage(null);ra.frame(.1,1200,camera.position);assert.equal(ra.isHidden(2),true);assert.equal(ra.isHidden(4),true);assert.equal(ra.stats().drawn,3);ra.dispose();
+  const look=encodeAppearance({});look[4]=1;ra.enter(5,{x:0,z:0,y:2,yaw:0,spd:0,state:0},look,1000);ra.hide(2,true);ra.stage(spec);
+  assert.equal(ra.stats().drawn,1,'re-applying the same spec enforces a block in the capture frame');ra.frame(.1,1100,camera.position);
+  assert.equal(ra.stats().drawn,1);
+  spec.keep.add(5);spec.place.set(5,{x:10,y:2.35,z:3,yaw:.4});spec.emote.set(5,3);ra.stage(spec);
+  const ped=ra.meshes.find(m=>m.name==='mp_ped'),matrix=matrixAt(ped,1);assert.equal(ra.stats().drawn,2);assert.equal(matrix.elements[12],10);
+  ra.stage(null);ra.frame(.1,1200,camera.position);assert.equal(ra.isHidden(2),true);assert.equal(ra.isHidden(4),true);assert.equal(ra.stats().drawn,3);ra.dispose();
 });
 test('NQTT3 stage hides loaded rigs and restores their transforms without extra draw calls',async()=>{
   // Use the production module with only the asset factory replaced by ready rigs.

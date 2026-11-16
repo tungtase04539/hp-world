@@ -27,6 +27,10 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
   const font=()=>doc.fonts?.load?.('600 32px "Be Vietnam Pro"')??Promise.resolve();
   let fontReady=null;
   const localEmote=id=>(hooks.emit??emitGame)('emote',id);
+  const applyStage=spec=>{
+    if(typeof game.net?.photoStage==='function'&&game.net.photoStage(spec)!==false)return true;
+    return !game.net?.online&&!game.net?.ra?.();
+  };
   function begin(session) {
     if(dead)return;
     const key=session.participants.map(p=>p.netId+':'+p.slot).join(',');
@@ -44,8 +48,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(dead||warmed||!current)return;
     current=session;spec=classPhotoSpec(session,game.net,slots);
     // Stage owns visibility only; the network and pState never move.
-    if(game.net?.photoStage&&game.net.photoStage(spec)===false)throw Error('classphoto_stage_unavailable');
-    if(!game.net?.photoStage&&game.net?.online)throw Error('classphoto_stage_unavailable');
+    if(!applyStage(spec))throw Error('classphoto_stage_unavailable');
     oldEmote=game.player?.emoteId?.()??0;localEmote(poseId(session.self.pose));
     for(let i=0;i<rigs.length;i++)rigs[i].playEmote?.(i%2?3:1);
     warmElapsed=0;warmed=true;
@@ -82,7 +85,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     // Hide the local role tag and unrelated campus actors for this render only.
     g.traverse(node=>{if(node.isSprite){hiddenNodes.push([node,node.visible]);node.visible=false;}});
     game.scene.traverse(node=>{if(node.name==='nq_crowd'||node.userData?.nqTeacherId){hiddenNodes.push([node,node.visible]);node.visible=false;}});
-    if(spec&&game.net?.photoStage?.(spec)===false){clear();return;}
+    if(spec&&!applyStage(spec)){clear();return;}
     const surface=game.renderer.domElement,values=classPhotoCamera(site,surface.width/surface.height);
     const camera=new PerspectiveCamera(values.fov,values.aspect,.1,400);
     camera.position.set(values.x,values.y,values.z);camera.lookAt(values.target.x,values.target.y,values.target.z);camera.updateMatrixWorld(true);

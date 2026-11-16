@@ -104,10 +104,15 @@ test('NQTT3 ceremony, mounted, riding, indoor and another photo refuse start/joi
   }
 });
 test('NQTT3 offline solo completes same countdown, NPC staging and download with no network',async()=>{
-  for(const options of [{online:false},{search:''}]){
-    const h=host(options),ui=createClassPhoto(h.options);assert.equal(await ui.action('start'),true);assert.equal(ui.session.snapshot().state,'countdown');assert.equal(ui.stage.stats().npcs,11);
+  for(const options of [{online:false},{search:''},{online:false,noRemote:true}]){
+    const h=host(options);if(options.noRemote){h.game.net.ra=()=>null;h.game.net.photoStage=()=>false;}
+    const ui=createClassPhoto(h.options);assert.equal(await ui.action('start'),true);assert.equal(ui.session.snapshot().state,'countdown');assert.equal(ui.stage.stats().npcs,11);
     h.advance(4200);h.frame();for(let i=0;i<8;i++){h.advance(100);h.frame();}await flush();h.frame();await flush();assert.equal(ui.session.snapshot().state,'done');assert.equal(h.downloads.length,1);assert.equal(h.requests.length,0);ui.dispose();assert.equal(h.requests.length,0);h.cleanup();
   }
+});
+test('NQTT3 capture refuses an online client whose remote visibility cannot be staged',async()=>{
+  const h=host();h.game.net.photoStage=()=>false;const stage=createClassPhotoStage(h.options);
+  assert.equal(await stage.capture(view(5000)),false);assert.equal(h.downloads.length,0);assert.equal(stage.stats().npcs,0);stage.dispose();h.cleanup();
 });
 test('NQTT3 polling distances and disabled 10-minute backoff, offset countdown and lazy shoot',async()=>{
   const h=host(),states=[],s=createClassPhotoSession({...h.options,net:h.game.net,getPosition:()=>h.game.pState.pos,onChange:x=>states.push(x)});

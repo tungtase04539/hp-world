@@ -381,6 +381,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       if (!a) { a = makeAvatar(netId, appearance); avatars.set(netId, a); list.push(a); nqEntered.add(netId); if(!nqIdMap.has(netId))nqIdEntered.add(netId); }
       else if (appearance) setLook(a, appearance);   // keyframe / resume: ENTER lại cùng netId → giữ quỹ đạo (không nháy)
       pushRec(a, abs, stampOf(serverMs));
+      if(staging&&!stageSaved.has(netId))stageSaved.set(netId,saveStage(a));
     } catch (e) { /* không bao giờ ném ra vòng mạng */ }
   }
   function update(netId, rec, serverMs) {
@@ -830,12 +831,20 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
+  function saveStage(a) {
+    return {live:stageFields.map(k=>a[k]),pose:stagePoseFields.map(k=>a[k]),near:a.n1Near,
+      meshy:(a.nqLook!=='none'||!a.app.outfit||a.app.outfit>=32)&&!a.app.prop&&!(a.pose&&a.emoteId!==1),
+      position:a.rig?.group.position.clone(),quaternion:a.rig?.group.quaternion.clone(),scale:a.rig?.group.scale.clone(),visible:a.rig?.group.visible};
+  }
   function stage(spec) {
-    if (spec === staging) return true;
     if (spec !== null && (!(spec?.keep instanceof Set) || !(spec.place instanceof Map) || !(spec.emote instanceof Map))) return false;
     if (spec) for (const id of spec.keep) {
       const p=spec.place.get(id);
       if (!p || !['x','y','z','yaw'].every(k=>Number.isFinite(p[k])) || ![1,3].includes(spec.emote.get(id))) return false;
+    }
+    if (spec === staging) {
+      if(spec){for(const id of spec.keep)if(hidden.has(id)||!avatars.has(id))spec.keep.delete(id);TM[1]=-1e9;frame(0,TM[0],_cam);}
+      return true;
     }
     if (staging) {
       staging=null;
@@ -849,9 +858,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     if (spec) {
       // The effective consent set also honors blocks made after the panel opened.
       for (const id of spec.keep) if(hidden.has(id)||!avatars.has(id))spec.keep.delete(id);
-      for (const a of list) stageSaved.set(a.netId,{live:stageFields.map(k=>a[k]),pose:stagePoseFields.map(k=>a[k]),near:a.n1Near,
-        meshy:(a.nqLook!=='none'||!a.app.outfit||a.app.outfit>=32)&&!a.app.prop&&!(a.pose&&a.emoteId!==1),
-        position:a.rig?.group.position.clone(),quaternion:a.rig?.group.quaternion.clone(),scale:a.rig?.group.scale.clone(),visible:a.rig?.group.visible});
+      for (const a of list) stageSaved.set(a.netId,saveStage(a));
       staging=spec;stageAt=Number.isFinite(TM[0])?TM[0]:lastSnapMs||0;
       for(const id of spec.keep){const a=avatars.get(id);a.emoteId=spec.emote.get(id);a.emoteUntil=stageAt+3000;a.rig?.playEmote(a.emoteId);}
     }
