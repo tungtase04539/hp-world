@@ -8,7 +8,7 @@ import {exhibitEntries} from './exhibit.js';
 const COPY=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const HISTORY=contentTable(HISTORY_IMPORT,'content/nq/history.json');
 export const CLASSROOM_ATLAS_KEYS=Object.freeze(['portrait','teach','learn','clock','tv','stencil','number','memory','corner','picture_0','picture_1','picture_2','picture_3','picture_4','round_clock','spare']);
-const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.3/.4),1,1];
+const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.29/.39),1,.29/.39];
 export function classroomEntries(lang='vi') {return exhibitEntries(HISTORY,COPY.strings,lang);}
 
 export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisposed=()=>false}={}) {
@@ -16,6 +16,13 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
   const texture=canvasTexture({width:size,height:size,tracker,draw:ctx=>{ctx.fillStyle='#eee9dc';ctx.fillRect(0,0,size,size);}});
   const canvas=texture.image,ctx=canvas.getContext('2d'),entries=classroomEntries(lang);
   let disposed=false,image=null,tv=false,slide=0,lastMinute=null;
+  const photos=new Map(),pendingImages=new Set(),photoStatus={};
+  const schoolTiles=[...new Map(COPY.galleryFrames.filter(f=>f.kind==='school_photo').map(f=>[f.key,f.photoId]))];
+  function disposeImages() {
+    for(const pending of pendingImages){pending.onload=null;pending.onerror=null;pending.removeAttribute?.('src');}
+    pendingImages.clear();photos.clear();image=null;
+  }
+  tracker.own({dispose:disposeImages});
   function withTile(key,paint) {
     if(disposed||isDisposed())return;
     const index=CLASSROOM_ATLAS_KEYS.indexOf(key),aspect=ASPECTS[index],height=512/aspect;
@@ -27,6 +34,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     ctx.font='600 '+font+'px "Be Vietnam Pro", sans-serif';ctx.fillStyle=colour;
     const wrapped=uiWrap(t,w,s=>ctx.measureText(s).width);
     for(let i=0;i<wrapped.length;i++)drawUiText(ctx,wrapped[i],x,y+i*font*leading,w);
+    return y+wrapped.length*font*leading;
   }
   function portrait() {withTile('portrait',(w,h)=>{
     ctx.fillStyle='#c48a4a';ctx.fillRect(0,0,w,h);ctx.fillStyle='#fffdf5';ctx.fillRect(38,38,w-76,h-76);
@@ -53,13 +61,30 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     else {ctx.strokeStyle='#688d79';ctx.lineWidth=3;for(let i=0;i<6;i++)ctx.strokeRect(22+i*79,h*.36,57,h*.37);lines(contentText(COPY.strings,'tv_idle',lang),24,18,w-48,34,'#ecdbb8');}
     lines(contentText(COPY.strings,'tv_hint',lang),24,h-27,w-48,16,'#d6d2b9');
   });}
-  function picture(key,index) {withTile(key,(w,h)=>{
-    ctx.fillStyle='#d0bb94';ctx.fillRect(0,0,w,h);ctx.fillStyle='#b5a17e';ctx.fillRect(24,h*.60,w-48,h*.32);
-    ctx.strokeStyle='#685a45';ctx.lineWidth=9;
-    // Five original motifs: the school arcade, open books and a tree in the yard.
-    if(index%2===0){for(let i=0;i<3;i++){const x=44+i*147;ctx.strokeRect(x,h*.39,128,h*.4);ctx.beginPath();ctx.arc(x+64,h*.39,64,Math.PI,Math.PI*2);ctx.stroke();}ctx.beginPath();ctx.moveTo(24,h*.27);ctx.lineTo(w-24,h*.27);ctx.stroke();}
-    else {ctx.beginPath();ctx.moveTo(w*.5,h*.77);ctx.lineTo(w*.5,h*.42);ctx.stroke();ctx.fillStyle='#837655';for(let j=0;j<6;j++){ctx.beginPath();ctx.ellipse(w*.5+Math.sin(j)*90,h*.36+Math.cos(j)*55,75,99,j,0,Math.PI*2);ctx.fill();}ctx.strokeRect(46,h*.80,180,22);ctx.strokeRect(260,h*.80,180,22);}
-    ctx.strokeStyle='#f0e2c3';ctx.lineWidth=16;ctx.strokeRect(12,12,w-24,h-24);
+  function cover(photo,x,y,w,h) {
+    const iw=photo.naturalWidth,ih=photo.naturalHeight,aspect=w/h;
+    const sw=Math.min(iw,ih*aspect),sh=sw/aspect;
+    ctx.drawImage(photo,(iw-sw)/2,(ih-sh)/2,sw,sh,x,y,w,h);
+  }
+  function picture(key,id) {withTile(key,(w,h)=>{
+    ctx.fillStyle='#fffaf0';ctx.fillRect(0,0,w,h);
+    const photo=photos.get(id);
+    // Keep a factual caption visible while the local JPEG decodes; loading never blocks ready.
+    if(photo)cover(photo,10,10,w-20,h-20);
+    else lines(contentText(COPY.schoolPhotos[id],'caption',lang),32,h*.38,w-64,38);
+    ctx.strokeStyle='#e7ddca';ctx.lineWidth=6;ctx.strokeRect(4,4,w-8,h-8);
+  });}
+  function namesake(key) {withTile(key,(w,h)=>{
+    // The future-photo frame has namesakePhoto:null. It deliberately displays this
+    // complete information panel too, with no copyrighted portrait or empty mat.
+    ctx.fillStyle='#f7edda';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ad8a4e';ctx.lineWidth=5;ctx.strokeRect(14,14,w-28,h-28);
+    // Original generic ribbon and star, not a reproduction of military insignia.
+    ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-36,42,25,48);ctx.fillRect(w/2+11,42,25,48);
+    ctx.fillStyle='#b88c38';ctx.beginPath();
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?18:42;const x=w/2+Math.cos(a)*r,y=91+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+    ctx.closePath();ctx.fill();
+    let y=158;
+    for(const [field,font]of [['title',38],['origin',30],['honour',30]])y=lines(contentText(COPY.strings.namesake,field,lang),34,y,w-68,font,'#342f27',1.28)+25;
   });}
   function paint() {
     if(disposed||isDisposed())return;
@@ -70,12 +95,21 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     withTile('number',(w,h)=>{ctx.fillStyle='#262c6e';ctx.fillRect(0,0,w,h);ctx.font='600 195px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#fffdf4';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,'room_number',lang),w/2,8,w-32);});
     withTile('memory',(w,h)=>{ctx.fillStyle='#f3e6c7';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#6b7357';ctx.lineWidth=5;ctx.strokeRect(13,13,w-26,h-26);lines(contentText(COPY.strings,'memory_title',lang),30,28,w-60,36);lines(contentText(COPY.strings,'memory_detail',lang),30,99,w-60,27);ctx.strokeStyle='#9d8460';for(let i=0;i<4;i++)ctx.strokeRect(42+i*111,h-96,84,65);});
     withTile('corner',(w,h)=>{ctx.fillStyle=COPY.palette.paper;ctx.fillRect(0,0,w,h);const blocks=[[contentText(COPY.strings,'corner',lang),76,480],[contentText(COPY.strings,'corner_detail',lang),80,448]].map(([t,font,width])=>{ctx.font='400 '+font+'px "Be Vietnam Pro",sans-serif';return {font,width,rows:uiWrap(t,width,s=>ctx.measureText(s).width)};});let y=(h-blocks.reduce((s,b)=>s+b.rows.length*b.font*1.2,16))/2;for(const b of blocks){ctx.font='400 '+b.font+'px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#3d5b4a';for(const t of b.rows){const width=Math.min(b.width,ctx.measureText(uiPlain(t).trimEnd()).width);drawUiText(ctx,t,(w-width)/2,y,width+1);y+=b.font*1.2;}y+=16;}});
-    for(let i=0;i<5;i++)picture('picture_'+i,i);
+    for(const [key,id]of schoolTiles)picture(key,id);
+    namesake('picture_4');namesake('spare');
   }
   const ready=fontReady().then(paint);paint();
   // An Image is not a Three texture. Only the atlas is tracked; late load cannot revive a disposed room.
-  if(typeof Image==='function') {const pending=new Image();pending.onload=()=>{if(disposed||isDisposed())return;image=pending;portrait();};pending.src=new URL('../../../assets/nhahat_portrait.jpg',import.meta.url).href;}
-  return {texture,canvas,entries,ready,drawMemory(target,w,h){const index=CLASSROOM_ATLAS_KEYS.indexOf('memory');target.drawImage(canvas,index%4*tile,Math.floor(index/4)*tile,tile,tile,0,0,w,h);},update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;image=null;}};
+  if(typeof Image==='function') {
+    function load(src,onload,onerror=()=>{}) {
+      const pending=new Image();pendingImages.add(pending);
+      pending.onload=()=>{if(disposed||isDisposed())return;onload(pending);};
+      pending.onerror=()=>{if(!disposed&&!isDisposed())onerror();};pending.src=src;
+    }
+    load(new URL('../../../assets/nhahat_portrait.jpg',import.meta.url).href,pending=>{image=pending;portrait();});
+    for(const [key,id]of schoolTiles){photoStatus[id]='loading';load(new URL('../../../'+COPY.schoolPhotos[id].src,import.meta.url).href,pending=>{photos.set(id,pending);photoStatus[id]='loaded';picture(key,id);},()=>{photoStatus[id]='error';});}
+  }
+  return {texture,canvas,entries,ready,photoStatus,drawMemory(target,w,h){const index=CLASSROOM_ATLAS_KEYS.indexOf('memory');target.drawImage(canvas,index%4*tile,Math.floor(index/4)*tile,tile,tile,0,0,w,h);},update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;disposeImages();}};
 }
 
 export {atlasFaces} from './faces.js';
