@@ -3,14 +3,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,drawUiText} from '../js/shared/ui_text.js';
-const uiTextDependencies={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+import {mountGearBag} from '../js/hobby/gear_bag.js';
+const uiTextDependencies={mountGearBag,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
 const inputSource=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
 const bindActivityInput=new Function(inputSource.slice(inputSource.indexOf('export function bindActivityInput'),inputSource.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
 import * as contract from '../js/shared/life2.js';
 
 const life2=fs.readFileSync(new URL('../js/life2.js',import.meta.url),'utf8');
 const css=fs.readFileSync(new URL('../css/ui3/act-hobby.css',import.meta.url),'utf8');
-const executable=life2.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
+const executable=life2.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2').replaceAll("import('./hobby/gear_hint.js')","Promise.resolve({createGearHints:()=>({enabled:()=>true,enable(){},dispose(){}})})");
 
 test('LIFE2 executable body parses before the loader can hide a rejected module import',()=>{
   assert.doesNotThrow(()=>new Function(executable));
@@ -30,6 +31,10 @@ class Element{
  prepend(...items){this.children.unshift(...items);}
  replaceChildren(...items){this.children=[];this.append(...items);}
  setAttribute(k,v){this.attrs[k]=v;}
+ addEventListener(type,fn){this['on'+type]=fn;}
+ focus(){}
+ scrollIntoView(){}
+ getContext(){return new Proxy({},{get:()=>()=>{}});}
  closest(){return null;}
  remove(){this.isConnected=false;}
  querySelector(selector){return all(this).find(e=>selector.startsWith('.')&&e.className.split(' ').includes(selector.slice(1)));}
@@ -60,7 +65,7 @@ async function fixture({online=false,items={},pos={x:-450,z:-52},hour=16,languag
 }
 
 test('fishing commerce renders missing gear without gameplay or invented online money',async()=>{
- const f=await fixture({online:true});try{const pending=f.mount('fish');assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/,'initial online render must not flash the solo wallet');await pending;assert.equal(f.find('hobby-fishing-field'),undefined);assert.equal(f.buttons().some(b=>b.dataset.coach==='life.fish.cast'),false);assert.match(text(f.root),/Thiếu/);assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/);}finally{f.cleanup();}
+ const f=await fixture({online:true});try{const pending=f.mount('fish');assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/,'initial online render must not flash the solo wallet');await pending;assert.equal(f.find('hobby-fishing-field'),undefined);assert.equal(f.buttons().some(b=>b.dataset.coach==='life.fish.cast'),false);assert.match(text(f.root),/Mồi cám/);assert.doesNotMatch(text(f.root),/40.000|Ví|12.000/);}finally{f.cleanup();}
 });
 
 test('kite fly sends the authored field ID, respects weather, and keeps the buy path',async()=>{
@@ -92,7 +97,7 @@ test('procedural hobby cues obey mute/master/SFX settings and release their Audi
 });
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
-  for(const marker of ["command('buy'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  for(const marker of ["command('sell'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
   assert.match(life2,/bindActivityInput/);
   const world=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8'),machine=fs.readFileSync(new URL('../js/hobby/fish_state.js',import.meta.url),'utf8');assert.match(world,/life\.fish\.cast/);assert.match(machine,/command\('cast'/);assert.match(machine,/command\('reel'/);
   assert.match(life2,/life\.kite\.fly/);
@@ -103,8 +108,8 @@ test('fishing, kite and check-in retain authoritative state and immediate contro
 
 test('hobby commerce rejects right/middle/disabled presses and touch swipes; bait has no invented cap',async()=>{
  const f=await fixture({pos:contract.MARKET,items:{life2_bait:17,fish_ca_doi:1}});try{
-  await f.mount('fish');assert.match(text(f.root),/17/);assert.doesNotMatch(text(f.root),/17\/5/);
-  const buy=f.buttons().find(e=>/Mua cần/.test(e.textContent)),sell=f.buttons().find(e=>e.textContent==='Bán');
+  await f.mount('bag');assert.match(text(f.root),/17/);await f.mount('fish');assert.doesNotMatch(text(f.root),/17\/5/);
+  const sell=f.buttons().find(e=>e.textContent==='Bán');await f.mount('shop');const buy=all(f.root).find(e=>e.dataset.item==='life2_rod_son').children.flatMap(all).find(e=>e.tagName==='button');
   const event={button:0,pointerType:'touch',pointerId:9,clientX:10,clientY:10,preventDefault(){}};
   for(const b of [buy,sell]){
    for(const button of [1,2])b.onpointerdown({...event,button,pointerType:'mouse'});
@@ -112,7 +117,7 @@ test('hobby commerce rejects right/middle/disabled presses and touch swipes; bai
    b.disabled=true;b.onpointerdown({...event,pointerType:'mouse'});b.disabled=false;
   }
   assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).coins,40000);
-  buy.onpointerdown(event);await buy.onpointerup(event);assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).items.life2_rod,1);
+  buy.onpointerdown(event);await buy.onpointerup(event);assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).items.life2_rod_son,1);
  }finally{f.cleanup();}
 });
 

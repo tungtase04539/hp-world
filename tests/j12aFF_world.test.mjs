@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {FishSession,canFishAt} from '../js/hobby/fish_state.js';
-import {FISHING_SPOTS,GEAR,MARKET,FISH} from '../js/shared/life2.js';
+import {FISHING_SPOTS,GEAR,MARKET,FISH,BAITS,RODS,ownsGear} from '../js/shared/life2.js';
 const source=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function createFishWorld','function createFishWorld');
 const input=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
 const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
@@ -23,7 +23,7 @@ function fixture(gear=true,language='vi'){
  const game={world:{},pState:{pos},player:{group:{position:{copy(){}},rotation:{}},setHold:s=>hold=s,animate(){}},surfaceY:()=>2,releaseKeys(){},isTouch:()=>false,ui:{toast:text=>toasts.push(text)},input:{forward:0,right:0},cam:{yaw:1,pitch:.5,dist:12,lastDrag:-10000}};
  const meshes={start(){alive=true;hold={};},stop(){stops++;alive=false;},release(){},burst(){},catchFish(){},update(){},updateRemote(){},setRemote(){},destroy(){alive=false;}};
  const api={count:()=>gear?1:0,command:async()=>{commands++;return null;},now:()=>stamp,sound:{play(){}},message:()=>'',progress:()=>({}),recordProgress(){}};
- const deps={on:(n,fn)=>{hooks.set(n,fn);return()=>hooks.delete(n);},bindActivityInput,activityIsOpen:()=>overlay,setDestination(){},openPhone(){},icon:()=>new Element(),lang:language,NIGHT_U:{value:0},GEAR,MARKET,FISH,FishSession,canFishAt,createFishMeshes:()=>meshes};
+ const deps={on:(n,fn)=>{hooks.set(n,fn);return()=>hooks.delete(n);},bindActivityInput,activityIsOpen:()=>overlay,setDestination(){},openPhone(){},icon:()=>new Element(),lang:language,NIGHT_U:{value:0},GEAR,MARKET,FISH,BAITS,RODS,ownsGear,FishSession,canFishAt,createFishMeshes:()=>meshes};
  const make=new Function(...Object.keys(deps),source+';return createFishWorld;')(...Object.values(deps));const world=make(game,api);
  return {world,game,spot,body,head,events,hooks,timers,api,toasts,advance,find(cls){const all=e=>[e,...e.children.flatMap(all)];return all(body).find(e=>e.className===cls);},step(ms){advance(ms);world.frame(ms/1000,stamp/1000);},overlay(){overlay=true;},get state(){return {hold,alive,stops,commands,hud:body.children.some(e=>e.id==='hobbyHud')};},close(){world.destroy();for(const k of globals)globalThis[k]=old[k];}};
 }

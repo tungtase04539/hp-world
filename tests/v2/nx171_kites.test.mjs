@@ -56,20 +56,22 @@ test('NX171 seller names, proposed prices and distinct colours reuse existing UI
 
 // Execute the actual solo command closure, with its browser/UI ports supplied.
 // This keeps the purchase rules in js/life2.js as the only implementation.
-function soloMarket(){
+async function soloMarket(){
+  const contract=await import('../../js/shared/life2.js');
   const disk=new Map(),storage={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)};
   const state={coins:100000,items:{},stamps:[],daily:{day:'',earned:0}},pos={...MARKET},messages=[];
   const source=read('js/life2.js'),start=source.indexOf(' async function command('),end=source.indexOf(' const kiteGroup=',start);
   assert.ok(start>0&&end>start,'solo command closure boundaries');
-  const ports={current:()=>false,vnDay:()=> '2026-11-12',state,GEAR,MARKET,nearest:(list,r)=>list.find(x=>near(pos,x,r)),
+  const ports={...contract,mergeCoins:()=>null,equipment:()=>({rod:'life2_rod',bait:'life2_bait_cam',kite:'life2_kite_giay'}),validateEquip:()=>({rod:'life2_rod',bait:'life2_bait_cam'}),saveEquip(){},shopOptions:()=>({stallsLive:false}),p:()=>pos,owns:id=>contract.ownsGear(id,state.items[id]),current:()=>false,vnDay:()=> '2026-11-12',state,GEAR,MARKET,nearest:(list,r)=>list.find(x=>near(pos,x,r)),
     issue:text=>messages.push(text),tr:vi=>vi,count:id=>state.items[id]??0,
     hobbySound:{play(){}},audioEvent(){},saveLocal:()=>storage.setItem('hp3d.life2.solo.v1',JSON.stringify(state)),render(){}};
-  const command=new Function(...Object.keys(ports),source.slice(start,end)+';return command;')(...Object.values(ports));
+  ports.name=row=>row.vi;
+  const command=new Function(...Object.keys(ports),'let commandError=null;'+source.slice(start,end)+';return command;')(...Object.values(ports));
   return {state,pos,storage,messages,command};
 }
 
 test('NX171 solo purchases use the actual LIFE2 command, charge once and preserve existing purchase guards',async()=>{
-  const f=soloMarket();let balance=f.state.coins;
+  const f=await soloMarket();let balance=f.state.coins;
   for(const [id,price]of Object.entries(prices)){
     const item='life2_kite_'+id;
     assert.deepEqual(await f.command('buy',item),{action:'buy',item});balance-=price;
@@ -84,7 +86,7 @@ test('NX171 solo purchases use the actual LIFE2 command, charge once and preserv
 });
 
 test('NX171 a solo-bought dk04 flies through KF1 and confirms its model through the existing G16 import',async t=>{
-  const f=soloMarket(),item='life2_kite_dk04';assert.ok(await f.command('buy',item),'dk04 must be buyable before flight');
+  const f=await soloMarket(),item='life2_kite_dk04';assert.ok(await f.command('buy',item),'dk04 must be buyable before flight');
   const policy=JSON.parse(read('content/v2/collectibles/kite_policy.json'));
   let now=0;const pos={x:spot.x,y:0,z:spot.z},store=createLocalSoloStore({storage:f.storage});
   const backend=createSoloSo({store,catalog,now:()=>now,accountId:'solo',position:()=>pos,hour:()=>10,
@@ -120,7 +122,7 @@ test('NX171 launcher follows every GEAR kite in linked, online and saved solo in
     try{assert.equal(await provider.open({spotId:spot.id,kiteId:item.id}),true,lane+' '+item.id);assert.deepEqual(starts,[[spot.id,item.id]]);}
     finally{await provider.destroy();}
   }
-  assert.match(read('js/hobby/kite_install.js'),/GEAR\.kites/);
+  assert.match(read('js/hobby/kite_install.js'),/IDS=KITES\.map/);
 });
 
 const meshUrl=new URL('js/hobby/kite_mesh.js',root);

@@ -1,5 +1,5 @@
 import {randomInt} from 'node:crypto';
-import {FISH,GEAR,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
+import {FISH,GEAR,KITES,RODS,BAITS,ownsGear,gearKind,gearOffer,atGearShop,GEAR_STALLS_LIVE,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,kiteWeatherOk,biteDelayMs,pickFish} from '../../../js/shared/life2.js';
 import {ledger} from './quest3_store.js';
 import {v2bus} from './v2/bus.js';
 import {MODE} from '../../../js/shared/constants.js';
@@ -11,19 +11,19 @@ const change=async(q,id,what,delta)=>{
  const have=await item(q,id,what);if(have+delta<0||have+delta>1000)fail('no_item',409);
  await q.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,item_id) DO UPDATE SET quantity=EXCLUDED.quantity',[id,what,have+delta]);
 };
-export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0})}) {
+export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0}),stallsLive=GEAR_STALLS_LIVE}) {
  async function state(id){const p=position(id);const nearbyIds=p?FISHING_SPOTS.filter(s=>near(p,s,220)).map(s=>s.id):[];const [items,stamps,cast,kites,casts]=await Promise.all([
   db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND quantity>0',[id]),
   db.query('SELECT stamp_id FROM life2_stamps WHERE account_id=$1',[id]),
-  db.one('SELECT spot_id,cast_at,bite_at,expires_at FROM life2_casts WHERE account_id=$1',[id]),
+  db.one('SELECT spot_id,cast_at,bite_at,expires_at,rod_id,bait_id FROM life2_casts WHERE account_id=$1',[id]),
   p?db.query('SELECT kite_id,x,z,line FROM life2_kites WHERE expires_at>now() AND account_id<>$1 AND x BETWEEN $2 AND $3 AND z BETWEEN $4 AND $5 LIMIT 40',[id,p.x-220,p.x+220,p.z-220,p.z+220]):Promise.resolve({rows:[]}),
-  nearbyIds.length?db.query('SELECT spot_id,bite_at,expires_at FROM life2_casts WHERE expires_at>$2 AND account_id<>$1 AND spot_id=ANY($3::text[]) ORDER BY expires_at,spot_id LIMIT 20',[id,new Date(now()),nearbyIds]):Promise.resolve({rows:[]}),
+  nearbyIds.length?db.query('SELECT spot_id,bite_at,expires_at,rod_id FROM life2_casts WHERE expires_at>$2 AND account_id<>$1 AND spot_id=ANY($3::text[]) ORDER BY expires_at,spot_id LIMIT 20',[id,new Date(now()),nearbyIds]):Promise.resolve({rows:[]}),
  ]);return {items:items.rows,stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
  async function command(id,b){
-  if(!b||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
+  if(!b||JSON.stringify(b).length>512||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
   let v2Fact; const committed = await db.tx(async q=>{
    if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))fail('not_eligible',403);
-   const intent={action:b.action,item:b.item,...(b.action==='kite'?{kiteId:b.kiteId,line:b.line}:{})};
+   const intent={action:b.action,item:b.item,...(b.action==='kite'?{kiteId:b.kiteId,line:b.line}:{}),...(b.action==='cast'&&Object.hasOwn(b,'rod')?{rod:b.rod}:{}),...(b.action==='cast'&&Object.hasOwn(b,'bait')?{bait:b.bait}:{})};
    const old=await q.one('SELECT intent,result FROM life2_receipts WHERE account_id=$1 AND request_id=$2',[id,b.requestId]);
    if(old){if(Object.keys(intent).some(k=>old.intent[k]!==intent[k])||Object.keys(old.intent).length!==Object.keys(intent).length)fail('idempotency_conflict',409);return old.result;}
    if(b.action==='kite_stop'){await q.query('DELETE FROM life2_kites WHERE account_id=$1',[id]);return {action:'kite_stop',item:b.item};}
@@ -34,31 +34,32 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
    let result={action:b.action,item:b.item};
    const atMarket=near(pos,MARKET,60);
    if(b.action==='buy'){
-    if(!atMarket)fail('market_required',409);
-    const offer=b.item===GEAR.rod.id?GEAR.rod:b.item===GEAR.bait.id?GEAR.bait:GEAR.kites.find(k=>k.id===b.item);
+    if(!atGearShop(pos,{stallsLive}))fail('market_required',409);
+    const offer=gearOffer(b.item);
     if(!offer)fail('bad_item');
-    if(b.item!==GEAR.bait.id&&await item(q,id,b.item))fail('already_owned',409);
+    if(gearKind(b.item)!=='bait'&&await item(q,id,b.item))fail('already_owned',409);
     try { await ledger(q,id,`life2:${id}:${b.requestId}`,'life2_buy',-offer.price,'life2','expense'); }
     catch(e){if(e.message==='insufficient_funds')fail('insufficient_funds',409);throw e;}
-    await change(q,id,b.item,b.item===GEAR.bait.id?5:1);
+    await change(q,id,b.item,offer.pack||1);
    }else if(b.action==='cast'){
     const spot=FISHING_SPOTS.find(s=>s.id===b.item);if(!spot||!near(pos,spot,22))fail('riverbank_required',409);
-    if(!await item(q,id,GEAR.rod.id)||!await item(q,id,GEAR.bait.id))fail('gear_required',409);
+    const rod=b.rod===undefined?'life2_rod':b.rod,bait=b.bait===undefined?'life2_bait_cam':b.bait;
+    if(!RODS.some(row=>row.id===rod)||!BAITS.some(row=>row.id===bait)||!ownsGear(rod,await item(q,id,rod))||!ownsGear(bait,await item(q,id,bait)))fail('gear_required',409);
     const active=await q.one('SELECT expires_at FROM life2_casts WHERE account_id=$1',[id]);
     if(active&&new Date(active.expires_at).getTime()>now())fail('already_cast',409);
-    await change(q,id,GEAR.bait.id,-1);
-    const castAt=new Date(now()),bite=new Date(castAt.getTime()+biteDelayMs(randomInt,{hour:hour(),kind:spot.kind,baitId:GEAR.bait.id}));
+    if(bait!=='life2_bait_cam')await change(q,id,bait,-1);
+    const castAt=new Date(now()),bite=new Date(castAt.getTime()+biteDelayMs(randomInt,{hour:hour(),kind:spot.kind,baitId:bait}));
     const expiry=new Date(db.talentHooks?.reelExpiry?await db.talentHooks.reelExpiry(q,id,{biteAt:bite.getTime(),baselineExpiresAt:bite.getTime()+2800}):bite.getTime()+2800);
-    await q.query('INSERT INTO life2_casts(account_id,spot_id,cast_at,bite_at,expires_at) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id) DO UPDATE SET spot_id=EXCLUDED.spot_id,cast_at=EXCLUDED.cast_at,bite_at=EXCLUDED.bite_at,expires_at=EXCLUDED.expires_at',[id,spot.id,castAt,bite,expiry]);
+    await q.query('INSERT INTO life2_casts(account_id,spot_id,cast_at,bite_at,expires_at,rod_id,bait_id) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(account_id) DO UPDATE SET spot_id=EXCLUDED.spot_id,cast_at=EXCLUDED.cast_at, bite_at=EXCLUDED.bite_at,expires_at=EXCLUDED.expires_at,rod_id=EXCLUDED.rod_id,bait_id=EXCLUDED.bait_id',[id,spot.id,castAt,bite,expiry,rod,bait]);
     result={...result,castAt:castAt.toISOString(),biteAt:bite.toISOString(),expiresAt:expiry.toISOString()};
    }else if(b.action==='reel'){
-    const cast=await q.one('SELECT spot_id,cast_at,bite_at,expires_at FROM life2_casts WHERE account_id=$1',[id]);
+    const cast=await q.one('SELECT spot_id,cast_at,bite_at,expires_at,rod_id,bait_id FROM life2_casts WHERE account_id=$1',[id]);
     if(!cast||cast.spot_id!==b.item)fail('no_cast',409);
     const spot=FISHING_SPOTS.find(s=>s.id===cast.spot_id);if(!near(pos,spot,25))fail('riverbank_required',409);
     const caught=now()>=new Date(cast.bite_at).getTime()&&now()<=new Date(cast.expires_at).getTime();
     if(db.talentHooks)await db.talentHooks.fishFinished(q,id,cast,b.requestId);
     await q.query('DELETE FROM life2_casts WHERE account_id=$1',[id]);
-    if(caught){const fish=pickFish(randomInt,spot.kind);await change(q,id,fish.id,1);result={...result,caught:true,fishId:fish.id};}
+    if(caught){const fish=pickFish(randomInt,spot.kind,cast.bait_id||'life2_bait_cam');await change(q,id,fish.id,1);result={...result,caught:true,fishId:fish.id};}
     else result={...result,caught:false};
    }else if(b.action==='sell'){
     if(!atMarket)fail('market_required',409);
@@ -75,7 +76,7 @@ export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({w
    }else if(b.action==='kite'){
     if(!kiteSpotNear(pos,b.item))fail('kite_field_required',409);
     const sky=weather();if(!kiteSkyOk(sky))fail('kite_weather_required',409);
-    const kite=GEAR.kites.find(k=>k.id===b.kiteId);if(!kite||!await item(q,id,kite.id))fail('gear_required',409);
+    const kite=KITES.find(k=>k.id===b.kiteId);if(!kite||!ownsGear(kite.id,await item(q,id,kite.id)))fail('gear_required',409);
     const line=Number(b.line);if(!Number.isFinite(line)||line<3||line>60)fail('bad_line');
     await q.query("INSERT INTO life2_kites(account_id,kite_id,x,z,line,expires_at) VALUES($1,$2,$3,$4,$5,now()+interval '12 seconds') ON CONFLICT(account_id) DO UPDATE SET kite_id=EXCLUDED.kite_id,x=EXCLUDED.x,z=EXCLUDED.z,line=EXCLUDED.line,expires_at=EXCLUDED.expires_at",[id,kite.id,pos.x,pos.z,line]);
    }else fail('bad_action');

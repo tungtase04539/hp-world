@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {FishSession,canFishAt} from '../js/hobby/fish_state.js';
-import {FISHING_SPOTS,GEAR,MARKET,FISH} from '../js/shared/life2.js';
+import {FISHING_SPOTS,GEAR,MARKET,FISH,RODS,BAITS,ownsGear} from '../js/shared/life2.js';
 const source=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function createFishWorld','function createFishWorld');
 const input=fs.readFileSync(new URL('../js/ui3/activity-overlay.js',import.meta.url),'utf8');
 const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
@@ -23,13 +23,13 @@ function fixture(gear=true,language='vi'){
  const game={world:{},pState:{pos},player:{group:{position:{copy(){}},rotation:{}},setHold:s=>hold=s,animate(){}},surfaceY:()=>2,releaseKeys(){},isTouch:()=>false,ui:{toast:text=>toasts.push(text)},input:{forward:0,right:0},cam:{yaw:1,pitch:.5,dist:12,lastDrag:-10000}};
  const meshes={start(){alive=true;hold={};},stop(){stops++;alive=false;},release(){},burst(){},catchFish(){},update(){},updateRemote(){},setRemote(){},destroy(){alive=false;}};
  const api={count:()=>gear?1:0,command:async()=>{commands++;return null;},now:()=>stamp,sound:{play(){}},message:()=>'',progress:()=>({}),recordProgress(){}};
- const deps={on:(n,fn)=>{hooks.set(n,fn);return()=>hooks.delete(n);},bindActivityInput,activityIsOpen:()=>overlay,setDestination(){},openPhone(){},icon:()=>new Element(),lang:language,NIGHT_U:{value:0},GEAR,MARKET,FISH,FishSession,canFishAt,createFishMeshes:()=>meshes};
+ const deps={on:(n,fn)=>{hooks.set(n,fn);return()=>hooks.delete(n);},bindActivityInput,activityIsOpen:()=>overlay,setDestination(){},openPhone(){},icon:()=>new Element(),lang:language,NIGHT_U:{value:0},GEAR,MARKET,FISH,RODS,BAITS,ownsGear,FishSession,canFishAt,createFishMeshes:()=>meshes};
  const make=new Function(...Object.keys(deps),source+';return createFishWorld;')(...Object.values(deps));const world=make(game,api);
  return {world,game,spot,body,head,events,hooks,timers,api,toasts,advance,find(cls){const all=e=>[e,...e.children.flatMap(all)];return all(body).find(e=>e.className===cls);},step(ms){advance(ms);world.frame(ms/1000,stamp/1000);},overlay(){overlay=true;},get state(){return {hold,alive,stops,commands,hud:body.children.some(e=>e.id==='hobbyHud')};},close(){world.destroy();for(const k of globals)globalThis[k]=old[k];}};
 }
-test('world adapter snaps an authorized start from 2.9 m before enforcing relocation; missing gear never poses',()=>{
+test('world adapter snaps an authorized start from 2.9 m before enforcing relocation; implicit defaults work with no stored gear',()=>{
  const f=fixture();try{assert.equal(f.world.start(f.spot),true);assert.equal(f.game.pState.pos.x,f.spot.x);assert.equal(f.world.pose().sit,false);assert.equal(f.state.hud,true);f.game.pState.pos.x+=1.51;assert.equal(f.world.pose(),null);assert.equal(f.state.hud,false);assert.equal(f.state.hold,null);assert.equal(f.state.commands,0);}finally{f.close();}
- const g=fixture(false);try{assert.equal(g.world.start(g.spot),false);assert.equal(g.world.pose(),null);assert.equal(g.state.alive,false);assert.equal(g.state.hold,null);assert.equal(g.state.hud,true);}finally{g.close();}
+ const g=fixture(false);try{assert.equal(g.world.start(g.spot),true);assert.ok(g.world.pose());assert.equal(g.state.alive,true);assert.equal(g.state.hud,true);}finally{g.close();}
 });
 test('actual adapter releases its pose, grip, HUD, scene and camera for every external lifecycle exit',()=>{
  for(const reason of ['walk','escape','mount','phone','phone-tray','overlay','photo','interior','home','unload','destroy']){
@@ -50,7 +50,9 @@ test('actual adapter releases its pose, grip, HUD, scene and camera for every ex
  }
 });
 
-test('missing-gear notice also leaves on movement or relocation without posing or sending commands',()=>{for(const reason of ['walk','relocation']){const f=fixture(false);try{f.world.start(f.spot);assert.equal(f.state.hud,true);if(reason==='walk'){f.game.input.forward=1;f.step(250);}else{f.game.pState.pos.z+=2;f.step(20);}assert.equal(f.state.hud,false);assert.equal(f.world.pose(),null);assert.equal(f.state.commands,0);}finally{f.close();}}});
+test('server gear_required notice leaves on movement or relocation without a lingering pose',async()=>{
+ for(const mode of ['walk','relocation']){const f=fixture(false);try{f.api.error=()=> 'gear_required';assert.equal(f.world.start(f.spot),true);await f.world.session.sendCast();assert.equal(f.world.pose(),null);assert.equal(f.state.hud,true);if(mode==='walk'){f.game.input.forward=1;f.step(300);}else{f.game.pState.pos.x+=2;f.step(10);}assert.equal(f.state.hud,false);}finally{f.close();}}
+});
 
 test('camera ease yields to zoom or drag immediately and restores the original view on exit',()=>{
  for(const action of ['zoom','drag','recent']){const f=fixture();try{
@@ -74,7 +76,7 @@ test('F9 ready/catch/miss status describes the current outcome with concise Viet
  }finally{f.close();}
 });
 test('F7 HUD separates the glyph, label, Space chip, stow pill and spot/bait pill',()=>{
- const f=fixture();try{f.world.start(f.spot);const primary=f.find('fish-primary');assert.equal(primary.dataset.coach,'life.fish.cast');assert.equal(primary.children[0].children.length,1);assert.ok(f.find('fish-label-text'));assert.equal(f.find('fish-key').textContent,'Space');assert.equal(f.find('fish-exit').children[1].textContent,'Cất cần');assert.equal(f.find('fish-spot-name').textContent,f.spot.vi);assert.match(f.find('fish-bait').textContent,/Mồi 1/);
+ const f=fixture();try{f.world.start(f.spot);const primary=f.find('fish-primary');assert.equal(primary.dataset.coach,'life.fish.cast');assert.equal(primary.children[0].children.length,1);assert.ok(f.find('fish-label-text'));assert.equal(f.find('fish-key').textContent,'Space');assert.equal(f.find('fish-exit').children[1].textContent,'Cất cần');assert.equal(f.find('fish-spot-name').textContent,f.spot.vi);assert.match(f.find('fish-bait').textContent,/Mồi cám ∞/);
  }finally{f.close();}
 });
 test('F5 online live cast resumes floating/nibble/bite without casting, and other spots count down',()=>{

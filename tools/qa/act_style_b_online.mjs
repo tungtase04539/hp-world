@@ -21,9 +21,9 @@ try{
  g=await openGame({port,quality:'lite',qa:false,publicEntry:true,blockServiceWorkers:true,viewport:{width:1280,height:720},extra:'&assetsrc=pages&qaTier=2&server='+encodeURIComponent(backend.game),initialStorage:{'hp3d.mp.v1':JSON.stringify({[backend.game]:{refreshToken:auth.refreshToken,account:auth.account}}),'hp3d.coach.enabled':'false'}});
  assert.ok(g.hpReadyMs,JSON.stringify(g.errors));const p=g.pg;await p.waitForFunction(()=>__hp.net.status().conn==='live',null,{timeout:45000});await g.cleanUI();
  p.on('response',async response=>{if(!response.url().endsWith('/v1/life2')||response.request().method()!=='POST')return;const data=await response.json().catch(()=>null);if(data)report.receipts.push({status:response.status(),...data});});
- const open=async()=>p.evaluate(async()=>{(await import('/js/phone/activities.js')).openActivity('thu-vui',{leisure:'fish'});});await open();
- await p.getByRole('button',{name:/Mua cần/}).click();await p.getByRole('button',{name:/Mua 5 mồi/}).click();
- const headers={authorization:'Bearer '+auth.accessToken};let state=await getJson(backend.game+'/v1/life2',{headers});assert.ok(state.body.items.some(i=>i.item_id==='life2_rod'&&i.quantity===1));
+ const open=async()=>p.evaluate(async()=>{(await import('/js/phone/activities.js')).openActivity('thu-vui',{leisure:'shop'});});await open();
+ await p.locator('.gear-row[data-item="life2_rod_son"]').getByRole('button',{name:/Mua ·/}).click();await p.locator('.gear-row[data-item="life2_rod_son"]').getByRole('button',{name:'Dùng ngay',exact:true}).click();await p.getByRole('button',{name:'Mồi câu',exact:true}).click();await p.locator('.gear-row[data-item="life2_bait"]').getByRole('button',{name:/Mua ·/}).click();
+ const headers={authorization:'Bearer '+auth.accessToken};let state=await getJson(backend.game+'/v1/life2',{headers});assert.ok(state.body.items.some(i=>i.item_id==='life2_rod_son'&&i.quantity===1));
  // Server's existing QA accepted-position fixture; client still sends real movement.
  const sess=backend.app.get('sessions').byAccount.get(auth.account.id);assert.ok(sess);
  await p.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});
