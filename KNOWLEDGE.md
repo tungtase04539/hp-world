@@ -1,3 +1,8 @@
+## 2026-11-16 CIFIX119 — oracle đèn sân sau tinh chỉnh cuối NQCAMPUS4M
+
+- Task 1b(a) của NQCAMPUS4M yêu cầu đầu đèn Q1–Q3 sáng rõ và sân có vệt sáng Q1–Q3/T7 qua công tắc ngày đêm sẵn có. Commit cuối `c7c0ec7b8` chủ đích tăng RGB `[1.25,1,.65]` → `[1.75,1.4,.9]`, bán kính Q/T7 `3.8/4.0` → `4.4/4.6` m, nhưng bỏ sót oracle 4C còn ghim đỏ ≤1.25. Không hạ ánh sáng runtime để chữa oracle cũ; kiểm chính xác cả ba kênh thay cho khoảng của một kênh.
+- Regression `tests/cifix119_campus_night_oracle.test.mjs` replay toàn callback sân thật trên geometry/material T1/T3; bắt rollback mức sáng, drift từng kênh, sai map và mất đăng ký `facadeMats`. Cùng byte test đỏ trên base ghim cả plain/preload; xem `docs/CIFIX119_REPORT.md` để có bằng chứng ngoại lệ oracle. Đây là kiểm Node, không phải chứng nhận hình ảnh/GPU mới.
+
 ## 2026-11-15 CIFIX117 — oracle sau bật cờ phát hành HOTFIXEDGES
 
 - Commit phát hành `1995c369` chủ đích bật NQ/schools, được gộp sau duyệt ở `bd485478`; sync/v2 vẫn OFF. Không đảo cờ runtime để chữa test ghim OFF. NQ boot với save on/hs và query trống nay chọn `nq_hs`; query `nq2011=0` vẫn phải chặn preload.
