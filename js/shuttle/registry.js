@@ -5,6 +5,8 @@
  * registerHeaderAction({id,vi,en,icon,open(api)}) -> unregister.
  * registerResultSlot(fn(result) -> Element|null) -> unregister (in registration order).
  * registerPlayMode(mode,{where:{x,z,r,label},start(level,settings,api)}) -> unregister.
+ * net (L9/10) and daily starts delegate before A's court/controller setup;
+ * the mode owner applies its where distance gate and owns the returned lifecycle.
  * registerSimMode(mode,factory(level,opts)->{next,press,tick,result,finish,maxFlightMs})
  * is the SAME pure engine registry used by the controller/solo replay.
  * registerSkinProvider(fn(tier)->{materials,glow,css}|null) -> unregister; last wins.

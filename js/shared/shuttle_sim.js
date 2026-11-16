@@ -91,7 +91,7 @@ export function createRun(levelId,opts={}) {
   const verdict={...g,grade,kind:f.kind,seq:f.seq,aim:target,flags,wrongTarget:wrong,cause,deviation};
   clock=t;s.simMs=t;
   if(passed())end(true,t);else if(s.lives===0||id===8&&s.beats>=24)end(false,t);
-  else incoming(Math.min(MAX_SIM_MS,t+(grade==='miss'?TOSS_DELAY:0)));
+  else incoming(Math.min(MAX_SIM_MS,id===8?f.due:t+(grade==='miss'?TOSS_DELAY:0)));
   return verdict;
  }
  function tick(t) {

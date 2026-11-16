@@ -337,9 +337,10 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
  const maleIdleInclude=/    \{\n      "glob": "content\/npc4\/idle_male_m\{1,2\}\.json",\n      "why": "NPCIDLE3 reviewed Meshy male idle shortlist; compact numeric motion only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/idle_n1\.json")/g; // exact numeric shortlist include owned by NPCIDLE3
  const idleInclude=/    \{\n      "glob": "content\/npc4\/idle_n1\.json",\n      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/expand\.json")/g; // exact numeric animation include owned by NPCIDLE1
  const classroomPhotosInclude=/    \{\n      "glob": "assets\/nq\/school_photos\/school_wall\.jpg",\n      "why": "NQCLASS2 owner school photo crops \(14\/11\/2026\); provenance assets\/nq\/school_photos\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // NQCLASS2 exact photo include and position
+ const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const file of new Set(protectedFiles)){
   let current=read(file);
-  if(file==='tools/pages_manifest.json')for(const include of [campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){
+  if(file==='tools/pages_manifest.json')for(const include of [campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleInclude]){
    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
   }
   assert.equal(sha(current),sha(old(file)),file);

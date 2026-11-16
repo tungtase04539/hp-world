@@ -35,3 +35,12 @@ test('three wrong receivers cost one life while a correctly timed circle streak 
  for(let n=0;n<3;n++){const f=run.next(),v=run.press({t:f.due,aim:(f.calledReceiver+1)%3,flags:0});assert.equal(v.grade,'perfect');}
  const s=run.result();assert.equal(s.lives,2);assert.equal(s.streak,3);assert.equal(s.points,0);assert.equal(s.wrongTargets,3);assert.equal(s.misses,1);
 });
+
+
+test('L8 beat centres stay locked when the preceding press is slightly early or late',()=>{
+ const runs=[-30,0,30].map(offset=>({offset,run:createRun(8,{seed:7})}));
+ for(let n=0;n<8;n++){
+  const due=runs[1].run.next().due;
+  for(const {offset,run}of runs){const f=run.next();assert.equal(f.due,due);run.press({t:f.due+offset,aim:f.calledReceiver,flags:0});}
+ }
+});

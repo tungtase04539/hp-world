@@ -1,13 +1,14 @@
-import {test} from 'node:test';
-import assert from 'node:assert/strict';
-import {createDb} from '../src/db/db.js';
-import {migrate} from '../src/db/migrate.js';
-import {createShuttle} from '../src/game/shuttle2.js';
-import {createTalents} from '../src/game/talent/core.js';
-import {createLifeEvidence} from '../src/game/talent/life-evidence.js';
-import {createRun} from '../../js/shared/shuttle_sim.js';
-import {LIFE_POINTS} from '../../js/shared/life.js';
-import {ledger} from '../src/game/quest3_store.js';
+await import('../../tests/net/register.mjs');
+const {test}=await import('node:test');
+const assert=(await import('node:assert/strict')).default;
+const {createDb}=await import('../src/db/db.js');
+const {migrate}=await import('../src/db/migrate.js');
+const {createShuttle}=await import('../src/game/shuttle2.js');
+const {createTalents}=await import('../src/game/talent/core.js');
+const {createLifeEvidence}=await import('../src/game/talent/life-evidence.js');
+const {createRun}=await import('../../js/shared/shuttle_sim.js');
+const {LIFE_POINTS}=await import('../../js/shared/life.js');
+const {ledger}=await import('../src/game/quest3_store.js');
 async function setup(t){
  const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
  const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;

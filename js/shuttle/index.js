@@ -26,8 +26,8 @@ export function initShuttle(ctx) {
  }
  async function getProgress() {const p=await command({action:'state'});if(p.ok){progress=p;registry.events.dispatchEvent(new CustomEvent('progress',{detail:p}));}return p.ok?p:progress;}
  registry.bindProgress(getProgress);
- const controller=createShuttleController(ctx,{registry,command,getProgress,open:()=>api.open('shuttle-opera'),settings,saveSettings});
- const api={registry,controller,settings,command,getProgress,soloStore:solo,open(pointId='shuttle-opera'){return openActivity('activities',{point:pointId});},
+ const controller=createShuttleController(ctx,{registry,command,getProgress,open:level=>api.open('shuttle-opera',level?{level}:undefined),settings,saveSettings});
+ const api={registry,controller,settings,command,getProgress,soloStore:solo,open(pointId='shuttle-opera',params={}){return openActivity('activities',{...params,point:pointId});},
   circleCount:()=>ctx.life?.states.get('shuttle-opera')?.players||0,
   mountCard(host,phone,params){const ticket=++mountTicket;let dead=false;const render=p=>{if(dead||ticket!==mountTicket)return;view?.destroy?.();view=mountLadder(host,phone,{registry,progress:p,selected:params?.level,api,start:level=>controller.start(level),openCircle:()=>openActivity('activities',{point:'shuttle-opera',view:'circle'}),directions:()=>{setDestination({x:-9,z:102,id:'shuttle-opera',kind:'activity',label:uiPlain(copyText('title')),guide:true});closeActivity();},close:()=>phone?.close?.()});};render(progress);void getProgress().then(render);return {destroy(){dead=true;if(ticket===mountTicket){mountTicket++;view?.destroy?.();view=null;}}};},
   start:level=>controller.start(level),get active(){return controller.active;},destroy(){controller.destroy();ports?.dispose();view?.destroy?.();}};

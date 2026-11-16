@@ -10,7 +10,7 @@ const {createShuttleHud}=await import('../../js/ui3/act-hud-shuttle.js');
 const {createShuttleStage2d}=await import('../../js/ui3/shuttle-stage2d.js');
 const {createSoloShuttle,SHUTTLE_SOLO_KEY}=await import('../../js/shuttle/solo_store.js');
 const {createRun}=await import('../../js/shared/shuttle_sim.js');
-const {eventStamp,createSimClock,bindShuttleInput}=await import('../../js/shuttle/controller.js');
+const {eventStamp,createSimClock,bindShuttleInput,createShuttleController}=await import('../../js/shuttle/controller.js');
 const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
 const base='811ae2d423b0199280664dc7951da234d2abab72';
 function enhance(doc){const create=doc.createElement;doc.createElement=tag=>{const n=create(tag);n.classList.toggle=(name,on)=>{on??=!n.classList.contains(name);on?n.classList.add(name):n.classList.remove(name);};Object.defineProperty(n,'lastChild',{get:()=>n.children.at(-1)});return n;};doc.createElementNS=(_ns,tag)=>doc.createElement(tag);}
@@ -87,3 +87,18 @@ test('heel needle uses the approved 900ms sweep and keeps its target at contact 
  enhance(doc);const run=createRun(5,{seed:42}),f=run.next(),hud=createShuttleHud(host,{level:5,pause(){},tier:1});assert.equal(f.heelSweepMs,900);
  for(const [at,angle]of [[f.due-900,-60],[f.due-450,0],[f.due,60]]){hud.update(run.result(),f,at);assert.equal(hud.timing.style['--needle-angle'],angle+'deg');}hud.destroy();
 }));
+
+
+test('TIER 0 heel exposes the same 120 degree contact sweep as the 3D HUD',async()=>withTestDOM(async({doc,host})=>{
+ enhance(doc);const run=createRun(5,{seed:42}),f=run.next(),stage=createShuttleStage2d(host,{level:5,select(){}}),target=stage.root.querySelector('.shuttle-2d-target');
+ assert.ok(target.querySelector('.shuttle-heel-needle'));
+ for(const [at,angle]of [[f.due-900,-60],[f.due-450,0],[f.due,60]]){stage.update(run.result(),f,at,0);assert.equal(target.style['--needle-angle'],angle+'deg');assert.equal(stage.root.dataset.kind,'heel');}stage.destroy();
+}));
+
+
+test('registered daily and net modes own their lifecycle without falling through to the solo court gate',async()=>{
+ const reg=createRegistry(),calls=[],ctx={shuttle:{id:'extension-api'}},settings={assist:false,offsetMs:20};
+ for(const mode of ['net','daily'])reg.registerPlayMode(mode,{where:{x:20,z:20,r:8,label:mode},start:async(level,options,api)=>{calls.push({mode,level,options,api});return true;}});
+ const controller=createShuttleController(ctx,{registry:reg,settings,command(){throw Error('core command called');},getProgress(){throw Error('core progress called');}});
+ assert.equal(await controller.start(9),true);assert.equal(await controller.start('daily'),true);assert.deepEqual(calls.map(c=>[c.mode,c.level]),[['net',9],['daily','daily']]);assert.ok(calls.every(c=>c.api===ctx.shuttle&&c.options.offsetMs===20));controller.destroy();
+});
