@@ -127,7 +127,14 @@ export function initLife2(game){
  const issue=(text)=>{message=text;if(notice)notice.textContent=text;notify({app:'activities',title:text});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
  const saveLocal=()=>write(state);
- function rememberOwnedBaits(){let changed=false;for(const bait of BAITS)if(!bait.default&&count(bait.id)>0&&!state.gearBought?.[bait.id]){state.gearBought||={};state.gearBought[bait.id]=true;changed=true;}if(changed)saveLocal();}
+ function rememberOwnedBaits(){
+  let changed=false;
+  for(const bait of BAITS){
+   const stored=current()?serverState?.items?.some(row=>row.item_id===bait.id):Object.hasOwn(state.items,bait.id);
+   if(!bait.default&&(stored||count(bait.id)>0)&&!state.gearBought?.[bait.id]){state.gearBought||={};state.gearBought[bait.id]=true;changed=true;}
+  }
+  if(changed)saveLocal();
+ }
  if(!current()){rememberOwnedBaits();validateEquip();}
  let fishWarmTimer=0,fishWarmIdle=false,nextFishWarmCheck=0;
  function loadFishWorld(){

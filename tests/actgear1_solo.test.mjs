@@ -16,6 +16,14 @@ function setup(state,{existing=true,wallet=null}={}){
  return {...result,disk,attach(value){wallet=value;}};
 }
 const empty=()=>({coins:40000,items:{},stamps:[],daily:{day:'',earned:0}});
+test('ACTGEAR1 legacy empty bait stacks still count as previously bought for hints',()=>{
+ const start=source.indexOf(' function rememberOwnedBaits()'),end=source.indexOf(' if(!current()){rememberOwnedBaits();',start);
+ for(const online of [false,true]){
+  const state={items:online?{}:{life2_bait:0,life2_bait_tom:3}},serverState={items:online?[{item_id:'life2_bait',quantity:0},{item_id:'life2_bait_tom',quantity:3}]:[]};let writes=0;
+  const remember=new Function('BAITS','state','serverState','current','count','saveLocal',source.slice(start,end)+';return rememberOwnedBaits;')(life.BAITS,state,serverState,()=>online,id=>id==='life2_bait_tom'?3:0,()=>writes++);
+  remember();remember();assert.deepEqual(state.gearBought,{life2_bait:true,life2_bait_tom:true});assert.equal(writes,1);
+ }
+});
 test('ACTGEAR1 fresh saves never merge a free 40000, including a wallet attached late',()=>{
  for(const attachLate of [false,true]){const wallet=walletFixture(),f=setup(empty(),{existing:false,wallet:attachLate?null:wallet});assert.equal(f.state.coins,0);assert.equal(f.state.coinsMerged,true);f.attach(wallet);f.mergeCoins();assert.equal(wallet.moves.length,0);assert.equal(wallet.balance(),100000);}
 });
