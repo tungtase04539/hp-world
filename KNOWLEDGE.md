@@ -1,3 +1,8 @@
+## 2026-11-16 CIFIX120 — closure của phép đo motion NQOC sau NPCIDLE2
+
+- `tools/char/nqo/runtime_motion.mjs` trích nguyên `change`/`alignSoles` từ `js/n1_character.js` để đo CPU. NPCIDLE2 thêm phụ thuộc closure `held`, `hold`, `maleIdleClip` vào `change`; phải khai báo cả ba là `null` trong môi trường đo clip asset gốc, nếu không Idle văng `ReferenceError` trước khi có số đo. Giữ nguyên hàm production, fade, sole policy và công tắc C3 trong game.
+- Hồi quy `tests/nqo/cifix120_runtime_motion.test.mjs` dùng GLB sinh trong bộ nhớ: đủ tám clip, nâng đế 4 cm/bypass khi ngồi, endpoint Idle truyền vào và không đổi input. Test tự nạp register ở câu đầu, chạy được plain và preload; cả hai ca đỏ trên base `811ae2d` trước bản sửa.
+
 ## 2026-11-16 CIFIX119 — oracle đèn sân sau tinh chỉnh cuối NQCAMPUS4M
 
 - Task 1b(a) của NQCAMPUS4M yêu cầu đầu đèn Q1–Q3 sáng rõ và sân có vệt sáng Q1–Q3/T7 qua công tắc ngày đêm sẵn có. Commit cuối `c7c0ec7b8` chủ đích tăng RGB `[1.25,1,.65]` → `[1.75,1.4,.9]`, bán kính Q/T7 `3.8/4.0` → `4.4/4.6` m, nhưng bỏ sót oracle 4C còn ghim đỏ ≤1.25. Không hạ ánh sáng runtime để chữa oracle cũ; kiểm chính xác cả ba kênh thay cho khoảng của một kênh.
