@@ -118,5 +118,13 @@
   {"file":"js/hobby/gear_hint.js","vi":"Tây","en":"West","kind":"label"},
   {"file":"js/hobby/gear_hint.js","vi":"Tây Bắc","en":"North-west","kind":"label"},
   {"file":"js/hobby/gear_hint.js","vi":"×","en":"×","kind":"label"},
-  {"file":"js/hobby/gear_bag.js","vi":"∞","en":"∞","kind":"label"}
+  {"file":"js/hobby/gear_bag.js","vi":"∞","en":"∞","kind":"label"},
+  {"file":"js/shared/life2_gear.js","vi":"Cần tre mộc","en":"Plain bamboo rod","kind":"label"},
+  {"file":"js/hobby/gear_bag.js","vi":"Cần câu","en":"Rods","kind":"label"},
+  {"file":"js/hobby/gear_bag.js","vi":"Mồi câu","en":"Bait","kind":"label"},
+  {"file":"js/hobby/gear_bag.js","vi":"Diều","en":"Kites","kind":"label"},
+  {"file":"js/hobby/fish_world.js","vi":"Dùng","en":"Use","kind":"label"},
+  {"file":"js/hobby/fish_world.js","vi":"Chỉ đường","en":"Directions","kind":"label"},
+  {"file":"js/shared/gear_shops.js","vi":"Sạp đồ câu","en":"Fishing stall","kind":"label"},
+  {"file":"js/shared/gear_shops.js","vi":"Sạp diều","en":"Kite stall","kind":"label"}
 ]

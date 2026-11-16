@@ -134,25 +134,6 @@ export const GEAR_STALLS = Object.freeze([
     }
   },
   {
-    "id": "gs_pho_lach_tray",
-    "vi": "Sạp diều",
-    "en": "Kite stall",
-    "x": 754,
-    "z": 598,
-    "yaw": 2.3676,
-    "door": {
-      "x": 755.1183936815792,
-      "z": 596.8557991553037
-    },
-    "r": 15,
-    "zone": "core",
-    "signKey": "sign_kite",
-    "place": {
-      "vi": "Phố Lạch Tray",
-      "en": "Lạch Tray Street"
-    }
-  },
-  {
     "id": "gs_vuon_hoa_to_huu",
     "vi": "Sạp diều",
     "en": "Kite stall",
@@ -169,6 +150,25 @@ export const GEAR_STALLS = Object.freeze([
     "place": {
       "vi": "Vườn hoa Tố Hữu",
       "en": "Tố Hữu Garden"
+    }
+  },
+  {
+    "id": "gs_song_dao_ha_ly_2",
+    "vi": "Sạp đồ câu",
+    "en": "Fishing stall",
+    "x": -1304.3,
+    "z": -440.2,
+    "yaw": -1.5467,
+    "door": {
+      "x": -1305.8995355161032,
+      "z": -440.1614496079856
+    },
+    "r": 15,
+    "zone": "core",
+    "signKey": "sign_fish",
+    "place": {
+      "vi": "Sông Đào Hạ Lý",
+      "en": "Sông Đào Hạ Lý"
     }
   }
 ].map(row=>Object.freeze({...row,place:Object.freeze(row.place),placeVi:row.place.vi,placeEn:row.place.en,door:Object.freeze(row.door)})));

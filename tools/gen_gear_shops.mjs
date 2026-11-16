@@ -5,6 +5,7 @@ import {ROADS_DT} from '../js/mapdata.js';
 import {RB_B64} from '../js/buildings_real.js';
 import {decodeRB} from '../js/buildings_data.js';
 import {LM_POLY} from '../js/landmark_polys.js';
+import {STAND_ZONES} from '../js/shared/stand_zones.js';
 import {waterSD} from '../js/terrain.js';
 import {roadHW} from '../js/xsection.js';
 import {buildRoadGraph} from '../js/roadgraph.js';
@@ -16,6 +17,12 @@ const HEADER='// SINH TỰ ĐỘNG bởi tools/gen_gear_shops.mjs — ĐỪNG S�
 const OUTPUT=new URL('../js/shared/gear_shops.js',import.meta.url);
 const round=n=>Math.round(n*10)/10;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const convexHull=points=>{
+ const sorted=[...points].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),lower=[],upper=[];
+ for(const point of sorted){while(lower.length>1&&cross(lower.at(-2),lower.at(-1),point)<=0)lower.pop();lower.push(point);}
+ for(let i=sorted.length-1;i>=0;i--){const point=sorted[i];while(upper.length>1&&cross(upper.at(-2),upper.at(-1),point)<=0)upper.pop();upper.push(point);}
+ return [...lower.slice(0,-1),...upper.slice(0,-1)];
+};
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');
 export const CORE_SPOTS=Object.freeze([...FISHING_SPOTS,...KITE_SPOTS].filter(row=>row.zone==='core'));
 export function coverage(shops){const values=CORE_SPOTS.map(spot=>Math.min(...shops.map(shop=>distance(spot,shop)))).sort((a,b)=>a-b);return {count:values.length,p50:values[Math.ceil(values.length*.5)-1],p90:values[Math.ceil(values.length*.9)-1],max:values.at(-1)};}
@@ -28,6 +35,9 @@ export function createGearSurvey(){
  const addPoly=poly=>add({poly},Math.min(...poly.map(v=>v[0]))-4,Math.min(...poly.map(v=>v[1]))-4,Math.max(...poly.map(v=>v[0]))+4,Math.max(...poly.map(v=>v[1]))+4);
  for(let b=0;b<rb.nB;b++){const poly=[];for(let v=rb.vStart[b];v<rb.vStart[b+1];v++)poly.push([rb.x[v],rb.z[v]]);addPoly(poly);}
  for(const [id,poly]of Object.entries(LM_POLY))if(id!=='square')addPoly(poly);
+ // The procedural stadium has no LM_POLY entry. Reserve its whole surveyed site,
+ // including the pitch, rather than admitting a stall between the stand rings.
+ addPoly(convexHull(STAND_ZONES.flatMap(zone=>zone.ring)));
  for(const road of ROADS_DT)for(let i=1;i<road.pts.length;i++){const a=road.pts[i-1],b=road.pts[i],hw=roadHW(road);add({a,b,hw,carriageway:['p','s','t','r'].includes(road.c)},Math.min(a[0],b[0])-hw-6,Math.min(a[1],b[1])-hw-6,Math.max(a[0],b[0])+hw+6,Math.max(a[1],b[1])+hw+6);}
  const graphSegments=[];for(const edge of graph.edges){const points=edge.xs?.length?Array.from(edge.xs,(x,i)=>[x,edge.zs[i]]):[[graph.nodes[edge.a].x,graph.nodes[edge.a].z],[graph.nodes[edge.b].x,graph.nodes[edge.b].z]];for(let i=1;i<points.length;i++)graphSegments.push({a:points[i-1],b:points[i]});}
  function graphDistance(door){let best=Infinity;for(const edge of graphSegments)best=Math.min(best,segmentDistance(door.x,door.z,edge.a,edge.b));return best;}

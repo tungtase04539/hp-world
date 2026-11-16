@@ -11,6 +11,7 @@ const {waterSD}=await import('../js/terrain.js');
 const {RB_B64}=await import('../js/buildings_real.js');
 const {decodeRB}=await import('../js/buildings_data.js');
 const {LM_POLY}=await import('../js/landmark_polys.js');
+const {TARGETS}=await import('../js/lm/index.js');
 const {roadHW}=await import('../js/xsection.js');
 const {LIMIT,route}=await import('../js/map2/core.js');
 const {buildRoadGraph}=await import('../js/roadgraph.js');
@@ -18,7 +19,7 @@ const {segmentDistance,polyDistance}=await import('../tools/gen_kite_spots.mjs')
 test('ACTGEAR1 generated nine-core layout independently meets every land, footprint, road and coverage gate',()=>{
  assert.equal(GEAR_STALLS.length,9);assert.equal(new Set(GEAR_STALLS.map(row=>row.id)).size,9);
  const spots=[...FISHING_SPOTS,...KITE_SPOTS].filter(row=>row.zone==='core'),graph=buildRoadGraph(ROADS_DT,{radius:LIMIT,margin:50,includeFootways:true});
- const rb=decodeRB(RB_B64),polys=Object.entries(LM_POLY).filter(([id])=>id!=='square').map(([,poly])=>poly);
+ const rb=decodeRB(RB_B64),polys=[...Object.entries(LM_POLY).filter(([id])=>id!=='square').map(([,poly])=>poly),TARGETS.svd_lachtray.site];
  for(let b=0;b<rb.nB;b++){const poly=[];for(let v=rb.vStart[b];v<rb.vStart[b+1];v++)poly.push([rb.x[v],rb.z[v]]);polys.push(poly);}
  const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  for(const stall of GEAR_STALLS){

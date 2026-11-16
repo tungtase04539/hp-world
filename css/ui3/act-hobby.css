@@ -233,6 +233,7 @@
 @media(prefers-reduced-motion:reduce){.gear-panel *,.gear-hint *{animation:none;transition:none}}
 
 .act-hobby .hobby-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.act-hobby .hobby-card-row{font-size:16px}.act-hobby .hobby-card-row>.pc-btn{width:auto;flex:none}.act-hobby .hobby-card-row>span:first-child{flex:1;min-width:100px}.act-hobby .hobby-card-row>small{flex:none;font-size:16px}
 .gear-panel .gear-row{margin:0;color:var(--ink)}
 @media(min-width:900px){.gear-panel[data-mode=bag]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px}.gear-panel[data-mode=bag] .gear-row{flex-wrap:wrap;padding:12px}.gear-panel[data-mode=bag] .gear-actions{flex-direction:row;flex-basis:100%;flex-wrap:wrap}.gear-panel[data-mode=bag] .gear-wallet,.gear-panel[data-mode=bag] .gear-hint-toggle{grid-column:1/-1}}
 @media(max-width:480px){.act-hobby .hobby-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
