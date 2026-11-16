@@ -38,8 +38,8 @@
     "class": "room",
     "w": 89,
     "h": 192,
-    "sha256": "43aec47279c2760328a2e1f043b8c9f8f4eeaa97a9bbf0539e87f211777998ad",
-    "bytes": 25712,
+    "sha256": "01a9af0474c31b96004b48c1ecf61c2bd68e50375d63bc7a87526432c7074dce",
+    "bytes": 24500,
     "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
     "bootErrors": 0
   },
@@ -170,8 +170,8 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "3e215009f07ac1e1f855c17895eb6cfa5b46e2fcaa554d6fa816a2e60391af66",
-    "bytes": 28577,
+    "sha256": "e80ca9155273da7a8a02e2f6cff8c51f313d25f3ad16256e87522588509487dd",
+    "bytes": 29885,
     "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
     "bootErrors": 0
   },
@@ -302,8 +302,8 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "4eb54a6b055e604c1019fc5ea9b7515b98fcd1337821a2fc05eb1920e6fe9124",
-    "bytes": 28862,
+    "sha256": "bb7a21b735c02df866de39a503a6d982ea48c8b232a6556dfe05bc2e5bd8c643",
+    "bytes": 30140,
     "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
     "bootErrors": 0
   },
@@ -434,8 +434,8 @@
     "class": "room",
     "w": 192,
     "h": 108,
-    "sha256": "8f1ed6673fb80ec59dfb0d9fb1d447f2aaab2213391c476b7e2bf5d7d1934cf1",
-    "bytes": 28873,
+    "sha256": "b68919db9eeeafc4398e77373b69f5beb2b3b4e140de10bde087ff682edd3a60",
+    "bytes": 30158,
     "assetsSha": "0120be106238e95d8db230ce960061a1defa15ec",
     "bootErrors": 0
   },

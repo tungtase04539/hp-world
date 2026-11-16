@@ -148,7 +148,7 @@ test('NQ13 every integrated room plus teachers and wall fits T0 to T3 budgets',a
   for(let tier=0;tier<=3;tier++){
     const h=host({tier});let api;
     try{api=await install(h);await api.ready;
-      for(const cell of ['nq_hanh_lang','nq_lop_hoc','nq_truyen_thong','nq_hoi_truong']){
+      for(const cell of ['nq_hanh_lang','nq_lop_hoc','nq_truyen_thong','nq_hoi_truong','nq_hanh_lang_a2','nq_lop_van_cao','nq_lop_nguyen_van_linh','nq_lop_hoang_ngoc_phach']){
         assert.equal(await api.qa.enter(cell),true,cell);h.render();
         const room=api.state().rooms.find(row=>row.cell===cell);assert.ok(room);
         assert.ok(room.calls+2<=ROOM_BUDGETS[tier].calls,JSON.stringify({tier,...room}));
