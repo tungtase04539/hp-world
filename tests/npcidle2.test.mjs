@@ -272,15 +272,33 @@ test('NPCIDLE2 production player selects the default candidate only while standi
  const {makeN1Player}=await import('../js/n1_character.js');
  const load=GLTFLoader.prototype.loadAsync;
  GLTFLoader.prototype.loadAsync=async url=>{
-  const g=await rig(url);if(url.includes('N1_body'))g.scene.userData.n2SharedBody={version:1,gender:'male'};return g;
+  const g=await rig(url);if(url.includes('N1_body'))g.scene.userData.n2SharedBody={version:1,gender:'male'};
+  // Actual skinning through alignSoles, not a bone-only fixture: flat sole
+  // triangles on the real rig expose root-height bob from the unposed clip.
+  const bones=[];g.scene.traverse(b=>{if(b.isBone)bones.push(b);});
+  const positions=[],joints=[],weights=[];
+  for(const side of ['Left','Right']) {
+   const foot=g.scene.getObjectByName(side+'Foot'),p=foot.getWorldPosition(new THREE.Vector3()),index=bones.indexOf(foot);
+   for(const [x,z] of [[-.03,-.04],[.03,-.04],[0,.08]]) {positions.push(p.x+x,-.01,p.z+z);joints.push(index,0,0,0);weights.push(1,0,0,0);}
+  }
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(joints,4));geometry.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+  const mesh=new THREE.SkinnedMesh(geometry,new THREE.MeshStandardMaterial());mesh.bind(new THREE.Skeleton(bones));g.scene.add(mesh);
+  return g;
  };
  configureN1Assets({male:'assets/N1_Nam.glb',female:'assets/N1_Nu.glb'},s=>s,s=>s.replace(/^assets\//,'assets_lite/'));
  const actor=makeN1Player({gender:'male',costumeOverride:'nq_hs',identitySeed:734127});
  try{
   await actor.ready;assert.equal(actor.n1Status().error,null);assert.equal(actor.n1Ready,true);
-  const root=actor.group.getObjectByName('N1_male'),positions=[];
-  for(let i=0;i<32*60;i++){actor.tickN1(1/60);if(i>60)positions.push(root.getObjectByName('Hips').getWorldPosition(new THREE.Vector3()).x);}
+  const root=actor.group.getObjectByName('N1_male'),positions=[],anchors=[];let slide=0;
+  for(let i=0;i<32*60;i++){
+   actor.tickN1(1/60);actor.group.updateMatrixWorld(true);
+   const feet=['LeftFoot','RightFoot'].map(n=>root.getObjectByName(n).getWorldPosition(new THREE.Vector3()));
+   if(i===60)anchors.push(...feet.map(p=>p.clone()));
+   if(i>60){positions.push(root.getObjectByName('Hips').getWorldPosition(new THREE.Vector3()).x);feet.forEach((p,k)=>slide=Math.max(slide,p.distanceTo(anchors[k])));}
+  }
   assert.ok(Math.max(...positions)-Math.min(...positions)>.06,'default reaches actual actor, not only helper');
+  assert.ok(slide<.0001,`production standing soles move ${slide} m`);
   actor.ride(true,{type:'scooter',stopped:true});for(let i=0;i<60;i++)actor.tickN1(1/60);
   assert.equal(actor.n1Status().clip,'Idle');assert.equal(actor.n1Status().error,null);
   actor.ride(false);for(let i=0;i<60;i++)actor.tickN1(1/60);assert.equal(actor.n1Status().clip,'Idle');

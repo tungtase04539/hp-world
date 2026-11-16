@@ -467,12 +467,15 @@ export function makeN1Player(scheme = {}) {
     try { nqExtrasCtl = factory(rig, list); return true; }
     catch { return false; }
   };
-  let maleIdlePose = null, maleIdleClip = null;
+  let maleIdlePose = null, maleIdleClip = null, maleIdleRootY = null;
   let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0, riderHeightRatio = 1;
   let rideRest = [], rideOptions = {}, footRest = [];
   let seatOpts = null, seatCache = null;
   const solePoint = new THREE.Vector3();
+  function standingMaleIdle(procedural) {
+    return !!maleIdlePose && clip === 'Idle' && !riding && !seated && !phone && !held && !hold && !procedural;
+  }
   function alignSoles() {
     if (!root || riding || seated || compatibility()) return;
     root.updateMatrixWorld(true);
@@ -748,12 +751,12 @@ export function makeN1Player(scheme = {}) {
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     const skeletons = new Set(); root.traverse((o) => { if (o.isSkinnedMesh) skeletons.add(o.skeleton); });
     skeletons.forEach(s => s.dispose());
-    maleIdlePose?.restore(); maleIdlePose = null; maleIdleClip = null;
+    maleIdlePose?.restore(); maleIdlePose = null; maleIdleClip = null; maleIdleRootY = null;
     root.removeFromParent(); root = null; mixer = null; action = null;
   }
   function change(next, once = false) {
     if (!mixer) return;
-    const c = next === 'Idle' && !riding && !seated && !held && maleIdleClip
+    const c = next === 'Idle' && !riding && !seated && !held && !hold && maleIdleClip
       ? maleIdleClip : THREE.AnimationClip.findByName(clips, next);
     if (!c || (clip === next && action?.getClip() === c)) return;
     const a = mixer.clipAction(c); a.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);
@@ -944,6 +947,7 @@ export function makeN1Player(scheme = {}) {
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = cast; }); lastShadow = cast; }
     maleIdlePose?.restore();
     elapsed += dt;
+    let alignIdleSoles = false;
     if (elapsed >= n1Interval(distance, TIER)) {
       let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
       if (transition && !riding && speed < 0.16) {
@@ -953,10 +957,23 @@ export function makeN1Player(scheme = {}) {
       } else transition = null;
       change(next, next === 'SitDown' || next === 'Stand');
       holdPose?.before();
-      mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseSeat();
+      mixer.update(elapsed); elapsed = 0; poseRider();
+      if (standingMaleIdle(useProcedural)) {
+        if (maleIdleRootY === null) alignIdleSoles = true;
+        else root.position.y = maleIdleRootY;
+      } else { maleIdleRootY = null; alignSoles(); }
+      poseSeat();
       if (held && !useProcedural) holdPose?.apply(held); else poseHold();
     }
-    maleIdlePose?.apply(dt, clip === 'Idle' && !riding && !seated && !phone && !held && !useProcedural);
+    maleIdlePose?.apply(dt, standingMaleIdle(useProcedural));
+    // Ground the planted result. Aligning the unposed source clip first makes
+    // its millimetre ankle motion move the otherwise locked feet vertically.
+    if (alignIdleSoles) {
+      alignSoles();
+      // Retain the settled ground height while standing. Toe/ankle skin
+      // weights must not turn source-clip sole variation into root motion.
+      if (maleIdlePose.influence >= 1) maleIdleRootY = root.position.y;
+    }
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
     override: { key: overrideKey, active: liveOverride(), error: overrideError } });
