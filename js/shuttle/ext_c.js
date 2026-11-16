@@ -15,7 +15,7 @@ export function install(api){
   if(!(result.stagesCleared?.length||result.starsBefore<12&&result.starsAfter>=12||result.starsBefore<20&&result.starsAfter>=20))return null;
   const host=document.createElement('div');host.className='shuttle-c-slot';
   void (async()=>{const gear=getShuttleGear();if(!gear)return;const progress=await gear.getProgress();await gear.refresh();
-   const item=suggestionFor(result,progress,shuttleStates(gear),memory);if(!item)return;
+   const item=suggestionFor(result,progress,shuttleStates(gear),memory);if(!item||!host.isConnected)return;
    host.append(mountShuttleSuggestion(item,{directions:route}));memory.mark(item.id);
    registry.toast({icon:shuttleIcon(),title:copyC('saleTitle'),sub:copyC('saleSub',{name:copyC(item.id)})});
   })().catch(()=>{});return host;

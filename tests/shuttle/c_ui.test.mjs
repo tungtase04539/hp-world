@@ -7,7 +7,7 @@ const {mountShuttleBag,shuttleStates,suggestionMemory,suggestionFor,copyC}=await
 const {mountGearBag}=await import('../../js/hobby/gear_bag.js');
 const {createGearHints}=await import('../../js/hobby/gear_hint.js');
 const life=await import('../../js/shared/life2.js');
-const {SHUTTLES,shuttleUnlock,shuttleOffer}=await import('../../js/shared/shuttle_skins.js');
+const {SHUTTLES,shuttleUnlock,shuttleOffer,bindShuttleGear}=await import('../../js/shared/shuttle_skins.js');
 const {uiPlain}=await import('../../js/shared/ui_text.js');
 const id=s=>'life2_cau_'+s;
 const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
@@ -36,6 +36,18 @@ test('C suggestions cross only this result threshold, skip owned/locked items an
  f.progress.totalStars=20;assert.equal(suggestionFor({starsBefore:19,starsAfter:20},f.progress,shuttleStates(f.ports),suggestionMemory()).id,id('den_long'));
  const blocked=suggestionMemory({getItem(){throw Error();},setItem(){throw Error();}});blocked.mark(id('song'));assert.equal(blocked.has(id('song')),true);
 });
+test('C result slot marks a suggestion only after it is mounted, so closing during progress loading loses no offer',async()=>withTestDOM(async({host,storage})=>{
+ const {install}=await import('../../js/shuttle/ext_c.js'),f=inventory(),toasts=[];let resultSlot,resolve;
+ const progress=new Promise(done=>{resolve=done;}),unbind=bindShuttleGear({...f.ports,getProgress:()=>progress,refresh:async()=>{}});
+ try{
+  const registry={events:new EventTarget(),registerHeaderAction(){},registerSkinProvider(){},registerResultSlot(fn){resultSlot=fn;},toast:value=>toasts.push(value)};
+  install({registry,getProgress:async()=>f.progress,settings:{},controller:{leave:async()=>{}}});
+  const result={starsBefore:1,starsAfter:2,stagesCleared:[1]},closed=resultSlot(result);host.append(closed);closed.remove();resolve(f.progress);await new Promise(done=>setImmediate(done));
+  assert.equal(suggestionMemory(storage).has(id('song')),false);assert.equal(toasts.length,0);
+  const visible=resultSlot(result);host.append(visible);await new Promise(done=>setImmediate(done));assert.equal(visible.querySelector('.shuttle-c-suggestion').dataset.item,id('song'));assert.equal(suggestionMemory(storage).has(id('song')),true);assert.equal(toasts.length,1);
+  const repeated=resultSlot(result);host.append(repeated);await new Promise(done=>setImmediate(done));assert.equal(repeated.querySelector('.shuttle-c-suggestion'),null);
+ }finally{unbind();}
+}));
 test('C ACTGEAR directions always target the market door, remember the item and open its Cầu tab on foot',async t=>withTestDOM(async({doc,host})=>{
  t.mock.method(globalThis,'setInterval',()=>1);t.mock.method(globalThis,'clearInterval',()=>{});
  let destination=null;const destinations=[],opened=[],toasts=[],f=inventory(),game={pState:{pos:{x:30,z:95},mounted:false,phoneOpen:false},ui:{toast:value=>toasts.push(value)}};

@@ -20,7 +20,7 @@ export function paintShuttleFeathers(c,id,width,height){
  for(let i=0;i<6;i++){
   c.save();c.translate(i*w,0);featherPath(c,w,height);
   const colour=skin.feathers[i%skin.feathers.length],gradient=c.createLinearGradient?.(0,0,0,height);
-  gradient?.addColorStop?.(0,colour);gradient?.addColorStop?.(.6,skin.feathers[(i+1)%skin.feathers.length]);gradient?.addColorStop?.(1,skin.base);
+  gradient?.addColorStop?.(0,colour);gradient?.addColorStop?.(.6,skin.feathers[(i+1)%skin.feathers.length]);gradient?.addColorStop?.(1,skin.default?skin.feathers[2]:skin.base);
   c.fillStyle=gradient||colour;c.fill();c.clip();
   if(skin.pattern==='stripe'){c.fillStyle=i%2?'#FFFFFF':'#263747';for(let y=height*.08;y<height;y+=height*.19)c.fillRect(0,y,w,height*.065);}
   c.strokeStyle=skin.pattern==='leaf'?'#8B4936':'#FFFFFF';c.globalAlpha=skin.pattern==='leaf'?.8:.35;c.lineWidth=Math.max(1,width/350);
