@@ -348,6 +348,13 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
  for(const [file,names]of [['js/nq/flag.js',['NQ_DEFAULT','NQ_SYNC_DEFAULT']],['js/schools/flag.js',['SCHOOLS_DEFAULT']],['js/v2/flag.js',['V2_DEFAULT']]]){
   // Release-1 owner commit 1995c3693 enables only NQ and Schools.
   let current=read(file);
+  // Owner 16/11 release 2 + orchestrator 17/11 R6: exact sync ON / identity OFF bytes.
+  if(file==='js/nq/flag.js'){
+   const reviewed=old(file).replace('export const NQ_DEFAULT = false;','export const NQ_DEFAULT = true;')
+    .replace('export const NQ_SYNC_DEFAULT = false;','export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+    "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n";
+   assert.equal(current,reviewed);continue;
+  }
   for(const name of names){
    const enabled=name==='NQ_DEFAULT'||name==='SCHOOLS_DEFAULT';
    const declaration='export const '+name+' = '+enabled+';';

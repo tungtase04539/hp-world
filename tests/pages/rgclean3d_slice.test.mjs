@@ -226,6 +226,14 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const classroomPhotosInclude=/    \{\n      "glob": "assets\/nq\/school_photos\/school_wall\.jpg",\n      "why": "NQCLASS2 owner school photo crops \(14\/11\/2026\); provenance assets\/nq\/school_photos\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // NQCLASS2 exact photo include and position
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
+  // Owner 16/11 release 2 + orchestrator 17/11 R6: exact sync ON / identity OFF bytes.
+  if(path==='js/nq/flag.js'){
+   const historical=execFileSync('git',['show',BASE+':'+path],{cwd:root,encoding:'utf8',timeout:20000,maxBuffer:32*1024*1024});
+   const reviewed=historical.replace('export const NQ_DEFAULT = false;','export const NQ_DEFAULT = true;')
+    .replace('export const NQ_SYNC_DEFAULT = false;','export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+    "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n";
+   assert.equal(String(current),reviewed);continue;
+  }
   if(path==='tools/pages_manifest.json'){
    current=String(current);
    for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){

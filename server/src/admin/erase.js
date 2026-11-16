@@ -151,6 +151,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await q.query('DELETE FROM wallet_ledger WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM onboarding WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM passport_stamps WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM nq_flower_gifts WHERE account_id=$1', [accountId]);
     await q.query('DELETE FROM account_entitlements WHERE account_id = $1', [accountId]);
     o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
     // Đợt 1: friendships, hand-over codes, meet links (not counted — the erase answer shape is fixed)

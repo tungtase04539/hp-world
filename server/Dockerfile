@@ -36,6 +36,7 @@ COPY js/nq/board/rules.js /app/js/nq/board/rules.js
 COPY js/nq/wall/wall.js /app/js/nq/wall/wall.js
 COPY js/nq/tex/wall_tex.js /app/js/nq/tex/wall_tex.js
 COPY content/nq/wall_seed.json /app/content/nq/wall_seed.json
+COPY js/nq/site.js /app/js/nq/site.js
 COPY content/talent/ /app/content/talent/
 COPY js/talent/ /app/js/talent/
 COPY js/talent/group/rank.js /app/js/talent/group/rank.js
