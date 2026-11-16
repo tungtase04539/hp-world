@@ -6,7 +6,7 @@ import {classPhotoSlots} from './slots.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
-  let dead=false,open=false,pose='wave',lastKey='',session,notice=null;
+  let dead=false,open=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null;
   const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked()});
   const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
   const style=doc.createElement('style');style.textContent=`
@@ -34,7 +34,8 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(dead||!session)return;
     const snap=session.snapshot(),s=snap.session;
     countdown.hidden=snap.state!=='countdown';
-    if(!countdown.hidden)setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lang()),{s:Math.min(5,snap.seconds)}));
+    if(countdown.hidden)lastSecond=null;
+    else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
     panel.hidden=!open||snap.state==='capture';
     if(!open)return;
     const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,locked(),lang()]);

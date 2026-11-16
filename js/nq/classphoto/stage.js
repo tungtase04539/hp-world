@@ -1,4 +1,5 @@
-import {Group,PerspectiveCamera,Vector3} from 'three';
+import {Group,PerspectiveCamera,Vector3,WebGLRenderTarget,HalfFloatType,UnsignedByteType} from 'three';
+import {OutputPass} from '../../../lib/jsm/postprocessing/OutputPass.js';
 import {emit as emitGame} from '../../gamehooks.js';
 import {EMOTES} from '../../shared/emotes.js';
 import copyJson from '../../../content/nq/classphoto.json' with {type:'json'};
@@ -7,6 +8,26 @@ import {classPhotoSlots,classPhotoCamera} from './slots.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 const poseId=pose=>EMOTES.find(e=>e.key===pose)?.id??1;
+export const CLASS_PHOTO_SIZE=Object.freeze({width:1600,height:900,aspect:16/9});
+function cameraFor(site,aspect) {
+  const v=classPhotoCamera(site,aspect),camera=new PerspectiveCamera(v.fov,v.aspect,.1,400);
+  camera.position.set(v.x,v.y,v.z);camera.lookAt(v.target.x,v.target.y,v.target.z);camera.updateMatrixWorld(true);return camera;
+}
+function copyTarget(renderer,scene,camera,canvas,ctx) {
+  const {width,height}=CLASS_PHOTO_SIZE,previous=renderer.getRenderTarget(),face=renderer.getActiveCubeFace?.()??0,mip=renderer.getActiveMipmapLevel?.()??0;
+  let linear=null,output=null,pass=null;
+  try{
+    linear=new WebGLRenderTarget(width,height,{type:renderer.extensions?.has?.('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType});
+    output=new WebGLRenderTarget(width,height,{depthBuffer:false});pass=new OutputPass();
+    renderer.setRenderTarget(linear);renderer.render(scene,camera);
+    // Preserve the game's tone mapping and sRGB output before reading PNG bytes.
+    pass.render(renderer,output,linear);
+    const pixels=new Uint8Array(width*height*4);renderer.readRenderTargetPixels(output,0,0,width,height,pixels);
+    canvas.width=width;canvas.height=height;const image=ctx.createImageData(width,height),stride=width*4;
+    for(let y=0;y<height;y++)image.data.set(pixels.subarray((height-1-y)*stride,(height-y)*stride),y*stride);
+    ctx.putImageData(image,0,0);
+  }finally{renderer.setRenderTarget(previous,face,mip);pass?.dispose();output?.dispose();linear?.dispose();}
+}
 export const classPhotoNpcLimit=tier=>tier===0?4:tier===1?8:11;
 export function classPhotoFrame(khoa,lang='vi') {
   return typeof khoa==='string'&&/^\d{4}–\d{4}$/.test(khoa)?uiFormat(contentText(COPY,'frame',lang),{khoa}):contentText(COPY,'frameSchool',lang);
@@ -23,7 +44,7 @@ export function classPhotoSpec(session,net,slots) {
 export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang=()=> 'vi',emit=()=>{},canCapture=()=>true}) {
   const slots=classPhotoSlots(site),root=new Group(),rigs=[],hiddenNodes=[],urls=new Set(),previews=new Set();
   root.name='nq_classphoto_students';root.userData.dyn=true;
-  let dead=false,current=null,layoutKey='',warmed=false,warmElapsed=0,spec=null,pending=null,armed=null,mode=null,ownSaved=null,oldEmote=0;
+  let dead=false,current=null,layoutKey='',warmed=false,warmElapsed=0,spec=null,pending=null,armed=null,mode=null,captureCamera=null,ownSaved=null,oldEmote=0;
   const font=()=>doc.fonts?.load?.('600 32px "Be Vietnam Pro"')??Promise.resolve();
   let fontReady=null;
   const localEmote=id=>(hooks.emit??emitGame)('emote',id);
@@ -57,7 +78,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(ownSaved&&game.player?.group){const g=game.player.group;g.position.copy(ownSaved.position);g.quaternion.copy(ownSaved.quaternion);g.updateMatrixWorld(true);}
     ownSaved=null;
     for(const [node,visible]of hiddenNodes)node.visible=visible;hiddenNodes.length=0;
-    if(game.photoMode===mode)game.photoMode=null;mode=null;
+    if(game.photoMode===mode)game.photoMode=null;mode=null;captureCamera=null;
     if(spec)game.net?.photoStage?.(null);spec=null;
     if(warmed){localEmote(oldEmote);warmed=false;}
   }
@@ -86,10 +107,8 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     g.traverse(node=>{if(node.isSprite){hiddenNodes.push([node,node.visible]);node.visible=false;}});
     game.scene.traverse(node=>{if(node.name==='nq_crowd'||node.userData?.nqTeacherId){hiddenNodes.push([node,node.visible]);node.visible=false;}});
     if(spec&&!applyStage(spec)){clear();return;}
-    const surface=game.renderer.domElement,values=classPhotoCamera(site,surface.width/surface.height);
-    const camera=new PerspectiveCamera(values.fov,values.aspect,.1,400);
-    camera.position.set(values.x,values.y,values.z);camera.lookAt(values.target.x,values.target.y,values.target.z);camera.updateMatrixWorld(true);
-    mode={camera};game.photoMode=mode;
+    const surface=game.renderer.domElement;captureCamera=cameraFor(site,CLASS_PHOTO_SIZE.aspect);
+    mode={camera:cameraFor(site,surface.width/surface.height)};game.photoMode=mode;
   }
   function preview(blob) {
     const url=win.URL.createObjectURL(blob);urls.add(url);
@@ -106,8 +125,8 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(!canCapture()){clear();return;}
     const request=pending;pending=null;armed=null;
     try{
-      const source=game.renderer.domElement,canvas=doc.createElement('canvas');canvas.width=source.width;canvas.height=source.height;
-      const ctx=canvas.getContext('2d');ctx.drawImage(source,0,0);
+      const canvas=doc.createElement('canvas'),ctx=canvas.getContext('2d');
+      copyTarget(game.renderer,game.scene,captureCamera,canvas,ctx);
       const h=Math.max(42,Math.round(canvas.height*.095));ctx.fillStyle='#173b49';ctx.fillRect(0,canvas.height-h,canvas.width,h);
       let fontSize=Math.max(16,Math.round(h*.42));ctx.font='600 '+fontSize+'px "Be Vietnam Pro"';ctx.fillStyle='#fff3d7';ctx.textAlign='center';ctx.textBaseline='middle';
       const khoa=identity?.get?.()?.khoa;
@@ -115,7 +134,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
       const measured=ctx.measureText(uiPlain(line)).width;
       if(measured>canvas.width*.92){fontSize=Math.max(12,Math.floor(fontSize*canvas.width*.92/measured));ctx.font='600 '+fontSize+'px "Be Vietnam Pro"';}
       drawUiText(ctx,line,canvas.width/2,canvas.height-h/2,canvas.width*.92);
-      // Copy while the rendered buffer is valid, then immediately restore actors.
+      // The fixed 16:9 target is copied; immediately restore actors and camera.
       clear();
       canvas.toBlob(blob=>{
         if(dead||!blob){request?.resolve(false);return;}

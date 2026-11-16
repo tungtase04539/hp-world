@@ -15,8 +15,8 @@ export function classPhotoSlots(site) {
 }
 export function classPhotoCamera(site,aspect=16/9) {
   const {s,c}=basis(site),fov=50;
-  // Shoulder/hand bounds (half-width .43m), plus 10% at every aspect.
-  const distance=Math.max(7,((5*.65/2+.43)*1.1)/(Math.tan(fov*Math.PI/360)*Math.max(.1,aspect))+.35);
+  // Wave/clap bounds: .65m sideways, .45m forward, plus 10% at every aspect.
+  const distance=Math.max(7,((5*.65/2+.65)*1.1)/(Math.tan(fov*Math.PI/360)*Math.max(.1,aspect))+.8);
   return {x:site.photo.x+s*(1.75+distance),y:(site.groundY??2)+1.6,z:site.photo.z+c*(1.75+distance),
     target:{x:site.photo.x+s*1.75,y:(site.groundY??2)+1.05,z:site.photo.z+c*1.75},fov,aspect,distance};
 }
