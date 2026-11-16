@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+import { gitHas } from '../helpers/env_gate.mjs';
 const {test}=await import('node:test');
 const assert=(await import('node:assert/strict')).default;
 const fs=await import('node:fs');
@@ -56,6 +57,8 @@ test('press timestamps, pause exclusion, phone direction latch and auto-pause us
  doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));wall+=90000;assert.equal(clock.at(),1250);clock.resume();wall+=100;assert.equal(clock.at(),1350);assert.equal(paused,1);input.destroy();Object.assign(globalThis,{innerWidth:previous[0],innerHeight:previous[1]});
 }));
 test('legacy mount and emotes remain byte-identical to the pinned base',()=>{
+ // Required immutable dispatch input: fail if absent; never silently skip the byte-preservation oracle.
+ for(const file of ['js/life.js','js/character.js','js/emote_anim.js'])assert.equal(gitHas(base+':'+file),true,'required DACAU2A dispatch object: '+file);
  const source=read('js/life.js'),old=execFileSync('git',['show',base+':js/life.js'],{encoding:'utf8',timeout:10000});const mount=s=>s.slice(s.indexOf('  function mount('),s.indexOf('  function buildWorld('));assert.equal(mount(source),mount(old));const character=read('js/character.js'),withoutClip=character.slice(0,character.indexOf('    playClip(clip) {'))+character.slice(character.indexOf('    stopEmote()',character.indexOf('    playClip(clip) {')));assert.equal(withoutClip,execFileSync('git',['show',base+':js/character.js'],{encoding:'utf8',timeout:10000}));assert.equal(read('js/emote_anim.js'),execFileSync('git',['show',base+':js/emote_anim.js'],{encoding:'utf8',timeout:10000}));
 });
 test('every owned player-text module passes the release UiText provenance gate',async()=>{
@@ -102,3 +105,16 @@ test('registered daily and net modes own their lifecycle without falling through
  const controller=createShuttleController(ctx,{registry:reg,settings,command(){throw Error('core command called');},getProgress(){throw Error('core progress called');}});
  assert.equal(await controller.start(9),true);assert.equal(await controller.start('daily'),true);assert.deepEqual(calls.map(c=>[c.mode,c.level]),[['net',9],['daily','daily']]);assert.ok(calls.every(c=>c.api===ctx.shuttle&&c.options.offsetMs===20));controller.destroy();
 });
+
+test('a frame hitch pauses at the last rendered time and cannot consume lives on resume',async()=>withTestDOM(async({doc,host})=>{
+ enhance(doc);const saved={performance:globalThis.performance,requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame,innerWidth:globalThis.innerWidth,innerHeight:globalThis.innerHeight};let wall=1000,frame;
+ Object.assign(globalThis,{performance:{now:()=>wall},requestAnimationFrame:fn=>{frame=fn;return 1;},cancelAnimationFrame(){},innerWidth:1440,innerHeight:900});
+ const store=createSoloShuttle({storage:storage(),wallet:()=>null,seed:()=>42}),reg=createRegistry(),ctx={tier:0,pState:{pos:{x:-9,z:102},mounted:false},releaseKeys(){},player:{playClip(){}},ui:{registerModal:()=>()=>{}}};
+ const controller=createShuttleController(ctx,{registry:reg,command:store.command,getProgress:async()=>store.getProgress(),open(){},settings:{assist:false,offsetMs:0,reducedMotion:false},saveSettings(){}});
+ try{
+  assert.equal(await controller.start(1),true);while(wall<4200){wall+=16;frame();}
+  const s=controller.session,before=s.clock.at();assert.equal(s.phase,'play');assert.equal(s.run.result().misses,0);
+  wall+=60000;frame();assert.equal(s.phase,'pause');assert.equal(s.clock.at(),before,'the frozen clock must exclude the unrendered gap');
+  controller.resume();wall+=16;frame();assert.equal(s.phase,'play');assert.equal(s.clock.at(),before+16);assert.equal(s.run.result().misses,0);
+ }finally{controller.destroy();Object.assign(globalThis,saved);}
+}));
