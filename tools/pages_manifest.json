@@ -398,6 +398,10 @@
       "why": "NQCLASS2 owner school photo crops (14/11/2026); provenance assets/nq/school_photos/PROVENANCE.json."
     },
     {
+      "glob": "assets/nq/namesakes/hoang_ngoc_phach.jpg",
+      "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16/11/2026; provenance assets/nq/namesakes/PROVENANCE.json."
+    },
+    {
       "glob": "assets/nhahat_portrait.jpg",
       "why": "LMPROC đợt 2 (23/10/2026): chân dung Chủ tịch Hồ Chí Minh bản màu trên mặt tiền Nhà hát lớn tự dựng (js/lm/nhahat.js) — thu nhỏ đều từ assets/img_bacho.jpg = ảnh đã dập vào nhahat.glb (KNOWLEDGE §5.6), chủ dự án chấp nhận rủi ro"
     },

@@ -22,7 +22,7 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   function reader(entries) {
     const root=dialog(contentText(content,'visit',lang()));
-    for (const text of entries.flatMap(entry=>[entry.text,entry.sourceLine])) { const item=node('p',root);setUiText(item,text); }
+    for (const text of entries.flatMap(entry=>[entry.text,entry.sourceLine]).filter(Boolean)) { const item=node('p',root);setUiText(item,text); }
   }
   function badge(year) {
     const root=dialog(contentText(content,'badge',lang()));

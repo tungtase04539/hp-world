@@ -51,7 +51,9 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{cwd:probe.ROOT,env,encoding:'utf8',timeout:180000,maxBuffer:12<<20});assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
   });
   test('generated plan is byte reproducible; KV=1 and KV=1.0493 follow independent references',async()=>{
-    const {generate}=await import('../tools/nq/plan_from_v2b.mjs');assert.equal(generate(DATA),fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8'));
+    // Owner 16/11 + NQDANHNHAN1 F1/F2: one metadata-only upper-veranda entry.
+    const entry=',"L2":'+JSON.stringify({id:'L2',kind:'door_anchor',host:'D8',floor:1,bayFromEast:3,verandaInset:1.1,roomsFromEast:['32','31','30']});
+    const {generate}=await import('../tools/nq/plan_from_v2b.mjs'),shipped=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.equal(shipped.split(entry).length,2);assert.equal(generate(DATA),shipped.replace(entry,''));
     for(const kv of [1,1.0493]){const code=generate(DATA,kv),m=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')),ref=reference(kv);for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','D9','G1a','G1b','P1','N1','S2','S8','S9','L1'])assert.ok(hausdorff(m.NQ_PLAN.elements[id].poly,ref.E[id].poly)<1e-6,id+' independent T/PC coordinates at '+kv);const w=width(m.NQ_PLAN.elements,ref.a,ref.n),v=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-v*kv)<.05);console.log('NQCAMPUS4_WIDTH '+JSON.stringify({kv,v2b:v,measured:w}));}
     const source=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.doesNotMatch(source,/notes_vi|roof_vi|uncertain_vi|\.jpe?g|N0[0-9][0-9]/);
   });

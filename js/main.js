@@ -388,7 +388,7 @@ void npc4?.prefetchWarmup();
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4?.walkerReserve, riderSkin: !!npc4 });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
-initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
+initMinimap({ world, scene, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
   yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
   speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
   type: pState.mounted?.type || null, passenger: !!pState.ride }), social: () => net?.social?.http });

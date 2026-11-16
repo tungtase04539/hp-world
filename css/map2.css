@@ -273,6 +273,22 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone #map2 #map2Layers .map2LayerChip{scroll-snap-align:start}
 #map2:has(#map2LayerPanel:not([hidden])) :is(#map2Scale,#map2Status){visibility:hidden}
 
+/* Reusable guide:true directions, below the compass and above world controls. */
+#routeChip{position:fixed;z-index:35;top:76px;left:50%;transform:translateX(-50%);width:min(340px,calc(100vw - 32px));display:flex;align-items:stretch;background:#173b3b;color:#fff6df;border:1px solid #d5b77d;border-radius:16px;box-shadow:0 5px 18px #0005;overflow:hidden;font-family:var(--font-ui,sans-serif)}
+#routeChip[hidden],#routeEdge[hidden]{display:none}
+#routeChip button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer}
+#routeChip .route-chip-body{flex:1;min-width:0;min-height:76px;text-align:left;padding:10px 8px 10px 16px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+#routeChip .route-chip-close{width:44px;min-height:44px;flex:0 0 44px;align-self:center;font-size:20px}
+#routeChip span{font-size:16px;line-height:23px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#routeChip .route-chip-title{font-weight:700;max-width:24ch}
+#routeChip small{font-size:13px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;color:#f7dfa9}
+#routeChip button:focus-visible{outline:3px solid #ffe2a1;outline-offset:-4px;border-radius:10px}
+body.route-chip-on #map2Turn{display:none!important}
+#routeEdge{position:fixed;left:0;top:0;z-index:34;pointer-events:none;font:600 16px/24px var(--font-ui,sans-serif);color:#fff6df;background:#173b3b;padding:2px 8px;border-radius:8px;border:1px solid #d5b77d;will-change:transform}
+body:is(.hobby-active,.kite-active,.interiorInside,.homeInside,.d4-photograph) :is(#routeChip,#routeEdge),body:has(#phone:not([hidden])) :is(#routeChip,#routeEdge),body:has(#activityOverlay[open]) :is(#routeChip,#routeEdge){display:none!important}
+@media(max-width:600px){#routeChip{top:126px;width:min(320px,calc(100vw - 32px))}body.route-chip-on #hud-objective{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#routeChip,#routeEdge{animation:none;transition:none}}
+
 /* J11 — portrait controls leave a readable map between filters and place sheet. */
 #phone.phoneNative[data-phone-layout=portrait] #map2Top{top:var(--space-2);left:var(--space-3);right:var(--space-3)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Search{height:44px;min-height:44px;font-size:var(--body-s-size)}
@@ -291,4 +307,3 @@ html:is([data-pc-color='red-green'],[data-pc-color='blue-yellow']) .map2-key-rou
 #phone.phoneNative[data-phone-layout=portrait] #map2LayerPanel{scroll-snap-type:y proximity;scroll-padding-block:8px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent);padding-bottom:calc(var(--space-3) + 14px)}
 #phone.phoneNative[data-phone-layout=portrait] #map2Legend{grid-template-columns:minmax(0,1fr)}
 #phone.phoneNative[data-phone-layout=portrait] :is(#map2Legend li,#map2Layers .map2LayerChip){scroll-snap-align:start}
-
