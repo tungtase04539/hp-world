@@ -1,7 +1,12 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { parse, walk } from '../tools/gfx/patch_audit.mjs';
 
 const paths = ['css/ui3/entry_v2.css', 'js/brand.js', 'js/entry.js', 'js/entry_v2.js', 'js/entry_v2_machine.js'];
+for (const file of paths) {
+  const base = execFileSync('git', ['show', 'bd85b535998e413a082c9355950ed7ecb3432d6c:' + file], { encoding: 'utf8', timeout: 30000 });
+  if (fs.readFileSync(file, 'utf8') !== base) throw new Error('Historical first stage requires untouched dispatch bytes: ' + file);
+}
 const neutral = s => s.replace(/google/g, 'idp').replace(/Google/g, 'Idp');
 const counts = {};
 for (const file of paths) {

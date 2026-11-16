@@ -21,7 +21,8 @@ for (const file of paths) {
   };
   if (!file.endsWith('.js')) continue;
   const phrases = new Set();
-  walk(parse(source), node => {
+  walk(parse(source), (node, parent) => {
+    if (node.type === 'Literal' && typeof node.value === 'string' && /google/i.test(node.value) && parent?.type === 'NewExpression' && parent.callee?.name === 'Error') throw new Error('Internal error reason must be neutral: ' + file);
     if (node.type === 'Literal' && typeof node.value === 'string' && /google/i.test(node.value) && /\s/.test(node.value)) phrases.add(node.value);
   });
   if (file === 'js/entry.js') phrases.add('googleLink');

@@ -14,10 +14,6 @@
         {
           "text": "Sign in with Google",
           "maxHits": 1
-        },
-        {
-          "text": "Google chưa sẵn sàng / Google unavailable",
-          "maxHits": 1
         }
       ],
       "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
@@ -144,9 +140,9 @@
     },
     "js/brand.js": {
       "beforeSource": 21,
-      "afterSource": 4,
+      "afterSource": 2,
       "beforeRelease": 21,
-      "afterRelease": 4
+      "afterRelease": 2
     },
     "js/entry.js": {
       "beforeSource": 13,

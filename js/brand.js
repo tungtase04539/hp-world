@@ -124,7 +124,7 @@ async function identityEntry(login=false){
     if (PUBLIC_SOLO) { if (!login) { $('brandAge').showModal(); $('brandYear').focus(); } return; }
     const {entryContext,enterIdentity}=await import('./entry.js');
     const ctx=await entryContext();
-    if(!ctx){if(login)throw new Error('Google chưa sẵn sàng / Google unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
+    if(!ctx){if(login)throw new Error('idp_unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
     if(await enterIdentity(ctx,{login,lang}))await launch(true);
   }catch(e){$('brandEntryStatus').textContent=entryError(e,lang);}
   finally{entering=false;document.querySelectorAll('#brandPlay,#brandIdp,[data-enter]').forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});if($('brandEntryStatus').textContent===strings[lang].loading)$('brandEntryStatus').textContent='';}

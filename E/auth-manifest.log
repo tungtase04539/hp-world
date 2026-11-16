@@ -12,9 +12,9 @@
     },
     "js/brand.js": {
       "beforeSource": 21,
-      "afterSource": 4,
+      "afterSource": 2,
       "beforeRelease": 21,
-      "afterRelease": 4
+      "afterRelease": 2
     },
     "js/entry.js": {
       "beforeSource": 13,
@@ -38,7 +38,7 @@
   "entries": [
     {
       "path": "js/brand.js",
-      "tokens": 3
+      "tokens": 2
     },
     {
       "path": "js/entry.js",

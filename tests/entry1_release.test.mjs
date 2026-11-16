@@ -5,9 +5,10 @@ const fs = await import('node:fs');
 const { execFileSync } = await import('node:child_process');
 const { createHash } = await import('node:crypto');
 const { fileURLToPath } = await import('node:url');
-import { gitHas } from './helpers/env_gate.mjs';
+const { gitHas } = await import('./helpers/env_gate.mjs');
 const { parse, walk } = await import('../tools/gfx/patch_audit.mjs');
 const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
+const { entryError } = await import('../js/ui3/outgame.js');
 
 const BASE = 'bd85b535998e413a082c9355950ed7ecb3432d6c';
 const paths = ['css/ui3/entry_v2.css', 'js/brand.js', 'js/entry.js', 'js/entry_v2.js', 'js/entry_v2_machine.js'];
@@ -20,7 +21,8 @@ const read = file => process.env.ENTRY1OR_COMPARE_BASE ? baseRead(file) : fs.rea
 const manifest = JSON.parse(read('tools/pages_manifest.json'));
 const phrases = source => {
   const values = [];
-  walk(parse(source), node => {
+  walk(parse(source), (node, parent) => {
+    if (parent?.type === 'NewExpression' && parent.callee?.name === 'Error') return;
     if (node.type === 'Literal' && typeof node.value === 'string' && /google/i.test(node.value) && /\s/.test(node.value)) values.push(node.value);
   });
   return values.sort();
@@ -47,6 +49,9 @@ test('ENTRY1OR internal names are neutral; the external import and fixed SDK wir
         assert.equal(node.value, 'google');
         wireValues++;
       }
+      if (node.type === 'Literal' && typeof node.value === 'string' && /google/i.test(node.value)) {
+        assert.ok(!(parent?.type === 'NewExpression' && parent.callee?.name === 'Error'), 'internal error reason: ' + file);
+      }
     });
   }
   assert.equal(imports, 1);
@@ -55,7 +60,9 @@ test('ENTRY1OR internal names are neutral; the external import and fixed SDK wir
 
 test('ENTRY1OR keeps every complete visible provider phrase byte-identical to dispatch', () => {
   for (const file of paths.filter(f => f.endsWith('.js'))) assert.deepEqual(phrases(read(file)), phrases(baseRead(file)), file);
+  assert.equal(read('css/ui3/entry_v2.css'), baseRead('css/ui3/entry_v2.css').replaceAll('entry-google', 'entry-idp'));
   assert.match(read('js/entry_flag.js'), /ENTRY_V2_DEFAULT = false/);
+  for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });
 
 test('ENTRY1OR manifest changes only authentication keys and lists exact full phrases with measured bounds', () => {
