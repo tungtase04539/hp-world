@@ -25,7 +25,8 @@ export function install(api){
  let active=null,starting=false,dailyState=null,dailyDay=null,nextDaily=0,notice=null,dead=false;
  const spectator=createDuoSpectator(ctx);
  const duo={mode:'rally',session:null,rtt:undefined,send:async(kind,target=0,arg=0)=>{const at=performance.now(),code=await ctx.net?.social?.shuttle?.(kind,target,arg);duo.rtt=performance.now()-at;return {ok:code===ACTION_RESULT.OK,code};}};
- const route=()=>{setDestination({...SHUTTLE_COURT,id:'shuttle-net',kind:'activity',label:uiPlain(ct('court')),guide:true});closeActivity();closePhone();};
+ // The legacy map paints string labels on canvas; keep its built-in label.
+ const route=()=>{setDestination({...SHUTTLE_COURT,id:'shuttle-net',kind:'activity',guide:true});closeActivity();closePhone();};
  const toast=(key,sub)=>registry.toast({title:ct(key),sub:sub?ct(sub):undefined});
  const where={...SHUTTLE_COURT,r:8,label:ct('court')};
  registry.registerPlayMode('net',{where,start});registry.registerPlayMode('daily',{where,start});
