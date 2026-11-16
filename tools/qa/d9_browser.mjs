@@ -100,7 +100,7 @@ try {
     await p.goto('http://127.0.0.1:9803/?server=http://127.0.0.1:9804&quality='+quality);
     const t=Date.now();
     if(viewport.width===390){
-      await p.locator('#brandGoogle').click();await p.waitForFunction(()=>window.d9LoginProvider==='google');
+      await p.locator('#brandIdp').click();await p.waitForFunction(()=>window.d9LoginProvider==='google');
       await p.evaluate(()=>history.replaceState(null,'',location.href+'&qa=1'));
       await p.locator('#brandPlay').click();
     }else{
