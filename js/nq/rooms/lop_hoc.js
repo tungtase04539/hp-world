@@ -36,11 +36,11 @@ function inkFaces() {
     {key:'tv',p:[1.9,1.65,.105],s:[1.31,.71,.005]},
     {key:'number',p:[7.195,2.99,2.1],s:[.30,.15,.005],ry:-90},
     {key:'number',p:[7.405,2.99,2.1],s:[.30,.15,.005],ry:90},
-    {key:'corner',p:[.70,1.90,7.475],s:[.80,.80,.005],side:-1},
+    {key:'corner',p:[.70,1.90,7.449],s:[.80,.80,.005],side:-1},
     {key:'round_clock',p:[6.65,2.40,7.465],s:[.27,.27,.005],side:-1},
     {key:'memory',p:[5.92,.58,6.33],s:[.21,.14,.005],ry:90}
   ];
-  for(let i=0;i<10;i++)faces.push({key:'picture_'+i%5,p:[1.65+i%5*.95,1.65+Math.floor(i/5)*.65,7.48],s:[.29,.39,.005],side:-1});
+  for(let i=0;i<10;i++)faces.push({key:'picture_'+i%5,p:[1.65+i%5*.95,1.65+Math.floor(i/5)*.65,7.449],s:[.29,.39,.005],side:-1});
   for(const r of CELL.rects.filter(r=>['desk','desk_bow','bench'].includes(r.prop))){
     const windowEnd=r.x<2;faces.push({key:'stencil',p:[windowEnd?r.x-.003:r.x+r.w+.003,r.prop==='bench'?.27:.69,r.z+r.d/2],s:[.20,.08,.005],ry:windowEnd?-90:90});
   }
@@ -121,7 +121,8 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
       try{saved=store?.getItem('hp3d.nq.classroom11.memory.v1')??saved;}catch{store=null;}
       if(saved===day){showText(contentText(LOP.strings,'memory_done',lang));return {collected:false};}
       memoryDay=day;try{store?.setItem('hp3d.nq.classroom11.memory.v1',day);}catch{store=null;}
-      state.memory=true;audio.play('shelf');showText(contentText(LOP.strings,'memory_found',lang));return {collected:true};
+      state.memory=true;audio.play('shelf');showText(contentText(LOP.strings,'memory_found',lang));
+      const card=doc.createElement('canvas');card.width=384;card.height=256;card.style.width='min(100%,384px)';card.style.display='block';card.style.margin='12px auto';atlas.drawMemory(card.getContext('2d'),card.width,card.height);dialog?.prepend?.(card);return {collected:true};
     }else if(act==='class_step'){state.platformView=!state.platformView;viewAt={x:point.x,z:point.z};viewActor=group.parent?.children.find(o=>o.name==='nq-player')??null;closeDialog();}
     return {ok:true};
   }
@@ -134,7 +135,7 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
     const shellBatch=mergeParts(partsAt('enclosure',tier),CELL.palette,{tier,tracker,transforms:shell});
     shellBatch.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});group.add(shellBatch);
     const ceiling=mergeParts(partsAt('ceiling',tier),CELL.palette,{tier,tracker});
-    ceiling.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});group.add(ceiling);
+    ceiling.userData.nqCeiling=true;ceiling.traverse(o=>{if(o.isMesh)o.userData.nqCutaway=true;});group.add(ceiling);
     for(const key of ['desk','desk_bow','bench','fan']){
       const batch=instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});batch.userData.nqPart=key;
       if(key==='desk'||key==='desk_bow'||key==='bench')batch.traverse(o=>{if(o.material?.isMeshStandardMaterial){o.material.roughness=.22;o.material.envMapIntensity=.55;}});
@@ -166,6 +167,9 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
         if(disposed||!group.visible)return;
         if(state.platformView&&viewActor&&Math.hypot(viewActor.position.x-viewAt.x,viewActor.position.z-viewAt.z)>1.2)state.platformView=false;
         if(state.platformView&&renderCamera){renderCamera.clearViewOffset();renderCamera.fov=65;renderCamera.position.set(viewAt.x,1.80,viewAt.z);renderCamera.lookAt(viewTarget);renderCamera.updateProjectionMatrix();renderCamera.updateMatrixWorld(true);}
+        // The aisle camera sees through the side before its player ray reaches the roof.
+        // Hide the roof above the room even when that ray does not intersect it.
+        if(renderCamera)ceiling.visible=renderCamera.position.y<CELL.H-.02;
         const seconds=Math.max(0,Math.min(.1,dt));elapsed+=seconds;
         if(state.fans&&seconds){fanAngle=(fanAngle+seconds*8)%(Math.PI*2);setInstances(fanMeshes,fanSpots,fanAngle);}
         let changed=false;for(let i=0;i<2;i++){const delta=windowTargets[i]-windowAngles[i];if(Math.abs(delta)>1e-6){windowAngles[i]+=Math.sign(delta)*Math.min(Math.abs(delta),seconds*1.7);changed=true;}}

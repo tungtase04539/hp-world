@@ -108,7 +108,7 @@ test('NQ02FU bilingual notices and learning corner have fixed readable fonts and
       if(mod===classroom) {
         const follower=createInteriorCamera();
         follower.follow(built.cell.pointsOut.find(p=>p.id==='gallery_w'),built.cell);
-        const bounds={min:{x:.30,y:1.50,z:7.475},max:{x:1.10,y:2.30,z:7.475}};
+        const bounds={min:{x:.30,y:1.50,z:7.449},max:{x:1.10,y:2.30,z:7.449}};
         const at=(x,y)=>new Vector3(bounds.min.x+x/canvas.width*(bounds.max.x-bounds.min.x),bounds.max.y-y/canvas.height*(bounds.max.y-bounds.min.y),bounds.max.z).project(follower.camera);
         for(const line of canvas.drawn) {
           const a=at(line.x,line.y),b=at(line.x,line.y+line.size);

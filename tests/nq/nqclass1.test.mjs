@@ -67,7 +67,7 @@ test('NQCLASS1 switches, louvres and outward doors animate only while active; li
 });
 
 test('NQCLASS1 memory shelf persists once per Vietnam day and microphone enforces 30 seconds',async()=>{
- const h=host();let ms=Date.parse('2026-11-20T16:59:55Z');const storage=memory(),p=id=>c.pointsOut.find(p=>p.id===id);
+ const h=host(),canvas=globalThis.document.createElement.bind(globalThis.document),element=h.doc.createElement.bind(h.doc);h.doc.createElement=tag=>tag==='canvas'?canvas(tag):element(tag);let ms=Date.parse('2026-11-20T16:59:55Z');const storage=memory(),p=id=>c.pointsOut.find(p=>p.id===id);
  for(let visit=0;visit<2;visit++){
   const b=classroom.buildCell({storage,now:()=>ms,doc:h.doc,win:h.win});await b.ready;
   try{
@@ -90,6 +90,26 @@ test('NQCLASS1 platform uses the room tick hook to face the class, and TV Esc is
   assert.equal(camera.position.y,1.8);assert.ok(camera.getWorldDirection(new THREE.Vector3()).z>.8);
   b.handleAction(c.pointsOut.find(p=>p.id==='tv'));assert.equal(b.state().tv,true);
   const event=h.key('Escape');assert.equal(event.stopped,true);assert.equal(b.state().tv,false);
+ }finally{b.dispose();}
+});
+
+test('NQCLASS1 self-drawn gallery ink is visible in front of the wooden frames',async()=>{
+ const b=classroom.buildCell({tier:1});await b.ready;
+ try{
+  const ray=new THREE.Raycaster(),origin=new THREE.Vector3(),direction=new THREE.Vector3(0,0,1);
+  for(const [x,y]of [[.7,1.9],[1.65,1.65],[2.6,2.3],[5.45,1.65]]){
+   origin.set(x,y,7.1);ray.set(origin,direction);const hit=ray.intersectObject(b.group,true)[0];assert.equal(hit?.object.userData.nqAtlas,true,`visible ink at ${x},${y}`);
+  }
+ }finally{b.dispose();}
+});
+
+test('NQCLASS1 the high aisle camera exposes furniture while seated eye view retains the tiled ceiling',async()=>{
+ const h=host(),b=classroom.buildCell({doc:h.doc,win:h.win,storage:null});await b.ready;
+ try{
+  const ceiling=b.group.children.find(o=>o.userData.nqCeiling),ink=b.group.children.find(o=>o.userData.nqAtlas),camera=new THREE.PerspectiveCamera();
+  // At this aisle, the ray to the player enters below the roof: player-only fade cannot reveal the class.
+  camera.position.set(9.6,6.85,9.7);ink.onBeforeRender(null,null,camera);b.tick(.05,[]);assert.equal(ceiling.visible,false);
+  camera.position.set(6.7,1.58,4.4);b.tick(.05,[]);assert.equal(ceiling.visible,true);
  }finally{b.dispose();}
 });
 

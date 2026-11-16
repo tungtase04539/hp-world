@@ -75,7 +75,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
   const ready=fontReady().then(paint);paint();
   // An Image is not a Three texture. Only the atlas is tracked; late load cannot revive a disposed room.
   if(typeof Image==='function') {const pending=new Image();pending.onload=()=>{if(disposed||isDisposed())return;image=pending;portrait();};pending.src=new URL('../../../assets/nhahat_portrait.jpg',import.meta.url).href;}
-  return {texture,canvas,entries,ready,update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;image=null;}};
+  return {texture,canvas,entries,ready,drawMemory(target,w,h){const index=CLASSROOM_ATLAS_KEYS.indexOf('memory');target.drawImage(canvas,index%4*tile,Math.floor(index/4)*tile,tile,tile,0,0,w,h);},update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;image=null;}};
 }
 
 export {atlasFaces} from './faces.js';
