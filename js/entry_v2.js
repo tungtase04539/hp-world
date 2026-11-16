@@ -168,7 +168,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       if (s.suggestions.length) suggestions(s.suggestions);
       else { chips.replaceChildren(); for (const value of [say('An Cảng', 'An Cảng'), say('An Phượng', 'An Phượng'), say('An Hải', 'An Hải')]) { const b = button(value); b.onclick = () => { name.value = value; machine.setName(value); name.focus(); }; chips.append(b); } }
     }
-    waitNote.hidden = s.phase !== 'waiting-build' || small;
+    waitNote.hidden = s.phase !== 'waiting-build' || s.state !== 'pressed-waiting' || s.mode !== 'online';
     const stage = Math.min(4, Math.floor(s.pct / 25));
     const stages = [say('Đang dựng đường phố…', 'Building the streets…'), say('Đang dựng nhà cửa…', 'Building the houses…'), say('Đang trồng cây, lên đèn…', 'Planting trees, lighting lamps…'), say('Đang mời người ra phố…', 'Inviting people out…'), say('Phố đã sẵn sàng', 'The city is ready')];
     progressLabel.textContent = stages[stage]; percent.textContent = s.pct + '%'; fill.style.width = s.pct + '%';
