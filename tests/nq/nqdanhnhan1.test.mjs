@@ -225,6 +225,19 @@ test('NQDANHNHAN1 Image ownership remains two in room 11 and three only in the p
  }}finally{if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;}
 });
 
+test('NQDANHNHAN1 all three upper-veranda door numbers remain visible below the vaults',async()=>{
+ const room=await import('../../js/nq/rooms/hanh_lang_a2.js');
+ for(const tier of [0,3]){
+  const b=room.buildCell({tier});await b.ready;b.group.updateMatrixWorld(true);
+  try{for(const door of b.cell.rects.filter(r=>r.prop==='named_door')){
+   const x=door.x+1.1,eye=new THREE.Vector3(x,1.75,2.55),target=new THREE.Vector3(x,2.99,.168);
+   const ray=new THREE.Raycaster(eye,target.clone().sub(eye).normalize());
+   const first=ray.intersectObjects(b.group.children,true)[0];
+   assert.ok(first?.object.userData.nqNamedCorridor,door.o.namesake+' number hidden behind ceiling geometry');
+  }}finally{b.dispose();}
+ }
+});
+
 test('NQDANHNHAN1 corridor loaders share the registry and L2 is on the existing upper D8 deck',async()=>{
  const {SITE}=await import('../../js/nq/site.js'),{anchorsFrom}=await import('../../js/nq/world/entrances.js'),{createNqInteractions}=await import('../../js/nq/world/interactions.js');
  const {buildTarget}=await import('../../tools/qa/nqcampus/probe.mjs'),built=await buildTarget();
