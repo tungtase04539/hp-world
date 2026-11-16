@@ -27,6 +27,7 @@
 //   additive: isBanned, sanctionOf, loadAccount, forget, eraseAccount, setBlock, listBlocks, sanction, revokeSanction,
 //             recent, context, systemLine, reloadLists, saveList, purge, flush, stats, POLICY
 //
+// PARTY: server-checked team phrases; RAM-only audience is the report privacy boundary.
 // Bus: listens to 'player:join' (preload blocks) / 'player:leave'; emits 'sanction' {accountId, kind, until, seconds,
 // reason, source, id, revoked?} (S2: mute → EVENT SANCTION, kick / ban → close the socket) and 'report:new' {report}.
 import { analyzeChat, maySelfHarm, checkNickname, normalize, setLists, getLists, listsVersion, isPhoneDigits } from '../../../js/shared/textfilter.js';
@@ -107,7 +108,7 @@ const BLOCKING_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school',
 const PERSONAL_REASONS = new Set(['url', 'phone', 'handle', 'address', 'school', 'code']);
 
 export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now(), filterDirs, retentionDays = POLICY.RETENTION_DAYS,
-  trust = null, benches = null, emote = null, config = null } = {}) {
+  trust = null, benches = null, emote = null, match4v4 = null, config = null } = {}) {
   const dirs = filterDirs || [DEFAULT_FILTER_DIR];
   const ring = [];
   const byRef = new Map();
@@ -170,7 +171,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     if (line.ref != null) byRef.set(line.ref, line);
     while (ring.length > POLICY.RING) { const old = ring.shift(); if (byRef.get(old.ref) === old) byRef.delete(old.ref); }
     // D2: only report snapshots persist player words. Ordinary chat stays in RAM.
-    if (!config?.demoReportOnly && !line.home) pending.push(line); // Private home audience stays in bounded RAM; reports persist snapshots.
+    if (!config?.demoReportOnly && !line.home && !line.party && line.channel !== CHANNEL.PARTY) pending.push(line); // Private home audience stays in bounded RAM; reports persist snapshots.
     return line;
   }
   function newRef() { const r = nextRef >>> 0 || 1; nextRef = (r + 1) >>> 0 || 1; return r; }
@@ -224,6 +225,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   function insider(line, reporterId) {
     if (!line) return false;
     if (line.home) return reporterId != null && line.home.recipients.includes(reporterId);
+    if (line.party) return reporterId != null && line.party.audience.includes(reporterId);
     if (line.channel === CHANNEL.SAY || line.channel === CHANNEL.SYSTEM) return true;
     if (line.channel === CHANNEL.DM) return reporterId != null && line.toAccount != null && String(line.toAccount) === String(reporterId);
     if (line.channel === CHANNEL.BENCH) {
@@ -252,6 +254,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const T = anchor ? anchor.at : now();
     const W = config?.demoReportOnly ? 30000 : POLICY.CONTEXT_WINDOW_MS;
     const isHome = !!anchor?.home;
+    const isParty = !!anchor?.party;
     const isDm = !!anchor && anchor.channel === CHANNEL.DM;
     const isBench = !!anchor && anchor.channel === CHANNEL.BENCH;
     // Đợt 2 (§0.1 "Kênh"): the game channel a report context belongs to — the anchor's line when it is known, else the
@@ -267,6 +270,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     let center = null;
     if (isHome) {
       lines = ring.filter(l => l.home?.owner === anchor.home.owner && Math.abs(l.at - T) <= W
+        && (sys || insider(l, reporterId)));
+    } else if (isParty) {
+      lines = ring.filter(l => l.party?.key === anchor.party.key && Math.abs(l.at - T) <= W
         && (sys || insider(l, reporterId)));
     } else if (isDm) {
       // the last N DMs between the two — no time window: a private conversation is judged as a whole
@@ -313,6 +319,14 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
           for (const r of rows) if (!seen.has(r.ref + ':' + r.at)) lines.push(r);
         } catch (e) { log?.warn('context query failed', { err: e.message }); }
       }
+      // With no PARTY chatRef, retain SAY/home evidence and add only PARTY lines
+      // this reporter actually received. A later positive tap cannot hide SAY abuse.
+      const seen = new Set(lines.map(l => l.ref + ':' + l.at));
+      for (const l of ring.filter(l => l.party && l.accountId === targetId && Math.abs(l.at - T) <= W
+        && (sys || insider(l, reporterId)))) {
+        const key = l.ref + ':' + l.at;
+        if (!seen.has(key)) { lines.push(l); seen.add(key); }
+      }
       center = anchor && Number.isFinite(anchor.x) ? anchor : null;
       if (!center) {
         for (let i = ring.length - 1; i >= 0; i--) {
@@ -322,11 +336,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       }
     }
     let rel;
-    if (isHome || isDm || isBench) rel = lines;
+    if (isHome || isParty || isDm || isBench) rel = lines;
     else {
       const R2 = POLICY.CONTEXT_RADIUS_M ** 2;
       rel = lines.filter((l) => sameSayChan(l)
-        && (l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM
+        && (l.party || l.accountId === targetId || (reporterId && l.accountId === reporterId) || l.channel === CHANNEL.SYSTEM
           || (center && Number.isFinite(l.x) && (l.x - center.x) ** 2 + (l.z - center.z) ** 2 <= R2)));
     }
     if(config?.demoReportOnly)rel=rel.filter(l=>Math.abs(l.at-T)<=W);
@@ -555,14 +569,16 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const p = posOf(reporterSession);
     if (!p) return null;
     const R2 = POLICY.EVIDENCE_RADIUS_M ** 2;
+    let partyFallback = null;
     for (let i = ring.length - 1; i >= 0; i--) {
       const l = ring[i];
       if (t - l.at > POLICY.EVIDENCE_MS) break;
+      if (l.party) { if (!partyFallback && fresh(l)) partyFallback = l; continue; }
       if (l.home) { if (fresh(l)) return l; continue; }
       if (l.channel !== CHANNEL.SAY) continue;
       if (fresh(l) && Number.isFinite(l.x) && (l.x - p.x) ** 2 + (l.z - p.z) ** 2 <= R2) return l;
     }
-    return null;
+    return partyFallback;
   }
 
   // ---- blocks -------------------------------------------------------------------------------------------------------
@@ -652,10 +668,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     const line = {
       ref: newRef(), at: t, accountId: session.accountId, netId: session.netId ?? null, name: session.displayName || null,
       channel, chan: chanOf(session), text: analysis.text, raw: null, action: 'block', reasons, flagged: true, shadow: false,
-      x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
+      x: channel === CHANNEL.PARTY ? null : ctx ? (ctx.x ?? null) : pos?.x, z: channel === CHANNEL.PARTY ? null : ctx ? (ctx.z ?? null) : pos?.z,
       toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
       bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
       home: ctx?.home ? {owner:ctx.home.owner,recipients:[session.accountId]} : null,
+      party: channel === CHANNEL.PARTY ? {key:ctx?.teamKey,audience:[session.accountId]} : null,
     };
     record(line);
     flagReport(session, line, analysis).catch(() => {});
@@ -726,8 +743,21 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       } catch (e) { log?.warn('trust evaluate in chat.handle failed — keeping the previous mode', { err: e.message }); }
       // D1-7: SAY is the Đợt 0 channel; BENCH/DM exist only on a connection that completed the CAPS handshake
       // (§0.5). Every other number is rejected exactly like before (CHAT_CODE.CHANNEL, no rate token, no log row).
-      if (channel !== CHANNEL.SAY && channel !== CHANNEL.BENCH && channel !== CHANNEL.DM) return reject('channel', CHAT_CODE.CHANNEL);
+      if (channel !== CHANNEL.SAY && channel !== CHANNEL.BENCH && channel !== CHANNEL.DM && channel !== CHANNEL.PARTY) return reject('channel', CHAT_CODE.CHANNEL);
       if (channel !== CHANNEL.SAY && ((Number(session.caps) || 0) & CAPS.SOCIAL1) === 0) return reject('channel', CHAT_CODE.CHANNEL);
+      let pc = null;
+      if (channel === CHANNEL.PARTY) {
+        if (ctx?.matchPhrase !== true || ((Number(session.caps) || 0) & CAPS.M4) === 0) return reject('channel', CHAT_CODE.CHANNEL);
+        try {
+          const svc = typeof match4v4 === 'function' ? match4v4() : match4v4;
+          if (typeof svc?.partyCheck !== 'function') return reject('channel', CHAT_CODE.CHANNEL);
+          pc = svc.partyCheck(session, text);
+        } catch (e) {
+          log?.warn('PARTY membership check failed — staying closed', { err: e.message });
+          return reject('channel', CHAT_CODE.CHANNEL);
+        }
+        if (!pc || pc.teamKey !== ctx.teamKey) return reject('channel', CHAT_CODE.CHANNEL);
+      }
       const t = now();
       // A stale street UI/WS packet from an interior cannot create undelivered street evidence.
       if (channel === CHANNEL.SAY && !ctx?.home && (session.entity?.homeUntil || 0) > t) return reject('channel', CHAT_CODE.CHANNEL);
@@ -742,6 +772,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const cut = f.reasons[0] === 'too_long'
         ? analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''))
         : null;
+      if (session.inMatch4v4 && channel !== CHANNEL.PARTY) return rejectSupport(session, channel, cut?.support ? cut : f, 'channel', 'channel', CHAT_CODE.CHANNEL, 0, t, ctx);
       const muteLeft = remaining(acc, 'mute', t);
       if (muteLeft > 0) return rejectSupport(session, channel, cut?.support ? cut : f, 'muted', 'muted', CHAT_CODE.MUTED, Math.min(muteLeft, 0x7fffffff), t, ctx);
       if (f.reasons[0] === 'empty') return reject('empty', CHAT_CODE.EMPTY);
@@ -759,7 +790,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const free = channel === CHANNEL.BENCH ? c.freeBench === true : channel === CHANNEL.DM ? c.freeDm === true : c.freeSay === true;
         presetOnly = !free;
       } else presetOnly = session.chatMode === 'preset';
-      if (presetOnly && presetId(text) === 0) {
+      if (channel === CHANNEL.PARTY ? !pc.phrase : presetOnly && presetId(text) === 0) {
         return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t, ctx);
       }
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play
@@ -801,10 +832,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       const line = {
         ref: newRef(), at: t, accountId: acc, netId: session.netId ?? null, name: session.displayName || null, channel, chan: chanOf(session),
         text: f.text, raw: f.action === 'mask' ? normalize(text) : null, action: f.action, reasons: f.reasons.filter((r) => r !== 'control'),
-        flagged: f.flag, shadow, x: ctx ? (ctx.x ?? null) : pos?.x, z: ctx ? (ctx.z ?? null) : pos?.z,
+        flagged: f.flag, shadow, x: channel === CHANNEL.PARTY ? null : ctx ? (ctx.x ?? null) : pos?.x, z: channel === CHANNEL.PARTY ? null : ctx ? (ctx.z ?? null) : pos?.z,
         toAccount: channel === CHANNEL.DM ? (ctx?.toAccount ?? null) : null,
         bench: channel === CHANNEL.BENCH ? (ctx?.bench ?? null) : null,
         home: ctx?.home ? {owner:ctx.home.owner,recipients:shadow ? [acc] : [...ctx.home.recipients]} : null,
+        party: channel === CHANNEL.PARTY ? {key:pc.teamKey,audience:shadow ? [acc]
+          : [...new Set([acc, ...(ctx.audience || []).filter(id => pc.teamIds.includes(id))])].slice(0, 4)} : null,
       };
       record(line);
       m?.msgs.inc(1, { action: f.action });
@@ -851,7 +884,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (target == null) {
         const line = chatRef ? await lineByRef(chatRef >>> 0) : null;
         if (!line || line.accountId == null || !insider(line, rep)
-          || (!line.home && line.channel !== CHANNEL.DM && line.channel !== CHANNEL.BENCH)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
+          || (!line.home && !line.party && line.channel !== CHANNEL.DM && line.channel !== CHANNEL.BENCH)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         target = line.accountId;
         if (target === rep) return { ok: false, code: REPORT_CODE.SELF };
         if (!isUuid(target)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
@@ -884,7 +917,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       // automatic ladder (§2.8 "Câu soạn sẵn không khoá được ai").
       const evidenceOf = await evidenceLine(target, chatRef >>> 0, reporterSession, t);
       const evidence = !!evidenceOf;
-      const counts = evidence && presetId(evidenceOf.text) === 0;
+      const counts = evidence && presetId(evidenceOf.text) === 0 && evidenceOf.channel !== CHANNEL.PARTY;
       const ra = await db.one('SELECT created_at, play_seconds, trust_l1_at FROM accounts WHERE id = $1', [rep]);
       let trusted;
       if (reporterSession.trust) {
@@ -972,6 +1005,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       let removed = 0;
       for (let i = ring.length - 1; i >= 0; i--) {
         const l = ring[i];
+        if (l.party) l.party.audience = l.party.audience.filter(id => id !== accountId);
         if (l.accountId !== accountId) continue;
         if (l.ref != null && byRef.get(l.ref) === l) byRef.delete(l.ref);
         ring.splice(i, 1);
@@ -1017,7 +1051,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (let i = ring.length - 1; i >= 0 && out.length < limit; i--) {
         const l = ring[i];
         if (l.seq <= since) break;
-        if (l.home || l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF) continue;
+        if (l.home || l.party || l.channel === CHANNEL.PARTY || l.channel === CHANNEL.DM || l.channel === CHANNEL.BENCH || l.channel === CHANNEL.DM_SELF) continue;
         out.push(l);
       }
       return out.reverse();
@@ -1182,6 +1216,7 @@ export async function register(app) {
     trust: () => (app.has('trust') ? app.get('trust') : null),
     benches: () => (app.has('benches') ? app.get('benches') : null),   // D1-10; absent → nobody is a bench insider
     emote: () => (app.has('emote') ? app.get('emote') : null),         // D1-8; absent → no emote trail
+    match4v4: () => (app.has('match4v4') ? app.get('match4v4') : null),
   });
   await chat.init();
   app.provide('chat', chat);
