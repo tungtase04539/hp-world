@@ -3,7 +3,9 @@ const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const fs = await import('node:fs');
 const { execFileSync } = await import('node:child_process');
-const { gitHas } = await import('./helpers/env_gate.mjs');
+const { createHash } = await import('node:crypto');
+const { fileURLToPath } = await import('node:url');
+import { gitHas } from './helpers/env_gate.mjs';
 const { parse, walk } = await import('../tools/gfx/patch_audit.mjs');
 const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
 
@@ -90,4 +92,34 @@ test('ENTRY1OR production OAuth adapter preserves exact SDK parameters and error
   const client = { auth: { signInWithOAuth: options => { calls.push(options); return Promise.resolve(result); } } };
   assert.equal(await signInIdp(client, 'http://127.0.0.1/callback'), result);
   assert.deepEqual(calls, [{ provider: 'google', options: { redirectTo: 'http://127.0.0.1/callback' } }]);
+});
+
+test('ENTRY1OR existing byte oracles reject an auth token, bound, doc or unrelated policy mutation', () => {
+  const repo = new URL('../', import.meta.url);
+  const original = read('tools/pages_manifest.json');
+  const mutations = [
+    original.replace('Đã có nhân vật? Đăng nhập bằng Google', 'entry-google'),
+    original.replace('"maxHits": 2', '"maxHits": 3'),
+    original.replace('ENTRY_V2 Google sign-in/link phrases (exact, listed paths).', 'unreviewed auth policy'),
+    original.replace('"deny": [', '"deny": ["js/**",'),
+  ];
+  for (const [file, prefix] of [
+    ['tests/pages/rgclean3b_slice.test.mjs', 'RGCLEAN3b protection pins'],
+    ['tests/pages/rgclean3d_slice.test.mjs', 'RGCLEAN3d checker, authority'],
+  ]) {
+    const url = new URL(file, repo), source = read(file), ast = parse(source), callbacks = [];
+    walk(ast, node => {
+      if (node.type === 'CallExpression' && node.callee.name === 'test' && node.arguments[0]?.value?.startsWith(prefix)) callbacks.push(source.slice(node.arguments[1].start, node.arguments[1].end));
+    });
+    assert.equal(callbacks.length, 1);
+    const bindings = new Set(['root', 'BASE', 'read', 'old', 'sha', 'OWN', 'git']);
+    const setup = ast.body.filter(node => node.type === 'VariableDeclaration' && node.declarations.some(d => bindings.has(d.id.name)))
+      .map(node => source.slice(node.start, node.end)).join('\n').replaceAll('import.meta.url', JSON.stringify(url.href));
+    const replay = Function('assert', 'fs', 'execFileSync', 'createHash', setup + '\nreturn (' + callbacks[0] + ')();');
+    const run = manifestSource => replay(assert, { ...fs, readFileSync(path, ...args) {
+      return fileURLToPath(path) === fileURLToPath(new URL('tools/pages_manifest.json', repo)) ? (args[0] === 'utf8' ? manifestSource : Buffer.from(manifestSource)) : fs.readFileSync(path, ...args);
+    } }, execFileSync, createHash);
+    run(original);
+    for (const mutation of mutations) { assert.notEqual(mutation, original); assert.throws(() => run(mutation), { code: 'ERR_ASSERTION' }, file); }
+  }
 });

@@ -243,6 +243,14 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
    assert.match(current,new RegExp('^'+declaration+'$','m'));
    current=current.replace(declaration,'export const '+name+' = false;');
   }
+  // ENTRY1OR owner 16/11 + orchestrator 17/11: pin only the two reviewed auth keys.
+  if(path==='tools/pages_manifest.json'){
+   const auth=/  "authenticationAllowed": \[[\s\S]*\n  "_authenticationAllowedDoc": "[^"\n]*"\n/,approved=current.match(auth);
+   const dispatch=String(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})).match(auth);
+   assert.ok(approved&&dispatch,'exact authentication section');
+   assert.equal(hash(approved[0]),'76971375b93518466ffea8555722cf50756c2756de75216060df91d96765c308','ENTRY1OR exact auth keys');
+   current=current.replace(auth,dispatch[0]);
+  }
   // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
   assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }

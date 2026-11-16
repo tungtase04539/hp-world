@@ -343,6 +343,13 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
   if(file==='tools/pages_manifest.json')for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){
    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
   }
+  // ENTRY1OR owner 16/11 + orchestrator 17/11: pin only the two reviewed auth keys.
+  if(file==='tools/pages_manifest.json'){
+   const auth=/  "authenticationAllowed": \[[\s\S]*\n  "_authenticationAllowedDoc": "[^"\n]*"\n/,approved=current.match(auth),dispatch=old(file).match(auth);
+   assert.ok(approved&&dispatch,'exact authentication section');
+   assert.equal(sha(approved[0]),'76971375b93518466ffea8555722cf50756c2756de75216060df91d96765c308','ENTRY1OR exact auth keys');
+   current=current.replace(auth,dispatch[0]);
+  }
   // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
   assert.equal(sha(current),file==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':sha(old(file)),file);
  }
