@@ -92,7 +92,7 @@ export function createNqSfx({
   const groups = new Set(), nodes = new Set();
   let context = null, output = null, noiseBuffer = null;
   let unavailable = typeof AudioContext !== 'function', dead = false;
-  let timer = null, melody = null, listening = false;
+  let timer = null, melody = null, listening = false, lastHit = null;
 
   function volume() {
     if (dead || unavailable || doc?.hidden) return 0;
@@ -178,6 +178,12 @@ export function createNqSfx({
     }
     return noiseBuffer;
   }
+  // Opening the instrument is the user gesture. Allocate its context/noise
+  // during the menu, so the first scored input has the same latency as later hits.
+  function prepareDrum() {
+    if (!audible()) return false;
+    sharedNoise();return true;
+  }
   function tone(group, frequency, type) {
     const source = node('createOscillator', group), gain = node('createGain', group);
     source.type = type; source.frequency.setValueAtTime(frequency, context.currentTime);
@@ -248,6 +254,42 @@ export function createNqSfx({
     start(group, paper.source, at, at + .065); start(group, chirp.source, at, at + .075);
     return true;
   }
+  // The local instrument reserves at most nine simultaneous sources. Future
+  // OfflineAudioContext notes use the same path and retain their scheduled tails.
+  function drumHit(kind,{vel=1,when}={}) {
+    const at=Math.max(context.currentTime,Number.isFinite(when)?when:context.currentTime),size=kind==='drum_tung'?3:1;
+    const activeHits=()=>[...groups].filter(g=>g.kind==='drum-hit'&&g.at<=at&&g.end>at);
+    const other=[...groups].filter(g=>g.kind!=='drum-hit').reduce((n,g)=>n+g.sources.length,0);
+    const live=()=>activeHits().reduce((n,g)=>n+g.sources.length,0);
+    while(live()+size>9||live()+other+size>MAX_SOURCES){
+      const oldest=activeHits()[0];if(!oldest)return false;
+      for(const source of oldest.sources){try{source.node.stop(at);}catch{}}
+      oldest.end=at;if(at<=context.currentTime)release(oldest);
+    }
+    const group=newGroup('drum-hit');group.at=at;
+    const velocity=Math.max(0,Math.min(1,Number.isFinite(vel)?vel:1));
+    if(kind==='drum_tung'){
+      const fundamental=tone(group,92,'sine'),partial=tone(group,92*1.59,'sine'),attack=noise(group,'lowpass',2200);
+      fundamental.source.frequency.setValueAtTime(92,at);fundamental.source.frequency.exponentialRampToValueAtTime(60,at+.12);
+      partial.source.frequency.setValueAtTime(92*1.59,at);partial.source.frequency.exponentialRampToValueAtTime(60*1.59,at+.12);
+      for(const [voice,peak,tau,duration]of [[fundamental,.50,.35,.85],[partial,.158,.18,.62],[attack,.10,.006,.025]]){
+        voice.gain.setValueAtTime(0,at);voice.gain.linearRampToValueAtTime(peak*velocity,at+.002);
+        voice.gain.exponentialRampToValueAtTime(Math.max(.00001,peak*velocity*Math.exp(-(duration-.012)/tau)),at+duration-.01);
+        voice.gain.linearRampToValueAtTime(0,at+duration);start(group,voice.source,at,at+duration);
+      }
+    }else{
+      // One procedural buffer: resonant 2.6 kHz noise, wood and a faint thump.
+      const length=Math.ceil(context.sampleRate*.08),buffer=context.createBuffer(1,length,context.sampleRate),data=buffer.getChannelData(0);
+      const omega=2*Math.PI*2600/context.sampleRate,r=Math.exp(-Math.PI*1500/context.sampleRate);let x1=0,x2=0;
+      for(let i=0;i<length;i++){
+        const t=i/context.sampleRate,white=noiseRandom()*2-1,filtered=(1-r)*white+2*r*Math.cos(omega)*x1-r*r*x2;x2=x1;x1=filtered;
+        const click=t<.02?filtered*Math.exp(-t/.004)*.55:0;
+        data[i]=velocity*(click+Math.sin(2*Math.PI*1150*t)*Math.exp(-t/.010)*.30+Math.sin(2*Math.PI*110*t)*Math.exp(-t/.018)*.038)*Math.min(1,i/20)*Math.min(1,(length-i)/32);
+      }
+      const source=node('createBufferSource',group);source.buffer=buffer;source.connect(output);start(group,source,at,at+.08);
+    }
+    lastHit=Object.freeze({kind,currentTime:context.currentTime,when:at,sources:size,requestedAt:globalThis.performance?.now?.()??null});return true;
+  }
   function noteVoice(note, at, end) {
     if (!room(2)) return;
     const group = newGroup('melody'), frequency = 440 * 2 ** ((note.midi - 69) / 12);
@@ -313,6 +355,7 @@ export function createNqSfx({
   function play(cueId, opts = {}) {
     if (dead || unavailable) return false;
     if (cueId === 'melody') return startMelody(opts);
+    if (cueId === 'drum_tung' || cueId === 'drum_cac') return audible() ? drumHit(cueId,opts) : false;
     let hits, seconds;
     if (cueId === 'drum_ba_hoi') hits = drumSchedule('ba_hoi');
     else if (cueId === 'drum_march') hits = drumSchedule('march', opts.seconds ?? 60);
@@ -339,5 +382,5 @@ export function createNqSfx({
     try { owned?.close()?.catch(() => {}); } catch {}
     return !!owned;
   }
-  return { play, startMelody, stopMelody, stopAll, active, dispose };
+  return { play, startMelody, stopMelody, stopAll, active, dispose, prepareDrum, lastDrumHit:()=>lastHit };
 }

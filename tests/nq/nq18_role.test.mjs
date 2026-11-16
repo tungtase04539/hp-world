@@ -277,7 +277,7 @@ function taskFixture(role='student',extra={}){let at=NOW,pos={x:0,z:0,cell:'nq_l
   return {tasks,identity,storage,events,emitted,setTime(v){at=v;},setPos(v){pos=v;}};
 }
 test('NQ18 per-role availability, typed welcome, exact teacher titles and guest exclusion', () => {
-  for(const [role,expected] of [['student',['flag','seat','duty']],['alumni',['visit','reunion','old_class']],['guest',['tour','flowers']]]){
+  for(const [role,expected] of [['student',['flag','seat','duty','drum']],['alumni',['visit','reunion','old_class']],['guest',['tour','flowers']]]){
     const f=taskFixture(role);assert.deepEqual(f.tasks.available(),expected);f.tasks.start();
     if(role==='alumni'){
       assert.equal(ui.isUiText(f.tasks.classroomWelcome()),true);assert.equal(ui.uiPlain(f.tasks.classroomWelcome()),'Chào mừng khóa 1990–1993 về thăm lớp');
@@ -373,5 +373,5 @@ test('NQ18 content pairs are nonempty NFC with identical placeholders and no ext
   function visit(node){if(!node||typeof node!=='object')return;if('vi'in node||'en'in node){pairs++;for(const lang of ['vi','en']){assert.equal(typeof node[lang],'string');assert.ok(node[lang].trim());assert.equal(node[lang],node[lang].normalize('NFC'));}const vars=s=>[...s.matchAll(/\{([a-z_]+)\}/g)].map(m=>m[1]).sort();assert.deepEqual(vars(node.vi),vars(node.en));}else for(const value of Object.values(node))visit(value);}
   visit(strings);assert.ok(pairs>=35);assert.deepEqual(Object.keys(strings.alumniLines).sort(),['nq_t01','nq_t02','nq_t03','nq_t04']);
   for(const id of ['student','alumni','guest'])assert.ok(strings.roles[id]);
-  for(const id of ['flag','seat','duty','visit','reunion','old_class','tour','flowers']){assert.ok(strings.activities[id].title);assert.ok(strings.activities[id].hint);}
+  for(const id of ['flag','seat','duty','drum','visit','reunion','old_class','tour','flowers']){assert.ok(strings.activities[id].title);assert.ok(strings.activities[id].hint);}
 });
