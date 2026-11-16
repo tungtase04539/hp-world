@@ -250,6 +250,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const names = new Map();       // netId → {name, badge}
   const friends = new Set();
   const hidden = new Set();      // netId người chơi đã CHẶN: không vẽ (thân, vòng sáng, bảng tên, chấm minimap) — SAFE-3
+  let staging = null, stageAt = 0;
+  const stageSaved = new Map();
+  const stageFields = ['x','z','yaw','yRec','gy','v','mode','vm','d2'];
+  const stagePoseFields = ['pose','poseT','poseW','poseEnd','poseX','poseZ','poseStop','emoteId','emoteUntil','tagOn','sel','n1Near'];
   let selfId = -1, lastSnapMs = NaN, enabled = true, markerAll = false, selFrames = 0;
   // số thực đổi MỖI KHUNG giữ trong Float64Array: gán số thực vào biến closure `let` = 1 HeapNumber mới mỗi lần (rác mỗi khung)
   const TM = new Float64Array(4);   // 0 lastNow (giờ máy chủ khung trước) · 1 selAt · 2 frameMsEma · 3 tagMsEma
@@ -545,7 +549,16 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         const dx = a.x - cx, dz = a.z - cz;
         a.d2 = dx * dx + dz * dz;
         a.pillion = null; a.riding = null; a.seatTo = null;
-        if (a.pose) tickPose(a, dt);
+        if (a.pose && !staging) tickPose(a, dt);
+        const staged = staging?.place.get(a.netId), saved = stageSaved.get(a.netId);
+        if (staging && saved) for (let k=0;k<stageFields.length;k++) saved.live[k]=a[stageFields[k]];
+        if (staged && saved && staging.keep.has(a.netId) && !hidden.has(a.netId)) {
+          a.x=staged.x;a.z=staged.z;a.yaw=staged.yaw;a.yRec=a.gy=staged.y;
+          a.v=0;a.mode=a.vm=MODE.WALK;
+          const dx=a.x-cx,dz=a.z-cz;a.d2=dx*dx+dz*dz;
+          a.pose=POSE_OF[staging.emote.get(a.netId)]||0;
+          a.poseT=Math.max(0,(now-stageAt)/1000);a.poseW=1;a.poseStop=false;
+        }
       }
       st.extrap = nEx;
       // 2) chọn ai được vẽ: trần theo TIER, gần camera nhất (đang vẽ được ưu tiên 0,8 — không đổi qua lại), 10 Hz
@@ -610,7 +623,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       for (let i = 0; i < list.length; i++) {
         const a = list[i];
         if (a.rig) a.rig.group.visible = false;
-        if (!a.sel) continue;
+        if (!a.sel || staging && (!staging.keep.has(a.netId) || hidden.has(a.netId))) continue;
         drawnList[nDrawnL++] = a;
         if (a.riding) {   // thân người ngồi sau nằm trong mô hình xe của người lái
           a.yDraw = a.riding.yDraw ?? a.gy; a.headY = a.gy + 1.75;
@@ -664,17 +677,19 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
           walk = !sit;
           a.headY = py + (sit ? 1.25 : 1.72) * sx;
         }
+        if (staging) { py=a.yRec;a.headY=py+1.72*sx; }
         a.yDraw = py;
         // Keep the existing rig radius/crowd cap. Distant Meshy candidates use
         // only the neutral ground marker until a near template is available;
         // distance alone must never opt them into the old procedural body.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
-        const meshyAppearance = g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
-        const useN1 = meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
+        const savedStage=stageSaved.get(a.netId);
+        const meshyAppearance = staging ? savedStage?.meshy : g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
+        const useN1 = staging ? savedStage?.near : meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         a.n1Near = useN1;
         if (useN1) {
-          if (!a.rig) makeNearRig(a, now);
-          if (a.rig.n1Ready) drawNearRig(a, dt, now, py, sx, m, ax, az, ayaw, seatRoot);
+          if (!a.rig && !staging) makeNearRig(a, now);
+          if (a.rig?.n1Ready) drawNearRig(a, dt, now, py, sx, m, ax, az, ayaw, seatRoot);
         }
         if (g.n >= g.cap) continue;
         // pha bước: chu kỳ 2 bước dài 1,4 m khi đi, tới ~2,8 m khi chạy 7 m/s; biên độ êm theo tốc độ
@@ -728,6 +743,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       const nFr = friends.size;
       for (let i = 0; i < nDrawnL; i++) {
         const a = drawnList[i];
+        if (staging) { a.tagOn=false;continue; }
         if (a.d2 <= RING_R * RING_R && !a.riding) {
           const away = !!(a.flags & SFLAG.AWAY), bike = a.mode === MODE.MOTO || a.mode === MODE.CYCLO;
           TA[0] = a.x; TA[1] = a.gy + (bike ? ROAD_TOP + 0.03 : RING_DY); TA[2] = a.z; TA[3] = a.yaw;
@@ -789,6 +805,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       st.errors = (st.errors || 0) + 1; st.lastError = String(e && e.message || e).slice(0, 200);
       if (!frame._warned) { frame._warned = true; console.warn('[remote_avatars] frame lỗi (bỏ qua):', e); }
     } finally {
+      if (staging) for (const a of list) {
+        const saved=stageSaved.get(a.netId);
+        if (saved) for (let k=0;k<stageFields.length;k++) a[stageFields[k]]=saved.live[k];
+      }
       TM[2] += (performance.now() - t0 - TM[2]) * 0.05;
       st.ms = Math.round(TM[2] * 1000) / 1000;   // (toFixed = 1 chuỗi mới mỗi khung)
     }
@@ -810,12 +830,43 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
+  function stage(spec) {
+    if (spec === staging) return true;
+    if (spec !== null && (!(spec?.keep instanceof Set) || !(spec.place instanceof Map) || !(spec.emote instanceof Map))) return false;
+    if (spec) for (const id of spec.keep) {
+      const p=spec.place.get(id);
+      if (!p || !['x','y','z','yaw'].every(k=>Number.isFinite(p[k])) || ![1,3].includes(spec.emote.get(id))) return false;
+    }
+    if (staging) {
+      staging=null;
+      for (const [id,saved] of stageSaved) {
+        const a=avatars.get(id);if(!a)continue;
+        for(let k=0;k<stagePoseFields.length;k++)a[stagePoseFields[k]]=saved.pose[k];
+        if(a.rig){a.rig.stopEmote();if(a.emoteId)a.rig.playEmote(a.emoteId);a.rig.group.position.copy(saved.position);a.rig.group.quaternion.copy(saved.quaternion);a.rig.group.scale.copy(saved.scale);a.rig.group.visible=saved.visible&&!hidden.has(id);}
+      }
+      stageSaved.clear();
+    }
+    if (spec) {
+      // The effective consent set also honors blocks made after the panel opened.
+      for (const id of spec.keep) if(hidden.has(id)||!avatars.has(id))spec.keep.delete(id);
+      for (const a of list) stageSaved.set(a.netId,{live:stageFields.map(k=>a[k]),pose:stagePoseFields.map(k=>a[k]),near:a.n1Near,
+        meshy:(a.nqLook!=='none'||!a.app.outfit||a.app.outfit>=32)&&!a.app.prop&&!(a.pose&&a.emoteId!==1),
+        position:a.rig?.group.position.clone(),quaternion:a.rig?.group.quaternion.clone(),scale:a.rig?.group.scale.clone(),visible:a.rig?.group.visible});
+      staging=spec;stageAt=Number.isFinite(TM[0])?TM[0]:lastSnapMs||0;
+      for(const id of spec.keep){const a=avatars.get(id);a.emoteId=spec.emote.get(id);a.emoteUntil=stageAt+3000;a.rig?.playEmote(a.emoteId);}
+    }
+    TM[1]=-1e9;
+    // A frame hook can stage after net.frame; update existing buffers immediately.
+    frame(0,TM[0],_cam);
+    return true;
+  }
   function setEnabled(on) {
     enabled = !!on;
     if (!enabled) { for (const a of list) if (a.rig) a.rig.group.visible = false; }
     if (!enabled) for (const m of meshes) m.visible = false;   // bật lại: frame() tự đặt visible theo số instance
   }
   function dispose() {
+    staging=null;stageSaved.clear();
     try {
       for (const m of meshes) if (m.parent) m.parent.remove(m);
       // KHÔNG geometry.dispose() hình kit: bản NÔNG dùng chung index/position với traffic.js (models_kit shared()) —
@@ -857,7 +908,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         dressed:!!(a.rig?.group.visible && status?.override?.active && status?.loaded && !a.rig.n1Fallback && !status.loading && !status.compatibility),
         clip:status?.clip ?? null,footDy:Number.isFinite(sole) ? sole-a.yDraw : null};
     },
-    enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide, emote, look,
+    enter, update, leave, names: namesFn, self, frame, markers, dispose, keep, hide, stage, emote, look,
     setEmoteFilter(fn) { emoteFilter = typeof fn === 'function' ? fn : null; },
     isHidden: (netId) => hidden.has(netId | 0),
     stats: () => ({ ...st, tagAtlas: tags.stats(), nq:list.filter(a=>a.nqLook!=='none').length,
