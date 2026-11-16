@@ -148,8 +148,8 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
     feature('detail_basket_'+i,'basketball',()=>{
       B.push();B.onWall(f.a,at(f,f.L,0));metal();B.box(1,1.94,0,.12,3.72,.12,{skip:['bottom']});
       for(const x of [.40,1.60]){
-        const P=[[x,.08,.30],[x+.07,.08,.30],[1.04,3.18,-.10],[.96,3.18,-.10]];B.poly(P);
-        if(HI)B.poly(P.map(p=>[p[0],p[1],p[2]+.06]).reverse());
+        const P=[[x,.08,.30],[x+.07,.08,.30],[1.04,3.18,-.10],[.96,3.18,-.10]];B.poly(P.slice().reverse());
+        if(HI)B.poly(P.map(p=>[p[0],p[1],p[2]+.06]));
       }
       B.box(1,3.35,-.38,.10,.12,.76);B.pop();
       card(f,1,3.05,1.80,1.05,'basket',-.82);

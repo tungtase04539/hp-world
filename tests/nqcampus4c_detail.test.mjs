@@ -37,6 +37,11 @@ if(!process.env.NQCAMPUS4C_CHILD){
   });
   test('yard props extend U1-U4 and existing lamps, without duplicating R1 or stairs',()=>{
     assert.equal(C.features.filter(f=>f.kind==='basketball').length,2);
+    for(const f of C.features.filter(f=>f.kind==='basketball')){
+      const centre=probe.mid(E.K1.poly),toward=centre.map((v,i)=>v-f.post[i]);
+      const braces=probe.tris(b,f).filter(P=>Math.abs(Math.max(...P.map(p=>p[1]))-5.18)<.001&&Math.abs(Math.min(...P.map(p=>p[1]))-2.08)<.001);
+      assert.ok(braces.filter(P=>{const a=P[1].map((v,i)=>v-P[0][i]),c=P[2].map((v,i)=>v-P[0][i]);return (a[1]*c[2]-a[2]*c[1])*toward[0]+(a[0]*c[1]-a[1]*c[0])*toward[1]>0;}).length>=2,'both braces face the court even at T1');
+    }
     assert.equal(C.features.filter(f=>f.kind==='badminton').length,2);
     assert.equal(C.features.filter(f=>f.kind==='drum').length,1);
     for(const id of ['U1','U2','U3','U4']){
