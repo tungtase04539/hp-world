@@ -8,6 +8,7 @@ const {fileURLToPath,pathToFileURL}=await import('node:url');
 const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const {buildRoutes,clearanceAt}=await import('../tools/nq/campus4af_routes.mjs');
 const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
+const {integrityAudit}=await import('../tools/qa/nqcampus/integrity.mjs');
 
 if(!process.env.NQCAMPUS4C_CHILD){
   for(const tier of [1,3])test('4C actual plan-derived detail T'+tier,()=>{
@@ -72,6 +73,11 @@ if(!process.env.NQCAMPUS4C_CHILD){
     assert.ok(!Object.keys(C.footprints).some(id=>/WC/.test(id)));assert.ok(!Object.keys(C.buildings).some(id=>/WC/.test(id)));
     assert.equal(get('detail_Y5_floor').steps,2);assert.ok(get('detail_D1_awning').outerProjection<=0);
     const {routes}=buildRoutes(b),audit=probe.routeAudit(b,routes);assert.equal(audit.length,11);
+    for(const [id,door]of Object.entries(C.doors)){
+      const p=[door.x,door.z];
+      for(const f of C.features.filter(f=>f.id.startsWith('detail_')))for(const s of b.pend.solids.slice(f.solidStart,f.solidStart+f.solidCount))assert.ok(probe.ringDist(p,s.ring)>=.45,id+' remains clear of new solid fittings');
+      for(const [x,z,r]of b.pend.colliders.slice(1))assert.ok(Math.hypot(p[0]-x,p[1]-z)-r>=.45,id+' remains clear of new prop posts');
+    }
     const gate=E.G1,theta=gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],target=[...E.C1.point],n=target.map((v,i)=>v-gate.point[i]),len=Math.hypot(...n);
     const eyes=[0,-3.6,3.6].map(u=>[gate.point[0]+t[0]*u+n[0]*2/len,3.65,gate.point[1]+t[1]*u+n[1]*2/len]);
     assert.deepEqual(probe.campusRay(b,eyes,[target[0],2+E.C1.centre,target[1]]).hits,[]);
@@ -88,6 +94,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
   test('actual indices stay inside the lot, unique and within the private 4C share',()=>{
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?6696:9160);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
+    assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
     assert.equal(a.calls,6);assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
