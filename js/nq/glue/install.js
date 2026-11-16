@@ -26,6 +26,7 @@ import {createWallStore} from '../wall/wall.js';
 import {createWallUI} from '../wall/ui.js';
 import {createVisitTracker} from '../visit/tracker.js';
 import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createClassPhoto} from '../classphoto/ui.js';
 import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
 import {createRoleTasks} from '../role/tasks.js';
@@ -135,6 +136,7 @@ export async function createInstallation(game, opts={}) {
   const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
