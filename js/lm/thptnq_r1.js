@@ -9,7 +9,9 @@ const sampleUV=(key,u,v)=>{const [x,y,w,h]=DRUM_CELLS[key];return [x+w*u,1-(y+h*
 export function buildDrumR1(B,E,{k,feature,surfaces=[]}) {
   const pose=drumPose({elements:E,surfaces}),tier=k.tier,segments=[12,12,24,32][tier],rings=[3,3,6,8][tier];
   const footprint=[[-.61,-D.length/2],[.61,-D.length/2],[.61,D.length/2],[-.61,D.length/2]].map(([u,n])=>[pose.centre.x+Math.cos(pose.yaw)*u+pose.axis[0]*n,pose.centre.z-Math.sin(pose.yaw)*u+pose.axis[1]*n]);
-  const yokeRadius=(drumRadius(.35)+drumRadius(.40))/2;
+  const profile=Array.from({length:rings},(_,i)=>{const s=i===Math.floor(rings/2)?0:-D.length/2+D.length*i/(rings-1);return [drumRadius(s),s];}).sort((a,b)=>a[1]-b[1]);
+  const emittedRadius=s=>{const j=profile.findIndex((p,i)=>i>0&&s<=p[1]+1e-9),a=profile[j-1],b=profile[j];return a[0]+(b[0]-a[0])*(s-a[1])/(b[1]-a[1]);};
+  const yokeRadius=(emittedRadius(.35)+emittedRadius(.40))/2;
   // This instrument uses scene lighting and the authored satin term, without
   // the kit's generic height/underside darkening baked into its lacquer.
   const originalColour=B._col;B._col=function(){return this.c;};
@@ -17,7 +19,6 @@ export function buildDrumR1(B,E,{k,feature,surfaces=[]}) {
     B.push().translate(pose.centre.x,pose.floorY,pose.centre.z).rotateY(pose.yaw);
     B.mat('flat').color(0x82060f);
     const bb=B._buf(),begin=bb.p.length/3;
-    const profile=Array.from({length:rings},(_,i)=>{const s=i===Math.floor(rings/2)?0:-D.length/2+D.length*i/(rings-1);return [drumRadius(s),s];}).sort((a,b)=>a[1]-b[1]);
     B.push().translate(0,D.axisHeight,0).rotateX(Math.PI/2).lathe(0,0,profile,segments,{smooth:true});B.pop();
     // Satin sky reflection, capped at 35%; the scene supplies directional shading.
     const sheen=[.2747,.0648,.0561];
@@ -54,13 +55,14 @@ export function buildDrumR1(B,E,{k,feature,surfaces=[]}) {
     if(tier>0)for(const z of [-D.legNS/2,D.legNS/2])B.box(0,.115,z,D.legEW,.09,.04,{skip:['px','nx','bottom']});
     for(const z of [-D.yokeNS/2,D.yokeNS/2]){
       if(tier<=1){B.box(0,D.axisHeight-yokeRadius-.035,z,1.08,.07,.05,{skip:['bottom']});continue;}
-      const count=tier===3?12:8,top=[];
-      for(let i=0;i<=count;i++){const x=-.45+.9*i/count;top.push([x,D.axisHeight-Math.sqrt(yokeRadius*yokeRadius-x*x)]);}
-      const outline=[[-.54,1.04],[-.50,1.055],...top,[.50,1.055],[.54,1.04],[.53,.97],[.42,.94],[.32,.85],[-.32,.85],[-.42,.94],[-.53,.97]];
+      const count=tier===3?12:8,outlines=[-1,1].map(side=>{
+        const radius=emittedRadius(z+side*.025),top=[];
+        for(let i=0;i<=count;i++){const x=-.34+.68*i/count;top.push([x,D.axisHeight-Math.sqrt(radius*radius-x*x)]);}
+        return [[-.54,1.04],[-.50,1.055],...top,[.50,1.055],[.54,1.04],[.53,.97],[.42,.94],[.32,.85],[-.32,.85],[-.42,.94],[-.53,.97]];
+      });
       // Concave cradle, triangulated in its own plane, with exposed ogee edges.
-      const V=outline.map(p=>new k.THREE.Vector2(...p)),indices=k.THREE.ShapeUtils.triangulateShape(V,[]);
-      for(const side of [-1,1])for(const t of indices){const P=t.map(i=>[outline[i][0],outline[i][1],z+side*.025]);B.poly(side<0?P.slice().reverse():P);}
-      for(let i=0;i<outline.length;i++){const a=outline[i],b=outline[(i+1)%outline.length];B.quad([a[0],a[1],z-.025],[b[0],b[1],z-.025],[b[0],b[1],z+.025],[a[0],a[1],z+.025]);}
+      for(const [j,side]of [-1,1].entries()){const outline=outlines[j],indices=k.THREE.ShapeUtils.triangulateShape(outline.map(p=>new k.THREE.Vector2(...p)),[]);for(const t of indices){const P=t.map(i=>[outline[i][0],outline[i][1],z+side*.025]);B.poly(side<0?P.slice().reverse():P);}}
+      for(let i=0;i<outlines[0].length;i++){const j=(i+1)%outlines[0].length,a=outlines[0][i],b=outlines[0][j],c=outlines[1][j],d=outlines[1][i];B.quad([a[0],a[1],z-.025],[b[0],b[1],z-.025],[c[0],c[1],z+.025],[d[0],d[1],z+.025]);}
     }
     B.pop();k.solid(footprint,pose.axisY+.61,{local:false});
   },{headDiameter:D.headDiameter,bulgeDiameter:D.bulgeDiameter,length:D.length,axisHeight:D.axisHeight,

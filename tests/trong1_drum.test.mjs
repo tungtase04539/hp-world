@@ -35,8 +35,12 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     const baseColour=new b.T.Color(0x82060f).toArray(),standColour=new b.T.Color(0xc42a36).toArray(),sheen=[.2747,.0648,.0561].map((v,i)=>baseColour[i]+(v-baseColour[i])*.35);let standVertices=0,barrelVertices=0;
     for(const r of f.ranges.filter(r=>r.key==='flat|core')){const buf=b.buffers.get(r.key);for(const i of new Set(buf.i.slice(r.start,r.start+r.count))){const colour=buf.c.slice(i*3,i*3+3);if(colour.every((v,k)=>Math.abs(v-standColour[k])<1e-8))standVertices++;else{barrelVertices++;assert.ok(colour.every((v,k)=>v>=Math.min(baseColour[k],sheen[k])-1e-8&&v<=Math.max(baseColour[k],sheen[k])+1e-8),'crimson barrel has at most 35 percent authored satin sheen');}}}assert.ok(standVertices>=32&&barrelVertices>=36);
     for(const x of [-.265,.265])for(const s of [-.4,.4])assert.ok(U.some(p=>Math.abs(p[0]-pose.local.u-x)<=.040001&&Math.abs(p[1]-pose.local.n-s)<=.040001&&Math.abs(p[2]-pose.floorY)<.001),'all four legs stand on the tiles');
-    const radius=s=>.51+.10*(1-(2*s/.88)**2);
-    for(const s of [-.40,-.35,.35,.40])assert.ok(Math.abs(radius(s)-f.yokeRadius)<=.010001,'yoke contact gap/penetration <= 1 cm');
+    const contactTris={barrel:[],stand:[]};
+    for(const r of f.ranges.filter(r=>r.key==='flat|core')){const buf=b.buffers.get(r.key);for(let j=r.start;j<r.start+r.count;j+=3){const ids=buf.i.slice(j,j+3),stand=ids.every(i=>buf.c.slice(i*3,i*3+3).every((v,k)=>Math.abs(v-standColour[k])<1e-8)),P=ids.map(i=>{const uv=m.r1UV(frame,[buf.p[i*3],buf.p[i*3+2]]);return new b.T.Vector3(uv[0]-pose.local.u,buf.p[i*3+1]-b.k.F.y0-pose.floorY,uv[1]-pose.local.n);});contactTris[stand?'stand':'barrel'].push(P);}}
+    const upperHit=(triangles,x,s)=>{const ray=new b.T.Ray(new b.T.Vector3(x,1.44,s),new b.T.Vector3(0,-1,0)),hits=triangles.map(P=>ray.intersectTriangle(...P,false,new b.T.Vector3())?.y).filter(Number.isFinite);assert.ok(hits.length);return Math.max(...hits);},contacts=[];
+    for(const s of [-.399999,-.350001,.350001,.399999])for(const x of tier>=2?[-.25,0,.25]:[0]){const delta=upperHit(contactTris.barrel,x,s)-upperHit(contactTris.stand,x,s);contacts.push({x,s,delta});assert.ok(Math.abs(delta)<=.010001,'actual emitted LOD barrel and both yoke faces contact within 1 cm');}
+    if(tier>=2)assert.ok(Math.max(...contactTris.stand.flat().map(p=>p.y))<=1.06,'horned yokes stay near the surveyed 1.04 m tip height');
+    console.log('TRONG1_CONTACT '+JSON.stringify({tier,contacts}));
     assert.ok(.40<=.44-.01,'each complete board lies within the barrel');
     const top=Math.max(...U.map(p=>p[2])),t=(pose.local.n-layout.n0)/(layout.landingStart-layout.n0),soffit=E.D8.upperFloor+pose.floorY-(E.D8.upperFloor+pose.floorY-layout.half)*t-.16;
     assert.ok(soffit-top>=1,'upper flight has at least one metre headroom');

@@ -52,8 +52,8 @@ for(const [id,q]of Object.entries(calibration)){
   const top=atFront([observed[0],observedExtent[2]]),bottom=atFront([observed[0],observedExtent[3]]);
   const independentDimensions={headDiameterVertical:Math.hypot(...top.map((v,i)=>v-bottom[i])),axisHeight:atFront(observed)[1],errorMetres:.03};
   for(const [name,u,n,pixel]of id==='N081'?[
-    ['stand front east',pose.local.u+.265,pose.local.n-.4,[554,1247]],['stand front west',pose.local.u-.265,pose.local.n-.4,[741,1232]],['stand rear east',pose.local.u+.265,pose.local.n+.4,[502,1195]]
-  ]:[['stand front east',pose.local.u+.265,pose.local.n-.4,[483,840]],['stand front west',pose.local.u-.265,pose.local.n-.4,[572,807]],['stand rear east',pose.local.u+.265,pose.local.n+.4,[462,796]]]){const predicted=projectLocal([u,0,n]);validation.push({name,observed:pixel,predicted,error:Math.hypot(predicted[0]-pixel[0],predicted[1]-pixel[1])});}
+    ['stand front east',pose.local.u+.265,pose.local.n-.4,[554,1247]],['stand front west',pose.local.u-.265,pose.local.n-.4,[741,1232]],['stand rear west (partly occluded)',pose.local.u-.265,pose.local.n+.4,[597,1188]]
+  ]:[['stand front east',pose.local.u+.265,pose.local.n-.4,[483,840]],['stand front west',pose.local.u-.265,pose.local.n-.4,[572,807]],['stand rear west (partly occluded)',pose.local.u-.265,pose.local.n+.4,[503,796]]]){const predicted=projectLocal([u,0,n]);validation.push({name,observed:pixel,predicted,error:Math.hypot(predicted[0]-pixel[0],predicted[1]-pixel[1]),observationErrorPx:name.includes('occluded')?12:4});}
   const stick=[];for(const [name,P,pixel]of id==='N081'?[
     ['knob',pose.stick.foot,[498,1204]],['ring',pose.stick.top,[539,982]]
   ]:[['knob',pose.stick.foot,[454,829]],['ring',pose.stick.top,[478,710]]]){const a=r1UV(F,[P.x,P.z]),predicted=projectLocal([a[0],P.y-pose.floorY,a[1]]);const rayDirection=ray(pixel),height=P.y-pose.floorY,k=(height-p[1])/rayDirection[1],observedLocal=[p[0]+k*rayDirection[0]+offset[0],height,p[2]+k*rayDirection[2]+offset[1]];stick.push({name,observed:pixel,observedLocal,predicted,error:Math.hypot(predicted[0]-pixel[0],predicted[1]-pixel[1])});}
