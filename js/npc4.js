@@ -1,3 +1,4 @@
+import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';
 import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -490,6 +491,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if (!next.model) return false;
     next.model.position.copy(a.model.position); next.model.quaternion.copy(a.model.quaternion); next.model.visible = a.model.visible;
     if (next.mixer && a.mixer) next.mixer.setTime(a.mixer.time);
+    next.maleIdlePose?.copyFrom(a.maleIdlePose);
     const station = a.station; a.station = null;
     releaseActor(a, root); Object.assign(a, next); a.station = station;
     return true;
@@ -558,7 +560,14 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];
       const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
       if (dead) { disposeTemplate(gltf.scene); return; }
-      try { if (gltf.animations.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(gltf); }
+      try {
+        if (gltf.animations.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(gltf);
+        if (gltf.animations.length && maleNpcBase(a.role.base)) {
+          const authored = gltf.animations;
+          await prepareMaleIdle(gltf, MALE_IDLE_VARIANT);
+          gltf.animations = authored; // Sitting/riding retain NPCIDLE1 clips.
+        }
+      }
       catch (error) { disposeTemplate(gltf.scene); throw error; }
       if (dead) { disposeTemplate(gltf.scene); return; }
       gltf.npcMemory=templateBytes(gltf.scene);
@@ -625,6 +634,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.meshFade = { value: 1 };
     a.modelBaseY = model.position.y;
     a.modelBones = {}; a.headPose = null;
+    a.maleIdleClip = source.maleIdleClip;
+    a.maleIdlePose = source.createMaleIdlePose?.(model, a.preset?.identitySeed ?? a.id) ?? null;
     model.traverse(o => {
       if (!o.isBone) return;
       if (/head/i.test(o.name)) a.modelBones.head ??= o;
@@ -749,6 +760,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // standing story actors that may receive storySeat later in the session.
     npc4SeatRest(a);
     if (a.headPose?.bone === a.modelBones?.head) a.headPose.bone.quaternion.copy(a.headPose.quaternion);
+    a.maleIdlePose?.restore();
     a.tick += dt;
     const interval = lod === 'near' ? 1 / 30 : lod === 'mid' ? 1 / 12 : 1 / 5;
     if (a.tick >= interval) {
@@ -757,6 +769,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       a.tick = 0;
     }
     if (a.modelBones?.head && a.faceRest) { if (!a.namedRef && !a.useLite) a.modelBones.head.scale.setScalar(npc4HeadScale(a)); else { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; } }
+    a.maleIdlePose?.apply(dt, !a.sit && a.role.loop !== 'ride' && a.clip?.name === 'Idle' && !a.walking);
     if (a.sit) npc4StoolPose(a);
     else turnHead(a);
     return true;
@@ -1332,7 +1345,7 @@ function releaseActor(a, root) {
   a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.headPose=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.headPose=null; a.maleIdlePose=null; a.maleIdleClip=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
@@ -1348,7 +1361,7 @@ function playWorkClip(a) {
   const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)
     : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i
     : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');
-  const clip = a.clips.find(c => wanted.test(c.name)) ?? a.clips.find(c => /idle|rest/i.test(c.name));
+  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (a.clips.find(c => wanted.test(c.name)) ?? a.clips.find(c => /idle|rest/i.test(c.name)));
   if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }
   a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);
   const rate=a.walking?(a.speed??1.25)/(['P4','P7'].includes(a.role.base)?.65:['P5','P8'].includes(a.role.base)?1.1:1.25):1;

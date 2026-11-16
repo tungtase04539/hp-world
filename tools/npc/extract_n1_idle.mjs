@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Deterministic numeric animation data from the immutable male N1 asset.
+// Deterministic numeric Idle candidates from the immutable male/female N1 assets.
 // No texture decode, network, asset rewrite or resampling.
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -42,19 +42,18 @@ export async function numericRig(bytes) {
   return { nodes, roots: j.scenes[j.scene ?? 0].nodes, clips };
 }
 
-export async function extractIdle(bytes = pinnedAsset(SOURCE_PATH)) {
-  const rig = await numericRig(bytes), idle = rig.clips.find(c => c.name === 'Idle');
-  if (!idle) throw new Error('Male N1 Idle missing');
+async function extractClip(bytes, name) {
+  const rig = await numericRig(bytes), idle = rig.clips.find(c => c.name === name);
+  if (!idle) throw new Error(`N1 ${name} missing`);
   const tracks = idle.tracks.filter(t => t.path === 'rotation').map(t => ({ bone: t.bone,
     rest: rig.nodes.find(n => n.name === t.bone).quaternion,
     times: t.times, values: t.values, interpolation: t.interpolation,
   }));
   if (tracks.length !== 24 || new Set(tracks.map(t => t.bone)).size !== 24) throw new Error('Expected 24 male N1 rotation tracks');
   const duration = Math.max(...tracks.map(t => t.times.at(-1)));
-  // The source is calm inside the clip but its endpoints still differ by
-  // about 1.5 degrees at the Head. Close the NPC-only loop over 0.3 seconds
-  // so wrapping at 60 Hz also satisfies the angular-speed gate. Player N1
-  // and the immutable source GLB are untouched.
+  // Close the candidate copies over 0.3 seconds. The original male tracks
+  // remain byte-identical to NPCIDLE1; the female copy uses its same seam fix.
+  // The authored GLBs and female runtime path remain untouched.
   for (const track of tracks) {
     const first = new Quaternion().fromArray(track.values), q = new Quaternion();
     for (let k = 0; k < track.times.length; k++) {
@@ -62,8 +61,15 @@ export async function extractIdle(bytes = pinnedAsset(SOURCE_PATH)) {
       if (t) q.fromArray(track.values, k * 4).slerp(first, t * t * (3 - 2 * t)).normalize().toArray(track.values, k * 4);
     }
   }
+  return { name: 'Idle', duration, loopBlendSeconds: .3, tracks };
+}
+
+export async function extractIdle(bytes = pinnedAsset(SOURCE_PATH)) {
+  const femalePath = 'assets/N1_Nu.glb', femaleBytes = pinnedAsset(femalePath);
   return { schema: 1, source: { pin: ASSET_PIN, path: SOURCE_PATH, sha256: hash(bytes) },
-    name: 'Idle', duration, loopBlendSeconds: .3, tracks };
+    ...await extractClip(bytes, 'Idle'),
+    female: { source: { pin: ASSET_PIN, path: femalePath, sha256: hash(femaleBytes) },
+      ...await extractClip(femaleBytes, 'Idle') } };
 }
 export const serializeIdle = data => JSON.stringify(data) + '\n';
 

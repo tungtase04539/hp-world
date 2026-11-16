@@ -86,7 +86,7 @@ function measure(gltf) {
 const measurements = [];
 
 test('NPCIDLE1 male source is pinned, reproducible and rotation-only', async () => {
-  assert.equal(hash(dataText), '68610a0d2919d608926fb910ca381ed00cff252b8deecdfb80e52c9f305b9e63');
+  assert.equal(hash(dataText), '7f832fb3b37d720ad34960ad6f7d24805d0897968ccc8ea40a3c6b29f4b4bb0d');
   assert.equal(serializeIdle(await extractIdle()), dataText);
   assert.equal(data.source.path, 'assets/N1_Nam.glb');
   assert.equal(data.tracks.length, 24);
