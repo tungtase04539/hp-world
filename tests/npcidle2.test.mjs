@@ -125,7 +125,7 @@ function sample(g,variant,seconds=32,cadence=1) {
 
 test('NPCIDLE2 default C3; one switch shared by male NPC and player, female routing unchanged',()=>{
  assert.equal(api.MALE_IDLE_VARIANT,'C3');
- assert.deepEqual(api.MALE_IDLE_VARIANTS,['C1','C2','C3']);
+ assert.deepEqual(api.MALE_IDLE_VARIANTS,['C1','C2','C3','M1','M2']);
  assert.deepEqual(['P1','P2','P3','P4','P5','P6','P7','P8'].filter(api.maleNpcBase),['P3','P4','P5']);
  for(const file of ['js/npc4.js','js/n1_character.js'])assert.match(currentSource(file),/MALE_IDLE_VARIANT.*prepareMaleIdle/);
  assert.equal(hash(currentSource('js/n1_assets.js')),hash(baseSource('js/n1_assets.js')),'female loader source byte-identical');
