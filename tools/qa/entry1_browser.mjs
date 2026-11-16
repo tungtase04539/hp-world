@@ -151,7 +151,7 @@ export async function run(){
    }catch(e){results.push({label,error:String(e.stack||e),errors:g?.errors,sample:g?await sample(g).catch(()=>null):null,requests:g?.log?.requests});process.exitCode=1;}
    finally{if(g)await g.close();fs.writeFileSync(path.join(E,'browser.json'),JSON.stringify({results,assetBytes:server.assetBytes(),missing:server.missing},null,2));}
   }
- }finally{await server.close();fs.writeFileSync(path.join(E,'net_requests.json'),JSON.stringify({abortedNonLoopback:aborted},null,2));}
+ }finally{await server.close();fs.writeFileSync(path.join(E,'net_requests.json'),JSON.stringify({abortedNonLoopback:aborted,profiles:results.map(r=>({label:r.label,tier:r.tier,gpu:r.gpu}))},null,2));}
  console.log(JSON.stringify(results.map(r=>({label:r.label,error:r.error,tier:r.tier,gpu:r.gpu,latency:r.latency}))));
 }
 export async function runMore(){

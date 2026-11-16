@@ -127,6 +127,9 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     else heading.textContent = s.state === 'google-callback' ? say('Đang đăng nhập Google…', 'Signing in with Google…') : document.documentElement.dataset.theme === 'night' ? say('Phố lên đèn rồi!', 'The lights are on!') : say('Ghé phố chút nhé!', 'Drop by the city!');
     avatar.hidden = !small;
     subtitle.textContent = small ? say('Phố đang dựng, xong là vào luôn — không cần bấm gì thêm.', 'The city is building — you’ll enter automatically.') : document.documentElement.dataset.theme === 'night' ? say('Bạn khai tên trong lúc phố dựng nốt nhé.', 'Tell us your name while the city finishes.') : say('Phố đang lên đèn, bạn khai tên trong lúc chờ.', 'The city is lighting up. Tell us your name while you wait.');
+    subtitle.hidden = s.callbackGesture || ['returning-offline', 'returning-terms', 'switch-confirm', 'google-redirect', 'google-callback'].includes(s.state);
+    if (s.state === 'solo-fallback') subtitle.textContent = say('Tên đặt sau khi phố mở lại.', 'You can pick a name when the city reopens.');
+    else if (['solo', 'legacy-age'].includes(s.state)) subtitle.textContent = say('Chọn dáng và năm sinh để tiếp tục.', 'Choose a character and birth year to continue.');
     const offline = ['solo-fallback', 'returning-offline'].includes(s.state);
     notice.hidden = !offline && !s.lost;
     notice.textContent = s.lost ? say('Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.', 'Your old session expired. If your character is linked to Google, sign in with Google.') : say('Phố trực tuyến đang nghỉ, bạn vẫn dạo một mình được.', 'The online city is resting — you can still explore on your own.');
