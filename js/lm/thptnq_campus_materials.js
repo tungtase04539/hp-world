@@ -171,7 +171,7 @@ let paving;
 // The existing facadeMats switch drives it in worker/cache/fallback builds.
 export function lightCampusPaving(m,THREE,plan){
   if(m.userData.nqLampUV)return;
-  const W=HI?512:256,P=plan.lot,x0=Math.min(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),dx=Math.max(...P.map(p=>p[0]))-x0,dz=Math.max(...P.map(p=>p[1]))-z0;
+  const W=256,P=plan.lot,x0=Math.min(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),dx=Math.max(...P.map(p=>p[0]))-x0,dz=Math.max(...P.map(p=>p[1]))-z0;
   const cv=document.createElement('canvas');cv.width=cv.height=W;const g=cv.getContext('2d');
   const emission=[1.25,1.0,.65],background=new THREE.Color().setRGB(.025/emission[0],.023/emission[1],.018/emission[2]).getStyle();
   g.fillStyle=background;g.fillRect(0,0,W,W);

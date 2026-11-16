@@ -38,7 +38,7 @@ if(!process.env.NQCAMPUS4M_CHILD){
     assert.equal(map?.name,'nq_local_night_pools','BASE has no local night map');
     assert.ok(m.emissive.r>=1&&m.emissive.g>=.8,'lamp diffusers are brighter than the inherited .3 atlas');
     assert.equal(m.emissiveIntensity,0,'unlit by day');assert.ok(b.k.world.facadeMats.includes(m));
-    assert.deepEqual([map.image.width,map.image.height],b.k.tier<=1?[256,256]:[512,512]);
+    assert.deepEqual([map.image.width,map.image.height],[256,256],'soft pools fit the merged-tree texture allowance at both tiers');
     const ops=map.image.nqPaintOps,gradients=ops.filter(o=>o.method==='createRadialGradient');assert.equal(gradients.length,4);
     const P=b.info.campus.lot,x0=Math.min(...P.map(p=>p[0])),z0=Math.min(...P.map(p=>p[1])),dx=Math.max(...P.map(p=>p[0]))-x0,dz=Math.max(...P.map(p=>p[1]))-z0;
     const translations=ops.filter(o=>o.method==='translate');
