@@ -24,7 +24,7 @@ test('NQCLASS1 all 48 seats, controls and both gallery ends are reachable throug
  for(const p of c.pointsOut)assert.ok(grid.reachable(entry,p),p.id);
  const all=['truyen_thong','hoi_truong'].map(data);const errors=validateLinks([c,h,...all]);assert.deepEqual(errors.filter(e=>/^nq_(?:lop_hoc|hanh_lang):/.test(e)),[]);
  // The assembly room's pre-existing mc_spot is outside this job; its links still participate.
- assert.ok(errors.every(e=>e==='nq_hoi_truong:mc_spot: unreachable point')); 
+ assert.ok(errors.every(e=>e==='nq_hoi_truong:mc_spot: unreachable point'));
  for(const cell of [c,h])assert.deepEqual(validateCell(cell),{ok:true,errors:[]});
  assert.equal(c.pointsOut.filter(p=>p.act==='view_exhibit').length,2);
 });
@@ -133,10 +133,13 @@ test('NQCLASS1 every new action is exposed by the real installation and succeeds
  try{
   const {createInstallation}=await import('../../js/nq/glue/install.js');api=await createInstallation(h.game,{doc:h.doc,win:h.win,storage,now:()=>at,AudioContext:null,THREE,search:'?qa=1&nq2011=1'});await api.ready;
   assert.equal(await api.qa.enter('nq_hanh_lang'),true);assert.equal(api.qa.walkTo('to_lop_hoc'),true);assert.equal(await api.qa.act('to_lop_hoc'),true);assert.equal(api.state().cell,c.id);
+  const heldProp=name=>{h.render();const prop=h.renders.at(-1).scene.getObjectByName(name);assert.equal(prop?.visible,true,name+' visible');let parent=prop.parent;while(parent&&parent.name!=='nq-player')parent=parent.parent;assert.ok(parent,name+' follows the player');};
   const actions=api.state().actions;
   for(const p of c.pointsOut.filter(p=>p.act.startsWith('class_')||p.act==='view_exhibit')){
    assert.ok(actions.some(a=>a.id===p.id),p.id+' exposed');assert.equal(api.qa.walkTo(p.id),true,p.id+' reachable');assert.equal(await api.qa.act(p.id),true,p.id+' handled');
+   if(p.act==='class_drink')heldProp('nq-cup');
   }
+  assert.equal(api.qa.walkTo('duty_board'),true);assert.equal(await api.qa.act('duty_board'),true);heldProp('nq-duster');
   const seat=api.state().tasks.assignedSeat;assert.ok(seat);assert.equal(api.qa.walkTo('sit:'+seat),true);assert.equal(await api.qa.act('sit:'+seat),true);
   assert.ok(h.body.textContent.includes('Nguyễn Văn An'));assert.ok(h.body.textContent.includes('2024–2027'));assert.equal(await api.qa.act('stand'),true);
   assert.deepEqual(h.toasts,[],'no unavailable or caught handler errors');
