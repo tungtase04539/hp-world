@@ -59,6 +59,10 @@ The pinned base contains `server/src/db/migrations/248_life2_rod_compensation.sq
 
 The attached original spec (`phaseD/jobs/LT4V4A.md:323`) explicitly says “migration number RESERVED = 248 (not next free)”; this round also says to keep everything else as delivered. An asynchronous owner question proposes renaming only the match migration to unused 249 with identical SQL. The rename-only candidate is reviewable at `proposed-match-migration-renumber.patch` in the evidence directory; `git apply --check` passes. No numbering change is authorized yet. No migration was edited, renamed, or removed, and the duplicate-version guard was preserved.
 
+## Packaging acceptance
+
+After the report commit, the supplied `accept_check.mjs` ran with the pinned base, local fix spec and `--no-tests`. It returned `ACCEPT_SUMMARY ok=1 status=NO-GO fails=-`; `tests` is null. This verifies packaging only; the required selector results above remain red. Evidence: `accept-check.json`, `accept-check.log`.
+
 ## Test oracles updated
 
 None in this fix round. Oracle edits inherited through the required LT4V4A merge are documented in its original report and were retained unchanged.
