@@ -41,7 +41,7 @@ test('ACTGEAR1FU shop has one name, one place-distance line and no repeated cate
 test('ACTGEAR1FU bag keeps the name and ownership chips together, leaving only actions at the right',t=>{
  const host=fixture(t,'bag'),row=all(host).find(n=>n.dataset.item==='life2_rod');
  const words=all(row).find(n=>n.className==='gear-words'),actions=all(row).find(n=>n.className==='gear-actions');
- assert.match(words.textContent,/Cần tre mộc.*Mặc định.*Đang dùng/);assert.equal(actions.textContent,'');
+ assert.match(words.textContent,/Cần tre mộc.*Đang dùng/);assert.equal(actions.textContent,'');
  assert.equal(all(host).filter(n=>n.className==='gear-equipped').length,0,'equipped status is already in the item row');
 });
 function nearestRoad(p){

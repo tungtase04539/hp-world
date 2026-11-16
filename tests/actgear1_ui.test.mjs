@@ -38,7 +38,7 @@ test('ACTGEAR1 Bag keeps implicit defaults first, infinite bran, premium counts 
  const doc=dom(t),f=inventory(doc);t.after(()=>f.view.dispose());
  const sections=all(f.host).filter(node=>node.className==='gear-section');
  assert.deepEqual(sections.map(section=>section.children.find(node=>node.dataset.item)?.dataset.item),['life2_rod','life2_bait_cam','life2_kite_giay']);
- assert.match(row(f.host,'life2_bait_cam').textContent,/Mặc định∞/);assert.match(row(f.host,'life2_bait_tom').textContent,/7/);
+ assert.match(row(f.host,'life2_bait_cam').textContent,/Đang dùng∞/);assert.match(row(f.host,'life2_bait_tom').textContent,/7/);
  assert.equal(row(f.host,'life2_rod_mun').dataset.owned,'false');assert.equal(button(row(f.host,'life2_rod_son'),'Dùng'),undefined);
  const go=find(row(f.host,'life2_rod_mun'),node=>node.attrs['aria-label']?.startsWith('Chỉ đường: '));assert.ok(go);await click(go);assert.deepEqual(f.calls.pop(),{directions:'life2_rod_mun'});
  const toggle=find(f.host,node=>node.tagName==='input');await Promise.resolve();assert.equal(toggle.checked,false);toggle.checked=true;await toggle.listeners.change();assert.deepEqual(f.calls.pop(),{suggestions:true});
@@ -46,8 +46,8 @@ test('ACTGEAR1 Bag keeps implicit defaults first, infinite bran, premium counts 
 test('ACTGEAR1 shop disables buying away, focuses preselected item, and offers Use now after a real buy',async t=>{
  const doc=dom(t),f=inventory(doc,{shop:true,pos:{x:0,z:0},selected:'life2_rod_mun'});t.after(()=>f.view.dispose());await Promise.resolve();
  assert.equal(doc.activeElement,row(f.host,'life2_rod_mun'));assert.equal(doc.activeElement.scrolled,true);
- assert.equal(button(row(f.host,'life2_rod_mun'),'Mua · 40.000 đ').disabled,true);assert.match(f.host.textContent,/Lại gần sạp để mua/);
- Object.assign(f.api.game.pState.pos,MARKET);f.view.render();await click(button(row(f.host,'life2_rod_mun'),'Mua · 40.000 đ'));
+ assert.equal(button(row(f.host,'life2_rod_mun'),'Mua').disabled,true);assert.match(f.host.textContent,/Lại gần sạp để mua/);
+ Object.assign(f.api.game.pState.pos,MARKET);f.view.render();await click(button(row(f.host,'life2_rod_mun'),'Mua'));
  assert.deepEqual(f.calls.pop(),{action:'buy',id:'life2_rod_mun'});await click(button(row(f.host,'life2_rod_mun'),'Dùng ngay'));assert.equal(f.using.rod,'life2_rod_mun');assert.match(row(f.host,'life2_rod_mun').textContent,/Đang dùng/);
 });
 test('ACTGEAR1 route press sends only the shared contract, keeps phone closed and opens arrival exactly once',async t=>{

@@ -30,19 +30,17 @@ export function mountGearBag(host,api){
    for(const item of ordered){
     const owned=owns(item.id),row=el('article',null,'pc-card gear-row');row.dataset.item=item.id;row.dataset.owned=String(owned);row.tabIndex=-1;section.append(row);row.append(gearThumbnail(item.id));
     const words=el('div',null,'gear-words');words.append(el('strong',name(item)));row.append(words);
-    if(item.default)words.append(el('span',tr('Mặc định','Default'),'gear-chip'));
+    const inUse=equip()[slot]===item.id,chipText=inUse?tr('Đang dùng','In use'):owns(item.id)&&mode==='shop'?tr('Đã có','Owned'):item.default?tr('Mặc định','Default'):null;if(chipText)words.append(el('span',chipText,'gear-chip'));
     if(slot==='bait')words.append(el('span',item.default?'∞':String(count(item.id)),'gear-quantity'));
     const note=mode==='shop'&&item.note?el('p',name(item.note),'gear-muted'):null;if(note)words.append(note);
     const controls=el('div',null,'gear-actions');row.append(controls);
     if(owned){
-     if(mode==='shop')words.append(el('span',tr('Đã có','Owned'),'gear-chip'));
-     if(equip()[slot]===item.id)words.append(el('span',tr('Đang dùng','In use'),'gear-chip'));
-     else button(controls,params.justBought===item.id?tr('Dùng ngay','Use now'):tr('Dùng','Use'),()=>{setEquip(item.id);params.justBought=null;render();},params.justBought===item.id?'primary':'');
+     if(!inUse)button(controls,params.justBought===item.id?tr('Dùng ngay','Use now'):tr('Dùng','Use'),()=>{setEquip(item.id);params.justBought=null;render();},params.justBought===item.id?'primary':'');
     }
     if(!item.default&&(!owned||slot==='bait')){
-     if(mode==='bag')words.append(el('span',money(item.price)+(item.pack?' / '+item.pack:''),'gear-price'));
+     words.append(el('span',money(item.price)+(item.pack?' / '+item.pack:''),'gear-price'));
      if(mode==='shop'){
-      const buyLabel=tr('Mua','Buy')+' · '+money(item.price);const buy=button(controls,buyLabel,async()=>{buy.disabled=true;params.justBought=item.id;const result=await command('buy',item.id);if(!result)params.justBought=null;if(!disposed)render();},'primary');buy.disabled=!here||here.id!==destination.id;
+      const buyLabel=tr('Mua','Buy');const buy=button(controls,buyLabel,async()=>{buy.disabled=true;params.justBought=item.id;const result=await command('buy',item.id);if(!result)params.justBought=null;if(!disposed)render();},'primary');buy.disabled=!here||here.id!==destination.id;
      }else{
       const go=button(controls,tr('Chỉ đường','Directions'),()=>void directions(item.id));go.prepend(icon('navigate',{size:18}));go.setAttribute('title',tr('Mua ở sạp · ','Buy at a stall · ')+gearDistance(distance));go.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+name(destination));
      }
