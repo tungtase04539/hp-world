@@ -23,8 +23,8 @@ function idleFunctions() {
     return { prepareNpc4Idle: async g => g,
       facePlayer: new Function('a', 'player', line), turnHead() {} };
   }
-  return new Function('THREE', 'fetch', slice('  let idleSource;', '  // Full crowd skins')
-    + ';return {prepareNpc4Idle,facePlayer,turnHead};')(THREE, async () => ({ ok: true, json: async () => data }));
+  return new Function('THREE', slice('  let idleSource;', '  // Full crowd skins')
+    + ';return {prepareNpc4Idle,facePlayer,turnHead};')(THREE);
 }
 const rad = THREE.MathUtils.degToRad, deg = THREE.MathUtils.radToDeg;
 const wrap = x => Math.atan2(Math.sin(x), Math.cos(x));

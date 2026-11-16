@@ -333,8 +333,8 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const idlePrepared = new WeakSet();
   async function prepareNpc4Idle(gltf) {
     if (idlePrepared.has(gltf) || !gltf.animations.some(c => /^idle$/i.test(c.name))) return gltf;
-    const data = await (idleSource ??= fetch('./content/npc4/idle_n1.json', { signal: AbortSignal.timeout(5000) })
-      .then(async r => { if (!r.ok) throw new Error('npc4_idle_unavailable'); return r.json(); })
+    const data = await (idleSource ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
+      .then(module => module.default)
       .catch(error => { idleSource = undefined; throw error; }));
     const tracks = data.tracks.map(track => {
       const bone = gltf.scene.getObjectByName(track.bone);

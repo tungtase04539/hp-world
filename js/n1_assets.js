@@ -36,9 +36,9 @@ export function n2SharedBodyURL(gender, lite) {
 
 const femaleIdlePrepared = new WeakSet();
 function closeFemaleIdle(gltf, url) {
-  const female = gltf.scene.userData.n2SharedBody?.gender === 'female'
-    || /(?:^|\/)(?:N1_Nu|[^/]*_female)\.glb(?:[?#]|$)/i.test(url);
-  if (!female || femaleIdlePrepared.has(gltf)) return gltf;
+  const female = /(?:^|\/)(?:N1_Nu|[^/]*_female)\.glb(?:[?#]|$)/i.test(url)
+    || gltf.scene?.userData?.n2SharedBody?.gender === 'female';
+  if (!female || !gltf.animations?.length || femaleIdlePrepared.has(gltf)) return gltf;
   gltf.animations = gltf.animations.map(original => {
     if (!/^idle$/i.test(original.name)) return original;
     const clip = original.clone(), duration = clip.duration;
