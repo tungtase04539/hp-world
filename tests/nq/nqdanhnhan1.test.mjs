@@ -126,6 +126,18 @@ test('NQDANHNHAN1 eight frozen cells validate, links are reciprocal and all seat
  }
 });
 
+test('NQDANHNHAN1 both production loaders resolve named cells and controller titles use registered room labels',async()=>{
+ const {NAMED_CLASSROOM_IDS}=await import('../../js/nq/rooms/registry.js'),{createRoomLoader}=await import('../../js/nq/glue/rooms.js'),{createNqInterior}=await import('../../js/nq/interior/controller.js');
+ const tables=await import('../../js/nq/glue/content.js'),{host,descend}=await import('./fixtures/nq01/rooms.test.mjs');
+ const ids=['nq_hanh_lang_a2',...NAMED_CLASSROOM_IDS],loader=createRoomLoader({THREE,tier:0,tables,now:()=>1795134600000,emit(){},messages:()=>[],panels:()=>[],welcome:()=>null,lang:()=> 'vi'});
+ try{for(const id of ids)assert.equal((await loader.loadRoom(id)).cellData().id,id);}finally{loader.dispose();}
+ for(const lang of ['vi','en']){
+  const h=host({lang}),controller=createNqInterior(h.game,{...h.options,strings:tables.interior});
+  try{for(const id of ids){assert.equal(await controller.enter(id),true,id);assert.equal(controller.cell,id);const expected=id==='nq_hanh_lang_a2'?json('content/nq/rooms/hanh_lang_a2.json').label[lang]:table().namesakes.find(p=>p.room.cellId===id).room.label[lang];assert.equal(descend(h.body).find(el=>el.className.split(/\s+/).includes('nqTitle')).textContent,expected);await controller.leave();}}
+  finally{await controller.dispose();}
+ }
+});
+
 test('NQDANHNHAN1 room builds respect hard budgets, exact inventories and one atlas plus one panel',async()=>{
  const {ROOM_LOADERS,NAMED_CLASSROOM_IDS}=await import('../../js/nq/rooms/registry.js');
  for(const id of ['nq_lop_hoc',...NAMED_CLASSROOM_IDS,'nq_hanh_lang_a2'])for(let tier=0;tier<4;tier++){
