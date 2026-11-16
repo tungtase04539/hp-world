@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as life from '../js/shared/life2.js';
-import {gitHas} from './helpers/env_gate.mjs';
 test('ACTGEAR1 empty inventories own the three implicit defaults',()=>{
  assert.equal(typeof life.ownsGear,'function');
  for(const id of ['life2_rod','life2_bait_cam','life2_kite_giay'])assert.equal(life.ownsGear(id,0),true,id);
@@ -11,13 +10,14 @@ test('ACTGEAR1 empty inventories own the three implicit defaults',()=>{
 });
 
 test('ACTGEAR1 catalog preserves the legacy contract, prices and every default entitlement',async()=>{
- const {execFileSync}=await import('node:child_process'),{readFileSync}=await import('node:fs');
- assert.ok(gitHas('811ae2d423b0199280664dc7951da234d2abab72'),'ACTGEAR1 requires its immutable dispatch source oracle');
- const base=execFileSync('git',['show','811ae2d423b0199280664dc7951da234d2abab72:js/shared/life2.js'],{encoding:'utf8',timeout:20000}),source=readFileSync(new URL('../js/shared/life2.js',import.meta.url),'utf8');
+ const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto'),source=readFileSync(new URL('../js/shared/life2.js',import.meta.url),'utf8');
+ const sha=text=>createHash('sha256').update(text).digest('hex');
+ // sha256 of the dispatch-base (811ae2d4) js/shared/life2.js slices — self-contained, no git history needed.
+ const BASE={'export const GEAR =':'d30046702f740de63d9efd2e2bc76b00441ecf3e74d93d9aec196fa7fdacf0d2','export const FISH =':'83894357d0ade5cedcd32d4154060a7889b5ee503ad3ae1701f27d2c3e12bd79','export const MARKET =':'543fc8c98024fee81cbb9ea19e45bd4eeba355a9f54540e55ec390d308b4b9c8','export const KITE_FIELDS =':'2989e168f16931bdccb4ac3ff0a999b509fb9ca471a975ccdf37b9ff6bebc9d9'};
  for(const [start,end]of [['export const GEAR =','export const FISH_DAILY_CAP'],['export const FISH =','export const GEAR ='],['export const MARKET =','import {FISHING_SPOTS}'],['export const KITE_FIELDS =','export const CHECKINS =']]){
-  const slice=text=>text.slice(text.indexOf(start),text.indexOf(end,text.indexOf(start))).replace(/export const KITES=[\s\S]*?export const FISH_DAILY_CAP/, 'export const FISH_DAILY_CAP');
-  if(start.includes('GEAR ='))assert.equal(source.slice(source.indexOf(start),source.indexOf('export const KITES=')),base.slice(base.indexOf(start),base.indexOf(end)));
-  else assert.equal(slice(source),slice(base));
+  const slice=text=>text.slice(text.indexOf(start),text.indexOf(end,text.indexOf(start))).replace(/export const KITES=[sS]*?export const FISH_DAILY_CAP/, 'export const FISH_DAILY_CAP');
+  const got=start.includes('GEAR =')?source.slice(source.indexOf(start),source.indexOf('export const KITES=')):slice(source);
+  assert.equal(sha(got),BASE[start],start);
  }
  assert.equal(life.FISH_DAILY_CAP,12000);assert.deepEqual(life.FISH.map(row=>row.price),[1800,1400,2200,1600]);
  const rows=[...life.RODS,...life.BAITS,...life.KITES];assert.equal(new Set(rows.map(row=>row.id)).size,rows.length);

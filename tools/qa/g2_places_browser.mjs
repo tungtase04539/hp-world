@@ -31,7 +31,7 @@ async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')}
 try{
  for(const auth of f.tokens){await db.query('INSERT INTO game.onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[auth.account.id]);await db.query("INSERT INTO game.wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[auth.account.id,'g2-funds:'+auth.account.id]);}
  await relocate([0,1,2,3],mall);
- const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
+ const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:[process.platform==='darwin'?'--use-angle=metal':'--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
  for(let i=0;i<4;i++){
   const auth=f.tokens[i],ctx=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'});
   await ctx.addInitScript(({auth,origin})=>{
