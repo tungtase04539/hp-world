@@ -225,7 +225,7 @@ function build(deps) {
   // Gửi CAPS sau READY và sau MỖI RESUMED. Máy chủ đặt lại caps mỗi lần gắn kết nối → hỏi lại theo connEpoch.
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
   // D3-10 opts the integrated UI in. Existing clients keep the exact legacy CAPS byte.
-  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0);
+  const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | CAPS.SHUTTLE2 | (deps.quest3 === true ? CAPS.QUEST3 : 0);
   let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
   async function qFetch(path, method = 'GET', body) {
     if ((!qEnabled && !['/v1/resident','/v1/resident/cohort','/v1/tour/stamps'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
@@ -1353,6 +1353,12 @@ function build(deps) {
 
   function onEvent(type, a) {
     switch (type) {
+      case EVENT.SHUTTLE_FLIGHT:
+        if((G?.tier??1)>=1)ra?.shuttleFlight?.(a[2]|0,a[4]&7);
+        sEmit('shuttle',{type,args:Array.from(a)});return;
+      case EVENT.SHUTTLE_POINT: case EVENT.SHUTTLE_END:
+      case EVENT.SHUTTLE_INVITE: case EVENT.SHUTTLE_QUICK:
+        sEmit('shuttle',{type,args:Array.from(a)});return;
       case EVENT.ACTION_RESULT: {
         const p = pendingAct.get(a[0]);
         if (p) { pendingAct.delete(a[0]); try { p.cb(a[1]); } catch (e) { } }
@@ -1976,6 +1982,7 @@ function build(deps) {
     social: {
       enabled: () => sEnabled,
       on: sOn,
+      shuttle: (kind,target=0,arg=0) => ['KICK','INVITE','ANSWER','QUICK'].includes(kind) ? socialAction(ACTION['SHUTTLE_'+kind],target>>>0,arg>>>0) : Promise.resolve({ok:false,error:'bad_action'}),
       action: socialAction,
       dmOpen: (fno) => socialAction(ACTION.DM_OPEN, Number(fno) | 0, 0),
       follow: (fno) => channelAction(ACTION.FOLLOW, Number(fno) | 0, 0),     // D2-8

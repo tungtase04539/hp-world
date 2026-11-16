@@ -286,6 +286,10 @@
       "why": "TXP2b: bilingual xiangqi face labels registered by js/act3d/textures.js."
     },
     {
+      "glob": "content/shuttle/copy_b.json",
+      "why": "DACAU2B: bilingual net, daily and duo copy registered by shuttle-modes."
+    },
+    {
       "glob": "content/shuttle/copy.json",
       "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder."
     },

@@ -1,4 +1,5 @@
 import { makeN1Player } from '../n1_character.js';
+import {shuttleClip} from '../act3d/shuttle_anim.js';
 import { genderOf, n1Phone } from '../shared/n1.js';
 import {nqLookOk, nqCostumeKey, nqLookExtras, nqLookFar} from '../shared/nq_look_wire.js';
 // js/net/remote_avatars.js — HÌNH NGƯỜI CHƠI KHÁC trong thành phố (MP-2 C2). main.js (C1) gọi API dưới đây; module này
@@ -832,6 +833,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   const clubUniforms=new Map();
   return {
+    shuttleFlight(netId,kind=0) {if(tier<1)return;const a=avatars.get(netId|0);if(!a||hidden.has(a.netId))return;const name=['inside','outside','thigh','heel','high','smash'][kind]||'inside';a.rig?.playClip?.(shuttleClip(name,tier));},
     clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)if(a.nqLook==='none')a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
     nqLooks, nqIds, nqIdHide, nqIdLines,
     nqIdUnknown: () => nqIdEntered.size,
