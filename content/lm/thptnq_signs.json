@@ -1,0 +1,22 @@
+{
+  "name": {"vi": "TRƯỜNG TRUNG HỌC PHỔ THÔNG NGÔ QUYỀN", "en": "NGO QUYEN UPPER SECONDARY SCHOOL"},
+  "guard": {"vi": "Phòng bảo vệ", "en": "Security office"},
+  "reception": {"vi": "Phòng tiếp dân", "en": "Reception office"},
+  "hall": {"vi": "Hội trường", "en": "Assembly hall"},
+  "gym": {"vi": "Nhà thể chất", "en": "Gymnasium"},
+  "meeting": {"vi": "Phòng họp", "en": "Meeting room"},
+  "office": {"vi": "Văn phòng", "en": "Office"},
+  "wcMale": {"vi": "WC Nam", "en": "Men's WC"},
+  "wcFemale": {"vi": "WC Nữ", "en": "Women's WC"},
+  "room10": {"vi": "10", "en": "10"},
+  "room11": {"vi": "11", "en": "11"},
+  "room12": {"vi": "12", "en": "12"},
+  "room13": {"vi": "13", "en": "13"},
+  "room14": {"vi": "14", "en": "14"},
+  "room15": {"vi": "15", "en": "15"},
+  "room19": {"vi": "19", "en": "19"},
+  "room21": {"vi": "21", "en": "21"},
+  "room22": {"vi": "22", "en": "22"},
+  "room23": {"vi": "23", "en": "23"},
+  "a2": {"vi": "A2", "en": "A2"}
+}
