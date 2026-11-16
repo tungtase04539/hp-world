@@ -48,6 +48,9 @@ for(const [id,q]of Object.entries(calibration)){
   const outline=Array.from({length:360},(_,i)=>{const a=i*Math.PI/180;return projectLocal([pose.local.u+.51*Math.cos(a),1.45+.51*Math.sin(a),pose.local.frontN]);});
   const predictedExtent=[Math.min(...outline.map(p=>p[0])),Math.max(...outline.map(p=>p[0])),Math.min(...outline.map(p=>p[1])),Math.max(...outline.map(p=>p[1]))],observedExtent=id==='N081'?[486,832,503,895]:[457,618,477,663];
   const silhouette={method:'Independent manually observed front-head rim extrema, left/right/top/bottom, uncertainty about 3 px. Not used in camera solve.',observedExtent,predictedExtent,outline,rms:Math.sqrt(predictedExtent.reduce((s,v,i)=>s+(v-observedExtent[i])**2,0)/4)};
+  const atFront=pixel=>{const d=ray(pixel),t=(pose.local.frontN-cameraLocal[2])/d[2];return d.map((v,i)=>cameraLocal[i]+v*t);};
+  const top=atFront([observed[0],observedExtent[2]]),bottom=atFront([observed[0],observedExtent[3]]);
+  const independentDimensions={headDiameterVertical:Math.hypot(...top.map((v,i)=>v-bottom[i])),axisHeight:atFront(observed)[1],errorMetres:.03};
   for(const [name,u,n,pixel]of id==='N081'?[
     ['stand front east',pose.local.u+.265,pose.local.n-.4,[554,1247]],['stand front west',pose.local.u-.265,pose.local.n-.4,[741,1232]],['stand rear east',pose.local.u+.265,pose.local.n+.4,[502,1195]]
   ]:[['stand front east',pose.local.u+.265,pose.local.n-.4,[483,840]],['stand front west',pose.local.u-.265,pose.local.n-.4,[572,807]],['stand rear east',pose.local.u+.265,pose.local.n+.4,[462,796]]]){const predicted=projectLocal([u,0,n]);validation.push({name,observed:pixel,predicted,error:Math.hypot(predicted[0]-pixel[0],predicted[1]-pixel[1])});}
@@ -55,7 +58,7 @@ for(const [id,q]of Object.entries(calibration)){
     ['knob',pose.stick.foot,[498,1204]],['ring',pose.stick.top,[539,982]]
   ]:[['knob',pose.stick.foot,[454,829]],['ring',pose.stick.top,[478,710]]]){const a=r1UV(F,[P.x,P.z]),predicted=projectLocal([a[0],P.y-pose.floorY,a[1]]);const rayDirection=ray(pixel),height=P.y-pose.floorY,k=(height-p[1])/rayDirection[1],observedLocal=[p[0]+k*rayDirection[0]+offset[0],height,p[2]+k*rayDirection[2]+offset[1]];stick.push({name,observed:pixel,observedLocal,predicted,error:Math.hypot(predicted[0]-pixel[0],predicted[1]-pixel[1])});}
   fits.photos[id]={width:q.width,height:q.height,focalPx:p[6],cameraLocal,cameraWorld,forward,up,rotation:fittedR,gridOffset:offset,
-    fov:2*Math.atan(q.height/(2*p[6]))*180/Math.PI,rms,limit:q.limit,pass:rms<=q.limit,landmarks:reprojection,anchor:q.anchor,validation,silhouette,stick};
+    fov:2*Math.atan(q.height/(2*p[6]))*180/Math.PI,rms,limit:q.limit,pass:rms<=q.limit,landmarks:reprojection,anchor:q.anchor,validation,silhouette,independentDimensions,stick};
   console.log(id,JSON.stringify({f:p[6],cameraLocal,rms,validation,stick}));
 }
 fs.writeFileSync(path.join(E,'fits.json'),JSON.stringify(fits,null,2)+'\n');

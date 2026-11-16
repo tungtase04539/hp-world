@@ -26,9 +26,10 @@ export function drumPose(plan) {
   const layout=s9Layout(host,E.S9,{floorY}),f=layout.frame,u=layout.westFlight-.66;
   const frontN=layout.firstRiser+.15,n=frontN+R1_SURVEY.length/2;
   const obj=p=>({x:p[0],z:p[1]}),centre=obj(r1At(f,u,n)),frontHead=obj(r1At(f,u,frontN));
-  const top2=r1At(f,u+R1_SURVEY.legEW/2+.04+.015,n-.10),foot2=r1At(f,u+.47,n-.10);
+  const restU=u+R1_SURVEY.legEW/2+.04+.015;
+  const top2=r1At(f,restU,n-.34),foot2=r1At(f,restU,n-.19);
   // The knob radius seats on the tiles. 0.755 m is the rail's mid-height.
-  const topY=.755,footY=topY-Math.sqrt(R1_SURVEY.stickLength**2-(.47-(R1_SURVEY.legEW/2+.055))**2);
+  const topY=.755,footY=topY-Math.sqrt(R1_SURVEY.stickLength**2-.15**2);
   return {centre,floorY,axisY:floorY+R1_SURVEY.axisHeight,axis:[...f.n],frontHead,yaw:Math.atan2(f.n[0],f.n[1]),
     facingDeg:E.R1.facing_deg,standPoint:obj(r1At(f,u,frontN-.75)),local:{u,n,frontN},
     stick:{foot:{...obj(foot2),y:floorY+footY},top:{...obj(top2),y:floorY+topY}}};

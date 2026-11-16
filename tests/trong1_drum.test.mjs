@@ -44,6 +44,7 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     for(const a of drumTris)for(const c of stairTris)if(a.box.every(([lo,hi],i)=>hi>=c.box[i][0]&&lo<=c.box[i][1]))assert.equal(hit(a.P,c.P)||hit(c.P,a.P),false,'no drum/stand triangle intersects S9');
     const stick=pose.stick;assert.ok(Math.abs(Math.hypot(stick.top.x-stick.foot.x,stick.top.y-stick.foot.y,stick.top.z-stick.foot.z)-.75)<1e-9);
     assert.ok(Math.abs(stick.top.y-pose.floorY-.755)<1e-9);assert.ok(stick.foot.y>=pose.floorY+.015);
+    const endU=[stick.foot,stick.top].map(p=>m.r1UV(frame,[p.x,p.z])[0]-pose.local.u);assert.ok(endU.every(u=>u-.015>=.305-1e-9),'shaft stays outside the east rail face, including lower rails');
   });
   test('actual finished triangles, material keys, routes and independent stairs stay within the caps',()=>{
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
@@ -62,6 +63,7 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     assert.ok(s.lower.slice(0,2).every(p=>Math.abs(r1UV(s.frame,p)[1]-E.D8.verandaDepth)<.05));
     assert.equal(s.half,(E.D8.upperFloor+s.floorY)/2);
     let soffits=0;for(const r of get('S9_shell').ranges){const b0=b.buffers.get(r.key);for(const i of b0.i.slice(r.start,r.start+r.count)){const y=b0.n[i*3+1];if(Math.abs(y)>.5){soffits++;assert.ok(y<0,'exposed cream flight/landing soffits face downward');}}}assert.ok(soffits>=12);
+    for(const [id,side]of [['S9_lower',-1],['S9_upper',1]])for(const r of get(id).ranges){const buf=b.buffers.get(r.key);for(const i of buf.i.slice(r.start,r.start+r.count))if(Math.abs(buf.n[i*3+1])<.01)assert.ok(side*(buf.n[i*3]*s.frame.n[0]+buf.n[i*3+2]*s.frame.n[1])>.99,'red risers face the approaching player');}
     const moved=structuredClone(C);for(const id of ['D8','S9']){for(const key of ['poly','yard_face'])if(moved.elements[id][key])moved.elements[id][key]=moved.elements[id][key].map(([x,z])=>[x+7,z-11]);}
     const p=drumPose(C),q=drumPose(moved);assert.ok(Math.hypot(q.centre.x-p.centre.x-7,q.centre.z-p.centre.z+11)<1e-8);
     const raised=drumPose({elements:{...E,D8:{...E.D8,floorY:.31}}});assert.equal(raised.floorY,.31);
