@@ -126,5 +126,8 @@
   {"file":"js/hobby/fish_world.js","vi":"Dùng","en":"Use","kind":"label"},
   {"file":"js/hobby/fish_world.js","vi":"Chỉ đường","en":"Directions","kind":"label"},
   {"file":"js/shared/gear_shops.js","vi":"Sạp đồ câu","en":"Fishing stall","kind":"label"},
-  {"file":"js/shared/gear_shops.js","vi":"Sạp diều","en":"Kite stall","kind":"label"}
+  {"file":"js/shared/gear_shops.js","vi":"Sạp diều","en":"Kite stall","kind":"label"},
+  {"file":"js/life2.js","vi":"Cầu chỉ bán ở Chợ Sắt","en":"Shuttles are sold at Chợ Sắt","kind":"notice"},
+  {"file":"js/life2.js","vi":"Cần thêm sao đá cầu","en":"Need more shuttle stars","kind":"notice"},
+  {"file":"js/hobby/gear_bag.js","vi":"Cầu","en":"Shuttles","kind":"label"}
 ]

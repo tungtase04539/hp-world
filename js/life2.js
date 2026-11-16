@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {bindShuttleGear,shuttleOffer,shuttleUnlock} from './shared/shuttle_skins.js';
 import {on,addInteraction,addPose} from './gamehooks.js';
 import {openPhone,closePhone,notify} from './phone/registry.js';
 import {registerActivityApp as registerPhoneApp,openActivity} from './phone/activities.js';
@@ -96,8 +97,9 @@ export function initLife2(game){
  languageObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  // The bait HUD reads count every frame; avoid allocating an online find callback.
  const count=id=>{if(!current())return Number(state.items[id]||0);const items=serverState?.items;if(items)for(let i=0;i<items.length;i++)if(items[i].item_id===id)return Number(items[i].quantity||0);return 0;};
- const owns=id=>ownsGear(id,count(id));
- const defaults={rod:'life2_rod',bait:'life2_bait_cam',kite:'life2_kite_giay'};
+ let shuttleProgress=game.shuttle?.soloStore?.getProgress()||null;
+ const owns=id=>ownsGear(id,count(id),shuttleProgress);
+ const defaults={rod:'life2_rod',bait:'life2_bait_cam',kite:'life2_kite_giay',shuttle:'life2_cau_do_pho'};
  function equipment(){
   if(!current()){if(!state.equip||!Object.isFrozen(state.equip))state.equip=Object.freeze({...defaults,...state.equip});return state.equip;}
   const account=game.net.economyAccountId?.()||'';
@@ -110,7 +112,7 @@ export function initLife2(game){
  }
  function validateEquip(){
   const before=equipment(),next={...before};let changed=false;
-  for(const slot of ['rod','bait','kite'])if(gearKind(next[slot])!==slot||!owns(next[slot])){next[slot]=defaults[slot];changed=true;}
+  for(const slot of ['rod','bait','kite','shuttle']){if(slot==='shuttle'&&!shuttleProgress&&next[slot]==='life2_cau_anh_sao')continue;if(gearKind(next[slot])!==slot||!owns(next[slot])){next[slot]=defaults[slot];changed=true;}}
   return changed?saveEquip(next):before;
  }
  function setEquip(id){const slot=gearKind(id);if(!slot||!owns(id))return false;saveEquip({...equipment(),[slot]:id});renderedHobby='';render();return true;}
@@ -125,6 +127,10 @@ export function initLife2(game){
   recordProgress(kind,patch){if(!/^[a-z][a-z0-9_]{0,31}$/.test(kind)||!patch||typeof patch!=='object')return;state.progress||={};state.progress[kind]={...(state.progress[kind]||{}),...patch};saveLocal();},
   useKite(provider){kiteProvider?.stop('unmount');if(kiteId)stopKite();kiteProvider=provider||null;clearGroup(kiteGroup);if(kiteProvider)kiteProvider.setRemote(current()?remote:[]);renderedHobby='';render();},
  };
+ const unbindShuttleGear=bindShuttleGear({game,count,owns,equip:equipment,setEquip,command,refresh,balance,shopOptions,directions,
+  progress:()=>shuttleProgress,setProgress(value){if(value?.ok!==false){shuttleProgress=value;validateEquip();gearView?.render();}},
+  async getProgress(){const value=await game.shuttle?.getProgress();if(value?.ok!==false&&value){shuttleProgress=value;validateEquip();}return shuttleProgress;},
+ });
  const issue=(text)=>{message=text;if(notice)notice.textContent=text;notify({app:'activities',title:text});};
  const nearest=(list,r)=>list.find(x=>near(p(),x,r));
  const saveLocal=()=>write(state);
@@ -175,7 +181,7 @@ export function initLife2(game){
    if(pending?.accountId!==accountId)pending=null;
    if(pending&&(pending.body.action!==action||pending.body.item!==item))return issue(tr('Giao dịch chờ, bấm Thử lại.','Pending transaction. Tap Retry.')),null;
    if(!pending){pending={accountId,body:{action,item,requestId:crypto.randomUUID(),...extra}};remember();}
-   const sentAt=performance.now(),r=await game.net.life2(pending.body,accountId);rttEstimate=Math.max(0,performance.now()-sentAt);if(!r.ok){commandError=r.error;if(r.status&&r.status<500){pending=null;remember();}issue(({insufficient_funds:tr('Chưa đủ tiền trong túi.','Not enough money.'),market_required:tr('Lại gần sạp để mua.','Get closer to a stall.'),riverbank_required:tr('Ra đúng bờ kè mới câu được.','Go to the riverbank to fish.'),gear_required:tr('Chưa có món này.','You don’t own this yet.'),daily_cap:tr('Hôm nay bán đủ rồi.','Daily sales limit reached.'),position_unavailable:tr('Đứng yên trên bờ một lát nhé.','Stand still on the bank.')})[r.error]||tr(`Chưa xong: ${r.error}`,`Could not complete: ${r.error}`));return null;}
+   const sentAt=performance.now(),r=await game.net.life2(pending.body,accountId);rttEstimate=Math.max(0,performance.now()-sentAt);if(!r.ok){commandError=r.error;if(r.status&&r.status<500){pending=null;remember();}issue(({stars_required:tr('Cần thêm sao đá cầu','Need more shuttle stars'),insufficient_funds:tr('Chưa đủ tiền trong túi.','Not enough money.'),market_required:tr('Lại gần sạp để mua.','Get closer to a stall.'),riverbank_required:tr('Ra đúng bờ kè mới câu được.','Go to the riverbank to fish.'),gear_required:tr('Chưa có món này.','You don’t own this yet.'),daily_cap:tr('Hôm nay bán đủ rồi.','Daily sales limit reached.'),position_unavailable:tr('Đứng yên trên bờ một lát nhé.','Stand still on the bank.')})[r.error]||tr(`Chưa xong: ${r.error}`,`Could not complete: ${r.error}`));return null;}
    pending=null;remember();
    if(action==='buy'){state.gearBought||={};state.gearBought[item]=true;saveLocal();}
    sound();
@@ -186,9 +192,11 @@ export function initLife2(game){
   const today=vnDay();if(state.daily.day!==today)state.daily={day:today,earned:0};
   let out={action,item};
   if(action==='buy'){
-   if(!atGearShop(p(),shopOptions()))return issue(tr('Lại gần sạp để mua.','Get closer to a stall.')),null;
-   const offer=gearOffer(item);
+   const shuttle=gearKind(item)==='shuttle';
+   if(shuttle?!near(p(),MARKET,60):!atGearShop(p(),shopOptions()))return issue(shuttle?tr('Cầu chỉ bán ở Chợ Sắt','Shuttles are sold at Chợ Sắt'):tr('Lại gần sạp để mua.','Get closer to a stall.')),null;
+   const offer=shuttle?shuttleOffer(item):gearOffer(item);
    if(!offer)return issue(tr('Món này có sẵn.','This item is included.')),null;
+   if(shuttle&&!shuttleUnlock(item,game.shuttle?.soloStore?.getProgress()||{levels:[],totalStars:0}).ok)return issue(tr('Cần thêm sao đá cầu','Need more shuttle stars')),null;
    if(gearKind(item)!=='bait'&&owns(item))return issue(tr('Có món này rồi.','You already own this.')),null;
    const quantity=offer.pack||1;if(count(item)+quantity>1000)return issue(tr('Túi đã đầy.','Your bag is full.')),null;
    if(wallet){if(!wallet.debit('life2:buy:'+requestId,offer.price,'life2_buy')?.ok)return issue(tr('Chưa đủ tiền trong túi.','Not enough money.')),null;}
@@ -264,7 +272,7 @@ export function initLife2(game){
   }
   if(current()&&!serverState){shell.append(box('p',tr('Đang tải thú vui…','Loading leisure activities…'),'hobby-card'));root.append(shell);return;}
   if(active==='bag'||active==='shop'){
-   gearView=mountGearBag(shell,{game,mode:active,params:viewParams,count,owns,equip:equipment,setEquip,command,balance,shopOptions,directions,
+   gearView=mountGearBag(shell,{game,mode:active,params:viewParams,count,owns,equip:equipment,setEquip,command,balance,shopOptions,directions,shuttleProgress:()=>shuttleProgress,
     suggestions:async()=>{const h=await loadGearHint();return h?.enabled();},setSuggestions:async value=>{const h=await loadGearHint();h?.enable(value);}});
   }else if(active==='fish'){
    overlayContext?.overlay?.setHelp?.([tr('Cần, mồi có sẵn trong Túi đồ.','Your rod and bait are in your Bag.'),tr('Đi tới điểm câu, bấm E hoặc Câu cá trên bờ.','Walk to a fishing spot; press E or Fish on the bank.'),tr('Mang cá về chợ để bán.','Bring your fish to the market to sell.')]);
@@ -334,5 +342,5 @@ export function initLife2(game){
   if(root?.isConnected){if(kiteId){const rounded=Math.round(flyingLine);if(lineReadout&&rounded!==shownLine){shownLine=rounded;lineReadout.textContent=`${rounded} m`;}const roundedTarget=Math.round(windLine);if(lineSlider&&roundedTarget!==shownWind){shownWind=roundedTarget;lineSlider.value=String(roundedTarget);}}const key=[nearest([MARKET],60)?.id,nearest(FISHING_SPOTS,22)?.id,nearest(KITE_FIELDS,85)?.id,nearest(CHECKINS,12)?.id].join('|');if(key!==lastLocationKey){lastLocationKey=key;render();}}
  });
  const poll=setInterval(async()=>{if(game.net?.online){online=true;const r=await game.net.life2();if(r.ok){serverState=r.data;syncRemote(r.data);const c=r.data.cast;if(c&&(!Number.isFinite(now())||Date.parse(c.expires_at)>now())){cast={spotId:c.spot_id,castAt:c.cast_at,biteAt:c.bite_at,expiresAt:c.expires_at};}else cast=null;if(!kiteProvider&&kiteId&&kiteField){const flown=await game.net.life2({action:'kite',item:kiteField,kiteId,line:windLine,requestId:crypto.randomUUID()});if(!flown.ok){stopKite();issue(tr('Không giữ được diều trên trời.','Could not keep the kite flying.'));}}paintKites();if(root?.isConnected)render();}}else{kiteProvider?.setRemote([]);fishRemote?.setRemote([]);if(online){online=false;syncRemote(null);paintKites();render();}}},3500);
- return {destroy(){destroyed=true;stallWorld?.dispose();if(stallsLive)unregisterLayer('gearshop');gearHint?.dispose();gearView?.dispose();if(fishWarmTimer){if(fishWarmIdle)globalThis.cancelIdleCallback?.(fishWarmTimer);else clearTimeout(fishWarmTimer);}fishWorld?.destroy();fishRemote?.destroy();unregisterLayer('fishing');kiteProvider?.stop('unmount');releaseHold();window.removeEventListener('keyup',releaseKey);window.removeEventListener('pointerup',releaseHold);window.removeEventListener('pointercancel',releaseHold);window.removeEventListener('blur',releaseHold);hobbySound.destroy();languageObserver.disconnect();clearInterval(poll);offInteract();offFishPrompt();offPose();offFrame();game.scene.remove(kiteGroup);for(const actor of company){game.scene.remove(actor.rig.group);actor.rig.mesh.geometry.dispose();}style.remove();}};
+ return {destroy(){destroyed=true;unbindShuttleGear();stallWorld?.dispose();if(stallsLive)unregisterLayer('gearshop');gearHint?.dispose();gearView?.dispose();if(fishWarmTimer){if(fishWarmIdle)globalThis.cancelIdleCallback?.(fishWarmTimer);else clearTimeout(fishWarmTimer);}fishWorld?.destroy();fishRemote?.destroy();unregisterLayer('fishing');kiteProvider?.stop('unmount');releaseHold();window.removeEventListener('keyup',releaseKey);window.removeEventListener('pointerup',releaseHold);window.removeEventListener('pointercancel',releaseHold);window.removeEventListener('blur',releaseHold);hobbySound.destroy();languageObserver.disconnect();clearInterval(poll);offInteract();offFishPrompt();offPose();offFrame();game.scene.remove(kiteGroup);for(const actor of company){game.scene.remove(actor.rig.group);actor.rig.mesh.geometry.dispose();}style.remove();}};
 }
