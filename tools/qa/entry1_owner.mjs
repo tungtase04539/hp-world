@@ -60,6 +60,7 @@ async function sequence(server){
   const move=await playAndMove(g);await g.pg.waitForTimeout(1000);await cdp.send('Page.stopScreencast');
   const data=await sample(g),start=data.stats.origin+data.stats.playAt,end=data.stats.origin+data.stats.startedAt+3000;
   const frames=raw.filter(f=>f.at>=start-100&&f.at<=end+100);if(!frames.length)throw Error('No screencast frames');
+  for(const file of fs.readdirSync(path.join(owner,'seq')))if(/^\d{5}\.jpg$/.test(file))fs.unlinkSync(path.join(owner,'seq',file));
   const timeline=[];let cursor=0;
   for(let i=0;i<=Math.ceil((end-start)/1000*15);i++){
    const at=start+i*1000/15;while(cursor+1<frames.length&&frames[cursor+1].at<=at)cursor++;
@@ -97,6 +98,7 @@ export async function runOwner(){
      else if(scenario.captchaMs===6000)await g.pg.waitForFunction(()=>window.__hpEntry?.phase==='verifying',null,{timeout:5000});
      else await g.pg.waitForFunction(()=>document.querySelector('#entryV2Name[aria-invalid=true],#entryV2Year[aria-invalid=true]')||document.querySelector('#entryV2 [role=alert]')?.textContent,null,{timeout:10000});
     }else if(scenario.file.startsWith('A'))await g.pg.waitForFunction(()=>window.__hpEntry?.pct>=25,null,{timeout:30000});
+    else await g.pg.waitForFunction(()=>window.__hpEntry?.state==='building+form'&&!window.__hpEntry.phase,null,{timeout:15000});
    }
    await shot(g,scenario.file,scenario.text);record.push({file:scenario.file,...await sample(g),errors:g.errors,aborted:g.log.aborted});
   }catch(e){record.push({file:scenario.file,error:String(e.stack||e),errors:g?.errors});process.exitCode=1;}finally{await g?.close();}}

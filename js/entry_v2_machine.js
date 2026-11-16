@@ -32,7 +32,7 @@ export function createEntryMachine(deps) {
   const timers = deps.timers || { setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: id => clearTimeout(id) };
   let ctx, opened = false, built = !!deps.buildStarted, resolved = false, requested = false;
   let armed = !!deps.armed, ready = !!deps.ready, revealed = false, watchdog, networkFailures = 0;
-  let contextReady, submissionQueued = false, switching = false;
+  let contextReady, submissionQueued = false, switching = false, activeResume = null, deferredResume = null;
   let previousState = 'returning', switchUser = null, googleReturn = 'building+form';
   const s = { state: 'idle', phase: '', pct: deps.pct || 0, gender: 'male', name: '', account: deps.account || null, returningCard: !!deps.account,
     error: '', field: '', suggestions: [], pending: false, soloAvailable: false, callbackGesture: false, lost: false };
@@ -75,16 +75,26 @@ export function createEntryMachine(deps) {
     if (code === 'banned') s.blocked = true;
     paint();
   }
-  async function resume() {
-    s.returningCard = true;
-    state('returning');
-    const r = await deps.resume(ctx);
+  function applyResume(r) {
     s.account = r.account || s.account;
     if (r.status === 'ok') { gender(deps.savedGender?.() || (s.account?.gender === 1 || s.account?.gender === 'female' ? 'female' : 'male')); entered(); }
     else if (r.status === 'terms_required') state('returning-terms');
     else if (r.status === 'offline') state('returning-offline', { error: r.error });
     else if (r.status === 'lost') { s.lost = true; s.returningCard = false; state('building+form'); }
     else error(r.error, 'returning');
+  }
+  async function resume() {
+    s.returningCard = true;
+    state('returning');
+    const pending = Promise.resolve().then(() => deps.resume(ctx));
+    activeResume = pending;
+    let r;
+    try { r = await pending; } catch (e) { r = { status: 'offline', error: e.code || e.message || 'network' }; }
+    finally { if (activeResume === pending) activeResume = null; }
+    // A refresh already in flight may settle after the player asks to switch.
+    // Keep the confirmation, and finish that write before local sign-out.
+    if (s.state === 'switch-confirm') { deferredResume = r; return; }
+    applyResume(r);
   }
   async function context() {
     const loaded = await deps.loadContext();
@@ -206,7 +216,10 @@ export function createEntryMachine(deps) {
     if (s.pending) return;
     previousState = s.state;
     switching = true; state('switch-confirm');
-    try { switchUser = (await ctx.client.auth.getSession()).data?.session?.user; } catch {}
+    try {
+      const [identity] = await Promise.all([ctx.client.auth.getSession(), activeResume?.catch(() => {})]);
+      switchUser = identity.data?.session?.user;
+    } catch {}
     switching = false;
     state('switch-confirm', { linked: switchUser?.is_anonymous === false });
   }
@@ -216,7 +229,7 @@ export function createEntryMachine(deps) {
     try {
       const r = await ctx.client.auth.signOut({ scope: 'local' });
       if (r?.error) throw r.error;
-      ctx.session.forget(); s.account = null; s.returningCard = false; s.lost = false; resolved = false;
+      ctx.session.forget(); deferredResume = null; s.account = null; s.returningCard = false; s.lost = false; resolved = false;
       switching = false; state(previousState === 'google-redirect' ? 'google-redirect' : 'building+form');
     } catch (e) { switching = false; error(e.code || e.message, 'switch-confirm'); }
   }
@@ -246,7 +259,7 @@ export function createEntryMachine(deps) {
       } else state('google-redirect');
     },
     cancelGoogle() { if (!s.pending) state(googleReturn); },
-    cancelSwitch() { if (!s.pending) { state(previousState); checkEnter(); } },
+    cancelSwitch() { if (!s.pending) { state(previousState); if (deferredResume) { const r = deferredResume; deferredResume = null; applyResume(r); } else checkEnter(); } },
     async storageChanged() { if (!s.pending && s.state === 'building+form' && ctx?.session?.hasAccount && !s.lost) { s.account = ctx.session.account; await resume(); } },
     home() { if (s.pending) return; deps.failMarker?.(); deps.home?.(); },
     dispose() { timers.clearTimeout(watchdog); },

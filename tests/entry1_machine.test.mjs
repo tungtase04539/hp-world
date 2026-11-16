@@ -45,6 +45,13 @@ test('R12 switching blocks auto-entry while SDK identity lookup is pending',asyn
  const switching=f.machine.switchPlayer();f.machine.ready();f.machine.arm();assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.machine.snapshot.pending,true);assert.equal(f.calls.enter.length,0);
  lookup({data:{session:{user:{is_anonymous:true}}}});await switching;f.machine.cancelSwitch();assert.equal(f.calls.enter.length,1);
 });
+test('R12 an in-flight returning refresh cannot replace switch-confirm or save after sign-out',async()=>{
+ let finish;const f=fixture({account:{id:'same'},deps:{resume:()=>new Promise(r=>finish=r)}});
+ const opening=f.machine.open();await new Promise(r=>setImmediate(r));const switching=f.machine.switchPlayer();
+ f.machine.ready();f.machine.arm();assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.machine.snapshot.pending,true);await f.machine.confirmSwitch();assert.equal(f.calls.forgot,0);
+ finish({status:'ok',account:{id:'same'}});await Promise.all([opening,switching]);assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.calls.enter.length,0);
+ await f.machine.confirmSwitch();assert.equal(f.calls.forgot,1);assert.equal(f.machine.snapshot.state,'building+form');assert.equal(f.calls.enter.length,0);
+});
 for(const [kind,account,state] of [['solo',null,'solo'],['legacy',null,'legacy-age'],['down',null,'solo-fallback'],['down',{id:'same'},'returning-offline']]) {
  test(`R15 state table: ${kind}, stored=${!!account} → ${state}`,async()=>{const f=fixture({kind,account});await f.machine.open();assert.equal(f.machine.snapshot.state,state);assert.equal(f.calls.signup,0);});
 }
