@@ -97,7 +97,9 @@ test('procedural hobby cues obey mute/master/SFX settings and release their Audi
 });
 
 test('fishing, kite and check-in retain authoritative state and immediate controls',()=>{
-  for(const marker of ["command('sell'","command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  const gearBag=fs.readFileSync(new URL('../js/hobby/gear_bag.js',import.meta.url),'utf8');
+  assert.match(gearBag,/command\('buy'/);
+  for(const marker of ["command('sell'","command('stamp'","action:'kite_stop'",'castPhase','kiteWeatherOk'])assert.match(life2,new RegExp(marker.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
   assert.match(life2,/bindActivityInput/);
   const world=fs.readFileSync(new URL('../js/hobby/fish_world.js',import.meta.url),'utf8'),machine=fs.readFileSync(new URL('../js/hobby/fish_state.js',import.meta.url),'utf8');assert.match(world,/life\.fish\.cast/);assert.match(machine,/command\('cast'/);assert.match(machine,/command\('reel'/);
   assert.match(life2,/life\.kite\.fly/);
