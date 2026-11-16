@@ -71,7 +71,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const controls = el('div', 'entry-controls'); controls.append(yearGroup, play);
   const consent = el('p', 'entry-consent');
   function consentText(returning) {
-    consent.replaceChildren(document.createTextNode(returning ? say('Bấm Vào là bạn đồng ý ', 'By entering, you agree to the ') : say('Bấm Chơi là bạn đồng ý ', 'By playing, you agree to the ')));
+    consent.replaceChildren(el('span', 'entry-age-prefix', say('Từ 16 tuổi. ', 'Ages 16+. ')), document.createTextNode(returning ? say('Bấm Vào là bạn đồng ý ', 'By entering, you agree to the ') : say('Bấm Chơi là bạn đồng ý ', 'By playing, you agree to the ')));
     for (const [path, label, after] of [['terms.html', say('Điều khoản', 'Terms'), say(' và ', ' and ')], ['privacy.html', say('xử lý dữ liệu cần thiết', 'necessary data processing'), '.']]) {
       const a = el('a', '', label); a.href = path + '?lang=' + lang; a.target = '_blank'; a.rel = 'noopener'; consent.append(a, document.createTextNode(after));
     }

@@ -13,21 +13,21 @@ const fixtureId='11111111-2222-4333-8444-555555555555';
 export const account={id:fixtureId,displayName:'Minh Cảng',nickname:'Minh Cảng',gender:0,ageBand:'18+',kind:'guest'};
 const cloudSession=()=>({access_token:'fixture-cloud-access',refresh_token:'fixture-cloud-refresh',token_type:'bearer',expires_in:3600,expires_at:Math.floor(Date.now()/1000)+3600,user:{id:fixtureId,aud:'authenticated',role:'authenticated',is_anonymous:true,email:'',app_metadata:{provider:'anonymous',providers:['anonymous']},user_metadata:{},identities:[],created_at:'2026-01-01T00:00:00Z'}});
 export function savedStorage(origin){return {'hp3d.mp.v1':JSON.stringify({[origin]:{refreshToken:'fixture-game-refresh',account}}),'phocang.identity.v1':JSON.stringify(cloudSession())};}
-export async function startServer(){
- const assetSha=fs.readFileSync(path.join(root,'js/assets.js'),'utf8').match(/ASSETS_SHA = '([^']+)'/)[1];
- const audioSha=JSON.parse(fs.readFileSync(path.join(root,'content/audio/manifest.json'),'utf8')).storageSha;
+export async function startServer({serveRoot=root}={}){
+ const assetSha=fs.readFileSync(path.join(serveRoot,'js/assets.js'),'utf8').match(/ASSETS_SHA = '([^']+)'/)[1];
+ const audioSha=JSON.parse(fs.readFileSync(path.join(serveRoot,'content/audio/manifest.json'),'utf8')).storageSha;
  const missing=[],cache=new Map();
  const server=http.createServer((req,res)=>{
   try{
    const name=decodeURIComponent(new URL(req.url,'http://local').pathname).slice(1)||'index.html';
    if(name.split(/[\\/]/).includes('..')||name.startsWith('server/')){res.writeHead(403).end();return;}
    if(name==='favicon.ico'){res.writeHead(204).end();return;}
-   let data;const f=path.join(root,name);
+   let data;const f=path.join(serveRoot,name);
    if(fs.existsSync(f)&&fs.statSync(f).isFile())data=fs.readFileSync(f);
    else if(/^(assets|assets_lite)\//.test(name)){
     const part=name.match(/\.part(\d+)$/),original=part?name.slice(0,part.index):name;
     const key=(name.includes('/audio/')?audioSha:assetSha)+':'+original;
-    if(!cache.has(key))cache.set(key,execFileSync('git',['show',key],{cwd:root,maxBuffer:256*1024*1024,timeout:60000,stdio:['ignore','pipe','pipe']}));
+    if(!cache.has(key))cache.set(key,execFileSync('git',['show',key],{cwd:serveRoot,maxBuffer:256*1024*1024,timeout:60000,stdio:['ignore','pipe','pipe']}));
     data=cache.get(key);if(part)data=data.subarray(+part[1]*24*1024*1024,(+part[1]+1)*24*1024*1024);
    }else throw Error('missing');
    res.writeHead(200,{'Content-Type':mime[path.extname(name)]||'application/octet-stream','Cache-Control':'no-store'}).end(data);

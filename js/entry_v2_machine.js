@@ -205,7 +205,9 @@ export function createEntryMachine(deps) {
   async function switchPlayer() {
     if (s.pending) return;
     previousState = s.state;
+    switching = true; state('switch-confirm');
     try { switchUser = (await ctx.client.auth.getSession()).data?.session?.user; } catch {}
+    switching = false;
     state('switch-confirm', { linked: switchUser?.is_anonymous === false });
   }
   async function confirmSwitch() {

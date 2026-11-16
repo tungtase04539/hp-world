@@ -40,6 +40,11 @@ test('R12 switch guest: backup warning, link before marker fail; local-only sign
 test('R12 linked character has the explicit signout warning',async()=>{
  const f=fixture({account:{id:'same'},identity:{user:{id:'same',is_anonymous:false}}});await f.machine.open();await f.machine.switchPlayer();assert.equal(f.machine.snapshot.linked,true);
 });
+test('R12 switching blocks auto-entry while SDK identity lookup is pending',async()=>{
+ let lookup;const f=fixture({account:{id:'same'}});await f.machine.open();f.ctx.client.auth.getSession=()=>new Promise(r=>lookup=r);
+ const switching=f.machine.switchPlayer();f.machine.ready();f.machine.arm();assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.machine.snapshot.pending,true);assert.equal(f.calls.enter.length,0);
+ lookup({data:{session:{user:{is_anonymous:true}}}});await switching;f.machine.cancelSwitch();assert.equal(f.calls.enter.length,1);
+});
 for(const [kind,account,state] of [['solo',null,'solo'],['legacy',null,'legacy-age'],['down',null,'solo-fallback'],['down',{id:'same'},'returning-offline']]) {
  test(`R15 state table: ${kind}, stored=${!!account} → ${state}`,async()=>{const f=fixture({kind,account});await f.machine.open();assert.equal(f.machine.snapshot.state,state);assert.equal(f.calls.signup,0);});
 }
