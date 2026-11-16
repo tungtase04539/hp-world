@@ -136,6 +136,7 @@
       "vi": "Đóng",
       "en": "Close"
     },
+    "namesake": {"title": {"vi": "Thiếu tướng Hoàng Thế Thiện (1922–1995)", "en": "Major General Hoàng Thế Thiện (1922–1995)"}, "origin": {"vi": "Tên khai sinh Lưu Văn Thi; lớn lên ở Hải Phòng", "en": "Born Lưu Văn Thi; grew up in Hải Phòng"}, "honour": {"vi": "Anh hùng Lực lượng vũ trang nhân dân", "en": "Hero of the People’s Armed Forces"}},
     "source": {
       "vi": "Nguồn: {domain}",
       "en": "Source: {domain}"
@@ -201,6 +202,287 @@
     }
   },
   "portraitSource": "assets/nhahat_portrait.jpg",
+  "schoolPhotos": {
+    "N037": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Nhà đồng hồ",
+        "en": "The clock building"
+      }
+    },
+    "N038": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Vườn cây sân trường",
+        "en": "The courtyard garden"
+      }
+    },
+    "N039": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Gốc cây bên hiên",
+        "en": "A tree by the arcade"
+      }
+    },
+    "N040": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Hoa leo trên hành lang",
+        "en": "Climbing flowers on the corridor"
+      }
+    },
+    "N062": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Cửa chớp xanh",
+        "en": "Green school shutters"
+      }
+    },
+    "N065": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Cây phượng bên sân",
+        "en": "A courtyard flame tree"
+      }
+    },
+    "N070": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Vòm hiên nhìn ra sân",
+        "en": "An arch overlooking the yard"
+      }
+    },
+    "N104": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Cờ trước nhà đồng hồ",
+        "en": "The flag by the clock building"
+      }
+    },
+    "N116": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Giếng trời hành lang",
+        "en": "The corridor light well"
+      }
+    }
+  },
+  "galleryFrames": [
+    {
+      "id": "gallery_00",
+      "key": "picture_0",
+      "p": [
+        1.65,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N037",
+      "crop": [
+        0.0,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_01",
+      "key": "picture_1",
+      "p": [
+        2.6,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N038",
+      "crop": [
+        0.3333333333333333,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_02",
+      "key": "picture_2",
+      "p": [
+        3.55,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N039",
+      "crop": [
+        0.6666666666666666,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_03",
+      "key": "picture_3",
+      "p": [
+        4.5,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N040",
+      "crop": [
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_04",
+      "key": "picture_5",
+      "p": [
+        5.45,
+        1.65,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N062",
+      "crop": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_05",
+      "key": "picture_6",
+      "p": [
+        1.65,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N065",
+      "crop": [
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_06",
+      "key": "picture_7",
+      "p": [
+        2.6,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N070",
+      "crop": [
+        0.0,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_07",
+      "key": "picture_8",
+      "p": [
+        3.55,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "school_photo",
+      "photoId": "N104",
+      "crop": [
+        0.3333333333333333,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    },
+    {
+      "id": "gallery_08",
+      "key": "picture_4",
+      "p": [
+        4.5,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "namesake_info"
+    },
+    {
+      "id": "gallery_09",
+      "key": "spare",
+      "p": [
+        5.45,
+        2.3,
+        7.449
+      ],
+      "s": [
+        0.29,
+        0.39,
+        0.005
+      ],
+      "kind": "namesake_photo",
+      "namesakePhoto": null,
+      "photoId": "N116",
+      "crop": [
+        0.6666666666666666,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
+    }
+  ],
   "louvres": [
     {
       "window": 0,

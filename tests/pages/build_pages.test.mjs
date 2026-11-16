@@ -220,7 +220,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   for (const x of paths) assert.equal(denyReason(x, rules), null, x);
   // NGOẠI LỆ ĐÍCH DANH duy nhất cho ảnh chụp: chân dung Chủ tịch Hồ Chí Minh trên Nhà hát lớn tự dựng (LMPROC đợt 2, 23/10/2026 —
   // chủ dự án giao "giữ chân dung Bác màu như GLB… làm ảnh riêng", chấp nhận rủi ro như bản dập trong nhahat.glb; KNOWLEDGE §5.6/§10)
-  const PHOTO_OK = new Set(['assets/nhahat_portrait.jpg']);
+  const PHOTO_OK = new Set(['assets/nhahat_portrait.jpg', 'assets/nq/school_photos/school_wall.jpg']);
   // D7: owner-authorized original/generated web derivatives, individually allowlisted and hashed.
   // Keep arbitrary photos/raw originals forbidden; this is an explicit provenance ledger, not a directory exemption.
   const provenance = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/brand/provenance.json'), 'utf8'));

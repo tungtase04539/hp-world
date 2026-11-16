@@ -5,7 +5,7 @@ import {assertCell} from '../contract.js';
 import {buildCellGroup,canvasTexture,checkTier,createTracker,instanced,measure,mergeParts} from '../kit.js';
 import {createClassroomAudio} from '../tex/classroom_audio.js';
 import {createBlackboard} from '../tex/blackboard.js';
-import {createClassroomAtlas,atlasFaces,CLASSROOM_ATLAS_KEYS} from '../tex/classroom_atlas.js';
+import {createClassroomAtlas,atlasFaces,CLASSROOM_ATLAS_KEYS,CLASSROOM_ATLAS_REGIONS} from '../tex/classroom_atlas.js';
 
 const LOP=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const CELL=assertCell(LOP),DEG=Math.PI/180;
@@ -40,7 +40,7 @@ function inkFaces() {
     {key:'round_clock',p:[6.65,2.40,7.465],s:[.27,.27,.005],side:-1},
     {key:'memory',p:[5.92,.58,6.33],s:[.21,.14,.005],ry:90}
   ];
-  for(let i=0;i<10;i++)faces.push({key:'picture_'+i%5,p:[1.65+i%5*.95,1.65+Math.floor(i/5)*.65,7.449],s:[.29,.39,.005],side:-1});
+  for(const frame of CELL.galleryFrames)faces.push({key:frame.key,p:frame.p,s:frame.s,side:-1});
   for(const r of CELL.rects.filter(r=>['desk','desk_bow','bench'].includes(r.prop))){
     const windowEnd=r.x<2;faces.push({key:'stencil',p:[windowEnd?r.x-.003:r.x+r.w+.003,r.prop==='bench'?.27:.69,r.z+r.d/2],s:[.20,.08,.005],ry:windowEnd?-90:90});
   }
@@ -161,12 +161,12 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
       for(let i=0;i<position.count;i++){uv.setXY(i,(Math.abs(normal.getX(i))>.9?position.getZ(i):position.getX(i))/CELL.W,(Math.abs(normal.getY(i))>.9?position.getZ(i):position.getY(i))/CELL.D);}}if(o.material?.userData.nqMaterialClass==='emissive')tubeMaterials.push(o.material);});
     writing=chalk??createBlackboard({tier,lang});group.add(chalkFace(writing.texture,{tier,tracker}));
     atlas=createClassroomAtlas({tier,tracker,lang,now,isDisposed:()=>disposed});
-    const ink=atlasFaces(inkFaces(),atlas.texture,{tier,tracker,keys:CLASSROOM_ATLAS_KEYS});
+    const ink=atlasFaces(inkFaces(),atlas.texture,{tier,tracker,keys:CLASSROOM_ATLAS_KEYS,regions:CLASSROOM_ATLAS_REGIONS});
     ink.onBeforeRender=(_renderer,_scene,camera)=>{renderCamera=camera;};group.add(ink);
     cup=mergeParts(partsAt('cup',tier),CELL.palette,{tier,tracker});duster=mergeParts(partsAt('duster',tier),CELL.palette,{tier,tracker});cup.name='nq-cup';duster.name='nq-duster';cup.visible=duster.visible=false;group.add(cup,duster);
     audio=createClassroomAudio({doc,win});win?.addEventListener?.('keydown',keydown,true);
     const ready=Promise.all([writing.ready,atlas.ready]);group.updateMatrixWorld(true);
-    return {group,cell:CELL,ready,info:{portraitSource:CELL.portraitSource,atlasCount:1},
+    return {group,cell:CELL,ready,info:{portraitSource:CELL.portraitSource,atlasCount:1,schoolPhotos:atlas.photoStatus},
       entriesFor(id){return id==='gallery_w'?atlas.entries.slice(0,Math.ceil(atlas.entries.length/2)):id==='gallery_e'?atlas.entries.slice(Math.ceil(atlas.entries.length/2)):[];},
       handleAction,showText,beginWipe(){writing.wipe?.(0);handProp('duster',3);},stopWipe(){wiping=0;propSeconds=0;duster.visible=false;},
       state(){return {...state,windows:[...state.windows],doorAngle,fanAngle,windowAngles:[...windowAngles]};},
