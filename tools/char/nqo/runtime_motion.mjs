@@ -12,8 +12,9 @@ const source=await fs.readFile(new URL('../../../js/n1_character.js',import.meta
 const sole=source.match(/^function soleSamples\(geometry\) \{[\s\S]*?^\}/m)?.[0],align=source.match(/^  function alignSoles\(\) \{[\s\S]*?^  \}/m)?.[0],change=source.match(/^  function change\(next, once = false\) \{[\s\S]*?^  \}/m)?.[0];
 if(!sole||!align||!change)throw Error('NQOCFU production motion functions unavailable');
 export const runtimePolicy={source:'js/n1_character.js',sha256:sha256(Buffer.from(source)),functionsSha256:sha256(Buffer.from([sole,align,change].join('\n'))),fadeSeconds:.22,jointHz:30,surfaceHz:30,endpoint:'LoopOnce endpoint after production fade has settled; LoopRepeat would wrap to frame 0',soleReset:'poseRider resets root to rootBaseY each frame',seatedBypass:['Sit','SitDown']};
+// Audit authored clips without held objects or a player-only Idle candidate.
 const runtime=new Function('THREE','root','clips','rig','seated',`const soleVertices=new WeakMap();${sole}
-let mixer=new THREE.AnimationMixer(root),action=null,clip='Idle',riding=false;const compatibility=()=>false,solePoint=new THREE.Vector3();${align}\n${change}
+let mixer=new THREE.AnimationMixer(root),action=null,clip='Idle',riding=false;const held=null,hold=null,maleIdleClip=null,compatibility=()=>false,solePoint=new THREE.Vector3();${align}\n${change}
 return{mixer,change,alignSoles,action:()=>action};`);
 const degrees=(a,b)=>2*Math.acos(Math.min(1,Math.abs(a.dot(b)/(a.length()*b.length()))))*180/Math.PI;
 export async function runtimeMotionMetrics(glb,{clips:override,only}={}){
