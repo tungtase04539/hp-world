@@ -321,6 +321,7 @@ NQCLOCK (15/11/2026): theo chủ dự án, nhà hai tầng có đồng hồ nằ
 - Mỗi lớp có một panel riêng ngoài atlas 4×4, tối đa +1 call/+50 tam giác cho phòng 11. Tủ kỷ vật ở lớp mới dùng kit và gộp vật liệu sẵn có. Works chỉ hiện tên/năm trong reader; các lượt đọc danh nhân dùng chung exhibit id `namesake_rooms`.
 - Portrait slot theo dữ liệu: ảnh chỉ được tải khi có `photo.src`, nguồn/giấy phép/owner OK và provenance; Image không chặn ready, dispose xóa handler và callback muộn vô hiệu. Chưa có ảnh hợp lệ thì vẽ motif không có mặt, đầu, vai hay hình giống người và ghi “Chân dung đang được bổ sung”. Không dùng pixel ảnh tham khảo đã aiclean.
 - Chỉ ghi số phòng do chủ dự án cung cấp: 11, 32, 31, 30; desk stencil của lớp mới để trống. Dòng dedication không có số. Biển hình sách/100 năm được phép trong hai scope `corridor_plaque_room11` và `corridor_plaque_named_rooms_a2`; nơi khác cần sự đồng ý riêng. Đầu vào ba dòng có thể thay đổi, đầu ra vẽ phòng 11 phải khớp hash lệnh vẽ cũ, kể cả property sets.
+- Test NQ tự nạp register ở câu lệnh đầu; hoàn tất mọi import động cấp module trước khi đăng ký ca test. Với Node 24 và `--test-force-exit`, đăng ký một ca trước các import còn lại có thể làm tiến trình kết thúc ngay sau ca đó, khi các ca sau chưa được đăng ký. Kiểm riêng tổng số ca ở plain/preload/force-exit.
 
 ## 2026-11-13 CIFIX64 — fixture SC06 sau hợp đồng UiText của SC04FU/SC05FU
 

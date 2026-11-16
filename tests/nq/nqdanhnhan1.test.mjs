@@ -6,17 +6,6 @@ const {createHash}=await import('node:crypto');
 const root=new URL('../../',import.meta.url);
 const json=p=>JSON.parse(fs.readFileSync(new URL(p,root),'utf8'));
 
-// Owner 16/11: four named rooms, with the three new rooms upstairs in A2.
-// This primary regression deliberately fails on the pinned dispatch base.
-test('NQDANHNHAN1 four namesakes and the A2 upper veranda are shipped',async()=>{
- const table=json('content/nq/namesakes.json');
- assert.equal(table.schema,'nq.namesakes/1');
- assert.deepEqual(table.namesakes.map(p=>p.id),['hoang_the_thien','van_cao','nguyen_van_linh','hoang_ngoc_phach']);
- const {ROOM_LOADERS,NAMED_CLASSROOM_IDS}=await import('../../js/nq/rooms/registry.js');
- assert.deepEqual(NAMED_CLASSROOM_IDS,table.namesakes.slice(1).map(p=>p.room.cellId));
- for(const id of [...NAMED_CLASSROOM_IDS,'nq_hanh_lang_a2'])assert.equal((await ROOM_LOADERS[id]()).cellData().id,id);
-});
-
 const {contentTable,contentText,uiPlain}=await import('../../js/shared/ui_text.js');
 const {validateCell}=await import('../../js/nq/contract.js');
 const {validateLinks,createWalkGrid,entryPoint}=await import('../../js/nq/interior/layout.js');
@@ -57,6 +46,17 @@ function jpeg(bytes){
  for(let i=2;i<bytes.length;){assert.equal(bytes[i++],0xff);while(bytes[i]===0xff)i++;const marker=bytes[i++];if(marker===0xda||marker===0xd9)break;const size=bytes.readUInt16BE(i);assert.ok(size>=2&&i+size<=bytes.length);markers.push(marker);if([0xc0,0xc1,0xc2].includes(marker)){height=bytes.readUInt16BE(i+3);width=bytes.readUInt16BE(i+5);}i+=size;}
  return {width,height,markers};
 }
+
+// Owner 16/11: four named rooms, with the three new rooms upstairs in A2.
+// This primary regression deliberately fails on the pinned dispatch base.
+test('NQDANHNHAN1 four namesakes and the A2 upper veranda are shipped',async()=>{
+ const table=json('content/nq/namesakes.json');
+ assert.equal(table.schema,'nq.namesakes/1');
+ assert.deepEqual(table.namesakes.map(p=>p.id),['hoang_the_thien','van_cao','nguyen_van_linh','hoang_ngoc_phach']);
+ const {ROOM_LOADERS,NAMED_CLASSROOM_IDS}=await import('../../js/nq/rooms/registry.js');
+ assert.deepEqual(NAMED_CLASSROOM_IDS,table.namesakes.slice(1).map(p=>p.room.cellId));
+ for(const id of [...NAMED_CLASSROOM_IDS,'nq_hanh_lang_a2'])assert.equal((await ROOM_LOADERS[id]()).cellData().id,id);
+});
 
 test('NQDANHNHAN1 exact bilingual schema, source domains and school links',()=>{
  const t=table(),figures=json('content/nq/plaques.json').figures,history=json('content/nq/history.json').milestones;
