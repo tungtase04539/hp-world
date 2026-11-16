@@ -33,6 +33,7 @@ const CENSUS_ALLOW = {
   'tests/npcidle3.test.mjs': 'NPCIDLE3 requires immutable asset pin 9073cf7f and dispatch 092284a6 for full/lite FK and byte parity; bounded offline Git reads fail if absent, never skip.',
   'tests/npcidle3f.test.mjs': 'NPCIDLE3F requires immutable asset pin 9073cf7f and pinned dispatch 00baed9b for independent carrier arm-angle regression and exact rest-delta negative control; bounded offline Git reads fail if absent, never skip.',
   'tests/npcidle4.test.mjs': 'NPCIDLE4 requires immutable asset pin 9073cf7f and dispatch 811ae2d4; bounded offline Git reads verify full/lite joint FK, unchanged paths and an exact base negative control, failing if absent.',
+  'tests/shuttle/afu_hud.test.mjs': 'DACAU2AFU_BASE is an opt-in immutable dispatch-source negative control; bounded offline Git reads fail if the pin is absent. Normal tests use only current repository sources.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rgclean2b_facade.test.mjs': 'RGCLEAN2b requires pinned dispatch 3ad3d62c2538ee458ea8c27da36eab16e9995805 as an immutable source/pixel oracle; bounded Git reads fail if absent, never skip.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
