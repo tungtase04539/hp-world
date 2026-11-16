@@ -3,6 +3,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
 const path=await import('node:path');
+const {tmpdir}=await import('node:os');
 const {fileURLToPath}=await import('node:url');
 const {createHash}=await import('node:crypto');
 const THREE=await import('three');
@@ -169,7 +170,9 @@ test('NQCLASS2 both Pages plans accept the photos and the local dist contains ex
   const p=planBuild({repo:root,commit:'HEAD',targetProject});assert.deepEqual(p.errors,[],String(targetProject));
   for(const file of photoFiles)assert.ok(p.plan.some(row=>row.path===file),file+' is shipped for '+targetProject);
  }
- const scratch=fs.mkdtempSync(path.join(root,'jobs-out/nqclass2-dist-'));
+ // Keep the complete dist outside Git's untracked-file inventory: concurrent
+ // release/census tests enumerate the checkout while this build is alive.
+ const scratch=fs.mkdtempSync(path.join(process.env.HPW_DEBUG_DIR||tmpdir(),'nqclass2-dist-'));
  try{
   const out=path.join(scratch,'dist'),build=buildPages({repo:root,commit:'HEAD',out,targetProject:'phocang'});assert.deepEqual(build.errors,[]);
   for(const file of photoFiles)assert.deepEqual(fs.readFileSync(path.join(out,file)),read(file),'dist bytes: '+file);
