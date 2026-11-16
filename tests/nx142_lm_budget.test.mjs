@@ -113,7 +113,7 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:309,1:-217}; // Owner B3 depth; measured campus-only delta.
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:2425,1:270}; // Owner B3 depth + NQCAMPUS4C detail; re-measured on merged tree.
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);
   assert.equal(cvh,cvhMeasured,'own measurement independent of upstream subtotal');

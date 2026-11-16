@@ -217,6 +217,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const hash=s=>createHash('sha256').update(s).digest('hex');
  // Subtract only the reviewed school include and CVHKHU2's exact sign-table
  // include (owner commit 3edab3624); every other byte and guard stays pinned.
+ const campusInclude=/    \{\n      "glob": "content\/lm\/thptnq_signs\.json",\n      "why": "THPT Ngo Quyen campus sign copy, registered by js\/lm\/thptnq_detail\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "content\/lm\/thcsnq_signs\.json")/g; // NQCAMPUS4C exact include and position
  const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
  const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
  const idleInclude=/    \{\n      "glob": "content\/npc4\/idle_n1\.json",\n      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/expand\.json")/g; // exact numeric animation include owned by NPCIDLE1
@@ -224,7 +225,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
   let current=fs.readFileSync(new URL(path,root));
   if(path==='tools/pages_manifest.json'){
    current=String(current);
-   for(const include of [schoolInclude,culturalInclude,idleInclude]){
+   for(const include of [campusInclude,schoolInclude,culturalInclude,idleInclude]){
     assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
    }
   }
