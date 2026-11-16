@@ -18916,15 +18916,15 @@
         },
         {
           "rule": "unpaired-vietnamese",
-          "literalSha256": "59c5a2cfe23c108b187465c0afcd8d7249465b26bb007690bbd598c3b248dca9",
+          "literalSha256": "39e9e9203ea79242dff6cc32bdccadeb2063b237655df5501b608a7ba6d2a8e6",
           "occurrence": 1,
-          "fingerprint": "53ecc67419010a12749395640017b56c8aff6fe14f8d1a0f9157f0a0042d1ebb"
+          "fingerprint": "22e929791fd20f35358349b2e499344aa36b68b8021befc0c2f80b05d5cb7202"
         },
         {
           "rule": "unpaired-vietnamese",
-          "literalSha256": "edf97521940f9478c1eb388eb81bddafcfc8c103a5051b889347c705c74591e5",
+          "literalSha256": "0b6b5eccedddf9b009ed24e97cd749aef795f53992b9a75c3501ce123e44cfef",
           "occurrence": 1,
-          "fingerprint": "2e18755b1f3d1932446e412e007fcda99a2f4b1db112ebceffd0ebfa60a2e003"
+          "fingerprint": "37c087dcda48f17ce8315ecb9e98ce8ea4e7e05c07b02247e9e15cf63b11383c"
         }
       ]
     },
