@@ -53,12 +53,13 @@ export function retargetMaleIdleClip(gltf, input) {
     return new THREE.QuaternionKeyframeTrack(`${t.bone}.quaternion`, t.times, values,
       t.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear);
   });
-  if (input.armWorld) {
+  const worldTracks = [...(input.armWorld ?? []), ...(input.legWorld ?? [])];
+  if (worldTracks.length) {
     const root = gltf.scene.clone(true);
     // Cosmetic actor width is applied after posing, as in C3's arm solver.
     root.scale.setScalar(root.scale.y); root.updateMatrixWorld(true);
-    const children = { Shoulder: 'Arm', Arm: 'ForeArm', ForeArm: 'Hand' };
-    const arms = input.armWorld.map(t => {
+    const children = { Shoulder: 'Arm', Arm: 'ForeArm', ForeArm: 'Hand', UpLeg: 'Leg', Leg: 'Foot', Foot: 'ToeBase' };
+    const limbs = worldTracks.map(t => {
       const bone = root.getObjectByName(t.bone);
       if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
       const suffix = t.bone.replace(/^(Left|Right)/, ''), side = t.bone.startsWith('Left') ? 'Left' : 'Right';
@@ -74,8 +75,8 @@ export function retargetMaleIdleClip(gltf, input) {
     });
     // Parent first, including when a future export changes track order.
     const depth = bone => { let n = 0; for (; bone.parent; bone = bone.parent) n++; return n; };
-    arms.sort((a, b) => depth(a.bone) - depth(b.bone));
-    const names = new Set(arms.map(a => a.bone.name));
+    limbs.sort((a, b) => depth(a.bone) - depth(b.bone));
+    const names = new Set(limbs.map(a => a.bone.name));
     const local = tracks.filter(t => !names.has(t.name.split('.')[0])).map(t => ({
       bone: root.getObjectByName(t.name.split('.')[0]), property: t.name.split('.')[1], interpolant: t.createInterpolant(),
     }));
@@ -87,7 +88,7 @@ export function retargetMaleIdleClip(gltf, input) {
     for (const time of times) {
       for (const t of local) t.bone[t.property].fromArray(t.interpolant.evaluate(time));
       root.updateMatrixWorld(true);
-      for (const a of arms) {
+      for (const a of limbs) {
         world.fromArray(a.interpolant.evaluate(time)).normalize().multiply(a.offset);
         a.bone.parent.getWorldQuaternion(parent).invert();
         a.bone.quaternion.copy(parent.multiply(world)).normalize();
@@ -95,7 +96,7 @@ export function retargetMaleIdleClip(gltf, input) {
         a.bone.updateWorldMatrix(false, true);
       }
     }
-    const aligned = new Map(arms.map(a => [a.bone.name + '.quaternion',
+    const aligned = new Map(limbs.map(a => [a.bone.name + '.quaternion',
       new THREE.QuaternionKeyframeTrack(a.bone.name + '.quaternion', times, a.values)]));
     return new THREE.AnimationClip('Idle', input.duration, tracks.map(t => aligned.get(t.name) ?? t));
   }
