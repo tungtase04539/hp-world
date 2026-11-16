@@ -66,6 +66,8 @@ test('NQTT1 original bilingual labels, NFC, modest copy, and release text gates'
   }
   const missing=structuredClone(tableRaw);delete missing.cards[pool[0].id];
   assert.equal(game.timelinePool(history,missing).length,pool.length-1);
+  const blank=structuredClone(tableRaw);blank.cards[pool[0].id].en=' ';
+  assert.equal(game.timelinePool(history,blank).length,pool.length-1);
   const changed=structuredClone(historyRaw);changed.milestones[0].approved=false;
   assert.ok(!game.timelinePool(changed,tableRaw).some(row=>row.id===changed.milestones[0].id));
   const rules=compileRules(read('tools/pages_manifest.json'));

@@ -3,7 +3,8 @@ import {exhibitEntries, panelGroups} from '../tex/exhibit.js';
 export function timelinePool(history, table) {
   return Object.freeze((history?.milestones ?? []).filter(row => row.approved === true
     && (row.conf === 'H' || row.conf === 'M') && Number.isFinite(row.year)
-    && typeof table?.cards?.[row.id]?.vi === 'string' && typeof table.cards[row.id].en === 'string'));
+    && typeof table?.cards?.[row.id]?.vi === 'string' && table.cards[row.id].vi.trim()
+    && typeof table.cards[row.id].en === 'string' && table.cards[row.id].en.trim()));
 }
 
 // Strings (including the VN day and attempt index) use the same stable hash as numbers.
