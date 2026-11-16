@@ -290,6 +290,10 @@
       "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"
     },
     {
+      "glob": "content/lm/thptnq_signs.json",
+      "why": "THPT Ngo Quyen campus sign copy, registered by js/lm/thptnq_detail.js; original procedural landmark artwork."
+    },
+    {
       "glob": "content/lm/thcsnq_signs.json",
       "why": "THCS Ngô Quyền public-school sign copy, registered by js/lm/thcsnq_materials.js; original procedural landmark artwork."
     },
