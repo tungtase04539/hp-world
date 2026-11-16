@@ -1,4 +1,5 @@
 import { BENCHES } from './benches.js';
+import {flightAt} from './shuttle_flight.js';
 export const DRINKS=Object.freeze([
   {id:'brown',vi:'Cà phê nâu đá',en:'Iced milk coffee',price:18000},
   {id:'milk',vi:'Bạc xỉu',en:'Milky coffee',price:20000},
@@ -21,6 +22,7 @@ export const near=(a,b,r=6)=>!!a&&!!b&&Math.hypot(a.x-b.x,a.z-b.z)<=r;
 export const beatScore=(now,start,period=1000)=>{const p=((now-start)%period+period)%period;return Math.min(p,period-p)<=180;};
 // An authoritative launch snapshot is sufficient to reproduce this short ballistic arc.
 export function shuttleAt(flight,now,players=2) {
-  const t=Math.max(0,(now-flight.at)/1000),duration=1.6,a=flight.from*2*Math.PI/players,b=flight.to*2*Math.PI/players,k=Math.min(1,t/duration);
-  return {x:2*(Math.cos(a)*(1-k)+Math.cos(b)*k),z:2*(Math.sin(a)*(1-k)+Math.sin(b)*k),y:Math.max(.15,.5+4.6*t-2.875*t*t),due:flight.at+1600};
+  const a=flight.from*2*Math.PI/players,b=flight.to*2*Math.PI/players;
+  const p=flightAt({from:{x:2*Math.cos(a),y:.5,z:2*Math.sin(a)},to:{x:2*Math.cos(b),y:.5,z:2*Math.sin(b)},T:1600},now-flight.at);
+  return {x:p.x,y:p.y,z:p.z,due:flight.at+1600};
 }

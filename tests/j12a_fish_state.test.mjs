@@ -44,7 +44,7 @@ test('off bank and far cannot start, cityx is gated; no gear never poses',()=>{
 test('bite bounds and factors; integer sampling has exactly the declared fish weights',()=>{
  const expected={river:{fish_ca_doi:35,fish_ca_bong:30,fish_ca_ro_phi:20,fish_ca_chep:15},lake:{fish_ca_ro_phi:40,fish_ca_chep:35,fish_ca_bong:15,fish_ca_doi:10},canal:{fish_ca_ro_phi:35,fish_ca_bong:30,fish_ca_chep:20,fish_ca_doi:15}};
  for(const kind of Object.keys(expected)){const actual={};for(let n=0;n<100;n++){const fish=pickFish(()=>n,kind);actual[fish.id]=(actual[fish.id]||0)+1;}assert.deepEqual(actual,expected[kind]);for(let hour=0;hour<24;hour++)for(const n of [0,3000,6000]){const d=biteDelayMs(()=>n,{hour,kind,baitId:GEAR.bait.id});assert.ok(d>=3000&&d<=15000);}}
- const delay=(hour,kind)=>biteDelayMs(()=>4000,{hour,kind,baitId:GEAR.bait.id});assert.equal(delay(6,'river'),5600);assert.equal(delay(18,'lake'),4760);assert.equal(delay(12,'canal'),11000);assert.equal(delay(22,'river'),7200);
+ const delay=(hour,kind)=>biteDelayMs(()=>4000,{hour,kind,baitId:GEAR.bait.id});assert.equal(delay(6,'river'),5320);assert.equal(delay(18,'lake'),4522);assert.equal(delay(12,'canal'),10450);assert.equal(delay(22,'river'),6840);
 });
 test('cast rod curve reaches ready, backswing, release with stable hand arrays',()=>{
  const k=new FishKinematics(),right=k.right,left=k.left;k.step('ready',0,0);assert.equal(k.pitch,70);k.step('casting',.35,0);assert.equal(k.pitch,110);k.step('casting',.55,0);assert.equal(k.pitch,20);assert.equal(k.right,right);assert.equal(k.left,left);

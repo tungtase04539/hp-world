@@ -7,6 +7,7 @@ const {createHash}=await import('node:crypto');
 const {compileRules,selectFiles,parseSignBaseline,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
 const {createSourceModules,publicPlacesFromSources,classifySourceText}=await import('../../tools/source_text_context.mjs');
 const {contentTable,contentText,uiFormat,drawUiText}=await import('../../js/shared/ui_text.js');
+const {mountGearBag}=await import('../../js/hobby/gear_bag.js');
 const {default:NAMETAGS}=await import('../../content/v2/ui/nametags.json',{with:{type:'json'}});
 const contract=await import('../../js/shared/life2.js');
 const {scanBrandText,scanContentJson}=await import('../../tools/ci_brand_grep.mjs');
@@ -116,7 +117,9 @@ function mapFixture(s,spots=contract.FISHING_SPOTS,{cityx=false,ready=true,night
 
 test('RGCLEAN3d complete BASE paint/style/geometry and deterministic buffers remain identical',()=>{
  const restored=source.replace("import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};\n",'').replace("import {contentTable,contentText,uiFormat,drawUiText} from './shared/ui_text.js';\n",'').replace("if(clustered){const text=contentTable(NAMETAGS,'content/v2/ui/nametags.json');","if(clustered){").replace("drawUiText(ctx,uiFormat(contentText(text,'disc',lang),{d:spot.count}),x+12,y-size+2)",'ctx.fillText(String(spot.count),x+12,y-size+2)');
- assert.equal(restored,baseSource,'all other paint, gameplay, cleanup, cache and RNG code is byte-identical');
+ // Owner 16/11 + ACTGEAR1 changes gear gameplay; this oracle still pins the complete owned fishing-map closure.
+ const mapSlice=s=>s.slice(s.indexOf(' // Map images are loaded once.'),s.indexOf(' const languageObserver='));
+ assert.equal(mapSlice(restored),mapSlice(baseSource),'fishing-map paint, cleanup and cached images are byte-identical');
  for(const cityx of [false,true])for(const night of [false,true])for(const language of ['vi','en'])for(const large of [false,true]){
    const options={cityx,night,language},a=mapFixture(baseSource,undefined,options),b=mapFixture(source,undefined,options);
    assert.deepEqual(b.images,a.images,'same four cached image URLs');
@@ -160,7 +163,7 @@ test('RGCLEAN3d full import-stripping VM initializes and cleans up with the real
  const input=read('js/ui3/activity-overlay.js');
  const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
  const executable=source.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
- const layers=new Map(),deps={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+ const layers=new Map(),deps={mountGearBag,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
  const fixture=new Function('uiTextDependencies','bindActivityInput','contract','executable','layers',body+';return fixture;')(deps,bindActivityInput,contract,executable,layers);
  const f=await fixture();
  try{
@@ -222,12 +225,14 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
  const maleIdleInclude=/    \{\n      "glob": "content\/npc4\/idle_male_m\{1,2\}\.json",\n      "why": "NPCIDLE3 reviewed Meshy male idle shortlist; compact numeric motion only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/idle_n1\.json")/g; // exact numeric shortlist include owned by NPCIDLE3
  const idleInclude=/    \{\n      "glob": "content\/npc4\/idle_n1\.json",\n      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/expand\.json")/g; // exact numeric animation include owned by NPCIDLE1
+ const namesakePhotoInclude=/    \{\n      "glob": "assets\/nq\/namesakes\/hoang_ngoc_phach\.jpg",\n      "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16\/11\/2026; provenance assets\/nq\/namesakes\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // owner 16/11 + NQDANHNHAN1 exact portrait include
  const classroomPhotosInclude=/    \{\n      "glob": "assets\/nq\/school_photos\/school_wall\.jpg",\n      "why": "NQCLASS2 owner school photo crops \(14\/11\/2026\); provenance assets\/nq\/school_photos\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // NQCLASS2 exact photo include and position
+ const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
   if(path==='tools/pages_manifest.json'){
    current=String(current);
-   for(const include of [campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude]){
+   for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleInclude]){
     assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
    }
   }
@@ -239,6 +244,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
    assert.match(current,new RegExp('^'+declaration+'$','m'));
    current=current.replace(declaration,'export const '+name+' = false;');
   }
-  assert.equal(hash(current),hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+  // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
+  assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });

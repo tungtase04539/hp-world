@@ -231,8 +231,8 @@ const _n1Preload = preloadN1({ gender: appearance.gender, lite: TIER <= 1, costu
   return false;
 });
 // ============ Multiplayer GĐ1 (MP-2 C1) ============
-// CHỈ nạp js/net/* khi có cấu hình máy chủ (?server=… — được nhớ — hoặc DEFAULT_SERVER của js/net/config.js). Không cấu
-// hình → không import, không socket, KHÔNG có request mạng mới nào (MP2 SPEC §1.3). Mọi lời gọi `net.*` không ném lỗi.
+const _entryPreloaded = new Set([appearance.gender]); let _entryGenderTimer; // CHỈ nạp js/net/* khi có cấu hình máy chủ (?server=… — được nhớ — hoặc DEFAULT_SERVER của js/net/config.js). Không cấu
+gamehooks.on('appearance', a => { if (document.documentElement.dataset.entryOwner !== 'card' || !['male', 'female'].includes(a?.gender)) return; clearTimeout(_entryGenderTimer); const preload = () => { if (_entryPreloaded.has(a.gender)) return; _entryPreloaded.add(a.gender); preloadN1({ gender: a.gender, lite: TIER <= 1 }).catch(() => {}); }; if (TIER >= 2 || a.commit) preload(); else _entryGenderTimer = setTimeout(preload, 800); }); // hình → không import, không socket, KHÔNG có request mạng mới nào (MP2 SPEC §1.3). Mọi lời gọi `net.*` không ném lỗi.
 // NET_DEFAULT_ON PHẢI = (DEFAULT_SERVER trong js/net/config.js khác rỗng) — tools/qa/mp2_c1_unit.mjs báo đỏ khi lệch.
 const NET_DEFAULT_ON = false;
 let net = null;
@@ -247,7 +247,7 @@ setTrafficClock(() => trafficClockMs);
       const cfg = resolveServer();
       if (cfg) {
         net = createNet({ cfg, ui, tier: TIER, i18n: { t, tf, onLangChange }, input: { input, releaseKeys, onChatKey },
-          audioGesture: () => audio.initAudio(), quest3: true });
+          audioGesture: () => audio.initAudio(), quest3: true, entryOwnsIdentity: document.documentElement.dataset.entryOwner === 'card' });
       }
     } catch (e) { console.warn('[net] không nạp được multiplayer — chơi một mình:', e); net = null; }
   }
@@ -388,7 +388,7 @@ void npc4?.prefetchWarmup();
 const traffic = createTraffic(scene, world, { playRadius: PLAY_RADIUS, footprints: fp, frozen: perfStatic, walkCap: npc4?.walkerReserve, riderSkin: !!npc4 });
 _trafficRef = traffic;
 quests.attachFlowers(world.flowerPickups);
-initMinimap({ world, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
+initMinimap({ world, scene, provider: () => ({ x: pState.pos.x, z: pState.pos.z,
   yaw: pState.mounted ? pState.mounted.heading : pState.yaw,
   speed: pState.mounted ? Math.abs(pState.mounted.vel || 0) : 0,
   type: pState.mounted?.type || null, passenger: !!pState.ride }), social: () => net?.social?.http });
@@ -1649,7 +1649,8 @@ async function startGame() {
   starting = false;
   audio.initAudio();
   const titleScreen = document.getElementById('titleScreen');
-  const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420 });
+  window.dispatchEvent(new Event('hp3d:world-revealing'));
+  const fade = titleScreen.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : document.documentElement.dataset.entryOwner === 'card' ? 280 : 420 });
   fade.finished.then(() => {
     titleScreen.classList.add('hidden');
     window.dispatchEvent(new Event('hp3d:world-started'));
@@ -1708,6 +1709,7 @@ if (_parityWarmup) {
   if (world.lmProc?.error) throw new Error(world.lmProc.error);
   Object.assign(_parityWarmupState, { stage: 'warmup', player: player.n1Status?.() });
 }
+if (TIER <= 1 && document.documentElement.dataset.entryOwner === 'card') await window.__hpEntryWarmGate;
 const _warmup = warmupScene({
   exhaustive: _parityWarmup,
   renderer, scene, camera, renderTarget: scenePass?.sceneRT ?? null,

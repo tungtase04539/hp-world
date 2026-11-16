@@ -1,0 +1,867 @@
+{
+  "title": {
+    "vi": "Đá cầu",
+    "en": "Shuttlecock",
+    "kind": "label"
+  },
+  "place": {
+    "vi": "Vườn hoa Nhà hát",
+    "en": "Opera flower garden",
+    "kind": "name"
+  },
+  "ladder": {
+    "vi": "Bậc thang",
+    "en": "Ladder",
+    "kind": "label"
+  },
+  "free": {
+    "vi": "Tự do",
+    "en": "Free play",
+    "kind": "label"
+  },
+  "play": {
+    "vi": "Chơi",
+    "en": "Play",
+    "kind": "label"
+  },
+  "enter": {
+    "vi": "Vào chơi",
+    "en": "Play",
+    "kind": "label"
+  },
+  "close": {
+    "vi": "Đóng",
+    "en": "Close",
+    "kind": "label"
+  },
+  "back": {
+    "vi": "Về bậc thang",
+    "en": "Back to ladder",
+    "kind": "label"
+  },
+  "soon": {
+    "vi": "Sắp mở",
+    "en": "Coming soon",
+    "kind": "label"
+  },
+  "next": {
+    "vi": "Bậc tiếp",
+    "en": "Next level",
+    "kind": "label"
+  },
+  "retry": {
+    "vi": "Chơi lại",
+    "en": "Play again",
+    "kind": "label"
+  },
+  "tryAgain": {
+    "vi": "Thử lại",
+    "en": "Try again",
+    "kind": "label"
+  },
+  "how": {
+    "vi": "Xem cách đá",
+    "en": "See how",
+    "kind": "label"
+  },
+  "pause": {
+    "vi": "Tạm dừng",
+    "en": "Paused",
+    "kind": "label"
+  },
+  "resume": {
+    "vi": "Tiếp tục",
+    "en": "Resume",
+    "kind": "label"
+  },
+  "leave": {
+    "vi": "Rời bậc",
+    "en": "Leave level",
+    "kind": "label"
+  },
+  "restart": {
+    "vi": "Chơi lại",
+    "en": "Restart",
+    "kind": "label"
+  },
+  "settingsNext": {
+    "vi": "Áp dụng từ lượt sau",
+    "en": "Applies next run",
+    "kind": "notice"
+  },
+  "assist": {
+    "vi": "Hỗ trợ chậm",
+    "en": "Slower flight",
+    "kind": "label"
+  },
+  "assistNote": {
+    "vi": "Bay chậm hơn, tối đa 2 sao.",
+    "en": "Slower flight, at most 2 stars.",
+    "kind": "notice"
+  },
+  "calibration": {
+    "vi": "Căn nhịp",
+    "en": "Timing offset",
+    "kind": "label"
+  },
+  "calibrate": {
+    "vi": "Thử 8 nhịp",
+    "en": "Try 8 beats",
+    "kind": "label"
+  },
+  "reduceMotion": {
+    "vi": "Giảm chuyển động",
+    "en": "Reduce motion",
+    "kind": "label"
+  },
+  "passed": {
+    "vi": "Qua bậc!",
+    "en": "Level cleared!",
+    "kind": "label"
+  },
+  "failed": {
+    "vi": "Chưa qua bậc",
+    "en": "Keep practising",
+    "kind": "label"
+  },
+  "record": {
+    "vi": "Kỷ lục mới!",
+    "en": "New record!",
+    "kind": "label"
+  },
+  "complete": {
+    "vi": "Kết thúc lượt",
+    "en": "Run finished",
+    "kind": "label"
+  },
+  "touches": {
+    "vi": "Chạm",
+    "en": "Touches",
+    "kind": "label"
+  },
+  "perfect": {
+    "vi": "Chuẩn",
+    "en": "Perfect",
+    "kind": "label"
+  },
+  "bestStreak": {
+    "vi": "Chuỗi dài nhất",
+    "en": "Best streak",
+    "kind": "label"
+  },
+  "time": {
+    "vi": "Thời gian",
+    "en": "Time",
+    "kind": "label"
+  },
+  "streak": {
+    "vi": "Chuỗi",
+    "en": "Streak",
+    "kind": "label"
+  },
+  "thumbKick": {
+    "vi": "Chạm để đá",
+    "en": "Tap to kick",
+    "kind": "label"
+  },
+  "thumbAim": {
+    "vi": "Vuốt để ngắm",
+    "en": "Swipe to aim",
+    "kind": "label"
+  },
+  "ready": {
+    "vi": "Sẵn sàng",
+    "en": "Ready",
+    "kind": "label"
+  },
+  "kick": {
+    "vi": "Đá",
+    "en": "Kick",
+    "kind": "label"
+  },
+  "aim": {
+    "vi": "Ngắm",
+    "en": "Aim",
+    "kind": "label"
+  },
+  "high": {
+    "vi": "Tâng cao",
+    "en": "High lift",
+    "kind": "label"
+  },
+  "inside": {
+    "vi": "Má trong",
+    "en": "Inside kick",
+    "kind": "label"
+  },
+  "outside": {
+    "vi": "Má ngoài",
+    "en": "Outside kick",
+    "kind": "label"
+  },
+  "thigh": {
+    "vi": "Đùi",
+    "en": "Thigh",
+    "kind": "label"
+  },
+  "heel": {
+    "vi": "Gót",
+    "en": "Heel",
+    "kind": "label"
+  },
+  "smash": {
+    "vi": "Đá bổ",
+    "en": "Smash",
+    "kind": "label"
+  },
+  "hitPerfect": {
+    "vi": "Chuẩn!",
+    "en": "Perfect!",
+    "kind": "label"
+  },
+  "hitGood": {
+    "vi": "Đẹp",
+    "en": "Good",
+    "kind": "label"
+  },
+  "hitOk": {
+    "vi": "Được",
+    "en": "Okay",
+    "kind": "label"
+  },
+  "hitMiss": {
+    "vi": "Hụt",
+    "en": "Miss",
+    "kind": "label"
+  },
+  "chest": {
+    "vi": "Chuyền trúng ngực",
+    "en": "Accurate pass",
+    "kind": "notice"
+  },
+  "wind": {
+    "vi": "Gió sông",
+    "en": "River wind",
+    "kind": "label"
+  },
+  "pigeons": {
+    "vi": "Bồ câu bay qua",
+    "en": "Pigeons crossing",
+    "kind": "notice"
+  },
+  "my": {
+    "vi": "Chị Mỹ",
+    "en": "My",
+    "kind": "label"
+  },
+  "tung": {
+    "vi": "Anh Tùng",
+    "en": "Tung",
+    "kind": "label"
+  },
+  "na": {
+    "vi": "Bé Na",
+    "en": "Na",
+    "kind": "label"
+  },
+  "you": {
+    "vi": "Bạn",
+    "en": "You",
+    "kind": "label"
+  },
+  "soloName": {
+    "vi": "Tâng một mình",
+    "en": "Solo juggling",
+    "kind": "label"
+  },
+  "circleName": {
+    "vi": "Vòng phố",
+    "en": "Street circle",
+    "kind": "label"
+  },
+  "directions": {
+    "vi": "Chỉ đường",
+    "en": "Directions",
+    "kind": "label"
+  },
+  "xp": {
+    "vi": "+XP Thể thao",
+    "en": "+Sport XP",
+    "kind": "label"
+  },
+  "error": {
+    "vi": "Chưa bắt đầu được",
+    "en": "Could not start",
+    "kind": "notice"
+  },
+  "network": {
+    "vi": "Mạng chậm, thử lại nhé.",
+    "en": "Slow network. Please retry.",
+    "kind": "notice"
+  },
+  "comeCloser": {
+    "vi": "Đến gần sân cầu để chơi.",
+    "en": "Come closer to play.",
+    "kind": "notice"
+  },
+  "onFoot": {
+    "vi": "Xuống xe rồi chơi nhé.",
+    "en": "Get off your vehicle first.",
+    "kind": "notice"
+  },
+  "locked": {
+    "vi": "Chưa mở bậc này.",
+    "en": "This level is locked.",
+    "kind": "notice"
+  },
+  "calibrateDone": {
+    "vi": "Đã căn nhịp cho lượt sau.",
+    "en": "Offset saved for the next run.",
+    "kind": "notice"
+  },
+  "applyRestart": {
+    "vi": "Lượt mới dùng cài đặt này.",
+    "en": "A new run uses these settings.",
+    "kind": "notice"
+  },
+  "earlyAnalysis": {
+    "vi": "Bạn thường đá sớm.",
+    "en": "You often kick early.",
+    "kind": "notice"
+  },
+  "earlyTip": {
+    "vi": "Chờ vòng chạm viền rồi đá.",
+    "en": "Wait until the rings meet.",
+    "kind": "notice"
+  },
+  "lateAnalysis": {
+    "vi": "Cầu rơi trước khi bạn đá.",
+    "en": "The shuttle falls before your kick.",
+    "kind": "notice"
+  },
+  "lateTip": {
+    "vi": "Đá khi vòng vừa chạm viền.",
+    "en": "Kick as the rings meet.",
+    "kind": "notice"
+  },
+  "wrongTargetAnalysis": {
+    "vi": "Có đường chuyền nhầm người.",
+    "en": "Some passes went to the wrong player.",
+    "kind": "notice"
+  },
+  "wrongTargetTip": {
+    "vi": "Nhìn vòng chân người được gọi.",
+    "en": "Watch the called player’s foot ring.",
+    "kind": "notice"
+  },
+  "pigeonAnalysis": {
+    "vi": "Bồ câu chắn đường chuyền.",
+    "en": "Pigeons blocked the pass.",
+    "kind": "notice"
+  },
+  "pigeonTip": {
+    "vi": "Tâng cao hoặc đổi người nhận.",
+    "en": "Lift high or choose another player.",
+    "kind": "notice"
+  },
+  "coachTime": {
+    "vi": "Chị Mỹ: Chờ vòng chạm viền rồi đá nhé.",
+    "en": "My: Kick when the rings meet.",
+    "kind": "body"
+  },
+  "coachOutside": {
+    "vi": "Chị Mỹ: Cầu lệch ngang là má ngoài.",
+    "en": "My: Use the outside for a side landing.",
+    "kind": "body"
+  },
+  "coachThigh": {
+    "vi": "Chị Mỹ: Đỡ đùi, rồi chạm thêm một nhịp.",
+    "en": "My: Thigh lift, then one more foot touch.",
+    "kind": "body"
+  },
+  "coachHeel": {
+    "vi": "Chị Mỹ: Chờ kim tới vạch sau gót.",
+    "en": "My: Wait for the needle behind your heel.",
+    "kind": "body"
+  },
+  "coachAim": {
+    "vi": "Chị Mỹ: Vuốt về phía người nhận nhé.",
+    "en": "My: Swipe toward the receiver.",
+    "kind": "body"
+  },
+  "coachCircle": {
+    "vi": "Chị Mỹ: Nghe ai gọi thì chuyền người đó nhé.",
+    "en": "My: Pass to the person who calls.",
+    "kind": "body"
+  },
+  "coachBeat": {
+    "vi": "Chị Mỹ: Nghe trống, ngắm đường gió.",
+    "en": "My: Follow the drum and watch the wind.",
+    "kind": "body"
+  },
+  "toss": {
+    "vi": "Chị Mỹ nhặt và tung lại.",
+    "en": "My picks it up and tosses again.",
+    "kind": "notice"
+  },
+  "levelLine": {
+    "vi": "Bậc {n} · Chặng {s}",
+    "en": "Level {n} · Stage {s}",
+    "kind": "chip"
+  },
+  "stageLine": {
+    "vi": "Chặng {n} · {name}",
+    "en": "Stage {n} · {name}",
+    "kind": "body"
+  },
+  "levelName": {
+    "vi": "Bậc {n} · {name}",
+    "en": "Level {n} · {name}",
+    "kind": "body"
+  },
+  "stars": {
+    "vi": "{n}/30",
+    "en": "{n}/30",
+    "kind": "chip"
+  },
+  "number": {
+    "vi": "{n}",
+    "en": "{n}",
+    "kind": "chip"
+  },
+  "progress": {
+    "vi": "{n}/{goal}",
+    "en": "{n}/{goal}",
+    "kind": "chip"
+  },
+  "points": {
+    "vi": "{n} điểm",
+    "en": "{n} points",
+    "kind": "chip"
+  },
+  "money": {
+    "vi": "+{n} đ",
+    "en": "+{n} đ",
+    "kind": "chip"
+  },
+  "newStars": {
+    "vi": "{n} sao mới",
+    "en": "{n} new stars",
+    "kind": "chip"
+  },
+  "minutes": {
+    "vi": "Khoảng {n} phút",
+    "en": "About {n} min",
+    "kind": "chip"
+  },
+  "needLevel": {
+    "vi": "Cần qua Bậc {n}",
+    "en": "Clear Level {n} first",
+    "kind": "chip"
+  },
+  "needStars": {
+    "vi": "Cần {n} sao · thiếu {missing}",
+    "en": "Need {n} stars · {missing} left",
+    "kind": "notice"
+  },
+  "needStarsShort": {
+    "vi": "Cần {n} sao",
+    "en": "Need {n} stars",
+    "kind": "chip"
+  },
+  "skill": {
+    "vi": "Kỹ năng mới: {name}",
+    "en": "New skill: {name}",
+    "kind": "body"
+  },
+  "soloBest": {
+    "vi": "Kỷ lục {n} điểm",
+    "en": "Best: {n} points",
+    "kind": "chip"
+  },
+  "circleCount": {
+    "vi": "{n} người đang chơi",
+    "en": "{n} players here",
+    "kind": "chip"
+  },
+  "missEarly": {
+    "vi": "Sớm {n} giây",
+    "en": "{n} s early",
+    "kind": "chip"
+  },
+  "missLate": {
+    "vi": "Muộn {n} giây",
+    "en": "{n} s late",
+    "kind": "chip"
+  },
+  "timeValue": {
+    "vi": "{m}:{s}",
+    "en": "{m}:{s}",
+    "kind": "chip"
+  },
+  "multiplier": {
+    "vi": "×{n}",
+    "en": "×{n}",
+    "kind": "chip"
+  },
+  "stageUnlock": {
+    "vi": "Mở Chặng {n}",
+    "en": "Stage {n} unlocked",
+    "kind": "chip"
+  },
+  "achievementUnlock": {
+    "vi": "Thành tích mới",
+    "en": "Achievement unlocked",
+    "kind": "notice"
+  },
+  "countdown": {
+    "vi": "{n}",
+    "en": "{n}",
+    "kind": "chip"
+  },
+  "calibrationCount": {
+    "vi": "Nhịp {n}/8",
+    "en": "Beat {n}/8",
+    "kind": "chip"
+  },
+  "calibrationHelp": {
+    "vi": "Nhấn khi nghe tiếng trống.",
+    "en": "Press when you hear the drum.",
+    "kind": "notice"
+  },
+  "helpNow": {
+    "vi": "Chạm bây giờ",
+    "en": "Tap now",
+    "kind": "label"
+  },
+  "correctCall": {
+    "vi": "Chuyền người đang gọi!",
+    "en": "Pass to the called player!",
+    "kind": "notice"
+  },
+  "spaceHint": {
+    "vi": "Dấu cách · Đá",
+    "en": "Space · Kick",
+    "kind": "label"
+  },
+  "mouseHint": {
+    "vi": "Chuột · Ngắm",
+    "en": "Mouse · Aim",
+    "kind": "label"
+  },
+  "highHint": {
+    "vi": "W · Tâng cao",
+    "en": "W · High lift",
+    "kind": "label"
+  },
+  "pauseHint": {
+    "vi": "Esc · Dừng",
+    "en": "Esc · Pause",
+    "kind": "label"
+  },
+  "layer0": {
+    "vi": "Lớp phủ 2D · cùng luật",
+    "en": "2D stage · same rules",
+    "kind": "notice"
+  },
+  "freeEnd": {
+    "vi": "Kết thúc sau 3 cầu rơi.",
+    "en": "Ends after 3 drops.",
+    "kind": "notice"
+  },
+  "l1Name": {
+    "vi": "Chạm đầu tiên",
+    "en": "First touch",
+    "kind": "name"
+  },
+  "l1Goal": {
+    "vi": "Chạm trúng 5 lần.",
+    "en": "Make 5 touches.",
+    "kind": "body"
+  },
+  "l1Star0": {
+    "vi": "Xong 5 chạm",
+    "en": "Make 5 touches",
+    "kind": "notice"
+  },
+  "l1Star1": {
+    "vi": "3 lần Chuẩn",
+    "en": "3 perfect touches",
+    "kind": "notice"
+  },
+  "l1Star2": {
+    "vi": "Không hụt",
+    "en": "No misses",
+    "kind": "notice"
+  },
+  "l2Name": {
+    "vi": "Tâng liền mạch",
+    "en": "Keep it flowing",
+    "kind": "name"
+  },
+  "l2Goal": {
+    "vi": "Chạm trúng 10 lần.",
+    "en": "Make 10 touches.",
+    "kind": "body"
+  },
+  "l2Star0": {
+    "vi": "10 chạm",
+    "en": "10 touches",
+    "kind": "notice"
+  },
+  "l2Star1": {
+    "vi": "Chuỗi 6",
+    "en": "Streak of 6",
+    "kind": "notice"
+  },
+  "l2Star2": {
+    "vi": "Chuỗi 10",
+    "en": "Streak of 10",
+    "kind": "notice"
+  },
+  "l3Name": {
+    "vi": "Má ngoài nhẹ",
+    "en": "Gentle outside kick",
+    "kind": "name"
+  },
+  "l3Goal": {
+    "vi": "10 chạm, có 3 cú má ngoài.",
+    "en": "10 touches, 3 outside kicks.",
+    "kind": "body"
+  },
+  "l3Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l3Star1": {
+    "vi": "Hụt không quá 1 lần",
+    "en": "At most 1 miss",
+    "kind": "notice"
+  },
+  "l3Star2": {
+    "vi": "4 cú má ngoài Chuẩn",
+    "en": "4 perfect outside kicks",
+    "kind": "notice"
+  },
+  "l4Name": {
+    "vi": "Đùi đỡ, chân chuyền",
+    "en": "Thigh lift, foot pass",
+    "kind": "name"
+  },
+  "l4Goal": {
+    "vi": "6 bộ đùi rồi má trong.",
+    "en": "6 thigh and foot pairs.",
+    "kind": "body"
+  },
+  "l4Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l4Star1": {
+    "vi": "4 bộ liền",
+    "en": "4 consecutive pairs",
+    "kind": "notice"
+  },
+  "l4Star2": {
+    "vi": "6 bộ từ Đẹp trở lên",
+    "en": "6 pairs good or better",
+    "kind": "notice"
+  },
+  "l5Name": {
+    "vi": "Gót sau lưng",
+    "en": "Behind the heel",
+    "kind": "name"
+  },
+  "l5Goal": {
+    "vi": "Chuỗi 12 có 3 cú gót.",
+    "en": "Streak 12 with 3 heel kicks.",
+    "kind": "body"
+  },
+  "l5Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l5Star1": {
+    "vi": "5 cú gót",
+    "en": "5 heel kicks",
+    "kind": "notice"
+  },
+  "l5Star2": {
+    "vi": "3 gót Chuẩn, không hụt",
+    "en": "3 perfect heels, no misses",
+    "kind": "notice"
+  },
+  "l6Name": {
+    "vi": "Chuyền với chị Mỹ",
+    "en": "Pass with My",
+    "kind": "name"
+  },
+  "l6Goal": {
+    "vi": "Chuyền qua lại 16 chạm.",
+    "en": "Exchange a streak of 16.",
+    "kind": "body"
+  },
+  "l6Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l6Star1": {
+    "vi": "12 chuyền trúng ngực",
+    "en": "12 accurate passes",
+    "kind": "notice"
+  },
+  "l6Star2": {
+    "vi": "Chuỗi 16 không đứt",
+    "en": "Unbroken streak of 16",
+    "kind": "notice"
+  },
+  "l7Name": {
+    "vi": "Vòng bốn người",
+    "en": "Circle of four",
+    "kind": "name"
+  },
+  "l7Goal": {
+    "vi": "Giữ chuỗi 20 trong vòng.",
+    "en": "Keep a streak of 20.",
+    "kind": "body"
+  },
+  "l7Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l7Star1": {
+    "vi": "Đúng người từ 90%",
+    "en": "At least 90% correct",
+    "kind": "notice"
+  },
+  "l7Star2": {
+    "vi": "Chuỗi 20, 10 Chuẩn",
+    "en": "Streak 20, 10 perfect",
+    "kind": "notice"
+  },
+  "l8Name": {
+    "vi": "Nhịp trống, gió sông",
+    "en": "Drums and river wind",
+    "kind": "name"
+  },
+  "l8Goal": {
+    "vi": "24 nhịp, đúng từ 70%.",
+    "en": "24 beats, at least 70% on beat.",
+    "kind": "body"
+  },
+  "l8Star0": {
+    "vi": "Qua bậc",
+    "en": "Clear level",
+    "kind": "notice"
+  },
+  "l8Star1": {
+    "vi": "Đúng nhịp từ 85%",
+    "en": "At least 85% on beat",
+    "kind": "notice"
+  },
+  "l8Star2": {
+    "vi": "24 nhịp không hụt",
+    "en": "24 beats, no misses",
+    "kind": "notice"
+  },
+  "l9Name": {
+    "vi": "Qua lưới một chọi một",
+    "en": "One on one over the net",
+    "kind": "name"
+  },
+  "l9Goal": {
+    "vi": "Thắng chị Mỹ tới 7 điểm.",
+    "en": "Beat My to 7 points.",
+    "kind": "body"
+  },
+  "l9Star0": {
+    "vi": "Thắng",
+    "en": "Win",
+    "kind": "notice"
+  },
+  "l9Star1": {
+    "vi": "Thắng cách 3 điểm",
+    "en": "Win by 3 points",
+    "kind": "notice"
+  },
+  "l9Star2": {
+    "vi": "2 điểm đá bổ",
+    "en": "2 smash points",
+    "kind": "notice"
+  },
+  "l10Name": {
+    "vi": "Lưới đôi vườn hoa",
+    "en": "Garden doubles",
+    "kind": "name"
+  },
+  "l10Goal": {
+    "vi": "Thắng ván đôi tới 11.",
+    "en": "Win doubles to 11.",
+    "kind": "body"
+  },
+  "l10Star0": {
+    "vi": "Thắng",
+    "en": "Win",
+    "kind": "notice"
+  },
+  "l10Star1": {
+    "vi": "4 lần nâng bổ có điểm",
+    "en": "4 lift and smash points",
+    "kind": "notice"
+  },
+  "l10Star2": {
+    "vi": "Không bị dẫn điểm",
+    "en": "Never trail",
+    "kind": "notice"
+  },
+  "stage1": {
+    "vi": "Làm quen",
+    "en": "First steps",
+    "kind": "name"
+  },
+  "stage2": {
+    "vi": "Chân khéo",
+    "en": "Skillful feet",
+    "kind": "name"
+  },
+  "stage3": {
+    "vi": "Vòng chuyền",
+    "en": "Passing circle",
+    "kind": "name"
+  },
+  "stage4": {
+    "vi": "Sân lưới",
+    "en": "Net court",
+    "kind": "name"
+  },
+  "shuttle_l2": {
+    "vi": "Chân cầu mới",
+    "en": "New shuttle feet",
+    "kind": "name"
+  },
+  "shuttle_s2": {
+    "vi": "Chân khéo",
+    "en": "Skillful feet",
+    "kind": "name"
+  },
+  "shuttle_s3": {
+    "vi": "Người giữ vòng",
+    "en": "Circle keeper",
+    "kind": "name"
+  },
+  "shuttle_l10": {
+    "vi": "Tay lưới vườn hoa",
+    "en": "Garden net master",
+    "kind": "name"
+  },
+  "shuttle_30": {
+    "vi": "Ba mươi sao",
+    "en": "Thirty stars",
+    "kind": "name"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "nq.namesake_photos/1",
+  "commonsFile": "File:Portrait_of_Hoàng_Ngọc_Phách.png",
+  "commonsUrl": "https://commons.wikimedia.org/wiki/File:Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.png",
+  "licence": "Public domain (PD-Vietnam, PD-1996)",
+  "scan": "Gallica bpt6k42323549",
+  "source": {
+    "file": "Portrait_of_Hoang_Ngoc_Phach.png",
+    "sha256": "23f210beb1f915a5580ace18610d9fdd2ee8e3b794f95009c1bf1f6bed4785bf"
+  },
+  "output": {
+    "file": "hoang_ngoc_phach.jpg",
+    "sha256": "f96111c728ab1670a4b4a2cf87bf1074c24c871f6f938fec6244a1349328dec1",
+    "bytes": 30656,
+    "size": [
+      302,
+      336
+    ],
+    "jpegQuality": 75
+  },
+  "processing": [
+    "Owner-approved attached crop; printed caption excluded",
+    "sips resize to 336 px long side and JPEG quality 75",
+    "Removed APP1/APP13 segments; verified no Exif or GPS bytes"
+  ],
+  "ownerOk": {
+    "text": "Chủ dự án đồng ý 16/11/2026 20:37 (giờ VN), nguyên văn: \"Ok tải ảnh đi, làm theo đề xuất\".\nTệp: Wikimedia Commons File:Portrait_of_Hoàng_Ngọc_Phách.png — https://commons.wikimedia.org/wiki/File:Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.png\nGiấy phép trên trang: Public domain (PD-Vietnam + PD-1996). Nguồn: Gallica/BnF bpt6k42323549, ảnh in trong \"Phê bình và cảo luận\" (Thiếu Sơn, 1933).\nSHA1 bản tải về: f9e39eaae8b95e332886e68d174e37a9c9fa5b09 (782×918 PNG, khớp sha1 do API Commons trả về).\nCắt TRONG viền khung in, BỎ dòng chú thích in \"Ông Hoàng-ngọc-Phách\" (vùng gợi ý: x 46–740, y 40–810 trên ảnh gốc).\n",
+    "date": "2026-11-16"
+  },
+  "imageRights": "Portrait published in 1933; public-domain Gallica scan; educational non-commercial use; explicit owner OK. Image-right assessment recorded with Civil Code 2015 article 32 in view.",
+  "referenceCrop": {
+    "sha256": "12365eff35c4bd5f284ae0f540509d6fd9860f51b6d5179380c15b96046fc3bb",
+    "bytes": 35682,
+    "size": [
+      432,
+      480
+    ]
+  }
+}

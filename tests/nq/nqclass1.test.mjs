@@ -6,6 +6,7 @@ const {execFileSync}=await import('node:child_process');
 const root=new URL('../../',import.meta.url);
 const data=name=>JSON.parse(process.env.NQCLASS1_BASE==='1'?execFileSync('git',['show','ac3306670e2030e52d5383dc571fad8dd8ba0525:content/nq/rooms/'+name+'.json'],{cwd:root,encoding:'utf8'}):readFileSync(new URL('content/nq/rooms/'+name+'.json',root),'utf8'));
 const c=data('lop_hoc'),h=data('hanh_lang');
+const awaitNamed=await Promise.all(['nq_lop_van_cao','nq_lop_nguyen_van_linh','nq_lop_hoang_ngoc_phach'].map(async id=>(await import('../../js/nq/rooms/named_classroom.js')).namedClassroom(id)));
 const {validateCell}=await import('../../js/nq/contract.js');
 const {createWalkGrid,entryPoint,validateLinks}=await import('../../js/nq/interior/layout.js');
 
@@ -22,11 +23,11 @@ test('NQCLASS1 all 48 seats, controls and both gallery ends are reachable throug
  assert.equal(c.seats.length,48);const grid=createWalkGrid(c),entry=entryPoint(c);assert.ok(entry);
  for(const s of c.seats){assert.ok([.6,6.7].includes(s.approach.x));assert.ok(grid.reachable(entry,s.approach),s.id);}
  for(const p of c.pointsOut)assert.ok(grid.reachable(entry,p),p.id);
- const all=['truyen_thong','hoi_truong'].map(data);const errors=validateLinks([c,h,...all]);assert.deepEqual(errors.filter(e=>/^nq_(?:lop_hoc|hanh_lang):/.test(e)),[]);
+ const all=['truyen_thong','hoi_truong','hanh_lang_a2'].map(data),named=(awaitNamed).map(m=>m.cellData());const errors=validateLinks([c,h,...all,...named]);assert.deepEqual(errors.filter(e=>/^nq_(?:lop_hoc|hanh_lang):/.test(e)),[]);
  // The assembly room's pre-existing mc_spot is outside this job; its links still participate.
  assert.ok(errors.every(e=>e==='nq_hoi_truong:mc_spot: unreachable point'));
  for(const cell of [c,h])assert.deepEqual(validateCell(cell),{ok:true,errors:[]});
- assert.equal(c.pointsOut.filter(p=>p.act==='view_exhibit').length,2);
+ assert.equal(c.pointsOut.filter(p=>p.act==='view_exhibit').length,3);
 });
 test('NQCLASS1 six fans, two arched windows, double door, reused portrait and permitted corridor marker',()=>{
  assert.equal(c.rects.filter(r=>r.prop==='fan').length,6);assert.equal(c.rects.filter(r=>r.prop==='window').length,2);

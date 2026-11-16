@@ -1,0 +1,66 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createDb} from '../src/db/db.js';
+import {migrate} from '../src/db/migrate.js';
+import {createLife2} from '../src/game/life2.js';
+import {FISHING_SPOTS,MARKET,FISH} from '../../js/shared/life2.js';
+test('ACTGEAR1 a fresh account casts, reels, sells and flies without stored defaults',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+ let pos={...FISHING_SPOTS[0],age:0,mode:0},clock=Date.now();
+ const svc=createLife2({db,position:()=>pos,now:()=>clock});
+ const command=(action,item,extra={})=>svc.command(id,{action,item,requestId:crypto.randomUUID(),...extra});
+ const cast=await command('cast',pos.id);clock=Date.parse(cast.biteAt)+10;
+ const catchResult=await command('reel',pos.id);assert.equal(catchResult.caught,true);
+ pos={...MARKET,age:0,mode:0};const sale=await command('sell',catchResult.fishId);assert.equal(sale.earned,FISH.find(row=>row.id===catchResult.fishId).price);
+ assert.equal((await svc.state(id)).items.some(x=>x.item_id.startsWith('life2_')),false);
+ pos={x:60,z:80,age:0,mode:0};
+ assert.equal((await command('kite','square',{kiteId:'life2_kite_giay',line:5})).action,'kite');
+});
+
+test('ACTGEAR1 policy prices, market-only live sales, gated stalls and default rejections',async t=>{
+ const {MARKET,gearOffer}=await import('../../js/shared/life2.js');const {GEAR_STALLS}=await import('../../js/shared/gear_shops.js');
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const id=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+ await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',1000000,1000000,1)",[id,crypto.randomUUID()]);
+ let pos={...MARKET,age:0,mode:0};const live=createLife2({db,position:()=>pos}),preview=createLife2({db,position:()=>pos,stallsLive:true});
+ const body=(item,extra={})=>({action:'buy',item,requestId:crypto.randomUUID(),...extra});
+ for(const item of ['life2_rod','life2_bait_cam','life2_kite_giay','fake'])await assert.rejects(live.command(id,body(item)),/bad_item/);
+ const shop=GEAR_STALLS[0];pos={...pos,x:shop.x+10,z:shop.z};await assert.rejects(live.command(id,body('life2_rod_son')),/market_required/);
+ await preview.command(id,body('life2_rod_son',{price:1}));
+ assert.equal(Number((await db.one("SELECT amount FROM wallet_ledger WHERE account_id=$1 AND source='life2_buy'",[id])).amount),-gearOffer('life2_rod_son').price);
+ await assert.rejects(preview.command(id,body('life2_rod_son')),/already_owned/);
+ pos.x=shop.x+40;await assert.rejects(preview.command(id,body('life2_bait')),/market_required/);
+ Object.assign(pos,MARKET);await live.command(id,body('life2_bait'));await live.command(id,body('life2_bait'));
+ assert.equal((await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_bait'",[id])).quantity,10);
+ pos={...shop,age:0,mode:0};await assert.rejects(preview.command(id,{action:'sell',item:'fish_ca_doi',requestId:crypto.randomUUID()}),/market_required/);
+});
+test('ACTGEAR1 casts validate catalog membership, consume selected bait and preserve both receipt intent formats',async t=>{
+ const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const a=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id,b=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+ let clock=Date.now(),pos={...FISHING_SPOTS[0],age:0,mode:0};const svc=createLife2({db,position:()=>pos,now:()=>clock});
+ const command=extra=>({action:'cast',item:pos.id,requestId:crypto.randomUUID(),...extra});
+ for(const extra of [{rod:'fake'},{bait:'fake'},{rod:'fish_ca_doi'},{rod:'life2_rod_son'},{bait:'life2_bait'}])await assert.rejects(svc.command(a,command(extra)),/gear_required/);
+ const old=command({});const oldResult=await svc.command(a,old);assert.deepEqual(await svc.command(a,old),oldResult);
+ await assert.rejects(svc.command(a,{...old,rod:'life2_rod'}),/idempotency_conflict/);
+ assert.deepEqual((await db.one('SELECT intent FROM life2_receipts WHERE account_id=$1 AND request_id=$2',[a,old.requestId])).intent,{action:'cast',item:pos.id});
+ assert.equal((await svc.state(a)).cast.bait_id,'life2_bait_cam');assert.equal((await svc.state(b)).nearbyCasts[0].rod_id,'life2_rod');
+ clock=Date.parse(oldResult.expiresAt)+1;
+ await db.query("INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,'life2_rod_son',1),($1,'life2_bait_tom',1)",[a]);
+ const selected=command({rod:'life2_rod_son',bait:'life2_bait_tom'}),result=await svc.command(a,selected);
+ assert.deepEqual(await svc.command(a,selected),result);assert.equal((await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_bait_tom'",[a])).quantity,0);
+ const spent=await svc.state(a);assert.deepEqual(spent.boughtBaits,['life2_bait_tom']);assert.equal(spent.items.some(row=>row.item_id==='life2_bait_tom'),false,'empty stacks stay absent from the usable inventory');assert.deepEqual((await svc.state(b)).boughtBaits,[]);
+ assert.equal((await svc.state(a)).cast.rod_id,'life2_rod_son');assert.equal((await svc.state(b)).nearbyCasts[0].rod_id,'life2_rod_son');
+ clock=Date.parse(result.biteAt)+1;const reel=await svc.command(a,{action:'reel',item:pos.id,requestId:crypto.randomUUID()});assert.equal(reel.caught,true);
+ await assert.rejects(svc.command(a,command({bait:'life2_bait_tom'})),/gear_required/);
+ assert.ok(await svc.command(a,command({})));
+});
+test('ACTGEAR1 compensation migration is isolated, idempotent and only grants earlier rod buyers',async t=>{
+ const {readFileSync}=await import('node:fs');const db=await createDb({driver:'pglite',pgliteDir:'memory'});t.after(()=>db.close());await migrate(db);
+ const buyer=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id,fresh=(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
+ await db.query("INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,'life2_rod',1)",[buyer]);
+ const sql=readFileSync(new URL('../src/db/migrations/248_life2_rod_compensation.sql',import.meta.url),'utf8');await db.exec(sql);await db.exec(sql);
+ assert.equal((await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_rod_son'",[buyer])).quantity,1);
+ assert.equal(await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_rod_son'",[fresh]),null);
+ assert.equal((await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_rod'",[buyer])).quantity,1);
+});

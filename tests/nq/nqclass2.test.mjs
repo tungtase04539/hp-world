@@ -175,8 +175,8 @@ test('NQCLASS2 frame filling preserves geometry budgets, atlas count and texture
   const mock=t.mock.method(THREE.Texture.prototype,'dispose',function(){freed.set(this.id,(freed.get(this.id)??0)+1);return dispose.call(this);});
   const b=classroom.buildCell({tier});await b.ready;const after=new THREE.Texture();
   try{
-   const use=measure(b.group),budget=ROOM_BUDGETS[tier];assert.equal(use.calls,tier<2?22:23,'same draw calls as the pinned NQCLASS1F base');
-   assert.equal(use.triangles,[8886,10550,13078,13878][tier],'geometry is unchanged');
+   const use=measure(b.group),budget=ROOM_BUDGETS[tier];assert.equal(use.calls,tier<2?23:24,'owner 16/11 + NQDANHNHAN1: one panel call');
+   assert.equal(use.triangles,[8936,10600,13128,13928][tier],'owner 16/11 + NQDANHNHAN1: panel and four kit frame boxes add 50 triangles');
    assert.ok(use.calls<=budget.calls-12);assert.ok(use.triangles<=budget.triangles*.8);assert.equal(b.info.atlasCount,1);
    const atlases=[];b.group.traverse(o=>{if(o.userData.nqAtlas)atlases.push(o);});assert.equal(atlases.length,1);assert.equal(atlases[0].material.map.image.width,tier<2?1024:2048);
    b.dispose();b.dispose();assert.equal(freed.size,after.id-before.id-1,'every allocated room texture freed');assert.ok([...freed.values()].every(n=>n===1));

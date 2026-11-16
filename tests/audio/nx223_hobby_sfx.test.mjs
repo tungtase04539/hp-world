@@ -270,7 +270,7 @@ test('NX223 world hooks and every Provides expression match without changing fra
     "import {on} from '../gamehooks.js';", "import {bindActivityInput,activityIsOpen} from '../ui3/activity-overlay.js';",
     "import {setDestination} from '../map2/index.js';", "import {openPhone} from '../phone/registry.js';",
     "import {icon} from '../ui3/icon.js';", "import {lang} from '../i18n.js';",
-    "import {NIGHT_U} from '../daynight.js';", "import {GEAR,MARKET,FISH} from '../shared/life2.js';",
+    "import {NIGHT_U} from '../daynight.js';", "import {GEAR,MARKET,FISH,BAITS,RODS,ownsGear} from '../shared/life2.js';",
     "import {FishSession,canFishAt} from './fish_state.js';", "import {createFishMeshes} from './fish_mesh.js';"]);
   assert.match(kiteFrame, /sfx\.setKite\(session\.active\(\)&&!document\.hidden,\s*session\.wind\.ms,\s*session\.state\.altitude,\s*session\.state\.reelSpeed<0\?-session\.state\.reelSpeed:0,\s*isFluteKite\(session\.kiteId\(\)\)\)/);
   assert.ok(kiteFrame.indexOf('session.update(') < kiteFrame.indexOf('sfx.setKite('));

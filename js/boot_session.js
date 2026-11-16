@@ -22,15 +22,16 @@ export function createBootSession({ storage, now = Date.now, ios = false } = {})
     const starts = killed ? recordBoot(prior, at).starts : [];
     write(RELOAD_LOOP.KEY, JSON.stringify(starts));
     recovery = { killed, kills: starts.length, loop: starts.length >= RELOAD_LOOP.MAX,
-      lite: killed && starts.length >= (ios ? 1 : 2), identity: marker?.identity === true };
+      lite: killed && starts.length >= (ios ? 1 : 2), identity: marker?.identity === true, entry2: marker?.entry2 === true, entered: marker?.entered === true };
     return recovery;
   }
-  function begin(identity = false) {
+  function begin(identity = false, extra = {}) {
     recover();
-    active = { at: now(), identity };
+    active = { at: now(), identity, ...(extra.entry2 ? { entry2: true, entered: extra.entered === true } : {}) };
     stableAt = lastFrame = null;
     pulse();
   }
+  function markEntered() { if (active) { active.entered = true; pulse(); } }
   function pulse() {
     if (!active) return;
     lastPulse = now(); active.at = lastPulse;
@@ -48,7 +49,7 @@ export function createBootSession({ storage, now = Date.now, ios = false } = {})
   }
   function fail() { active = null; stableAt = lastFrame = null; remove(BOOTING_KEY); }
   function retry() { fail(); remove(RELOAD_LOOP.KEY); recovery = { killed: false, kills: 0, loop: false, lite: false }; }
-  return { recover, begin, pulse, frame, fail, retry, get active() { return !!active; } };
+  return { recover, begin, markEntered, pulse, frame, fail, retry, get active() { return !!active; } };
 }
 
 let session;
@@ -62,9 +63,9 @@ export function bootSession() {
   return session;
 }
 
-export function beginBoot(identity = false) {
+export function beginBoot(identity = false, extra = {}) {
   const state = bootSession();
-  state.begin(identity);
+  state.begin(identity, extra);
   const heartbeat = setInterval(() => {
     if (!state.active) { clearInterval(heartbeat); return; }
     state.pulse();
