@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import * as THREE from '../../lib/three.module.js';
 import { numericRig, pinnedAsset, hash } from './extract_n1_idle.mjs';
+import { retargetMaleIdleClip } from '../../js/npc_idle_variant.js';
 
 export const MALE_BODIES = ['npc4_P3_l0_f0.glb', 'npc4_P3_l0_f1.glb', 'npc4_P4_l0_f0.glb', 'npc4_P5_l0_f0.glb',
   'N1_Nam.glb', 'n2s/N1_body_male.glb', ...['hs', 'hsw', 'cn', 'le'].map(k => `n2/nq_${k}_male.glb`)];
@@ -57,7 +58,7 @@ function compact(track) {
     values: indices.flatMap(i => track.values.slice(i * size, (i + 1) * size).map(round)) };
 }
 
-export async function extractCandidates(inputs, { blendSeconds = .6 } = {}) {
+export async function extractCandidates(inputs, { blendSeconds = .6, alignArms = true } = {}) {
   const candidates = [];
   for (const folder of ['idle_a', 'idle_b', 't2m_1_rt', 't2m_2_rt']) {
     const dir = path.join(inputs, folder), files = fs.readdirSync(dir).filter(n => n.endsWith('.glb'));
@@ -83,9 +84,11 @@ export async function extractCandidates(inputs, { blendSeconds = .6 } = {}) {
       });
       if (tracks.length !== 25) throw new Error(`expected_24_rotations_and_hips:${folder}/${clip.name}`);
       const id = folder.startsWith('t2m') ? folder.replace('_rt', '') : clip.name;
-      candidates.push({ id, schema: 1, source: { folder, file: files[0], sha256: hash(bytes), clip: clip.name,
+      const candidate = { id, schema: 1, source: { folder, file: files[0], sha256: hash(bytes), clip: clip.name,
         license: 'Meshy paid output; attached LICENSE_NOTE.md (2026-10-24)' }, name: 'Idle', duration,
-        loopBlendSeconds: blendSeconds, tracks });
+        loopBlendSeconds: blendSeconds, tracks };
+      if (alignArms) candidate.armWorld = armWorldTracks(rig, candidate);
+      candidates.push(candidate);
     }
   }
   if (candidates.length !== 14) throw new Error(`candidate_count:${candidates.length}`);
@@ -93,21 +96,32 @@ export async function extractCandidates(inputs, { blendSeconds = .6 } = {}) {
 }
 
 export function retargetClip(gltf, data) {
-  const tracks = data.tracks.map(t => {
-    const bone = gltf.scene.getObjectByName(t.bone);
-    if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
-    let values;
-    if (t.path === 'translation') {
-      const ratio = bone.position.y / t.rest[1];
-      values = t.values.map((v, i) => bone.position.getComponent(i % 3) + (v - t.rest[i % 3]) * ratio);
-      return new THREE.VectorKeyframeTrack(`${t.bone}.position`, t.times, values);
-    }
-    const delta = bone.quaternion.clone().multiply(new THREE.Quaternion().fromArray(t.rest).invert()), q = new THREE.Quaternion();
-    values = new Float32Array(t.values.length);
-    for (let i = 0; i < values.length; i += 4) q.fromArray(t.values, i).premultiply(delta).normalize().toArray(values, i);
-    return new THREE.QuaternionKeyframeTrack(`${t.bone}.quaternion`, t.times, values);
+  return retargetMaleIdleClip(gltf, data);
+}
+
+// Source world rotations plus rest directions let each target align its own
+// shoulder -> upper arm -> forearm without losing the carrier's motion. Hands
+// share the correction so the wrist does not inherit a different rest twist.
+export function armWorldTracks(rig, data) {
+  const g = rigFromNumeric(rig), parts = ['Shoulder', 'Arm', 'ForeArm', 'Hand'];
+  const arms = ['Left', 'Right'].flatMap(side => parts.map((part, i) => {
+    const bone = g.scene.getObjectByName(side + part);
+    const axis = i < 3 ? g.scene.getObjectByName(side + parts[i + 1]).position.clone().normalize() : new THREE.Vector3(0, 1, 0);
+    return { bone, restWorld: bone.getWorldQuaternion(new THREE.Quaternion()).toArray(), axis: axis.toArray(), values: [] };
+  }));
+  const times = Array.from({ length: Math.ceil(data.duration * 60) + 1 }, (_, i) => Math.min(i / 60, data.duration));
+  const mixer = new THREE.AnimationMixer(g.scene); mixer.clipAction(retargetClip(g, data)).play();
+  const q = new THREE.Quaternion();
+  for (const time of times) {
+    // LoopOnce is unnecessary: the closed endpoint equals the first frame.
+    mixer.setTime(time); g.scene.updateMatrixWorld(true);
+    for (const a of arms) a.bone.getWorldQuaternion(q).normalize().toArray(a.values, a.values.length);
+  }
+  mixer.stopAllAction(); mixer.uncacheRoot(g.scene);
+  return arms.map(a => {
+    a.values.splice(-4, 4, ...a.values.slice(0, 4));
+    return { ...compact({ bone: a.bone.name, path: 'rotation', times, values: a.values }), restWorld: a.restWorld, axis: a.axis };
   });
-  return new THREE.AnimationClip('Idle', data.duration, tracks);
 }
 
 const deg = THREE.MathUtils.radToDeg;
