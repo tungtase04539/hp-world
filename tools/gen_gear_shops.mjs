@@ -1,5 +1,6 @@
 // Offline deterministic placement. Inputs are committed geometry; no downloads or RNG.
 import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {ROADS_DT} from '../js/mapdata.js';
 import {RB_B64} from '../js/buildings_real.js';
@@ -14,6 +15,11 @@ import {FISHING_SPOTS,CHECKINS,MARKET} from '../js/shared/life2.js';
 import {KITE_SPOTS} from '../js/shared/kite_spots.js';
 import {segmentDistance,polyDistance} from './gen_kite_spots.mjs';
 const HEADER='// SINH TỰ ĐỘNG bởi tools/gen_gear_shops.mjs — ĐỪNG SỬA TAY\n';
+let propObstacles;
+function surveyProps(){
+ if(!propObstacles){const result=spawnSync(process.execPath,[fileURLToPath(new URL('./gear_shop_obstacles.mjs',import.meta.url))],{encoding:'utf8',timeout:120000,maxBuffer:32*1024*1024});if(result.status!==0)throw Error('Gear prop survey failed: '+result.stderr);propObstacles=JSON.parse(result.stdout);}
+ return propObstacles;
+}
 const OUTPUT=new URL('../js/shared/gear_shops.js',import.meta.url);
 const round=n=>Math.round(n*10)/10;
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -34,6 +40,7 @@ export function createGearSurvey(){
  const rb=decodeRB(RB_B64);
  const addPoly=poly=>add({poly},Math.min(...poly.map(v=>v[0]))-4,Math.min(...poly.map(v=>v[1]))-4,Math.max(...poly.map(v=>v[0]))+4,Math.max(...poly.map(v=>v[1]))+4);
  for(let b=0;b<rb.nB;b++){const poly=[];for(let v=rb.vStart[b];v<rb.vStart[b+1];v++)poly.push([rb.x[v],rb.z[v]]);addPoly(poly);}
+ for(const obstacle of surveyProps()){const poly=obstacle.poly;add({obstacle:poly},Math.min(...poly.map(p=>p[0]))-2,Math.min(...poly.map(p=>p[1]))-2,Math.max(...poly.map(p=>p[0]))+2,Math.max(...poly.map(p=>p[1]))+2);}
  for(const [id,poly]of Object.entries(LM_POLY))if(id!=='square')addPoly(poly);
  // The procedural stadium has no LM_POLY entry. Reserve its whole surveyed site,
  // including the pitch, rather than admitting a stall between the stand rings.
@@ -60,6 +67,20 @@ export function createGearSurvey(){
    if(object.carriageway){for(const point of [[x,z],...corners])if(segmentDistance(point[0],point[1],object.a,object.b)-object.hw<4)return 'road';}
   }
   if(graphDistance(door)>30)return 'graph';
+  const road=nearestRoad(x,z);if(!road)return 'access';
+  const length=distance(door,road);if(length<6)return 'access_length';
+  // A 2.4 m corridor from the door all the way to its nearest road/footway.
+  // The half-step margin makes sampling conservative between stations.
+  const steps=Math.ceil(length/.25),margin=1.2+.125;
+  for(let i=0;i<=steps;i++){
+   const t=i/steps,px=door.x+(road.x-door.x)*t,pz=door.z+(road.z-door.z)*t;
+   if(waterSD(px,pz)<margin)return 'access_water';
+   for(const object of nearby(px,pz,5)){
+    if(object.poly&&polyDistance(object.poly,px,pz)<margin)return 'access_building';
+    if(object.obstacle&&polyDistance(object.obstacle,px,pz)<margin)return 'access_prop';
+   }
+  }
+  for(const object of nearby(x,z,5))if(object.obstacle&&polyDistance(object.obstacle,x,z)<Math.hypot(1.2,.8)+.25)return 'prop';
   return null;
  }
  return {graph,validate,nearestRoad,graphDistance};
@@ -69,7 +90,10 @@ export function generateGearShops(){
  const offsets=[];for(let z=-60;z<=60;z+=2)for(let x=-60;x<=60;x+=2)if(Math.hypot(x,z)<=60)offsets.push({x,z,d:Math.hypot(x,z)});offsets.sort((a,b)=>a.d-b.d||a.x-b.x||a.z-b.z);
  function place(target){
   const rejected={};
-  for(const off of offsets){const x=round(target.x+off.x),z=round(target.z+off.z),road=survey.nearestRoad(x,z);if(!road)continue;const yaw=Math.round(Math.atan2(road.x-x,road.z-z)*10000)/10000;
+  const fishDistance=Math.min(...FISHING_SPOTS.map(spot=>distance(target,spot))),kiteDistance=Math.min(...KITE_SPOTS.map(spot=>distance(target,spot)));
+  const preferBank=target.id==='tam_bac'||fishDistance<kiteDistance;
+  const candidates=preferBank?[...offsets].sort((a,b)=>Number(waterSD(target.x+b.x,target.z+b.z)>=3&&waterSD(target.x+b.x,target.z+b.z)<=25)-Number(waterSD(target.x+a.x,target.z+a.z)>=3&&waterSD(target.x+a.x,target.z+a.z)<=25)||a.d-b.d||a.x-b.x||a.z-b.z):offsets;
+  for(const off of candidates){const x=round(target.x+off.x),z=round(target.z+off.z),road=survey.nearestRoad(x,z);if(!road)continue;const yaw=Math.round(Math.atan2(road.x-x,road.z-z)*10000)/10000;
    const door={x:x+Math.sin(yaw)*1.6,z:z+Math.cos(yaw)*1.6};if(distance(door,target)>60)continue;
    const candidate={x,z,yaw,door,r:15,zone:'core'};const reason=survey.validate(candidate,stalls);if(reason){rejected[reason]=(rejected[reason]||0)+1;continue;}
    const nearest=[...CORE_SPOTS].sort((a,b)=>distance(candidate,a)-distance(candidate,b)).slice(0,3);
@@ -86,14 +110,15 @@ export function generateGearShops(){
    stalls.push(label);return true;
   }console.error('GEAR_SHOPS_NO_DOOR '+target.id+' '+JSON.stringify(rejected));return false;
  }
- for(const anchor of [{id:'tam_bac',x:-470,z:-35},{id:'nha_hat',x:30,z:95}])if(!place(anchor))throw Error('anchor has no valid door: '+anchor.id);
+ for(const anchor of [{id:'tam_bac',x:-610,z:-14},{id:'nha_hat',x:30,z:95}])if(!place(anchor))throw Error('anchor has no valid door: '+anchor.id);
  while(stalls.length<9){const ranked=[...CORE_SPOTS].sort((a,b)=>Math.min(...[MARKET,...stalls].map(shop=>distance(b,shop)))-Math.min(...[MARKET,...stalls].map(shop=>distance(a,shop)))||a.id.localeCompare(b.id));let done=false;
   for(const spot of ranked){if(place(spot)){done=true;break;}skipped.push({id:spot.id,reason:'no valid routable door within 60 m'});}
   if(!done)throw Error('could not place nine stalls: '+JSON.stringify(skipped));
  }
  const before=coverage([MARKET]),after=coverage([MARKET,...stalls]);
  if(after.p90>600||after.max>850)throw Error('coverage gate: '+JSON.stringify({before,after}));
- return {stalls,metrics:{version:1,stalls:9,cityx:0,before,after,skipped},survey};
+ const access=stalls.map(stall=>({id:stall.id,clearMetres:distance(stall.door,survey.nearestRoad(stall.x,stall.z)),waterEdgeMetres:waterSD(stall.x,stall.z)}));
+ return {stalls,metrics:{version:2,stalls:9,cityx:0,before,after,skipped,access,obstacles:surveyProps().length,corridorHalfWidth:1.2},survey};
 }
 export function gearShopsCode(stalls){const rows=stalls.map(({placeVi,placeEn,...row})=>({...row,place:{vi:placeVi,en:placeEn}}));return HEADER+'export const GEAR_STALLS = Object.freeze('+JSON.stringify(rows,null,2)+'.map(row=>Object.freeze({...row,place:Object.freeze(row.place),placeVi:row.place.vi,placeEn:row.place.en,door:Object.freeze(row.door)})));\n';}
 if(process.argv[1]===fileURLToPath(import.meta.url)){

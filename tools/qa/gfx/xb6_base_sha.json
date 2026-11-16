@@ -348,9 +348,9 @@
   },
   {
     "name": "ground",
-    "cacheKey": "landuse-v6-a15-lite",
+    "cacheKey": "landuse-v7-ltoval1-lite",
     "vsSha256": "3a1cdd51e264362675026b593b98d4200b9e5718f146ca26cf9ec2ef3420c481",
-    "fsSha256": "10760e73624aa2365120d4d8499dc81f32306a382896897657105820ec694930",
+    "fsSha256": "368943c24896c47f7c140a94d82e19c9219873a7d8848bc72956fc9fba7230de",
     "uniformNames": [
       "alphaMap",
       "alphaMapTransform",
@@ -418,6 +418,12 @@
       "tLuCov",
       "tLuDet",
       "tLuMap",
+      "uLtApron",
+      "uLtCorridor",
+      "uLtField",
+      "uLtOval",
+      "uLtPitch",
+      "uLtTrack",
       "uLuEdge",
       "uLuGrid",
       "uLuOn"

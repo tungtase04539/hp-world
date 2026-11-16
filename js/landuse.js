@@ -572,11 +572,55 @@ uniform highp sampler2D tLuCov;
 uniform float uLuOn;
 uniform float uLuEdge;   // LOCAL_HALF: 170 m cuối hoà về màu đỉnh (tấm thô bên ngoài cùng màu đỉnh → không đường nối)
 uniform vec4 uLuGrid;    // x0, z0, res, n
+// LTOVAL1: six vec4; mirrored by js/shared/lachtray_track.js (no world import).
+uniform vec4 uLtField, uLtOval, uLtTrack, uLtCorridor, uLtApron, uLtPitch;
+float luStripeT, luStripeA, luLtActive, luLtApron;
 varying vec3 vLuW;
 const float C_NAT = 0.0, C_URB = 1.0, C_IND = 2.0, C_PLAZA = 3.0, C_TEMPLE = 4.0, C_CAMPUS = 5.0, C_PARKING = 6.0, C_DIRT = 7.0,
   C_GRASS = 8.0, C_ROUGH = 9.0, C_TURF = 10.0, C_COURT = 11.0, C_TRACK = 12.0, C_POOL = 13.0, C_MARKET = 14.0, C_BLD = 15.0;
 vec3 luS2L(vec3 c) { return pow(c / 255.0, vec3(2.2)); }
 float luH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Analytic sports surfaces must bypass the vacant-lot raster edge jitter.
+float luStadiumClass(float c, vec2 p, float sd, float corridor) {
+  luLtActive = 0.0; luLtApron = 0.0;
+  if (uLtApron.w < 0.5 || sd - uLtTrack.x > uLtApron.z ||
+      !(c == C_TURF || c == C_TRACK || c == C_PLAZA || c == uLtPitch.w)) return c;
+  luLtActive = 1.0; luStripeA = 0.0;
+  if (sd < 0.0) {
+    if (abs(p.x) <= uLtPitch.x && abs(p.y) <= uLtPitch.y) {
+      luStripeT = (p.x + uLtPitch.x) / (2.0 * uLtPitch.z); luStripeA = 1.0;
+    }
+    return C_TURF;
+  }
+  if (sd <= uLtTrack.x || corridor <= 0.0) return C_TRACK;
+  if (sd <= uLtTrack.x + uLtTrack.w) { luLtApron = 1.0; return uLtApron.x; }
+  return uLtPitch.w;
+}
+vec3 luStadiumPaint(vec3 col, float sd, float corridor, float aa) {
+  if (luLtActive < 0.5) return col;
+  col *= mix(1.0, uLtApron.y, luLtApron);
+  vec3 turf = LU_CA[10] * 0.85, track = LU_CA[12] * 0.88;
+  vec3 apron = LU_CA[int(uLtApron.x + 0.5)] * uLtApron.y * 0.85;
+  vec3 outer = LU_CA[int(uLtPitch.w + 0.5)] * 0.95;
+  // Neighbour approximations only in the derivative-wide boundary band.
+  // No second luClass call: fxc inlining cost remains bounded in both tiers.
+  if (abs(sd) < aa) col = mix(col, sd < 0.0 ? track : turf,
+      sd < 0.0 ? smoothstep(-aa, aa, sd) : 1.0 - smoothstep(-aa, aa, sd));
+  float outerLane = sd - uLtTrack.x;
+  if (abs(outerLane) < aa && corridor > aa) col = mix(col, outerLane < 0.0 ? apron : track,
+      outerLane < 0.0 ? smoothstep(-aa, aa, outerLane) : 1.0 - smoothstep(-aa, aa, outerLane));
+  float apronEdge = outerLane - uLtTrack.w;
+  if (abs(apronEdge) < aa && corridor > aa) col = mix(col, apronEdge < 0.0 ? outer : apron,
+      apronEdge < 0.0 ? smoothstep(-aa, aa, apronEdge) : 1.0 - smoothstep(-aa, aa, apronEdge));
+  if (abs(corridor) < aa && sd > uLtTrack.x + aa) col = mix(col, corridor < 0.0 ? apron : track,
+      corridor < 0.0 ? smoothstep(-aa, aa, corridor) : 1.0 - smoothstep(-aa, aa, corridor));
+  float lw = uLtTrack.z, lane = clamp(floor(sd / uLtTrack.y + 0.5), 0.0, 6.0);
+  float line = (1.0 - smoothstep(lw * 0.5 - aa, lw * 0.5 + aa, abs(sd - lane * uLtTrack.y))) * min(1.0, lw / aa);
+  line *= step(-lw - aa, sd) * step(sd, uLtTrack.x + lw + aa);
+  // Multiplicative paint retains surfaces wetness/albedo and puddle response.
+  col *= mix(vec3(1.0), luS2L(vec3(235.0)) / max(LU_CA[12], vec3(0.0001)), line);
+  return col;
+}
 // màu 1 lớp (tuyến tính). d0 = mẫu lớp 0 (bê tông, gạch lát, gạch đỏ, đất), d1 = lớp 1 (cỏ, nhựa, ố, nứt),
 // M = mặt nạ mảng LỚN không lặp (96 m + 151 m xoay), md = vĩ mô vừa 23 m (CHỈ chi tiết mịn — dùng làm mặt nạ mảng thì lặp
 // thành lưới "chữ V" 23 m nhìn từ trên cao, phản biện), cov = độ phủ nhà thô (0 = ngoài vải phố).
@@ -624,7 +668,7 @@ vec3 luClass(float c, float dist, float dens, float cov, vec2 w, vec4 d0, vec4 d
   int i = int(c + 0.5);
   vec4 S = LU_S[i]; vec3 T = LU_T[i], KA = LU_KA[i], MK = LU_MK[i]; vec4 KB = LU_KB[i];
   float F = mix(T.x, T.y, dot(LU_TW[i], M) + T.z) * mix(S.x, 1.0, stain) * mix(1.0, min(crk, S.y), S.z)
-          * (1.0 + S.w * (step(0.5, fract((w.x + w.y) * 0.1)) - 0.5));
+          * (1.0 + S.w * luStripeA * (step(0.5, fract(luStripeT)) - 0.5));
   vec3 A = LU_CA[i] * (KA.x + dot(LU_PA[i], d0) + dot(KA.yz, d1.rg)) * F;
   vec3 B = mix(A * LU_TB[i], LU_CB[i] * (KB.x + dot(LU_PB[i], d0) + dot(KB.yz, d1.rg)) * F, KB.w);
   return mix(A, B, smoothstep(MK.x, MK.y, dot(LU_MW[i], M) + dot(LU_MD[i], md)) * MK.z);
@@ -634,6 +678,15 @@ const MAIN = /* glsl */`
   {
     vec3 vcol = diffuseColor.rgb;
     vec2 w = vLuW.xz;
+    luStripeT = (w.x + w.y) * 0.1; luStripeA = 1.0;
+    vec2 ltW = w - uLtField.xy;
+    vec2 ltP = vec2(uLtField.z * ltW.x - uLtField.w * ltW.y, uLtField.w * ltW.x + uLtField.z * ltW.y);
+    float ltSD = length(vec2(max(abs(ltP.x - uLtOval.x) - uLtOval.z, 0.0), ltP.y - uLtOval.y)) - uLtOval.w;
+    vec2 ltBox = abs(ltP - vec2((uLtCorridor.x + uLtCorridor.y) * 0.5, (uLtCorridor.z + uLtCorridor.w) * 0.5))
+        - vec2((uLtCorridor.y - uLtCorridor.x) * 0.5, (uLtCorridor.w - uLtCorridor.z) * 0.5) + 1.0;
+    float ltCorridor = length(max(ltBox, 0.0)) + min(max(ltBox.x, ltBox.y), 0.0) - 1.0;
+    // Derivatives in uniform control flow, including the corridor end caps.
+    float ltAA = max(0.0001, max(fwidth(ltSD), fwidth(ltCorridor)) * 0.5);
     // mẫu chi tiết lấy NGOÀI mọi nhánh (đạo hàm ngầm của texture() chỉ xác định trong luồng điều khiển đồng nhất)
     vec4 d0 = texture(tLuDet, vec3(w * 0.25, 0.0));
     vec4 m = texture(tLuDet, vec3(w * (1.0 / 96.0), 2.0));
@@ -654,7 +707,8 @@ const MAIN = /* glsl */`
 #ifdef LU_LITE
       vec4 s = texelFetch(tLuMap, ivec2(g + 0.5), 0);
       float r0 = floor(s.r * 255.0 + 0.5);
-      vec3 col = luClass(mod(r0, 16.0), s.g * (255.0 / 8.0), floor(r0 / 16.0) * (1.0 / 15.0), cov, w, d0, d1, M, md, vcol);
+      float c = luStadiumClass(mod(r0, 16.0), ltP, ltSD, ltCorridor);
+      vec3 col = luClass(c, s.g * (255.0 / 8.0), floor(r0 / 16.0) * (1.0 / 15.0), cov, w, d0, d1, M, md, vcol);
 #else
       vec2 b = floor(g), f = g - b;
       ivec2 ib = ivec2(b);
@@ -677,8 +731,10 @@ const MAIN = /* glsl */`
       if (sb > best) { best = sb; c = cs.z; }
       sb = dot(wt, vec4(equal(cs, cs.wwww)));
       if (sb > best) { c = cs.w; }
+      c = luStadiumClass(c, ltP, ltSD, ltCorridor);
       vec3 col = luClass(c, dist, dens, cov, w, d0, d1, M, md, vcol);
 #endif
+      col = luStadiumPaint(col, ltSD, ltCorridor, ltAA);
       diffuseColor.rgb = mix(vcol, col, dry);
     }
   }
@@ -730,8 +786,15 @@ export function makeGroundSystem(THREE, opt = {}) {
     tLuMap: { value: mapTex }, tLuDet: { value: detTex }, tLuCov: { value: covTex }, uLuOn: { value: 0 },
     uLuEdge: { value: opt.edge || 1e6 },
     uLuGrid: { value: new THREE.Vector4(LU_GRID.x0, LU_GRID.z0, LU_GRID.res, n) },
+    // Exact duplicate of TRACK_UNIFORMS, tested to 1e-6; street-bake graph stays fixed.
+    uLtField: { value: new THREE.Vector4(727.33, 627.805, Math.cos(Math.atan2(-67.03,76.78)), Math.sin(Math.atan2(-67.03,76.78))) },
+    uLtOval: { value: new THREE.Vector4(-1.07, .45, 45.69, 35.75) },
+    uLtTrack: { value: new THREE.Vector4(7.32, 1.22, .05, 9.0) },
+    uLtCorridor: { value: new THREE.Vector4(-63.83, 62.63, 43.0, 49.9) },
+    uLtApron: { value: new THREE.Vector4(10, .94, 14.0, 1) },
+    uLtPitch: { value: new THREE.Vector4(50.961, 33.190, 5.662, 5) },
   };
-  const key = 'landuse-v6-a15' + (opt.lite ? '-lite' : '');
+  const key = 'landuse-v7-ltoval1' + (opt.lite ? '-lite' : '');
   let edgesReady = false;
   function material(mo = {}) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true });

@@ -250,10 +250,10 @@ export function initLife2(game){
   lineReadout=null;lineSlider=null;
   gearView?.dispose();gearView=null;root.replaceChildren();
   const overlayTitle=active==='bag'?tr('Túi đồ','Bag'):active==='shop'?tr('Xem hàng','Browse'):active==='fish'?tr('Câu cá','Fishing'):active==='kite'?tr('Thả diều','Kites'):tr('Dấu check-in','Check-in stamps');
-  const overlaySub=location?name(location)+' · '+metres+' m':active==='fish'?tr('Chưa ở bờ kè','Away from riverbank'):active==='kite'?tr('Chưa ở bãi thả','Away from kite field'):tr('Chưa ở điểm dấu','Away from stamp spot');
+  const overlaySub=active==='bag'?tr('Cần câu · Mồi · Diều','Rods · Bait · Kites'):active==='shop'?tr('Sạp đồ câu','Tackle stall'):location?name(location)+' · '+metres+' m':active==='fish'?tr('Chưa ở bờ kè','Away from riverbank'):active==='kite'?tr('Chưa ở bãi thả','Away from kite field'):tr('Chưa ở điểm dấu','Away from stamp spot');
   overlayContext?.overlay?.setTitle(overlayTitle,overlaySub,active==='fish'?'fishing':active==='kite'?'kite':'stamp');
   overlayContext?.overlay?.setParams?.({leisure:active});
-  const shell=box('div',null,'hobby-shell');shell.dataset.reducedMotion=String(game.cam?.reduceMotion===true);
+  const shell=box('div',null,'hobby-shell');shell.dataset.leisure=active;shell.dataset.reducedMotion=String(game.cam?.reduceMotion===true);
   const tabs=box('nav',null,'hobby-tabs');tabs.setAttribute('aria-label',tr('Chọn thú vui','Choose leisure'));shell.append(tabs);
   notice=box('p',message,'hobby-notice');notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');shell.append(notice);
   if(current()&&pending?.accountId===game.net.economyAccountId?.()){

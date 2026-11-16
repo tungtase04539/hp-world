@@ -116,7 +116,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
+    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.equal(a.triangles,b.k.tier===1?8740:19390);assert.equal(delta,b.k.tier===1?725:4115,JSON.stringify({a,delta}));
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{

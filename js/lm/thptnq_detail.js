@@ -2,6 +2,7 @@
 import SIGNS from '../../content/lm/thptnq_signs.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain, uiSlice } from '../shared/ui_text.js';
 import { HI } from './kit.js';
+import {DRUM_CELLS,S9_GRANITE,paintDrumCells,paintS9Granite} from './thptnq_r1.js';
 import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect, difference } from './thptnq_geometry.js';
 
 const COPY = contentTable(SIGNS, 'content/lm/thptnq_signs.json');
@@ -25,7 +26,9 @@ export const DETAIL_CELLS = Object.freeze({
   mosaic: [.55,1.63,.25,.16], steel: [.82,1.63,.16,.06],
   blank: [.01,1.81,.25,.14], pool: [.28,1.81,.16,.16],
   ironGate: [.46,1.81,.25,.16], door: [.73,1.81,.09,.16],
-  blueFold: [.84,1.81,.14,.08],
+  blueFold: [.28,1.72,.14,.08],
+  drumHead: DRUM_CELLS.drumHead, drumRim: DRUM_CELLS.drumRim,
+  s9Granite: S9_GRANITE,
 });
 
 function fitted(g, text, x, y, w, h, size, ink) {
@@ -42,7 +45,9 @@ function fitted(g, text, x, y, w, h, size, ink) {
 export function paintDetailAtlas(g,W) {
   for(const [key,c]of Object.entries(DETAIL_CELLS)){
     const [x,y,w,h]=c.map(v=>v*W);g.save();g.translate(x,y);g.clearRect(0,0,w,h);
-    if(Object.hasOwn(COPY,key)){
+    if(key==='drumHead'||key==='drumRim')paintDrumCells(g,W,{[key]:[0,0,c[2],c[3]]});
+    else if(key==='s9Granite')paintS9Granite(g,W,w,h);
+    else if(Object.hasOwn(COPY,key)){
       const numeric=key.startsWith('room'),name=key==='name',a2=key==='a2';
       g.fillStyle=numeric?'#242d42':name?'#eee1b6':a2?'#e9c87e':'#244e67';g.fillRect(0,0,w,h);
       g.strokeStyle=numeric?'#d7d7c9':name?'#8c3930':'#e4e6db';g.lineWidth=Math.max(1,W*.0012);g.strokeRect(w*.035,h*.045,w*.93,h*.91);
@@ -314,7 +319,22 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   // day/night switch supplies their intensity, including the baked paving
   // pools; no additional light or per-frame campus callback is needed.
   const atlas=B.custom.get('sign_thptnq')?.m;
-  if(atlas)atlas.emissive.setRGB(.30,.285,.257);
+  if(atlas){
+    atlas.emissive.setRGB(.30,.285,.257);
+    const map=atlas.emissiveMap,cv=map?.image;
+    if(cv&&!map.userData.r1Dimmed){
+      const g=cv.getContext('2d');g.save();
+      // Keep the original emission palette: brighter daytime hide/rim paint
+      // must not cancel the night reduction. Other cells keep their op logs.
+      paintDrumCells(g,cv.width,DRUM_CELLS,{night:true});
+      g.globalCompositeOperation='multiply';
+      // 0.55 linear emission, encoded in the atlas's sRGB colour space.
+      g.fillStyle='#c4c4c4';
+      for(const cell of Object.values(DRUM_CELLS))g.fillRect(...cell.map(v=>v*cv.width));
+      g.fillStyle='#000000';g.fillRect(...S9_GRANITE.map(v=>v*cv.width));g.restore();
+      map.userData.r1Dimmed=true;map.needsUpdate=true;
+    }
+  }
   const night=k.world?.facadeMats;
   if(paving&&night){
     if(!night.includes(paving))night.push(paving);

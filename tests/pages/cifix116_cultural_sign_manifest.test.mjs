@@ -109,11 +109,12 @@ for (const [slice, prefix] of [
     ]) {
       assert.throws(() => replay({[file]: read(file) + '\n'}), {code: 'ERR_ASSERTION'}, file);
     }
-    // Release-1 (1995c3693) enables NQ/Schools, while NQ sync and V2 stay off.
+    // Owner 16/11 release 2 enables NQ sync; orchestrator 17/11 R6 keeps identity off.
     for (const [file, declaration, replacement] of [
       ['js/nq/flag.js', 'NQ_DEFAULT = true', 'NQ_DEFAULT = false'],
       ['js/schools/flag.js', 'SCHOOLS_DEFAULT = true', 'SCHOOLS_DEFAULT = false'],
-      ['js/nq/flag.js', 'NQ_SYNC_DEFAULT = false', 'NQ_SYNC_DEFAULT = true'],
+      ['js/nq/flag.js', 'NQ_SYNC_DEFAULT = true', 'NQ_SYNC_DEFAULT = false'],
+      ['js/nq/flag.js', 'NQ_ID_SYNC_DEFAULT = false', 'NQ_ID_SYNC_DEFAULT = true'],
       ['js/v2/flag.js', 'V2_DEFAULT = false', 'V2_DEFAULT = true'],
     ]) {
       const changed = read(file).replace(declaration, replacement);

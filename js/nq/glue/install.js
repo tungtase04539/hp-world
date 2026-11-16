@@ -16,6 +16,7 @@ import {createYardProps} from '../yard/props.js';
 import {yardLayout} from '../yard/decor.js';
 import {createBlackboard} from '../tex/blackboard.js';
 import {createFlowers} from '../teachers/flowers.js';
+import {createFlowerVase} from '../vase/vase.js';
 import {createTeacherRoster} from '../teachers/roster.js';
 import {createTeacherTalk} from '../teachers/talk.js';
 import {createNqTimeline} from '../timeline/ui.js';
@@ -25,6 +26,7 @@ import {createWallStore} from '../wall/wall.js';
 import {createWallUI} from '../wall/ui.js';
 import {createVisitTracker} from '../visit/tracker.js';
 import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createClassPhoto} from '../classphoto/ui.js';
 import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
 import {createRoleTasks} from '../role/tasks.js';
@@ -34,6 +36,7 @@ import {createNqUniform} from '../role/uniform.js';
 import '../extras/regalia.js';
 import {createNqSfx, NQ_PHASE_CUES} from '../audio/sfx.js';
 import * as tables from './content.js';
+import {createNqDrum} from '../world/drum.js';
 import {createNqEmitter} from './events.js';
 import {feedBoardLines, feedWallPanels} from './feeds.js';
 import {createNqView} from './view.js';
@@ -78,6 +81,7 @@ export async function createInstallation(game, opts={}) {
   const messages=()=>feedBoardLines({entries:merged('board'),seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canReadFree()});
   const panels=()=>feedWallPanels({entries:merged('wall'),seed:tables.wall_seed});
   const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
+  const vase=createFlowerVase({win,doc,storage,now:effectiveNow,lang,tier,search,net:game.net,identity,getCell:()=>controller.cell,inSchool:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),onChange:()=>refresh(),qa:qaAllowed(win.location),ready:()=>ready});removers.push(()=>vase.dispose());
   const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true});
   const photo=createPhotoSpot({...SITE.photo,events:win,emit});
   const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
@@ -88,6 +92,7 @@ export async function createInstallation(game, opts={}) {
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
+  const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage});
   function talkTo(point, ctx) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
@@ -128,9 +133,10 @@ export async function createInstallation(game, opts={}) {
   const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
-  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages());};
+  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
@@ -207,7 +213,7 @@ export async function createInstallation(game, opts={}) {
   function dispose() {
     if(disposal)return disposal;dead=true;pendingPosts.clear();
     for(const off of removers.splice(0))off?.();
-    for(const resource of [tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
+    for(const resource of [drum,tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
     if(win.__hp?.nq===api)delete win.__hp.nq;
     syncResource?.dispose?.();
@@ -235,7 +241,7 @@ export async function createInstallation(game, opts={}) {
   });
   const safeRole=()=>{const r=identity.get();return r?{role:r.role,khoa:r.khoa??null,share:r.share??null,hasName:!!r.name}:null;};
   const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false}),
-    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo})});
+    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum})});
   function exposeQa() {
     qaFrame=null;if(dead||!qaAllowed(win.location))return;
     if(win.__hp){win.__hp.nq=api;return;}

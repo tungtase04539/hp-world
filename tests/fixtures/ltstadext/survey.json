@@ -2734,6 +2734,29 @@
     "polygonMetres": 0.05
   },
   "surveyAddendum": {
+    "ltoval1": {
+      "oval": {
+        "u": -1.07,
+        "d": 0.45,
+        "s": 45.69,
+        "R": 35.75
+      },
+      "lanes": 6,
+      "laneWidth": 1.22,
+      "lineWidth": 0.05,
+      "KA": 9,
+      "rasterBand": 11.2,
+      "overlayRange": 14,
+      "outerClass": 5,
+      "osm": {
+        "site": 240400266,
+        "trackRelation": 9135270,
+        "inner": 656790736,
+        "outer": 655684811,
+        "pitch": 242712123
+      },
+      "ground": "landuse shader (js/shared/lachtray_track.js)"
+    },
     "reason": "Initial survey omitted retained guard cards and mast glow footprints. Added solely from untouched pinned BASE buffers; no candidate points or expanded claims used.",
     "components": 124,
     "source": "/Users/macstudio/hp-world-work/jobs-out/LTSTADEXT/base/js/lm/svd_lachtray.js",

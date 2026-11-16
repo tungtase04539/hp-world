@@ -26,9 +26,9 @@ test('historical flag facts stay frozen and live defaults follow explicit OFF/ON
   const f = nqPack().legacy.flag;
   assert.equal(f.default, false); assert.equal(f.syncDefault, false);
   assert.equal(f.param,'nq2011');assert.equal(f.syncParam,'nq2011sync');
-  assert.equal(typeof NQ_DEFAULT,'boolean');assert.equal(NQ_SYNC_DEFAULT,false);
-  const OFF=[['',false,false],['?nq2011=1',true,false],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',false,false],['?nq2011=bad',false,false],['?nq2011=1&nq2011=0',false,false]];
-  const ON=[['',true,false],['?nq2011=1',true,false],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',true,true],['?nq2011=bad',true,false],['?nq2011=1&nq2011=0',true,false]];
+  assert.equal(typeof NQ_DEFAULT,'boolean');assert.equal(NQ_SYNC_DEFAULT,true);
+  const OFF=[['',false,false],['?nq2011=1',true,true],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',false,false],['?nq2011=bad',false,false],['?nq2011=1&nq2011=0',false,false]];
+  const ON=[['',true,true],['?nq2011=1',true,true],['?nq2011=0',false,false],['?nq2011=1&nq2011sync=1',true,true],['?nq2011=1&nq2011sync=0',true,false],['?nq2011sync=1',true,true],['?nq2011=bad',true,true],['?nq2011=1&nq2011=0',true,true]];
   for(const [search,on,sync]of NQ_DEFAULT?ON:OFF){assert.equal(nqEnabled(search),on,search);assert.equal(nqSyncEnabled(search),sync,search);}
   for (const k of ['qaDate', 'qaCeremony']) assert.ok(source('js/nq/shared/ceremony.js').includes("'" + f[k] + "'"));
 });

@@ -1,0 +1,31 @@
+{
+  "schema": "nq.classphoto/1",
+  "labels": {
+    "start": {"vi": "Chụp ảnh lớp", "en": "Take a class photo"},
+    "open": {"vi": "Mở bảng ảnh lớp", "en": "Open class photo panel"},
+    "join": {"vi": "Vào ảnh", "en": "Join photo"},
+    "leave": {"vi": "Rời ảnh", "en": "Leave photo"},
+    "cancel": {"vi": "Hủy", "en": "Cancel"},
+    "close": {"vi": "Đóng", "en": "Close"},
+    "shootNow": {"vi": "Chụp ngay", "en": "Take photo now"},
+    "waiting": {"vi": "Đang chờ các bạn vào ảnh: {n}/12", "en": "Waiting for classmates: {n}/12"},
+    "joined": {"vi": "{n} bạn đã vào ảnh", "en": "{n} classmates have joined"},
+    "pose": {"vi": "Chọn dáng trong ảnh", "en": "Choose your photo pose"},
+    "countdown": {"vi": "{s}", "en": "{s}"},
+    "saved": {"vi": "Ảnh đã lưu trên máy của bạn", "en": "Photo saved on your device"},
+    "privacy": {"vi": "Chỉ ai bấm Vào ảnh mới có trong ảnh. Thẻ tên được ẩn.", "en": "Only those who press Join photo appear. Name tags are hidden."},
+    "hostConsent": {"vi": "Bấm Chụp ảnh lớp cũng là đồng ý vào ảnh. Ảnh chỉ lưu trên máy của từng bạn.", "en": "Starting a class photo also means joining it. Each photo stays on its owner's device."},
+    "locked": {"vi": "Hãy đi bộ ngoài sân và chờ hoạt động hiện tại kết thúc để chụp ảnh.", "en": "Walk outside and wait for the current activity to finish before taking a photo."},
+    "offline": {"vi": "Đang chụp một mình cùng các bạn học sinh", "en": "Taking a solo photo with student stand-ins"},
+    "unavailable": {"vi": "Chưa thể vào ảnh. Bạn thử lại sau nhé.", "en": "Unable to join the photo. Please try again later."},
+    "failed": {"vi": "Chưa lưu được ảnh. Bạn thử chụp lại nhé.", "en": "Unable to save the photo. Please try again."},
+    "remove": {"vi": "Mời bạn ở vị trí {n} rời ảnh", "en": "Remove participant in position {n}"}
+  },
+  "poses": {
+    "wave": {"vi": "Vẫy tay", "en": "Wave"},
+    "clap": {"vi": "Vỗ tay", "en": "Clap"}
+  },
+  "frame": {"vi": "Khóa {khoa} · 20/11/2026", "en": "Class of {khoa} · 20/11/2026"},
+  "frameSchool": {"vi": "THPT Ngô Quyền · 20/11/2026", "en": "Ngô Quyền High School · 20/11/2026"},
+  "npcLook": {"shirt": 15594484, "shorts": 2506073, "hair": 2631217, "skin": 14131321}
+}
