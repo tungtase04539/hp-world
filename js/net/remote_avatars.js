@@ -478,6 +478,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     rig.setPhone(n1Phone(mode, a.flags));
     rig.setOutfit(a.app.outfit);
     rig.animate(dt, Math.min(1.4, a.v / 3), now * 0.001, a.v);
+    if(staging)rig.tickEmote?.(dt);
     rig.tickN1(dt, Math.sqrt(a.d2));
   }
 

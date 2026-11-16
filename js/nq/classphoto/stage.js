@@ -103,6 +103,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
   }
   function rendered() {
     if(!armed||!ownSaved||game.photoMode!==mode)return;
+    if(!canCapture()){clear();return;}
     const request=pending;pending=null;armed=null;
     try{
       const source=game.renderer.domElement,canvas=doc.createElement('canvas');canvas.width=source.width;canvas.height=source.height;

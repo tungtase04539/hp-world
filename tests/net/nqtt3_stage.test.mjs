@@ -43,14 +43,14 @@ test('NQTT3 stage hides loaded rigs and restores their transforms without extra 
   // Use the production module with only the asset factory replaced by ready rigs.
   const key=Symbol.for('nqtt3.rigFactory'),rigs=[];
   globalThis[key]=()=>{const group=new THREE.Group(),mesh=new THREE.Mesh(new THREE.BoxGeometry(.4,1.7,.3),new THREE.MeshBasicMaterial());group.add(mesh);
-    const rig={group,blob:{visible:false},n1Ready:true,n1Fallback:false,setGender(){},setOutfit(){},setCostumeOverride(){},setClubUniform(){},setNqExtras(){},playEmote(id){this.pose=id;},stopEmote(){this.pose=0;},sit(){},ride(){},setPhone(){},animate(){},tickN1(){},disposeN1(){mesh.geometry.dispose();mesh.material.dispose();}};rigs.push(rig);return rig;};
+    const rig={group,blob:{visible:false},n1Ready:true,n1Fallback:false,setGender(){},setOutfit(){},setCostumeOverride(){},setClubUniform(){},setNqExtras(){},playEmote(id){this.pose=id;},stopEmote(){this.pose=0;},sit(){},ride(){},setPhone(){},animate(){},tickEmote(dt){this.poseTime=(this.poseTime??0)+dt;},tickN1(){},disposeN1(){mesh.geometry.dispose();mesh.material.dispose();}};rigs.push(rig);return rig;};
   const url=new URL('../../js/net/remote_avatars.js',import.meta.url);
   const source=fs.readFileSync(url,'utf8').replace("import { makeN1Player } from '../n1_character.js';","const makeN1Player=globalThis[Symbol.for('nqtt3.rigFactory')];").replace(/from\s*(['"])(\.[^'"]+)\1/g,(_,q,p)=>'from '+q+new URL(p,url).href+q);
   const {createRemoteAvatars:factory}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
   const scene=new THREE.Scene(),ra=factory({scene,camera,tier:3,surfaceY:()=>2});
   for(let i=1;i<=3;i++)ra.enter(i,{x:i,z:0,y:2,yaw:0,spd:0,state:0},encodeAppearance({}),1000);
   ra.frame(.1,1000,camera.position);const before=ra.stats().drawCalls,position=rigs[0].group.position.clone();
-  assert.equal(typeof ra.stage,'function');ra.stage({keep:new Set([1]),place:new Map([[1,{x:4,y:2.35,z:4,yaw:.8}]]),emote:new Map([[1,1]])});ra.frame(.1,1800,camera.position);
-  assert.equal(rigs[0].group.position.x,4);assert.equal(rigs[0].group.position.y,2.35);assert.equal(rigs[0].group.rotation.y,.8);assert.equal(rigs[0].pose,1);
+  assert.equal(typeof ra.stage,'function');ra.stage({keep:new Set([1]),place:new Map([[1,{x:4,y:2.35,z:4,yaw:.8}]]),emote:new Map([[1,3]])});for(let i=1;i<=8;i++)ra.frame(.1,1000+i*100,camera.position);
+  assert.equal(rigs[0].group.position.x,4);assert.equal(rigs[0].group.position.y,2.35);assert.equal(rigs[0].group.rotation.y,.8);assert.equal(rigs[0].pose,3);assert.ok(rigs[0].poseTime>=.79,'loaded-rig clap advances to a visible pose before capture');
   assert.ok(rigs.slice(1).every(r=>!r.group.visible));assert.ok(ra.stats().drawCalls<=before);ra.stage(null);assert.deepEqual(rigs[0].group.position,position);ra.dispose();delete globalThis[key];
 });

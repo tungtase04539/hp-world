@@ -148,6 +148,12 @@ test('NQTT3 locks appearing mid-countdown cancel staging, and disposed font wait
   h.setPhase('flag');h.frame();await flush();assert.equal(ui.stage.stats().npcs,0);assert.equal(ui.session.snapshot().state,'idle');ui.dispose();
   let load;h.doc.fonts.load=()=>new Promise(resolve=>load=resolve);const stage=createClassPhotoStage(h.options),p=stage.capture(view(5000));stage.dispose();load();await flush();assert.equal(await p,false);assert.equal(h.downloads.length,0);h.cleanup();
 });
+test('NQTT3 a ceremony lock introduced after frame placement prevents the rendered copy',async()=>{
+  const h=host();let allowed=true;const stage=createClassPhotoStage({...h.options,canCapture:()=>allowed}),s=view(5000);
+  stage.begin(s);stage.warm(s);for(let i=0;i<8;i++)h.hooks.emit('frame',.1);
+  const result=stage.capture(s);await flush();const off=h.hooks.on('frame',()=>allowed=false);h.frame();
+  assert.equal(await result,false);assert.equal(h.downloads.length,0);assert.equal(h.drawn.length,0);assert.equal(h.game.photoMode,null);off();stage.dispose();h.cleanup();
+});
 test('NQTT3 original bilingual NFC content and every module passes release text gate',async()=>{
   const {checkContent,releaseText,compileRules}=await import('../../tools/build_pages.mjs'),{scanContentPairs}=await import('../../tools/check_i18n_content.mjs');
   const json=fs.readFileSync(new URL('../../content/nq/classphoto.json',import.meta.url),'utf8');assert.equal(json.normalize('NFC'),json);assert.equal(JSON.parse(json).schema,'nq.classphoto/1');assert.deepEqual(scanContentPairs(JSON.parse(json),{file:'content/nq/classphoto.json'}),[]);
