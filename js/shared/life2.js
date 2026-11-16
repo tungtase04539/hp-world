@@ -1,3 +1,6 @@
+import {RODS,BAITS,DEFAULT_KITE,GEAR_STALLS_LIVE} from './life2_gear.js';
+import {GEAR_STALLS} from './gear_shops.js';
+export * from './life2_gear.js';
 // Stable IDs for LD-QUAN/C2: fish inventory is keyed by these values.
 export const FISH = Object.freeze([
   {id:'fish_ca_doi',vi:'Cá đối',en:'Mullet',description:'Hay theo con nước lợ vào cửa sông, thân bạc và bơi thành đàn.',descriptionEn:'A silver fish that follows the brackish tide into river mouths in shoals.',price:1800},
@@ -15,6 +18,8 @@ export const GEAR = Object.freeze({rod:{id:'life2_rod',price:12000},bait:{id:'li
   {id:'life2_kite_dk07',vi:'Diều mây ngang',en:'Crosswise cloud kite',color:'#6b5a50',price:8500},
   {id:'life2_kite_dk08',vi:'Diều thuyền giấy',en:'Paper boat kite',color:'#9a5a06',price:7000},
 ]});
+export const KITES=Object.freeze([DEFAULT_KITE,...GEAR.kites]);
+export const gearOffer=id=>[...RODS,...BAITS,...GEAR.kites].find(row=>row.id===id&&row.price>0)||null;
 export const FISH_DAILY_CAP = 12000; // nhịp Vừa, gồm tổng tiền bán cá/ngày VN
 export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1056,z:210});
 import {FISHING_SPOTS} from './fish_spots.js';
@@ -45,16 +50,34 @@ export function castPhase(cast,now){
  if(now<Date.parse(cast.biteAt))return 'waiting';
  return now<=Date.parse(cast.expiresAt)?'bite':'expired';
 }
-// randomInt(max) matches node:crypto and the solo adapter; economy still has one bait.
+// randomInt(max) matches node:crypto and the solo adapter.
 export function biteDelayMs(randomInt,{hour,kind,baitId}){
  const h=((Number(hour)||0)%24+24)%24;
  const time=h>=5&&h<7||h>=17&&h<19?.7:h>=11&&h<14?1.25:h>=20||h<4?.9:1;
  const water=kind==='lake'?.85:kind==='canal'?1.1:1;
- const bait=baitId===GEAR.bait.id?1:1;
+ const bait=BAITS.find(row=>row.id===baitId)?.delay??1;
  return Math.max(3000,Math.min(15000,Math.round((4000+randomInt(6001))*time*water*bait)));
 }
 const FISH_WEIGHTS=Object.freeze({river:[35,20,15,30],lake:[10,40,35,15],canal:[15,35,20,30]});
-export function pickFish(randomInt,kind){
- const weights=FISH_WEIGHTS[kind]||FISH_WEIGHTS.river;let n=randomInt(100);
+export function fishWeights(kind,baitId='life2_bait_cam'){
+ const base=FISH_WEIGHTS[kind]||FISH_WEIGHTS.river,bias=BAITS.find(row=>row.id===baitId)?.bias;
+ if(!bias||!Object.keys(bias).length)return [...base];
+ const values=base.map((n,i)=>n+(bias[FISH[i].id]||0)),total=values.reduce((a,b)=>a+b,0);
+ const exact=values.map(n=>100*n/total),weights=exact.map(Math.floor);
+ const order=exact.map((n,i)=>({i,remainder:n-weights[i]})).sort((a,b)=>b.remainder-a.remainder||a.i-b.i);
+ for(let left=100-weights.reduce((a,b)=>a+b,0),j=0;j<left;j++)weights[order[j].i]++;
+ return weights;
+}
+export function pickFish(randomInt,kind,baitId='life2_bait_cam'){
+ const weights=fishWeights(kind,baitId);let n=randomInt(100);
  for(let i=0;i<FISH.length;i++){n-=weights[i];if(n<0)return FISH[i];}return FISH[FISH.length-1];
+}
+
+export function gearShops({stallsLive=GEAR_STALLS_LIVE,cityx=true}={}){
+ const market={...MARKET,r:60,market:true,door:{x:MARKET.x,z:MARKET.z}};
+ return [market,...(stallsLive?GEAR_STALLS.filter(row=>row.zone==='core'||cityx):[])];
+}
+export const atGearShop=(pos,opts)=>gearShops(opts).find(shop=>near(pos,shop,shop.r))||null;
+export function nearestGearShops(pos,n=3,opts){
+ return gearShops(opts).sort((a,b)=>Math.hypot(pos.x-a.door.x,pos.z-a.door.z)-Math.hypot(pos.x-b.door.x,pos.z-b.door.z)).slice(0,n);
 }

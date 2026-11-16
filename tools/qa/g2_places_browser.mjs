@@ -9,7 +9,7 @@ import {interiorPlaces,ROOM_CAPACITY} from '../../js/shared/interior.js';
 import {MARKET,FISHING_SPOTS} from '../../js/shared/life2.js';
 import {transaction,holdTransaction,chessMove,closeViews} from './g2_places_controls.mjs';
 const f=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
-const out='C:/Users/Admin/hp-world-work/phaseD/c2/g2-places';
+const out=f.out||path.resolve('jobs-out/ACTGEAR1/g2-places');fs.mkdirSync(out,{recursive:true});
 const result={method:'Production Compose PG17, fixture signed identity and continuously held source positions only; real HTTP/WS, UI clicks, unmodified authority/RNG/receipts. Functional coverage, not public Auth, travel, mobile hardware or performance acceptance.',checks:[],flows:[],clients:[],errors:[]};
 const save=()=>fs.writeFileSync(path.join(out,'browser.json'),JSON.stringify(result,null,2));
 const check=s=>{result.checks.push(s);save();console.log('PASS',s);};
@@ -31,7 +31,7 @@ async function shot(p,name){await p.screenshot({path:path.join(out,name+'.png')}
 try{
  for(const auth of f.tokens){await db.query('INSERT INTO game.onboarding(account_id,step,finished) VALUES($1,13,true) ON CONFLICT(account_id) DO UPDATE SET step=13,finished=true',[auth.account.id]);await db.query("INSERT INTO game.wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[auth.account.id,'g2-funds:'+auth.account.id]);}
  await relocate([0,1,2,3],mall);
- const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
+ const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:[process.platform==='darwin'?'--use-angle=metal':'--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
  for(let i=0;i<4;i++){
   const auth=f.tokens[i],ctx=await browser.newContext({viewport:{width:1280,height:850},serviceWorkers:'block'});
   await ctx.addInitScript(({auth,origin})=>{
@@ -111,26 +111,38 @@ try{
  const stamp=await db.one("SELECT stamp_id FROM game.life2_stamps WHERE account_id=$1 AND stamp_id='opera'",[id]);assert.equal(stamp.stamp_id,'opera');
  const receipt=await db.one("SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>'action'='stamp'",[id]);assert.ok(receipt);
  result.flows.push({kind:'checkin',stamp,receipt});await shot(a,'checkin-award');check('check-in: UI collects persistent stamp and receipt');
- // A full fishing loop: buy gear, wait for the real bite, hook/reel and sell.
- await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
- const rodPurchase=await transaction(a,a.getByRole('button',{name:/^Mua cần ·/}),'buy');assert.equal(rodPurchase.item,'life2_rod');
- await a.getByRole('button',{name:/^Mua cần ·/}).waitFor({state:'detached'});
- const baitPurchase=await transaction(a,a.getByRole('button',{name:/^Mua 5 mồi ·/}),'buy');assert.equal(baitPurchase.item,'life2_bait');
- await a.locator('.hobby-gear').getByText('Đã có',{exact:true}).waitFor();await a.locator('.hobby-gear').getByText('5',{exact:true}).waitFor();
- await close(a);await relocate([0],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
- const cast=await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');
- await a.locator('#activityOverlay .hobby-status[data-hot="true"]').waitFor();
- await a.getByRole('button',{name:'Giật ngay!',exact:true}).click();
- const catchResult=await holdTransaction(a,a.locator('[data-coach="life.fish.cast"]'),'reel');assert.equal(catchResult.caught,true);
- assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,1);
- await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
- const sold=await transaction(a,a.getByRole('button',{name:'Bán',exact:true}),'sell');assert.ok(sold.earned>0);
- assert.equal((await db.one('SELECT quantity FROM game.life2_items WHERE account_id=$1 AND item_id=$2',[id,catchResult.fishId])).quantity,0);
+ // ACTGEAR1: a fresh account needs no stored gear. Exercise the real world HUD and route card.
+ await close(a);await relocate([0],FISHING_SPOTS[0]);
+ await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
+ const catches=[];
+ for(let n=0;n<3;n++){
+  const cast=await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');
+  assert.ok(cast.castAt);await a.locator('#hobbyHud[data-phase="bite"]').waitFor({timeout:20000});
+  await a.getByRole('button',{name:'Giật!',exact:true}).click();
+  const caught=await holdTransaction(a,a.locator('[data-coach="life.fish.cast"]'),'reel');assert.equal(caught.caught,true);catches.push(caught);
+  await a.locator('#hobbyHud[data-phase="ready"],#hobbyHud[data-phase="result"]').waitFor();
+ }
+ await a.getByRole('button',{name:'Cất cần',exact:true}).click();
+ const card=a.locator('.gear-hint');await card.waitFor();await card.getByRole('button',{name:'Chỉ đường',exact:true}).click();
+ const destination=await a.evaluate(async()=> (await import('/js/map2/index.js')).getMapInfo().destination);assert.equal(destination.kind,'gearshop');
+ assert.equal(destination.id,'gearshop:'+MARKET.id);
+ await relocate([0,1],MARKET);await a.locator('.gear-panel[data-mode="shop"]').waitFor();
+ const rodRow=a.locator('.gear-row[data-item="life2_rod_son"]');
+ const rodPurchase=await transaction(a,rodRow.getByRole('button',{name:/^Mua ·/}),'buy');assert.equal(rodPurchase.item,'life2_rod_son');
+ await a.locator('.gear-row[data-item="life2_rod_son"]').getByRole('button',{name:'Dùng ngay',exact:true}).click();
+ await close(a);await relocate([0,1],FISHING_SPOTS[0]);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_1"]').click();
+ const castRequest=a.waitForRequest(r=>r.url().endsWith('/v1/life2')&&r.method()==='POST'&&r.postDataJSON()?.action==='cast');
+ await transaction(a,a.locator('[data-coach="life.fish.cast"]'),'cast');assert.equal((await castRequest).postDataJSON().rod,'life2_rod_son');
+ const peerState=await pages[1].evaluate(()=>__hp.net.life2());assert.ok(peerState.data.nearbyCasts.some(row=>row.rod_id==='life2_rod_son'));
+ await a.getByRole('button',{name:'Cất cần',exact:true}).click();
+ const catchResult=catches[0];await close(a);await relocate([0],MARKET);await phone(a,'activities',{activity:'thu-vui'});await a.locator('[data-coach="life.view.tam_bac_ke_3"]').click();
+ const sold=await transaction(a,a.getByRole('button',{name:'Bán',exact:true}).first(),'sell');assert.ok(sold.earned>0);
  const fishReceipts=(await db.query('SELECT request_id,intent,result FROM game.life2_receipts WHERE account_id=$1 AND intent->>\'action\' IN (\'buy\',\'cast\',\'reel\',\'sell\') ORDER BY created_at',[id])).rows;
- assert.equal(fishReceipts.length,5);assert.equal(fishReceipts.filter(r=>r.intent.action==='buy').length,2);assert.ok(fishReceipts.some(r=>r.intent.action==='reel'&&r.result.caught===true));
+ assert.equal(fishReceipts.filter(r=>r.intent.action==='buy').length,1);assert.equal(fishReceipts.filter(r=>r.intent.action==='cast').length,4);
+ assert.ok(fishReceipts.some(r=>r.intent.action==='reel'&&r.result.caught===true));
  const walletMoves=(await db.query("SELECT amount,source FROM game.wallet_ledger WHERE account_id=$1 AND source IN ('life2_buy','life2_sell') ORDER BY id",[id])).rows;
- assert.deepEqual(walletMoves.map(r=>Number(r.amount)),[-12000,-500,sold.earned]);
- result.flows.push({kind:'fish',rodPurchase,baitPurchase,catchResult,sold,receipts:fishReceipts,walletMoves});await shot(a,'fish-sale');check('fishing: real buy debits, timed hook/reel receipt, inventory fish and paid sale receipt');
+ assert.deepEqual(walletMoves.map(r=>Number(r.amount)),[-15000,sold.earned]);
+ result.flows.push({kind:'fish',rodPurchase,catchResult,sold,receipts:fishReceipts,walletMoves,destination});await shot(a,'fish-sale');check('ACTGEAR1: defaults, three casts, pause card, directions, arrival shop, equipped rod and nearby rod_id');
  // Retry committed receipts through real API; neither reward nor debit can repeat.
  for(const r of [...mallReceipts,food]){const before=await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]);const response=await post(s,'/v1/interiors',{action:r.intent.action,...(r.intent.game?{game:r.intent.game}:{item:r.intent.item}),requestId:r.request_id},{authorization:'Bearer '+f.tokens[0].accessToken});assert.equal(response.status,200,JSON.stringify(response.body));assert.deepEqual(response.body,r.result);assert.deepEqual(await db.one('SELECT balance FROM game.wallet_ledger WHERE account_id=$1 ORDER BY id DESC LIMIT 1',[id]),before);}
  check('receipt replay after leaving room never duplicates charges/rewards');

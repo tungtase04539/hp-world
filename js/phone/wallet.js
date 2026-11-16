@@ -1,3 +1,4 @@
+import {openActivity} from './activities.js';
 import {createSoloShop} from '../interior/solo-shop.js';
 import { toast } from '../ui/port-kit.js';
 import { icon } from '../ui3/icon.js';
@@ -103,6 +104,7 @@ export function createWalletApp() {
         if(syncError){const retryLabel=tr('Thử lại','Retry');const b=button(retryBox,retryLabel,()=>sync(),'clock');b.classList.add('primary');b.disabled=busy;}
         if(!state)return;
         balance.replaceChildren();const label=el('span','pc-wallet-balance-label',tr('Tiền trong game','In-game money'));label.prepend(icon('wallet',{size:18}));const amount=el('strong','pc-wallet-amount',new Intl.NumberFormat(en?'en-US':'vi-VN').format(state.balance)+' ');amount.append(el('span','pc-wallet-unit','đ'));balance.append(label,amount,el('span','pc-wallet-balance-note',tr('Không đổi ra tiền thật','No real-money exchange')));
+        if(page==='shop'){const gear=el('div','pc-card');gear.append(el('strong','',tr('Đồ câu & diều','Fishing & kites')));button(gear,tr('Túi đồ','Bag'),()=>openActivity('thu-vui',{leisure:'bag'}),'bag');content.append(gear);}
         if(page==='shop'||page==='owned') {
           if(page==='owned')action(content,tr('Tháo trang phục','Remove outfit'),'equip','none');
           for(const item of CLOTHES.filter(i=>page==='shop'||state.items.includes(i.id)).filter((_,index)=>page!=='shop'||expandedShop||index<4)) {
