@@ -203,11 +203,67 @@
   },
   "portraitSource": "assets/nhahat_portrait.jpg",
   "schoolPhotos": {
+    "N037": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Nhà đồng hồ",
+        "en": "The clock building"
+      }
+    },
+    "N038": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Vườn cây sân trường",
+        "en": "The courtyard garden"
+      }
+    },
+    "N039": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Gốc cây bên hiên",
+        "en": "A tree by the arcade"
+      }
+    },
+    "N040": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Hoa leo trên hành lang",
+        "en": "Climbing flowers on the corridor"
+      }
+    },
     "N062": {
-      "src": "assets/nq/school_photos/N062.jpg",
+      "src": "assets/nq/school_photos/school_wall.jpg",
       "caption": {
         "vi": "Cửa chớp xanh",
         "en": "Green school shutters"
+      }
+    },
+    "N065": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Cây phượng bên sân",
+        "en": "A courtyard flame tree"
+      }
+    },
+    "N070": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Vòm hiên nhìn ra sân",
+        "en": "An arch overlooking the yard"
+      }
+    },
+    "N104": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Cờ trước nhà đồng hồ",
+        "en": "The flag by the clock building"
+      }
+    },
+    "N116": {
+      "src": "assets/nq/school_photos/school_wall.jpg",
+      "caption": {
+        "vi": "Giếng trời hành lang",
+        "en": "The corridor light well"
       }
     }
   },
@@ -226,12 +282,12 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N037",
       "crop": [
-        0,
-        0,
-        1,
-        1
+        0.0,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
@@ -248,12 +304,12 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N038",
       "crop": [
-        0,
-        0.2,
-        0.6,
-        0.6
+        0.3333333333333333,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
@@ -270,12 +326,12 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N039",
       "crop": [
-        0,
-        0.43,
-        0.57,
-        0.57
+        0.6666666666666666,
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
@@ -292,17 +348,17 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N040",
       "crop": [
-        0.42,
-        0.18,
-        0.58,
-        0.58
+        0.0,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
       "id": "gallery_04",
-      "key": "picture_0",
+      "key": "picture_5",
       "p": [
         5.45,
         1.65,
@@ -316,15 +372,15 @@
       "kind": "school_photo",
       "photoId": "N062",
       "crop": [
-        0,
-        0,
-        1,
-        1
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
       "id": "gallery_05",
-      "key": "picture_1",
+      "key": "picture_6",
       "p": [
         1.65,
         2.3,
@@ -336,17 +392,17 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N065",
       "crop": [
-        0,
-        0.2,
-        0.6,
-        0.6
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
       "id": "gallery_06",
-      "key": "picture_2",
+      "key": "picture_7",
       "p": [
         2.6,
         2.3,
@@ -358,17 +414,17 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N070",
       "crop": [
-        0,
-        0.43,
-        0.57,
-        0.57
+        0.0,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
       "id": "gallery_07",
-      "key": "picture_3",
+      "key": "picture_8",
       "p": [
         3.55,
         2.3,
@@ -380,12 +436,12 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N062",
+      "photoId": "N104",
       "crop": [
-        0.42,
-        0.18,
-        0.58,
-        0.58
+        0.3333333333333333,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
       ]
     },
     {
@@ -417,7 +473,14 @@
         0.005
       ],
       "kind": "namesake_photo",
-      "namesakePhoto": null
+      "namesakePhoto": null,
+      "photoId": "N116",
+      "crop": [
+        0.6666666666666666,
+        0.6666666666666666,
+        0.3333333333333333,
+        0.3333333333333333
+      ]
     }
   ],
   "louvres": [

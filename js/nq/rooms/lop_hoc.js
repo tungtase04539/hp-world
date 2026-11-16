@@ -5,7 +5,7 @@ import {assertCell} from '../contract.js';
 import {buildCellGroup,canvasTexture,checkTier,createTracker,instanced,measure,mergeParts} from '../kit.js';
 import {createClassroomAudio} from '../tex/classroom_audio.js';
 import {createBlackboard} from '../tex/blackboard.js';
-import {createClassroomAtlas,atlasFaces,CLASSROOM_ATLAS_KEYS} from '../tex/classroom_atlas.js';
+import {createClassroomAtlas,atlasFaces,CLASSROOM_ATLAS_KEYS,CLASSROOM_ATLAS_REGIONS} from '../tex/classroom_atlas.js';
 
 const LOP=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const CELL=assertCell(LOP),DEG=Math.PI/180;
@@ -161,7 +161,7 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
       for(let i=0;i<position.count;i++){uv.setXY(i,(Math.abs(normal.getX(i))>.9?position.getZ(i):position.getX(i))/CELL.W,(Math.abs(normal.getY(i))>.9?position.getZ(i):position.getY(i))/CELL.D);}}if(o.material?.userData.nqMaterialClass==='emissive')tubeMaterials.push(o.material);});
     writing=chalk??createBlackboard({tier,lang});group.add(chalkFace(writing.texture,{tier,tracker}));
     atlas=createClassroomAtlas({tier,tracker,lang,now,isDisposed:()=>disposed});
-    const ink=atlasFaces(inkFaces(),atlas.texture,{tier,tracker,keys:CLASSROOM_ATLAS_KEYS});
+    const ink=atlasFaces(inkFaces(),atlas.texture,{tier,tracker,keys:CLASSROOM_ATLAS_KEYS,regions:CLASSROOM_ATLAS_REGIONS});
     ink.onBeforeRender=(_renderer,_scene,camera)=>{renderCamera=camera;};group.add(ink);
     cup=mergeParts(partsAt('cup',tier),CELL.palette,{tier,tracker});duster=mergeParts(partsAt('duster',tier),CELL.palette,{tier,tracker});cup.name='nq-cup';duster.name='nq-duster';cup.visible=duster.visible=false;group.add(cup,duster);
     audio=createClassroomAudio({doc,win});win?.addEventListener?.('keydown',keydown,true);

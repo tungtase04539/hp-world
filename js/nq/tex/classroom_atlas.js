@@ -7,17 +7,25 @@ import {exhibitEntries} from './exhibit.js';
 
 const COPY=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const HISTORY=contentTable(HISTORY_IMPORT,'content/nq/history.json');
-export const CLASSROOM_ATLAS_KEYS=Object.freeze(['portrait','teach','learn','clock','tv','stencil','number','memory','corner','picture_0','picture_1','picture_2','picture_3','picture_4','round_clock','spare']);
-const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.29/.39),1,.29/.39];
+export const CLASSROOM_ATLAS_KEYS=Object.freeze(['portrait','teach','learn','clock','tv','stencil','number','memory','corner','picture_0','picture_1','picture_2','picture_3','picture_4','round_clock','spare','picture_5','picture_6','picture_7','picture_8']);
+const regions=Object.fromEntries(CLASSROOM_ATLAS_KEYS.slice(0,16).map((key,i)=>[key,[i%4/4,Math.floor(i/4)/4,1/4,1/4]]));
+// Split only the four old school-photo tiles. Every text face retains its full
+// resolution; nine unique photographs still share the same 1024/2048 atlas.
+for(let i=0;i<4;i++){
+  const region=regions['picture_'+i];region[2]/=2;
+  regions['picture_'+(i+5)]=[region[0]+region[2],region[1],region[2],region[3]];
+}
+export const CLASSROOM_ATLAS_REGIONS=Object.freeze(Object.fromEntries(Object.entries(regions).map(([key,region])=>[key,Object.freeze(region)])));
+const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.29/.39),1,...Array(5).fill(.29/.39)];
 export function classroomEntries(lang='vi') {return exhibitEntries(HISTORY,COPY.strings,lang);}
 
 export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisposed=()=>false}={}) {
-  const size=tier<2?1024:2048,tile=size/4,scale=tile/512;
+  const size=tier<2?1024:2048,tile=size/4;
   const texture=canvasTexture({width:size,height:size,tracker,draw:ctx=>{ctx.fillStyle='#eee9dc';ctx.fillRect(0,0,size,size);}});
   const canvas=texture.image,ctx=canvas.getContext('2d'),entries=classroomEntries(lang);
   let disposed=false,image=null,tv=false,slide=0,lastMinute=null;
   const photos=new Map(),pendingImages=new Set(),photoStatus={};
-  const schoolTiles=[...new Map(COPY.galleryFrames.filter(f=>f.kind==='school_photo').map(f=>[f.key,{id:f.photoId,crop:f.crop}]))];
+  const schoolTiles=COPY.galleryFrames.filter(f=>f.photoId).map(f=>[f.key,{id:f.photoId,crop:f.crop}]);
   function disposeImages() {
     for(const pending of pendingImages){pending.onload=null;pending.onerror=null;pending.removeAttribute?.('src');}
     pendingImages.clear();photos.clear();image=null;
@@ -26,7 +34,8 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
   function withTile(key,paint) {
     if(disposed||isDisposed())return;
     const index=CLASSROOM_ATLAS_KEYS.indexOf(key),aspect=ASPECTS[index],height=512/aspect;
-    ctx.save();ctx.translate(index%4*tile,Math.floor(index/4)*tile);ctx.scale(scale,scale*aspect);
+    const [x,y,w,h]=CLASSROOM_ATLAS_REGIONS[key];
+    ctx.save();ctx.translate(x*size,y*size);ctx.scale(w*size/512,h*size/height);
     ctx.clearRect(0,0,512,height);ctx.textBaseline='top';ctx.textAlign='left';
     paint(512,height);ctx.restore();texture.needsUpdate=true;
   }
@@ -75,16 +84,25 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     ctx.strokeStyle='#e7ddca';ctx.lineWidth=6;ctx.strokeRect(4,4,w-8,h-8);
   });}
   function namesake(key) {withTile(key,(w,h)=>{
-    // The future-photo frame has namesakePhoto:null. It deliberately displays this
-    // complete information panel too, with no copyrighted portrait or empty mat.
     ctx.fillStyle='#f7edda';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ad8a4e';ctx.lineWidth=5;ctx.strokeRect(14,14,w-28,h-28);
+    const blocks=[['title',46],['origin',37],['honour',37]].map(([field,font])=>{
+      ctx.font='600 '+font+'px "Be Vietnam Pro", sans-serif';
+      return {font,rows:uiWrap(contentText(COPY.strings.namesake,field,lang),w-68,s=>ctx.measureText(s).width)};
+    });
+    const textHeight=blocks.reduce((sum,b)=>sum+b.rows.length*b.font*1.22,0)+40;
+    let y=(h-textHeight-104)/2;
+    ctx.fillStyle='#342f27';
+    for(const b of blocks){
+      ctx.font='600 '+b.font+'px "Be Vietnam Pro", sans-serif';
+      for(const row of b.rows){drawUiText(ctx,row,34,y,w-68);y+=b.font*1.22;}
+      y+=20;
+    }
     // Original generic ribbon and star, not a reproduction of military insignia.
-    ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-36,42,25,48);ctx.fillRect(w/2+11,42,25,48);
+    const cy=y+28;
+    ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-31,cy-32,21,40);ctx.fillRect(w/2+10,cy-32,21,40);
     ctx.fillStyle='#b88c38';ctx.beginPath();
-    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?18:42;const x=w/2+Math.cos(a)*r,y=91+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
+    for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?15:36;const x=w/2+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
     ctx.closePath();ctx.fill();
-    let y=158;
-    for(const [field,font]of [['title',38],['origin',30],['honour',30]])y=lines(contentText(COPY.strings.namesake,field,lang),34,y,w-68,font,'#342f27',1.28)+25;
   });}
   function paint() {
     if(disposed||isDisposed())return;
@@ -96,7 +114,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     withTile('memory',(w,h)=>{ctx.fillStyle='#f3e6c7';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#6b7357';ctx.lineWidth=5;ctx.strokeRect(13,13,w-26,h-26);lines(contentText(COPY.strings,'memory_title',lang),30,28,w-60,36);lines(contentText(COPY.strings,'memory_detail',lang),30,99,w-60,27);ctx.strokeStyle='#9d8460';for(let i=0;i<4;i++)ctx.strokeRect(42+i*111,h-96,84,65);});
     withTile('corner',(w,h)=>{ctx.fillStyle=COPY.palette.paper;ctx.fillRect(0,0,w,h);const blocks=[[contentText(COPY.strings,'corner',lang),76,480],[contentText(COPY.strings,'corner_detail',lang),80,448]].map(([t,font,width])=>{ctx.font='400 '+font+'px "Be Vietnam Pro",sans-serif';return {font,width,rows:uiWrap(t,width,s=>ctx.measureText(s).width)};});let y=(h-blocks.reduce((s,b)=>s+b.rows.length*b.font*1.2,16))/2;for(const b of blocks){ctx.font='400 '+b.font+'px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#3d5b4a';for(const t of b.rows){const width=Math.min(b.width,ctx.measureText(uiPlain(t).trimEnd()).width);drawUiText(ctx,t,(w-width)/2,y,width+1);y+=b.font*1.2;}y+=16;}});
     for(const [key,photo]of schoolTiles)picture(key,photo);
-    namesake('picture_4');namesake('spare');
+    namesake('picture_4');
   }
   const ready=fontReady().then(paint);paint();
   // An Image is not a Three texture. Only the atlas is tracked; late load cannot revive a disposed room.
@@ -107,7 +125,15 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
       pending.onerror=()=>{if(!disposed&&!isDisposed())onerror();};pending.src=src;
     }
     load(new URL('../../../assets/nhahat_portrait.jpg',import.meta.url).href,pending=>{image=pending;portrait();});
-    for(const id of new Set(schoolTiles.map(([,photo])=>photo.id))){photoStatus[id]='loading';load(new URL('../../../'+COPY.schoolPhotos[id].src,import.meta.url).href,pending=>{photos.set(id,pending);photoStatus[id]='loaded';for(const [key,photo]of schoolTiles)if(photo.id===id)picture(key,photo);},()=>{photoStatus[id]='error';});}
+    const sources=new Map();
+    for(const [,photo]of schoolTiles){
+      const src=COPY.schoolPhotos[photo.id].src;
+      if(!sources.has(src))sources.set(src,new Set());sources.get(src).add(photo.id);photoStatus[photo.id]='loading';
+    }
+    for(const [src,ids]of sources)load(new URL('../../../'+src,import.meta.url).href,pending=>{
+      for(const id of ids){photos.set(id,pending);photoStatus[id]='loaded';}
+      for(const [key,photo]of schoolTiles)if(ids.has(photo.id))picture(key,photo);
+    },()=>{for(const id of ids)photoStatus[id]='error';});
   }
   return {texture,canvas,entries,ready,photoStatus,drawMemory(target,w,h){const index=CLASSROOM_ATLAS_KEYS.indexOf('memory');target.drawImage(canvas,index%4*tile,Math.floor(index/4)*tile,tile,tile,0,0,w,h);},update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;disposeImages();}};
 }
