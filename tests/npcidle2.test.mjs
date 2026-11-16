@@ -1,0 +1,232 @@
+await import('./net/register.mjs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const THREE = await import('../lib/three.module.js');
+const { numericRig, pinnedAsset, hash } = await import('../tools/npc/extract_n1_idle.mjs');
+const BASE = '2d971731e5d553a2c8fa40e8f2f037a32c7eae5b';
+const baseSource = file => execFileSync('git', ['show', `${BASE}:${file}`], { timeout:30000, encoding:'utf8', maxBuffer:8*1024*1024 });
+const currentSource = file => fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
+const variantSource = process.env.NPCIDLE2_BASE === '1' ? null : await import('../js/npc_idle_variant.js');
+const api = variantSource ?? { MALE_IDLE_VARIANT:'C1', MALE_IDLE_VARIANTS:['C1'], maleNpcBase:b=>['P3','P4','P5'].includes(b),
+  prepareMaleIdle:async g=>g, createMaleIdlePose:()=>({restore(){},apply(){}}) };
+const rad=THREE.MathUtils.degToRad, deg=THREE.MathUtils.radToDeg;
+const wrap=x=>Math.atan2(Math.sin(x),Math.cos(x));
+function rigFromNumeric(rig) {
+  const nodes = rig.nodes.map(n => {
+    const o = n.bone ? new THREE.Bone() : new THREE.Group(); o.name = n.name;
+    o.position.fromArray(n.position); o.quaternion.fromArray(n.quaternion); o.scale.fromArray(n.scale);
+    if (n.matrix) new THREE.Matrix4().fromArray(n.matrix).decompose(o.position, o.quaternion, o.scale);
+    return o;
+  });
+  rig.nodes.forEach((n, i) => n.children.forEach(k => nodes[i].add(nodes[k])));
+  const scene = new THREE.Group(); rig.roots.forEach(i => scene.add(nodes[i]));
+  const animations = rig.clips.map(c => new THREE.AnimationClip(c.name, -1, c.tracks
+    .filter(t => ['rotation', 'translation', 'scale'].includes(t.path)).map(t => {
+      const property = { rotation: 'quaternion', translation: 'position', scale: 'scale' }[t.path];
+      const Track = t.path === 'rotation' ? THREE.QuaternionKeyframeTrack : THREE.VectorKeyframeTrack;
+      return new Track(`${t.bone}.${property}`, t.times, t.values,
+        t.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear);
+    })));
+  scene.updateMatrixWorld(true);
+  return { scene, animations };
+}
+function reversals(values, threshold = 3) {
+  let count = 0, direction = 0, extreme = values[0];
+  for (const value of values) {
+    if (!direction) {
+      if (Math.abs(value - extreme) > threshold) { direction = Math.sign(value - extreme); extreme = value; }
+    } else if ((value - extreme) * direction >= 0) extreme = value;
+    else if (Math.abs(value - extreme) > threshold) { count++; direction *= -1; extreme = value; }
+  }
+  return count;
+}
+function statistics(values) {
+  const unwrapped = values.map((v, i) => i ? 0 : v);
+  for (let i = 1; i < values.length; i++) unwrapped[i] = unwrapped[i - 1] + deg(wrap(rad(values[i] - values[i - 1])));
+  return { range: Math.max(...unwrapped) - Math.min(...unwrapped), reversals: reversals(unwrapped),
+    speed: Math.max(...unwrapped.slice(1).map((v, i) => Math.abs(v - unwrapped[i]) * 60)) };
+}
+function facing(scene) {
+  const p = n => scene.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+  const yaw = v => deg(Math.atan2(v.x, v.z));
+  return { head: yaw(p('headfront').sub(p('Head'))),
+    hips: yaw(p('LeftUpLeg').sub(p('RightUpLeg')).cross(new THREE.Vector3(0, 1, 0))),
+    leftFoot: yaw(p('LeftToeBase').sub(p('LeftFoot'))), rightFoot: yaw(p('RightToeBase').sub(p('RightFoot'))) };
+}
+function measure(gltf) {
+  const idle = gltf.animations.find(c => c.name === 'Idle') ?? gltf.animations.find(c => c.name === 'Rest');
+  const mixer = new THREE.AnimationMixer(gltf.scene); mixer.clipAction(idle).play();
+  const samples = { head: [], hips: [], leftFoot: [], rightFoot: [] };
+  // Two full loops include the actual mixer wrap, not just the interior keys.
+  for (let f = 0; f <= Math.ceil(idle.duration * 120); f++) {
+    mixer.setTime(f / 60); gltf.scene.updateMatrixWorld(true);
+    const v = facing(gltf.scene); for (const k of Object.keys(samples)) samples[k].push(v[k]);
+  }
+  mixer.stopAllAction();
+  return Object.fromEntries(Object.entries(samples).map(([k, v]) => [k, statistics(v)]));
+}
+
+
+function clipSeam(g) {
+ const clip=g.maleIdleClip??g.animations.find(c=>c.name==='Idle'),mixer=new THREE.AnimationMixer(g.scene);
+ const action=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
+ const starts=new Map(),v=new THREE.Vector3();mixer.setTime(0);g.scene.updateMatrixWorld(true);
+ g.scene.traverse(b=>{if(b.isBone)starts.set(b.name,[0,1,2].map(axis=>new THREE.Vector3().setFromMatrixColumn(b.matrixWorld,axis).normalize()));});
+ mixer.setTime(clip.duration);g.scene.updateMatrixWorld(true);let maximum=0;
+ g.scene.traverse(b=>{if(b.isBone)for(let axis=0;axis<3;axis++)maximum=Math.max(maximum,deg(starts.get(b.name)[axis].angleTo(v.setFromMatrixColumn(b.matrixWorld,axis).normalize())));});
+ mixer.stopAllAction();return maximum;
+}
+
+const metrics=[];
+const rigCache=new Map();
+async function rig(file) {
+ if(!rigCache.has(file))rigCache.set(file,numericRig(pinnedAsset(file)));
+ return rigFromNumeric(await rigCache.get(file));
+}
+async function baselineNpc(g) {
+ const src=baseSource('js/npc4.js');
+ const begin=src.indexOf('  let idleSource;'),end=src.indexOf('  // Full crowd skins',begin);
+ return new Function('THREE',src.slice(begin,end)+';return prepareNpc4Idle;')(THREE)(g);
+}
+function sample(g,variant,seconds=32,cadence=1) {
+ const clip=g.maleIdleClip??g.animations.find(c=>c.name==='Idle')??g.animations.find(c=>c.name==='Rest');
+ const mixer=new THREE.AnimationMixer(g.scene),action=mixer.clipAction(clip).play();
+ const pose=api.createMaleIdlePose(g.scene,734127,variant),values={head:[],hips:[],leftFoot:[],rightFoot:[]};
+ const anchors=[],trajectory=[],bones=[];g.scene.traverse(b=>{if(b.isBone)bones.push(b);});
+ // Matrix axes remain physical under P3's nonuniform cosmetic scale;
+ // decomposing a sheared matrix into a quaternion can jump branches.
+ const prior=bones.map(()=>[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]),now=new THREE.Vector3();let poseStep=0;
+ let slide=0,maxStep=0,previous=null;
+ for(let i=0;i<=seconds*60;i++) {
+  pose.restore(); if(i%cadence===0)mixer.setTime(i/60);
+  pose.apply(1/60,true);g.scene.updateMatrixWorld(true);
+  for(let k=0;k<bones.length;k++)for(let axis=0;axis<3;axis++){now.setFromMatrixColumn(bones[k].matrixWorld,axis).normalize();if(i>60)poseStep=Math.max(poseStep,deg(prior[k][axis].angleTo(now)));prior[k][axis].copy(now);}
+  const f=facing(g.scene);for(const k in values)values[k].push(f[k]);
+  const feet=['LeftFoot','RightFoot'].map(n=>g.scene.getObjectByName(n).getWorldPosition(new THREE.Vector3()));
+  if(i===60)anchors.push(...feet.map(p=>p.clone()));
+  if(i>=60&&anchors.length)feet.forEach((p,k)=>{slide=Math.max(slide,p.distanceTo(anchors[k]));});
+  const h=g.scene.getObjectByName('Hips').getWorldPosition(new THREE.Vector3());
+  if(i>=60)trajectory.push(h.x);
+  if(previous)maxStep=Math.max(maxStep,...Object.keys(f).map(k=>Math.abs(deg(wrap(rad(f[k]-previous[k]))))));previous=f;
+ }
+ pose.restore();
+ return {clip:clip.name,seconds,poseStep,axes:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,statistics(v)])),slide,maxStep,
+  pelvisTravel:Math.max(...trajectory)-Math.min(...trajectory)};
+}
+
+test('NPCIDLE2 default C3; one switch shared by male NPC and player, female routing unchanged',()=>{
+ assert.equal(api.MALE_IDLE_VARIANT,'C3');
+ assert.deepEqual(api.MALE_IDLE_VARIANTS,['C1','C2','C3']);
+ assert.deepEqual(['P1','P2','P3','P4','P5','P6','P7','P8'].filter(api.maleNpcBase),['P3','P4','P5']);
+ for(const file of ['js/npc4.js','js/n1_character.js'])assert.match(currentSource(file),/MALE_IDLE_VARIANT.*prepareMaleIdle/);
+ assert.equal(hash(currentSource('js/n1_assets.js')),hash(baseSource('js/n1_assets.js')),'female loader source byte-identical');
+});
+
+for(const folder of ['assets','assets_lite']) for(const body of ['npc4_P3_l0_f0.glb','npc4_P4_l0_f0.glb','npc4_P5_l0_f0.glb',
+ 'N1_Nam.glb','n2s/N1_body_male.glb','n2/nq_hs_male.glb','n2/nq_hsw_male.glb','n2/nq_cn_male.glb','n2/nq_le_male.glb']) {
+ for(const variant of ['C1','C2','C3'])test(`NPCIDLE2 ${variant} ${folder}/${body}: real FK, anchors and loop wraps`,async()=>{
+  const g=await rig(`${folder}/${body}`);if(body.startsWith('npc4'))await baselineNpc(g);
+  if(body.startsWith('npc4_P3'))g.scene.scale.x=.93;
+  const original=g.animations,bytes=original.map(c=>c.toJSON());
+  await api.prepareMaleIdle(g,variant);
+  if(variant==='C1') {assert.equal(g.animations,original);assert.deepEqual(g.animations.map(c=>c.toJSON()),bytes);}
+  const once=g.animations;await api.prepareMaleIdle(g,variant);assert.equal(g.animations,once);
+  for(const c of original.filter(c=>c.name!=='Idle'))assert.ok(g.animations.includes(c),`${c.name} preserved`);
+  const seam=variant==='C1'?null:clipSeam(g);
+  if(seam!==null)assert.ok(seam<=1,`loop seam ${seam}°`);
+  const result={...sample(g,variant),seam};metrics.push({variant,file:`${folder}/${body}`,...result});
+  if(variant==='C1')return;
+  assert.ok(result.axes.head.range<=(variant==='C3'?12:10),`head range ${result.axes.head.range}°`);
+  assert.ok(result.axes.hips.range<=4,`hips range ${result.axes.hips.range}°`);
+  for(const k of ['leftFoot','rightFoot'])assert.ok(result.axes[k].range<=2,`${k} ${result.axes[k].range}°`);
+  assert.ok(result.slide<.0001,`feet slide ${result.slide} m`);
+  assert.ok(result.maxStep<1,`snap ${result.maxStep}°/60Hz`);
+  assert.ok(result.poseStep<=1,`bone snap at loop/weight swap ${result.poseStep}°/60Hz`);
+  assert.ok(result.axes.head.speed<=20,`head speed ${result.axes.head.speed}°/s`);
+  if(variant==='C3')assert.ok(result.pelvisTravel>.06,`pelvis must shift, got ${result.pelvisTravel} m`);
+ });
+}
+
+test('NPCIDLE2 original male numeric data stays identical to base while female candidate is added',()=>{
+ const {female,...male}=JSON.parse(currentSource('content/npc4/idle_n1.json'));
+ assert.deepEqual(male,JSON.parse(baseSource('content/npc4/idle_n1.json')));
+ assert.equal(female.source.path,'assets/N1_Nu.glb');assert.equal(female.tracks.length,24);
+});
+
+test('NPCIDLE2 pose is reversible without accumulation at 5Hz mixer cadence and fades off for work/sit/walk',async()=>{
+ const g=await rig('assets/npc4_P3_l0_f0.glb');await api.prepareMaleIdle(g,'C3');
+ const result=sample(g,'C3',32,12);assert.ok(result.slide<.0001);assert.ok(result.axes.leftFoot.range<2);
+ const pose=api.createMaleIdlePose(g.scene,8,'C3');
+ const snapshot=[];g.scene.traverse(b=>{if(b.isBone)snapshot.push([b,b.position.clone(),b.quaternion.clone()]);});
+ for(let f=0;f<500;f++){pose.restore();pose.apply(1/60,true);}pose.restore();
+ for(const [b,p,q]of snapshot){assert.ok(p.distanceTo(b.position)<1e-8);assert.ok(q.equals(b.quaternion));}
+ for(let f=0;f<30;f++){pose.restore();pose.apply(1/60,false);}pose.restore();
+ for(const [b,p,q]of snapshot){assert.ok(p.distanceTo(b.position)<1e-8);assert.ok(q.equals(b.quaternion));}
+});
+
+test('NPCIDLE2 NPC standing candidate is separate from seated/rider Idle and Rest',()=>{
+ const src=currentSource('js/npc4.js'),begin=src.indexOf('function playWorkClip('),end=src.indexOf('function disposeTemplate(',begin);
+ const play=new Function(src.slice(begin,end)+';return playWorkClip;')();
+ const original=new THREE.AnimationClip('Idle',1,[]),candidate=new THREE.AnimationClip('Idle',1,[]),rest=new THREE.AnimationClip('Rest',1,[]);
+ const a={role:{id:'11',base:'P3',loop:'wait'},state:'BREAK',clips:[original,rest],maleIdleClip:candidate,mixer:new THREE.AnimationMixer(new THREE.Group())};
+ play(a);assert.equal(a.clip,candidate);
+ a.role.loop='ride';play(a);assert.equal(a.clip,original);
+ a.role.loop='wait';a.sit=true;play(a);assert.equal(a.clip,original);
+ a.clips=[rest];play(a);assert.equal(a.clip,rest);
+ a.sit=false;play(a);assert.equal(a.clip,candidate,'P4 standing does not use its authored seated Rest');
+});
+
+test('NPCIDLE2 identities have stable different phases; LOD replacement carries clock and blend',async()=>{
+ const g=await rig('assets/npc4_P3_l0_f0.glb');await api.prepareMaleIdle(g,'C3');
+ const a=api.createMaleIdlePose(g.scene,'npc-a','C3'),b=api.createMaleIdlePose(g.scene,'npc-b','C3');
+ assert.notEqual(a.time,b.time);a.apply(1,true);a.restore();
+ const replacement=api.createMaleIdlePose(g.scene,'npc-a','C3');replacement.copyFrom(a);
+ assert.equal(replacement.time,a.time);assert.equal(replacement.influence,a.influence);
+ assert.match(currentSource('js/npc4.js'),/next\.maleIdlePose\?\.copyFrom\(a\.maleIdlePose\)/);
+ assert.match(currentSource('js/n1_character.js'),/maleIdlePose\?\.copyFrom\(previousMaleIdlePose\)/);
+});
+
+test('NPCIDLE2 production player selects the default candidate only while standing, preserving mounted Idle',async()=>{
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {configureN1Assets}=await import('../js/n1_assets.js');
+ const {makeN1Player}=await import('../js/n1_character.js');
+ const load=GLTFLoader.prototype.loadAsync;
+ GLTFLoader.prototype.loadAsync=async url=>{
+  const g=await rig(url);if(url.includes('N1_body'))g.scene.userData.n2SharedBody={version:1,gender:'male'};return g;
+ };
+ configureN1Assets({male:'assets/N1_Nam.glb',female:'assets/N1_Nu.glb'},s=>s,s=>s.replace(/^assets\//,'assets_lite/'));
+ const actor=makeN1Player({gender:'male',costumeOverride:'nq_hs',identitySeed:734127});
+ try{
+  await actor.ready;assert.equal(actor.n1Status().error,null);assert.equal(actor.n1Ready,true);
+  const root=actor.group.getObjectByName('N1_male'),positions=[];
+  for(let i=0;i<32*60;i++){actor.tickN1(1/60);if(i>60)positions.push(root.getObjectByName('Hips').getWorldPosition(new THREE.Vector3()).x);}
+  assert.ok(Math.max(...positions)-Math.min(...positions)>.06,'default reaches actual actor, not only helper');
+  actor.ride(true,{type:'scooter',stopped:true});for(let i=0;i<60;i++)actor.tickN1(1/60);
+  assert.equal(actor.n1Status().clip,'Idle');assert.equal(actor.n1Status().error,null);
+  actor.ride(false);for(let i=0;i<60;i++)actor.tickN1(1/60);assert.equal(actor.n1Status().clip,'Idle');
+ }finally{actor.disposeN1();GLTFLoader.prototype.loadAsync=load;}
+});
+
+test('NPCIDLE2 female base/shared and all four NQ outfits produce identical clips to pinned base',async()=>{
+ const loadFrom=source=>new Function(source.replace(/^import .*;\r?$/gm,'').replace(/export /g,'')+';return loadN1Asset;')();
+ const head=loadFrom(currentSource('js/n1_assets.js')),base=loadFrom(baseSource('js/n1_assets.js'));
+ for(const folder of ['assets','assets_lite'])for(const file of ['N1_Nu.glb','n2s/N1_body_female.glb',
+  'n2/nq_hs_female.glb','n2/nq_hsw_female.glb','n2/nq_cn_female.glb','n2/nq_le_female.glb']) {
+  const path=`${folder}/${file}`,a=await rig(path),b=await rig(path);
+  await head({loadAsync:async()=>a},path);await base({loadAsync:async()=>b},path);
+  const actual=hash(JSON.stringify(a.animations.map(c=>{const {uuid,...data}=c.toJSON();return data;}))),expected=hash(JSON.stringify(b.animations.map(c=>{const {uuid,...data}=c.toJSON();return data;})));
+  assert.equal(actual,expected,path);metrics.push({female:path,hash:actual,baseHash:expected});
+ }
+});
+
+test('NPCIDLE2 C4 is unavailable: actual Pocket fails planted-foot and seam eligibility',async()=>{
+ const g=await rig('assets/N1_Nam.glb'),pocket=g.animations.find(c=>c.name==='Pocket');
+ assert.ok(pocket);const original=pocket.name;pocket.name='Idle';g.animations=[pocket];const result=measure(g),seam=clipSeam(g);pocket.name=original;
+ assert.ok(result.rightFoot.range>2);assert.ok(seam>1);metrics.push({rejected:'C4',raw:result,seam});
+ await assert.rejects(()=>api.prepareMaleIdle(g,'C4'),/male_idle_unavailable:C4/);
+ assert.throws(()=>api.createMaleIdlePose(g.scene,0,'C4'),/male_idle_unavailable:C4/);
+});
+
+test.after(()=>{if(process.env.NPCIDLE2_METRICS)fs.writeFileSync(process.env.NPCIDLE2_METRICS,JSON.stringify(metrics,null,2)+'\n');});

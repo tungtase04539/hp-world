@@ -1,3 +1,4 @@
+import { MALE_IDLE_VARIANT, prepareMaleIdle } from './npc_idle_variant.js';
 import { actorLook } from './gfx/actors/look.js';
 import { createPlayerHold } from './player_hold.js';
 import { actorMaterial } from './actor_material.js';
@@ -160,7 +161,14 @@ function loadTemplate(gender, lite, costume = null, split = false, worn = false)
         return loadN1Asset(loader, n1AssetURL(gender, lite));
       }
       return loadN1Asset(loader, key);
-    }).then((gltf) => {
+    }).then(async (gltf) => {
+      if (gender === 'male' && !split && /(?:^|\/)(?:N1_Nam|[^/]*_male)\.glb(?:[?#]|$)/i.test(key)
+          && gltf.animations.some(c => c.tracks.some(t => t.ValueTypeName === 'quaternion'))) {
+        const originalIdle = gltf.animations.find(c => /^idle$/i.test(c.name));
+        await prepareMaleIdle(gltf, MALE_IDLE_VARIANT);
+        // Riding still uses the authored Idle. Only standing selects the candidate.
+        if (originalIdle && gltf.maleIdleClip) gltf.animations = gltf.animations.map(c => /^idle$/i.test(c.name) ? originalIdle : c);
+      }
       if (split) {
         const spec = gltf.scene.userData.n2Split;
         if (spec?.version !== 1 || spec.gender !== gender || spec.key !== costume || spec.bodyMask?.version !== 1 ||
@@ -459,6 +467,7 @@ export function makeN1Player(scheme = {}) {
     try { nqExtrasCtl = factory(rig, list); return true; }
     catch { return false; }
   };
+  let maleIdlePose = null, maleIdleClip = null;
   let sharedBaseKey = '', baseClips = [], wornTemplate = null, garmentMeshes = [];
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0, riderHeightRatio = 1;
   let rideRest = [], rideOptions = {}, footRest = [];
@@ -739,12 +748,14 @@ export function makeN1Player(scheme = {}) {
     mixer.stopAllAction(); mixer.uncacheRoot(root); riderArms = riderLegs = riderHips = null;
     const skeletons = new Set(); root.traverse((o) => { if (o.isSkinnedMesh) skeletons.add(o.skeleton); });
     skeletons.forEach(s => s.dispose());
+    maleIdlePose?.restore(); maleIdlePose = null; maleIdleClip = null;
     root.removeFromParent(); root = null; mixer = null; action = null;
   }
   function change(next, once = false) {
-    if (!mixer || (clip === next && action)) return;
-    const c = THREE.AnimationClip.findByName(clips, next);
-    if (!c) return;
+    if (!mixer) return;
+    const c = next === 'Idle' && !riding && !seated && !held && maleIdleClip
+      ? maleIdleClip : THREE.AnimationClip.findByName(clips, next);
+    if (!c || (clip === next && action?.getClip() === c)) return;
     const a = mixer.clipAction(c); a.reset().setEffectiveWeight(1).setEffectiveTimeScale(1);
     a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity); a.clampWhenFinished = once;
     a.play();
@@ -803,14 +814,18 @@ export function makeN1Player(scheme = {}) {
       let prepared;
       try { prepared = acquired ? prepareOutfit(nextRoot, acquired) : null; }
       catch (e) { const skeletons = new Set(); nextRoot.traverse(m => { if (m.skeleton) skeletons.add(m.skeleton); }); skeletons.forEach(s => s.dispose()); throw e; }
+      const previousMaleIdlePose = maleIdlePose;
       release();
       if (!NQ_COSTUME_KEYS.includes(selected)) releaseNqSlot(nqUser);
       root = nextRoot; clips = gltf.animations; baseClips = gltf.animations;
       sharedBaseKey = appearance.shared ? baseKey : '';
+      maleIdleClip = gender === 'male' ? gltf.maleIdleClip ?? null : null;
       mixer = nextMixer; lastShadow = null; activeLite = requestedLite;
       activeNqSlot = requestedLite ? null : nqUser.slot;
       attachOutfit(acquired, prepared); acquired = null;
       root.name = 'N1_' + gender; rig.group.add(root);
+      maleIdlePose = gender === 'male' ? gltf.createMaleIdlePose?.(root, scheme.identitySeed ?? scheme.seed ?? 0) ?? null : null;
+      maleIdlePose?.copyFrom(previousMaleIdlePose);
       // Both shared outfits and the legacy 404 fallback become visible only
       // after the complete template has parsed and the body mask is ready.
       const useProcedural = compatibility();
@@ -927,18 +942,21 @@ export function makeN1Player(scheme = {}) {
     if (useProcedural && seatOpts && seated && !riding) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop });
     const cast = shadow && TIER >= 2 && distance < 18;
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = cast; }); lastShadow = cast; }
+    maleIdlePose?.restore();
     elapsed += dt;
-    if (elapsed < n1Interval(distance, TIER)) return;
-    let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
-    if (transition && !riding && speed < 0.16) {
-      if (clip !== transition) change(transition, true);
-      if (action && action.time < action.getClip().duration) next = transition;
-      else transition = null;
-    } else transition = null;
-    change(next, next === 'SitDown' || next === 'Stand');
-    holdPose?.before();
-    mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseSeat();
-    if (held && !useProcedural) holdPose?.apply(held); else poseHold();
+    if (elapsed >= n1Interval(distance, TIER)) {
+      let next = riding ? 'Idle' : n1Clip({ speed, seated, phone, wave: waveLeft > 0, previous: clip });
+      if (transition && !riding && speed < 0.16) {
+        if (clip !== transition) change(transition, true);
+        if (action && action.time < action.getClip().duration) next = transition;
+        else transition = null;
+      } else transition = null;
+      change(next, next === 'SitDown' || next === 'Stand');
+      holdPose?.before();
+      mixer.update(elapsed); elapsed = 0; poseRider(); alignSoles(); poseSeat();
+      if (held && !useProcedural) holdPose?.apply(held); else poseHold();
+    }
+    maleIdlePose?.apply(dt, clip === 'Idle' && !riding && !seated && !phone && !held && !useProcedural);
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
     override: { key: overrideKey, active: liveOverride(), error: overrideError } });
