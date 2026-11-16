@@ -178,19 +178,38 @@ test('LT4V4A0 on-foot client collision graph reaches the tunnel mouth, all seats
   console.log('LT4V4A0_WALK '+JSON.stringify({step,radius:.45,steps,targets:branches.length,viaTunnelMouth:true,note:'Graph can go around W; physical through-tunnel contract is a separate gate below.'}));
 });
 
-test('LT4V4A0 REQUIRED through-tunnel gate: a ground walker can cross W on the existing tunnel centreline',async()=>{
-  const {toWorld}=await subject(),{free}=await stadium(),blocked=[];
-  for(let d=85;d>=43;d-=.25){const p=toWorld(0,d);if(!free(p))blocked.push({u:0,d,...p});}
-  assert.equal(blocked.length,0,'B1 BLOCKER: W stand solid-below wall occupies the required gate-to-tunnel corridor; first '+JSON.stringify(blocked.slice(0,3)));
+// D4 (17/11): the owner accepts the physical detour; no stadium art is changed.
+async function detourRoutes(targets){
+  const f=await subject(),{free}=await stadium(),{Validator}=await import('../server/src/game/validate.js');
+  const {MODE}=await import('../js/shared/constants.js');
+  const [gx,gz]=exteriorPlan().gate.centre,start=f.toField(gx,gz),step=.5,u0=-112,d0=-78,nu=449,nd=485;
+  const idx=p=>Math.round((p.d-d0)/step)*nu+Math.round((p.u-u0)/step);
+  const point=i=>f.toWorld(u0+i%nu*step,d0+Math.floor(i/nu)*step);
+  const parent=new Int32Array(nu*nd).fill(-1),seen=new Uint8Array(nu*nd),queue=[idx(start)],first=queue[0];seen[first]=1;
+  const pending=new Set(targets.map(idx));
+  for(let head=0;head<queue.length&&pending.size;head++){
+    const i=queue[head];pending.delete(i);const u=i%nu,d=Math.floor(i/nu);
+    for(const [du,dd]of [[1,0],[-1,0],[0,1],[0,-1]]){const a=u+du,b=d+dd,j=b*nu+a;
+      if(a<0||a>=nu||b<0||b>=nd||seen[j])continue;seen[j]=2;
+      if(free(point(j))){seen[j]=1;parent[j]=i;queue.push(j);}
+    }
+  }
+  const lengths=[];
+  for(const target of targets){
+    assert.ok(free(target),'exact destination clear');assert.equal(seen[idx(target)],1,'detour reaches destination');
+    const path=[];for(let i=idx(target);i>=0;i=parent[i]){path.push(point(i));if(i===first)break;}path.reverse();
+    const v=new Validator();let now=1000;v.reset(path[0].x,path[0].z,MODE.WALK,now,false);
+    for(const p of path.slice(1)){now+=130;assert.equal(v.onState(now,p.x,p.z,MODE.WALK,now,true).accepted,true);}
+    assert.equal(v.pointsNow,0);lengths.push({u:target.u,d:target.d,metres:(path.length-1)*step});
+  }
+  console.log('LT4V4A_D4_DETOUR '+JSON.stringify(lengths));return lengths;
+}
+test('LT4V4A0 D4 main gate reaches every approved seat on foot around the W stand',async()=>{
+  const f=await subject();assert.equal((await detourRoutes(f.DUGOUTS.flatMap(d=>d.seats))).length,8);
 });
 
-test('LT4V4A0 REQUIRED through-tunnel gate: the published tunnel has no opaque back wall at walking height',async()=>{
-  const {toWorld}=await subject(),{k,pend}=await stadium(),T=k.THREE,group=new T.Group(),meshes=[];
-  for(const B of pend.builders)meshes.push(...B.flush(group,'b1_tunnel_probe').meshes);
-  try{
-    for(const m of meshes){m.material=m.material.clone();m.material.side=T.DoubleSide;m.updateMatrixWorld(true);}
-    const a=toWorld(0,48),b=toWorld(0,44),ray=new T.Raycaster(new T.Vector3(a.x,2.9,a.z),new T.Vector3(b.x-a.x,0,b.z-a.z).normalize(),0,4);
-    const hits=ray.intersectObjects(meshes,false).map(h=>({mesh:h.object.name,distance:h.distance,point:h.point.toArray()}));
-    assert.equal(hits.length,0,'B1 BLOCKER: the real tunnel is a closed recess, not a passage; '+JSON.stringify(hits));
-  }finally{for(const m of meshes){m.geometry.dispose();m.material.dispose();}}
+test('LT4V4A0 D4 main gate reaches the owner-approved right-side board by the walking detour',async()=>{
+  const f=await subject();assert.equal(f.NOTICEBOARD.u,7);
+  assert.deepEqual(f.DUGOUTS.map(d=>[d.id,d.u]),[['red',-23],['blue',23]]);
+  const [route]=await detourRoutes([f.NOTICEBOARD.approach]);assert.ok(route.metres>0);
 });
