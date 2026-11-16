@@ -4,6 +4,7 @@ import HISTORY_IMPORT from '../../../content/nq/history.json' with {type:'json'}
 import {contentTable,contentText,drawUiText,uiPlain,uiWrap,uiFormat} from '../../shared/ui_text.js';
 import {canvasTexture,fontReady} from '../kit.js';
 import {exhibitEntries} from './exhibit.js';
+import {drawNamesakeMotif} from './namesake_motifs.js';
 
 const COPY=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const HISTORY=contentTable(HISTORY_IMPORT,'content/nq/history.json');
@@ -19,7 +20,7 @@ export const CLASSROOM_ATLAS_REGIONS=Object.freeze(Object.fromEntries(Object.ent
 const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.29/.39),1,...Array(5).fill(.29/.39)];
 export function classroomEntries(lang='vi') {return exhibitEntries(HISTORY,COPY.strings,lang);}
 
-export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisposed=()=>false}={}) {
+export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisposed=()=>false,room={card:COPY.strings.namesake,cardDecor:'star_ribbon',number:COPY.strings.room_number,stencil:COPY.strings.stencil}}={}) {
   const size=tier<2?1024:2048,tile=size/4;
   const texture=canvasTexture({width:size,height:size,tracker,draw:ctx=>{ctx.fillStyle='#eee9dc';ctx.fillRect(0,0,size,size);}});
   const canvas=texture.image,ctx=canvas.getContext('2d'),entries=classroomEntries(lang);
@@ -87,7 +88,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     ctx.fillStyle='#f7edda';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#ad8a4e';ctx.lineWidth=5;ctx.strokeRect(14,14,w-28,h-28);
     const blocks=[['title',46],['origin',37],['honour',37]].map(([field,font])=>{
       ctx.font='600 '+font+'px "Be Vietnam Pro", sans-serif';
-      return {font,rows:uiWrap(contentText(COPY.strings.namesake,field,lang),w-68,s=>ctx.measureText(s).width)};
+      return {font,rows:uiWrap(contentText(room.card,field,lang),w-68,s=>ctx.measureText(s).width)};
     });
     const textHeight=blocks.reduce((sum,b)=>sum+b.rows.length*b.font*1.22+20,0);
     // Text and the ribbon/star are centred together (star is 1.6x the first version).
@@ -100,6 +101,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     }
     // Original generic ribbon and star, not a reproduction of military insignia.
     const cy=y+56;
+    if(room.cardDecor!=='star_ribbon'){drawNamesakeMotif(ctx,room.cardDecor,w/2-90,cy-65,180,130);return;}
     ctx.fillStyle='#8e3e35';ctx.fillRect(w/2-50,cy-50,34,64);ctx.fillRect(w/2+16,cy-50,34,64);
     ctx.fillStyle='#b88c38';ctx.beginPath();
     for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?24:58;const x=w/2+Math.cos(a)*r,y=cy+Math.sin(a)*r;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);}
@@ -110,8 +112,8 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     portrait();
     for(const key of ['teach','learn'])withTile(key,(w,h)=>{ctx.fillStyle='#f4f0e6';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#b69a72';ctx.lineWidth=8;ctx.strokeRect(10,10,w-20,h-20);ctx.font='700 73px "Saira Condensed", sans-serif';ctx.fillStyle='#ab3332';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,key,lang),w/2,(h-87)/2,w-32);});
     clock();clock('round_clock');television();
-    withTile('stencil',(w,h)=>{ctx.fillStyle='#43322f';ctx.fillRect(0,0,w,h);ctx.font='600 140px "Saira Condensed", sans-serif';ctx.fillStyle='#e9e5d8';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,'stencil',lang),w/2,20,w-48);});
-    withTile('number',(w,h)=>{ctx.fillStyle='#262c6e';ctx.fillRect(0,0,w,h);ctx.font='600 195px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#fffdf4';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,'room_number',lang),w/2,8,w-32);});
+    withTile('stencil',(w,h)=>{ctx.fillStyle='#43322f';ctx.fillRect(0,0,w,h);ctx.font='600 140px "Saira Condensed", sans-serif';ctx.fillStyle='#e9e5d8';ctx.textAlign='center';if(room.stencil)drawUiText(ctx,contentText(room.stencil,lang,lang),w/2,20,w-48);});
+    withTile('number',(w,h)=>{ctx.fillStyle='#262c6e';ctx.fillRect(0,0,w,h);ctx.font='600 195px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#fffdf4';ctx.textAlign='center';if(room.number)drawUiText(ctx,contentText(room.number,lang,lang),w/2,8,w-32);});
     withTile('memory',(w,h)=>{ctx.fillStyle='#f3e6c7';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#6b7357';ctx.lineWidth=5;ctx.strokeRect(13,13,w-26,h-26);lines(contentText(COPY.strings,'memory_title',lang),30,28,w-60,36);lines(contentText(COPY.strings,'memory_detail',lang),30,99,w-60,27);ctx.strokeStyle='#9d8460';for(let i=0;i<4;i++)ctx.strokeRect(42+i*111,h-96,84,65);});
     withTile('corner',(w,h)=>{ctx.fillStyle=COPY.palette.paper;ctx.fillRect(0,0,w,h);const blocks=[[contentText(COPY.strings,'corner',lang),76,480],[contentText(COPY.strings,'corner_detail',lang),80,448]].map(([t,font,width])=>{ctx.font='400 '+font+'px "Be Vietnam Pro",sans-serif';return {font,width,rows:uiWrap(t,width,s=>ctx.measureText(s).width)};});let y=(h-blocks.reduce((s,b)=>s+b.rows.length*b.font*1.2,16))/2;for(const b of blocks){ctx.font='400 '+b.font+'px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#3d5b4a';for(const t of b.rows){const width=Math.min(b.width,ctx.measureText(uiPlain(t).trimEnd()).width);drawUiText(ctx,t,(w-width)/2,y,width+1);y+=b.font*1.2;}y+=16;}});
     for(const [key,photo]of schoolTiles)picture(key,photo);

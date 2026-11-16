@@ -1,0 +1,809 @@
+{
+  "schema": "nq.namesakes/1",
+  "historyId": "m2021_named_classrooms",
+  "labels": {
+    "line1": {
+      "vi": "PHÒNG HỌC MANG DANH",
+      "en": "Classroom named after"
+    },
+    "portraitPending": {
+      "vi": "Chân dung đang được bổ sung",
+      "en": "Portrait to be added"
+    },
+    "schoolLink": {
+      "vi": "Gắn với trường",
+      "en": "Link to the school"
+    },
+    "timeline": {
+      "vi": "Dấu mốc",
+      "en": "Milestones"
+    },
+    "timelineRow": {
+      "vi": "{year}: {text}",
+      "en": "{year}: {text}"
+    },
+    "workItem": {
+      "vi": "{title} ({year})",
+      "en": "{title} ({year})"
+    },
+    "listSep": {
+      "vi": " · ",
+      "en": " · "
+    },
+    "source": {
+      "vi": "Nguồn: {domain}",
+      "en": "Source: {domain}"
+    }
+  },
+  "intro": {
+    "title": {
+      "vi": "Phòng học danh nhân",
+      "en": "Namesake classrooms"
+    },
+    "lines": [
+      {
+        "vi": "Phòng học danh nhân là lớp học mang tên một nhân vật tiêu biểu, có biển tên gắn ngoài cửa.",
+        "en": "A namesake classroom carries the name of a notable figure, with a name plaque by the door."
+      },
+      {
+        "vi": "Học sinh tự tìm hiểu về người mang tên phòng và trang trí lớp bằng ảnh, tư liệu, kỷ vật.",
+        "en": "Students research that person and decorate the room with photos, documents and keepsakes."
+      },
+      {
+        "vi": "Năm 2021 trường có 16 phòng như vậy và dự định mở rộng ra tất cả các phòng học.",
+        "en": "In 2021 the school had 16 such rooms and planned to extend the idea to every classroom."
+      }
+    ],
+    "note": {
+      "vi": "Trong game hiện giới thiệu 4 phòng; các phòng khác sẽ bổ sung khi có tư liệu.",
+      "en": "The game shows 4 rooms for now; others will be added as material becomes available."
+    },
+    "sources": [
+      {
+        "url": "https://giaoduc.net.vn/giao-duc-24h/ngoi-truong-co-nhieu-phong-hoc-danh-nhan-o-hai-phong-post214748.gd",
+        "domain": "giaoduc.net.vn"
+      }
+    ]
+  },
+  "namesakes": [
+    {
+      "id": "hoang_the_thien",
+      "order": 1,
+      "name": "Hoàng Thế Thiện",
+      "dedication": {
+        "vi": "Phòng học mang danh Thiếu tướng Hoàng Thế Thiện",
+        "en": "Classroom named after Major General Hoàng Thế Thiện"
+      },
+      "figureId": null,
+      "motif": "mountain_road",
+      "tileLines": {
+        "line2": {
+          "vi": "THIẾU TƯỚNG",
+          "en": "MAJOR GENERAL"
+        },
+        "line3": {
+          "vi": "HOÀNG THẾ THIỆN",
+          "en": "HOÀNG THẾ THIỆN"
+        }
+      },
+      "room": {
+        "number": "11",
+        "onPlaque": false,
+        "cellId": "nq_lop_hoc"
+      },
+      "years": {
+        "vi": "20/10/1922 – 5/9/1995",
+        "en": "20 Oct 1922 – 5 Sep 1995"
+      },
+      "tagline": {
+        "vi": "Người con Hải Phòng, Chính ủy Bộ Tư lệnh Trường Sơn từ năm 1973.",
+        "en": "A son of Hải Phòng and political commissar of the Trường Sơn Command from 1973."
+      },
+      "facts": [
+        {
+          "vi": "Sinh tại ngõ Mai Viên, Hải Phòng; mất năm 1995 tại TP. Hồ Chí Minh.",
+          "en": "Born in Mai Viên lane, Hải Phòng; died in 1995 in Hồ Chí Minh City."
+        },
+        {
+          "vi": "Khoảng năm 1938 vào trường Cao đẳng tiểu học Bonnal, tiền thân THPT Ngô Quyền.",
+          "en": "Entered Bonnal upper primary school, forerunner of Ngô Quyền High School, around 1938."
+        },
+        {
+          "vi": "Chính ủy Bộ Tư lệnh Trường Sơn từ tháng 5/1973, phong Thiếu tướng tháng 4/1974.",
+          "en": "Commissar of the Trường Sơn Command from May 1973; Major General from April 1974."
+        },
+        {
+          "vi": "Thứ trưởng Bộ Quốc phòng từ tháng 11/1977 đến tháng 7/1982.",
+          "en": "Deputy Minister of National Defence from November 1977 to July 1982."
+        },
+        {
+          "vi": "Năm 2025 được truy tặng danh hiệu Anh hùng Lực lượng vũ trang nhân dân.",
+          "en": "Posthumously named Hero of the People's Armed Forces in 2025."
+        },
+        {
+          "vi": "Hải Phòng có một tuyến phố dài khoảng 700 m mang tên ông.",
+          "en": "A street about 700 m long in Hải Phòng bears his name."
+        }
+      ],
+      "schoolLinkFact": 1,
+      "works": {
+        "label": {
+          "vi": "Sách, phim viết về ông",
+          "en": "Books and films about him"
+        },
+        "items": [
+          {
+            "title": "Nhớ Thiếu tướng Hoàng Thế Thiện",
+            "year": "2005",
+            "kind": "book_about"
+          },
+          {
+            "title": "Ba lần Nam tiến",
+            "year": "2005",
+            "kind": "film_about"
+          },
+          {
+            "title": "Trái tim thắp lửa",
+            "year": "2007",
+            "kind": "book_about"
+          },
+          {
+            "title": "Tên gọi và cuộc đời",
+            "year": "2018",
+            "kind": "film_about"
+          },
+          {
+            "title": "Thiếu tướng Hoàng Thế Thiện – Người đi suốt cuộc trường chinh",
+            "year": "2022",
+            "kind": "book_about"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "year": "1922",
+          "text": {
+            "vi": "Sinh tại ngõ Mai Viên, Hải Phòng",
+            "en": "Born in Mai Viên lane, Hải Phòng"
+          }
+        },
+        {
+          "year": "1938",
+          "text": {
+            "vi": "Vào học trường Bonnal (khoảng tháng 9)",
+            "en": "Enters Bonnal school (around September)"
+          }
+        },
+        {
+          "year": "1973",
+          "text": {
+            "vi": "Chính ủy Bộ Tư lệnh Trường Sơn",
+            "en": "Commissar of the Trường Sơn Command"
+          }
+        },
+        {
+          "year": "1974",
+          "text": {
+            "vi": "Được phong quân hàm Thiếu tướng",
+            "en": "Promoted to Major General"
+          }
+        },
+        {
+          "year": "1977",
+          "text": {
+            "vi": "Thứ trưởng Bộ Quốc phòng",
+            "en": "Deputy Minister of National Defence"
+          }
+        },
+        {
+          "year": "2025",
+          "text": {
+            "vi": "Truy tặng Anh hùng Lực lượng vũ trang nhân dân",
+            "en": "Posthumous Hero of the People's Armed Forces"
+          }
+        }
+      ],
+      "photo": {
+        "status": "none"
+      },
+      "sources": [
+        {
+          "url": "https://vi.wikipedia.org/wiki/Hoàng_Thế_Thiện",
+          "domain": "vi.wikipedia.org"
+        },
+        {
+          "url": "https://tuoitre.vn/truy-tang-danh-hieu-anh-hung-luc-luong-vu-trang-nhan-dan-cho-thieu-tuong-hoang-the-thien-20250411154345375.htm",
+          "domain": "tuoitre.vn"
+        }
+      ]
+    },
+    {
+      "id": "van_cao",
+      "order": 2,
+      "name": "Văn Cao",
+      "dedication": {
+        "vi": "Phòng học mang danh Nhạc sĩ Văn Cao",
+        "en": "Classroom named after composer Văn Cao"
+      },
+      "figureId": "van_cao",
+      "motif": "music_brush",
+      "tileLines": {
+        "line2": {
+          "vi": "NHẠC SĨ",
+          "en": "COMPOSER"
+        },
+        "line3": {
+          "vi": "VĂN CAO",
+          "en": "VĂN CAO"
+        }
+      },
+      "room": {
+        "number": {
+          "vi": "32",
+          "en": "32"
+        },
+        "onPlaque": false,
+        "cellId": "nq_lop_van_cao",
+        "label": {
+          "vi": "Phòng học Văn Cao",
+          "en": "Văn Cao classroom"
+        }
+      },
+      "card": {
+        "title": {
+          "vi": "Nhạc sĩ Văn Cao (1923–1995)",
+          "en": "Composer Văn Cao (1923–1995)"
+        },
+        "origin": {
+          "vi": "Sinh tại phường Lạch Tray, Hải Phòng",
+          "en": "Born in Lạch Tray ward, Hải Phòng"
+        },
+        "honour": {
+          "vi": "Tác giả Tiến quân ca, Quốc ca Việt Nam",
+          "en": "Author of Tiến quân ca, Việt Nam’s national anthem"
+        }
+      },
+      "years": {
+        "vi": "15/11/1923 – 10/7/1995",
+        "en": "15 Nov 1923 – 10 Jul 1995"
+      },
+      "tagline": {
+        "vi": "Nhạc sĩ, họa sĩ, nhà thơ; tác giả Tiến quân ca, Quốc ca Việt Nam.",
+        "en": "Composer, painter and poet; author of Tiến quân ca, the national anthem of Việt Nam."
+      },
+      "facts": [
+        {
+          "vi": "Sinh tại phường Lạch Tray, Hải Phòng; mất năm 1995 tại Hà Nội.",
+          "en": "Born in Lạch Tray ward, Hải Phòng; died in 1995 in Hà Nội."
+        },
+        {
+          "vi": "Học tiểu học ở trường Bonnal, nay là THPT Ngô Quyền, rồi học trường dòng Saint Josef.",
+          "en": "Went to primary school at Bonnal, now Ngô Quyền High School, then to Saint Josef school."
+        },
+        {
+          "vi": "Năm 1939, khi 16 tuổi, viết ca khúc đầu tay Buồn tàn thu.",
+          "en": "Wrote his first song, Buồn tàn thu, in 1939 at the age of 16."
+        },
+        {
+          "vi": "Tiến quân ca được in trên báo Độc Lập tháng 11/1944, về sau trở thành Quốc ca.",
+          "en": "Tiến quân ca was printed in the Độc Lập paper in November 1944; it later became the anthem."
+        },
+        {
+          "vi": "Năm 1947 viết Trường ca Sông Lô.",
+          "en": "Wrote the long song cycle Trường ca Sông Lô in 1947."
+        },
+        {
+          "vi": "Năm 1996 được truy tặng Giải thưởng Hồ Chí Minh về văn học nghệ thuật.",
+          "en": "Posthumously awarded the Hồ Chí Minh Prize for literature and arts in 1996."
+        }
+      ],
+      "schoolLinkFact": 1,
+      "works": {
+        "label": {
+          "vi": "Tác phẩm tiêu biểu (chỉ ghi tên)",
+          "en": "Selected works (titles only)"
+        },
+        "items": [
+          {
+            "title": "Buồn tàn thu",
+            "year": "1939",
+            "kind": "song"
+          },
+          {
+            "title": "Thiên Thai",
+            "year": "1941",
+            "kind": "song"
+          },
+          {
+            "title": "Hò kéo gỗ Bạch Đằng Giang",
+            "year": "1941",
+            "kind": "song"
+          },
+          {
+            "title": "Trương Chi",
+            "year": "1943",
+            "kind": "song"
+          },
+          {
+            "title": "Tiến quân ca",
+            "year": "1944",
+            "kind": "song"
+          },
+          {
+            "title": "Trường ca Sông Lô",
+            "year": "1947",
+            "kind": "song"
+          },
+          {
+            "title": "Mùa xuân đầu tiên",
+            "year": "1976",
+            "kind": "song"
+          },
+          {
+            "title": "Ba biến khúc tuổi 65",
+            "year": "1988",
+            "kind": "poem"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "year": "1923",
+          "text": {
+            "vi": "Sinh tại phường Lạch Tray, Hải Phòng",
+            "en": "Born in Lạch Tray ward, Hải Phòng"
+          }
+        },
+        {
+          "year": "1939",
+          "text": {
+            "vi": "Viết ca khúc đầu tay Buồn tàn thu",
+            "en": "Writes his first song, Buồn tàn thu"
+          }
+        },
+        {
+          "year": "1944",
+          "text": {
+            "vi": "Tiến quân ca in trên báo Độc Lập",
+            "en": "Tiến quân ca printed in Độc Lập"
+          }
+        },
+        {
+          "year": "1947",
+          "text": {
+            "vi": "Viết Trường ca Sông Lô",
+            "en": "Writes Trường ca Sông Lô"
+          }
+        },
+        {
+          "year": "1995",
+          "text": {
+            "vi": "Mất tại Hà Nội",
+            "en": "Dies in Hà Nội"
+          }
+        },
+        {
+          "year": "1996",
+          "text": {
+            "vi": "Truy tặng Giải thưởng Hồ Chí Minh",
+            "en": "Posthumous Hồ Chí Minh Prize"
+          }
+        }
+      ],
+      "photo": {
+        "status": "none"
+      },
+      "sources": [
+        {
+          "url": "https://vi.wikipedia.org/wiki/Văn_Cao",
+          "domain": "vi.wikipedia.org"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/V%C4%83n_Cao",
+          "domain": "en.wikipedia.org"
+        },
+        {
+          "url": "https://nhandan.vn/post-712842.html",
+          "domain": "nhandan.vn"
+        },
+        {
+          "url": "https://www.sggp.org.vn/van-cao-cay-dai-thu-cua-nhac-hoa-va-tho-post714145.html",
+          "domain": "sggp.org.vn"
+        },
+        {
+          "url": "https://giaoduc.net.vn/giao-duc-24h/ngoi-truong-co-nhieu-phong-hoc-danh-nhan-o-hai-phong-post214748.gd",
+          "domain": "giaoduc.net.vn"
+        }
+      ]
+    },
+    {
+      "id": "nguyen_van_linh",
+      "order": 3,
+      "name": "Nguyễn Văn Linh",
+      "dedication": {
+        "vi": "Phòng học mang danh Tổng Bí thư Nguyễn Văn Linh",
+        "en": "Classroom named after General Secretary Nguyễn Văn Linh"
+      },
+      "figureId": "nguyen_van_linh",
+      "motif": "pen_paper",
+      "tileLines": {
+        "line2": {
+          "vi": "TỔNG BÍ THƯ",
+          "en": "GENERAL SECRETARY"
+        },
+        "line3": {
+          "vi": "NGUYỄN VĂN LINH",
+          "en": "NGUYỄN VĂN LINH"
+        }
+      },
+      "room": {
+        "number": {
+          "vi": "31",
+          "en": "31"
+        },
+        "onPlaque": false,
+        "cellId": "nq_lop_nguyen_van_linh",
+        "label": {
+          "vi": "Phòng học Nguyễn Văn Linh",
+          "en": "Nguyễn Văn Linh classroom"
+        }
+      },
+      "card": {
+        "title": {
+          "vi": "Tổng Bí thư Nguyễn Văn Linh (1915–1998)",
+          "en": "General Secretary Nguyễn Văn Linh (1915–1998)"
+        },
+        "origin": {
+          "vi": "Tên khai sinh Nguyễn Văn Cúc; quê Yên Mỹ, Hưng Yên",
+          "en": "Born Nguyễn Văn Cúc in Yên Mỹ, Hưng Yên"
+        },
+        "honour": {
+          "vi": "Học trò trường Bonnal",
+          "en": "A Bonnal pupil"
+        }
+      },
+      "years": {
+        "vi": "1/7/1915 – 27/4/1998",
+        "en": "1 Jul 1915 – 27 Apr 1998"
+      },
+      "tagline": {
+        "vi": "Học trò trường Bonnal, Tổng Bí thư những năm đầu Đổi mới (1986–1991).",
+        "en": "A former Bonnal pupil who led the Party in the early Đổi mới years (1986–1991)."
+      },
+      "facts": [
+        {
+          "vi": "Tên khai sinh Nguyễn Văn Cúc, quê Yên Mỹ, Hưng Yên.",
+          "en": "Born Nguyễn Văn Cúc, in Yên Mỹ, Hưng Yên."
+        },
+        {
+          "vi": "Lên Hải Phòng học trường Bonnal, nay là THPT Ngô Quyền.",
+          "en": "Came to Hải Phòng to study at Bonnal school, now Ngô Quyền High School."
+        },
+        {
+          "vi": "Năm 1930 bị bắt khi rải truyền đơn ở phố Cát Dài, sau bị đày ra Côn Đảo.",
+          "en": "Arrested in 1930 for handing out leaflets on Cát Dài street, later exiled to Côn Đảo."
+        },
+        {
+          "vi": "Tổng Bí thư Ban Chấp hành Trung ương Đảng từ tháng 12/1986 đến tháng 6/1991.",
+          "en": "General Secretary of the Party Central Committee from December 1986 to June 1991."
+        },
+        {
+          "vi": "Viết mục Những việc cần làm ngay trên báo Nhân Dân, ký N.V.L. (Nói và làm).",
+          "en": "Wrote the column Những việc cần làm ngay in Nhân Dân, signed N.V.L. (Nói và làm)."
+        },
+        {
+          "vi": "Mất năm 1998 tại TP. Hồ Chí Minh.",
+          "en": "Died in 1998 in Hồ Chí Minh City."
+        }
+      ],
+      "schoolLinkFact": 1,
+      "works": {
+        "label": {
+          "vi": "Sách của ông (năm in chưa kiểm chứng)",
+          "en": "His books (publication years not yet verified)"
+        },
+        "items": [
+          {
+            "title": "Thành phố Hồ Chí Minh mười năm",
+            "year": null,
+            "kind": "book"
+          },
+          {
+            "title": "Đổi mới tư duy và phong cách",
+            "year": null,
+            "kind": "book"
+          },
+          {
+            "title": "Về công tác quần chúng",
+            "year": null,
+            "kind": "book"
+          },
+          {
+            "title": "Đổi mới để tiến lên (4 tập)",
+            "year": null,
+            "kind": "book"
+          },
+          {
+            "title": "Theo con đường Bác Hồ đã chọn",
+            "year": null,
+            "kind": "book"
+          },
+          {
+            "title": "Những việc cần làm ngay (mục báo)",
+            "year": null,
+            "kind": "column"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "year": "1915",
+          "text": {
+            "vi": "Sinh ở Yên Mỹ, Hưng Yên",
+            "en": "Born in Yên Mỹ, Hưng Yên"
+          }
+        },
+        {
+          "year": "1930",
+          "text": {
+            "vi": "Bị bắt khi rải truyền đơn ở phố Cát Dài",
+            "en": "Arrested handing out leaflets, Cát Dài street"
+          }
+        },
+        {
+          "year": "1931",
+          "text": {
+            "vi": "Bị kết án, đày ra Côn Đảo",
+            "en": "Sentenced and exiled to Côn Đảo"
+          }
+        },
+        {
+          "year": "1986",
+          "text": {
+            "vi": "Được bầu làm Tổng Bí thư",
+            "en": "Elected General Secretary"
+          }
+        },
+        {
+          "year": "1991",
+          "text": {
+            "vi": "Thôi giữ chức Tổng Bí thư",
+            "en": "Steps down as General Secretary"
+          }
+        },
+        {
+          "year": "1998",
+          "text": {
+            "vi": "Mất tại TP. Hồ Chí Minh",
+            "en": "Dies in Hồ Chí Minh City"
+          }
+        }
+      ],
+      "photo": {
+        "status": "none"
+      },
+      "sources": [
+        {
+          "url": "https://vi.wikipedia.org/wiki/Nguyễn_Văn_Linh",
+          "domain": "vi.wikipedia.org"
+        },
+        {
+          "url": "https://special.nhandan.vn/biet-on-dong-chi-Nguyen-Van-Linh-TBT-phat-bieu/index.html",
+          "domain": "special.nhandan.vn"
+        },
+        {
+          "url": "https://giaoduc.net.vn/giao-duc-24h/ngoi-truong-co-nhieu-phong-hoc-danh-nhan-o-hai-phong-post214748.gd",
+          "domain": "giaoduc.net.vn"
+        },
+        {
+          "url": "https://daidoanket.vn/cua-bien-hai-phong-mot-ngon-nguon-van-nghe-10273149.html",
+          "domain": "daidoanket.vn"
+        }
+      ]
+    },
+    {
+      "id": "hoang_ngoc_phach",
+      "order": 4,
+      "name": "Hoàng Ngọc Phách",
+      "dedication": {
+        "vi": "Phòng học mang danh Nhà giáo Hoàng Ngọc Phách",
+        "en": "Classroom named after teacher Hoàng Ngọc Phách"
+      },
+      "figureId": "hoang_ngoc_phach",
+      "motif": "open_book",
+      "tileLines": {
+        "line2": {
+          "vi": "NHÀ GIÁO",
+          "en": "TEACHER"
+        },
+        "line3": {
+          "vi": "HOÀNG NGỌC PHÁCH",
+          "en": "HOÀNG NGỌC PHÁCH"
+        }
+      },
+      "room": {
+        "number": {
+          "vi": "30",
+          "en": "30"
+        },
+        "onPlaque": false,
+        "cellId": "nq_lop_hoang_ngoc_phach",
+        "label": {
+          "vi": "Phòng học Hoàng Ngọc Phách",
+          "en": "Hoàng Ngọc Phách classroom"
+        }
+      },
+      "card": {
+        "title": {
+          "vi": "Nhà giáo Hoàng Ngọc Phách (1896–1973)",
+          "en": "Teacher Hoàng Ngọc Phách (1896–1973)"
+        },
+        "origin": {
+          "vi": "Quê làng Đông Thái, Đức Thọ, Hà Tĩnh",
+          "en": "From Đông Thái village, Đức Thọ, Hà Tĩnh"
+        },
+        "honour": {
+          "vi": "Thầy giáo trường Bonnal, tác giả Tố Tâm (1925)",
+          "en": "Bonnal teacher, author of Tố Tâm (1925)"
+        }
+      },
+      "years": {
+        "vi": "20/8/1896 – 24/11/1973",
+        "en": "20 Aug 1896 – 24 Nov 1973"
+      },
+      "tagline": {
+        "vi": "Thầy giáo trường Bonnal, tác giả tiểu thuyết Tố Tâm (1925).",
+        "en": "A Bonnal teacher and author of the novel Tố Tâm (1925)."
+      },
+      "facts": [
+        {
+          "vi": "Quê làng Đông Thái, huyện Đức Thọ, tỉnh Hà Tĩnh.",
+          "en": "From Đông Thái village, Đức Thọ district, Hà Tĩnh province."
+        },
+        {
+          "vi": "Tốt nghiệp Cao đẳng Sư phạm năm 1922, rồi dạy học 20 năm thời thuộc Pháp.",
+          "en": "Graduated from the Teachers' College in 1922, then taught for 20 years under French rule."
+        },
+        {
+          "vi": "Dạy ở trường Bonnal, tiền thân THPT Ngô Quyền, và tổ chức đội kịch của trường.",
+          "en": "Taught at Bonnal school, forerunner of Ngô Quyền High School, and organised its drama group."
+        },
+        {
+          "vi": "Tiểu thuyết Tố Tâm in năm 1925, mở đường cho tiểu thuyết Việt Nam hiện đại.",
+          "en": "His novel Tố Tâm, printed in 1925, opened the way for the modern Vietnamese novel."
+        },
+        {
+          "vi": "Từng là Hiệu trưởng trường Hàn Thuyên.",
+          "en": "Later headed Hàn Thuyên school."
+        },
+        {
+          "vi": "Từ năm 1959 làm việc ở Viện Văn học, nghỉ hưu năm 1963.",
+          "en": "Worked at the Institute of Literature from 1959 and retired in 1963."
+        }
+      ],
+      "schoolLinkFact": 2,
+      "works": {
+        "label": {
+          "vi": "Tác phẩm (chỉ ghi tên)",
+          "en": "Works (titles only)"
+        },
+        "items": [
+          {
+            "title": "Tố Tâm",
+            "year": "1925",
+            "kind": "novel"
+          },
+          {
+            "title": "Thời thế với văn chương",
+            "year": "1941",
+            "kind": "book"
+          },
+          {
+            "title": "Đâu là chân lý",
+            "year": "1941",
+            "kind": "book"
+          },
+          {
+            "title": "Giai thoại văn học Việt Nam (biên soạn chung)",
+            "year": "1965",
+            "kind": "compiled"
+          },
+          {
+            "title": "Bên bờ sông Lô",
+            "year": "1966",
+            "kind": "book"
+          },
+          {
+            "title": "Chuyện trường Cao đẳng sư phạm",
+            "year": "1968",
+            "kind": "book"
+          },
+          {
+            "title": "Tuyển tập Hoàng Ngọc Phách",
+            "year": "1989",
+            "kind": "anthology"
+          }
+        ]
+      },
+      "timeline": [
+        {
+          "year": "1896",
+          "text": {
+            "vi": "Sinh tại làng Đông Thái, Hà Tĩnh",
+            "en": "Born in Đông Thái village, Hà Tĩnh"
+          }
+        },
+        {
+          "year": "1922",
+          "text": {
+            "vi": "Tốt nghiệp Cao đẳng Sư phạm",
+            "en": "Graduates from the Teachers' College"
+          }
+        },
+        {
+          "year": "1925",
+          "text": {
+            "vi": "Tiểu thuyết Tố Tâm được in",
+            "en": "Novel Tố Tâm is printed"
+          }
+        },
+        {
+          "year": "1959",
+          "text": {
+            "vi": "Về làm việc ở Viện Văn học",
+            "en": "Joins the Institute of Literature"
+          }
+        },
+        {
+          "year": "1963",
+          "text": {
+            "vi": "Nghỉ hưu",
+            "en": "Retires"
+          }
+        },
+        {
+          "year": "1973",
+          "text": {
+            "vi": "Mất ngày 24/11",
+            "en": "Dies on 24 November"
+          }
+        }
+      ],
+      "photo": {
+        "status": "pd",
+        "commonsFile": "File:Portrait_of_Hoàng_Ngọc_Phách.png",
+        "commonsUrl": "https://commons.wikimedia.org/wiki/File:Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.png",
+        "licence": "Public domain (PD-Vietnam, PD-1996)",
+        "credit": {
+          "vi": "Chân dung in trong Phê bình và cảo luận (Thiếu Sơn, 1933). Bản số hóa Gallica/BnF, Wikimedia Commons, phạm vi công cộng.",
+          "en": "Portrait printed in Phê bình và cảo luận (Thiếu Sơn, 1933). Digitised by Gallica/BnF, Wikimedia Commons, public domain."
+        },
+        "scan": "Gallica bpt6k42323549",
+        "creditItalic": "Phê bình và cảo luận",
+        "src": "assets/nq/namesakes/hoang_ngoc_phach.jpg"
+      },
+      "sources": [
+        {
+          "url": "https://vi.wikipedia.org/wiki/Hoàng_Ngọc_Phách",
+          "domain": "vi.wikipedia.org"
+        },
+        {
+          "url": "https://baohatinh.vn/hoang-ngoc-phach-1896-1973-post47594.html",
+          "domain": "baohatinh.vn"
+        },
+        {
+          "url": "https://giaoduc.net.vn/giao-duc-24h/ngoi-truong-co-nhieu-phong-hoc-danh-nhan-o-hai-phong-post214748.gd",
+          "domain": "giaoduc.net.vn"
+        },
+        {
+          "url": "https://daidoanket.vn/cua-bien-hai-phong-mot-ngon-nguon-van-nghe-10273149.html",
+          "domain": "daidoanket.vn"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/File:Portrait_of_Ho%C3%A0ng_Ng%E1%BB%8Dc_Ph%C3%A1ch.png",
+          "domain": "commons.wikimedia.org"
+        }
+      ]
+    }
+  ]
+}
