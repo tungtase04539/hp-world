@@ -711,6 +711,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     handleRateLimited(session, channel, text, retryAfterMs = 0) {
       if (!session?.accountId || gone.has(session.accountId)) return reject('no_account', CHAT_CODE.BLOCKED);
       if (![CHANNEL.SAY, CHANNEL.BENCH, CHANNEL.DM, CHANNEL.PARTY].includes(channel)) return reject('channel', CHAT_CODE.CHANNEL);
+      if (channel === CHANNEL.PARTY && ((Number(session.caps) || 0) & (CAPS.SOCIAL1 | CAPS.M4)) !== (CAPS.SOCIAL1 | CAPS.M4)) return reject('channel', CHAT_CODE.CHANNEL);
       const t0 = performance.now();
       const f = analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''));
       m?.filterMs.observe(performance.now() - t0);

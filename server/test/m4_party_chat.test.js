@@ -122,6 +122,8 @@ test('PARTY shadow and rejected safety lines remain private; mute still rejects 
   const a = player('00000000-0000-4000-8000-000000000021');
   const b = player('00000000-0000-4000-8000-000000000022');
   const ctx = audience('red', a, b);
+  assert.equal(chat.handleRateLimited({ ...a, caps: CAPS.SOCIAL1 }, CHANNEL.PARTY, 'mình muốn tự tử', 2000).code,
+    CHAT_CODE.CHANNEL, 'clients without negotiated M4 keep the original rejection path');
   await chat.sanction({ accountId: a.accountId, kind: 'shadow', ms: 60000 });
   const line = await chat.handle(a, CHANNEL.PARTY, 'Đồng lòng nào!', ctx);
   assert.equal(line.ok, true);
