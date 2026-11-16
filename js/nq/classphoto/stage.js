@@ -1,5 +1,5 @@
 import {Group,PerspectiveCamera,Vector3,WebGLRenderTarget,HalfFloatType,UnsignedByteType} from 'three';
-import {OutputPass} from '../../../lib/jsm/postprocessing/OutputPass.js';
+import {FinalPass} from '../../post.js';
 import {emit as emitGame} from '../../gamehooks.js';
 import {EMOTES} from '../../shared/emotes.js';
 import copyJson from '../../../content/nq/classphoto.json' with {type:'json'};
@@ -18,7 +18,7 @@ function copyTarget(renderer,scene,camera,canvas,ctx) {
   let linear=null,output=null,pass=null;
   try{
     linear=new WebGLRenderTarget(width,height,{type:renderer.extensions?.has?.('EXT_color_buffer_float')?HalfFloatType:UnsignedByteType});
-    output=new WebGLRenderTarget(width,height,{depthBuffer:false});pass=new OutputPass();
+    output=new WebGLRenderTarget(width,height,{depthBuffer:false});pass=new FinalPass();
     renderer.setRenderTarget(linear);renderer.render(scene,camera);
     // Preserve the game's tone mapping and sRGB output before reading PNG bytes.
     pass.render(renderer,output,linear);
@@ -26,7 +26,7 @@ function copyTarget(renderer,scene,camera,canvas,ctx) {
     canvas.width=width;canvas.height=height;const image=ctx.createImageData(width,height),stride=width*4;
     for(let y=0;y<height;y++)image.data.set(pixels.subarray((height-1-y)*stride,(height-y)*stride),y*stride);
     ctx.putImageData(image,0,0);
-  }finally{renderer.setRenderTarget(previous,face,mip);pass?.dispose();output?.dispose();linear?.dispose();}
+  }finally{renderer.setRenderTarget(previous,face,mip);pass?.material.dispose();pass?.fsQuad.dispose();output?.dispose();linear?.dispose();}
 }
 export const classPhotoNpcLimit=tier=>tier===0?4:tier===1?8:11;
 export function classPhotoFrame(khoa,lang='vi') {
