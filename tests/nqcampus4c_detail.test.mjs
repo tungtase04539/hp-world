@@ -49,6 +49,19 @@ if(!process.env.NQCAMPUS4C_CHILD){
     }
     assert.ok(get('detail_T7').cards>=10);assert.ok(get('detail_T7').bulbs>=8);assert.equal(get('detail_T7').text,false);
   });
+  test('G2 name faces the street and the inward D1 cassette has a visible wall pocket',async()=>{
+    const {basis,uv,at,centre,signedArea}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_geometry.js')));
+    const theta=E.G2.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],g=basis(E.G2.point.map((v,i)=>v-t[i]*4.27),E.G2.point.map((v,i)=>v+t[i]*4.27));
+    const sign=get('detail_G2');assert.equal(sign.side,'street');assert.ok(sign.clearanceFromPanel>=.003);
+    for(const p of pts(sign.id))assert.ok(Math.abs(uv(g,[p[0],p[2]])[1]+.526)<1e-6,'name is outside the street wall at -0.5 m');
+    const R=signedArea(E.D1.poly)<0?E.D1.poly:E.D1.poly.slice().reverse(),north=R.map((p,i)=>basis(p,R[(i+1)%R.length])).sort((a,c)=>a.n[1]-c.n[1])[0];
+    const awning=get('detail_D1_awning');assert.ok(awning.recesses.length>=2);
+    for(const pocket of awning.recesses){
+      const u=centre(pocket)[0],a=at(north,u,.6),z=at(north,u,-.065),origin=new b.T.Vector3(a[0],2+3.18,a[1]),end=new b.T.Vector3(z[0],2+3.18,z[1]),ray=new b.T.Ray(origin,end.clone().sub(origin).normalize());
+      assert.ok(!probe.tris(b,get('D1')).some(tri=>{const p=ray.intersectTriangle(...tri.map(p=>new b.T.Vector3(...p)),false,new b.T.Vector3());return p&&p.distanceTo(origin)<origin.distanceTo(end)-.003;}),'retracted roller is visible through its shallow pocket');
+    }
+    for(const p of pts(awning.id))assert.ok(probe.ringDist([p[0],p[2]],b.k.poly)<.001,'cassette remains inside lot');
+  });
   test('WC remains a fitting; awning stays inward; all eleven routes and clear clock rays remain',()=>{
     const wc=get('detail_Y5_WC');assert.equal(wc?.kind,'fitting');assert.equal(wc.facing,'east');assert.equal(wc.footprint,undefined);
     assert.ok(!Object.keys(C.footprints).some(id=>/WC/.test(id)));assert.ok(!Object.keys(C.buildings).some(id=>/WC/.test(id)));
@@ -95,12 +108,14 @@ if(!process.env.NQCAMPUS4C_CHILD){
   test('D2 and D4 details follow changed runtime plan faces, including rotation',async()=>{
     const file=path.join(b.root,'js/lm/thptnq_detail.js');assert.ok(fs.existsSync(file),'BASE lacks runtime 4C anchoring');
     const {buildCampusDetail}=await import(pathToFileURL(file)),{campusFeature}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_campus.js')));
-    const run=elements=>{
+    const run=(elements,metadata=false)=>{
       const original=b.pend.builders[0],B=new original.constructor({ox:0,oz:0,th:0,y0:2});B.custom=new Map(original.custom);
       B.nqCampusFeatures=['U1','U2','U3','U4'].map(id=>({id,kind:'manhole',ranges:[]}));
+      if(metadata)for(const name of ['poly','quad','flatPoly','box','box2','prism','lathe','cyl','sweep','tube','loft','wall','flatPolyZ'])B[name]=function(){return this;};
       buildCampusDetail(B,elements,{k:{solid(){},collider(){}},feature:(...args)=>campusFeature(B,...args),colour:()=>B.mat('stucco').color(0xffffff),surface(){},footprints:{},doors:{},stairs:[]});
       return {B,centre:id=>{const f=B.nqCampusFeatures.find(f=>f.id===id),p=f.ranges.flatMap(r=>{const bb=B.bufs.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>bb.p.slice(i*3,i*3+3));});return [0,1,2].map(i=>p.reduce((s,p)=>s+p[i],0)/p.length);}};
     };
+    const metadata=run(structuredClone(E),true);assert.equal(metadata.B.bufs.size,0,'worker metadata must not require a tessellated atlas bucket');assert.equal(metadata.B.nearR,240);
     const a=run(structuredClone(E)),next=structuredClone(E),d=[2.5,-1.5];
     for(const id of ['D2','D4'])for(const key of ['poly','loggia'])if(next[id][key])next[id][key]=next[id][key].map(p=>p.map((v,i)=>v+d[i]));
     const c=run(next);for(const id of ['detail_D2','detail_D4_door']){const p=a.centre(id),q=c.centre(id);assert.ok(Math.abs(q[0]-p[0]-d[0])<1e-7);assert.ok(Math.abs(q[2]-p[2]-d[1])<1e-7);}

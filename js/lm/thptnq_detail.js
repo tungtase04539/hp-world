@@ -2,7 +2,7 @@
 import SIGNS from '../../content/lm/thptnq_signs.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain, uiSlice } from '../shared/ui_text.js';
 import { HI } from './kit.js';
-import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect } from './thptnq_geometry.js';
+import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect, difference } from './thptnq_geometry.js';
 
 const COPY = contentTable(SIGNS, 'content/lm/thptnq_signs.json');
 // Canvas x,y,width,height / W. Only the unused MIDDLE page is owned here.
@@ -119,7 +119,8 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   feature('detail_D4_door','detail-door',()=>card(d4face,d4face.L*.36,.08,1.35,2.7,'door',.024),{host:'D4',position:at(d4face,d4face.L*.36,.024)});
   label('detail_D4','D4',d4face,d4face.L*.36,2.87,2.0,'office');
   const gate=E.G2,t=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(t,-4.27)),add(gate.point,mul(t,4.27)));
-  feature('detail_G2','detail-label',()=>card(gf,gf.L/2,4.055,5.4,.485,'name',.026),{host:'G2',key:'name',wallOffset:.026,clearanceFromPanel:.006});
+  const streetGate=basis(at(gf,gf.L,0),gf.a);
+  feature('detail_G2','detail-label',()=>card(streetGate,streetGate.L/2,4.055,5.4,.485,'name',.526),{host:'G2',key:'name',wallOffset:.526,clearanceFromPanel:.026,side:'street'});
 
   // PC13: six doors on the walkable D7 veranda. The S2/S8 stair bays stay open.
   // New door skins stand 12 mm ahead of the old window cards. No door solid.
@@ -244,15 +245,49 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   stowed('detail_Y5_sliding',sf,11.9,.08,2.2);
   const lane=basis(E.D7.poly[1],E.D7.poly[2]);stowed('detail_D7_D3_sliding',lane,lane.L-1.25,.08,2.35);
 
-  // D1 touches the street boundary: the roller's OUTER face is recessed.
+  // D1's rounded survey edge sits slightly beyond the lot and is clamped by
+  // the campus builder. A shallow cassette pocket is therefore necessary:
+  // placing a folded card on that edge would be clamped onto the wall too.
+  // Cut only D1's stucco in the empty band between the existing window rows.
+  // Its envelope, windows, roof, collision footprint and height stay intact.
+  const cassetteCount=HI?9:2,cassetteWidth=Math.min(3.8,north.L/cassetteCount-.16);
+  const pockets=Array.from({length:cassetteCount},(_,i)=>{
+    const u=(i+.5)*north.L/cassetteCount,w=cassetteWidth+.03;
+    return [[u-w/2,3.00],[u+w/2,3.00],[u+w/2,3.30],[u-w/2,3.30]];
+  });
+  const host=B.nqCampusFeatures.find(f=>f.id==='D1');
+  for(const key of new Set((host?.ranges||[]).map(r=>r.key))){
+    const b=B.bufs.get(key);if(b?.mk!=='stucco')continue;
+    const ranges=host.ranges.filter(r=>r.key===key),next=[],map=new Map();
+    for(let j=0;j<b.i.length;j+=3){
+      const ids=b.i.slice(j,j+3),P=ids.map(i=>b.p.slice(i*3,i*3+3)),local=P.map(p=>[...uv(north,[p[0],p[2]]),p[1]-B.y0]);
+      const front=ranges.some(r=>j>=r.start&&j<r.start+r.count)&&local.every(p=>p[1]>-.25&&p[1]<.06)&&ids.every(i=>b.n[i*3]*north.n[0]+b.n[i*3+2]*north.n[1]>.9);
+      const start=next.length;
+      if(front){
+        const Q=local.map(p=>[p[0],p[2]]),[a,c,d]=Q,den=(c[1]-d[1])*(a[0]-d[0])+(d[0]-c[0])*(a[1]-d[1]);
+        for(const part of difference([Q],pockets)){
+          const verts=part.map(q=>{
+            const w0=((c[1]-d[1])*(q[0]-d[0])+(d[0]-c[0])*(q[1]-d[1]))/den,w1=((d[1]-a[1])*(q[0]-d[0])+(a[0]-d[0])*(q[1]-d[1]))/den,weights=[w0,w1,1-w0-w1],id=b.p.length/3;
+            for(const [name,size]of [['p',3],['n',3],['c',3],['u',2],['e',2]])if(b[name])for(let k=0;k<size;k++)b[name].push(ids.reduce((s,i,n)=>s+weights[n]*b[name][i*size+k],0));
+            return id;
+          });
+          for(let i=1;i<verts.length-1;i++)next.push(verts[0],verts[i],verts[i+1]);
+        }
+      }else next.push(...ids);
+      map.set(j,{start,count:next.length-start});
+    }
+    for(const f of B.nqCampusFeatures){
+      const updated=[];for(const r of f.ranges){if(r.key!==key){updated.push(r);continue;}for(let j=r.start;j<r.start+r.count;j+=3){const q=map.get(j);if(q?.count){const last=updated.at(-1);if(last?.key===key&&last.start+last.count===q.start)last.count+=q.count;else updated.push({key,...q});}}}f.ranges=updated;
+    }
+    b.i=next;
+  }
   feature('detail_D1_awning','fitting',()=>{
-    const count=HI?9:2;
     B.push();B.onWall(north.a,at(north,north.L,0));
-    for(let i=0;i<count;i++){
-      const w=north.L/count-.16,u=(i+.5)*north.L/count;B.mat('stucco').color(0x6c7d82).box(u,3.18,-.10,w,.17,.16,{skip:['bottom','nz']});
-      card(basis([0,0],[1,0]),u,3.01,w,.13,'blueFold',-.018);
+    for(let i=0;i<cassetteCount;i++){
+      const w=cassetteWidth,u=(i+.5)*north.L/cassetteCount;B.mat('stucco').color(0x6c7d82).box(u,3.18,-.145,w,.17,.15,{skip:['bottom','nz']});
+      card(basis([0,0],[1,0]),u,3.01,w,.13,'blueFold',-.065);
     }B.pop();
-  },{host:'D1',state:'retracted',outerProjection:-.018});
+  },{host:'D1',state:'retracted',outerProjection:-.065,recesses:pockets});
   // N136 shows one umbrella INSIDE the lot at the D1 east entrance.
   const east=face(E.D1,[1,0]),umbrella=at(east,east.L*.32,.67);
   feature('detail_D1_umbrella','fitting',()=>{
@@ -276,5 +311,5 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   // Its stable range key is retained for earlier campus features. flush uses
   // bk (the actual render band), and farHide needs the campus centre, not 0,0.
   const atlas=B.bufs.get('sign_thptnq|core'),origin=centre(E.Y1.poly);
-  atlas.bk='near';B.f={...B.f,ox:origin[0],oz:origin[1]};B.nearR=240;
+  if(atlas)atlas.bk='near';B.f={...B.f,ox:origin[0],oz:origin[1]};B.nearR=240;
 }
