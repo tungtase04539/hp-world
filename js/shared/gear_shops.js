@@ -4,12 +4,12 @@ export const GEAR_STALLS = Object.freeze([
     "id": "gs_song_tam_bac",
     "vi": "Sạp đồ câu",
     "en": "Fishing stall",
-    "x": -446,
-    "z": 3,
-    "yaw": -2.959,
+    "x": -614,
+    "z": -14,
+    "yaw": 0.1544,
     "door": {
-      "x": -446.29052757559236,
-      "z": 1.4265980399718463
+      "x": -613.7539403766083,
+      "z": -12.419033630422101
     },
     "r": 15,
     "zone": "core",
@@ -42,12 +42,12 @@ export const GEAR_STALLS = Object.freeze([
     "id": "gs_song_cam",
     "vi": "Sạp đồ câu",
     "en": "Fishing stall",
-    "x": 974.5,
-    "z": -1227.5,
-    "yaw": 0.3608,
+    "x": 982.5,
+    "z": -1217.5,
+    "yaw": -2.7808,
     "door": {
-      "x": 975.0648365406822,
-      "z": -1226.003016472265
+      "x": 981.935174456788,
+      "z": -1218.9969876772157
     },
     "r": 15,
     "zone": "core",
@@ -80,12 +80,12 @@ export const GEAR_STALLS = Object.freeze([
     "id": "gs_ho_tien_nga",
     "vi": "Sạp đồ câu",
     "en": "Fishing stall",
-    "x": 1459.5,
-    "z": -72.1,
-    "yaw": 2.8319,
+    "x": 1532.3,
+    "z": -102.2,
+    "yaw": -1.8158,
     "door": {
-      "x": 1459.9876254811772,
-      "z": -73.62388365373035
+      "x": 1530.7477817055887,
+      "z": -102.5880958212805
     },
     "r": 15,
     "zone": "core",
@@ -137,12 +137,12 @@ export const GEAR_STALLS = Object.freeze([
     "id": "gs_vuon_hoa_to_huu",
     "vi": "Sạp diều",
     "en": "Kite stall",
-    "x": 676,
-    "z": -520,
+    "x": 678,
+    "z": -528,
     "yaw": -1.6735,
     "door": {
-      "x": 674.4084310207832,
-      "z": -520.1640371433386
+      "x": 676.4084310207832,
+      "z": -528.1640371433386
     },
     "r": 15,
     "zone": "core",

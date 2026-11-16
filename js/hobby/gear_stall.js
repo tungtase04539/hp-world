@@ -31,13 +31,13 @@ function kiteCloth(tier){
 function stallAtlas(tier){
  const canvas=document.createElement('canvas');canvas.width=tier<2?256:512;canvas.height=tier<2?128:256;
  const ctx=canvas.getContext('2d'),height=canvas.height/3;ctx.fillStyle='#F4E9CF';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#184F4D';ctx.font='700 '+Math.round(height*.49)+'px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
- for(let i=0;i<variants.length;i++)drawUiText(ctx,contentText(words,variants[i],'vi'),canvas.width/2,height*(i+.5),canvas.width*.94);
+ for(let i=0;i<variants.length;i++){drawUiText(ctx,contentText(words,variants[i],'vi'),canvas.width/2,height*(i+.5),canvas.width*.94);ctx.fillStyle='#FFD39A';ctx.fillRect(0,height*i,canvas.width,Math.max(2,height*.07));ctx.fillStyle='#184F4D';}
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=false;texture.minFilter=THREE.LinearFilter;return texture;
 }
 export function createGearStalls(game,stalls,{tier=game.tier??0}={}){
- const bodyGeometry=stallBody(tier),kiteGeometry=kiteQuads(),labelGeometry=new THREE.PlaneGeometry(1.2,.35);labelGeometry.translate(0,2.12,.815);
+ const bodyGeometry=stallBody(tier),kiteGeometry=kiteQuads(),labelGeometry=new THREE.PlaneGeometry(1.5,.45);labelGeometry.translate(0,2.12,.815);
  const offsets=new Float32Array(stalls.length);labelGeometry.setAttribute('gearVariant',new THREE.InstancedBufferAttribute(offsets,1));
- const stallLabelTexture=stallAtlas(tier),kiteClothTexture=kiteCloth(tier),bodyMaterial=new THREE.MeshLambertMaterial({vertexColors:true}),kiteMaterial=new THREE.MeshLambertMaterial({map:kiteClothTexture,vertexColors:true,side:THREE.DoubleSide}),labelMaterial=new THREE.MeshBasicMaterial({map:stallLabelTexture,side:THREE.DoubleSide});
+ const stallLabelTexture=stallAtlas(tier),kiteClothTexture=kiteCloth(tier),bodyMaterial=new THREE.MeshLambertMaterial({vertexColors:true,emissive:'#E6B77D',emissiveIntensity:.10}),kiteMaterial=new THREE.MeshLambertMaterial({map:kiteClothTexture,vertexColors:true,side:THREE.DoubleSide}),labelMaterial=new THREE.MeshBasicMaterial({map:stallLabelTexture,side:THREE.DoubleSide,toneMapped:false});
  labelMaterial.onBeforeCompile=shader=>{shader.vertexShader='attribute float gearVariant;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y=(vMapUv.y+gearVariant)/3.0;\n#endif');};labelMaterial.customProgramCacheKey=()=> 'gear-stall-atlas-v1';
  const capacity=Math.max(1,stalls.length),body=new THREE.InstancedMesh(bodyGeometry,bodyMaterial,capacity),labels=new THREE.InstancedMesh(labelGeometry,labelMaterial,capacity),kites=new THREE.InstancedMesh(kiteGeometry,kiteMaterial,capacity),objects=[body,labels,kites];
  body.name='gear_stall_body';labels.name='gear_stall_labels';kites.name='gear_stall_kites';body.castShadow=tier>=2;body.receiveShadow=true;
