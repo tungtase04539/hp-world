@@ -108,7 +108,7 @@ try {
       if(args.includes('--walk'))save(`live_routes_T${tier}.json`,{tier:inventory.tier,gpu:inventory.gpu,routes:await walkRoutes(page,JSON.parse(fs.readFileSync(path.join(E,'routes.json'))).routes)});
       if(args.includes('--negative'))save(`negative_live_T${tier}.json`,await negativeCrossings(page,E0));
       if(args.includes('--owner'))await ownerFrames(page,E,tier);
-      if(tier===3&&args.includes('--clip')){const source=JSON.parse(fs.readFileSync(path.join(E,'walk-source.json')));const route=source.samples.filter((q,i)=>i===0||Math.hypot(q.x-source.samples[i-1].x,q.z-source.samples[i-1].z)>.02).map(q=>[q.x,q.z]);save('walk-summary.json',await walkStrip(page,E,route));fs.renameSync(path.join(E,'owner/B2_di_bo'),path.join(E,'owner/B3_di_bo'));}
+      if(tier===3&&args.includes('--clip')){const source=JSON.parse(fs.readFileSync(path.join(E,'walk-source.json')));const route=source.samples.filter((q,i)=>i===0||Math.hypot(q.x-source.samples[i-1].x,q.z-source.samples[i-1].z)>.02).map(q=>[q.x,q.z]);save('walk-summary.json',await walkStrip(page,E,route));fs.renameSync(path.join(E,'owner/B2_di_bo'),path.join(E,'owner/B3_di_bo'));const index=path.join(E,'owner/B3_di_bo/index.html');fs.writeFileSync(index,fs.readFileSync(index,'utf8').replaceAll('B2','B3'));}
     }
     await context.close();
   }

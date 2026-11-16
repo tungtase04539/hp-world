@@ -70,6 +70,10 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
         assert.ok(P.some(p=>probe.distance([p[0],p[2]],...edge.wall)<1e-5),q.id+' actual wall-side return vertices');
       }
     }
+    if(b.k.tier>=2)for(const roof of C.features.filter(f=>f.hipEnds>0)){
+      const cap=feature(roof.id+'_hip_caps');assert.ok(cap&&cap.ranges.reduce((n,r)=>n+r.count,0)>=24,roof.id+' has real diagonal hip caps');
+      assert.ok(probe.points(b,cap).every(p=>p.every(Number.isFinite)),'guard: hip caps have finite emitted vertices');
+    }
     for(const id of ['D7_arcade','D8_arcade','J1_arcade','J2_arcade','D4_east_arcade']){
       const f=feature(id),minimum=id.startsWith('D4')?.7:1;
       assert.ok(f.pierWidth>=minimum&&f.pierDepth>=.4);assert.ok(Math.abs(f.riseSpan-.15)<.001);
@@ -91,7 +95,13 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
     assert.ok(points('D6_stage_canopy').length);assert.ok(feature('D6_stage_canopy').front<=1.05||feature('D6_stage_canopy').underside>=3.9,'guard: event backdrop clearance');
   });
   test('G1 photo proportions retain central access and wider solid piers',()=>{
-    // PRIMARY: BASE shafts are 0.5 m and the arch crown is 4.1 m.
+    // PRIMARY: actual BASE gate triangles leave these widened-shaft rays open.
+    const q=E.G1,theta=q.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],n=[-t[1],t[0]],P=probe.tris(b,feature('G1'));
+    for(const u of [-2.85,2.85]){
+      const eye=new b.T.Vector3(q.point[0]+t[0]*u-2*n[0],3.5,q.point[1]+t[1]*u-2*n[1]),ray=new b.T.Ray(eye,new b.T.Vector3(n[0],0,n[1]));
+      const hits=P.filter(p=>{const h=ray.intersectTriangle(...p.map(p=>new b.T.Vector3(...p)),false,new b.T.Vector3());return h&&h.distanceTo(eye)<4;});
+      assert.ok(hits.length>0,'emitted pier fills the photographed wider shaft at u='+u);
+    }
     assert.equal(feature('G1').pierWidth,.8);assert.ok(Math.abs(feature('G1').archCrown-3.5)<=.3);
     assert.ok(E.G1.pedestrianWidth>=1.6&&E.G1.pedestrianWidth<=1.65);assert.equal(E.G1.pedestrianOffset,3.725);
     assert.equal(feature('G1').leavesOpen,true,'guard: B2 owner-approved open leaves');

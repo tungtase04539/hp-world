@@ -170,6 +170,22 @@ export function buildCampus(k,{atlas,louvres}){
         const a=at(f,Math.min(u0,u1),Math.min(v0,v1)),c=at(f,Math.max(u0,u1),Math.max(v0,v1));
         if(Math.hypot(...sub(c,a))>.1){const cap=basis(a,c),top=ridge+(q.id==='D2'?0:.025);B.mat('tileFR').color(0xc98b75);const left=at(cap,0,-.08),right=at(cap,0,.08),le=at(cap,cap.L,-.08),re=at(cap,cap.L,.08);B.quad([left[0],ridge-.015,left[1]],[le[0],ridge-.015,le[1]],[c[0],top,c[1]],[a[0],top,a[1]]);B.quad([a[0],top,a[1]],[c[0],top,c[1]],[re[0],ridge-.015,re[1]],[right[0],ridge-.015,right[1]]);}
       });
+      if(HI){
+        // A hip is the active diagonal intersection of two roof planes.
+        // Derive it from the same envelope, including clipped/asymmetric ends.
+        const R=roofP.map(p=>uv(f,p)),hips=[],capWidth=q.hipCapWidth??E.G1.hipCapWidth,capLift=q.hipCapLift??E.G1.hipCapLift;
+        for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++){
+          const d=p=>planes[i](p)-planes[j](p),c=d([0,0]),a=d([1,0])-c,b=d([0,1])-c;if(Math.abs(a*b)<1e-10)continue;
+          const ties=[];for(let k=0;k<R.length;k++){const p=R[k],r=R[(k+1)%R.length],x=d(p),y=d(r);if(Math.abs(x)<1e-8)ties.push(p);if(x*y<0)ties.push(add(p,mul(sub(r,p),x/(x-y))));}
+          const unique=ties.filter((p,k)=>!ties.slice(0,k).some(v=>Math.hypot(...sub(p,v))<1e-7));if(unique.length<2)continue;
+          let A=unique[0],Z=unique.reduce((best,p)=>Math.hypot(...sub(p,A))>Math.hypot(...sub(best,A))?p:best,unique[1]);
+          for(let k=0;k<planes.length;k++){const x=planes[k](A)-planes[i](A),y=planes[k](Z)-planes[i](Z);if(x<-1e-8&&y<-1e-8){A=null;break;}if((x<-1e-8)!==(y<-1e-8)){const p=add(A,mul(sub(Z,A),x/(x-y)));if(x<0)A=p;else Z=p;}}
+          if(!A)continue;const w=capWidth,l=Math.hypot(...sub(Z,A));if(l<=2*w)continue;const u=mul(sub(Z,A),1/l);hips.push([at(f,...add(A,mul(u,w))),at(f,...add(Z,mul(u,-w)))]);
+        }
+        if(hips.length)feature(id+'_hip_caps','roof-hip-caps',()=>{
+          B.mat('tileFR').color(0xc98b75);for(const [a,c]of hips){const cap=basis(a,c),h=capWidth/2,lift=capLift,A=[a[0],roofY(a)+lift,a[1]],Z=[c[0],roofY(c)+lift,c[1]];for(const side of [-1,1]){const p=at(cap,0,side*h),r=at(cap,cap.L,side*h),P=[p[0],roofY(p)+lift*.2,p[1]],Q=[r[0],roofY(r)+lift*.2,r[1]];B.quad(...(side<0?[P,Q,Z,A]:[A,Z,Q,P]));}}
+        },{hips,width:capWidth,lift:capLift});
+      }
     }
 
   }

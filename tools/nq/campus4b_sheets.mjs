@@ -16,6 +16,13 @@ export async function ownerFrames(page,E,tier){
     },row);
     await page.waitForTimeout(180);
     await page.screenshot({path:path.join(E,'frames/fitted',`${row.id}_T${tier}.jpg`),type:'jpeg',quality:94});
+    if(tier===3&&row.id==='PEDIMENT_N041'){
+      // Keep the fitted projection, but render fresh pixels for the close-up.
+      await page.setViewportSize({width:3200,height:2400});
+      await page.waitForTimeout(180);
+      await page.screenshot({path:path.join(E,'frames/fitted/PEDIMENT_N041_T3_detail.jpg'),type:'jpeg',quality:94});
+      await page.setViewportSize({width:1600,height:1200});
+    }
   }
   if(tier===3){
     // Project the measured outer fascia for a reproducible >=500 px close-up.
@@ -23,7 +30,8 @@ export async function ownerFrames(page,E,tier){
     const {project}=await import('./campus4b_survey.mjs');
     const q=NQ_PLAN.elements,n=(()=>{const d=q.G1.point.map((v,i)=>v-q.C1.point[i]),l=Math.hypot(...d);return d.map(v=>v/l);})(),t=[n[1],-n[0]],c=q.C1.point.map((v,i)=>v+n[i]*(q.D6.projection-q.C1.frontOffset+q.C2.vergeForward));
     const points=[[-q.C2.span/2,q.C2.base],[0,q.C2.top],[q.C2.span/2,q.C2.base]].map(([u,h])=>project([c[0]+t[0]*u,2+h,c[1]+t[1]*u],row,1600,1200));
-    fs.writeFileSync(path.join(E,'pediment-projection.json'),JSON.stringify({points,width:Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0]))},null,2)+'\n');
+    const width=Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0]));
+    fs.writeFileSync(path.join(E,'pediment-projection.json'),JSON.stringify({points,width,detailViewport:[3200,2400],detailWidth:width*2,...await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})),method:'Same fitted pose/FOV; native renderer at twice the resolution before cropping. No enlargement of the original 1600 px frame.'},null,2)+'\n');
     await nq079Report(page,E);
   }
 }
@@ -65,11 +73,11 @@ export async function composeSheets(browser,E){
     const id=row.id,photo=row.photo||id,caption={N027:'Góc rào: D2 lùi 2,50 m từ tim W1; giữ cây trong bồn nâng phía trong.',N139:'Mặt Nguyễn Đức Cảnh là tường kín; bản công xôn 1,60 m, cửa kính lùi và gờ phào.',N141:'Mái ngói D2 nằm thấp sau diềm chắn; từ phố chỉ khuất hoặc vừa hé.',N028:'Mặt đông D2 song song W1; giữ cao 9,42 m. Khoảng lùi chưa đủ độ chắc để gọi là đo chính xác.',N187:'D4 song song W2; không dịch bắc vì ảnh chưa xác định rõ chân góc.',N031:'Trụ cổng dày hơn, vòm thấp hơn; thanh cánh cửa đọc rõ khi nhìn xa.',N073:'Cột hiên 1,15 × 0,60 m; vòm thấp có tỷ lệ độ vồng / khoảng thông thủy 0,15.',PEDIMENT_N041:'Trán rộng 8,55 m, dốc 31,31°, đỉnh 13,00 m; đồng hồ ở cao 10,50 m.'}[id],rms=`Khớp ${row.ties.length} điểm: RMS ${row.rmsPixels.toFixed(1)} px (${(row.rmsWidth*100).toFixed(2)}% bề rộng ảnh). ${row.targetMet?'Đạt mục tiêu 2%.':'CHƯA đạt mục tiêu 2% — góc ảnh còn bất định.'}`;
     await sheet('B3_'+id+(id==='N031'||id==='N073'?'_can_canh':''),{title:photo+' — Góc cận cảnh đã khớp',caption,images:[path.join(E,'photos',photo+'.jpg'),path.join(E,'frames/fitted',id+'_T3.jpg'),path.join(E,'frames/fitted',id+'_T1.jpg')],labels:['Ảnh chủ dự án','4B — T3','4B — T1'],height:800,note:rms});
   }
-  const projection=JSON.parse(fs.readFileSync(path.join(E,'pediment-projection.json'))),P=projection.points,minX=Math.max(0,Math.min(...P.map(p=>p[0]))-100),maxX=Math.min(1600,Math.max(...P.map(p=>p[0]))+100),minY=Math.max(0,Math.min(...P.map(p=>p[1]))-35),crop=[minX,minY,maxX-minX,550];
-  await sheet('B3_PEDIMENT_phong_to',{title:'Cận cảnh trán đồng hồ — T3',caption:'Phóng vùng ảnh của camera N041 đã khớp; thấy diềm tối, trần hắt, mặt tam giác lùi và con sơn chữ X.',images:[path.join(E,'frames/fitted/PEDIMENT_N041_T3.jpg')],labels:['T3 — trán rộng '+Math.round(projection.width*1600/crop[2])+' px trong ảnh này'],height:1160,boxes:[[...crop,0,55,1600,1600*crop[3]/crop[2]]],note:'Camera giữ nguyên kết quả khớp; chỉ cắt và phóng ảnh, không dịch vật thể. 13:30.'});
+  const projection=JSON.parse(fs.readFileSync(path.join(E,'pediment-projection.json'))),P=projection.points,centreX=(Math.min(...P.map(p=>p[0]))+Math.max(...P.map(p=>p[0])))/2,minX=Math.max(0,Math.min(800,centreX-400)),minY=Math.max(0,Math.min(...P.map(p=>p[1]))-35),crop=[minX,minY,800,480];
+  await sheet('B3_PEDIMENT_phong_to',{title:'Cận cảnh trán đồng hồ — T3',caption:'Cắt từ khung game 3200 × 2400 của camera N041 đã khớp; thấy diềm tối, trần hắt, mặt tam giác lùi và con sơn chữ X.',images:[path.join(E,'frames/fitted/PEDIMENT_N041_T3_detail.jpg')],labels:['T3 — trán rộng '+Math.round(projection.width*1600/crop[2])+' px trong ảnh này'],height:1160,boxes:[[...crop.map(v=>v*2),0,55,1600,1600*crop[3]/crop[2]]],note:'Giữ nguyên vị trí, góc và FOV đã khớp; trán có '+Math.round(projection.detailWidth)+' px nguồn từ renderer. Chỉ cắt ảnh. 13:30.'});
   await sheet('B3_event',{title:'Kiểm tra sân khấu khi bật trang trí sự kiện',caption:'Mái che có mặt trước cách tường nền 1,00 m, đáy cao 3,95 m; phông sự kiện ở 1,10–1,20 m phía trước tường, cao tới 3,80 m.',images:[path.join(E,'frames/fitted/PEDIMENT_N041_T3.jpg')],labels:['T3 — sự kiện bật'],height:1370,boxes:[[0,55,1600,1200]]});
   // The before pixels come only from the owner's existing 4AF package.
-  const B='/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS4AF/owner',after=path.join(E,'frames/owner'),pairs=[['C2 — trán đồng hồ','N037',[640,420,520,240]],['D2 — góc trên cao','tren_cao_2',[650,550,440,240]],['D4 và lối cạnh','tren_cao_1',[60,520,560,330]],['Một nhịp hiên','N039',[680,350,500,450]],['Cửa tầng trên','N041',[430,280,240,270]],['Tường rào bên cổng','N032',[0,650,400,370]]];
+  const B='/Users/macstudio/hp-world-work/jobs-out/NQCAMPUS4AF/owner',after=path.join(E,'frames/owner'),pairs=[['C2 — trán đồng hồ','N037',[640,420,520,240]],['D2 — góc trên cao','tren_cao_2',[650,550,440,240]],['D4 và lối cạnh','tren_cao_1',[60,520,560,330]],['Một nhịp hiên','N039',[680,350,500,450]],['Cửa tầng trên','N041',[430,280,240,270]],['Tường rào bên cổng','N032',[0,520,240,540]]];
   const beforeImages=pairs.map(p=>path.join(B,'B2_'+p[1]+'.jpg')),afterImages=pairs.map(p=>p[1].startsWith('N')?path.join(after,p[1]+'_T3.jpg'):path.join(E,'frames/context',p[1]+'.jpg'));
   const url=await page.evaluate(async({before,after,pairs})=>{
     const c=document.querySelector('#sheet');c.width=1600;c.height=2280;const g=c.getContext('2d');g.fillStyle='#f5f1e7';g.fillRect(0,0,1600,2280);g.fillStyle='#153d36';g.font='bold 26px sans-serif';g.fillText('Trước 4AF / Sau 4B — cùng camera, cùng vùng ảnh, giữ tỷ lệ',20,36);const load=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=s;});

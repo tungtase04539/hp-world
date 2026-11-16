@@ -20,11 +20,14 @@ export function fit(row){
   const seed=row.seed,lower=[seed[0]-4,seed[1]-4,row.dir-65,15,-30,-12,1.4],upper=[seed[0]+4,seed[1]+4,row.dir+65,145,35,12,1.8];
   const camera=p=>({camera:p.slice(0,2),dir:p[2],hFOV:p[3],pitch:p[4],roll:p[5],eyeHeight:p[6]});
   const clamp=p=>{p=p.map((v,i)=>Math.max(lower[i],Math.min(upper[i],v)));const constrainCircle=()=>{const d=sub(p.slice(0,2),seed),l=Math.hypot(...d);if(l>4){p[0]=seed[0]+d[0]*4/l;p[1]=seed[1]+d[1]*4/l;}};constrainCircle();
-    if(row.cameraHalfPlane){const {point,normal,minimum}=row.cameraHalfPlane,d=dot(sub(p.slice(0,2),point),normal);if(d<minimum){p[0]+=normal[0]*(minimum-d);p[1]+=normal[1]*(minimum-d);constrainCircle();}}return p;};
+    if(row.cameraHalfPlane){const {point,normal,minimum}=row.cameraHalfPlane,d=dot(sub(p.slice(0,2),point),normal);if(d<minimum){
+      p[0]+=normal[0]*(minimum-d);p[1]+=normal[1]*(minimum-d);
+      if(Math.hypot(...sub(p.slice(0,2),seed))>4){const k=minimum-dot(sub(seed,point),normal);if(Math.abs(k)>4)throw Error('camera half-plane misses the 4 m seed circle');const t=[-normal[1],normal[0]],limit=Math.sqrt(16-k*k),s=Math.max(-limit,Math.min(limit,dot(sub(p.slice(0,2),seed),t)));p[0]=seed[0]+normal[0]*k+t[0]*s;p[1]=seed[1]+normal[1]*k+t[1]*s;}
+    }}return p;};
   const loss=p=>row.ties.reduce((s,t)=>{const q=project(t.world,camera(p),row.width,row.height);return s+q.reduce((s,v,i)=>s+(v-t.pixel[i])**2,0);},0);
   let best=null;
   for(const fov of [60,85,110,135]){
-    let p=[...seed,row.dir,fov,3,0,1.6],v=loss(p),steps=[1,1,3,3,2,1,.06];
+    let p=clamp([...seed,row.dir,fov,3,0,1.6]),v=loss(p),steps=[1,1,3,3,2,1,.06];
     for(let iter=0;iter<1600;iter++){
       let improved=false;
       for(let i=0;i<p.length;i++)for(const sign of [-1,1]){const q=clamp(p.map((x,j)=>x+(i===j?sign*steps[i]:0))),w=loss(q);if(w<v){p=q;v=w;improved=true;}}
