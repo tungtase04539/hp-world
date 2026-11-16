@@ -9,7 +9,7 @@ import { PW_URL } from '../qa/pw.mjs';
 import { acquireGpu, gpuChromeArgs } from '../qa/gpulock.mjs';
 import { pinnedAsset } from './extract_n1_idle.mjs';
 const root=fileURLToPath(new URL('../../',import.meta.url)),out=process.argv[2];
-if(!out)throw Error('usage: node tools/npc/capture_idle.mjs E [preview|owner|audit|diag]');
+if(!out)throw Error('usage: node tools/npc/capture_idle.mjs E [preview|owner|contact|audit]');
 const mode=process.argv[3]??'preview';fs.mkdirSync(path.join(out,'owner'),{recursive:true});
 const assets=new Map(),requests=[],errors=[],frames=[];
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -51,10 +51,12 @@ try{
    await page.evaluate(file=>window.loadGrid(file),file);
    for(const time of [0,.7,2,4,6,8])for(const side of ['front','side'])await shot(`preview_${kind}_${time}_${side}.jpg`,time,side);
   }
- }else if(mode==='owner'){
+ }else if(mode==='owner'||mode==='contact'){
+  if(mode==='owner'){
   for(const [dir,file] of [['idle_chon','assets/npc4_P3_l0_f1.glb'],['idle_chon_nguoi_choi','assets/n2/nq_hs_male.glb']]){
    await page.evaluate(file=>window.loadGrid(file),file);
    for(let f=0;f<240;f++){await shot(`${dir}/${String(f).padStart(5,'0')}.jpg`,f/15);if(f%30===0)console.log(dir,f);}
+  }
   }
   await page.evaluate(()=>window.loadGrid('assets/npc4_P3_l0_f1.glb'));
   const {createRequire}=await import('node:module'),require=createRequire(new URL('../../server/package.json',import.meta.url)),sharp=require('sharp');

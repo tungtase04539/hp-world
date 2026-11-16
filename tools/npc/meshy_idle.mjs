@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import * as THREE from '../../lib/three.module.js';
 import { numericRig, pinnedAsset, hash } from './extract_n1_idle.mjs';
 
-export const MALE_BODIES = ['npc4_P3_l0_f0.glb', 'npc4_P4_l0_f0.glb', 'npc4_P5_l0_f0.glb',
+export const MALE_BODIES = ['npc4_P3_l0_f0.glb', 'npc4_P3_l0_f1.glb', 'npc4_P4_l0_f0.glb', 'npc4_P5_l0_f0.glb',
   'N1_Nam.glb', 'n2s/N1_body_male.glb', ...['hs', 'hsw', 'cn', 'le'].map(k => `n2/nq_${k}_male.glb`)];
 // Numeric gates + native front/side review + actual skinned hand/body tests.
 export const SHORTLIST = Object.freeze(['Idle_11', 'Idle_12']);

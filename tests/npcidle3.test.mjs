@@ -97,8 +97,7 @@ test('NPCIDLE3 captured motion reaches the posed player bones without C3 layers 
   }
 });
 
-for (const folder of ['assets', 'assets_lite']) for (const body of ['npc4_P3_l0_f1.glb', 'npc4_P4_l0_f0.glb', 'npc4_P5_l0_f0.glb',
-  ...['hs', 'hsw', 'cn', 'le'].map(k => `n2/nq_${k}_male.glb`)]) for (const variant of variants)
+for (const folder of ['assets', 'assets_lite']) for (const body of MALE_BODIES) for (const variant of variants)
   test(`NPCIDLE3 ${variant} ${folder}/${body}: skinned hands clear the actual bulky torso and legs`, async () => {
     const file = `${folder}/${body}`, g = await rig(file); await prepare(g, variant);
     const result = await handBodyProbe(g, g.maleIdleClip, file);

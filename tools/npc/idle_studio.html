@@ -52,7 +52,7 @@ window.loadGrid=async(file='assets/npc4_P3_l0_f1.glb')=>{
  window.drawFrame(0);return actors.map(a=>({duration:a.clip.duration}));
 };
 window.drawFrame=(time=0,side='front',single=-1)=>{
- document.body.classList.toggle('single',single>=0);if(single>=0)document.getElementById('singleLabel').replaceChildren(document.querySelectorAll('.label')[single].cloneNode(true));renderer.setScissorTest(false);renderer.setClearColor('#d8e2e7');renderer.clear();renderer.setScissorTest(true);
+ document.body.classList.toggle('single',single>=0);if(single>=0)document.getElementById('singleLabel').replaceChildren(document.querySelectorAll('.labels > .label')[single].cloneNode(true));renderer.setScissorTest(false);renderer.setClearColor('#d8e2e7');renderer.clear();renderer.setScissorTest(true);
  for(let i=0;i<actors.length;i++){
   if(single>=0&&single!==i)continue;const a=actors[i];a.mixer.setTime(time);a.scene.updateMatrixWorld(true);
   const w=single>=0?1280:1280/3,h=single>=0?720:340,x=single>=0?0:(i%3)*w,y=single>=0?0:(i<3?340:0);
