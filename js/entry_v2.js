@@ -213,7 +213,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     lang, account, buildStarted, publicSolo: PUBLIC_SOLO, storage: sessionStorage, locks: navigator.locks,
     pct: window.__hpBootPct || 0, ready: window.__hpBootPct === 100, armed: document.getElementById('startBtn')?.dataset.armed === '1',
     savedGender: () => read(localStorage, 'hp3d.appearance.v1')?.gender, gender: latchEntryGender, startBuild, releaseWarmGate,
-    resume: resumeIdentity, callback: c => identityCallback(c, { lang, beforeRedirect: () => bootSession().fail() }), view, soloLocked,
+    resume: resumeIdentity, callback: c => identityCallback(c, { lang, remember: false, beforeRedirect: () => bootSession().fail() }), view, soloLocked,
     async newPlayer() {
       captcha?.remove(); captcha = null;
       if (ctx?.options?.siteKey) { const { captchaWidget } = await import('./net/supabase.js'); captcha = captchaWidget(ctx.options.siteKey, captchaSlot); }

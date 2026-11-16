@@ -123,7 +123,7 @@ export async function resumeIdentity(ctx) {
   return result('error');
 }
 
-export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () => {} } = {}) {
+export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () => {}, remember = true } = {}) {
   const en = lang === 'en';
   const { data, error } = await ctx.client.auth.getSession();
   const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
@@ -148,7 +148,7 @@ export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () =
     const expected = sessionStorage.getItem('phocang.linking');
     if (expected && expected !== data.session.user.id) throw new Error('identity_conflict');
     const r = await ctx.session.exchangeIdentity(data.session.access_token);
-    if (r.ok) { if (expected) linkedNotice(en); history.replaceState(null, '', location.pathname + (en ? '?lang=en' : '')); sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(r.account?.gender); return { status: 'entered', account: r.account }; }
+    if (r.ok) { if (expected) linkedNotice(en); history.replaceState(null, '', location.pathname + (en ? '?lang=en' : '')); sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); if (remember) rememberEntry(r.account?.gender); return { status: 'entered', account: r.account }; }
     if (!['age_blocked','terms_required'].includes(r.error)) throw new Error(r.error);
     return { status: 'form', error: r.error, account: ctx.session.account };
   }

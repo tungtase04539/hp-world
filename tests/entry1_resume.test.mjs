@@ -11,7 +11,7 @@ function ctx(refresh, got={data:{session:identity}}, exchange={ok:true,account})
 }
 function globals(){globalThis.sessionStorage=makeStorage();globalThis.localStorage=makeStorage();globalThis.location={search:'?server=http://127.0.0.1:9804',origin:'http://127.0.0.1',pathname:'/index.html'};globalThis.history={replaceState(){}};}
 globals();
-const { resumeIdentity, enterIdentity } = await import('../js/entry.js');
+const { resumeIdentity, enterIdentity, identityCallback } = await import('../js/entry.js');
 test('R1 regression: flag-OFF expired returning player silently keeps the same account',async()=>{
  globals();const {pathToFileURL}=await import('node:url');
  const subject=process.env.ENTRY1_BASE_DIR?await import(pathToFileURL(process.env.ENTRY1_BASE_DIR+'/js/entry.js')):{enterIdentity};
@@ -79,4 +79,13 @@ test('F7 flag-OFF legacy mapping: ok/recovered remember; offline/banned throw; l
   const c=ctx({ok:false,error:code});let gets=0;c.client.auth.getSession=async()=>({data:{session:code==='supabase_auth_required'&&gets++===0?null:identity}});
   assert.equal(await enterIdentity(c),true);assert.equal(c.calls.anonymous,0);
  }
+});
+test('R7/R20 card callback leaves wardrobe merging to its owner; legacy callback keeps its existing write',async()=>{
+ globals();const profile={gender:'male',outfit:'fixture-coat',tint:12};
+ localStorage.setItem('hp3d.appearance.v1',JSON.stringify(profile));
+ const c=ctx({ok:true});
+ assert.equal((await identityCallback(c,{remember:false})).status,'entered');
+ assert.deepEqual(JSON.parse(localStorage.getItem('hp3d.appearance.v1')),profile);
+ assert.equal((await identityCallback(c)).status,'entered');
+ assert.deepEqual(JSON.parse(localStorage.getItem('hp3d.appearance.v1')),{gender:'female'});
 });

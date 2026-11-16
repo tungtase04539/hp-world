@@ -32,6 +32,8 @@ export async function loadEntryOptions(session, timers = { setTimeout: (fn, ms) 
 // stack and in its declaration; snapshots and drafts never contain it.
 export function createEntryMachine(deps) {
   const timers = deps.timers || { setTimeout: (fn, ms) => setTimeout(fn, ms), clearTimeout: id => clearTimeout(id) };
+  const priorGender = deps.savedGender?.();
+  const initialGender = ['male', 'female'].includes(priorGender) ? priorGender : null;
   let ctx, opened = false, built = !!deps.buildStarted, resolved = false, requested = false;
   let armed = !!deps.armed, ready = !!deps.ready, revealed = false, watchdog, networkFailures = 0;
   let contextReady, submissionQueued = false, switching = false, activeResume = null, deferredResume = null;
@@ -106,7 +108,7 @@ export function createEntryMachine(deps) {
   }
   async function open({ reason = 'play', recovery } = {}) {
     if (opened) return; opened = true;
-    gender(deps.savedGender?.() || (s.account?.gender === 1 || s.account?.gender === 'female' ? 'female' : s.gender));
+    gender(initialGender || (s.account?.gender === 1 || s.account?.gender === 'female' ? 'female' : s.gender));
     if (reason !== 'callback' && reason !== 'google') build();
     state(reason === 'callback' ? 'google-callback' : reason === 'google' ? 'google-redirect' : s.account ? 'returning' : 'building+form', { phase: 'connecting' });
     let kind;
@@ -119,6 +121,7 @@ export function createEntryMachine(deps) {
         let r = await deps.callback(ctx);
         if (r.status === 'retry') r = await deps.callback(ctx);
         if (r.status === 'entered') {
+          gender(initialGender || (r.account?.gender === 1 || r.account?.gender === 'female' ? 'female' : 'male'));
           s.account = r.account; s.returningCard = true; s.callbackGesture = true; state('returning');
         } else if (r.status === 'form') {
           if (s.account && r.error === 'terms_required') state('returning-terms');

@@ -110,6 +110,14 @@ test('R11 a cross-tab account arriving during SDK getSession resumes without a s
 test('R20 singleton open, callback wins recovery and needs gesture before one build',async()=>{
  const f=fixture();await f.machine.open({reason:'callback',recovery:{entry2:true,entered:true}});await f.machine.open({reason:'recovery'});assert.equal(f.calls.build,0);assert.equal(f.machine.snapshot.callbackGesture,true);await f.machine.submit({trusted:true});assert.equal(f.calls.build,1);f.machine.ready();f.machine.arm();assert.equal(f.calls.enter.length,1);assert.equal(f.calls.events.filter(x=>x.entry2).length,1);
 });
+test('R7/R20 callback latches account gender when the saved key is absent or invalid, and keeps a valid saved choice',async()=>{
+ for(const [saved,accountGender,expected] of [[null,1,'female'],['invalid',1,'female'],['male',1,'male'],['female',0,'female']]){
+  let current=saved;
+  const f=fixture({deps:{savedGender:()=>current,gender:g=>{current=g;},callback:async()=>({status:'entered',account:{id:'same',gender:accountGender}})}});
+  await f.machine.open({reason:'callback'});assert.equal(f.calls.build,0);assert.equal(f.machine.snapshot.gender,expected);assert.equal(current,expected);
+  await f.machine.submit({trusted:true});assert.equal(f.machine.snapshot.gender,expected);assert.equal(f.calls.build,1);
+ }
+});
 test('R20 callback form starts building only on its first card gesture; recovery form has no stored year',async()=>{
  const f=fixture({deps:{callback:async()=>({status:'form',error:'age_blocked'})}});await f.machine.open({reason:'callback'});assert.equal(f.calls.build,0);f.machine.gesture();f.machine.gesture();assert.equal(f.calls.build,1);
  const r=fixture();await r.machine.open({reason:'recovery',recovery:{entry2:true,entered:false}});assert.equal(r.machine.snapshot.state,'building+form');assert.equal(r.calls.build,1);assert.equal('birthYear' in r.machine.snapshot,false);
