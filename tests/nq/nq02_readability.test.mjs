@@ -108,7 +108,15 @@ test('NQ02FU bilingual notices and learning corner have fixed readable fonts and
       if(mod===classroom) {
         const follower=createInteriorCamera();
         follower.follow(built.cell.pointsOut.find(p=>p.id==='gallery_w'),built.cell);
-        const bounds={min:{x:.30,y:1.50,z:7.449},max:{x:1.10,y:2.30,z:7.449}};
+        const ink=built.group.children.find(o=>o.userData.nqAtlas),{position,uv}=ink.geometry.attributes;
+        const bounds={min:new Vector3(Infinity,Infinity,Infinity),max:new Vector3(-Infinity,-Infinity,-Infinity)};
+        // Select the learning tile by triangle-centre UV, then measure its emitted geometry.
+        for(let i=0;i<uv.count;i+=3){
+          const u=(uv.getX(i)+uv.getX(i+1)+uv.getX(i+2))/3,v=(uv.getY(i)+uv.getY(i+1)+uv.getY(i+2))/3;
+          if(Math.floor(u*4)!==0||Math.floor((1-v)*4)!==2)continue;
+          for(let j=i;j<i+3;j++){const p=new Vector3().fromBufferAttribute(position,j).applyMatrix4(ink.matrixWorld);bounds.min.min(p);bounds.max.max(p);}
+        }
+        assert.ok(Number.isFinite(bounds.min.x),'learning tile has emitted faces');
         const at=(x,y)=>new Vector3(bounds.min.x+x/canvas.width*(bounds.max.x-bounds.min.x),bounds.max.y-y/canvas.height*(bounds.max.y-bounds.min.y),bounds.max.z).project(follower.camera);
         for(const line of canvas.drawn) {
           const a=at(line.x,line.y),b=at(line.x,line.y+line.size);
