@@ -1,0 +1,97 @@
+await import('../net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const fs=await import('node:fs');
+const path=await import('node:path');
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath,pathToFileURL}=await import('node:url');
+const probe=await import('../../tools/qa/nqcampus/layout_probe.mjs');
+const {buildRoutes}=await import('../../tools/nq/campus4af_routes.mjs');
+const {overlapAudit}=await import('../../tools/qa/nqcampus/copla_probe.mjs');
+
+if(!process.env.NQCAMPUS4C_CHILD){
+  for(const tier of [1,3])test('4C actual plan-derived detail T'+tier,()=>{
+    const env={...process.env,HP_TIER:String(tier),NQCAMPUS4C_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
+    const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{cwd:probe.ROOT,env,encoding:'utf8',timeout:180000,maxBuffer:8<<20});
+    assert.equal(r.status,0,r.stdout+'\n'+r.stderr);console.log(r.stdout);
+  });
+}else{
+  const b=await probe.buildLayout(),C=b.info.campus,E=C.elements;
+  const get=id=>C.features.find(f=>f.id===id),pts=id=>probe.points(b,get(id));
+  test('ten numbered door plates sit on supported corridors and retain PC13 order',()=>{
+    const rooms=C.features.filter(f=>f.kind==='room-plate');assert.equal(rooms.length,10,'BASE has no 4C door plates');
+    const ground=rooms.filter(f=>f.host==='D7'&&f.row===0).sort((a,b)=>Number(a.key.slice(4))-Number(b.key.slice(4)));
+    assert.equal(ground.length,6);assert.deepEqual(ground.map(f=>f.key),['room10','room11','room12','room13','room14','room15']);
+    for(let i=1;i<ground.length;i++)assert.ok(ground[i].position[0]>ground[i-1].position[0],'numbers increase east');
+    assert.deepEqual(get('detail_room22').position,get('detail_room11').position);
+    assert.deepEqual(get('detail_room19').position,get('detail_room14').position);
+    assert.equal(get('detail_room21').bay,E.S2.bay+1,'first bay east of S2');
+    for(const f of rooms){
+      assert.ok(f.plateGap>=.003);assert.ok(f.ranges.length&&probe.points(b,f).length>=12);
+      const floor=C.surfaces.filter(s=>s.id.startsWith(f.host==='D7'?f.veranda:'J1_deck')&&Math.abs(s.y-(f.row*E[f.host].upperFloor+.08))<.02);
+      assert.ok(floor.some(s=>probe.ringDist(f.position,s.poly)<.03),f.key+' faces an actual supported corridor');
+      for(const r of f.ranges)assert.equal(b.buffers.get(r.key).bk,'near');
+    }
+    assert.equal(get('detail_A2').bayFromEast,2);assert.ok(!get('detail_room27'));
+    assert.equal(b.pend.builders[0].nearR,240);assert.ok(Math.hypot(b.pend.builders[0].f.ox-E.Y1.poly[0][0],b.pend.builders[0].f.oz-E.Y1.poly[0][1])<100);
+  });
+  test('yard props extend U1-U4 and existing lamps, without duplicating R1 or stairs',()=>{
+    assert.equal(C.features.filter(f=>f.kind==='basketball').length,2);
+    assert.equal(C.features.filter(f=>f.kind==='badminton').length,2);
+    assert.equal(C.features.filter(f=>f.kind==='drum').length,1);
+    for(const id of ['U1','U2','U3','U4']){
+      assert.equal(C.features.filter(f=>f.id===id).length,1);assert.equal(get(id).roundDisc.gap,.003);
+      assert.ok(pts(id).some(p=>Math.abs(p[1]-2-.086)<1e-7));
+    }
+    for(const id of ['Q1','Q2','Q3']){
+      const shell=get('detail_'+id+'_globe');assert.ok(shell?.usesExistingNightAtlas);assert.equal(shell.shellGap,.005);
+      const P=probe.points(b,shell);assert.ok(P.some(p=>Math.abs(Math.hypot(p[0]-E[id].point[0],p[2]-E[id].point[1])-.245)<1e-6));
+    }
+    assert.ok(get('detail_T7').cards>=10);assert.ok(get('detail_T7').bulbs>=8);assert.equal(get('detail_T7').text,false);
+  });
+  test('WC remains a fitting; awning stays inward; all eleven routes and clear clock rays remain',()=>{
+    const wc=get('detail_Y5_WC');assert.equal(wc?.kind,'fitting');assert.equal(wc.facing,'east');assert.equal(wc.footprint,undefined);
+    assert.ok(!Object.keys(C.footprints).some(id=>/WC/.test(id)));assert.ok(!Object.keys(C.buildings).some(id=>/WC/.test(id)));
+    assert.equal(get('detail_Y5_floor').steps,2);assert.ok(get('detail_D1_awning').outerProjection<=0);
+    const {routes}=buildRoutes(b),audit=probe.routeAudit(b,routes);assert.equal(audit.length,11);
+    const gate=E.G1,theta=gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],target=[...E.C1.point],n=target.map((v,i)=>v-gate.point[i]),len=Math.hypot(...n);
+    const eyes=[0,-3.6,3.6].map(u=>[gate.point[0]+t[0]*u+n[0]*2/len,3.65,gate.point[1]+t[1]*u+n[1]*2/len]);
+    assert.deepEqual(probe.campusRay(b,eyes,[target[0],2+E.C1.centre,target[1]]).hits,[]);
+    console.log('NQCAMPUS4C_ROUTES '+JSON.stringify(audit));
+  });
+  test('actual indices stay inside the lot, unique and within the private 4C share',()=>{
+    const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?6696:9160);
+    assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
+    assert.equal(a.calls,6);assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
+    console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
+  });
+  test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{
+    const f=path.join(b.root,'js/lm/thptnq_detail.js');assert.ok(fs.existsSync(f),'BASE lacks the 4C atlas painter');
+    const {DETAIL_CELLS,paintDetailAtlas}=await import(pathToFileURL(f));
+    const cells=Object.entries(DETAIL_CELLS);for(const [id,[x,y,w,h]]of cells){assert.ok(x>=0&&y>1&&x+w<=1&&y+h<2,id);}
+    for(let i=0;i<cells.length;i++)for(let j=i+1;j<cells.length;j++){
+      const [x,y,w,h]=cells[i][1],[a,c,d,e]=cells[j][1];assert.ok(x+w<=a||a+d<=x||y+h<=c||c+e<=y,cells[i][0]+' overlaps '+cells[j][0]);
+    }
+    let balance=0,clips=0;const g=new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='save')return ()=>balance++;if(k==='restore')return ()=>balance--;if(k==='clip')return ()=>clips++;return ()=>undefined;},set(t,k,v){t[k]=v;return true;}});
+    paintDetailAtlas(g,512);assert.equal(balance,0);assert.equal(clips,0);
+    const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs'),s=fs.readFileSync(f,'utf8');
+    const rules=compileRules(JSON.parse(fs.readFileSync(new URL('../../tools/pages_manifest.json',new URL('file://'+b.root+'/tests/')))));
+    assert.deepEqual(checkContent('js/lm/thptnq_detail.js',releaseText('js/lm/thptnq_detail.js',s).check,rules,s).errors,[]);
+  });
+  test('D2 and D4 details follow changed runtime plan faces, including rotation',async()=>{
+    const file=path.join(b.root,'js/lm/thptnq_detail.js');assert.ok(fs.existsSync(file),'BASE lacks runtime 4C anchoring');
+    const {buildCampusDetail}=await import(pathToFileURL(file)),{campusFeature}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_campus.js')));
+    const run=elements=>{
+      const original=b.pend.builders[0],B=new original.constructor({ox:0,oz:0,th:0,y0:2});B.custom=new Map(original.custom);
+      B.nqCampusFeatures=['U1','U2','U3','U4'].map(id=>({id,kind:'manhole',ranges:[]}));
+      buildCampusDetail(B,elements,{k:{solid(){},collider(){}},feature:(...args)=>campusFeature(B,...args),colour:()=>B.mat('stucco').color(0xffffff),surface(){},footprints:{},doors:{},stairs:[]});
+      return {B,centre:id=>{const f=B.nqCampusFeatures.find(f=>f.id===id),p=f.ranges.flatMap(r=>{const bb=B.bufs.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>bb.p.slice(i*3,i*3+3));});return [0,1,2].map(i=>p.reduce((s,p)=>s+p[i],0)/p.length);}};
+    };
+    const a=run(structuredClone(E)),next=structuredClone(E),d=[2.5,-1.5];
+    for(const id of ['D2','D4'])for(const key of ['poly','loggia'])if(next[id][key])next[id][key]=next[id][key].map(p=>p.map((v,i)=>v+d[i]));
+    const c=run(next);for(const id of ['detail_D2','detail_D4_door']){const p=a.centre(id),q=c.centre(id);assert.ok(Math.abs(q[0]-p[0]-d[0])<1e-7);assert.ok(Math.abs(q[2]-p[2]-d[1])<1e-7);}
+    const rotate=structuredClone(E),origin=probe.mid(E.D4.poly),angle=.07;
+    for(const key of ['poly','loggia'])rotate.D4[key]=rotate.D4[key].map(([x,z])=>[origin[0]+Math.cos(angle)*(x-origin[0])-Math.sin(angle)*(z-origin[1]),origin[1]+Math.sin(angle)*(x-origin[0])+Math.cos(angle)*(z-origin[1])]);
+    const p=a.centre('detail_D4_door'),q=run(rotate).centre('detail_D4_door');assert.ok(Math.hypot(q[0]-p[0],q[2]-p[2])>.05);
+  });
+}

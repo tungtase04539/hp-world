@@ -48,8 +48,8 @@ export function paintDetailAtlas(g,W) {
       g.strokeStyle=numeric?'#d7d7c9':name?'#8c3930':'#e4e6db';g.lineWidth=Math.max(1,W*.0012);g.strokeRect(w*.035,h*.045,w*.93,h*.91);
       const text=contentText(COPY,key,'vi');
       if(name){
-        fitted(g,uiSlice(text,0,28),w/2,h*.09,w*.9,h*.32,h*.3,'#74302a');
-        fitted(g,uiSlice(text,29),w/2,h*.43,w*.9,h*.48,h*.46,'#9b2b25');
+        fitted(g,uiSlice(text,0,26),w/2,h*.09,w*.9,h*.32,h*.3,'#74302a');
+        fitted(g,uiSlice(text,27,uiPlain(text).length),w/2,h*.43,w*.9,h*.48,h*.46,'#9b2b25');
       }else fitted(g,text,w/2,h*.12,w*.9,h*.76,h*(numeric?.8:.46),a2?'#824036':'#f4f0df');
     }else if(key==='basket'){
       g.fillStyle='#315b50';g.fillRect(0,0,w,h);g.strokeStyle='#e9e6d4';g.lineWidth=h*.035;g.strokeRect(w*.03,h*.04,w*.94,h*.92);g.strokeRect(w*.34,h*.52,w*.32,h*.4);
@@ -85,5 +85,196 @@ export function paintDetailAtlas(g,W) {
 }
 
 export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs}) {
-  // Geometry is added in the following implementation step.
+  const cellUV=(key,u,v)=>{const [x,y,w,h]=DETAIL_CELLS[key];return [x+w*u,1-(y+h*(1-v))/3];};
+  const tex=(P,key)=>{B.mat('sign_thptnq').color(0xffffff);B.poly(P,[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>cellUV(key,u,v)));};
+  const card=(f,u,y,w,h,key,v=.026)=>{
+    const p=(x,yy)=>{const q=at(f,x,v);return [q[0],yy,q[1]];};
+    tex([p(u-w/2,y),p(u+w/2,y),p(u+w/2,y+h),p(u-w/2,y+h)],key);
+  };
+  const floor=(P,y,key)=>tex((signedArea(P)>0?P.slice().reverse():P).map(p=>[p[0],y,p[1]]),key);
+  const frame=q=>{const P=q.yard_face||[q.poly[0],q.poly[1]],f=basis(...P);return uv(f,centre(q.poly))[1]>0?basis(P[1],P[0]):f;};
+  const faces=q=>{const P=signedArea(q.poly)<0?q.poly:q.poly.slice().reverse();return P.map((p,i)=>basis(p,P[(i+1)%P.length]));};
+  const face=(q,d)=>faces(q).sort((a,b)=>dot(b.n,d)-dot(a.n,d))[0];
+  const metal=()=>B.mat('stucco').color(0x446254);
+  const solid=(P,h)=>k.solid(P,h,{local:false});
+  const disc=(p,y,r,key,n)=>{
+    const points=Array.from({length:n},(_,i)=>{const a=-i*Math.PI*2/n;return [p[0]+Math.cos(a)*r,y,p[1]+Math.sin(a)*r];});
+    B.mat('sign_thptnq').color(0xffffff);B.poly(points,points.map(q=>cellUV(key,(q[0]-p[0])/r/2+.5,.5-(q[2]-p[1])/r/2)));
+  };
+  const label=(id,host,f,u,y,w,key,v=.026)=>feature(id,'detail-label',()=>card(f,u,y,w,.30,key,v),{host,key,wallOffset:v,position:at(f,u,v)});
+
+  // Generic uses sit on the host's actual outward faces, including after 4B.
+  for(const [id,key]of [['G1a','guard'],['G1b','reception']]){
+    const f=face(E[id],unit(sub(centre(E.Y1.poly),centre(E[id].poly))));
+    label('detail_'+id,id,f,f.L/2,2.78,Math.min(2.7,f.L-.3),key);
+  }
+  const south=face(E.D1,[0,1]),north=face(E.D1,[0,-1]);
+  label('detail_D1','D1',south,south.L*.12,3.05,2.5,'hall');
+  const d2face=face(E.D2,unit(sub(centre(E.Y5.poly),centre(E.D2.poly))));
+  label('detail_D2','D2',d2face,d2face.L/2,3.4,2.5,'gym');
+  const d3west=face(E.D3,[-1,0]),d3south=face(E.D3,[0,1]);
+  label('detail_D3','D3',d3west,d3west.L*.65,3.4,2.5,'gym');
+  label('detail_D3_meeting','D3',d3south,d3south.L/2,3.7,2.6,'meeting',.054);
+  const d4face=face(E.D4,unit(sub(centre(E.D4.loggia),centre(E.D4.poly))));
+  feature('detail_D4_door','detail-door',()=>card(d4face,d4face.L*.36,.08,1.35,2.7,'door',.024),{host:'D4',position:at(d4face,d4face.L*.36,.024)});
+  label('detail_D4','D4',d4face,d4face.L*.36,2.87,2.0,'office');
+  const gate=E.G2,t=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(t,-4.27)),add(gate.point,mul(t,4.27)));
+  feature('detail_G2','detail-label',()=>card(gf,gf.L/2,4.055,5.4,.485,'name',.026),{host:'G2',key:'name',wallOffset:.026,clearanceFromPanel:.006});
+
+  // PC13: six doors on the walkable D7 veranda. The S2/S8 stair bays stay open.
+  // New door skins stand 12 mm ahead of the old window cards. No door solid.
+  const f7=frame(E.D7),bw=f7.L/E.D7.bays,ground=[0,1,3,4,5,6];
+  const rooms=ground.map((bay,i)=>({key:'room'+(10+i),bay,row:0})).concat([
+    {key:'room22',bay:1,row:1},{key:'room21',bay:E.S2.bay,row:1},{key:'room19',bay:5,row:1},
+  ]);
+  for(const q of rooms){
+    const y=q.row*E.D7.upperFloor+.08,u=(q.bay+.5)*bw,v=-E.D7.verandaDepth+.024;
+    feature('detail_'+q.key,'room-plate',()=>{
+      card(f7,u,y,1.40,2.85,'door',v);card(f7,u,y+2.44,.25,.32,q.key,v+.006);
+    },{host:'D7',key:q.key,bay:q.bay+1,row:q.row,position:at(f7,u,v),veranda:'D7_veranda_'+q.row,plateGap:.006});
+  }
+  const j=E.J1,jedge=face(j,[-1,0]),jf=basis(at(jedge,jedge.L,0),jedge.a),ju=jf.L*.60;
+  feature('detail_room23','room-plate',()=>{
+    card(jf,ju,j.upperFloor+.08,1.3,2.8,'door',.024);card(jf,ju,j.upperFloor+2.52,.25,.32,'room23',.030);
+  },{host:'J1',key:'room23',row:1,bay:2,position:at(jf,ju,.024),veranda:'J1_deck',plateGap:.006});
+  const f8=frame(E.D8),a2u=f8.L/E.D8.bays*1.5;
+  feature('detail_A2','detail-label',()=>card(f8,a2u,3.55,.38,.36,'a2',.032),{host:'D8',key:'a2',bayFromEast:2});
+
+  // Basketball baselines are the short edges of K1; every axis follows K1.
+  const court=E.K1.poly,courtCentre=centre(court);
+  for(const [i,edge]of [[0,[court[0],court[1]]],[1,[court[2],court[3]]]]){
+    const mid=centre(edge),out=unit(sub(mid,courtCentre)),cross=[out[1],-out[0]],p=add(mid,mul(out,.75)),f=basis(add(p,mul(cross,-1)),add(p,cross));
+    feature('detail_basket_'+i,'basketball',()=>{
+      B.push();B.onWall(f.a,at(f,f.L,0));metal();B.box(1,1.94,0,.12,3.72,.12,{skip:['bottom']});
+      for(const x of [.40,1.60]){
+        const P=[[x,.08,.30],[x+.07,.08,.30],[1.04,3.18,-.10],[.96,3.18,-.10]];B.poly(P);
+        if(HI)B.poly(P.map(p=>[p[0],p[1],p[2]+.06]).reverse());
+      }
+      B.box(1,3.35,-.38,.10,.12,.76);B.pop();
+      card(f,1,3.05,1.80,1.05,'basket',-.82);
+      const rim=at(f,1,-1.10),n=HI?12:6;B.mat('stucco').color(0xc2aa83);
+      for(let j=0;j<n;j++){const point=(r,a)=>[rim[0]+Math.cos(a)*r,3.05,rim[1]+Math.sin(a)*r],a=j*Math.PI*2/n,b=(j+1)*Math.PI*2/n;B.quad(point(.235,a),point(.235,b),point(.205,b),point(.205,a));}
+      if(HI)for(let j=0;j<8;j++){const a=j*Math.PI/4,r=add(rim,[Math.cos(a)*.21,Math.sin(a)*.21]);const ff=basis(r,add(r,cross));card(ff,0,2.68,.015,.35,'paper',0);}
+      solid(rect(f,.90,1.10,-.10,.38),4.1);
+    },{host:'K1',board:[1.8,1.05],rimHeight:3.05,post:p,braces:2});
+  }
+  for(const id of ['K6','K7']){
+    const P=E[id].poly,a=centre([P[0],P[1]]),b=centre([P[2],P[3]]),f=basis(a,b);
+    feature('detail_net_'+id,'badminton',()=>{
+      for(const p of [a,b]){B.mat('stucco').color(0xd4d4bd);B.cyl(...p,.08,1.63,.035,.035,HI?6:4);k.collider(...p,.045,{local:false});}
+      card(f,f.L/2,.87,f.L,.76,'net',0);
+    },{host:id,height:1.55,posts:[a,b]});
+  }
+  // Extend the four existing features, never publish a second manhole id.
+  for(const q of Object.values(E).filter(q=>q.kind==='manhole')){
+    const old=B.nqCampusFeatures.find(f=>f.id===q.id);
+    const addition=feature(q.id,'manhole',()=>disc(q.point,.086,.28,'manhole',HI?16:8));
+    B.nqCampusFeatures.pop();old.ranges.push(...addition.ranges);old.roundDisc={radius:.28,y:.086,gap:.003};
+  }
+  const zf=basis(E.Z1.point,add(E.Z1.point,unit(sub(court[1],court[0]))));
+  feature('detail_Z1','yard-prop',()=>{
+    card(zf,0,.70,1.45,.78,'blank',0);
+    for(const u of [-.62,.62]){const p=at(zf,u,0);if(HI)metal().box(p[0],.48,p[1],.07,.80,.07);else card(zf,u,.08,.07,.80,'blank',-.006);k.collider(...p,.045,{local:false});}
+    for(const u of [-1.15,1.15]){const P=rect(zf,u-.24,u+.24,-.23,.23);B.mat('stucco').color(0xa99e81).prism(P,.08,.43);B.color(0x65734c).flatPoly(P,.435);solid(P,.43);}
+  },{host:'Z1',text:false,planters:2});
+
+  const tree=E.T7,nCards=HI?30:10,nBulbs=HI?20:8,axis=unit(sub(E.G1.point,E.C1.point));
+  feature('detail_T7','tree-decoration',()=>{
+    for(let i=0;i<nCards;i++){
+      const a=i*2.399963,r=tree.height_m.crown_radius*(.16+.31*(i%5)/4),p=add(tree.point,[Math.cos(a)*r,Math.sin(a)*r]),f=basis(p,add(p,[Math.cos(a),Math.sin(a)])),top=2.4+(i%6)*.32;
+      card(f,0,top-.25,.16,.24,'paper',0);B.mat('stucco').color(0x6f6c51);card(f,0,top,.012,.32,'ironGate',.003);
+    }
+    for(let i=0;i<nBulbs;i++){
+      const a=i*Math.PI*2/nBulbs,r=tree.height_m.crown_radius*.43,p=add(tree.point,[Math.cos(a)*r,Math.sin(a)*r]),f=basis(p,add(p,axis)),y=3.0+.30*Math.cos(a*2);
+      card(f,0,y,.10,.14,'globe',0);if(HI)card(basis(p,add(p,[-axis[1],axis[0]])),0,y,.10,.14,'globe',0);
+      const next=add(tree.point,[Math.cos(a+Math.PI*2/nBulbs)*r,Math.sin(a+Math.PI*2/nBulbs)*r]),wire=basis(p,next);
+      card(wire,wire.L/2,y+.15,wire.L,.012,'ironGate',0);
+    }
+  },{host:'T7',cards:nCards,bulbs:nBulbs,text:false});
+
+  // PC19 west Y5: a fitting, two supported risers, and a small tree box.
+  const sf=south,wc=rect(sf,.16,2.56,.12,3.25),platform=rect(sf,.08,4.5,.05,3.85);
+  feature('detail_Y5_floor','fitting',()=>{
+    floor(platform,.38,'mosaic');
+    for(const [u,y]of [[4.5,.23],[4.8,.08]])floor(rect(sf,u,u+.30,.05,3.85),y,'mosaic');
+    for(const [u,y0,y1]of [[4.5,.23,.38],[4.8,.08,.23]]){
+      const f=basis(at(sf,u,3.85),at(sf,u,.05));card(f,f.L/2,y0,f.L,y1-y0,'mosaic',0);
+    }
+  },{host:'Y5',steps:2,rise:.15,top:.38});
+  surface('detail_Y5_platform',platform,.38);surface('detail_Y5_step',rect(sf,4.5,4.8,.05,3.85),.23);
+  const wf=basis(at(sf,2.56,3.25),at(sf,2.56,.12));
+  feature('detail_Y5_WC','fitting',()=>{
+    const edges=[[wc[0],wc[1]],[wc[2],wc[3]],[wc[3],wc[0]]];
+    for(const [a,b]of edges){const f=basis(a,b);colour('ochre');B.quad([a[0],.38,a[1]],[b[0],.38,b[1]],[b[0],2.95,b[1]],[a[0],2.95,a[1]]);solid(rect(f,0,f.L,-.07,.07),2.95);}
+    B.mat('stucco').color(0xd8cda6).flatPoly(wc,2.95);
+    for(const [i,key]of ['wcMale','wcFemale'].entries()){
+      const u=wf.L*(.27+i*.46);card(wf,u,.38,.84,2.10,'door',.008);card(wf,u,2.53,1.25,.28,key,.014);
+    }
+  },{host:'Y5',facing:'east',keys:['wcMale','wcFemale'],building:false});
+  feature('detail_Y5_treebox','fitting',()=>{
+    const P=rect(sf,3.10,4.05,.22,1.17),p=centre(P);B.mat('stucco').color(0xb4aa8d).prism(P,.38,.85);B.color(0x536b46).flatPoly(P,.855);
+    B.mat('stucco').color(0x73664e).cyl(...p,.85,2.9,.06,.035,HI?6:4);
+    if(HI){B.color(0x507249);B.cyl(...p,2.1,3.0,.55,.2,6);}
+    solid(P,.85);
+  },{host:'Y5',treeBox:true});
+  feature('detail_Y5_sink','fitting',()=>{
+    B.push();B.onWall(sf.a,at(sf,sf.L,0));B.mat('stucco').color(0xb8c4bd);
+    // Five stainless faces form an open trough, without intersecting boxes.
+    for(const P of [
+      [[7.6,.79,.04],[10.4,.79,.04],[10.4,.79,.46],[7.6,.79,.46]],
+      [[7.6,.79,.04],[10.4,.79,.04],[10.4,1.11,.04],[7.6,1.11,.04]],
+      [[7.6,.79,.46],[10.4,.79,.46],[10.4,.96,.46],[7.6,.96,.46]],
+      [[7.6,.79,.04],[7.6,.79,.46],[7.6,.96,.46],[7.6,1.11,.04]],
+      [[10.4,.79,.46],[10.4,.79,.04],[10.4,1.11,.04],[10.4,.96,.46]],
+    ])tex(P,'steel');
+    if(HI)for(const u of [8.2,9.7]){B.box(u,1.17,.16,.04,.28,.04);B.box(u,1.31,.24,.04,.04,.20);}
+    B.pop();floor(rect(sf,7.65,10.35,.10,.40),.845,'steel');solid(rect(sf,7.6,10.4,.02,.49),1.05);
+  },{host:'D1',sinkLength:2.8});
+  feature('detail_Y5_canopy','fitting',()=>{
+    const folds=HI?20:6,L=Math.min(13.8,sf.L*.36),v0=.12,v1=3.68;
+    for(let i=0;i<folds;i++){
+      const u0=L*i/folds,u1=L*(i+1)/folds,a=at(sf,u0,v0),b=at(sf,u1,v0),c=at(sf,u1,v1),d=at(sf,u0,v1),h0=3.75+(i%2)*.12,h1=3.75+((i+1)%2)*.12;
+      tex([[a[0],h0,a[1]],[b[0],h1,b[1]],[c[0],h1,c[1]],[d[0],h0,d[1]]],'fabric');
+    }
+    const front=basis(at(sf,0,v1),at(sf,L,v1));card(front,L/2,3.46,L,.30,'scallop',0);
+    if(HI)for(const u of [.10,L-.10])for(const v of [v0+.08,v1-.08]){const p=at(sf,u,v);metal().box(p[0],1.90,p[1],.045,3.64,.045);}
+  },{host:'Y5',folds:HI?20:6,minHeadroom:3.08,scalloped:true});
+  // Both sliding leaves are stowed parallel to a wall; never span a route.
+  const stowed=(id,f,u,y,w)=>feature(id,'fitting',()=>card(f,u,y,w,2.35,'ironGate',.038),{open:true,host:id.includes('Y5')?'Y5':'D7',projection:.038});
+  stowed('detail_Y5_sliding',sf,11.9,.08,2.2);
+  const lane=basis(E.D7.poly[1],E.D7.poly[2]);stowed('detail_D7_D3_sliding',lane,lane.L-1.25,.08,2.35);
+
+  // D1 touches the street boundary: the roller's OUTER face is recessed.
+  feature('detail_D1_awning','fitting',()=>{
+    const count=HI?9:2;
+    B.push();B.onWall(north.a,at(north,north.L,0));
+    for(let i=0;i<count;i++){
+      const w=north.L/count-.16,u=(i+.5)*north.L/count;B.mat('stucco').color(0x6c7d82).box(u,3.18,-.10,w,.17,.16,{skip:['bottom','nz']});
+      card(basis([0,0],[1,0]),u,3.01,w,.13,'blueFold',-.018);
+    }B.pop();
+  },{host:'D1',state:'retracted',outerProjection:-.018});
+  // N136 shows one umbrella INSIDE the lot at the D1 east entrance.
+  const east=face(E.D1,[1,0]),umbrella=at(east,east.L*.32,.67);
+  feature('detail_D1_umbrella','fitting',()=>{
+    B.mat('stucco').color(0x394c40).cyl(...umbrella,.08,2.55,.025,.025,4);
+    const n=HI?8:4;for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n,r=.75;B.poly([[umbrella[0],2.65,umbrella[1]],[umbrella[0]+Math.cos(a)*r,2.36,umbrella[1]+Math.sin(a)*r],[umbrella[0]+Math.cos(b)*r,2.36,umbrella[1]+Math.sin(b)*r]]);}
+    k.collider(...umbrella,.035,{local:false});
+  },{host:'D1',photo:'N136',radius:.75,insideLot:true});
+
+  for(const id of ['Q1','Q2','Q3']){
+    const q=E[id],uv0=cellUV('globe',.5,.5),n=HI?12:4;
+    feature('detail_'+id+'_globe','lamp-shell',()=>{
+      B.mat('sign_thptnq').color(0xffffff);
+      for(let i=0;i<n;i++){
+        const p=(j,r,y)=>{const a=j*Math.PI*2/n;return [q.point[0]+Math.cos(a)*r,y,q.point[1]+Math.sin(a)*r];};
+        B.quad(p(i,.245,4.145),p(i+1,.245,4.145),p(i+1,.185,4.505),p(i,.185,4.505),[uv0,uv0,uv0,uv0]);
+      }
+      disc(q.point,4.505,.185,'globe',n);if(HI)disc(q.point,.089,1.15,'pool',12);
+    },{host:id,shellGap:.005,usesExistingNightAtlas:true});
+  }
+  // Share the existing atlas bucket for near details: no seventh draw call.
+  // Its stable range key is retained for earlier campus features. flush uses
+  // bk (the actual render band), and farHide needs the campus centre, not 0,0.
+  const atlas=B.bufs.get('sign_thptnq|core'),origin=centre(E.Y1.poly);
+  atlas.bk='near';B.f={...B.f,ox:origin[0],oz:origin[1]};B.nearR=240;
 }
