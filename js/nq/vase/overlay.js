@@ -30,7 +30,8 @@ export function createVaseOverlay({win,doc,tier=0}={}) {
     const labels=[...nodes].filter(el=>['yard','hall','toast','caption'].includes(el.dataset.nqVase));
     for(const el of labels)Object.assign(el.style,{padding:labelStyle.padding,lineHeight:labelStyle.lineHeight,fontSize:el.dataset.nqVase==='caption'?'17px':labelStyle.fontSize});
     function arrange(){
-      for(const chip of [yardChip,hallChip])fromTop(chip,'calc(18px + env(safe-area-inset-top,0px))');
+      const card=rect(doc.querySelector?.('.nqTitleChip'));
+      for(const chip of [yardChip,hallChip])fromTop(chip,card&&chip===hallChip?card.bottom+8+'px':'calc(18px + env(safe-area-inset-top,0px))');
       const chipBottom=Math.max(0,...[yardChip,hallChip].map(rect).filter(Boolean).map(r=>r.bottom));
       for(const el of labels)if(el.dataset.nqVase==='toast')fromTop(el,chipBottom?chipBottom+10+'px':'calc(82px + env(safe-area-inset-top,0px))');
       for(const el of labels)if(el.dataset.nqVase==='caption'){
@@ -48,7 +49,7 @@ export function createVaseOverlay({win,doc,tier=0}={}) {
     if(dead)return null;
     if(!text){remove(chip);return null;}
     if(!chip){chip=node('div',kind,{...labelStyle,top:'max(18px,env(safe-area-inset-top))'});chip.setAttribute('role','status');chip.setAttribute('aria-live','polite');}
-    setUiText(chip,text);return chip;
+    setUiText(chip,typeof text==='string'?text.replace(/(\d) (bông)/g,'$1 $2'):text);return chip;
   }
   function hall(text){hallChip=showChip(hallChip,'hall',text);layout();}
   function yard(text){yardChip=showChip(yardChip,'yard',text);layout();}
@@ -69,8 +70,10 @@ export function createVaseOverlay({win,doc,tier=0}={}) {
     if(dead)return;
     const notice=node('div','toast',{...labelStyle,top:'max(82px,calc(env(safe-area-inset-top) + 64px))'});notice.setAttribute('role','status');setUiText(notice,toast);
     const thanks=node('div','caption',{...labelStyle,bottom:'max(120px,calc(env(safe-area-inset-bottom) + 100px))',fontSize:'17px',width:'min(640px,100%)'});thanks.setAttribute('aria-live','polite');setUiText(thanks,caption);
+    const narrow=(win.innerWidth??1280)<=480;
+    if(narrow){thanks.hidden=true;later(()=>{remove(notice);thanks.hidden=false;layout();},1800);}
     layout();
-    later(()=>{remove(notice);remove(thanks);},6000);
+    later(()=>{remove(notice);remove(thanks);},4000);
     if(reduced())return;
     const canvas=node('canvas','confetti',{...common,inset:'0',width:'100%',height:'100%',zIndex:'124'}),ctx=canvas.getContext('2d');
     const count=COUNTS[tier]??COUNTS[0];canvas.dataset.particles=String(count);
