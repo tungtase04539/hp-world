@@ -27,8 +27,20 @@ export function reference(kv){
   for(const id of ['V1','S3','S4','S5','S11','S12','S13','S19']){const p=E[id].point??probe.mid(E[id].poly);move(E[id],sub(T(p),p));}
   for(const [id,bay]of [['S2',3],['S8',13],['L1',2]]){const p=add(face[0],mul(t,(bay-.5)*bw));move(E[id],sub(T(p),p));}
   for(const q of Object.values(E))if(/^(K[1-9]|M[1-5]|B[123678]|T[23457]|T1[5-8]|Q[1-3]|U\d+|Z1|X1)$/.test(q.id)){const p=q.point??probe.mid(q.poly??q.line);move(q,sub(T(p),p));}
-  const d4=E.D4,u=unit(sub(d4.poly[1],d4.poly[0])),east=[u[1],-u[0]];for(const i of [2,3])d4.poly[i]=add(d4.poly[i],mul(east,.3));d4.loggia=[d4.poly[0],d4.poly[1],add(d4.poly[1],mul(east,3)),add(d4.poly[0],mul(east,3))];
+  const d4=E.D4,u=unit(sub(d4.poly[1],d4.poly[0])),east=[u[1],-u[0]];for(const i of [2,3])d4.poly[i]=add(d4.poly[i],mul(east,d4.westWallShift));d4.loggia=[d4.poly[0],d4.poly[1],add(d4.poly[1],mul(east,d4.loggiaDepth)),add(d4.poly[0],mul(east,d4.loggiaDepth))];
+  // Independently solve the two street corrections from the JSON lines.
+  const inward=id=>{const a=E[id].line[0],t=unit(sub(E[id].line[1],a));let n=[-t[1],t[0]];if(dot(sub(probe.mid(DATA.lot),a),n)<0)n=mul(n,-1);return {a,t,n};};
+  const F=inward('W1'),d2=E.D2,original=d2.poly,result=[];
+  for(let j=0;j<original.length;j++){
+    const p=original[j],q=original[(j+1)%original.length],dp=dot(sub(p,F.a),F.n)-d2.eastFenceDistance,dq=dot(sub(q,F.a),F.n)-d2.eastFenceDistance;
+    if(dp>=0)result.push(p);if(dp*dq<0)result.push(add(p,mul(sub(q,p),dp/(dp-dq))));
+  }d2.poly=result;
+  const W=inward('W2'),south=d4.loggia[2],translation=mul(W.n,d4.frontFenceDistance-dot(sub(south,W.a),W.n)),pivot=add(south,translation);
+  const cosine=dot(u,W.t),sine=cross(u,W.t),turn=p=>{const v=sub(p,south);return add(pivot,[cosine*v[0]-sine*v[1],sine*v[0]+cosine*v[1]-d4.northShift]);};
+  d4.poly=d4.poly.map(turn);d4.loggia=d4.loggia.map(turn);
+  E.C1.point=add(E.C1.point,mul(unit(sub(E.G1.point,E.C1.point)),E.C1.frontOffset));
   const g=E.G1,theta=g.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)],gn=[-gt[1],gt[0]];for(const id of ['G1a','G1b'])move(E[id],sub(add(add(g.point,mul(gt,E[id].offset)),mul(gn,E[id].inset)),E[id].point));
+  g.pedestrian=[-1,1].map(s=>add(g.point,mul(gt,s*g.pedestrianOffset)));
   return {E,a,n,T};
 }
 const width=(E,a,n)=>{const lines=[E.D7.yard_face,E.D8.yard_face],spans=lines.map(P=>P.map(p=>dot(p,a))),lo=Math.max(...spans.map(v=>Math.min(...v))),hi=Math.min(...spans.map(v=>Math.max(...v)));return Array.from({length:101},(_,i)=>{const u=lo+(hi-lo)*i/100,v=lines.map((P,j)=>{const t=(u-spans[j][0])/(spans[j][1]-spans[j][0]);return dot(add(P[0],mul(sub(P[1],P[0]),t)),n);});return v[1]-v[0];}).reduce((s,v)=>s+v,0)/101;};
@@ -60,7 +72,7 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     assert.equal(L?.version,4,'storeys: old campus massing');
     for(const [id,storeys,eave]of [['D6',2,10.4],['D7',2,7.55],['D8',2,7.55],['D4',2,9],['D2',2,8.85]]){assert.equal(L.buildings[id].storeys,storeys,id+' storeys');assert.ok(Math.abs(height(id)-eave)<.1,id+' emitted eave '+height(id));}
     for(const id of ['D7','D8']){const f=fsFor(id+'_arcade')[0];assert.equal(f.floors,2);assert.ok(f.bays>=12&&f.bays<=13);assert.ok(f.verandaWidth>=2.1);}
-    assert.equal(L.buildings.D6.bays,9);assert.equal(L.buildings.D6.projectingBays,3);assert.ok(Math.abs(height('C2')-14.02)<.1);assert.ok(Math.abs(height('P1')-.8)<.05);assert.ok(height('F1')>=10.7&&height('F1')<=11.8);
+    assert.equal(L.buildings.D6.bays,9);assert.equal(L.buildings.D6.projectingBays,3);assert.ok(Math.abs(height('C2')-(ref.E.D6.eave+2.6))<.1);assert.ok(Math.abs(height('P1')-.8)<.05);assert.ok(height('F1')>=10.7&&height('F1')<=11.8);
     const w=width(ref.E,ref.a,ref.n),w0=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-w0*1.0493)<.15);
     const d1=fsFor('D1')[0],rows=new Set();for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const y=bb.p[bb.i[i]*3+1]-2;if([.8,3.5,6.75,9.65].some(v=>Math.abs(v-y)<1e-6))rows.add(y.toFixed(3));}}assert.equal(rows.size,4,'four emitted D1 window rows');assert.equal(fsFor('D1_street_cross_gable').length,1);assert.ok(L.buildings.D1.groundFloor>=5.5&&L.buildings.D1.groundFloor<=6.8);assert.ok(height('D1')>=11.5&&height('D1')<=13.7);
     assert.ok(Math.abs(height('D2_parapet')-9.42)<.1);assert.ok(Math.abs(height('D4_roof')-11.66)<.3);assert.ok(height('G1a_roof')<height('G1_roof'));assert.ok(height('G1b_roof')<height('G1_roof'));
@@ -77,8 +89,8 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     assert.ok(slopes.length>=2&&slopes.every(v=>v<=1/6),'emitted D9 slope planes '+slopes);
   });
   test('A3 three clock rays include real installed vegetation and the legacy world loop',async()=>{
-    const target=[ref.E.C1.point[0],13.65,ref.E.C1.point[1]],normal=unit(sub(ref.E.G1.point,ref.E.C1.point)),theta=ref.E.G1.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)];
-    const eyes=[ref.E.G1.point,...[-1,1].map(s=>add(ref.E.G1.point,mul(gt,s*3.6)))].map(p=>add(p,mul(normal,-2))).map(p=>[p[0],3.65,p[1]]);
+    const target=[ref.E.C1.point[0],2+ref.E.C1.centre,ref.E.C1.point[1]],normal=unit(sub(ref.E.G1.point,ref.E.C1.point)),theta=ref.E.G1.facing_deg*Math.PI/180,gt=[Math.cos(theta),Math.sin(theta)];
+    const eyes=[ref.E.G1.point,...[-1,1].map(s=>add(ref.E.G1.point,mul(gt,s*ref.E.G1.pedestrianOffset)))].map(p=>add(p,mul(normal,-2))).map(p=>[p[0],3.65,p[1]]);
     const ray=probe.campusRay(b,eyes,target);assert.deepEqual(ray.hits,[],'campus sightline');
     const trees=await import(pathToFileURL(b.root+'/js/trees.js')),scene=new T.Scene();for(const p of b.pend.plants)trees.plant(...p);const sys=trees.buildTrees(scene,{facade:false,groundHeight:()=>2,R:500});scene.updateMatrixWorld(true);
     for(const eye of eyes){const origin=new T.Vector3(...eye),end=new T.Vector3(...target),rc=new T.Raycaster(origin,end.clone().sub(origin).normalize(),.01,origin.distanceTo(end)-.15);assert.equal(rc.intersectObject(scene,true).length,0,'installed tree sightline');}

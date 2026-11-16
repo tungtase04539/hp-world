@@ -60,7 +60,7 @@ test('NQ02FU every tier keeps chalk above 11px / 9px at 1024 width without clipp
     chalk.canvas.drawn.length=0;chalk.update(messages);
     const lines=chalk.canvas.drawn.slice(1), plain=lines.map(l=>l.text).join('');
     const count=messages.filter(m=>plain.includes(uiPlain(m.text))).length;
-    assert.ok(tier>=2 ? count===12 : count>=6 && count<=12);
+    assert.ok(tier>=2 ? [8,12].includes(count) : [3,6].includes(count));
     assert.equal(plain.includes(uiPlain(messages.at(-1).text)),true);
     assert.equal(plain.includes(uiPlain(messages[0].text)),false);
     // A signature starts a new card; each preceding group must contain the whole body.
@@ -83,10 +83,18 @@ test('NQ02FU every tier keeps chalk above 11px / 9px at 1024 width without clipp
   t.diagnostic('NQ02FU_FONT_METRICS '+JSON.stringify([0,1,2,3].map(tier=>({tier,bodyMin:Math.min(...metrics.filter(m=>m.tier===tier).map(m=>m.body)),signatureMin:Math.min(...metrics.filter(m=>m.tier===tier).map(m=>m.signature)),visible:metrics.find(m=>m.tier===tier).visible}))));
 });
 
+function learningTile(canvases,strings,lang){
+  const atlas=canvases.find(c=>c.width===1024&&c.height===1024&&c.drawn.some(l=>l.size===76));
+  assert.ok(atlas,'shared atlas contains the learning corner');
+  const expected=strings.corner[lang]+strings.corner_detail[lang],rows=atlas.drawn.filter(l=>l.size===76||l.size===80);
+  const drawn=[];for(let i=rows.length-1;i>=0;i--){drawn.unshift(rows[i]);if(drawn.map(l=>l.text).join('')===expected)break;}
+  return {width:512,height:512,drawn};
+}
+
 test('NQ02FU bilingual notices and learning corner have fixed readable fonts and fit the complete copy',async()=>{
   for(const mod of [hall,classroom])for(const lang of ['vi','en'])await withCanvases(async canvases=>{
     const built=mod.buildCell({tier:1,lang});await built.ready;
-    const paper=canvases.filter(c=>c.drawn.length && c.width>=512 && c.width<1024);
+    const paper=mod===hall?canvases.filter(c=>c.drawn.length&&c.width>=512&&c.width<1024):[learningTile(canvases,built.cell.strings,lang)];
     assert.equal(paper.length,mod===hall?2:1);
     const strings=built.cell.strings;
     const copy=mod===hall?strings.notices.map(n=>[n.title[lang],n.detail[lang]]):[[strings.corner[lang],strings.corner_detail[lang]]];
@@ -99,13 +107,20 @@ test('NQ02FU bilingual notices and learning corner have fixed readable fonts and
       assert.equal(canvas.drawn.map(l=>l.text).join(''),copy[index].join(''));
       if(mod===classroom) {
         const follower=createInteriorCamera();
-        follower.follow(built.cell.pointsOut.find(p=>p.act==='cell_link'&&p.o.to==='nq_hanh_lang'),built.cell);
-        let face;built.group.traverse(o=>{if(o.material?.map?.image===canvas)face=o;});
-        const bounds=face.geometry.boundingBox;
+        follower.follow(built.cell.pointsOut.find(p=>p.id==='gallery_w'),built.cell);
+        const ink=built.group.children.find(o=>o.userData.nqAtlas),{position,uv}=ink.geometry.attributes;
+        const bounds={min:new Vector3(Infinity,Infinity,Infinity),max:new Vector3(-Infinity,-Infinity,-Infinity)};
+        // Select the learning tile by triangle-centre UV, then measure its emitted geometry.
+        for(let i=0;i<uv.count;i+=3){
+          const u=(uv.getX(i)+uv.getX(i+1)+uv.getX(i+2))/3,v=(uv.getY(i)+uv.getY(i+1)+uv.getY(i+2))/3;
+          if(Math.floor(u*4)!==0||Math.floor((1-v)*4)!==2)continue;
+          for(let j=i;j<i+3;j++){const p=new Vector3().fromBufferAttribute(position,j).applyMatrix4(ink.matrixWorld);bounds.min.min(p);bounds.max.max(p);}
+        }
+        assert.ok(Number.isFinite(bounds.min.x),'learning tile has emitted faces');
         const at=(x,y)=>new Vector3(bounds.min.x+x/canvas.width*(bounds.max.x-bounds.min.x),bounds.max.y-y/canvas.height*(bounds.max.y-bounds.min.y),bounds.max.z).project(follower.camera);
         for(const line of canvas.drawn) {
           const a=at(line.x,line.y),b=at(line.x,line.y+line.size);
-          assert.ok(Math.hypot((a.x-b.x)*640,(a.y-b.y)*360)>=9,'corner font at the 1280x720 entrance camera');
+          assert.ok(Math.hypot((a.x-b.x)*640,(a.y-b.y)*360)>=9,'corner font at the 1280x720 gallery reading camera');
         }
         follower.dispose();
       }
@@ -138,7 +153,7 @@ test('NQ02FU vault normals follow the continuous arch and warm ceiling remains a
 });
 
 test('NQ02FU yard ground has no radial strokes and room calls / triangles stay exactly at the pinned baseline',async()=>{
-  const counts=[[15,3330],[15,3442],[15,5822],[15,5934],[16,5380],[16,5412],[16,5684],[16,5716]];
+  const counts=[[18,3370],[18,3482],[18,5862],[18,5974],[21,8574],[21,9958],[22,12350],[22,12870]];
   for(const [i,mod] of [hall,classroom].entries())for(const tier of [0,1,2,3])await withCanvases(async canvases=>{
     const built=mod.buildCell({tier});await built.ready;
     assert.deepEqual(built.stats(),{calls:counts[i*4+tier][0],triangles:counts[i*4+tier][1]});
@@ -183,7 +198,7 @@ test('NQ02FUFU corner uses a 76px title and vertically centres the complete bili
   for(const lang of ['vi','en'])await withCanvases(async canvases=>{
     const built=classroom.buildCell({tier:1,lang});await built.ready;
     try {
-      const canvas=canvases.find(c=>c.width===512&&c.height===512&&c.drawn.length);
+      const canvas=learningTile(canvases,built.cell.strings,lang);
       assert.ok(canvas);fits(canvas);
       assert.equal(canvas.drawn[0].size,76);
       const top=canvas.drawn[0].y,bottom=canvas.drawn.at(-1).y+canvas.drawn.at(-1).size*1.2;
@@ -206,7 +221,7 @@ test('NQ02FUFU setMessages text has measured screen-pixel floors in a 390px-wide
   for(const tier of [0,1,2,3])await withCanvases(async canvases=>{
     const built=classroom.buildCell({tier});await built.ready;
     try {
-      const canvas=canvases.find(c=>c.width===(tier<2?1024:2048)&&c.height===c.width/2);
+      const canvas=canvases.find(c=>c.width===(tier<2?1536:3072)&&c.height===c.width/3);
       let face;built.group.traverse(o=>{if(o.userData.nqChalk)face=o;});
       assert.ok(canvas&&face);
       const width=390,height=844,bounds=face.geometry.boundingBox;

@@ -2,7 +2,8 @@ import * as DefaultThree from 'three';
 import {makeHumanoid} from '../../character.js';
 import {qaAllowed} from '../../qagate.js';
 import {on, addInteraction} from '../../gamehooks.js';
-import {contentText, uiPlain} from '../../shared/ui_text.js';
+import {contentText, uiPlain, uiFormat, userText} from '../../shared/ui_text.js';
+import {checkBoardText} from '../board/rules.js';
 import {CELL_IDS, L, NQ_EVENT} from '../contract.js';
 import {SITE, inSite} from '../site.js';
 import {nqSyncEnabled} from '../flag.js';
@@ -89,6 +90,14 @@ export async function createInstallation(game, opts={}) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
   }
+  const classroomActs=['class_step','class_switch','class_window','class_door','class_tv','class_clock','class_mic','class_drink','class_shelf'];
+  const furnitureHandlers=Object.fromEntries(classroomActs.map(act=>[act,(point,ctx)=>{
+    const built=rooms.live.get(ctx.cell)?.built;
+    if(!built?.handleAction)throw new TypeError('nq_classroom_missing_handler');
+    if(act==='class_step')controller.setPosition({x:point.x,z:point.z,yaw:0});
+    const result=built.handleAction(point);
+    if(result?.bell)sfx.play('bell');
+  }]));
   const host={...game,tier,place:(...args)=>game.place?.(...args),interior:{
     get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
     adopt(adapter){
@@ -98,11 +107,12 @@ export async function createInstallation(game, opts={}) {
   }};
   const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,outfitControl:()=>outfitControl(),
     handlers:{
+      ...furnitureHandlers,
       view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
       teacher:talkTo,talk:talkTo,
       write_board(){void sync.pull('board');boardUI.open();},wall(){void sync.pull('wall');wallUI.open();},
       watch_show(point,ctx){const row=rooms.live.get(ctx.cell);if(row){row.manualShow=true;row.built.startShow?.(effectiveNow());sfx.startMelody();}},
-      duty(point,ctx){holding={stepId:point.o?.task ?? point.id,cell:ctx.cell,seconds:0};}
+      duty(point,ctx){rooms.live.get(ctx.cell)?.built.beginWipe?.();holding={stepId:point.o?.task ?? point.id,cell:ctx.cell,seconds:0};}
     }
   });
   const boardUI=createBoardUI({doc,L:localise,templates:tables.board_templates,seed:tables.board_seed,store:boardView,canFreeSay,emit,now:effectiveNow});
@@ -130,6 +140,10 @@ export async function createInstallation(game, opts={}) {
   }));
   function onEvent(event) {
     const detail=event.detail;
+    if(detail?.type==='seat'&&detail.cell===CELL_IDS.LOP_HOC&&detail.seatId===tasks.progress().assignedSeat){
+      const record=identity.get(),verdict=record?.name?checkBoardText(record.name,{freeSay:true}):null;
+      if(verdict?.ok)rooms.live.get(detail.cell)?.built.showText?.(uiFormat(contentText(tables.classroom,'strings.rollcall',lang()),{name:userText(checkBoardText(record.name,{freeSay:true})),khoa:record.khoa}));
+    }
     if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
     if(detail?.type==='gate_enter'){schoolEntered=true;void sync.pull('board');void sync.pull('wall');}
     if(detail?.type==='board_post'){
@@ -174,7 +188,7 @@ export async function createInstallation(game, opts={}) {
     if(holding) {
       const position=controller.active?{...controller.snapshot.player,cell:controller.cell}:pos;
       const point=holding.stepId==='duty_board'?tables.classroom.pointsOut.find(p=>p.id==='duty_board'):SITE.plant;
-      if((holding.cell??null)!==(controller.cell??null)||Math.hypot(position.x-point.x,position.z-point.z)>2){tasks.dutyHold(holding.stepId,0,{x:Infinity,z:Infinity});holding=null;}
+      if((holding.cell??null)!==(controller.cell??null)||Math.hypot(position.x-point.x,position.z-point.z)>2){tasks.dutyHold(holding.stepId,0,{x:Infinity,z:Infinity});rooms.live.get(holding.cell)?.built.stopWipe?.();holding=null;}
       else {holding.seconds+=Math.min(.1,dt);tasks.dutyHold(holding.stepId,Math.min(.1,dt),position);if(holding.seconds>=3)holding=null;}
     }
     view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);

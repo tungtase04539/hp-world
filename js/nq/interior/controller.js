@@ -347,7 +347,7 @@ export function createNqInterior(game, {
     s.focus = nearestFocus(s);
     s.followOptions.portrait = size.y > size.x; s.followOptions.aspect = s.camera.camera.aspect; s.followOptions.focus = s.focus; s.followOptions.dt = frameSeconds;
     if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, s.followOptions);
-    s.camera.cutaway(s.built.group, s.player); renderer.render(s.scene, s.camera.camera); paintActions();
+    s.camera.cutaway(s.built.group, s.player); s.built.tick?.(dt, s.lights); renderer.render(s.scene, s.camera.camera); paintActions();
   }
   function measureInsets(s) {
     const insets = s.insets, width = size.x, height = size.y;

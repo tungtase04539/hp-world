@@ -134,7 +134,7 @@ test('NQUIFIXFFU focus holds while turning in the 120 to 135 degree band and wal
   const h=host(),cell=structuredClone(cells.nq_lop_hoc);cell.rects=cell.rects.filter(r=>r.key==='blackboard');cell.seats=[];
   h.renderer.getSize=size=>size.set(390,844);
   const {rooms}=fixtureRooms({[cell.id]:cell}),c=createNqInterior(h.game,{...h.options,rooms,strings});
-  const at=(distance,angle)=>{assert.equal(c.setPosition({x:3.95,z:.3+distance,yaw:180+angle}),true);settle(h);return h.renders.at(-1).camera.view?.enabled??false;};
+  const at=(distance,angle)=>{assert.equal(c.setPosition({x:4.5,z:.25+distance,yaw:180+angle}),true);settle(h);return h.renders.at(-1).camera.view?.enabled??false;};
   try {
     assert.equal(await c.enter(cell.id),true);h.render();
     assert.equal(at(3.99,119),true,'pick inside 4m / 120 degrees');
@@ -262,9 +262,11 @@ test('NQUIFIX controller selects nearby facing clusters and caches HUD measureme
   h.renderer.getSize=size=>size.set(390,844);
   const c=createNqInterior(h.game,{...h.options,rooms,strings,handlers:{write_board(){}}});
   try{
-    assert.equal(await c.enter(CELL_IDS.LOP_HOC),true);h.render();
-    const entry=c.snapshot.player,target=new THREE.Vector3(Math.max(1.5,Math.min(7.5,entry.x)),1,Math.max(1.5,Math.min(6,entry.z)));
-    assert.ok(Math.abs(h.renders.at(-1).camera.position.distanceTo(target)-12.42)<1e-8);
+    assert.equal(await c.enter(CELL_IDS.LOP_HOC),true);
+    // The new main-door spawn is within board range; face the class to measure the unfocused orbit.
+    c.setPosition({...c.snapshot.player,yaw:0});h.render();
+    const entry=c.snapshot.player,target=new THREE.Vector3(Math.max(1.5,Math.min(5.9,entry.x)),1,Math.max(1.5,Math.min(6.1,entry.z)));
+    assert.ok(Math.abs(h.renders.at(-1).camera.position.distanceTo(target)-10.488)<1e-8);
     const point=cells.nq_lop_hoc.pointsOut.find(p=>p.id==='write_board');assert.equal(c.setPosition(point),true);settle(h);
     const a=h.renders.at(-1).camera,focus=box(cells.nq_lop_hoc.rects.filter(r=>r.key==='blackboard'),2.6),union=playerUnion(focus,point);
     const area={width:390,height:844,left:0,right:0,top:98,bottom:64};assert.ok(a.view?.enabled);
@@ -275,7 +277,7 @@ test('NQUIFIX controller selects nearby facing clusters and caches HUD measureme
     modal=false;mutation();settle(h);assertCentred(a,union,area);
     const restored=reads;resize();h.render();assert.ok(reads>restored);
     caption=true;h.win.dispatchEvent({type:'nq-layout'});settle(h);assertCentred(a,union,{...area,bottom:222});
-    c.setPosition({...point,yaw:0});settle(h);assert.ok(!a.view.enabled);assert.ok(Math.abs(a.fov-43)<1e-7);
+    c.setPosition({...point,yaw:-90});settle(h);assert.ok(!a.view.enabled);assert.ok(Math.abs(a.fov-43)<1e-7);
   }finally{await c.dispose();}
   assert.equal(disconnected,2);
 });

@@ -32,7 +32,7 @@ export function createRoomLoader({THREE, tier, tables, now, emit, makeHumanoid, 
       try {
         await built.ready;
         const teacherId=teachersByCell[id], point=cell.pointsOut.find(p=>p.id===(id===CELL_IDS.HOI_TRUONG?'mc_spot':'teacher'));
-        if (teacherId && point) roster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id===teacherId),spots:{[teacherId]:{x:point.x,y:0,z:point.z,yaw:point.yaw*Math.PI/180}},parent:built.group});
+        if (teacherId && point) roster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id===teacherId),spots:{[teacherId]:{x:point.o?.npcSpot?.x??point.x,y:id===CELL_IDS.LOP_HOC ? .15 : 0,z:point.o?.npcSpot?.z??point.z,yaw:point.yaw*Math.PI/180}},parent:built.group});
         if (slot) {
           wall=mountWall({THREE,tier,at:{x:slot.x+slot.w/2,y:1.8,z:.16,yaw:0},panels:panels(),lang:lang()});
           wall.group.scale.setScalar(.48);built.group.add(wall.group);

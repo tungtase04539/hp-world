@@ -23,7 +23,7 @@ if(process.env.NQCAMPUS4AF_CHILD!=='1'){
     const south=points('D3_south_pediment');assert.ok(Math.abs(Math.max(...south.map(p=>p[2]))-Math.max(...C.footprints.D3.map(p=>p[1])))<.05);
   });
   test('F2/F3: measured arched soffits, open central route, pedestrian routes and closed wall panels',()=>{
-    assert.equal(feature('G1').leavesOpen,true);assert.equal(feature('G1').archCrown,4.1);assert.equal(feature('G2').blankBoard,true);
+    assert.equal(feature('G1').leavesOpen,true);assert.equal(feature('G1').archCrown,3.5);assert.equal(feature('G2').blankBoard,true);
     const route=nav.buildRoutes(b).routes;assert.ok(route.G1_central);probe.routeAudit(b,{central:route.G1_central,north:route.G1_0,south:route.G1_1,D3:route.D3});
     const g=L.gate.point,theta=L.gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],n=[-t[1],t[0]];
     let boardVertices=0;
@@ -43,7 +43,7 @@ if(process.env.NQCAMPUS4AF_CHILD!=='1'){
     const f=feature('X1');assert.equal(f.rings,2);assert.equal(f.lineWidth,.12);assert.ok(f.fillOpacity<=.3);
     const x=C.elements.X1.point,T=b.T,ray=new T.Ray(new T.Vector3(x[0],3,x[1]),new T.Vector3(0,-1,0));
     for(const tri of probe.tris(b,f))assert.equal(ray.intersectTriangle(...tri.map(p=>new T.Vector3(...p)),false,new T.Vector3()),null,'no solid disc at emblem centre');
-    for(const f of C.features.filter(f=>f.kind==='band')){assert.equal(f.colour,'#9a5546');assert.ok(f.ranges.every(r=>r.key.startsWith('nq_paving|')),'bands share authored paver joints and lighting');}
+    for(const f of C.features.filter(f=>f.kind==='band')){assert.equal(f.colour,'#96584a');assert.ok(f.ranges.every(r=>r.key.startsWith('nq_paving|')),'bands share authored paver joints and lighting');}
   });
   test('F5: D7 arcade arches finish below the floor and roof soffits',()=>{
     const f=feature('D7_arcade');assert.ok(f,'D7 arcade has emitted geometry');

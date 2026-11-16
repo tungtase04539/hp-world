@@ -1,0 +1,81 @@
+// One room-owned atlas for every inked face except the independently updated chalkboard.
+import LOP_IMPORT from '../../../content/nq/rooms/lop_hoc.json' with {type:'json'};
+import HISTORY_IMPORT from '../../../content/nq/history.json' with {type:'json'};
+import {contentTable,contentText,drawUiText,uiPlain,uiWrap,uiFormat} from '../../shared/ui_text.js';
+import {canvasTexture,fontReady} from '../kit.js';
+import {exhibitEntries} from './exhibit.js';
+
+const COPY=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
+const HISTORY=contentTable(HISTORY_IMPORT,'content/nq/history.json');
+export const CLASSROOM_ATLAS_KEYS=Object.freeze(['portrait','teach','learn','clock','tv','stencil','number','memory','corner','picture_0','picture_1','picture_2','picture_3','picture_4','round_clock','spare']);
+const ASPECTS=[.40/.55,.65/.28,.75/.30,1,1.4/.8,2.5,2,1.5,1,...Array(5).fill(.3/.4),1,1];
+export function classroomEntries(lang='vi') {return exhibitEntries(HISTORY,COPY.strings,lang);}
+
+export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisposed=()=>false}={}) {
+  const size=tier<2?1024:2048,tile=size/4,scale=tile/512;
+  const texture=canvasTexture({width:size,height:size,tracker,draw:ctx=>{ctx.fillStyle='#eee9dc';ctx.fillRect(0,0,size,size);}});
+  const canvas=texture.image,ctx=canvas.getContext('2d'),entries=classroomEntries(lang);
+  let disposed=false,image=null,tv=false,slide=0,lastMinute=null;
+  function withTile(key,paint) {
+    if(disposed||isDisposed())return;
+    const index=CLASSROOM_ATLAS_KEYS.indexOf(key),aspect=ASPECTS[index],height=512/aspect;
+    ctx.save();ctx.translate(index%4*tile,Math.floor(index/4)*tile);ctx.scale(scale,scale*aspect);
+    ctx.clearRect(0,0,512,height);ctx.textBaseline='top';ctx.textAlign='left';
+    paint(512,height);ctx.restore();texture.needsUpdate=true;
+  }
+  function lines(t,x,y,w,font=38,colour='#302a23',leading=1.25) {
+    ctx.font='600 '+font+'px "Be Vietnam Pro", sans-serif';ctx.fillStyle=colour;
+    const wrapped=uiWrap(t,w,s=>ctx.measureText(s).width);
+    for(let i=0;i<wrapped.length;i++)drawUiText(ctx,wrapped[i],x,y+i*font*leading,w);
+  }
+  function portrait() {withTile('portrait',(w,h)=>{
+    ctx.fillStyle='#c48a4a';ctx.fillRect(0,0,w,h);ctx.fillStyle='#fffdf5';ctx.fillRect(38,38,w-76,h-76);
+    ctx.fillStyle='#b9dbe8';ctx.fillRect(68,60,w-136,h*.64);
+    if(image)ctx.drawImage(image,68,60,w-136,h*.64);
+    ctx.fillStyle='#161513';ctx.textAlign='center';ctx.font='bold 25px Georgia, serif';
+    drawUiText(ctx,contentText(COPY.strings,'portrait_name',lang),w/2,h*.80,w-62);ctx.font='bold 22px Georgia, serif';drawUiText(ctx,contentText(COPY.strings,'portrait_years',lang),w/2,h*.88,w-62);
+  });}
+  function clock(key='clock') {withTile(key,(w,h)=>{
+    const round=key==='round_clock',radius=224,cx=w/2,cy=h/2;
+    ctx.fillStyle=round?'#f0ead6':'#c4b198';ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='#725c40';ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle='#5b4b36';ctx.lineWidth=4;
+    for(let i=0;i<12;i++){const a=i*Math.PI/6;ctx.beginPath();ctx.moveTo(cx+Math.sin(a)*radius*.83,cy-Math.cos(a)*radius*.83);ctx.lineTo(cx+Math.sin(a)*radius*.95,cy-Math.cos(a)*radius*.95);ctx.stroke();}
+    const date=new Date(now()+7*3600000),hours=date.getUTCHours(),minutes=date.getUTCMinutes();
+    for(const [angle,length,width] of [[((hours%12)+minutes/60)*Math.PI/6,.56,11],[minutes*Math.PI/30,.79,7]]){
+      ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.sin(angle)*radius*length,cy-Math.cos(angle)*radius*length);ctx.stroke();
+    }
+    lastMinute=Math.floor(now()/60000);
+  });}
+  function television() {withTile('tv',(w,h)=>{
+    ctx.fillStyle='#172b2b';ctx.fillRect(0,0,w,h);
+    if(tv&&entries.length){const row=entries[slide%entries.length];lines(uiFormat(contentText(COPY.strings,'history_year',lang),{year:row.year}),24,16,w-48,36,'#dfc38a');lines(row.text,24,66,w-48,23,'#fff6df',1.24);}
+    else {ctx.strokeStyle='#688d79';ctx.lineWidth=3;for(let i=0;i<6;i++)ctx.strokeRect(22+i*79,h*.36,57,h*.37);lines(contentText(COPY.strings,'tv_idle',lang),24,18,w-48,34,'#ecdbb8');}
+    lines(contentText(COPY.strings,'tv_hint',lang),24,h-27,w-48,16,'#d6d2b9');
+  });}
+  function picture(key,index) {withTile(key,(w,h)=>{
+    ctx.fillStyle='#d0bb94';ctx.fillRect(0,0,w,h);ctx.fillStyle='#b5a17e';ctx.fillRect(24,h*.60,w-48,h*.32);
+    ctx.strokeStyle='#685a45';ctx.lineWidth=9;
+    // Five original motifs: the school arcade, open books and a tree in the yard.
+    if(index%2===0){for(let i=0;i<3;i++){const x=44+i*147;ctx.strokeRect(x,h*.39,128,h*.4);ctx.beginPath();ctx.arc(x+64,h*.39,64,Math.PI,Math.PI*2);ctx.stroke();}ctx.beginPath();ctx.moveTo(24,h*.27);ctx.lineTo(w-24,h*.27);ctx.stroke();}
+    else {ctx.beginPath();ctx.moveTo(w*.5,h*.77);ctx.lineTo(w*.5,h*.42);ctx.stroke();ctx.fillStyle='#837655';for(let j=0;j<6;j++){ctx.beginPath();ctx.ellipse(w*.5+Math.sin(j)*90,h*.36+Math.cos(j)*55,75,99,j,0,Math.PI*2);ctx.fill();}ctx.strokeRect(46,h*.80,180,22);ctx.strokeRect(260,h*.80,180,22);}
+    ctx.strokeStyle='#f0e2c3';ctx.lineWidth=16;ctx.strokeRect(12,12,w-24,h-24);
+  });}
+  function paint() {
+    if(disposed||isDisposed())return;
+    portrait();
+    for(const key of ['teach','learn'])withTile(key,(w,h)=>{ctx.fillStyle='#f4f0e6';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#b69a72';ctx.lineWidth=8;ctx.strokeRect(10,10,w-20,h-20);ctx.font='700 73px "Saira Condensed", sans-serif';ctx.fillStyle='#ab3332';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,key,lang),w/2,(h-87)/2,w-32);});
+    clock();clock('round_clock');television();
+    withTile('stencil',(w,h)=>{ctx.fillStyle='#43322f';ctx.fillRect(0,0,w,h);ctx.font='600 140px "Saira Condensed", sans-serif';ctx.fillStyle='#e9e5d8';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,'stencil',lang),w/2,20,w-48);});
+    withTile('number',(w,h)=>{ctx.fillStyle='#262c6e';ctx.fillRect(0,0,w,h);ctx.font='600 195px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#fffdf4';ctx.textAlign='center';drawUiText(ctx,contentText(COPY.strings,'room_number',lang),w/2,8,w-32);});
+    withTile('memory',(w,h)=>{ctx.fillStyle='#f3e6c7';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#6b7357';ctx.lineWidth=5;ctx.strokeRect(13,13,w-26,h-26);lines(contentText(COPY.strings,'memory_title',lang),30,28,w-60,36);lines(contentText(COPY.strings,'memory_detail',lang),30,99,w-60,27);ctx.strokeStyle='#9d8460';for(let i=0;i<4;i++)ctx.strokeRect(42+i*111,h-96,84,65);});
+    withTile('corner',(w,h)=>{ctx.fillStyle=COPY.palette.paper;ctx.fillRect(0,0,w,h);const blocks=[[contentText(COPY.strings,'corner',lang),76,480],[contentText(COPY.strings,'corner_detail',lang),80,448]].map(([t,font,width])=>{ctx.font='400 '+font+'px "Be Vietnam Pro",sans-serif';return {font,width,rows:uiWrap(t,width,s=>ctx.measureText(s).width)};});let y=(h-blocks.reduce((s,b)=>s+b.rows.length*b.font*1.2,16))/2;for(const b of blocks){ctx.font='400 '+b.font+'px "Be Vietnam Pro",sans-serif';ctx.fillStyle='#3d5b4a';for(const t of b.rows){const width=Math.min(b.width,ctx.measureText(uiPlain(t).trimEnd()).width);drawUiText(ctx,t,(w-width)/2,y,width+1);y+=b.font*1.2;}y+=16;}});
+    for(let i=0;i<5;i++)picture('picture_'+i,i);
+  }
+  const ready=fontReady().then(paint);paint();
+  // An Image is not a Three texture. Only the atlas is tracked; late load cannot revive a disposed room.
+  if(typeof Image==='function') {const pending=new Image();pending.onload=()=>{if(disposed||isDisposed())return;image=pending;portrait();};pending.src=new URL('../../../assets/nhahat_portrait.jpg',import.meta.url).href;}
+  return {texture,canvas,entries,ready,drawMemory(target,w,h){const index=CLASSROOM_ATLAS_KEYS.indexOf('memory');target.drawImage(canvas,index%4*tile,Math.floor(index/4)*tile,tile,tile,0,0,w,h);},update(ms){if(disposed||isDisposed())return;const minute=Math.floor(ms/60000);if(lastMinute!==minute){clock();clock('round_clock');}if(tv){const next=Math.floor(ms/6500)%Math.max(1,entries.length);if(next!==slide){slide=next;television();}}},setTv(on){tv=!!on;television();},dispose(){disposed=true;image=null;}};
+}
+
+export {atlasFaces} from './faces.js';

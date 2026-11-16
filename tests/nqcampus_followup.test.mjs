@@ -41,7 +41,7 @@ if(process.env.NQCAMPUS_FU_CHILD!=='1'){
       });assert.ok(hasSoffit,f.id+' upper shaded cream underside');
     }
     const clock=probe.featureOf(built,'clock')[0],box=probe.bounds(built,clock);
-    assert.ok(box.max[0]-box.min[0]<=6.1,'small clock gable in the frozen close view');
+    assert.ok(box.max[0]-box.min[0]<=8.9,'owner 16/11: wider 8.55 m clock verge with real depth');
     assert.ok(!clock.ranges.some(r=>r.key.startsWith('stucco|')),'campus render uses constant atlas texels; shared street stucco stays independent');
   });
   test('street artwork stays byte-for-byte authored; campus paint cannot touch its texels',()=>{

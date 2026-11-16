@@ -111,7 +111,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     console.log('NQCAMPUS4C_ROUTES '+JSON.stringify(audit));
   });
   test('actual indices stay inside the lot, unique and within the private 4C share',()=>{
-    const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?6696:9160);
+    const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?7571:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
     assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.ok(delta>0&&delta<=(b.k.tier===1?500:4000),JSON.stringify({a,delta}));
