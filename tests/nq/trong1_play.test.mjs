@@ -113,6 +113,43 @@ test('owned content-table notifications survive closing a round and dispose clea
   h.drum.dispose();assert.equal(h.doc.body.children.length,0);assert.equal(h.doc.head.children.length,0);
 });
 
+test('TRONG1F result returns gameplay keys and still closes with Escape',()=>{
+  const h=host();h.drum.open();h.drum.choose('vao_lop');h.advance(3000+(patterns.DRUM_PATTERNS.vao_lop.duration+.2)*1000);
+  assert.equal(h.drum.snapshot().state,'result');
+  for(const code of ['Space','KeyJ','KeyF','KeyK'])assert.equal(h.key(code),0,code+' must reach gameplay after the lease was released');
+  assert.equal(h.played.length,0);assert.equal(h.key('Escape'),1);assert.equal(h.drum.snapshot().state,'idle');h.drum.dispose();
+});
+test('TRONG1F replay accepts drift within 2.5 m and explains an invalid restart',()=>{
+  for(const drift of [1.21,2.49,2.51]){
+    const h=host();h.drum.open();h.drum.choose('vao_lop');h.advance(3000+(patterns.DRUM_PATTERNS.vao_lop.duration+.2)*1000);
+    h.game.pState.pos.x+=drift;h.game.pState.yaw+=Math.PI;
+    assert.equal(h.drum.choose('vao_lop'),drift<=2.5,'replay uses the playing radius, including after the player turns');
+    if(drift>2.5){assert.deepEqual(h.toasts,['aborted']);assert.equal(h.calls.taken,1);}else{assert.equal(h.calls.taken,2);assert.equal(h.drum.snapshot().state,'countdown');}
+    h.drum.dispose();assert.equal(h.calls.taken,h.calls.released);
+  }
+});
+test('TRONG1F every adjacent phone note clears its neighbour at 390 px',()=>{
+  const h=host({actualUI:true});h.drum.open();const measurements=[];
+  const find=(el,cls)=>el.className?.split(' ').includes(cls)?el:el.children.map(e=>find(e,cls)).find(Boolean);
+  for(const pattern of Object.values(patterns.DRUM_PATTERNS)){
+    h.drum.choose(pattern.id);const root=h.doc.body.children.find(e=>e.className==='nqDrum'),lane=find(root,'nqDrumLane');
+    // 390 - 24 outer margin - 2 border - 28 narrow-screen padding.
+    lane.clientWidth=336;h.drum.tick();const dots=lane.children.slice(1);let minimum=Infinity;
+    for(let i=1;i<dots.length;i++){
+      const distance=(parseFloat(dots[i].style.left)-parseFloat(dots[i-1].style.left))*lane.clientWidth/100;
+      const radii=(parseFloat(dots[i].style.width)+parseFloat(dots[i-1].style.width))/2;
+      assert.ok(Number.isFinite(radii),'dot diameter must be derived in the actual DOM update');
+      minimum=Math.min(minimum,distance-radii);assert.ok(distance-radii>=4-1e-8,pattern.id+' adjacent notes need 4 px clearance, including borders');
+    }
+    const mat=dots.find((e,i)=>pattern.notes[i].surface==='mat'),tang=dots.find((e,i)=>pattern.notes[i].surface==='tang');
+    assert.equal(parseFloat(tang.style.width),parseFloat(mat.style.width)/2);
+    measurements.push({id:pattern.id,minimumGapPx:minimum,diameterPx:parseFloat(mat.style.width)});
+    h.advance(3000+(pattern.duration+.2)*1000);
+  }
+  const css=h.doc.head.children[0].textContent;assert.match(css,/font-family:inherit/);assert.match(css,/box-sizing:border-box/);
+  console.log('TRONG1F_PHONE '+JSON.stringify(measurements));h.drum.dispose();
+});
+
 class Param {calls=[];setValueAtTime(v,t){this.calls.push(['set',v,t]);}linearRampToValueAtTime(v,t){this.calls.push(['linear',v,t]);}exponentialRampToValueAtTime(v,t){this.calls.push(['exp',v,t]);}cancelScheduledValues(){}}
 class AudioNode {constructor(ctx,kind){this.ctx=ctx;this.kind=kind;ctx.nodes.push(this);this.frequency=new Param();this.gain=new Param();this.Q=new Param();this.starts=[];this.stops=[];}connect(){}disconnect(){this.disconnected=true;}start(t){this.starts.push(t);}stop(t){this.stops.push(t);}}
 class AudioContext {static all=[];constructor(){this.nodes=[];this.currentTime=0;this.sampleRate=44100;this.state='running';this.destination={};AudioContext.all.push(this);}createGain(){return new AudioNode(this,'gain');}createOscillator(){return new AudioNode(this,'oscillator');}createBufferSource(){return new AudioNode(this,'buffer');}createBiquadFilter(){return new AudioNode(this,'filter');}createBuffer(ch,len,rate){const data=new Float32Array(len);return {getChannelData:()=>data,length:len,sampleRate:rate};}close(){return Promise.resolve();}advance(t){this.currentTime=t;for(const n of this.nodes)if(!n.ended&&n.stops.length&&Math.min(...n.stops)<=t){n.ended=true;n.onended?.();}}}

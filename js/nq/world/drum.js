@@ -65,7 +65,10 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     ui.menu();return true;
   }
   function choose(id){
-    if(dead||!['menu','result'].includes(state)||!DRUM_PATTERNS[id]||!eligible())return false;
+    if(dead||!['menu','result'].includes(state)||!DRUM_PATTERNS[id])return false;
+    if(state==='result'){
+      if(!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5){stop(null);toast('aborted');return false;}
+    }else if(!eligible())return false;
     if(locked()){stop('ceremonyAbort');return false;}
     if(!take())return false;
     pickup();pattern=DRUM_PATTERNS[id];judge=createRhythmJudge(pattern);origin=now()+3000;hitAt=-Infinity;state='countdown';ui.session(pattern);tick();return true;
@@ -99,6 +102,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function key(event){
     if(state==='idle'||dead)return;
     if(event.code==='Escape'){event.preventDefault?.();event.stopImmediatePropagation?.();stop();return;}
+    if(state==='result')return;
     if(event.repeat||event.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName))return;
     const surface=['KeyJ','Space'].includes(event.code)?'mat':['KeyF','KeyK'].includes(event.code)?'tang':null;
     if(surface){event.preventDefault?.();event.stopImmediatePropagation?.();strike(surface,event.timeStamp);}

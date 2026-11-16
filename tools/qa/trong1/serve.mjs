@@ -4,7 +4,7 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const E=path.resolve(process.argv[2]),isBase=process.argv.includes('--base'),ROOT=isBase?path.join(E,'base'):path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.jpg':'image/jpeg','.png':'image/png','.wasm':'application/wasm','.svg':'image/svg+xml','.woff2':'font/woff2'};
-const server=http.createServer((req,res)=>{try{
+export const server=http.createServer((req,res)=>{try{
  const pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname),base=pathname.startsWith('/base/')?path.join(E,'base'):pathname.startsWith('/evidence/')?E:pathname.startsWith('/owner/')?E:ROOT;
  const rel=pathname.replace(pathname.startsWith('/base/')?/^\/base\//:/^\//,'')||'index.html',file=path.resolve(base,rel);
  if(!file.startsWith(base+path.sep)||!fs.statSync(file).isFile())throw Error('missing');res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');fs.createReadStream(file).pipe(res);
