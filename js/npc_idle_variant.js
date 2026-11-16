@@ -180,7 +180,9 @@ export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) 
         const reach2 = leg.upper * leg.upper + leg.lower * leg.lower + 2 * leg.upper * leg.lower * Math.cos(bend);
         lower = Math.min(lower, Math.sqrt(Math.max(0, reach2 - horizontal2)) - vertical);
       }
-      hips.getWorldPosition(a); a.addScaledVector(up, Math.max(-.03, Math.min(.03, lower)));
+      // Use this rig's measured reach. A fixed 3 cm cap leaves the short
+      // worker-uniform rig crouched at 13–16° instead of the intended 3°/8°.
+      hips.getWorldPosition(a); a.addScaledVector(up, lower);
       hips.parent.worldToLocal(a); hips.position.copy(a); hips.updateWorldMatrix(false, true);
       rotate(bones[1], forward, -roll * .7);
       rotate(bones[3], forward, -roll * .3 - side * 2 * D * weight);

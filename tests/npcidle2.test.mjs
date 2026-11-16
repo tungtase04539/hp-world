@@ -70,7 +70,7 @@ function measure(gltf) {
 
 
 function clipSeam(g) {
- const clip=g.maleIdleClip??g.animations.find(c=>c.name==='Idle'),mixer=new THREE.AnimationMixer(g.scene);
+ const clip=g.maleIdleClip??g.animations.find(c=>c.name==='Idle')??g.animations.find(c=>c.name==='Rest'),mixer=new THREE.AnimationMixer(g.scene);
  const action=mixer.clipAction(clip).setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
  const starts=new Map(),v=new THREE.Vector3();mixer.setTime(0);g.scene.updateMatrixWorld(true);
  g.scene.traverse(b=>{if(b.isBone)starts.set(b.name,[0,1,2].map(axis=>new THREE.Vector3().setFromMatrixColumn(b.matrixWorld,axis).normalize()));});
@@ -94,7 +94,7 @@ function sample(g,variant,seconds=32,cadence=1) {
  const clip=g.maleIdleClip??g.animations.find(c=>c.name==='Idle')??g.animations.find(c=>c.name==='Rest');
  const mixer=new THREE.AnimationMixer(g.scene),action=mixer.clipAction(clip).play();
  const pose=api.createMaleIdlePose(g.scene,734127,variant),values={head:[],hips:[],leftFoot:[],rightFoot:[]};
- const anchors=[],trajectory=[],bones=[];g.scene.traverse(b=>{if(b.isBone)bones.push(b);});
+ const anchors=[],trajectory=[],posture=[],bones=[];g.scene.traverse(b=>{if(b.isBone)bones.push(b);});
  // Matrix axes remain physical under P3's nonuniform cosmetic scale;
  // decomposing a sheared matrix into a quaternion can jump branches.
  const prior=bones.map(()=>[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()]),now=new THREE.Vector3();let poseStep=0;
@@ -109,11 +109,18 @@ function sample(g,variant,seconds=32,cadence=1) {
   if(i>=60&&anchors.length)feet.forEach((p,k)=>{slide=Math.max(slide,p.distanceTo(anchors[k]));});
   const h=g.scene.getObjectByName('Hips').getWorldPosition(new THREE.Vector3());
   if(i>=60)trajectory.push(h.x);
+  if(variant==='C3'&&[3,17,31].includes(i/60)) {
+   const p=n=>g.scene.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+   posture.push(['Left','Right'].map(side=>{
+    const thigh=p(side+'UpLeg'),knee=p(side+'Leg'),foot=p(side+'Foot'),arm=p(side+'Arm'),elbow=p(side+'ForeArm'),hand=p(side+'Hand');
+    return {knee:180-deg(thigh.sub(knee).angleTo(foot.sub(knee))),arm:deg(elbow.clone().sub(arm).angleTo(new THREE.Vector3(0,-1,0))),elbow:deg(elbow.clone().sub(arm).angleTo(hand.sub(elbow)))};
+   }));
+  }
   if(previous)maxStep=Math.max(maxStep,...Object.keys(f).map(k=>Math.abs(deg(wrap(rad(f[k]-previous[k]))))));previous=f;
  }
  pose.restore();
  return {clip:clip.name,seconds,poseStep,axes:Object.fromEntries(Object.entries(values).map(([k,v])=>[k,statistics(v)])),slide,maxStep,
-  pelvisTravel:Math.max(...trajectory)-Math.min(...trajectory)};
+  pelvisTravel:Math.max(...trajectory)-Math.min(...trajectory),posture};
 }
 
 test('NPCIDLE2 default C3; one switch shared by male NPC and player, female routing unchanged',()=>{
@@ -134,8 +141,8 @@ for(const folder of ['assets','assets_lite']) for(const body of ['npc4_P3_l0_f0.
   if(variant==='C1') {assert.equal(g.animations,original);assert.deepEqual(g.animations.map(c=>c.toJSON()),bytes);}
   const once=g.animations;await api.prepareMaleIdle(g,variant);assert.equal(g.animations,once);
   for(const c of original.filter(c=>c.name!=='Idle'))assert.ok(g.animations.includes(c),`${c.name} preserved`);
-  const seam=variant==='C1'?null:clipSeam(g);
-  if(seam!==null)assert.ok(seam<=1,`loop seam ${seam}°`);
+  const seam=clipSeam(g);
+  if(variant!=='C1')assert.ok(seam<=1,`loop seam ${seam}°`);
   const result={...sample(g,variant),seam};metrics.push({variant,file:`${folder}/${body}`,...result});
   if(variant==='C1')return;
   assert.ok(result.axes.head.range<=(variant==='C3'?12:10),`head range ${result.axes.head.range}°`);
@@ -145,7 +152,18 @@ for(const folder of ['assets','assets_lite']) for(const body of ['npc4_P3_l0_f0.
   assert.ok(result.maxStep<1,`snap ${result.maxStep}°/60Hz`);
   assert.ok(result.poseStep<=1,`bone snap at loop/weight swap ${result.poseStep}°/60Hz`);
   assert.ok(result.axes.head.speed<=20,`head speed ${result.axes.head.speed}°/s`);
-  if(variant==='C3')assert.ok(result.pelvisTravel>.06,`pelvis must shift, got ${result.pelvisTravel} m`);
+  if(variant==='C3') {
+   assert.ok(result.pelvisTravel>.06,`pelvis must shift, got ${result.pelvisTravel} m`);
+   for(const sides of result.posture) {
+    const knees=sides.map(s=>s.knee).sort((a,b)=>a-b);
+    assert.ok(knees[0]>=2.5&&knees[0]<=4,`support knee ${knees[0]}°`);
+    assert.ok(knees[1]>=6&&knees[1]<=10,`free knee ${knees[1]}°`);
+    for(const side of sides) {
+     assert.ok(side.arm>=6-.001&&side.arm<=8+.001,`upper-arm abduction ${side.arm}°`);
+     assert.ok(side.elbow>=10&&side.elbow<=15,`elbow flex ${side.elbow}°`);
+    }
+   }
+  }
  });
 }
 
@@ -277,6 +295,21 @@ test('NPCIDLE2 female base/shared and all four NQ outfits produce identical clip
   const path=`${folder}/${file}`,a=await rig(path),b=await rig(path);
   await head({loadAsync:async()=>a},path);await base({loadAsync:async()=>b},path);
   const actual=hash(JSON.stringify(a.animations.map(c=>{const {uuid,...data}=c.toJSON();return data;}))),expected=hash(JSON.stringify(b.animations.map(c=>{const {uuid,...data}=c.toJSON();return data;})));
+  assert.equal(actual,expected,path);metrics.push({female:path,hash:actual,baseHash:expected});
+ }
+});
+
+test('NPCIDLE2 every female NPC full/lite clip output is identical to pinned base',async()=>{
+ const prepare=src=>{
+  const begin=src.indexOf('  let idleSource;'),end=src.indexOf('  // Full crowd skins',begin);
+  return new Function('THREE',src.slice(begin,end)+';return prepareNpc4Idle;')(THREE);
+ };
+ const head=prepare(currentSource('js/npc4.js')),base=prepare(baseSource('js/npc4.js'));
+ const clipHash=g=>hash(JSON.stringify(g.animations.map(c=>{const {uuid,...data}=c.toJSON();return data;})));
+ for(const folder of ['assets','assets_lite'])for(const body of ['P1','P2','P6','P7','P8']) {
+  assert.equal(api.maleNpcBase(body),false);
+  const path=`${folder}/npc4_${body}_l0_f0.glb`,a=await rig(path),b=await rig(path);
+  await head(a);await base(b);const actual=clipHash(a),expected=clipHash(b);
   assert.equal(actual,expected,path);metrics.push({female:path,hash:actual,baseHash:expected});
  }
 });
