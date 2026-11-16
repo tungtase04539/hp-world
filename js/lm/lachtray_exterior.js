@@ -22,7 +22,7 @@ export function exteriorPlan() {
     plaza:{along:[150,196],inward:[10.2,79.7],lane:[183.5,192.5],lamps:[[165,39,5.8],[178,68,5.8]],billboards:[[157,57],[173,72]],treeWells:[[158,29],[170,54]]},
     serviceRoad:{along:[128,255],inward:[80,83.6],width:3.6},
     practice:{court:COURT.map(p=>p.slice()),pitch,netSides,poles:[...pitch,pitch[0].map((v,i)=>(v+pitch[1][i])/2),pitch[1].map((v,i)=>(v+pitch[2][i])/2)]},
-    track:{inner:TRACK_INNER.map(p=>p.slice()),lanes:4,laneWidth:1.2,lineWidth:.08,decalHeight:.02},
+    track:{ground:'landuse shader (js/shared/lachtray_track.js)',lanes:6,laneWidth:1.22,lineWidth:.05,inner:TRACK_INNER.map(p=>p.slice())},
     dugouts:[-23,23].map(u=>({u,d:44,length:10,depth:2.2,height:2.6,alpha:.35})),
     street:{boundary:7.6,road:'unchanged BASE centreline/width/topology'},estimates:['heights','bay spacing','gate rise','facade colours']};
 }
@@ -291,23 +291,6 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     }
   }});
 
-  // Four continuous running lanes sit on the existing ground. Their single
-  // decal layer has no collision and never repaints the rust-red track.
-  part('track.lanes',()=>{
-    const P=plan.track.inner,area=P.reduce((sum,p,i)=>{const q=P[(i+1)%P.length];return sum+p[0]*q[1]-q[0]*p[1];},0);
-    const edges=P.map((p,i)=>{const q=P[(i+1)%P.length],dx=q[0]-p[0],dz=q[1]-p[1],L=Math.hypot(dx,dz),sign=Math.sign(area);return {i,L,n:[dz/L*sign,-dx/L*sign]};});
-    // Retain every surveyed corner. Reallocate redundant collinear midpoint
-    // splits to facade floors/knees, keeping the exact NX142 raw ledger.
-    const split=new Set((k.hi?edges.slice().sort((a,b)=>b.L-a.L).slice(0,2):[]).map(e=>e.i));
-    for(let lane=0;lane<plan.track.lanes;lane++){
-      const offset=.6+lane*plan.track.laneWidth,Q=P.map((p,i)=>{const a=edges[(i+P.length-1)%P.length].n,b=edges[i].n,scale=offset/(1+a[0]*b[0]+a[1]*b[1]);return [p[0]+(a[0]+b[0])*scale,p[1]+(a[1]+b[1])*scale];}),points=[];
-      for(let i=0;i<Q.length;i++){points.push(Q[i]);if(split.has(i)){const q=Q[(i+1)%Q.length];points.push(Q[i].map((v,j)=>(v+q[j])/2));}}
-      for(let i=0;i<points.length;i++){
-        const a=points[i],b=points[(i+1)%points.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz),nx=-dz/L*.04,nz=dx/L*.04,y=2+plan.track.decalHeight;
-        const uv=atlas('white');B.quad([a[0]+nx,y,a[1]+nz],[b[0]+nx,y,b[1]+nz],[b[0]-nx,y,b[1]-nz],[a[0]-nx,y,a[1]-nz],uv);
-      }
-    }
-  });
   part('facade.tunnel',()=>{
     const p=facade.tunnel,y=2;
     B.push().translate(FIELD.x,0,FIELD.z).rotateY(FIELD.th);

@@ -1,0 +1,9 @@
+Vào phố một chạm — bản xem thử entry2=1, chưa bật mặc định.
+Máy tính: 3 → 2 lần bấm; nhanh hơn 2.33 giây trong lượt đo.
+Điện thoại: 4 → 2 lần bấm; nhanh hơn 2.37 giây trong lượt đo.
+A/B: máy tính ngày/đêm; C/C2: điện thoại và vùng bàn phím.
+D: chào lại; E: máy chủ nghỉ; F: lỗi tên và gợi ý.
+G–J: tuổi, xác minh, đóng đăng ký, đổi khách; K: Google; L: cũ/mới.
+Chuỗi JPEG 15 fps: bấm Chơi sớm, khung tự biến mất, giữ W hai giây.
+iPhone thật: ba lượt tải lạnh vừa gõ; không mất tab; có tiếng sau Chơi.
+Còn vướng bộ kiểm chữ Google: đọc ENTRY1_REPORT.md trước khi duyệt.

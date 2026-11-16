@@ -16,8 +16,10 @@ import {createYardProps} from '../yard/props.js';
 import {yardLayout} from '../yard/decor.js';
 import {createBlackboard} from '../tex/blackboard.js';
 import {createFlowers} from '../teachers/flowers.js';
+import {createFlowerVase} from '../vase/vase.js';
 import {createTeacherRoster} from '../teachers/roster.js';
 import {createTeacherTalk} from '../teachers/talk.js';
+import {createNqTimeline} from '../timeline/ui.js';
 import {createBoardStore} from '../board/store.js';
 import {createBoardUI} from '../board/ui.js';
 import {createWallStore} from '../wall/wall.js';
@@ -78,12 +80,14 @@ export async function createInstallation(game, opts={}) {
   const messages=()=>feedBoardLines({entries:merged('board'),seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canReadFree()});
   const panels=()=>feedWallPanels({entries:merged('wall'),seed:tables.wall_seed});
   const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
+  const vase=createFlowerVase({win,doc,storage,now:effectiveNow,lang,tier,search,net:game.net,identity,getCell:()=>controller.cell,inSchool:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),onChange:()=>refresh(),qa:qaAllowed(win.location),ready:()=>ready});removers.push(()=>vase.dispose());
   const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true});
   const photo=createPhotoSpot({...SITE.photo,events:win,emit});
   const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
     anchors:{duty_board:tables.classroom.pointsOut.find(p=>p.id==='duty_board')},getPos:()=>controller?.active?{...controller.snapshot.player,cell:controller.cell}:game.pState.pos});
   const picker=createRolePicker({doc,L:localise,identity,now:effectiveNow,onDone:()=>refresh()});
-  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers});
+  const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
+  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
@@ -128,7 +132,7 @@ export async function createInstallation(game, opts={}) {
   const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
-  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages());};
+  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
   removers.push(worldDispose,hooks.addInteraction(pos=>{

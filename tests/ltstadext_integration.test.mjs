@@ -37,7 +37,7 @@ test('LTSTADEXT real browser canvas: net holes, translucent roof, exact sign ink
   assert.ok(result.palette.redPink>=.90&&result.palette.greenBlue<=.01);
   assert.ok(result.glyphProjectedPixels.every(n=>n>=8),'every official letter projects at least eight pixels high in V6');
   assert.equal(result.mutationGlyphCount,7,'a deleted official letter fails the eight-letter raster oracle');
-  for(const scene of result.scenes){assert.equal(scene.actualTier,scene.tier);assert.equal(scene.counts.calls,5,'actual WebGL calls include both transparent sides');assert.equal(scene.counts.triangles,scene.tier===1?3577:14899);assert.ok(scene.singlePass.every(m=>m.source&&m.hydrated),'single-pass state survives worker material hydration');assert.equal(scene.v3DrawOrder.at(-1),'lmp_svd_lachtray_stadium_rail','net/atlas is the last transparent draw at frozen V3');assert.ok(scene.v3DrawOrder.indexOf('lmp_svd_lachtray_flat')<scene.v3DrawOrder.length-1);}
+  for(const scene of result.scenes){assert.equal(scene.actualTier,scene.tier);assert.equal(scene.counts.calls,5,'actual WebGL calls include both transparent sides');assert.equal(scene.counts.triangles,scene.tier===1?3409:14715);assert.ok(scene.singlePass.every(m=>m.source&&m.hydrated),'single-pass state survives worker material hydration');assert.equal(scene.v3DrawOrder.at(-1),'lmp_svd_lachtray_stadium_rail','net/atlas is the last transparent draw at frozen V3');assert.ok(scene.v3DrawOrder.indexOf('lmp_svd_lachtray_flat')<scene.v3DrawOrder.length-1);}
   for(const row of result.rows){
     assert.ok(row.netHoles>=.60,'real alpha-cutout area');assert.ok(row.dugoutAlpha>0&&row.dugoutAlpha<1);
     assert.ok(row.signInk>1000,'real official sign raster');assert.ok(row.width<=(row.tier===1?1024:2048));
@@ -84,7 +84,7 @@ test('LTSTADEXT real module worker and cold/warm IndexedDB publish identical T1/
     assert.deepEqual(row.pageErrors,[]);assert.deepEqual(row.railState,{depthWrite:false,forceSinglePass:true,emissiveIntensity:.6});
     assert.equal(row.built.cacheHit,row.cache==='warm');
     assert.deepEqual(row.built.removed,{masses:0,solids:0,colliders:10,objects:3});
-    assert.equal(row.counts.calls,5);assert.equal(row.counts.triangles,row.tier===1?3577:14899);
+    assert.equal(row.counts.calls,5);assert.equal(row.counts.triangles,row.tier===1?3409:14715);
     assert.equal(row.terraces,4);assert.equal(row.seats,810);assert.equal(row.solids,12);assert.equal(row.retained,true);
     assert.ok(row.built.exterior.parts.every(p=>p.ranges.length>0),'published geometry comes from full worker build');
     assert.equal(row.camSlabs.length,1);

@@ -230,6 +230,14 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
+  // Owner 16/11 release 2 + orchestrator 17/11 R6: exact sync ON / identity OFF bytes.
+  if(path==='js/nq/flag.js'){
+   const historical=execFileSync('git',['show',BASE+':'+path],{cwd:root,encoding:'utf8',timeout:20000,maxBuffer:32*1024*1024});
+   const reviewed=historical.replace('export const NQ_DEFAULT = false;','export const NQ_DEFAULT = true;')
+    .replace('export const NQ_SYNC_DEFAULT = false;','export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+    "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n";
+   assert.equal(String(current),reviewed);continue;
+  }
   if(path==='tools/pages_manifest.json'){
    current=String(current);
    for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleInclude]){
@@ -244,7 +252,15 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
    assert.match(current,new RegExp('^'+declaration+'$','m'));
    current=current.replace(declaration,'export const '+name+' = false;');
   }
+  // ENTRY1OR owner 16/11 + orchestrator 17/11: pin only the two reviewed auth keys.
+  if(path==='tools/pages_manifest.json'){
+   const auth=/  "authenticationAllowed": \[[\s\S]*\n  "_authenticationAllowedDoc": "[^"\n]*"\n/,approved=current.match(auth);
+   const dispatch=String(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})).match(auth);
+   assert.ok(approved&&dispatch,'exact authentication section');
+   assert.equal(hash(approved[0]),'d83e3e3e14770d06c8162c685a040d785d4ad1fa3b6d90b4800a9b38e2127b76','ENTRY1OR exact auth keys');
+   current=current.replace(auth,dispatch[0]);
+  }
   // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
-  assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
+  assert.equal(hash(current),path==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':path==='tools/i18n_js_baseline.json'?'fe3319f3067d84cdb541b0890b6c28a7f9a5adf36c82051216a8d863098d6ef9':hash(execFileSync('git',['show',BASE+':'+path],{cwd:root,timeout:20000,maxBuffer:32*1024*1024})),path);
  }
 });

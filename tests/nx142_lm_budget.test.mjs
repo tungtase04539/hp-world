@@ -113,13 +113,14 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:4424,1:952}; // TRONG1F horn ends: +16 T3; measured after finishCampusMesh.
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:4424,1:952}; // Owner B3 depth + NQCAMPUS4C detail + TRONG1F horn ends; re-measured on merged tree.
+  const LTOVAL1_DELTA={3:-184,1:-168};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);
   assert.equal(cvh,cvhMeasured,'own measurement independent of upstream subtotal');
   assert.ok(cvh<=(tier===3?27000:9433),'package capped by independently measured BASE headroom');
-  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1],'preserve upstream module subtotal');
-  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1])+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier]+cvhMeasured,'CVHKHU2 plus Ho An Bien allocation plus measured THCS replacement');
+  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1],'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1])+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier]+cvhMeasured,'CVHKHU2 plus Ho An Bien allocation plus measured THCS replacement');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;

@@ -248,13 +248,17 @@ for(const mode of ['committed','release'])for(const project of ['phocang','haiph
    // Release 1995c369 flips NQ/schools only; retain the complete approved bytes
    // and build BOTH historical OFF and release ON plans from the frozen input.
    const approved=p==='js/v2/flag.js'?historical:git(['show','1995c3693357c4a0be49280f285cede645695caf:'+p]);
-   assert.equal(current,approved);
-   const changed=historical.replace(/(export const (?:NQ|SCHOOLS|V2)_DEFAULT = )false;/,'$1true;');assert.notEqual(changed,historical);put(p,changed);
+   // Owner 16/11 release 2 + orchestrator 17/11 R6: board sync ON, identity separately OFF.
+   const reviewed=p==='js/nq/flag.js'?approved.replace('export const NQ_SYNC_DEFAULT = false;',
+     'export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+     "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n":approved;
+   assert.equal(current,reviewed);
+   const changed=p==='js/nq/flag.js'?current:historical.replace(/(export const (?:NQ|SCHOOLS|V2)_DEFAULT = )false;/,'$1true;');assert.notEqual(changed,historical);put(p,changed);
   }
   const pin='tests/v2/v2def_flag.test.mjs',pinSource=disk(pin);assert.equal(pinSource,original(pin));
   const enabledPin=pinSource.replace("assert.equal(V2_DEFAULT, false, 'V2DEF noibo default');","assert.equal(V2_DEFAULT, true, 'V2DEF noibo default');");
   assert.notEqual(enabledPin,pinSource);put(pin,enabledPin);
-  const release=make();assert.match(run(['show',release+':js/nq/flag.js']),/^export const NQ_SYNC_DEFAULT = false;$/m);
+  const release=make();assert.match(run(['show',release+':js/nq/flag.js']),/^export const NQ_SYNC_DEFAULT = true;$/m);
   const previous=process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES;
   process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES=objects+path.delimiter+env.GIT_ALTERNATE_OBJECT_DIRECTORIES;
   try{
