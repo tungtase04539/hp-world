@@ -53,10 +53,10 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
     assert.equal(probe.featureOf(built,'stair').length,12);assert.equal(probe.featureOf(built,'drum').length,1);
   });
 
-  test('closure retains supported routes, all fourteen installed trees, six calls and the whole-school cap',async()=>{
+  test('closure retains supported routes, all fifteen installed trees, six calls and the whole-school cap',async()=>{
     probe.geometryGate(built);probe.accessGate(built);await probe.supportGate(built);
     const installed=await probe.installedInventory(built);
-    assert.equal(installed.rows.length,14);assert.equal(probe.summary(built).calls,6);
+    assert.equal(installed.rows.length,15);assert.equal(probe.summary(built).calls,6); // Owner B3 N139/N027 corner tree.
     console.log('NQCAMPUS3FUFU_INSTALLED '+JSON.stringify(installed));
   });
 }

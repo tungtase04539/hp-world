@@ -34,7 +34,7 @@ const definitions=[
   ['C3',['N042'],['corner-bed'],'One square bed >=1.8 m per side, aspect .9-1.1; one installed tree >=5 m; wing angle 90 +/-5 deg.'],
   ['C4',['N038','N039','N062','N124'],['inward'],'Clock elevation two floors; piers, cornices and floor divisions; frozen survey deviations are disclosed separately.'],
   ['C5',['N039','N042','N062','N070','N124'],['inward','wing-roof','wing-braces'],'At least two open bays per floor; rise/span .10-.30; green joinery, upper rails, hip roofs, brackets; source and emitted ranges jointly checked.'],
-  ['C6',['N037','N041'],['clock','clock-roof','steps','front-planter','pole'],'One clock/gable, centred <=5% width, gable above roof ridge; stairs >=4 m wide; two front planters; one 11 m pole within .02 m of SITE, interaction r=.4.'],
+  ['C6',['N037','N041'],['clock','clock-roof','steps','front-planter','pole'],'One clock/gable, centred <=5% width, owner 16/11: outer verge apex between ridge minus 0.6 m and ridge, span 8.55 m, pitch 31.5 degrees; stairs >=4 m wide; two front planters; one 11 m pole within .02 m of SITE, interaction r=.4.'],
   ['C7',['N135'],[],'Both SITE main entries and side gate reach the yard; original arch and red roof retained; opened leaves enumerated in ownership.json; no opening blocker.'],
   ['C8',['N083'],['rear-route','rear-wall','shed'],'Connected route >=1.2 m; wall >=1.8 m; installed tree >=5 m; one open shed >=4 x 2 m with >=4 corrugations.'],
   ['C9',['N116','N043','N081','N086','N087'],['corridor','stair','landing','drum'],'Cream corridor; accessible red treads >=3 and rail motifs >=3; exactly one .6-1.2 m drum/stand; HSL and support tested; cream photo palette currently fails.'],

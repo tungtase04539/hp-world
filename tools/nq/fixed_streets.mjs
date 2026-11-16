@@ -18,6 +18,14 @@ export function fixedStreetTriangles(lot){
 export function fixedStreetExclusions(lot){
   const sign=lot.reduce((s,p,i)=>{const q=lot[(i+1)%lot.length];return s+p[0]*q[1]-p[1]*q[0];},0)>0?1:-1;
   return fixedStreetTriangles(lot).flatMap(({P})=>{
+    // Five millimetres contains the builder's 1 mm boundary seating and the
+    // Float32 road endpoints. Retriangulating the yard must not uncover a
+    // sub-millimetre sliver at a public-road triangle's acute tip.
+    const orientation=cross(P[0],P[1],P[2])>0?1:-1,offset=.005;
+    P=P.map((p,i)=>{
+      const a=P[(i+2)%3],b=P[(i+1)%3],u=p.map((v,k)=>v-a[k]),v=b.map((v,k)=>v-p[k]),lu=Math.hypot(...u),lv=Math.hypot(...v),n=[orientation*u[1]/lu,-orientation*u[0]/lu],m=[orientation*v[1]/lv,-orientation*v[0]/lv],A=p.map((x,k)=>x+n[k]*offset),B=p.map((x,k)=>x+m[k]*offset),den=u[0]*v[1]-u[1]*v[0],t=((B[0]-A[0])*v[1]-(B[1]-A[1])*v[0])/den;
+      return A.map((x,k)=>x+u[k]*t);
+    });
     for(let i=0;i<lot.length&&P.length;i++){
       const a=lot[i],b=lot[(i+1)%lot.length],out=[],f=p=>sign*cross(a,b,p);
       for(let j=0;j<P.length;j++){const p=P[j],q=P[(j+1)%P.length],fp=f(p),fq=f(q);if(fp>=0)out.push(p);if((fp>=0)!==(fq>=0)){const t=fp/(fp-fq);out.push(p.map((v,k)=>v+(q[k]-v)*t));}}P=out;

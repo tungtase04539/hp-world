@@ -15,12 +15,13 @@ import * as THREE from 'three';
 import { HI, material } from './kit.js';
 import { TIER } from '../device.js';
 import { buildCampus } from './thptnq_campus.js';
-import { paintCampusAtlas, lightCampusAtlas } from './thptnq_campus_materials.js';
+import { paintCampusAtlas, lightCampusAtlas, campusWindowMap } from './thptnq_campus_materials.js';
 
 let _louvres;
 function louvreMaterial() {
   if(!_louvres){
     _louvres=material('louvre').clone();_louvres.side=THREE.FrontSide;_louvres.name='lm_nq_louvres';
+    _louvres.map=campusWindowMap(THREE);
     // Street shutters retain their outward appearance. Their inward backs
     // must not float above the replacement courtyard roof through open rooms.
     // FrontSide is serialized by the existing worker/cache material codec.
