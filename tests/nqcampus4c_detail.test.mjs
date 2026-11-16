@@ -1,13 +1,13 @@
-await import('../net/register.mjs');
+await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
 const path=await import('node:path');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath,pathToFileURL}=await import('node:url');
-const probe=await import('../../tools/qa/nqcampus/layout_probe.mjs');
-const {buildRoutes}=await import('../../tools/nq/campus4af_routes.mjs');
-const {overlapAudit}=await import('../../tools/qa/nqcampus/copla_probe.mjs');
+const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const {buildRoutes,clearanceAt}=await import('../tools/nq/campus4af_routes.mjs');
+const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 
 if(!process.env.NQCAMPUS4C_CHILD){
   for(const tier of [1,3])test('4C actual plan-derived detail T'+tier,()=>{
@@ -57,6 +57,14 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const gate=E.G1,theta=gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],target=[...E.C1.point],n=target.map((v,i)=>v-gate.point[i]),len=Math.hypot(...n);
     const eyes=[0,-3.6,3.6].map(u=>[gate.point[0]+t[0]*u+n[0]*2/len,3.65,gate.point[1]+t[1]*u+n[1]*2/len]);
     assert.deepEqual(probe.campusRay(b,eyes,[target[0],2+E.C1.centre,target[1]]).hits,[]);
+    const barrierPoints=[...[-9,-4.9,4.9,9].map(u=>({id:'G1_panel_'+u,point:gate.point.map((v,i)=>v+t[i]*u)})),
+      ...['G1a','G1b'].map(id=>({id,point:probe.mid(E[id].poly.slice(2,4))})),
+      ...['D2','B1'].map(id=>({id,point:probe.mid(E[id].poly.slice(0,2))})),
+      {id:'P1_edge',point:E.P1.poly[1].map((v,i)=>v+(E.P1.poly[2][i]-v)*.92)}];
+    const negatives=barrierPoints.map(({id,point})=>({id,clearance:clearanceAt(b,point)}));
+    assert.equal(negatives.length,9);for(const row of negatives)assert.ok(row.clearance<.05,row.id+' keeps its wall/bed barrier');
+    assert.ok(clearanceAt(b,E.G1.point)>=.45,'10b central passage is open');
+    console.log('NQCAMPUS4C_NEGATIVES '+JSON.stringify(negatives));
     console.log('NQCAMPUS4C_ROUTES '+JSON.stringify(audit));
   });
   test('actual indices stay inside the lot, unique and within the private 4C share',()=>{
@@ -74,8 +82,14 @@ if(!process.env.NQCAMPUS4C_CHILD){
     }
     let balance=0,clips=0;const g=new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='save')return ()=>balance++;if(k==='restore')return ()=>balance--;if(k==='clip')return ()=>clips++;return ()=>undefined;},set(t,k,v){t[k]=v;return true;}});
     paintDetailAtlas(g,512);assert.equal(balance,0);assert.equal(clips,0);
-    const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs'),s=fs.readFileSync(f,'utf8');
-    const rules=compileRules(JSON.parse(fs.readFileSync(new URL('../../tools/pages_manifest.json',new URL('file://'+b.root+'/tests/')))));
+    const signs=JSON.parse(fs.readFileSync(path.join(b.root,'content/lm/thptnq_signs.json'),'utf8'));
+    const written=[],capture=new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='fillText')return text=>written.push(text);return ()=>undefined;},set(t,k,v){t[k]=v;return true;}});
+    paintDetailAtlas(capture,512);
+    const expected=Object.entries(signs).flatMap(([key,pair])=>key==='name'?[pair.vi.slice(0,26),pair.vi.slice(27)]:[pair.vi]);
+    assert.deepEqual(written,expected,'every rendered atlas string is the registered content or an explicit name slice');
+    for(const f of C.features.filter(f=>f.id.startsWith('detail_')))for(const key of [...(f.key?[f.key]:[]),...(f.keys||[])])assert.ok(signs[key],f.id+' text resolves to the sole sign table');
+    const {compileRules,checkContent,releaseText}=await import('../tools/build_pages.mjs'),s=fs.readFileSync(f,'utf8');
+    const rules=compileRules(JSON.parse(fs.readFileSync(new URL('../tools/pages_manifest.json',new URL('file://'+b.root+'/tests/')))));
     assert.deepEqual(checkContent('js/lm/thptnq_detail.js',releaseText('js/lm/thptnq_detail.js',s).check,rules,s).errors,[]);
   });
   test('D2 and D4 details follow changed runtime plan faces, including rotation',async()=>{
