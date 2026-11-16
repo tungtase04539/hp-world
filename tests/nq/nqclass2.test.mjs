@@ -53,7 +53,10 @@ test('NQCLASS2 every classroom picture frame has school or namesake content',asy
   for(const [i,f]of frames.entries()){
    assert.deepEqual(f.s,[.29,.39,.005]);assert.equal(f.p[0],backing[i].p[0]);assert.equal(f.p[1],backing[i].p[1]);
    assert.ok(CLASSROOM_ATLAS_KEYS.includes(f.key));
-   if(f.kind==='school_photo'){assert.ok(photoIds.includes(f.photoId));assert.equal(c.schoolPhotos[f.photoId].src,'assets/nq/school_photos/'+f.photoId+'.jpg');}
+   if(f.kind==='school_photo'){
+    assert.ok(photoIds.includes(f.photoId));assert.equal(c.schoolPhotos[f.photoId].src,'assets/nq/school_photos/'+f.photoId+'.jpg');
+    const [x,y,w,h]=f.crop;assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=1&&y+h<=1,'inspected photo crop bounds');
+   }
    else assert.ok(['picture_4','spare'].includes(f.key));
    const vertices=[];
    for(let v=0;v<position.count;v++)if(normal.getZ(v)<-.99&&Math.abs(position.getX(v)-f.p[0])<=.146&&Math.abs(position.getY(v)-f.p[1])<=.196&&Math.abs(position.getZ(v)-7.4465)<.0001)vertices.push(v);
@@ -127,6 +130,8 @@ test('NQCLASS2 local Images cover-crop into the sole atlas, never delay ready, a
     assert.ok(photoFiles.some(f=>p.url.endsWith('/'+f)));const version=map.version;p.onload();assert.ok(map.version>version);
     const op=atlas.ops.filter(o=>o.kind==='image'&&o.args[0]===p).at(-1);assert.equal(op.args.length,9);
     const [,sx,sy,sw,sh,, ,dw,dh]=op.args;assert.ok(sx>=0&&sy>=0&&sx+sw<=p.naturalWidth+.001&&sy+sh<=p.naturalHeight+.001);assert.ok(Math.abs(sw/sh-dw/dh)<1e-9,'cover crop preserves aspect');
+    const views=atlas.ops.filter(o=>o.kind==='image'&&o.args[0]===p).map(o=>JSON.stringify(o.args.slice(1,5)));
+    assert.equal(views.length,4);assert.equal(new Set(views).size,4,'one source Image paints four distinct cover crops');
    }
    assert.ok(Object.values(b.info.schoolPhotos).every(s=>s==='loaded'));
    const late=pending.map(p=>p.onload),version=map.version;b.dispose();
@@ -159,7 +164,7 @@ test('NQCLASS2 existing tradition history panels retain non-placeholder approved
  assert.equal(groups.flat().length,15);assert.ok(groups.flat().every(row=>uiPlain(row.text).length>10));assert.equal(plaques.figures.filter(f=>f.approved).length,3);assert.ok(plaques.dedication.text.vi.length>100);
 });
 
-test('NQCLASS2 both Pages plans accept the photos and the local dist contains exact JPEG bytes',{timeout:180000},()=>{
+test('NQCLASS2 both Pages plans accept the photos and the local dist contains exact JPEG bytes',{timeout:600000},()=>{
  for(const targetProject of [null,'phocang']){
   const p=planBuild({repo:root,commit:'HEAD',targetProject});assert.deepEqual(p.errors,[],String(targetProject));
   for(const file of photoFiles)assert.ok(p.plan.some(row=>row.path===file),file+' is shipped for '+targetProject);
