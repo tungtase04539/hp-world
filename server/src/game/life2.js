@@ -4,6 +4,7 @@ import {ledger} from './quest3_store.js';
 import {v2bus} from './v2/bus.js';
 import {MODE} from '../../../js/shared/constants.js';
 import {kiteSpotNear} from '../../../js/shared/kite_spots.js';import {kiteSkyOk} from '../../../js/shared/kite.js';
+const PURCHASED_BAITS=BAITS.filter(row=>!row.default).map(row=>row.id);
 const fail=(message,status=400)=>{throw Object.assign(new Error(message),{status});};
 const keyOk=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{8,80}$/.test(s);
 const item=async(q,id,what)=>Number((await q.one('SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id=$2',[id,what]))?.quantity||0);
@@ -13,12 +14,12 @@ const change=async(q,id,what,delta)=>{
 };
 export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0}),stallsLive=GEAR_STALLS_LIVE}) {
  async function state(id){const p=position(id);const nearbyIds=p?FISHING_SPOTS.filter(s=>near(p,s,220)).map(s=>s.id):[];const [items,stamps,cast,kites,casts]=await Promise.all([
-  db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND quantity>0',[id]),
+  db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND (quantity>0 OR item_id=ANY($2::text[]))',[id,PURCHASED_BAITS]),
   db.query('SELECT stamp_id FROM life2_stamps WHERE account_id=$1',[id]),
   db.one('SELECT spot_id,cast_at,bite_at,expires_at,rod_id,bait_id FROM life2_casts WHERE account_id=$1',[id]),
   p?db.query('SELECT kite_id,x,z,line FROM life2_kites WHERE expires_at>now() AND account_id<>$1 AND x BETWEEN $2 AND $3 AND z BETWEEN $4 AND $5 LIMIT 40',[id,p.x-220,p.x+220,p.z-220,p.z+220]):Promise.resolve({rows:[]}),
   nearbyIds.length?db.query('SELECT spot_id,bite_at,expires_at,rod_id FROM life2_casts WHERE expires_at>$2 AND account_id<>$1 AND spot_id=ANY($3::text[]) ORDER BY expires_at,spot_id LIMIT 20',[id,new Date(now()),nearbyIds]):Promise.resolve({rows:[]}),
- ]);return {items:items.rows,stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
+ ]);return {items:items.rows.filter(row=>Number(row.quantity)>0),boughtBaits:PURCHASED_BAITS.filter(bait=>items.rows.some(row=>row.item_id===bait)),stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
  async function command(id,b){
   if(!b||JSON.stringify(b).length>512||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
   let v2Fact; const committed = await db.tx(async q=>{

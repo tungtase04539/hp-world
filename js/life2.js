@@ -130,7 +130,7 @@ export function initLife2(game){
  function rememberOwnedBaits(){
   let changed=false;
   for(const bait of BAITS){
-   const stored=current()?serverState?.items?.some(row=>row.item_id===bait.id):Object.hasOwn(state.items,bait.id);
+   const stored=current()?serverState?.boughtBaits?.includes(bait.id)||serverState?.items?.some(row=>row.item_id===bait.id):Object.hasOwn(state.items,bait.id);
    if(!bait.default&&(stored||count(bait.id)>0)&&!state.gearBought?.[bait.id]){state.gearBought||={};state.gearBought[bait.id]=true;changed=true;}
   }
   if(changed)saveLocal();

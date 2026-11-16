@@ -49,6 +49,7 @@ test('ACTGEAR1 casts validate catalog membership, consume selected bait and pres
  await db.query("INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,'life2_rod_son',1),($1,'life2_bait_tom',1)",[a]);
  const selected=command({rod:'life2_rod_son',bait:'life2_bait_tom'}),result=await svc.command(a,selected);
  assert.deepEqual(await svc.command(a,selected),result);assert.equal((await db.one("SELECT quantity FROM life2_items WHERE account_id=$1 AND item_id='life2_bait_tom'",[a])).quantity,0);
+ const spent=await svc.state(a);assert.deepEqual(spent.boughtBaits,['life2_bait_tom']);assert.equal(spent.items.some(row=>row.item_id==='life2_bait_tom'),false,'empty stacks stay absent from the usable inventory');assert.deepEqual((await svc.state(b)).boughtBaits,[]);
  assert.equal((await svc.state(a)).cast.rod_id,'life2_rod_son');assert.equal((await svc.state(b)).nearbyCasts[0].rod_id,'life2_rod_son');
  clock=Date.parse(result.biteAt)+1;const reel=await svc.command(a,{action:'reel',item:pos.id,requestId:crypto.randomUUID()});assert.equal(reel.caught,true);
  await assert.rejects(svc.command(a,command({bait:'life2_bait_tom'})),/gear_required/);
