@@ -1,19 +1,20 @@
+await import('../../tests/net/register.mjs');
 // AOR T2 a–n. Real PGlite/feature-on boot; direct createChat uses a fake clock.
 // h uses fresh targets per report path; j reuses the reporters on a DIFFERENT SAY target
 // after REPORT_RATE_MS, avoiding REPORT_DUP_MS without expiring the evidence.
-import {test, before, after} from 'node:test';
-import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import {bootTestServer} from './helpers/client.mjs';
-import {makeAccount, fakeClock, recordingBus, session} from './helpers/safety.mjs';
-import {FEATURES} from '../src/main.js';
-import {register as registerMatch} from '../src/game/match4v4/index.js';
-import {createPartyRoute} from '../src/game/match4v4/party.js';
-import {register as registerDm} from '../src/social/dm.js';
-import {createChat, POLICY} from '../src/chat/index.js';
-import {CAPS, CHANNEL, CHAT_CODE, REPORT_CODE} from '../../js/shared/protocol.js';
-import {decodeS2C} from '../../js/shared/codec.js';
-import {presetId} from '../../js/shared/quickchat.js';
+const {test, before, after} = await import('node:test');
+const {default: assert} = await import('node:assert/strict');
+const {readFileSync} = await import('node:fs');
+const {bootTestServer} = await import('./helpers/client.mjs');
+const {makeAccount, fakeClock, recordingBus, session} = await import('./helpers/safety.mjs');
+const {FEATURES} = await import('../src/main.js');
+const {register: registerMatch} = await import('../src/game/match4v4/index.js');
+const {createPartyRoute} = await import('../src/game/match4v4/party.js');
+const {register: registerDm} = await import('../src/social/dm.js');
+const {createChat, POLICY} = await import('../src/chat/index.js');
+const {CAPS, CHANNEL, CHAT_CODE, REPORT_CODE} = await import('../../js/shared/protocol.js');
+const {decodeS2C} = await import('../../js/shared/codec.js');
+const {presetId} = await import('../../js/shared/quickchat.js');
 
 const quick = JSON.parse(readFileSync(new URL('../../content/match4v4/quick.json', import.meta.url)));
 const GO = 'Đồng lòng nào!', FREE = 'Mình đang đứng ở bến Tam Bạc, cậu rảnh thì qua nhé';
