@@ -61,8 +61,14 @@ test('NPCIDLE4 keeps source motion, arm alignment, seam blend and default C3 unc
 });
 
 test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch bytes', () => {
-  for (const file of ['js/npc4.js', 'js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
+  for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
     assert.equal(hash(source(file)), hash(base(file)), file);
+  // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
+  const npcBefore = base('js/npc4.js')
+    .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')
+    .replace("material.customProgramCacheKey = () => 'npc4_clothmask_v1';", "material.customProgramCacheKey = () => cacheKey + ':npc4_clothmask_v1';")
+    .replace('material.onBeforeCompile=shader=>{\n          compile.call(material,shader);', 'material.onBeforeCompile=function(shader,renderer){\n          compile.call(this,shader,renderer);');
+  assert.equal(source('js/npc4.js'), npcBefore, 'NPC4 retains dispatch bytes outside the authorized shader chain');
   const module = source('js/npc_idle_variant.js'), previous = base('js/npc_idle_variant.js');
   assert.equal(module.slice(module.indexOf('const D =')), previous.slice(previous.indexOf('const D =')));
   // Existing per-actor phase offsets and skin-swap continuity stay in effect.

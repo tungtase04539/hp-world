@@ -1268,6 +1268,11 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Rig quan sát có 24 xương, không có ngón tay/mắt/hàm; ánh xạ 22 xương thân sang N1 55 xương, 2 helper đầu không ghép. Spine Meshy `Hips → Spine02 → Spine01 → Spine → neck` ứng với N1 `Hips → Spine → Spine1 → Spine2 → Neck`. Bảng và rest matrices: `tools/char/meshy/README.md`, script `bone_map.py`, JSON đầy đủ ngoài Git.
 - Lệnh tái hiện: `tools/char/meshy/commands.sh`. Preview dùng `tools/char/preview.html` qua server local ánh xạ asset ngoài repo, chỉ cổng 9560–9579; khóa `tools/qa/gpulock.mjs` riêng dgpu/igpu, đóng Chrome/server trong finally. Không push/phát hành, không commit ảnh/GLB nặng.
 
+### VETCAM1 — UV bleed → clamp LOD (17/11/2026)
+
+- Vệt cam/nâu trên quần, tóc và giày Meshy chủ yếu do mip lấy màu từ mảnh UV sát bên, không phải ánh sáng/AO. `actorMaterial` kẹp LOD tối đa 1,5 bằng `textureGrad`, tính footprint riêng theo `textureSize` của map/emissive/normal/roughness/metalness; chỉ WebGL2, giữ nguyên texture và ASSETS_SHA. Mảnh chạm nhau ≤2 texel (nhất là quần P3) vẫn có thể còn đốm ở mip 0–1.
+- Hook clothmask và fade NPC4 phải gọi hook trước với cả `(shader, renderer)` và nối cache key `actor_lod_clamp_v1:1.5`; bỏ renderer làm mất clamp qua kiểm WebGL2. N1, Lambert T1 và studio đều đi qua `actorMaterial`; impostor có shader riêng. Chứng cứ Metal, motion/perf và giới hạn trong `docs/VETCAM1_REPORT.md`.
+
 ### N1 trong game (B1, 24/10/2026)
 
 - `js/n1_character.js` là adapter đồng bộ trên API `makeHumanoid`, tải GLB bất đồng bộ và giữ hình cũ khi tải lỗi. Mẫu full/lite cache theo giới + LOD; bản sao dùng chung geometry/material/texture/clip nhưng xương, mixer và bone texture riêng. `js/n1_assets.js` nhận bộ phân giải URL từ `assets.js`: KHÔNG import bộ preload địa danh từ module nhân vật (làm harness mạng Node sinh Worker/fetch ngoài ý muốn).
