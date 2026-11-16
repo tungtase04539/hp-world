@@ -27,6 +27,6 @@ export function createHost({penalty=false,test=false,onBatch,onCrash=()=>{},onRe
   }
   spawn();
   return {post(e){if(closed||disabled)return false;if(!ready){if(queued.length<4096)queued.push(e);else return false;}else worker.postMessage(e);return true;},
-    live:()=>ready&&!disabled,stats:()=>({ready,disabled,restarts:restarts.length}),
-    async stop(){closed=true;cancelRestart?.();const w=worker;worker=null;if(w)await w.terminate();}};
+    live:()=>ready&&!disabled&&!closed,stats:()=>({ready,disabled,restarts:restarts.length}),
+    async stop(){closed=true;ready=false;queued.length=0;cancelRestart?.();const w=worker;worker=null;if(w)await w.terminate();}};
 }

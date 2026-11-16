@@ -99,7 +99,9 @@ test('worker busy tick is isolated, crash aborts and persists no-pay record then
   }finally{await app.stop();}
 });
 test('RESULT settles immediately, REWARD arrives within two seconds and START ends voice for every participant',async()=>{
-  const {app}=await boot();try{
+  const {app}=await boot(),stopErrors=[],originalError=app.log.error;
+  app.log.error=(message,fields)=>{if(message==='stop hook failed')stopErrors.push(fields.err);else originalError(message,fields);};
+  try{
     const players=[];for(const seat of [0,1,4,5])players.push(await bot(app,{point:DUGOUTS[seat>>2].seats[seat%4]}));
     let ended=0;const voice=app.get('voice'),leave=voice.leave;voice.leave=function(s){ended++;return leave.call(this,s);};
     const seats=Array(8).fill(null);players.forEach((p,i)=>seats[[0,1,4,5][i]]={id:p.id,netId:p.s.entity.netId});
@@ -109,5 +111,8 @@ test('RESULT settles immediately, REWARD arrives within two seconds and START en
     await until(()=>players.every(p=>p.received.some(m=>m.op===S2C.MATCH_STATE&&m.kind===O.EVENT&&m.vals[0]===E.REWARD)),2000);
     assert.ok(performance.now()-at<2000);
     for(const p of players){const reward=p.received.find(m=>m.op===S2C.MATCH_STATE&&m.kind===O.EVENT&&m.vals[0]===E.REWARD);assert.ok([1000,2000].includes(reward.vals[1]));}
-  }finally{await app.stop();}
+    await app.stop();
+    assert.deepEqual(stopErrors,[],'RESULT shutdown must not fail after sockets close');
+    assert.equal(app.get('match4v4').live(),false);
+  }finally{app.log.error=originalError;await app.get('match4v4').testHost.stop();await app.stop();}
 });

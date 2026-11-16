@@ -29,7 +29,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
   const social=app.get('social'),sessions=app.get('sessions'),log=app.log.child({mod:'match4v4'}),w=new Writer(1024);
   const quick=JSON.parse(readFileSync(new URL('../../../../content/match4v4/quick.json',import.meta.url),'utf8'));
   const lobbies=new Map(),active=new Map(),profiles=new Map(),buckets=new WeakMap(),devices=new WeakMap(),movedAt=new WeakMap(),pendingDb=new Set(),settled=new Map();
-  let seq=0,stopped=false,modes=[1],egress=0;
+  let seq=0,stopped=false,stopPromise=null,modes=[1],egress=0;
   const inputMetric=app.metrics.counter('m4_inputs_total','4v4 inputs by outcome'),lagMetric=app.metrics.histogram('m4_lag_ms','4v4 observed median lag'),
     lateMetric=app.metrics.counter('m4_late_total','4v4 taps received after beat close'),loopMetric=app.metrics.histogram('m4_worker_loop_ms','4v4 worker tick duration'),
     liveMetric=app.metrics.gauge('m4_live','Live 4v4 matches');
@@ -89,7 +89,9 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
           players:m.players.map((id,seat)=>({seat,accountId:id,team:Math.floor(seat/4),npc:!id,outcome:'aborted',leftEarly:false,flagged:null,net:{}}))};
         track(settlement().settle(record).catch(e=>log.error('match4v4 abort persistence failed',{error:e.message})));
       }
-      m.players.forEach((id,i)=>{const s=id&&sessions.get(id);if(s&&s.inMatch4v4===ref)app.get('serverMove').move(s,EXIT[Math.floor(i/4)]);});
+      // The server closes sockets before stop hooks; a correction then has no
+      // recipient. Flags still need clearing for limbo/resumable sessions.
+      m.players.forEach((id,i)=>{const s=id&&sessions.get(id);if(s?.conn&&s.state==='active'&&s.inMatch4v4===ref)app.get('serverMove').move(s,EXIT[Math.floor(i/4)]);});
       restoreFlags(m,ref);
     }
     active.clear();lobbies.clear();settled.clear();spectators.clear();liveMetric.set(0);
@@ -211,7 +213,14 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     },live:()=>host.live(),stats:()=>({...host.stats(),matches:active.size,egressBytes:egress,modes:[...modes]}),
     gate:()=>GATE,
     ...(test?{testHost:host,testActive:active,testLobbies:lobbies}:{}),
-    async stop(){stopped=true;sessions.kick=originalKick;abortCrash();await host.stop();await Promise.allSettled([...pendingDb]);}
+    stop(){
+      if(stopPromise)return stopPromise;
+      stopped=true;sessions.kick=originalKick;
+      return stopPromise=(async()=>{
+        try{abortCrash();}
+        finally{await host.stop();await Promise.allSettled([...pendingDb]);}
+      })();
+    }
   };
   app.onStop(()=>service.stop());return service;
 }
