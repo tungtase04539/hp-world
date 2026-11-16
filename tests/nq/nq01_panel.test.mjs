@@ -156,7 +156,9 @@ test('NQ01 CSS and runtime sources respect isolation, localization and scheduler
     assert.doesNotMatch(source, /[\u00c0-\u1ef9]/u);
     assert.doesNotMatch(source, /\b(?:setInterval|setTimeout|requestAnimationFrame)\s*\(|Math\.random/);
     assert.doesNotMatch(source, /Google|Street View|audit\//i);
-    assert.doesNotMatch(source, /import\s+(?:[^;\n]*from\s*)?['"][^'"]*(?:special\/|\.\.\/rooms\/)/);
+    // Owner 16/11 + NQDANHNHAN1 D3: the shared loader registry replaces the map.
+    const isolated=name==='controller'?source.replace("import {ROOM_LOADERS,NAMED_CLASSROOM_IDS} from '../rooms/registry.js';",''):source;
+    assert.doesNotMatch(isolated, /import\s+(?:[^;\n]*from\s*)?['"][^'"]*(?:special\/|\.\.\/rooms\/)/);
     assert.doesNotMatch(source, new RegExp('BRAND' + '_WATCH'));
   }
   const cssURL = new URL('../../css/nq.css', import.meta.url); assert.equal(fs.existsSync(cssURL), true);

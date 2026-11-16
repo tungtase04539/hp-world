@@ -1,7 +1,7 @@
 import * as THREE from '../lib/three.module.js';
 
 // Owner pick: change this line only. M1–M2 are captured Meshy motion; C4 was rejected.
-export const MALE_IDLE_VARIANT = 'C3';
+export const MALE_IDLE_VARIANT = 'M2';
 export const MALE_IDLE_VARIANTS = Object.freeze(['C1', 'C2', 'C3', 'M1', 'M2']);
 export const MALE_IDLE_REJECTED = Object.freeze({ C4: 'Pocket: right-foot yaw exceeds 2°, open loop seam' });
 export const maleNpcBase = base => base === 'P3' || base === 'P4' || base === 'P5';

@@ -123,12 +123,104 @@ function sample(g,variant,seconds=32,cadence=1) {
   pelvisTravel:Math.max(...trajectory)-Math.min(...trajectory),posture};
 }
 
-test('NPCIDLE2 default C3; one switch shared by male NPC and player, female routing unchanged',()=>{
- assert.equal(api.MALE_IDLE_VARIANT,'C3');
+test('NPCIDLE2 default M2; one switch shared by male NPC and player, female routing unchanged',()=>{
+ assert.equal(api.MALE_IDLE_VARIANT,'M2');
  assert.deepEqual(api.MALE_IDLE_VARIANTS,['C1','C2','C3','M1','M2']);
  assert.deepEqual(['P1','P2','P3','P4','P5','P6','P7','P8'].filter(api.maleNpcBase),['P3','P4','P5']);
  for(const file of ['js/npc4.js','js/n1_character.js'])assert.match(currentSource(file),/MALE_IDLE_VARIANT.*prepareMaleIdle/);
  assert.equal(hash(currentSource('js/n1_assets.js')),hash(baseSource('js/n1_assets.js')),'female loader source byte-identical');
+});
+
+// Import the production player with an explicit legacy pick only for the C3
+// planted-foot oracle below. The default regression uses the real owner pick.
+async function idlePlayerModule(moduleURL, variant) {
+ let source=currentSource('js/n1_character.js');
+ if(variant)source=source.replace('import { MALE_IDLE_VARIANT, prepareMaleIdle }',
+  `const MALE_IDLE_VARIANT = '${variant}';\nimport { prepareMaleIdle }`);
+ source=source.replace(/from '(\.\/[^']+)'/g,(_,file)=>
+  `from '${file==='./npc_idle_variant.js'?moduleURL:new URL('../js/'+file,import.meta.url).href}'`);
+ return import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+}
+
+test('NPCDEF1 M2 default is lazy once per page, reaches male NPCs/player, and preserves female paths',async()=>{
+ const {registerHooks}=await import('node:module');
+ let resolves=0,loads=0;
+ const motionURL=new URL('../content/npc4/idle_male_m2.json',import.meta.url).href;
+ const hooks=registerHooks({
+  resolve(specifier,context,next){if(specifier===motionURL||specifier.endsWith('/idle_male_m2.json'))resolves++;return next(specifier,context);},
+  load(url,context,next){if(url===motionURL)loads++;return next(url,context);},
+ });
+ const moduleURL=process.env.NPCDEF1_BASE==='1'
+  ? 'data:text/javascript;base64,'+Buffer.from(execFileSync('git',
+    ['show','0b0038829a4d3794c2e6d14f2d4c50a030637143:js/npc_idle_variant.js'],
+    {encoding:'utf8',timeout:30000,maxBuffer:1024*1024})
+    .replace(/'(\.\.\/[^']+)'/g,(_,file)=>JSON.stringify(new URL('../js/'+file,import.meta.url).href))).toString('base64')
+  : new URL('../js/npc_idle_variant.js?npcdef1',import.meta.url).href;
+ const clipData=clip=>{const {uuid,...data}=clip.toJSON();return data;};
+ let restoreLoader;
+ const actors=[];
+ try{
+  const pick=await import(moduleURL);
+  assert.equal(pick.MALE_IDLE_VARIANT,'M2');
+  assert.deepEqual([resolves,loads],[0,0],'importing the switch must not load M2');
+  await pick.prepareMaleIdle(await rig('assets/N1_Nam.glb'),'C3');
+  assert.deepEqual([resolves,loads],[0,0],'explicit C3 must not load captured motion');
+  const npc=currentSource('js/npc4.js');
+  const legacy=npc.slice(npc.indexOf('  let idleSource;'),npc.indexOf('  const wrapYaw'))
+   .replace("'../content/npc4/idle_n1.json'",JSON.stringify(new URL('../content/npc4/idle_n1.json',import.meta.url).href));
+  const begin=npc.indexOf('        if (gltf.animations.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(gltf);');
+  const end=npc.indexOf('      }\n      catch (error)',begin);
+  assert.ok(begin>=0&&end>begin,'production NPC template preparation');
+  const prepareNpc=new Function('THREE','api',`const {MALE_IDLE_VARIANT,maleNpcBase,prepareMaleIdle}=api;
+   ${legacy}\nreturn async(gltf,base)=>{const a={role:{base}};${npc.slice(begin,end)}return gltf;};`)(THREE,pick);
+  for(const folder of ['assets','assets_lite'])for(const base of ['P1','P2','P6','P7','P8']){
+   const file=`${folder}/npc4_${base}_l0_f0.glb`,g=await rig(file),expected=await rig(file);
+   await baselineNpc(expected);await prepareNpc(g,base);
+   assert.deepEqual(g.animations.map(clipData),expected.animations.map(clipData),file);
+   assert.equal(g.maleIdleClip,undefined,file);
+  }
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+  const {configureN1Assets}=await import('../js/n1_assets.js');
+  const {makeN1Player}=await idlePlayerModule(moduleURL);
+  const originalLoad=GLTFLoader.prototype.loadAsync,delivered=[];
+  GLTFLoader.prototype.loadAsync=async url=>{
+   const g=await rig(url);if(url.includes('N1_body'))g.scene.userData.n2SharedBody={version:1,gender:url.includes('female')?'female':'male'};
+   delivered.push(g);return g;
+  };
+  restoreLoader=()=>{GLTFLoader.prototype.loadAsync=originalLoad;};
+  configureN1Assets({male:'assets/N1_Nam.glb',female:'assets/N1_Nu.glb'},s=>s,s=>s.replace(/^assets\//,'assets_lite/'));
+  const female=makeN1Player({gender:'female'});actors.push(female);await female.ready;
+  assert.equal(female.n1Status().error,null);assert.equal(female.n1Ready,true);
+  assert.equal(delivered.at(-1).maleIdleClip,undefined);
+  assert.deepEqual([resolves,loads],[0,0],'female NPC/player paths must not request M2');
+  const data=JSON.parse(currentSource('content/npc4/idle_male_m2.json'));
+  const males=await Promise.all(['assets','assets_lite'].flatMap(folder=>
+   ['P3_l0_f0','P3_l0_f1','P4_l0_f0','P5_l0_f0'].map(async body=>{
+    const g=await rig(`${folder}/npc4_${body}.glb`),expected=pick.retargetMaleIdleClip(g,data);
+    await prepareNpc(g,body.slice(0,2));
+    assert.deepEqual(clipData(g.maleIdleClip),clipData(expected),`${folder}/${body}: default M2`);
+    assert.notEqual(g.animations.find(c=>c.name==='Idle'),g.maleIdleClip,'authored sitting/riding clip retained');
+    return g;
+   })));
+  assert.deepEqual([resolves,loads],[1,1],'parallel templates share one lazy M2 import');
+  for(const g of males){const clips=g.animations;await pick.prepareMaleIdle(g);assert.equal(g.animations,clips);}
+  for(const costumeOverride of [undefined,'nq_hs']){
+   const male=makeN1Player({gender:'male',costumeOverride});actors.push(male);await male.ready;
+   assert.equal(male.n1Status().error,null);assert.equal(male.n1Ready,true);
+   const g=delivered.at(-1),expected=pick.retargetMaleIdleClip(g,data);
+   assert.deepEqual(clipData(g.maleIdleClip),clipData(expected),'male player receives M2');
+   const reference=g.scene.clone(true),mixer=new THREE.AnimationMixer(reference);
+   mixer.clipAction(expected).play();mixer.setTime(1);
+   for(let i=0;i<60;i++)male.tickN1(1/60);
+   const root=male.group.getObjectByName('N1_male');
+   for(const track of expected.tracks.filter(t=>t.name.endsWith('.quaternion'))){
+    const name=track.name.split('.')[0];
+    assert.ok(root.getObjectByName(name).quaternion.clone().normalize().angleTo(reference.getObjectByName(name).quaternion.clone().normalize())<.00001,`${name}: M2 reaches standing player bones`);
+   }
+   mixer.stopAllAction();
+  }
+  assert.deepEqual([resolves,loads],[1,1],'repeated NPC/player templates reuse M2 for this page');
+ }finally{for(const actor of actors)actor.disposeN1();restoreLoader?.();hooks.deregister();}
 });
 
 for(const folder of ['assets','assets_lite']) for(const body of ['npc4_P3_l0_f0.glb','npc4_P4_l0_f0.glb','npc4_P5_l0_f0.glb',
@@ -266,10 +358,10 @@ test('NPCIDLE2 identities have stable different phases; LOD replacement carries 
  assert.match(currentSource('js/n1_character.js'),/maleIdlePose\?\.copyFrom\(previousMaleIdlePose\)/);
 });
 
-test('NPCIDLE2 production player selects the default candidate only while standing, preserving mounted Idle',async()=>{
+test('NPCIDLE2 production player selects explicit C3 only while standing, preserving mounted Idle',async()=>{
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  const {configureN1Assets}=await import('../js/n1_assets.js');
- const {makeN1Player}=await import('../js/n1_character.js');
+ const {makeN1Player}=await idlePlayerModule(new URL('../js/npc_idle_variant.js',import.meta.url).href,'C3');
  const load=GLTFLoader.prototype.loadAsync;
  GLTFLoader.prototype.loadAsync=async url=>{
   const g=await rig(url);if(url.includes('N1_body'))g.scene.userData.n2SharedBody={version:1,gender:'male'};

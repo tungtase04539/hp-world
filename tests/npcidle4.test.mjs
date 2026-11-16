@@ -44,8 +44,8 @@ for (const folder of ['assets', 'assets_lite']) for (const body of MALE_BODIES) 
   });
 }
 
-test('NPCIDLE4 keeps source motion, arm alignment, seam blend and default C3 unchanged', () => {
-  assert.equal(api.MALE_IDLE_VARIANT, 'C3');
+test('NPCIDLE4 keeps source motion, arm alignment and seam blend with owner default M2', () => {
+  assert.equal(api.MALE_IDLE_VARIANT, 'M2');
   assert.deepEqual(api.MALE_IDLE_VARIANTS, ['C1', 'C2', 'C3', 'M1', 'M2']);
   for (const variant of ['m1', 'm2']) {
     const file = `content/npc4/idle_male_${variant}.json`, data = JSON.parse(source(file)), previous = JSON.parse(base(file));
