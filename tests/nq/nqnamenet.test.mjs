@@ -61,7 +61,7 @@ test('NQNAMENET compatibility old/new × off/old/on; once-per-connection old and
     f.game.net.conn='off';await f.at(601000);f.game.net.conn='live';await f.at(602000);assert.equal(f.calls.length,2);f.sync.dispose();}
   for(const r of [{ok:true,data:{enabled:false,ids:[]}},{ok:false,status:503}]){const f=fixture({response:()=>r});await f.ready();await f.at(599999);assert.equal(f.calls.length,1);await f.at(600000);assert.equal(f.calls.length,2);assert.ok(f.calls.every(c=>c.method==='GET'));assert.deepEqual(f.rows.at(-1),[]);f.sync.dispose();}
   const offline=fixture({online:false});await offline.ready();await offline.at(600000);assert.equal(offline.calls.length,0);offline.sync.dispose();
-  const gate=fixture({search:'?nq2011=1'});await gate.ready();await gate.at(600000);assert.equal(gate.calls.length,0);gate.sync.dispose();
+  const gate=fixture({search:'?nq2011=1&nq2011sync=0'});await gate.ready();await gate.at(600000);assert.equal(gate.calls.length,0);gate.sync.dispose();
 });
 test('NQNAMENET pacing debounce 1s, >=2.1s writes, 12±2s reads, unknown >=3s and reconnect',async()=>{
   const f=fixture();await f.ready();await f.at(999);assert.equal(f.calls.filter(x=>x.method==='POST').length,0);await f.at(1000);
@@ -90,7 +90,7 @@ test('NQNAMENET index gates id and report modules by sync flag/API/null loader a
   let src=read('js/nq/index.js').replace("import('./glue/install.js')",'import('+JSON.stringify(glue)+')');src=src.replace("import('./flag.js')",'import('+JSON.stringify(new URL('js/nq/flag.js',root).href)+')');
   const {installNq}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));let loads=0,starts=0,stops=0;
   const loadIdSync=async()=>{loads++;return {createNqIdSync(){starts++;return {dispose(){stops++;}};}};},loadIdReport=async()=>({createNqIdReportUI(){starts++;return {dispose(){stops++;}};}});
-  const opts={search:SEARCH,loadIdSync,loadIdReport,loadLookSync:null};
+  const opts={search:SEARCH+'&nq2011id=1',loadIdSync,loadIdReport,loadLookSync:null};
   await installNq({net:{}},opts);await installNq({net:{nqId(){}}},{...opts,search:'?nq2011=1'});await installNq({net:{nqId(){}}},{...opts,loadIdSync:null});assert.equal(loads,0);
   const installed=await installNq({net:{nqId(){}}},opts);assert.equal(loads,1);assert.equal(starts,2);installed.dispose();assert.equal(stops,2);delete globalThis.__nqnamenetInstallation;
 });

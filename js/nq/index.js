@@ -19,9 +19,9 @@ export async function installNq(game, opts={}) {
       let installedApi = installation;
       const loadIdSync = opts.loadIdSync === undefined ? defaultLoadIdSync : opts.loadIdSync;
       if (typeof game.net?.nqId === 'function' && typeof loadIdSync === 'function') {
-        const {nqSyncEnabled} = await import('./flag.js');
+        const {nqIdSyncEnabled} = await import('./flag.js');
         const search = opts.search ?? globalThis.location?.search ?? '';
-        if (nqSyncEnabled(search) && !installation.state().disposed) {
+        if (nqIdSyncEnabled(search) && !installation.state().disposed) {
           let idSync, reportUI;
           try {
             const idModule = await loadIdSync();
