@@ -1,21 +1,37 @@
 import * as THREE from 'three';
 
-// Owner pick: change this line only. C4 was rejected by FK (right foot > 10°).
+// Owner pick: change this line only. M1–M2 are captured Meshy motion; C4 was rejected.
 export const MALE_IDLE_VARIANT = 'C3';
-export const MALE_IDLE_VARIANTS = Object.freeze(['C1', 'C2', 'C3']);
+export const MALE_IDLE_VARIANTS = Object.freeze(['C1', 'C2', 'C3', 'M1', 'M2']);
 export const MALE_IDLE_REJECTED = Object.freeze({ C4: 'Pocket: right-foot yaw exceeds 2°, open loop seam' });
 export const maleNpcBase = base => base === 'P3' || base === 'P4' || base === 'P5';
 let source;
+const motionSources = {
+  M1: () => import('../content/npc4/idle_male_m1.json', { with: { type: 'json' } }),
+  M2: () => import('../content/npc4/idle_male_m2.json', { with: { type: 'json' } }),
+};
+const motionData = new Map();
 const prepared = new WeakMap();
 export async function prepareMaleIdle(gltf, variant = MALE_IDLE_VARIANT) {
   if (!MALE_IDLE_VARIANTS.includes(variant)) throw new RangeError(`male_idle_unavailable:${variant}`);
   if (variant === 'C1' || prepared.get(gltf) === variant) return gltf;
-  const data = await (source ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
+  let data;
+  if (motionSources[variant]) {
+    if (!motionData.has(variant)) motionData.set(variant, motionSources[variant]().then(m => m.default)
+      .catch(e => { motionData.delete(variant); throw e; }));
+    data = await motionData.get(variant);
+  } else data = await (source ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
     .then(m => m.default).catch(e => { source = undefined; throw e; }));
   const input = variant === 'C2' ? data.female : data;
   const tracks = input.tracks.map(t => {
     const bone = gltf.scene.getObjectByName(t.bone);
     if (!bone?.isBone) throw new Error(`male_idle_bone_missing:${t.bone}`);
+    if (t.path === 'translation') {
+      // Preserve this rig's rest height and scale only the carrier displacement.
+      const ratio = bone.position.y / t.rest[1];
+      return new THREE.VectorKeyframeTrack(`${t.bone}.position`, t.times,
+        t.values.map((v, i) => bone.position.getComponent(i % 3) + (v - t.rest[i % 3]) * ratio));
+    }
     const delta = bone.quaternion.clone().multiply(new THREE.Quaternion().fromArray(t.rest).invert());
     const values = new Float32Array(t.values.length), q = new THREE.Quaternion();
     for (let i = 0; i < values.length; i += 4) q.fromArray(t.values, i).premultiply(delta).normalize().toArray(values, i);
@@ -45,6 +61,9 @@ function identitySeed(value) {
 export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) {
   if (!MALE_IDLE_VARIANTS.includes(variant)) throw new RangeError(`male_idle_unavailable:${variant}`);
   if (variant === 'C1') return { restore() {}, apply() {} };
+  // Captured clips already contain breathing/weight shifts. The player keeps
+  // its standing grounding path, without C2/C3 IK or procedural pose changes.
+  if (motionSources[variant]) return { restore() {}, apply() {}, copyFrom() {}, influence: 1 };
   const names = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head',
     'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand',
     'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
