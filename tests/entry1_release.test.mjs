@@ -5,18 +5,12 @@ const fs = await import('node:fs');
 const { execFileSync } = await import('node:child_process');
 const { createHash } = await import('node:crypto');
 const { fileURLToPath } = await import('node:url');
-const { gitHas } = await import('./helpers/env_gate.mjs');
+const { dispatchRead: baseRead } = await import('../E/dispatch_input.mjs');
 const { parse, walk } = await import('../tools/gfx/patch_audit.mjs');
 const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
 const { entryError } = await import('../js/ui3/outgame.js');
 
-const BASE = 'bd85b535998e413a082c9355950ed7ecb3432d6c';
 const paths = ['css/ui3/entry_v2.css', 'js/brand.js', 'js/entry.js', 'js/entry_v2.js', 'js/entry_v2_machine.js'];
-const baseRead = file => {
-  const spec = BASE + ':' + file;
-  assert.ok(gitHas(spec), 'ENTRY1OR requires its immutable dispatch input: ' + spec);
-  return execFileSync('git', ['show', spec], { encoding: 'utf8', timeout: 30000 });
-};
 const read = file => process.env.ENTRY1OR_COMPARE_BASE ? baseRead(file) : fs.readFileSync(file, 'utf8');
 const manifest = JSON.parse(read('tools/pages_manifest.json'));
 const phrases = source => {
