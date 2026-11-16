@@ -33,8 +33,38 @@ export function n2SharedBodyURL(gender, lite) {
   return sharedResolve(gender, lite);
 }
 
+const femaleIdlePrepared = new WeakSet();
+async function closeFemaleIdle(gltf, url) {
+  const female = /(?:^|\/)(?:N1_Nu|[^/]*_female)\.glb(?:[?#]|$)/i.test(url)
+    || gltf.scene?.userData?.n2SharedBody?.gender === 'female';
+  if (!female || !gltf.animations?.length || femaleIdlePrepared.has(gltf)) return gltf;
+  const { Quaternion } = await import('three');
+  gltf.animations = gltf.animations.map(original => {
+    if (!/^idle$/i.test(original.name)) return original;
+    const clip = original.clone(), duration = clip.duration;
+    for (const track of clip.tracks) {
+      const width = track.getValueSize(), first = Array.from(track.createInterpolant().evaluate(0));
+      const q = new Quaternion(), start = new Quaternion().fromArray(first);
+      for (let k = 0; k < track.times.length; k++) {
+        const t = Math.max(0, Math.min(1, (track.times[k] - (duration - .3)) / .3)), mix = t * t * (3 - 2 * t);
+        if (!mix) continue;
+        if (track.ValueTypeName === 'quaternion') q.fromArray(track.values, k * width).slerp(start, mix).normalize().toArray(track.values, k * width);
+        else for (let c = 0; c < width; c++) track.values[k * width + c] += (first[c] - track.values[k * width + c]) * mix;
+      }
+      // Some exporters end individual tracks before the overall clip. Give
+      // every animated property the exact same closing frame as time zero.
+      if (track.times.at(-1) < duration) {
+        track.times = new Float32Array([...track.times, duration]);
+        track.values = new Float32Array([...track.values, ...first]);
+      }
+    }
+    return clip;
+  });
+  femaleIdlePrepared.add(gltf);
+  return gltf;
+}
 export async function loadN1Asset(loader, url) {
-  if (!fetchBuffer) return loader.loadAsync(url);
-  const buffer = await fetchBuffer(url);
-  return loader.parseAsync(buffer, url.slice(0, url.lastIndexOf("/") + 1));
+  const gltf = !fetchBuffer ? await loader.loadAsync(url)
+    : await loader.parseAsync(await fetchBuffer(url), url.slice(0, url.lastIndexOf("/") + 1));
+  return closeFemaleIdle(gltf, url);
 }

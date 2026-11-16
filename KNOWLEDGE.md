@@ -2631,6 +2631,7 @@ un` và `%LOCALAPPDATA%\docker-secrets-engine` (chỉ chứa socket) rồi mở 
 ## 8e. Thời tiết ENV5 (thí điểm 24/10/2026)
 
 - **Sổ sai lầm NQCAMPUS4B (16/11/2026):** Trong ranh đất chưa đủ: đo mọi đỉnh nhà/mái/gờ theo mặt TRONG từng đoạn rào, cộng cả phào phía sân. D2 phải cắt mặt đông song song W1; D4 quay cả nhà + loggia quanh đầu nam đã lùi đủ khoảng, không quay quanh tâm. Mái ngói một mặt cần trần hắt; mái cổng dạng canopy còn cần trần kín ở giữa, nếu không nhìn từ dưới sẽ thấy trời dù phép đo overhang đúng. Mask mặt đường nới 5 mm trước khi cắt sân tránh mảnh sliver sau phép đặt đỉnh biên; không sửa mặt đường hoặc ranh đất.
+- **NPCIDLE1 (16/11/2026):** Meshy Idle clip broken retarget — measure head yaw by FK before shipping any NPC clip. Đo Head→headfront, Hips và hai bàn chân trong world space, cả full/lite và điểm nối vòng; không chỉ đọc Euler cục bộ hoặc bỏ yaw ở đầu/lưng vì chân sẽ xoay bù. Idle NPC dùng delta quaternion nam N1 tại pin 9073cf7f trên rest riêng từng rig; JSON chỉ đóng 0,3 s đuôi cho NPC, không đổi clip nam người chơi. Giữ nguyên Rest P4/P7; kiểm ghế ngồi và bước quay thân mỗi khung. Công cụ tái tạo `tools/npc/extract_n1_idle.mjs`, hồi quy `tests/npcidle1.test.mjs`.
 
 - **Sổ sai lầm NQCAMPUS4A (16/11/2026):** Nằm trong LM_POLY không chứng minh tránh lòng đường/vỉa hè: mép tây lô NQ có 2,1301 m² giao với mặt ngõ cố định. So tam giác chiếu XZ với hình học roadnet thật, kể cả mặt đứng có hình chiếu là đoạn; sinh mask số qua công cụ kế hoạch rồi cắt lát sân, không sửa ranh đất/đường và không dựng thêm tường lên mặt ngõ.
 
