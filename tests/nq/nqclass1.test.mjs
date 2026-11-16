@@ -120,7 +120,7 @@ test('NQCLASS1 a late portrait Image cannot repaint a disposed room or allocate 
  const previous=globalThis.Image,pending=[];globalThis.Image=class{constructor(){pending.push(this);}set src(value){this.url=value;}};
  const b=classroom.buildCell({tier:0});await b.ready;
  try{
-  assert.equal(pending.length,5);assert.equal(pending.filter(p=>p.url.endsWith('/assets/nhahat_portrait.jpg')).length,1);assert.equal(pending.filter(p=>p.url.includes('/assets/nq/school_photos/')).length,4);
+  assert.equal(pending.length,2);assert.equal(pending.filter(p=>p.url.endsWith('/assets/nhahat_portrait.jpg')).length,1);assert.equal(pending.filter(p=>p.url.includes('/assets/nq/school_photos/')).length,1);
   const atlas=b.group.children.find(o=>o.userData.nqAtlas).material.map,version=atlas.version,late=pending.map(p=>p.onload);b.dispose();for(const callback of late)callback();assert.equal(atlas.version,version);
  }finally{b.dispose();if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;}
 });

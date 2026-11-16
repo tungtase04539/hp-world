@@ -3,56 +3,6 @@
   "cropBoxConvention": "[left, top, right, bottom], pixels in the 1600 x 1200 original; right/bottom exclusive",
   "files": [
     {
-      "file": "N039.jpg",
-      "photoId": "N039",
-      "originalFileName": "N039_original_nopeople.jpg",
-      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N039_original_nopeople.jpg",
-      "originalSize": [
-        1600,
-        1200
-      ],
-      "cropBox": [
-        850,
-        0,
-        1296,
-        600
-      ],
-      "size": [
-        300,
-        404
-      ],
-      "jpegQuality": 78,
-      "bytes": 38950,
-      "sha256": "e2bb5cbf651b5cd99dbf09777aaa81d87e690f4dbfcfdc1a1ef9a6a886466283",
-      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
-      "review": "Crop ends at y=600, above the person at the lower classroom window; excludes vehicle and event decorations on the left."
-    },
-    {
-      "file": "N040.jpg",
-      "photoId": "N040",
-      "originalFileName": "N040_original_nopeople.jpg",
-      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N040_original_nopeople.jpg",
-      "originalSize": [
-        1600,
-        1200
-      ],
-      "cropBox": [
-        580,
-        0,
-        1472,
-        1200
-      ],
-      "size": [
-        300,
-        404
-      ],
-      "jpegQuality": 80,
-      "bytes": 33875,
-      "sha256": "406efa698d28984056c05106c4faad37bb566902e6af464ec736e51f46554eca",
-      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
-      "review": "Crop excludes the notices at x<580; only arcade, creeper and palm remain."
-    },
-    {
       "file": "N062.jpg",
       "photoId": "N062",
       "originalFileName": "N062_original_nopeople.jpg",
@@ -76,31 +26,6 @@
       "sha256": "06d95a06e804b7eb1a8806ec00bc3e3b01d24c2214d93836139fd0c32f7111ee",
       "permission": "owner's own photo 14/11/2026, owner-permitted texture",
       "review": "Crop starts at x=595, excluding the event banner; school windows and roof only."
-    },
-    {
-      "file": "N065.jpg",
-      "photoId": "N065",
-      "originalFileName": "N065_original_nopeople.jpg",
-      "originalRelativePath": "jobs-out/NQMAP/photos/orig/truong_nq/3_san_truong_va_mat_dung/N065_original_nopeople.jpg",
-      "originalSize": [
-        1600,
-        1200
-      ],
-      "cropBox": [
-        886,
-        0,
-        1600,
-        960
-      ],
-      "size": [
-        300,
-        404
-      ],
-      "jpegQuality": 80,
-      "bytes": 31716,
-      "sha256": "473158c57fbcf32255abc4e28e2bfc54057837520d4578844afeb09078dce40a",
-      "permission": "owner's own photo 14/11/2026, owner-permitted texture",
-      "review": "Crop starts at x=886, excluding people, parked cars and plates; courtyard tree and school arcade only."
     }
   ]
 }

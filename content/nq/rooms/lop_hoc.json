@@ -203,32 +203,11 @@
   },
   "portraitSource": "assets/nhahat_portrait.jpg",
   "schoolPhotos": {
-    "N039": {
-      "src": "assets/nq/school_photos/N039.jpg",
-      "caption": {
-        "vi": "Tán cây và cửa lớp",
-        "en": "Tree canopy and classroom windows"
-      }
-    },
-    "N040": {
-      "src": "assets/nq/school_photos/N040.jpg",
-      "caption": {
-        "vi": "Góc hiên trường",
-        "en": "A corner of the school arcade"
-      }
-    },
     "N062": {
       "src": "assets/nq/school_photos/N062.jpg",
       "caption": {
         "vi": "Cửa chớp xanh",
         "en": "Green school shutters"
-      }
-    },
-    "N065": {
-      "src": "assets/nq/school_photos/N065.jpg",
-      "caption": {
-        "vi": "Khoảng sân trường",
-        "en": "A view of the school courtyard"
       }
     }
   },
@@ -247,11 +226,11 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N039"
+      "photoId": "N062"
     },
     {
       "id": "gallery_01",
-      "key": "picture_1",
+      "key": "picture_0",
       "p": [
         2.6,
         1.65,
@@ -263,11 +242,11 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N040"
+      "photoId": "N062"
     },
     {
       "id": "gallery_02",
-      "key": "picture_2",
+      "key": "picture_0",
       "p": [
         3.55,
         1.65,
@@ -283,7 +262,7 @@
     },
     {
       "id": "gallery_03",
-      "key": "picture_3",
+      "key": "picture_0",
       "p": [
         4.5,
         1.65,
@@ -295,7 +274,7 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N065"
+      "photoId": "N062"
     },
     {
       "id": "gallery_04",
@@ -311,11 +290,11 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N039"
+      "photoId": "N062"
     },
     {
       "id": "gallery_05",
-      "key": "picture_1",
+      "key": "picture_0",
       "p": [
         1.65,
         2.3,
@@ -327,11 +306,11 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N040"
+      "photoId": "N062"
     },
     {
       "id": "gallery_06",
-      "key": "picture_2",
+      "key": "picture_0",
       "p": [
         2.6,
         2.3,
@@ -347,7 +326,7 @@
     },
     {
       "id": "gallery_07",
-      "key": "picture_3",
+      "key": "picture_0",
       "p": [
         3.55,
         2.3,
@@ -359,7 +338,7 @@
         0.005
       ],
       "kind": "school_photo",
-      "photoId": "N065"
+      "photoId": "N062"
     },
     {
       "id": "gallery_08",

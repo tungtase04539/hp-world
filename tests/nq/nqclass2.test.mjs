@@ -16,7 +16,7 @@ const {planBuild,buildPages}=await import('../../tools/build_pages.mjs');
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const read=p=>fs.readFileSync(path.join(root,p));
 const json=p=>JSON.parse(read(p));
-const c=classroom.cellData(),photoIds=['N039','N040','N062','N065'];
+const c=classroom.cellData(),photoIds=['N062'];
 const allowed=new Set(['N037','N038','N039','N040','N042','N062','N065','N066','N070','N083','N104','N106','N116']);
 const photoFiles=photoIds.map(id=>'assets/nq/school_photos/'+id+'.jpg');
 
@@ -120,8 +120,8 @@ test('NQCLASS2 local Images cover-crop into the sole atlas, never delay ready, a
  try{await canvases(async all=>{
   const b=classroom.buildCell({tier:0});await b.ready;
   try{
-   assert.equal(pending.length,5);assert.equal(pending.filter(p=>p.url.endsWith('/assets/nhahat_portrait.jpg')).length,1);
-   const school=pending.filter(p=>p.url.includes('/school_photos/'));assert.equal(school.length,4);
+   assert.equal(pending.length,2);assert.equal(pending.filter(p=>p.url.endsWith('/assets/nhahat_portrait.jpg')).length,1);
+   const school=pending.filter(p=>p.url.includes('/school_photos/'));assert.equal(school.length,1);
    const ink=b.group.children.find(o=>o.userData.nqAtlas),map=ink.material.map,atlas=all.find(q=>q===map.image);
    for(const p of school){
     assert.ok(photoFiles.some(f=>p.url.endsWith('/'+f)));const version=map.version;p.onload();assert.ok(map.version>version);
@@ -162,7 +162,7 @@ test('NQCLASS2 existing tradition history panels retain non-placeholder approved
 test('NQCLASS2 both Pages plans accept the photos and the local dist contains exact JPEG bytes',{timeout:180000},()=>{
  for(const targetProject of [null,'phocang']){
   const p=planBuild({repo:root,commit:'HEAD',targetProject});assert.deepEqual(p.errors,[],String(targetProject));
-  for(const file of [...photoFiles,'assets/nq/school_photos/PROVENANCE.json'])assert.ok(p.plan.some(row=>row.path===file),file+' is shipped for '+targetProject);
+  for(const file of photoFiles)assert.ok(p.plan.some(row=>row.path===file),file+' is shipped for '+targetProject);
  }
  const scratch=fs.mkdtempSync(path.join(root,'jobs-out/nqclass2-dist-'));
  try{

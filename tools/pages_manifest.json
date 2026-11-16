@@ -390,7 +390,7 @@
       "why": "Đợt 0 (D0-11): biểu tượng PWA — manifest.json (tools/gen_icons.mjs)"
     },
     {
-      "glob": "assets/nq/school_photos/*",
+      "glob": "assets/nq/school_photos/N062.jpg",
       "why": "NQCLASS2 owner school photo crops (14/11/2026); provenance assets/nq/school_photos/PROVENANCE.json."
     },
     {
