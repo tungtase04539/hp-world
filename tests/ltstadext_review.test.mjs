@@ -50,7 +50,7 @@ async function art(){
     assert.ok(box.max[1]<=16.251,'support cap must not form a spike above its roof attachment');
   }
   const published=s.pend.builders[0].flush(new T.Group(),'review');
-  assert.equal(published.tris,k.hi?14899:3577);assert.equal(published.meshes.length,5);
+  assert.equal(published.tris,k.hi?14715:3409);assert.equal(published.meshes.length,5);
   for(const m of published.meshes)m.geometry.dispose();
   console.log('LTSTADEXTG2F_ART '+JSON.stringify({tier:k.tier,tris:published.tris,closedSlabs:true,closedSoffit:true}));
 }
@@ -73,7 +73,7 @@ async function lamps(){
       }
     }finally{lamp.dispose();}
   }
-  const built=s.pend.builders[0].flush(new T.Group(),'review');assert.equal(built.tris,s.k.hi?14899:3577);
+  const built=s.pend.builders[0].flush(new T.Group(),'review');assert.equal(built.tris,s.k.hi?14715:3409);
   for(const m of built.meshes)m.geometry.dispose();
   console.log('LTSTADEXTG2F_LAMPS '+JSON.stringify({tier:s.k.tier,azimuthsPerLamp:36,minimumWidth:.12}));
 }

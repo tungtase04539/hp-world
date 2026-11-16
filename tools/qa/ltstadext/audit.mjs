@@ -36,7 +36,7 @@ export function auditProduction({pend,info,k},survey) {
     try {const points=partVertices(B,found[0]);if(points.length<3)issues.push(id+': empty production geometry');return points;}
     catch(error){issues.push(error.message);return [];}
   };
-  for(const id of ['gate.piers','gate.arch','gate.name','plaza.paving','service.road','facade.portico','facade.lobby','facade.tunnel','practice.pitch','practice.poles','track.lanes','dugout.0','dugout.1'])requirePart(id);
+  for(const id of ['gate.piers','gate.arch','gate.name','plaza.paving','service.road','facade.portico','facade.lobby','facade.tunnel','practice.pitch','practice.poles','dugout.0','dugout.1'])requirePart(id);
   for(let i=0;i<8;i++)requirePart('gate.brace.'+i);
   for(let i=0;i<2;i++)for(const kind of ['gate.leaf.','plaza.lamp.','plaza.billboard.','plaza.treeWell.'])requirePart(kind+i);
   for(let i=0;i<10;i++){
@@ -77,7 +77,7 @@ export function auditProduction({pend,info,k},survey) {
     }
   }
   for(const [name,value] of Object.entries({nan,badIndices,badNormals,degenerates,outside}))if(value)issues.push(name+'='+value);
-  if(triangles!==(k.hi?14899:3577))issues.push('raw triangle ledger changed: '+triangles);
+  if(triangles!==(k.hi?14715:3409))issues.push('raw triangle ledger changed: '+triangles);
   if(triangles>(k.hi?15535:3647)||calls>5)issues.push('stadium budget exceeded');
   if(pend.builders.length!==1)issues.push('off-ledger stadium Builder');
   if(pend.solids.length!==12)issues.push('expected eight roof columns plus two piers and two parked leaves');

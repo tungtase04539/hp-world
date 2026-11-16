@@ -1602,7 +1602,7 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
 - `js/roadmarks.js` SINH bởi `node tools/gen_roadmarks.mjs` (chạy từ GỐC repo; đọc `audit/audit_enriched.json`,
   `tools/pano_loop/mark_labels.json` (nhãn vạch tim nhìn ảnh — thêm nhãn ở đây), `tools/pano_loop/list_full_551.json`,
   `tools/osm_crossings.json` = fetch_osm.sh mục 13 (thiếu → giữ mảng OSM cũ)) — không sửa tay.
-- `js/landuse_data.js` (raster sử dụng đất mặt đất, Đợt 3 W2-D) SINH bởi `node tools/gen_landuse.mjs [--ppm xem.ppm]` (chạy từ
+- `js/landuse_data.js` (raster sử dụng đất mặt đất, Đợt 3 W2-D) SINH bởi `node tools/gen_landuse.mjs [--ppm xem.ppm]`; pass cuối `tools/landuse_stadium.mjs` (chạy từ
   GỐC repo; đọc `tools/osm_landuse.json` = fetch_osm.sh mục 12, + PARKS/LM_POLY/osm_alleys) — không sửa tay. Chạy lại khi
   LM_POLY/PARKS đổi hoặc tải lại OSM; footprint nhà KHÔNG nướng vào file (js/landuse.js tô footprint sống lúc chạy). Đa giác OSM
   mang `building=*` bị bỏ (thân nhà). Thêm/sửa lớp: chỉ số trong `C` (gen) = hằng `C_*` + bảng `LU_PARAMS` (js/landuse.js).
@@ -15972,7 +15972,7 @@ node process_osm.mjs     # sinh ../js/mapdata.js + mask_debug.png + log kiểm t
 - `js/roadmarks.js` SINH bởi `node tools/gen_roadmarks.mjs` (chạy từ GỐC repo; đọc `audit/audit_enriched.json`,
   `tools/pano_loop/mark_labels.json` (nhãn vạch tim nhìn ảnh — thêm nhãn ở đây), `tools/pano_loop/list_full_551.json`,
   `tools/osm_crossings.json` = fetch_osm.sh mục 13 (thiếu → giữ mảng OSM cũ)) — không sửa tay.
-- `js/landuse_data.js` (raster sử dụng đất mặt đất, Đợt 3 W2-D) SINH bởi `node tools/gen_landuse.mjs [--ppm xem.ppm]` (chạy từ
+- `js/landuse_data.js` (raster sử dụng đất mặt đất, Đợt 3 W2-D) SINH bởi `node tools/gen_landuse.mjs [--ppm xem.ppm]`; pass cuối `tools/landuse_stadium.mjs` (chạy từ
   GỐC repo; đọc `tools/osm_landuse.json` = fetch_osm.sh mục 12, + PARKS/LM_POLY/osm_alleys) — không sửa tay. Chạy lại khi
   LM_POLY/PARKS đổi hoặc tải lại OSM; footprint nhà KHÔNG nướng vào file (js/landuse.js tô footprint sống lúc chạy). Đa giác OSM
   mang `building=*` bị bỏ (thân nhà). Thêm/sửa lớp: chỉ số trong `C` (gen) = hằng `C_*` + bảng `LU_PARAMS` (js/landuse.js).
@@ -28984,6 +28984,16 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - `tests/lm/cifix105_oracles.test.mjs` thực thi assertion thật với builder/world thật và 52 mutation T1/T3: thiếu/đổi/thừa metadata, đổi chiều cao/vị trí/thứ tự/số cây và vượt từng trần. Đỏ trên base ghim; xanh plain/preload. Bằng chứng đối chứng và ngoại lệ oracle: `docs/CIFIX105_REPORT.md`.
 
 
+## LTOVAL1 — đường chạy SVĐ Lạch Tray vẽ bằng lớp phân tích
+
+- Nguồn thuần `js/shared/lachtray_track.js` giữ nguyên FIELD (727,33; 627,805; atan2(-67,03; 76,78)), khớp OSM inner way 656790736: capsule tâm (u −1,07; d 0,45), nửa đoạn thẳng 45,69 m, R 35,75 m. Sáu làn × 1,22 m = 7,32 m; bảy vạch rộng 0,05 m. Fit mỗi 0,5 m: RMS 0,581 m, max tại oval ghim 1,993 m. Pitch chỉ đổi sọc, giữ 101,922 × 66,380 m; 18 dải 5,662 m theo u, mép đầu u = −50,961.
+- Quy tắc: nhiễu mép lớp ±0,9 m của landuse không dùng cho mặt sân thể thao — mặt thể thao vẽ bằng SDF trong shader. Cả full/LU_LITE dùng cùng phân lớp, đúng một luClass mỗi nhánh; fwidth ở luồng đồng nhất. Vạch nhân albedo để giữ wetness; lớp kề hòa trong bề rộng đạo hàm. Ngoài sân giữ nguyên công thức sọc (w.x + w.y) × 0,1.
+- `js/landuse.js` inline sáu vec4 (FIELD, oval, track, corridor, apron, pitch/OUTER_CLS); test so với TRACK_UNIFORMS tới 1e−6. Không import module track vào renderer vì street_bake kiểm nguồn thế giới. Cache key landuse-v7-ltoval1. Mặc định thảm cỏ trơn tint 0,94, KA = 9 m; hành lang W đỏ u −63,83…62,63, d 43…49,9, góc R 1 m. Reach q = sd − 7,32 ≤ KA + 5 = 14 m; xử lý TURF/TRACK/PLAZA/CAMPUS để mẫu jitter không thoát. Bốn góc jitter kiểm 85.616 mẫu, TURF xa nhất q 12,987 m.
+- Ring site 34 đỉnh OSM way 240400266 nằm trong module dữ liệu, không đọc fixture khi sinh. `node tools/landuse_stadium.mjs --apply` giải raster hiện có rồi áp stadiumPass; gen_landuse gọi cùng pass sau LM_POLY. Trong site: TURF iff q ≤ KA + 2,2 = 11,2 m, ngoài là OUTER_CLS = CAMPUS (5); lớp khác và ngoài site nguyên vẹn. Up + deflateRaw level 9, thống kê/diện tích cập nhật, chạy lại byte-identical. BASE TRACK 820 → 0; site 6.082 cell = 4.786 TURF + 1.296 CAMPUS; 2.116 cell đổi, ngoài site 0.
+- CAMPUS cùng LU_VETO và LU_WALL = 1 với TURF/TRACK; không có nhánh NPC/minimap nhận CAMPUS raster. Grass chỉ nhận GRASS, kite chỉ nhận PLAZA/GRASS/TURF, không nhận CAMPUS. Kiểm createSurvey thật trên lưới gốc 6 m trong site: 672 điểm, 225 điểm đổi openClass nhưng 75 điểm đủ điều kiện giữ nguyên, không điểm đủ điều kiện nào thêm/bớt. Dry-run parcelVeto thật + WallSet.build với 309 đoạn mặt phố: dữ liệu pano 551 hàng cho 132 wall segment/14 run/10 gate ở cả hai bản; 17.304 quyết định bao phủ 56 trường hợp evidence cũng bằng nhau (5.826 segment/712 run/22 gate). Không sinh lại buildings/mapdata; delta tường/cổng = 0.
+- KA 9 m: 720 pháp tuyến từ mép làn 6, các ray đủ chiều sâu khán đài ≥ 4 m đạt front ≥ 0,25 m và back ≥ 1 m, trừ hai ray lướt đầu khán đài E (trong ngoại lệ ≤ 5 mỗi đầu). W/NW/SE không lỗi. Không sửa mép khán đài, ca-bin, cửa hầm, kích thước sân hay FIELD.
+- Gỡ duy nhất decal track.lanes: svd_lachtray T3 14.899 → 14.715 (−184), T1 3.577 → 3.409 (−168), calls 5 → 5; budget registry 15.535/3.647/5 nguyên vẹn. Sổ LM gồm flames 317.270/141.079 → 317.086/140.911, cap 340.000/142.000 giữ nguyên; lm_check không tính flames báo 316.030/140.349. Overlay mặt đất +0 tam giác/+0 calls, +6 vec4.
+- Bằng chứng Metal Apple M5 Ultra ở jobs-out/LTOVAL1/owner: trước/sau cùng camera B1/tầm mắt, T1 + điện thoại LITE, thảm ba lựa chọn, IAAF nét đứt và hành lang W chỉ đoạn thẳng. Chỉ capture thay uniforms cho lựa chọn, mặc định game giữ cỏ trơn + OSM + 6 làn + hành lang đầy đủ. Xem docs/LTOVAL1_REPORT.md về pixel/perf, pin và giới hạn kiểm thử; street plans phải re-bake theo nguồn landuse mới nếu dùng bộ baked.
 ## 2026-11-xx DACAU2A — Đá cầu bậc thang
 
 - Entry: `initShuttle(ctx)` installs A's Bậc thang/Tự do tabs, then calls client `ext_b.install(api)` and `ext_c.install(api)` once. `ctx.shuttle` exposes `open(pointId,{level?})`, `mountCard(host,phone,params)`, `start(level)`, `command(body)`, `getProgress()`, `registry`, `settings`, `controller`, `soloStore`, `active`, `destroy()`. `getShuttle()` returns this same instance for local QA. Online transport is `createI1ClientPorts(ctx).request({method:'POST',path:'/v1/shuttle',body})`; no net/protocol edits.

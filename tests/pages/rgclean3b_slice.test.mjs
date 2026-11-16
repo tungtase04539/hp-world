@@ -345,7 +345,7 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
   }
   // ENTRY1 §1 mandates the opt-in entryV2 build transform; retain an exact pin for every byte.
-  assert.equal(sha(current),file==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':sha(old(file)),file);
+  assert.equal(sha(current),file==='tools/build_pages.mjs'?'8ddb4c53adcbaacf5a5af04f53756147697f080ddb2809f78c2cc776254fe43f':file==='tools/i18n_js_baseline.json'?'fe3319f3067d84cdb541b0890b6c28a7f9a5adf36c82051216a8d863098d6ef9':sha(old(file)),file);
  }
  for(const [file,names]of [['js/nq/flag.js',['NQ_DEFAULT','NQ_SYNC_DEFAULT']],['js/schools/flag.js',['SCHOOLS_DEFAULT']],['js/v2/flag.js',['V2_DEFAULT']]]){
   // Release-1 owner commit 1995c3693 enables only NQ and Schools.
