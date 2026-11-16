@@ -71,13 +71,15 @@ Native: arm64 macOS, `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspec
 | Syntax 3 tệp; `git diff --check` | Đạt |
 | `node tools/diag.mjs` T3/Metal, port riêng | HEAD và BASE cùng exit 1, cùng 7 lỗi console asset 404; pageerrors=0 cả hai. `diag-proof.json`: identicalProblems=true, base/env |
 | `planBuild` phocang + default | Cả hai `errors=[]` trên code commit `113ee8af89ea3c503e3b0c34e50678579b5cbde6`; 4.464 tệp; fieldPlanned=true, fieldUnreferenced=true |
-| Selector bắt buộc | Đã chọn 446/1918, full=no; đã chờ slot 435.468 ms rồi chạy; kết quả cuối đang chờ |
+| Selector bắt buộc | Đã chọn 446/1918, full=no; chờ slot 435.468 ms rồi chạy. Bốn nhóm đầu xong; nhóm server chưa xong khi chốt trong giới hạn job 75 phút. Chưa có dòng tổng `TEST_SELECT pass=...`; không coi gate này đạt |
 
 Lệnh selector: `timeout 5400s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base 811ae2d423b0199280664dc7951da234d2abab72 --run`. Không chạy full suite. `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` là base/env theo primer, CI Linux chạy lại; không phải lý do NO-GO của layout.
 
 ```text
 TEST_SELECT_INFO base=811ae2d423b0199280664dc7951da234d2abab72 changed=3 selected=446/1918 full=no graph_ms=1614 parsed=5455 reparsed=5455
 ```
+
+`E/selector-progress.json` lưu mốc chốt và `totalLine=null`; `E/test-select-run.log` giữ stdout/stderr của lượt thật, timeout 5.400 s theo quy tắc Mac. Tại mốc chốt đã quan sát 22 ca đỏ: hai chốt hầm thuộc bàn giao và 20 ca đã tái hiện trên BASE. Nhóm server vẫn đang chạy, nên đây chưa phải tổng kết cuối của selector. Giới hạn xác minh này không thay thế bằng chứng NO-GO của tuyến hầm.
 
 Lệnh tái tạo ảnh: `timeout 2700s node tools/match4v4/b1_plan.mjs --out /Users/macstudio/hp-world-work/jobs-out/LT4V4A0/owner/B1`.
 
@@ -94,6 +96,7 @@ Các lỗi sau đã tái hiện trên snapshot từ `git archive` đúng BASE gh
 | `tests/tools/tsport_test_select.test.mjs` (F2) | 1 đạt / 2 hỏng | `base-tsport.log`: đường job suy ra `job=LT4V4A0` thay vì `job=-`, rồi lease CRIT1 trả null; giống selector trong đường jobs-out của job |
 | `server/test/i1a_economy.test.js:50` | 0 đạt / 1 hỏng | `base-i1a-economy.log`: `ENOENT mkdtemp '/work/i1a-restart-XXXXXX'` trên Mac |
 | `server/test/i1e_internal.test.js:24` | 0 đạt / 1 hỏng | `base-i1e-internal.log`: `ENOENT open '/proc/self/task/<pid>/children'` trên Mac |
+| `server/test/nx140_gateway_seq_fuzz.test.js` | 0 đạt / 3 hỏng | `base-nx140.log`, `base-nx140-proof.json`: cả ba fingerprint trùng candidate; hai replay lỗi chưa verified và lượt sạch chạm `child-rss-ceiling/resource-baseline` trên Mac |
 
 Selector cũng đã chạy hai ca browser hiện có trong `tests/v2/fixtures/nxjc/rendered.test.mjs`: cả hai đạt; launcher tại `tools/qa/nxj_origin_viewports.mjs:455` đặt `headless:true`, native Metal dưới GPU lease. Không bỏ chúng vì phạm vi Node của test mới.
 
