@@ -27,10 +27,10 @@ export function corridorMarker({tier,tracker,lang,isDisposed}) {
     ctx.font='700 23px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,'years',lang),354,173,90);
     // Dark red on gold: WCAG contrast > 5:1, including the full Vietnamese copy.
     ctx.fillStyle='#861820';
-    for(const [key,y,size] of [['line1',246,18],['line2',282,23],['line3',324,24]]){ctx.font='700 '+size+'px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,key,lang),251,y,282);}
+    for(const [key,y,size] of [['line1',244,22],['line2',282,27],['line3',322,28]]){ctx.font='700 '+size+'px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,key,lang),251,y,282);}
     ctx.fillStyle='#a92320';ctx.fillRect(512,0,512,512);ctx.fillStyle='#fff0d4';ctx.font='600 38px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(COPY.strings.room11,'fire',lang),768,215,466);texture.needsUpdate=true;
   }
-  const faces=[{key:'marker',p:[3.80,2.45,.125],s:[1.20,.90,.004]},{key:'fire',p:[3.79,.80,.329],s:[.40,.20,.004]}];
+  const faces=[{key:'marker',p:[4.10,2.50,.135],s:[1.50,1.125,.004]},{key:'fire',p:[3.79,.80,.329],s:[.40,.20,.004]}];
   const mesh=atlasFaces(faces,texture,{tier,tracker,keys:['marker','fire'],columns:2,rows:1});mesh.material.alphaTest=.5;mesh.userData.nqRoom11Marker=true;
   paint();return {mesh,texture,ready:fontReady().then(paint)};
 }
