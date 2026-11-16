@@ -1,4 +1,5 @@
 // LT4V4A0 B1 proposal, metres. Pure data: no rendering, side effects or imports.
+// yaw is a world bearing toward local +Z (sin(yaw), cos(yaw)); goals face inward.
 // The owner must approve B1 before any of this furniture is built in the game.
 const freeze = value => {
   if (value && typeof value === 'object') {
@@ -58,7 +59,7 @@ export const PENALTY = freeze([-1,1].map((side,slot)=>{
   const goalU=side*PITCH.halfLength, inward=-side;
   const area=(depth,width)=>rectangle(Math.min(goalU,goalU+inward*depth),Math.max(goalU,goalU+inward*depth),-width/2,width/2);
   const mark=point(goalU+inward*11,0);
-  return {slot,side,goal:point(goalU,0,{width:7.32,height:2.44,netDepth:2,yaw:FIELD.th+side*Math.PI/2,
+  return {slot,side,goal:point(goalU,0,{width:7.32,height:2.44,netDepth:2,yaw:FIELD.th-side*Math.PI/2,
     posts:[point(goalU,-3.66),point(goalU,3.66)],net:[point(goalU+side*2,-3.66),point(goalU+side*2,3.66)]}),
     area:{depth:16.5,width:40.32,...area(16.5,40.32)},goalArea:{depth:5.5,width:18.32,...area(5.5,18.32)},
     mark,arc:{centre:mark,radius:9.15},kicker:point(mark.u+inward*.8,0),keeper:point(goalU+inward*.2,0),
@@ -69,6 +70,6 @@ export const EXIT = freeze([-29,29].map((u,team)=>point(u,41.5,{team,yaw:FIELD.t
 export const SPECTATOR_R = 115;
 // Front of the W stand, above the walkway, outside its solid-below footprint.
 export const CAMERAS = freeze(SLOTS.map(({slot,centre})=>({slot,
-  tug:{eye:point(centre.u,47,{y:12}),target:point(centre.u,0,{y:2.8})},
-  penalty:{behind:{eye:point(PENALTY[slot].mark.u+(slot===0?7:-7),0,{y:4.2}),target:point(PENALTY[slot].goal.u,0,{y:3.2})},
-    side:{eye:point(PENALTY[slot].mark.u,47,{y:12}),target:point(PENALTY[slot].mark.u,0,{y:2.8})}}})));
+  tug:{eye:point(centre.u,47,{y:12,yaw:FIELD.th+Math.PI}),target:point(centre.u,0,{y:2.8})},
+  penalty:{behind:{eye:point(PENALTY[slot].mark.u+(slot===0?7:-7),0,{y:4.2,yaw:FIELD.th+(slot===0?-Math.PI/2:Math.PI/2)}),target:point(PENALTY[slot].goal.u,0,{y:3.2})},
+    side:{eye:point(PENALTY[slot].mark.u,47,{y:12,yaw:FIELD.th+Math.PI}),target:point(PENALTY[slot].mark.u,0,{y:2.8})}}})));

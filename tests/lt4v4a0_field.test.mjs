@@ -110,6 +110,7 @@ test('LT4V4A0 penalty goals, nets, areas, marks, arc, players and waiting points
     near(p.area.u1-p.area.u0,16.5);near(p.area.d1-p.area.d0,40.32);
     near(p.goalArea.u1-p.goalArea.u0,5.5);near(p.goalArea.d1-p.goalArea.d0,18.32);
     near(Math.hypot(p.mark.x-p.goal.x,p.mark.z-p.goal.z),11);near(p.arc.radius,9.15);
+    near(Math.sin(p.goal.yaw)*(p.mark.x-p.goal.x)+Math.cos(p.goal.yaw)*(p.mark.z-p.goal.z),11,'goal faces into the pitch');
     near(p.play.u1-p.play.u0,22.5);near(p.play.d1-p.play.d0,46.32);
     near(Math.abs(p.kicker.u-p.goal.u),11.8);near(Math.abs(p.keeper.u-p.goal.u),.2);
     assert.equal(p.waiting.length,6);assert.ok(p.waiting.every(w=>Math.abs(w.d)>p.play.d1));
@@ -137,7 +138,13 @@ test('LT4V4A0 every proposed point is on land, outside stand walls and at least 
   }
   assert.ok(all.length>100);console.log('LT4V4A0_CLEARANCE '+JSON.stringify({points:all.length,interactions:interactions.length,minimum,nearest}));
   assert.equal(f.SPECTATOR_R,115);assert.equal(f.EXIT.length,2);
-  for(const c of f.CAMERAS){assert.equal(c.tug.eye.d,47);assert.equal(c.penalty.side.eye.d,47);assert.ok(c.tug.eye.y>2);}
+  for(const c of f.CAMERAS){
+    assert.equal(c.tug.eye.d,47);assert.equal(c.penalty.side.eye.d,47);assert.ok(c.tug.eye.y>2);
+    for(const a of [c.tug,c.penalty.side,c.penalty.behind]){
+      const dx=a.target.x-a.eye.x,dz=a.target.z-a.eye.z;
+      near(Math.sin(a.eye.yaw)*dx+Math.cos(a.eye.yaw)*dz,Math.hypot(dx,dz),'camera bearing points at target');
+    }
+  }
   const frozen=value=>{if(value&&typeof value==='object'){assert.equal(Object.isFrozen(value),true);for(const v of Object.values(value))frozen(v);}};
   for(const key of ['FIELD','PITCH','DUGOUTS','NOTICEBOARD','SLOTS','TUG','PENALTY','EXIT','CAMERAS'])frozen(f[key]);
 });
@@ -158,6 +165,8 @@ test('LT4V4A0 on-foot client collision graph reaches the tunnel mouth, all seats
       for(let at=last;at>=0;at=parent[at]){path.push(point(at));if(at===first)break;}return path.reverse();});
   }
   const [gx,gz]=exteriorPlan().gate.centre,gate=f.toField(gx,gz),tunnel={u:0,d:46};
+  assert.ok(free({x:gx,z:gz}),'main gate is a free on-foot start');
+  for(const p of [...f.DUGOUTS.flatMap(d=>d.seats),f.NOTICEBOARD.approach,...f.EXIT])assert.ok(free(p),'exact destination, before grid rounding: '+JSON.stringify(p));
   const [approach]=routes(gate,[tunnel]);
   const branches=routes(tunnel,[...f.DUGOUTS.flatMap(d=>d.seats),f.NOTICEBOARD.approach,...f.EXIT]);
   let steps=0;
