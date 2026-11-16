@@ -28,3 +28,10 @@ test('receiver ramps, no-input target accuracy and quantized next-flight deviati
  const silent=createRun(7,{seed:0});silent.tick(25000);assert.equal(silent.result().correctTargets,0);assert.equal(silent.result().bits,0);
  for(const grade of ['good','ok']){const run=createRun(6,{seed:42}),first=run.next(),at=first.due+(grade==='good'?first.win.perfect+1:first.win.good+1),v=run.press({t:at,aim:0,flags:0}),next=run.next();assert.equal(v.grade,grade);assert.equal(next.at,at);assert.equal(next.T,1700+v.deviation.timeMs);assert.equal(next.landing.xMm,v.deviation.xMm);assert.equal(next.landing.zMm,-300+v.deviation.zMm);if(grade==='good')assert.equal(v.deviation.timeMs,0);}
 });
+
+
+test('three wrong receivers cost one life while a correctly timed circle streak continues',()=>{
+ const run=createRun(7,{seed:0});
+ for(let n=0;n<3;n++){const f=run.next(),v=run.press({t:f.due,aim:(f.calledReceiver+1)%3,flags:0});assert.equal(v.grade,'perfect');}
+ const s=run.result();assert.equal(s.lives,2);assert.equal(s.streak,3);assert.equal(s.points,0);assert.equal(s.wrongTargets,3);assert.equal(s.misses,1);
+});

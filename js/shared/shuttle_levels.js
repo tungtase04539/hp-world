@@ -27,7 +27,7 @@ export function levelGate(id,levels={}) {
  if(id==='free')return {open:true};
  const l=SHUTTLE_LEVELS.find(l=>l.id===Number(id));if(!l)return {open:false,code:'not_available'};
  const s=SHUTTLE_STAGES[l.stage-1];if(!stageOpen(s,levels))return {open:false,code:s.after?'previous_level':'need_stars',needLevel:s.after,needStars:s.needStars,missing:Math.max(0,s.needStars-totalStars(levels))};
- if(l.id!==s.levels[0]&&!(bitsAt(levels,l.id-1)&1))return {open:false,code:'previous_level',needLevel:l.id-1};
+ if(l.id!==s.levels[0]&&!bitsAt(levels,l.id-1))return {open:false,code:'previous_level',needLevel:l.id-1};
  return {open:true};
 }
-export function unlockedKinds(levels={}) {return ['inside',...(bitsAt(levels,2)&1?['outside']:[]),...(bitsAt(levels,3)&1?['thigh']:[]),...(bitsAt(levels,4)&1?['heel']:[]),...(bitsAt(levels,5)&1?['high']:[])];}
+export function unlockedKinds(levels={}) {return ['inside',...(levelGate(3,levels).open?['outside']:[]),...(levelGate(4,levels).open?['thigh']:[]),...(levelGate(5,levels).open?['heel']:[]),...(levelGate(6,levels).open?['high']:[])];}

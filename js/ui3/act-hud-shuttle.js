@@ -22,7 +22,7 @@ export function createShuttleHud(host,{level,pause,reducedMotion=false,lang='vi'
    if(s.lives!==null){while(lives.children.length<s.lives)lives.append(shuttleIcon('shuttle',24));while(lives.children.length>s.lives)lives.lastChild.remove();}else lives.replaceChildren();
    coach.hidden=simTime>coachUntil;thumb.hidden=s.kicks>=3;hint.hidden=(skillUses[f?.kind]||0)>=2;wind.hidden=!f?.wind.xMm;wind.style.setProperty('--wind-direction',f?.wind.xMm<0?'-90deg':'90deg');fan.hidden=!host.classList.contains('is-swiping');
    timing.hidden=!f||tier===0;
-   if(f){const phase=Math.max(0,Math.min(1,(simTime-f.at)/f.T));timing.style.setProperty('--phase',phase);timing.style.setProperty('--ring-scale',1+(1-phase)*1.96);timing.style.setProperty('--needle-angle',(-60+120*phase)+'deg');timing.dataset.kind=f.kind;timing.dataset.beat=f.beat;
+   if(f){const phase=Math.max(0,Math.min(1,(simTime-f.at)/f.T));timing.style.setProperty('--phase',phase);timing.style.setProperty('--ring-scale',1+(1-phase)*1.96);const sweep=Math.max(1,f.heelSweepMs||f.T),needlePhase=Math.max(0,Math.min(1,(simTime-f.due+sweep)/sweep));timing.style.setProperty('--needle-angle',(-60+120*needlePhase)+'deg');timing.dataset.kind=f.kind;timing.dataset.beat=f.beat;
     if(lastKind!==f.kind){glyph.replaceChildren(shuttleIcon(f.kind,30));lastKind=f.kind;}
     if(projection.landing){timing.style.left=projection.landing.x+'px';timing.style.top=projection.landing.y+'px';}
    }

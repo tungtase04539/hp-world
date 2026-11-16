@@ -6,6 +6,7 @@ const {execFileSync}=await import('node:child_process');
 const {withTestDOM}=await import('../../tools/qa/i1d_test_support.mjs');
 const {createRegistry}=await import('../../js/shuttle/registry.js');
 const {mountLadder,mountResult,ladderState}=await import('../../js/ui3/shuttle-ladder.js');
+const {createShuttleHud}=await import('../../js/ui3/act-hud-shuttle.js');
 const {createShuttleStage2d}=await import('../../js/ui3/shuttle-stage2d.js');
 const {createSoloShuttle,SHUTTLE_SOLO_KEY}=await import('../../js/shuttle/solo_store.js');
 const {createRun}=await import('../../js/shared/shuttle_sim.js');
@@ -81,3 +82,8 @@ test('shuttle priority is evaluated against the real quest-desk provider, includ
   try{const entries=hooks.interactions(f.game.pState.pos,f.game),shuttle=entries.find(e=>e.experienceSource==='shuttle-opera');assert.ok(shuttle.d<desk.d);desk.run();assert.equal(played,1);f.game.pState.pos.set(-9,0,102);desk.run();assert.equal(played,2);}finally{off();}
  });
 });
+
+test('heel needle uses the approved 900ms sweep and keeps its target at contact time',async()=>withTestDOM(async({doc,host})=>{
+ enhance(doc);const run=createRun(5,{seed:42}),f=run.next(),hud=createShuttleHud(host,{level:5,pause(){},tier:1});assert.equal(f.heelSweepMs,900);
+ for(const [at,angle]of [[f.due-900,-60],[f.due-450,0],[f.due,60]]){hud.update(run.result(),f,at);assert.equal(hud.timing.style['--needle-angle'],angle+'deg');}hud.destroy();
+}));

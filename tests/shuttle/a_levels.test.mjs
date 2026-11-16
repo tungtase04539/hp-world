@@ -1,7 +1,7 @@
 await import('../net/register.mjs');
 const {test}=await import('node:test');
 const assert=(await import('node:assert/strict')).default;
-const {SHUTTLE_LEVELS:L,SHUTTLE_STAGES:S,THIGH_BEAT2,FREE_SOLO,levelGate,totalStars}=await import('../../js/shared/shuttle_levels.js');
+const {SHUTTLE_LEVELS:L,SHUTTLE_STAGES:S,THIGH_BEAT2,FREE_SOLO,levelGate,totalStars,unlockedKinds}=await import('../../js/shared/shuttle_levels.js');
 const {starBits,unionBits}=await import('../../js/shared/shuttle_score.js');
 test('approved ten-level table, independent stars, ramps and one skill per level',()=>{
  assert.equal(L.length,10);assert.deepEqual(S.map(s=>s.levels),[[1,2],[3,4,5],[6,7,8],[9,10]]);
@@ -16,7 +16,10 @@ test('the three achievement bits are independent and unfinished training awards 
  assert.equal(unionBits(4,1),5);assert.equal(starBits(1,{passed:false,incomplete:true,perfect:3,misses:0}),0);
  assert.equal(starBits(7,{passed:false,correctTargets:0,targetAttempts:3}),0);
 });
-test('stages use 9/16 gates and progression inside a stage requires a clear bit',()=>{
+test('stages use 9/16 gates and progression inside a stage accepts any earned star',()=>{
+ assert.equal(levelGate(4,[{level:2,bits:1},{level:3,bits:4}]).open,true);
+ assert.equal(levelGate(3,[{level:2,bits:2}]).open,false,'stage 2 still requires the L2 clear');
+ assert.deepEqual(unlockedKinds([{level:1,bits:7},{level:2,bits:7},{level:3,bits:7}]),['inside','outside','thigh','high']);
  assert.equal(levelGate(1).open,true);assert.equal(levelGate(2).open,false);assert.equal(levelGate(3,[{level:2,bits:1}]).open,true);
  assert.equal(levelGate(6,[{level:1,bits:7},{level:2,bits:7},{level:3,bits:3}]).open,false);
  assert.equal(levelGate(6,[{level:1,bits:7},{level:2,bits:7},{level:3,bits:7}]).open,true);

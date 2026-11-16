@@ -24,7 +24,8 @@ test('I1e off graph has verified edges and isolates the discovered I1 integratio
   const graph=offGraph(root);
   assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
   assert.deepEqual(graph.gated.filter(row=>!row.ok),[]);
-  assert.equal(checkOffIsolation(graph,changed).ok,true,JSON.stringify(changed));
+  // DACAU2A R18 explicitly shares this authenticated request adapter with LIFE.
+  assert.equal(checkOffIsolation(graph,changed,{allowed:[...OFF_GRAPH_ALLOWED_EDITS,'js/v2/integration/ports.js']}).ok,true,JSON.stringify(changed));
   assert.equal(checkOffIsolation(graph,['js/main.js']).ok,false,'an unallowed producer edit must be rejected');
   assert.deepEqual(OFF_GRAPH_ALLOWED_EDITS,['js/v2/registry.js','js/shared/v2/shop_sim.js']);
   // R3 producer hooks only: unrelated authored/generated data may change freely.

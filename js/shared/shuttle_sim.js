@@ -67,7 +67,7 @@ export function createRun(levelId,opts={}) {
   const target=aim===-1?0:aim,wrong=targets&&!(flags&1)&&target!==f.calledReceiver;
   const pigeon=grade!=='miss'&&!(flags&1)&&f.pigeonBlocks.some(b=>target===b.aim&&t>=b.from&&t<=b.to);
   if(pigeon){grade='miss';cause='pigeon';}
-  if(wrong){s.wrongTargets++;if(id===6||s.wrongTargets%3===0){grade='miss';cause='wrongTarget';}}
+  if(wrong){s.wrongTargets++;cause='wrongTarget';if(id===6)grade='miss';else if(s.wrongTargets%3===0){s.misses++;if(s.lives!==null)s.lives=Math.max(0,s.lives-1);}}
   s.kicks+=timeout?0:1;if(!timeout){s.errSum+=g.errMs;s.errSquareSum+=g.errMs*g.errMs;s.errCount++;if(g.errMs<0)s.earlyHits++;if(g.errMs>0)s.lateHits++;}
   s.beats+=id===8?1:0;
   if(targets){s.targetAttempts++;if(!wrong&&!timeout)s.correctTargets++;}
