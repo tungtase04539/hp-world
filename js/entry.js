@@ -69,23 +69,62 @@ export async function entryContext() {
   const session = createSession(cfg), r = await session.identityOptions();
   return r.ok && r.body.enabled ? { session, options: r.body, client: await identityClient(r.body) } : null;
 }
-export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
-  if (PUBLIC_SOLO) return false;
-  const en = lang === 'en', say = (vi, english) => en ? english : vi;
-  if (login) {
-    if (await externalBrowserHelp(en)) return false;
-    if (ctx.session.hasAccount && !await chooseAccount(en)) return false;
-    const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
-    if (r.error) throw r.error;
-    return false;
+// Preserve the account identity before refresh: a 401 may clear the game store.
+export async function resumeIdentity(ctx) {
+  const prev = ctx.session.account && { id: ctx.session.account.id, displayName: ctx.session.account.displayName, gender: ctx.session.account.gender };
+  if (!prev) return { status: 'lost', error: 'no_account' };
+  // refresh() clears an expired game session. Keep its existing recovery entry
+  // until identity recovery succeeds; never replace a newer tab's saved entry.
+  let recoveryEntries = [];
+  try { recoveryEntries = Object.entries(JSON.parse(localStorage.getItem('hp3d.mp.v1') || '{}')).filter(([, value]) => value?.account?.id === prev.id); } catch {}
+  let r;
+  try { r = await ctx.session.refresh(); } catch (e) { r = { ok: false, error: e.code || e.message || 'network' }; }
+  if (r.ok) return { status: 'ok', account: ctx.session.account || r.account || prev };
+  const result = (status, error = r.error) => {
+    if (status !== 'error' && recoveryEntries.length) {
+      try {
+        const current = JSON.parse(localStorage.getItem('hp3d.mp.v1') || '{}');
+        let changed = false;
+        for (const [origin, value] of recoveryEntries) if (!current[origin]) { current[origin] = value; changed = true; }
+        if (changed) localStorage.setItem('hp3d.mp.v1', JSON.stringify(current));
+      } catch {}
+    }
+    return { status, error, account: prev };
+  };
+  if (r.error === 'banned') return result('error');
+  if (r.error === 'terms_required') return result('terms_required');
+  const expired = r.status === 401 || ['unauthorized', 'no_account', 'refresh_reused'].includes(r.error);
+  if (expired || r.error === 'supabase_auth_required') {
+    let identity;
+    try { identity = await ctx.client.auth.getSession(); } catch { return result('offline', 'identity_unavailable'); }
+    if (identity.error) return result('offline', 'identity_unavailable');
+    const session = identity.data?.session;
+    if (!session || session.user?.id !== prev.id) return result('lost');
+    // Missing/rejected identity with a matching SDK session can be retried later.
+    if (!expired) return result('offline');
+    let recovered;
+    try { recovered = await ctx.session.exchangeIdentity(session.access_token); }
+    catch (e) { return result('offline', e.code || e.message || 'network'); }
+    if (recovered.ok) return recovered.account?.id === prev.id
+      ? { status: 'ok', recovered: true, account: recovered.account }
+      : result('error', 'identity_conflict');
+    if (recovered.error === 'terms_required') return result('terms_required');
+    if (recovered.error === 'banned' || recovered.error === 'age_blocked') return result('error', recovered.error);
+    if (recovered.error === 'supabase_auth_required') {
+      try {
+        const next = await ctx.client.auth.getSession();
+        if (next.error) return result('offline', 'identity_unavailable');
+        if (!next.data?.session || next.data.session.user?.id !== prev.id) return result('lost', recovered.error);
+      } catch { return result('offline', 'identity_unavailable'); }
+    }
+    return result('offline', recovered.error);
   }
-  // Resume before touching Supabase: never replace a stored character implicitly.
-  if (ctx.session.hasAccount && !sessionStorage.getItem('phocang.linking') && !new URLSearchParams(location.search).has('code') && !new URLSearchParams(location.search).has('error')) {
-    const resumed = await ctx.session.refresh();
-    if (!resumed.ok) throw new Error(resumed.error);
-    rememberEntry(ctx.session.account?.gender);
-    return true;
-  }
+  if (r.status === 0 || r.status >= 500 || ['network', 'timeout', 'identity_unavailable'].includes(r.error)) return result('offline');
+  return result('error');
+}
+
+export async function identityCallback(ctx, { lang = 'vi', beforeRedirect = () => {}, remember = true } = {}) {
+  const en = lang === 'en';
   const { data, error } = await ctx.client.auth.getSession();
   const callbackError = new URLSearchParams(location.search).get('error') || (error && sessionStorage.getItem('phocang.linking') ? 'link_failed' : null);
   if (error && !callbackError) throw error;
@@ -98,19 +137,45 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup');
     history.replaceState(null, '', location.pathname);
     if (callbackError && useGoogle) {
+      beforeRedirect();
       const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
       if (r.error) throw r.error;
-      return false;
+      return { status: 'redirected' };
     }
-    return enterIdentity(ctx, { lang });
+    return { status: 'retry' };
   }
   if (data?.session) {
     const expected = sessionStorage.getItem('phocang.linking');
     if (expected && expected !== data.session.user.id) throw new Error('identity_conflict');
     const r = await ctx.session.exchangeIdentity(data.session.access_token);
-    if (r.ok) { if (expected) linkedNotice(en); history.replaceState(null, '', location.pathname + (en ? '?lang=en' : '')); sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); rememberEntry(r.account?.gender); return true; }
+    if (r.ok) { if (expected) linkedNotice(en); history.replaceState(null, '', location.pathname + (en ? '?lang=en' : '')); sessionStorage.removeItem('phocang.linking'); sessionStorage.removeItem('phocang.linkBackup'); if (remember) rememberEntry(r.account?.gender); return { status: 'entered', account: r.account }; }
     if (!['age_blocked','terms_required'].includes(r.error)) throw new Error(r.error);
+    return { status: 'form', error: r.error, account: ctx.session.account };
   }
+  return { status: 'form' };
+}
+
+export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
+  if (PUBLIC_SOLO) return false;
+  const en = lang === 'en', say = (vi, english) => en ? english : vi;
+  if (login) {
+    if (await externalBrowserHelp(en)) return false;
+    if (ctx.session.hasAccount && !await chooseAccount(en)) return false;
+    const r = await ctx.client.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl() } });
+    if (r.error) throw r.error;
+    return false;
+  }
+  // Resume before touching Supabase: never replace a stored character implicitly.
+  if (ctx.session.hasAccount && !sessionStorage.getItem('phocang.linking') && !new URLSearchParams(location.search).has('code') && !new URLSearchParams(location.search).has('error')) {
+    const resumed = await resumeIdentity(ctx);
+    if (resumed.status === 'ok') { rememberEntry(resumed.account?.gender); return true; }
+    if (!['terms_required', 'lost'].includes(resumed.status)) throw new Error(resumed.error);
+
+  }
+  const callback = await identityCallback(ctx, { lang });
+  if (callback.status === 'entered') return true;
+  if (callback.status === 'redirected') return false;
+  if (callback.status === 'retry') return enterIdentity(ctx, { lang });
   return new Promise(resolve => {
     const root = document.createElement('div'); root.className = 'pc-kit';
     const d = document.createElement('dialog'); d.className = 'pc-dialog pc-entry';d.id='outEntry'; root.append(d);

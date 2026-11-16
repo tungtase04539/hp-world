@@ -83,9 +83,11 @@ export async function openGame({ port = 8177, host = '127.0.0.1', quality = 'ful
   const t0 = Date.now();
   const q = quality ? `?quality=${quality}` : '?';
   await pg.goto(`http://${host}:${port}/index.html${q}${qa ? '&qa=1' : ''}${extra}${process.env.HPW_QA_EXTRA || ''}`, { waitUntil: 'domcontentloaded', timeout: 120000 });
+  if (publicEntry === 'entry2-callback' && !qa) return { br, ctx, pg, errors, networkRequests, networkFailures, webSockets, failedResponses, t0, hpReadyMs: 0, startReadyMs: 0, close: async () => { try { await br.close(); } finally { releaseGpu(); } } };
   if (publicEntry && !qa) {
     await pg.waitForFunction(() => typeof document.getElementById('brandPlay')?.onclick === 'function', { timeout: 30000 });
     await pg.locator('#brandPlay').click();
+    if (publicEntry === 'entry2') return { br, ctx, pg, errors, networkRequests, networkFailures, webSockets, failedResponses, t0, hpReadyMs: 0, startReadyMs: 0, close: async () => { try { await br.close(); } finally { releaseGpu(); } } };
     await pg.locator('#brandYear').fill('1990');
     await pg.locator('#brandAgeForm button[type="submit"]').click();
   }

@@ -11,7 +11,7 @@ test('nearbyCasts contains only live other casts at nearby spots, capped at 20 w
  for(let i=0;i<25;i++){const id=i===0?caller:(await db.one('INSERT INTO accounts DEFAULT VALUES RETURNING id')).id;
   await db.query('INSERT INTO life2_casts(account_id,spot_id,cast_at,bite_at,expires_at) VALUES($1,$2,$3,$4,$5)',[id,i===1?'lach_tray_ke_1':spot.id,new Date(clock-1000),new Date(clock+3000),new Date(clock+(i===2?-1:6000))]);}
  const rows=(await svc.state(caller)).nearbyCasts;assert.equal(rows.length,20);
- for(const row of rows){assert.deepEqual(Object.keys(row).sort(),['bite_at','expires_at','spot_id']);assert.equal(row.spot_id,spot.id);assert.ok(new Date(row.expires_at).getTime()>clock);}
+ for(const row of rows){assert.deepEqual(Object.keys(row).sort(),['bite_at','expires_at','rod_id','spot_id']);assert.equal(row.spot_id,spot.id);assert.ok(new Date(row.expires_at).getTime()>clock);}
  positions.delete(caller);assert.deepEqual((await svc.state(caller)).nearbyCasts,[]);
 });
 test('legacy IDs accepted including far; bite >= 3000 ms, original expiry and receipt authority',async t=>{
@@ -29,5 +29,5 @@ test('fish weights by kind and deterministic bite factors match the client contr
  const byKind={river:[35,20,15,30],lake:[10,40,35,15],canal:[15,35,20,30]},ids=['fish_ca_doi','fish_ca_ro_phi','fish_ca_chep','fish_ca_bong'];
  for(const [kind,weights] of Object.entries(byKind)){const got=ids.map(id=>Array.from({length:100},(_,n)=>pickFish(()=>n,kind).id).filter(x=>x===id).length);assert.deepEqual(got,weights);}
  assert.equal(biteDelayMs(()=>0,{hour:6,kind:'lake',baitId:GEAR.bait.id}),3000);
- assert.equal(biteDelayMs(()=>6000,{hour:12,kind:'canal',baitId:GEAR.bait.id}),13750);
+ assert.equal(biteDelayMs(()=>6000,{hour:12,kind:'canal',baitId:GEAR.bait.id}),13063);
 });

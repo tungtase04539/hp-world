@@ -1,3 +1,4 @@
+import {KITES,ownsGear} from '../../shared/life2.js';
 // Owner KF1b. The active G16 service and G20 store are injected, never created here.
 import REWARDS from '../../../content/v2/collectibles/kite_rewards.json' with {type:'json'};
 import {kiteSpotNear} from '../../shared/kite_spots.js';
@@ -82,7 +83,7 @@ export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.
         if(at-previous.t0>policy.replay.maxDurationMs){previous.ended=true;previous.result=bad('flight_expired');return previous.result;}
         return ok(clone(previous.flight));
       }
-      if(!model||!Number.isFinite(count)||count<=0)return bad('gear_required');
+      if(!model||!KITES.some(row=>row.id===body.kiteItem)||!ownsGear(body.kiteItem,count))return bad('gear_required');
       const env=environment?.(at),trusted=kiteEnvironment(env.hour,env.weather);
       if(!kiteSkyOk(trusted.weather))return bad('kite_weather_required');
       for(const f of Object.values(state.flights))if(!f.ended){f.ended=true;f.result=bad('flight_aborted');}
@@ -105,7 +106,7 @@ export function createSoloKiteFeats({store,accountId,policy,catalog,so,now=Date.
       if(body.reason==='abort')return close(bad('flight_aborted'));
       if(elapsed<0||elapsed>630000||Math.abs(elapsed-body.sampleCount*50)>Math.max(2000,elapsed*.05))return close(bad('elapsed_mismatch'));
       const count=Number(owned?.(f.kiteItem));
-      if(!Number.isFinite(count)||count<=0||kiteModelForItem(catalog,f.kiteItem)!==f.modelId)return close(bad('gear_required'));
+      if(!KITES.some(row=>row.id===f.kiteItem)||!ownsGear(f.kiteItem,count)||kiteModelForItem(catalog,f.kiteItem)!==f.modelId)return close(bad('gear_required'));
       let verdict;
       try{verdict=replayKiteFlight(policy,{...f.flight,accountId},decodeKiteTrace(body.packed,body.sampleCount),{qualifiedModels:Object.keys(state.models),reason:body.reason});}
       catch{return close(bad('invalid_replay',400));}

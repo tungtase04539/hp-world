@@ -837,7 +837,9 @@ function build(deps) {
       } else if (!r.ok && r.error === 'banned') setErr(errText(r));
     }).catch(() => {});
   }
-  if (trusted) earlyRefresh(); else askTrust();
+  if (deps.entryOwnsIdentity) {
+    window.addEventListener('hp3d:entry-legacy', () => { if (trusted) earlyRefresh(); else askTrust(); }, { once: true });
+  } else if (!trusted) askTrust(); else earlyRefresh();
 
   // ---------------------------------------------------------------------------------------------------------------
   // worker + vé
