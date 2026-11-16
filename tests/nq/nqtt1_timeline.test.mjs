@@ -245,6 +245,9 @@ test('NQTT1 timeout at sixty seconds, retry, tap swapping, pointer drag, and sto
     h.win.dispatchEvent({type:'pointermove',pointerId:1,clientX:20,clientY:120});h.doc.elementFromPoint=()=>target;
     h.win.dispatchEvent({type:'pointerup',pointerId:1,clientX:20,clientY:120});
     assert.equal(h.cards()[2].dataset.timelineCard,before[1]);
+    const afterDrag=h.cards().map(c=>c.dataset.timelineCard);
+    h.click(h.cards()[0]);h.click(h.cards()[1]);
+    assert.deepEqual(h.cards().map(c=>c.dataset.timelineCard),[afterDrag[1],afterDrag[0],...afterDrag.slice(2)]);
     h.advance(59999);assert.ok(h.button('done'));h.advance(1);assert.ok(h.nodes().some(n=>n.textContent===tableRaw.labels.timeout.vi));
     assert.equal(h.events.length,0);h.click(h.button('retry'));assert.equal(h.cards().length,4);
     assert.ok(h.nodes().some(n=>n.textContent==='60 giây'));solve(h);h.click(h.button('done'));assert.equal(h.events.length,4);

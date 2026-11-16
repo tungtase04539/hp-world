@@ -13,7 +13,7 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
   const prefix = 'nq-timeline-' + ++serial, pool = timelinePool(history, table), bindings = [];
   let root = null, previousFocus = null, disposed = false, interval = null, pointing = null;
   let round = 0, attempt = 0, cards = [], order = [], stage = 'play', selected = null, wrong = [];
-  let deadline = 0, seconds = -1, best = 0, loaded = false, drag = null, suppressClick = false;
+  let deadline = 0, seconds = -1, best = 0, loaded = false, drag = null;
   let list, status, review, timer, actions, progress, bestLine;
   const language = () => (typeof lang === 'function' ? lang() : lang) === 'en' ? 'en' : 'vi';
   const locked = () => ['gather','flag'].includes(getPhase());
@@ -117,7 +117,6 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
       }
       listen(input,'click',()=>{
         if (stage !== 'play') return;
-        if (suppressClick) {suppressClick = false;return;}
         if (selected === null) {selected = index;paintCards(index);}
         else {const from = selected;selected = null;swap(from,index);}
       });
@@ -177,7 +176,7 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
   }
   function deal() {
     cards = dealRound(pool,table.rounds[round],seededRng(vnDay(now()) + ':' + attempt++));
-    order = cards.map(card=>card.id); stage = 'play';wrong = [];selected = null;drag = null;suppressClick = false;
+    order = cards.map(card=>card.id); stage = 'play';wrong = [];selected = null;drag = null;
     deadline = now() + table.seconds * 1000; seconds = -1;
     status.replaceChildren();review.replaceChildren();
     setUiText(progress,uiFormat(contentText(table,'labels.round',language()),{n:round + 1}));
@@ -227,7 +226,9 @@ export function createNqTimeline({doc, win, lang = () => 'vi', emit = () => {}, 
       if (!drag || event.pointerId !== drag.pointerId) return;
       const moved = drag;drag = null;
       if (!moved.moved) return;
-      suppressClick = true;selected = null;
+      // Repainting removes the source input and its click listener. A later tap
+      // must remain available even when the drag generated no synthetic click.
+      selected = null;
       const slot = doc.elementFromPoint?.(event.clientX,event.clientY)?.closest?.('[data-timeline-slot]');
       if (slot) swap(moved.index,Number(slot.dataset.timelineSlot));
     });
