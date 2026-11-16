@@ -19,36 +19,35 @@ export function mountGearBag(host,api){
  function render(){
   if(disposed)return;panel.replaceChildren();
   const destination=shop(),distance=Math.hypot(p().x-destination.door.x,p().z-destination.door.z),here=atGearShop(p(),shopOptions());
-  if(mode==='shop'){panel.append(el('h3',name(destination)));if(destination.placeVi)panel.append(el('p',lang==='en'?destination.placeEn:destination.placeVi,'gear-muted'));panel.append(el('p',gearDistance(distance),'gear-muted'));const nav=el('nav',null,'gear-tabs');nav.setAttribute('aria-label',tr('Loại đồ','Gear category'));
+  if(mode==='shop'){const header=el('header',null,'gear-shop-header');header.append(el('h3',name(destination)));const place=lang==='en'?destination.placeEn:destination.placeVi;header.append(el('p',[place,gearDistance(distance)].filter(Boolean).join(' · '),'gear-shop-meta gear-muted'));panel.append(header);const nav=el('nav',null,'gear-tabs');nav.setAttribute('aria-label',tr('Loại đồ','Gear category'));
    for(const {slot,vi,en}of categories){const b=button(nav,tr(vi,en),()=>{category=slot;render();});b.setAttribute('aria-pressed',String(slot===category));}panel.append(nav);
    if(!here||here.id!==destination.id)panel.append(el('p',tr('Lại gần sạp để mua','Get closer to buy'),'gear-muted'));
   }
   for(const {slot,rows,vi,en}of categories){
    if(mode==='shop'&&slot!==category)continue;
-   const section=el('section',null,'gear-section');section.append(el('h3',tr(vi,en)));panel.append(section);
-   if(mode==='bag'){const using=rows.find(row=>row.id===equip()[slot])||rows[0];section.append(el('p',tr('Đang dùng','In use')+' · '+name(using),'gear-equipped'));}
+   const section=el('section',null,'gear-section');if(mode==='bag')section.append(el('h3',tr(vi,en)));panel.append(section);
    const ordered=[...rows].sort((a,b)=>Number(!!b.default)-Number(!!a.default)||Number(owns(b.id))-Number(owns(a.id))||Number(b.id===equip()[slot])-Number(a.id===equip()[slot]));
    for(const item of ordered){
     const owned=owns(item.id),row=el('article',null,'pc-card gear-row');row.dataset.item=item.id;row.dataset.owned=String(owned);row.tabIndex=-1;section.append(row);row.append(gearThumbnail(item.id));
     const words=el('div',null,'gear-words');words.append(el('strong',name(item)));row.append(words);
     if(item.default)words.append(el('span',tr('Mặc định','Default'),'gear-chip'));
     if(slot==='bait')words.append(el('span',item.default?'∞':String(count(item.id)),'gear-quantity'));
-    if(mode==='shop'&&item.note)words.append(el('p',name(item.note),'gear-muted'));
+    const note=mode==='shop'&&item.note?el('p',name(item.note),'gear-muted'):null;if(note)words.append(note);
     const controls=el('div',null,'gear-actions');row.append(controls);
     if(owned){
      if(mode==='shop')words.append(el('span',tr('Đã có','Owned'),'gear-chip'));
-     if(equip()[slot]===item.id)controls.append(el('span',tr('Đang dùng','In use'),'gear-chip'));
+     if(equip()[slot]===item.id)words.append(el('span',tr('Đang dùng','In use'),'gear-chip'));
      else button(controls,params.justBought===item.id?tr('Dùng ngay','Use now'):tr('Dùng','Use'),()=>{setEquip(item.id);params.justBought=null;render();},params.justBought===item.id?'primary':'');
     }
     if(!item.default&&(!owned||slot==='bait')){
-     words.append(el('span',money(item.price)+(item.pack?' / '+item.pack:''),'gear-price'));
+     if(mode==='bag')words.append(el('span',money(item.price)+(item.pack?' / '+item.pack:''),'gear-price'));
      if(mode==='shop'){
       const buyLabel=tr('Mua','Buy')+' · '+money(item.price);const buy=button(controls,buyLabel,async()=>{buy.disabled=true;params.justBought=item.id;const result=await command('buy',item.id);if(!result)params.justBought=null;if(!disposed)render();},'primary');buy.disabled=!here||here.id!==destination.id;
      }else{
-      words.append(el('small',tr('Mua ở sạp · ','Buy at a stall · ')+gearDistance(distance),'gear-muted'));
-      const go=button(controls,tr('Chỉ đường','Directions'),()=>void directions(item.id));go.prepend(icon('navigate',{size:18}));go.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+name(destination));
+      const go=button(controls,tr('Chỉ đường','Directions'),()=>void directions(item.id));go.prepend(icon('navigate',{size:18}));go.setAttribute('title',tr('Mua ở sạp · ','Buy at a stall · ')+gearDistance(distance));go.setAttribute('aria-label',tr('Chỉ đường: ','Directions: ')+name(destination));
      }
     }
+    if(controls.children.length>1&&note)row.append(note);
     if(params.item===item.id){row.dataset.selected='true';queueMicrotask(()=>{if(!disposed&&row.isConnected){row.scrollIntoView?.({block:'nearest'});row.focus({preventScroll:true});}});}
    }
   }
