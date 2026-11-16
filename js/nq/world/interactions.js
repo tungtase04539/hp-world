@@ -47,7 +47,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     if(typeof controller?.enter==='function'){
       offer('nq:d1','d1',anchors.d1,()=>controller.enter(CELL_IDS.HANH_LANG));
       if(anchors.classroom)offer('nq:l1','d1',anchors.classroom,()=>controller.enter(CELL_IDS.HANH_LANG));
-      if(anchors.namesakeClassrooms&&Math.abs((pos.y??0)-anchors.namesakeClassrooms.y)<1.2)offer('nq:l2','d1',anchors.namesakeClassrooms,()=>controller.enter(NAMED_CORRIDOR_ID),uiPlain(contentText(A2.strings,'entry',globalThis.document?.documentElement?.lang==='en'?'en':'vi')));
+      if(anchors.namesakeClassrooms&&Math.abs((pos.y??0)-anchors.namesakeClassrooms.y)<1.2)offer('nq:l2','d1',anchors.namesakeClassrooms,()=>controller.enter(NAMED_CORRIDOR_ID),uiPlain(contentText(A2.strings,'entry',L(A2.strings.entry)===A2.strings.entry.en?'en':'vi')));
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));

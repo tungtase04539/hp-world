@@ -92,7 +92,7 @@ test('NQDANHNHAN1 text gates, existing nine-word shingle fixture and lyrics heur
   assert.equal(value,value.normalize('NFC'),path);assert.ok(value.isWellFormed(),path);assert.doesNotMatch(value,/\uFFFD|\n|\r/,path);assert.deepEqual(brandHits(value),[],path);
   assert.doesNotMatch(value,/(?<!hạng )(?<![\p{L}\p{M}])nhất(?![\p{L}\p{M}])/iu,path);assert.doesNotMatch(value,/\b(oldest|best|largest|biggest|greatest|first-ever)\b/i,path);
   for(const match of value.matchAll(/[“"«]([^”"»]+)[”"»]/gu))assert.ok(words(match[1]).length<6,path);
-  const w=path.endsWith('/url')?[]:words(value);for(let i=0;i+9<=w.length;i++)assert.ok(!fixture.has(hash(w.slice(i,i+9).join(' ')).slice(0,12)),path+' copy shingle');
+  const w=words(value);for(let i=0;i+9<=w.length;i++)assert.ok(!fixture.has(hash(w.slice(i,i+9).join(' ')).slice(0,12)),path+' copy shingle');
  }
  assert.deepEqual(scanContentPairs(t,{file:'content/nq/namesakes.json'}),[]);
  const rules=compileRules(json('tools/pages_manifest.json'));
