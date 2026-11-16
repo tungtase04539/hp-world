@@ -329,6 +329,65 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   // 0 therefore needs room for both atlases plus at least one lite source;
   // otherwise every first request is deferred forever and the crowd vanishes.
   const memoryLimits = [24,32,64,96].map(m=>m*1024*1024);
+  let idleSource;
+  const idlePrepared = new WeakSet();
+  async function prepareNpc4Idle(gltf) {
+    if (idlePrepared.has(gltf) || !gltf.animations.some(c => /^idle$/i.test(c.name))) return gltf;
+    const data = await (idleSource ??= fetch('./content/npc4/idle_n1.json', { signal: AbortSignal.timeout(5000) })
+      .then(async r => { if (!r.ok) throw new Error('npc4_idle_unavailable'); return r.json(); })
+      .catch(error => { idleSource = undefined; throw error; }));
+    const tracks = data.tracks.map(track => {
+      const bone = gltf.scene.getObjectByName(track.bone);
+      if (!bone?.isBone) throw new Error(`npc4_idle_bone_missing:${track.bone}`);
+      // Apply N1's local delta on top of this NPC's own rest (including P7's
+      // hunched posture). Rotations only: retain the NPC's hip height/feet.
+      const delta = bone.quaternion.clone().multiply(new THREE.Quaternion().fromArray(track.rest).invert());
+      const values = new Float32Array(track.values.length), q = new THREE.Quaternion();
+      for (let i = 0; i < values.length; i += 4) q.fromArray(track.values, i).premultiply(delta).normalize().toArray(values, i);
+      return new THREE.QuaternionKeyframeTrack(`${track.bone}.quaternion`, track.times, values,
+        track.interpolation === 'STEP' ? THREE.InterpolateDiscrete : THREE.InterpolateLinear);
+    });
+    const idle = new THREE.AnimationClip('Idle', data.duration, tracks);
+    gltf.animations = gltf.animations.map(clip => /^idle$/i.test(clip.name) ? idle : clip);
+    idlePrepared.add(gltf);
+    return gltf;
+  }
+  const wrapYaw = yaw => Math.atan2(Math.sin(yaw), Math.cos(yaw));
+  function easeYaw(current, target, dt, maxSpeed) {
+    const delta = wrapYaw(target - current), step = Math.min(Math.abs(delta) * (1 - Math.exp(-4 * dt)), maxSpeed * dt);
+    return current + Math.sign(delta) * step;
+  }
+  function facePlayer(a, player, dt) {
+    a.headYaw = Number.isFinite(a.headYaw) ? a.headYaw : 0;
+    if (a.sit) { a.headYaw = 0; return; }
+    a.baseYaw ??= a.yaw;
+    if (a.walking) a.baseYaw = a.yaw;
+    const near = Math.hypot(player.x - a.x, player.z - a.z) < 8;
+    const desired = near ? Math.atan2(player.x - a.x, player.z - a.z) : a.baseYaw;
+    const headOnly = a.walking || ['guitar','pour','serve','sew','repair'].includes(a.role.loop);
+    if (!headOnly) {
+      const gap = wrapYaw(desired - a.yaw), deadZone = THREE.MathUtils.degToRad(20), limit = THREE.MathUtils.degToRad(40);
+      const target = near ? a.yaw + Math.sign(gap) * Math.max(0, Math.abs(gap) - deadZone) : a.baseYaw;
+      a.yaw = easeYaw(a.yaw, a.baseYaw + Math.max(-limit, Math.min(limit, wrapYaw(target - a.baseYaw))), dt, THREE.MathUtils.degToRad(120));
+    }
+    const headLimit = THREE.MathUtils.degToRad(25);
+    const headTarget = near ? Math.max(-headLimit, Math.min(headLimit, wrapYaw(desired - a.yaw))) : 0;
+    a.headYaw = easeYaw(a.headYaw, headTarget, dt, THREE.MathUtils.degToRad(90));
+  }
+  const headUp = new THREE.Vector3(0, 1, 0), headParent = new THREE.Quaternion(), headTurn = new THREE.Quaternion();
+  function turnHead(a) {
+    const head = a.modelBones?.head;
+    if (!head || a.sit) return;
+    a.headPose ??= { bone: head, quaternion: head.quaternion.clone() };
+    a.headPose.quaternion.copy(head.quaternion);
+    // World-up yaw conjugated into the Meshy parent frame; local Euler Y is
+    // not the neck's up axis. Always overlay the fresh mixer pose, never add.
+    head.parent.updateWorldMatrix(true, false);
+    head.parent.getWorldQuaternion(headParent);
+    headTurn.setFromAxisAngle(headUp, a.headYaw || 0);
+    headTurn.premultiply(headParent.clone().invert()).multiply(headParent);
+    head.quaternion.premultiply(headTurn);
+  }
   // Full crowd skins belong to the bounded near ring. Named/low-tier actors
   // retain their original policy. Selection is separate from resident swaps.
   function npc4WantsLite(a, tier, lod) {
@@ -499,6 +558,9 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];
       const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
       if (dead) { disposeTemplate(gltf.scene); return; }
+      try { if (gltf.animations.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(gltf); }
+      catch (error) { disposeTemplate(gltf.scene); throw error; }
+      if (dead) { disposeTemplate(gltf.scene); return; }
       gltf.npcMemory=templateBytes(gltf.scene);
       if (!a.useLite) npc4FullBytes.set(base, gltf.npcMemory.texture);
       while(resident().texture+gltf.npcMemory.texture>memoryLimits[tier]){
@@ -562,7 +624,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.modelSourceKey = templateKey(a);
     a.meshFade = { value: 1 };
     a.modelBaseY = model.position.y;
-    a.modelBones = {};
+    a.modelBones = {}; a.headPose = null;
     model.traverse(o => {
       if (!o.isBone) return;
       if (/head/i.test(o.name)) a.modelBones.head ??= o;
@@ -686,6 +748,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // Capture the bind/rest transforms before the first mixer tick, including
     // standing story actors that may receive storySeat later in the session.
     npc4SeatRest(a);
+    if (a.headPose?.bone === a.modelBones?.head) a.headPose.bone.quaternion.copy(a.headPose.quaternion);
     a.tick += dt;
     const interval = lod === 'near' ? 1 / 30 : lod === 'mid' ? 1 / 12 : 1 / 5;
     if (a.tick >= interval) {
@@ -695,6 +758,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     }
     if (a.modelBones?.head && a.faceRest) { if (!a.namedRef && !a.useLite) a.modelBones.head.scale.setScalar(npc4HeadScale(a)); else { a.modelBones.head.scale.copy(a.faceRest); a.modelBones.head.scale.x *= a.faceFactor; a.modelBones.head.scale.z *= 2 - a.faceFactor; } }
     if (a.sit) npc4StoolPose(a);
+    else turnHead(a);
     return true;
   }
   const npc4SeatRests = new WeakMap();
@@ -1080,7 +1144,6 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
           const tx=a.x+dx/d*.9,tz=a.z+dz/d*.9;
           if(Math.hypot(tx-a.home.x,tz-a.home.z)<8&&safeNpcPoint(tx,tz,{...safety,occupied:reservations.filter(p=>p!==a.home)})){a.yieldTarget={x:tx,z:tz};}
         }else a.yieldTarget=null;
-        if(a.dist<8){const desired=Math.atan2(player.x-a.x,player.z-a.z);if(a.sit||a.walking||['guitar','pour','serve','sew','repair'].includes(a.role.loop)){let delta=desired-a.yaw;delta=Math.atan2(Math.sin(delta),Math.cos(delta));a.headYaw=Math.max(-.65,Math.min(.65,delta));}else a.yaw=desired;}
       }
       if(!a.namedRef&&!a.sit){
         const previousX=a.x,previousZ=a.z;
@@ -1093,6 +1156,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
         if((a.x!==previousX||a.z!==previousZ)&&(occupiedNow(a.x,a.z,a)||(a.yieldTarget||a.returningToRoute)&&!safeNpcPoint(a.x,a.z,{...safety,occupied:reservations.filter(p=>p!==a.home)}))){a.x=previousX;a.z=previousZ;a.walking=false;a.state='BREAK';}
         a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));
       }
+      facePlayer(a, player, Math.max(0, dt));
       const previousLod = a.renderedLod;
       if (a.meshWeight === undefined) a.meshWeight = lod === 'far' || previousLod === 'far' ? 0 : 1;
       a.renderedLod = lod;
@@ -1139,6 +1203,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     // cache, and a rejected fetch must not become an unhandled rejection.
     return warmSources ??= Promise.all(['P1', 'P2'].map(base =>
       decoder.loadAsync(assetURL(`${tier === 3 ? 'assets' : 'assets_lite'}/npc4_${base}_l0_f0.glb`))
+        .then(async value => {
+          try { if (value.animations?.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(value); return value; }
+          catch (error) { disposeTemplate(value.scene); throw error; }
+        })
         .then(value => ({ value }), error => ({ error }))));
   }
   const controller = { update, prepareRiders, updateRiders, updateTrafficWalkers, walkerReserve, isEnabled:()=>enabled,
@@ -1264,7 +1332,7 @@ function releaseActor(a, root) {
   a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.headPose=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
@@ -1285,9 +1353,12 @@ function playWorkClip(a) {
   a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);
   const rate=a.walking?(a.speed??1.25)/(['P4','P7'].includes(a.role.base)?.65:['P5','P8'].includes(a.role.base)?1.1:1.25):1;
   if (a.clip === clip) {a.action?.setEffectiveTimeScale(rate);return;}
-  a.mixer.stopAllAction(); const action = a.mixer.clipAction(clip);
+  const previous = a.action, action = a.mixer.clipAction(clip);
+  if (previous && previous !== action) action.reset().setEffectiveWeight(1);
   action.time = (Number(a.role.id) * .61 + (a.preset?.identitySeed ?? 0) * .37) % Math.max(.001, clip.duration);
-  action.setEffectiveTimeScale(rate);action.play(); a.action=action; a.clip = clip;
+  action.setEffectiveTimeScale(rate);action.play();
+  if (previous && previous !== action) action.crossFadeFrom(previous, .25, false);
+  a.action=action; a.clip = clip;
 }
 function disposeTemplate(scene) {
   const geometries=new Set(),materials=new Set(),textures=new Set();
