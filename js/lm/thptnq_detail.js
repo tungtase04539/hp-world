@@ -85,8 +85,9 @@ export function paintDetailAtlas(g,W) {
 }
 
 export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs}) {
+  const paving=B.custom.get('nq_paving')?.m,lampUV=paving?.userData.nqLampUV;
   const cellUV=(key,u,v)=>{const [x,y,w,h]=DETAIL_CELLS[key];return [x+w*u,1-(y+h*(1-v))/3];};
-  const tex=(P,key)=>{B.mat('sign_thptnq').color(0xffffff);B.poly(P,[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>cellUV(key,u,v)));};
+  const tex=(P,key)=>{B.mat(key==='globe'&&lampUV?'nq_paving':'sign_thptnq').color(0xffffff);B.poly(P,key==='globe'&&lampUV?P.map(()=>lampUV):[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>cellUV(key,u,v)));};
   const card=(f,u,y,w,h,key,v=.026)=>{
     const p=(x,yy)=>{const q=at(f,x,v);return [q[0],yy,q[1]];};
     tex([p(u-w/2,y),p(u+w/2,y),p(u+w/2,y+h),p(u-w/2,y+h)],key);
@@ -99,7 +100,7 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   const solid=(P,h)=>k.solid(P,h,{local:false});
   const disc=(p,y,r,key,n)=>{
     const points=Array.from({length:n},(_,i)=>{const a=-i*Math.PI*2/n;return [p[0]+Math.cos(a)*r,y,p[1]+Math.sin(a)*r];});
-    B.mat('sign_thptnq').color(0xffffff);B.poly(points,points.map(q=>cellUV(key,(q[0]-p[0])/r/2+.5,.5-(q[2]-p[1])/r/2)));
+    B.mat(key==='globe'&&lampUV?'nq_paving':'sign_thptnq').color(0xffffff);B.poly(points,points.map(q=>key==='globe'&&lampUV?lampUV:cellUV(key,(q[0]-p[0])/r/2+.5,.5-(q[2]-p[1])/r/2)));
   };
   const label=(id,host,f,u,y,w,key,v=.026)=>feature(id,'detail-label',()=>card(f,u,y,w,.30,key,v),{host,key,wallOffset:v,position:at(f,u,v)});
 
@@ -297,25 +298,25 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
   },{host:'D1',photo:'N136',radius:.75,insideLot:true});
 
   for(const id of ['Q1','Q2','Q3']){
-    const q=E[id],uv0=cellUV('globe',.5,.5),n=HI?12:4;
+    const q=E[id],uv0=lampUV||cellUV('globe',.5,.5),n=HI?12:4;
     feature('detail_'+id+'_globe','lamp-shell',()=>{
-      B.mat('sign_thptnq').color(0xffffff);
+      B.mat(lampUV?'nq_paving':'sign_thptnq').color(0xffffff);
       for(let i=0;i<n;i++){
         const p=(j,r,y)=>{const a=j*Math.PI*2/n;return [q.point[0]+Math.cos(a)*r,y,q.point[1]+Math.sin(a)*r];};
-        B.quad(p(i,.245,4.145),p(i+1,.245,4.145),p(i+1,.185,4.505),p(i,.185,4.505),[uv0,uv0,uv0,uv0]);
+        B.quad(p(i,.27,4.135),p(i,.21,4.52),p(i+1,.21,4.52),p(i+1,.27,4.135),[uv0,uv0,uv0,uv0]);
       }
-      disc(q.point,4.505,.185,'globe',n);if(HI)disc(q.point,.089,1.15,'pool',12);
-    },{host:id,shellGap:.005,usesExistingNightAtlas:true});
+      disc(q.point,4.52,.21,'globe',n);
+    },{host:id,shellGap:.03,nightMaterial:'nq_paving',poolRadius:3.8});
   }
   // Earlier walls are cut around atlas doors/tiles/archivolts by mesh finishing.
   // Keep this shared bucket in core: farHide would also remove those faces.
   // Standard material properties survive worker/cache hydration. The existing
-  // day/night switch supplies their intensity; no new texture, light or tick.
+  // day/night switch supplies their intensity, including the baked paving
+  // pools; no additional light or per-frame campus callback is needed.
   const atlas=B.custom.get('sign_thptnq')?.m;
   if(atlas)atlas.emissive.setRGB(.30,.285,.257);
-  const paving=B.custom.get('nq_paving')?.m,night=k.world?.facadeMats;
+  const night=k.world?.facadeMats;
   if(paving&&night){
-    paving.emissive.setRGB(.025,.023,.018);
     if(!night.includes(paving))night.push(paving);
   }
 }
