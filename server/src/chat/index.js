@@ -759,7 +759,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
         const free = channel === CHANNEL.BENCH ? c.freeBench === true : channel === CHANNEL.DM ? c.freeDm === true : c.freeSay === true;
         presetOnly = !free;
       } else presetOnly = session.chatMode === 'preset';
-      if (presetOnly && presetId(text) === 0) {
+      if (presetOnly && presetId(text) === 0 && ctx?.matchPhrase !== true) {
         return rejectSupport(session, channel, f, 'preset_only', 'preset_only', CHAT_CODE.PRESET_ONLY, 0, t, ctx);
       }
       // rate: 1 / 2 s burst 3; slow mode 1 / 5 s for accounts with < 10 min of play

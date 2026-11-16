@@ -9,7 +9,7 @@ export function relaySdp(s) { return s.split(/\r?\n/).filter(l=>!l.startsWith('a
 
 export const VOICE_MAX_BYTES = 16384;
 export function voicePolicy(s) {
-  const enabled = !!s && s.state === 'active' && !!s.conn && s.kind === 'full'
+  const enabled = !!s && !s.inMatch4v4 && s.state === 'active' && !!s.conn && s.kind === 'full'
     && ['16-17', '18+'].includes(s.ageBand) && s.trust?.level >= 1
     && !(s.lastSanctionMs > Date.now() - 7 * 86400000);
   // Under-16 stays closed until a verified parental-consent service exists.

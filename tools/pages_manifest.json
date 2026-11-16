@@ -418,6 +418,10 @@
       "why": "B4 QA occupational NPC catalog, schedules, clip names and pinned assets inventory."
     },
     {
+      "glob": "content/match4v4/*.json",
+      "why": "LT4V4 shared fixed team phrases and praise; original bilingual content."
+    },
+    {
       "glob": "content/dot3q/*.json",
       "why": "Existing authoritative quest NPC schedules and public metadata required by the N4 adapter."
     },

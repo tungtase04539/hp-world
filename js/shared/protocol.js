@@ -5,7 +5,7 @@
 export const PROTO_VERSION = 1;
 
 // ---- client → server opcodes ----------------------------------------------------------------------------------------
-export const C2S = Object.freeze({
+export const C2S = Object.freeze(Object.defineProperties({
   HELLO: 0x01,
   READY: 0x02,
   STATE: 0x10,
@@ -13,10 +13,10 @@ export const C2S = Object.freeze({
   CHAT: 0x12,
   PING: 0x13,
   REPORT: 0x14,
-});
+}, { MATCH_INPUT: { value: 0x15 } }));
 
 // ---- server → client opcodes ----------------------------------------------------------------------------------------
-export const S2C = Object.freeze({
+export const S2C = Object.freeze(Object.defineProperties({
   WELCOME: 0x81,
   SNAPSHOT: 0x82,
   NAMES: 0x83,
@@ -27,11 +27,12 @@ export const S2C = Object.freeze({
   PONG: 0x88,
   CORRECT: 0x89,
   WORLD: 0x8a,
-});
+}, { MATCH_STATE: { value: 0x8b } }));
 
 export const OP_NAMES = Object.freeze(Object.fromEntries([
   ...Object.entries(C2S).map(([k, v]) => [v, k]),
   ...Object.entries(S2C).map(([k, v]) => [v, k]),
+  [C2S.MATCH_INPUT, 'MATCH_INPUT'], [S2C.MATCH_STATE, 'MATCH_STATE'],
 ]));
 
 // ---- HELLO flags ----------------------------------------------------------------------------------------------------
@@ -104,6 +105,7 @@ export const ACTION = Object.freeze(Object.defineProperties({
   // Non-enumerable additions keep legacy Object.entries(ACTION) snapshots byte-for-byte stable.
   QUEST_INTENT: { value: 28 }, // target = catalog handle in this connection; arg = quest opcode
   JOB_INTENT: { value: 29 },   // target = offer handle in this connection; arg = accept/finish opcode
+  M4_ENTER: { value: 50 }, // D4: validated walking shortcut at the stadium main gate
 }));
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
@@ -149,6 +151,7 @@ export const EVENT = Object.freeze(Object.defineProperties({
   V2_HOME_CHANGED: { value: 79 },
   V2_STORY_PROGRESS: { value: 80 },
   V2_REP_CHANGED: { value: 81 },
+  M4_CAPS: { value: 100 }, // [1, rulesVersion]; proof, only when HPW_LT4V4=1
 }));
 // EVENT RIDE args[0]. To the passenger: SEATED [k, driver, seat, vmode] / DECLINED / EXPIRED [k, driver, reqId] /
 // LEFT [k, driver, seat, RIDE_END]. To the driver: ASK [k, passenger, reqId] / JOINED [k, passenger, seat] /
@@ -172,6 +175,7 @@ export const CHAT_MODE_REASON = Object.freeze({
 // EVENT CHANNEL and FRIEND_KIND.CHANNEL. Both bits belong to the CONNECTION and reset on every attach/RESUME.
 export const CAPS = Object.freeze(Object.defineProperties({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 16 }, {
   QUEST3: { value: 8 }, V2: { value: 32 },
+  M4: { value: 128 }, // 64 reserved for DACAU2B (D2)
 }));
 export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
 // Đợt 2: CHANNEL = a friend is on another channel — EVENT FRIEND [6, fno, channel] (0 = same channel as me / unknown).
