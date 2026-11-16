@@ -48,7 +48,7 @@ test('ACTGEAR1 generated nine-core layout independently meets every land, footpr
 test('ACTGEAR1 all visible stalls use three draws, satisfy tier geometry budgets and dispose exactly once',async t=>{
  const THREE=await import('../lib/three.module.js'),{createGearStalls}=await import('../js/hobby/gear_stall.js');
  const original=Object.getOwnPropertyDescriptor(globalThis,'document');t.after(()=>{if(original)Object.defineProperty(globalThis,'document',original);else delete globalThis.document;});
- const painted=[],canvases=[];globalThis.document={createElement(){const canvas={width:0,height:0,getContext:()=>({fillRect(){},fillText:text=>painted.push(text)})};canvases.push(canvas);return canvas;}};
+ const painted=[],canvases=[];globalThis.document={createElement(){const canvas={width:0,height:0,getContext:()=>({fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){},fillText:text=>painted.push(text)})};canvases.push(canvas);return canvas;}};
  for(const tier of [0,3]){
   const scene=new THREE.Scene(),stalls=GEAR_STALLS.map((row,i)=>({...row,x:i*2,z:0})),prop=createGearStalls({scene,surfaceY:()=>2},stalls,{tier});
   prop.update(0,0);assert.equal(scene.children.length,3);assert.equal(prop.stats().visible,9);assert.equal(prop.stats().drawCalls,3);assert.ok(prop.stats().trianglesPerStall<=(tier===0?900:2500));
@@ -57,7 +57,7 @@ test('ACTGEAR1 all visible stalls use three draws, satisfy tier geometry budgets
   const resources=new Set(scene.children.flatMap(mesh=>[mesh.geometry,mesh.material,mesh.material.map].filter(Boolean))),disposed=new Map();for(const resource of resources)resource.addEventListener('dispose',()=>disposed.set(resource,(disposed.get(resource)||0)+1));
   prop.dispose();prop.dispose();assert.equal(scene.children.length,0);assert.equal(disposed.size,resources.size);for(const count of disposed.values())assert.equal(count,1);
  }
- assert.deepEqual(painted,['ĐỒ CÂU','DIỀU','ĐỒ CÂU · DIỀU','ĐỒ CÂU','DIỀU','ĐỒ CÂU · DIỀU']);assert.deepEqual(canvases.map(c=>[c.width,c.height]),[[256,128],[512,256]]);
+ assert.deepEqual(painted,['ĐỒ CÂU','DIỀU','ĐỒ CÂU · DIỀU','ĐỒ CÂU','DIỀU','ĐỒ CÂU · DIỀU']);assert.deepEqual(canvases.map(c=>[c.width,c.height]),[[256,128],[64,64],[512,256],[128,128]]);
  const source=fs.readFileSync(new URL('../js/hobby/gear_stall.js',import.meta.url),'utf8'),frame=source.slice(source.indexOf(' function update('),source.indexOf(' // @endframe',source.indexOf(' function update(')));
  assert.doesNotMatch(frame,/\bnew\b|\.map\(|\.filter\(/);assert.doesNotMatch(source,/\.fillText\(|\.strokeText\(/);assert.match(source,/drawUiText\(ctx,contentText\(words,variants\[i\],'vi'\)/);
 });

@@ -23,6 +23,11 @@ function stallBody(tier){
  return merged(parts);
 }
 function kiteQuads(){const parts=[];for(const [x,color]of [[-.75,'#F4E9CF'],[.75,'#C8321E']]){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,.36,0,-.22,0,0,0,-.36,0,.22,0,0],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([.5,1,0,.5,.5,0,1,.5],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();g.translate(x,1.6,.51);parts.push(tint(g,color));}return merged(parts);}
+function kiteCloth(tier){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=tier<2?64:128;
+ const ctx=canvas.getContext('2d'),size=canvas.width;ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,size,size);ctx.strokeStyle='#9B8255';ctx.lineWidth=Math.max(1,size/48);ctx.beginPath();ctx.moveTo(size/2,0);ctx.lineTo(size/2,size);ctx.moveTo(0,size/2);ctx.lineTo(size,size/2);ctx.stroke();
+ const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;return texture;
+}
 function stallAtlas(tier){
  const canvas=document.createElement('canvas');canvas.width=tier<2?256:512;canvas.height=tier<2?128:256;
  const ctx=canvas.getContext('2d'),height=canvas.height/3;ctx.fillStyle='#F4E9CF';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#184F4D';ctx.font='700 '+Math.round(height*.49)+'px "Be Vietnam Pro",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -32,7 +37,7 @@ function stallAtlas(tier){
 export function createGearStalls(game,stalls,{tier=game.tier??0}={}){
  const bodyGeometry=stallBody(tier),kiteGeometry=kiteQuads(),labelGeometry=new THREE.PlaneGeometry(1.2,.35);labelGeometry.translate(0,2.12,.815);
  const offsets=new Float32Array(stalls.length);labelGeometry.setAttribute('gearVariant',new THREE.InstancedBufferAttribute(offsets,1));
- const stallLabelTexture=stallAtlas(tier),bodyMaterial=new THREE.MeshLambertMaterial({vertexColors:true}),kiteMaterial=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),labelMaterial=new THREE.MeshBasicMaterial({map:stallLabelTexture,side:THREE.DoubleSide});
+ const stallLabelTexture=stallAtlas(tier),kiteClothTexture=kiteCloth(tier),bodyMaterial=new THREE.MeshLambertMaterial({vertexColors:true}),kiteMaterial=new THREE.MeshLambertMaterial({map:kiteClothTexture,vertexColors:true,side:THREE.DoubleSide}),labelMaterial=new THREE.MeshBasicMaterial({map:stallLabelTexture,side:THREE.DoubleSide});
  labelMaterial.onBeforeCompile=shader=>{shader.vertexShader='attribute float gearVariant;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y=(vMapUv.y+gearVariant)/3.0;\n#endif');};labelMaterial.customProgramCacheKey=()=> 'gear-stall-atlas-v1';
  const capacity=Math.max(1,stalls.length),body=new THREE.InstancedMesh(bodyGeometry,bodyMaterial,capacity),labels=new THREE.InstancedMesh(labelGeometry,labelMaterial,capacity),kites=new THREE.InstancedMesh(kiteGeometry,kiteMaterial,capacity),objects=[body,labels,kites];
  body.name='gear_stall_body';labels.name='gear_stall_labels';kites.name='gear_stall_kites';body.castShadow=tier>=2;body.receiveShadow=true;
@@ -49,5 +54,5 @@ export function createGearStalls(game,stalls,{tier=game.tier??0}={}){
  }
  // @endframe
  const trianglesPerStall=(bodyGeometry.attributes.position.count+kiteGeometry.attributes.position.count)/3+2;
- return {update,stats:()=>({visible,drawCalls:visible?3:0,trianglesPerStall,tier}),dispose(){if(disposed)return;disposed=true;for(const mesh of objects){game.scene.remove(mesh);mesh.dispose();}bodyGeometry.dispose();kiteGeometry.dispose();labelGeometry.dispose();bodyMaterial.dispose();kiteMaterial.dispose();labelMaterial.dispose();stallLabelTexture.dispose();}};
+ return {update,stats:()=>({visible,drawCalls:visible?3:0,trianglesPerStall,tier}),dispose(){if(disposed)return;disposed=true;for(const mesh of objects){game.scene.remove(mesh);mesh.dispose();}bodyGeometry.dispose();kiteGeometry.dispose();labelGeometry.dispose();bodyMaterial.dispose();kiteMaterial.dispose();labelMaterial.dispose();stallLabelTexture.dispose();kiteClothTexture.dispose();}};
 }
