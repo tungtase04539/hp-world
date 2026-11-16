@@ -74,6 +74,7 @@ html[data-glass="blur"] #entryV2 .entry-card{background:var(--glass);backdrop-fi
  #entryV2 .entry-progress{top:12px;bottom:auto;left:12px;right:12px;padding:8px 12px}
  #entryV2 .entry-progress.entry-progress-inside{top:auto}
  #entryV2 .entry-suggestions{display:none}
+ #entryV2 .entry-consent a{min-height:44px}
  #entryV2 .entry-google,#entryV2 .entry-home{padding:4px;min-height:44px;margin-block:-10px}
 }
 @media(max-height:600px) and (max-width:700px){
