@@ -293,7 +293,7 @@
 ## 2026-11-17 NQTT2F — chip hoa ở sân và tránh HUD thật
 
 - Chip sân dùng cùng overlay với chip hội trường; chỉ hiện khi không có cell và `inSchool()` đúng. Factory vẫn bất động khi sync off/thiếu transport; chờ ready rồi mới đọc đồng hồ, storage hoặc gọi callback. Tổng lấy từ JSON đã đăng ký → contentText/uiFormat; chip sân chuyển giá trị runtime qua `userText(checkBoardText(raw,{freeSay:true}))` rồi `setUiText`, không ghép chữ trong glue.
-- Nhãn nổi đo rectangle của HUD đang hiện, xếp chip/toast từ trên xuống và lời cảm ơn lên trên phụ đề, hộp thoại, chat/joystick/nút cảm ứng. Cập nhật theo tick một giây sẵn có và resize; thu hồi listener cùng overlay. Với coach phải đo `.coach-tip`, không đo root toàn màn hình của popover. Safe area gồm cả trái/phải; không đổi blackboard dùng chung.
+- Nhãn nổi đo rectangle của HUD đang hiện, xếp chip/toast từ trên xuống và lời cảm ơn lên trên phụ đề, hộp thoại, chat/joystick/nút cảm ứng. Cập nhật theo tick một giây sẵn có và resize; thu hồi listener cùng overlay. Với coach phải đo `.coach-tip`, không đo root toàn màn hình của popover. Safe area gồm cả trái/phải; khi nhãn trên/dưới chạm nhau, chỉ co đệm và dùng chữ 15px, không đổi tier hoặc blackboard dùng chung.
 - Ảnh phone portrait phải bấm nút thật `rotateDismiss` trước khi chụp, không ẩn lớp hướng dẫn bằng CSS. Chụp nguyên viewport dưới gpulock/ANGLE Metal, ghi tier/GPU và kiểm rectangle không chồng HUD; không đặt dòng phóng đại lên ảnh. Confetti giữ T0/T1/T2/T3 = 60/120/200/300; reduced motion chỉ còn chữ. Bằng chứng: jobs-out/NQTT2F/frames-final.json và owner/.
 
 ## 2026-11-16 NQTT2 — bình hoa tri ân cả trường

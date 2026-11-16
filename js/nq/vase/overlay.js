@@ -26,13 +26,22 @@ export function createVaseOverlay({win,doc,tier=0}={}) {
       el.style.top=top;
       for(const blocker of hud){const r=rect(el);if(r&&overlaps(r,blocker))el.style.top=blocker.bottom+10+'px';}
     }
-    for(const chip of [yardChip,hallChip])fromTop(chip,'calc(18px + env(safe-area-inset-top,0px))');
-    const chipBottom=Math.max(0,...[yardChip,hallChip].map(rect).filter(Boolean).map(r=>r.bottom));
-    for(const el of nodes)if(el.dataset.nqVase==='toast')fromTop(el,chipBottom?chipBottom+10+'px':'calc(82px + env(safe-area-inset-top,0px))');
     const lower=[...(doc.querySelectorAll?.('[data-nq-caption],[data-nq-teacher-id],.nqMoveButtons,.nqCommandBar,.u3-touch-chat,#touchButtons button,#joystick')??[])].map(rect).filter(Boolean).sort((a,b)=>b.top-a.top);
-    for(const el of nodes)if(el.dataset.nqVase==='caption'){
-      el.style.bottom='max(120px,calc(env(safe-area-inset-bottom,0px) + 100px))';
-      for(const blocker of lower){const r=rect(el);if(r&&overlaps(r,blocker))el.style.bottom=(win.innerHeight??720)-blocker.top+10+'px';}
+    const labels=[...nodes].filter(el=>['yard','hall','toast','caption'].includes(el.dataset.nqVase));
+    for(const el of labels)Object.assign(el.style,{padding:labelStyle.padding,lineHeight:labelStyle.lineHeight,fontSize:el.dataset.nqVase==='caption'?'17px':labelStyle.fontSize});
+    function arrange(){
+      for(const chip of [yardChip,hallChip])fromTop(chip,'calc(18px + env(safe-area-inset-top,0px))');
+      const chipBottom=Math.max(0,...[yardChip,hallChip].map(rect).filter(Boolean).map(r=>r.bottom));
+      for(const el of labels)if(el.dataset.nqVase==='toast')fromTop(el,chipBottom?chipBottom+10+'px':'calc(82px + env(safe-area-inset-top,0px))');
+      for(const el of labels)if(el.dataset.nqVase==='caption'){
+        el.style.bottom='max(120px,calc(env(safe-area-inset-bottom,0px) + 100px))';
+        for(const blocker of lower){const r=rect(el);if(r&&overlaps(r,blocker))el.style.bottom=(win.innerHeight??720)-blocker.top+10+'px';}
+      }
+    }
+    arrange();
+    if(labels.some(el=>el.dataset.nqVase==='caption'&&labels.some(other=>other!==el&&rect(el)&&rect(other)&&overlaps(rect(el),rect(other))))){
+      for(const el of labels)Object.assign(el.style,{padding:'6px 12px',lineHeight:'1.4',fontSize:'15px'});
+      arrange();
     }
   }
   function showChip(chip,kind,text){
