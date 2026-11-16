@@ -1,5 +1,4 @@
 // Small registry keeps the actor independent of landmark preloads in assets.js.
-import * as THREE from 'three';
 let resolve = null, costumeResolve = null, splitResolve = null, sharedResolve = null, fetchBuffer = null;
 export function configureN1Assets(files, fullURL, liteURL, bufferLoader) {
   fetchBuffer = bufferLoader;
@@ -35,16 +34,17 @@ export function n2SharedBodyURL(gender, lite) {
 }
 
 const femaleIdlePrepared = new WeakSet();
-function closeFemaleIdle(gltf, url) {
+async function closeFemaleIdle(gltf, url) {
   const female = /(?:^|\/)(?:N1_Nu|[^/]*_female)\.glb(?:[?#]|$)/i.test(url)
     || gltf.scene?.userData?.n2SharedBody?.gender === 'female';
   if (!female || !gltf.animations?.length || femaleIdlePrepared.has(gltf)) return gltf;
+  const { Quaternion } = await import('three');
   gltf.animations = gltf.animations.map(original => {
     if (!/^idle$/i.test(original.name)) return original;
     const clip = original.clone(), duration = clip.duration;
     for (const track of clip.tracks) {
       const width = track.getValueSize(), first = Array.from(track.createInterpolant().evaluate(0));
-      const q = new THREE.Quaternion(), start = new THREE.Quaternion().fromArray(first);
+      const q = new Quaternion(), start = new Quaternion().fromArray(first);
       for (let k = 0; k < track.times.length; k++) {
         const t = Math.max(0, Math.min(1, (track.times[k] - (duration - .3)) / .3)), mix = t * t * (3 - 2 * t);
         if (!mix) continue;
