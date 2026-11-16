@@ -211,11 +211,11 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
     for(const [i,key]of ['wcMale','wcFemale'].entries()){
       const u=wf.L*(.27+i*.46);card(wf,u,.38,.84,2.10,'door',.008);card(wf,u,2.53,1.25,.28,key,.014);
     }
-  },{host:'Y5',facing:'east',keys:['wcMale','wcFemale'],building:false});
+  },{host:'Y5',facing:'east',keys:['wcMale','wcFemale'],building:false,doorApproaches:[.27,.73].map(t=>[0,.5,1,1.5].map(d=>at(wf,wf.L*t,.014+d)))});
   feature('detail_Y5_treebox','fitting',()=>{
-    const P=rect(sf,3.10,4.05,.22,1.17),p=centre(P);B.mat('stucco').color(0xb4aa8d).prism(P,.38,.85);B.color(0x536b46).flatPoly(P,.855);
+    const P=rect(sf,3.10,4.05,3.31,3.79),p=centre(P);B.mat('stucco').color(0xb4aa8d).prism(P,.38,.85);B.color(0x536b46).flatPoly(P,.855);
     B.mat('stucco').color(0x73664e).cyl(...p,.85,2.9,.06,.035,HI?6:4);
-    if(HI){B.color(0x507249);B.cyl(...p,2.1,3.0,.55,.2,6);}
+    if(HI){B.color(0x507249);B.cyl(...p,2.5,3.0,.55,.2,6);}
     solid(P,.85);
   },{host:'Y5',treeBox:true});
   feature('detail_Y5_sink','fitting',()=>{

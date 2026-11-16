@@ -78,6 +78,8 @@ if(!process.env.NQCAMPUS4C_CHILD){
       for(const f of C.features.filter(f=>f.id.startsWith('detail_')))for(const s of b.pend.solids.slice(f.solidStart,f.solidStart+f.solidCount))assert.ok(probe.ringDist(p,s.ring)>=.45,id+' remains clear of new solid fittings');
       for(const [x,z,r]of b.pend.colliders.slice(1))assert.ok(Math.hypot(p[0]-x,p[1]-z)-r>=.45,id+' remains clear of new prop posts');
     }
+    assert.equal(wc.doorApproaches.length,2);
+    for(const p of wc.doorApproaches.flat())for(const f of C.features.filter(f=>f.id.startsWith('detail_')))for(const s of b.pend.solids.slice(f.solidStart,f.solidStart+f.solidCount))assert.ok(probe.ringDist(p,s.ring)>=.45,'both WC door approaches remain clear, including the tree box');
     const gate=E.G1,theta=gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],target=[...E.C1.point],n=target.map((v,i)=>v-gate.point[i]),len=Math.hypot(...n);
     const eyes=[0,-3.6,3.6].map(u=>[gate.point[0]+t[0]*u+n[0]*2/len,3.65,gate.point[1]+t[1]*u+n[1]*2/len]);
     assert.deepEqual(probe.campusRay(b,eyes,[target[0],2+E.C1.centre,target[1]]).hits,[]);
