@@ -290,6 +290,12 @@
 - Trang QA cũng tuân hợp đồng một chủ sở hữu font: liên kết `/css/ui3/fonts.css`, không chép `@font-face` vào HTML. NQ20 từng chép sáu face Việt/Latin không có `?v=2`, làm `tests/ui3_fonts.test.mjs` đỏ; CSS chung giữ đủ ba subset và revision đã sửa byte font.
 - Khi chuyển trang QA từ CSS nội tuyến sang stylesheet, server của `nq20_wall_shot.mjs` phải trả `.css` với `Content-Type: text/css`; kiểu dự phòng `application/octet-stream` không dùng được cho stylesheet. Giữ chờ `document.fonts.load` và `document.fonts.ready` trước dựng tường. Regression `tests/nq/cifix66_fonts.test.mjs` dùng server loopback thật, giả lập biên browser/GPU, kiểm stylesheet cùng chín WOFF2 của ba weight 400/500/600; tự nạp register và chạy cả plain/preload. Bằng chứng: `docs/CIFIX66_REPORT.md`.
 
+## 2026-11-17 NQTT2F — chip hoa ở sân và tránh HUD thật
+
+- Chip sân dùng cùng overlay với chip hội trường; chỉ hiện khi không có cell và `inSchool()` đúng. Factory vẫn bất động khi sync off/thiếu transport; chờ ready rồi mới đọc đồng hồ, storage hoặc gọi callback. Tổng lấy từ JSON đã đăng ký → contentText/uiFormat; chip sân chuyển giá trị runtime qua `userText(checkBoardText(raw,{freeSay:true}))` rồi `setUiText`, không ghép chữ trong glue.
+- Nhãn nổi đo rectangle của HUD đang hiện, xếp chip/toast từ trên xuống và lời cảm ơn lên trên phụ đề, hộp thoại, chat/joystick/nút cảm ứng. Cập nhật theo tick một giây sẵn có và resize; thu hồi listener cùng overlay. Với coach phải đo `.coach-tip`, không đo root toàn màn hình của popover. Safe area gồm cả trái/phải; không đổi blackboard dùng chung.
+- Ảnh phone portrait phải bấm nút thật `rotateDismiss` trước khi chụp, không ẩn lớp hướng dẫn bằng CSS. Chụp nguyên viewport dưới gpulock/ANGLE Metal, ghi tier/GPU và kiểm rectangle không chồng HUD; không đặt dòng phóng đại lên ảnh. Confetti giữ T0/T1/T2/T3 = 60/120/200/300; reduced motion chỉ còn chữ. Bằng chứng: jobs-out/NQTT2F/frames-final.json và owner/.
+
 ## 2026-11-16 NQTT2 — bình hoa tri ân cả trường
 
 - Số hoa chung hiện trên header bảng sân và chip DOM chỉ trong hội trường; chưa có bục MC, không thêm vật thể 3D. Bục + bình hoa chờ duyệt B1→B3. JSON vi/en đăng ký tại vase.js, số chỉ qua uiFormat; giảm chuyển động chỉ còn chữ, pháo giấy theo TIER 60/120/200/300.

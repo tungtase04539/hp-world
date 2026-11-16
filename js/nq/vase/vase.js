@@ -1,8 +1,9 @@
 import VASE_IMPORT from '../../../content/nq/vase.json' with {type:'json'};
-import {contentTable,contentText,uiFormat,uiPlain} from '../../shared/ui_text.js';
+import {contentTable,contentText,uiFormat,uiPlain,userText} from '../../shared/ui_text.js';
 import {vnDay} from '../../shared/v2/clock.js';
 import {qaAllowed} from '../../qagate.js';
 import {nqSyncEnabled} from '../flag.js';
+import {checkBoardText} from '../board/rules.js';
 import {createVaseOverlay} from './overlay.js';
 
 const T=contentTable(VASE_IMPORT,'content/nq/vase.json');
@@ -41,6 +42,8 @@ export function createFlowerVase({win=globalThis.window,doc=globalThis.document,
   function render(){
     const line=text(),plain=line?uiPlain(line):'';
     if(plain!==lastText){lastText=plain;onChange();}
+    if(!getCell()&&inSchool()&&line){const raw=uiPlain(line);overlay.yard(userText(checkBoardText(raw,{freeSay:true})));}
+    else overlay.yard(null);
     overlay.hall(getCell()==='nq_hoi_truong'?text(true):null);
   }
   function celebrate(){
@@ -112,7 +115,7 @@ export function createFlowerVase({win=globalThis.window,doc=globalThis.document,
         else void flush();
       }
     }
-    timer=win.setTimeout(tick,1000);
+    overlay.layout();timer=win.setTimeout(tick,1000);
   }
   // Factories never call injected callbacks while glue's controller/refresh are in their TDZ.
   timer=win.setTimeout(async()=>{

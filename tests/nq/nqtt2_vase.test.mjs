@@ -22,7 +22,7 @@ class Target{
   dispatchEvent(e){for(const f of [...(this.listeners.get(e.type)??[])])f(e);return true;}
   count(){return [...this.listeners.values()].reduce((n,s)=>n+s.size,0);}
 }
-function fixture({search='',khoa='2025–2028',total=0,online=true,enabled=true,reduced=false,tier=1,cell=null,school=true,publicHost=false,seed}={}){
+function fixture({search='',khoa='2025–2028',total=0,online=true,enabled=true,reduced=false,tier=1,cell=null,school=true,publicHost=false,transport=true,seed}={}){
   const win=new Target(),doc={},timers=new Map(),calls=[],values=new Map();let clock=Date.parse(DAY+'T10:00:00+07:00'),serial=0,changes=0,clockReads=0;
   class Element extends Target{
     constructor(tag){super();this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.style={};this.attributes={};this.textContent='';}
@@ -45,14 +45,45 @@ function fixture({search='',khoa='2025–2028',total=0,online=true,enabled=true,
     if(method==='POST')total++;
     return {ok:true,data:{enabled:true,day:new Date(clock+7*3600000).toISOString().slice(0,10),total,khoa:khoa===null?null:{label:khoa,total:Math.floor(total/2)},...(method==='POST'?{counted:true}:{milestones:[100,500,1000]})}};
   }};
+  if(!transport)delete net.nqFlowersApi;
   const vase=createFlowerVase({win,doc,storage,now:()=>{clockReads++;return clock;},lang:()=> 'vi',tier,search,net,identity:{get:()=>khoa===null?null:{khoa}},getCell:()=>cell,inSchool:()=>school,onChange:()=>changes++,qa:true});
   async function advance(ms){const end=clock+ms;for(let n=0;n<100000;n++){const entry=[...timers].filter(([,v])=>v.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!entry)break;clock=entry[1].at;timers.delete(entry[0]);entry[1].fn();await settle();}clock=end;await settle();}
   const fire=(type,extra={})=>win.dispatchEvent({type:'hp3d:nq',detail:{type,...extra}});
   return {vase,net,win,doc,nodes,timers,calls,values,storage,advance,fire,get changes(){return changes;},get clockReads(){return clockReads;},setCell:v=>cell=v,setSchool:v=>school=v,setKhoa:v=>khoa=v,setEnabled:v=>enabled=v,setTotal:v=>total=v,now:()=>clock,state:()=>win.__hp.nqVase?.state(),header:()=>vase.yardHeader()?uiPlain(vase.yardHeader().header):undefined,dispose:()=>vase.dispose()};
 }
 
+test('NQTT2F yard chip shows the board count only in the outdoor school zone',async()=>{
+  const h=fixture({total:18});
+  const chips=()=>h.nodes().filter(n=>['yard','hall'].includes(n.dataset.nqVase));
+  try{
+    assert.equal(chips().length,0);await h.advance(0);
+    assert.deepEqual(chips().map(n=>[n.dataset.nqVase,n.textContent]),[['yard','Hôm nay cả trường gửi 18 bông · khóa bạn 9 bông']]);
+    assert.equal(chips()[0].textContent,h.header());assert.equal(chips()[0].attributes.role,'status');
+    h.win.__hp.nqVase.inject({total:24,khoa:{label:'2025–2028',total:12}});
+    assert.equal(chips()[0].textContent,'Hôm nay cả trường gửi 24 bông · khóa bạn 12 bông');
+    h.setSchool(false);await h.advance(1000);assert.equal(chips().length,0);
+    h.setSchool(true);await h.advance(1000);assert.equal(chips()[0].dataset.nqVase,'yard');
+    h.setCell('nq_hanh_lang');await h.advance(1000);assert.equal(chips().length,0);
+    h.setCell('nq_hoi_truong');await h.advance(1000);assert.deepEqual(chips().map(n=>n.dataset.nqVase),['hall']);
+    h.setCell(null);h.setKhoa(null);h.fire('role_set');await settle();
+    assert.deepEqual(chips().map(n=>[n.dataset.nqVase,n.textContent]),[['yard','Hôm nay cả trường gửi 18 bông']]);
+    h.net.online=false;await h.advance(1000);assert.equal(chips().length,0);
+  }finally{h.dispose();assert.equal(chips().length,0);assert.equal(h.timers.size,0);}
+});
+test('NQTT2F yard chip stays inert with sync off, no transport, offline or disabled server',async()=>{
+  for(const options of [{search:'?nq2011sync=0'},{search:'?nq2011=0'},{transport:false},{online:false},{enabled:false}]){
+    const h=fixture({total:18,...options});
+    try{
+      await h.advance(0);h.fire('flower_given',{teacherId:'nq_t01'});h.fire('gate_enter');await h.advance(60001);
+      assert.equal(h.nodes().length,0);assert.equal(h.header(),undefined);
+      assert.equal(h.calls.length,options.enabled===false?1:0);
+      if(options.search||options.transport===false){assert.equal(h.clockReads,0);assert.equal(h.timers.size,0);assert.equal(h.win.count(),0);}
+    }finally{h.dispose();}
+  }
+});
+
 test('NQTT2 callback-free factory; first pull follows deferred start and gives formatted n/m header',async()=>{
-  const h=fixture({total:18,seed:{v:1,queue:[{day:'2026-11-19',teacherId:'nq_t01',khoa:null}]}});try{assert.equal(h.clockReads,0,'even a stored queue must not invoke the injected clock during creation');assert.equal(h.calls.length,0);assert.equal(h.changes,0);assert.equal(h.header(),undefined);await h.advance(0);assert.equal(h.calls.length,1);assert.equal(h.header(),'Hôm nay cả trường gửi 18 bông · khóa bạn 9 bông');assert.equal(h.changes,1);assert.equal(h.nodes().length,0);}finally{h.dispose();}
+  const h=fixture({total:18,seed:{v:1,queue:[{day:'2026-11-19',teacherId:'nq_t01',khoa:null}]}});try{assert.equal(h.clockReads,0,'even a stored queue must not invoke the injected clock during creation');assert.equal(h.calls.length,0);assert.equal(h.changes,0);assert.equal(h.header(),undefined);await h.advance(0);assert.equal(h.calls.length,1);assert.equal(h.header(),'Hôm nay cả trường gửi 18 bông · khóa bạn 9 bông');assert.equal(h.changes,1);assert.deepEqual(h.nodes().map(n=>n.dataset.nqVase),['yard']);}finally{h.dispose();}
 });
 test('NQTT2 flower event sends one exact POST, pulls fresh totals and flies for 900ms',async()=>{
   const h=fixture();try{await h.advance(0);h.fire('flower_given',{teacherId:'nq_t01',day:DAY});await settle();assert.deepEqual(h.calls.filter(c=>c.method==='POST').map(c=>c.body),[{teacherId:'nq_t01',khoa:'2025–2028'}]);assert.equal(h.calls.filter(c=>c.method==='GET').length,2);const fly=h.nodes().find(n=>n.dataset.nqVase==='flying');assert.ok(fly);assert.equal(fly.animation.opts.duration,900);await h.advance(901);assert.ok(!h.nodes().some(n=>n.dataset.nqVase==='flying'));}finally{h.dispose();}
@@ -77,7 +108,7 @@ test('NQTT2 school-only line for no cohort, hall chip only in hall and no polls 
   const h=fixture({khoa:null,total:27,school:false});try{await h.advance(0);assert.equal(h.calls.length,0);h.setCell('nq_hanh_lang');await h.advance(1000);assert.equal(h.header(),'Hôm nay cả trường gửi 27 bông');assert.equal(h.nodes().length,0);h.setCell('nq_hoi_truong');await h.advance(1000);assert.equal(h.nodes().find(n=>n.dataset.nqVase==='hall').textContent,h.header());h.setCell(null);await h.advance(60000);assert.equal(h.nodes().length,0);assert.equal(h.calls.length,1);}finally{h.dispose();}
 });
 test('NQTT2 initial >=1000 celebrates highest only; each day/milestone persists once on device',async()=>{
-  const h=fixture({total:1000});try{await h.advance(0);assert.deepEqual(h.state().celebrated.map(c=>c.at),[100,500,1000]);assert.equal(h.nodes().filter(n=>n.dataset.nqVase==='confetti').length,1);assert.match(h.nodes().find(n=>n.dataset.nqVase==='toast').textContent,/1000/);h.win.__hp.nqVase.inject({total:1000});assert.equal(h.nodes().filter(n=>n.dataset.nqVase==='confetti').length,1);await h.advance(6001);assert.equal(h.nodes().length,0);h.fire('gate_enter');await settle();assert.equal(h.nodes().length,0);
+  const h=fixture({total:1000});try{await h.advance(0);assert.deepEqual(h.state().celebrated.map(c=>c.at),[100,500,1000]);assert.equal(h.nodes().filter(n=>n.dataset.nqVase==='confetti').length,1);assert.match(h.nodes().find(n=>n.dataset.nqVase==='toast').textContent,/1000/);h.win.__hp.nqVase.inject({total:1000});assert.equal(h.nodes().filter(n=>n.dataset.nqVase==='confetti').length,1);await h.advance(6001);assert.deepEqual(h.nodes().map(n=>n.dataset.nqVase),['yard']);h.fire('gate_enter');await settle();assert.deepEqual(h.nodes().map(n=>n.dataset.nqVase),['yard']);
     const saved=JSON.parse(h.values.get(KEY+'.celebrated'));assert.equal(saved.length,3);await h.advance(14*3600000-6001);assert.equal(h.state().day,'2026-11-21');assert.ok(h.nodes().some(n=>n.dataset.nqVase==='confetti'));assert.ok(h.state().celebrated.every(c=>c.day==='2026-11-21'));
   }finally{h.dispose();}
 });
