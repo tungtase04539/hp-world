@@ -122,6 +122,7 @@ export async function run(){
     const opened=await g.pg.evaluate(()=>({at:performance.now(),focus:document.activeElement.id,audio:window.__hpAudioCtx?.state}));
     assert.equal(opened.audio,'running');
     if(scenario.mode==='new'){
+     if(!scenario.mobile){await g.pg.waitForFunction(()=>window.__hpEntry?.state==='building+form'&&!window.__hpEntry.phase);assert.ok(await g.pg.locator('.entry-home').evaluate(n=>{const r=n.getBoundingClientRect();return n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'R19 progress strip cannot cover Back to home');}
      await g.pg.locator('#entryV2Name').fill('An Cảng');
      await g.pg.waitForFunction(()=>window.__hpEntry?.pct>=10,null,{timeout:30000});
      await g.pg.locator('#entryV2Name').focus();

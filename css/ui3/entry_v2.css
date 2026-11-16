@@ -8,7 +8,7 @@ body.entry-v2.entry-world-ready #titleScreen .title-art{opacity:0!important}
 #entryV2{position:fixed;inset:0;z-index:calc(var(--z-toast) + 10);display:flex;align-items:center;justify-content:center;color:var(--ink);font:400 14px/20px var(--font-ui);isolation:isolate}
 #entryV2 [hidden]{display:none!important}
 #entryV2 *{box-sizing:border-box}
-#entryV2 .entry-card{position:relative;width:440px;max-width:calc(100% - 32px);max-height:calc(var(--entry-height,100dvh) - 40px);overflow-y:auto;background:var(--glass-solid);border:1px solid var(--line);border-radius:28px;padding:28px 28px 22px;box-shadow:var(--shadow-2),var(--rim-hi);display:flex;flex-direction:column;gap:16px;transition:opacity 150ms,transform 150ms}
+#entryV2 .entry-card{position:relative;z-index:1;width:440px;max-width:calc(100% - 32px);max-height:calc(var(--entry-height,100dvh) - 40px);overflow-y:auto;background:var(--glass-solid);border:1px solid var(--line);border-radius:28px;padding:28px 28px 22px;box-shadow:var(--shadow-2),var(--rim-hi);display:flex;flex-direction:column;gap:16px;transition:opacity 150ms,transform 150ms}
 html[data-glass="blur"] #entryV2 .entry-card{background:var(--glass);backdrop-filter:blur(14px)}
 #entryV2 h1{font:800 28px/32px var(--font-display);margin:0;color:var(--ink)}
 #entryV2 p{margin:0}
@@ -41,7 +41,7 @@ html[data-glass="blur"] #entryV2 .entry-card{background:var(--glass);backdrop-fi
 #entryV2 .entry-emphasised{color:var(--teal);border:1px solid var(--teal);border-radius:var(--radius-pill)}
 #entryV2 .entry-secondary{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-pill)}
 #entryV2 .entry-panel{display:flex;flex-direction:column;gap:12px}
-#entryV2 .entry-progress{position:absolute;bottom:20px;left:28px;right:28px;display:grid;grid-template-columns:1fr auto;gap:8px;color:var(--ink);padding:12px 16px;border-radius:var(--radius-key);background:var(--glass-solid);font-size:13px}
+#entryV2 .entry-progress{position:absolute;pointer-events:none;bottom:20px;left:28px;right:28px;display:grid;grid-template-columns:1fr auto;gap:8px;color:var(--ink);padding:12px 16px;border-radius:var(--radius-key);background:var(--glass-solid);font-size:13px}
 #entryV2 .entry-percent{font:600 16px/20px var(--font-data)}
 #entryV2 .entry-rail{grid-column:1/-1;height:6px;border-radius:var(--radius-pill);background:var(--fill-quiet);overflow:hidden}
 #entryV2 .entry-rail>div{height:100%;background:var(--accent);transition:width 300ms}

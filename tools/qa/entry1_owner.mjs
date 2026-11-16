@@ -8,6 +8,21 @@ export async function caption(pg,text){await pg.evaluate(text=>{
  let bar=document.getElementById('entry1Caption');if(!bar){bar=document.createElement('div');bar.id='entry1Caption';bar.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:1000;background:var(--glass-solid,#fff8ee);color:var(--ink,#2a1b17);font:500 14px/20px var(--font-ui,system-ui);padding:8px 16px;pointer-events:none';document.body.append(bar);}bar.textContent=text;
 },text);}
 export async function shot(g,file,text){await caption(g.pg,text);await g.pg.screenshot({path:path.join(owner,file),type:'jpeg',quality:90});}
+export async function sequenceCaptions(pg,timeline,stats){
+ const rawDir=path.join(owner,'seq_raw');fs.mkdirSync(rawDir,{recursive:true});
+ for(const file of fs.readdirSync(rawDir))if(/^\d{5}\.jpg$/.test(file))fs.unlinkSync(path.join(rawDir,file));
+ await pg.goto('about:blank');await pg.setViewportSize({width:1280,height:720});
+ await pg.setContent('<!doctype html><html lang="vi"><meta charset="utf-8"><style>body{margin:0}img{position:fixed;inset:0;width:1280px;height:720px}p{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 16px;background:#fff6e6;color:#2a1b17;font:600 14px/20px system-ui}</style><img alt=""><p></p></html>');
+ const progress=stats.events.filter(e=>e.event==='hp3d:boot-progress');
+ for(const frame of timeline){
+  const file=path.join(owner,'seq',frame.file),bytes=fs.readFileSync(file);fs.writeFileSync(path.join(rawDir,frame.file),bytes);
+  const sourceAt=stats.playAt+frame.sourceSeconds*1000,pct=progress.filter(e=>e.at<=sourceAt).at(-1)?.pct||0;
+  const state=sourceAt>=stats.startedAt?'Đang dạo phố':sourceAt>=stats.revealingAt?'Đang vào phố':sourceAt>=stats.enteredAt?'Đã bấm Chơi — chờ phố':sourceAt>=stats.submitAt?'Đang xác minh và vào phố':sourceAt>=stats.cardAt?'Đang khai tên':'Vào phố';
+  frame.caption={seconds:frame.seconds,state,pct};
+  await pg.evaluate(({image,text})=>{document.querySelector('img').src=image;document.querySelector('p').textContent=text;},{image:'data:image/jpeg;base64,'+bytes.toString('base64'),text:frame.seconds.toFixed(2)+' giây · '+state+' · '+pct+'%'});
+  await pg.locator('img').evaluate(img=>img.decode());await pg.screenshot({path:file,type:'jpeg',quality:85});
+ }
+}
 export async function comparisons(){
  fs.mkdirSync(owner,{recursive:true});const server=await startServer(),record=[];let g;
  try{
@@ -66,7 +81,8 @@ async function sequence(server){
    const at=start+i*1000/15;while(cursor+1<frames.length&&frames[cursor+1].at<=at)cursor++;
    const file=String(i).padStart(5,'0')+'.jpg';fs.writeFileSync(path.join(owner,'seq',file),Buffer.from(frames[cursor].data,'base64'));timeline.push({file,seconds:i/15,sourceSeconds:(frames[cursor].at-start)/1000});
   }
-  fs.writeFileSync(path.join(owner,'seq_frames.json'),JSON.stringify({fps:15,width:1280,height:720,quality:85,pctAtPlay,sourceFrames:frames.length,timeline,tier:data.tier,gpu:data.gpu,move},null,2));
+  await sequenceCaptions(g.pg,timeline,data.stats);
+  fs.writeFileSync(path.join(owner,'seq_frames.json'),JSON.stringify({fps:15,width:1280,height:720,quality:85,pctAtPlay,sourceFrames:frames.length,captionMode:'HTML composite; wall time from 15 fps timeline, state/progress from native event timestamps; original JPEGs in seq_raw',timeline,tier:data.tier,gpu:data.gpu,move},null,2));
   return {sequence:true,frames:timeline.length,pctAtPlay,...data,move};
  }finally{await cdp?.detach().catch(()=>{});await g?.close();}
 }
@@ -118,4 +134,7 @@ export async function runOwner(){
  ].join('\n')+'\n');
  console.log('ENTRY1_OWNER '+JSON.stringify({shots:record.filter(r=>r.file&&!r.error).length,frames:record.find(r=>r.sequence)?.frames||0}));
 }
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))await (process.argv.includes('--comparisons')?comparisons():runOwner());
+if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+ await runOwner();
+ if(process.argv.includes('--comparisons'))await comparisons();
+}
