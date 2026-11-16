@@ -28,6 +28,7 @@ const CENSUS_ALLOW = {
   'tests/nq/nqclass1.test.mjs': 'NQCLASS1_BASE is an opt-in immutable dispatch-layout negative control; bounded Git reads fail if the pin is absent. Normal tests read current committed JSON and never require historical Git.',
   'tests/nq/nqoe3f_lite.test.mjs': 'CIFIX118 bounded offline Git reads distinguish an exact published-pin overlay from the current source rebake; all hash/schema assertions still run, wrong/missing source fails, only the existing donor comparison may envSkip.',
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',
+  'tests/npcidle1.test.mjs': 'NPCIDLE1 requires immutable asset pin 9073cf7f and dispatch ac3306670 for the fails-on-base control; bounded offline Git reads and source hashes fail if absent, never skip.',
   'tests/pages/build_pages.test.mjs': 'haveAssets guards storage reads; temp Git fixture and host path test data.',
   'tests/pages/rgclean2b_facade.test.mjs': 'RGCLEAN2b requires pinned dispatch 3ad3d62c2538ee458ea8c27da36eab16e9995805 as an immutable source/pixel oracle; bounded Git reads fail if absent, never skip.',
   'tests/pages/rel1_headers.test.mjs': 'Host paths are header-rule test data; real HEAD input is gated separately.',
