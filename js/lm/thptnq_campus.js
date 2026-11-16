@@ -1,4 +1,5 @@
 // B2 massing. All world positions come from the generated v2b plan.
+import {buildCampusDetail} from './thptnq_detail.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
 import {HI,flagpole,holePoly} from './kit.js';
@@ -603,6 +604,7 @@ export function buildCampus(k,{atlas,louvres}){
     const t=best.t[1]>0?mul(best.t,-1):best.t;B.push();B.onWall(pole.point,add(pole.point,t));B.nqFlagCard=true;flagpole(B,0,0,pole.base,pole.top-pole.base);B.nqFlagCard=false;B.pop();
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
+  buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs});
   finishCampusMesh(B,B.nqCampusFeatures);
   k.solid=originalSolid;
   return {layout:{version:4,KV_YARD:NQ_PLAN.KV_YARD,footprints,buildings:buildingInfo,doors,gate:{point:gate.point,pedestrian:gate.pedestrian,facing_deg:gate.facing_deg},sideGate:{point:g2.point,facing_deg:g2.facing_deg},yard:E.Y1.poly,podium:E.P1.poly,flagpole:{...point(pole.point),base:pole.base,h:pole.top,r:.4},clock:{side:'W',point:E.C1.point,centre:E.C1.centre,normal:clockNormal},solids:solidCount},campus};

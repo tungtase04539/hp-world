@@ -53,7 +53,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?7571:15275); // Owner B3 facade depth, measured; caps unchanged.
+  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8058:17391); // Owner B3 facade depth + NQCAMPUS4C detail, re-measured on merged tree; caps unchanged.
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 

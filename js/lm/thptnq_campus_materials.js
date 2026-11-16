@@ -1,4 +1,5 @@
 // Original, deterministic artwork. Owner photographs are reference evidence only.
+import {paintDetailAtlas} from './thptnq_detail.js';
 import { HI } from './kit.js';
 export const CAMPUS_COLOURS = Object.freeze({
   ochre: '#f3d9a4', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
@@ -160,6 +161,7 @@ export function paintCampusAtlas(g, W) {
   g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(.47*W,.847*W,.50*W,.026*W);
   names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });
   g.restore();
+  if(typeof paintDetailAtlas==='function')paintDetailAtlas(g,W);
   g.restore();
 }
 
