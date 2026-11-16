@@ -54,12 +54,15 @@ test('NQCLASS1 switches, louvres and outward doors animate only while active; li
  const point=id=>c.pointsOut.find(p=>p.id===id),lights=[new THREE.HemisphereLight(0xffffff,0x000000,2),new THREE.DirectionalLight(0xffffff,3)];
  const part=name=>b.group.children.find(g=>g.userData.nqPart===name).children[0];
  try{
-  const blades=part('fan_blades'),slats=part('louvre_leaves'),doors=part('door_leaves');
+  const blades=part('fan_blades'),slats=part('louvre_leaves'),doors=part('door_leaves'),matrix=new THREE.Matrix4();
+  for(let i=0;i<doors.count;i++){doors.getMatrixAt(i,matrix);assert.ok(matrix.determinant()>0,'door instances preserve front-face winding');}
   let versions=[blades,slats,doors].map(o=>o.instanceMatrix.version);b.tick(.05,lights);b.tick(.05,lights);
   assert.deepEqual([blades,slats,doors].map(o=>o.instanceMatrix.version),versions);
   b.handleAction(point('fans'));b.handleAction(point('lights'));b.handleAction(point('window_a'));b.handleAction(point('door'));
   for(let i=0;i<40;i++)b.tick(.05,lights);
   assert.ok(b.state().fanAngle>0);assert.equal(b.state().windowAngles[0],1);assert.equal(b.state().windowAngles[1],0);assert.ok(Math.abs(b.state().doorAngle-100*Math.PI/180)<1e-12);
+  const centre=doors.geometry.boundingBox.getCenter(new THREE.Vector3());
+  for(let i=0;i<doors.count;i++){doors.getMatrixAt(i,matrix);assert.ok(centre.clone().applyMatrix4(matrix).x>c.W,'each leaf opens into the corridor');}
   const lit=lights.map(l=>l.intensity);for(let i=0;i<10;i++)b.tick(.05,lights);assert.deepEqual(lights.map(l=>l.intensity),lit);
   b.handleAction(point('fans'));versions=[blades,slats,doors].map(o=>o.instanceMatrix.version);b.tick(.05,lights);b.tick(.05,lights);assert.deepEqual([blades,slats,doors].map(o=>o.instanceMatrix.version),versions);
   b.handleAction(point('fans'));const angle=b.state().fanAngle;b.group.visible=false;b.tick(.05,lights);assert.equal(b.state().fanAngle,angle);

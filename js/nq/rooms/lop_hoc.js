@@ -86,7 +86,7 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
   }
   function doors(){
     for(let i=0;i<2;i++){
-      dummy.position.set(7.22,0,i?3.2:1);dummy.rotation.set(0,(i?-1:1)*doorAngle,0);dummy.scale.set(1,1,i?-1:1);dummy.updateMatrix();
+      dummy.position.set(7.32,0,i?3.2:1);dummy.rotation.set(0,i?Math.PI-doorAngle:doorAngle,0);dummy.scale.set(1,1,1);dummy.updateMatrix();
       for(const mesh of doorMeshes)mesh.setMatrixAt(i,dummy.matrix);
     }
     for(const mesh of doorMeshes)mesh.instanceMatrix.needsUpdate=true;
@@ -143,7 +143,9 @@ export function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globa
     }
     const fans=instanced(partsAt('fan_blades',tier),CELL.palette,{tier,tracker,transforms:fanSpots.map(()=>matrix)});fans.userData.nqPart='fan_blades';fanMeshes=fans.children.slice();for(const m of fanMeshes)m.frustumCulled=false;group.add(fans);setInstances(fanMeshes,fanSpots,0);
     const slats=instanced(partsAt('louvre_leaf',tier),CELL.palette,{tier,tracker,transforms:CELL.louvres.map(()=>matrix)});slats.userData.nqPart='louvre_leaves';louvreMeshes=slats.children.slice();for(const m of louvreMeshes)m.frustumCulled=false;group.add(slats);louvres();
-    const leaves=instanced(partsAt('door_leaf',tier),CELL.palette,{tier,tracker,transforms:[matrix,matrix]});leaves.userData.nqPart='door_leaves';doorMeshes=leaves.children.slice();for(const m of doorMeshes)m.frustumCulled=false;group.add(leaves);doors();
+    // Centre thickness on the hinge; rotate the opposite leaf instead of unsupported negative instance scale.
+    const doorParts=partsAt('door_leaf',tier).map(p=>({...p,p:[p.p[0]-.1,p.p[1],p.p[2]]}));
+    const leaves=instanced(doorParts,CELL.palette,{tier,tracker,transforms:[matrix,matrix]});leaves.userData.nqPart='door_leaves';doorMeshes=leaves.children.slice();for(const m of doorMeshes)m.frustumCulled=false;group.add(leaves);doors();
     const tiles=canvasTexture({width:128,height:128,tracker,draw:ctx=>{
       ctx.fillStyle=CELL.palette.floor;ctx.fillRect(0,0,128,128);ctx.fillStyle=CELL.palette.grout;ctx.fillRect(0,0,128,1.5);ctx.fillRect(0,0,1.5,128);
       ctx.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<120;i++)ctx.fillRect(i*37%128,i*71%128,2,1);
