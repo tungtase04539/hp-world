@@ -32,7 +32,7 @@ const server=http.createServer((req,res)=>{try{
  res.writeHead(200,{'Content-Type':mime[path.extname(file)]||'application/octet-stream','Cache-Control':'no-store'});res.end(bytes);
  }catch{res.writeHead(400);res.end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-const PORT=server.address().port;fs.writeFileSync(path.join(OUT,'capture-port.txt'),String(PORT));
+const PORT=server.address().port;fs.writeFileSync(path.join(OUT,args.includes('--serve')?'qa-port.txt':'capture-port.txt'),String(PORT));
 if(args.includes('--serve')){
  console.log('DACAU2C_HTTP '+PORT);
  await new Promise(resolve=>{for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.close(resolve));});
@@ -77,6 +77,14 @@ async function game({phone=false,tier=3,night=false,bits={1:1,2:1},items={life2_
 async function close(g){await g.close();active.delete(g);}
 async function shot(g,name){const file=path.join(RAW,name+'.png');await g.pg.screenshot({path:file});return file;}
 async function measure(g){return g.pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,overflow:document.documentElement.scrollWidth>innerWidth,states:[...document.querySelectorAll('.shuttle-c-bag .shuttle-c-cell')].map(node=>({item:node.dataset.item,state:node.dataset.state,width:node.getBoundingClientRect().width,height:node.getBoundingClientRect().height})),targets:[...document.querySelectorAll('.shuttle-c-bag button,.shuttle-c-suggestion button')].map(node=>{const box=node.getBoundingClientRect();return {width:box.width,height:box.height};})}));}
+async function probeSkin(g){
+ const row=await g.pg.evaluate(async()=>{
+  cGear.setEquip('life2_cau_phuong');await cApi.start(1);const session=cApi.controller.session,world=session?.world;cApi.controller.pause();
+  const skin=world?.shuttle.root.children.find(node=>node.name==='shuttle_cosmetic'),stage=document.querySelector('.shuttle-stage2d'),before={tier:__hp.tier,gpu:__hp.gpu,world:world?.stats,cosmeticAttached:!!skin,featureLights:0,swatch:!!stage&&getComputedStyle(stage).getPropertyValue('--shuttle-swatch').includes('data:image/png')};skin?.traverse(node=>{if(node.isLight)before.featureLights++;});
+  const frames=[];await new Promise(resolve=>{let previous=performance.now();function frame(time){frames.push(time-previous);previous=time;if(frames.length>=45)resolve();else requestAnimationFrame(frame);}requestAnimationFrame(frame);});frames.shift();frames.sort((a,b)=>a-b);before.frameMedianMs=frames[Math.floor(frames.length/2)];before.frameP95Ms=frames[Math.floor(frames.length*.95)];
+  await cApi.controller.leave();before.cacheAfterLeave=(await import('/js/act3d/shuttle_skin.js')).shuttleSkinCache();return before;
+ });(metrics.skinRuns??=[]).push(row);if(row.tier===0?!row.swatch:!row.cosmeticAttached||row.featureLights)throw Error('Actual registry skin hookup failed');
+}
 async function compose(g,name,files,labels,widths){
  const width=widths.reduce((a,b)=>a+b,0),parts=[];let left=0,height=0;
  for(let i=0;i<files.length;i++){const meta=await sharp(files[i]).metadata(),h=Math.round(meta.height*widths[i]/meta.width);height=Math.max(height,h);parts.push({input:await sharp(files[i]).resize(widths[i],h).png().toBuffer(),left,top:68});left+=widths[i];}
@@ -85,8 +93,32 @@ async function compose(g,name,files,labels,widths){
 }
 async function board(g,name,size){
  const context=await g.browser.newContext({viewport:size,deviceScaleFactor:1}),page=await context.newPage();await page.route('**/*',route=>route.request().url().startsWith('file:')?route.continue():route.abort());
- const file=path.join(ATTACH,'design/dacau2/project',name+'.dc.html');await page.goto(pathToFileURL(file).href);await page.waitForTimeout(150);const output=path.join(RAW,'board-'+name+'.png');await page.screenshot({path:output});
- metrics.boards.push({name,supportRuntimePresent:fs.existsSync(path.join(path.dirname(file),'support.js')),note:'Original attachment file; missing runtime/blob kept visible.'});await context.close();return output;
+ const file=path.join(ATTACH,'design/dacau2/project',name+'.dc.html');await page.goto(pathToFileURL(file).href);await page.waitForTimeout(150);
+ if(name==='Modes')await page.evaluate(()=>{
+  // The attachment lacks support.js. Evaluate its OWN renderVals and only
+  // interpolate the original template; no replacement artwork or layout.
+  const source=document.querySelector('script[type="text/x-dc"]').textContent;
+  const Component=Function('DCLogic',source+';return Component;')(class {constructor(props){this.props=props;}setState(patch){Object.assign(this.state,patch);}}),component=new Component({});component.state.tab='mine';const values=component.renderVals();
+  const lookup=(expression,scope)=>expression.trim()==='false'?false:expression.trim()==='true'?true:expression.trim().split('.').reduce((value,key)=>value?.[key],scope);
+  const interpolate=(value,scope)=>value.replace(/\{\{\s*([^}]+?)\s*\}\}/g,(_,expression)=>{const result=lookup(expression,scope);return typeof result==='function'?'':String(result??'');});
+  function expand(node,scope){
+   if(node.nodeType===Node.TEXT_NODE){node.nodeValue=interpolate(node.nodeValue,scope);return;}
+   if(node.nodeType!==Node.ELEMENT_NODE)return;
+   if(node.localName==='sc-if'){
+    const expression=node.getAttribute('value').replace(/^\{\{|\}\}$/g,'');if(!lookup(expression,scope)){node.remove();return;}
+    for(const child of [...node.childNodes])expand(child,scope);node.replaceWith(...node.childNodes);return;
+   }
+   if(node.localName==='sc-for'){
+    const list=lookup(node.getAttribute('list').replace(/^\{\{|\}\}$/g,''),scope)||[],key=node.getAttribute('as'),fragment=document.createDocumentFragment();
+    for(const item of list)for(const child of [...node.childNodes]){const clone=child.cloneNode(true);fragment.append(clone);expand(clone,{...scope,[key]:item});}node.replaceWith(fragment);return;
+   }
+   for(const attribute of [...node.attributes]){if(attribute.name.toLowerCase().startsWith('on'))node.removeAttribute(attribute.name);else node.setAttribute(attribute.name,interpolate(attribute.value,scope));}
+   for(const child of [...node.childNodes])expand(child,scope);
+  }
+  expand(document.querySelector('x-dc'),values);
+ });
+ const output=path.join(RAW,'board-'+name+'.png');await page.screenshot({path:output});
+ metrics.boards.push({name,supportRuntimePresent:fs.existsSync(path.join(path.dirname(file),'support.js')),note:name==='Modes'?'Own Component.renderVals with tab=mine; read-only interpolation of original sc-if/sc-for and bindings. Missing blob/font retained.':'Original attachment file; missing runtime/blob kept visible.'});await context.close();return output;
 }
 async function bag(g){await g.pg.evaluate(()=>cApi.open('shuttle-opera'));await g.pg.waitForSelector('[data-header-action="shuttle-bag"],.shuttle-header-action');await g.pg.locator('.shuttle-header-action').click();await g.pg.waitForSelector('.shuttle-c-bag');await g.pg.waitForTimeout(350);}
 async function result(g){
@@ -109,14 +141,14 @@ async function gallery(g){
    const section=document.createElement('section'),heading=document.createElement('strong'),detail=document.createElement('small');setUiText(heading,copyC(item.id));detail.textContent='T'+tier+' · '+(night?'đêm':'ngày');section.append(heading,detail);heading.style.cssText='display:block;font:600 15px/20px system-ui;height:42px';detail.style.cssText='display:block;font:13px system-ui;padding:4px 0';wrap.append(section);
    const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(185,190);renderer.setClearColor(night?0x102538:0xcbdeda);const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,185/190,.01,10);camera.position.set(.4,.23,.65);camera.lookAt(0,.14,0);
    scene.add(new T.HemisphereLight(0xffffff,0x556677,night?.8:2.8));const skin=createShuttleSkin(item.id,tier);skin.root.rotation.z=-.25;skin.update({night,time:1400});scene.add(skin.root);renderer.render(scene,camera);
-   const image=document.createElement('img');image.src=renderer.domElement.toDataURL('image/png');image.style.cssText='width:100%;display:block;border-radius:14px';section.append(image);cGalleryStats.push({id:item.id,tier,night,triangles:skin.triangles,texture:skin.textureSize,calls:renderer.info.render.calls,glow:!!skin.glow?.visible,sparkle:!!skin.sparkles,featureLights:skin.root.children.filter(node=>node.isLight).length});skin.dispose();renderer.dispose();renderer.forceContextLoss();
+   const image=document.createElement('img');image.src=renderer.domElement.toDataURL('image/png');image.style.cssText='width:100%;display:block;border-radius:14px';section.append(image);cGalleryStats.push({id:item.id,tier,hpTier:__hp.tier,gpu:__hp.gpu,night,triangles:skin.triangles,texture:skin.textureSize,calls:renderer.info.render.calls,glow:!!skin.glow?.visible,sparkle:!!skin.sparkles,featureLights:skin.root.children.filter(node=>node.isLight).length});skin.dispose();renderer.dispose();renderer.forceContextLoss();
   }
  });await g.pg.setViewportSize({width:1600,height:1100});await g.pg.screenshot({path:path.join(OWNER,'8_qua_cau.jpg'),type:'jpeg',quality:92});metrics.gallery=await g.pg.evaluate(()=>cGalleryStats);await g.pg.evaluate(()=>document.getElementById('c-gallery').remove());
 }
 try{
  if(wanted('bag')){
   const pc=await game({tier:3,night:true});await bag(pc);const pcShot=await shot(pc,'bag-pc');metrics.bagPC=await measure(pc);const design=await board(pc,'Modes',{width:1440,height:900});await close(pc);
-  const phone=await game({tier:1,phone:true});await bag(phone);const phoneShot=await shot(phone,'bag-phone');metrics.bagPhone=await measure(phone);await compose(phone,'so_sanh_cau_cua_toi.jpg',[design,pcShot,phoneShot],['Canvas Modes gốc · Cầu của tôi','Game PC 1440 × 900 · đêm','Game 390 × 844 · ngày'],[1050,1440,390]);await close(phone);
+  const phone=await game({tier:1,phone:true});await bag(phone);const phoneShot=await shot(phone,'bag-phone');metrics.bagPhone=await measure(phone);await phone.pg.locator('.shuttle-c-bag>.shuttle-c-grid').evaluate(node=>node.scrollTop=node.scrollHeight);const phoneBottom=await shot(phone,'bag-phone-bottom');await compose(phone,'so_sanh_cau_cua_toi.jpg',[design,pcShot,phoneShot,phoneBottom],['Canvas Modes gốc · Cầu của tôi','Game PC 1440 × 900 · đêm','Game 390 × 844 · ngày','Điện thoại · cuộn tới cầu 20/30 sao'],[1050,1440,390,390]);await phone.pg.evaluate(()=>document.querySelector('.shuttle-c-close').click());await phone.pg.evaluate(async()=>(await import('/js/ui3/activity-overlay.js')).closeActivity());await probeSkin(phone);await close(phone);
  }
  if(wanted('result')||wanted('route')){
   const g=await game({tier:3,night:true,bits:{1:1}});await result(g);metrics.receipt=await g.pg.evaluate(()=>({starsBefore:cReceipt.starsBefore,starsAfter:cReceipt.starsAfter,stagesCleared:cReceipt.stagesCleared}));const resultShot=await shot(g,'result-suggestion'),design=await board(g,'Result',{width:1300,height:820});await compose(g,'so_sanh_goi_y.jpg',[design,resultShot],['Canvas Result gốc · gợi ý (a)','Game · vừa qua Chặng 1 · cầu sóng xanh mở bán'],[1300,1440]);
@@ -125,13 +157,13 @@ try{
  }
  if(wanted('inventory')||wanted('gallery')||wanted('spots')){
   const g=await game({tier:3});
-  if(wanted('inventory')){await g.pg.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).openActivity('thu-vui',{leisure:'bag'});});await g.pg.waitForSelector('[data-category="shuttle"]');await g.pg.locator('[data-category="shuttle"]').scrollIntoViewIfNeeded();await g.pg.screenshot({path:path.join(OWNER,'tui_do_cau.jpg'),type:'jpeg',quality:92});await g.pg.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});}
+  if(wanted('inventory')){await g.pg.evaluate(async()=>{(await import('/js/phone/activities.js')).openActivity('thu-vui',{leisure:'bag'});});await g.pg.waitForSelector('[data-category="shuttle"]');await g.pg.locator('[data-category="shuttle"]').evaluate(node=>node.scrollIntoView({block:'start'}));await g.pg.screenshot({path:path.join(OWNER,'tui_do_cau.jpg'),type:'jpeg',quality:92});await g.pg.evaluate(async()=>{(await import('/js/ui3/activity-overlay.js')).closeActivity();});}
   if(wanted('gallery'))await gallery(g);
-  if(wanted('spots'))for(const [name,x,z]of [['shuttle',-9,102],['market',-1056,210]]){await g.pg.evaluate(({x,z})=>__hp.teleport(x,z,0,.25,6),{x,z});await g.pg.waitForTimeout(500);await shot(g,'spot-t3-'+name);}
+  if(wanted('spots')){for(const [name,x,z]of [['shuttle',-9,102],['market',-1056,210]]){await g.pg.evaluate(({x,z})=>__hp.teleport(x,z,0,.25,6),{x,z});await g.pg.waitForTimeout(500);await shot(g,'spot-t3-'+name);}await probeSkin(g);}
   await close(g);
  }
  if(wanted('spots')){
-  const g=await game({tier:0});for(const [name,x,z]of [['shuttle',-9,102],['market',-1056,210]]){await g.pg.evaluate(({x,z})=>__hp.teleport(x,z,0,.25,6),{x,z});await g.pg.waitForTimeout(500);await shot(g,'spot-t0-'+name);}await close(g);
+  const g=await game({tier:0});for(const [name,x,z]of [['shuttle',-9,102],['market',-1056,210]]){await g.pg.evaluate(({x,z})=>__hp.teleport(x,z,0,.25,6),{x,z});await g.pg.waitForTimeout(500);await shot(g,'spot-t0-'+name);}await probeSkin(g);await close(g);
  }
  if(ONLY==='all'){
   fs.writeFileSync(path.join(OWNER,'tom_tat.txt'),'Tám quả cầu tự vẽ, chỉ đổi diện mạo; luật chơi và thưởng giữ nguyên.\nCầu đỏ phố có sẵn; đủ 30 sao nhận cầu ánh sao, không cần cấp vật phẩm.\nCầu đẹp mở bán theo sao và chặng, chỉ tại sạp đồ chơi Chợ Sắt.\nCầu của tôi và Túi đồ dùng chung trang bị, lưu trên máy như ACTGEAR.\nChỉ đường đóng hoạt động, dẫn tới sạp và chọn sẵn quả cầu khi đến.\nMetal thật; TIER 1/3; đèn lồng chỉ sáng đêm. Meshy: 0 model, 0 credit.\n');
