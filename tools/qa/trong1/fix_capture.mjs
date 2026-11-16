@@ -16,9 +16,9 @@ try {
     const context=await browser.newContext({viewport:{width:1086,height:1448},deviceScaleFactor:1,serviceWorkers:'block'});
     await context.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     const page=await context.newPage();page.on('pageerror',e=>result.errors.push(e.message));
-    await page.goto(`http://127.0.0.1:${port}/tools/qa/trong1/view.html?quality=${tier===3?'full':'lite'}`);
+    await page.goto(`http://127.0.0.1:${port}/tools/qa/trong1/view.html?quality=${tier===3?'full':'lite'}${stage==='before'?'&baseline=1':''}`);
     await page.waitForFunction(()=>window.trong1?.ready,null,{timeout:120000});
-    const info=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,materials:[...new Set(__hp.scene.children.filter(m=>m.isMesh).map(m=>m.material))].map(m=>({name:m.name,flatShading:m.flatShading??false,type:m.type})),renderer:__hp.renderer.getContext().getParameter(__hp.renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}));
+    const info=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,shadows:__hp.renderer.shadowMap.enabled,materials:[...new Set(__hp.scene.children.filter(m=>m.isMesh).map(m=>m.material))].map(m=>({name:m.name,flatShading:m.flatShading??false,type:m.type})),renderer:__hp.renderer.getContext().getParameter(__hp.renderer.getContext().getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}));
     assert.equal(info.tier,tier);assert.match(info.renderer,/Apple|Metal/);assert.doesNotMatch(info.renderer,/SwiftShader/i);result.tiers.push(info);
     const shoot=async name=>{await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>{trong1.render();requestAnimationFrame(()=>{trong1.render();__hp.renderer.getContext().finish();resolve();});})));await page.screenshot({path:path.join(shots,name+'.png')});};
     for(const [id,cam]of Object.entries(fits.photos)){
@@ -32,7 +32,7 @@ try {
     if(tier===1){await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{trong1.night(false);document.body.classList.add('touch');trong1.show('lane','ba_hoi');});
       await page.evaluate(()=>document.fonts.ready);
       result.phone=await page.evaluate(()=>({width:innerWidth,font:getComputedStyle(document.querySelector('.nqDrum')).fontFamily,lane:document.querySelector('.nqDrumLane').getBoundingClientRect().width,bodyFont:getComputedStyle(document.body).fontFamily,vietnameseFontReady:document.fonts.check('16px "Be Vietnam Pro"','Đánh trống'),patterns:Object.values(trong1.patterns).map(pattern=>{trong1.show('lane',pattern.id);const dots=[...document.querySelectorAll('.nqDrumDot')],hidden=dots.map(e=>e.hidden);dots.forEach(e=>e.hidden=false);const rects=dots.map(e=>e.getBoundingClientRect());let minimum=Infinity;for(let i=1;i<rects.length;i++)minimum=Math.min(minimum,rects[i].left-rects[i-1].right);dots.forEach((e,i)=>e.hidden=hidden[i]);return {id:pattern.id,minimumGapPx:minimum,matDiameterPx:rects[pattern.notes.findIndex(n=>n.surface==='mat')].width,tangDiameterPx:rects[pattern.notes.findIndex(n=>n.surface==='tang')].width};})}));
-      assert.ok(result.phone.patterns.every(p=>p.minimumGapPx>0));await page.evaluate(()=>trong1.show('lane','ba_hoi'));await shoot('phone');
+      if(stage!=='before')assert.ok(result.phone.patterns.every(p=>p.minimumGapPx>0));await page.evaluate(()=>trong1.show('lane','ba_hoi'));await shoot('phone');
     }
     await context.close();
   }

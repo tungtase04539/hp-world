@@ -4,7 +4,7 @@ export {drumPose,s9Layout};
 export const DRUM_CELLS=Object.freeze({drumHead:Object.freeze([.83,1.72,.15,.15]),drumRim:Object.freeze([.83,1.90,.15,.03])});
 export const S9_GRANITE=Object.freeze([.83,1.94,.15,.03]);
 // Feature-local diffuse calibration; every channel stays within physical albedo.
-export const R1_COLOURS=Object.freeze({barrel:0xec0a1c,stand:0xff4b57,s9:0xee6557,s9Tread:0x542d29});
+export const R1_COLOURS=Object.freeze({barrel:0xec0a1c,stand:0xff4b57,s9:0xee6557,s9Tread:0xd62c2c,s9TreadLite:0x542d29});
 const TAU=Math.PI*2, GUTTER=3/512;
 export const drumRadius=s=>.51+.10*(1-(2*s/D.length)**2);
 const sampleUV=(key,u,v)=>{const [x,y,w,h]=DRUM_CELLS[key];return [x+w*u,1-(y+h*v)/3];};
@@ -117,10 +117,10 @@ export function paintDrumCells(g,W,cells=DRUM_CELLS,{night=false}={}) {
 }
 
 export function paintS9Granite(g,W,w,h){
-  g.fillStyle='#96949B';g.fillRect(0,0,w,h);
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,w,h);
   // Two authored tones, repeating only inside the new granite atlas island.
   let seed=0x533947;const step=Math.max(1,W*.0018);
-  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){seed=(Math.imul(seed,1664525)+1013904223)>>>0;g.fillStyle=(seed>>>28)<6?'#57545A':'#B0ACB2';g.fillRect(x,y,step*.55,step*.55);}
+  for(let y=0;y<h;y+=step)for(let x=0;x<w;x+=step){seed=(Math.imul(seed,1664525)+1013904223)>>>0;g.fillStyle=(seed>>>28)<6?'#E5E5E5':'#FAFAFA';g.fillRect(x,y,step*.55,step*.55);}
 }
 
 export function buildS9Rails(B,E,{k,feature,surfaces=[]}) {
@@ -166,7 +166,8 @@ export function buildS9Rails(B,E,{k,feature,surfaces=[]}) {
   // Recolour existing tread/riser quads; no extra T1 tessellation or new surface.
   for(const feat of B.nqCampusFeatures.filter(q=>/^S9_(lower|upper|landing)$/.test(q.id)))for(const r of feat.ranges){const b=B.bufs.get(r.key);for(const i of new Set(b.i.slice(r.start,r.start+r.count))){
     const [u,n]=r1UV(f,[b.p[i*3],b.p[i*3+2]]),grey=feat.id==='S9_landing'?n>L.n1-.24||u<L.u0+.34||u>L.u1-.34:feat.id==='S9_lower'?u<L.westFlight+.22:u>(L.u0+L.u1)/2-.34;
-    const colour=new k.THREE.Color(grey?0xa6a2a1:b.n[i*3+1]>.5?R1_COLOURS.s9Tread:R1_COLOURS.s9);for(let c=0;c<3;c++)b.c[i*3+c]=colour.toArray()[c];
+    // T0/T1 have no real shadow map; their lower tread value compensates for it.
+    const colour=new k.THREE.Color(grey?0xa6a2a1:b.n[i*3+1]>.5?(k.tier>=2?R1_COLOURS.s9Tread:R1_COLOURS.s9TreadLite):R1_COLOURS.s9);for(let c=0;c<3;c++)b.c[i*3+c]=colour.toArray()[c];
   }}
   if(k.tier>=2)splitS9Colours(B,L,pose,k.THREE);
 }

@@ -1,16 +1,18 @@
 // Acceptance fixture: production builders, materials, controller and WebAudio.
 globalThis.__LM_WORKER=true;
-const THREE=await import('three'),{TIER,GPU_NAME}=await import('/js/device.js');
+const THREE=await import('three'),{TIER,GPU_NAME,GRAPHICS}=await import('/js/device.js');
 const {makeCtx,TARGETS}=await import('/js/lm/index.js'),{groundHeightNoDeck}=await import('/js/terrain.js');
-const root=new URLSearchParams(location.search).get('base')?'/base':'';
+const params=new URLSearchParams(location.search),root=params.has('baseline')?'/base-tip':params.has('base')?'/base':'';
 const mod=(await import(root+'/js/lm/thptnq.js')).default;
 const {NQ_PLAN}=await import('/js/lm/thptnq_plan.js');
-const {drumPose,r1Frame,r1At}=await import('/js/lm/thptnq_r1_pose.js');
-const {createNqDrum}=await import('/js/nq/world/drum.js'),{DRUM_PATTERNS}=await import('/js/nq/world/drum_patterns.js');
+const {drumPose,r1Frame,r1At}=await import(root+'/js/lm/thptnq_r1_pose.js');
+const {createNqDrum}=await import(root+'/js/nq/world/drum.js'),{DRUM_PATTERNS}=await import(root+'/js/nq/world/drum_patterns.js');
 const {createNqSfx}=await import('/js/nq/audio/sfx.js');
 const {installToneMapping}=await import('/js/post.js'),{createDayNight,attachSkyRenderer}=await import('/js/daynight.js');
 const scene=new THREE.Scene();scene.background=new THREE.Color('#ded6bd');
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;installToneMapping(renderer);attachSkyRenderer(renderer);document.body.append(renderer.domElement);
+// Match main.js: T2/T3 receive the real S9 ceiling shadow, T0/T1 do not.
+renderer.shadowMap.enabled=TIER>=2&&GRAPHICS.shadows;renderer.shadowMap.type=THREE.PCFShadowMap;
 const world={lmMasses:[],facadeMats:[],roadNet:null},ctx=makeCtx('thptnq',TARGETS.thptnq,{world,LAND_H:2,groundHeightNoDeck},scene),built=await mod.build(ctx.k);
 const faceOwners=new Map();for(const B of ctx.pend.builders)for(const f of built.campus.features)for(const r of f.ranges){if(!faceOwners.has(r.key))faceOwners.set(r.key,[]);faceOwners.get(r.key).push({id:f.id,start:r.start/3,end:(r.start+r.count)/3});}
 const campus=ctx.pend.builders.flatMap(B=>B.flush(scene,'thptnq').meshes);
@@ -23,7 +25,7 @@ const hooks={addInteraction(fn){providers.push(fn);return()=>providers=providers
 const game={tier:TIER,scene,pState,interior:{active:false},player:{foreR:hand,propId:()=>held,setProp:v=>held=v},ui:{toast(){}},
  input:{claimContextActions(actions){if(leased)throw Error('input_context_busy');leased=true;leases.taken++;game.actions=actions;return()=>{if(leased){leased=false;leases.released++;}};}}};
 const sfx=createNqSfx({doc:document,settings:()=>({muted:false,master:.6,sfx:1})});
-const drum=root?{tick(){},stop(){}}:createNqDrum({game,THREE,hooks,parent:scene,sfx,tasks:{drumDone(){}},getCeremony:()=>({phase}),storage:localStorage,now:()=>manual?t:performance.now()});
+const drum=params.has('base')?{tick(){},stop(){}}:createNqDrum({game,THREE,hooks,parent:scene,sfx,tasks:{drumDone(){}},getCeremony:()=>({phase}),storage:localStorage,now:()=>manual?t:performance.now()});
 function render(){dayNight.update(0,{x:pose.centre.x,y:NQ_PLAN.Y0,z:pose.centre.z},camera);renderer.render(scene,camera);}
 addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();render();});
 function setCamera(q){renderer.setSize(innerWidth,innerHeight);camera.fov=q.fov??40;camera.aspect=innerWidth/innerHeight;camera.position.set(...q.cameraWorld);camera.up.set(...(q.up??[0,1,0]));camera.lookAt(...q.cameraWorld.map((v,i)=>v+q.forward[i]));camera.updateProjectionMatrix();camera.updateMatrixWorld(true);render();}
