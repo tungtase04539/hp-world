@@ -149,6 +149,66 @@ for(const folder of ['assets','assets_lite']) for(const body of ['npc4_P3_l0_f0.
  });
 }
 
+
+// Independent CPU skinning + outward ray parity against torso/leg triangles.
+// Checking the real hand vertices catches fingertips hidden by a bulky robe;
+// bone distances alone cannot detect this. Shoulder/arm triangles are excluded
+// from the body shell so contact with the hand's own sleeve is not a finding.
+const {readGlb}=await import('../tools/lib/glb_io.mjs');
+const {accessorData}=await import('../tools/npc4_lite_geom.mjs');
+const skinCache=new Map();
+async function handBodyProbe(file,variant) {
+ if(!skinCache.has(file))skinCache.set(file,(async()=>{
+  const bytes=pinnedAsset(file),glb=readGlb(bytes),j=glb.json,p=j.meshes[0].primitives[0],skin=j.skins[0];
+  const [positions,indices,joints,weights,ibm]=await Promise.all([p.attributes.POSITION,p.indices,p.attributes.JOINTS_0,p.attributes.WEIGHTS_0,skin.inverseBindMatrices].map(k=>accessorData(glb,k)));
+  const names=skin.joints.map(k=>j.nodes[k].name),body=new Float64Array(positions.length/3),hands=[[],[]],tri=[];
+  for(let i=0;i<body.length;i++){
+   let bw=0,l=0,r=0,sum=0;
+   for(let k=0;k<4;k++){const w=weights[i*4+k],name=names[joints[i*4+k]];sum+=w;if(!/Arm|Hand|Shoulder|Head|neck|head/.test(name))bw+=w;if(name==='LeftHand')l+=w;if(name==='RightHand')r+=w;}
+   body[i]=bw/sum;if(l/sum>.8)hands[0].push(i);if(r/sum>.8)hands[1].push(i);
+  }
+  for(let i=0;i<indices.length;i+=3){const a=indices[i],b=indices[i+1],c=indices[i+2];if(body[a]>.7&&body[b]>.7&&body[c]>.7)tri.push(a,b,c);}
+  // The pinned lite P3 has 69/63 hand vertices; require real geometry in
+  // both tiers without assuming the full mesh's ~600 vertices per hand.
+  assert.ok(hands.every(h=>h.length>50)&&tri.length>300,'real hand/body geometry required');
+  return {positions,joints,weights,ibm,names,body,hands,tri};
+ })());
+ const {positions,joints,weights,ibm,names,body,hands,tri}=await skinCache.get(file),g=await rig(file);
+ if(file.includes('npc4_P3'))g.scene.scale.x=.93;await api.prepareMaleIdle(g,variant);
+ const mixer=new THREE.AnimationMixer(g.scene);mixer.clipAction(g.maleIdleClip??g.animations.find(c=>c.name==='Idle')).play();
+ const pose=api.createMaleIdlePose(g.scene,734127,variant),mats=names.map(()=>new THREE.Matrix4()),bind=names.map((n,k)=>new THREE.Matrix4().fromArray(ibm,k*16));
+ const point=new THREE.Vector3(),transformed=new THREE.Vector3(),world=new Float64Array(positions.length),rows=[];
+ for(let frame=0;frame<=31*60;frame++){
+  pose.restore();mixer.setTime(frame/60);pose.apply(1/60,true);
+  if(![1,3,13,17,27,31].includes(frame/60))continue;g.scene.updateMatrixWorld(true);world.fill(0);
+  names.forEach((n,k)=>mats[k].copy(g.scene.getObjectByName(n).matrixWorld).multiply(bind[k]));
+  for(let i=0;i<body.length;i++){
+   point.fromArray(positions,i*3);let sum=0;for(let k=0;k<4;k++)sum+=weights[i*4+k];
+   for(let k=0;k<4;k++){const w=weights[i*4+k]/sum;if(!w)continue;transformed.copy(point).applyMatrix4(mats[joints[i*4+k]]);world[i*3]+=transformed.x*w;world[i*3+1]+=transformed.y*w;world[i*3+2]+=transformed.z*w;}
+  }
+  const inside=hands.map((vertices,side)=>{
+   let count=0;
+   for(const index of vertices){
+    const x=world[index*3],y=world[index*3+1],z=world[index*3+2],hits=[];
+    for(let k=0;k<tri.length;k+=3){
+     const ia=tri[k]*3,ib=tri[k+1]*3,ic=tri[k+2]*3,ay=world[ia+1],az=world[ia+2],by=world[ib+1],bz=world[ib+2],cy=world[ic+1],cz=world[ic+2];
+     if(y<Math.min(ay,by,cy)||y>Math.max(ay,by,cy)||z<Math.min(az,bz,cz)||z>Math.max(az,bz,cz))continue;
+     const dy=by-ay,dz=bz-az,ey=cy-ay,ez=cz-az,det=dy*ez-ey*dz;if(Math.abs(det)<1e-12)continue;
+     const u=((y-ay)*ez-ey*(z-az))/det,v=(dy*(z-az)-(y-ay)*dz)/det;if(u<0||v<0||u+v>1)continue;
+     const hx=world[ia]+u*(world[ib]-world[ia])+v*(world[ic]-world[ia]);if((hx-x)*(side?-1:1)>.002)hits.push(hx);
+    }
+    hits.sort((a,b)=>a-b);if(hits.filter((h,i)=>!i||Math.abs(h-hits[i-1])>.00001).length%2)count++;
+   }
+   return count;
+  });
+  assert.deepEqual(inside,[0,0],`${file} ${variant} t=${frame/60}: hand penetrates body by >2mm`);
+  rows.push({time:frame/60,inside});
+ }
+ pose.restore();metrics.push({armGeometry:file,variant,vertices:hands.map(v=>v.length),rows});
+}
+for(const folder of ['assets','assets_lite'])for(const file of ['npc4_P3_l0_f1.glb',...['hs','hsw','cn','le'].map(k=>`n2/nq_${k}_male.glb`)])for(const variant of ['C2','C3'])
+ test(`NPCIDLE2 ${variant} ${folder}/${file}: actual hands clear bulky body mesh`,()=>handBodyProbe(`${folder}/${file}`,variant));
+
 test('NPCIDLE2 original male numeric data stays identical to base while female candidate is added',()=>{
  const {female,...male}=JSON.parse(currentSource('content/npc4/idle_n1.json'));
  assert.deepEqual(male,JSON.parse(baseSource('content/npc4/idle_n1.json')));

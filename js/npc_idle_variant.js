@@ -135,6 +135,8 @@ export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) 
       legs[0].thigh.getWorldPosition(a); legs[1].thigh.getWorldPosition(b); a.sub(b);
       const yaw = Math.atan2(-a.dot(forward), a.dot(right)), delta = Math.atan2(Math.sin(yaw - hipYaw), Math.cos(yaw - hipYaw));
       rotate(hips, up, (Math.max(-1.8 * D, Math.min(1.8 * D, delta)) - delta) * weight);
+      // Preserve the clasped female motion while clearing male coats/aprons.
+      rotate(bones[7], right, -10 * D * weight); rotate(bones[11], right, -10 * D * weight);
       let lower = 0;
       for (const leg of legs) {
         leg.thigh.getWorldPosition(a); a.sub(leg.target);
@@ -187,17 +189,18 @@ export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) 
       for (let i = 0; i < 2; i++) {
         const sideSign = i ? -1 : 1, offset = i ? 10 : 6;
         // Different outfit rests can point the retargeted elbows inward.
-        // Aim from measured joint directions so 7° means the same on each rig.
+        // Aim from measured joints: upper-arm abduction 8°, elbow flex ~11°.
+        // A small outward elbow plane also clears the graduation gown.
         const arm = bones[offset + 1], forearm = bones[offset + 2], hand = bones[offset + 3];
         arm.getWorldPosition(a); forearm.getWorldPosition(b); b.sub(a);
-        c.copy(up).multiplyScalar(-Math.cos(7 * D)).addScaledVector(right, sideSign * Math.sin(7 * D));
+        c.copy(up).multiplyScalar(-Math.cos(8 * D)).addScaledVector(right, sideSign * Math.sin(8 * D));
         c.lerpVectors(b.normalize(), c, weight); orient(arm, b, c);
         forearm.getWorldPosition(a); hand.getWorldPosition(b); b.sub(a);
-        c.copy(up).multiplyScalar(-Math.cos(12 * D)).addScaledVector(right, sideSign * Math.sin(7 * D))
-          .addScaledVector(forward, Math.sin(12 * D));
+        c.copy(up).multiplyScalar(-Math.sqrt(1 - Math.sin(17 * D) ** 2 - Math.sin(6 * D) ** 2))
+          .addScaledVector(right, sideSign * Math.sin(17 * D)).addScaledVector(forward, Math.sin(6 * D));
         c.lerpVectors(b.normalize(), c.normalize(), weight); orient(forearm, b, c);
         hand.getWorldQuaternion(current); b.set(0, 1, 0).applyQuaternion(current);
-        c.copy(up).multiplyScalar(-1).addScaledVector(right, sideSign * Math.sin(4 * D)).addScaledVector(forward, Math.sin(16 * D)).normalize();
+        c.copy(up).multiplyScalar(-1).addScaledVector(right, sideSign * Math.sin(21 * D)).addScaledVector(forward, Math.sin(10 * D)).normalize();
         c.lerpVectors(b.normalize(), c, weight); orient(hand, b, c);
       }
       const glanceTime = time % 11;
