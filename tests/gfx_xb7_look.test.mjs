@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import * as T from 'three';
 import * as M from '../js/models_kit.js';
 import { actorLook, setActorLookOverride, kitActorClass, headlampClassFor, isActorMaterial, registerActorPatch, KIT_CLASS_GLSL, headlampMask } from '../js/gfx/actors/look.js';
@@ -11,7 +12,11 @@ const base=JSON.parse(readFileSync(new URL('./fixtures/gfx_xb7/shader_base.json'
 // Archive root noibo 4ce709a; SHA256 of fresh ShaderLib source and cache key.
 test('XB7 off: all kit/actor captures equal base; exact flag grammar',async()=>{
  try {
-  setActorLookOverride(null);assert.deepEqual(await capture(),base);
+  // VETCAM1 owner 17/11 mandates the actor clamp cache key even with XB7 off.
+  const expected=base.map(row=>{if(!/^actor:(true|false):(plain|club)$/.test(row.id))return row;
+   const key=row.key.replace(' {}',' {}:actor_lod_clamp_v1:1.5');
+   return {...row,key,cache:createHash('sha256').update(key).digest('hex')};});
+  setActorLookOverride(null);assert.deepEqual(await capture(),expected);
   assert.ok(M.kitMaterial({std:false}).isMeshLambertMaterial);
   for(const search of ['','?gfx2=0','?gfx2=core','?gfx2=light']){globalThis.location={search,hostname:'localhost'};setActorLookOverride(null);assert.equal(actorLook(),null);}
   for(const search of ['?gfx2=actors','?gfx2=core,actors','?gfx2=1']){globalThis.location={search,hostname:'localhost'};setActorLookOverride(null);assert.ok(actorLook());}

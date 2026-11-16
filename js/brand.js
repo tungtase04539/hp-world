@@ -1,6 +1,7 @@
 // Lightweight front door. Do not import game modules or probe WebGL before the play gesture.
 import { PUBLIC_SOLO } from './solo.js';
 import {DEFAULT_SERVER,parseServer} from './server-config.js';
+import {resolveServer} from './server-config.js';
 import {BRAND_LINKS} from './brand_config.js';
 import { loadGraphicsSettings, mountGraphicsSettings } from './graphics_settings.js';
 import {icon} from './ui3/icon.js';
@@ -8,6 +9,12 @@ import {pageLanguage,rememberLanguage,entryError} from './ui3/outgame.js';
 import {bootSession,beginBoot,pickBootLite} from './boot_session.js';
 import {showLoopDialog} from './boot_dialog.js';
 import {releaseEntryArt} from './entry_art.js';
+import {readEntryV2} from './entry_flag.js';
+import {primeAudio,resumeOnNextGesture} from './audio_prime.js';
+import {birthYearBand as checkBirthYear} from './shared/age_rule.js';
+let entryStorage; try { entryStorage=sessionStorage; } catch {}
+const ENTRY_V2=readEntryV2({search:location.search,storage:entryStorage});
+document.documentElement.dataset.entryV2=ENTRY_V2?'1':'0';
 const bootRecovery = bootSession().recover();
 if (bootRecovery.lite) pickBootLite();
 const $=id=>document.getElementById(id);
@@ -79,18 +86,36 @@ function motion(){let lite=new URLSearchParams(location.search).get('quality')==
 motion();reduced.addEventListener('change',motion);
 
 function loadGameStyles(){return Promise.all([...document.querySelectorAll('link[data-game-css]')].map(el=>new Promise((resolve,reject)=>{if(!el.disabled){resolve();return;}el.addEventListener('load',resolve,{once:true});el.addEventListener('error',reject,{once:true});el.disabled=false;})));}
-async function launch(identity=false){
+function startBuild({identity=false,extra={}}={}){
+  if(extra.entry2)document.documentElement.dataset.entryOwner='card';
   if(loading)return;loading=true;
-  if(!bootRecovery.loop)beginBoot(identity);
-  try{
-    await loadGameStyles();
-    $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');paintTheme();
-    releaseEntryArt($('welcome'));
-    const autoStart=()=>{ if(loading) $('startBtn').click(); };
-    window.addEventListener('hp3d:boot-ready', autoStart, { once:true });
-    document.dispatchEvent(new CustomEvent('phocang:entered',{detail:{identity}}));
-    await import('./bootguard.js');
-  }catch{$('brandAge').close();$('welcome').hidden=true;showLoopDialog('failure');}
+  if(!bootRecovery.loop)beginBoot(identity,extra);
+  return (async()=>{
+    try{
+      await loadGameStyles();
+      $('welcome').hidden=true;$('brandAge').close();$('titleScreen').inert=false;document.documentElement.dataset.brandLang=lang;document.body.classList.add('brand-loading');paintTheme();
+      releaseEntryArt($('welcome'));
+      await import('./bootguard.js');
+    }catch{$('brandAge').close();$('welcome').hidden=true;showLoopDialog('failure');}
+  })();
+}
+async function launch(identity=false){
+  if(loading)return;
+  const autoStart=()=>{ if(loading) $('startBtn').click(); };
+  window.addEventListener('hp3d:boot-ready', autoStart, { once:true });
+  document.dispatchEvent(new CustomEvent('phocang:entered',{detail:{identity}}));
+  await startBuild({identity});
+}
+function cardEntry(reason,extra={}){
+  document.documentElement.dataset.entryOwner='card';
+  // Start the world and load the small card independently in this gesture.
+  if(reason==='play') { resolveServer(); startBuild({identity:false,extra:{entry2:true,entered:false}}); }
+  return import('./entry_v2.js').then(m=>m.openEntry({reason,lang,startBuild,buildStarted:loading,...extra}));
+}
+function playEntry(){
+  primeAudio();
+  if(ENTRY_V2&&!qaBoot)return cardEntry('play');
+  return identityEntry();
 }
 let entering=false;
 async function identityEntry(login=false){
@@ -104,14 +129,16 @@ async function identityEntry(login=false){
   }catch(e){$('brandEntryStatus').textContent=entryError(e,lang);}
   finally{entering=false;document.querySelectorAll('#brandPlay,#brandGoogle,[data-enter]').forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});if($('brandEntryStatus').textContent===strings[lang].loading)$('brandEntryStatus').textContent='';}
 }
-$('brandPlay').onclick=()=>identityEntry();
-document.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>identityEntry());
-const google=document.createElement('button');google.id='brandGoogle';google.type='button';google.className='u3-button u3-button-secondary brand-account';const googleLabel=document.createElement('span');googleLabel.id='brandGoogleLabel';google.append(icon('user-landing'),googleLabel);google.onclick=()=>identityEntry(true);if (!PUBLIC_SOLO) document.querySelector('.brand-actions').append(google);
-if(!PUBLIC_SOLO && (new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error'))) identityEntry();
+$('brandPlay').onclick=playEntry;
+document.querySelectorAll('[data-enter]').forEach(b=>b.onclick=playEntry);
+const google=document.createElement('button');google.id='brandGoogle';google.type='button';google.className='u3-button u3-button-secondary brand-account';const googleLabel=document.createElement('span');googleLabel.id='brandGoogleLabel';google.append(icon('user-landing'),googleLabel);google.onclick=()=>ENTRY_V2&&!qaBoot?cardEntry('google'):identityEntry(true);if (!PUBLIC_SOLO) document.querySelector('.brand-actions').append(google);
+const hasIdentityCallback=!PUBLIC_SOLO&&(new URLSearchParams(location.search).has('code')||new URLSearchParams(location.search).has('error'));
+
 $('brandAgeClose').onclick=()=>$('brandAge').close();
-$('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value),now=new Date().getFullYear();if(!Number.isInteger(year)||year<1900||year>now-17){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
+$('brandAgeForm').onsubmit=e=>{e.preventDefault();const year=Number($('brandYear').value);if(!checkBirthYear(year)){$('brandAgeError').textContent=strings[lang].ageBlocked;return;}try{sessionStorage.setItem('phocang.age16','1');}catch{}launch();};
 // Existing automation explicitly opts in to game boot; public visits stay lightweight.
 const qaBoot=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&new URLSearchParams(location.search).get('qa')==='1';
+if(!PUBLIC_SOLO && hasIdentityCallback&&!qaBoot){if(ENTRY_V2)cardEntry('callback');else identityEntry();}
 if(qaBoot&&!bootRecovery.killed){ beginBoot();$('welcome').hidden=true;$('titleScreen').inert=false;document.body.classList.add('brand-loading');releaseEntryArt($('welcome'));paintTheme();loadGameStyles().then(()=>import('./bootguard.js')).catch(()=>showLoopDialog('failure')); }
 translate();
 const statusText=document.querySelector('.brand-status [data-brand="status"]');if(statusText)statusText.setAttribute('data-brand-status','');
@@ -129,11 +156,11 @@ window.addEventListener('hp3d:world-started',()=>{
  releaseEntryArt($('titleScreen'));
  window.removeEventListener('hp3d:theme-change',paintTheme);
 },{once:true});
-if(bootRecovery.killed){
+if(bootRecovery.killed&&!hasIdentityCallback){
  const notice=document.createElement('p');notice.id='bootRecoveryNotice';notice.className='u3-out';notice.setAttribute('role','status');
  notice.textContent=bootRecovery.lite?(lang==='en'?'Memory ran low while loading. Switched to Lite.':'Máy hết bộ nhớ lúc tải, đã chuyển sang Nhẹ.'):(lang==='en'?'Loading was interrupted. Trying again.':'Lần tải trước bị gián đoạn. Đang thử lại.');
  document.body.append(notice);
  setTimeout(()=>notice.remove(),15000);
  // Resume only the already-approved boot. Net retains its age/identity/terms gates.
- launch(bootRecovery.identity);
+ if(ENTRY_V2&&!qaBoot){resumeOnNextGesture();cardEntry('recovery',{recovery:bootRecovery});}else launch(bootRecovery.identity);
 }

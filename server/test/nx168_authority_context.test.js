@@ -38,6 +38,7 @@ const outside = [
   ['api/resident.js', 'account', 1, 'cohort reader has no db.tx'],
   ['api/services.js', 'claims.sub', 1, 'HTTP identity before service transaction'],
   ['api/shop4.js', 'claims.sub', 1, 'HTTP identity before service transaction'],
+  ['api/shuttle.js', 'claims.sub', 1, 'HTTP identity before service transaction'],
   ['api/so.js', 'claims.sub', 1, 'HTTP identity before service transaction'],
   ['api/talents.js', 'claims.sub', 1, 'HTTP identity before service transaction'],
   ['api/world_v2.js', 'id', 1, 'explicit pre-transaction authority snapshot'],

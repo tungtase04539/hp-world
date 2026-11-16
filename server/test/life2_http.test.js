@@ -53,7 +53,7 @@ test('LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kit
   assert.deepEqual((await getJson(s.game+'/v1/life2',{headers:headersA})).body.stamps,['opera']);
   assert.deepEqual((await getJson(s.game+'/v1/life2',{headers:headersB})).body.stamps,[]);
   await place(B,-1056,210);
-  const broke=await post(s,'/v1/life2',{action:'buy',item:'life2_rod',requestId:crypto.randomUUID()},headersB);
+  const broke=await post(s,'/v1/life2',{action:'buy',item:'life2_rod_son',requestId:crypto.randomUUID()},headersB);
   assert.equal(broke.status,409);assert.equal(broke.body.error,'insufficient_funds');
   await s.app.db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',1000,1000,1)",[b.account.id,crypto.randomUUID()]);
   await accepted(B);

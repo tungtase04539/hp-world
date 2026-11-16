@@ -23,7 +23,7 @@ test('public Pages pins solo independently of server URL or storage',()=>{
  assert.match(read('js/main.js'),/if \(want\) \{/);
 });
 test('2010 is blocked in 2026, 2009 accepted; front door agrees',()=>{
- assert.equal(ageBandFromYear('2010',new Date('2026-10-25')),null);assert.equal(ageBandFromYear('2009',new Date('2026-10-25')),'16-17');assert.match(read('js/brand.js'),/year>now-17/);
+ assert.equal(ageBandFromYear('2010',new Date('2026-10-25')),null);assert.equal(ageBandFromYear('2009',new Date('2026-10-25')),'16-17');assert.match(read('js/brand.js'),/checkBirthYear\(year\)/);
 });
 test('solo VI/EN has no internal promises and covers storage and hosting',()=>{
  for(const c of Object.values(SOLO_COPY)) {

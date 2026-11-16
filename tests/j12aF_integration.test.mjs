@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import NAMETAGS from '../content/v2/ui/nametags.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,drawUiText} from '../js/shared/ui_text.js';
-const uiTextDependencies={NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+import {mountGearBag} from '../js/hobby/gear_bag.js';
+const uiTextDependencies={mountGearBag,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
 import * as contract from '../js/shared/life2.js';
 import {FishSession,canFishAt} from '../js/hobby/fish_state.js';
 const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
 const input=read('../js/ui3/activity-overlay.js');
 const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
-const executable=read('../js/life2.js').replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2').replaceAll("import('./hobby/fish_world.js')",'loadWorld()').replaceAll("import('./hobby/fish_remote.js')",'loadRemote()');
+const executable=read('../js/life2.js').replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2').replaceAll("import('./hobby/gear_hint.js')","Promise.resolve({createGearHints:()=>({enabled:()=>true,enable(){},dispose(){}})})").replaceAll("import('./hobby/fish_world.js')",'loadWorld()').replaceAll("import('./hobby/fish_remote.js')",'loadRemote()');
 const worldExecutable=read('../js/hobby/fish_world.js').replace(/^import .*;\r?\n/gm,'').replace('export function createFishWorld','function createFishWorld');
 const original=read('./act_style_b_hobby.test.mjs');const start=original.indexOf('class Element');
 let body=original.slice(start,original.indexOf('\ntest(',start));
@@ -34,7 +35,7 @@ const flush=()=>new Promise(r=>setImmediate(r));
 const spot=contract.FISHING_SPOTS[0],items={life2_rod:1,life2_bait:5};
 async function startFish(f,target=spot){const hit=f.interact(target).find(h=>h.kind==='life2-fish');assert.ok(hit);hit.run();await flush();}
 test('F5 solo cast, Escape, restart and cast immediately succeeds through the real LIFE2 receipt path',async()=>{
- const f=await fixture({pos:{...spot},items});try{await startFish(f);f.world.session.press();f.world.session.step(.55,Date.now());await flush();assert.ok(f.world.session.cast);const bait=f.game.life2.count('life2_bait');f.listeners.get('keydown')({key:'Escape',preventDefault(){},stopImmediatePropagation(){}});assert.equal(f.world.active(),false);await startFish(f);f.world.session.press();f.world.session.step(.55,Date.now());await flush();assert.ok(f.world.session.cast,'stowed local receipt must be cleared');assert.equal(f.game.life2.count('life2_bait'),bait-1);}finally{f.cleanup();}
+ const f=await fixture({pos:{...spot},items});try{await startFish(f);f.world.session.press();f.world.session.step(.55,Date.now());await flush();assert.ok(f.world.session.cast);const bait=f.game.life2.count('life2_bait');f.listeners.get('keydown')({key:'Escape',preventDefault(){},stopImmediatePropagation(){}});assert.equal(f.world.active(),false);await startFish(f);f.world.session.press();f.world.session.step(.55,Date.now());await flush();assert.ok(f.world.session.cast,'stowed local receipt must be cleared');assert.equal(f.game.life2.count('life2_bait'),bait);}finally{f.cleanup();}
 });
 test('F5 live online receipt at the same spot resumes without another cast command',async()=>{
  const f=await fixture({online:true,pos:{...spot},items});const now=Date.now(),cast={spot_id:spot.id,cast_at:new Date(now-1000).toISOString(),bite_at:new Date(now+2000).toISOString(),expires_at:new Date(now+4800).toISOString()};

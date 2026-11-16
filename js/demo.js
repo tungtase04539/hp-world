@@ -1,3 +1,4 @@
+import { birthYearBand as checkBirthYear } from './shared/age_rule.js';
 import {pageLanguage,rememberLanguage} from './ui3/outgame.js';
 import { PUBLIC_SOLO } from './solo.js';
 import { COPY, POLICY_VERSION, COMMUNITY } from './demo_content.js';
@@ -5,13 +6,7 @@ import { lang, setLang, onLangChange } from './i18n.js';
 import { registerModal } from './ui.js';
 
 export const CONSENT_KEY = 'hp3d.demoConsent.v1';
-export function ageBandFromYear(value, now = new Date()) {
-  if (!/^\d{4}$/.test(String(value))) return null;
-  const year = Number(value), age = now.getFullYear() - year;
-  // Birth year alone cannot establish the birthday: use the youngest possible age.
-  if (year < 1900 || age - 1 < 16) return null;
-  return age - 1 < 18 ? '16-17' : '18+';
-}
+export function ageBandFromYear(value, now = new Date()) { return checkBirthYear(value, now); }
 export function readConsent() {
   try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch { return null; }
 }
@@ -140,7 +135,7 @@ export function initDemo() {
   render(); onLangChange(render);
   const firstAbout = () => { try { if (localStorage.getItem('hp3d.demoSeen.v1') !== POLICY_VERSION) showAbout(); } catch { showAbout(); } };
   if (!toolbar.hidden) firstAbout();
-  document.addEventListener('phocang:entered', e => { toolbar.hidden = false; if (!e.detail?.identity) firstAbout(); });
+  document.addEventListener('phocang:entered', e => { toolbar.hidden = false; if (!e.detail?.identity && !e.detail?.entry2) firstAbout(); });
 }
 
 export function renderDemoPage(kind) {
