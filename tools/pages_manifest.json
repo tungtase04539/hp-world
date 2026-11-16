@@ -286,6 +286,10 @@
       "why": "TXP2b: bilingual xiangqi face labels registered by js/act3d/textures.js."
     },
     {
+      "glob": "content/shuttle/copy.json",
+      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder."
+    },
+    {
       "glob": "content/nq/**/*.json",
       "why": "nq2011 tribute data {vi,en}, self-written, flag-gated"
     },

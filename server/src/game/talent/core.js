@@ -95,7 +95,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
  // Never exposed as HTTP. Callers pass their transaction and server evidence.
  async function observe(q,f){
   if(q===db||q===db?.background)fail('bad_payload');
-  const factFields=['sourceId','accountId','category','kind','fromMs','toMs','activeSeconds','evidence','milestone','workSlotId','instanceId','bonusPct'];
+  const factFields=['sourceId','accountId','category','kind','fromMs','toMs','activeSeconds','evidence','milestone','workSlotId','instanceId','bonusPct','bonusSeconds'];
   if(!f||typeof f!=='object'||Array.isArray(f)||Object.keys(f).some(k=>!factFields.includes(k))||!f.evidence||typeof f.evidence!=='object'||Array.isArray(f.evidence)||Object.keys(f.evidence).some(k=>!['service','entityId','epoch','revision','afkMs','opponentId','locationId'].includes(k))||typeof f.kind!=='string'||!f.kind||f.kind.length>64||['epoch','revision'].some(k=>f.evidence[k]!==undefined&&(!Number.isSafeInteger(f.evidence[k])||f.evidence[k]<0))||f.bonusPct!==undefined&&(!Number.isInteger(f.bonusPct)||f.bonusPct<0||f.bonusPct>100)||f.evidence.entityId?.length>160||f.instanceId!==undefined&&!uuid(f.instanceId)||f.workSlotId!==undefined&&!uuid(f.workSlotId)||Buffer.byteLength(JSON.stringify(f))>4096)fail('bad_payload');
   const services=['jobs3','quest3','life','life2','quan','homes','interiors','vehicles','clubs','talent_role','talent_group'];
   if(v2?.enabled===true)services.push('jobs4','talent_v2');
@@ -108,6 +108,8 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
   if(f.evidence.locationId!==undefined&&(typeof f.evidence.locationId!=='string'||f.evidence.locationId.length>160))fail('bad_payload');
   if(f.evidence.afkMs>=300000)f={...f,fromMs:f.toMs,activeSeconds:0};
   if(f.kind==='group_bonus')return groupBonus(q,f);
+  if(f.kind==='shuttle_bonus')return shuttleBonus(q,f);
+  if(f.bonusSeconds!==undefined)fail('bad_payload');
   const old=(await q.query("SELECT segments FROM game.talent_activity_intervals WHERE account_id=$1 AND category<>'group_bonus' AND vn_day BETWEEN $2 AND $3",[f.accountId,vnDay(f.fromMs-86400000),vnDay(f.toMs)])).rows.flatMap(r=>r.segments);
   const segments=[];let delta=0;
   for(const day of splitDays(f.fromMs,f.toMs)){
@@ -117,7 +119,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
    if(f.kind==='chess'&&!f.evidence.opponentId||f.kind==='checkin'&&!f.evidence.locationId)fail('bad_payload');
    let available=Math.max(0,Math.min(cap-(counts[f.category]||0),f.kind==='chess'?1800-(counts[abuseKey]||0):f.kind==='checkin'&&counts[abuseKey]?0:Infinity)),seconds=0;
    for(const [a,b] of subtractInterval(day.from,day.to,old.map(s=>[s.from,s.to]))){const used=Math.min((b-a)/1000,available);if(used>0){segments.push({day:day.day,from:a,to:a+Math.round(used*1000),eligibleStart:(daily?.eligible_seconds||0)+seconds});seconds=Math.round((seconds+used)*1000)/1000;available=Math.round((available-used)*1000)/1000;}}
-   const eligible=Math.round(((daily?.eligible_seconds||0)+seconds)*1000)/1000,xp=Math.floor((xpUnits(Math.round(eligible*1000))*4+(counts._groupBonusUnits||0))/240000);
+   const eligible=Math.round(((daily?.eligible_seconds||0)+seconds)*1000)/1000,xp=Math.floor((xpUnits(Math.round(eligible*1000))*4+(counts._groupBonusUnits||0)+(counts._shuttleBonusUnits||0))/240000);
    delta+=xp-(daily?.xp||0);if(abuseKey)counts[abuseKey]=(counts[abuseKey]||0)+(f.kind==='checkin'?1:seconds);counts[f.category]=Math.round(((counts[f.category]||0)+seconds)*1000)/1000;
    await q.query('INSERT INTO game.talent_daily(account_id,vn_day,eligible_seconds,xp,category_counts) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id,vn_day) DO UPDATE SET eligible_seconds=$3,xp=$4,category_counts=$5',[f.accountId,day.day,eligible,xp,JSON.stringify(counts)]);
   }
@@ -125,6 +127,19 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
   await q.query('INSERT INTO game.talent_activity_intervals(account_id,source_id,vn_day,segments,base_xp,category,completed_at) VALUES($1,$2,$3,$4,$5,$6,$7)',[f.accountId,f.sourceId,splitDays(f.fromMs,f.toMs)[0]?.day||null,JSON.stringify(segments),delta,f.category,now()]);
   const a=await q.one('SELECT xp FROM game.talent_accounts WHERE account_id=$1',[f.accountId]),xp=a.xp+delta;
   await q.query('UPDATE game.talent_accounts SET xp=$2,level=$3,revision=revision+1 WHERE account_id=$1',[f.accountId,xp,levelFor(xp)]);
+  const current=await q.one('SELECT revision FROM game.talent_accounts WHERE account_id=$1',[f.accountId]);
+  await q.query('INSERT INTO game.talent_outbox(account_id,source_id,fact) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[f.accountId,'event:'+f.sourceId,JSON.stringify({event:{name:'talent:xp_committed',eventId:randomUUID(),accountId:f.accountId,sourceId:f.sourceId,catalogVersion:CATALOG_VERSION,revision:current.revision,at:now(),payload:{xpDelta:delta}}})]);
+  return {xpDelta:delta,duplicate:false};
+ }
+ async function shuttleBonus(q,f){
+  if(f.evidence.service!=='life'||f.category!=='sport'||!/^life:shuttle_(clear:(10|[1-9])|daily:\d{4}-\d{2}-\d{2})$/.test(f.sourceId)||![120,180,300].includes(f.bonusSeconds)||f.fromMs!==f.toMs||f.activeSeconds!==0)fail('bad_payload');
+  const day=vnDay(f.toMs),d=await q.one('SELECT * FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[f.accountId,day]);
+  const counts={...(d?.category_counts||{})};counts._shuttleBonusUnits=(counts._shuttleBonusUnits||0)+f.bonusSeconds*20000;
+  const xp=Math.floor((xpUnits(Math.round((d?.eligible_seconds||0)*1000))*4+(counts._groupBonusUnits||0)+counts._shuttleBonusUnits)/240000),delta=xp-(d?.xp||0);
+  await q.query('INSERT INTO game.talent_daily(account_id,vn_day,eligible_seconds,xp,category_counts) VALUES($1,$2,$3,$4,$5) ON CONFLICT(account_id,vn_day) DO UPDATE SET xp=$4,category_counts=$5',[f.accountId,day,d?.eligible_seconds||0,xp,JSON.stringify(counts)]);
+  await q.query("INSERT INTO game.talent_activity_intervals(account_id,source_id,vn_day,segments,base_xp,category,completed_at) VALUES($1,$2,$3,'[]',$4,'sport',$5)",[f.accountId,f.sourceId,day,delta,now()]);
+  const a=await q.one('SELECT xp FROM game.talent_accounts WHERE account_id=$1',[f.accountId]),total=a.xp+delta;
+  await q.query('UPDATE game.talent_accounts SET xp=$2,level=$3,revision=revision+1 WHERE account_id=$1',[f.accountId,total,levelFor(total)]);
   const current=await q.one('SELECT revision FROM game.talent_accounts WHERE account_id=$1',[f.accountId]);
   await q.query('INSERT INTO game.talent_outbox(account_id,source_id,fact) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[f.accountId,'event:'+f.sourceId,JSON.stringify({event:{name:'talent:xp_committed',eventId:randomUUID(),accountId:f.accountId,sourceId:f.sourceId,catalogVersion:CATALOG_VERSION,revision:current.revision,at:now(),payload:{xpDelta:delta}}})]);
   return {xpDelta:delta,duplicate:false};
@@ -145,7 +160,7 @@ export function createTalents({db,now=Date.now,ledger,authority,identity,modules
    }
   }
   let delta=0;
-  for(const [day,raw] of byDay){const d=await q.one('SELECT * FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[f.accountId,day]);const counts=d.category_counts;counts._groupBonusUnits=(counts._groupBonusUnits||0)+raw;const xp=Math.floor((xpUnits(Math.round(d.eligible_seconds*1000))*4+counts._groupBonusUnits)/240000);delta+=xp-d.xp;await q.query('UPDATE game.talent_daily SET xp=$3,category_counts=$4 WHERE account_id=$1 AND vn_day=$2',[f.accountId,day,xp,JSON.stringify(counts)]);}
+  for(const [day,raw] of byDay){const d=await q.one('SELECT * FROM game.talent_daily WHERE account_id=$1 AND vn_day=$2',[f.accountId,day]);const counts=d.category_counts;counts._groupBonusUnits=(counts._groupBonusUnits||0)+raw;const xp=Math.floor((xpUnits(Math.round(d.eligible_seconds*1000))*4+counts._groupBonusUnits+(counts._shuttleBonusUnits||0))/240000);delta+=xp-d.xp;await q.query('UPDATE game.talent_daily SET xp=$3,category_counts=$4 WHERE account_id=$1 AND vn_day=$2',[f.accountId,day,xp,JSON.stringify(counts)]);}
   await q.query("INSERT INTO game.talent_activity_intervals(account_id,source_id,segments,group_bonus_xp,category,completed_at,vn_day) VALUES($1,$2,$3,$4,'group_bonus',$5,$6)",[f.accountId,f.sourceId,JSON.stringify(segments),delta,now(),vnDay(f.fromMs)]);
   const a=await q.one('SELECT xp FROM game.talent_accounts WHERE account_id=$1',[f.accountId]),xp=a.xp+delta;await q.query('UPDATE game.talent_accounts SET xp=$2,level=$3,revision=revision+1 WHERE account_id=$1',[f.accountId,xp,levelFor(xp)]);return {xpDelta:delta,duplicate:false};
  }

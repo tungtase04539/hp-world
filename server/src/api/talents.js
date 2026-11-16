@@ -89,6 +89,7 @@ export async function register(app){
  }
  const lifeEvidence=createLifeEvidence({append:bridge.append});
  bridge.lifeAction=lifeEvidence.action;
+ bridge.lifeRun=lifeEvidence.run;bridge.lifeBonus=lifeEvidence.bonus;
  const effectsA=createEffectsA({authority:{snapshot:talents.stateInTransaction,
   async context(q,id){return await q.one('SELECT 1 FROM player_quan WHERE account_id=$1',[id])?{catalogVersion:'talent-1',activity:'recipe'}:null;}
  },baselines:{resolve:async()=>baselineA}});
