@@ -1,3 +1,4 @@
+import {NQ_PLAN} from '../../js/lm/thptnq_plan.js';
 // Live geometry capture and deterministic, CPU-only site derivation.
 import fs from 'node:fs/promises';
 import http from 'node:http';
@@ -291,8 +292,17 @@ export function derivePlanSite(live){
     if(!best)throw Error('no v2b event anchor '+id);placed.push(best);
   }
   const by=Object.fromEntries(placed.map(({score,radius,...q})=>[q.id,q]));
+  // L2 is an anchor only: the production D8 upper veranda already has a deck.
+  const entry=NQ_PLAN.elements.L2,d8=NQ_PLAN.elements.D8;
+  let [ea,eb]=d8.yard_face;const interior=mid(d8.poly);
+  let dx=eb[0]-ea[0],dz=eb[1]-ea[1],length=Math.hypot(dx,dz),nx=-dz/length,nz=dx/length;
+  if((interior[0]-ea[0])*nx+(interior[1]-ea[1])*nz>0){[ea,eb]=[eb,ea];dx=-dx;dz=-dz;nx=-nx;nz=-nz;}
+  const along=entry.bayFromEast*length/d8.bays;
+  const doors={...L.doors,L2:{x:ea[0]+dx/length*along-nx*entry.verandaInset,z:ea[1]+dz/length*along-nz*entry.verandaInset,
+    y:NQ_PLAN.Y0+d8.upperFloor+.08,yaw:Math.atan2(nx,nz)*180/Math.PI,host:'D8',floor:entry.floor,bayFromEast:entry.bayFromEast}};
+
   const round=v=>typeof v==='number'?+v.toFixed(3):Array.isArray(v)?v.map(round):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,round(x)])):v;
-  return {poly:live.poly,site:round({groundY:2,gate,gateWalkways,sideGate,flagpole,mainWing,wingFaces,d1,doors:L.doors,yard,stage,photo:by.photo,board:by.board,stalls:[by.stall_a,by.stall_b],plant:by.plant})};
+  return {poly:live.poly,site:round({groundY:2,gate,gateWalkways,sideGate,flagpole,mainWing,wingFaces,d1,doors,yard,stage,photo:by.photo,board:by.board,stalls:[by.stall_a,by.stall_b],plant:by.plant})};
 }
 
 async function main(argv) {

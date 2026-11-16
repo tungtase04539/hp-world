@@ -1,3 +1,7 @@
+import A2_IMPORT from '../../../content/nq/rooms/hanh_lang_a2.json' with {type:'json'};
+import {contentTable,contentText,uiPlain} from '../../shared/ui_text.js';
+import {NAMED_CORRIDOR_ID} from '../rooms/registry.js';
+const A2=contentTable(A2_IMPORT,'content/nq/rooms/hanh_lang_a2.json');
 import {CELL_IDS, EVENT_TYPES, L as localise, emit as emitNq} from '../contract.js';
 import {POLY, inSite} from '../site.js';
 import * as gamehooks from '../../gamehooks.js';
@@ -33,9 +37,9 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
   function provider(pos,ctx) {
     if (!near(pos) || ctx?.pState?.ride || ctx?.pState?.mounted || isIndoor()) return [];
     const items=[];
-    function offer(kind,key,anchor,run) {
+    function offer(kind,key,anchor,run,title) {
       const d=distance(pos,anchor);
-      if (d<=4) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+L(strings.prompt[key]),d,run:()=>{
+      if (d<=4) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),d,run:()=>{
         if (!disposed) return run();
       }});
     }
@@ -43,6 +47,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     if(typeof controller?.enter==='function'){
       offer('nq:d1','d1',anchors.d1,()=>controller.enter(CELL_IDS.HANH_LANG));
       if(anchors.classroom)offer('nq:l1','d1',anchors.classroom,()=>controller.enter(CELL_IDS.HANH_LANG));
+      if(anchors.namesakeClassrooms&&Math.abs((pos.y??0)-anchors.namesakeClassrooms.y)<1.2)offer('nq:l2','d1',anchors.namesakeClassrooms,()=>controller.enter(NAMED_CORRIDOR_ID),uiPlain(contentText(A2.strings,'entry',L(A2.strings.entry)===A2.strings.entry.en?'en':'vi')));
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));

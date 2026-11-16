@@ -2131,6 +2131,17 @@
       "o": {
         "kind": "decor"
       }
+    },
+    {
+      "id": "namesake_frame",
+      "prop": "namesake_frame",
+      "x": 0,
+      "z": 2.69,
+      "w": 0.04,
+      "d": 1.52,
+      "o": {
+        "kind": "decor"
+      }
     }
   ],
   "parts": {
@@ -6838,6 +6849,68 @@
         "m": "stucco",
         "c": "wall"
       }
+    ],
+    "namesake_frame": [
+      {
+        "t": "box",
+        "p": [
+          0.02,
+          1.75,
+          0.015
+        ],
+        "s": [
+          0.03,
+          1.32,
+          0.03
+        ],
+        "m": "wood",
+        "c": "#ad8a4e"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.02,
+          1.75,
+          1.505
+        ],
+        "s": [
+          0.03,
+          1.32,
+          0.03
+        ],
+        "m": "wood",
+        "c": "#ad8a4e"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.02,
+          1.105,
+          0.76
+        ],
+        "s": [
+          0.03,
+          0.03,
+          1.52
+        ],
+        "m": "wood",
+        "c": "#ad8a4e"
+      },
+      {
+        "t": "box",
+        "p": [
+          0.02,
+          2.395,
+          0.76
+        ],
+        "s": [
+          0.03,
+          0.03,
+          1.52
+        ],
+        "m": "wood",
+        "c": "#ad8a4e"
+      }
     ]
   },
   "pointsOut": [
@@ -7076,6 +7149,19 @@
           "en": "View school memories"
         },
         "section": 1
+      }
+    },
+    {
+      "id": "view_namesake",
+      "act": "view_exhibit",
+      "x": 0.6,
+      "z": 3.55,
+      "yaw": -90,
+      "o": {
+        "label": {
+          "vi": "Tìm hiểu về danh nhân",
+          "en": "Learn about the namesake"
+        }
       }
     }
   ]
