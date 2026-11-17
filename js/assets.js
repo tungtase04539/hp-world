@@ -43,7 +43,7 @@ let _compileRT = () => null;   // RT của đường vẽ thật (composer: scen
 const IS_LOCAL = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
 // Ghim theo COMMIT SHA (không dùng tên nhánh) → jsDelivr cache IMMUTABLE + đồng nhất trên mọi edge.
 // PHẢI cập nhật SHA này mỗi khi đổi asset (= HEAD nhánh assets-storage). Kiểm: tools/check_assets.mjs.
-export const ASSETS_SHA = '9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e';
+export const ASSETS_SHA = '76247b71f3fe1efbebd1c60a36cace698ab9333a';
 const JSDELIVR = 'https://cdn.jsdelivr.net/gh/tungtase04539/hp-world@' + ASSETS_SHA + '/';
 const RAWGH = 'https://raw.githubusercontent.com/tungtase04539/hp-world/assets-storage/';
 // jsDelivr GIỚI HẠN 20MB/file → 3 công trình bản gốc >20MB dùng raw.githubusercontent (không giới hạn).
