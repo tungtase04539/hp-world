@@ -1,9 +1,7 @@
 # NX316a — Chặn mẫu số không hợp lệ trước khi chạm Track
 
-BASE bất biến của hộp: `58a73c534306037c3dc3f6c5367e758dd08beed5`.
+BASE bất biến của hộp: `134c5f737c3701e2cfba56fd866f409baf3be1c5`.
 Nhánh được giao trong hộp: `main`. Bằng chứng: `/work/evidence/NX316a/`.
-
-Báo cáo đang được hoàn thiện sau khi chạy kiểm tra ngoại tuyến có giới hạn.
 
 ## Vấn đề và cách sửa
 
@@ -23,4 +21,15 @@ và bộ đếm mẫu cũ; `t === t` chỉ loại NaN, vẫn nhận Infinity và
 kiểu số. Đối chứng phải chụp toàn bộ vòng đệm và metadata, rồi so quỹ đạo
 phục hồi với track chỉ nhận mẫu hợp lệ ở cùng thời điểm lấy mẫu.
 
-STATUS: NO-GO: Đang hoàn tất kiểm tra và bằng chứng.
+## Kết quả kiểm (xem lại bởi người soát, 17/11)
+
+- Trên BASE `js/net/interp.js`: 7 ca đỏ (ca chính thời gian Infinity + 6 ca đối chứng
+  ghi đè y/yaw/spd = ±Infinity).
+- Sau sửa: `server/test/nx316a_track_inputs.test.js` 45/45 xanh ở chế độ thường và với
+  `register.mjs`, 0 bỏ qua; `tests/net/interp.test.mjs` 12/12 xanh.
+- Kiểm ngẫu nhiên: seed=829038630, 1200 quỹ đạo, 62400 mẫu bị từ chối, 116400 so sánh,
+  maxCoordinateError=0.
+- TEST_SELECT, kiểm thương hiệu/i18n/cú pháp: để noibo CI chạy sau gộp.
+- WRITE_SET: chỉ 3 tệp (`js/net/interp.js`, test mới, báo cáo này).
+
+STATUS: GO
