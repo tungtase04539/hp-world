@@ -7,5 +7,5 @@ export const stdev = s => s.n>1?Math.sqrt(s.m2/(s.n-1)):Infinity;
 export const flagged = s => s.n>=24 && (stdev(s)<7 || s.perfect/s.n>=.9 && stdev(s)<12);
 // R6: claims with excessive variance compared with an independently observed
 // transport baseline cannot quietly turn a receive-time miss into a perfect tap.
-export const clockFlagged = (lag, judged, pongJitter=20) => lag.n>=24 && judged.n>=24
-  && judged.perfect/judged.n>=.85 && stdev(lag)>Math.max(40,pongJitter*3);
+export const clockFlagged = (lag, judged, pongJitter=20, perfectRate=.85) => lag.n>=24 && judged.n>=24
+  && judged.perfect/judged.n>=perfectRate && stdev(lag)>Math.max(40,pongJitter*3);
