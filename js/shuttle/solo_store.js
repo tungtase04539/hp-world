@@ -16,7 +16,7 @@ export function createSoloShuttle({storage,now=()=>performance.now(),wallet=solo
  const rows=()=>SHUTTLE_LEVELS.map(l=>{const p=state.levels[l.id]||{},bits=(Number(p.bits)||0)&7;return {level:l.id,bits,stars:starsOf(bits),cleared:!!(bits&1),best:p.best||{},...levelGate(l.id,state.levels)};});
  function getProgress() {const levels=rows();return {ok:true,levels,totalStars:totalStars(levels),unlockedStages:SHUTTLE_STAGES.filter(s=>stageOpen(s,levels)).map(s=>s.id),free:{...state.free},windowPct:0,repeatableToday:0,unlockedKinds:unlockedKinds(levels),achievements:achievementsFor(levels,totalStars(levels)).map(achievement=>({achievement,value:1})),walletAttached:!!wallet()};}
  function start(b) {
-  const key=String(b.level);if(!(key==='free'||SHUTTLE_LEVELS.some(l=>String(l.id)===key)))fail('bad_level');if(Number(key)>=9)fail('not_available');
+  const key=String(b.level);if(!(key==='free'||SHUTTLE_LEVELS.some(l=>String(l.id)===key)))fail('bad_level');
   const old=Object.values(state.runs).find(r=>r.requestId===b.requestId);
   if(old){if(old.level!==key||old.assist!==(b.assist===true)||old.offsetMs!==(b.offsetMs||0))fail('idempotency_conflict');return {...old.start};}
   if(!levelGate(key,state.levels).open)fail('locked');

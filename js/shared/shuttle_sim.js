@@ -13,10 +13,12 @@ export function validateInputs(inputs) {
 const clone=v=>JSON.parse(JSON.stringify(v));
 const asTime=t=>{if(!Number.isSafeInteger(t)||t<0||t>MAX_SIM_MS)throw Error('bad_time');return t;};
 export function createRun(levelId,opts={}) {
- const level=levelId==='free'?FREE_SOLO:SHUTTLE_LEVELS.find(l=>l.id===Number(levelId));
+ let level=levelId==='free'?FREE_SOLO:SHUTTLE_LEVELS.find(l=>l.id===Number(levelId));
  const external=modes.get(String(levelId))||modes.get(level?.mode||levelId);
  if(external)return external(levelId,opts);
  if(!level||level.mode==='net')throw Error('not_available');
+ // B's registered daily factory supplies authored configs, never HTTP input.
+ if(opts.config)level={...level,...opts.config,win:{...level.win,...opts.config.win}};
  const id=level.id,seed=Number(opts.seed)>>>0,assist=opts.assist===true,offsetMs=Math.round(Math.max(-80,Math.min(80,Number(opts.offsetMs)||0))),windowPct=Math.max(0,Math.min(.25,Number(opts.windowPct)||0));
  const allowed=['inside','outside','thigh','heel','high'],kinds=(opts.unlockedKinds||['inside']).filter(k=>allowed.includes(k));if(!kinds.length)kinds.push('inside');
  const s={level:id,seed,ended:false,passed:false,simMs:0,kicks:0,touches:0,progress:0,perfect:0,good:0,okCount:0,misses:0,streak:0,bestStreak:0,lives:level.lives,
@@ -38,15 +40,18 @@ export function createRun(levelId,opts={}) {
   if(id===7){called=(Math.floor(seq/(s.streak>=10?1:3))+(seed%3))%3;if(s.streak>=10)T=1400;}
   if(id===8){const n=Math.min(23,s.beats),lerp=(a,b)=>Math.round((a*(23-n)+b*n)/23);T=lerp(1333,1000);win={ok:lerp(220,170),good:lerp(130,100),perfect:lerp(80,65)};called=h%3;}
   if(id==='free'){kind=kinds[h%kinds.length];win.ok=Math.max(200,320-Math.floor(s.touches/5)*5);if(pendingBeat2){kind='inside';beat=2;T=700;win={...THIGH_BEAT2.win};}}
+  if(level.kind)kind=level.kind;
+  if(level.kindSequence)kind=level.kindSequence[seq%level.kindSequence.length];
+  if(level.bpmStart){const n=Math.min((level.goal||24)-1,s.beats),bpm=Math.round(level.bpmStart+((level.bpmEnd||level.bpmStart)-level.bpmStart)*n/Math.max(1,(level.goal||24)-1));T=Math.round(120000/bpm);}
   if(highNext){kind='high';T=2200;win.ok=300;highNext=false;}
   s.autoHelp=(id===1||id===2)&&consecutiveMiss>=2;
   if(s.autoHelp){T=Math.round(T*1.25);win.ok=600;}
   if(previousGrade==='ok'&&(id===6||id===7))win.ok=Math.max(win.good,win.ok-20);
   T=Math.max(400,Math.round(T*(assist?1.25:1))+previousDeviation.timeMs);
-  const wind=id===8?((shuttleHash(seed,Math.floor(s.beats/8))%2401)-1200):0;
+  const wind=id===8||level.windMaxMm?((shuttleHash(seed,Math.floor((s.beats||seq)/8))%(2*(level.windMaxMm||1200)+1))-(level.windMaxMm||1200)):0;
   const landing={xMm:(kind==='outside'?(h&1?650:-650):0)+previousDeviation.xMm,yMm:kind==='thigh'?750:250,zMm:(kind==='heel'?700:-300)+previousDeviation.zMm};
   if(wind)landing.xMm+=Math.round(wind*T/4000);
-  const pigeon=id===8&&[10,18].includes(s.beats+1);
+  const pigeon=id===8&&(level.pigeonEvery?(s.beats+1)%level.pigeonEvery===0:[10,18].includes(s.beats+1));
   current={seq:seq++,at,T,due:at+T,kind,beat,win,windows:judgeWindows(win,{kind,windowPct}),landing,calledReceiver:called,wind:{xMm:wind,zMm:0},pigeonBlocks:pigeon?[{aim:called,from:at+T-100,to:at+T+100}]:[],beatTime:at+T,bpm:id===8?Math.round(90+30*Math.min(23,s.beats)/23):null,
    heelSweepMs:id===5?Math.round(900-Math.min(12,p)*200/12):null};
   return current;
@@ -54,10 +59,10 @@ export function createRun(levelId,opts={}) {
  function end(passed,t,incomplete=false) {s.ended=true;s.passed=passed;s.incomplete=incomplete;s.simMs=Math.max(0,Math.min(MAX_SIM_MS,Math.round(t)));current=null;}
  function passed() {
   if(id==='free')return false;
-  if(id===3)return s.progress>=10&&s.outside>=3;
-  if(id===5)return s.streak>=12&&s.heel>=3;
+  if(id===3)return s.progress>=level.goal&&(level.kind==='inside'||s.outside>=3);
+  if(id===5)return s.streak>=level.goal&&s.heel>=3;
   if(id===6||id===7)return s.streak>=level.goal;
-  if(id===8)return s.beats>=24&&s.onBeat*100>=s.beats*70;
+  if(id===8)return s.beats>=level.goal&&s.onBeat*100>=s.beats*70;
   return s.progress>=level.goal;
  }
  function accept(g,t,aim,flags,timeout=false) {
@@ -90,7 +95,7 @@ export function createRun(levelId,opts={}) {
   previousGrade=grade;const deviation=landingDeviation(seed,f.seq,grade);previousDeviation=deviation;
   const verdict={...g,grade,kind:f.kind,seq:f.seq,aim:target,flags,wrongTarget:wrong,cause,deviation};
   clock=t;s.simMs=t;
-  if(passed())end(true,t);else if(s.lives===0||id===8&&s.beats>=24)end(false,t);
+  if(passed())end(true,t);else if(s.lives===0||id===8&&s.beats>=level.goal)end(false,t);
   else incoming(Math.min(MAX_SIM_MS,id===8?f.due:t+(grade==='miss'?TOSS_DELAY:0)));
   return verdict;
  }
