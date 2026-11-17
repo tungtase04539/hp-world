@@ -671,8 +671,11 @@ export function buildCampus(k,{atlas,louvres}){
       B.mat('stucco').color(0xe4e6e2);
       const outer=cu+(north?-.825:.825),a=north?outer-.22:outer,b=north?outer:outer+.22;
       for(const [y,h]of [[.39,.04],[.62,.08],[2.50,.09]]){
-        if(HI)B.box((a+b)/2,y,-.27,b-a,h,.57,{skip:['bottom','nz']});
-        else B.quad([b,y-h/2,-.555],[a,y-h/2,-.555],[a,y+h/2,-.555],[b,y+h/2,-.555]);
+        // Recess the wall-side end 1 mm; the aperture end stays flush. Keep
+        // the original stucco UV scale and mesh-finisher junction topology.
+        const inset=y<1?.001:0,aa=a+(north?inset:0),bb=b-(north?0:inset);
+        if(HI)B.box((aa+bb)/2,y,-.27,bb-aa,h,.57,{skip:['bottom','nz']});
+        else B.quad([bb,y-h/2,-.555],[aa,y-h/2,-.555],[aa,y+h/2,-.555],[bb,y+h/2,-.555]);
       }
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});

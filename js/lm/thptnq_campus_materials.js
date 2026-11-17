@@ -68,7 +68,7 @@ export function gateBarBottom(kind,x){
 export function paintGateLeaf(g,W,kind){
   const d=GATE_DESIGNS[kind],[x,y,w,h]=GATE_CELLS[kind];
   const iron=HI?'#24272b':'#353b42',rim=HI?'#41413b':'#858984';
-  const bronze=HI?'#8a7a62':'#f3e2bd',highlight=HI?'#b09a72':'#fff7df',recess=HI?'#6c5c45':'#d7c19c';
+  const bronze=HI?'#8a7a62':'#b09a72',highlight=HI?'#b09a72':'#d2bd92',recess=HI?'#6c5c45':'#7d6a4f';
   g.save();g.translate(x*W,(y+h)*W);g.scale(w*W/d.width,-h*W/d.height);
   g.clearRect(0,0,d.width,d.height);g.lineJoin='round';g.lineCap='round';
   const path=commands=>{g.beginPath();for(const [op,...p]of commands)g[op](...p);};

@@ -29,7 +29,9 @@ export function paintGateName(g,W,H){
     }else drawUiText(g,text,align==='left'?W*.038:W/2,y,maxWidth);
   };
   g.fillStyle='#2e5550';line('gateTop',H*.23,H*.16,W*.79,'"Be Vietnam Pro", Arial, sans-serif');
-  g.fillStyle='#7a3a4c';line('gateName',H*.54,H*.43,W*.86,'"Bookman Old Style", Georgia, "Times New Roman", serif');
+  // The bundled 700 face has Vietnamese stacked marks on every platform and
+  // is already loaded by the landmark worker before it paints this atlas.
+  g.fillStyle='#7a3a4c';line('gateName',H*.58,H*.43,W*.86,'"Be Vietnam Pro", Arial, sans-serif');
   g.fillStyle='#2e5550';line('gateAddress',H*.82,H*.092,W*.69,'"Be Vietnam Pro", Arial, sans-serif','left');
   g.restore();
 }
