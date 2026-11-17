@@ -22,9 +22,11 @@ export function paintRodLook(c,w,h,id){
   }else if(look===3){
    c.fillStyle='#ffffff0b';c.fillRect(22,0,2,256);c.fillStyle='#242424';c.fillRect(0,235,64,21);
    for(let y=236;y<256;y+=3){c.fillStyle='#454545';c.fillRect(0,y,64,1);}
+   // Silver grip wraps stay distinct from the ebony rod's warm cork in a full frame.
+   c.fillStyle='#DCE7EC';c.fillRect(0,235,64,5);c.fillRect(0,250,64,5);
   }else{
    // More pale inlay over the exposed height survives minification on the
-   // unchanged thin cylinder; the dark lacquer remains visible between flecks.
+   // tapered cylinder; the dark lacquer remains visible between flecks.
    for(let y=6;y<240;y+=6)for(let x=4;x<64;x+=16){const xx=x+(y%12?4:0);c.fillStyle=(x+y)%3?'#F6EEF8':'#DDEFF2';c.beginPath();c.moveTo(xx,y-2.2);c.lineTo(xx+10,y);c.lineTo(xx,y+2.2);c.lineTo(xx-10,y);c.closePath();c.fill();}
   }
   const count=look===3?5:4;for(let i=0;i<count;i++){c.fillStyle=look===3?'#DCE7EC':'#E3BE5A';c.fillRect(0,22+i*54,64,look===3?4:6);}
