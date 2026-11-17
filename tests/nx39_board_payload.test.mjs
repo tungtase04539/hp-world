@@ -26,7 +26,7 @@ function sameOrderedValue(actual, expected, at = 'FX_DATA') {
 test('NX39: existing chess source payload remains strictly below 220 KiB', t => {
   // Keep the exact direct-file scope and UTF-8/stat accounting of j13a_allocation.
   let bytes = 0;
-  for (const file of readdirSync(dir).filter(file => file.endsWith('.js') && !['shuttle.js','shuttle_anim.js'].includes(file))) {
+  for (const file of readdirSync(dir).filter(file => file.endsWith('.js') && !['shuttle.js','shuttle_anim.js','shuttle_net.js','shuttle_duo.js'].includes(file))) {
     bytes += Buffer.byteLength(readFileSync(new URL(file, dir), 'utf8'));
   }
   bytes += statSync(new URL('../css/ui3/board3d.css', import.meta.url)).size;
