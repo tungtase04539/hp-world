@@ -1,3 +1,9 @@
+## 2026-11-17 NQFIX2 — trả chỗ máy chủ sau ảnh lớp
+
+- Leave ở done vẫn về idle ngay và tăng generation; ảnh online đã xử lý gửi thêm POST leave best-effort, không chờ hoặc nhận lại trạng thái từ phản hồi. Giữ handled theo cặp id/shootAt tới shootAt+60s để GET cũ không chụp lại; SOLO/fallback không gửi leave.
+- Hàm mạng ảnh lớp giữ id của phản hồi lỗi. Start/Join gặp đúng 409 session_exists trỏ tới ảnh có trong handled chưa hết TTL thì leave và thử lại đúng một lần; không rời phiên đang mở hoặc phiên của host khác. Máy chủ và hạn Start một lần/phút giữ nguyên.
+- Hồi quy `tests/nq/nqfix2_classphoto_leave.test.mjs` ghép createRouter/register, hàm mạng production và client thật; host Start lại ở +61s khi ảnh cũ chưa hết TTL, guest Join ngay, lỗi mạng/404/409, giới hạn retry và SOLO. Xem `docs/NQFIX2_REPORT.md`.
+
 ## 2026-11-17 REL2FIX1 — giữ hợp đồng kiểm thử release 2 sau merge
 
 - Base `91689cc1` đã có bốn computed edge hữu hạn, 0 unknown/missing và đủ guard trong `i1_offgraph.mjs`; không repin hay sửa LM lần nữa. Lỗi XB9 hiện còn lại là hai bucket cổng `gear_gate_body`/`gear_gate_copy` của ACTGEAR3 chưa có bằng chứng loại trừ; sân NQ đã có `paving` từ NQCAMPUS4AF. Khai báo đúng `flat-untextured`/`sign`, giữ vật liệu và hình học.

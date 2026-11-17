@@ -25,7 +25,7 @@ test('NQFIX1F online: leave done at +5s stays idle through stale polls and expir
   const h=photoHost(),{session,captures}=online(h);t.after(()=>{session.dispose();h.cleanup();});
   await session.poll();await shoot(h,session);assert.equal(captures(),1);
   h.advance(5000);assert.equal(await session.act('leave'),true);assert.equal(session.snapshot().state,'idle');
-  assert.equal(session.snapshot().session,null);assert.equal(h.requests.filter(r=>r.method==='POST').length,0,'leaving a saved result is local');
+  assert.equal(session.snapshot().session,null);assert.deepEqual(h.requests.filter(r=>r.method==='POST').map(r=>r.body),[{op:'leave',id:'first'}],'leaving a saved result also frees its server seat');
   for(let i=0;i<61;i++){
     h.advance(1000);await session.poll(true);session.tick();await flush();
     assert.equal(captures(),1,'stale polls must never take a second photo');
