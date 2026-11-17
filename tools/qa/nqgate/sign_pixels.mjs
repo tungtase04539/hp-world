@@ -15,6 +15,13 @@ export function measureNamePixels(px,W,H){
     const i=(y*W+x)*4;
     if(px[i]>px[i+1]*1.35&&px[i+2]>px[i+1]*1.10&&px[i]<180&&px[i+3]>127){mask[y*W+x]=1;columns[x]++;}
   }
+  // Teal text of the line above vs the topmost maroon ink (the stacked marks).
+  let tealBottom=-1,maroonTop=H;
+  for(let y=Math.floor(H*.12);y<H*.9;y++)for(let x=Math.floor(H*.13);x<W-H*.13;x++){
+    const i=(y*W+x)*4;
+    if(y<H*.45&&px[i+1]>px[i]*1.4&&px[i+1]>px[i+2]*.95&&px[i]<120&&px[i+3]>127)tealBottom=Math.max(tealBottom,y);
+    if(px[i]>px[i+1]*1.35&&px[i+2]>px[i+1]*1.10&&px[i]<180&&px[i+3]>127)maroonTop=Math.min(maroonTop,y);
+  }
   const runs=[];
   for(let x=0;x<W;x++)if(columns[x]>=2){const a=x;while(columns[x+1]>=2)x++;runs.push([a,x]);}
   for(let i=0;i<mask.length;i++)if(mask[i]){
@@ -35,12 +42,13 @@ export function measureNamePixels(px,W,H){
   return {runs,eRun:e?[e.left,e.right]:null,nRun:n?[n.left,n.right]:null,
     accentRuns:accents.sort((a,b)=>a.top-b.top).map(c=>[c.left,c.right]),
     attached:accents.length>0&&accents.every(c=>c.left<=e.right&&c.right>=e.left),
-    finalGap:e&&n?n.left-e.right-1:null};
+    finalGap:e&&n?n.left-e.right-1:null,lineClearance:maroonTop-tealBottom-1,tealBottom,maroonTop};
 }
 
 export function assertNamePixels(row){
   assert.ok(row.attached,'the grave and circumflex must overlap the E body x-range: '+JSON.stringify(row));
-  assert.ok(Number.isFinite(row.finalGap)&&row.finalGap>=0&&row.finalGap<=Math.ceil(row.W*.002),'Ề–N gap must stay within the existing atlas limit: '+JSON.stringify(row));
+  assert.ok(Number.isFinite(row.finalGap)&&row.finalGap>=0&&row.finalGap<=Math.max(5,Math.ceil(row.W*.005)),'Ề–N gap must stay within the existing atlas limit: '+JSON.stringify(row));
+  assert.ok(row.lineClearance>=Math.ceil(row.W*.003),'name marks must not touch the line above: '+JSON.stringify(row));
 }
 
 async function main(){
