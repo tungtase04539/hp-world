@@ -32,7 +32,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const match=ctx.net.match,modes=await createRegistry(search);
   if(!match.supported())return null;
   const tier=ctx.tier??1,isTouch=typeof ctx.isTouch==='function'?ctx.isTouch():!!ctx.isTouch;
-  const links=clientPorts(ctx,ports),model=createModel(ctx.net.social?.myNetId?.()??0),instances=new Map(),praised=new Set();
+  const links=clientPorts(ctx,ports),model=createModel(ctx.net.social?.myNetId?.()??0),instances=new Map(),praised=new Set(),offline=new Set();
   let disposed=false,deviceSent=false,hadSeat=-1,countdown=false,lastStart=null,heldPose=null,view,calib=null,soundContext=null;
   const screen=new THREE.Vector3(),labels=new Map();let labelFrame=0;
   const env={ctx,match,field,content,tier,isTouch,scene:ctx.scene,camera:ctx.camera,rig:ctx.player,penalty:lt4v4PenaltyEnabled(search),
@@ -66,7 +66,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   view=createView({document:doc,modes,isTouch,penalty:env.penalty,tutorial,send,action,quick:openQuick,rules:openRules,
     score:()=>{const h=current()?.hud();return h?{r:h.r,b:h.b}:null;},name:id=>ctx.net.social?.nameOf?.(id)||'',friends:links.friends,history:links.history,praised,
     seat:index=>{if(!model.seated())seat(index);else if(model.lobby?.rows[model.seat]?.captain&&index>>2===model.seat>>2)send('CAPTAIN',index);},
-    online:id=>!ctx.net.ra?.()?.isHidden?.(id)&&!!ctx.net.ra?.()?.poseOf?.(id),
+    online:id=>!offline.has(id)&&!ctx.net.ra?.()?.isHidden?.(id)&&!!ctx.net.ra?.()?.poseOf?.(id),
     phrase(index){if(tutorial.action('chat'))return;if(!links.phrase(index))view.notice('m4.unavailable');},
     praise(seat,kind){if(praised.has(seat)||!model.result||model.result.praiseLeft<=0)return;if(send('PRAISE',seat,kind)){praised.add(seat);model.result.praiseLeft--;view.result(model,lastStart);}},
     report(id,reason){ctx.net.social?.report?.(id,REPORT_REASON[reason],0);view.notice('m4.report.ok');view.close();},
@@ -97,12 +97,12 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
       const start=model.matches.get(msg.matchRef),mode=modes.find(m=>m.modeId===start.mode);if(!mode)return;
       if(instances.has(msg.matchRef))dropMatch(msg.matchRef);
       instances.set(msg.matchRef,mode.create({...env,pose:start.spectator?undefined:pose,sound:start.spectator?undefined:sound},start));stage.start(start);makeLabels(start);
-      if(!start.spectator){lastStart=start;praised.clear();tutorial.skip();view.close();ctx.net.voice?.leave?.();doc.body.classList.add('m4-playing');
+      if(!start.spectator){lastStart=start;praised.clear();offline.clear();tutorial.skip();view.close();ctx.net.voice?.leave?.();doc.body.classList.add('m4-playing');
         const p=field.TUG[start.slot].teams[start.mySeat>>2][start.mySeat%4];heldPose={x:p.x,z:p.z,y:2,yaw:p.yaw,sit:false};view.notice('m4.talent');}
     } else if(msg.kind===O.TICK||msg.kind===O.SPECTATE){instances.get(msg.matchRef)?.tick(msg.vals,msg.serverMs);stage.tick(msg.matchRef,msg.vals,msg.serverMs);}
     else if(msg.kind===O.EVENT){
       instances.get(msg.matchRef)?.event(msg.vals);const [code,a,b,c]=msg.vals;
-      if(code===E.MATE_LOST)view.notice('m4.mate.lost');else if(code===E.MATE_BACK)view.notice('m4.mate.back');
+      if(code===E.MATE_LOST||code===E.MATE_BACK){const start=model.matches.get(msg.matchRef)||(lastStart?.matchRef===msg.matchRef?lastStart:null),id=start?.netIds[a];if(id){if(code===E.MATE_LOST)offline.add(id);else offline.delete(id);}view.notice(code===E.MATE_LOST?'m4.mate.lost':'m4.mate.back');if(view.modalKind==='result')view.result(model,lastStart);}
       else if(code===E.AFK_WARNING)view.notice('m4.lobby.afk',{s:a||15});
       else if(code===E.REFUSED)view.notice(a===M4_CODE.PLAYTIME?'m4.playtime':'m4.refused');
       else if(code===E.REWARD&&model.result?.matchRef===msg.matchRef){Object.assign(model.result,{reward:a,todayTotal:b,capped:c});view.result(model,lastStart);void links.economy();}

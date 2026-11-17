@@ -39,7 +39,8 @@ test('START freezes locomotion via pose, touch and keys send the same TAP; Tab, 
  c.receive({kind:O.TICK,vals:[1,0,0,0,85000,1,1,-1,-1,0,0,10000,10000,0,0,-1,0,0,4],serverMs:10000,matchRef:ref});
  const e={type:'keydown',code:'Space',preventDefault(){}};c.key(e);assert.equal(f.calls.at(-1)[0],I.TAP);assert.equal(f.calls.at(-1)[3],e);
  c.action('tap',e);assert.equal(f.calls.at(-1)[0],I.TAP);c.key({type:'keydown',code:'Tab',preventDefault(){}});assert.equal(c.view.modalKind,'rules');c.key({type:'keyup',code:'Tab',preventDefault(){}});assert.equal(c.view.modalKind,null);
- c.key({type:'keydown',code:'Escape',preventDefault(){}});assert.equal(c.view.modalKind,'leave');c.receive({kind:O.RESULT,vals:[0,2,0,0,1,0,0,0,3,1,0],serverMs:10001,matchRef:ref});assert.equal(pose(f.ctx),null);assert.equal(c.view.modalKind,'result');assert.ok(c.view.root.textContent.includes('bất thường'));
+ c.key({type:'keydown',code:'Escape',preventDefault(){}});assert.equal(c.view.modalKind,'leave');c.receive({kind:O.EVENT,vals:[E.MATE_LOST,1],serverMs:10001,matchRef:ref});c.receive({kind:O.RESULT,vals:[0,2,0,0,1,0,0,0,3,1,0],serverMs:10001,matchRef:ref});assert.equal(pose(f.ctx),null);assert.equal(c.view.modalKind,'result');assert.ok(c.view.root.textContent.includes('bất thường'));
+ assert.equal([...c.view.root.querySelectorAll('button')].find(b=>b.textContent==='Báo cáo').disabled,true,'server-disconnected mate cannot be reported as online even while its old avatar is cached');
  c.receive({kind:O.EVENT,vals:[E.REWARD,0,10000,1],serverMs:10002,matchRef:ref});assert.ok(c.view.root.textContent.includes('10.000'));
  f.loseProof();c.frame(.016);assert.equal(f.listeners.size,0);assert.equal(c.view.root.parentNode,null);
 });
