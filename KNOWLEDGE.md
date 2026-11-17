@@ -2,6 +2,11 @@
 
 - DACAU2BFOR thêm `js/ui3/shuttle-modes.js` với import `checkBoardText` từ `js/nq/board/rules.js`, làm boot OFF kéo thêm module NQ và phá hai oracle NQ14RFUF/NQNAME. Consumer ngoài NQ phải dùng `js/shared/board_text.js`; rules của NQ chỉ re-export cùng binding, nên đổi đường import giữ nguyên bộ lọc, UiText và copy của sân cầu.
 - `tests/shuttle/cifix135_off_isolation.test.mjs` tự register ở statement đầu, theo dõi resolve khi nạp thật UI daily/duo và sân 2D; bắt module NQ lọt vào, đồng thời kiểm tên NFC, từ chối tên bị chặn, UiText và fallback Việt/Anh. Cả plain/preload đỏ trên base ghim `4837a6a80792f1c88b2f5a8e0c675e529c535062` trước sửa import. Không đổi hai test CI cũ; xem `docs/CIFIX135_REPORT.md`.
+## 2026-11-17 CIFIX136 — clock fixture của refresh sau NX315b
+
+- NX315b yêu cầu `take(now, n)`/keyed `take(key, now, n)` chỉ nhận cost hữu hạn `>0`; cost 0 phải trả false trước refill và không đổi quota/clock. Không dùng `take(..., 0)` để mô phỏng thời gian trong test.
+- Với bucket đã có, dùng `retryAfterS(key, futureNow)` (cost mặc định 1) để refill không debit, rồi kiểm kết quả 0 trước khi gửi lại token bị 429. Giữ kiểm burst 5, không xoay/revoke khi 429, reuse/race và purge; NX302 trong chính merge NX315b đã dùng cùng API.
+- `server/test/cifix136_refresh_refill.test.js` replay nguyên callback HTTP/PGlite của test growth với limiter production, chặn cost không hợp lệ và kiểm đủ năm lần refill. Đỏ trên base `4837a6a80792`, xanh sau sửa fixture; chứng cứ và ngoại lệ oracle ở `docs/CIFIX136_REPORT.md`.
 
 ## 2026-11-17 WALLETFIX1 — giữ tiền bản 1 đã hiển thị
 
