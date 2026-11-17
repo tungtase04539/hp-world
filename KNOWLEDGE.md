@@ -1,3 +1,9 @@
+## 2026-11-17 ENTRYFIX1FU — lỗi tên V2 trên điện thoại
+
+- Ở viewport 390×844 DPR3 với Be Vietnam Pro, giới hạn thông báo tên di động ở `28ch` để copy độ dài có 2 dòng và copy không phù hợp/giả danh có 2–3 dòng trong VI/EN. Card không cần cuộn; Play vẫn nằm trọn trong màn hình. Giữ nguyên copy và màu token của ENTRYFIX1.
+- `tests/entry1_name_layout.test.mjs` mở card production qua cờ ON, mock identity/options và giữ request dựng phố trong lúc đo DOM; kiểm cả 5 lý do × VI/EN × day/night, font thật, clipping, Play và tương phản ≥4.5:1. Tự nạp register đầu tệp; plain/preload phải xanh. Trên Mac dùng GPU lease/Metal; Linux chỉ kiểm bố cục bằng backend phần mềm tường minh, không chứng nhận GPU thật.
+- Bộ ảnh owner dùng 4 contact sheet, mỗi sheet chứa 5 viewport điện thoại độc lập 390×844 DPR3, theo hai ngôn ngữ và hai theme. Đối chứng mới trên base ghim đỏ vì copy độ dài chỉ có 1 dòng; gate release chỉ bổ sung đúng rule CSS được task này yêu cầu, giữ các pin còn lại. Xem `docs/ENTRYFIX1_REPORT.md` và jobs-out/ENTRYFIX1FU.
+
 ## 2026-11-17 SHUTTLEFIX1 — đồng hồ, từ chối lượt và lưu receipt đá cầu
 
 - Controller chỉ ghi input sau khi `run.press` nhận; timestamp được kẹp theo input trước, thời gian sim và trần 30 phút. Auto-pause có sàn là thời gian đã nhận, nên frame hitch/queued event không tua về trước lần đá đã ghi. `tick` bão hòa ở `MAX_SIM_MS` cho rAF vượt trần; validator nhật ký vẫn từ chối input ngoài trần.
