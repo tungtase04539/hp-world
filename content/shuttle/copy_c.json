@@ -1,0 +1,167 @@
+{
+  "title": {
+    "vi": "Cầu của tôi",
+    "en": "My shuttles",
+    "kind": "label"
+  },
+  "category": {
+    "vi": "Cầu",
+    "en": "Shuttles",
+    "kind": "label"
+  },
+  "equipped": {
+    "vi": "Đang dùng",
+    "en": "In use",
+    "kind": "chip"
+  },
+  "use": {
+    "vi": "Dùng",
+    "en": "Use",
+    "kind": "label"
+  },
+  "useNow": {
+    "vi": "Dùng ngay",
+    "en": "Use now",
+    "kind": "label"
+  },
+  "directions": {
+    "vi": "Chỉ đường",
+    "en": "Directions",
+    "kind": "label"
+  },
+  "directionsAria": {
+    "vi": "Chỉ đường tới Chợ Sắt",
+    "en": "Directions to Chợ Sắt",
+    "kind": "notice"
+  },
+  "shopLabel": {
+    "vi": "Sạp đồ chơi · Chợ Sắt",
+    "en": "Toy stall · Chợ Sắt",
+    "kind": "chip"
+  },
+  "marketOnly": {
+    "vi": "Cầu bán ở sạp đồ chơi, Chợ Sắt",
+    "en": "Shuttles: toy stall at Chợ Sắt",
+    "kind": "notice"
+  },
+  "needStars": {
+    "vi": "Cần {n} sao",
+    "en": "Need {n} stars",
+    "kind": "chip"
+  },
+  "needStage": {
+    "vi": "Cần qua Chặng {n}",
+    "en": "Clear Stage {n}",
+    "kind": "chip"
+  },
+  "gift": {
+    "vi": "Tặng khi đủ 30 sao",
+    "en": "Gift at 30 stars",
+    "kind": "chip"
+  },
+  "close": {
+    "vi": "Đóng",
+    "en": "Close",
+    "kind": "label"
+  },
+  "back": {
+    "vi": "Về bậc thang",
+    "en": "Back to ladder",
+    "kind": "label"
+  },
+  "available": {
+    "vi": "{name} đã mở bán",
+    "en": "Now on sale: {name}",
+    "kind": "notice"
+  },
+  "saleTitle": {
+    "vi": "Mở bán cầu mới",
+    "en": "New shuttle on sale",
+    "kind": "notice"
+  },
+  "saleSub": {
+    "vi": "{name} · Chợ Sắt",
+    "en": "{name} · Chợ Sắt",
+    "kind": "notice"
+  },
+  "price": {
+    "vi": "{n} đ",
+    "en": "{n} ₫",
+    "kind": "chip"
+  },
+  "salePrice": {
+    "vi": "{price} · Sạp đồ chơi, Chợ Sắt",
+    "en": "{price} · Toy stall, Chợ Sắt",
+    "kind": "notice"
+  },
+  "buy": {
+    "vi": "Mua",
+    "en": "Buy",
+    "kind": "label"
+  },
+  "buyAtStall": {
+    "vi": "Mua ở sạp · Chợ Sắt",
+    "en": "Buy at a stall · Chợ Sắt",
+    "kind": "notice"
+  },
+  "starsRequired": {
+    "vi": "Cần thêm sao đá cầu",
+    "en": "Need more shuttle stars",
+    "kind": "notice"
+  },
+  "shop": {
+    "vi": "Sạp đồ chơi",
+    "en": "Toy stall",
+    "kind": "label"
+  },
+  "loading": {
+    "vi": "Đang xem túi cầu…",
+    "en": "Loading shuttles…",
+    "kind": "notice"
+  },
+  "unavailable": {
+    "vi": "Chưa tải được túi cầu",
+    "en": "Could not load shuttles",
+    "kind": "notice"
+  },
+  "life2_cau_do_pho": {
+    "vi": "Cầu đỏ phố",
+    "en": "Street red",
+    "kind": "name"
+  },
+  "life2_cau_phuong": {
+    "vi": "Cầu cánh phượng",
+    "en": "Flamboyant wing",
+    "kind": "name"
+  },
+  "life2_cau_song": {
+    "vi": "Cầu sóng xanh",
+    "en": "Blue wave",
+    "kind": "name"
+  },
+  "life2_cau_la_bang": {
+    "vi": "Cầu lá bàng",
+    "en": "Sea almond leaf",
+    "kind": "name"
+  },
+  "life2_cau_ke_soc": {
+    "vi": "Cầu kẻ sọc",
+    "en": "Striped",
+    "kind": "name"
+  },
+  "life2_cau_hoang_hon": {
+    "vi": "Cầu hoàng hôn cảng",
+    "en": "Harbour sunset",
+    "kind": "name"
+  },
+  "life2_cau_den_long": {
+    "vi": "Cầu đèn lồng",
+    "en": "Lantern",
+    "kind": "name"
+  },
+  "life2_cau_anh_sao": {
+    "vi": "Cầu ánh sao",
+    "en": "Starlight",
+    "kind": "name"
+  }
+}

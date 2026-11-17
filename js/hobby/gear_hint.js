@@ -1,4 +1,4 @@
-import {RODS,BAITS,KITES,ownsGear,nearestGearShops} from '../shared/life2.js';
+import {RODS,BAITS,KITES,ownsGear,nearestGearShops,gearKind,gearShops} from '../shared/life2.js';
 import {SPEED} from '../shared/constants.js';
 import {lang} from '../i18n.js';
 import {activityIsOpen,closeActivity} from '../ui3/activity-overlay.js';
@@ -98,8 +98,11 @@ export function createGearHints(game,api,ports={}){
   map||=ports.map||await import('../map2/index.js');if(disposed)return false;
   const pos=game.pState.pos,mode=map.getMapInfo().mode||'walk';
   if(mode!=='walk'&&!walkGraph){walkModules||=await Promise.all([import('../roadgraph.js'),import('../mapdata.js'),import('../map2/core.js')]);walkGraph=walkModules[0].buildRoadGraph(walkModules[1].ROADS_DT,{radius:walkModules[2].LIMIT,margin:50,includeFootways:true});}
-  const start=performance.now(),result=nearestGearShop(pos,{shops:nearestGearShops(pos,3,api.shopOptions()),previewRoute:map.previewRoute,mode,walkRoute:door=>walkModules[2].route(walkGraph,pos,door,'walk')});if(!result)return false;
-  const {shop,metres}=result,label=name(shop),destinationAccepted=map.setDestination({x:shop.door.x,z:shop.door.z,id:'gearshop:'+shop.id,kind:'gearshop',label,guide:true});
+  const shuttle=gearKind(itemId)==='shuttle';
+  const start=performance.now(),result=nearestGearShop(pos,{shops:shuttle?gearShops(api.shopOptions()).filter(shop=>shop.market):nearestGearShops(pos,3,api.shopOptions()),previewRoute:map.previewRoute,mode,walkRoute:door=>walkModules[2].route(walkGraph,pos,door,'walk')});if(!result)return false;
+  // map2's legacy string destination also paints a plain DOM map label.
+  // Keep this protocol label authored here; JSON UiText stays in UiText sinks.
+  const {shop,metres}=result,label=shuttle?tr('Sạp đồ chơi · Chợ Sắt','Toy stall · Chợ Sắt'):name(shop),destinationAccepted=map.setDestination({x:shop.door.x,z:shop.door.z,id:'gearshop:'+shop.id,kind:'gearshop',label,guide:true});
   watch={shop,shopId:shop.id,itemId,until:Date.now()+30*60000,destinationAccepted,mountNotified:false};
   api.routeMeasured?.({ms:performance.now()-start,tier:game.tier,gpu:game.gpu});close();closeActivity();closePhone();
   const distance=gearDistance(metres);

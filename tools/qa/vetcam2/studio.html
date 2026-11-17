@@ -1,0 +1,162 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>VETCAM2 – so sánh UV</title>
+<link rel="icon" href="data:,">
+<style>body{margin:0;background:#202b36;color:white;font:19px Arial}header{height:60px;display:flex;align-items:center;justify-content:space-around}header span{width:50%;text-align:center}canvas{display:block}</style>
+<header><span>TRƯỚC – VETCAM1</span><span>SAU – ỨNG VIÊN, CHƯA ĐẠT CỔNG DUYỆT</span></header>
+<script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '/lib/jsm/libs/meshopt_decoder.module.js';
+import {actorMaterial} from '/js/actor_material.js';
+import {TIER} from '/js/device.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(1440,720);renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+document.body.append(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(33.398488,1,.02,100);
+const hemi=new THREE.HemisphereLight(0xc6dfff,0x74654d,1.2),sun=new THREE.DirectionalLight(0xfff0da,2.2);
+sun.position.set(3,5,4);scene.add(hemi,sun);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x77818a,roughness:1}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const actors=[],mixers=[],animations=[];
+const names={'npc4_P5_l0_f1.glb':'Nhân vật P5 – mặt f1','npc4_P5_l0_f0.glb':'Nhân vật P5 – mặt f0','N1_Nu.glb':'Người chơi N1 Nữ'};
+let tier=3,distance=8,night=false;
+window.__hp={tier:TIER,gpu:''};
+window.loadPair=async function(model,requestedTier=3){
+  if(requestedTier!==TIER)throw Error('Production TIER does not match requested QA tier');
+  for(const a of actors)scene.remove(a);
+  actors.length=mixers.length=animations.length=0;tier=requestedTier;
+  const dir=tier===1?'assets_lite':'assets';
+  for(const arm of ['base','candidate']){
+    const gltf=await loader.loadAsync(`/E/${arm}/${dir}/${model}`),root=gltf.scene;
+    const box=new THREE.Box3().setFromObject(root),center=box.getCenter(new THREE.Vector3());
+    root.position.sub(new THREE.Vector3(center.x,box.min.y,center.z));
+    root.traverse(o=>{
+      if(!o.isMesh)return;
+      const convert=material=>{
+        if(tier===1){const m=new THREE.MeshLambertMaterial({map:material.map,color:material.color,side:THREE.DoubleSide});material=m;}
+        return actorMaterial(material);
+      };
+      o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);
+    });
+    scene.add(root);actors.push(root);mixers.push(new THREE.AnimationMixer(root));animations.push(gltf.animations);
+  }
+  const gl=renderer.getContext(),debug=gl.getExtension('WEBGL_debug_renderer_info');
+  const gpu=gl.getParameter(debug?debug.UNMASKED_RENDERER_WEBGL:gl.RENDERER);
+  __hp.tier=tier;__hp.gpu=gpu;
+  window.modelName=names[model];
+  return {tier,gpu,clips:animations.map(a=>a.map(c=>c.name)),height:actors.map(a=>new THREE.Box3().setFromObject(a).getSize(new THREE.Vector3()).y)};
+};
+window.pose=function(clip='Idle',time=0){
+  for(let i=0;i<2;i++){
+    mixers[i].stopAllAction();const c=animations[i].find(c=>c.name===clip)||animations[i][0];
+    mixers[i].clipAction(c).play();mixers[i].setTime(time);
+  }
+};
+window.view=function(d=8,isNight=false){
+  distance=d;night=isNight;camera.fov=d===2?55:33.398488;camera.updateProjectionMatrix();
+  const dir=new THREE.Vector3(1.65,.34,3.7).normalize(),target=new THREE.Vector3(0,.82,0);
+  camera.position.copy(target).addScaledVector(dir,d);camera.lookAt(target);
+  hemi.intensity=night?.25:1.2;sun.intensity=night?.5:2.2;sun.color.set(night?0xffc68c:0xfff0da);
+  scene.background=new THREE.Color(night?0x172333:0xb3c1ce);window.draw();
+};
+window.draw=function(side=null){
+  renderer.setScissorTest(true);
+  for(let i=0;i<2;i++){
+    for(let j=0;j<2;j++)actors[j].visible=i===j;
+    renderer.setViewport(i*720,0,720,720);renderer.setScissor(i*720,0,720,720);
+    if(side===null||side===i)renderer.render(scene,camera);
+  }
+  renderer.setScissorTest(false);
+};
+window.benchmark=async function(side,frames=320){
+  for(let i=0;i<12;i++){draw(side);renderer.getContext().finish();}
+  const times=[],gpuTimes=[],gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),batch=32;
+  for(let i=0;i<frames;i+=batch){
+    const query=ext?gl.createQuery():null;if(query)gl.beginQuery(ext.TIME_ELAPSED_EXT,query);
+    const t=performance.now();
+    for(let k=0;k<batch;k++){pose('Walk',(i+k)/30);draw(side);}
+    if(query)gl.endQuery(ext.TIME_ELAPSED_EXT);gl.finish();times.push((performance.now()-t)/batch);
+    if(query){
+      const deadline=performance.now()+5000;
+      while(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)){
+        if(performance.now()>deadline)throw Error('Native GPU timer deadline');
+        await new Promise(requestAnimationFrame);
+      }
+      if(!gl.getParameter(ext.GPU_DISJOINT_EXT))gpuTimes.push(gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6/batch);
+      gl.deleteQuery(query);
+    }
+    await new Promise(requestAnimationFrame);
+  }
+  times.sort((a,b)=>a-b);gpuTimes.sort((a,b)=>a-b);
+  return {median:times[Math.floor(times.length/2)],p95:times[Math.floor(times.length*.95)],gpuMedian:gpuTimes[Math.floor(gpuTimes.length/2)]??null,
+    gpuSamples:gpuTimes.length,frames,batch,
+    calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,tier:__hp.tier,gpu:__hp.gpu};
+};
+window.sampleAnimation=function(){
+  const samples=[];
+  for(const clip of ['Idle','Walk','Wave'])for(const time of [0,.17,.5,1,1.7]){
+    pose(clip,time);const poses=actors.map(root=>{root.updateMatrixWorld(true);const v=[];root.traverse(o=>{if(o.isBone)v.push(...o.matrixWorld.elements);});return v;});
+    samples.push({clip,time,bones:poses[0].length/16,maxDelta:Math.max(...poses[0].map((x,i)=>Math.abs(x-poses[1][i])))});
+  }
+  return samples;
+};
+window.measureSpeckle=async function(side){
+  // Native day/night counterpart to DIAG: current mip sampling versus a 6x
+  // mip-zero reference, >48/255 max-channel error on fully covered pixels.
+  const W=720,SS=6,S=W*SS,gl=renderer.getContext();
+  if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<S)throw Error('Reference render target exceeds native limit');
+  for(let i=0;i<actors.length;i++)actors[i].visible=i===side;
+  const render=(size)=>{
+    const rt=new THREE.WebGLRenderTarget(size,size);rt.texture.colorSpace=THREE.SRGBColorSpace;
+    renderer.setRenderTarget(rt);renderer.setScissorTest(false);renderer.setViewport(0,0,size,size);
+    renderer.render(scene,camera);const data=new Uint8Array(size*size*4);
+    renderer.readRenderTargetPixels(rt,0,0,size,size,data);renderer.setRenderTarget(null);rt.dispose();return data;
+  };
+  const current=render(W),filters=new Map();
+  actors[side].traverse(o=>{if(!o.isMesh)return;for(const material of Array.isArray(o.material)?o.material:[o.material])for(const key of ['map','emissiveMap','normalMap','roughnessMap','metalnessMap']){
+    const t=material[key];if(t&&!filters.has(t)){filters.set(t,t.minFilter);t.minFilter=THREE.LinearFilter;t.needsUpdate=true;}
+  }});
+  const reference=render(S);
+  for(const [t,filter]of filters){t.minFilter=filter;t.needsUpdate=true;}
+  const previousBackground=scene.background,maskMaterial=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,toneMapped:false});
+  scene.overrideMaterial=maskMaterial;scene.background=new THREE.Color(0);floor.visible=false;
+  const mask=render(S);scene.overrideMaterial=null;scene.background=previousBackground;floor.visible=true;maskMaterial.dispose();
+  const lut=Array.from({length:256},(_,c)=>{c/=255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4;});
+  const gamma=c=>Math.round(255*(c<=.0031308?12.92*c:1.055*c**(1/2.4)-.055));
+  let interior=0,bleed=0;
+  for(let y=0;y<W;y++)for(let x=0;x<W;x++){
+    let covered=true,sum=[0,0,0];
+    outer:for(let yy=0;yy<SS;yy++)for(let xx=0;xx<SS;xx++){
+      const p=((y*SS+yy)*S+x*SS+xx)*4;if(mask[p]<250){covered=false;break outer;}
+      for(let c=0;c<3;c++)sum[c]+=lut[reference[p+c]];
+    }
+    if(!covered)continue;interior++;const p=(y*W+x)*4;
+    if(Math.max(...sum.map((v,c)=>Math.abs(gamma(v/(SS*SS))-current[p+c])))>48)bleed++;
+  }
+  draw();return {distance,light:night?'night':'day',side,interior,bleed,pct:100*bleed/Math.max(1,interior),referenceSS:SS,threshold:48};
+};
+window.recordWalk=async function(){
+  const cv=document.createElement('canvas');cv.width=1440;cv.height=780;const g=cv.getContext('2d');
+  const stream=cv.captureStream(15),type=['video/mp4;codecs=avc1.42E01E','video/webm;codecs=vp9','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
+  const chunks=[],recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:10000000});
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  const stopped=new Promise(r=>recorder.onstop=r);let frames=0,start;
+  recorder.start();
+  await new Promise(resolve=>{
+    function tick(now){
+      start??=now;const elapsed=(now-start)/1000;pose('Walk',elapsed);draw();
+      g.fillStyle='#202b36';g.fillRect(0,0,1440,780);g.drawImage(renderer.domElement,0,60);
+      g.fillStyle='white';g.font='19px Arial';g.textAlign='center';g.fillText('TRƯỚC – VETCAM1',360,25);
+      g.fillText('SAU – ỨNG VIÊN, CHƯA ĐẠT CỔNG DUYỆT',1080,25);g.font='16px Arial';g.fillText(modelName+' · Đi bộ ở 8 m',720,49);
+      frames++;if(elapsed<6)requestAnimationFrame(tick);else resolve();
+    }requestAnimationFrame(tick);
+  });
+  recorder.stop();await stopped;for(const track of stream.getTracks())track.stop();
+  const blob=new Blob(chunks,{type}),bytes=new Uint8Array(await blob.arrayBuffer());
+  let binary='';for(let i=0;i<bytes.length;i+=32768)binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+  return {type,frames,seconds:6,base64:btoa(binary)};
+};
+window.ready=true;
+</script></html>

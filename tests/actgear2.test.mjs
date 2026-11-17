@@ -1,13 +1,10 @@
 await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import {execFileSync} from 'node:child_process';
+const {readActgear2Source:source}=await import('./helpers/actgear2_source.mjs');
 const T=await import('three');
 const {validPoint}=await import('../js/map2/core.js');
 const {CITYX_BOUNDS}=await import('../js/cityx_policy.js');
-const ref=process.env.ACTGEAR2_SOURCE_REF;
-const source=file=>ref?execFileSync('git',['show',ref+':'+file],{encoding:'utf8',timeout:10000}):fs.readFileSync(new URL('../'+file,import.meta.url),'utf8');
 const fn=(s,name)=>{const a=s.indexOf('export function '+name+'('),b=s.indexOf('\nexport function ',a+10);return s.slice(a,b<0?undefined:b).replace('export function','function');};
 
 test('ACTGEAR2 primary: reusable guide destination stores its flag, identity and cityx policy',()=>{
