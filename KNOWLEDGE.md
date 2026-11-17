@@ -1,3 +1,9 @@
+## 2026-11-17 ENTRYFIX1FUFU — nhãn Play và dấu captcha trên điện thoại
+
+- Base ghim `ad621551c` đã có Play mobile `height:auto;min-height:56px` với font 20/24 và khoảng lỗi tên 4px; đo thật VI/EN 390×844 DPR3 đều scrollHeight=clientHeight=56. Giữ các rule này, copy, token và CSS desktop.
+- Dấu ✓ đơn lẻ đến từ fixture Turnstile trong `tools/qa/entry1_browser.mjs`, không phải renderer card. Trên phone, font/line-height bằng 0 ở mount `.u3-captcha` ẩn text dự phòng không có nghĩa; status/alert/aria-label khôi phục font UI 14/20. Iframe challenge có kích thước/font riêng và không bị ẩn; không ẩn cả widget hoặc đổi luồng xác minh.
+- `tests/entry1_name_layout.test.mjs` giữ exchange thật ở trạng thái busy để đo scrollHeight/clientHeight và Range glyph trong pill, rồi trả đủ 5 lý do × VI/EN × day/night. Kiểm thêm captcha không nhãn/đã gắn trạng thái/iframe và khoảng lỗi 4px khi có focus ring. Tùy chọn `ENTRY1_PHONE_OWNER=<own E>/owner` chụp đúng 4 viewport (other + focus); mặc định test không chụp. Xem `docs/ENTRYFIX1_REPORT.md` và jobs-out/ENTRYFIX1FUFU.
+
 ## 2026-11-17 ENTRYFIX1FU — lỗi tên V2 trên điện thoại
 
 - Ở viewport 390×844 DPR3 với Be Vietnam Pro, giới hạn thông báo tên di động ở `28ch` để copy độ dài có 2 dòng và copy không phù hợp/giả danh có 2–3 dòng trong VI/EN. Card không cần cuộn; Play vẫn nằm trọn trong màn hình. Giữ nguyên copy và màu token của ENTRYFIX1.
