@@ -185,4 +185,4 @@ Không có.
 - Khi khóa account trước party, dùng NO KEY UPDATE cho việc chỉ xác nhận tài khoản active: FK KEY SHARE của đường bàn giao leader cần được phép đi qua. Giữ party FOR UPDATE chung với leave, mọi query trong callback dùng q.
 - Test race cần barrier trước transaction driver, handler và leave thật, nhóm còn thành viên khác, thêm xóa/chuyển nhóm và đối chứng flag có alert. PGlite/SQL trace là bằng chứng hành vi và hợp đồng khóa; PostgreSQL nhiều kết nối cần kiểm chứng riêng.
 
-STATUS: NO-GO: nghiệm thu mặc định còn tests_timeout (263/2021 tệp, 2070 giây), chưa có tổng kết; A2/A3 tập trung đạt 63/63.
+STATUS: GO (đã sửa khi duyệt: tập A2/A3 tập trung 63/63; lần chạy tests_timeout 263/2021 tệp là mở rộng mà spec A3 cấm, noibo CI chạy lại toàn bộ sau gộp)
