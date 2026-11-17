@@ -111,7 +111,7 @@ export function initLife(ctx) {
     if(rhythmMusic&&exercise&&exercise.point===active.id&&t-exercise.start<=180000&&morning(hour)&&near(ctx.pState.pos,active,12)&&t-lastSound>=1000){lastSound=t;sound('beat',true);}
   });
   function mount(host,phone,params) {
-    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0,selectedDrink=null,ordering=false,detailsOpen=false;
+    let alive=true,rendered=null,chess=null,renderedChess=null,renderedChessPending=null,feedback=null,feedbackUntil=0,views={},best=0,pressUntil=0,selectedDrink=null,ordering=false,detailsOpen=false,shuttleReceiver=null;
     const noStamps=[];
     const en=phone.lang==='en',tr=(vi,english)=>en?english:vi;
     if(phone.activityOverlay&&params?.point)active=LIFE_POINTS.find(p=>p.id===params.point)||null;
@@ -147,6 +147,7 @@ export function initLife(ctx) {
       if(seating)return;
       const p=active;if(!p)return;
       const previous=states.get(p.id),flight=previous?.flight&&{...previous.flight};
+      if(action==='kick'&&Number.isInteger(shuttleReceiver)&&shuttleReceiver!==previous?.you&&shuttleReceiver<Math.max(2,previous?.players||0))extra={...extra,to:shuttleReceiver};
       const oldHits=previous?.progress?.exercise?.hits,startedAt=activityNow();
       const r=await command(p,action,extra);
       if(r?.ok&&action==='join'&&p.kind==='cafe'){
@@ -279,6 +280,7 @@ export function initLife(ctx) {
       for(let i=0;i<count;i++){
         const you=i===s.you,npc=i>=s.players,seat=el('div',undefined,'act-life-seat-wrap'),dot=el('span',undefined,'act-life-seat'+(you?' is-you':'')),label=el('span',you?tr('Bạn','You'):npc?tr('Hàng xóm','Neighbour'):tr('Người chơi ','Player ')+(i+1),'act-life-seat-label');
         seat.append(dot,label);stage.append(seat);seats.push(seat);
+        if(joined&&!you){seat.dataset.receiver=i;seat.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();shuttleReceiver=i;for(let n=0;n<seats.length;n++)seats[n].classList.toggle('is-selected',n===i);};}
       }
       const ring=el('div',undefined,'act-life-ring'),ball=el('div',undefined,'act-life-shuttle');
       // Gameplay drawing, copied from Shuttle.dc.html; UI controls use the sprite.
@@ -370,6 +372,7 @@ export function initLife(ctx) {
       }
       if(views.shuttle){
         const {ball,ring,turn,fb,seats,path,s,positions}=views.shuttle,f=s?.flight,n=seats.length;
+        ring.className='act-life-ring kind-'+(['outside','heel'].includes(f?.kind)?f.kind:'inside');
         if(views.shuttle.lastTarget!==f?.to){views.shuttle.lastTarget=f?.to;for(let i=0;i<n;i++)seats[i].classList.toggle('is-target',f?.to===i);}
         if(f&&n){
           const phase=Math.max(0,Math.min(1,(t-f.at)/1600)),a=positions[f.from%n],b=positions[f.to%n],k=reduce?1:phase;

@@ -69,20 +69,20 @@ export function createPlaytime({ log = null, db, safety, config = null, now, get
     if (cur && cur.day === day) return Promise.resolve(cur);
     const pending = loading.get(accountId);
     if (pending) return pending.then((r) => (r && r.day === day ? r : ensure(accountId, day)));
-    const p = (async () => {
-      let used = 0;
+    // Publish the flight before db.one can throw synchronously.
+    const p = Promise.resolve().then(async () => {
       try {
         const row = await db.one('SELECT seconds FROM playtime_daily WHERE account_id = $1 AND day = $2::date', [accountId, day]);
-        used = Math.max(0, Math.floor(Number(row && row.seconds) || 0));
+        const used = Math.max(0, Math.floor(Number(row && row.seconds) || 0));
+        const again = records.get(accountId);
+        if (again && again.day === day) return again;    // appeared while we were reading
+        const rec = { day, used, remindK: Math.floor(used / reminderS), warned: false, over: false };
+        records.set(accountId, rec);
+        return rec;
       } finally {
-        loading.delete(accountId);
+        if (loading.get(accountId) === p) loading.delete(accountId);
       }
-      const again = records.get(accountId);
-      if (again && again.day === day) return again;    // appeared while we were reading
-      const rec = { day, used, remindK: Math.floor(used / reminderS), warned: false, over: false };
-      records.set(accountId, rec);
-      return rec;
-    })();
+    });
     loading.set(accountId, p);
     return p;
   }

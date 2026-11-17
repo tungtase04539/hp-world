@@ -73,6 +73,40 @@ async function pose(pg,v,night=false){
   const camera=new T.PerspectiveCamera(v.fov,innerWidth/innerHeight,.05,16000);camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();hp._aerialCam=camera;hp.setTime(night?nightHours/24:10/24);hp.player.group.visible=false;
  },{v,night,nightHours});
 }
+// Supplemental sign check: project the emitted quad and real-font atlas ink
+// into the unmodified native screenshot, then sample core glyph/background
+// pixels. This measures the phone frame rather than an enlarged atlas crop.
+async function signLegibility(pg,png){return pg.evaluate(async encoded=>{
+ const hp=__hp,T=hp.THREE;
+ const [{makeCtx,TARGETS},{groundHeightNoDeck},{makeDeckIndex},module]=await Promise.all([
+  import('/js/lm/index.js'),import('/js/terrain.js'),import('/js/bridges.js'),import('/js/lm/cvhkhu.js')]);
+ const world={lmMasses:[],facadeMats:[],roadNet:null,decks:makeDeckIndex([])};
+ const c=makeCtx('cvhkhu',TARGETS.cvhkhu,{world,LAND_H:2,groundHeightNoDeck},null),info=module.default.build(c.k);
+ const span=info.parts['night-plinth'].find(s=>s.buffer.startsWith('cvh_signs|')),B=c.pend.builders[span.builder],b=B.bufs.get(span.buffer);
+ const ids=b.i.slice(span.start,span.start+6),vertices=ids.map(i=>({uv:b.u.slice(i*2,i*2+2),p:new T.Vector3(...b.p.slice(i*3,i*3+3))}));
+ const u0=Math.min(...vertices.map(p=>p.uv[0])),u1=Math.max(...vertices.map(p=>p.uv[0])),v0=Math.min(...vertices.map(p=>p.uv[1])),v1=Math.max(...vertices.map(p=>p.uv[1]));
+ const at=(u,v)=>vertices.find(p=>Math.abs(p.uv[0]-u)<1e-6&&Math.abs(p.uv[1]-v)<1e-6).p;
+ const a=at(u0,v0),du=at(u1,v0).clone().sub(a),dv=at(u0,v1).clone().sub(a);
+ const project=(u,v)=>{const p=a.clone().addScaledVector(du,(u-u0)/(u1-u0)).addScaledVector(dv,(v-v0)/(v1-v0)).project(hp._aerialCam);return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2];};
+ const atlas=B.custom.get('cvh_signs').m.map.image,inventory=(await import('/js/lm/viettiep.js')).signAtlas(c.k).inventory,ink=inventory.find(s=>s.key==='night').ink;
+ const unclipped=ink.left>=u0*atlas.width&&ink.right<=u1*atlas.width&&ink.top>=(1-v1)*atlas.height&&ink.bottom<=(1-v0)*atlas.height;
+ if(!unclipped)throw Error('night glyph bounds exceed sampled atlas row: '+JSON.stringify({ink,u0,u1,v0,v1}));
+ const diffuse=atlas.getContext('2d').getImageData(0,0,atlas.width,atlas.height),image=new Image();image.src='data:image/png;base64,'+encoded;await image.decode();
+ const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;const g=canvas.getContext('2d');g.drawImage(image,0,0);const pixels=g.getImageData(0,0,canvas.width,canvas.height).data;
+ const glyph=[],backing=[],samples={glyph:0,backing:0},luminance=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
+ const source=(x,y)=>Array.from(diffuse.data.slice((y*atlas.width+x)*4,(y*atlas.width+x)*4+3));
+ const near=(c,target)=>c.every((v,i)=>Math.abs(v-target[i])<=2),classify=(x,y)=>near(source(x,y),[27,42,58])?'glyph':near(source(x,y),[246,229,200])?'backing':null;
+ for(let y=Math.ceil(ink.top);y<Math.floor(ink.bottom);y++)for(let x=Math.ceil(ink.left);x<Math.floor(ink.right);x++){
+  const kind=classify(x,y);if(!kind||![[-2,0],[2,0],[0,-2],[0,2]].every(([dx,dy])=>classify(x+dx,y+dy)===kind))continue;
+  const [px,py]=project((x+.5)/atlas.width,1-(y+.5)/atlas.height),sx=Math.floor(px*devicePixelRatio),sy=Math.floor(py*devicePixelRatio);
+  if(sx<0||sy<0||sx>=canvas.width||sy>=canvas.height)continue;
+  const offset=(sy*canvas.width+sx)*4,col=Array.from(pixels.slice(offset,offset+3));(kind==='glyph'?glyph:backing).push({col,l:luminance(col)});samples[kind]++;
+ }
+ const quantile=(values,q)=>values.slice().sort((a,b)=>a-b)[Math.floor((values.length-1)*q)],median=list=>({rgb:[0,1,2].map(i=>quantile(list.map(p=>p.col[i]),.5)),luminance:quantile(list.map(p=>p.l),.5)});
+ if(!glyph.length||!backing.length)throw Error('native sign sampling found no glyph/backing core pixels');
+ const dark=median(glyph),light=median(backing),polygon=[project(ink.left/atlas.width,1-ink.top/atlas.height),project(ink.right/atlas.width,1-ink.top/atlas.height),project(ink.right/atlas.width,1-ink.bottom/atlas.height),project(ink.left/atlas.width,1-ink.bottom/atlas.height)];
+ return {method:'real-font emitted ink projected onto native screenshot; atlas core mask eroded by 2 texels',unclipped,ink,glyphCssHeight:Math.max(...polygon.map(p=>p[1]))-Math.min(...polygon.map(p=>p[1])),glyphMetres:(ink.bottom-ink.top)/atlas.height/(v1-v0)*dv.length(),polygon,devicePixelRatio,rendererDPR:hp.renderer.getPixelRatio(),samples,dark,light,contrast:(light.luminance+.05)/(dark.luminance+.05)};
+},png.toString('base64'));}
 async function inventory(pg){return pg.evaluate(()=>{
  const hp=__hp,w=hp.world,textures=new Set(),modules={},meshes=[],materials=new Set();let textureBytes=0,calls=0,triangles=0;
  hp.scene.traverse(m=>{
@@ -203,6 +237,14 @@ try{
    fs.mkdirSync(path.join(E,'owner'),{recursive:true});
    try{for(const v of poses){await pose(b.pg,v,v.night);await b.pg.waitForTimeout(2000);const file='owner/'+v.id+'-T'+tier+'.png';await b.pg.screenshot({path:path.join(E,file)});report.runs.push({tier,id:v.id,pose:v,file,inventory:await inventory(b.pg),identity:b.identity,errors:b.errors});write();}}finally{await b.ctx.close();}
   }
+  if(stage==='detail')for(const s of servers){
+   const b=await boot(browser,s.origin,tier),v=JSON.parse(fs.readFileSync(path.resolve(opt('detail-view'))));
+   try{
+    await pose(b.pg,v);await b.pg.waitForTimeout(2000);
+    const file=`${prefix}${s.name}-detail-T${tier}.png`;await b.pg.screenshot({path:path.join(E,file)});
+    report.runs.push({root:s.name,tier,file,pose:v,supplemental:true,photoCalibration:false,identity:b.identity,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
+   }finally{await b.ctx.close();}
+  }
   if(stage==='counts')for(const s of servers){
    const b=await boot(browser,s.origin,tier),views=[];
    try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);views.push({id:v.id,census:await drawCensus(b.pg)});}report.runs.push({root:s.name,tier,identity:b.identity,views,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();}
@@ -218,8 +260,9 @@ try{
     if(tier===1&&(b.identity.devicePixelRatio!==3||b.identity.viewport.join('x')!=='844x390'||!/Mobile/.test(b.identity.userAgent)))throw Error('phone capture profile mismatch');
     const actualClock=await b.pg.evaluate(()=>__hp.dayNight.t*24);
     if(Math.abs(actualClock-nightHours)>.001)throw Error('night capture clock mismatch: '+actualClock);
-    const file=`${prefix}${s.name}-night-${tier===1?'phone-T1':'PC-T3'}.png`;await b.pg.screenshot({path:path.join(E,file)});
-    report.runs.push({root:s.name,tier,file,pose:v,hours:actualClock,overlay,identity:b.identity,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
+    const file=`${prefix}${s.name}-night-${tier===1?'phone-T1':'PC-T3'}.png`,png=await b.pg.screenshot({path:path.join(E,file)});
+    const legibility=opt('legibility')?await signLegibility(b.pg,png):undefined;
+    report.runs.push({root:s.name,tier,file,pose:v,hours:actualClock,overlay,identity:b.identity,legibility,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
    }finally{await b.ctx.close();}
   }
   if(stage==='capture')for(const s of servers.filter(s=>!opt('roots')||opt('roots').split(',').includes(s.name))){
