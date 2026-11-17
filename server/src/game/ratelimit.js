@@ -20,11 +20,13 @@ export class TokenBucket {
     if (dt > 0) { this.tokens = Math.min(this.burst, this.tokens + (dt * this.rate) / 1000); this.last = now; }
   }
   take(now = performance.now(), n = 1) {
+    if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return false;
     this._refill(now);
     if (this.tokens >= n) { this.tokens -= n; return true; }
     return false;
   }
   retryAfterMs(now = performance.now(), n = 1) {
+    if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return Infinity;
     this._refill(now);
     return this.tokens >= n ? 0 : Math.ceil(((n - this.tokens) * 1000) / this.rate);
   }
@@ -40,6 +42,7 @@ export function createKeyedLimiter({ rate, burst, max = 100000 }) {
   return {
     rate, burst,
     take(key, now = Date.now(), n = 1) {
+      if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return false;
       let b = map.get(key);
       if (!b) {
         if (map.size >= max) map.delete(map.keys().next().value);
@@ -50,12 +53,14 @@ export function createKeyedLimiter({ rate, burst, max = 100000 }) {
       return false;
     },
     retryAfterS(key, now = Date.now(), n = 1) {
+      if (!Number.isFinite(now) || !Number.isFinite(n) || n <= 0) return Infinity;
       const b = map.get(key);
       if (!b) return 0;
       refill(b, now);
       return b.tokens >= n ? 0 : Math.ceil((n - b.tokens) / rate);
     },
     sweep(now = Date.now()) {
+      if (!Number.isFinite(now)) return;
       for (const [k, b] of map) { refill(b, now); if (b.tokens >= burst) map.delete(k); }
     },
     get size() { return map.size; },

@@ -38,9 +38,16 @@ export class DegradeLadder {
     this.lring = new Float64Array(LADDER.WINDOW);
     this.ln = 0; this.lh = 0;
   }
-  observe(ms) { this.ring[this.h] = ms; this.h = (this.h + 1) % LADDER.WINDOW; if (this.n < LADDER.WINDOW) this.n++; }
+  // Invalid measurements must not evict existing load evidence.
+  observe(ms) {
+    if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return;
+    this.ring[this.h] = ms; this.h = (this.h + 1) % LADDER.WINDOW; if (this.n < LADDER.WINDOW) this.n++;
+  }
   // start lateness of a tick (ms)
-  observeLate(ms) { this.lring[this.lh] = ms; this.lh = (this.lh + 1) % LADDER.WINDOW; if (this.ln < LADDER.WINDOW) this.ln++; }
+  observeLate(ms) {
+    if (typeof ms !== 'number' || !Number.isFinite(ms) || ms < 0) return;
+    this.lring[this.lh] = ms; this.lh = (this.lh + 1) % LADDER.WINDOW; if (this.ln < LADDER.WINDOW) this.ln++;
+  }
   _lateQ() {
     if (!this.ln) return 0;
     const s = this._s.subarray(0, this.ln);
