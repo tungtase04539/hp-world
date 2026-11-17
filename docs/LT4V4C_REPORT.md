@@ -140,17 +140,25 @@ The three unchanged planner findings are js/nq/vase/overlay.js:52:20, :54:41 and
 
 ## TEST_SELECT
 
-The latest completed whole selection used a 7,200-second timeout and all 31 changed paths. This run finished before the final proxy-body/label fix; that fix subsequently passed the full 28-test C set in both launch modes.
+The final whole selection ran after implementation commit 0929c40c9, covered all 31 changed paths and used a 7,200-second timeout. The final 28-test C set also passed independently in both launch modes.
 
 Command: timeout 7200 node --import E/select-force-exit.mjs /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base f88fc05fb8abea1b40d748c4bdb3d3791c0a6a43 --run --test-timeout 180000
 
-TEST_SELECT_INFO base=f88fc05fb8abea1b40d748c4bdb3d3791c0a6a43 changed=31 selected=574/1984 full=no graph_ms=596 parsed=5663 reparsed=6
+TEST_SELECT_INFO base=f88fc05fb8abea1b40d748c4bdb3d3791c0a6a43 changed=31 selected=574/1984 full=no graph_ms=772 parsed=5663 reparsed=5
+
+**TEST_SELECT pass=5429 fail=55 files=573 ms=3585587 skip=21**
+
+Evidence: test-select-final.log/.stderr. All 24 failing files are in the classified set; no new failing file. The additional NX140 async variant is covered by nx140-final-base.log; its isolated current rerun passes. The earlier NX265 transient timeout passes in this run.
+
+The allowed Mac-wide slot wait ended at TEST_SELECT_WAIT_OVERFLOW 1200010 slots=5/6, then tests started. This 20-minute wait is not a NO-GO reason.
+
+TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs — base/env: /proc is unavailable on macOS; laptop CI reruns it on Linux.
+
+The previous whole selection, before the proxy-body/label fix, completed with the same 574-file choice:
 
 **TEST_SELECT pass=5428 fail=53 files=573 ms=3682751 skip=21**
 
-Evidence: test-select-complete.log/.stderr. All 24 failing files are in the previously classified set; no new failing file. The earlier NX265 transient timeout passes in this run.
-
-A fresh whole selection after commit 0929c40c9 is still running, with the same command and timeout: test-select-final.log/.stderr. It reports TEST_SELECT_INFO changed=31 selected=574/1984 full=no graph_ms=772 parsed=5663 reparsed=5. Its slot wait ended normally at TEST_SELECT_WAIT_OVERFLOW 1200010 slots=5/6, then tests started; this allowed 20-minute wait is not a NO-GO reason. Its final result will replace this pending note.
+Evidence: test-select-complete.log/.stderr. Its 24 failing files were also classified against BASE.
 
 Every selection uses an E-local Node loader that injects --test-force-exit into the selector's child test runner after a fixture left the first attempt hanging. This is the permitted fixture workaround; test assertions and selector choice were unchanged. Own-process cleanup evidence is in selector-process-cleanup.json.
 
@@ -178,7 +186,7 @@ Evidence: test-select-force.log/.stderr and test-select-census.log/.stderr.
 |---|---|
 | server/test/i1a_economy.test.js | base/env: /work/i1a-restart missing; base-i1a.log |
 | server/test/i1e_internal.test.js | base/env: /proc/self/task/.../children missing on macOS; base-i1e-internal.log |
-| server/test/nx140_gateway_seq_fuzz.test.js | Same swallowed-sync-handler assertion fails on base; base-nx140.log |
+| server/test/nx140_gateway_seq_fuzz.test.js | Baseline replay minimization and Mac child-rss-ceiling failures. The final async variant also fails on BASE at line33; its current isolated rerun passes, while sync minimization/seeded RSS fail on both. base-nx140.log, nx140-final-base.log, nx140-final-current.log |
 | tests/e10_hermetic_census.test.mjs | Same two existing ungated actgear2/actgear2_rods Git inputs on base; base-selected-root-v2.log |
 | tests/j11_phone_fit.test.mjs, tests/nx22_j11_scope.test.mjs | Same existing css/ui3/act-hobby.css:286 desktop-guard finding; base-selected-root-v2.log |
 | tests/nx86_mackit_negative_fixture.test.mjs | Same Linux/process-supervisor assumptions fail on base; base-selected-root-v2.log |
@@ -190,7 +198,7 @@ Evidence: test-select-force.log/.stderr and test-select-census.log/.stderr.
 | tests/qa/nx265_d13_evidence.test.mjs | Main selector fixture timeout at line93. Isolated BASE and current both pass; base-nx265.log/current-nx265-rerun.log. Classified transient Mac timeout resolved on rerun |
 | Census delta: tests/cifix73_hermetic_fixtures.test.mjs, cifix84_nqoc_env_gate.test.mjs, cifix94_nqocq3_input_contract.test.mjs, nx20_hermetic_inputs.test.mjs, nx225_hermetic_census.test.mjs | Added selection, same actgear2 census defects and fixture assumptions reproduce on BASE; base-census-delta.log |
 
-All 24 failing files from the completed 574-file selection have base evidence. The earlier 560-file run and census delta together covered 25 failing files, including the NX265 timeout that has since passed. Their failures do not turn an otherwise completed deliverable into NO-GO; the incomplete client requirements below do.
+All 24 failing files from the final 574-file selection have base or isolated rerun evidence. The earlier 560-file run and census delta together covered 25 failing files, including the NX265 timeout that has since passed. Their failures do not turn an otherwise completed deliverable into NO-GO; the incomplete client requirements below do.
 
 ## Incidental
 
