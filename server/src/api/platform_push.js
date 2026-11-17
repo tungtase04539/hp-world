@@ -24,16 +24,22 @@ export async function register(app) {
   const service = {
     publicKey: () => vapid().publicKey,
     async subscribe(accountId,sub) {
-      const host=(()=>{try{return new URL(sub?.endpoint).hostname.toLowerCase();}catch{return '';}})();
+      const endpoint=sub?.endpoint;
+      // URL parsing can strip controls or reinterpret delimiters; reject those raw bytes first.
+      if (typeof endpoint !== 'string' || endpoint.length > 2048 || /[\u0000-\u0020\u007f-\u009f\s\\#]/.test(endpoint)) throw httpError(400,'bad_subscription');
+      let url;
+      try { url=new URL(endpoint); } catch { throw httpError(400,'bad_subscription'); }
+      const authority=/^https:\/\/([^/?]*)/.exec(endpoint)?.[1];
+      const host=url.hostname.toLowerCase();
       const provider=host==='fcm.googleapis.com'||host==='updates.push.services.mozilla.com'||host==='web.push.apple.com'||host.endsWith('.push.apple.com')||host.endsWith('.notify.windows.com');
-      if (!sub || typeof sub.endpoint !== 'string' || !sub.endpoint.startsWith('https://') || !provider || sub.endpoint.length > 2048 || !sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string' || !/^[A-Za-z0-9_-]{40,150}$/.test(sub.keys.p256dh) || !/^[A-Za-z0-9_-]{16,100}$/.test(sub.keys.auth)) throw httpError(400,'bad_subscription');
+      if (!authority || authority.includes('@') || url.protocol !== 'https:' || url.username || url.password || url.port || !provider || !sub.keys || typeof sub.keys.p256dh !== 'string' || typeof sub.keys.auth !== 'string' || !/^[A-Za-z0-9_-]{40,150}$/.test(sub.keys.p256dh) || !/^[A-Za-z0-9_-]{16,100}$/.test(sub.keys.auth)) throw httpError(400,'bad_subscription');
       await app.db.tx(async q=>{
         if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[accountId])) throw httpError(403,'account_deleted');
-        const existing=await q.one('SELECT account_id FROM game.push_subscription WHERE endpoint=$1',[sub.endpoint]);
+        const existing=await q.one('SELECT account_id FROM game.push_subscription WHERE endpoint=$1',[endpoint]);
         if(existing && existing.account_id!==accountId) throw httpError(409,'subscription_owned');
         if(!existing && Number((await q.one('SELECT count(*) AS n FROM game.push_subscription WHERE account_id=$1',[accountId])).n)>=5) throw httpError(429,'subscription_limit');
         await q.query(`INSERT INTO game.push_subscription(account_id,endpoint,p256dh,auth,enabled) VALUES($1,$2,$3,$4,true)
-          ON CONFLICT(endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,enabled=true WHERE game.push_subscription.account_id=EXCLUDED.account_id`,[accountId,sub.endpoint,sub.keys.p256dh,sub.keys.auth]);
+          ON CONFLICT(endpoint) DO UPDATE SET p256dh=EXCLUDED.p256dh,auth=EXCLUDED.auth,enabled=true WHERE game.push_subscription.account_id=EXCLUDED.account_id`,[accountId,endpoint,sub.keys.p256dh,sub.keys.auth]);
       });
       return {enabled:true};
     },

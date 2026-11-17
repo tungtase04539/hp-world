@@ -56,10 +56,17 @@ test('press timestamps, pause exclusion, phone direction latch and auto-pause us
  root.listeners.pointerdown(event({pointerType:'touch',timeStamp:2200}));assert.equal(input.pendingTime(),1200);wall=2250;root.listeners.pointermove(event({pointerType:'touch',clientX:180,clientY:540,timeStamp:wall}));scheduled();assert.equal(calls.at(-1).t,1200);assert.equal(calls.at(-1).flags,1);
  doc.hidden=true;doc.dispatchEvent(new Event('visibilitychange'));wall+=90000;assert.equal(clock.at(),1250);clock.resume();wall+=100;assert.equal(clock.at(),1350);assert.equal(paused,1);input.destroy();Object.assign(globalThis,{innerWidth:previous[0],innerHeight:previous[1]});
 }));
-test('legacy mount and emotes remain byte-identical to the pinned base',()=>{
+test('legacy mount outside the reviewed circle hooks and emotes remain byte-identical to the pinned base',()=>{
  // Required immutable dispatch input: fail if absent; never silently skip the byte-preservation oracle.
  for(const file of ['js/life.js','js/character.js','js/emote_anim.js'])assert.equal(gitHas(base+':'+file),true,'required DACAU2A dispatch object: '+file);
- const source=read('js/life.js'),old=execFileSync('git',['show',base+':js/life.js'],{encoding:'utf8',timeout:10000});const mount=s=>s.slice(s.indexOf('  function mount('),s.indexOf('  function buildWorld('));assert.equal(mount(source),mount(old));const character=read('js/character.js'),withoutClip=character.slice(0,character.indexOf('    playClip(clip) {'))+character.slice(character.indexOf('    stopEmote()',character.indexOf('    playClip(clip) {')));assert.equal(withoutClip,execFileSync('git',['show',base+':js/character.js'],{encoding:'utf8',timeout:10000}));assert.equal(read('js/emote_anim.js'),execFileSync('git',['show',base+':js/emote_anim.js'],{encoding:'utf8',timeout:10000}));
+ const source=read('js/life.js'),old=execFileSync('git',['show',base+':js/life.js'],{encoding:'utf8',timeout:10000});const mount=s=>s.slice(s.indexOf('  function mount('),s.indexOf('  function buildWorld('));
+ const circleB=[
+  [',detailsOpen=false,shuttleReceiver=null;',',detailsOpen=false;'],
+  ["      if(action==='kick'&&Number.isInteger(shuttleReceiver)&&shuttleReceiver!==previous?.you&&shuttleReceiver<Math.max(2,previous?.players||0))extra={...extra,to:shuttleReceiver};\n",''],
+  ["        if(joined&&!you){seat.dataset.receiver=i;seat.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();shuttleReceiver=i;for(let n=0;n<seats.length;n++)seats[n].classList.toggle('is-selected',n===i);};}\n",''],
+  ["        ring.className='act-life-ring kind-'+(['outside','heel'].includes(f?.kind)?f.kind:'inside');\n",'']
+ ]; // DACAU2B Task 6/R16 explicitly owns only receiver aim and the kick-kind icon.
+ let currentMount=mount(source);for(const [after,before]of circleB){assert.equal(currentMount.split(after).length,2,'exactly one reviewed circle hook');currentMount=currentMount.replace(after,before);}assert.equal(currentMount,mount(old));const character=read('js/character.js'),withoutClip=character.slice(0,character.indexOf('    playClip(clip) {'))+character.slice(character.indexOf('    stopEmote()',character.indexOf('    playClip(clip) {')));assert.equal(withoutClip,execFileSync('git',['show',base+':js/character.js'],{encoding:'utf8',timeout:10000}));assert.equal(read('js/emote_anim.js'),execFileSync('git',['show',base+':js/emote_anim.js'],{encoding:'utf8',timeout:10000}));
 });
 test('every owned player-text module passes the release UiText provenance gate',async()=>{
  const {compileRules,checkContent,releaseText,parseSignBaseline}=await import('../../tools/build_pages.mjs');

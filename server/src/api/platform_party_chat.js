@@ -43,7 +43,11 @@ export async function register(app) {
     if(!filtered.ok||filtered.action==='block'||filtered.action==='blockflag')throw httpError(400,'chat_filtered');
     last.set(id,Date.now());
     const row=await app.db.tx(async q=>{
-      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR UPDATE",[id]))throw httpError(403,'account_deleted');
+      // Allow FK KEY SHARE when leave hands leadership to this account while we wait on the party.
+      if(!await q.one("SELECT id FROM accounts WHERE id=$1 AND status='active' FOR NO KEY UPDATE",[id]))throw httpError(403,'account_deleted');
+      if(!await q.one('SELECT id FROM game.party WHERE id=$1 FOR UPDATE',[party]))throw httpError(403,'no_party');
+      const membership=await q.one('SELECT party_id FROM game.party_member WHERE account_id=$1 FOR UPDATE',[id]);
+      if(membership?.party_id!==party)throw httpError(403,'no_party');
       return q.one('INSERT INTO game.party_chat(party_id,account_id,text,flagged) VALUES($1,$2,$3,$4) RETURNING id,created_at',[party,id,filtered.text,filtered.action==='flag']);
     });
     if(filtered.action==='flag')app.bus.emit('alert',{kind:'party_chat',text:'Một tin nhắn nhóm cần quản trị xem lại.'});
