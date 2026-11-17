@@ -1,3 +1,9 @@
+## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
+
+- G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
+- Hai đảo tự vẽ chiếm vùng cửa gỗ không được dùng ở trang cuối atlas, không thêm texture/material/call. T0/1 chỉ một quad/lá với nền sắt kín theo đỉnh cung; T2 có khung/song thật và alpha; T3 thêm mác gấp nổi, hoa thị, cổ tua, đốt đôi, nụ, tay nắm, gộp vào `flat|core`. Vì atlas còn dùng đèn cửa, phải tô đen toàn bộ đảo cánh và gutter trong emissiveMap SAU lượt vẽ đèn; chỉ đặt emissiveIntensity=0 lúc ngày không ngăn cánh sáng lúc đêm.
+- Chữ biển chính dùng ba khóa gateTop/gateName/gateAddress trong JSON đã có manifest, qua UiText; xanh cổ vịt / đỏ mận serif / xanh cổ vịt, hai viền và không số điện thoại. Giữ vòm to 3,50 m, biển 4,20–4,93 m: fit N031 1,034% so 1,023% ở 3,55 m, cải thiện chỉ 0,151 px; năm điểm fit không đo riêng cao độ biển. Vòm bé theo ảnh mới: chân 2,51, đỉnh 2,75, vồng 0,24 m.
+- Sau chốt mesh: T0/T1/T2/T3 = 8.797 / 8.851 / 20.133 / 23.621 tris, sáu call; giữ trần campus 9k/25k và tổng LM. Đá khóa/mặt phào nhìn từ phố cần normal hướng ra phố (−v của khung G1), kể cả bản T1 chỉ vẽ mặt trước. Hồi quy Node tự register: `tests/nq/nqgate1.test.mjs`; đối chứng Metal và giới hạn đo ảnh nằm trong `docs/NQGATE1_REPORT.md`.
 ## 2026-11-17 ENTRYFIX1FUFU — nhãn Play và dấu captcha trên điện thoại
 
 - Base ghim `ad621551c` đã có Play mobile `height:auto;min-height:56px` với font 20/24 và khoảng lỗi tên 4px; đo thật VI/EN 390×844 DPR3 đều scrollHeight=clientHeight=56. Giữ các rule này, copy, token và CSS desktop.

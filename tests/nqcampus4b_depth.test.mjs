@@ -106,6 +106,6 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
     assert.ok(E.G1.pedestrianWidth>=1.6&&E.G1.pedestrianWidth<=1.65);assert.equal(E.G1.pedestrianOffset,3.725);
     assert.equal(feature('G1').leavesOpen,true,'guard: B2 owner-approved open leaves');
     const leaf=b.pend.builders.find(B=>B.custom.has('sign_thptnq')).custom.get('sign_thptnq').m.map.image.nqPaintOps;
-    assert.ok(leaf.some(p=>p.method==='fillRect'&&p.fillStyle==='#263c33'),'opaque authored leaf island survives mipmaps');
+    assert.ok(leaf.some(p=>p.method==='fillRect'&&p.fillStyle==='#24272b'),'NQGATE1 decision 1: black iron replaces the green leaf island');
   });
 }

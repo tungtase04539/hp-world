@@ -4,7 +4,8 @@ import {buildDrumR1,buildS9Rails,s9Layout} from './thptnq_r1.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
 import {HI,flagpole,holePoly} from './kit.js';
-import {campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,CAMPUS_UV} from './thptnq_campus_materials.js';
+import {TIER} from '../device.js';
+import {campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
@@ -58,10 +59,10 @@ export function buildCampus(k,{atlas,louvres}){
   const windowPanel=(x0,y0,x1,y1,z=.012,cell=0)=>{B.mat('nq_louvres').color(0xffffff);B.quad([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],campusPanelUV(cell));};
   const stripSolid=(f,u0,u1,v0,v1,h)=>{if(u1-u0>.001&&v1-v0>.001)k.solid(rect(f,u0,u1,v0,v1),h,{local:false});};
   // Both portal elevations and the street archivolt are real geometry.
-  function portal(L,H,hole,depth){
-    B.mat('stucco').color(C.wall).wall(L,0,H,[hole],{depth,revealColor:C.trim});
-    B.push().translate(L,0,-depth).rotateY(Math.PI);B.mat('stucco').color(C.wall).wall(L,0,H,[{...hole,u0:L-hole.u1,u1:L-hole.u0}],{depth:0});B.pop();
-    B.mat('stucco').color(C.trim);const arc=holePoly(hole).slice(2);
+  function portal(L,H,hole,depth,wall=C.wall,trim=C.trim){
+    B.mat('stucco').color(wall).wall(L,0,H,[hole],{depth,revealColor:trim});
+    B.push().translate(L,0,-depth).rotateY(Math.PI);B.mat('stucco').color(wall).wall(L,0,H,[{...hole,u0:L-hole.u1,u1:L-hole.u0}],{depth:0});B.pop();
+    B.mat('stucco').color(trim);const arc=holePoly(hole).slice(2);
     for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1],-depth-.012],[b[0],b[1],-depth-.012],[b[0],b[1]+.12,-depth-.012],[a[0],a[1]+.12,-depth-.012]);}
   }
   function surface(id,P,y,{solidBelow=false,frame,rows}={}){
@@ -560,31 +561,119 @@ export function buildCampus(k,{atlas,louvres}){
   const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320)wallEdge(a,b,2.4,{colour:C.wall});}});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
+  function gateLeaf(id,kind,u,dir){
+    const d=GATE_DESIGNS[kind],angle=GATE_OPEN_DEG*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),z=.02;
+    feature(id,'gate-leaf',()=>{
+      B.push().translate(u,.08,z).rotateY(dir===1?-angle:angle-Math.PI);
+      // One thin alpha card retains the authored scrollwork at every tier.
+      B.mat('sign_thptnq').color(0xffffff);B.quad([0,0,.003],[d.width,0,.003],[d.width,d.height,.003],[0,d.height,.003],gateLeafUV(kind));
+      if(HI){
+        feature(id+'_frame','gate-frame',()=>{
+          B.mat('flat').color(0x24272b);
+          for(const x of [.0475,d.width-.0475])B.box(x,(gateRailHeight(kind,x)-.10)/2,-.006,.095,gateRailHeight(kind,x)-.10,.055,{skip:['top','bottom']});
+          // The card paints the kick plate; real edges give it thickness.
+          B.box(d.width/2,d.kick/2,-.002,d.width,d.kick,.052,{skip:['pz','nz','bottom']});
+          const n=TIER===3?16:10;
+          for(let i=0;i<n;i++){
+            const a=d.width*i/n,b=d.width*(i+1)/n,ya=gateRailHeight(kind,a),yb=gateRailHeight(kind,b);
+            for(const zz of [-.030,.025])B.quad([a,ya-.10,zz],[b,yb-.10,zz],[b,yb,zz],[a,ya,zz]);
+            for(const dy of [-.10,0])B.quad([a,ya+dy,-.030],[a,ya+dy,.025],[b,yb+dy,.025],[b,yb+dy,-.030]);
+          }
+        },{segments:TIER===3?16:10});
+        feature(id+'_bars','gate-bars',()=>{
+          B.mat('flat').color(0x24272b);
+          for(let i=0;i<d.bars;i++){const x=gateBarX(kind,i),a=gateBarBottom(kind,x),b=gateRailHeight(kind,x)-.10;B.box(x,(a+b)/2,-.008,.028,b-a,.028,{skip:['top','bottom']});}
+        },{count:d.bars});
+        if(TIER===3){
+          feature(id+'_finials','gate-finials',()=>{
+            B.mat('flat').color(0x8a7a62);
+            for(let i=0;i<=d.bars;i++){
+              const x=i===d.bars?d.width-.065:gateBarX(kind,i),y=gateRailHeight(kind,x)+.005,h=d.finial;
+              // Folded lance has a raised central rib. Side fleur curls remain
+              // in the alpha artwork behind it, instead of a costly tube mesh.
+              const rim=[[x,y+.06],[x-.026,y+h*.63],[x,y+h],[x+.026,y+h*.63]];
+              for(let j=0;j<4;j++){
+                const a=rim[j],b=rim[(j+1)%4];B.poly([[x,y+h*.63,-.044],[...a,-.018],[...b,-.018]]);B.poly([[x,y+h*.63,.013],[...b,-.018],[...a,-.018]]);
+              }
+            }
+          },{count:d.bars+1,fleurWings:'atlas'});
+          feature(id+'_rosettes','gate-rosettes',()=>{
+            B.mat('flat').color(0x8a7a62);
+            for(let i=0;i<d.rosettes;i++){
+              const x=d.width*(.05+.92*i/(d.rosettes-1)),y=gateRailHeight(kind,x)-.05;
+              for(let j=0;j<12;j++){
+                const a=j*Math.PI/6,b=(j+1)*Math.PI/6,r=j%2?.029:.036,r1=j%2?.036:.029;
+                B.poly([[x,y,-.048],[x+r*Math.cos(a),y+r*Math.sin(a),-.032],[x+r1*Math.cos(b),y+r1*Math.sin(b),-.032]]);
+              }
+            }
+          },{count:d.rosettes,petals:12});
+          for(const part of ['collars','knuckles'])feature(id+'_'+part,'gate-'+part,()=>{
+            B.mat('flat').color(0x6c5c45);
+            for(let i=0;i<d.bars;i++){
+              const x=gateBarX(kind,i),y=part==='collars'?gateRailHeight(kind,x)-(kind==='big'?.45:.33):gateKnuckleHeight(kind,i);
+              const profile=part==='collars'?[[.027,y-.035],[.018,y+.035]]:[[.016,y-.055],[.026,y-.029],[.015,y],[.026,y+.029],[.016,y+.055]];
+              B.lathe(x,-.008,profile,4);
+            }
+          },{count:d.bars,radialSegments:4});
+          feature(id+'_buds','gate-buds',()=>{
+            B.mat('flat').color(0x6c5c45);
+            for(let i=0;i<d.buds;i++){const x=gateBarX(kind,d.bars-d.buds+i)+.060,y=d.kick+.13;B.lathe(x,-.008,[[.012,y-.018],[.023,y+.005],[0,y+.045]],4);}
+          },{count:d.buds});
+          feature(id+'_handle','gate-handle',()=>{
+            B.mat('flat').color(0x8a7a62);const x=d.width-.14,y=kind==='big'?1.17:1.02;
+            for(let i=0;i<6;i++){const t=i/6,a=x+.032*Math.sin(t*Math.PI*2),b=x+.032*Math.sin((t+1/6)*Math.PI*2);B.quad([a,y-.12+t*.24,-.07],[b,y-.12+(t+1/6)*.24,-.07],[b+.016,y-.12+(t+1/6)*.24,-.07],[a+.016,y-.12+t*.24,-.07]);}
+          },{count:1});
+        }
+      }
+      B.pop();
+      // Same hinge, angle, width and thickness as the emitted leaf, rather
+      // than a conservative axis-aligned box that closes the walkway.
+      const ring=[[0,-.032],[d.width,-.032],[d.width,.032],[0,.032]].map(([x,off])=>at(gf,u+dir*c*x-s*off,z+s*x+dir*c*off));
+      k.solid(ring,d.height+.08,{local:false});
+    },{design:kind,hingeU:u,direction:dir,width:d.width,height:d.height,openDeg:GATE_OPEN_DEG,bars:d.bars,finials:d.bars+1,rosettes:d.rosettes,collars:d.bars,knuckles:d.bars,buds:d.buds,swags:d.swags,atlas:kind,openwork:HI,geometryTier:HI?TIER:0});
+  }
+  function gateKeystone(u,crown,top,width){
+    B.mat('stucco').color(0xe4e6e2);
+    const P=[[u-width*.33,crown-.05],[u+width*.33,crown-.05],[u+width/2,top],[u-width/2,top]];
+    B.poly(P.slice().reverse().map(([x,y])=>[x,y,-.585]));if(!HI)return;
+    B.poly(P.map(([x,y])=>[x,y,-.525]));
+    for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];B.quad([...a,-.585],[...b,-.585],[...b,-.525],[...a,-.525]);}
+  }
   feature('G1','gate',()=>{
-    B.push();B.onWall(gf.a,at(gf,gf.L,0));B.mat('stucco').color(C.wall);
+    B.push();B.onWall(gf.a,at(gf,gf.L,0));B.mat('stucco').color(0xc4bb9a);
     for(const u of [9.6-(gate.passage+gate.pierWidth)/2,9.6+(gate.passage+gate.pierWidth)/2]){
       B.box(u,2.525,0,gate.pierWidth,5.05,.8,{skip:['bottom']});stripSolid(gf,u-gate.pierWidth/2,u+gate.pierWidth/2,-.4,.4,5.05);
-      B.color(C.trim);for(const [y,h,w]of [[.16,.32,.96],[3.1,.16,.92],[4.14,.2,.98],[4.96,.18,1.0]])B.box(u,y,0,w,h,.94,{skip:['bottom']});B.color(C.wall);
+      B.color(0xe4e6e2);for(const [y,h,w]of [[.39,.04,.94],[.62,.08,.96],[3.1,.16,.92],[4.14,.2,.98],[4.96,.18,1.0]])B.box(u,y,0,w,h,.94,{skip:['bottom']});B.color(0xc4bb9a);
     }
-    B.push().translate(7.5,0,0);portal(4.2,5.05,{u0:0,u1:4.2,v0:0,v1:gate.archCrown,arch:'seg',rise:gate.archRise,cap:false},.5);B.pop();
-    // The cream street board samples only the two-line original name island.
+    B.push().translate(7.5,0,0);portal(4.2,5.05,{u0:0,u1:4.2,v0:0,v1:gate.archCrown,arch:'seg',rise:gate.archRise,cap:false},.5,0xc4bb9a,0xe4e6e2);B.pop();
+    // Keep the N031 photo-fit elevations (crown 3.50, board 4.20–4.93).
     B.mat('sign_thptnq').color(0xffffff);B.quad([7.5,4.2,-.525],[11.7,4.2,-.525],[11.7,4.93,-.525],[7.5,4.93,-.525],[[1,11/12],[0,11/12],[0,1],[1,1]]);
     B.mat('stucco').color(C.trim);B.box(9.6,5.02,0,5.3,.16,1.0,{skip:['bottom']});
+    B.box(9.6,4.155,-.30,4.2,.09,.57,{skip:['bottom']});gateKeystone(9.6,gate.archCrown,4.20,.19);
     B.mat('flat').color(C.iron);for(const u of [7.15,12.05])B.poly([[u-.12,5.05,.55],[u+.12,5.05,.55],[u+.12,4.45,.1]]);
-    // Open inward: the two cards and their thin solids lie along the piers.
-    for(const u of [7.54,11.66]){
-      B.mat('sign_thptnq').color(0xffffff);B.quad([u,.08,.02],[u,.08,2.07],[u,2.95,2.07],[u,2.95,.02],CAMPUS_UV.gateLeaf);
-      stripSolid(gf,u-.035,u+.035,0,2.07,2.95);
-    }
+    gateLeaf('G1_leaf_big_n','big',7.54,1);gateLeaf('G1_leaf_big_s','big',11.66,-1);
     // Continuous street wall: only the three photographed arch apertures pass.
     for(const [lo,hi,cu]of [[0,6.7,9.6-gate.pedestrianOffset],[12.5,19.2,9.6+gate.pedestrianOffset]]){
-      B.push().translate(lo,0,0);B.mat('stucco').color(C.wall);portal(hi-lo,3.25,{u0:cu-gate.pedestrianWidth/2-lo,u1:cu+gate.pedestrianWidth/2-lo,v0:0,v1:3.05,arch:'seg',rise:.85,cap:false},.5);B.pop();
+      B.push().translate(lo,0,0);portal(hi-lo,3.25,{u0:cu-gate.pedestrianWidth/2-lo,u1:cu+gate.pedestrianWidth/2-lo,v0:0,v1:2.75,arch:'seg',rise:.24,cap:false},.5,0xc4bb9a,0xd2c9a2);B.pop();
+      // Cream segmental archivolt against the white rectangular spandrel.
+      const smallHole={u0:cu-.825,u1:cu+.825,v0:0,v1:2.75,arch:'seg',rise:.24},arc=holePoly(smallHole).slice(2);
+      B.mat('stucco').color(0xe4e6e2);
+      for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1]+.145,-.516],[b[0],b[1]+.145,-.516],[b[0],3.20,-.516],[a[0],3.20,-.516]);}
+      B.color(0xd2c9a2);for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1],-.530],[b[0],b[1],-.530],[b[0],b[1]+.145,-.530],[a[0],a[1]+.145,-.530]);}
+      gateKeystone(cu,2.75,3.20,.16);
       stripSolid(gf,lo,cu-gate.pedestrianWidth/2,-.5,.03,3.25);stripSolid(gf,cu+gate.pedestrianWidth/2,hi,-.5,.03,3.25);
       B.mat('stucco').color(C.trim);B.box((lo+hi)/2,3.4,-.235,hi-lo,.3,.73,{skip:['bottom','nz']});for(const [a,b]of [[lo,cu-gate.pedestrianWidth/2],[cu+gate.pedestrianWidth/2,hi]])if(b-a>.01)B.box((a+b)/2,.09,-.235,b-a,.18,.63,{skip:['bottom','nz']});
       B.mat('stucco').color(C.trim);B.box(cu,3.32,0,2.45,.18,.7,{skip:['bottom']});B.poly([[cu-1.15,3.41,-.53],[cu,3.82,-.53],[cu+1.15,3.41,-.53]]);
-      const u=cu-gate.pedestrianWidth/2+.03;B.mat('sign_thptnq').color(0xffffff);B.quad([u,.08,0],[u,.08,1.7],[u,2.25,1.7],[u,2.25,0],CAMPUS_UV.gateLeaf);stripSolid(gf,u-.025,u+.025,0,1.7,2.25);
+      const north=cu<9.6,dir=north?-1:1,u=cu-dir*(gate.pedestrianWidth/2-.02);
+      gateLeaf('G1_leaf_small_'+(north?'n':'s'),'small',u,dir);
+      B.mat('stucco').color(0xe4e6e2);
+      const outer=cu+(north?-.825:.825),a=north?outer-.22:outer,b=north?outer:outer+.22;
+      for(const [y,h]of [[.39,.04],[.62,.08],[2.50,.09]]){
+        if(HI)B.box((a+b)/2,y,-.27,b-a,h,.57,{skip:['bottom','nz']});
+        else B.quad([b,y-h/2,-.555],[a,y-h/2,-.555],[a,y+h/2,-.555],[b,y+h/2,-.555]);
+      }
     }B.pop();
-  },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true});
+  },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});
   const gateRoof=rect(gf,6.1,13.1,-.3,2.4);roof({...gate,poly:gateRoof,storeys:1});
   for(const cu of [9.6-gate.pedestrianOffset,9.6+gate.pedestrianOffset])roof({id:'G1_side_'+cu,poly:rect(gf,cu-1.3,cu+1.3,-.6,.65),roof:2,eave:3.85,ridge:4.15,storeys:1});
   for(const id of ['G1a','G1b']){shell(E[id],{portalEdge:0,portalWidth:1.3});roof(E[id]);}
