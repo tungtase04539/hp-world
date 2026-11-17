@@ -1,3 +1,7 @@
+## 2026-11-17 CIFIX126 — mask tab ACTGEAR1FU và ranh giới J11
+
+- Rule fade của tab bag/shop được thêm cuối `act-hobby.css`, sau mốc J11, làm guard J11 và 17 ca NX22 đỏ; literal `#000` đồng thời vi phạm token-only của ACT-STYLE-B. Đặt rule cùng nhóm bag/shop trước mốc J11; giữ nguyên guard/oracle cũ và phạm vi chung của tab.
+- Gradient CSS mask đọc alpha: `var(--ink)` đặc hoàn toàn ở cả day/night giữ nguyên fade 24 px mà không phụ thuộc độ sáng màu. Không dùng token trong suốt như `--line` để thay màu đen vì sẽ làm mờ cả hàng tab. Regression `tests/cifix126_hobby_mask.test.mjs` replay nguyên guard J11, bắt rule trôi xuống EOF, mất cue và token có alpha thấp; plain/preload đều đỏ trên base ghim, xanh sau sửa. Xem `docs/CIFIX126_REPORT.md`.
 ## 2026-11-17 CIFIX127 — oracle manifest ENTRY1OR sau merge
 
 - `entry1_release` so manifest live với dispatch ENTRY1OR cũ nên từ chối hai include đã duyệt của DACAU2A và LT4V4A; DACAU2COR mới xử lý riêng `copy_c.json`. Dựng expected bằng đúng ba row, nguyên `glob`/`why` và vị trí trước anchor cũ; mọi include/key còn lại và assertion xác thực vẫn so như trước. Không bỏ toàn bộ `include`, đổi pin lịch sử hoặc gỡ JSON đang được dùng khỏi release.
