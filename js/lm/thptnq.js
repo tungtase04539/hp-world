@@ -16,6 +16,7 @@ import { HI, material } from './kit.js';
 import { TIER } from '../device.js';
 import { buildCampus } from './thptnq_campus.js';
 import { paintCampusAtlas, lightCampusAtlas, campusWindowMap } from './thptnq_campus_materials.js';
+import {paintGateName} from './thptnq_detail.js';
 
 let _louvres;
 function louvreMaterial() {
@@ -56,13 +57,7 @@ function signMat(lite) {
   const W = lite ? 512 : 1024, H = W / 4, cv = document.createElement('canvas'); cv.width = W; cv.height = W * 3;
   // Match the worker's canvas backing in the main-thread fallback as well.
   const g = cv.getContext('2d', { willReadFrequently: true });
-  g.fillStyle = '#efe4c4'; g.fillRect(0, 0, W, H);
-  g.strokeStyle = '#a8261c'; g.lineWidth = H * 0.035; g.strokeRect(H * 0.05, H * 0.05, W - H * 0.1, H - H * 0.1);
-  g.fillStyle = '#b0241a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const fam = '"Times New Roman", Georgia, serif';
-  const fit = (t, px, maxW, bold) => { let f = px; g.font = `${bold}${f}px ${fam}`; while (g.measureText(t).width > maxW && f > 6) { f--; g.font = `${bold}${f}px ${fam}`; } };
-  fit('TRƯỜNG TRUNG HỌC PHỔ THÔNG', Math.round(H * 0.17), W * 0.6, 'bold '); g.fillText('TRƯỜNG TRUNG HỌC PHỔ THÔNG', W / 2, H * 0.22);
-  fit('NGÔ QUYỀN', Math.round(H * 0.5), W * 0.86, 'bold '); g.fillText('NGÔ QUYỀN', W / 2, H * 0.62);
+  paintGateName(g,W,H);
   // Cánh cổng: song sắt + cuộn vàng trên card, khung thật vẫn tạo silhouette.
   // Cùng atlas biển tên nên không thêm material/call. Nét sáng lệch 1 px đọc ra
   // gờ kim loại; nền alpha để nhìn xuyên sân, Lambert nhận ánh sáng ngày/đêm.

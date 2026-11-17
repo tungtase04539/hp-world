@@ -1,5 +1,8 @@
 {
   "name": {"vi": "TRƯỜNG TRUNG HỌC PHỔ THÔNG NGÔ QUYỀN", "en": "NGO QUYEN UPPER SECONDARY SCHOOL"},
+  "gateTop": {"vi": "TRƯỜNG TRUNG HỌC PHỔ THÔNG", "en": "UPPER SECONDARY SCHOOL"},
+  "gateName": {"vi": "NGÔ QUYỀN", "en": "NGÔ QUYỀN"},
+  "gateAddress": {"vi": "ĐC: SỐ 2 - MÊ LINH - LÊ CHÂN - HP", "en": "2 ME LINH - LE CHAN - HAI PHONG"},
   "guard": {"vi": "Phòng bảo vệ", "en": "Security office"},
   "reception": {"vi": "Phòng tiếp dân", "en": "Reception office"},
   "hall": {"vi": "Hội trường", "en": "Assembly hall"},

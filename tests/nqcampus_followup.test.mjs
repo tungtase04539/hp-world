@@ -44,14 +44,14 @@ if(process.env.NQCAMPUS_FU_CHILD!=='1'){
     assert.ok(box.max[0]-box.min[0]<=8.9,'owner 16/11: wider 8.55 m clock verge with real depth');
     assert.ok(!clock.ranges.some(r=>r.key.startsWith('stucco|')),'campus render uses constant atlas texels; shared street stucco stays independent');
   });
-  test('street artwork stays byte-for-byte authored; campus paint cannot touch its texels',()=>{
+  test('approved gate name and street artwork stay pinned; campus paint cannot touch their texels',()=>{
     const source=probe.readTarget('js/lm/thptnq.js'),a=source.indexOf('  const W = lite ? 512'),b=source.indexOf('  paintCampusAtlas(g, W);',a);
     assert.ok(a>=0&&b>a);
     const prefix=source.slice(a,b);
     assert.match(prefix,/getContext\('2d', \{ willReadFrequently: true \}\)/);
-    // Only backing-store selection differs from the original drawing prefix.
+    // Normalize backing-store selection; include the approved gate-name call.
     const originalPrefix=prefix.replace("  // Match the worker's canvas backing in the main-thread fallback as well.\n",'').replace("getContext('2d', { willReadFrequently: true })","getContext('2d')");
-    assert.equal(createHash('sha256').update(originalPrefix).digest('hex'),'88bef887a6f75781653e6cef6b7383657932066aab99106ff5736962941c2ba2');
+    assert.equal(createHash('sha256').update(originalPrefix).digest('hex'),'46db8aa8c9720865685bbe80c5082604d1777d1ad22a3a227aa67a237905d25b'); // NQGATE1 owner decision 3: main name now uses the approved three-line UiText painter.
     const stack=[];let clipped=false,clipRect;
     const ctx=new Proxy({save(){stack.push(clipped);},restore(){clipped=stack.pop();},rect(...args){clipRect=args;},clip(){assert.deepEqual(clipRect,[0,513,512,1023]);clipped=true;}},{get(t,k){if(k in t)return t[k];return (...args)=>{if(['fill','stroke','fillRect','strokeRect','clearRect'].includes(k))assert.ok(clipped,'unclipped '+k+' may overwrite original street texels');};},set(t,k,v){t[k]=v;return true;}});
     materials.paintCampusAtlas(ctx,512);assert.equal(stack.length,0);assert.equal(clipped,false);

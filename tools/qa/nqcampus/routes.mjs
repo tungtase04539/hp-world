@@ -34,7 +34,9 @@ export function buildRoutes(built){
   const L=built.info.layout,C=built.info.campus,search=groundPlanner(routed),yard=mid(L.yard),n=unit(sub(L.clock.point,L.gate.point)),g=L.gate;
   const routes={},gate=[];
   for(let i=0;i<2;i++){
-    const p=g.pedestrian[i],outside=add(p,mul(n,-1.5)),inner=add(p,mul(n,3));gate.push({outside,inner});routes['G1_'+i]=[outside,p,inner,...search(inner,yard)];
+    // NQGATE1 decision 2: the 65-degree leaf needs a small turn after the
+    // street anchor. Use the existing capsule planner around its real solid.
+    const p=g.pedestrian[i],outside=add(p,mul(n,-1.5)),inner=add(p,mul(n,3));gate.push({outside,inner});routes['G1_'+i]=[outside,p,...search(p,inner),...search(inner,yard)];
   }
   const flight=id=>C.stairs.find(s=>s.id===id),edge=(P,i)=>mid([P[i],P[(i+1)%4]]),s1=flight('S1'),sf=unit(sub(edge(s1.poly,2),edge(s1.poly,0))),foot=add(edge(s1.poly,0),mul(sf,-.6)),top=add(edge(s1.poly,2),mul(sf,.7));
   routes.podium=[...search(yard,foot),edge(s1.poly,0),edge(s1.poly,2),top];

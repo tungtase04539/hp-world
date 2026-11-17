@@ -22,6 +22,9 @@ export function lightCampusAtlas(m, W, THREE) {
   g.fillStyle='#b89b63';
   for(let i=1;i<6;i++)g.fillRect((.03+.37*i/6)*W,2.065*W,.006*W,.72*W);
   g.fillStyle='#000000';g.fillRect(0,0,W,W);
+  // The gate shares the sign draw call, but never the warm window emission.
+  // Mask the complete islands, including mip gutters, AFTER the night fill.
+  for(const c of Object.values(GATE_CELLS))g.fillRect((c[0]-.004)*W,(c[1]-.004)*W,(c[2]+.008)*W,(c[3]+.008)*W);
   const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
   m.emissiveMap=t;m.emissive.setRGB(.28,.266,.24);m.emissiveIntensity=0;
   return m;
@@ -38,9 +41,125 @@ export const CAMPUS_UV = Object.freeze({
   door: [[.015, .053], [.415, .053], [.415, .325], [.015, .325]],
   rail: [[.45,.04],[.99,.04],[.99,.055],[.45,.055]],
   corridor: [[.45, .055], [.99, .055], [.99, .18], [.45, .18]],
-  // Opaque iron backing and >=6 px bars at W=512 survive distant mipmaps.
-  gateLeaf: [[.02,.19],[.40,.19],[.40,.315],[.02,.315]],
 });
+
+// Reuse the unused timber-door rectangle on the bottom page. Nothing else
+// samples it; middle-page DETAIL_CELLS and the street fence stay in place.
+export const GATE_CELLS=Object.freeze({big:[.02,2.025,.205,.815],small:[.235,2.025,.175,.815]});
+export const GATE_DESIGNS=Object.freeze({
+  big:Object.freeze({width:2.06,height:2.96,hinge:2.35,crown:2.74,finial:.18,bars:14,rosettes:7,buds:7,swags:5,kick:.29}),
+  small:Object.freeze({width:1.61,height:2.34,hinge:1.96,crown:2.12,finial:.195,bars:10,rosettes:5,buds:5,swags:3,kick:.31}),
+});
+export const GATE_OPEN_DEG=65;
+export function gateLeafUV(kind){const [x,y,w,h]=GATE_CELLS[kind];return [[x,1-(y+h)/3],[x+w,1-(y+h)/3],[x+w,1-y/3],[x,1-y/3]];}
+export function gateRailHeight(kind,x){
+  const d=GATE_DESIGNS[kind],half=kind==='big'?d.width:d.width/2,rise=d.crown-d.hinge,R=(half*half+rise*rise)/(2*rise),dx=kind==='big'?d.width-x:x-half;
+  return d.crown-R+Math.sqrt(Math.max(0,R*R-dx*dx));
+}
+export function gateBarX(kind,i){const d=GATE_DESIGNS[kind];return (kind==='big'?.225:.213)+i*(kind==='big'?.126:.132);}
+export function gateKnuckleHeight(kind,i){return kind==='big'?[1.55,1.40,1.27,1.17,1.08,1.02,.91,.86,.84,.80,.78,.77,.76,.75][i]:[1.13,1.05,.96,.90,.84,.78,.72,.66,.64,.59][i];}
+export function gateBarBottom(kind,x){
+  const s=kind==='big'?1: .75,xx=x/s;
+  return xx<1.15?Math.max(GATE_DESIGNS[kind].kick,s*(1.49-1.18*Math.pow(Math.max(0,(xx-.10)/1.05),.65))):GATE_DESIGNS[kind].kick;
+}
+
+// Hand-authored smooth ironwork, in metres, with independent big/small rails,
+// counts and shield/half-moon proportions. No image input or traced pixels.
+export function paintGateLeaf(g,W,kind){
+  const d=GATE_DESIGNS[kind],[x,y,w,h]=GATE_CELLS[kind];
+  g.save();g.translate(x*W,(y+h)*W);g.scale(w*W/d.width,-h*W/d.height);
+  g.clearRect(0,0,d.width,d.height);g.lineJoin='round';g.lineCap='round';
+  const path=commands=>{g.beginPath();for(const [op,...p]of commands)g[op](...p);};
+  const stroke=(commands,width=.023)=>{
+    path(commands);g.strokeStyle='#302b27';g.lineWidth=width+.013;g.stroke();
+    g.strokeStyle='#8a7a62';g.lineWidth=width;g.stroke();
+    g.save();g.translate(-.003,.003);path(commands);g.strokeStyle='#b09a72';g.lineWidth=width*.29;g.stroke();g.restore();
+  };
+  const line=(x0,y0,x1,y1,ink,width)=>{g.strokeStyle=ink;g.lineWidth=width;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
+  // T0/1 keeps a quiet, opaque backing beneath the artwork; its silhouette
+  // still follows the arch. T2/3 is true alpha-tested open-work.
+  if(!HI){
+    g.fillStyle='#23262a';g.beginPath();g.moveTo(0,0);g.lineTo(d.width,0);
+    for(let i=32;i>=0;i--)g.lineTo(d.width*i/32,gateRailHeight(kind,d.width*i/32));g.closePath();g.fill();
+  }
+  g.fillStyle='#24272b';g.fillRect(0,0,d.width,d.kick);
+  for(const xx of [0,d.width-.095])g.fillRect(xx,0,.095,gateRailHeight(kind,xx));
+  g.strokeStyle='#24272b';g.lineWidth=.10;g.beginPath();
+  for(let i=0;i<=48;i++){const xx=d.width*i/48,yy=gateRailHeight(kind,xx)-.05;if(i)g.lineTo(xx,yy);else g.moveTo(xx,yy);}g.stroke();
+  line(.02,.035,d.width-.02,.035,'#171b1f',.065);line(.02,d.kick-.025,d.width-.02,d.kick-.025,'#41403b',.028);
+  // Deterministic dry rust, limited to the bottom rail; no bright gold wash.
+  g.fillStyle='#4d3e3b';for(let i=0;i<39;i++){const xx=((i*37)%101)/101*d.width;g.fillRect(xx,.012+(i%4)*.012,.022+(i%3)*.013,.012);}
+  function fleur(xx,yy){
+    g.save();g.translate(xx,yy);const s=d.finial/.18;g.scale(s,s);
+    const lance=[['moveTo',0,.18],['bezierCurveTo',-.037,.13,-.027,.09,0,.062],['bezierCurveTo',.027,.09,.037,.13,0,.18],['closePath']];
+    path(lance);g.fillStyle='#6c5c45';g.fill();g.strokeStyle='#302b27';g.lineWidth=.007;g.stroke();
+    line(0,.074,0,.165,'#aa9470',.004);
+    for(const side of [-1,1]){
+      stroke([['moveTo',0,.012],['bezierCurveTo',side*.022,.035,side*.004,.073,side*.034,.067],['bezierCurveTo',side*.056,.062,side*.043,.039,side*.036,.044]],.010);
+      for(let j=0;j<4;j++)line(side*.003,.09+j*.015,side*.016,.107+j*.012,'#8a7a62',.0025);
+    }g.restore();
+  }
+  for(let i=0;i<d.bars;i++){
+    const xx=gateBarX(kind,i),top=gateRailHeight(kind,xx),bottom=gateBarBottom(kind,xx);
+    line(xx,bottom,xx,top-.06,'#24272b',.028);line(xx-.006,bottom,xx-.006,top-.07,'#41413b',.004);
+    fleur(xx,top+.005);
+    const collar=top-(kind==='big'?.45:.33),knuckle=gateKnuckleHeight(kind,i);
+    g.fillStyle='#6c5c45';g.fillRect(xx-.022,collar-.035,.044,.07);
+    for(const dy of [-.026,.026]){g.beginPath();g.ellipse(xx,knuckle+dy,.024,.026,0,0,Math.PI*2);g.fill();}
+    for(const yy of [collar-.026,collar+.025,knuckle])line(xx-.023,yy,xx+.023,yy,'#9b8868',.005);
+    for(let j=-1;j<=1;j++)line(xx+j*.011,collar-.032,xx+j*.009,collar-.006,'#352e25',.003);
+  }
+  fleur(d.width-.065,gateRailHeight(kind,d.width-.065)+.005);
+  for(let i=0;i<d.rosettes;i++){
+    const xx=d.width*(.05+.92*i/(d.rosettes-1)),yy=gateRailHeight(kind,xx)-.05;
+    for(let j=0;j<12;j++){const a=j*Math.PI/6;g.fillStyle=j%2?'#8a7a62':'#6c5c45';g.beginPath();g.ellipse(xx+Math.cos(a)*.024,yy+Math.sin(a)*.024,.012,.006,a,0,Math.PI*2);g.fill();}
+    g.beginPath();g.arc(xx,yy,.016,0,Math.PI*2);g.fillStyle='#3c342a';g.fill();g.beginPath();g.arc(xx-.003,yy+.003,.007,0,Math.PI*2);g.fillStyle='#9a896c';g.fill();
+  }
+  for(let i=0;i<d.buds;i++){
+    const xx=gateBarX(kind,d.bars-d.buds+i)+.060,yy=d.kick+.13;
+    line(xx,d.kick,xx,yy,'#24272b',.018);g.fillStyle='#6c5c45';g.beginPath();g.moveTo(xx,yy+.045);g.quadraticCurveTo(xx-.038,yy+.005,xx,yy-.018);g.quadraticCurveTo(xx+.038,yy+.005,xx,yy+.045);g.fill();line(xx,yy-.005,xx,yy+.032,'#a08b69',.004);
+  }
+  // Swept hinge-side panel, with oval, ring, C scrolls and acanthus fronds.
+  g.save();g.translate(.09,d.kick+.02);const cs=kind==='big'?1:.74;g.scale(cs,cs);
+  const corner=[
+    [['moveTo',0,1.10],['bezierCurveTo',.27,.76,.74,.83,.96,.49],['bezierCurveTo',1.13,.21,1.05,.02,.87,.02]],
+    [['moveTo',.03,.96],['bezierCurveTo',-.08,.73,.17,.57,.20,.79],['bezierCurveTo',.23,1.00,.03,1.03,.03,.81],['bezierCurveTo',.02,.61,.29,.51,.35,.68],['bezierCurveTo',.40,.86,.13,.83,.22,.68]],
+    [['moveTo',.05,.10],['bezierCurveTo',-.16,.27,.09,.52,.24,.37],['bezierCurveTo',.40,.22,.14,.15,.17,.30],['bezierCurveTo',.20,.43,.43,.28,.40,.14],['bezierCurveTo',.36,-.02,.11,-.03,.05,.10]],
+    [['moveTo',.29,.50],['bezierCurveTo',.53,.68,.80,.55,.70,.36],['bezierCurveTo',.60,.18,.47,.40,.55,.45],['bezierCurveTo',.66,.51,.62,.29,.78,.28],['bezierCurveTo',1.07,.28,.96,-.06,.78,.06],['bezierCurveTo',.65,.15,.87,.21,.85,.12]],
+    [['moveTo',.08,.49],['bezierCurveTo',.25,.49,.53,.59,.84,.16]],
+    [['moveTo',.37,.50],['bezierCurveTo',.44,.40,.43,.25,.50,.18],['bezierCurveTo',.57,.12,.60,.24,.55,.29]],
+    [['moveTo',.51,.46],['bezierCurveTo',.61,.42,.78,.48,.86,.36]],
+    [['moveTo',.32,.20],['bezierCurveTo',.47,.07,.37,.03,.45,.02]],
+  ];corner.forEach(p=>stroke(p,.025));
+  for(let i=0;i<4;i++){
+    const xx=.34+i*.095,yy=.51-i*.075;
+    const frond=[['moveTo',xx,yy],['bezierCurveTo',xx-.03,yy+.11,xx-.12,yy+.12,xx-.13,yy+.20],['bezierCurveTo',xx+.03,yy+.14,xx+.12,yy+.03,xx,yy]];
+    path(frond);g.fillStyle='#6c5c45';g.fill();stroke(frond,.014);
+  }
+  g.beginPath();g.ellipse(.052,.48,.055,.074,0,0,Math.PI*2);g.strokeStyle='#8a7a62';g.lineWidth=.019;g.stroke();g.restore();
+  // Big: half shield; small: lower, wider half-moon. Both point to the latch.
+  g.save();g.translate(d.width-.095,kind==='big'?.88:.66);g.scale(kind==='big'?.48:.47,kind==='big'?1.75:1.39);
+  const shield=[
+    [['moveTo',0,0],['bezierCurveTo',-.35,.17,-.94,.27,-1,.53],['bezierCurveTo',-.74,.69,-.80,.88,-.80,1]],
+    [['moveTo',-.10,.95],['bezierCurveTo',-.85,1.04,-.91,.79,-.47,.83],['bezierCurveTo',-.06,.86,-.11,.98,-.37,.95]],
+    [['moveTo',-.39,.84],['bezierCurveTo',-.15,.65,-.99,.64,-.56,.56],['bezierCurveTo',-.30,.51,-.27,.64,-.51,.63]],
+    [['moveTo',-.84,.53],['bezierCurveTo',-.52,.67,-.04,.45,-.32,.37],['bezierCurveTo',-.64,.30,-.67,.51,-.48,.49]],
+    [['moveTo',-.81,.41],['bezierCurveTo',-.13,.44,-.17,.19,-.52,.25],['bezierCurveTo',-.76,.29,-.57,.40,-.42,.34]],
+    [['moveTo',-.51,.21],['bezierCurveTo',-.20,.08,.15,.26,-.16,.30]],
+  ];shield.forEach(p=>stroke(p,.045));
+  for(let i=0;i<4;i++){
+    const yy=.33+i*.047;
+    const frond=[['moveTo',-.45,yy+.08],['bezierCurveTo',-.36,yy-.01,-.10,yy+.025,-.09,yy+.075],['bezierCurveTo',-.23,yy+.04,-.22,yy+.12,-.45,yy+.08]];
+    path(frond);g.fillStyle='#6c5c45';g.fill();stroke(frond,.020);
+  }g.restore();
+  stroke([['moveTo',d.width-.09,1.02],['bezierCurveTo',d.width-.27,1.15,d.width-.07,1.28,d.width-.16,1.31]],.018);
+  for(let i=0;i<d.swags;i++){
+    const xx=(i+.75)*d.width/(d.swags+.5),yy=.16;
+    for(const drop of [0,.02,.04])stroke([['moveTo',xx-.13,yy+.035],['bezierCurveTo',xx-.06,yy-.06-drop,xx+.06,yy-.06-drop,xx+.13,yy+.035]],.008);
+    for(const side of [-1,1])stroke([['moveTo',xx,yy+.032],['bezierCurveTo',xx+side*.09,yy+.09,xx+side*.10,yy+.005,xx+side*.04,yy+.025]],.010);
+    line(xx,yy+.01,xx,yy+.045,'#a08b69',.013);
+  }g.restore();
+}
 
 // Replace only the map of the registered nq_louvres material. Four authored
 // cells: rectangular shutters, segmental shutters, green glass, blind panel.
@@ -151,16 +270,11 @@ export function paintCampusAtlas(g, W) {
   g.strokeStyle=CAMPUS_COLOURS.trim;g.lineWidth=.035*ah;g.beginPath();
   for(let i=0;i<=48;i++){const t=i/48,x=ax+t*aw,y=ay+curve(t)*ah;if(i)g.lineTo(x,y);else g.moveTo(x,y);}g.stroke();
   if(!HI){g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(ax,ay,aw*.045,ah);g.fillRect(ax+aw*.955,ay,aw*.045,ah);}
-  // A new leaf island, wholly below the byte-pinned street page. Opaque dark
-  // metal avoids the thin alpha-tested bars dissolving into dotted noise.
-  g.fillStyle='#263c33';g.fillRect(.02*W,.055*W,.38*W,.375*W);
-  g.fillStyle='#76806b';
-  for(let i=0;i<12;i++)g.fillRect((.024+i*.032)*W,.06*W,Math.max(6,W*.012),.365*W);
-  for(const y of [.07,.22,.39])g.fillRect(.02*W,y*W,.38*W,Math.max(6,W*.012));
   g.fillStyle=CAMPUS_COLOURS.trim;g.fillRect(.45*W,.84*W,.54*W,.04*W);
   g.fillStyle=CAMPUS_COLOURS.ochre;g.fillRect(.47*W,.847*W,.50*W,.026*W);
   names.forEach((name, i) => { g.fillStyle = CAMPUS_COLOURS[name]; g.fillRect(i * W / names.length, .89 * W, W / names.length + 1, .11 * W); });
   g.restore();
+  for(const kind of Object.keys(GATE_CELLS))paintGateLeaf(g,W,kind);
   if(typeof paintDetailAtlas==='function')paintDetailAtlas(g,W);
   g.restore();
 }

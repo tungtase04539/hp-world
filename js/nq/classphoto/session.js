@@ -2,6 +2,7 @@ import {nqSyncEnabled} from '../flag.js';
 
 export function createClassPhotoSession({net,search='',now=Date.now,getPosition,site,locked=()=>false,onChange=()=>{},onCapture=()=>{}}) {
   let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
+  const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
   const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
@@ -9,9 +10,13 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     if(data?.enabled===false){enabled=false;next=now()+600000;session=null;nearby=[];state='idle';generation++;publish();return;}
     enabled=true;
     if(Number.isFinite(data?.now))offset=data.now-now();
-    session=data?.session??null;nearby=data?.nearby??[];
+    for(const [key,expires]of handled)if(now()+offset>=expires)handled.delete(key);
+    const incoming=data?.session??null;
+    // The server retains a shot for 60s. Its next GET must not re-arm it,
+    // including after a local Leave or a new Start has cleared finished.
+    session=handled.has(shotKey(incoming))?null:incoming;nearby=data?.nearby??[];
     if(!session){if(state!=='done')state='idle';}
-    else if(session.id!==finished)state=session.shootAt!==null?'countdown':session.self.slot===0?'hosting':'joined';
+    else if(shotKey(session)!==finished?.key)state=session.shootAt!==null?'countdown':session.self.slot===0?'hosting':'joined';
     publish();
   }
   async function poll(force=false) {
@@ -27,27 +32,32 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     })();
     return pollTask;
   }
+  function startSolo(pose) {
+    solo=true;enabled=true;offset=0;finished=null;generation++;
+    session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
+      participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
+    state='countdown';publish();return true;
+  }
   async function act(op,{id,pose='wave',netId}={}) {
     if(dead||busy)return false;
+    if(op==='leave'&&(state==='done'||solo)){
+      session=null;finished=null;state='idle';solo=false;generation++;publish();return true;
+    }
     if(op!=='leave'&&locked())return false;
     if(op==='start'&&Math.hypot(getPosition().x-site.photo.x,getPosition().z-site.photo.z)>6)return false;
-    if(op==='start'&&isSolo()){
-      solo=true;enabled=true;offset=0;finished=null;generation++;
-      session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
-        participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
-      state='countdown';publish();return true;
-    }
-    if(solo){if(op==='leave'){session=null;state='idle';solo=false;generation++;publish();return true;}return false;}
+    if(op==='start'&&(isSolo()||!enabled))return startSolo(pose);
+    if(solo)return false;
     busy=true;generation++;const epoch=generation;publish();
     try{
-      const body={op,...(op==='start'?{}:{id:id??session?.id??finished}),...(['start','join'].includes(op)?{pose}:{}),...(op==='kick'?{netId}:{})};
+      const body={op,...(op==='start'?{}:{id:id??session?.id??finished?.id}),...(['start','join'].includes(op)?{pose}:{}),...(op==='kick'?{netId}:{})};
       const r=await net.nqClassPhotoApi('POST',body);
       if(dead||epoch!==generation)return false;
+      if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='offline'||r.status===503&&r.error==='nq_classphoto_off'))return startSolo(pose);
       if(r.ok){finished=null;if(op==='leave')state='idle';adopt(r.data);return true;}
       if(r.status===503&&r.error==='nq_classphoto_off')adopt({enabled:false});
       if(r.error==='session_exists')next=0;
       return false;
-    }catch{return false;}finally{busy=false;publish();if(next===0)void poll();}
+    }catch{if(!dead&&epoch===generation&&op==='start')return startSolo(pose);return false;}finally{busy=false;publish();if(next===0)void poll();}
   }
   function tick() {
     if(dead)return;
@@ -56,15 +66,15 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     void poll();
     if(state==='countdown'&&session){
       publish();
-      if(now()+offset>=session.shootAt&&session.id!==finished){
-        finished=session.id;state='capture';publish();const epoch=generation,id=session.id;
+      if(now()+offset>=session.shootAt&&shotKey(session)!==finished?.key){
+        finished={id:session.id,key:shotKey(session)};state='capture';publish();const epoch=generation,id=session.id,key=finished.key,expires=session.shootAt+60000;
         // A final authoritative read can remove a kicked/blocked participant
         // after the preceding poll; never capture from a stale consent list.
         Promise.resolve().then(async()=>{
           if(!solo&&!await poll(true))return false;
           if(dead||epoch!==generation||!session||session.id!==id||locked())return false;
           return onCapture(snapshot());
-        }).then(ok=>{if(!dead&&epoch===generation){state=ok===false?'idle':'done';session=null;solo=false;next=now()+1000;publish();}},()=>{if(!dead&&epoch===generation){state='idle';session=null;solo=false;publish();}});
+        }).then(ok=>{if(!dead&&epoch===generation){if(!solo)handled.set(key,expires);state=ok===false?'idle':'done';session=null;solo=false;next=now()+1000;publish();}},()=>{if(!dead&&epoch===generation){if(!solo)handled.set(key,expires);state='idle';session=null;solo=false;publish();}});
       }
     }
   }
