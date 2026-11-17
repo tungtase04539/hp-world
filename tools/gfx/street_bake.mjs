@@ -160,9 +160,23 @@ async function browserBakeTask(browser,baseURL,task){
      if(performance.now()>deadline)throw Error('Browser bake planning timeout');await new Promise(r=>setTimeout(r,25));}
    };
    try{
-    await settle();if(task.origin!==null){console.info('[street-bake] cell');facts=structuredClone(task.facts);await settle();}
-    const {streetPlanKey}=await import('/js/gfx/street_qa/plans.js');
-    if(streetPlanKey(task.profile,api.plan.input,task.origin)!==task.key)throw Error('Browser refresh did not accept the requested facts');
+    await settle();const originReplans=api.frameStats().replans;
+    if(task.origin!==null){console.info('[street-bake] cell');facts=structuredClone(task.facts);await settle();}
+    const {streetPlanKey,streetPlanFacts}=await import('/js/gfx/street_qa/plans.js');
+    const actualKey=()=>streetPlanKey(task.profile,api.plan.input,task.origin);
+    const mismatch=()=>JSON.stringify({profile:task.profile,expectedKey:task.key,actualKey:actualKey(),requested:streetPlanFacts(task.facts),actual:streetPlanFacts(api.plan.input),origin:task.origin});
+    if(actualKey()!==task.key){
+     console.info('[street-bake] refresh-key '+mismatch());
+     // Live refreshes deliberately coalesce dry metadata and fractional hours.
+     // A bake needs their exact key: cross an hour, then return to the requested
+     // facts through the same owner, retaining its original static proposals.
+     if(task.origin!==null&&api.frameStats().replans===originReplans){
+      console.info('[street-bake] refresh-bridge');
+      facts={...structuredClone(task.facts),hour:Number.isFinite(task.facts.hour)?(task.facts.hour+1)%24:0};await settle();
+      facts=structuredClone(task.facts);await settle();
+     }
+     if(actualKey()!==task.key)throw Error('Browser refresh did not accept the requested facts: '+mismatch());
+    }
     const plan=api.plan,json=JSON.stringify(plan),bytes=new TextEncoder().encode(json),planSha256=[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const gz=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
     let encoded='';for(let i=0;i<gz.length;i+=16384)encoded+=String.fromCharCode(...gz.subarray(i,i+16384));

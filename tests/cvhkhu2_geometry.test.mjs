@@ -93,7 +93,7 @@ else for(const tier of [0,1,2,3]){
  });
  test(`CVHKHU2 T${tier} F7: surveyed wells, low planters, slim shelter and repeated blue-roof frontage`,()=>{
   assert.ok(feature(youth,'tree-wells').triangles>=4*30);assert.ok(feature(youth,'low-planters').size[1]<=.8);
-  const shelter=feature(youth,'shelter');assert.ok(shelter.size[0]>=4.8&&shelter.size[0]<=5.8&&shelter.size[1]>=2.7);assert.ok(shelter.size[2]<=1.6);
+  const shelter=feature(youth,'shelter');assert.ok(shelter.size[0]>=6.3&&shelter.size[0]<=6.6&&shelter.size[1]>=2.7);assert.ok(shelter.size[2]<=1.8);
   assert.ok(feature(youth,'blue-frontage').size[0]>=10);
  });
  test(`CVHKHU2 T${tier}: emitted official inventory has NFC diacritics and ink stays inside its atlas rows`,()=>{

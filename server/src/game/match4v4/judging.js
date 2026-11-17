@@ -22,7 +22,7 @@ export function createJudge({lagMs=0,pongJitter=20,calibMs=0}={}) {
     pong(rtt,jitter=pongJitter){if(Number.isFinite(rtt)&&rtt>=0){smooth=Math.min(R.lagMaxMs,rtt/2);seeded=true;}pongJitter=jitter;},
     calibrate(samples){calibMs=Math.max(-R.calibMs,Math.min(R.calibMs,median(samples.filter(v=>Math.abs(v)<=300))));return calibMs;},
     observe(dt,perfect){observe(judged,dt,perfect);},
-    flagged:()=>clockFlagged(claims,judged,pongJitter),
+    flagged:(perfectRate=.85)=>clockFlagged(claims,judged,pongJitter,perfectRate),
     stats(){const a=[...lags].sort((a,b)=>a-b);return {lagMedian:median(a),lagP90:a[Math.floor((a.length-1)*.9)]||0,jitter:stdev(claims)===Infinity?0:stdev(claims),clockSkew,outliers,smooth,calibMs};}
   };
 }
