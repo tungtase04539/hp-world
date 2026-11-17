@@ -30,12 +30,12 @@ export const OFF_GRAPH_ALLOWED_EDITS=Object.freeze(['js/v2/registry.js','js/shar
 const pins=Object.freeze({
   'js/phone/apps.js':'108af0ff701bd6ea88769324a11249621621ee6d318c8a2e155ed3cf559e8aed',
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
-  'js/lm/index.js':'8867e91370f03934431935312c79ee45c9b8745fd61c4091d5bdf75cc0d47cd8',
-  'js/lm/registry.js':'c571ef629ed7123d4c6f28d27d9624d4c19492c4d84730ce3a4d502713f7057e',
-  'js/lm/idle_build.js':'9a141ad670310d328546269e8be04afdce936bcfd217b5743b7161c567de67c7',
+  'js/lm/index.js':'6b15df7dbc710c614c970656b5bba6eb33ce2539d3359305bb5dab3f9ba6fac1',
+  'js/lm/registry.js':'c435d62025b3d468891d4c4d24ab7da392aed42d7f37c9c7264c1f45bb608b61',
+  'js/lm/idle_build.js':'442629c85144cf82d2267f2a5faad730a8afbaade75b4a101dd7293310b3f7b2',
 });
 const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',
-  'nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien','viettiep','cvhkhu','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));
+  'nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien','viettiep','cvhkhu','gear_kiosk','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));
 const exception=(file,expression,targets,dependencies,guard=null)=>Object.freeze({file,expression,
   targets:Object.freeze(targets),pins:Object.freeze(Object.fromEntries([file,...dependencies].map(p=>[p,pins[p]]))),guard});
 export const FROZEN_COMPUTED_EDGES=Object.freeze([

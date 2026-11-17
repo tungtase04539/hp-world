@@ -7,6 +7,7 @@ const THREE = await import('../lib/three.module.js');
 const { numericRig, pinnedAsset, hash } = await import('../tools/npc/extract_n1_idle.mjs');
 const { rigFromNumeric, MALE_BODIES } = await import('../tools/npc/meshy_idle.mjs');
 const { sampleJointAngles, angleSummary } = await import('../tools/npc/idle_angles.mjs');
+const { withShuttlePlayClip } = await import('./shuttle/cifix124_character_pin.mjs');
 const BASE = '811ae2d423b0199280664dc7951da234d2abab72';
 const source = file => fs.readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const base = file => execFileSync('git', ['show', `${BASE}:${file}`],
@@ -60,9 +61,9 @@ test('NPCIDLE4 keeps source motion, arm alignment and seam blend with owner defa
   }
 });
 
-test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch bytes', () => {
+test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch bytes outside DACAU2A playClip', () => {
   for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
-    assert.equal(hash(source(file)), hash(base(file)), file);
+    assert.equal(hash(source(file)), hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')

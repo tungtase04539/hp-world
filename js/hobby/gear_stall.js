@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import WORDS from '../../content/v2/ui/gear_stall.json' with {type:'json'};
 import {contentTable,contentText,drawUiText} from '../shared/ui_text.js';
+import {GEAR_STALL_SIZE} from '../shared/life2_gear.js';
+import {stallBoxes} from './gear_stall_parts.js';
 const words=contentTable(WORDS,'content/v2/ui/gear_stall.json');
 const variants=['sign_fish','sign_kite','sign_both'];
 function merged(parts){
@@ -12,13 +14,7 @@ function tint(geometry,color){const rgb=new THREE.Color(color),values=new Float3
 function stallBody(tier){
  const parts=[];
  function box(w,h,d,x,y,z,color){parts.push(tint(new THREE.BoxGeometry(w,h,d).translate(x,y,z),color));}
- const wood='#9A7146',dark='#5B4935',cream='#F4E9CF',teal='#338E89';
- for(let i=0;i<5;i++)box(.395,.09,1.2,-.8+i*.4,.805,0,wood);
- for(const x of [-.85,.85])for(const z of [-.45,.45])box(.09,.76,.09,x,.38,z,dark);
- for(const x of [-1.08,1.08]){box(.065,2.35,.065,x,1.175,-.5,dark);box(.065,2.35,.065,x,1.175,.5,dark);}
- box(2.4,.07,.08,0,2.3,.68,dark);box(2.4,.07,.08,0,2.3,-.68,dark);
- for(let i=0;i<12;i++)box(.2,.045,1.6,-1.1+i*.2,2.375,0,i%2?teal:cream);
- box(1.7,.07,.07,0,1.1,-.45,dark);box(1.7,.07,.07,0,.35,-.45,dark);
+ for(const part of stallBoxes({...GEAR_STALL_SIZE,tier}))box(...part);
  for(let i=0;i<3;i++){const rod=tint(new THREE.CylinderGeometry(.013,.022,1.85,tier===0?4:7,1),i===1?'#B3261E':'#CFB36B');rod.rotateZ((i-1)*.09);rod.translate(-.6+i*.6,1.16,-.46);parts.push(rod);if(tier>0)for(let k=0;k<3;k++)box(.045,.025,.035,-.6+i*.6,1+k*.4,-.44,'#B79A55');}
  return merged(parts);
 }

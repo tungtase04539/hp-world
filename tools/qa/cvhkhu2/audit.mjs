@@ -95,6 +95,7 @@ else{
    row[label]=JSON.parse(line.slice(18));fs.writeFileSync(path.join(E,`installed-${label}-T${tier}.json`),JSON.stringify(row[label],null,2)+'\n');
   }
   const b=row.BASE,f=row.final,own=Object.values(f.modules).reduce((a,m)=>({tris:a.tris+m.tris,calls:a.calls+m.calls}),{tris:0,calls:0});
+  const baseOwn=Object.values(b.modules).reduce((n,m)=>n+m.tris,0);
   const baseAudit=JSON.parse(fs.readFileSync(path.join(E,'base-lm-all.json'))),finalAudit=JSON.parse(fs.readFileSync(path.join(E,'lm-all.json')));
   const baseModule=baseAudit.tiers.find(t=>t.tier===tier).total,finalModule=finalAudit.tiers.find(t=>t.tier===tier).total,cap=tier===1?142000:340000;
   const removedTrees=b.trees.filter(a=>!f.trees.some(q=>Math.abs(q.x-a.x)<1e-6&&Math.abs(q.z-a.z)<1e-6));
@@ -102,12 +103,12 @@ else{
   const baseCharged=baseModule+b.queuedModulePlants.tris,finalCharged=finalModule+f.queuedModulePlants.tris;
   row.ledger={BASE:baseModule,final:finalModule,BASEWithQueuedPlants:baseCharged,finalWithQueuedPlants:finalCharged,
    queuedPlantsBASE:b.queuedModulePlants.tris,queuedPlantsFinal:f.queuedModulePlants.tris,remainingWithQueuedPlants:cap-finalCharged,
-   removedLegacyCredit:0,added:own.tris,ownCalls:own.calls,remaining:cap-finalModule,cap,packageCap:tier===1?10000:27000,
+   removedLegacyCredit:0,baseOwn,added:own.tris-baseOwn,ownTris:own.tris,ownCalls:own.calls,remaining:cap-finalModule,cap,packageCap:tier===1?10000:27000,
    removedTrees,addedTrees,treeDelta:f.vegetation.trees-b.vegetation.trees,cityTrisDelta:f.wholeScene.tris-b.wholeScene.tris,cityCallsDelta:f.wholeScene.calls-b.wholeScene.calls,
    textureMipBytesDelta:f.textures.bytes-b.textures.bytes};
   const externalFinal=new Set(f.neighbours.map(digest));
   row.ledger.externalMeshesAdded=f.neighbours.filter(q=>!b.neighbours.some(p=>digest(p)===digest(q)));
-  row.gates={caps:finalModule===baseModule+own.tris&&finalModule<=cap&&own.tris<=Math.min(tier===1?10000:27000,cap-baseModule),
+  row.gates={caps:finalModule===baseModule+own.tris-baseOwn&&finalModule<=cap&&own.tris<=Math.min(tier===1?10000:27000,cap-baseModule+baseOwn),
    installedVegetation:b.vegetation.tris>0&&f.vegetation.tris>0&&b.queuedModulePlants.tris===f.queuedModulePlants.tris,
    calls:own.calls<=12,squareOneDraw:f.square?.draws===1,noOldRadius30:f.legacyRadius30.length===0,
    roadsAndSidewalks:digest(b.roads)===digest(f.roads),outsideTrees:digest(b.outsideTrees)===digest(f.outsideTrees),externalMeshes:b.neighbours.every(q=>externalFinal.has(digest(q))),
