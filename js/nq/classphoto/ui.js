@@ -7,6 +7,8 @@ import {classPhotoSlots} from './slots.js';
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
   let dead=false,open=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null;
+  const panelListeners=[];
+  const clearPanelListeners=()=>{for(const off of panelListeners.splice(0))off();};
   const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked()});
   const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
   const style=doc.createElement('style');style.textContent=`
@@ -22,11 +24,11 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const panel=doc.createElement('section');panel.className='nq-classphoto-panel';panel.dataset.nqClassphoto='panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',uiPlain(contentText(COPY,'labels.start',lang())));
   const dock=doc.createElement('div');dock.className='nq-classphoto-countdown-dock';dock.dataset.nqClassphoto='countdown-dock';dock.hidden=true;
   const countdown=doc.createElement('div');countdown.className='nq-classphoto-countdown';countdown.dataset.nqClassphoto='countdown';countdown.setAttribute('aria-live','assertive');countdown.setAttribute('aria-atomic','true');countdown.hidden=true;
-  const joined=doc.createElement('span'),cancel=doc.createElement('button');cancel.type='button';cancel.addEventListener('click',()=>void action('leave'));dock.append(countdown,joined,cancel);
+  const joined=doc.createElement('span'),cancel=doc.createElement('button'),cancelPhoto=()=>void action('leave');cancel.type='button';cancel.addEventListener('click',cancelPhoto);dock.append(countdown,joined,cancel);
   doc.body.append(panel,dock);
   const text=(key,vars)=>vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang());
   function node(tag,key,vars,parent=panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
-  function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
+  function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);panelListeners.push(()=>b.removeEventListener('click',run));return b;}
   async function action(op,extra={}) {
     if(dead)return false;
     if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
@@ -50,13 +52,13 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     }
     if(!open)return;
     const focused=doc.activeElement?.dataset?.classphotoControl;
-    panel.replaceChildren();node('h2','labels.start');
+    clearPanelListeners();panel.replaceChildren();node('h2','labels.start');
     const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
     if(notice)node('p',notice).setAttribute('role','status');
     if(locked())node('p','labels.locked');
     if(snap.solo)node('p','labels.offline');
     if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
-    if(['idle','hosting','joined'].includes(snap.state)){
+    if(['idle','hosting','joined'].includes(snap.state)||snap.state==='done'&&!s){
       node('p','labels.pose');const choices=node('div');choices.className='nq-classphoto-actions';
       for(const value of ['wave','clap']){
         const b=button('poses.'+value,()=>{pose=value;if(s)void action('join',{id:s.id});else render(true);},choices);
@@ -64,9 +66,8 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
       }
     }
     const actions=node('div');actions.className='nq-classphoto-actions';
-    if(!s&&snap.state!=='done'){
-      if(!snap.enabled)node('p','labels.unavailable');
-      else if(snap.nearby.length){
+    if(!s){
+      if(snap.nearby.length){
         for(const nearby of snap.nearby){const b=button('labels.join',()=>void action('join',{id:nearby.id}),actions);b.dataset.classphotoControl='join';b.disabled=snap.busy||locked();}
       }else{const b=button('labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked();}
     }
@@ -100,5 +101,5 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
   doc.addEventListener('keydown',key);
   return {show,session,stage,action,
-    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
+    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);cancel.removeEventListener('click',cancelPhoto);clearPanelListeners();session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
 }

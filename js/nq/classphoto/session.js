@@ -27,27 +27,32 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     })();
     return pollTask;
   }
+  function startSolo(pose) {
+    solo=true;enabled=true;offset=0;finished=null;nearby=[];generation++;
+    session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
+      participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
+    state='countdown';publish();return true;
+  }
   async function act(op,{id,pose='wave',netId}={}) {
     if(dead||busy)return false;
     if(op!=='leave'&&locked())return false;
     if(op==='start'&&Math.hypot(getPosition().x-site.photo.x,getPosition().z-site.photo.z)>6)return false;
-    if(op==='start'&&isSolo()){
-      solo=true;enabled=true;offset=0;finished=null;generation++;
-      session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
-        participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
-      state='countdown';publish();return true;
+    if(op==='leave'&&(state==='done'||solo)){
+      session=null;finished=null;state='idle';solo=false;generation++;publish();return true;
     }
-    if(solo){if(op==='leave'){session=null;state='idle';solo=false;generation++;publish();return true;}return false;}
+    if(op==='start'&&(isSolo()||!enabled))return startSolo(pose);
+    if(solo)return false;
     busy=true;generation++;const epoch=generation;publish();
     try{
       const body={op,...(op==='start'?{}:{id:id??session?.id??finished}),...(['start','join'].includes(op)?{pose}:{}),...(op==='kick'?{netId}:{})};
       const r=await net.nqClassPhotoApi('POST',body);
       if(dead||epoch!==generation)return false;
+      if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='nq_classphoto_off'||['offline','network'].includes(r.error)))return startSolo(pose);
       if(r.ok){finished=null;if(op==='leave')state='idle';adopt(r.data);return true;}
       if(r.status===503&&r.error==='nq_classphoto_off')adopt({enabled:false});
       if(r.error==='session_exists')next=0;
       return false;
-    }catch{return false;}finally{busy=false;publish();if(next===0)void poll();}
+    }catch{return !dead&&epoch===generation&&op==='start'?startSolo(pose):false;}finally{busy=false;publish();if(next===0)void poll();}
   }
   function tick() {
     if(dead)return;

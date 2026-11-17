@@ -16,7 +16,7 @@ const ID='10000000-0000-4000-8000-000000000001';
 const view=(shootAt=null)=>({id:ID,hostNetId:1,joinUntil:20000,shootAt,participants:[{netId:1,pose:'wave',slot:0},{netId:2,pose:'clap',slot:1}],self:{slot:0,pose:'wave'}});
 
 function host({tier=3,search='?nq2011sync=1',online=true}={}) {
-  const events=new Map(),providers=[],requests=[],stages=[],drawn=[],downloads=[],emitted=[],fonts=[],revoked=[],geometries=[],renders=[],reads=[],disposedTargets=[];
+  const events=new Map(),providers=[],requests=[],stages=[],drawn=[],downloads=[],emitted=[],fonts=[],revoked=[],geometries=[],renders=[],reads=[],disposedTargets=[],elements=[];
   const hooks={on(k,fn){if(!events.has(k))events.set(k,new Set());events.get(k).add(fn);return()=>events.get(k).delete(fn);},emit(k,...args){for(const fn of [...(events.get(k)??[])])fn(...args);},addInteraction(fn){providers.push(fn);return()=>providers.splice(providers.indexOf(fn),1);}};
   const find=(n,fn)=>[n,...n.children.flatMap(c=>all(c))].find(fn),all=n=>[n,...n.children.flatMap(all)];
   class Element {
@@ -34,7 +34,7 @@ function host({tier=3,search='?nq2011sync=1',online=true}={}) {
       putImageData(image){drawn.push({position:game.player.group.position.clone(),photoMode:!!game.photoMode,stage:stages.at(-1),width:image.width,height:image.height,top:image.data[0],bottom:image.data[(image.height-1)*image.width*4]});},fillText:t=>drawn.push(t),measureText:t=>({width:t.length*12})},{get:(t,k)=>k in t?t[k]:()=>{}});}
     toBlob(fn,type){assert.equal(type,'image/png');fn(new Blob(['png'],{type}));}
   }
-  const doc=new Element('document');doc.head=new Element('head');doc.body=new Element('body');doc.createElement=tag=>new Element(tag);doc.fonts={load:async f=>fonts.push(f)};
+  const doc=new Element('document');doc.head=new Element('head');doc.body=new Element('body');doc.createElement=tag=>{const el=new Element(tag);elements.push(el);return el;};doc.fonts={load:async f=>fonts.push(f)};
   const win={URL:{createObjectURL:()=> 'blob:nqtt3-'+downloads.length,revokeObjectURL:url=>revoked.push(url)}};
   let at=0,phase=null,server={enabled:true,now:0,session:null,nearby:[]};
   const net={online,conn:online?'live':'offline',social:{myNetId:()=>1},ra:()=>({positions:()=>[{netId:2,hidden:false},{netId:3,hidden:false},{netId:4,hidden:true}],isHidden:id=>id===4}),
@@ -51,6 +51,7 @@ function host({tier=3,search='?nq2011sync=1',online=true}={}) {
   return {options,game,hooks,doc,win,requests,stages,drawn,downloads,emitted,fonts,revoked,providers,geometries,renders,reads,disposedTargets,all,
     advance:ms=>at+=ms,now:()=>at,setPhase:p=>phase=p,setServer:d=>server=d,
     frame(dt=.1){hooks.emit('frame',dt);hooks.emit('rendered');},
+    listenerCount:()=>[doc,...elements].reduce((n,el)=>n+[...el.listeners.values()].reduce((sum,v)=>sum+v.size,0),0),
     count:()=>[...events.values()].reduce((n,v)=>n+v.size,0),cleanup(){game.player.mesh.geometry.dispose();game.player.blob.geometry.dispose();game.player.blob.material.dispose();}};
 }
 test('NQTT3 slots clear every live yard collider by .3m, inside POLY, spacing >=.6; camera rays avoid walls',async()=>{
@@ -120,7 +121,7 @@ test('NQTT3 ceremony, mounted, riding, indoor and another photo refuse start/joi
 });
 test('NQTT3F countdown clears the consent panel and keeps an accessible cancel dock even after closing',async()=>{
   for(const open of [false,true]){
-    const h=host({search:''}),ui=createClassPhoto(h.options);
+    const h=host({search:'?nq2011sync=0'}),ui=createClassPhoto(h.options);
     if(open)ui.show();
     await ui.action('start');
     const nodes=h.all(h.doc.body),panel=nodes.find(n=>n.dataset.nqClassphoto==='panel'),dock=nodes.find(n=>n.dataset.nqClassphoto==='countdown-dock'),counter=nodes.find(n=>n.dataset.nqClassphoto==='countdown');
@@ -134,7 +135,7 @@ test('NQTT3F countdown clears the consent panel and keeps an accessible cancel d
   }
 });
 test('NQTT3 offline solo completes same countdown, NPC staging and download with no network',async()=>{
-  for(const options of [{online:false},{search:''},{online:false,noRemote:true}]){
+  for(const options of [{online:false},{search:'?nq2011sync=0'},{online:false,noRemote:true}]){
     const h=host(options);if(options.noRemote){h.game.net.ra=()=>null;h.game.net.photoStage=()=>false;}
     const ui=createClassPhoto(h.options),countdown=h.all(h.doc.body).find(n=>n.dataset.nqClassphoto==='countdown'),announcements=[];
     Object.defineProperty(countdown,'textContent',{get:()=>announcements.at(-1)??'',set:value=>announcements.push(value)});
@@ -177,7 +178,7 @@ test('NQTT3 late capture waits for visible pose peak; changed consent fills only
   h.frame(.1);assert.equal(await p,true);assert.equal(h.downloads.length,1);stage.dispose();h.cleanup();
 });
 test('NQTT3 locks appearing mid-countdown cancel staging, and disposed font waits cannot download',async()=>{
-  const h=host(),ui=createClassPhoto({...h.options,search:''});await ui.action('start');assert.ok(ui.stage.stats().npcs>0);
+  const h=host(),ui=createClassPhoto({...h.options,search:'?nq2011sync=0'});await ui.action('start');assert.ok(ui.stage.stats().npcs>0);
   h.setPhase('flag');h.frame();await flush();assert.equal(ui.stage.stats().npcs,0);assert.equal(ui.session.snapshot().state,'idle');ui.dispose();
   let load;h.doc.fonts.load=()=>new Promise(resolve=>load=resolve);const stage=createClassPhotoStage(h.options),p=stage.capture(view(5000));stage.dispose();load();await flush();assert.equal(await p,false);assert.equal(h.downloads.length,0);h.cleanup();
 });
@@ -194,4 +195,87 @@ test('NQTT3 original bilingual NFC content and every module passes release text 
   const json=fs.readFileSync(new URL('../../content/nq/classphoto.json',import.meta.url),'utf8');assert.equal(json.normalize('NFC'),json);assert.equal(JSON.parse(json).schema,'nq.classphoto/1');assert.deepEqual(scanContentPairs(JSON.parse(json),{file:'content/nq/classphoto.json'}),[]);
   const rules=compileRules(JSON.parse(fs.readFileSync(new URL('../../tools/pages_manifest.json',import.meta.url))));
   for(const name of ['slots','session','stage','ui']){const file='js/nq/classphoto/'+name+'.js',src=fs.readFileSync(new URL('../../'+file,import.meta.url),'utf8');assert.deepEqual(checkContent(file,releaseText(file,src).check,rules,src).errors,[],file);}
+});
+
+async function finishPhoto(h,ui) {
+  h.advance(4200);h.frame();
+  for(let i=0;i<8;i++){h.advance(100);h.frame();}
+  await flush();h.frame();await flush();
+  assert.equal(ui.session.snapshot().state,'done');
+}
+test('NQFIX1 solo capture can leave locally and take a second photo without an API',async()=>{
+  const h=host({online:false}),ui=createClassPhoto(h.options);delete h.game.net.nqClassPhotoApi;
+  try{
+    for(let round=1;round<=2;round++){
+      assert.equal(await ui.action('start'),true);await finishPhoto(h,ui);assert.equal(h.downloads.length,round);
+      assert.equal(await ui.action('leave'),true);assert.equal(ui.session.snapshot().state,'idle');assert.equal(ui.session.snapshot().session,null);
+    }
+    assert.deepEqual(h.requests,[]);
+  }finally{ui.dispose();h.cleanup();}
+});
+test('NQFIX1 online capture can leave locally after server expiry at 61 seconds and start again',async()=>{
+  const h=host({search:''}),ui=createClassPhoto(h.options),calls=[];let remote=null;
+  h.game.net.nqClassPhotoApi=async(method,body)=>{
+    calls.push({method,body});
+    if(method==='POST'&&body.op==='leave')return {ok:false,status:404,error:'not_found'};
+    if(method==='POST'&&body.op==='start')remote={...view(h.now()+5000),id:ID+calls.length};
+    if(remote&&h.now()>=remote.shootAt+60000)remote=null;
+    return {ok:true,data:{enabled:true,now:h.now(),session:remote,nearby:[]}};
+  };
+  try{
+    assert.equal(await ui.action('start'),true);await finishPhoto(h,ui);h.advance(61000);h.frame();await flush();
+    assert.equal(await ui.action('leave'),true);assert.equal(ui.session.snapshot().state,'idle');assert.equal(ui.session.snapshot().session,null);
+    assert.ok(!calls.some(c=>c.body?.op==='leave'),'done is local even when the API would return 404');
+    assert.equal(await ui.action('start'),true);await finishPhoto(h,ui);assert.equal(h.downloads.length,2);
+  }finally{ui.dispose();h.cleanup();}
+});
+test('NQFIX1 done with no server session offers both a new photo and a nearby join',async()=>{
+  const h=host({search:'?nq2011sync=0'}),ui=createClassPhoto(h.options);
+  try{
+    ui.show();await ui.action('start');await finishPhoto(h,ui);
+    assert.ok(h.all(h.doc.body).some(n=>n.dataset.classphotoControl==='start'));
+  }finally{ui.dispose();h.cleanup();}
+  const online=host(),other=createClassPhoto(online.options);online.setServer({enabled:true,session:view(5000),nearby:[]});
+  try{
+    other.show();await other.session.poll();await finishPhoto(online,other);
+    online.setServer({enabled:true,session:null,nearby:[{id:ID+'new',count:1,joinUntil:online.now()+20000}]});online.advance(1000);online.frame();await flush();
+    assert.equal(other.session.snapshot().state,'done');assert.ok(online.all(online.doc.body).some(n=>n.dataset.classphotoControl==='join'));
+  }finally{other.dispose();online.cleanup();}
+});
+test('NQFIX1 sync defaults ON and unavailable start falls back to a complete solo NPC photo',async t=>{
+  for(const [label,response]of [
+    ['enabled:false',{ok:true,data:{enabled:false}}],['404',{ok:false,status:404,error:'not_found'}],
+    ['server off',{ok:false,status:503,error:'nq_classphoto_off'}],['offline',{ok:false,error:'offline'}],
+    ['network',{ok:false,error:'network'}],['throw',null]
+  ])await t.test(label,async()=>{
+    const h=host({search:''}),ui=createClassPhoto(h.options),calls=[];
+    h.game.net.nqClassPhotoApi=async(method,body)=>{calls.push({method,body});if(response===null)throw Error('offline');return response;};
+    try{
+      assert.equal(await ui.action('start'),true);assert.equal(calls[0].body.op,'start','empty query uses sync ON');
+      assert.equal(ui.session.snapshot().solo,true);assert.equal(ui.stage.stats().npcs,11);await finishPhoto(h,ui);assert.equal(h.downloads.length,1);
+      assert.equal(calls.length,1,'solo countdown does not poll or send leave');
+    }finally{ui.dispose();h.cleanup();}
+  });
+});
+test('NQFIX1 disabled discovery still offers the explicit start that falls back locally',async()=>{
+  const h=host({search:''});h.setServer({enabled:false});const ui=createClassPhoto(h.options);
+  try{await ui.session.poll();ui.show();await flush();const start=h.all(h.doc.body).find(n=>n.dataset.classphotoControl==='start');assert.ok(start);start.click();await flush();assert.equal(ui.session.snapshot().solo,true);}
+  finally{ui.dispose();h.cleanup();}
+});
+test('NQFIX1 empty query starts an enabled server session with sync ON',async()=>{
+  const h=host({search:''});h.setServer({enabled:true,session:view(),nearby:[]});const ui=createClassPhoto(h.options);
+  try{assert.equal(await ui.action('start'),true);assert.equal(ui.session.snapshot().state,'hosting');assert.equal(ui.session.snapshot().solo,false);assert.equal(h.requests[0].body.op,'start');}
+  finally{ui.dispose();h.cleanup();}
+});
+test('NQFIX1 fallback preserves explicit account, consent and rate refusals',async()=>{
+  for(const [status,error]of [[401,'unauthorized'],[403,'not_at_spot'],[409,'session_exists'],[429,'rate_limited']]){
+    const h=host({search:''}),ui=createClassPhoto(h.options);h.game.net.nqClassPhotoApi=async()=>({ok:false,status,error});
+    try{assert.equal(await ui.action('start'),false);assert.equal(ui.session.snapshot().solo,false);assert.equal(h.downloads.length,0);}
+    finally{ui.dispose();h.cleanup();}
+  }
+});
+test('NQFIX1 dispose removes the countdown cancel and every replaced panel listener',async()=>{
+  const h=host({search:'?nq2011sync=0'}),ui=createClassPhoto(h.options);
+  try{ui.show();await ui.action('start');await ui.action('leave');ui.show();assert.ok(h.listenerCount()>0);ui.dispose();assert.equal(h.listenerCount(),0);}
+  finally{ui.dispose();h.cleanup();}
 });

@@ -1,3 +1,10 @@
+## 2026-11-17 NQFIX1 — chụp ảnh tiếp lượt và dùi trống N1
+
+- Ảnh đã chụp (`done`) rời cục bộ: xóa session/finished, về idle; bảng không còn session vẫn có Chụp ảnh lớp/Vào ảnh. Query trống giữ sync mặc định ON; test solo phải chỉ rõ `?nq2011sync=0`. Start gặp enabled:false, 404, server off hoặc offline/network chuyển sang đếm 5 giây solo, lấp NPC; giữ nguyên từ chối tài khoản/vị trí, consent và rate limit. GET disabled vẫn backoff 10 phút nhưng nút chụp cục bộ luôn dùng được.
+- Thu hồi click của dock Hủy và mọi nút panel trước replaceChildren/dispose; NQTT1 đếm toàn listener, kể cả node đã tháo khỏi DOM.
+- Dùi ở worldRoot, grip lấy palmWorld('R') mỗi frame qua setHold của N1; hướng vung và grip đổi về hệ tọa độ parent. Không gắn dưới foreR thủ tục vì N1 ẩn mesh đó. Trả hold/prop/dùi khi thoát hoặc kết quả. Menu chỉ bắt Enter/Space trên nút của trống; countdown/playing giữ phím đánh, result trả phím về game.
+- CSS chiều cao ≤500 px co lane 64 px, pad 56 px và đệm; kiểm DOM thật 844×390, 932×430 cho ba bài, không cuộn, giữ nút đóng trong màn. Hồi quy NQFIX1 tự nạp register ở câu đầu, chạy plain/preload; test dùi dùng makeN1Player và skeleton N1 thật trong fixture CPU.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)

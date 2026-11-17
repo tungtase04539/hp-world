@@ -82,7 +82,7 @@ test('vertical floor gate, facing and S9/L2 prompt competition',()=>{
 });
 test('one lease, one PC Space hit, immediate stray sound, stick and held prop restored',()=>{
   const h=host(),{drum}=h;drum.tick();const restParent=drum.stick.parent,rest=drum.stick.position.clone();
-  assert.equal(drum.open(),true);assert.equal(h.prop,0);assert.equal(drum.stick.parent,h.foreR);assert.equal(h.calls.taken,1);assert.equal(drum.open(),false);
+  assert.equal(drum.open(),true);assert.equal(h.prop,0);assert.ok(drum.stick.parent===h.scene);assert.equal(h.calls.taken,1);assert.equal(drum.open(),false);
   assert.equal(drum.choose('vao_lop'),true);h.advance(3000);assert.equal(drum.snapshot().state,'playing');
   assert.equal(h.key('Space'),1);assert.equal(h.played.length,1);assert.equal(h.played[0].cue,'drum_tung');assert.equal(drum.snapshot().result.perfect,1);
   h.advance(200);drum.strike('tang');assert.equal(h.played.length,2);assert.equal(drum.snapshot().result.judged,1);
@@ -148,6 +148,41 @@ test('TRONG1F every adjacent phone note clears its neighbour at 390 px',()=>{
   }
   const css=h.doc.head.children[0].textContent;assert.match(css,/font-family:inherit/);assert.match(css,/box-sizing:border-box/);
   console.log('TRONG1F_PHONE '+JSON.stringify(measurements));h.drum.dispose();
+});
+
+test('NQFIX1 stick follows the visible N1 right palm in world space and returns to its stand',async()=>{
+  const {makeN1Player}=await import('../../js/n1_character.js'),{configureN1Assets}=await import('../../js/n1_assets.js');
+  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'),original=GLTFLoader.prototype.loadAsync;
+  const model=JSON.parse(fs.readFileSync(url('tests/fixtures/linhseat/n1_skeletons.json'),'utf8')).models.find(m=>m.asset==='male'&&m.tier==='full');
+  const source=new THREE.Group(),nodes=model.nodes.map(n=>{
+    const o=n.bone?new THREE.Bone():new THREE.Group();o.name=n.name;o.position.fromArray(n.position);o.quaternion.fromArray(n.quaternion);o.scale.fromArray(n.scale);return o;
+  });
+  model.nodes.forEach((n,i)=>n.children.forEach(c=>nodes[i].add(nodes[c])));model.roots.filter(i=>model.nodes[i].name!=='char1').forEach(i=>source.add(nodes[i]));
+  const geo=new THREE.BoxGeometry(.4,1.75,.25);geo.translate(0,.875,0);const count=geo.attributes.position.count,weights=new Float32Array(count*4);
+  for(let i=0;i<count;i++)weights[i*4]=1;
+  geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(new Uint16Array(count*4),4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(weights,4));
+  const mat=new THREE.MeshStandardMaterial(),mesh=new THREE.SkinnedMesh(geo,mat);source.add(mesh);source.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton([nodes.find(n=>n.name==='Hips'),...nodes.filter(n=>n.isBone&&n.name!=='Hips')]));
+  GLTFLoader.prototype.loadAsync=async()=>({scene:source,animations:[new THREE.AnimationClip('Idle',1,[])]});
+  configureN1Assets({male:'nqfix1-male',female:'nqfix1-female'},s=>s,s=>s+'-lite');
+  const h=host();let rig;
+  try{
+    rig=makeN1Player({gender:'male'});await rig.ready;h.game.player=rig;h.scene.position.set(7,1,-4);h.scene.add(rig.group);
+    rig.group.position.copy(h.game.pState.pos);rig.group.rotation.y=h.game.pState.yaw;rig.tickN1(.05);
+    assert.equal(rig.n1Ready,true);assert.equal(rig.mesh.visible,false,'the production procedural rig is hidden');
+    h.drum.tick();const rest=h.drum.stick.getWorldPosition(new THREE.Vector3());assert.equal(h.drum.open(),true);h.drum.tick();
+    for(const stage of ['menu','countdown','playing']){
+      if(stage==='countdown')h.drum.choose('vao_lop');if(stage==='playing'){h.advance(3000);h.drum.strike('mat');h.advance(90);}
+      for(const yaw of [h.game.pState.yaw,h.game.pState.yaw+.6]){
+        rig.group.rotation.y=yaw;rig.tickN1(.05);h.drum.tick();
+        assert.ok(h.drum.stick.parent===h.scene,'the stick must stay outside the hidden rig');
+        for(let n=h.drum.stick;n;n=n.parent)assert.equal(n.visible,true);
+        const palm=rig.palmWorld('R',new THREE.Vector3());assert.ok(palm);
+        assert.ok(h.drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(palm)<1e-7,stage+' grip follows N1 every frame');
+      }
+    }
+    const swung=h.drum.stick.quaternion.clone();h.advance(250);assert.ok(swung.angleTo(h.drum.stick.quaternion)>.1,'the hit changes the world-space stick direction');
+    h.drum.stop();assert.ok(h.drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(rest)<1e-8);assert.equal(rig.propId(),0);
+  }finally{h.drum.dispose();rig?.disposeN1();GLTFLoader.prototype.loadAsync=original;geo.dispose();mat.dispose();}
 });
 
 class Param {calls=[];setValueAtTime(v,t){this.calls.push(['set',v,t]);}linearRampToValueAtTime(v,t){this.calls.push(['linear',v,t]);}exponentialRampToValueAtTime(v,t){this.calls.push(['exp',v,t]);}cancelScheduledValues(){}}

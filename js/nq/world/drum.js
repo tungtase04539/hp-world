@@ -26,7 +26,9 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   now=()=>performance.now(),claim=game.input?.claimContextActions,plan=NQ_PLAN,uiFactory=createDrumUI}={}) {
   const pose=drumPose(plan),groundY=(plan.Y0??NQ_PLAN.Y0)+pose.floorY;
   const stick=THREE?createDrumStick(THREE,game.tier??1):null,removers=[];
-  let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null;
+  const palm=THREE?new THREE.Vector3():null,tip=THREE?new THREE.Vector3():null,up=THREE?new THREE.Vector3(0,1,0):null,turn=THREE?new THREE.Quaternion():null;
+  const hold={right:[-.22,1.25,.30],grip:1};
+  let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null,holding=false;
   const text=key=>uiPlain(contentText(COPY,key,lang()));
   const toast=key=>ui.toast?.(key);
   const locked=()=>['gather','flag'].includes(getCeremony()?.phase);
@@ -36,13 +38,32 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function facing(p){const yaw=game.pState.yaw??game.player?.group?.rotation?.y;if(!Number.isFinite(yaw))return false;const angle=Math.atan2(pose.centre.x-p.x,pose.centre.z-p.z)-yaw;return Math.cos(angle)>=.5-1e-9;}
   function eligible(p=game.pState.pos){return outside()&&onFloor(p)&&distance(p)<=1.2+1e-9&&facing(p);}
   function rest(){
+    if(holding){holding=false;game.player?.setHold?.(null);}
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
   }
   function pickup(){
+    if(!attached)rest();
     const rig=game.player;
-    if(savedProp===null&&typeof rig?.propId==='function'){savedProp=rig.propId();rig.setProp?.(0);}
-    if(stick&&rig?.foreR?.add){rig.foreR.add(stick);stick.position.set(...PROP_ANCHOR.foreR);stick.rotation.set(0,0,0);}
+    if(savedProp===null&&typeof rig?.propId==='function'){savedProp=rig.propId();if(savedProp)rig.setProp?.(0);}
+    holding=true;placeStick();
+  }
+  function placeStick(){
+    if(!stick||!holding)return;
+    const rig=game.player,dt=now()-hitAt,amount=win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?.valueOf()? .16:.65;
+    const swing=dt<0||dt>=250?0:amount*(dt<=90?dt/90:1-(dt-90)/160);
+    hold.right[1]=1.25-swing*.10;rig?.setHold?.(hold);
+    if(!rig?.palmWorld?.('R',palm)){
+      if(!rig?.foreR?.localToWorld)return;
+      rig.foreR.localToWorld(palm.set(...PROP_ANCHOR.foreR));
+    }
+    // Keep the prop outside the procedural subtree hidden by N1. Convert the
+    // world-space grip and swing direction into worldRoot's local coordinates.
+    tip.set(0,Math.sin(-.4+swing),-Math.cos(-.4+swing));
+    if(rig.group?.getWorldQuaternion)tip.applyQuaternion(rig.group.getWorldQuaternion(turn));
+    else tip.applyAxisAngle(up,game.pState.yaw??0);
+    tip.add(palm);stick.parent?.worldToLocal(palm);stick.parent?.worldToLocal(tip);
+    stick.position.copy(palm);stick.quaternion.setFromUnitVectors(up,tip.sub(palm).normalize());
   }
   function release(){const off=lease;lease=null;try{off?.();}finally{rest();}}
   function take(){
@@ -88,6 +109,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(state==='idle')return;
     if(locked()){stop('ceremonyAbort');return;}
     if(!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5){stop();return;}
+    placeStick();
     const t=(now()-origin)/1000;
     if(state==='countdown'&&t>=0)state='playing';
     if(state==='playing'){
@@ -96,7 +118,6 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     }
     if(state==='countdown'||state==='playing'){
       ui.update({state,t,result:judge.result()});
-      if(stick?.parent===game.player?.foreR){const dt=now()-hitAt,amount=win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?.valueOf()? .16:.65;stick.rotation.z=dt<0||dt>=250?0:-amount*(dt<=90?dt/90:1-(dt-90)/160);}
     }
   }
   function key(event){
@@ -104,6 +125,12 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(event.code==='Escape'){event.preventDefault?.();event.stopImmediatePropagation?.();stop();return;}
     if(state==='result')return;
     if(event.repeat||event.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName))return;
+    if(state==='menu'){
+      if(['Enter','Space'].includes(event.code)&&event.target?.tagName==='BUTTON'&&event.target.closest?.('.nqDrum')){
+        event.preventDefault?.();event.stopImmediatePropagation?.();event.target.click();
+      }
+      return;
+    }
     const surface=['KeyJ','Space'].includes(event.code)?'mat':['KeyF','KeyK'].includes(event.code)?'tang':null;
     if(surface){event.preventDefault?.();event.stopImmediatePropagation?.();strike(surface,event.timeStamp);}
   }
