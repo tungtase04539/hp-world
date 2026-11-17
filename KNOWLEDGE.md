@@ -29269,3 +29269,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 ## XB10PFR (2026-11-17)
 
 - Asset runtime phải lấy đúng ASSETS_SHA từ Git cục bộ qua cache có .complete; chỉ hard-link tệp chưa có, ghi danh sách để trừ khi kiểm scope. Boot T1 sau provision đạt 58,221 giây; self-parity 47/48 RGBA, program sets=True, self-control=False; xem docs/XB10PFR_REPORT.md.
+
+## XB10PFRFU (2026-11-17)
+
+- Parity giữ drawing buffer WebGL qua các await audit sau khi giữ rAF; khi rời parity khôi phục hàm tạo context. Chứng chỉ vẫn chỉ PASS khi đủ 48/48 RGBA, program sets và self-control; xem docs/XB10PFRFU_REPORT.md.
+- XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.

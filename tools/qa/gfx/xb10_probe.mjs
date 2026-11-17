@@ -273,6 +273,12 @@ export function validateProbeChecks(result) {
 }
 export function parityClockInit({seed=314159,virtualSource}) {
   const native=window.__xb10NativeClock={now:performance.now.bind(performance),date:Date.now.bind(Date),raf:requestAnimationFrame.bind(window),cancel:cancelAnimationFrame.bind(window),parityActive:true,clockFrozen:false,clocks:new Set(),clockPatches:[]};
+  // Captures await atlas/program audits after holding rAF. Retain that frame
+  // when the compositor consumes the default WebGL drawing buffer meanwhile.
+  const canvas=window.HTMLCanvasElement?.prototype;
+  if(canvas){native.canvasGetContext=canvas.getContext;native.parityGetContext=canvas.getContext=function(type,attributes){
+    return native.canvasGetContext.call(this,type,/^(?:webgl2?|experimental-webgl)$/.test(type)?{...attributes,preserveDrawingBuffer:true}:attributes);
+  };}
   (0,eval)('('+virtualSource+')')({seed});
   let hp;
   Object.defineProperty(window,'__hp',{configurable:true,get:()=>hp,set(value){
@@ -292,6 +298,7 @@ export function restoreParityClockInPage() {
   __hp.golden?.release();const native=window.__xb10NativeClock,clock=window.__goldenClock;
   clock?.resume();Object.defineProperty(performance,'now',{configurable:true,value:native.now});Date.now=native.date;
   window.requestAnimationFrame=native.raf;window.cancelAnimationFrame=native.cancel;
+  if(native.parityGetContext&&window.HTMLCanvasElement?.prototype.getContext===native.parityGetContext)window.HTMLCanvasElement.prototype.getContext=native.canvasGetContext;
   for(const patch of native.clockPatches)patch.proto.getDelta=patch.getDelta;
   for(const instance of native.clocks){if(typeof instance.reset==='function')instance.reset();else instance.start();}
   native.parityActive=false;native.clockFrozen=false;delete window.__goldenClock;
