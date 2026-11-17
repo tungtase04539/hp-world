@@ -7,12 +7,13 @@ import {packStart,packResult,lo32} from '../../../../js/shared/match4v4/wire.js'
 import {moments,observe,flagged} from '../../../../js/shared/match4v4/autotap.js';
 import {createJudge} from './judging.js';
 import {standPoint} from './placement.js';
+import {PK,unpackPenalty} from '../../../../js/shared/match4v4/penalty.js';
 export function createRuntime({modes,seed=7641,refBase=1}={}) {
   const lobbies=new Map(),matches=new Map(),presence=new Map(),pending=[],calibrations=new Map();let nextRef=refBase,serial=seed|0,batch;
   const lobby=ch=>{if(!lobbies.has(ch))lobbies.set(ch,createLobby(ch));return lobbies.get(ch);};
   const send=(to,kind,ref,now,vals)=>batch.sends.push({to,kind,matchRef:ref,serverMs:now,vals:vals.map(n=>n|0)});
   const find=id=>{for(const m of matches.values()){const seat=m.seats.findIndex(p=>p?.id===id);if(seat>=0)return {m,seat};}return null;};
-  function point(m,seat){return standPoint(m.mode,m.slot,seat);}
+  function point(m,seat){return standPoint(m.mode,m.slot,seat,m.mode===2?unpackPenalty(m.instance.snapshot()):null);}
   function move(id,p){batch.moves.push({id,...p});}
   function start(effect,now){
     const mode=modes.get(effect.mode);if(!mode)return;
@@ -51,7 +52,7 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     const eligibleCounts=counts.every(n=>n>=R.minHumans);
     const record={ref:m.ref,channel:m.channel,slot:m.slot,mode:m.mode,startedAt:m.startAt,endedAt:now,winner:r.winner,score:r.score,aborted,
       players:m.seats.map((p,i)=>{
-        const stats=m.players[i],isFlagged=stats&&(flagged(stats.judged)||stats.judge.flagged());
+        const stats=m.players[i],isFlagged=stats&&(flagged(stats.judged)||stats.judge.flagged(m.mode===2?.8:.85));
         if(stats)stats.flagged=isFlagged;
         return {seat:i,accountId:p?.id||null,team:Math.floor(i/4),npc:!p,outcome:stats?.outcome||(stats?.leftEarly?'left_early':r.winner===Math.floor(i/4)?'win':'loss'),
           eligible:!!p&&eligibleCounts&&!aborted&&!stats.leftEarly&&!isFlagged&&!stats.afk,leftEarly:!!stats?.leftEarly,flagged:isFlagged?'autotap':null,net:stats?.judge.stats()||{},stats:r.perSeat?.[i]||{}};
@@ -105,10 +106,11 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     if(m){
       if(e.kind===I.LEAVE_MATCH){proxy(m,seat,now,'left_early');move(e.id,EXIT[Math.floor(seat/4)]);batch.flags.push({id:e.id,ref:0});return;}
       const s=m.players[seat];if(!s.online||s.leftEarly||!m.modeDef.inputs.has(e.kind))return;
-      s.lastInput=now;
       const judged=s.judge.press(e.tMs,e.recv),r=m.instance.input(seat,e.kind,e.a,e.b,judged,{recv:e.recv});
+      if(r?.accepted)s.lastInput=now;
       if(r?.late)batch.stats.late++;
       if(r?.accepted&&e.kind===I.TAP&&Number.isFinite(r.dt)){observe(s.judged,r.dt,r.perfect);s.judge.observe(r.dt,r.perfect);s.roundTaps++;}
+      if(r?.accepted&&e.kind===I.SHOT&&Number.isFinite(r.dt))s.judge.observe(r.dt,r.green);
       return;
     }
     reduce(p.channel,{...e,type:'input',player:{...p,...e.player},availableModes:[...modes.keys()]},now);
@@ -158,10 +160,19 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
       let online=0;
       m.players.forEach((s,i)=>{if(!s)return;
         if(s.rejoinUntil&&now>s.rejoinUntil){s.leftEarly=true;s.outcome='left_early';s.rejoinUntil=0;}
-        if(s.online&&!s.leftEarly){online++;if(now-s.lastInput>=R.afkInputMs)proxy(m,i,now,'afk');}
+        // Penalty has paused ORDER and long waits between mandatory roles.
+        // Its opportunity counters below judge AFK at a revealed turn timeout.
+        if(s.online&&!s.leftEarly){online++;if(m.mode!==2&&now-s.lastInput>=R.afkInputMs)proxy(m,i,now,'afk');}
       });
       if(!online){m.emptyAt??=now;if(now-m.emptyAt>=R.emptyAbortMs){result(m,now,true);continue;}}else m.emptyAt=null;
       m.instance.tick(now);m.phase=m.instance.phase();
+      if(m.mode===2){
+        const state=unpackPenalty(m.instance.snapshot());
+        if(state.phase===PK.phase.CHOOSE&&m.placedTurn!==state.turn){
+          m.placedTurn=state.turn;
+          m.seats.forEach((p,i)=>{if(p&&m.players[i].online&&!m.players[i].leftEarly)move(p.id,point(m,i));});
+        }
+      }
       const inspection=m.instance.inspect?.();
       if(inspection)for(let i=0;i<8;i++){
         const p=m.players[i],r=inspection.players[i];if(!p)continue;
