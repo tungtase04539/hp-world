@@ -1,3 +1,9 @@
+## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
+
+- `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
+- Đối chứng `tests/cifix125_nx82_memory_events.test.mjs` gọi validator và classifier thật với đúng delta CI `max 0→73`, `oom/oom_kill=0`: base ghim đỏ, sau sửa xanh ở plain/preload. Đối chứng âm giữ việc từ chối tăng counters khi độc quyền, RSS vượt ngân sách, signal/timeout, TAP thiếu/sai/skip mới và tài nguyên còn lại.
+- Trên base `aaf1e4182`, đúng ba lệnh CI gfx_gbre_world/RG2/RGCLEAN3m đã xanh 1/14/10 ca; NX82 có 6 skip Linux nguyên trạng. Không sửa ba test đã xanh hoặc renderer/raster LTOVAL1. Logs CI không có membership/RSS nên không chứng minh áp lực cgroup dùng chung gây lần lỗi lịch sử, cũng không chứng minh SIGKILL là OOM. Xem `docs/CIFIX125_REPORT.md` để phân biệt lỗi validator đã tái hiện với nguyên nhân CI chưa xác nhận.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)
