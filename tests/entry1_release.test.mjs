@@ -64,7 +64,7 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });
 
-test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', () => {
+test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', function entryAuthenticationPolicy() {
   const before = JSON.parse(baseRead('tools/pages_manifest.json'));
   // Only authentication belongs to ENTRY1OR; later content includes have their own guards.
   // DACAU2COR §5 / DACAU2C Task 3: permit exactly the required cosmetic-copy include.

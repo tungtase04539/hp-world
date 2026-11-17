@@ -263,7 +263,7 @@
 
 .act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.gear-panel{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
 
-.act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs{-webkit-mask-image:linear-gradient(90deg,black calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,black calc(100% - 24px),transparent)}
+.act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs{-webkit-mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent)}
 
 /* J11 — a single scroll owner on portrait; default gear and Cast fit together. */
 @media (max-width:700px) and (orientation:portrait){

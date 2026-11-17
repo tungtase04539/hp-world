@@ -177,6 +177,8 @@
   },
   "excluded": {
     "gear_kiosk:gear_kiosk_body": "flat-untextured",
+    "gear_kiosk:gear_gate_body": "flat-untextured",
+    "gear_kiosk:gear_gate_copy": "sign",
     "gear_kiosk:gear_kiosk_copy": "sign",
     "svd_lachtray:flat": "flat-untextured",
     "svd_lachtray:stadium_seats": "uv-authored",
