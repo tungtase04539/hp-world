@@ -87,7 +87,7 @@ export default {
   create(env,start){
     const {match}=env,seat=start.mySeat??-1,team=seat<0?0:seat>>2,scene=env.scene,doc=env.ctx?.renderer?.domElement?.ownerDocument||globalThis.document;
     let entry=scene?installs.get(scene):null,s=null,kick=null,disposed=false,ax=0,ay=450,localShot=false,localDive=false,localGuess=false,localGold=false,popup=null,popupUntil=0,
-      proxyMask=0,root=null,caption=null,pad=null,power=null,powerCtx=null,shotButton=null,goldButton=null,orderPanel=null,orderStatus=null,orderSent=false,lastRole='',selects=[],boxButtons=[];
+      proxyMask=0,root=null,caption=null,pad=null,power=null,powerCtx=null,shotButton=null,goldButton=null,goldLabel=null,orderPanel=null,orderStatus=null,orderSent=false,lastRole='',selects=[],boxButtons=[];
     const hud={mode:'penalty',r:0,b:0,remaining:20,timeKey:'pk.timer',statusKey:'pk.order.mate',vars:{s:20,n:1},popup:null,controls:[]};
     const actors=scene?createActors(scene,env.tier??1):null,aimVector=new THREE.Vector3(),cameraEye=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),desiredEye=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
     let cameraReady=false,earlyAt=0,focusedTags=null,tagsWereVisible=false;
@@ -111,6 +111,7 @@ export default {
       pad.addEventListener('pointerdown',e=>{if(role()==='kicker'){e.preventDefault();pad.setPointerCapture?.(e.pointerId);aimFromPad(e);if(e.pointerType==='mouse')input('shot',e);}});
       power=element('canvas',root,'display:block;width:100%;height:32px;margin:7px 0;pointer-events:none;');power.width=440;power.height=32;powerCtx=power.getContext('2d');
       const actions=element('div',root,'display:flex;gap:8px;justify-content:center;');shotButton=button(actions,contentText(extra,['strings','shoot'],lang()),e=>input('shot',e));goldButton=button(actions,contentText(env.content.hud,['strings','pk.gold.can'],lang()),e=>input('gold',e));
+      const star=element('span',null,'display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:middle;background:#f9d46a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 94%,50% 72%,21% 94%,32% 57%,2% 35%,39% 35%);');star.setAttribute('aria-hidden','true');goldLabel=element('span');goldButton.replaceChildren(star,goldLabel);
     }
     function aimFromPad(e){const r=pad.getBoundingClientRect();ax=clamp(Math.round((e.clientX-r.left)/r.width*2000-1000),-1000,1000);ay=clamp(Math.round((1-(e.clientY-r.top)/r.height)*1000),0,1000);}
     function aimFromScene(e){
@@ -160,7 +161,8 @@ export default {
       const turnStart=fromLo32(s.turnStartLo32,now),end=fromLo32(s.turnEndLo32,now),r=role(),seconds=kick?(now-kick.at)/1000:-1;
       hud.remaining=Math.max(0,Math.ceil((end-now)/1000));hud.vars={s:hud.remaining,n:Math.min(s.kicksR,s.kicksB)+1};hud.r=s.scoreR;hud.b=s.scoreB;
       const locked=r==='kicker'&&(localShot||s.locked&1)||r==='keeper'&&(localDive||s.locked&2);
-      hud.statusKey=s.gold||localGold?'pk.gold.on':locked?'pk.locked':s.phase===PK.phase.ORDER?'pk.order.mate':r==='kicker'?(env.isTouch?'pk.shoot.touch':'pk.shoot'):r==='keeper'?'pk.keep':'pk.wait';
+      const touch=typeof env.ctx?.isTouch==='function'?env.ctx.isTouch():env.isTouch;
+      hud.statusKey=s.gold||localGold?'pk.gold.on':locked?'pk.locked':s.phase===PK.phase.ORDER?'pk.order.mate':r==='kicker'?(touch?'pk.shoot.touch':'pk.shoot'):r==='keeper'?'pk.keep':'pk.wait';
       hud.popup=now<popupUntil?(earlyAt&&now>=earlyAt?'pk.early':popup):null;
       if(root){
         const order=s.phase===PK.phase.ORDER,cap=seat%4===0&&seat>=0;
@@ -168,6 +170,7 @@ export default {
         pad.style.display=pad.hidden?'none':'grid';power.style.display=power.hidden?'none':'block';
         if(r!=='kicker')pad.style.backgroundImage='none';
         shotButton.hidden=r!=='kicker'||order;goldButton.hidden=r!=='kicker'||order;shotButton.disabled=!!locked;goldButton.disabled=!!locked||!!(s.goldUsed&(1<<team))||!!s.sudden||localGold;
+        setUiText(goldLabel,contentText(env.content.hud,['strings',touch?'pk.gold.can.touch':'pk.gold.can'],lang()));
         for(const b of boxButtons){b.style.pointerEvents=r==='kicker'?'none':'auto';b.disabled=!!locked||localGuess;}
         if(order)setUiText(caption,cap?uiFormat(contentText(env.content.hud,['strings','pk.order'],lang()),{s:hud.remaining}):contentText(env.content.hud,['strings','pk.order.mate'],lang()));
         else if(s.phase===PK.phase.REVEAL&&kick?.outcome===PK.outcome.BAR)setUiText(caption,contentText(extra,['strings','bar'],lang()));

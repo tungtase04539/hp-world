@@ -4,7 +4,8 @@ import {createRuntime} from '../src/game/match4v4/runtime.js';
 import penalty from '../src/game/match4v4/modes/penalty.js';
 import {PK,packOrder,packAim,unpackPenalty} from '../../js/shared/match4v4/penalty.js';
 import {M4_IN as I,M4_EV as E} from '../../js/shared/match4v4/consts.js';
-import {PENALTY} from '../../js/shared/match4v4/field.js';
+import {PENALTY,FIELD} from '../../js/shared/match4v4/field.js';
+import {standPoint} from '../src/game/match4v4/placement.js';
 import {createJudge} from '../src/game/match4v4/judging.js';
 import {Writer,encodeMatchState,decodeS2C} from '../../js/shared/codec.js';
 import {M4_OUT as O} from '../../js/shared/match4v4/consts.js';
@@ -14,6 +15,12 @@ test('A-fix R6: penalty clock-snap threshold is green >=80%, below the tug perfe
  assert.equal(j.flagged(),false,'82% is below the tug threshold');assert.equal(j.flagged(.8),true,'82% is above the penalty threshold');
 });
 const seats=()=>Array.from({length:8},(_,i)=>({id:'p'+i,netId:i+1,channel:1,online:true,onFoot:true}));
+test('A-fix: remote kickers face the goal and keepers face the spot at both penalty ends',()=>{
+ for(const slot of [0,1]){
+  const s={turn:0,kicker:1,keeper:5},yaw=FIELD.th+PENALTY[slot].side*Math.PI/2;
+  assert.equal(standPoint(2,slot,1,s).yaw,yaw);assert.equal(standPoint(2,slot,5,s).yaw,yaw+Math.PI);
+ }
+});
 function setup(){const people=seats(),r=createRuntime({modes:new Map([[2,penalty]])});
  for(const p of people)r.enqueue({type:'presence',id:p.id,online:true,player:p});r.tick(0);
  r.enqueue({type:'testStart',authorized:true,mode:2,channel:1,slot:0,startAt:100,seats:people});r.tick(100);return r;}

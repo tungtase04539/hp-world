@@ -21,9 +21,15 @@ const OUT=path.resolve(option('--out','/Users/macstudio/hp-world-work/jobs-out/L
 const TMP=path.resolve('/Users/macstudio/hp-world-work/tmp/LT4V4B/owner-'+tier+'-'+process.pid);
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(TMP,{recursive:true});process.env.TMPDIR=TMP;
 const receipt={tier,platform:process.platform,arch:process.arch,stills:[],errors:[],httpErrors:[],metrics:[],frames:[],events:[],notes:['One rendered websocket human, three Node websocket humans, four seeded NPCs.','QA transport adapter, not a production PARTY/history/remote-rig integration claim.'],
- sourceHashes:Object.fromEntries(['js/shared/match4v4/field.js','js/shared/match4v4/penalty.js','js/match4v4/pitch_goals.js','js/match4v4/modes/penalty.js','server/src/game/match4v4/modes/penalty.js'].map(p=>[p,createHash('sha256').update(fs.readFileSync(p)).digest('hex')]))};
+ sourceHashes:Object.fromEntries(['js/shared/match4v4/field.js','js/shared/match4v4/penalty.js','js/match4v4/pitch_goals.js','js/match4v4/modes/penalty.js','js/match4v4/client.js','js/match4v4/view.js','server/src/game/match4v4/modes/penalty.js','server/src/game/match4v4/placement.js','server/src/game/match4v4/runtime.js','tools/match4v4/owner_b.mjs'].map(p=>[p,createHash('sha256').update(fs.readFileSync(p)).digest('hex')]))};
 const save=()=>fs.writeFileSync(path.join(OUT,'capture-t'+tier+'.json'),JSON.stringify(receipt,null,2)+'\n');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function jpegSize(bytes){
+ for(let offset=2;offset+9<bytes.length;){
+  if(bytes[offset++]!==255)throw Error('invalid JPEG marker');const marker=bytes[offset++],size=bytes.readUInt16BE(offset);
+  if([192,193,194,195].includes(marker))return [bytes.readUInt16BE(offset+5),bytes.readUInt16BE(offset+3)];offset+=size;
+ }throw Error('JPEG dimensions missing');
+}
 function policy(seed,s,now){
  const turnStart=fromLo32(s.turnStartLo32,now),press=turnStart+2750,kind=s.turn%6;
  const desired=kind===1||kind===4?{x:0,y:1.2}:kind===2?{x:3.66,y:1.2}:kind===5?{x:0,y:2.44}:{x:2,y:1.2};
@@ -173,13 +179,14 @@ try{
    // nearest-frame resampling repeats captured JPEGs instead of accelerating
    // the replay. Receipt retains every native acquisition timestamp.
    const sources=receipt.frames.map(file=>fs.readFileSync(path.join(OUT,file))),origin=frameTimes[0],duration=frameTimes.at(-1)-origin;
+   for(const bytes of sources)if(jpegSize(bytes).join('x')!=='1280x720')throw Error('live frame must be 1280x720');
    const count=Math.max(450,Math.floor(duration*15/1000)+1),sampleTimes=[];let source=0;
    receipt.frames=[];
    for(let i=0;i<count;i++){
     const at=origin+i*1000/15;while(source+1<frameTimes.length&&Math.abs(frameTimes[source+1]-at)<=Math.abs(frameTimes[source]-at))source++;
     const file='pk_live/'+String(i).padStart(5,'0')+'.jpg';fs.writeFileSync(path.join(OUT,file),sources[source]);receipt.frames.push(file);sampleTimes.push(source);
    }
-   Object.assign(receipt.video,{sourceFrames:sources.length,sourceFrameTimes:frameTimes,sourceElapsedMs:duration,frames:count,elapsedMs:count*1000/15,sampleTimes,resampling:'nearest captured JPEG; duplicates retain real-time 15-fps output'});
+   Object.assign(receipt.video,{sourceFrames:sources.length,sourceFrameTimes:frameTimes,sourceElapsedMs:duration,frames:count,dimensionsValidated:count,elapsedMs:count*1000/15,sampleTimes,resampling:'nearest captured JPEG; duplicates retain real-time 15-fps output'});
    delete receipt.video.frameTimes;
   }
   if(!receipt.live.result)throw Error('local match did not finish');

@@ -24,6 +24,11 @@ test('spectator cannot send; new turn resets locks; server lock bits suppress du
  const f=fixture(-1);assert.equal(f.instance.input('gold'),false);assert.equal(f.instance.key({type:'keydown',code:'Space'}),false);assert.equal(f.sent.length,0);f.instance.dispose();
  const k=fixture();k.instance.tick(snapshot({locked:1}),11000);assert.equal(k.instance.input('shot'),false);k.instance.tick(snapshot({turn:2,locked:0}),11000);assert.equal(k.instance.input('shot'),true);assert.equal(k.sent[0][2],2);k.instance.dispose();
 });
+test('touch guidance follows the current device input mode when the viewport changes',()=>{
+ let touch=true;const f=fixture();f.env.ctx={isTouch:()=>touch};f.env.isTouch=false;
+ f.instance.frame(.016,11000);assert.equal(f.instance.hud().statusKey,'pk.shoot.touch');
+ touch=false;f.instance.frame(.016,11016);assert.equal(f.instance.hud().statusKey,'pk.shoot');f.instance.dispose();
+});
 test('early notice follows the outcome during REVEAL while the mode HUD is still visible',()=>{
  const f=fixture();f.clock(12000);
  f.instance.event([PK.event.REVEAL,0,PK.outcome.GOAL,2000,1200,0,0,11500,11350,0,1,4,0,12000,550]);
