@@ -1,3 +1,10 @@
+## 2026-11-17 SHUTTLEFIX1 — đồng hồ, từ chối lượt và lưu receipt đá cầu
+
+- Controller chỉ ghi input sau khi `run.press` nhận; timestamp được kẹp theo input trước, thời gian sim và trần 30 phút. Auto-pause có sàn là thời gian đã nhận, nên frame hitch/queued event không tua về trước lần đá đã ghi. `tick` bão hòa ở `MAX_SIM_MS` cho rAF vượt trần; validator nhật ký vẫn từ chối input ngoài trần.
+- `js/shuttle/errors.js` ánh xạ mã từ chối sang copy VI/EN qua UiText; chỉ mạng/offline/timeout/5xx/rate-limit có nút thử lại cùng body/requestId. API phân biệt `daily_limit` với `not_eligible`; ladder online chờ tiến độ máy chủ, không dùng sao solo khi tải lỗi.
+- `createShuttle().pruneRuns()` xóa receipt có `finished_at` cũ hơn 30 ngày, chạy qua timer `shuttle_cleanup` mỗi ngày. Giữ lượt mở và receipt đúng mốc 30 ngày; progress, ledger sao, ngân sách ngày VN và thử thách ngày nằm ở bảng riêng nên không bị xóa.
+- Hồi quy `tests/shuttle/fix1.test.mjs` và `server/test/shuttle_retention.test.js` tự nạp register đầu tệp; gồm hitch → resume → replay máy chủ thật/PGlite, L1/L2 vượt trần, lý do lỗi/retry VI/EN và retention không trả sao hai lần. Oracle route census nhận `daily_limit` là từ chối u18 có tên; vẫn bắt mọi write và control sai. Xem `docs/SHUTTLEFIX1_REPORT.md` cùng bằng chứng ngoài Git.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
