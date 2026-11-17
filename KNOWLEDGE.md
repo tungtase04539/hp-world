@@ -29272,5 +29272,5 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 
 ## XB10PFRFU (2026-11-17)
 
-- Parity giữ drawing buffer WebGL qua các await audit sau khi giữ rAF; khi rời parity khôi phục hàm tạo context. Chứng chỉ vẫn chỉ PASS khi đủ 48/48 RGBA, program sets và self-control; xem docs/XB10PFRFU_REPORT.md.
+- `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
 - XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.
