@@ -29272,3 +29272,6 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Docker COPY/whitelist bổ sung từng tệp đã chứng minh; build archive cần cả lib, tools và assets/ui3/icons.svg cho closure quà tặng/cầu.
 - Migration ảnh tới 262_shuttle2, mới hơn mốc 210→250 của BACKLOG_Q6; phải migrate DB production trước khi ảnh mới khởi động, theo cổng chủ dự án.
 - Docker OrbStack không truy cập được trong phiên SRVIMG: metadata ảnh để null/GAP; test manifest xanh không chứng nhận build, smoke hay phát hành. Xem docs/SRVIMG_REPORT.md.
+## XB10PFR (2026-11-17)
+
+- Asset runtime phải lấy đúng ASSETS_SHA từ Git cục bộ qua cache có .complete; chỉ hard-link tệp chưa có, ghi danh sách để trừ khi kiểm scope. Boot T1 sau provision đạt 58,221 giây; self-parity 47/48 RGBA, program sets=True, self-control=False; xem docs/XB10PFR_REPORT.md.
