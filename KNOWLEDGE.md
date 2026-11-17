@@ -46,6 +46,10 @@
 
 - Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
 - Đối chứng `tests/nq/cifix128_vase_gate.test.mjs` khôi phục riêng sink NQTT2F trong bộ nhớ và yêu cầu checker thật trả đúng ba witness sink/hall/yard trong log CI. Phân biệt đối chứng đỏ trên source thủ phạm với fails-on-base dispatch: base đã chứa bản sửa thì không được báo nó đỏ. Xem `docs/CIFIX128_REPORT.md`.
+## 2026-11-17 CIFIX129 — lifecycle thanh đếm ngược ảnh lớp
+
+- NQTT3F tạo nút Hủy cố định ngoài consent panel; phải giữ callback `click` và thu hồi trong `dispose`, kể cả khi chưa mở ảnh. Chỉ tháo dock khỏi DOM còn để listener trên node bị tách, làm oracle cleanup của timeline đỏ. Regression `tests/nq/cifix129_classphoto_lifecycle.test.mjs` đỏ trên base ghim ở plain/preload và kiểm cả dispose lặp lại.
+- Release 2 (NQTT2, chủ 16/11; orchestrator R6/R7 17/11) đã bật `NQ_SYNC_DEFAULT=true`. Fixture SOLO phải đặt rõ `?nq2011sync=0`; query rỗng với transport live đi vào shared photo. Giữ nguyên assertion countdown/NPC/cancel và default production; xem bằng chứng quyết định trong `docs/NQSYNCOFF_REPORT.md:127` và `docs/CIFIX129_REPORT.md`.
 
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
