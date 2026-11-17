@@ -8,6 +8,9 @@ import {PW_URL} from '../pw.mjs';
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1];};
 const E=path.resolve(opt('out')),P=path.resolve(opt('photos')),tag=opt('tag','deliverable');
 const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json')));
+const frozenFeatures=fs.readFileSync(path.join(E,'features.csv'));
+const freeze=JSON.parse(fs.readFileSync(path.join(E,'freeze.json')));
+assert.equal(createHash('sha256').update(frozenFeatures).digest('hex'),freeze.files['features.csv'].sha256,'use the pre-modelling feature receipt unchanged');
 const regions=[
  {id:'CVH_V1',feature:'F1',box:[.14,.36,.73,.61],kind:'neutral',subfeatures:'white body; two bands; 28x4 lattice; 6+ bays; gold name; orange emblem; left glazing; steps; piers; planters; forecourt'},
  {id:'CVH_V2',feature:'F2',box:[.52,.37,.64,.65],kind:'neutral',subfeatures:'twin uprights; slit; flare; relief; plinth; six palms; eight poles; four globe lamps; paved approach'},
@@ -83,9 +86,8 @@ try{
    for(let r=0;r<sheet.length;r++)for(let j=0;j<3;j++){const im=new Image();im.src=sheet[r].images[j];await im.decode();g.drawImage(im,j*576,r*472+40,576,432);g.fillStyle='#222';g.font='18px sans-serif';g.fillText(id+' T'+sheet[r].tier+' '+['private owner reference','pinned BASE','candidate'][j],j*576+8,r*472+26);}return c.toDataURL('image/png');},{sheet,id:view.id});
   fs.writeFileSync(path.join(E,'private',view.id+'-photo-base-final.png'),Buffer.from(png.split(',')[1],'base64'));
  }
- const receipt={cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex'),regions,rows,method:'Reference-only fixed screen regions, semantic-mask area/aspect proxy and paired-pixel CIEDE2000; no exposure normalisation or candidate fit. These proxies cannot certify an uncertain map correspondence.',limitations:['Feature-region receipt was reconstructed this round after modelling; the required pre-modelling features.csv receipt is missing.','Semantic area is a diagnostic proxy, not a hand-verified silhouette polygon.','AI-cleaned reference colours are provisional.']};
+ const receipt={cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex'),featureHash:freeze.files['features.csv'].sha256,regions,rows,method:'Reference-only fixed screen regions, semantic-mask area/aspect proxy and paired-pixel CIEDE2000; no exposure normalisation or candidate fit. These proxies cannot certify an uncertain map correspondence.',limitations:['Semantic area is a diagnostic proxy, not a hand-verified silhouette polygon.','AI-cleaned reference colours are provisional.']};
  fs.writeFileSync(path.join(E,'photo_metrics.json'),JSON.stringify(receipt,null,2)+'\n');
- const csv=['feature,view,photo,normalised_bounds,subfeatures,uncertainty,receipt_timing',...regions.map(r=>{const v=cameras.views.find(v=>v.id===r.id);return [r.feature,r.id,v.photo,r.box.join(' '),r.subfeatures,v.uncertaintyMetres,'after modelling; no pre-modelling receipt available'].map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',');})];
- fs.writeFileSync(path.join(E,'features.csv'),csv.join('\n')+'\n');
+ assert.deepEqual(fs.readFileSync(path.join(E,'features.csv')),frozenFeatures,'diagnostics must never rewrite the frozen photo-only feature receipt');
  console.log('CVHKHU2_PHOTO_METRICS '+JSON.stringify(rows.map(r=>({view:r.id,tier:r.tier,...r.comparisons[1]}))));
 }finally{await browser.close();}

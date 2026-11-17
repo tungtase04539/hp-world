@@ -5,6 +5,22 @@ let soloFundsBridge=null;
 export function attachSoloFunds(bridge){soloFundsBridge=bridge;}
 // QUAN is the sole solo balance. Import the old interior balance once, never mint a second grant.
 export function readSoloFunds(){if(soloFundsBridge)return soloFundsBridge.readFunds();const q=read('hp3d.quan.solo.v1',{});q.balance??=read('hp3d.interior.solo.v1',{}).balance??150000;return q;}
+export function writeSoloFunds(funds){localStorage.setItem('hp3d.quan.solo.v1',JSON.stringify(funds));}
+// LIFE2's flag-off wallet uses the phone's persisted funds, including its existing metadata.
+export function createSoloFundsWallet({starter=40000}={}){
+ const q=read('hp3d.quan.solo.v1',{});
+ if(q.balance==null){q.balance=read('hp3d.interior.solo.v1',{}).balance??starter;writeSoloFunds(q);}
+ function move(key,amount,kind,direction){
+  const funds=readSoloFunds(),receipt=funds.life2Receipts?.[key];
+  if(receipt)return {ok:receipt.amount===amount&&receipt.kind===kind&&receipt.direction===direction};
+  if(!Number.isSafeInteger(amount)||amount<=0||!Number.isSafeInteger(funds.balance)||funds.balance<0)return {ok:false};
+  const balance=funds.balance+direction*amount;
+  if(!Number.isSafeInteger(balance)||balance<0)return {ok:false};
+  funds.balance=balance;funds.life2Receipts||={};funds.life2Receipts[key]={amount,kind,direction};
+  try{writeSoloFunds(funds);return {ok:true};}catch{return {ok:false};}
+ }
+ return {balance:()=>readSoloFunds().balance,credit:(key,amount,kind)=>move(key,amount,kind,1),debit:(key,amount,kind)=>move(key,amount,kind,-1)};
+}
 export function createSoloShop(){
  const key='hp3d.economy.solo.v1';
  return {economyAccountId:()=> 'solo',async economy(method,body){
@@ -21,7 +37,7 @@ export function createSoloShop(){
    }else return {ok:false,status:400,error:'unsupported_action'};
    localStorage.setItem(key,JSON.stringify(s));
   }
-  localStorage.setItem('hp3d.quan.solo.v1',JSON.stringify(q));
+  writeSoloFunds(q);
   return {ok:true,data:{...s,balance:q.balance,vehicles:[],titles:[],wheels:[],history:[],free:false}};
  }};
 }

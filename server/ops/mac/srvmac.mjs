@@ -236,7 +236,7 @@ async function build(opts, ctx) {
   try {
     const archive = path.join(temp, 'source.tar'), tree = path.join(temp, 'source');
     await fs.mkdir(tree);
-    await ctx.must('git', ['archive', '--format=tar', '--output', archive, sha, '--', 'server', 'js', 'content', 'css/talent.css', 'assets/talent'], { timeoutMs: 300000 });
+    await ctx.must('git', ['archive', '--format=tar', '--output', archive, sha, '--', 'server', 'js', 'content', 'css/talent.css', 'assets/talent', 'lib', 'tools', 'assets/ui3/icons.svg'], { timeoutMs: 300000 });
     await ctx.must('tar', ['-xf', archive, '-C', tree], { timeoutMs: 300000 });
     // The legacy frontend avoids downloading the Dockerfile's unpinned syntax frontend.
     await ctx.must('docker', ['build', '--file', 'server/Dockerfile', '--build-arg', 'HPMP_BUILD=' + sha.slice(0, 12), '--label', 'org.opencontainers.image.revision=' + sha, '--platform', platform, '--tag', tag, '.'], { cwd: tree, timeoutMs: 2300000, env: { ...ctx.env, DOCKER_CONTEXT: 'orbstack', DOCKER_BUILDKIT: '0' } });

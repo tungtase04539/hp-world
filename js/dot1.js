@@ -34,6 +34,7 @@ const MODULES = [
 // Chỉ online: [tên, () => import(...)]. Nạp trong initDot1Early khi có net; `early` gọi ngay khi nạp xong (vẫn ở màn
 // tiêu đề), `init` gọi khi CẢ thế giới xong VÀ module đã nạp (thường đã nạp từ lâu).
 const ONLINE = [
+  ['match4v4', () => import('./match4v4/index.js')],
   ['ui/friends', () => import('./ui/friends.js')],   // D1-19 — bạn bè, tin riêng, mức tin cậy
 ];
 let onlineMods = null;   // Promise<[[tên, module]]> | null (chơi một mình)
