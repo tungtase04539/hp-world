@@ -331,6 +331,8 @@
 
 ## 2026-11-17 NQTT2F — chip hoa ở sân và tránh HUD thật
 
+- NQTT2G: mặt bảng sân dùng emissiveMap chung texture, diffuse đen và đường cong màu sau lọc để giữ xanh tối/nét phấn; giữ chunk emissive của post.js để bù phơi sáng đêm, không sửa bố cục/canvas. Cường độ 0,43, mip trilinear (giữ coverage nét mảnh) và anisotropy T0/T1=2, T2/T3=4; kiểm PNG GPU thật 6 m ở PC T3 và phone DPR3 T1, 10:00/20:00, so đỉnh sáng với biển sân và ghim toàn op-log/geometry trên base. Xem docs/NQTT2G_REPORT.md.
+
 - Chip sân dùng cùng overlay với chip hội trường; chỉ hiện khi không có cell và `inSchool()` đúng. Factory vẫn bất động khi sync off/thiếu transport; chờ ready rồi mới đọc đồng hồ, storage hoặc gọi callback. Tổng lấy từ JSON đã đăng ký → contentText/uiFormat; chip sân chuyển giá trị runtime qua `userText(checkBoardText(raw,{freeSay:true}))` rồi `setUiText`, không ghép chữ trong glue.
 - Nhãn nổi đo rectangle của HUD đang hiện, xếp chip/toast từ trên xuống và lời cảm ơn lên trên phụ đề, hộp thoại, chat/joystick/nút cảm ứng. Cập nhật theo tick một giây sẵn có và resize; thu hồi listener cùng overlay. Với coach phải đo `.coach-tip`, không đo root toàn màn hình của popover. Safe area gồm cả trái/phải; khi nhãn trên/dưới chạm nhau, chỉ co đệm và dùng chữ 15px, không đổi tier hoặc blackboard dùng chung.
 - Ảnh phone portrait phải bấm nút thật `rotateDismiss` trước khi chụp, không ẩn lớp hướng dẫn bằng CSS. Chụp nguyên viewport dưới gpulock/ANGLE Metal, ghi tier/GPU và kiểm rectangle không chồng HUD; không đặt dòng phóng đại lên ảnh. Confetti giữ T0/T1/T2/T3 = 60/120/200/300; reduced motion chỉ còn chữ. Bằng chứng: jobs-out/NQTT2F/frames-final.json và owner/.
