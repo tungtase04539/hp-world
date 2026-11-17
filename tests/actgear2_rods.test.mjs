@@ -12,10 +12,10 @@ const tris=g=>(g.index?.count??g.attributes.position.count)/3;
 function game(tier){return {tier,world:{},scene:new T.Scene(),surfaceY:()=>0,player:{group:new T.Group(),setHold(){}}};}
 function watch(resource,counts){if(resource&&!counts.has(resource)){counts.set(resource,0);resource.addEventListener('dispose',()=>counts.set(resource,counts.get(resource)+1));}}
 
-test('ACTGEAR2 rods retain exact base bamboo painter and body geometry at every tier',()=>{
+test('ACTGEAR2 rods retain the exact base bamboo painter and tier topology with a thicker tapered blank at every tier',()=>{
  const base=execFileSync('git',['show','811ae2d423b0199280664dc7951da234d2abab72:js/hobby/fish_mesh.js'],{encoding:'utf8',timeout:10000}),live=fs.readFileSync(new URL('../js/hobby/fish_mesh.js',import.meta.url),'utf8');
  assert.equal(live.slice(live.indexOf('export function bambooTexture'),live.indexOf('export function floatTexture')),base.slice(base.indexOf('export function bambooTexture'),base.indexOf('export function floatTexture')));
- for(const tier of [0,1,2,3]){const m=createFishMeshes(game(tier)),g=new T.CylinderGeometry(.0025,.011,3.6,tier<=1?6:8,tier<=1?8:12,true);g.translate(0,1.8,0);
+ for(const tier of [0,1,2,3]){const m=createFishMeshes(game(tier)),g=new T.CylinderGeometry(.012,.025,3.6,tier<=1?6:8,tier<=1?8:12,true);g.translate(0,1.8,0);
   try{for(const key of Object.keys(g.attributes))assert.deepEqual(m.rod.geometry.attributes[key].array,g.attributes[key].array);assert.deepEqual(m.rod.geometry.index.array,g.index.array);assert.equal(m.rod.children.length,0);assert.equal(m.rod.material.map.image.width,64);assert.equal(m.rod.material.map.image.height,256);}finally{m.destroy();g.dispose();}
  }
 });

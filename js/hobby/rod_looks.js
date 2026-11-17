@@ -42,9 +42,9 @@ export function rodFittings(T,merge,id,tier){
   for(let i=0;i<p.count;i++){colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b;}
   g.setAttribute('color',new T.BufferAttribute(colors,3));pieces.push(g);
  }
- function ring(y,r,color){const g=new T.TorusGeometry(r,.0025,3,segments);g.rotateX(Math.PI/2);piece(g,color,0,y);}
- if(look===1)ring(3.57,.007,'#E3BE5A');
- else if(look===2||look===4){for(const y of [.12,.35,1.15,2.9])ring(y,.013-y*.0015,'#E3BE5A');}
+ function ring(y,color){const r=.025+(.012-.025)*y/3.6+.003,g=new T.TorusGeometry(r,.0025,3,segments);g.rotateX(Math.PI/2);piece(g,color,0,y);}
+ if(look===1)ring(3.57,'#E3BE5A');
+ else if(look===2||look===4){for(const y of [.12,.35,1.15,2.9])ring(y,'#E3BE5A');}
  else{
   for(const y of [.75,1.35,2,2.7,3.45]){
    piece(new T.BoxGeometry(.006,.006,.025),'#C5D5DD',0,y,.018);
