@@ -6,6 +6,8 @@ import {PK,packOrder,packAim,unpackPenalty} from '../../js/shared/match4v4/penal
 import {M4_IN as I,M4_EV as E} from '../../js/shared/match4v4/consts.js';
 import {PENALTY} from '../../js/shared/match4v4/field.js';
 import {createJudge} from '../src/game/match4v4/judging.js';
+import {Writer,encodeMatchState,decodeS2C} from '../../js/shared/codec.js';
+import {M4_OUT as O} from '../../js/shared/match4v4/consts.js';
 test('A-fix R6: penalty clock-snap threshold is green >=80%, below the tug perfect >=85% threshold',()=>{
  const j=createJudge({lagMs:150,pongJitter:10});
  for(let i=0;i<50;i++){const recv=10000+i*1500;j.press(recv-(i%2?350:100),recv);j.observe(0,i<41);}
@@ -40,4 +42,23 @@ test('A-fix: rejected out-of-role packets must not keep a penalty seat active',(
  const m=r.matches.get(1),s=unpackPenalty(m.instance.snapshot()),wrong=(s.kicker+1)%4+(s.kicker>>2)*4;
  const last=m.players[wrong].lastInput;r.enqueue({type:'input',id:'p'+wrong,kind:I.SHOT,a:packAim(0,500),b:s.turn,tMs:200,recv:200});r.tick(200);
  assert.equal(m.players[wrong].lastInput,last);
+});
+test('runtime wire audit includes every human recipient and the spectator payload before either secret is revealed',()=>{
+ function audit(kind,secret){
+  const r=setup(),order=packOrder([0,1,2,3,0]);
+  for(const seat of [0,4])r.enqueue({type:'input',id:'p'+seat,kind:I.ORDER,a:order,b:order,tMs:101,recv:101});r.tick(102);
+  const s=unpackPenalty(r.matches.get(1).instance.snapshot()),seat=kind===I.SHOT?s.kicker:s.keeper;
+  r.enqueue({type:'input',id:'p'+seat,kind,a:secret,b:s.turn,tMs:1200,recv:1300});const batch=r.tick(1300),writer=new Writer(2048),packets=new Map();
+  const record=(to,kind,ref,ms,vals)=>{
+   const bytes=Buffer.from(encodeMatchState(writer,kind,ref,0,ms,vals)),decoded=decodeS2C(bytes);
+   assert.ok(!(kind===O.EVENT&&decoded.vals[0]===PK.event.REVEAL));
+   if(!packets.has(to))packets.set(to,[]);packets.get(to).push(bytes.toString('hex'));
+  };
+  for(const p of batch.sends)record(p.to,p.kind,p.matchRef,p.serverMs,p.vals);
+  for(const p of batch.spectate)record('spectator',O.SPECTATE,p.ref,p.serverMs,p.vals);
+  for(let i=0;i<8;i++)assert.ok(packets.has('p'+i),'every connected human was audited');assert.ok(packets.has('spectator'));
+  return packets;
+ }
+ assert.deepEqual(audit(I.SHOT,packAim(-933,123)),audit(I.SHOT,packAim(918,867)));
+ assert.deepEqual(audit(I.DIVE,0),audit(I.DIVE,8));
 });
