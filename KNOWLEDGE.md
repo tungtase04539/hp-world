@@ -1,3 +1,9 @@
+## 2026-11-17 CIFIX131 — đọc giá trị bản ghi giữa các checkpoint street planner
+
+- `copySteps` phải duyệt `Object.keys` rồi đọc từng giá trị trong vòng lặp. `Object.entries` đọc đồng loạt mọi getter trước khi recursion/checkpoint đầu tiên có thể nhường; 96 lần đọc nhỏ tổng 510,90 ms làm `placeStreetAsync` vượt admission 300 ms ngay trong finalizer. Chỉ đổi cách đọc, giữ thứ tự khóa, bản sao độc lập, validation và JSON ABI.
+- `tests/cifix131_street_copy.test.mjs` chạy planner thật với clock tất định: base ghim đỏ vì các lần đọc nhỏ bị gom; sau sửa xanh, khớp byte/SHA sync base. Một lần đọc opaque 510,90 ms vẫn phải bị từ chối. Không nới guard, clock hoặc test CI cũ.
+- Test world đã xanh trước job trên Mac và Linux arm64/hp-box:2; không gọi đó là tái hiện lỗi lịch sử hp-box:3. LTOVAL1 không đổi planner/checkpoint; có nạp landuse gián tiếp nhưng chưa có telemetry chứng minh đoạn nào tạo slice 510,90 ms của CI. `maxTaskMs` của scheduler còn bao gồm setup trước lần nhường đầu, khác `onSlice.ms`. Bằng chứng và giới hạn: `docs/CIFIX131_REPORT.md`.
+
 ## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
 
 - G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
