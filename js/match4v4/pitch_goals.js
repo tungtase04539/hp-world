@@ -46,11 +46,11 @@ export function createPitchGoals({scene,tier=1,penalty=false}={}) {
   const frames=own(mergeGeometries(parts));parts.forEach(g=>g.dispose());
   const frameMesh=new THREE.Mesh(frames,own(new THREE.MeshLambertMaterial({color:white})));frameMesh.name='m4-goal-frames';root.add(frameMesh);
   const canvas=globalThis.document.createElement('canvas'),size=tier<2?GOAL_BUDGET.lowNet:GOAL_BUDGET.highNet;
-  canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,size,size);ctx.strokeStyle='#e9ede5';ctx.lineWidth=tier<2?4:6;
+  canvas.width=canvas.height=size;const ctx=canvas.getContext('2d');ctx.clearRect(0,0,size,size);ctx.strokeStyle='#e9ede5';ctx.lineWidth=Math.round(size*.08);
   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(size,0);ctx.moveTo(0,0);ctx.lineTo(0,size);ctx.stroke();
-  const texture=own(new THREE.CanvasTexture(canvas));texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=1;
+  const texture=own(new THREE.CanvasTexture(canvas));texture.wrapS=texture.wrapT=THREE.RepeatWrapping;texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=tier<2?1:4;
   const nets=own(mergeGeometries(netParts));netParts.forEach(g=>g.dispose());
-  const netMesh=new THREE.Mesh(nets,own(new THREE.MeshBasicMaterial({map:texture,color:0xe8eee7,alphaTest:.18,side:THREE.DoubleSide})));netMesh.name='m4-goal-nets';root.add(netMesh);
+  const netMesh=new THREE.Mesh(nets,own(new THREE.MeshBasicMaterial({map:texture,color:0xe8eee7,alphaTest:.05,side:THREE.DoubleSide})));netMesh.name='m4-goal-nets';root.add(netMesh);
   const rest=nets.attributes.position.array.slice(),C=Math.cos(FIELD.th),S=Math.sin(FIELD.th);
   function line(a,b,width=GOAL_BUDGET.lineWidth){
     const du=b.u-a.u,dd=b.d-a.d,length=Math.hypot(du,dd);if(length<1e-6)return;
