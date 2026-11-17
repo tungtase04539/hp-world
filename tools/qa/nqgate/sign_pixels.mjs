@@ -22,6 +22,17 @@ export function measureNamePixels(px,W,H){
     if(y<H*.45&&px[i+1]>px[i]*1.4&&px[i+1]>px[i+2]*.95&&px[i]<120&&px[i+3]>127)tealBottom=Math.max(tealBottom,y);
     if(px[i]>px[i+1]*1.35&&px[i+2]>px[i+1]*1.10&&px[i]<180&&px[i+3]>127)maroonTop=Math.min(maroonTop,y);
   }
+  // Same check against the address line below, column by column (Q tail alone does not count).
+  let addressClearance=H;
+  for(let x=Math.floor(H*.13);x<W-H*.13;x++){
+    let mb=-1,tt=-1;
+    for(let y=Math.floor(H*.45);y<H*.87;y++){
+      const i=(y*W+x)*4;
+      if(px[i]>px[i+1]*1.35&&px[i+2]>px[i+1]*1.10&&px[i]<180&&px[i+3]>127)mb=y;
+      else if(tt<0&&y>H*.6&&px[i+1]>px[i]*1.4&&px[i+1]>px[i+2]*.95&&px[i]<120&&px[i+3]>127)tt=y;
+    }
+    if(mb>=0&&tt>=0)addressClearance=Math.min(addressClearance,tt-mb-1);
+  }
   const runs=[];
   for(let x=0;x<W;x++)if(columns[x]>=2){const a=x;while(columns[x+1]>=2)x++;runs.push([a,x]);}
   for(let i=0;i<mask.length;i++)if(mask[i]){
@@ -42,13 +53,14 @@ export function measureNamePixels(px,W,H){
   return {runs,eRun:e?[e.left,e.right]:null,nRun:n?[n.left,n.right]:null,
     accentRuns:accents.sort((a,b)=>a.top-b.top).map(c=>[c.left,c.right]),
     attached:accents.length>0&&accents.every(c=>c.left<=e.right&&c.right>=e.left),
-    finalGap:e&&n?n.left-e.right-1:null,lineClearance:maroonTop-tealBottom-1,tealBottom,maroonTop};
+    finalGap:e&&n?n.left-e.right-1:null,lineClearance:maroonTop-tealBottom-1,addressClearance,tealBottom,maroonTop};
 }
 
 export function assertNamePixels(row){
   assert.ok(row.attached,'the grave and circumflex must overlap the E body x-range: '+JSON.stringify(row));
   assert.ok(Number.isFinite(row.finalGap)&&row.finalGap>=0&&row.finalGap<=Math.max(5,Math.ceil(row.W*.005)),'Ề–N gap must stay within the existing atlas limit: '+JSON.stringify(row));
   assert.ok(row.lineClearance>=Math.ceil(row.W*.003),'name marks must not touch the line above: '+JSON.stringify(row));
+  assert.ok(row.addressClearance>=Math.ceil(row.W*.003),'name must not touch the address line: '+JSON.stringify(row));
 }
 
 async function main(){

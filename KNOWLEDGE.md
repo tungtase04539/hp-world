@@ -3,6 +3,8 @@
 - Tên cổng dùng Be Vietnam Pro 700 đã nạp đủ ba subset trong worker; serif hệ điều hành Windows có thể tách dấu huyền của U+1EC0 ra bên phải Ê. Giữ UiText, đặt N theo biên mực với sàn khe 1,5 px để mực không dính ở atlas 512, hạ baseline tên để dấu chồng không chạm dòng trên.
 - `tools/qa/nqgate/sign_pixels.mjs` nạp đủ mọi subset 700 trước khi đo (FontFaceSet.load không có text chỉ nạp subset Latin); dấu phải chồng khoảng x của E, khe cuối giữ giới hạn cũ, raster không phụ thuộc tracking 0/2 px. Thiếu Playwright/Chrome in SKIP ngay trong script; `--out` lưu atlas tên 1024×256. Owner tool chỉ bỏ ràng buộc GPU khi có `--allow-software` hoặc `NQGATE_ALLOW_SOFTWARE=1`, ghi rõ trong evidence.
 - T0/1 giữ nét dày, viền xám và backing #101419, nhưng đồng dùng #b09a72/#d2bd92/#7d6a4f dưới luma vữa ban ngày. Đầu đai thấp phía tường của hai cổng bé lùi 1 mm, mặt hồi T2/3 chạy phẳng với tường; card T0/1 cách mặt tường 1 mm để tránh z-fighting. UV vữa vẫn 4 m/lần, không đổi tris/call. Xem `docs/NQGATE1FUFU_REPORT.md`.
+- Duyệt NQGATE1FUFU (17/11): dấu huyền Ề chạm chữ THỔNG dòng trên → dòng trên 0,20H, tên cỡ 0,34H giữa 0,64H; `sign_pixels.mjs` đo `lineClearance` (≥ ceil(W*.003), thực đo 8 px/512, 20 px/1024) và `addressClearance` (3/9 px); khe Ề–N giới hạn max(5, ceil(W*.005)) vì Windows Chrome đo 4–5 px (Mac 2 px).
+- §8e (17/11): `cleanup_work.sh` R1 từng gỡ worktree `phaseD/noibo` (nhánh noibo là tổ tiên của chính nó, kèm node_modules dùng chung); đã thêm `[ "$b" = noibo ] && continue`. Sau sự cố noibo được tạo lại, deps chép từ mech-build-5 (tools/qa) và ov4 (server).
 
 ## 2026-11-17 NQGATE1FU — độ tương phản và chữ biển cổng
 
