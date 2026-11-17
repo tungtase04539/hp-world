@@ -6,7 +6,7 @@ const THREE = await import('../lib/three.module.js');
 const { actorMaterial } = await import(process.env.VETCAM1_ACTOR_MODULE || '../js/actor_material.js');
 const { actorLook, setActorLookOverride } = await import('../js/gfx/actors/look.js');
 const npcSource = readFileSync(process.env.VETCAM1_NPC_SOURCE || new URL('../js/npc4.js', import.meta.url), 'utf8');
-const renderer = { capabilities: { isWebGL2: true } };
+const renderer = { isWebGLRenderer: true };
 const shaderFor = (kind = 'standard') => ({ uniforms: {}, vertexShader: THREE.ShaderLib[kind].vertexShader,
   fragmentShader: THREE.ShaderLib[kind].fragmentShader });
 const marker = '// actor:lod-clamp';
