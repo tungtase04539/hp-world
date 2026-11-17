@@ -740,6 +740,22 @@
     "m4.player": {
       "vi": "Người chơi",
       "en": "Player"
+    },
+    "m4.queue.count": {
+      "vi": "Hàng chờ: {n} người",
+      "en": "Queue: {n} players"
+    },
+    "m4.queue.enter": {
+      "vi": "E · Vào hàng chờ",
+      "en": "E · Join queue"
+    },
+    "m4.queue.enter.touch": {
+      "vi": "Vào hàng chờ",
+      "en": "Join queue"
+    },
+    "m4.call.waiting": {
+      "vi": "Đang tìm đội bạn…",
+      "en": "Looking for another team…"
     }
   }
 }

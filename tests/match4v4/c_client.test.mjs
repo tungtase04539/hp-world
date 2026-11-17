@@ -21,7 +21,7 @@ test('LOBBY confirms seating, all bits render, DEVICE once; E stands without opt
  const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'});
  assert.equal(pose(f.ctx),null);const vals=[0,1,0,0,0,2,seatWord(17,1|2|4|8|32),seatWord(19,16|64),0,0,0,0,0,0];
  c.receive({kind:O.LOBBY,vals,serverMs:10000,matchRef:0});assert.equal(c.model.seat,0);assert.equal(c.view.modalKind,'lobby');assert.equal(pose(f.ctx).sit,true);assert.ok(Math.abs(pose(f.ctx).y+.86-2.70)<1e-6,'hips rest on the cushion top');
- const text=c.view.root.textContent;for(const expected of ['Người 17','Sẵn sàng','Đội trưởng','Chủ trận','Người mới','Được mời','Hàng xóm'])assert.ok(text.includes(expected),expected);
+ const text=c.view.root.textContent;for(const expected of ['Người 17','Sẵn sàng','Đội trưởng','Chủ trận','Người mới','Được mời','Hàng xóm','Hàng chờ: 2'])assert.ok(text.includes(expected),expected);
  c.receive({kind:O.LOBBY,vals,serverMs:10001,matchRef:0});assert.equal(f.calls.filter(v=>v[0]===I.DEVICE).length,1);
  let prevented=0;c.key({type:'keydown',code:'KeyR',preventDefault(){prevented++;}});assert.equal(f.calls.at(-1)[0],I.READY);
  c.key({type:'keydown',code:'KeyE',preventDefault(){prevented++;}});assert.equal(f.calls.at(-1)[0],I.STAND);assert.equal(prevented,2);
@@ -35,13 +35,15 @@ test('seat and guide interactions use field data, locked seats request code, gat
  interactions({x:626.483,z:739.711},f.ctx).find(it=>it.kind==='m4-enter').run();assert.equal(f.calls.at(-1)[0],'enter');c.dispose();
 });
 test('START freezes locomotion via pose, touch and keys send the same TAP; Tab, Esc, result and disconnect clean up',async()=>{
- const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'}),ref=43,start=[1,0,3,17,19,0,0,23,24,0,0,204,1];
+ const f=fixture();f.ctx.net.ra=()=>({isHidden:()=>false,poseOf:()=>({x:0,z:0}),debug:id=>({flags:id===23?16:0})});
+ const c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'}),ref=43,start=[1,0,3,17,19,0,0,23,24,0,0,204,1];
  c.receive({kind:O.START,vals:start,serverMs:9000,matchRef:ref});assert.equal(pose(f.ctx).sit,false);assert.equal(c.model.active.mySeat,0);
  c.receive({kind:O.TICK,vals:[1,0,0,0,85000,1,1,-1,-1,0,0,10000,10000,0,0,-1,0,0,4],serverMs:10000,matchRef:ref});
  const e={type:'keydown',code:'Space',preventDefault(){}};c.key(e);assert.equal(f.calls.at(-1)[0],I.TAP);assert.equal(f.calls.at(-1)[3],e);
  c.action('tap',e);assert.equal(f.calls.at(-1)[0],I.TAP);c.key({type:'keydown',code:'Tab',preventDefault(){}});assert.equal(c.view.modalKind,'rules');c.key({type:'keyup',code:'Tab',preventDefault(){}});assert.equal(c.view.modalKind,null);
  c.key({type:'keydown',code:'Escape',preventDefault(){}});assert.equal(c.view.modalKind,'leave');c.receive({kind:O.EVENT,vals:[E.MATE_LOST,1],serverMs:10001,matchRef:ref});c.receive({kind:O.RESULT,vals:[0,2,0,0,1,0,0,0,3,1,0],serverMs:10001,matchRef:ref});assert.equal(pose(f.ctx),null);assert.equal(c.view.modalKind,'result');assert.ok(c.view.root.textContent.includes('bất thường'));
  assert.equal([...c.view.root.querySelectorAll('button')].find(b=>b.textContent==='Báo cáo').disabled,true,'server-disconnected mate cannot be reported as online even while its old avatar is cached');
+ assert.deepEqual([...c.view.root.querySelectorAll('button')].filter(b=>b.textContent==='Báo cáo').map(b=>b.disabled),[true,true,false],'an AWAY opponent is also unavailable while the remaining connected player can be reported');
  c.receive({kind:O.EVENT,vals:[E.REWARD,0,10000,1],serverMs:10002,matchRef:ref});assert.ok(c.view.root.textContent.includes('10.000'));
  f.loseProof();c.frame(.016);assert.equal(f.listeners.size,0);assert.equal(c.view.root.parentNode,null);
 });
@@ -68,4 +70,14 @@ test('validated teammate phrases use the registered table in team bubbles; oppon
  phrase({from:23,text:content.quick.phrases[1].vi});phrase({from:19,text:'arbitrary text'});assert.equal(c.view.root.querySelector('.m4-feed').children.length,1);
  f.time(16000);c.frame(.016);assert.equal(c.view.root.querySelector('.m4-team-bubble').hidden,true);
  c.receive({kind:O.RESULT,vals:[0,2,0,0,1,0,0,0,3,0,0],serverMs:16000,matchRef:ref});assert.equal(c.view.root.querySelectorAll('.m4-team-bubble').length,0);c.dispose();
+});
+test('a full lobby offers an unseated queue interaction; spectator score omits player rhythm and stamina',async()=>{
+ const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'}),seats=Array.from({length:8},(_,i)=>seatWord(30+i,1));
+ c.receive({kind:O.LOBBY,vals:[0,1,4,0,0,3,...seats],serverMs:10000,matchRef:0});
+ const join=interactions(DUGOUTS[0],f.ctx).find(i=>i.kind==='m4-queue');assert.ok(join,'a full lobby must remain reachable to queue');join.run();
+ assert.equal(f.calls.at(-1)[0],I.QUEUE);assert.equal(c.view.modalKind,'lobby');assert.ok(c.view.root.textContent.includes('Hàng chờ: 3'));assert.ok(c.view.root.textContent.includes('Đang tìm đội bạn'));
+ c.receive({kind:O.LOBBY,vals:[0,1,0,0,0,2,...seats],serverMs:10001,matchRef:0});assert.ok(c.view.root.textContent.includes('Hàng chờ: 2'),'queued spectators keep receiving lobby updates');
+ const descriptor={r:1,b:0,remaining:42,phase:.5,stamina:60,caller:false,brace:false,popup:'tug.perfect'};
+ c.view.showHud(descriptor,true);assert.equal(c.view.root.querySelector('.m4-rhythm').hidden,true);assert.equal(c.view.root.querySelector('progress').hidden,true);assert.equal(c.view.root.querySelector('.m4-controls').hidden,true);assert.ok(c.view.root.textContent.includes('Bạn đang xem trận'));
+ c.view.showHud(descriptor,false);assert.equal(c.view.root.querySelector('.m4-rhythm').hidden,false);assert.equal(c.view.root.querySelector('progress').hidden,false);assert.equal(c.view.root.querySelector('.m4-controls').hidden,false);c.dispose();
 });

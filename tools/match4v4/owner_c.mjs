@@ -10,7 +10,7 @@ import {startLocalMatchServer,fixtureIdentity,createBot,until} from './bot_c.mjs
 import {M4_IN as I} from '../../js/shared/match4v4/consts.js';
 const argv=process.argv.slice(2),opt=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
 const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/LT4V4C/owner'));
-const video=!argv.includes('--no-video'),tier=+opt('--tier','1'),metrics=argv.includes('--stage-metrics');
+const video=!argv.includes('--no-video'),spectatorStill=argv.includes('--spectator-still'),tier=+opt('--tier','1'),metrics=argv.includes('--stage-metrics');
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});process.env.TMPDIR=path.join(OUT,'tmp');
 const receipts={tier,platform:process.platform,arch:process.arch,errors:[],httpErrors:[],stills:[],sequences:[],layouts:[],notes:['QA-only raw websocket adapter: production net.match lacks PARTY/history and remote pose ports.']};
 const save=(name,value)=>fs.writeFileSync(path.join(OUT,name),JSON.stringify(value,null,2)+'\n');
@@ -131,7 +131,7 @@ try{
  await viewport(true);if(video)await sequence('keo_co_dt',10,15);await viewport(false);
  receipts.performance=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),renderer:{...__hp.renderer.info.render}}));
  await page.waitForFunction(()=>!!owner.client.model.result,null,{timeout:320000});await shot('ket_qua_pc.jpg');await viewport(true);await shot('ket_qua_dt.jpg');
- if(video){
+ if(video||spectatorStill){
   // A second live round is viewed by the actual SPECTATE receiver. The player
   // HUD sequences above retain four humans; this view has three bot humans.
   await viewport(false);await page.evaluate(()=>{owner.auto=false;owner.client.view.close();});
@@ -140,7 +140,8 @@ try{
   await page.waitForTimeout(800);for(const bot of bots)bot.send(I.READY,1);
   const centre=await page.evaluate(()=>owner.TUG[0].centre);host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),{x:centre.x,z:centre.z+12});
   await page.waitForFunction(()=>[...owner.client.model.matches.values()].some(m=>m.spectator)&&owner.events.some(m=>m.kind===owner.O.SPECTATE),null,{timeout:30000});
-  await look('spectator');await page.evaluate(()=>{owner.spectatorZoom=true;document.body.classList.add('owner-spectator');});await sequence('keo_co',30,15);
+  await look('spectator');await page.evaluate(()=>{owner.spectatorZoom=true;});await shot('khan_gia_pc.jpg');await viewport(true);await shot('khan_gia_dt.jpg');await viewport(false);
+  await page.evaluate(()=>document.body.classList.add('owner-spectator'));if(video)await sequence('keo_co',30,15);
   receipts.liveSpectator=await page.evaluate(()=>({humans:3,npc:5,bots:3,activePlayer:!!owner.client.model.active,receivedSpectate:owner.events.filter(e=>e.kind===owner.O.SPECTATE).length}));
   await page.evaluate(()=>document.body.classList.remove('owner-spectator'));
  }

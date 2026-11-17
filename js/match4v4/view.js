@@ -29,7 +29,7 @@ export function createView(env) {
   help.setAttribute('aria-label',uiPlain(copy('m4.guide')));
   const tutorial=el('aside',null,'m4-tutorial');tutorial.hidden=true;tutorial.setAttribute('role','region');tutorial.setAttribute('aria-label',uiPlain(copy('m4.practice')));root.append(tutorial);
   let modal=null,previous=null,tab='A',input=env.isTouch?'phone':'pc',toastUntil=0,lastPopup=null,modeHeading=null,tutorialKey=null;
-  let statusNode=null,seatNodes=[],badgeNodes=[],ready=null,modeButtons=[],roomNode=null,friendTarget=null,modalKind=null,tutorialAnchor=null;
+  let statusNode=null,seatNodes=[],badgeNodes=[],ready=null,modeButtons=[],roomNode=null,friendTarget=null,modalKind=null,tutorialAnchor=null,queueCount=null,queueButton=null,callState=null;
   function close(){if(!modal)return;if(tutorial.parentNode!==root){root.append(tutorial);tutorial.classList.remove('m4-in-lobby');}modal.remove();modal=null;modalKind=null;tutorialAnchor=null;previous?.focus?.();previous=null;env.onClose?.();}
   function open(kind,title){close();previous=doc.activeElement;modalKind=kind;const layer=el('div',null,'m4-shade');modal=layer;const box=el('div',null,'m4-panel');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',uiPlain(copy(title)));box.tabIndex=-1;
     const head=el('header',null,'m4-header');head.append(el('h2',title));button(head,'m4.close',close);box.append(head);layer.append(box);root.append(layer);
@@ -53,7 +53,7 @@ export function createView(env) {
     }
     for(let n=1;n<=5;n++)card(body,tab+'-S'+n);
   }
-  function lobby(state){const box=open('lobby','m4.title');statusNode=el('p');statusNode.setAttribute('role','status');tutorialAnchor=el('div');box.append(statusNode,tutorialAnchor);
+  function lobby(state){const box=open('lobby','m4.title');statusNode=el('p');statusNode.setAttribute('role','status');tutorialAnchor=el('div');queueCount=el('p');callState=el('p','m4.call.waiting');box.append(statusNode,queueCount,callState,tutorialAnchor);
     const teams=el('div',null,'m4-teams');seatNodes=[];badgeNodes=[];
     for(let team=0;team<2;team++){const list=el('section',null,'m4-team '+(team?'m4-blue':'m4-red'));list.append(el('h3',team?'m4.blue':'m4.red'));
       for(let n=0;n<4;n++){const index=team*4+n,row=el('div',null,'m4-seat'),name=el('span'),badges=el('small');seatNodes.push(name);badgeNodes.push(badges);row.append(name,badges);row.dataset.seat=index;row.addEventListener('click',()=>env.seat?.(index));list.append(row);}teams.append(list);}
@@ -63,7 +63,7 @@ export function createView(env) {
     button(actions,'m4.invite',async()=>{const r=await env.friends();if(modalKind!=='lobby')return;friendTarget=el('div',null,'m4-friends');actions.append(friendTarget);
       for(const f of r.friends||[]){const b=button(friendTarget,'m4.invite',()=>env.send('INVITE',f.fno));const label=el('span');setName(label,env.name(f.netId));b.prepend?.(label);}});
     button(actions,'m4.private',()=>env.send('ROOM',1));button(actions,'m4.public',()=>env.send('ROOM',0));roomNode=el('p');actions.append(roomNode);
-    button(actions,'m4.call',()=>env.send('CALL',1));button(actions,'m4.queue',()=>env.send('QUEUE',1));button(actions,'m4.history',history);button(actions,'m4.guide',()=>guide('A'));button(actions,'m4.lobby.stand',()=>env.send('STAND'));box.append(actions);updateLobby(state);
+    button(actions,'m4.call',()=>env.send('CALL',1));queueButton=button(actions,'m4.queue',()=>env.send('QUEUE',1));button(actions,'m4.history',history);button(actions,'m4.guide',()=>guide('A'));button(actions,'m4.lobby.stand',()=>env.send('STAND'));box.append(actions);updateLobby(state);
   }
   function updateLobby(state){if(modalKind!=='lobby')return;const l=state.lobby;if(!l)return;const self=l.rows[state.seat];
     const key=l.flags&2?'m4.lobby.busy':l.phase===2?'m4.lobby.go':self?.ready?'m4.lobby.readyok':'m4.lobby.wait';
@@ -71,6 +71,7 @@ export function createView(env) {
     for(let i=0;i<8;i++){const s=l.rows[i];s.occupied?setName(seatNodes[i],env.name(s.netId),s.netId===state.myId?'m4.you':'m4.player'):setHud(seatNodes[i],s.held?'m4.held':s.npc?'m4.neighbour':'m4.empty');
       badgeNodes[i].replaceChildren();for(const [bit,key]of [['ready','m4.ready'],['captain','m4.captain'],['host','m4.host'],['newcomer','m4.new'],['held','m4.held.badge'],['npc','m4.neighbour']])if(s[bit])badgeNodes[i].append(el('span',key,'m4-badge'));}
     for(const [b,id]of modeButtons){b.disabled=!self?.host;b.setAttribute('aria-pressed',String(l.mode===id));}
+    queueCount.hidden=l.queueLen===0;if(!queueCount.hidden)setHud(queueCount,'m4.queue.count',{n:l.queueLen});callState.hidden=!(l.flags&4);queueButton.disabled=!!self;
     ready.disabled=!self;setHud(roomNode,l.roomCode?'m4.room.code':'m4.lobby.npc',l.roomCode?{code:l.roomCode}:undefined);
   }
   function codeEntry(seat){const box=open('code','m4.seat.locked'),label=el('label','m4.code'),field=el('input');field.type='text';field.inputMode='numeric';field.pattern='[0-9]{4}';field.maxLength=4;label.append(field);box.append(label);
@@ -98,11 +99,12 @@ export function createView(env) {
     toastAction(key,vars,actionKey,fn){setHud(toast,key,vars);button(toast,actionKey,fn);toast.hidden=false;toastUntil=performance.now()+15000;},
     teamLine(index){const n=el('p');setUiText(n,contentText(content.quick,['phrases',index],language()));feed.append(n);if(feed.children.length>4)feed.firstChild.remove();},
     clearTeam(){feed.replaceChildren();},
-    showHud(descriptor,spectator=false){hud.hidden=!descriptor;controls.hidden=!descriptor||spectator;controls.classList.toggle('m4-touch',!!env.isTouch);if(!descriptor)return;
+    showHud(descriptor,spectator=false){hud.hidden=!descriptor;hud.classList.toggle('m4-spectator',spectator);controls.hidden=!descriptor||spectator;controls.classList.toggle('m4-touch',!!env.isTouch);if(!descriptor)return;
+      rhythm.hidden=stamina.hidden=feed.hidden=spectator;
       setHud(score,'m4.score',{r:descriptor.r,b:descriptor.b});setHud(round,descriptor.rest?'tug.rest':'tug.time',{s:descriptor.remaining});
       roundDots.setAttribute('aria-label',uiPlain(copy('tug.rounds',{r:descriptor.r,b:descriptor.b})));for(let i=0;i<dots.length;i++)dots[i].classList.toggle('m4-dot-won',i%2<(i<2?descriptor.r:descriptor.b));
-      ring.style.transform='scale('+(1+((1-descriptor.phase)%1)*.9)+')';stamina.value=descriptor.stamina;setHud(caller,descriptor.calibrating?'tug.calib':spectator?'m4.spectate':descriptor.caller?'tug.caller.you':'tug.caller.mate');paces.hidden=!descriptor.caller;
-      const k=descriptor.popup;if(k!==lastPopup){lastPopup=k;feedback.hidden=!k;if(k)setHud(feedback,k,k==='tug.round'||k==='tug.round.win'?{n:descriptor.round}:k==='tug.rest'?{s:descriptor.remaining}:undefined);}
+      ring.style.transform='scale('+(1+((1-descriptor.phase)%1)*.9)+')';stamina.value=descriptor.stamina;setHud(caller,descriptor.calibrating?'tug.calib':spectator?'m4.spectate.touch':descriptor.caller?'tug.caller.you':'tug.caller.mate');paces.hidden=!descriptor.caller;
+      const k=descriptor.popup;feedback.hidden=spectator||!k;if(k!==lastPopup){lastPopup=k;if(k)setHud(feedback,k,k==='tug.round'||k==='tug.round.win'?{n:descriptor.round}:k==='tug.rest'?{s:descriptor.remaining}:undefined);}
       brace.setAttribute('aria-pressed',String(descriptor.brace));},
     leave(){const box=open('leave','m4.leave');box.append(el('p','m4.leave.ask'));button(box,'m4.confirm',()=>{env.send('LEAVE_MATCH');close();});},
     frame(){if(performance.now()>toastUntil)toast.hidden=true;},
