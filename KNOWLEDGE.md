@@ -1352,6 +1352,13 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - CIFIX121OR: Three r186 chỉ tạo `WebGLRenderer` với WebGL2; dùng marker công khai `isWebGLRenderer`, không phân nhánh bằng capability tương thích cũ `isWebGL2` (X0a cấm nhánh WebGL1). Renderer không hỗ trợ vẫn giữ shader và gọi hook trước. Regex `texture2D` chỉ thay token của chunk Three, không bị `webgl1Matches` coi là nhánh WebGL1.
 - Audit shader phải dành ngân sách 128 module cho từng phép chứng minh nguồn, không nạp trước toàn bộ cache trích xuất. VETCAM1 thêm module shader khiến caller `js/main.js` bị đẩy khỏi ngân sách chung, mất provenance của sky rồi làm NX227 đỏ theo tổng missing. Nạp riêng producer `ShaderLib` toàn cục khi cần chứng minh shader thư viện; giữ nguyên mọi giới hạn và kiểm âm anchor thiếu. Xem `docs/CIFIX121OR_REPORT.md`.
 
+### VETCAM2 — repack/bake thử nghiệm, NO-GO (17/11/2026)
+
+- Xếp hạng đủ 184 GLB full/lite tại pin `9073cf7f`, theo DIAG clamp 1,5 ở 150 px/m (8 m), chọn P5 l0/f1 lite 1,84%, N1 Nữ lite 1,80%, P5 l0/f0 lite 1,74%; không mặc định nam sinh/Anh Hiển là ba model nặng nhất. Sáu GLB thử nằm ở nhánh riêng `mac/VETCAM2-assets`, KHÔNG ghim game/phát hành; xem `docs/VETCAM2_REPORT.md`.
+- Repack giữ hình đảo không đủ: N1 Nữ full có 1.492 đảo; thêm lề mà giữ mật độ làm atlas vượt ô 0–1. Ép fit làm giảm mật độ, nhất là lite, và không đạt giảm vệt 80% trên mọi cự ly/ngày đêm. Giữ LOD clamp VETCAM1 và pin cũ; chưa nghiệm thu cách B.
+- Blender dùng V từ dưới lên, glTF V từ trên xuống: phải đổi `1-v` khi đưa UV nguồn vào bake và đổi lại khi ghi UV mới. Làm proxy bake chỉ weld vị trí+UV, bỏ qua hard-normal split; không weld hay sửa skin asset cuối. RNA UV layer phải lấy lại sau edit-mode round trip ở Blender 5.2.
+- Công cụ `tools/qa/vetcam2/` bake từng baseColor/normal/ORM bằng emission (đảo không xoay), dilation 16 px ở 2048; phục hồi nguyên byte semantic geometry/skin/clip rồi meshopt lossless, WebP q88 cho màu với `EXT_texture_webp`, PNG cho normal/ORM. Gate so checksum theo corner để không nhầm đổi thứ tự đỉnh với đổi trọng số; kiểm cả morph sparse. QA Metal có đối chứng mip-zero 6×, ba clip và ABBA/timer GPU; không dùng hình đẹp hoặc metric CPU đơn lẻ để bỏ gate mật độ/80%.
+
 ### N1 trong game (B1, 24/10/2026)
 
 - `js/n1_character.js` là adapter đồng bộ trên API `makeHumanoid`, tải GLB bất đồng bộ và giữ hình cũ khi tải lỗi. Mẫu full/lite cache theo giới + LOD; bản sao dùng chung geometry/material/texture/clip nhưng xương, mixer và bone texture riêng. `js/n1_assets.js` nhận bộ phân giải URL từ `assets.js`: KHÔNG import bộ preload địa danh từ module nhân vật (làm harness mạng Node sinh Worker/fetch ngoài ý muốn).
