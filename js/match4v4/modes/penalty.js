@@ -90,7 +90,7 @@ export default {
       proxyMask=0,root=null,caption=null,pad=null,power=null,powerCtx=null,shotButton=null,goldButton=null,orderPanel=null,orderStatus=null,orderSent=false,lastRole='',selects=[],boxButtons=[];
     const hud={mode:'penalty',r:0,b:0,remaining:20,timeKey:'pk.timer',statusKey:'pk.order.mate',vars:{s:20,n:1},popup:null,controls:[]};
     const actors=scene?createActors(scene,env.tier??1):null,aimVector=new THREE.Vector3(),cameraEye=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),desiredEye=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
-    let cameraReady=false;
+    let cameraReady=false,earlyAt=0;
     const send=(kind,a,event,b=s?.turn??0)=>!disposed&&seat>=0&&!!match.send(kind,a,b,event);
     const role=()=>!s?'none':s.phase===PK.phase.ORDER?'order':seat===s.kicker?'kicker':seat===s.keeper?'keeper':'waiting';
     function element(tag,parent,style){const n=doc.createElement(tag);if(style)n.style.cssText=style;parent?.append(n);return n;}
@@ -150,7 +150,7 @@ export default {
       hud.remaining=Math.max(0,Math.ceil((end-now)/1000));hud.vars={s:hud.remaining,n:Math.min(s.kicksR,s.kicksB)+1};hud.r=s.scoreR;hud.b=s.scoreB;
       const locked=r==='kicker'&&(localShot||s.locked&1)||r==='keeper'&&(localDive||s.locked&2);
       hud.statusKey=s.gold||localGold?'pk.gold.on':locked?'pk.locked':s.phase===PK.phase.ORDER?'pk.order.mate':r==='kicker'?(env.isTouch?'pk.shoot.touch':'pk.shoot'):r==='keeper'?'pk.keep':'pk.wait';
-      hud.popup=now<popupUntil?popup:null;
+      hud.popup=now<popupUntil?(earlyAt&&now>=earlyAt?'pk.early':popup):null;
       if(root){
         const order=s.phase===PK.phase.ORDER,cap=seat%4===0&&seat>=0;
         orderPanel.hidden=!order||!cap;pad.hidden=order||s.phase!==PK.phase.CHOOSE;power.hidden=order||s.phase!==PK.phase.CHOOSE||r==='waiting';
@@ -186,9 +186,10 @@ export default {
       }
     }
     return {
-      tick(vals,serverMs){const next=unpackPenalty(vals);if(s?.turn!==next.turn){localShot=localDive=localGuess=localGold=false;kick=null;}
+      tick(vals,serverMs){const next=unpackPenalty(vals);if(s?.turn!==next.turn){localShot=localDive=localGuess=localGold=false;kick=null;earlyAt=0;}
         s=next;if(s.phase===PK.phase.ORDER)orderSent=!!(s.orderLocked&(1<<team));frame(0,serverMs);},
       event(vals){const [event,a,b]=vals,now=match.serverNow();
+        if(event===PK.event.EARLY){earlyAt=now+1500;popupUntil=now+PK.revealMs;return;}
         if(event===PK.event.REVEAL){kick={turn:a,outcome:b,p:{x:vals[3]/PK.mm,y:vals[4]/PK.mm},zone:vals[5],box:vals[6],dive:fromLo32(vals[7],now),press:fromLo32(vals[8],now),gold:!!vals[9],points:vals[10],at:fromLo32(vals[13],now),flight:vals[14]/PK.mm};
           popup=b===PK.outcome.GOAL?(kick.gold?'pk.goal2':'pk.goal'):b===PK.outcome.SAVE?'pk.save':b===PK.outcome.POST?'pk.post':b===PK.outcome.OVER?'pk.bar':b===PK.outcome.WIDE?'pk.wide':null;
         }else if(event===PK.event.GOLD)popup='pk.gold.on';else if(event===PK.event.SUDDEN)popup='pk.sudden';else if(event===PK.event.EARLY)popup='pk.early';else if(event===PK.event.AUTO)popup='pk.auto';else if(event===PK.event.GUESS)popup='pk.guess.ok';

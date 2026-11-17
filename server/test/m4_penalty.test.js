@@ -55,8 +55,9 @@ test('gold is public before either hidden lock, once per team, adds two, and a m
  s=state(m);assert.equal(m.input(s.kicker,I.GOLD,0,s.turn,s.turnStartLo32+1).accepted,false);
 });
 test('early end finishes after reveal, counting unused gold; NPCs never declare gold',()=>{
- const m=setup(71);for(let i=0;i<8&&!m.result();i++)play(m,71,{save:i%2===1,p:i%2===1?{x:0,y:1}:{x:2,y:1.2}});
+ const m=setup(71);let last;for(let i=0;i<8&&!m.result();i++)last=play(m,71,{save:i%2===1,p:i%2===1?{x:0,y:1}:{x:2,y:1.2}});
  assert.ok(m.result());assert.ok(m.result().perSeat.length===8);
+ assert.ok(last.events.some(e=>e.vals[0]===PK.event.EARLY),'early notice belongs to the visible reveal, before RESULT disposes the HUD');
  const n=createPenalty({seed:19,startAt:0});for(let t=0;t<200000&&!n.result();t+=50)n.tick(t);
  assert.equal(state(n).goldUsed,0);assert.equal(n.drainEvents().some(e=>e.vals[0]===PK.event.GOLD),false);
 });

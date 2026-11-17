@@ -24,6 +24,12 @@ test('spectator cannot send; new turn resets locks; server lock bits suppress du
  const f=fixture(-1);assert.equal(f.instance.input('gold'),false);assert.equal(f.instance.key({type:'keydown',code:'Space'}),false);assert.equal(f.sent.length,0);f.instance.dispose();
  const k=fixture();k.instance.tick(snapshot({locked:1}),11000);assert.equal(k.instance.input('shot'),false);k.instance.tick(snapshot({turn:2,locked:0}),11000);assert.equal(k.instance.input('shot'),true);assert.equal(k.sent[0][2],2);k.instance.dispose();
 });
+test('early notice follows the outcome during REVEAL while the mode HUD is still visible',()=>{
+ const f=fixture();f.clock(12000);
+ f.instance.event([PK.event.REVEAL,0,PK.outcome.GOAL,2000,1200,0,0,11500,11350,0,1,4,0,12000,550]);
+ f.instance.event([PK.event.EARLY,0]);f.instance.frame(.016,12400);assert.equal(f.instance.hud().popup,'pk.goal');
+ f.clock(13600);f.instance.frame(.016,13600);assert.equal(f.instance.hud().popup,'pk.early');f.instance.dispose();
+});
 test('revealed box drives a closed-form keeper arc, role positions use the approved waiting points',()=>{
  const start={slot:0},s=unpackPenalty(snapshot()),kick={box:8,at:10000,points:1};
  const before=penaltyPose(start,s,4,null,10000),after=penaltyPose(start,s,4,kick,10760);

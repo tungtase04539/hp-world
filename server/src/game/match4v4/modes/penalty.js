@@ -32,12 +32,13 @@ export function createPenalty({seed=1,seats=Array(PK.seats).fill(null),slot=0,st
     all(PK.event.REVEAL,turn,lastKick.outcome,Math.round(lastKick.p.x*PK.mm),Math.round(lastKick.p.y*PK.mm),
       lastKick.zone,dive.box,lo32(dive.press),lo32(shot.press),Number(gold),lastKick.points,score[0],score[1],lo32(now),
       Math.round(lastKick.flight*PK.mm),shot.ax,shot.ay);
+    const early=winnerAfter(score,kicks,goldUsed);
+    if(early!==null&&kicks.some(n=>n<PK.kicks))all(PK.event.EARLY,early);
     for(const [seat,box]of guesses)if(box===Math.floor(Math.max(0,Math.min(2,lastKick.p.y/PK.height*3)))*3+Math.floor(Math.max(0,Math.min(2,(lastKick.p.x/PK.width+.5)*3))))emit(seat,PK.event.GUESS,turn);
   }
   function finishOrNext(now){
     const winner=winnerAfter(score,kicks,goldUsed);
     if(winner!==null){
-      if(kicks.some(n=>n<PK.kicks))all(PK.event.EARLY,winner);
       phase=PK.phase.DONE;finished={winner,score:[...score],perSeat:stats.map(p=>({...p}))};return;
     }
     if(!sudden&&kicks.every(n=>n>=PK.kicks)){sudden=true;all(PK.event.SUDDEN);}
