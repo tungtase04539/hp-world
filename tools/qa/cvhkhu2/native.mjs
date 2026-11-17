@@ -14,6 +14,8 @@ const ROOT=fileURLToPath(new URL('../../../',import.meta.url));
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d:A[i+1];};
 const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','capture'),tag=opt('tag','');
 const prefix=tag?tag+'-':'';
+const nightHours=+opt('night-hours',21);
+if(!(nightHours>=0&&nightHours<24))throw Error('night-hours must be in [0,24)');
 const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json'))),route=JSON.parse(fs.readFileSync(path.join(E,'route.json')));
 const sourceFiles=['js/world.js','js/lm/index.js','js/lm/registry.js','js/lm/idle_build.js','js/lm/viettiep.js','js/lm/cvhkhu.js','js/lm/cvhkhu_site.js','content/lm/cvhkhu2_signs.json'];
 const sourceHashes=root=>Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex')]));
@@ -66,10 +68,10 @@ async function boot(browser,origin,tier){
  }catch(e){report.errors.push({tier,origin,errors,responses,message:String(e)});write();await ctx.close();throw e;}
 }
 async function pose(pg,v,night=false){
- await pg.evaluate(({v,night})=>{
+ await pg.evaluate(({v,night,nightHours})=>{
   const hp=__hp,T=hp.THREE;hp.teleport(v.eye[0],v.eye[2],0,.1,.1);
-  const camera=new T.PerspectiveCamera(v.fov,innerWidth/innerHeight,.05,16000);camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();hp._aerialCam=camera;hp.setTime(night?20/24:10/24);hp.player.group.visible=false;
- },{v,night});
+  const camera=new T.PerspectiveCamera(v.fov,innerWidth/innerHeight,.05,16000);camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();hp._aerialCam=camera;hp.setTime(night?nightHours/24:10/24);hp.player.group.visible=false;
+ },{v,night,nightHours});
 }
 async function inventory(pg){return pg.evaluate(()=>{
  const hp=__hp,w=hp.world,textures=new Set(),modules={},meshes=[],materials=new Set();let textureBytes=0,calls=0,triangles=0;
@@ -209,13 +211,13 @@ try{
   if(stage==='night')for(const s of servers){
    const b=await boot(browser,s.origin,tier);
    try{
-    const v={id:'youth-night-20h',eye:[914,5,843],target:[901,15,762],fov:55};
+    const v=opt('night-view')?JSON.parse(fs.readFileSync(path.resolve(opt('night-view')))):{id:'youth-night-'+nightHours+'h',eye:[914,5,843],target:[901,15,762],fov:55};
     await pose(b.pg,v,true);await b.pg.waitForTimeout(2200);
     const overlay=await b.pg.evaluate(()=>{const e=document.getElementById('rotateHint'),r=e?.getBoundingClientRect(),style=e&&getComputedStyle(e);return {exists:!!e,hidden:!!e&&(e.classList.contains('hidden')||style.display==='none'||style.visibility==='hidden'||r.width===0||r.height===0),className:e?.className,display:style?.display,rect:r?.toJSON(),landscape:innerWidth>innerHeight};});
     if(!overlay.hidden||!overlay.landscape)throw Error('night capture must show landscape game with hidden rotateHint: '+JSON.stringify(overlay));
     if(tier===1&&(b.identity.devicePixelRatio!==3||b.identity.viewport.join('x')!=='844x390'||!/Mobile/.test(b.identity.userAgent)))throw Error('phone capture profile mismatch');
     const actualClock=await b.pg.evaluate(()=>__hp.dayNight.t*24);
-    if(Math.abs(actualClock-20)>.001)throw Error('night capture clock mismatch: '+actualClock);
+    if(Math.abs(actualClock-nightHours)>.001)throw Error('night capture clock mismatch: '+actualClock);
     const file=`${prefix}${s.name}-night-${tier===1?'phone-T1':'PC-T3'}.png`;await b.pg.screenshot({path:path.join(E,file)});
     report.runs.push({root:s.name,tier,file,pose:v,hours:actualClock,overlay,identity:b.identity,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
    }finally{await b.ctx.close();}

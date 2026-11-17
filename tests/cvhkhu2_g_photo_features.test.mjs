@@ -30,10 +30,10 @@ if(process.argv.includes('--probe')){
  const p=spawnSync(process.execPath,[SELF,'--probe'],{cwd:ROOT,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
  assert.equal(p.status,0,p.stdout+'\n'+p.stderr);
  const {parts,exclusions,paths}=JSON.parse(p.stdout.split('\n').find(s=>s.startsWith('CVHKHU2G ')).slice(9));
- test(`CVHKHU2G T${tier}: photo83 shelter is shallow, narrow and stands on sidewalk`,()=>{
+ test(`CVHKHU2G T${tier}: photo83 shelter restores full coverage and stands on sidewalk`,()=>{
   const s=parts.shelter.local;
-  assert.ok(s.size[0]>=4.8&&s.size[0]<=5.8,'photo83 roof width: 5.6m estimate, old 6.4m is too wide');
-  assert.ok(s.size[2]<=1.6,'shallow roof, not the old 2m canopy');
+  assert.ok(s.size[0]>=6.3&&s.size[0]<=6.6,'GFU finding 6: restore canopy coverage after the 5.6m regression');
+  assert.ok(s.size[2]<=1.8,'retain a shallow canopy while restoring coverage');
   const pavement=parts['shelter-sidewalk'].local;
   assert.ok(pavement.size[0]>=10&&pavement.size[2]>=3,'retain sidewalk context beyond both posts');
   assert.ok(pavement.max[1]<s.min[1]+.1,'pavement stays at the foot, not at canopy height');
