@@ -12,6 +12,8 @@ import { createPitchGoals, penaltyWorld } from '../pitch_goals.js';
 const extra=contentTable(EXTRA,'content/match4v4/penalty_extra.json');
 const installs=new WeakMap(),stack=[];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const replayAt=1.25,celebrateAt=1.1;
+const animationSeconds=(kick,now)=>{if(!kick)return -1;const elapsed=now-kick.at,cut=replayAt*1000;return (elapsed>=cut?elapsed-cut:elapsed)/1000;};
 const lang=()=>globalThis.document?.documentElement?.lang==='en'?'en':'vi';
 export function penaltyCaption(node,key,language='vi') {
   setUiText(node,contentText(extra,['strings',key],language));
@@ -24,13 +26,13 @@ export function penaltyPose(start,snapshot,seat,kick,now) {
     const p=seat===0?f.kicker:seat===4?f.keeper:f.waiting[(seat>>2)*3+seat%4-1];
     return {...p,y:2,yaw,sit:false};
   }
-  const elapsed=kick?(now-kick.at)/1000:-1;
+  const elapsed=animationSeconds(kick,now);
   if(seat===snapshot.kicker){
     const run=elapsed<0?0:clamp(elapsed/.30,0,1),p=penaltyWorld(start.slot,{x:0,y:0,z:PK.spot+.8*(1-run)});
     return {...p,yaw,sit:false};
   }
   if(seat===snapshot.keeper){
-    const fraction=elapsed<0?0:clamp((elapsed-.18)/.58,0,1),smooth=fraction*fraction*(3-2*fraction),box=kick?.box??4;
+    const recover=clamp((elapsed-celebrateAt)/.25,0,1),fraction=(elapsed<0?0:clamp((elapsed-.18)/.58,0,1))*(1-recover),smooth=fraction*fraction*(3-2*fraction),box=kick?.box??4;
     const x=((box%3)-1)*1.75*smooth,row=Math.floor(box/3),lift=(row-1)*.32*smooth+Math.sin(Math.PI*fraction)*.28;
     const p=penaltyWorld(start.slot,{x,y:Math.max(-.12,lift),z:.2});
     return {...p,yaw:yaw+Math.PI,sit:false,roll:-(box%3-1)*.85*smooth};
@@ -41,7 +43,11 @@ export function penaltyPose(start,snapshot,seat,kick,now) {
 function poseRig(rig,role,kick,seconds,seat,team) {
   if(!rig)return;
   for(const name of ['torso','armL','armR','foreL','foreR','legL','legR','shinL','shinR'])if(rig[name])rig[name].rotation.set(0,0,0);
-  if(role==='kicker'){
+  if(kick&&seconds>celebrateAt){
+    const cheer=(kick.points>0?team:1-team)===(seat>>2);
+    if(rig.armL)rig.armL.rotation.x=cheer?-2.6:.45;if(rig.armR)rig.armR.rotation.x=cheer?-2.6:.45;
+    if(rig.torso)rig.torso.rotation.x=cheer?-.08:.2;
+  }else if(role==='kicker'){
     const run=seconds>=0&&seconds<.30?Math.sin(seconds*36):0,kickAngle=seconds>=.22&&seconds<.65?Math.sin((seconds-.22)/.43*Math.PI):0;
     if(rig.legL)rig.legL.rotation.x=run*.6;if(rig.legR)rig.legR.rotation.x=-run*.6-kickAngle*1.05;
     if(rig.shinR)rig.shinR.rotation.x=kickAngle*.7;if(rig.torso)rig.torso.rotation.x=-.12;
@@ -50,29 +56,31 @@ function poseRig(rig,role,kick,seconds,seat,team) {
     const f=seconds>=0?clamp((seconds-.18)/.58,0,1):0;
     if(rig.armL)rig.armL.rotation.z=.75+f*.7;if(rig.armR)rig.armR.rotation.z=-.75-f*.7;
     if(rig.legL)rig.legL.rotation.z=.18;if(rig.legR)rig.legR.rotation.z=-.18;
-  }else if(kick&&seconds>1){
-    const cheer=(kick.points>0?team:1-team)===(seat>>2);
-    if(rig.armL)rig.armL.rotation.x=cheer?-2.6:.45;if(rig.armR)rig.armR.rotation.x=cheer?-2.6:.45;
-    if(rig.torso)rig.torso.rotation.x=cheer?-.08:.2;
   }
 }
 function createActors(scene,tier) {
   const rigs=[0,1].map(()=>makeHumanoid({shirt:0x96a3ab,shorts:0x34455b}));
   for(const r of rigs){r.blob.visible=false;r.group.visible=false;scene.add(r.group);}
-  const source=rigs[0];source.group.updateMatrixWorld(true);source.mesh.skeleton.update();
-  const geometry=source.mesh.geometry.clone(),position=geometry.attributes.position,v=new THREE.Vector3();
-  for(let i=0;i<position.count;i++){v.fromBufferAttribute(position,i);source.mesh.applyBoneTransform(i,v);position.setXYZ(i,v.x,v.y,v.z);}geometry.computeVertexNormals();
-  const material=new THREE.MeshLambertMaterial({vertexColors:true}),waiting=new THREE.InstancedMesh(geometry,material,8),dummy=new THREE.Object3D(),colour=new THREE.Color();
-  waiting.frustumCulled=false;waiting.count=0;scene.add(waiting);let disposed=false;
+  const source=rigs[0],material=new THREE.MeshLambertMaterial({vertexColors:true}),dummy=new THREE.Object3D(),colour=new THREE.Color(),v=new THREE.Vector3();
+  // Bake the three shared waiting poses once. Instancing keeps celebration
+  // cost bounded without eight per-frame skeleton/vertex updates on phones.
+  const waiting=['neutral','cheer','console'].map((name,index)=>{
+    poseRig(source,'waiting',index?{points:1}:null,2,index===2?4:0,0);source.group.updateMatrixWorld(true);source.mesh.skeleton.update();
+    const geometry=source.mesh.geometry.clone(),position=geometry.attributes.position;
+    for(let i=0;i<position.count;i++){v.fromBufferAttribute(position,i);source.mesh.applyBoneTransform(i,v);position.setXYZ(i,v.x,v.y,v.z);}geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    const mesh=new THREE.InstancedMesh(geometry,material,8);mesh.name='m4-penalty-waiting-'+name;mesh.frustumCulled=false;mesh.count=0;scene.add(mesh);return mesh;
+  });
+  poseRig(source,'waiting',null,0,0,0);let disposed=false;
   return {frame(start,s,kick,now,mask){
-    if(disposed||!s)return;waiting.count=0;let active=0;
+    if(disposed||!s)return;for(const mesh of waiting)mesh.count=0;let active=0;const seconds=animationSeconds(kick,now),celebrating=kick&&seconds>celebrateAt;
     for(let seat=0;seat<8;seat++)if(mask&(1<<seat)){
       const p=penaltyPose(start,s,seat,kick,now),role=seat===s.kicker?'kicker':seat===s.keeper?'keeper':'waiting';
-      if(role!=='waiting'&&active<2){const rig=rigs[active++];rig.group.visible=true;rig.group.position.set(p.x,p.y,p.z);rig.group.rotation.set(0,p.yaw,p.roll||0);poseRig(rig,role,kick,kick?(now-kick.at)/1000:-1,seat,s.team);}
-      else{dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(.96);dummy.updateMatrix();waiting.setMatrixAt(waiting.count,dummy.matrix);waiting.setColorAt(waiting.count++,colour.setHex(seat<4?0xcc6770:0x608cce));}
-    }for(let i=active;i<2;i++)rigs[i].group.visible=false;waiting.instanceMatrix.needsUpdate=true;if(waiting.instanceColor)waiting.instanceColor.needsUpdate=true;
-  },stats:()=>({tier,calls:1+rigs.filter(r=>r.group.visible).length,waiting:waiting.count}),
-  dispose(){if(disposed)return;disposed=true;scene.remove(waiting);waiting.dispose();geometry.dispose();material.dispose();for(const r of rigs){scene.remove(r.group);r.mesh.geometry.dispose();r.mesh.skeleton.dispose();r.blob.geometry.dispose();r.blob.material.dispose();r.disposeHelmet?.();}}};
+      if(role!=='waiting'&&active<2){const rig=rigs[active++];rig.group.visible=true;rig.group.position.set(p.x,p.y,p.z);rig.group.rotation.set(0,p.yaw,p.roll||0);poseRig(rig,role,kick,seconds,seat,s.team);}
+      else{const cheer=celebrating&&(kick.points>0?s.team:1-s.team)===(seat>>2),mesh=waiting[celebrating?(cheer?1:2):0];
+        dummy.position.set(p.x,p.y+(cheer?.04*Math.sin((seconds-celebrateAt)*12):0),p.z);dummy.rotation.set(0,p.yaw,0);dummy.scale.setScalar(.96);dummy.updateMatrix();mesh.setMatrixAt(mesh.count,dummy.matrix);mesh.setColorAt(mesh.count++,colour.setHex(seat<4?0xcc6770:0x608cce));}
+    }for(let i=active;i<2;i++)rigs[i].group.visible=false;for(const mesh of waiting){mesh.instanceMatrix.needsUpdate=true;if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;}
+  },stats:()=>({tier,calls:waiting.filter(mesh=>mesh.count>0).length+rigs.filter(r=>r.group.visible).length,waiting:waiting.reduce((n,mesh)=>n+mesh.count,0)}),
+  dispose(){if(disposed)return;disposed=true;for(const mesh of waiting){scene.remove(mesh);mesh.dispose();mesh.geometry.dispose();}material.dispose();for(const r of rigs){scene.remove(r.group);r.mesh.geometry.dispose();r.mesh.skeleton.dispose();r.blob.geometry.dispose();r.blob.material.dispose();r.disposeHelmet?.();}}};
 }
 export default {
   id:'penalty',modeId:2,
@@ -158,7 +166,7 @@ export default {
     function frame(dt,now){
       if(disposed||!s)return;
       entry=scene?installs.get(scene):null;
-      const turnStart=fromLo32(s.turnStartLo32,now),end=fromLo32(s.turnEndLo32,now),r=role(),seconds=kick?(now-kick.at)/1000:-1;
+      const turnStart=fromLo32(s.turnStartLo32,now),end=fromLo32(s.turnEndLo32,now),r=role(),seconds=animationSeconds(kick,now);
       const pair=Math.floor(Math.max(0,s.turn)/2)+1;
       hud.remaining=Math.max(0,Math.ceil((end-now)/1000));hud.vars={s:hud.remaining,n:pair};hud.r=s.scoreR;hud.b=s.scoreB;
       const locked=r==='kicker'&&(localShot||s.locked&1)||r==='keeper'&&(localDive||s.locked&2);
@@ -195,7 +203,7 @@ export default {
       }else entry?.furniture.ball(start.slot,{x:0,y:PK.radius,z:PK.spot});
       actors?.frame(start,s,kick,now,start.npcMask|proxyMask);
       if(seat>=0){const p=penaltyPose(start,s,seat,kick,now);if(env.rig){poseRig(env.rig,r,kick,seconds,seat,s.team);if(env.rig.group)env.rig.group.rotation.z=p.roll||0;}
-        if(kick&&seconds>1.25){const c=CAMERAS[start.slot].penalty.side;desiredEye.set(c.eye.x,c.eye.y,c.eye.z);const target=penaltyWorld(start.slot,{x:0,y:1.1,z:3});desiredTarget.set(target.x,target.y,target.z);}
+        if(kick&&(now-kick.at)/1000>=replayAt){const c=CAMERAS[start.slot].penalty.side;desiredEye.set(c.eye.x,c.eye.y,c.eye.z);const target=penaltyWorld(start.slot,{x:0,y:1.1,z:3});desiredTarget.set(target.x,target.y,target.z);}
         else{const eye=penaltyWorld(start.slot,{x:0,y:1.8,z:PK.spot+4}),target=penaltyWorld(start.slot,{x:0,y:1.15,z:0});desiredEye.set(eye.x,eye.y,eye.z);desiredTarget.set(target.x,target.y,target.z);}
         if(!cameraReady){cameraEye.copy(desiredEye);cameraTarget.copy(desiredTarget);cameraReady=true;}else{const a=1-Math.exp(-Math.min(.05,Math.max(0,dt))/.30);cameraEye.lerp(desiredEye,a);cameraTarget.lerp(desiredTarget,a);}
         // Remote tags rebuild after the camera hook and before mode frames.

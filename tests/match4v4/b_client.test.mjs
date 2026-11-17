@@ -50,6 +50,30 @@ test('revealed box drives a closed-form keeper arc, role positions use the appro
  assert.deepEqual(penaltyPose(start,s,4,kick,10760),after);assert.deepEqual(penaltyPose(start,s,1,null,10000),{x:PENALTY[0].waiting[0].x,y:2,z:PENALTY[0].waiting[0].z,yaw:FIELD.th-Math.PI/2,sit:false});
  for(const slot of [0,1]){const p=penaltyWorld(slot,{x:0,y:0,z:11}),local=toField(p.x,p.z);assert.ok(Math.abs(local.u-PENALTY[slot].mark.u)<1e-8);assert.equal(p.y,2);}
 });
+test('camera B replays the same closed-form kick before the end-of-turn celebration',()=>{
+ const start={slot:0},s=unpackPenalty(snapshot()),kick={box:8,at:10000,points:1};
+ const first=penaltyPose(start,s,4,kick,10650),replay=penaltyPose(start,s,4,kick,11900);
+ assert.deepEqual(replay,first,'the W-stand replay must repeat the dive, not show only its aftermath');
+ let now=10000;const scene=new THREE.Scene(),env={scene,penalty:true,match:{serverNow:()=>now,send:()=>true}};
+ mode.install(env);const instance=mode.create(env,{...start,mySeat:-1,npcMask:0});instance.tick(snapshot({phase:PK.phase.REVEAL}),now);
+ instance.event([PK.event.REVEAL,0,PK.outcome.GOAL,2000,1200,0,8,9500,9350,0,1,1,0,10000,550]);
+ const balls=scene.getObjectByName('m4-generic-balls'),a=new THREE.Matrix4(),b=new THREE.Matrix4();
+ now=10650;instance.frame(.016,now);balls.getMatrixAt(0,a);now=11900;instance.frame(.016,now);balls.getMatrixAt(0,b);
+ assert.deepEqual(b.elements,a.elements,'the ball repeats the same revealed flight in camera B');instance.dispose();mode.uninstall();assert.equal(scene.children.length,0);
+});
+test('waiting NPCs cheer or console after the replay, and their baked pose resources dispose',()=>{
+ let now=12000;const scene=new THREE.Scene(),env={scene,match:{serverNow:()=>now,send:()=>true}};
+ const instance=mode.create(env,{slot:0,mySeat:-1,npcMask:255,netIds:Array(8).fill(0)});
+ instance.tick(snapshot({phase:PK.phase.REVEAL}),now);
+ instance.event([PK.event.REVEAL,0,PK.outcome.GOAL,2000,1200,0,8,11500,11350,0,1,1,0,12000,550]);
+ now=14600;instance.frame(.016,now);
+ const cheer=scene.getObjectByName('m4-penalty-waiting-cheer'),consolePose=scene.getObjectByName('m4-penalty-waiting-console');
+ assert.ok(cheer&&consolePose,'both teams need an explicit celebration pose');
+ assert.equal(cheer.count,3);assert.equal(consolePose.count,3);
+ assert.notDeepEqual(cheer.geometry.attributes.position.array,consolePose.geometry.attributes.position.array);
+ const owned=[cheer.geometry,consolePose.geometry];let disposed=0;for(const geometry of owned)geometry.addEventListener('dispose',()=>disposed++);
+ instance.dispose();assert.equal(disposed,2);assert.equal(scene.children.length,0);
+});
 test('four-tier furniture has <=6 draws, a single solid full-marking mesh and one cutout net material; all owned resources dispose once',()=>{
  for(let tier=0;tier<4;tier++){
   const scene=new THREE.Scene();assert.equal(createPitchGoals({scene,tier}),null);assert.equal(scene.children.length,0);
