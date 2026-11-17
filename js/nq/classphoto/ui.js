@@ -22,7 +22,8 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const panel=doc.createElement('section');panel.className='nq-classphoto-panel';panel.dataset.nqClassphoto='panel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label',uiPlain(contentText(COPY,'labels.start',lang())));
   const dock=doc.createElement('div');dock.className='nq-classphoto-countdown-dock';dock.dataset.nqClassphoto='countdown-dock';dock.hidden=true;
   const countdown=doc.createElement('div');countdown.className='nq-classphoto-countdown';countdown.dataset.nqClassphoto='countdown';countdown.setAttribute('aria-live','assertive');countdown.setAttribute('aria-atomic','true');countdown.hidden=true;
-  const joined=doc.createElement('span'),cancel=doc.createElement('button');cancel.type='button';cancel.addEventListener('click',()=>void action('leave'));dock.append(countdown,joined,cancel);
+  const onCancel=()=>void action('leave');
+  const joined=doc.createElement('span'),cancel=doc.createElement('button');cancel.type='button';cancel.addEventListener('click',onCancel);dock.append(countdown,joined,cancel);
   doc.body.append(panel,dock);
   const text=(key,vars)=>vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang());
   function node(tag,key,vars,parent=panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
@@ -100,5 +101,5 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
   doc.addEventListener('keydown',key);
   return {show,session,stage,action,
-    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
+    dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);cancel.removeEventListener('click',onCancel);session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
 }

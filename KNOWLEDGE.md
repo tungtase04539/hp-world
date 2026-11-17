@@ -1,3 +1,8 @@
+## 2026-11-17 CIFIX129 — lifecycle thanh đếm ngược ảnh lớp
+
+- NQTT3F tạo nút Hủy cố định ngoài consent panel; phải giữ callback `click` và thu hồi trong `dispose`, kể cả khi chưa mở ảnh. Chỉ tháo dock khỏi DOM còn để listener trên node bị tách, làm oracle cleanup của timeline đỏ. Regression `tests/nq/cifix129_classphoto_lifecycle.test.mjs` đỏ trên base ghim ở plain/preload và kiểm cả dispose lặp lại.
+- Release 2 (NQTT2, chủ 16/11; orchestrator R6/R7 17/11) đã bật `NQ_SYNC_DEFAULT=true`. Fixture SOLO phải đặt rõ `?nq2011sync=0`; query rỗng với transport live đi vào shared photo. Giữ nguyên assertion countdown/NPC/cancel và default production; xem bằng chứng quyết định trong `docs/NQSYNCOFF_REPORT.md:127` và `docs/CIFIX129_REPORT.md`.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
