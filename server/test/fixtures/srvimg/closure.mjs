@@ -178,7 +178,9 @@ export function walkClosure(root) {
           return Array.from({length: args[0].length}, (_, i) => invoke(args[1], [undefined, i], depth + 1));
         }
         const base = get(node.callee.object);
-        if (base instanceof RegExp && calleeName === 'test' && typeof args[0] === 'string') return base.test(args[0]);
+        // Node's bundled Acorn lives in a VM realm; its regex literals have a
+        // different RegExp constructor. Match the intrinsic tag across realms.
+        if (Object.prototype.toString.call(base) === '[object RegExp]' && calleeName === 'test' && typeof args[0] === 'string') return base.test(args[0]);
         if (Array.isArray(base) && calleeName === 'filter' && base.length <= 1000) {
           const accepted = base.map((item, i) => invoke(args[0], [item, i], depth + 1));
           return accepted.includes(unknown) ? unknown : base.filter((_, i) => accepted[i]);

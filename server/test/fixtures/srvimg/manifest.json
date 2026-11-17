@@ -1,0 +1,55 @@
+{
+  "sha": "aa2a0ef4aa271442093135c5bb0f83375d497eb8",
+  "images": {
+    "arm64": {
+      "id": null,
+      "size": null,
+      "status": "GAP",
+      "reason": "docker unreachable"
+    },
+    "amd64": {
+      "id": null,
+      "size": null,
+      "status": "GAP",
+      "reason": "docker unreachable",
+      "tarSha256": null
+    }
+  },
+  "migrations": {
+    "prodMax": 209,
+    "imageMax": 262,
+    "pending": [
+      "210_anticheat_log.sql",
+      "211_robustness.sql",
+      "220_v2_core.sql",
+      "221_jobs4.sql",
+      "222_homes_v2.sql",
+      "223_shop4.sql",
+      "224_fleet.sql",
+      "225_needs.sql",
+      "226_services.sql",
+      "227_npc_rel.sql",
+      "228_so.sql",
+      "229_rep_boards.sql",
+      "230_events.sql",
+      "231_origin_story.sql",
+      "232_talent_v2.sql",
+      "233_v2_migrate.sql",
+      "237_weekly_cups.sql",
+      "238_jobs4_port.sql",
+      "239_fish_catch.sql",
+      "240_fleet_running.sql",
+      "241_kite_feats.sql",
+      "242_rare_items.sql",
+      "243_street_help.sql",
+      "244_player_rep.sql",
+      "245_nq_board.sql",
+      "247_life2_gear.sql",
+      "248_life2_rod_compensation.sql",
+      "249_match4v4.sql",
+      "250_nq_flowers.sql",
+      "262_shuttle2.sql"
+    ]
+  },
+  "proto": 1
+}
