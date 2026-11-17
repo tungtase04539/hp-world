@@ -728,6 +728,10 @@
     "m4.mode": {
       "vi": "Trò đang chọn",
       "en": "Selected game"
+    },
+    "tug.rounds": {
+      "vi": "Ván thắng: Đỏ {r}, Xanh {b}",
+      "en": "Rounds won: Red {r}, Blue {b}"
     }
   }
 }

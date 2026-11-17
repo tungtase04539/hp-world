@@ -1,5 +1,6 @@
 .m4-root{--m4-paper:#f3f1e9;--m4-ink:#233c50;font:16px/1.55 "Be Vietnam Pro",sans-serif;color:var(--m4-ink);position:fixed;inset:0;pointer-events:none;z-index:185}
 .m4-root *{box-sizing:border-box;min-width:0}.m4-root [hidden]{display:none!important}.m4-root button,.m4-root input{font:inherit}.m4-root button:focus-visible,.m4-root input:focus-visible{outline:3px solid #cb9535;outline-offset:3px}
+.m4-round-dots{display:flex;gap:6px;justify-content:center;margin:5px}.m4-round-dot{height:10px;width:10px;border-radius:50%;border:2px solid #b44951}.m4-blue-dot{border-color:#397bd4}.m4-red-dot.m4-dot-won{background:#b44951}.m4-blue-dot.m4-dot-won{background:#397bd4}
 .m4-shade{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#132c3fcc;pointer-events:auto;padding:20px}
 .m4-panel{background:var(--m4-paper);border-radius:18px;box-shadow:0 12px 48px #0005;width:min(880px,100%);max-height:94dvh;overflow-y:auto;overflow-x:hidden;padding:24px;overscroll-behavior:contain}
 .m4-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #c5cfc9;margin-bottom:16px}.m4-header h2{font-size:24px;margin:0 0 12px}.m4-header button{flex-shrink:0}

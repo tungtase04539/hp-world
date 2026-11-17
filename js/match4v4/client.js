@@ -118,6 +118,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const offMatch=match.on(receive),offPhrase=links.onPhrase(p=>{const index=content.quick.phrases.findIndex(q=>q.vi===p.text);if(index>=0)view.teamLine(index);});
   function key(e){if(disposed||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)return;
     if(e.type==='keydown'&&e.repeat)return;
+    if(view.modalKind&&view.modalKind!=='rules'&&view.modalKind!=='lobby'&&e.code!=='Escape')return;
     let handled=false;
     if(e.code==='KeyR'&&model.seated()&&e.type==='keydown'){send('READY',model.lobby.rows[model.seat].ready?0:1,0,e);handled=true;}
     else if(e.code==='KeyE'&&model.seated()&&e.type==='keydown'){send('STAND',0,0,e);handled=true;}
@@ -143,7 +144,9 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const offPose=addPose(currentCtx=>!disposed&&(!currentCtx||currentCtx===ctx)?heldPose:null);
   function frame(dt=0){if(disposed)return;if(!match.supported()){api.dispose();return;}const now=match.serverNow();stage.frame(ctx.pState.pos,now);tutorial.frame();view.frame();
     for(const instance of instances.values())instance.frame(dt,now);
-    const show=current()||instances.values().next().value;view.showHud(show?.hud()||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current());
+    const show=current()||instances.values().next().value;
+    const calibration=calib?{r:0,b:0,remaining:Math.max(0,Math.ceil((calib.t0+calib.n*calib.period-now)/1000)),phase:((now-calib.t0)%calib.period+calib.period)%calib.period/calib.period,stamina:100,caller:false,popup:null,calibrating:true}:null;
+    view.showHud(calibration||show?.hud()||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current()&&!calib);
     if(calib){const beat=Math.round((now-calib.t0)/calib.period);if(beat>=0&&beat<calib.n&&beat!==calib.last&&Math.abs(now-(calib.t0+beat*calib.period))<60){calib.last=beat;sound();}if(now>calib.t0+calib.n*calib.period+400)calib=null;}
     for(const row of labels.values()){screen.set(row.point.x,4.05,row.point.z).project(ctx.camera);row.node.hidden=screen.z>1||screen.z<0;row.node.style.left=(screen.x*.5+.5)*globalThis.innerWidth+'px';row.node.style.top=(-screen.y*.5+.5)*globalThis.innerHeight+'px';}
   }

@@ -13,11 +13,12 @@ export function createView(env) {
   const button=(parent,key,fn,vars)=>{const n=el('button',key,'m4-button',vars);n.type='button';n.addEventListener('click',fn);parent.append(n);return n;};
   const toast=el('div',null,'m4-toast');toast.setAttribute('role','status');root.append(toast);
   const hud=el('div',null,'m4-hud');hud.hidden=true;root.append(hud);
-  const score=el('p'),round=el('p'),feedback=el('p');feedback.setAttribute('role','status');
+  const score=el('p'),round=el('p'),feedback=el('p'),roundDots=el('div',null,'m4-round-dots');feedback.setAttribute('role','status');
+  const dots=[];for(let team=0;team<2;team++)for(let i=0;i<2;i++){const dot=el('span',null,'m4-round-dot '+(team?'m4-blue-dot':'m4-red-dot'));dot.setAttribute('aria-hidden','true');roundDots.append(dot);dots.push(dot);}
   const rhythm=el('div',null,'m4-rhythm'),rim=el('div',null,'m4-rim'),ring=el('div',null,'m4-ring');rhythm.append(rim,ring);
   const stamina=el('progress');stamina.max=100;stamina.value=100;stamina.setAttribute('aria-label',uiPlain(copy('tug.stamina')));
   const caller=el('p'),feed=el('div',null,'m4-feed');feed.setAttribute('role','log');feed.setAttribute('aria-label',uiPlain(copy('m4.team.feed')));
-  hud.append(score,round,rhythm,feedback,stamina,caller,feed);
+  hud.append(score,round,roundDots,rhythm,feedback,stamina,caller,feed);
   const controls=el('div',null,'m4-controls'),paces=el('div',null,'m4-paces');root.append(controls);
   for(let p=0;p<3;p++)button(paces,'tug.pace.'+p,e=>env.action('pace',e,p));controls.append(paces);
   const brace=button(controls,'tug.brace.button',()=>{}),pull=button(controls,'tug.pull',e=>env.action('tap',e));pull.classList.add('m4-pull');
@@ -90,13 +91,15 @@ export function createView(env) {
     button(tutorial,'m4.skip',()=>env.tutorial.skip());button(tutorial,'m4.understood',()=>env.tutorial.advance());}
   return {
     root,guide,lobby,updateLobby,codeEntry,history,quick,result,close,tutorialStep,
+    setTouch(value){env.isTouch=!!value;input=value?'phone':'pc';if(tutorialKey)tutorialStep(tutorialKey);},
     get modalKind(){return modalKind;},get tutorialKey(){return tutorialKey;},
     notice(key,vars,ms=4000){setHud(toast,key,vars);toast.hidden=false;toastUntil=performance.now()+ms;},
     toastAction(key,vars,actionKey,fn){setHud(toast,key,vars);button(toast,actionKey,fn);toast.hidden=false;toastUntil=performance.now()+15000;},
     teamLine(index){const n=el('p');setUiText(n,contentText(content.quick,['phrases',index],language()));feed.append(n);if(feed.children.length>4)feed.firstChild.remove();},
     showHud(descriptor,spectator=false){hud.hidden=!descriptor;controls.hidden=!descriptor||spectator;controls.classList.toggle('m4-touch',!!env.isTouch);if(!descriptor)return;
       setHud(score,'m4.score',{r:descriptor.r,b:descriptor.b});setHud(round,descriptor.rest?'tug.rest':'tug.time',{s:descriptor.remaining});
-      ring.style.transform='scale('+(1+((1-descriptor.phase)%1)*.9)+')';stamina.value=descriptor.stamina;setHud(caller,spectator?'m4.spectate':descriptor.caller?'tug.caller.you':'tug.caller.mate');paces.hidden=!descriptor.caller;
+      roundDots.setAttribute('aria-label',uiPlain(copy('tug.rounds',{r:descriptor.r,b:descriptor.b})));for(let i=0;i<dots.length;i++)dots[i].classList.toggle('m4-dot-won',i%2<(i<2?descriptor.r:descriptor.b));
+      ring.style.transform='scale('+(1+((1-descriptor.phase)%1)*.9)+')';stamina.value=descriptor.stamina;setHud(caller,descriptor.calibrating?'tug.calib':spectator?'m4.spectate':descriptor.caller?'tug.caller.you':'tug.caller.mate');paces.hidden=!descriptor.caller;
       const k=descriptor.popup;if(k!==lastPopup){lastPopup=k;feedback.hidden=!k;if(k)setHud(feedback,k,k==='tug.round'||k==='tug.round.win'?{n:descriptor.round}:k==='tug.rest'?{s:descriptor.remaining}:undefined);}
       brace.setAttribute('aria-pressed',String(descriptor.brace));},
     leave(){const box=open('leave','m4.leave');box.append(el('p','m4.leave.ask'));button(box,'m4.confirm',()=>{env.send('LEAVE_MATCH');close();});},

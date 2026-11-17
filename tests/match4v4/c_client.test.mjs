@@ -11,10 +11,10 @@ const {interactions,pose}=await import('../../js/gamehooks.js');
 function fixture(){
  const calls=[],listeners=new Set(),doc=makeDocument();doc.head=new El('head');doc.documentElement.lang='vi';doc.activeElement=doc.body;
  const canvas=globalThis.document.createElement('canvas').getContext('2d');const create=doc.createElement;doc.createElement=tag=>{const n=create(tag);if(tag==='canvas')n.getContext=()=>canvas;return n;};
- let supported=true;const match={supported:()=>supported,on:fn=>(listeners.add(fn),()=>listeners.delete(fn)),send(...v){calls.push(v);return true;},serverNow:()=>10000,enter(){calls.push(['enter']);}};
+ let supported=true,now=10000;const match={supported:()=>supported,on:fn=>(listeners.add(fn),()=>listeners.delete(fn)),send(...v){calls.push(v);return true;},serverNow:()=>now,enter(){calls.push(['enter']);}};
  const net={match,social:{myNetId:()=>17,nameOf:id=>'Người '+id,action(...v){calls.push(['action',...v]);},report(...v){calls.push(['report',...v]);}},voice:{leave(){}},ra:()=>({isHidden:()=>false,poseOf:()=>({x:0,z:0})})};
  const ctx={net,tier:1,isTouch:()=>false,pState:{pos:new THREE.Vector3(FIELD.x,2,FIELD.z)},scene:new THREE.Scene(),camera:new THREE.PerspectiveCamera(),player:{sit(){}}};
- return {ctx,doc,calls,match,listeners,loseProof(){supported=false;}};
+ return {ctx,doc,calls,match,listeners,time(value){now=value;},loseProof(){supported=false;}};
 }
 test('LOBBY confirms seating, all bits render, DEVICE once; E stands without optimistic sitting',async()=>{
  const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'});
@@ -45,4 +45,11 @@ test('START freezes locomotion via pose, touch and keys send the same TAP; Tab, 
 });
 test('tutorial practice never sends MATCH_INPUT, genuine judgement is server only',async()=>{
  const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'});c.tutorial.start('B',true);const n=f.calls.length;c.action('tap',{timeStamp:performance.now()});c.action('brace',{timeStamp:performance.now()},true);assert.equal(f.calls.length,n);c.tutorial.skip();c.dispose();
+});
+test('touch calibration shows a 900 ms ring and sends at most ten distinct CALIB presses with their DOM timestamps',async()=>{
+ const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'});c.receive({kind:O.CALIB_START,vals:[11000,900,10],serverMs:10000,matchRef:0});
+ for(let i=0;i<10;i++){f.time(11000+i*900);const event={type:'pointerdown'};assert.equal(c.action('tap',event),true);c.action('tap',event);c.frame(.016);}
+ assert.deepEqual(f.calls.filter(v=>v[0]===I.CALIB).map(v=>v[1]),[0,1,2,3,4,5,6,7,8,9]);assert.equal(f.calls.filter(v=>v[0]===I.TAP).length,0);
+ assert.ok(c.view.root.textContent.includes('10'));f.time(12000);c.frame(.016);const ring=c.view.root.querySelector('.m4-ring');assert.ok(Number.isFinite(Number(ring.style.transform.slice(6,-1))));
+ c.view.quick('tug');const n=f.calls.length;c.key({code:'Space',type:'keydown',target:{tagName:'BUTTON'},preventDefault(){assert.fail('modal keyboard must stay with its button');}});assert.equal(f.calls.length,n);c.dispose();
 });
