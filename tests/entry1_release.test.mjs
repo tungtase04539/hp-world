@@ -62,6 +62,9 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
 test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', () => {
   const before = JSON.parse(baseRead('tools/pages_manifest.json'));
   // Only authentication belongs to ENTRY1OR; later content includes have their own guards.
+  // DACAU2COR §5 / DACAU2C Task 3: permit exactly the required cosmetic-copy include.
+  const shuttleCopy = row => row.glob === 'content/shuttle/copy_c.json';
+  assert.deepEqual(manifest.include.filter(shuttleCopy), [{glob:'content/shuttle/copy_c.json',why:'DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag.'}]);
   const unownedAuth = m => m.authenticationAllowed.filter(r => !paths.includes(r.path));
   assert.deepEqual(unownedAuth(manifest), unownedAuth(before), 'pre-existing authentication allowances');
   assert.equal(manifest._authenticationAllowedDoc, before._authenticationAllowedDoc + ' Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).');

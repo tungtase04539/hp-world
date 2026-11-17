@@ -173,7 +173,27 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
       const a=display.yaw*DEG;
       injected=mergeParts([{t:'box',p:[display.x+.065*Math.sin(a),baseY+1.7,display.z+.065*Math.cos(a)],
         s:[2.22,1.13,.012],m:'matte',c:'#ffffff',ry:display.yaw}],{}, {tier,tracker}).children[0];
-      injected.name='nq_yard_messages';injected.material.map=boardTexture;injected.material.needsUpdate=true;group.add(injected);
+      // Use the shared display-referred emissive path (post.js compensates night exposure).
+      // Mips retain thin stroke coverage; the colour curve keeps the paper dark green.
+      boardTexture.colorSpace=THREE.SRGBColorSpace;
+      boardTexture.minFilter=THREE.LinearMipmapLinearFilter;boardTexture.magFilter=THREE.LinearFilter;
+      boardTexture.generateMipmaps=true;boardTexture.anisotropy=tier<2?2:4;boardTexture.needsUpdate=true;
+      injected.name='nq_yard_messages';injected.material.map=boardTexture;
+      injected.material.color.set('#000000');injected.material.emissive.set('#ffffff');
+      injected.material.emissiveMap=boardTexture;injected.material.emissiveIntensity=.43;
+      // Normalized ink is capped at .43 * 1.18 / exposure, below bloom (1.06 / exposure).
+      injected.material.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+          #include <emissivemap_fragment>
+          #ifdef USE_EMISSIVEMAP
+            vec3 nqChalkTexel=texture2D(emissiveMap,vEmissiveMapUv).rgb;
+            float nqChalkValue=max(nqChalkTexel.r,max(nqChalkTexel.g,nqChalkTexel.b));
+            totalEmissiveRadiance*=mix(vec3(.08,.75,.45),vec3(1./max(nqChalkValue,.001)),smoothstep(.075,.22,nqChalkValue));
+          #endif
+        `);
+      };
+      injected.material.customProgramCacheKey=()=> 'nq_yard_chalk_v2';
+      injected.material.needsUpdate=true;group.add(injected);
     }
     const footprints=[footprint('photo_frame',p,2.1,2.1,2.72),...(st.existingPodium?[]:[footprint('stage',st,6,3.82,3.7,.41)]),
       ...layout.stalls.map((s,i)=>footprint(i?'stall_b':'stall_a',s,2.5,2,2.81)),footprint('board',display,2.4,.5,2.4)];
