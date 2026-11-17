@@ -104,6 +104,8 @@ Không có sửa census/registry/count/snapshot ngoài WRITE_SET. Không đổi 
 
 ## Nghiệm thu
 
-Đã hoàn tất kiểm chức năng, đối chứng base, ảnh GPU thật, ESM và selector; giữ nguyên các module runtime sau khi chụp. Hai báo cáo docs/E có cùng nội dung, 11 PNG owner và tom_tat.txt 7 dòng đã sẵn sàng. Mã sẽ được commit trên nhánh mac/NQFIX1F; kiểm máy sau commit dùng accept_check.mjs --no-tests, kết quả lưu E/accept-check.json và E/logs/accept-check.log. Không chạy lại test trong accept_check vì lượt selector ở trên đã hoàn tất; không chạy full suite.
+Đã hoàn tất kiểm chức năng, đối chứng base, ảnh GPU thật, ESM và selector; giữ nguyên các module runtime sau khi chụp. Hai báo cáo docs/E có cùng nội dung, 11 PNG owner và tom_tat.txt 7 dòng đã sẵn sàng.
+
+Commit mã: `e583f93c731f25d6fa687af2e8d1d0523642a655` trên nhánh `mac/NQFIX1F`. Kiểm máy `accept_check.mjs --tag NQFIX1F ... --no-tests` sau commit mã đã đạt `ACCEPT_SUMMARY ok=1 status=GO fails=-`, `todo_skip=0`, `uncommitted=0` (E/accept-check-code.json). Hồ sơ được kiểm lại sau commit cập nhật báo cáo; kết quả cuối lưu E/accept-check.json và E/logs/accept-check.log. Cảnh báo `tests_skipped` chỉ xác nhận flag `--no-tests`: lượt selector bắt buộc đã hoàn tất ở trên. Không chạy full suite.
 
 STATUS: GO
