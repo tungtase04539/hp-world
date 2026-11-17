@@ -34,15 +34,49 @@ export function inventoryRows(root) {
   visit(root, ''); return sortedInventory(rows);
 }
 
-export async function waitForInventory({ sample, advance, busy, now, timeoutMs = 60000, quietMs = 2000 }) {
-  const started = now(); let previous, stableSince = started, consecutive = 0, samples = 0;
+export async function waitForInventory({ sample, advance, busy, now, timeoutMs = 60000, quietMs = 2000,
+  requiredSamples = 2, minIntervalMs = 0, onSample = () => {} }) {
+  if (![sample, advance, busy, now, onSample].every(fn => typeof fn === 'function') ||
+      !Number.isInteger(requiredSamples) || requiredSamples < 2 ||
+      ![timeoutMs, quietMs, minIntervalMs].every(Number.isFinite) || timeoutMs <= 0 || quietMs < 0 || minIntervalMs < 0)
+    throw Error('invalid inventory observer/options');
+  const started = now();
+  if (!Number.isFinite(started)) throw Error('invalid inventory monotonic clock');
+  let previous, stableSince = started, lastAt = started, consecutive = 0, samples = 0, resets = 0;
+  const timeout = () => Error('template/resident inventory stability timeout');
+  const check = () => {
+    const at = now();
+    if (!Number.isFinite(at) || at < lastAt) throw Error('invalid inventory monotonic clock');
+    if (at - started >= timeoutMs) throw timeout();
+    return at;
+  };
+  // A real timer also bounds an observer/advance promise which never resolves.
+  // The supplied monotonic clock controls admission, including deadline ties.
+  const bounded = async fn => {
+    const remaining = timeoutMs - (check() - started); let timer;
+    try { return await Promise.race([Promise.resolve().then(fn), new Promise((_, reject) => {
+      timer = setTimeout(() => reject(timeout()), remaining);
+    })]); } finally { clearTimeout(timer); }
+  };
   for (;;) {
-    await advance(); const inventory = canonical(await sample()), key = inventoryKey(inventory), at = now(); samples++;
-    if (busy(inventory)) { previous = undefined; consecutive = 0; stableSince = at; }
-    else if (key === previous) consecutive++;
-    else { previous = key; consecutive = 1; stableSince = at; }
-    if (consecutive >= 2 && at - stableSince >= quietMs) return { ms: at - started, samples, consecutive, stableMs: at - stableSince, inventory };
-    if (at - started >= timeoutMs) throw Error('template/resident inventory stability timeout ' + key);
+    await bounded(advance); check();
+    const value = await bounded(sample), at = check();
+    if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('missing/invalid required inventory observer');
+    const inventory = canonical(value), key = inventoryKey(inventory), isBusy = busy(inventory);
+    if (typeof isBusy !== 'boolean') throw Error('invalid inventory busy observer');
+    samples++;
+    const intervalMs = at - lastAt, changed = key !== previous;
+    if (isBusy) { if (consecutive) resets++; previous = undefined; consecutive = 0; stableSince = at; }
+    else if (changed || intervalMs < minIntervalMs) {
+      if (consecutive) resets++;
+      previous = key; consecutive = 1; stableSince = at;
+    } else consecutive++;
+    lastAt = at;
+    await bounded(() => onSample({ at, intervalMs, samples, consecutive, resets, elapsedMs: at - started,
+      stableMs: at - stableSince, busy: isBusy, changed, key, inventory }));
+    check();
+    if (consecutive >= requiredSamples && at - stableSince >= quietMs)
+      return { ms: now() - started, samples, consecutive, resets, stableMs: at - stableSince, inventory };
   }
 }
 

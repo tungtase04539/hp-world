@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {deflateSync,gzipSync} from 'node:zlib';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const bootContexts=new WeakMap();
 const crc32=b=>{let c=0xffffffff;for(const v of b){c^=v;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0);}return(c^0xffffffff)>>>0;};
 function rawPng({width,height,base64}){
  const rgba=Buffer.from(base64,'base64'),stride=width*4,scan=Buffer.alloc((stride+1)*height);
@@ -127,15 +128,24 @@ function initClocks() {
   const pump=()=>{pending=0;rafTime+=1000/30;if(!held)time+=1000/30;const batch=[...queue.values()];queue.clear();for(const fn of batch)fn(rafTime);if(!manual&&queue.size&&!pending)pending=raf(pump);};
   window.requestAnimationFrame=fn=>{queue.set(++id,fn);if(!manual&&!pending)pending=raf(pump);return id;};
   window.cancelAnimationFrame=k=>queue.delete(k);
-  window.__fpClock={now,reset(value=1000000000){time=rafTime=value;},hold(){held=true;},release(){held=false;},freeze(){manual=true;if(pending)caf(pending);pending=0;},resume(){manual=false;if(queue.size&&!pending)pending=raf(pump);},step(n=1){manual=true;if(pending)caf(pending);pending=0;for(let i=0;i<n;i++)pump();},get time(){return time;}};
+  window.__fpClock={now,wallNow:NativeDate.now.bind(NativeDate),reset(value=1000000000){time=rafTime=value;},hold(){held=true;},release(){held=false;},freeze(){manual=true;if(pending)caf(pending);pending=0;},resume(){manual=false;if(queue.size&&!pending)pending=raf(pump);},step(n=1){manual=true;if(pending)caf(pending);pending=0;for(let i=0;i<n;i++)pump();},get time(){return time;},get held(){return held;}};
 }
 export async function boot(browser,web,game,row,off=false) {
+  let timer;
+  try{return await Promise.race([bootClient(browser,web,game,row,off),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error('native boot deadline 180000ms')),180000);
+  })]);}catch(error){await bootContexts.get(row)?.close();throw error;}
+  finally{clearTimeout(timer);bootContexts.delete(row);}
+}
+async function bootClient(browser,web,game,row,off=false) {
   const phone=row.profile==='phone';
   log(row,'boot-start');
   const context=await browser.newContext({viewport:phone?{width:390,height:844}:{width:1920,height:1080},deviceScaleFactor:phone?3:1,hasTouch:phone,isMobile:phone,serviceWorkers:'block',...(phone?{userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36'}:{})});
+  bootContexts.set(row,context);
   await context.addInitScript(initClocks);
   const page=await context.newPage();page.setDefaultTimeout(120000);
-  const A={context,page,errors:[],http:[]};row.errors=A.errors;row.http=A.http;
+  const A={context,page,errors:[],http:[],phase:row.phase,profile:row.profile,tier:row.tier,firstContext:row.context||'core',
+    historyPath:row.historyPath,control:'boot'};row.errors=A.errors;row.http=A.http;
   page.on('pageerror',e=>A.errors.push({type:'pageerror',message:e.message}));
   page.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource|net::ERR/.test(m.text()))A.errors.push({type:'console',message:m.text().slice(0,400)});});
   page.on('response',r=>{if(r.status()>=400)A.http.push({path:new URL(r.url()).pathname,status:r.status()});});
@@ -200,7 +210,8 @@ export async function boot(browser,web,game,row,off=false) {
   log(row,'ready',row.info);return A;
 }
 export async function sampleView(A,row,label,out) {
-  if(!['W-top-centre','W-top-column'].includes(label)||!row.phase.startsWith('head'))return snapshot(A,row,label,out);
+  A.control=label;
+  if(!['W-top-centre','W-top-column'].includes(label))return snapshot(A,row,label,out);
   await settleAssets(A);await dismissCoach(A);
   await A.page.evaluate(()=>{const q=window.__ltstadb,c=window.__fpClock,dt=window.__fpDt;window.__fpDt=0;c.hold();q.capturePixels=true;c.step(1);window.__fpDt=dt;c.release();});
   // Hold after a completed production frame. Read the saved pre-render camera,
@@ -294,8 +305,8 @@ export async function sampleView(A,row,label,out) {
   return value;
 }
 export async function snapshot(A,row,label,out){
-  if(!label.endsWith('-first'))await settleAssets(A);
-  await dismissCoach(A);await sleep(300);
+  A.control=label;
+  if(!label.endsWith('-first')){await settleAssets(A);await dismissCoach(A);await sleep(300);}
   const raw=await A.page.evaluate(first=>{
     const q=window.__ltstadb,c=window.__fpClock;
     if(!first){const dt=window.__fpDt;window.__fpDt=0;c.hold();q.capturePixels=true;const before=q.renders;for(let i=0;q.renders===before&&i<4;i++)c.step();window.__fpDt=dt;c.release();}
@@ -309,10 +320,15 @@ export async function snapshot(A,row,label,out){
     return{pre:q.boundaryPre,post:q.boundaryPost,state:q.boundaryState,time:window.__fpClock.time,actualRenderNear:q.actualRenderNear,afterRenderNear:q.afterRenderNear,resources:{...h.renderer.info.memory,programs:h.renderer.info.programs.length},render:q.lastRenderTotals,ui};
   });
   if(label==='W-centre-night')value.pitchBrightness=await pitchBrightness(A);
-  value.label=label;value.firstReturn=label.endsWith('-first');value.returnFrames=value.firstReturn?1:null;row.views.push(value);const dir=path.join(out,row.phase);fs.mkdirSync(dir,{recursive:true});const prefix=`T${row.tier}-${row.profile}-${label}`;
+  value.label=label;value.firstReturn=label.endsWith('-first');value.returnFrames=value.firstReturn?A.returnFrames:null;row.views.push(value);const dir=path.join(out,row.phase);fs.mkdirSync(dir,{recursive:true});const prefix=`T${row.tier}-${row.profile}-${row.context?row.context+'-':''}${label}`;
   const png=await A.page.screenshot({path:path.join(dir,prefix+'.png')});value.pngSha256=createHash('sha256').update(png).digest('hex');
   const rgba=Buffer.from(raw.base64,'base64');fs.writeFileSync(path.join(dir,prefix+'.rgba.gz'),gzipSync(rgba));value.rgbaSha256=createHash('sha256').update(rgba).digest('hex');const scene=rawPng(raw);fs.writeFileSync(path.join(dir,prefix+'-scene.png'),scene);value.scenePngSha256=createHash('sha256').update(scene).digest('hex');value.nativePixels={width:raw.width,height:raw.height,render:raw.render,source:'production-rendered-readPixels',framebuffer:raw.framebuffer,nonblack:raw.nonblack,previousReadWasDefault:raw.previousReadWasDefault,controlFrameIndex:1};
-  fs.writeFileSync(path.join(dir,prefix+'.json'),JSON.stringify(value));if(['street','W-column-standing','W-mid-standing','pitch-to-W','RB-boom','bench-standing','bench-seated','chess-table','motorbike','aerial','lmproc-off','W-centre-TP-first','W-stand-first'].includes(label))value.counters=await counterWindow(A,value.firstReturn);fs.writeFileSync(path.join(dir,prefix+'.json'),JSON.stringify(value));log(row,'snapshot',{label,near:value.pre.near});return value;
+  fs.writeFileSync(path.join(dir,prefix+'.json'),JSON.stringify(value));
+  if(['street','W-column-standing','W-mid-standing','pitch-to-W','RB-boom','bench-standing','bench-seated','chess-table','motorbike','aerial','lmproc-off','W-centre-TP-first','W-stand-first'].includes(label)){
+    value.counters=await counterWindow(A,value.firstReturn);
+    value.counters.inventory=A.settledInventory;
+  }
+  fs.writeFileSync(path.join(dir,prefix+'.json'),JSON.stringify(value));log(row,'snapshot',{label,near:value.pre.near});return value;
 }
 async function pitchBrightness(A){
  return A.page.evaluate(async()=>{
@@ -351,6 +367,34 @@ async function counterWindow(A,first){
  },first);
 }
 async function dismissCoach(A){const button=A.page.locator('#coach-overlay .lean-coach-close');if(await button.isVisible())await button.click({force:true});}
+// All asynchronous readiness and coach work precedes the actual input. The
+// snapshot then consumes that FIRST production boundary without another render.
+export async function firstReturn(A,row,label,out,kind='toggle'){
+  A.control=label;
+  await dismissCoach(A);
+  await A.page.evaluate(()=>{const c=window.__fpClock,dt=window.__fpDt;window.__fpDt=0;c.hold();
+    try{c.step(120);}
+    finally{window.__fpDt=dt;c.release();}});
+  await settleAssets(A);
+  await A.page.evaluate(()=>{window.__ltstadb.firstStart=window.__ltstadb.renders;});
+  if(kind==='stand')await stand(A,1);
+  else{await A.page.keyboard.press('KeyC');await A.page.evaluate(()=>{const q=window.__ltstadb;q.capturePixels=true;
+    for(let i=0;q.renders===q.firstStart&&i<4;i++)window.__fpClock.step();});}
+  A.returnFrames=await A.page.evaluate(()=>window.__ltstadb.renders-window.__ltstadb.firstStart);
+  assert.equal(A.returnFrames,1,'FIRST must return on exactly one production render');
+  return snapshot(A,row,label,out);
+}
+export async function lookBeforeReturn(A){
+  const {width,height}=A.page.viewportSize(),start={x:width/2,y:height*.4},end={x:start.x+50,y:start.y+20};
+  assert.ok(start.x>0&&start.y>0&&end.x<width&&end.y<height,'look drag inside the actual viewport');
+  const before=await A.page.evaluate(()=>window.__ltstadb.preRender.quaternion);
+  await A.page.mouse.move(start.x,start.y);await A.page.mouse.down();await A.page.mouse.move(end.x,end.y,{steps:5});await A.page.mouse.up();
+  const after=await A.page.evaluate(()=>{const c=window.__fpClock,dt=window.__fpDt,held=c.held;window.__fpDt=0;c.hold();
+    try{c.step(1);return window.__ltstadb.preRender.quaternion;}
+    finally{window.__fpDt=dt;if(!held)c.release();}});
+  assert.notDeepEqual(after,before,'look input must change the production FP view before FIRST');
+  return{viewport:{width,height},start,end,before,after};
+}
 export async function sitView(A,row,label,out) {
   await A.page.evaluate(()=>{const q=window.__ltstadb;q.input.releaseKeys();q.input.pressInteract();window.__fpClock.step(30);});
   await A.page.waitForFunction(()=>window.__hp.pState.sit,null,{timeout:10000,polling:50});
@@ -363,29 +407,49 @@ export async function stand(A,frames=30) {
 export async function collect(browser,web,game,{phase,out,tiers=[1,3],profiles=['pc','phone'],measure=false}) {
   const rows=[];
   for(const tier of tiers)for(const profile of profiles){
-    const row={phase,tier,profile,log:[],views:[],perf:[],ok:false};rows.push(row);let A;
+    const row={phase,tier,profile,historyPath:path.resolve(out,'..','settle-history.jsonl'),log:[],views:[],perf:[],ok:false};rows.push(row);let A;
     try{
       A=await boot(browser,web,game,row);const r=await routes(A);row.routes=r;assert.ok(r.near.slot.columnDistance<=3);
       await sampleView(A,row,'street',out);
       await walk(A,await groundRoute(A,[727.33,627.805],row),row,'gate-to-pitch');
       await walk(A,r.W.up,row,'W-climb-top');await sitView(A,row,'W-top-centre',out);
       {
-        await A.page.keyboard.press('KeyC');await A.page.evaluate(()=>{const q=window.__ltstadb,before=q.renders;q.capturePixels=true;for(let i=0;q.renders===before&&i<4;i++)window.__fpClock.step();});await snapshot(A,row,'W-centre-TP-first',out);
+        await firstReturn(A,row,'W-centre-TP-first',out);
         await A.page.evaluate(()=>window.__fpClock.step(29));await sampleView(A,row,'W-centre-TP',out);
         await A.page.keyboard.press('KeyC');await A.page.evaluate(()=>window.__fpClock.step(30));await sampleView(A,row,'W-centre-FP-return',out);
         await A.page.evaluate(()=>{window.__hp.setTime(21/24);window.__fpClock.step(30);});await sampleView(A,row,'W-centre-night',out);
         await A.page.evaluate(()=>{window.__hp.setTime(.4);window.__fpClock.step(30);});
       }
       await stand(A);await walk(A,r.near.fromCentre,row,'W-top-column');await sitView(A,row,'W-top-column',out);
-      await stand(A,1);await snapshot(A,row,'W-stand-first',out);await A.page.evaluate(()=>window.__fpClock.step(29));await sampleView(A,row,'W-column-standing',out);
+      await firstReturn(A,row,'W-stand-first',out,'stand');await A.page.evaluate(()=>window.__fpClock.step(29));await sampleView(A,row,'W-column-standing',out);
       await walk(A,[...r.near.toCentre,...r.mid.fromCentre],row,'W-mid-standing');await sampleView(A,row,'W-mid-standing',out);
       await walk(A,[...r.mid.down,[727.33,627.805]],row,'W-down-pitch');await sampleView(A,row,'pitch-to-W',out);
       await walk(A,r.E.up,row,'E-climb');await sitView(A,row,'E-top',out);await stand(A);
       await extraControls(A,row,out);
-      const offRow={phase,tier,profile,log:[],views:[],perf:[]};let off;
+      const offRow={phase,tier,profile,historyPath:row.historyPath,log:[],views:[],perf:[]};let off;
       try{off=await boot(browser,web,game,offRow,true);await snapshot(off,offRow,'lmproc-off',out);row.views.push(...offRow.views);row.offErrors=offRow.errors;}
       finally{await off?.context.close();}
-      if(phase.startsWith('head')){
+      row.extraFirst=[];
+      for(const context of ['look','relocation']){
+        const extra={phase,tier,profile,context,historyPath:row.historyPath,log:[],views:[]};let client;
+        try{
+          client=await boot(browser,web,game,extra);const route=await routes(client);
+          await walk(client,await groundRoute(client,[727.33,627.805],extra),extra,'extra-gate-to-pitch');
+          await walk(client,route.W.up,extra,'extra-W-climb');await sitView(client,extra,'extra-W-sit',out);
+          let look;
+          if(context==='look'){
+            look=await lookBeforeReturn(client);
+          }else{
+            await stand(client);await walk(client,route.near.fromCentre,extra,'extra-relocation');await sitView(client,extra,'extra-W-relocated',out);
+          }
+          await firstReturn(client,extra,'W-centre-TP-first',out);
+          await client.page.keyboard.press('KeyC');await client.page.evaluate(()=>window.__fpClock.step(30));
+          await firstReturn(client,extra,'W-stand-first',out,'stand');
+          if(client.errors.length)throw Error('extra FIRST native errors');
+          row.extraFirst.push({context,look,views:extra.views.filter(v=>v.label.endsWith('-first')),log:extra.log});
+        }finally{await client?.context.close();}
+      }
+      {
         await A.page.evaluate(()=>{window.__hp.teleport(626.5,739.7,0,.34,13);window.__fpClock.step(30);});
         await walk(A,await groundRoute(A,[727.33,627.805],row),row,'exercise-return-pitch');await walk(A,r.E.up,row,'exercise-return-E');
         await exercise(A,row,out);
@@ -533,18 +597,49 @@ async function exercise(A,row,out){
 }
 
 export async function settleAssets(A){
- return A.page.evaluate(async()=>{
-  const h=window.__hp,c=window.__fpClock,{assetsBusy}=await import('/js/assets.js'),dt=window.__fpDt;window.__fpDt=0;c.hold();
-  const {inventoryRows,waitForInventory}=await import('/tools/qa/ltstadfp3/inventory.mjs');
+ const observed=await A.page.evaluate(async()=>{
+  const h=window.__hp,c=window.__fpClock,history=[],dt=window.__fpDt,wasHeld=c.held;
+  let previous;
   try{
-   return await waitForInventory({now:c.now,
-    advance:async()=>{h.horizonCity?.update(h.camera,h.dayNight.night,.5);c.step(3);await new Promise(r=>setTimeout(r,100));},
-    sample:()=>({resources:{...h.renderer.info.memory,programs:h.renderer.info.programs.length},provenance:inventoryRows(h.scene),
-      assets:h.player.n1Status?.(),horizon:h.horizonCity?.stats(),npc:h.npc4?.ltstadfp3ReadPending?.(),
-      pending:{assets:assetsBusy(),landmarks:h.world.lmProc?.pending??0}}),
-    busy:s=>!!(s.pending.assets||s.pending.landmarks||s.assets?.loading||s.horizon?.pending||s.npc?.fetching||s.npc?.pending.length)});
-  }finally{window.__fpDt=dt;c.release();}
+   const {assetsBusy}=await import('/js/assets.js');
+   const {inventoryRows,inventoryKey,inventoryDiff,waitForInventory}=await import('/tools/qa/ltstadfp3/inventory.mjs');
+   window.__fpDt=0;c.hold();
+   const result=await waitForInventory({now:c.now,requiredSamples:10,minIntervalMs:500,quietMs:4500,timeoutMs:60000,
+    advance:async()=>{h.horizonCity?.update(h.camera,h.dayNight.night,.5);c.step(3);await new Promise(r=>setTimeout(r,500));},
+    sample:()=>{
+      const assets=h.player.n1Status?.(),horizon=h.horizonCity?.stats(),npc=h.npc4?.ltstadfp3ReadPending?.();
+      const lmOff=new URLSearchParams(location.search).get('lmproc')==='off',lm=h.world.lmProc;
+      if(!assets||typeof assets.loading!=='boolean'||!horizon||!Number.isFinite(horizon.pending)||
+        !npc||!Array.isArray(npc.templates)||!Array.isArray(npc.residents)||!Array.isArray(npc.pending)||
+        !Array.isArray(npc.deferred)||typeof npc.fetching!=='boolean'||(!lmOff&&!lm)||(lm&&!Number.isFinite(lm.pending)))
+        throw Error('missing/invalid required N1/NPC/horizon/landmark inventory observer');
+      const resources={...h.renderer.info.memory,programs:h.renderer.info.programs.length};
+      if(!['geometries','textures','programs'].every(k=>Number.isFinite(resources[k])))throw Error('invalid resource observer');
+      return{resources,provenance:inventoryRows(h.scene),assets,horizon,npc,
+        pending:{assets:assetsBusy(),landmarks:lm?.pending??null},landmarks:lm?{pending:lm.pending}:null,lmOff};
+    },
+    busy:s=>!!(s.pending.assets||s.pending.landmarks||s.assets.loading||s.horizon.pending||s.npc.fetching||s.npc.pending.length),
+    onSample:async s=>{
+      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.key));
+      const changes=previous?Object.keys(s.inventory).filter(k=>inventoryKey(previous[k])!==inventoryKey(s.inventory[k])):Object.keys(s.inventory);
+      history.push({at:s.at,epochMs:c.wallNow(),intervalMs:s.intervalMs,samples:s.samples,streak:s.consecutive,resets:s.resets,elapsedMs:s.elapsedMs,stableMs:s.stableMs,
+        busy:s.busy,pending:s.inventory.pending,hash:Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join(''),changedFields:changes,
+        identityChanges:changes.length?{provenance:inventoryDiff(previous?.provenance,s.inventory.provenance),
+          templates:inventoryDiff(previous?.npc?.templates,s.inventory.npc.templates),residents:inventoryDiff(previous?.npc?.residents,s.inventory.npc.residents),
+          full:Object.fromEntries(changes.map(k=>[k,{before:previous?.[k]??null,after:s.inventory[k]}]))}:null});
+      previous=s.inventory;
+    }});
+   return{ok:true,result,history};
+  }catch(error){return{ok:false,error:String(error.stack||error),history};}
+  finally{window.__fpDt=dt;if(!wasHeld)c.release();}
  });
+ if(A.historyPath){fs.mkdirSync(path.dirname(A.historyPath),{recursive:true});
+   for(const sample of observed.history)fs.appendFileSync(A.historyPath,JSON.stringify({phase:A.phase,profile:A.profile,tier:A.tier,context:A.firstContext,control:A.control,...sample})+'\n');
+   fs.appendFileSync(A.historyPath,JSON.stringify({phase:A.phase,profile:A.profile,tier:A.tier,context:A.firstContext,control:A.control,finished:new Date().toISOString(),
+     ok:observed.ok,error:observed.error,result:observed.result?{...observed.result,inventory:undefined}:undefined})+'\n');}
+ if(!observed.ok)throw Error(observed.error);
+ A.settledInventory=observed.result.inventory;
+ return observed.result;
 }
 export async function collectSmoke(browser,web,game,{out}){
  const rows=[];

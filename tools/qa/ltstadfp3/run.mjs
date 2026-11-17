@@ -9,7 +9,10 @@ import assert from 'node:assert/strict';
 import { staticServer } from './static.mjs';
 import { inventoryDiff } from './inventory.mjs';
 
-export const BASE = 'c005dfef368b74114ed5f1624a7996a3b0209784';
+const dispatchBase = process.env.LTSTADFP_BASE_SHA;
+if (dispatchBase !== undefined) assert.match(dispatchBase, /^[a-f0-9]{40}$/, 'LTSTADFP_BASE_SHA must be a 40hex commit');
+// Legacy default is import-only. main requires an explicit dispatch pin.
+export const BASE = dispatchBase ?? 'c005dfef368b74114ed5f1624a7996a3b0209784';
 export const CONTROLS = ['street', 'W-column-standing', 'W-mid-standing', 'pitch-to-W', 'RB-boom', 'bench-standing',
   'bench-seated', 'chess-table', 'motorbike', 'aerial', 'lmproc-off', 'W-centre-TP-first', 'W-stand-first'];
 export const hash = data => createHash('sha256').update(data).digest('hex');
@@ -82,22 +85,34 @@ export function validateNativeViews(run) {
 }
 
 function write(out, name, value) { fs.writeFileSync(path.join(out, name), JSON.stringify(value, null, 2) + '\n'); }
-function audit(repo, out, attach) {
+function audit(repo, out, attach, name = 'preflight.json') {
   const files = execFileSync('git', ['ls-files', '-z'], { cwd: repo, timeout: 60000 }).toString().split('\0').filter(Boolean);
-  const protectedFiles = files.filter(p => !['js/ui/stand_seat.js', 'js/ui/stand_first_person.js'].includes(p) && /^(js|lib|content|assets|assets_lite)\//.test(p));
+  const protectedFiles = files.filter(p => /^(js|lib|content|assets|assets_lite|css)\//.test(p) || /^[^/]+\.(html|js)$/.test(p));
   const protectedHashes = Object.fromEntries(protectedFiles.filter(p => fs.existsSync(path.join(repo, p))).map(p => [p, hash(fs.readFileSync(path.join(repo, p)))]));
   const inputs = {};
-  function walk(dir) { for (const d of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, d.name); if (d.isDirectory()) walk(p); else inputs[path.relative(attach, p)] = hash(fs.readFileSync(p)); } }
-  walk(attach);
-  const scope = JSON.parse(fs.readFileSync(path.join(attach, 'jobs-out/SPECCHK_LTSTADFP3/scope-check.json')));
-  assert.equal(scope.disjoint, true); assert.ok(scope.jobs.every(j => !j.intersections.length)); assert.equal(scope.rgbBuild2DependsOnLTSTADFP3, false);
+  const inputPaths = ['phaseD/jobs/LTSTADFP3.md', 'phaseD/jobs/LTSTADFP3F.md', 'phaseD/jobs/LTSTADFP3F-FOLLOWUP.md',
+    'phaseD/jobs/LTSTADFP3F_touch_patch.diff', 'advreview/state/LTSTADFP3F.out', 'phaseD/jobs/LTOVAL1.md',
+    'phaseD/jobs/LTOVAL2.md', 'phaseD/jobs/STREETBAKE2.md', 'phaseD/jobs/STREETBAKE2R.md', 'phaseD/jobs/DACAU2BFOR.md',
+    'phaseD/jobs/phaseE/n1_assets.sh', 'jobs-out/SPECCHK_LTSTADFP4/SPECCHK_LTSTADFP4_REPORT.md', 'box-attach/primer/test_select.mjs'];
+  for (const p of inputPaths) inputs[p] = hash(fs.readFileSync(path.join(attach, p)));
+  const receipt = 'jobs-out/SPECCHK_LTSTADFP4/SPECCHK_LTSTADFP4_REPORT.md';
+  assert.match(fs.readFileSync(path.join(attach, receipt), 'utf8'), /ĐÃ serialize bằng dependency/);
+  const dependencies = { LTSTADFP3F: '061ec868f31ee519737b2b0fe6226ad4e74e6e7f',
+    LTOVAL1: 'cf8a4af72d1f39cbcb443e1382f2064524e9dfd5', LTOVAL2: 'd5d3464759205afd2d73020cf5d58c1bb8a2a3fa',
+    DACAU2BFOR: '0dcad2433b79deeffdca3aaa7bb733bcb1004c69' };
+  for (const sha of Object.values(dependencies)) execFileSync('git', ['merge-base', '--is-ancestor', sha, BASE], { cwd: repo, timeout: 10000 });
+  const scope = { receipt, sha256: inputs[receipt], dependencies, audit: 'attached ownership receipt + immutable BASE ancestry',
+    unrestrictedConflictOwner: 'DACAU2BFOR; serialized by dependency',
+    writeSet: ['inventory.mjs', 'browser.mjs', 'run.mjs', 'settle.test.mjs', 'comparator.test.mjs'].map(p => 'tools/qa/ltstadfp3/' + p).concat('docs/LTSTADFP4_REPORT.md') };
   const assets = {};
   for (const p of ['assets/N1_Nam.glb', 'assets/N1_Nu.glb', 'assets_lite/N1_Nam.glb', 'assets_lite/N1_Nu.glb']) {
     const b = fs.readFileSync(path.join(repo, p)), pinned = execFileSync('git', ['show', '0120be106238e95d8db230ce960061a1defa15ec:' + p], { cwd: repo, timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
     assert.equal(b.toString('ascii', 0, 4), 'glTF'); assert.equal(b.readUInt32LE(8), b.length); assert.equal(hash(b), hash(pinned)); assets[p] = { bytes: b.length, sha256: hash(b) };
   }
-  const result = { base: BASE, headAtStart: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, timeout: 10000 }).toString().trim(), platform: process.platform, arch: process.arch, inputs, protectedHashes, assets, scope: { disjoint: true, intersections: 0, rgbBuild2DependsOnLTSTADFP3: false }, at: new Date().toISOString() };
-  write(out, 'preflight.json', result); return result;
+  const sourceHashes = Object.fromEntries(['inventory.mjs', 'browser.mjs', 'run.mjs', 'static.mjs', 'ui.mjs', 'readback.mjs'].map(p =>
+    [p, hash(fs.readFileSync(new URL('./' + p, import.meta.url)))]));
+  const result = { base: BASE, headAtStart: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, timeout: 10000 }).toString().trim(), platform: process.platform, arch: process.arch, inputs, protectedHashes, assets, sourceHashes, scope, at: new Date().toISOString() };
+  write(out, name, result); return result;
 }
 
 async function freeze(repo) {
@@ -113,6 +128,58 @@ async function freeze(repo) {
   const result = {};
   for (const tier of [1, 3]) result[tier] = JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', source], { cwd: repo, timeout: 120000, maxBuffer: 16 * 1024 * 1024, env: { ...process.env, HP_TIER: String(tier) } }).toString().trim().split('\n').at(-1));
   return result;
+}
+
+// Extra FIRST contexts keep the original labels and use the pinned comparators.
+// Their independent boots and BASE-only budgets never change the core 52 rows.
+function extraEntries(run) {
+  const entries = [];
+  for (const tier of [1, 3]) for (const profile of ['pc', 'phone']) for (const context of ['look', 'relocation']) {
+    const row = run.rows.find(r => r.tier === tier && r.profile === profile);
+    const extra = row?.extraFirst?.find(r => r.context === context);
+    for (const label of ['W-centre-TP-first', 'W-stand-first']) {
+      const view = extra?.views.find(v => v.label === label), key = `T${tier}-${profile}-${context}-${label}`;
+      assert.ok(view, 'missing extra FIRST key ' + run.phase + '/' + key);
+      entries.push({ key, view });
+    }
+  }
+  return entries;
+}
+function admitExtraBases(runs) {
+  const rows = [], values = runs.map(extraEntries);
+  for (let i = 0; i < 16; i++) for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) {
+    const result = compareEvidence(values[a][i].view, values[b][i].view);
+    rows.push({ key: values[a][i].key, a: runs[a].phase, b: runs[b].phase, ...result });
+  }
+  return { rows, pass: rows.length === 48 && rows.every(r => r.pass) };
+}
+function calibrateExtraRuns(out, runs) {
+  const values = runs.map(extraEntries), frozenAt = new Date().toISOString(), rows = [];
+  fs.mkdirSync(path.join(out, 'first-budget'), { recursive: true });
+  for (const { key } of values[0]) {
+    const samples = runs.map(r => gunzipSync(fs.readFileSync(path.join(out, r.phase, key + '.rgba.gz'))));
+    const b = calibrateBytes(samples, { sources: runs.map(r => ({ arm: 'BASE', base: BASE, boot: r.phase, finished: r.finished })), frozenAt });
+    const file = path.join(out, 'first-budget', key + '.gz'); fs.writeFileSync(file, gzipSync(b.floor)); fs.chmodSync(file, 0o444);
+    rows.push({ key, ...b, floor: undefined });
+  }
+  const budget = { base: BASE, frozenAt, rows }; write(out, 'first-budget.json', budget);
+  fs.chmodSync(path.join(out, 'first-budget.json'), 0o444); return budget;
+}
+function compareExtraRuns(out, bases, candidate, budget) {
+  assert.ok(Date.parse(budget.frozenAt) < Date.parse(candidate.started), 'extra FIRST budget frozen before candidate');
+  const referenceEntries = bases.map(extraEntries), rows = [];
+  for (const { key, view } of extraEntries(candidate)) {
+    const b = budget.rows.find(r => r.key === key); assert.ok(b, 'missing extra FIRST budget ' + key);
+    const floor = gunzipSync(fs.readFileSync(path.join(out, 'first-budget', key + '.gz')));
+    const pixels = gunzipSync(fs.readFileSync(path.join(out, candidate.phase, key + '.rgba.gz')));
+    for (const [i, base] of bases.entries()) {
+      const before = referenceEntries[i].find(r => r.key === key).view;
+      const reference = gunzipSync(fs.readFileSync(path.join(out, base.phase, key + '.rgba.gz')));
+      const state = compareEvidence(before, view), rgba = compareBytes(reference, pixels, { ...b, floor });
+      rows.push({ key, base: base.phase, candidate: candidate.phase, state, rgba, pass: state.pass && rgba.pass });
+    }
+  }
+  return { rows, pass: rows.length === 48 && rows.every(r => r.pass) };
 }
 
 export function admitBaseRuns(runs) {
@@ -189,14 +256,20 @@ function compareRuns(out, bases, candidate, budget, holdout = false) {
 
 async function main() {
   const args = process.argv.slice(2), get = (key, d) => { const at = args.indexOf('--' + key); return at < 0 ? d : args[at + 1]; };
-  const repo = path.resolve(get('repo', '.')), out = path.resolve(get('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADFP3F'));
+  const repo = path.resolve(get('repo', '.')), out = path.resolve(get('out', '/Users/macstudio/hp-world-work/jobs-out/LTSTADFP4/native'));
   const baseRepo = path.resolve(get('base-repo', out + '/baseline-tree'));
-  const attach = get('attach', '/Users/macstudio/hp-world-work/macq/jobs/LTSTADFP3F/incoming/inputs');
-  assert.equal(get('base', BASE), BASE); assert.equal(process.platform, 'darwin'); assert.equal(process.arch, 'arm64');
-  fs.mkdirSync(out, { recursive: true }); fs.mkdirSync(out + '/tmp', { recursive: true });
-  process.env.TMPDIR = out + '/tmp'; process.env.HPW_DEBUG_DIR = out;
+  const attach = get('attach', process.env.MAC_ATTACH_DIR);
+  assert.match(dispatchBase || '', /^[a-f0-9]{40}$/, 'measurement requires LTSTADFP_BASE_SHA');
+  assert.equal(get('base'), BASE, 'CLI/exported BASE must agree'); assert.ok(attach, 'explicit attachment directory required');
+  assert.equal(process.platform, 'darwin'); assert.equal(process.arch, 'arm64');
+  fs.mkdirSync(out, { recursive: true });
+  const temp = '/Users/macstudio/hp-world-work/tmp/LTSTADFP4-native'; fs.mkdirSync(temp, { recursive: true });
+  process.env.TMPDIR = temp; process.env.HPW_DEBUG_DIR = out;
   const preflight = audit(repo, out, attach);
   assert.equal(execFileSync('git', ['rev-parse', 'HEAD'], { cwd: baseRepo, timeout: 10000 }).toString().trim(), BASE);
+  const baselineAudit = audit(baseRepo, out, attach, 'baseline-preflight.json');
+  assert.deepEqual(baselineAudit.protectedHashes, preflight.protectedHashes, 'ALL runtime bytes, including both UI modules and CSS');
+  assert.deepEqual(baselineAudit.assets, preflight.assets, 'four pinned GLBs in both trees');
   const baseFreeze = await freeze(baseRepo), headFreeze = await freeze(repo);
   write(out, 'stadium-freeze.json', { base: baseFreeze, head: headFreeze, identical: same(baseFreeze, headFreeze) }); assert.deepEqual(baseFreeze, headFreeze);
   if (get('phase', 'all') === 'preflight') return;
@@ -209,8 +282,8 @@ async function main() {
   async function close() { await browser?.close(); if (game) await game.app.stop(); await web?.close(); await baseWeb?.close(); release?.(); }
   process.once('SIGTERM', async () => { await close(); process.exitCode = 124; });
   try {
-    release = await acquireGpu('LTSTADFP3 native render/parity', 1200000);
-    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, args: [...gpuChromeArgs(), '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+    release = await acquireGpu('LTSTADFP4 native render/parity', 300000);
+    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, headless: true, timeout:180000, args: [...gpuChromeArgs(), '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
     summary.chrome = browser.version(); write(out, 'native-admission.json', summary);
     web = await staticServer(repo, out, repo); baseWeb = await staticServer(baseRepo, out, baseRepo);
     game = await bootTestServer({ INVITE_REQUIRED: 'false', DATA_DIR: out + '/native-data' });
@@ -229,25 +302,40 @@ async function main() {
     const bases = [];
     for (const phase of ['base', 'base-repeat', 'base-third']) bases.push(await capture(phase, baseWeb));
     const admission=admitBaseRuns(bases);write(out,'base-inventory-diff.json',admission);
-    summary.calibrationValid=admission.valid;
-    if(!admission.valid)throw Error('BASE/BASE inventory/counter/state admission failed; HEAD parity NOT RUN; see base-inventory-diff.json');
+    const extraAdmission=admitExtraBases(bases);write(out,'first-base-admission.json',extraAdmission);
+    summary.baseNative=bases.map(run=>({phase:run.phase,...validateNativeViews(run)}));
+    summary.calibrationValid=admission.valid&&extraAdmission.pass;
+    if(!summary.calibrationValid)throw Error('BASE/BASE inventory/counter/state admission failed; HEAD parity NOT RUN; see base-inventory-diff.json');
+    if(!summary.baseNative.every(r=>r.pass))throw Error('BASE native validators failed; HEAD parity NOT RUN');
     const budget = calibrateRuns(out, bases); summary.budget = { frozenAt: budget.frozenAt, rows: budget.rows.length, nonzero: budget.rows.filter(b => b.D).length };
+    const extraBudget=calibrateExtraRuns(out,bases);
     await new Promise(r => setTimeout(r, 2));
     const holdout = await capture('base-holdout', baseWeb); const hold = compareRuns(out, bases, holdout, budget, true); write(out, 'holdout.json', hold);
+    const extraHold=compareExtraRuns(out,bases,holdout,extraBudget);write(out,'first-holdout.json',extraHold);
     summary.calibrationValid=budget.valid;summary.holdoutPass=hold.pass;
-    if(!hold.pass)throw Error('untouched BASE holdout failed; HEAD parity NOT RUN; see holdout.json');
+    if(!hold.pass||!extraHold.pass||!validateNativeViews(holdout).pass)throw Error('untouched BASE holdout failed; HEAD parity NOT RUN; see holdout.json');
     summary.head = [];
     for (let i = 1; i <= 3; i++) {
       const head = await capture('head-' + i, web), result = compareRuns(out, bases, head, budget);
+      const extra=compareExtraRuns(out,bases,head,extraBudget);write(out,'first-head-'+i+'.json',extra);
       const native = validateNativeViews(head);
-      write(out, 'compare-head-' + i + '.json', { ...result, native, accepted: hold.pass && result.pass && native.pass }); summary.head.push({ phase: head.phase, pass: hold.pass && result.pass && native.pass });
+      write(out, 'compare-head-' + i + '.json', { ...result, native, accepted: hold.pass && result.pass && native.pass && extra.pass }); summary.head.push({ phase: head.phase, pass: hold.pass && result.pass && native.pass && extra.pass });
     }
     const smokeRows = await collectSmoke(browser, web, game, { ...options, phase: 'smoke' }); write(out, 'smoke.json', smokeRows);
     const differences = Object.entries(preflight.protectedHashes).filter(([p, h]) => hash(fs.readFileSync(path.join(repo, p))) !== h);
     write(out, 'traffic-final.json', { status: differences.length ? 'CHANGED' : 'UNCHANGED', differences, files: Object.keys(preflight.protectedHashes).length, experiments: 'NOT RUN' });
     summary.ok = summary.head.every(h => h.pass) && smokeRows.every(r => r.ok) && !differences.length;
   } catch (error) { summary.error = error.stack; console.error('LTSTADFP3_NATIVE_FAIL ' + error.message); }
-  finally { await close(); summary.finished = new Date().toISOString(); summary.cleaned = true; write(out, 'native-summary.json', summary); }
+  finally {
+    await close();
+    const finalAudit=audit(repo,out,attach,'final-audit.json');
+    summary.frozenSources=same(preflight.sourceHashes,finalAudit.sourceHashes);
+    summary.protectedRuntime=same(preflight.protectedHashes,finalAudit.protectedHashes);
+    summary.assetsUnchanged=same(preflight.assets,finalAudit.assets);
+    if(!summary.frozenSources||!summary.protectedRuntime||!summary.assetsUnchanged)summary.ok=false;
+    fs.rmSync(temp,{recursive:true,force:true});
+    summary.finished = new Date().toISOString(); summary.cleaned = true; write(out, 'native-summary.json', summary);
+  }
   if (!summary.ok) process.exitCode = 1;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
