@@ -21,7 +21,7 @@ export const GEAR = Object.freeze({rod:{id:'life2_rod',price:12000},bait:{id:'li
 export const KITES=Object.freeze([DEFAULT_KITE,...GEAR.kites]);
 export const gearOffer=id=>[...RODS,...BAITS,...GEAR.kites].find(row=>row.id===id&&row.price>0)||null;
 export const FISH_DAILY_CAP = 12000; // nhịp Vừa, gồm tổng tiền bán cá/ngày VN
-export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1056,z:210});
+export const MARKET = Object.freeze({id:'tam_bac_market',vi:'Chợ Sắt',en:'Chợ Sắt',x:-1110,z:277.25,r:4});
 import {FISHING_SPOTS} from './fish_spots.js';
 export {FISHING_SPOTS} from './fish_spots.js';
 export const KITE_FIELDS = Object.freeze([
@@ -74,7 +74,7 @@ export function pickFish(randomInt,kind,baitId='life2_bait_cam'){
 }
 
 export function gearShops({stallsLive=GEAR_STALLS_LIVE,cityx=true}={}){
- const market={...MARKET,r:60,market:true,door:{x:MARKET.x,z:MARKET.z}};
+ const market={...MARKET,market:true,door:{x:MARKET.x,z:MARKET.z}};
  return [market,...(stallsLive?GEAR_STALLS.filter(row=>row.zone==='core'||cityx):[])];
 }
 export const atGearShop=(pos,opts)=>gearShops(opts).find(shop=>near(pos,shop,shop.r))||null;
