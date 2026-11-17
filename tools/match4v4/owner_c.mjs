@@ -30,6 +30,7 @@ try{
   document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
   for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
   for(const n of document.body.children)if(n!==hp.renderer.domElement)n.style.display='none';
+  const clean=document.createElement('style');clean.textContent='#resident-coach,#coach,#coachHint,.coachBubble,.coach-tip,.resident-toast{display:none!important}';document.head.append(clean);
   await document.fonts.load('700 24px "Be Vietnam Pro"','Đội Đỏ · Đội Xanh · Hướng dẫn');await document.fonts.ready;
  });
  receipts.boot=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu}));if(!/Apple|Metal/i.test(receipts.boot.gpu)||/SwiftShader|software|llvmpipe/i.test(receipts.boot.gpu))throw Error('native Metal required');console.log('OWNER_C_NATIVE '+JSON.stringify(receipts.boot));
@@ -46,7 +47,7 @@ try{
   window.owner={hp,match,socket,names,I,O,FIELD,DUGOUTS,TUG,CAMERAS,eye:null,target:null,client:null,netId:0,auto:false,lastBeat:-1,events:[],humanIds:[]};
   socket.onopen=()=>socket.send(codec.encodeHello(w,{proto:p.PROTO_VERSION,ticket:identity.ticket}));
   socket.onmessage=event=>{const msg=codec.decodeS2C(event.data);if(msg.op===p.S2C.WELCOME){netId=msg.netId;owner.netId=netId;offset=msg.serverTime-Date.now();socket.send(codec.encodeReady(w));socket.send(codec.encodeAction(w,1,p.ACTION.CAPS,0,p.CAPS.SOCIAL1|p.CAPS.M4));}
-    if(msg.op===p.S2C.NAMES)for(const row of msg.rows||msg.entries||[])names.set(row.netId,row.name);
+    if(msg.op===p.S2C.NAMES)for(const row of msg.names||[])names.set(row.netId,row.name);
     if(msg.op===p.S2C.EVENT&&msg.type===p.EVENT.M4_CAPS)proof=true;
     if(msg.op===p.S2C.CHAT&&msg.channel===p.CHANNEL.PARTY)for(const fn of phrases)fn(msg);
     if(msg.op===p.S2C.MATCH_STATE){owner.events.push({kind:msg.kind,vals:msg.vals,serverMs:msg.serverMs,matchRef:msg.matchRef});if(owner.events.length>600)owner.events.shift();for(const fn of listeners)fn(msg);}
@@ -57,7 +58,7 @@ try{
   hp.teleport(DUGOUTS[0].seats[0].x,DUGOUTS[0].seats[0].z);owner.ctx=ctx;
   owner.client=await createClient(ctx,{search:'?lt4v4=1&lt4v4pk=1',ports:{onPhrase:match.onPhrase,phrase:match.phrase}});
   owner.cameraOff=on('camera',camera=>{if(owner.eye){camera.position.copy(owner.eye);camera.lookAt(owner.target);camera.updateMatrixWorld(true);}});
-  owner.frameOff=on('frame',async()=>{if(owner.auto&&owner.client.model.active){const msg=owner.events.findLast(m=>m.kind===O.TICK);if(msg){const {unpackTug}=await import('/js/shared/match4v4/wire.js'),{beatAt}=await import('/js/match4v4/modes/tug.js'),now=match.serverNow(),beat=beatAt(unpackTug(msg.vals),0,now),jitter=((beat.index*19)%67)-33;if(beat.index!==owner.lastBeat&&Math.abs(now-beat.time-jitter)<35){owner.lastBeat=beat.index;match.send(I.TAP,beat.index);}}}});
+  owner.frameOff=on('frame',async()=>{if(owner.eye)owner.client.stage.frame(owner.eye,match.serverNow());if(owner.auto&&owner.client.model.active){const msg=owner.events.findLast(m=>m.kind===O.TICK);if(msg){const {unpackTug}=await import('/js/shared/match4v4/wire.js'),{beatAt}=await import('/js/match4v4/modes/tug.js'),now=match.serverNow(),beat=beatAt(unpackTug(msg.vals),0,now),jitter=((beat.index*19)%67)-33;if(beat.index!==owner.lastBeat&&Math.abs(now-beat.time-jitter)<35){owner.lastBeat=beat.index;match.send(I.TAP,beat.index);}}}});
   owner.ping=setInterval(()=>socket.readyState===1&&socket.send(codec.encodePing(w,performance.now()>>>0)),2000);
  },{wsUrl:host.ws,identity});
  await until(()=>host.app.get('sessions').get(identity.id)?.state==='active');host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),identity.point);
@@ -89,7 +90,7 @@ try{
  await page.evaluate(()=>{const hp=owner.hp,g=owner.TUG[0],THREE=hp.THREE;owner.eye=new THREE.Vector3(g.centre.x-7,5,g.centre.z+10);owner.target=new THREE.Vector3(g.centre.x,3,g.centre.z);});if(video)await sequence('keo_co_hud',10,15);
  await viewport(true);if(video)await sequence('keo_co_dt',10,15);await viewport(false);
  receipts.performance=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),renderer:{...__hp.renderer.info.render}}));
- await page.waitForFunction(()=>!!owner.client.model.result,null,{timeout:200000});await page.evaluate(()=>owner.client.view.result(owner.client.model,owner.client.model.result&&{netIds:[owner.netId,0,0,0,0,0,0,0],mode:1}));await shot('ket_qua_pc.jpg');await viewport(true);await shot('ket_qua_dt.jpg');
+ await page.waitForFunction(()=>!!owner.client.model.result,null,{timeout:320000});await shot('ket_qua_pc.jpg');await viewport(true);await shot('ket_qua_dt.jpg');
  fs.writeFileSync(path.join(OUT,'tom_tat.txt'),'Trận 4v4 tại sân Lạch Tray, cờ mặc định tắt.\nĐỏ ở cabin u −23, Xanh ở u +23.\nBảng bên phải hầm, đọc đầy đủ bằng E.\nBa mục hướng dẫn có bản máy tính và điện thoại.\nTập thử không gửi lệnh ghi điểm.\nKéo Co theo nhịp máy chủ; Bám trụ còn 1 m.\nGhì tối đa 3 nhịp, nhả qua một nhịp để hồi lượt.\nChạy một người vẽ và ba người qua socket, thêm bốn Hàng xóm.\nChờ nối PARTY, lịch sử và tư thế người ở xa trước phát hành.\nXin duyệt B2/B3 trước bật cờ.\n');
  save('capture-receipt.json',receipts);console.log('OWNER_C_DONE '+JSON.stringify({stills:receipts.stills.length,sequences:receipts.sequences.length,errors:receipts.errors}));
 }finally{

@@ -14,8 +14,12 @@ export function paintPictogram(ctx, code, x=0, y=0, w=160, h=100) {
   const goal=()=>{ctx.strokeStyle=INK;ctx.strokeRect(24,16,112,65);};
   const grid=()=>{goal();line(61,16,61,81);line(99,16,99,81);line(24,38,136,38);line(24,59,136,59);};
   const star=(a,b,r)=>{ctx.fillStyle=GOLD;ctx.beginPath();for(let i=0;i<10;i++){const angle=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;i?ctx.lineTo(a+Math.cos(angle)*rr,b+Math.sin(angle)*rr):ctx.moveTo(a,b-r);}ctx.closePath();ctx.fill();};
-  const key=code.replace('-N','-S').replace('-T','-S');
-  if(code==='A-N3'){dot(69,59,21,GOLD);ring(69,59,14,INK);dot(96,62,17,GOLD);dot(91,22,9,RED);}
+  const map={'A-N1':'A-S1','B-N1':'B-S2','B-N2':'B-S4','B-N3':'B-S1','C-N1':'C-S1','C-N2':'C-S3','C-N3':'C-S4','B-T1':'B-S2','B-T2':'B-S4','B-T3':'B-S3','C-T1':'C-S1','C-T2':'C-S2','C-T3':'C-S4'};
+  const key=map[code]||code.replace('-N','-S').replace('-T','-S');
+  if(code==='A-T1'){for(let i=0;i<4;i++){person(27+i*35,44,RED);ring(27+i*35,78,12,RED);}arrow(66,13,62,28);}
+  else if(code==='A-T2'){rect(30,12,96,49,BLUE);star(78,36,15);dot(83,82,13,GOLD);}
+  else if(code==='A-T3'){rect(30,12,102,76,GREY);for(let i=0;i<3;i++){rect(38,23+i*17,36,12,RED);rect(83,23+i*17,36,12,BLUE);}dot(136,12,8,GOLD);}
+  else if(code==='A-N3'){dot(69,59,21,GOLD);ring(69,59,14,INK);dot(96,62,17,GOLD);dot(91,22,9,RED);}
   else if(code==='A-N2'||key==='A-S3'){for(let i=0;i<8;i++){dot(21+i*17,45,7,i<4?RED:i<6?BLUE:GREY);if(key==='A-S3'){line(17+i*17,45,20+i*17,48,'#fff');line(20+i*17,48,25+i*17,40,'#fff');}}line(69,69,91,89,GOLD);line(91,69,69,89,GOLD);}
   else if(key==='A-S1'){for(let j=0;j<2;j++){line(8+j*82,29,72+j*82,29);line(12+j*82,29,12+j*82,63);line(68+j*82,29,68+j*82,63);for(let i=0;i<4;i++)rect(17+j*82+i*12,50,10,11,j?BLUE:RED);}person(53,77,INK);arrow(66,79,91,59);}
   else if(key==='A-S2'){person(38,41,RED);person(122,41,BLUE);arrow(57,35,101,35);rect(53,73,57,19,GREY);for(let i=0;i<4;i++)dot(62+i*13,82,3,GOLD);}
