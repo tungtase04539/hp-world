@@ -1,3 +1,8 @@
+## 2026-11-17 CIFIX135 — giữ sân đá cầu ngoài đồ thị NQ khi OFF
+
+- DACAU2BFOR thêm `js/ui3/shuttle-modes.js` với import `checkBoardText` từ `js/nq/board/rules.js`, làm boot OFF kéo thêm module NQ và phá hai oracle NQ14RFUF/NQNAME. Consumer ngoài NQ phải dùng `js/shared/board_text.js`; rules của NQ chỉ re-export cùng binding, nên đổi đường import giữ nguyên bộ lọc, UiText và copy của sân cầu.
+- `tests/shuttle/cifix135_off_isolation.test.mjs` tự register ở statement đầu, theo dõi resolve khi nạp thật UI daily/duo và sân 2D; bắt module NQ lọt vào, đồng thời kiểm tên NFC, từ chối tên bị chặn, UiText và fallback Việt/Anh. Cả plain/preload đỏ trên base ghim `4837a6a80792f1c88b2f5a8e0c675e529c535062` trước sửa import. Không đổi hai test CI cũ; xem `docs/CIFIX135_REPORT.md`.
+
 ## 2026-11-17 WALLETFIX1 — giữ tiền bản 1 đã hiển thị
 
 - `solo-shop.js` chụp dấu vết bản 1 ngay khi module nạp, trước boot; `readSoloFunds` và `createSoloFundsWallet` dùng chung seed, lưu `soloSeed` cùng QUAN. Người cũ thiếu QUAN giữ `interior.balance ?? 150000`, cộng coins LIFE2 đúng một lần; người mới chỉ 40000 và HUD trước boot cũng 40000. Quyết định này thay rule seed 0 cho legacy trong GEARFIX1 bên dưới.
