@@ -64,6 +64,9 @@ html[data-glass="blur"] #entryV2 .entry-card{background:var(--glass);backdrop-fi
  #entryV2 .entry-form{gap:12px}
  #entryV2 #entryV2NameError{max-inline-size:28ch;margin-top:4px}
  #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}
+ /* Unlabelled captcha fallback text has no state; embedded challenges keep their own typography. */
+ #entryV2 .u3-captcha{font-size:0;line-height:0}
+ #entryV2 .u3-captcha :is([role=status],[role=alert],[aria-label]){font:400 14px/20px var(--font-ui)}
  #entryV2 .entry-grabber{display:block;width:40px;height:4px;border-radius:var(--radius-pill);background:var(--line);align-self:center}
  #entryV2 h1{font-size:26px;line-height:30px}
  #entryV2 .entry-subtitle{margin-top:-10px}
