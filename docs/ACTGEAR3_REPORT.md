@@ -153,7 +153,7 @@ Căn cứ: quyết định owner 17/11 08:04 “Duyệt hết”, ACTGEAR3 A yê
 | `tests/a11_lm_budget.test.mjs:19` | centroid site chỉ hoanbien/cvhkhu → thêm kiosk | Footprint mới dùng fallback site hiện hữu. |
 | `tests/lm/nx142_wave3_register.test.mjs:237` | registry chưa có kiosk → thêm kiosk | Đăng ký mặc định theo A. |
 | `tests/lm/nx142_wave3_register.test.mjs:244` | active default chưa có kiosk → thêm kiosk | Giữ nguyên năm opt-in NX142 và mọi cờ. |
-| `tests/nx142_lm_budget.test.mjs:100` | chưa có pin kiosk → đo chính xác 506/52 tris, 4 calls, cap 532/55 | Phân bổ mới theo A/C. |
+| `tests/nx142_lm_budget.test.mjs:100` | chưa có pin kiosk → đo chính xác 506/52 tris, 4 calls, cap 532/55 | Phân bổ mới theo A/C. (Đã thay bằng 616/88 + cap 650/92 sau đợt chỉnh mỹ thuật của review.) |
 | `tests/nx142_lm_budget.test.mjs:126` | subtotal cũ → trừ riêng kiosk trước đối chiếu | Giữ nguyên subtotal upstream. |
 | `tests/nx142_lm_budget.test.mjs:127` | tổng cũ → cộng chính xác kiosk | Giữ trần LM và phần flame. |
 | `tests/lm/nhaken2g_caps.test.mjs:25` | tổng 319115/141149 → 319621/141201 | Cộng đúng 506/52, vẫn dưới cap cũ. |

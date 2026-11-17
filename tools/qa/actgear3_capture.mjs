@@ -17,7 +17,7 @@ async function boot({phone=false,preview=true}={}){
  await game.pg.evaluate(async()=>{document.getElementById('rotateDismiss')?.click();document.querySelector('[data-coach="resident.later"]')?.click();(await import('/js/ui.js')).closeDialogue();__hp.coach?.clear();});
  await game.pg.evaluate(()=>document.fonts.ready);await game.cleanUI();
  await game.pg.addStyleTag({content:'#coach-overlay,#resident-coach,.coach-tip,[data-coach-card],.resident-hint{display:none!important}'});
- await game.pg.waitForFunction(expected=>{const built=__hp.world.lmProc.built;return Object.hasOwn(built,'gear_kiosk')&&built.gear_kiosk.tris===expected;},phone?52:506,{timeout:120000});
+ await game.pg.waitForFunction(expected=>{const built=__hp.world.lmProc.built;return Object.hasOwn(built,'gear_kiosk')&&built.gear_kiosk.tris===expected;},phone?88:616,{timeout:120000});
 }
 async function close(){report.errors.push(...game.errors);report.httpErrors.push(...game.failedResponses);await game.close();game=null;save();}
 async function shot(file,{stall,hour=12,distance=7,lateral=1.6,title,phone=false,closeup=false,wide=false}={}){
