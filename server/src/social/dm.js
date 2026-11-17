@@ -60,7 +60,7 @@ export function register(app, social) {
   });
 
   // ---- CHANNEL.DM route (§2.8 order: switch → friend → online → canDm → free text) ----------------------------------
-  social.onChannel(CHANNEL.DM, {
+  const dmRoute = {
     route(s, { isPreset } = {}) {
       // 1) the owner's per-feature switch; a missing/broken trust service = off (fail closed).
       const trust = trustSvc();
@@ -79,9 +79,12 @@ export function register(app, social) {
       if (social.blocked(s, r || to)) return { ok: false, code: CHAT_CODE.NOT_FRIEND };
       // 3) the recipient must be online in a real session, on a CAPS connection, and not hiding their online state.
       if (!r || !social.capsOn(r)) return { ok: false, code: CHAT_CODE.OFFLINE };
+      // The reverse friend cache is loaded on admit; an offline friend still answers OFFLINE.
+      if (!fnoOr0(friends, to, s.accountId)) return { ok: false, code: CHAT_CODE.NOT_FRIEND };
       let prefs = null;
       try { prefs = friends.prefsOf(to); } catch { prefs = null; }
       if (!prefs || prefs.showOnline !== true) return { ok: false, code: CHAT_CODE.OFFLINE };
+      if (r.inMatch4v4) return { ok: false, code: CHAT_CODE.CHANNEL };
       // 4) BOTH sides on the current data (§2.8: a sanction or a lower age band applies at the next line). The trust
       //    service evaluates from its cached inputs and emits EVENT TRUST only when something changed.
       if (typeof trust.evaluate === 'function') {
@@ -114,9 +117,17 @@ export function register(app, social) {
     deliver(s, rt, { text, shadow, ref } = {}) {
       const friends = friendsSvc();
       const to = (rt && rt.to) || (s && s.dmTo);
-      if (!s || !to || !friends || typeof friends.fnoOf !== 'function') return 0;
+      if (!s || s.inMatch4v4 || !to || !friends || typeof friends.fnoOf !== 'function' || s.state !== 'active' || !s.conn || !social.capsOn(s)) return 0;
       const msgRef = Number(ref) >>> 0;
       const out = typeof text === 'string' ? text : String(text ?? '');
+      // No copy may escape from a stale route across the chat.handle await.
+      // Reuse the live route gates before emitting even DM_SELF (activity privacy).
+      if (s.state !== 'active' || !social.capsOn(s) || s.dmTo !== to) return 0;
+      const fresh = dmRoute.route(s, { isPreset: presetId(out) > 0 });
+      if (!fresh.ok || fresh.to !== to) return 0;
+      const recipient = social.sessionOf(to);
+      if (!recipient || recipient.state !== 'active') return 0;
+      if (presetId(out) === 0 && !capOn(recipient, 'readFree')) return 0;
       let n = 0;
       // The sender's own copy (channel 5). from = the fno I use for the recipient; no fno (friendship gone) = silence.
       const selfFno = fnoOr0(friends, s.accountId, to);
@@ -137,5 +148,6 @@ export function register(app, social) {
       n++;
       return n;
     },
-  });
+  };
+  social.onChannel(CHANNEL.DM, dmRoute);
 }

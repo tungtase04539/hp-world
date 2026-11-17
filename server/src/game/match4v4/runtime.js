@@ -1,7 +1,8 @@
 // Worker-owned state. The host feeds serializable messages; tick returns ONE
 // batch and performs no socket/DB work. Also used for deterministic replays.
 import {createLobby,lobbyReduce,lobbyVals} from '../../../../js/shared/match4v4/engine.js';
-import {M4_IN as I,M4_OUT as O,M4_EV as E,M4_PHASE as P,M4_RULES as R,RULES_VERSION} from '../../../../js/shared/match4v4/consts.js';
+import {M4_IN as I,M4_OUT as O,M4_EV as E,M4_PHASE as P,M4_CODE as C,M4_RULES as R,RULES_VERSION} from '../../../../js/shared/match4v4/consts.js';
+import {canFriendByTea} from '../../../../js/shared/trust.js';
 import {EXIT,DUGOUTS} from '../../../../js/shared/match4v4/field.js';
 import {packStart,packResult,lo32} from '../../../../js/shared/match4v4/wire.js';
 import {moments,observe,flagged} from '../../../../js/shared/match4v4/autotap.js';
@@ -34,7 +35,36 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
       else if(e.type==='call')batch.calls.push({...e,channel:ch});
     }
   }
-  function reduce(ch,event,now){const r=lobbyReduce(lobby(ch),event,now);lobbies.set(ch,r.state);effects(r.effects,ch,now);}
+  const validBand=p=>['12-13','14-15','16-17','18+'].includes(p?.ageBand);
+  function admission(p,others){
+    const peers=others.filter(q=>q&&q.id!==p?.id);
+    if(peers.some(q=>p?.blockedIds?.includes(q.id)||q.blockedIds?.includes(p?.id)))return C.BLOCKED;
+    if(!validBand(p)||peers.some(q=>!validBand(q)||!canFriendByTea(p.ageBand,q.ageBand)&&
+      !(p.friends?.includes(q.id)&&q.friends?.includes(p.id))))return C.AGE;
+    return 0;
+  }
+  function facts(players){
+    for(const p of players||[])if(p?.id)presence.set(p.id,{...presence.get(p.id),...p});
+  }
+  function refresh(ch,now){
+    const s=lobby(ch),fresh=p=>p?{...p,...presence.get(p.id)}:null;
+    s.seats=s.seats.map(fresh);s.queue=s.queue.map(fresh);
+    s.queue=s.queue.filter(p=>!admission(p,s.seats));
+    s.holds=s.holds.filter(h=>!admission(presence.get(h.id),s.seats));
+    if(s.phase===P.COUNTDOWN&&s.seats.some(p=>p&&admission(p,s.seats))){
+      s.phase=P.WAITING;s.countdownAt=0;for(const p of s.seats)if(p)p.ready=false;
+      s.revision++;
+    }
+    return s;
+  }
+  function reduce(ch,event,now,allowStart=false){
+    const s=refresh(ch,now),deadline=s.countdownAt;
+    // Consume every queued fact/input before a deadline can start a match.
+    const defer=!allowStart&&s.phase===P.COUNTDOWN&&now>=deadline;
+    const r=lobbyReduce(defer?{...s,countdownAt:now+1}:s,event,now);
+    if(defer&&r.state.phase===P.COUNTDOWN&&r.state.countdownAt===now+1)r.state.countdownAt=deadline;
+    lobbies.set(ch,r.state);effects(r.effects,ch,now);
+  }
   function proxy(m,seat,now,outcome=null){
     const p=m.players[seat];if(!p||p.leftEarly)return;
     if(!p.online&&!outcome)return; // conn:close and delayed player:leave share ONE rejoin window
@@ -67,6 +97,7 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     m.settled=true;
   }
   function input(e,now){
+    facts(e.players); // One trusted roster per input, consumed in worker queue order.
     const p=presence.get(e.id);if(!p||!p.online)return;
     if(e.player)Object.assign(p,e.player); // channel/device facts are main-thread authority
     const f=find(e.id),m=f?.m,seat=f?.seat;
@@ -113,7 +144,12 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
       if(r?.accepted&&e.kind===I.SHOT&&Number.isFinite(r.dt))s.judge.observe(r.dt,r.green);
       return;
     }
-    reduce(p.channel,{...e,type:'input',player:{...p,...e.player},availableModes:[...modes.keys()]},now);
+    const s=refresh(p.channel,now),target=presence.get(e.target?.id),candidate=e.kind===I.INVITE?target:p;
+    if([I.SEAT,I.INVITE,I.QUEUE].includes(e.kind)&&candidate){
+      const code=admission(candidate,s.seats);
+      if(code){send(e.id,O.EVENT,0,now,[E.REFUSED,code]);return;}
+    }
+    reduce(p.channel,{...e,type:'input',player:{...p,...e.player},target:target||e.target,availableModes:[...modes.keys()]},now);
   }
   function event(e,now){
     if(e.type==='presence'){
@@ -131,7 +167,8 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
           batch.flags.push({id:e.id,ref:m.ref,seat,start:true});send(e.id,O.START,m.ref,m.startAt,m.startVals);
         }else if(s.rejoinUntil&&now>s.rejoinUntil){s.leftEarly=true;s.outcome='left_early';}
       }
-    }else if(e.type==='input')input(e,now);
+    }else if(e.type==='facts')facts(e.players);
+    else if(e.type==='input')input(e,now);
     else if(e.type==='abortAll'){for(const m of matches.values())if(m.phase!==P.RESULT)result(m,now,true);}
     else if(e.type==='testStart'&&e.authorized===true)start(e,now);
   }
@@ -140,7 +177,7 @@ export function createRuntime({modes,seed=7641,refBase=1}={}) {
     for(const e of pending.splice(0))event(e,now);
     for(const [ch,s]of lobbies){
       const occupied=[false,false];for(const m of matches.values())if(m.channel===ch)occupied[m.slot]=true;
-      reduce(ch,{type:'slots',slots:occupied},now);
+      reduce(ch,{type:'slots',slots:occupied},now,true);
       const current=lobby(ch);
       const changed=current.revision!==current.sentRevision;
       if(changed&&now-(current.sentAt||0)>=500||now-(current.sentAt||0)>=2000){

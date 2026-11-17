@@ -1044,10 +1044,15 @@ export function register(app) {
       // the shared vocabulary may spend a token and enter the full filter/report path.
       try {
         if (chat().maySelfHarm(text)) {
-          const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
-          if (safety.take(performance.now())) {
-            const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
+          if (channel === CHANNEL.PARTY) {
+            const res = chat().handleRejected(s, channel, text, CHAT_CODE.RATE, retryAfterMs);
             if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
+          } else {
+            const safety = s.bChatSupport ||= new TokenBucket(GW.CHAT_SUPPORT_PER_S, GW.CHAT_SUPPORT_BURST);
+            if (safety.take(performance.now())) {
+              const res = chat().handleRateLimited(s, channel, text, retryAfterMs);
+              if (res?.support) send(conn, encodeEvent(w, EVENT.SUPPORT_LINE, []));
+            }
           }
         }
       } catch (e) { log.error('chat rate support failed', { err: e }); }
@@ -1061,7 +1066,10 @@ export function register(app) {
     // answers BEFORE chat.handle, so a refused channel costs no rate token and writes no chat_log row.
     const soc = social();
     let ch = channel, ctx = null, rt = null;
-    if (s.inMatch4v4 && channel === CHANNEL.SAY) { send(conn,encodeEvent(w,EVENT.CHAT_REJECTED,[CHAT_CODE.CHANNEL,0])); return; }
+    if (s.inMatch4v4 && channel === CHANNEL.SAY) {
+      if (chat().handleRejected(s,channel,text,CHAT_CODE.CHANNEL)?.support) send(conn,encodeEvent(w,EVENT.SUPPORT_LINE,[]));
+      send(conn,encodeEvent(w,EVENT.CHAT_REJECTED,[CHAT_CODE.CHANNEL,0])); return;
+    }
     if (channel === CHANNEL.BENCH || channel === CHANNEL.DM || channel === CHANNEL.PARTY) {
       const route = soc && soc.capsOn(s) ? soc.routeFor(channel) : null;
       if (!route) {
@@ -1074,6 +1082,7 @@ export function register(app) {
       }
       if (s.state !== 'active' || !s.conn) return;
       if (!rt || !rt.ok) {
+        if (chat().handleRejected(s,channel,text,rt?.code ?? CHAT_CODE.CHANNEL)?.support) send(s.conn,encodeEvent(w,EVENT.SUPPORT_LINE,[]));
         send(s.conn, encodeEvent(w, EVENT.CHAT_REJECTED, [rt && Number.isInteger(rt.code) ? rt.code : CHAT_CODE.CHANNEL, 0]));
         return;
       }

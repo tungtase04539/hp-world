@@ -29310,3 +29310,13 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 
 - `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
 - XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.
+
+
+## LT4V4AOR2 (2026-11-17)
+
+- Server 4v4 kiểm tuổi 12+ và friendship hai chiều với mọi human ở cả hai đội tại runtime admission, gồm SEAT/INVITE/hold/queue/countdown. Metadata đi kèm input và facts định kỳ; worker phải tiêu thụ hết pending facts/input trước tự START. Snapshot lobby phía host không đủ để quyết định. Không đổi engine.js/client hoặc bật cờ.
+- Hỗ trợ tự hại ở cổng từ chối sớm dùng entry rejection-only: kiểm membership/CAPS lại, burst 2 + refill 1/5000 ms, snapshot report tối đa 1/account/5000 ms; PARTY evidence chỉ sender, không CHAT/team echo/DB chat_log/admin feed hoặc sanction tự động. Giữ handleRateLimited(PARTY) = CHANNEL nguyên hợp đồng.
+- DM phải tái kiểm live policy trước cả DM_SELF: match flag, friendship hai chiều, trust/age/via, block, online/CAPS/preferences, freeDm/readFree. Reverse friend cache chỉ nạp khi admit; kiểm online trước cache chiều ngược để bạn offline vẫn trả OFFLINE, không biến thành NOT_FRIEND.
+- LEAVE_MATCH của sender không cho recipient còn trong trận nhận DM. Oracle AOR cũ tại m4_gateway.test.js:166 đòi đúng hành vi này, trái hợp đồng mới; giữ cách ly và ghi NO-GO, không sửa oracle bị cấm hoặc gọi lỗi mới là inherited. RESULT giữ isolation tới actual leave/CLOSED.
+- Test helper riêng job vẫn có thể làm selector FULL qua các test quét cây. Công khai FULL bị bỏ và manifest giới hạn; dùng runner chính thức, không tuyên bố toàn bộ suite. Missing Git blob lịch sử và timeout F4 không phải đỏ hành vi hay PASS; không phục dựng hash/manifest để che thiếu đầu vào. Chi tiết và bằng chứng: docs/LT4V4AOR2_REPORT.md, /work/evidence/LT4V4AOR2/.
+- Census có ngân sách nội bộ 240000 ms: BASE/final đều có thể trả snapshot chưa hoàn tất với số gap khác nhau. Giữ raw JSON gzip và so sánh coverage/gap keys; không coi timeout là đỏ an toàn, không sửa limiter/API theo snapshot đó. Một TEST_SELECT bổ sung hoàn tất không thay thế verdict timeout của lượt tổng; không cộng trùng số test.

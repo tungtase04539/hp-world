@@ -57,6 +57,8 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     if(stopped||!s?.entity)return;
     host.post({type:'presence',id:s.accountId,online,reason,player:metadata(s)});
   }
+  const admissionFacts=()=>[...(sessions.active||[])].filter(s=>s.conn&&s.entity&&s.state==='active'&&(s.caps&CAPS.M4))
+    .map(s=>({...metadata(s),online:true}));
   async function admit(s){
     buckets.delete(s); // sequence and rate state belongs to this connection
     presence(s,true); // resume restores control immediately; profile I/O follows
@@ -149,6 +151,8 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
     for(const ref of b.closed){const m=active.get(ref);if(m)restoreFlags(m,ref);active.delete(ref);settled.delete(ref);spectators.close(ref);}
   }
   const host=createHost({penalty,test,onBatch:batch,onCrash:abortCrash,onReady:ids=>{modes=ids;for(const s of sessions.active||[]){presence(s,true);if(s.caps&CAPS.M4)social.send(s,encodeEvent(w,EVENT.M4_CAPS,[1,RULES_VERSION]));}},log,timers:app.timers});
+  // Automatic countdown/queue ticks also need server facts when no client sends.
+  app.timers.every(250,'match4v4_admission',()=>{if(!stopped&&host.live())host.post({type:'facts',players:admissionFacts()});});
   const route=createPartyRoute({social,membership:members,quick});social.onChannel(CHANNEL.PARTY,route);
   social.onAdmit(s=>track(admit(s)));
   social.onCaps(s=>{
@@ -207,7 +211,7 @@ export function createMatchService(app,{penalty=false,test=false}={}) {
       if(m.kind===I.INVITE){const f=app.get('friends').byFno(s.accountId,m.a),other=f&&social.sessionOf(f.friendId);if(other)target={...metadata(other),online:true};}
       let roomCode=0;if(m.kind===I.ROOM&&m.a===1)roomCode=randomInt(1000,10000);
       const match=active.get(s.inMatch4v4),targetId=match?.players[m.a];
-      const event={type:'input',id:s.accountId,...m,recv,player:p,target,roomCode,blocked:targetId?social.blocked(s,targetId):false};
+      const event={type:'input',id:s.accountId,...m,recv,player:p,players:framework?admissionFacts():null,target,roomCode,blocked:targetId?social.blocked(s,targetId):false};
       if(m.kind===I.CALL&&m.a===1){
         const ids=lobbies.get(p.channel)?.seats.filter(Boolean).map(q=>q.id)||[];
         track(app.db.query('SELECT account_id,party_id FROM game.party_member WHERE account_id=ANY($1::uuid[])',[ids]).then(({rows})=>{

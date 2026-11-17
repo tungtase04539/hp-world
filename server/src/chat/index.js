@@ -36,7 +36,7 @@ import { CHANNEL, CHAT_CODE, REPORT_CODE, REPORT_REASON, CAPS } from '../../../j
 import { CHAT } from '../../../js/shared/constants.js';
 import { Bucket, levenshtein, dupKey, posOf, isUuid, extraEnv } from './util.js';
 import { readFilterDir, DEFAULT_FILTER_DIR, LIST_FILES } from './lists.js';
-import { ipKey, isExemptIp } from '../game/ratelimit.js';
+import { ipKey, isExemptIp, TokenBucket } from '../game/ratelimit.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -716,6 +716,30 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
 
     // No moderation/report side effects; ordinary drops must not spend the gateway's support budget.
     maySelfHarm,
+
+    // Rejection-only safety net for match gates which run before handle().
+    // Recheck membership here; caller context can never authorize PARTY delivery.
+    handleRejected(session, channel, text, code, retryAfterMs = 0) {
+      const closed = () => reject('channel', code, retryAfterMs);
+      if (!session?.accountId || gone.has(session.accountId) || session.state !== 'active' || !session.conn) return closed();
+      if ((session.caps & (CAPS.SOCIAL1 | CAPS.M4)) !== (CAPS.SOCIAL1 | CAPS.M4)) return closed();
+      let ctx = {};
+      if (channel === CHANNEL.PARTY) {
+        try {
+          const svc = typeof match4v4 === 'function' ? match4v4() : match4v4;
+          const pc = svc?.partyCheck?.(session, text);
+          if (!pc) return closed();
+          ctx = { teamKey: pc.teamKey };
+        } catch { return closed(); }
+      } else if (!session.inMatch4v4 || ![CHANNEL.SAY, CHANNEL.DM, CHANNEL.BENCH].includes(channel)) return closed();
+      if (!maySelfHarm(text)) return closed();
+      const safety = session.bChatSupport ||= new TokenBucket(1 / 5, 2);
+      if (!safety.take(performance.now())) return closed();
+      const t0 = performance.now();
+      const f = analyzeChat([...normalize(text)].slice(0, CHAT.MAX_CHARS).join(''));
+      m?.filterMs.observe(performance.now() - t0);
+      return rejectSupport(session, channel, f, 'channel', 'channel', code, retryAfterMs, now(), ctx);
+    },
 
     // Gateway calls this only after taking its separate safety-screening token. It can never deliver a line.
     handleRateLimited(session, channel, text, retryAfterMs = 0) {
