@@ -22,7 +22,7 @@ const SOURCE = {
 // Exact old/new hashes and the three-line review are in docs/CIFIX29_REPORT.md.
 const INTEGRATED_SOURCE = {
   ...SOURCE,
-  buildUBND: { ...SOURCE.buildUBND, end: '\n  // CVHKHU2: the palace is owned exclusively', hash: '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be' },
+  buildUBND: { ...SOURCE.buildUBND, end: '\n  // CVHFLAG1: nguyên nhánh release 1, chỉ gọi khi bản dựng lại OFF.', hash: '7e85614de7a552799c1f59e0f2bb1975af0e975d3e80dc0439d02b1355b4d9be' },
 };
 // Filled from the single pre-production Chromium probe, never a Node world stub.
 const LEGACY = {

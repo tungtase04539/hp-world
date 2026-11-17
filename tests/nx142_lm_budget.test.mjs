@@ -120,7 +120,7 @@ async function measure() {
   const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:8655,1:1063}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged.
   const LTOVAL1_DELTA={3:-184,1:-168};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
-  const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);
+  const cvh=(modules.viettiep?.tris||0)+(modules.cvhkhu?.tris||0), cvhMeasured=modules.viettiep?Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0):0;
   assert.equal(cvh,cvhMeasured,'own measurement independent of upstream subtotal');
   assert.ok(cvh<=(tier===3?27000:9433),'package capped by independently measured BASE headroom');
   assert.equal(total-modules.gear_kiosk.tris-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1],'preserve upstream module subtotal');

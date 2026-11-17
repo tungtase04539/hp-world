@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+location.search = '?cvh2=1';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');

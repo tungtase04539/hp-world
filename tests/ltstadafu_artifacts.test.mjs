@@ -43,7 +43,8 @@ test('LTSTADaFUFU finite imports include the stadium without exposing off integr
   const graph=offGraph(fileURLToPath(new URL('../',import.meta.url)));
   assert.deepEqual(graph.unknown,[]);assert.deepEqual(graph.missing,[]);
   assert.deepEqual(graph.gated.filter(row=>!row.ok),[]);
-  const targets=[...Object.values(LM_MODULES).filter(Boolean),'_dummy.js','_dummy2.js'].map(f=>'js/lm/'+f).sort();
+  // CVHFLAG1: finite reachability includes the QA ON branch as well as default OFF.
+  const targets=[...new Set([...Object.values(LM_MODULES).filter(Boolean),'viettiep.js','cvhkhu.js','_dummy.js','_dummy2.js'])].map(f=>'js/lm/'+f).sort();
   const edges=graph.frozen.filter(row=>row.file==='js/lm/index.js'||row.file==='js/lm/idle_build.js');
   assert.equal(edges.length,3,'all reviewed landmark imports remain finite');
   assert.deepEqual([...edges.find(row=>row.file==='js/lm/index.js').targets].sort(),targets);

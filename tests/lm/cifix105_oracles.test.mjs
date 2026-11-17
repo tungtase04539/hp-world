@@ -72,7 +72,8 @@ async function stripProbe() {
   const start = source.indexOf(marker), end = source.indexOf('\n });', start);
   assert.ok(start >= 0 && end > start, 'locate the real installed-cost assertion');
   const check = new Function('assert', 'now', 'base', 'process', 'console', source.slice(start + marker.length, end));
-  const base = JSON.parse(read('tools/qa/centralstrip/baseline.json')).tiers[process.env.HP_TIER];
+  const {cvhFlagStripBaseline}=await import('../cvhflag1_oracles.mjs');
+  const base = cvhFlagStripBaseline().tiers[process.env.HP_TIER];
   const { fullWorld, census } = await import('../../tools/qa/centralstrip/world_fixture.mjs');
   const f = await fullWorld(), now = census(f);
   const verify = value => check(assert, value, base, process, { log() {} });

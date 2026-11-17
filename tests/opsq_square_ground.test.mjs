@@ -11,6 +11,7 @@ test('OPSQ single square paving', () => {
 
 const { checkGround } = await import('../tools/qa/opsq_ground_check.mjs');
 const {checkStripGround}=await import('../tools/qa/centralstrip/ground_check.mjs');
+const {beforeCvhFlagWorld}=await import('./cvhflag1_oracles.mjs');
 const { OPERA_PLAZA_RING: ring, OPERA_PLAZA_DY, inOperaPlaza, footSurfaceLevel } = await import('../js/foot_surface.js');
 
 const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -92,6 +93,7 @@ test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving 
   const base=fixture('base_t3'),historical=[fixture('after_t3'),fixture('after_t1')],a=fixture('centralstripf_t3'),b=fixture('centralstripf_t1');
   const source=f=>{
     let s=String(fs.readFileSync(f));
+    if(f==='js/world.js')s=beforeCvhFlagWorld(s); // BACKLOG_Q4: exact CVH-only restoration, all other bytes pinned.
     // NQCAMPUS4A task 4 mandates only this NQ import/legacy-tree guard.
     // Preserve the OPSQ capture hash for every other source byte.
     const guard="if (!lmActiveList().some(([name]) => name === 'thptnq')) ";
