@@ -12,12 +12,13 @@ export function register(app) {
   return {...s.entity,epoch:s.corrEpoch,channel:s.channel,age:app.nowMs()-s.lastAcceptT};
  }});
  app.provide('shuttle',svc);extendB(svc,app);extendC(svc,app);
+ app.timers.every(86400000,'shuttle_cleanup',()=>svc.pruneRuns());
  app.http.post('/v1/shuttle',async req=>{
   const token=/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1];
   const claims=token&&await app.get('auth').verifyAccess(token).catch(()=>null);
   if(!isUuid(claims?.sub))throw httpError(401,'unauthorized');
   if(!limiter.take(claims.sub))throw httpError(429,'rate_limited');
-  const ctx=await app.get('quest3Authority').context(claims.sub);if(!ctx?.canPlay||ctx.dailyLimitReached)throw httpError(403,'not_eligible');
+  const ctx=await app.get('quest3Authority').context(claims.sub);if(ctx?.dailyLimitReached)throw httpError(403,'daily_limit');if(!ctx?.canPlay)throw httpError(403,'not_eligible');
   try{return await svc.command(claims.sub,req.json);}catch(e){throw httpError(e.status||503,e.status?e.code||e.message:'service_unavailable');}
  },{bodyLimit:16384});
 }

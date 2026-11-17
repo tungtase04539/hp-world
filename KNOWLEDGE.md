@@ -4,6 +4,30 @@
 - Tiền LIFE2 chưa ghép (kể cả save gearV=2, hoặc coinsMerged=true nhưng còn coins do bán cá khi V2 tắt) chuyển đúng một lần; khi chưa có số dư chung thì bắt đầu từ 0 để không cộng hai starter. Mỗi chunk ≤1.500.000 đ ghi số dư và `life2Receipts` cùng một lần ghi QUAN. Chỉ xoá coins sau khi đủ credit; đọc receipt này cả khi V2 gắn muộn để không cộng lại phần đã chuyển nếu lần ghi LIFE2 trước đó thất bại. Lỗi khởi tạo storage giữ coins chờ thử lại.
 - Rule mask tab bag/shop phải ở **trước** comment J11; cả hai gradient dùng `black` (alpha không đổi), không dùng hex. Fixture bỏ import của LIFE2 phải truyền thêm hai dependency ví mới; assertion tiền đọc QUAN thay vì coins đã nghỉ dùng.
 - Regression `tests/gearfix1_wallet.test.mjs` tự register ngay câu đầu; `GEARFIX1_SOURCE_REF=62515e60264292eb2f25796343ee10461f41ef8f` đối chứng đúng cùng byte test với nguồn base bất biến qua Git. Có mua/bán, replay/reload, save cũ, số dư 0, lỗi ghi và gắn V2 muộn. Owner chụp game thật trên Apple M5 Ultra/ANGLE Metal, hai Ví 40.000 → 25.000 đ sau mua cần 15.000 đ; xem `docs/GEARFIX1_REPORT.md`.
+## 2026-11-17 SHUTTLEFIX1 — đồng hồ, từ chối lượt và lưu receipt đá cầu
+
+- Controller chỉ ghi input sau khi `run.press` nhận; timestamp được kẹp theo input trước, thời gian sim và trần 30 phút. Auto-pause có sàn là thời gian đã nhận, nên frame hitch/queued event không tua về trước lần đá đã ghi. `tick` bão hòa ở `MAX_SIM_MS` cho rAF vượt trần; validator nhật ký vẫn từ chối input ngoài trần.
+- `js/shuttle/errors.js` ánh xạ mã từ chối sang copy VI/EN qua UiText; chỉ mạng/offline/timeout/5xx/rate-limit có nút thử lại cùng body/requestId. API phân biệt `daily_limit` với `not_eligible`; ladder online chờ tiến độ máy chủ, không dùng sao solo khi tải lỗi.
+- `createShuttle().pruneRuns()` xóa receipt có `finished_at` cũ hơn 30 ngày, chạy qua timer `shuttle_cleanup` mỗi ngày. Giữ lượt mở và receipt đúng mốc 30 ngày; progress, ledger sao, ngân sách ngày VN và thử thách ngày nằm ở bảng riêng nên không bị xóa.
+- Hồi quy `tests/shuttle/fix1.test.mjs` và `server/test/shuttle_retention.test.js` tự nạp register đầu tệp; gồm hitch → resume → replay máy chủ thật/PGlite, L1/L2 vượt trần, lý do lỗi/retry VI/EN và retention không trả sao hai lần. Oracle route census nhận `daily_limit` là từ chối u18 có tên; vẫn bắt mọi write và control sai. Xem `docs/SHUTTLEFIX1_REPORT.md` cùng bằng chứng ngoài Git.
+## 2026-11-17 ENTRYFIX1 — giữ release-1 khi ENTRY_V2 OFF
+
+- Legacy `enterIdentity` phải gọi `session.refresh()` và ném nguyên lỗi khi refresh thất bại, đúng `6f01789e7`; không đi tiếp vào SDK/callback/form hoặc đổi nhân vật ngầm. `resumeIdentity` dành cho card V2: vẫn giữ thông báo mất phiên, xác nhận đổi người và chỉ khôi phục cùng identity.
+- Card V2 giữ `nameReason` từ validator và phản hồi server (`reason`) để chọn copy VI/EN riêng cho tên trùng, độ dài, ký tự sai và từ không phù hợp/giả danh. Mã chưa biết dùng lời nhắc tên hợp lệ, không báo trùng; không đưa tên/năm sinh vào thông báo lỗi.
+- Gate ENTRY1OR chỉ đối chiếu hai khóa xác thực với dispatch và phần thay đổi ENTRY1OR được duyệt; không ghim các include nội dung của task khác. Giữ kiểm token/maxHits và SHA phần auth trong RGCLEAN3b/3d. `tests/entry1_fix.test.mjs` replay máy trạng thái, copy/DOM assignment thật và callback gate thật, chạy plain/preload.
+## 2026-11-17 CIFIX126 — mask tab ACTGEAR1FU và ranh giới J11
+
+- Rule fade của tab bag/shop được thêm cuối `act-hobby.css`, sau mốc J11, làm guard J11 và 17 ca NX22 đỏ; literal `#000` đồng thời vi phạm token-only của ACT-STYLE-B. Đặt rule cùng nhóm bag/shop trước mốc J11; giữ nguyên guard/oracle cũ và phạm vi chung của tab.
+- Gradient CSS mask đọc alpha: `var(--ink)` đặc hoàn toàn ở cả day/night giữ nguyên fade 24 px mà không phụ thuộc độ sáng màu. Không dùng token trong suốt như `--line` để thay màu đen vì sẽ làm mờ cả hàng tab. Regression `tests/cifix126_hobby_mask.test.mjs` replay nguyên guard J11, bắt rule trôi xuống EOF, mất cue và token có alpha thấp; plain/preload đều đỏ trên base ghim, xanh sau sửa. Xem `docs/CIFIX126_REPORT.md`.
+## 2026-11-17 CIFIX127 — oracle manifest ENTRY1OR sau merge
+
+- `entry1_release` so manifest live với dispatch ENTRY1OR cũ nên từ chối hai include đã duyệt của DACAU2A và LT4V4A; DACAU2COR mới xử lý riêng `copy_c.json`. Dựng expected bằng đúng ba row, nguyên `glob`/`why` và vị trí trước anchor cũ; mọi include/key còn lại và assertion xác thực vẫn so như trước. Không bỏ toàn bộ `include`, đổi pin lịch sử hoặc gỡ JSON đang được dùng khỏi release.
+- Hồi quy `tests/pages/cifix127_entry_manifest.test.mjs` replay callback ENTRY1OR thật: base ghim đỏ cả plain/preload; sau sửa xanh, bắt include thiếu/trùng/mở rộng/đổi lý do/thêm field/dịch vị trí, drift policy và auth phrase/bounds. Xem `docs/CIFIX127_REPORT.md`.
+## 2026-11-17 CIFIX128 — NQTT2F đã được CIFIX123 sửa trước dispatch
+
+- Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
+- Đối chứng `tests/nq/cifix128_vase_gate.test.mjs` khôi phục riêng sink NQTT2F trong bộ nhớ và yêu cầu checker thật trả đúng ba witness sink/hall/yard trong log CI. Phân biệt đối chứng đỏ trên source thủ phạm với fails-on-base dispatch: base đã chứa bản sửa thì không được báo nó đỏ. Xem `docs/CIFIX128_REPORT.md`.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
@@ -2955,6 +2979,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-17 ECONGRP1 (Q8 B):** `groupMoney=[0,0,.08,.10,.12]`, giữ `min(4,n)`: 1/2/3/4+ thiết bị thật nhận 0/8/10/12%; NPC không tính. Gate c B1PRE đo lại bằng clone; solo/living/XP/soft cap/decay giữ nguyên, cặp đôi giảm 10→8% theo bảng được duyệt (câu “cặp đôi không đổi” trong spec mâu thuẫn bảng). `b1pre_sim.test.mjs` replay đầu vào cũ để giữ báo cáo lịch sử; xem `docs/ECONGRP1_REPORT.md`.
 
 - **2026-11-16 ENTRY1:** thêm luồng thẻ ENTRY_V2 mặc định OFF, dựng phố từ Vào phố, phục hồi cùng tài khoản, audio prime, tuổi UTC và gói QA/ảnh cục bộ. Xem [báo cáo ENTRY1](docs/ENTRY1_REPORT.md) và phần ENTRY_V2 ở đầu sổ trước khi bật cờ.
 

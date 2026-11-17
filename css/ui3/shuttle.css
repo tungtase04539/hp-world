@@ -108,3 +108,5 @@ body.shuttle-playing :is(#hud-left,#hud-right,#hud-top,#hud-map,#hud-save,#hud-o
 .shuttle-stage2d .act-life-shuttle{color:var(--shuttle-swatch,var(--alert))}
 
 .shuttle-stage2d[data-kind=heel] .act-life-ring{display:none}.shuttle-2d-target[data-kind=heel]{border-style:dashed}.shuttle-2d-target[data-kind=heel] .shuttle-heel-needle{display:block}
+
+.shuttle-progress{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:24px 16px}.shuttle-progress>button{min-height:48px}

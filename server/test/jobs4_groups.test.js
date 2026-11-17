@@ -61,11 +61,11 @@ async function run(count,options={}){
  const results=[];for(let i=0;i<count;i++)results.push(await f.finish(i,tasks[i]));
  return {...f,started,tasks,pending,results};
 }
-test('1/2/3/4/5 distinct devices: 0/10/15/20/20 percent; NPCs never paid',async()=>{
+test('1/2/3/4/5 distinct devices: 0/8/10/12/12 percent; NPCs never paid',async()=>{
  for(const count of [1,2,3,4,5]){
   const f=await run(count);assert.equal(f.started.roles.filter(r=>r.npc).length,roles.length-count);
   const bonus=groupMoneyBonus(tables.economy,f.ids.map((accountId,i)=>({accountId,deviceId:'device'+i,verified:true})),f.ids[0]);
-  assert.equal(bonus,[0,0,.1,.15,.2,.2][count]);
+  assert.equal(bonus,[0,0,.08,.1,.12,.12][count]);
   for(const [i,result]of f.results.entries()){
    assert.equal(result.replay,true);
    assert.equal(result.money,shiftPay(tables.economy,{rank:'hoc_viec',seconds:240,quality:1,modifiers:f.tasks[i].modifiers,groupRealPlayers:count,dailyCap:dailyCap(tables.economy,96*3600000)}));

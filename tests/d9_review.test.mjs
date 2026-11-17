@@ -26,10 +26,11 @@ test('D9 review R1: network failed resume must not inspect/create another identi
   }
 });
 
-test('D9 review R1: expired game refresh recovers same identity without declaration',async()=>{
+test('D9 review R1: legacy expired game refresh rejects before inspecting or exchanging identity',async()=>{
   const {enterIdentity}=await import('../js/entry.js');let anonymous=0,body;
   const ctx={session:{hasAccount:true,account,refresh:async()=>({ok:false,status:401,error:'unauthorized'}),exchangeIdentity:async(...args)=>{body=args;return {ok:true,account};}},client:{auth:{getSession:async()=>({data:{session:identity}}),signInAnonymously:()=>anonymous++}}};
-  assert.equal(await enterIdentity(ctx),true);assert.deepEqual(body,[identity.access_token]);assert.equal(anonymous,0);
+  ctx.client.auth.getSession=()=>assert.fail('legacy refresh rejection must not inspect another identity');
+  await assert.rejects(enterIdentity(ctx),/unauthorized/);assert.equal(body,undefined);assert.equal(anonymous,0);
 });
 
 test('D9 review: entry exchange -> new net session -> D14 refresh/join; expired access retries with current Supabase JWT',async()=>{

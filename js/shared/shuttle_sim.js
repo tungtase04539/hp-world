@@ -95,7 +95,8 @@ export function createRun(levelId,opts={}) {
   return verdict;
  }
  function tick(t) {
-  t=asTime(t);if(t<clock)throw Error('non_monotonic');
+  // Frame clocks need not land on the cap exactly; wire inputs stay strict.
+  t=asTime(Number.isSafeInteger(t)?Math.min(t,MAX_SIM_MS):t);if(t<clock)throw Error('non_monotonic');
   let count=0;
   while(current&&!s.ended&&t>current.due+current.windows.ok+offsetMs&&count++<MAX_INCOMING){
    const at=current.due+current.windows.ok+offsetMs+1;
