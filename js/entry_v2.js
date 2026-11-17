@@ -32,7 +32,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const copy = Object.freeze({
     male: say('Nam', 'Male'),
     female: say('Nữ', 'Female'),
-    nameLabel: say('Tên trong phố (3–16 chữ)', 'Name in the city (3–16 letters)'),
+    nameLabel: say('Tên trong phố (3–16 ký tự)', 'Name in the city (3–16 characters)'),
     nameTaken: say('Tên này có người dùng rồi, thử tên khác nhé.', 'This name is taken. Try another one.'),
     nameLength: say('Tên cần có từ 3 đến 16 ký tự. Bạn sửa lại nhé.', 'Your name needs 3–16 characters. Please edit it.'),
     nameChars: say('Tên có ký tự không hợp lệ. Bạn sửa lại nhé.', 'Your name contains invalid characters. Please edit it.'),
