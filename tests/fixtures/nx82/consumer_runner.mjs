@@ -153,7 +153,9 @@ export function validate(row,wanted=expected[row.file]){
  assert.ok(row.rssPeak<=6656*1024*1024,'cgroup memory budget');
  assert.ok(row.cgroupSoleTenantPeak<=6656*1024*1024,'cgroup memory budget');
  if(!row.cgroupShared)assert.ok(row.cgroupSamplePeak<=6656*1024*1024,'cgroup memory budget');
- if(row.cgroupEventsBefore!==null&&row.cgroupEventsAfter!==null)assert.equal(row.cgroupEventsAfter,row.cgroupEventsBefore,'cgroup memory events increased');
+ // Like memory.current, cgroup event counters include unrelated processes.
+ // Enforce them only with exclusive membership; owned RSS and lifecycle always apply.
+ if(!row.cgroupShared&&row.cgroupEventsBefore!==null&&row.cgroupEventsAfter!==null)assert.equal(row.cgroupEventsAfter,row.cgroupEventsBefore,'cgroup memory events increased');
 }
 export function reaped(row){
  const starts=row.workerEvents.filter(e=>e.kind==='start'),exits=row.workerEvents.filter(e=>e.kind==='exit');

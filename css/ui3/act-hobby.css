@@ -218,7 +218,7 @@
 
 /* ACTGEAR1 inventory, shop and pause card use the shared activity frame. */
 .pc-kit.gear-panel{display:flex;flex-direction:column;gap:16px;font:400 16px/1.5 var(--font-ui);color:var(--ink)}
-.gear-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.gear-tabs{display:flex;gap:8px;flex-wrap:wrap;padding-block:4px;overflow:visible}
 .act-hobby .gear-tabs .pc-btn{margin:0;background:var(--fill-quiet);border-color:var(--line);color:var(--ink);box-shadow:none}
 .act-hobby .gear-tabs .pc-btn:is(:hover,:focus){background:var(--fill-quiet);color:var(--ink);box-shadow:none}
 .act-hobby .gear-tabs .pc-btn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}

@@ -12,12 +12,18 @@ import {serve} from '../ltstadext/run.mjs';
 import {FIELD,TRACK_OVAL,toWorld,sdTrack,classifyStadium,TRACK_UNIFORMS} from '../../../js/shared/lachtray_track.js';
 import {readPng,rgb,project,compareImages} from './pixels.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url)),A=process.argv.slice(2),opt=(s,d)=>A.includes(s)?A[A.indexOf(s)+1]:d;
+const corridorOnly=A.includes('--corridor-only');
 const E=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/LTOVAL1/owner')),BASE=path.resolve(opt('--base','/Users/macstudio/hp-world-work/jobs-out/LTOVAL1/base'));
 const frames=path.join(E,'frames');fs.mkdirSync(frames,{recursive:true});
-const record={job:'LTOVAL1',started:new Date().toISOString(),platform:process.platform,arch:process.arch,jpeg:{quality:85,chromaSubsampling:'4:4:4',encoder:'sharp '+sharp.versions.sharp},errors:[],pageerrors:[],httpErrors:[],blockedExternal:[],runs:[],views:[],perf:[],selfChecks:{},sourceHashes:{}};
+const record={job:corridorOnly?'LTOVAL2':'LTOVAL1',started:new Date().toISOString(),platform:process.platform,arch:process.arch,jpeg:{quality:85,chromaSubsampling:'4:4:4',encoder:'sharp '+sharp.versions.sharp},errors:[],pageerrors:[],httpErrors:[],blockedExternal:[],runs:[],views:[],perf:[],selfChecks:{},sourceHashes:{}};
 const write=()=>fs.writeFileSync(path.join(E,'capture.json'),JSON.stringify(record,null,2)+'\n');
 for(const root of [BASE,ROOT])record.sourceHashes[root===BASE?'before':'after']=Object.fromEntries(['js/landuse.js','js/landuse_data.js','js/shared/lachtray_track.js','tools/landuse_stadium.mjs','tools/gen_landuse.mjs','js/lm/lachtray_exterior.js','js/lm/registry.js','js/shared/stand_zones.js'].map(f=>[f,fs.existsSync(path.join(root,f))?createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex'):null]));
-const poses=[{id:'B1',u:0,d:37,half:145,title:'Toàn cảnh SVĐ Lạch Tray'},
+const poses=corridorOnly?[
+  {id:'B1',u:0,d:37,half:145,title:'Toàn cảnh SVĐ Lạch Tray · hành lang W chỉ trong đoạn thẳng'},
+  {id:'NW',u:-55,d:42,half:26,title:'Góc W phía NW · đầu đoạn thẳng u = −46,76 m'},
+  {id:'SW',u:53,d:42,half:26,title:'Góc W phía SW · đầu đoạn thẳng u = 44,62 m'},
+  {id:'W',eye:[0,9.5,60],target:[40,2,0],title:'Từ khán đài W · ca-bin và cửa hầm vẫn trên nền đỏ'}
+]:[{id:'B1',u:0,d:37,half:145,title:'Toàn cảnh SVĐ Lạch Tray'},
   {id:'NE',u:60,d:-20,half:30,title:'Cung Đông Bắc · vị trí mũi tên'},
   {id:'SW',u:-60,d:20,half:30,title:'Cung Tây Nam'},
   {id:'W',eye:[0,9.5,60],target:[40,2,0],title:'Từ khán đài W · tầm mắt'},
@@ -69,7 +75,7 @@ async function boot(side,tier,phone=false){
 }
 async function pose(run,v,dolly=0){
   await run.page.evaluate(({v,FIELD,dolly})=>{const hp=__hp;window.__ltUnfreeze?.();const c=Math.cos(FIELD.th),s=Math.sin(FIELD.th),world=(u,y,d)=>[FIELD.x+c*u+s*d,y,FIELD.z-s*u+c*d];
-    if(v.half){const [x,,z]=world(v.u,0,v.d);hp.teleport(x,z,0,0,.1);hp.aerial(x,z,v.half,550);const cam=hp._aerialCam;cam.up.set(-s,0,-c);cam.lookAt(x,0,z);
+    if(v.half){const [x,,z]=world(v.u+dolly,0,v.d);hp.teleport(x,z,0,0,.1);hp.aerial(x,z,v.half,550);const cam=hp._aerialCam;cam.up.set(-s,0,-c);cam.lookAt(x,0,z);
       const shift=(cam.right-cam.left)*265/2400;cam.left+=shift;cam.right+=shift;cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
     }else{hp.aerialOff();const eye=world(v.eye[0]+dolly,v.eye[1],v.eye[2]),target=world(v.target[0]+dolly,v.target[1],v.target[2]);hp.teleport(eye[0],eye[2],0,0,.1);hp.camOcclusion(false);
       const freeze=()=>{hp.camera.position.fromArray(eye);hp.camera.up.set(0,1,0);hp.camera.fov=60;hp.camera.aspect=innerWidth/innerHeight;hp.camera.lookAt(...target);hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);};window.__ltUnfreeze=hp.hooks.on('camera',freeze);freeze();
@@ -81,7 +87,7 @@ async function snap(run,v,suffix=''){
   await pose(run,v,suffix==='dolly'?.25:0);
   const info=await run.page.evaluate(()=>{const hp=__hp,cam=hp._aerialCam||hp.camera;return {matrix:new hp.THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).toArray(),width:innerWidth,height:innerHeight,dpr:hp.renderer.getPixelRatio(),tier:hp.tier,gpu:hp.gpu,triangles:hp.renderer.info.render.triangles,calls:hp.renderer.info.render.calls};});
   const id=[run.side,'T'+run.tier,run.phone?'phone':'pc',v.id,suffix].filter(Boolean).join('_'),file=path.join(frames,id+'.png'),buffer=await run.page.screenshot({path:file});
-  const shot={id,file,buffer,image:readPng(buffer),...info};shot.width=shot.image.width;shot.height=shot.image.height;shots.set(id,shot);record.views.push({id,file,...info});write();console.log('LTOVAL1_FRAME '+id);return shot;
+  const shot={id,file,buffer,image:readPng(buffer),...info};shot.width=shot.image.width;shot.height=shot.image.height;shots.set(id,shot);record.views.push({id,file,pose:v,dolly:suffix==='dolly'?.25:0,...info});write();console.log('LTOVAL1_FRAME '+id);return shot;
 }
 async function perf(run,v){
   await pose(run,v);
@@ -105,6 +111,17 @@ async function panel(name,title,entries,{width=1500,height=1000,columns=entries.
 }
 const entry=(shot,caption)=>({...shot,caption});
 async function ownerSheets(){
+  if(corridorOnly){
+    for(const [file,id]of [['truoc_sau_B1.jpg','B1'],['goc_W_NW.jpg','NW'],['goc_W_SW.jpg','SW'],['mat_khan_dai_W.jpg','W']])await panel(file,poses.find(p=>p.id===id).title,[entry(shots.get('before_T3_pc_'+id),'TRƯỚC · hành lang W đầy đủ · BASE aaf1e4182'),entry(shots.get('after_T3_pc_'+id),'SAU · hành lang W chỉ trong đoạn thẳng · Metal T3')]);
+    fs.writeFileSync(path.join(E,'tom_tat.txt'),[
+      'Đã áp dụng phương án chủ duyệt ngày 17/11: hành lang W đỏ chỉ trong đoạn thẳng.',
+      'Hai đầu u = −46,76…44,62 m; giữ d = 43…49,9 m và góc bo 1 m.',
+      'Ca-bin và cửa hầm vẫn nằm trong hành lang đỏ; mép hành lang giữ hòa màu chống răng cưa.',
+      'Giữ thảm cỏ trơn, bầu dục OSM và 6 làn; mép khán đài đồng tâm để đợt sau.',
+      'Bốn ảnh TRƯỚC | SAU: toàn sân B1, hai góc W (NW/SW), tầm mắt từ khán đài W.',
+      'Chụp cục bộ bằng GPU Apple/Metal thật; không phát hành.'
+    ].join('\n')+'\n');return;
+  }
   const pair=(id)=>[entry(shots.get('before_T3_pc_'+id),'TRƯỚC · raster OSM + 4 vạch gãy'),entry(shots.get('after_T3_pc_'+id),'SAU · bầu dục + 6 làn · Metal T3')];
   for(const [file,id]of [['truoc_sau_B1.jpg','B1'],['cung_dong_bac.jpg','NE'],['cung_tay_nam.jpg','SW'],['mat_khan_dai_W.jpg','W'],['mat_duong_chay.jpg','track']])await panel(file,poses.find(p=>p.id===id).title,pair(id));
   await panel('T1_dien_thoai.jpg','T1 · máy tính và điện thoại 390 × 844 / DPR 3',[entry(shots.get('after_T1_pc_B1'),'T1 · mặt bằng'),entry(shots.get('after_T1_pc_track'),'T1 · làn 3'),entry(shots.get('after_T1_phone_B1'),'Điện thoại · LITE · mặt bằng'),entry(shots.get('after_T1_phone_track'),'Điện thoại · LITE · làn 3')],{width:1170,height:780,columns:2});
@@ -157,6 +174,15 @@ async function main(){
     return;
   }
   if(A.includes('--smoke')){const run=await boot('after',3);for(const p of [poses[0],poses[1],poses[4]])await snap(run,p);await run.context.close();record.complete=false;return;}
+  if(corridorOnly){
+    for(const tier of [3,1])for(const side of ['before','after']){
+      const run=await boot(side,tier);
+      for(const v of tier===3?poses:poses.filter(p=>p.id==='NW'||p.id==='SW'))await snap(run,v);
+      if(side==='after')for(const v of poses.filter(p=>p.half&&p.id!=='B1'))await snap(run,v,'dolly');
+      await run.context.close();
+    }
+    await ownerSheets();record.complete=true;return;
+  }
   // Largest non-stadium TURF connected component, computed from current raster.
   const {decodeLanduse}=await import('../../landuse_stadium.mjs'),{cls,meta}=decodeLanduse(fs.readFileSync(path.join(ROOT,'js/landuse_data.js'),'utf8'));
   const seen=new Uint8Array(cls.length);let best=[];
