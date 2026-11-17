@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "strings": {
+    "shoot": {"vi":"Sút","en":"Shoot"},
+    "confirm": {"vi":"Chốt thứ tự","en":"Confirm orders"},
+    "shootOrder": {"vi":"Thứ tự sút","en":"Shooting order"},
+    "keepOrder": {"vi":"Thứ tự bắt","en":"Keeping order"},
+    "seat": {"vi":"Ghế {n}","en":"Seat {n}"},
+    "box": {"vi":"Ô {n}","en":"Box {n}"},
+    "invalidOrder": {"vi":"Mỗi người cần có ít nhất một lượt trong mỗi hàng.","en":"Include every player at least once in each row."},
+    "confirmed": {"vi":"Đã chốt thứ tự · chờ đội bạn","en":"Orders confirmed · waiting for the other team"},
+    "bar": {"vi":"Dội xà!","en":"Off the bar!"},
+    "over": {"vi":"Vọt xà!","en":"Over the bar!"},
+    "replay": {"vi":"Xem lại từ khán đài W","en":"Replay from the W stand"},
+    "suddenTurn": {"vi":"Luân lưu · lượt {n}","en":"Sudden death · shot {n}"},
+    "aim": {"vi":"Ngắm vào khung · kéo để đổi điểm sút","en":"Aim at the goal · drag to move the target"},
+    "b2w": {"vi":"B2 · Khối khung thành và đủ vạch sân · từ khán đài W","en":"B2 · Goals and full pitch markings · W stand"},
+    "b2back": {"vi":"B2 · Khung thành, lưới sâu 2 m · phía sau cầu môn","en":"B2 · Goal and 2 m deep net · behind the goal"},
+    "b2plan": {"vi":"B2 · Chồng hình học lên mặt bằng B1 đã duyệt · đủ vạch liền","en":"B2 · Geometry over the approved B1 plan · full solid lines"},
+    "b3": {"vi":"B3 · Cột 0,12 m · miệng 7,32 × 2,44 m · lưới thủ tục","en":"B3 · 0.12 m posts · 7.32 × 2.44 m mouth · procedural net"},
+    "review": {"vi":"Chờ chủ sân duyệt B2 → B3 · cờ mặc định TẮT","en":"Awaiting owner B2 → B3 approval · flags default OFF"}
+  }
+}
