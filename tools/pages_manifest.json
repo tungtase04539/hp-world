@@ -422,6 +422,10 @@
       "why": "B4 QA occupational NPC catalog, schedules, clip names and pinned assets inventory."
     },
     {
+      "glob": "content/match4v4/*.json",
+      "why": "LT4V4 shared fixed team phrases and praise; original bilingual content."
+    },
+    {
       "glob": "content/dot3q/*.json",
       "why": "Existing authoritative quest NPC schedules and public metadata required by the N4 adapter."
     },
@@ -2956,403 +2960,131 @@
       "why": "D9 ranked-cup sign-in copy and server wire property, exact tokens recorded by RG1."
     },
     {
-      "path": "css/ui3/entry_v2.css",
-      "tokens": [
-        {
-          "text": "ng:12px}#entryV2 .entry-google,#entryV2 .entry-link{co",
-          "maxHits": 1
-        },
-        {
-          "text": "ht:44px}#entryV2 .entry-google,#entryV2 .entry-home{pa",
-          "maxHits": 1
-        },
-        {
-          "text": "gap:6px}#entryV2 .entry-google,#entryV2 .entry-home{mi",
-          "maxHits": 1
-        }
-      ],
-      "why": "ENTRY1 owner 16/11/2026: approved Google authentication provider UI and Supabase OAuth flow; exact release contexts, no image-source attribution."
-    },
-    {
       "path": "js/brand.js",
       "tokens": [
         {
-          "text": "nclick=playEntry);const google=document.createElement(",
+          "text": "Đăng nhập bằng Google",
           "maxHits": 1
         },
         {
-          "text": "nd(icon(\"user-landing\"),googleLabel);google.onclick=()",
-          "maxHits": 1
-        },
-        {
-          "text": "-landing\"),googleLabel);google.onclick=()=>ENTRY_V2&&!",
-          "maxHits": 1
-        },
-        {
-          "text": "_V2&&!qaBoot?cardEntry(\"google\"):identityEntry(true);i",
-          "maxHits": 1
-        },
-        {
-          "text": ".brand-actions\").append(google);const hasIdentityCallb",
+          "text": "Sign in with Google",
           "maxHits": 1
         }
       ],
-      "why": "ENTRY1 owner 16/11/2026: approved Google authentication provider UI and Supabase OAuth flow; exact release contexts, no image-source attribution."
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
     },
     {
       "path": "js/entry.js",
       "tokens": [
         {
-          "text": "e);if(callbackError&&useGoogle){beforeRedirect();const",
+          "text": "Google may already have a character. Both sets of progress remain separate; money and items are never merged.",
+          "maxHits": 1
+        },
+        {
+          "text": "Google có thể đã có nhân vật khác. Hai tiến độ giữ riêng; tiền và đồ không tự gộp.",
+          "maxHits": 1
+        },
+        {
+          "text": "Sign in to Google character",
+          "maxHits": 1
+        },
+        {
+          "text": "Dùng nhân vật Google",
+          "maxHits": 1
+        },
+        {
+          "text": "Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.",
+          "maxHits": 1
+        },
+        {
+          "text": "Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.",
+          "maxHits": 1
+        },
+        {
+          "text": "googleLink",
           "maxHits": 1
         }
       ],
-      "why": "ENTRY1 owner 16/11/2026: approved Google authentication provider UI and Supabase OAuth flow; exact release contexts, no image-source attribution."
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
     },
     {
       "path": "js/entry_v2.js",
       "tokens": [
         {
-          "text": "entity,identityCallback,googleLink,chooseAccount}from\"",
+          "text": "Đã có nhân vật? Đăng nhập bằng Google",
           "maxHits": 1
         },
         {
-          "text": "as the city is ready.\"),googleRow:say(\"Đã có nhân vật?",
+          "text": "Already have a character? Sign in with Google",
           "maxHits": 1
         },
         {
-          "text": "hân vật? Đăng nhập bằng Google\",\"Already have a charac",
+          "text": "Tiếp tục với Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Continue with Google",
+          "maxHits": 2
+        },
+        {
+          "text": "Mở trò chơi bằng trình duyệt ngoài để đăng nhập Google.",
           "maxHits": 1
         },
         {
-          "text": "character? Sign in with Google\"),switchPlayer:say(\"Khô",
+          "text": "Open the game in an external browser to sign in with Google.",
           "maxHits": 1
         },
         {
-          "text": " mình\",\"Explore alone\"),googleGo:say(\"Tiếp tục với Goo",
+          "text": "Liên kết Google trước",
           "maxHits": 1
         },
         {
-          "text": "gleGo:say(\"Tiếp tục với Google\",\"Continue with Google\"",
+          "text": "Link Google first",
           "maxHits": 1
         },
         {
-          "text": " Google\",\"Continue with Google\"),later:say(\"Để sau\",\"L",
+          "text": "Tiếp tục với Google để đăng nhập. Bạn đồng ý gửi thông tin đăng nhập cần thiết tới Google.",
           "maxHits": 1
         },
         {
-          "text": "uyệt ngoài để đăng nhập Google.\",\"Open the game in an ",
+          "text": "Continue with Google to sign in. You agree to share the information needed for sign-in with Google.",
           "maxHits": 1
         },
         {
-          "text": "browser to sign in with Google.\"),linkFirst:say(\"Liên ",
+          "text": "Đang đăng nhập Google…",
           "maxHits": 1
         },
         {
-          "text": "linkFirst:say(\"Liên kết Google trước\",\"Link Google fir",
+          "text": "Signing in with Google…",
           "maxHits": 1
         },
         {
-          "text": "kết Google trước\",\"Link Google first\"),confirmSwitch:s",
+          "text": "Phiên cũ đã hết hạn. Nếu nhân vật đã liên kết Google, hãy đăng nhập bằng Google.",
           "maxHits": 1
         },
         {
-          "text": "t\",copy.waitNote);const googleRow=button(copy.googleRo",
+          "text": "Your old session expired. If your character is linked to Google, sign in with Google.",
           "maxHits": 1
         },
         {
-          "text": "t googleRow=button(copy.googleRow,\"entry-google\");cons",
+          "text": "Đăng xuất nhân vật này khỏi máy? Bạn đăng nhập lại bằng Google để quay về.",
           "maxHits": 1
         },
         {
-          "text": "n(copy.googleRow,\"entry-google\");const switchBtn=butto",
+          "text": "Sign this character out of this device? Sign in with Google to return.",
           "maxHits": 1
         },
         {
-          "text": "entry-secondary\");const googlePanel=el(\"div\",\"entry-pa",
+          "text": "Nhân vật khách này chỉ lưu trên máy này. Đổi người chơi sẽ mất nhân vật nếu chưa liên kết Google.",
           "maxHits": 1
         },
         {
-          "text": "v\",\"entry-panel\");const googleConsent=el(\"p\",\"\",say(\"T",
-          "maxHits": 1
-        },
-        {
-          "text": "p\",\"\",say(\"Tiếp tục với Google để đăng nhập. Bạn đồng ",
-          "maxHits": 1
-        },
-        {
-          "text": "đăng nhập cần thiết tới Google.\",\"Continue with Google",
-          "maxHits": 1
-        },
-        {
-          "text": "Google.\",\"Continue with Google to sign in. You agree t",
-          "maxHits": 1
-        },
-        {
-          "text": "needed for sign-in with Google.\"));const googleGo=butt",
-          "maxHits": 1
-        },
-        {
-          "text": "n with Google.\"));const googleGo=button(copy.googleGo,",
-          "maxHits": 1
-        },
-        {
-          "text": "st googleGo=button(copy.googleGo,\"entry-play\");const g",
-          "maxHits": 1
-        },
-        {
-          "text": "eGo,\"entry-play\");const googleLater=button(copy.later,",
-          "maxHits": 1
-        },
-        {
-          "text": "tice\",copy.browserNote);googlePanel.append(googleConse",
-          "maxHits": 1
-        },
-        {
-          "text": "ote);googlePanel.append(googleConsent,browserNote,goog",
-          "maxHits": 1
-        },
-        {
-          "text": "ogleConsent,browserNote,googleGo,googleLater);const sw",
-          "maxHits": 1
-        },
-        {
-          "text": "nt,browserNote,googleGo,googleLater);const switchPanel",
-          "maxHits": 1
-        },
-        {
-          "text": "itNote,alert,retry,solo,googleRow,switchBtn,googlePane",
-          "maxHits": 1
-        },
-        {
-          "text": "olo,googleRow,switchBtn,googlePanel,switchPanel,home);",
-          "maxHits": 1
-        },
-        {
-          "text": ".textContent=s.state===\"google-callback\"?say(\"Đang đăn",
-          "maxHits": 1
-        },
-        {
-          "text": "ck\"?say(\"Đang đăng nhập Google…\",\"Signing in with Goog",
-          "maxHits": 1
-        },
-        {
-          "text": "ogle…\",\"Signing in with Google…\"):document.documentEle",
-          "maxHits": 1
-        },
-        {
-          "text": "erms\",\"switch-confirm\",\"google-redirect\",\"google-callb",
-          "maxHits": 1
-        },
-        {
-          "text": "irm\",\"google-redirect\",\"google-callback\"].includes(s.s",
-          "maxHits": 1
-        },
-        {
-          "text": "ếu nhân vật đã liên kết Google, hãy đăng nhập bằng Goo",
-          "maxHits": 1
-        },
-        {
-          "text": "gle, hãy đăng nhập bằng Google.\",\"Your old session exp",
-          "maxHits": 1
-        },
-        {
-          "text": " character is linked to Google, sign in with Google.\")",
-          "maxHits": 1
-        },
-        {
-          "text": "to Google, sign in with Google.\"):say(\"Phố trực tuyến ",
-          "maxHits": 1
-        },
-        {
-          "text": "rue;play.disabled=false}googleRow.hidden=s.state!==\"bu",
-          "maxHits": 1
-        },
-        {
-          "text": "\"||!!s.account&&!s.lost;googleRow.classList.toggle(\"en",
-          "maxHits": 1
-        },
-        {
-          "text": "bled=true}home.disabled=googleRow.disabled=switchBtn.d",
-          "maxHits": 1
-        },
-        {
-          "text": ".disabled=solo.disabled=googleGo.disabled=link.disable",
-          "maxHits": 1
-        },
-        {
-          "text": "pending;if(!ctx?.client)googleRow.disabled=switchBtn.d",
-          "maxHits": 1
-        },
-        {
-          "text": "bled=switchBtn.disabled=googleGo.disabled=link.disable",
-          "maxHits": 1
-        },
-        {
-          "text": "d=confirm.disabled=true;googlePanel.hidden=s.state!==\"",
-          "maxHits": 1
-        },
-        {
-          "text": "Panel.hidden=s.state!==\"google-redirect\";switchPanel.h",
-          "maxHits": 1
-        },
-        {
-          "text": ".hidden=!inAppBrowser();googleGo.hidden=inAppBrowser()",
-          "maxHits": 1
-        },
-        {
-          "text": " Bạn đăng nhập lại bằng Google để quay về.\",\"Sign this",
-          "maxHits": 1
-        },
-        {
-          "text": "is device? Sign in with Google to return.\"):say(\"Nhân ",
-          "maxHits": 1
-        },
-        {
-          "text": "n vật nếu chưa liên kết Google.\",\"This guest character",
-          "maxHits": 1
-        },
-        {
-          "text": "lose it unless you link Google.\");link.hidden=!!s.link",
-          "maxHits": 1
-        },
-        {
-          "text": "oseAccount(lang===\"en\"),googleLink,inAppBrowser,redire",
-          "maxHits": 1
-        },
-        {
-          "text": "ine.setName(name.value);googleRow.onclick=()=>machine.",
-          "maxHits": 1
-        },
-        {
-          "text": "Row.onclick=()=>machine.google();googleLater.onclick=(",
-          "maxHits": 1
-        },
-        {
-          "text": "ck=()=>machine.google();googleLater.onclick=()=>machin",
-          "maxHits": 1
-        },
-        {
-          "text": "click=()=>machine.cancelGoogle();googleGo.onclick=e=>m",
-          "maxHits": 1
-        },
-        {
-          "text": ">machine.cancelGoogle();googleGo.onclick=e=>machine.go",
-          "maxHits": 1
-        },
-        {
-          "text": "leGo.onclick=e=>machine.googleContinue({trusted:e.isTr",
-          "maxHits": 1
-        },
-        {
-          "text": "link.onclick=e=>machine.googleContinue({trusted:e.isTr",
+          "text": "This guest character lives only on this device. Switching will lose it unless you link Google.",
           "maxHits": 1
         }
       ],
-      "why": "ENTRY1 owner 16/11/2026: approved Google authentication provider UI and Supabase OAuth flow; exact release contexts, no image-source attribution."
-    },
-    {
-      "path": "js/entry_v2_machine.js",
-      "tokens": [
-        {
-          "text": "urning\",switchUser=null,googleReturn=\"building+form\";c",
-          "maxHits": 1
-        },
-        {
-          "text": "==\"callback\"&&reason!==\"google\")build();state(reason==",
-          "maxHits": 1
-        },
-        {
-          "text": "te(reason===\"callback\"?\"google-callback\":reason===\"goo",
-          "maxHits": 1
-        },
-        {
-          "text": "gle-callback\":reason===\"google\"?\"google-redirect\":s.ac",
-          "maxHits": 1
-        },
-        {
-          "text": "ack\":reason===\"google\"?\"google-redirect\":s.account?\"re",
-          "maxHits": 1
-        },
-        {
-          "text": "\"identity_unavailable\",\"google-callback\")}catch(e){err",
-          "maxHits": 1
-        },
-        {
-          "text": "rror(e.code||e.message,\"google-callback\")}return}if(re",
-          "maxHits": 1
-        },
-        {
-          "text": "k\")}return}if(reason===\"google\"){if(kind!==\"online\"){e",
-          "maxHits": 1
-        },
-        {
-          "text": "\"identity_unavailable\",\"google-redirect\");return}if(ct",
-          "maxHits": 1
-        },
-        {
-          "text": "==false){previousState=\"google-redirect\";state(\"switch",
-          "maxHits": 1
-        },
-        {
-          "text": "onfirm\");return}}state(\"google-redirect\");return}if(ki",
-          "maxHits": 1
-        },
-        {
-          "text": ";state(previousState===\"google-redirect\"?\"google-redir",
-          "maxHits": 1
-        },
-        {
-          "text": "te===\"google-redirect\"?\"google-redirect\":\"building+for",
-          "maxHits": 1
-        },
-        {
-          "text": "nfirm\")}}async function googleContinue({trusted=false,",
-          "maxHits": 1
-        },
-        {
-          "text": "ilMarker?.();await deps.googleLink(ctx.client)}else{de",
-          "maxHits": 1
-        },
-        {
-          "text": "nInWithOAuth({provider:\"google\",options:{redirectTo:de",
-          "maxHits": 1
-        },
-        {
-          "text": "rror(e.code||e.message,\"google-redirect\")}}return{open",
-          "maxHits": 1
-        },
-        {
-          "text": "tchPlayer,confirmSwitch,googleContinue,get snapshot(){",
-          "maxHits": 1
-        },
-        {
-          "text": "\"building+form\")},async google(){if(s.pending||s.accou",
-          "maxHits": 1
-        },
-        {
-          "text": "account&&!s.lost)return;googleReturn=s.state;if(s.acco",
-          "maxHits": 1
-        },
-        {
-          "text": "r}catch{}previousState=\"google-redirect\";state(\"switch",
-          "maxHits": 1
-        },
-        {
-          "text": "s===false})}else state(\"google-redirect\")},cancelGoogl",
-          "maxHits": 1
-        },
-        {
-          "text": "oogle-redirect\")},cancelGoogle(){if(!s.pending)state(g",
-          "maxHits": 1
-        },
-        {
-          "text": "e(){if(!s.pending)state(googleReturn)},cancelSwitch(){",
-          "maxHits": 1
-        }
-      ],
-      "why": "ENTRY1 owner 16/11/2026: approved Google authentication provider UI and Supabase OAuth flow; exact release contexts, no image-source attribution."
+      "why": "Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases; exact full UI copy and the existing imported link export only."
     }
   ],
-  "_authenticationAllowedDoc": "Owner approved 2026-10-26: exact bounded identity UI phrases only, scoped to listed files; separate from dataset provenance. Other Google, Street View and audit/ occurrences remain forbidden."
+  "_authenticationAllowedDoc": "Owner approved 2026-10-26: exact bounded identity UI phrases only, scoped to listed files; separate from dataset provenance. Other Google, Street View and audit/ occurrences remain forbidden. Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths)."
 }

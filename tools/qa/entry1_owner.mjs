@@ -29,7 +29,7 @@ export async function comparisons(){
   for(const inApp of [false,true]){
    try{
     g=await launchEntry(server,{quality:'lite',beforeNavigate:inApp?pg=>pg.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{value:navigator.userAgent+' Zalo'})):undefined});
-    await g.pg.locator('#entryV2 .entry-google').click();await g.pg.waitForFunction(()=>window.__hpEntry?.state==='google-redirect');
+    await g.pg.locator('#entryV2 .entry-idp').click();await g.pg.waitForFunction(()=>window.__hpEntry?.state==='idp-redirect');
     await shot(g,inApp?'K_in_app.jpg':'K_consent.jpg',inApp?'Trình duyệt trong ứng dụng · Mở bằng trình duyệt ngoài':'Google · Xem và đồng ý trước khi chuyển trang');
     record.push({inApp,...await sample(g),errors:g.errors});
    }finally{await g?.close();g=null;}

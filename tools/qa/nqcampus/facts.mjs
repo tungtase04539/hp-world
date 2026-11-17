@@ -37,7 +37,7 @@ const definitions=[
   ['C6',['N037','N041'],['clock','clock-roof','steps','front-planter','pole'],'One clock/gable, centred <=5% width, owner 16/11: outer verge apex between ridge minus 0.6 m and ridge, span 8.55 m, pitch 31.5 degrees; stairs >=4 m wide; two front planters; one 11 m pole within .02 m of SITE, interaction r=.4.'],
   ['C7',['N135'],[],'Both SITE main entries and side gate reach the yard; original arch and red roof retained; opened leaves enumerated in ownership.json; no opening blocker.'],
   ['C8',['N083'],['rear-route','rear-wall','shed'],'Connected route >=1.2 m; wall >=1.8 m; installed tree >=5 m; one open shed >=4 x 2 m with >=4 corrugations.'],
-  ['C9',['N116','N043','N081','N086','N087'],['corridor','stair','landing','drum'],'Cream corridor; accessible red treads >=3 and rail motifs >=3; exactly one .6-1.2 m drum/stand; HSL and support tested; cream photo palette currently fails.'],
+  ['C9',['N116','N043','N081','N086','N087'],['corridor','stair','landing','drum'],'Cream corridor; accessible red treads and S9 rails; one horizontal drum: head 1.02 m, bulge 1.22 m, length .88 m; size, colour and placement tested by trong1_drum.'],
   ['C10',['N049','N050'],['classroom'],'Four desk/bench places, green board, static fan; furniture <=300 T1/800 T3 triangles, zero extra material calls.'],
 ];
 const result={tier,units:'metres',geometry,plants,access,support,features,

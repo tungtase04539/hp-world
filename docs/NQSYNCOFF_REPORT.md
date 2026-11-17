@@ -123,3 +123,5 @@ A server gate does not prevent client imports or disabled-feed requests. A relea
 Note (apply, 13/11): chủ dự án/làn host chấp nhận việc bộ chọn A4 hết 1200s trên Mac khi duyệt (không phải test đỏ; NQ 416/416, i18n --ci 0 mới, brand 0 hit). Không chạy lại toàn bộ.
 
 STATUS: GO
+
+NQTT2 release 2 (chủ 16/11; orchestrator 17/11 R6/R7) thay mặc định client bằng ON, opt-out `?nq2011sync=0`; identity vẫn OFF. Server board/look/flowers giữ default false, chỉ đặt đủ env ON khi chủ nói “phát hành” theo O7; `=false` + restart để tắt. Xem docs/NQTT2_REPORT.md.

@@ -101,6 +101,9 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     // D3 generation triggers update accounts after deleting projection rows.
     // Take the account lock first, matching quest/job writers, to avoid inversion.
     await q.one('SELECT id FROM accounts WHERE id=$1 FOR UPDATE', [accountId]);
+    await q.query('DELETE FROM match4v4_profile WHERE account_id=$1',[accountId]);
+    await q.query('DELETE FROM match4v4_praise WHERE from_account=$1 OR to_account=$1',[accountId]);
+    await q.query('UPDATE match4v4_players SET account_id=NULL,net=\'{}\' WHERE account_id=$1',[accountId]);
     if (app.config?.db?.schema === 'game' || app.config?.storage?.driver === 'supabase') await q.query('DELETE FROM private_images WHERE account_id=$1', [accountId]);
     if(app.has('clubs'))await app.get('clubs').erase(q,accountId);
     if(app.has('life'))await app.get('life').erase(q,accountId);
@@ -152,6 +155,7 @@ export async function eraseAccount(app, accountId, { actor = 'owner' } = {}) {
     await q.query('DELETE FROM wallet_ledger WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM onboarding WHERE account_id = $1', [accountId]);
     await q.query('DELETE FROM passport_stamps WHERE account_id = $1', [accountId]);
+    await q.query('DELETE FROM nq_flower_gifts WHERE account_id=$1', [accountId]);
     await q.query('DELETE FROM account_entitlements WHERE account_id = $1', [accountId]);
     o.character = Number((await q.query('DELETE FROM characters WHERE account_id = $1', [accountId])).rowCount) || 0;
     // Đợt 1: friendships, hand-over codes, meet links (not counted — the erase answer shape is fixed)

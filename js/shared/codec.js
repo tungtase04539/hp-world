@@ -235,6 +235,31 @@ export function encodeHello(w, { proto = PROTO_VERSION, worldVersion = 0, tier =
   return w.view();
 }
 export function encodeReady(w) { return w.reset().u8(C2S.READY).view(); }
+// M4: op u8, kind u8, seq u16, a/b i32, claimed server clock low u32 (16 B).
+export function encodeMatchInput(w, kind, seq, a, b, tMs) {
+  if (!Number.isInteger(kind) || kind < 1 || kind > 255) throw new RangeError('match kind');
+  return w.reset().u8(C2S.MATCH_INPUT).u8(kind).u16(seq).i32(a).i32(b).u32(tMs).view();
+}
+// M4: op u8, kind u8, matchRef u32, seq u16, serverMs f64, n u8, vals i32[n<=32].
+export function encodeMatchState(w, kind, matchRef, seq, serverMs, vals) {
+  if (!Number.isInteger(kind) || kind < 1 || kind > 255 || !Number.isFinite(serverMs) || !Array.isArray(vals) || vals.length > 32
+    || !vals.every(v => Number.isInteger(v) && v >= -2147483648 && v <= 2147483647)) throw new RangeError('match state');
+  w.reset().u8(S2C.MATCH_STATE).u8(kind).u32(matchRef).u16(seq).f64(serverMs).u8(vals.length);
+  for (const v of vals) w.i32(v);
+  return w.view();
+}
+function dMatchInput(m) {
+  m.kind = rU8(); if (!m.kind) throw BADVAL;
+  m.seq = rU16(); m.a = rI32(); m.b = rI32(); m.tMs = rU32(); return m;
+}
+function dMatchState(m) {
+  m.kind = rU8(); if (!m.kind) throw BADVAL;
+  m.matchRef = rU32(); m.seq = rU16(); m.serverMs = rF64();
+  const n = rU8(); if (n > 32 || !Number.isFinite(m.serverMs)) throw BADVAL;
+  m.vals ||= []; m.vals.length = n;
+  for (let i = 0; i < n; i++) m.vals[i] = rI32();
+  return m;
+}
 // s: {seq, clientMs, x, z, y, yaw, vx, vz, state, corrEpoch, vehicleRef}  (floats in metres / radians / m/s)
 export function encodeState(w, s) {
   return w.reset().u8(C2S.STATE).u16(s.seq & 0xffff).u16(s.clientMs & 0xffff)
@@ -291,6 +316,7 @@ C2S_DEC[C2S.ACTION] = dAction;
 C2S_DEC[C2S.CHAT] = dChatC;
 C2S_DEC[C2S.PING] = dPing;
 C2S_DEC[C2S.REPORT] = dReport;
+C2S_DEC[C2S.MATCH_INPUT] = dMatchInput;
 
 // Decode a client → server message. Never throws. `pool` (optional {}) reuses one object per opcode.
 export function decodeC2S(input, pool) {
@@ -613,6 +639,7 @@ S2C_DEC[S2C.SYSTEM] = dSystem;
 S2C_DEC[S2C.PONG] = dPong;
 S2C_DEC[S2C.CORRECT] = dCorrect;
 S2C_DEC[S2C.WORLD] = dWorld;
+S2C_DEC[S2C.MATCH_STATE] = dMatchState;
 
 export const MAX_S2C_BYTES = 65536;
 
@@ -648,6 +675,8 @@ export function encode(w, m) {
     case C2S.CHAT: return encodeChat(w, m.channel, m.text);
     case C2S.PING: return encodePing(w, m.clientTime);
     case C2S.REPORT: return encodeReport(w, m.targetNetId, m.reason, m.chatRef);
+    case C2S.MATCH_INPUT: return encodeMatchInput(w, m.kind, m.seq, m.a, m.b, m.tMs);
+    case S2C.MATCH_STATE: return encodeMatchState(w, m.kind, m.matchRef, m.seq, m.serverMs, m.vals);
     case S2C.WELCOME: return encodeWelcome(w, m);
     case S2C.SNAPSHOT: return encodeSnapshot(w, m);
     case S2C.NAMES: return encodeNames(w, m.names);

@@ -1,5 +1,6 @@
 // B2 massing. All world positions come from the generated v2b plan.
 import {buildCampusDetail} from './thptnq_detail.js';
+import {buildDrumR1,buildS9Rails,s9Layout} from './thptnq_r1.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
 import {HI,flagpole,holePoly} from './kit.js';
@@ -243,13 +244,15 @@ export function buildCampus(k,{atlas,louvres}){
   }
   function stairwell(q,host){
     const f=frameOf(host),b=boxOf(q.poly.map(p=>uv(f,p))),w=b.u1-b.u0,um=(b.u0+b.u1)/2,vb=b.v0+1.4;
-    const a=[at(f,um-.12,b.v1),at(f,b.u0+.12,b.v1),at(f,b.u0+.12,vb),at(f,um-.12,vb)];
+    let a=[at(f,um-.12,b.v1),at(f,b.u0+.12,b.v1),at(f,b.u0+.12,vb),at(f,um-.12,vb)];
     // PC12: the bay-3 passage continues to Y5 below the upper flight.
     // Its half landing needs enough underside clearance above the paving.
-    const upperLeft=um+(q.id==='S2'?-.08:.12),c=rect(f,upperLeft,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2;
-    flight(q.id+'_lower',a,.08,half,{steps:12});
-    flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps:12});
-    const landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb);
+    const upperLeft=um+(q.id==='S2'?-.08:.12);let c=rect(f,upperLeft,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2,steps=12,landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb);
+    if(q.id==='S9'){
+      ({a,c,landing,half,steps}=s9Layout(host,q));
+    }
+    flight(q.id+'_lower',a,.08,half,{steps});
+    flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps});
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half);
     feature(q.id+'_shell','stair-shell',()=>{
       for(const [P,y0,y1]of [[a,.08,half],[c,half,host.upperFloor+.08]]){
@@ -530,7 +533,7 @@ export function buildCampus(k,{atlas,louvres}){
   },{diameter:x.diameter_m,rings:2,lineWidth:.12,fillOpacity:0});
   for(const id of ['Q1','Q2','Q3']){const q=E[id];feature(id,'lamp',()=>{B.mat('flat').color(C.iron);B.cyl(...q.point,.04,q.height_m.top_est,.065,.04,HI?8:4);B.color(0xf8edcf);B.cyl(...q.point,4.15,4.5,.24,.18,HI?8:4);});}
   for(const q of Object.values(E).filter(q=>q.kind==='manhole'))feature(q.id,'manhole',()=>flat(rect(basis(q.point,add(q.point,[1,0])),-.3,.3,-.3,.3),.083,0x737873));
-  feature('R1','drum',()=>{const p=E.R1.point;B.mat('flat').color(0xac3530);B.cyl(...p,.75,1.55,.43,.43,HI?14:8);B.color(0xcbb98e);B.cyl(...p,1.55,1.58,.44,.44,HI?14:8);B.color(C.iron);B.box(p[0],.4,p[1],.6,.8,.5);},{diameter:.86});
+  buildDrumR1(B,E,{k,feature,surfaces});buildS9Rails(B,E,{k,feature,surfaces});
   feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.5,ridge:2.83},{kind:3});
   for(const id of ['H1','H2','H3','H4']){const q={...E[id],eave:E[id].height_m.top,ridge:E[id].height_m.top+.6};shell(q);roof(q);}
   for(const id of ['W1','W2','W3'])feature(id,'fence',()=>{

@@ -8,8 +8,9 @@ function fixture(extra={}) {
  const auth={getSession:async()=>({data:{session:identity}}),signInAnonymously:async()=>{calls.signup++;identity={access_token:'fixture',user:{id:'same',is_anonymous:true}};return {data:{session:identity}};},signOut:async options=>{calls.signout.push(options);identity=null;return {};},signInWithOAuth:async options=>{calls.oauth.push(options);return {};}};
  const ctx={session,client:{auth},options:{enabled:true,policyVersion:'policy-fixture',siteKey:'public-fixture'}};
  const deps={account,loadContext:async()=>({ctx,kind:extra.kind||'online'}),resume:async()=>{calls.refresh++;return {status:'ok',account};},callback:async()=>({status:'entered',account:{id:'same',displayName:'An Cảng'}}),captchaToken:async()=> 'fixture-captcha',
+  signInIdp:(client,redirectTo)=>client.auth.signInWithOAuth({provider:'google',options:{redirectTo}}),
   timers:{setTimeout(fn,ms){jobs.set(++serial,{fn,ms});return serial;},clearTimeout(k){jobs.delete(k);}},storage:{getItem:()=>null,setItem:(k,v)=>writes.push([k,v])},
-  startBuild:()=>calls.build++,requestEnter:mode=>calls.enter.push(mode),markEntered:()=>calls.events.push('mark'),dispatchEntered:d=>calls.events.push(d),gender:(g,c)=>calls.genders.push([g,c]),failMarker:()=>calls.fail++,close:()=>calls.closed++,fade:()=>calls.fade++,googleLink:async()=>calls.link++,redirectTo:'http://localhost/',now:()=>new Date('2026-11-16T00:00:00Z'),...extra.deps};
+  startBuild:()=>calls.build++,requestEnter:mode=>calls.enter.push(mode),markEntered:()=>calls.events.push('mark'),dispatchEntered:d=>calls.events.push(d),gender:(g,c)=>calls.genders.push([g,c]),failMarker:()=>calls.fail++,close:()=>calls.closed++,fade:()=>calls.fade++,idpLink:async()=>calls.link++,redirectTo:'http://localhost/',now:()=>new Date('2026-11-16T00:00:00Z'),...extra.deps};
  const machine=createEntryMachine(deps);return {machine,calls,ctx,jobs,writes,setAccount:a=>account=a,setIdentity:i=>identity=i};
 }
 const submit=f=>f.machine.submit({nickname:'An Cảng',birthYear:2000,trusted:true});
@@ -24,17 +25,17 @@ test('R8 early Play waits for ready and preserves the waiting-build form',async(
  const f=fixture();await f.machine.open();await submit(f);assert.equal(f.machine.snapshot.phase,'waiting-build');assert.equal(f.machine.snapshot.state,'pressed-waiting');assert.equal(f.calls.enter.length,0);f.machine.progress(63);assert.equal(f.machine.snapshot.pct,63);f.machine.ready();assert.equal(f.calls.enter.length,0);f.machine.arm();assert.equal(f.calls.enter.length,1);
 });
 test('R4/R5/R13 online card has no recovery API; Google is consent-first Supabase OAuth, never GIS/legacy',async()=>{
- const f=fixture();await f.machine.open();f.machine.google();assert.equal(f.machine.snapshot.state,'google-redirect');assert.equal(f.calls.oauth.length,0);
- await f.machine.googleContinue({trusted:false});assert.equal(f.calls.oauth.length,0);
- await f.machine.googleContinue({trusted:true});assert.deepEqual(f.calls.oauth,[{provider:'google',options:{redirectTo:'http://localhost/'}}]);assert.equal(f.calls.fail,1);assert.equal(f.calls.signup,0);
- const app=fixture({deps:{inAppBrowser:()=>true}});await app.machine.open({reason:'google'});await app.machine.googleContinue({trusted:true});assert.equal(app.calls.oauth.length,0);
+ const f=fixture();await f.machine.open();f.machine.idp();assert.equal(f.machine.snapshot.state,'idp-redirect');assert.equal(f.calls.oauth.length,0);
+ await f.machine.idpContinue({trusted:false});assert.equal(f.calls.oauth.length,0);
+ await f.machine.idpContinue({trusted:true});assert.deepEqual(f.calls.oauth,[{provider:'google',options:{redirectTo:'http://localhost/'}}]);assert.equal(f.calls.fail,1);assert.equal(f.calls.signup,0);
+ const app=fixture({deps:{inAppBrowser:()=>true}});await app.machine.open({reason:'idp'});await app.machine.idpContinue({trusted:true});assert.equal(app.calls.oauth.length,0);
 });
 test('R13/F5 landing Google protects a stored anonymous guest with switch-confirm',async()=>{
- const f=fixture({account:{id:'same'},identity:{user:{id:'same',is_anonymous:true}}});await f.machine.open({reason:'google'});assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.calls.oauth.length,0);assert.equal(f.calls.build,0);
+ const f=fixture({account:{id:'same'},identity:{user:{id:'same',is_anonymous:true}}});await f.machine.open({reason:'idp'});assert.equal(f.machine.snapshot.state,'switch-confirm');assert.equal(f.calls.oauth.length,0);assert.equal(f.calls.build,0);
 });
 test('R12 switch guest: backup warning, link before marker fail; local-only signout and forget only after confirmation',async()=>{
  const f=fixture({account:{id:'same'},identity:{user:{id:'same',is_anonymous:true}},deps:{resume:async()=>({status:'offline',account:{id:'same'}})}});await f.machine.open();await f.machine.switchPlayer();assert.equal(f.machine.snapshot.linked,false);assert.equal(f.calls.forgot,0);f.machine.cancelSwitch();assert.equal(f.machine.snapshot.state,'returning-offline');
- await f.machine.switchPlayer();await f.machine.googleContinue({trusted:true,link:true});assert.equal(f.calls.link,1);assert.equal(f.calls.fail,1);
+ await f.machine.switchPlayer();await f.machine.idpContinue({trusted:true,link:true});assert.equal(f.calls.link,1);assert.equal(f.calls.fail,1);
  await f.machine.confirmSwitch();assert.deepEqual(f.calls.signout,[{scope:'local'}]);assert.equal(f.calls.forgot,1);assert.equal(f.machine.snapshot.state,'building+form');
 });
 test('R12 linked character has the explicit signout warning',async()=>{
@@ -77,7 +78,7 @@ test('R14 returning terms accepts only trusted Enter and sends consent without n
  const f=fixture({account:{id:'same'},identity:{access_token:'fixture',user:{id:'same'}},deps:{resume:async()=>({status:'terms_required',account:{id:'same'}})}});await f.machine.open();assert.equal(f.machine.snapshot.state,'returning-terms');await f.machine.terms({trusted:false});assert.equal(f.calls.exchange.length,0);await f.machine.terms({trusted:true});assert.deepEqual(f.calls.exchange,[{acceptTerms:true,policyVersion:'policy-fixture'}]);
 });
 test('R1/R13 returning offline has no Google transition; lost keeps account notice and switch path',async()=>{
- const f=fixture({account:{id:'same'},deps:{resume:async()=>({status:'offline',account:{id:'same'}})}});await f.machine.open();f.machine.google();assert.equal(f.machine.snapshot.state,'returning-offline');
+ const f=fixture({account:{id:'same'},deps:{resume:async()=>({status:'offline',account:{id:'same'}})}});await f.machine.open();f.machine.idp();assert.equal(f.machine.snapshot.state,'returning-offline');
  const lost=fixture({account:{id:'same'},deps:{resume:async()=>({status:'lost',account:{id:'same'}})}});await lost.machine.open();assert.equal(lost.machine.snapshot.state,'building+form');assert.equal(lost.machine.snapshot.lost,true);assert.equal(lost.machine.snapshot.account.id,'same');
 });
 for(const code of ['nick_taken','nick_invalid','nickname_invalid','age_blocked','captcha_failed','registration_closed','maintenance','rate_limited','network','timeout','identity_conflict','banned','anonymous_provider_disabled','other_code']) {
