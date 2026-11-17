@@ -1,3 +1,10 @@
+## 2026-11-18 CIFIX137 — census CVH đã được sửa trước dispatch
+
+- Bảy lỗi CI sau merge `2747245` đều bắt nguồn từ pin Git trong `tests/cvhflag1_runtime.test.mjs` thiếu khai báo E10; diff merge đưa CVHFLAG1 vào nhánh NQFIX2, không phải lỗi vòng đời ảnh lớp. `afc2c68a7` (CVHCENSUS1) đã thêm import tĩnh env_gate và gate commit trước base dispatch `a7c48529c72f`. Không sửa lại runtime hoặc bảy oracle đã đóng census.
+- `tests/cifix137_cvh_input_contract.test.mjs` gọi E10 thật ở plain/preload, bỏ riêng khai báo CVH qua read overlay để kiểm census vẫn bắt lỗi, rồi chạy nguyên assertion byte CVH và chèn drift ngoài CVH để kiểm pin còn hiệu lực. `CIFIX137_SOURCE_REF` chỉ thay source CVH mà census đọc bằng blob Git local bất biến, thiếu/sai input phải fail, không skip.
+- Đối chứng source merge thủ phạm phải đỏ; source dispatch đã sửa phải xanh. Không gọi đối chứng lịch sử là fails-on-base dispatch. NX20 vẫn có sai số G5b arm64 `-0.7253087079993067` so với fixture `-0.7253087079993069`; TAP đếm cả subtest lẫn parent thất bại, còn ca census NX20 xanh. Xem `docs/CIFIX137_REPORT.md`.
+- Selector 82 tệp có 12 failure trùng base sạch: NX86 thiếu prctl, I1e thiếu /proc, NX07/NX75 cần supervisor Linux, build_pages đã lệch byte WEBP. I1e spawn fixture detached trước lỗi /proc nên có thể giữ worker sống sau assertion; chỉ dọn PID do lượt mình tạo sau khi kiểm ancestry về shell của mình và cwd trong worktree, lưu receipt. Không sửa helper Linux hoặc oracle asset để chữa job census này.
+
 ## 2026-11-17 CIFIX135 — giữ sân đá cầu ngoài đồ thị NQ khi OFF
 
 - DACAU2BFOR thêm `js/ui3/shuttle-modes.js` với import `checkBoardText` từ `js/nq/board/rules.js`, làm boot OFF kéo thêm module NQ và phá hai oracle NQ14RFUF/NQNAME. Consumer ngoài NQ phải dùng `js/shared/board_text.js`; rules của NQ chỉ re-export cùng binding, nên đổi đường import giữ nguyên bộ lọc, UiText và copy của sân cầu.
