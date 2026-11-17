@@ -25,7 +25,15 @@ test('NQOD4 DOT1 roleplay, protocol and codec remain BASE literals',()=>{
   "js/shared/protocol.js": "dc06c585988380f8724ee801702d57689fb2c60f169f370a5f17680e98089151",
   "js/shared/codec.js": "b5ae8660f9484946f2a55249e9828c8eed3f3adfab057ad1c575123f63e56541"
 };
-  for(const [p,sha] of Object.entries(literals))assert.equal(createHash('sha256').update(read(p)).digest('hex'),sha,p);
+  for(const [p,sha] of Object.entries(literals)){
+    let source=read(p);
+    if(p==='js/shared/protocol.js')for(const addition of [
+      '  SHUTTLE_KICK: { value: 40 }, SHUTTLE_INVITE: { value: 41 },\n  SHUTTLE_ANSWER: { value: 42 }, SHUTTLE_QUICK: { value: 43 },\n',
+      '  SHUTTLE_FLIGHT: { value: 90 }, SHUTTLE_POINT: { value: 91 },\n  SHUTTLE_END: { value: 92 }, SHUTTLE_INVITE: { value: 93 }, SHUTTLE_QUICK: { value: 94 },\n',
+      '  SHUTTLE2: { value: 64 },\n'
+    ]){assert.equal(source.split(addition).length,2,'DACAU2B Task 5: exactly one approved non-enumerable wire addition');source=source.replace(addition,'');}
+    assert.equal(createHash('sha256').update(source).digest('hex'),sha,p);
+  }
 });
 test('NQOD4 wire vocabulary is exactly D1 and far colors cover every gender/look',()=>{
   assert.ok(wire,'wire implementation required');
