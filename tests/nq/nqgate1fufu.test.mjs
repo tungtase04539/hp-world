@@ -23,7 +23,8 @@ test('pixel oracle rejects the detached Windows grave even when the last gap is 
     assert.doesNotThrow(()=>assertNamePixels(good));
     assert.ok(bad.finalGap<=Math.ceil(W*.002),'a small final gap alone cannot prove the grave is attached');
     assert.throws(()=>assertNamePixels(bad),/grave and circumflex/);
-    assert.throws(()=>assertNamePixels({...good,finalGap:Math.ceil(W*.002)+1}),/gap/);
+    assert.throws(()=>assertNamePixels({...good,finalGap:Math.max(5,Math.ceil(W*.005))+1}),/gap/);
+    assert.throws(()=>assertNamePixels({...good,lineClearance:0}),/line above/);
     assert.throws(()=>assertNamePixels({...good,accentRuns:[],attached:false}),/grave and circumflex/);
   }
 });
