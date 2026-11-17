@@ -12,7 +12,14 @@ const {buildRoutes}=await import('../../tools/nq/campus4af_routes.mjs');
 if(!process.env.NQGATE1_CHILD){
   test('NQGATE1FU real sign-atlas pixels keep Ề and N together at both texture sizes',()=>{
     const env={...process.env};delete env.NODE_TEST_CONTEXT;
-    const r=spawnSync(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/nqgate/sign_pixels.mjs'],{env,encoding:'utf8',timeout:3600000,maxBuffer:2<<20});
+    const deadline=Date.now()+20*60*1000;let r;
+    do{
+      r=spawnSync(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/nqgate/sign_pixels.mjs'],{env,encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:2<<20});
+      // The shared Mac adapter limits each reservation attempt to 3 minutes.
+      // Retry only a lease rejection, before any browser/pixel assertion ran.
+      if(r.status===0||!/^GPU lock timeout:/m.test(r.stderr)||Date.now()>=deadline)break;
+      console.log('NQGATE1_GPU_WAIT reservation timed out; rejoining the shared queue');
+    }while(Date.now()<deadline);
     assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);
   });
   for(const tier of [0,1,2,3])test('NQGATE1 production leaves T'+tier,()=>{
