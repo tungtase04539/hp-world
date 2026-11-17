@@ -1,3 +1,7 @@
+## 2026-11-17 CIFIX127 — oracle manifest ENTRY1OR sau merge
+
+- `entry1_release` so manifest live với dispatch ENTRY1OR cũ nên từ chối hai include đã duyệt của DACAU2A và LT4V4A; DACAU2COR mới xử lý riêng `copy_c.json`. Dựng expected bằng đúng ba row, nguyên `glob`/`why` và vị trí trước anchor cũ; mọi include/key còn lại và assertion xác thực vẫn so như trước. Không bỏ toàn bộ `include`, đổi pin lịch sử hoặc gỡ JSON đang được dùng khỏi release.
+- Hồi quy `tests/pages/cifix127_entry_manifest.test.mjs` replay callback ENTRY1OR thật: base ghim đỏ cả plain/preload; sau sửa xanh, bắt include thiếu/trùng/mở rộng/đổi lý do/thêm field/dịch vị trí, drift policy và auth phrase/bounds. Xem `docs/CIFIX127_REPORT.md`.
 ## 2026-11-17 CIFIX128 — NQTT2F đã được CIFIX123 sửa trước dispatch
 
 - Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
