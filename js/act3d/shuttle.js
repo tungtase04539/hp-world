@@ -7,9 +7,9 @@ import {flightAt,flightOrientation} from '../shared/shuttle_flight.js';
 import {shuttleClip,shuttleJump} from './shuttle_anim.js';
 import {node,copyText} from '../ui3/shuttle-ladder.js';
 // Textless, original feather atlas. One material for all alpha-test cards.
-export function createShuttleMesh(tier=1,skin=null) {
+export function createShuttleMesh(tier=1,skin=null,{phone=false,night=false}={}) {
  const root=new THREE.Group(),texSize=tier<=1?256:512,canvas=document.createElement('canvas');canvas.width=canvas.height=texSize;const c=canvas.getContext('2d');
- c.clearRect(0,0,texSize,texSize);c.fillStyle='#F2F6FA';c.beginPath();c.moveTo(texSize*.48,texSize*.94);c.bezierCurveTo(0,texSize*.55,texSize*.14,0,texSize*.5,texSize*.04);c.bezierCurveTo(texSize*.86,0,texSize,texSize*.55,texSize*.52,texSize*.94);c.fill();c.strokeStyle='#9FB3C8';c.lineWidth=texSize/100;for(let i=1;i<10;i++){c.beginPath();c.moveTo(texSize*.5,texSize*.94);c.lineTo(texSize*(.2+.06*i),texSize*.1);c.stroke();}
+ c.clearRect(0,0,texSize,texSize);c.fillStyle='#F2F6FA';c.beginPath();c.moveTo(texSize*.48,texSize*.94);c.bezierCurveTo(0,texSize*.55,texSize*.14,0,texSize*.5,texSize*.04);c.bezierCurveTo(texSize*.86,0,texSize,texSize*.55,texSize*.52,texSize*.94);c.fill();if(phone){c.strokeStyle=night?'#f2f6fa':'#223a4a';c.lineWidth=texSize/16;c.stroke();}c.strokeStyle='#9FB3C8';c.lineWidth=texSize/100;for(let i=1;i<10;i++){c.beginPath();c.moveTo(texSize*.5,texSize*.94);c.lineTo(texSize*(.2+.06*i),texSize*.1);c.stroke();}
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const baseGeometry=tier<=1?new THREE.OctahedronGeometry(.065):new THREE.SphereGeometry(.065,10,6),featherGeometry=new THREE.BufferGeometry(),positions=[],uv=[];
  const count=tier<=1?5:8;
@@ -23,16 +23,26 @@ export function createShuttleMesh(tier=1,skin=null) {
 export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lang='vi',now=()=>performance.now()}={}) {
  const center={x:-9,z:102},height=(x,z)=>ctx.world.footSurfaceY?.(x,z,ctx.pState.pos.y)??ctx.surfaceY(x,z,ctx.pState.pos.y),ground=height(center.x,center.z),player={x:center.x,y:ground,z:center.z+2.4,yaw:Math.PI};
  const group=new THREE.Group();group.name='shuttle2_court';ctx.scene.add(group);
- // Nearby story nameplates are 11m-wide billboards; hide them only for this
- // close camera, preserving their interaction provider and restoring on exit.
- const labels=[];for(const npc of ctx.npcs||[])if(Math.hypot(npc.data.x-center.x,npc.data.z-center.z)<8)for(const label of [npc.sprite,npc.board])if(label?.material){labels.push([label.material,label.material.visible]);label.material.visible=false;}
- const skin=registry.skin(tier),shuttle=createShuttleMesh(tier,skin);group.add(shuttle.root);
+ // Bác Toàn's 11m nameplate is 14.5m away: the former 8m filter left a
+ // giant clipped "àn" at the edge of the close camera. Suppress world labels
+ // for this view, preserving each material's state and the interaction API.
+ const labels=new Map(),hideLabel=label=>{if(label?.material&&!labels.has(label.material)){labels.set(label.material,label.material.visible);label.material.visible=false;}};
+ ctx.scene.traverse(object=>{if(object.userData.worldLabel)hideLabel(object);});
+ const hideNpcLabels=()=>{for(const npc of ctx.npcs||[])for(const label of [npc.sprite,npc.board])hideLabel(label);};hideNpcLabels();
+ const phone=!!ctx.isTouch?.()&&Math.min(innerWidth,innerHeight)<=600;
+ const skin=registry.skin(tier),shuttle=createShuttleMesh(tier,skin,{phone,night:document.documentElement.dataset.theme==='night'});shuttle.root.scale.setScalar(phone?1.55:1);group.add(shuttle.root);
  const circleGeo=new THREE.RingGeometry(2.37,2.4,48),circleMat=new THREE.MeshBasicMaterial({color:0x3dd6c6,side:THREE.DoubleSide,transparent:true,opacity:.55}),circle=new THREE.Mesh(circleGeo,circleMat);circle.rotation.x=-Math.PI/2;circle.position.set(center.x,ground+.015,center.z);group.add(circle);
+ const receiverLabels=node('div',undefined,'shuttle-receivers');(host.querySelector('.shuttle-hud')||host).append(receiverLabels);
  const npcSpecs=Number(level)>=7?[{id:'my',x:center.x,z:center.z-2.4,shirt:0x3dd6c6,hair:0x282322,longHair:true},{id:'tung',x:center.x-2.4,z:center.z,shirt:0xffb347,hair:0x30241c},{id:'na',x:center.x+2.4,z:center.z,shirt:0xe84c3d,hair:0x30241c,longHair:true,scale:.78}]:[{id:'my',x:center.x,z:player.z-3,shirt:0x3dd6c6,hair:0x282322,longHair:true}];
- const people=npcSpecs.map(spec=>{const rig=makeHumanoid({shirt:spec.shirt,shorts:0x223a4a,hair:spec.hair,longHair:!!spec.longHair,backpack:0});rig.group.position.set(spec.x,height(spec.x,spec.z),spec.z);if(spec.scale)rig.group.scale.setScalar(spec.scale);rig.group.rotation.y=Math.atan2(player.x-spec.x,player.z-spec.z);group.add(rig.group);rig.playClip(shuttleClip('stance',tier));const chip=node('button',copyText(spec.id,undefined,lang),'shuttle-kit shuttle-world-name');chip.type='button';chip.dataset.aim=peopleIndex(spec.id);host.append(chip);return {rig,spec,chip,lastClip:0};});
+ const people=npcSpecs.map(spec=>{const rig=makeHumanoid({shirt:spec.shirt,shorts:0x223a4a,hair:spec.hair,longHair:!!spec.longHair,backpack:0});rig.group.position.set(spec.x,height(spec.x,spec.z),spec.z);if(spec.scale)rig.group.scale.setScalar(spec.scale);rig.group.rotation.y=Math.atan2(player.x-spec.x,player.z-spec.z);group.add(rig.group);rig.playClip(shuttleClip('stance',tier));const chip=node('button',copyText(spec.id,undefined,lang),'shuttle-kit shuttle-world-name');chip.type='button';chip.dataset.aim=peopleIndex(spec.id);receiverLabels.append(chip);return {rig,spec,chip,lastClip:0};});
  function peopleIndex(id){return id==='my'?0:id==='tung'?1:2;}
  const footGeo=new THREE.RingGeometry(.38,.43,32),footMat=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}),feet=new THREE.InstancedMesh(footGeo,footMat,people.length),dummy=new THREE.Object3D(),colour=new THREE.Color();feet.frustumCulled=false;group.add(feet);
- const trailCount=tier<=1?8:24,trailGeo=new THREE.BufferGeometry(),trailPositions=new Float32Array((trailCount+1)*3);trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPositions,3));const trailMat=new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.35}),trail=new THREE.Line(trailGeo,trailMat);trail.frustumCulled=false;group.add(trail);
+ // WebGL LineBasicMaterial ignores linewidth. Phone trails use one instanced
+ // tube draw so the accent stays several pixels wide on a high-DPR display.
+ const trailCount=tier<=1?8:24,trailGeo=phone?new THREE.CylinderGeometry(.022,.022,1,5):new THREE.BufferGeometry(),trailPositions=new Float32Array((trailCount+1)*3);
+ if(!phone)trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPositions,3));
+ const trailAccent=document.documentElement.dataset.theme==='night'?0xffb347:0xcf2b1b;
+ const trailMat=phone?new THREE.MeshBasicMaterial({color:trailAccent,transparent:true,opacity:.9,depthWrite:false}):new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.35}),trail=phone?new THREE.InstancedMesh(trailGeo,trailMat,trailCount):new THREE.Line(trailGeo,trailMat);trail.frustumCulled=false;group.add(trail);
  const effectGeo=new THREE.PlaneGeometry(.09,.05),effectMat=new THREE.MeshBasicMaterial({color:0xe84c3d,side:THREE.DoubleSide,transparent:true,opacity:.8}),effects=new THREE.InstancedMesh(effectGeo,effectMat,40);effects.frustumCulled=false;effects.count=0;group.add(effects);
  let glow=null;if(skin?.glow){glow=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffd27a,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.set(.35,.35,1);group.add(glow);}
  const unpose=addPose(()=>!dead?{...player,sit:false}:null);ctx.releaseKeys?.();ctx.life?.suppressAmbient.add('shuttle-opera');ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip('stance',tier));
@@ -42,13 +52,13 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function project(x,y,z,out){projected.set(x,y,z).project(ctx.camera);out.x=(projected.x*.5+.5)*viewWidth;out.y=(-projected.y*.5+.5)*viewHeight;return out;}
  function arc(f,t) {const target={x:player.x+f.landing.xMm/1000,y:ground+f.landing.yMm/1000,z:player.z+f.landing.zMm/1000},source=f.beat===2?{x:player.x,y:ground+.9,z:player.z}:Number(level)<=5||level==='free'?missToss?{x:people[0].spec.x,y:ground+.9,z:people[0].spec.z}:{x:player.x,y:ground+.5,z:player.z}:{x:people[f.calledReceiver%people.length].spec.x,y:ground+.5,z:people[f.calledReceiver%people.length].spec.z};return {from:source,to:target,T:f.T,wind:{x:f.wind.xMm/1000,z:0}};}
  function update(f,s,t,aim,reducedMotion=false) {
-  if(dead)return projection;const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
+  if(dead)return projection;hideNpcLabels();const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
   if(ctx.player.emoteId?.()===0)ctx.player.playClip?.(shuttleClip('stance',tier));
   const age=t-kickAt;ctx.player.group.position.y=player.y+shuttleJump(kickKind,age,tier);
   for(let i=0;i<people.length;i++){const p=people[i];p.rig.animate(dt,0,t/1000,0);p.rig.tickEmote(dt);if(p.rig.emoteId()===0)p.rig.playClip(shuttleClip('stance',tier));dummy.position.copy(p.rig.group.position);dummy.position.y+=.02;dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.setScalar(i===aim?1.15:1);dummy.updateMatrix();feet.setMatrixAt(i,dummy.matrix);colour.setHex(i===aim?0xffb347:0x9fb3c8);feet.setColorAt(i,colour);project(p.spec.x,p.rig.group.position.y+1.95*(p.spec.scale||1),p.spec.z,projection.receivers[i]);p.chip.style.left=projection.receivers[i].x+'px';p.chip.style.top=projection.receivers[i].y+'px';p.chip.classList.toggle('called',i===f?.calledReceiver);p.chip.classList.toggle('selected',i===aim);}
   feet.instanceMatrix.needsUpdate=true;if(feet.instanceColor)feet.instanceColor.needsUpdate=true;
   if(f){if(lastSeq!==f.seq){lastSeq=f.seq;wasNpcContact=-1;}const flight=arc(f,t),p=flightAt(flight,Math.max(0,t-f.at));ballPosition=p;shuttle.root.position.set(p.x,p.y,p.z);const o=flightOrientation(flight,Math.max(0,t-f.at));direction.set(-o.axis.x,-o.axis.y,-o.axis.z).normalize();orient.setFromUnitVectors(up,direction);shuttle.root.quaternion.slerp(orient,reducedMotion?1:Math.min(1,dt/.12));shuttle.root.rotateY(reducedMotion?0:o.spin*.02);
-   for(let i=0;i<=trailCount;i++){const q=flightAt(flight,Math.max(0,t-f.at-i*12));trailPositions[i*3]=q.x;trailPositions[i*3+1]=q.y;trailPositions[i*3+2]=q.z;}trailGeo.attributes.position.needsUpdate=true;trail.visible=!reducedMotion;
+   let previous=null;for(let i=0;i<=trailCount;i++){const q=flightAt(flight,Math.max(0,t-f.at-i*12));if(phone&&previous){direction.set(previous.x-q.x,previous.y-q.y,previous.z-q.z);const length=direction.length();dummy.position.set((previous.x+q.x)/2,(previous.y+q.y)/2,(previous.z+q.z)/2);dummy.quaternion.setFromUnitVectors(up,length?direction.divideScalar(length):up);dummy.scale.set(1,length,1);dummy.updateMatrix();trail.setMatrixAt(i-1,dummy.matrix);}else if(!phone){trailPositions[i*3]=q.x;trailPositions[i*3+1]=q.y;trailPositions[i*3+2]=q.z;}previous=q;}if(phone)trail.instanceMatrix.needsUpdate=true;else trailGeo.attributes.position.needsUpdate=true;trail.visible=!reducedMotion;
    project(flight.to.x,flight.to.y+.02,flight.to.z,projection.landing);if(t>=f.at&&t-f.at<100&&wasNpcContact!==f.seq){people[f.calledReceiver%people.length].rig.playClip(shuttleClip(f.kind,tier));wasNpcContact=f.seq;}
   }
   project(player.x,player.y+1.8,player.z,projection.head);
@@ -67,6 +77,6 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  });
  function kick(kind){kickAt=simTime;kickKind=kind;ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip(kind,tier));}
  function grade(v,t){missToss=v.grade==='miss';if(v.grade==='perfect')petalAt=t;if(v.grade==='miss')ctx.player.playClip?.(shuttleClip('miss',tier));}
- function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');for(const [material,visible]of labels)material.visible=visible;group.removeFromParent();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
+ function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');for(const [material,visible]of labels)material.visible=visible;group.removeFromParent();receiverLabels.remove();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
  return {update,kick,grade,destroy,projection,people,shuttle,group,stats:{tier,shuttleTriangles:shuttle.triangles,textureSize:shuttle.textureSize,drawCallsAdded:6,trailSegments:trailCount,npcs:people.length}};
 }
