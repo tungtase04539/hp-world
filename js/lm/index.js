@@ -18,6 +18,7 @@ import { entryPoint } from '../entrypoint.js';
 import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, hydrateGeometry, publishLandmark } from './idle_build.js';
 import { HOANBIEN_SITE } from './hoanbien_site.js';
 import { CVHKHU_SITE } from './cvhkhu_site.js';
+import { GEAR_KIOSK, gearFootprint } from '../shared/life2_gear.js';
 
 // ===== REGISTRY (LM_MODULES + LM_REPLACES — GLB Meshy mà module thay hẳn) ở js/lm/registry.js: tệp nhỏ không import, assets.js
 // đọc đồng bộ để không preload/đăng ký GLB bị thay. Mỗi agent chỉ sửa dòng của mình. =====
@@ -33,6 +34,7 @@ const stadiumTitle = Object.freeze({ vi: 'Sân vận động Lạch Tray', en: '
 const palaceTitle = Object.freeze({ vi: 'Cung Văn hóa Lao động Hữu nghị Việt-Tiệp', en: 'Viet-Tiep Friendship Labour Cultural Palace' });
 const youthTitle = Object.freeze({ vi: 'Cung Văn hóa Thanh Thiếu nhi thành phố Hải Phòng', en: 'Hai Phong Youth Cultural Palace' });
 export const TARGETS = {
+  gear_kiosk: { key:'gear_kiosk',title:'Chợ Sắt',legacy:{},site:gearFootprint(GEAR_KIOSK) },
   hoanbien: { key: 'hoanbien', title: 'Hồ An Biên', legacy: {}, site: HOANBIEN_SITE },
   nhaken: { key: 'nhaken', title: 'Nhà Kèn', legacy: {} },
   viettiep: { key: 'viettiep', title: palaceTitle.vi, legacy: {} },
