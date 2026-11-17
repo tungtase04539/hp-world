@@ -116,7 +116,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.equal(a.triangles,b.k.tier===1?8740:19390);assert.equal(delta,b.k.tier===1?725:4115,JSON.stringify({a,delta}));
+    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.equal(a.triangles,b.k.tier===1?8851:23621);assert.equal(delta,b.k.tier===1?836:8346,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4, unchanged caps.
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{
@@ -131,7 +131,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const signs=JSON.parse(fs.readFileSync(path.join(b.root,'content/lm/thptnq_signs.json'),'utf8'));
     const written=[],capture=new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='fillText')return text=>written.push(text);return ()=>undefined;},set(t,k,v){t[k]=v;return true;}});
     paintDetailAtlas(capture,512);
-    const expected=Object.entries(signs).flatMap(([key,pair])=>key==='name'?[pair.vi.slice(0,26),pair.vi.slice(27)]:[pair.vi]);
+    const expected=Object.entries(signs).filter(([key])=>Object.hasOwn(DETAIL_CELLS,key)).flatMap(([key,pair])=>key==='name'?[pair.vi.slice(0,26),pair.vi.slice(27)]:[pair.vi]); // NQGATE1 decision 3: gate lines use the top page, tested separately.
     assert.deepEqual(written,expected,'every rendered atlas string is the registered content or an explicit name slice');
     for(const f of C.features.filter(f=>f.id.startsWith('detail_')))for(const key of [...(f.key?[f.key]:[]),...(f.keys||[])])assert.ok(signs[key],f.id+' text resolves to the sole sign table');
     const {compileRules,checkContent,releaseText}=await import('../tools/build_pages.mjs'),s=fs.readFileSync(f,'utf8');

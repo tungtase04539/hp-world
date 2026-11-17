@@ -1,6 +1,5 @@
 import json from '../../../content/nq/drum.json' with {type:'json'};
 import {contentTable,contentText,uiPlain} from '../../shared/ui_text.js';
-import {PROP_ANCHOR} from '../../rp_props.js';
 import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
@@ -26,6 +25,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   now=()=>performance.now(),claim=game.input?.claimContextActions,plan=NQ_PLAN,uiFactory=createDrumUI}={}) {
   const pose=drumPose(plan),groundY=(plan.Y0??NQ_PLAN.Y0)+pose.floorY;
   const stick=THREE?createDrumStick(THREE,game.tier??1):null,removers=[];
+  const palm=THREE?new THREE.Vector3():null,direction=THREE?new THREE.Vector3():null,up=THREE?new THREE.Vector3(0,1,0):null,parentTurn=THREE?new THREE.Quaternion():null;
   let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null;
   const text=key=>uiPlain(contentText(COPY,key,lang()));
   const toast=key=>ui.toast?.(key);
@@ -41,8 +41,19 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   }
   function pickup(){
     const rig=game.player;
-    if(savedProp===null&&typeof rig?.propId==='function'){savedProp=rig.propId();rig.setProp?.(0);}
-    if(stick&&rig?.foreR?.add){rig.foreR.add(stick);stick.position.set(...PROP_ANCHOR.foreR);stick.rotation.set(0,0,0);}
+    if(savedProp===null&&typeof rig?.propId==='function'){savedProp=rig.propId();if(savedProp)rig.setProp?.(0);}
+    if(stick){const root=typeof parent==='function'?parent():parent;root?.add?.(stick);placeStick();}
+  }
+  function placeStick(){
+    if(!stick?.parent||!game.player?.palmWorld?.('R',palm))return;
+    const yaw=game.pState.yaw??game.player.group.rotation.y,dt=now()-hitAt;
+    const amount=win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?.valueOf()? .16:.65;
+    const swing=dt<0||dt>=250?0:amount*(dt<=90?dt/90:1-(dt-90)/160),lift=.65-swing;
+    // The striking end is -Y in stick geometry; keep its grip at the live
+    // N1/procedural palm and apply the swing independently of hidden bones.
+    direction.set(-Math.sin(yaw)*Math.cos(lift),-Math.sin(lift),-Math.cos(yaw)*Math.cos(lift));
+    stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
+    stick.quaternion.setFromUnitVectors(up,direction);stick.parent.getWorldQuaternion(parentTurn);stick.quaternion.premultiply(parentTurn.invert());
   }
   function release(){const off=lease;lease=null;try{off?.();}finally{rest();}}
   function take(){
@@ -88,6 +99,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(state==='idle')return;
     if(locked()){stop('ceremonyAbort');return;}
     if(!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5){stop();return;}
+    if(state!=='result')placeStick();
     const t=(now()-origin)/1000;
     if(state==='countdown'&&t>=0)state='playing';
     if(state==='playing'){
@@ -96,7 +108,6 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     }
     if(state==='countdown'||state==='playing'){
       ui.update({state,t,result:judge.result()});
-      if(stick?.parent===game.player?.foreR){const dt=now()-hitAt,amount=win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?.valueOf()? .16:.65;stick.rotation.z=dt<0||dt>=250?0:-amount*(dt<=90?dt/90:1-(dt-90)/160);}
     }
   }
   function key(event){
@@ -104,6 +115,10 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(event.code==='Escape'){event.preventDefault?.();event.stopImmediatePropagation?.();stop();return;}
     if(state==='result')return;
     if(event.repeat||event.target?.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(event.target?.tagName))return;
+    if(state==='menu'){
+      if(['Enter','Space'].includes(event.code)&&ui.activateMenu?.(event.target)){event.preventDefault?.();event.stopImmediatePropagation?.();}
+      return;
+    }
     const surface=['KeyJ','Space'].includes(event.code)?'mat':['KeyF','KeyK'].includes(event.code)?'tang':null;
     if(surface){event.preventDefault?.();event.stopImmediatePropagation?.();strike(surface,event.timeStamp);}
   }

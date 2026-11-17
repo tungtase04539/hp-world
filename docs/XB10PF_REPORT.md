@@ -1,8 +1,8 @@
 # XB10PF — parity QA preflight
 
-PARITY_PREFLIGHT: FAIL A2 blocked by missing runtime inputs; no 48-view self-parity certificate
-PARITY_MAC_SECONDS: total=UNMEASURED boot_T1=UNMEASURED boot_T3=UNMEASURED max_boot=UNMEASURED
-XB10_BASE_TREE: node tools/qa/gfx/xb10_base_tree.mjs --sha b9af2ad4304c7637d881b7ca2a4eb77c4ca03d9f --like . --out /Users/macstudio/hp-world-work/jobs-out/XB10PF/base-tree
+PARITY_PREFLIGHT: FAIL A2 views=48/48 exact=47/48 programSets=True selfControl=False; T1/cam_high_center bf=0 cf=1 (NONDETERMINISTIC-CONTROL); T3/cam_high_center bf=3 cf=1 (NONDETERMINISTIC-CONTROL); XB10PFRFU: FAIL product unpack-cache drift; cam_high_center still nondeterministic; owner XB10a/GBFXa; see docs/XB10PFRFU_REPORT.md
+PARITY_MAC_SECONDS: total=1656.135 boot_T1=58.755 boot_T3=106.571 max_boot=106.571
+XB10_BASE_TREE: node tools/qa/gfx/xb10_base_tree.mjs --sha d5d3464759205afd2d73020cf5d58c1bb8a2a3fa --like . --out /Users/macstudio/hp-world-work/jobs-out/XB10PFR/base-tree
 
 BASE (dispatch HEAD and every base/diff target): 68a64a1c6281361cc10f8b5d96b53d89cf637d4e. Final committed QA/test tree: b9af2ad4304c7637d881b7ca2a4eb77c4ca03d9f. Initial harness fix: 4685a61c8e7d937ad6acfdc488a894e808baa910. Branch: mac/XB10PF. The report-only commit follows this tested tree.
 Run date: 2026-11-13, native arm64 macOS. Start: 2026-11-12 19:18:33 UTC. Evidence root: /Users/macstudio/hp-world-work/jobs-out/XB10PF. Software rendering only; no hardware performance verdict. No child agents, installs, fetches, pushes, deployments or production changes.
@@ -237,5 +237,11 @@ Each command below ran from the cwd recorded in its matching .command.json. Boun
 | report-final | 120 | 0 | 0.082 | node /Users/macstudio/hp-world-work/jobs-out/XB10PF/write-report.mjs ; report-final.log / report-final.command.json |
 | scope-check-final | 120 | 0 | 1.747 | node /Users/macstudio/hp-world-work/jobs-out/XB10PF/check-scope.mjs ; scope-check-final.log / scope-check-final.command.json |
 | artifact-check | 120 | 0 | 0.085 | node /Users/macstudio/hp-world-work/jobs-out/XB10PF/check-artifacts.mjs ; artifact-check.log / artifact-check.command.json |
+
+## XB10PFR (2026-11-17)
+
+Asset `9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e` đã có trong Git cục bộ; cache tạo mới, 2810 tệp hard-link runtime, base-tree thoát 0. Boot probe T1 đạt 58,221 giây, không có lỗi trang/console/HTTP.
+
+Lượt self-parity này: 47/48 view RGBA trùng tuyệt đối trên T1/T3; tập SHA nguồn chương trình bằng nhau; self-control chưa đạt. Tổng 1656.135 giây; không loại view, rebaseline hay chuẩn hóa pixel. Không đổi harness/product. Chi tiết, giới hạn và kết luận hiện hành: [docs/XB10PFR_REPORT.md](XB10PFR_REPORT.md). Dòng STATUS cuối bên dưới được giữ nguyên như lịch sử của XB10PF.
 
 STATUS: NO-GO: PARTIAL: A2 blocked by 1884 missing runtime inputs; 0/48 comparisons

@@ -1,3 +1,21 @@
+## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
+
+- G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
+- Hai đảo tự vẽ chiếm vùng cửa gỗ không được dùng ở trang cuối atlas, không thêm texture/material/call. T0/1 chỉ một quad/lá với nền sắt kín theo đỉnh cung; T2 có khung/song thật và alpha; T3 thêm mác gấp nổi, hoa thị, cổ tua, đốt đôi, nụ, tay nắm, gộp vào `flat|core`. Vì atlas còn dùng đèn cửa, phải tô đen toàn bộ đảo cánh và gutter trong emissiveMap SAU lượt vẽ đèn; chỉ đặt emissiveIntensity=0 lúc ngày không ngăn cánh sáng lúc đêm.
+- Chữ biển chính dùng ba khóa gateTop/gateName/gateAddress trong JSON đã có manifest, qua UiText; xanh cổ vịt / đỏ mận serif / xanh cổ vịt, hai viền và không số điện thoại. Giữ vòm to 3,50 m, biển 4,20–4,93 m: fit N031 1,034% so 1,023% ở 3,55 m, cải thiện chỉ 0,151 px; năm điểm fit không đo riêng cao độ biển. Vòm bé theo ảnh mới: chân 2,51, đỉnh 2,75, vồng 0,24 m.
+- Sau chốt mesh: T0/T1/T2/T3 = 8.797 / 8.851 / 20.133 / 23.621 tris, sáu call; giữ trần campus 9k/25k và tổng LM. Đá khóa/mặt phào nhìn từ phố cần normal hướng ra phố (−v của khung G1), kể cả bản T1 chỉ vẽ mặt trước. Hồi quy Node tự register: `tests/nq/nqgate1.test.mjs`; đối chứng Metal và giới hạn đo ảnh nằm trong `docs/NQGATE1_REPORT.md`.
+## 2026-11-17 ENTRYFIX1FUFU — nhãn Play và dấu captcha trên điện thoại
+
+- Base ghim `ad621551c` đã có Play mobile `height:auto;min-height:56px` với font 20/24 và khoảng lỗi tên 4px; đo thật VI/EN 390×844 DPR3 đều scrollHeight=clientHeight=56. Giữ các rule này, copy, token và CSS desktop.
+- Dấu ✓ đơn lẻ đến từ fixture Turnstile trong `tools/qa/entry1_browser.mjs`, không phải renderer card. Trên phone, font/line-height bằng 0 ở mount `.u3-captcha` ẩn text dự phòng không có nghĩa; status/alert/aria-label khôi phục font UI 14/20. Iframe challenge có kích thước/font riêng và không bị ẩn; không ẩn cả widget hoặc đổi luồng xác minh.
+- `tests/entry1_name_layout.test.mjs` giữ exchange thật ở trạng thái busy để đo scrollHeight/clientHeight và Range glyph trong pill, rồi trả đủ 5 lý do × VI/EN × day/night. Kiểm thêm captcha không nhãn/đã gắn trạng thái/iframe và khoảng lỗi 4px khi có focus ring. Tùy chọn `ENTRY1_PHONE_OWNER=<own E>/owner` chụp đúng 4 viewport (other + focus); mặc định test không chụp. Xem `docs/ENTRYFIX1_REPORT.md` và jobs-out/ENTRYFIX1FUFU.
+
+## 2026-11-17 ENTRYFIX1FU — lỗi tên V2 trên điện thoại
+
+- Ở viewport 390×844 DPR3 với Be Vietnam Pro, giới hạn thông báo tên di động ở `28ch` để copy độ dài có 2 dòng và copy không phù hợp/giả danh có 2–3 dòng trong VI/EN. Card không cần cuộn; Play vẫn nằm trọn trong màn hình. Giữ nguyên copy và màu token của ENTRYFIX1.
+- `tests/entry1_name_layout.test.mjs` mở card production qua cờ ON, mock identity/options và giữ request dựng phố trong lúc đo DOM; kiểm cả 5 lý do × VI/EN × day/night, font thật, clipping, Play và tương phản ≥4.5:1. Tự nạp register đầu tệp; plain/preload phải xanh. Trên Mac dùng GPU lease/Metal; Linux chỉ kiểm bố cục bằng backend phần mềm tường minh, không chứng nhận GPU thật.
+- Bộ ảnh owner dùng 4 contact sheet, mỗi sheet chứa 5 viewport điện thoại độc lập 390×844 DPR3, theo hai ngôn ngữ và hai theme. Đối chứng mới trên base ghim đỏ vì copy độ dài chỉ có 1 dòng; gate release chỉ bổ sung đúng rule CSS được task này yêu cầu, giữ các pin còn lại. Xem `docs/ENTRYFIX1_REPORT.md` và jobs-out/ENTRYFIX1FU.
+
 ## 2026-11-17 CIFIX124 — hồi quy DACAU2A và finding bị lỗi nạp che khuất
 
 - Export `soloLifeWalletRef` trùng trong merge DACAU2A đã được `d46ccc4b9` sửa trước base CIFIX124; chạy lại đúng lệnh CI rồi giữ nguyên các tệp đã xanh. Sau khi module nạp được, NQ13/Pages mới lộ ba finding UiText ở `js/nq/vase/overlay.js`: nhánh `typeof text === "string"` gọi replace trước sink làm mất provenance. Chip vốn nhận UiText; chuyển nguyên token vào `setUiText`, giữ nội dung VI/EN và việc từ chối chuỗi thô.
@@ -227,6 +245,12 @@
 - `tests/fixtures/gfx2fixb/native.mjs` mặc định vẫn giữ gpulock và từ chối renderer phần mềm cho capture native. Test chức năng gọi rõ `{native:false}`: Chromium/SwiftShader, không xin GPU lease, ghi backend và kiểm tên renderer thật. Không dùng kết quả đó chứng nhận GPU/perf hay Gate B.
 - CI hp-box không có GPU: chỉ `--enable-gpu` không bảo đảm WebGL khả dụng; module tạo renderer có thể chết trước khi đặt `globalThis.gfx2fixb`, nên `waitForFunction` che lỗi gốc thành timeout 120 giây. Chọn SwiftShader tường minh và giữ nguyên toàn bộ phép đo shader, ngưỡng số học, minification, reload/restore và ngân sách.
 - Regression CIFIX95 chạy orchestration thật với browser/lease giả để kiểm cả Linux/Mac, listener port0/cleanup, backend không bị gắn nhãn sai, default native không tự fallback và nhả lease khi launch lỗi. Tự nạp register trước mọi import repo, chạy cả plain/preload; đỏ trên helper base ghim. Xem `docs/CIFIX95_REPORT.md`.
+
+## 2026-11-17 NQFIX1F — phiên ảnh đã chụp và lớp xem trước
+
+- GET ảnh lớp còn trả cùng phiên tới `shootAt + 60000`. Ghi nhớ cặp `id/shootAt` đã xử lý đến hạn server; lọc trong `adopt()` sau lần đọc consent cuối, không chỉ dựa vào `finished` bị xóa khi Leave/Start. Leave ở done là cục bộ và tăng generation để loại GET đang bay; phiên mới vẫn chụp được. Regression kiểm rời ở +5 giây, poll qua 60 giây, rồi Start/Shoot mới.
+- Stage báo `onPreviewChange` lúc mở/đóng/dispose; UI áp hidden cho bảng phiên ở mọi render/show khi còn preview. Card dùng nền opaque và z-index 1500 trên bảng 1300; kiểm cả vòng hai PC/phone và PNG 1600×900.
+- Nhánh fix/NQFIX1 được cung cấp trên Mac này là ancestor cũ, không chứa bản sửa gốc. Khôi phục solo fallback khi server off/404/offline, Start ở done, listener cancel, ba fixture sync=0 và dùi trống world-space theo palmWorld N1. Menu Enter/Space kích nút đang focus qua handler drum, không sửa input dùng chung; touch landscape chia hai cột để thấy pad. Xem docs/NQFIX1F_REPORT.md và evidence jobs-out/NQFIX1F.
 
 ## 2026-11-16 NQTT3 — ảnh lớp 20/11
 
@@ -29271,3 +29295,14 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Camera tập trung chỉ ẩn mesh nhãn công khai rồi trả lại khi dispose; không ẩn thân người hoặc đổi dữ liệu block/pose. Hướng dẫn cảm ứng đọc chế độ nhập hiện tại, nút Vàng có ngôi sao hình học. Capture dùng screenshot toàn viewport sau đổi điện thoại, kiểm kích thước JPEG thật 1280×720; nếu đọc GPU chậm thì lặp ảnh theo thời gian thật 15 fps và lưu chỉ số nguồn trong receipt, không nhận là 15 ảnh mới mỗi giây.
 - Nhãn Lượt dựa trên turn đang chọn/phát lại, không suy từ số quả đã cộng vào điểm: quả thứ hai của mỗi cặp vẫn giữ số cặp đó trong REVEAL; đột tử đánh số riêng từ 1. Regression kiểm cả UiText thật trong client.
 - Camera B bắt đầu phát lại cùng quả ở mốc 1,25 s của REVEAL; bóng, cung thủ môn, chân sút và lưới cùng dùng đồng hồ phát lại đóng, không chỉ đổi góc nhìn hậu cảnh. Sau 1,1 s của từng lần phát, rig local/NPC hiện động tác mừng hoặc an ủi; sáu NPC chờ dùng ba hình học pose nướng một lần (neutral/cheer/console), nhiều nhất hai draw chờ khi hai đội phản ứng, không skin từng NPC mỗi frame. Người thật từ xa vẫn cần cổng pose ở renderer ngoài phạm vi B.
+## XB10PFR (2026-11-17)
+
+- Asset runtime phải lấy đúng ASSETS_SHA từ Git cục bộ qua cache có .complete; chỉ hard-link tệp chưa có, ghi danh sách để trừ khi kiểm scope. Boot T1 sau provision đạt 58,221 giây; self-parity 47/48 RGBA, program sets=True, self-control=False; xem docs/XB10PFR_REPORT.md.
+
+## STREETBAKE2R (2026-11-17)
+- Khóa bake chứa phút/weather state nhưng live owner coalesce theo giờ nguyên/ướt; harness đổi qua giờ kế rồi quay lại facts khi không có replan, giữ cold proposals và kiểm byte/khóa đầy đủ. Lỗi ghi expectedKey/actualKey; không sửa planner/world/landuse.
+- STREET_PLAN_SOURCE_PATHS thêm đúng 66 nguồn audit BASE (21 thuộc closure tĩnh, gồm JSON UiText/LM/schools); hồi quy plain/preload đỏ trên BASE rồi xanh, có oracle byte planner thật. Plans chỉ là QA; chi tiết bake, publish và gate tại docs/STREETBAKE2R_REPORT.md.
+## XB10PFRFU (2026-11-17)
+
+- `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
+- XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.

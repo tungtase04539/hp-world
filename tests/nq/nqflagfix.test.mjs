@@ -53,7 +53,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8740:19390); // TRONG1F visible horn ends: +16 T3, T1 and absolute caps unchanged.
+  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8851:23621); // NQGATE1 decisions 1/4: +111 T1 / +4231 T3; cloth assertions unchanged.
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 

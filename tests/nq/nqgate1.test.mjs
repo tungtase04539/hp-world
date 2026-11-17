@@ -1,0 +1,117 @@
+await import('../net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath,pathToFileURL}=await import('node:url');
+const path=await import('node:path');
+const fs=await import('node:fs');
+const {buildTarget,summary}=await import('../../tools/qa/nqcampus/probe.mjs');
+const {points,routeAudit}=await import('../../tools/qa/nqcampus/layout_probe.mjs');
+const {buildRoutes}=await import('../../tools/nq/campus4af_routes.mjs');
+
+if(!process.env.NQGATE1_CHILD){
+  for(const tier of [0,1,2,3])test('NQGATE1 production leaves T'+tier,()=>{
+    const env={...process.env,HP_TIER:String(tier),NQGATE1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
+    const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:180000,maxBuffer:8<<20});
+    assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);
+  });
+}else{
+  const b=await buildTarget(),tier=b.k.tier,features=b.info.campus.features,leafs=features.filter(f=>f.kind==='gate-leaf'),find=id=>features.find(f=>f.id===id);
+  const materials=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_campus_materials.js')));
+  const triangleCount=f=>f.ranges.reduce((n,r)=>n+r.count/3,0);
+  test('four separate big/small leaves have the measured counts and tier geometry',()=>{
+    assert.equal(leafs.length,4,'BASE has four unornamented shared rectangular cards');
+    assert.deepEqual(leafs.map(f=>f.design),['big','big','small','small']);
+    for(const f of leafs){
+      const big=f.design==='big',bars=big?14:10,finials=big?15:11,rosettes=big?7:5;
+      assert.deepEqual([f.bars,f.finials,f.rosettes,f.collars,f.knuckles,f.buds,f.swags],[bars,finials,rosettes,bars,bars,big?7:5,big?5:3]);
+      if(tier<2){assert.equal(triangleCount(f),2);assert.equal(find(f.id+'_bars'),undefined);}
+      else{
+        assert.equal(triangleCount(find(f.id+'_bars')),bars*8,'actual square-bar sides');
+        assert.equal(find(f.id+'_frame').segments,tier===3?16:10);
+        for(const [part,count,tris]of [['finials',finials,8],['rosettes',rosettes,12],['collars',bars,8],['knuckles',bars,32],['buds',big?7:5,12]]){
+          const p=find(f.id+'_'+part);
+          if(tier===3){assert.equal(p.count,count);assert.equal(triangleCount(p),count*tris,part+' actual emitted triangles');}
+          else assert.equal(p,undefined,'T2 ornament stays on the alpha card');
+        }
+      }
+    }
+  });
+  test('emitted cards and collision rings open inward 65 degrees with mirrored small hinges',()=>{
+    assert.equal(leafs.length,4);
+    const gate=b.info.campus.elements.G1,t=gate.facing_deg*Math.PI/180,U=[Math.cos(t),Math.sin(t)],V=[-U[1],U[0]];
+    for(const f of leafs){
+      const card={ranges:f.ranges.filter(r=>r.key==='sign_thptnq|core')},P=points(b,card),bottom=[...new Map(P.filter(p=>Math.abs(p[1]-2.08)<1e-6).map(p=>[p.join(','),p])).values()];
+      assert.equal(bottom.length,2);const [a,c]=bottom,dx=c[0]-a[0],dz=c[2]-a[2],du=dx*U[0]+dz*U[1],dv=dx*V[0]+dz*V[1];
+      assert.ok(Math.abs(Math.atan2(Math.abs(dv),Math.abs(du))*180/Math.PI-65)<1e-7,'geometry, not only the angle metadata');
+      assert.ok(Math.abs(Math.hypot(du,dv)-f.width)<1e-6);assert.equal(f.openDeg,65);
+      const ring=b.pend.solids[f.solidStart].ring;
+      const c0=ring[0].map((v,i)=>(v+ring[3][i])/2),c1=ring[1].map((v,i)=>(v+ring[2][i])/2);
+      assert.ok(Math.abs(Math.hypot(c1[0]-c0[0],c1[1]-c0[1])-f.width)<1e-6,'collision width matches the leaf');
+      assert.ok(Math.abs(Math.atan2(Math.abs((c1[0]-c0[0])*V[0]+(c1[1]-c0[1])*V[1]),Math.abs((c1[0]-c0[0])*U[0]+(c1[1]-c0[1])*U[1]))*180/Math.PI-65)<1e-7);
+    }
+    assert.equal(find('G1_leaf_small_n').direction,-1);assert.equal(find('G1_leaf_small_s').direction,1);
+    assert.ok(find('G1_leaf_small_n').hingeU>9.6-gate.pedestrianOffset,'north hinge adjoins banner pier as in photo');
+  });
+  test('arched top rails have distinct big/small profiles and correct finial headroom',()=>{
+    assert.equal(typeof materials.gateRailHeight,'function');
+    for(const [kind,w,hinge,crown]of [['big',2.06,2.35,2.74],['small',1.61,1.96,2.12]]){
+      const h=x=>materials.gateRailHeight(kind,x);assert.ok(Math.abs(h(0)-hinge)<1e-8);assert.ok(Math.abs(h(kind==='big'?w:w/2)-crown)<1e-8);
+      if(kind==='small')assert.ok(Math.abs(h(w)-hinge)<1e-8);
+      assert.ok(crown+materials.GATE_DESIGNS[kind].finial<materials.GATE_DESIGNS[kind].height);
+    }
+    const g=find('G1');assert.equal(g.archCrown,3.5);assert.equal(g.pedestrianArchCrown,2.75);assert.equal(g.pedestrianArchRise,.24);
+  });
+  test('all three keystone fronts face the street for the opaque masonry material',()=>{
+    const gate=b.info.campus.elements.G1,t=gate.facing_deg*Math.PI/180,U=[Math.cos(t),Math.sin(t)],V=[-U[1],U[0]],fronts=[0,0,0];
+    for(const r of find('G1').ranges.filter(r=>r.key==='stucco|core')){
+      const a=b.buffers.get(r.key);for(const i of a.i.slice(r.start,r.start+r.count)){
+        const x=a.p[i*3]-gate.point[0],z=a.p[i*3+2]-gate.point[1],u=x*U[0]+z*U[1],v=x*V[0]+z*V[1];
+        if(Math.abs(v+.585)>1e-7)continue;
+        const k=[0,-gate.pedestrianOffset,gate.pedestrianOffset].findIndex(cu=>Math.abs(u-cu)<.10);if(k<0)continue;
+        const facing=a.n[i*3]*V[0]+a.n[i*3+2]*V[1];if(Math.abs(facing)<.99)continue; // omit the extrusion's side edges
+        assert.ok(facing<-.99,'a keystone must not disappear through back-face culling');fronts[k]++;
+      }
+    }
+    assert.ok(fronts.every(n=>n>=6),'main and both small keystones have street-facing triangles');
+  });
+  test('gate artwork occupies two isolated islands in the existing sign atlas',()=>{
+    assert.ok(materials.GATE_CELLS,'BASE reuses one green island');
+    const cells=Object.values(materials.GATE_CELLS);
+    for(const [x,y,w,h]of cells)assert.ok(x>0&&x+w<.415&&y>2&&y+h<2.85);
+    assert.ok(cells[0][0]+cells[0][2]<cells[1][0]);
+    for(const f of leafs){
+      const [x,y,w,h]=materials.GATE_CELLS[f.design];
+      for(const r of f.ranges.filter(r=>r.key==='sign_thptnq|core')){
+        const a=b.buffers.get(r.key);for(const i of a.i.slice(r.start,r.start+r.count)){
+          const u=a.u[i*2],v=3*(1-a.u[i*2+1]);assert.ok(u>=x-1e-7&&u<=x+w+1e-7&&v>=y-1e-7&&v<=y+h+1e-7,'leaf UV stays in its own island');
+        }
+      }
+    }
+    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');assert.doesNotMatch(source,/drawImage|\.jpg|new Image\(/);
+    assert.deepEqual(b.atlasSize,tier<2?[512,1536]:[1024,3072],'no extra texture allocation');
+  });
+  test('shared material has black leaf emission texels after every warm-window write',async()=>{
+    assert.ok(materials.GATE_CELLS);
+    const m=b.pend.builders[0].custom.get('sign_thptnq').m,ops=m.emissiveMap.image.nqPaintOps,W=m.emissiveMap.image.width;
+    const lastWarm=ops.findLastIndex(o=>o.method==='fillRect'&&o.fillStyle==='#ffe1a4');assert.ok(lastWarm>=0);
+    for(const [x,y,w,h]of Object.values(materials.GATE_CELLS))assert.ok(ops.slice(lastWarm+1).some(o=>{
+      if(o.method!=='fillRect'||o.fillStyle!=='#000000')return false;
+      const [a,c,d,e]=o.args;return a<=x*W&&c<=y*W&&a+d>=(x+w)*W&&c+e>=(y+h)*W;
+    }),'all visible leaf/ornament texels are black in the emission map, including gutters');
+    const {material}=await import(pathToFileURL(path.join(b.root,'js/lm/kit.js')));assert.equal(material('flat').emissive.getHex(),0,'real ironwork does not emit');
+    assert.ok(b.k.world.facadeMats.includes(m),'retain the existing sign/window night switch');
+  });
+  test('sign renders three approved UiText lines in teal/maroon, without a phone number',()=>{
+    const text=b.paintOps.filter(o=>o.method==='fillText').slice(0,3);
+    assert.deepEqual(text.map(o=>o.args[0]),['TRƯỜNG TRUNG HỌC PHỔ THÔNG','NGÔ QUYỀN','ĐC: SỐ 2 - MÊ LINH - LÊ CHÂN - HP']);
+    assert.deepEqual(text.map(o=>o.fillStyle),['#2e5550','#7a3a4c','#2e5550']);
+    assert.ok(text.every(o=>!/[0-9](?:[\s.-]*[0-9]){5}/.test(o.args[0])));
+    assert.equal(b.paintOps.filter(o=>o.method==='strokeRect'&&o.strokeStyle==='#2e5550').length,2);
+  });
+  test('campus budget and all three gate routes retain capsule clearance',()=>{
+    const s=summary(b);assert.ok(s.triangles<=(tier<2?9000:25000),JSON.stringify(s));assert.equal(s.calls,6);
+    const {routes}=buildRoutes(b),audit=routeAudit(b,Object.fromEntries(['G1_0','G1_1','G1_central'].map(id=>[id,routes[id]])));
+    assert.ok(audit.every(r=>r.clearance>=.45));console.log('NQGATE1_BUDGET '+JSON.stringify({...s,leaves:leafs.map(f=>({id:f.id,tris:triangleCount(f)})),routes:audit}));
+  });
+}
