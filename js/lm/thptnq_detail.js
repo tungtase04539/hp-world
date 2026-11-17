@@ -6,6 +6,21 @@ import {DRUM_CELLS,S9_GRANITE,paintDrumCells,paintS9Granite} from './thptnq_r1.j
 import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect, difference } from './thptnq_geometry.js';
 
 const COPY = contentTable(SIGNS, 'content/lm/thptnq_signs.json');
+// Main street name island. All three lines, including the approved address,
+// retain UiText provenance from the already-shipped school content table.
+export function paintGateName(g,W,H){
+  g.fillStyle='#d6cfb2';g.fillRect(0,0,W,H);
+  g.strokeStyle='#2e5550';g.lineWidth=H*.023;g.strokeRect(H*.035,H*.035,W-H*.07,H*.93);
+  g.lineWidth=H*.014;g.strokeRect(H*.105,H*.105,W-H*.21,H*.79);
+  const line=(key,y,size,maxWidth,family,align='center')=>{
+    const text=contentText(COPY,key,'vi');g.textAlign=align;g.textBaseline='middle';g.font=`700 ${size}px ${family}`;
+    const measured=g.measureText(uiPlain(text)).width;size*=Math.min(1,maxWidth/Math.max(1,measured));
+    g.font=`700 ${size}px ${family}`;drawUiText(g,text,align==='left'?W*.038:W/2,y,maxWidth);
+  };
+  g.fillStyle='#2e5550';line('gateTop',H*.23,H*.16,W*.79,'"Be Vietnam Pro", Arial, sans-serif');
+  g.fillStyle='#7a3a4c';line('gateName',H*.54,H*.43,W*.86,'"Bookman Old Style", Georgia, "Times New Roman", serif');
+  g.fillStyle='#2e5550';line('gateAddress',H*.82,H*.092,W*.69,'"Be Vietnam Pro", Arial, sans-serif','left');
+}
 // Canvas x,y,width,height / W. Only the unused MIDDLE page is owned here.
 // All sampling and all painting read this table, so merge can repack it alone.
 export const DETAIL_CELLS = Object.freeze({

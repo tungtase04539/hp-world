@@ -113,7 +113,7 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:4424,1:952}; // Owner B3 depth + NQCAMPUS4C detail + TRONG1F horn ends; re-measured on merged tree.
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:8655,1:1063}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged.
   const LTOVAL1_DELTA={3:-184,1:-168};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);

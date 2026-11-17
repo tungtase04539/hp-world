@@ -23,7 +23,8 @@ if(process.env.NQCAMPUS4AF_CHILD!=='1'){
     const south=points('D3_south_pediment');assert.ok(Math.abs(Math.max(...south.map(p=>p[2]))-Math.max(...C.footprints.D3.map(p=>p[1])))<.05);
   });
   test('F2/F3: measured arched soffits, open central route, pedestrian routes and closed wall panels',()=>{
-    assert.equal(feature('G1').leavesOpen,true);assert.equal(feature('G1').archCrown,3.5);assert.equal(feature('G2').blankBoard,true);
+    assert.equal(feature('G1').leavesOpen,true);assert.equal(feature('G1').openDeg,65); // NQGATE1 owner decision 2, 17/11.
+    assert.equal(feature('G1').archCrown,3.5);assert.equal(feature('G2').blankBoard,true);
     const route=nav.buildRoutes(b).routes;assert.ok(route.G1_central);probe.routeAudit(b,{central:route.G1_central,north:route.G1_0,south:route.G1_1,D3:route.D3});
     const g=L.gate.point,theta=L.gate.facing_deg*Math.PI/180,t=[Math.cos(theta),Math.sin(theta)],n=[-t[1],t[0]];
     let boardVertices=0;
