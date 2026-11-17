@@ -237,6 +237,14 @@ try{
    fs.mkdirSync(path.join(E,'owner'),{recursive:true});
    try{for(const v of poses){await pose(b.pg,v,v.night);await b.pg.waitForTimeout(2000);const file='owner/'+v.id+'-T'+tier+'.png';await b.pg.screenshot({path:path.join(E,file)});report.runs.push({tier,id:v.id,pose:v,file,inventory:await inventory(b.pg),identity:b.identity,errors:b.errors});write();}}finally{await b.ctx.close();}
   }
+  if(stage==='detail')for(const s of servers){
+   const b=await boot(browser,s.origin,tier),v=JSON.parse(fs.readFileSync(path.resolve(opt('detail-view'))));
+   try{
+    await pose(b.pg,v);await b.pg.waitForTimeout(2000);
+    const file=`${prefix}${s.name}-detail-T${tier}.png`;await b.pg.screenshot({path:path.join(E,file)});
+    report.runs.push({root:s.name,tier,file,pose:v,supplemental:true,photoCalibration:false,identity:b.identity,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
+   }finally{await b.ctx.close();}
+  }
   if(stage==='counts')for(const s of servers){
    const b=await boot(browser,s.origin,tier),views=[];
    try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);views.push({id:v.id,census:await drawCensus(b.pg)});}report.runs.push({root:s.name,tier,identity:b.identity,views,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();}
