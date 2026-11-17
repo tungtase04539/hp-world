@@ -671,8 +671,11 @@ export function buildCampus(k,{atlas,louvres}){
       B.mat('stucco').color(0xe4e6e2);
       const outer=cu+(north?-.825:.825),a=north?outer-.22:outer,b=north?outer:outer+.22;
       for(const [y,h]of [[.39,.04],[.62,.08],[2.50,.09]]){
-        if(HI)B.box((a+b)/2,y,-.27,b-a,h,.57,{skip:['bottom','nz']});
-        else B.quad([b,y-h/2,-.555],[a,y-h/2,-.555],[a,y+h/2,-.555],[b,y+h/2,-.555]);
+        // Recess the wall-side end 1 mm and seat lower returns flush with
+        // the wall (-.5). The T0/1 paint card needs 1 mm to avoid z-fighting.
+        const inset=y<1?.001:0,aa=a+(north?inset:0),bb=b-(north?0:inset),front=y<1?(HI?-.5:-.501):-.555;
+        if(HI)B.box((aa+bb)/2,y,(front+.015)/2,bb-aa,h,.015-front,{skip:['bottom','nz']});
+        else B.quad([bb,y-h/2,front],[aa,y-h/2,front],[aa,y+h/2,front],[bb,y+h/2,front]);
       }
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});

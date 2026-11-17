@@ -14,11 +14,13 @@ const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const args=process.argv.slice(2),opt=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
 const OUT=path.resolve(opt('--out',path.join(ROOT,'E'))),BASE=path.resolve(opt('--base',path.join(ROOT,'E/base')));
 const walkOnly=args.includes('--walk-only'),sheetsOnly=args.includes('--sheets-only');
+const allowSoftware=args.includes('--allow-software')||process.env.NQGATE_ALLOW_SOFTWARE==='1';
 const polish=args.includes('--polish'),baseRef=opt('--base-ref','d5d3464759205afd2d73020cf5d58c1bb8a2a3fa');
 const versions=args.includes('--after-only')?['after']:['before','after'],tiers=opt('--tiers','3,1').split(',').map(Number),nightOnly=args.includes('--night-only');
 fs.mkdirSync(path.join(OUT,'owner'),{recursive:true});fs.mkdirSync(path.join(OUT,'frames'),{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});
 process.env.TMPDIR=opt('--tmp-dir',path.join(OUT,'tmp'));
 const result=walkOnly||sheetsOnly?JSON.parse(fs.readFileSync(path.join(OUT,'native.json'))):{base:baseRef,at:new Date().toISOString(),runs:[],frames:[],photosReferenceOnly:true};
+result.allowSoftware=allowSoftware;
 result.ok=false;
 const save=()=>fs.writeFileSync(path.join(OUT,'native.json'),JSON.stringify(result,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.glb':'model/gltf-binary','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
@@ -51,7 +53,7 @@ let browser;
 try{
   const origins={before:await serve(BASE),after:await serve(ROOT)};
   const {chromium}=await import(PW_URL);
-  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,timeout:120000,args:[...gpuChromeArgs(),'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,timeout:120000,args:[...gpuChromeArgs(),...(process.platform==='darwin'?['--use-angle=metal']:[]),'--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   for(const version of (sheetsOnly?[]:walkOnly?['after']:versions))for(const tier of (walkOnly?[3]:tiers)){
     console.log('NQGATE1_NATIVE boot '+version+' T'+tier);
     const context=await browser.newContext({viewport:{width:900,height:1200},deviceScaleFactor:1,serviceWorkers:'block'});
@@ -77,7 +79,10 @@ try{
       const meshes=[];hp.scene.traverse(o=>{if(o.geometry&&/^lmp_thptnq/.test(o.name))meshes.push({name:o.name,tris:(o.geometry.index?.count??o.geometry.attributes.position.count)/3,material:o.material?.name});});
       return {actualTier:hp.tier,gpu:hp.gpu,meshes};
     }));
-    assert.equal(run.actualTier,tier);assert.match(run.gpu,/Apple|Metal/i);assert.doesNotMatch(run.gpu,/SwiftShader|llvmpipe|D3D11/i);save();
+    assert.equal(run.actualTier,tier);
+    run.nativeGpu=/Apple|Metal/i.test(run.gpu)&&!/SwiftShader|llvmpipe|D3D11/i.test(run.gpu);
+    if(!allowSoftware){assert.match(run.gpu,/Apple|Metal/i);assert.doesNotMatch(run.gpu,/SwiftShader|llvmpipe|D3D11/i);}
+    save();
     if(walkOnly){
       const {walkRoutes}=await import('../nqcampus/live_evidence.mjs'),{routes}=JSON.parse(fs.readFileSync(path.join(OUT,'gate_routes.json')));
       const rows=await walkRoutes(page,routes);fs.writeFileSync(path.join(OUT,'gate_walk.json'),JSON.stringify({tier:run.actualTier,gpu:run.gpu,method:'production setJoystick / pState physics; no teleport after initial route spawn',rows},null,2)+'\n');
