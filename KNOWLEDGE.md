@@ -2924,6 +2924,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
 
+- **2026-11-17 ECONGRP1 (Q8 B):** `groupMoney=[0,0,.08,.10,.12]`, giữ `min(4,n)`: 1/2/3/4+ thiết bị thật nhận 0/8/10/12%; NPC không tính. Gate c B1PRE đo lại bằng clone; solo/living/XP/soft cap/decay giữ nguyên, cặp đôi giảm 10→8% theo bảng được duyệt (câu “cặp đôi không đổi” trong spec mâu thuẫn bảng). `b1pre_sim.test.mjs` replay đầu vào cũ để giữ báo cáo lịch sử; xem `docs/ECONGRP1_REPORT.md`.
+
 - **2026-11-16 ENTRY1:** thêm luồng thẻ ENTRY_V2 mặc định OFF, dựng phố từ Vào phố, phục hồi cùng tài khoản, audio prime, tuổi UTC và gói QA/ảnh cục bộ. Xem [báo cáo ENTRY1](docs/ENTRY1_REPORT.md) và phần ENTRY_V2 ở đầu sổ trước khi bật cờ.
 
 - **2026-11-13 CIFIX57 — NX256 trên Mac:** Đúng lệnh CI đã xanh 38/0/0 trên base ghim `04f5a2e`; adapter/test/fixture không đổi từ merge NX256. Chín lỗi Linux được cấp đều dừng ở native admission, chưa có `loadUws.error` để chốt lỗi loader chi tiết. Giữ nguyên mã/test; không coi Mac xanh là sửa Linux hoặc dựng ca đỏ giả để nhận nghiệm thu. Xem `docs/CIFIX57_REPORT.md`.
