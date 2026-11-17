@@ -29226,3 +29226,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Docker COPY/whitelist bổ sung từng tệp đã chứng minh; build archive cần cả lib, tools và assets/ui3/icons.svg cho closure quà tặng/cầu.
 - Migration ảnh tới 262_shuttle2, mới hơn mốc 210→250 của BACKLOG_Q6; phải migrate DB production trước khi ảnh mới khởi động, theo cổng chủ dự án.
 - Docker OrbStack không truy cập được trong phiên SRVIMG: metadata ảnh để null/GAP; test manifest xanh không chứng nhận build, smoke hay phát hành. Xem docs/SRVIMG_REPORT.md.
+
+## SRVIMGFU (2026-11-17)
+- Gọi `open -a OrbStack` một lần và chờ 115 giây vẫn thiếu socket Docker: dừng cổng image với NO-GO, không điền ID/size/tar hash suy đoán vào manifest.
+- Closure nguồn vẫn đủ 438 đường dẫn; chỉ build và probe trong container thật mới chứng nhận image. Bằng chứng và regression metadata: docs/SRVIMGFU_REPORT.md.
