@@ -67,19 +67,21 @@ export function gateBarBottom(kind,x){
 // counts and shield/half-moon proportions. No image input or traced pixels.
 export function paintGateLeaf(g,W,kind){
   const d=GATE_DESIGNS[kind],[x,y,w,h]=GATE_CELLS[kind];
+  const iron=HI?'#24272b':'#353b42',rim=HI?'#41413b':'#858984';
+  const bronze=HI?'#8a7a62':'#c0a580',highlight=HI?'#b09a72':'#dac39b',recess=HI?'#6c5c45':'#a28c6d';
   g.save();g.translate(x*W,(y+h)*W);g.scale(w*W/d.width,-h*W/d.height);
   g.clearRect(0,0,d.width,d.height);g.lineJoin='round';g.lineCap='round';
   const path=commands=>{g.beginPath();for(const [op,...p]of commands)g[op](...p);};
   const stroke=(commands,width=.023)=>{
-    path(commands);g.strokeStyle='#302b27';g.lineWidth=width+.013;g.stroke();
-    g.strokeStyle='#8a7a62';g.lineWidth=width;g.stroke();
-    g.save();g.translate(-.003,.003);path(commands);g.strokeStyle='#b09a72';g.lineWidth=width*.29;g.stroke();g.restore();
+    path(commands);g.strokeStyle=HI?'#302b27':'#747570';g.lineWidth=width+.013;g.stroke();
+    g.strokeStyle=bronze;g.lineWidth=width;g.stroke();
+    g.save();g.translate(-.003,.003);path(commands);g.strokeStyle=highlight;g.lineWidth=HI?width*.29:Math.max(.012,width*.4);g.stroke();g.restore();
   };
   const line=(x0,y0,x1,y1,ink,width)=>{g.strokeStyle=ink;g.lineWidth=width;g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.stroke();};
-  // T0/1 keeps a quiet, opaque backing beneath the artwork; its silhouette
-  // still follows the arch. T2/3 is true alpha-tested open-work.
+  // T0/1 retains the stable opaque silhouette, but dark gaps and broad grey
+  // bar rims preserve the open-work rhythm after minification. T2/3 is alpha.
   if(!HI){
-    g.fillStyle='#23262a';g.beginPath();g.moveTo(0,0);g.lineTo(d.width,0);
+    g.fillStyle='#101419';g.beginPath();g.moveTo(0,0);g.lineTo(d.width,0);
     for(let i=32;i>=0;i--)g.lineTo(d.width*i/32,gateRailHeight(kind,d.width*i/32));g.closePath();g.fill();
   }
   g.fillStyle='#24272b';g.fillRect(0,0,d.width,d.kick);
@@ -92,19 +94,19 @@ export function paintGateLeaf(g,W,kind){
   function fleur(xx,yy){
     g.save();g.translate(xx,yy);const s=d.finial/.18;g.scale(s,s);
     const lance=[['moveTo',0,.18],['bezierCurveTo',-.037,.13,-.027,.09,0,.062],['bezierCurveTo',.027,.09,.037,.13,0,.18],['closePath']];
-    path(lance);g.fillStyle='#6c5c45';g.fill();g.strokeStyle='#302b27';g.lineWidth=.007;g.stroke();
+    path(lance);g.fillStyle=recess;g.fill();g.strokeStyle='#302b27';g.lineWidth=.007;g.stroke();
     line(0,.074,0,.165,'#aa9470',.004);
     for(const side of [-1,1]){
       stroke([['moveTo',0,.012],['bezierCurveTo',side*.022,.035,side*.004,.073,side*.034,.067],['bezierCurveTo',side*.056,.062,side*.043,.039,side*.036,.044]],.010);
-      for(let j=0;j<4;j++)line(side*.003,.09+j*.015,side*.016,.107+j*.012,'#8a7a62',.0025);
+      for(let j=0;j<4;j++)line(side*.003,.09+j*.015,side*.016,.107+j*.012,bronze,.0025);
     }g.restore();
   }
   for(let i=0;i<d.bars;i++){
     const xx=gateBarX(kind,i),top=gateRailHeight(kind,xx),bottom=gateBarBottom(kind,xx);
-    line(xx,bottom,xx,top-.06,'#24272b',.028);line(xx-.006,bottom,xx-.006,top-.07,'#41413b',.004);
+    line(xx,bottom,xx,top-.06,iron,HI?.028:.045);line(xx-.006,bottom,xx-.006,top-.07,rim,HI?.004:.016);
     fleur(xx,top+.005);
     const collar=top-(kind==='big'?.45:.33),knuckle=gateKnuckleHeight(kind,i);
-    g.fillStyle='#6c5c45';g.fillRect(xx-.022,collar-.035,.044,.07);
+    g.fillStyle=recess;g.fillRect(xx-.022,collar-.035,.044,.07);
     for(const dy of [-.026,.026]){g.beginPath();g.ellipse(xx,knuckle+dy,.024,.026,0,0,Math.PI*2);g.fill();}
     for(const yy of [collar-.026,collar+.025,knuckle])line(xx-.023,yy,xx+.023,yy,'#9b8868',.005);
     for(let j=-1;j<=1;j++)line(xx+j*.011,collar-.032,xx+j*.009,collar-.006,'#352e25',.003);
@@ -112,12 +114,12 @@ export function paintGateLeaf(g,W,kind){
   fleur(d.width-.065,gateRailHeight(kind,d.width-.065)+.005);
   for(let i=0;i<d.rosettes;i++){
     const xx=d.width*(.05+.92*i/(d.rosettes-1)),yy=gateRailHeight(kind,xx)-.05;
-    for(let j=0;j<12;j++){const a=j*Math.PI/6;g.fillStyle=j%2?'#8a7a62':'#6c5c45';g.beginPath();g.ellipse(xx+Math.cos(a)*.024,yy+Math.sin(a)*.024,.012,.006,a,0,Math.PI*2);g.fill();}
+    for(let j=0;j<12;j++){const a=j*Math.PI/6;g.fillStyle=j%2?bronze:recess;g.beginPath();g.ellipse(xx+Math.cos(a)*.024,yy+Math.sin(a)*.024,.012,.006,a,0,Math.PI*2);g.fill();}
     g.beginPath();g.arc(xx,yy,.016,0,Math.PI*2);g.fillStyle='#3c342a';g.fill();g.beginPath();g.arc(xx-.003,yy+.003,.007,0,Math.PI*2);g.fillStyle='#9a896c';g.fill();
   }
   for(let i=0;i<d.buds;i++){
     const xx=gateBarX(kind,d.bars-d.buds+i)+.060,yy=d.kick+.13;
-    line(xx,d.kick,xx,yy,'#24272b',.018);g.fillStyle='#6c5c45';g.beginPath();g.moveTo(xx,yy+.045);g.quadraticCurveTo(xx-.038,yy+.005,xx,yy-.018);g.quadraticCurveTo(xx+.038,yy+.005,xx,yy+.045);g.fill();line(xx,yy-.005,xx,yy+.032,'#a08b69',.004);
+    line(xx,d.kick,xx,yy,iron,.018);g.fillStyle=recess;g.beginPath();g.moveTo(xx,yy+.045);g.quadraticCurveTo(xx-.038,yy+.005,xx,yy-.018);g.quadraticCurveTo(xx+.038,yy+.005,xx,yy+.045);g.fill();line(xx,yy-.005,xx,yy+.032,'#a08b69',.004);
   }
   // Swept hinge-side panel, with oval, ring, C scrolls and acanthus fronds.
   g.save();g.translate(.09,d.kick+.02);const cs=kind==='big'?1:.74;g.scale(cs,cs);
@@ -134,9 +136,9 @@ export function paintGateLeaf(g,W,kind){
   for(let i=0;i<4;i++){
     const xx=.34+i*.095,yy=.51-i*.075;
     const frond=[['moveTo',xx,yy],['bezierCurveTo',xx-.03,yy+.11,xx-.12,yy+.12,xx-.13,yy+.20],['bezierCurveTo',xx+.03,yy+.14,xx+.12,yy+.03,xx,yy]];
-    path(frond);g.fillStyle='#6c5c45';g.fill();stroke(frond,.014);
+    path(frond);g.fillStyle=recess;g.fill();stroke(frond,.014);
   }
-  g.beginPath();g.ellipse(.052,.48,.055,.074,0,0,Math.PI*2);g.strokeStyle='#8a7a62';g.lineWidth=.019;g.stroke();g.restore();
+  g.beginPath();g.ellipse(.052,.48,.055,.074,0,0,Math.PI*2);g.strokeStyle=bronze;g.lineWidth=.019;g.stroke();g.restore();
   // Big: half shield; small: lower, wider half-moon. Both point to the latch.
   g.save();g.translate(d.width-.095,kind==='big'?.88:.66);g.scale(kind==='big'?.48:.47,kind==='big'?1.75:1.39);
   const shield=[
@@ -150,7 +152,7 @@ export function paintGateLeaf(g,W,kind){
   for(let i=0;i<4;i++){
     const yy=.33+i*.047;
     const frond=[['moveTo',-.45,yy+.08],['bezierCurveTo',-.36,yy-.01,-.10,yy+.025,-.09,yy+.075],['bezierCurveTo',-.23,yy+.04,-.22,yy+.12,-.45,yy+.08]];
-    path(frond);g.fillStyle='#6c5c45';g.fill();stroke(frond,.020);
+    path(frond);g.fillStyle=recess;g.fill();stroke(frond,.020);
   }g.restore();
   stroke([['moveTo',d.width-.09,1.02],['bezierCurveTo',d.width-.27,1.15,d.width-.07,1.28,d.width-.16,1.31]],.018);
   for(let i=0;i<d.swags;i++){

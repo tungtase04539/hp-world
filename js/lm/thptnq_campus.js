@@ -643,7 +643,9 @@ export function buildCampus(k,{atlas,louvres}){
     B.push();B.onWall(gf.a,at(gf,gf.L,0));B.mat('stucco').color(0xc4bb9a);
     for(const u of [9.6-(gate.passage+gate.pierWidth)/2,9.6+(gate.passage+gate.pierWidth)/2]){
       B.box(u,2.525,0,gate.pierWidth,5.05,.8,{skip:['bottom']});stripSolid(gf,u-gate.pierWidth/2,u+gate.pierWidth/2,-.4,.4,5.05);
-      B.color(0xe4e6e2);for(const [y,h,w]of [[.39,.04,.94],[.62,.08,.96],[3.1,.16,.92],[4.14,.2,.98],[4.96,.18,1.0]])B.box(u,y,0,w,h,.94,{skip:['bottom']});B.color(0xc4bb9a);
+      // Lower band returns stop at the pier faces: the old 7–8 cm overhang
+      // cut across the adjacent small-leaf hinge. Keep every existing face.
+      B.color(0xe4e6e2);for(const [y,h,w]of [[.39,.04,gate.pierWidth],[.62,.08,gate.pierWidth],[3.1,.16,.92],[4.14,.2,.98],[4.96,.18,1.0]])B.box(u,y,0,w,h,.94,{skip:['bottom']});B.color(0xc4bb9a);
     }
     B.push().translate(7.5,0,0);portal(4.2,5.05,{u0:0,u1:4.2,v0:0,v1:gate.archCrown,arch:'seg',rise:gate.archRise,cap:false},.5,0xc4bb9a,0xe4e6e2);B.pop();
     // Keep the N031 photo-fit elevations (crown 3.50, board 4.20–4.93).

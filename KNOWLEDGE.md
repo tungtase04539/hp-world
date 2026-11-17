@@ -1,3 +1,9 @@
+## 2026-11-17 NQGATE1FU — độ tương phản và chữ biển cổng
+
+- T0/1 giữ quad kín để ổn định mip, nhưng nền khe phải tối hơn song; viền xám rộng và đồng sáng hơn chỉ nằm trong hai đảo atlas cũ. Không đổi hình lá, collider, UV, số tris/call hay mask phát sáng. Hai đai chân trụ chính dừng ở mặt trụ, không lấn 7–8 cm qua bản lề cổng bé.
+- `paintGateName` thực tế nằm trong `thptnq_detail.js`: reset `letterSpacing=0px`, ghép N cuối theo biên mực của tiền tố để bỏ advance thừa khi Ề dùng font fallback; vẫn `contentText → uiSlice → drawUiText`. Pixel regression native trong `tests/nq/nqgate1.test.mjs` gọi `gpulock` và kiểm cả atlas 512/1024, kể cả tracking kế thừa 2 px.
+- Hai pin LM sau merge đã đúng: T3 324.018/340.000, T1 141.404/142.000, có kiosk 616/88 và flame 1.056/562. Không repin. Đá khóa chính giữ 0,75 m để nối vòm 3,50 với biển 4,20 m; xem ảnh phố và giới hạn trong `docs/NQGATE1FU_REPORT.md`.
+
 ## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
 
 - G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
