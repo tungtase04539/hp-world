@@ -4,8 +4,8 @@
   "tiers": {
     "1": {
       "outsideTrees": {
-        "count": 7302,
-        "hash": "bd92d7e1fcb183ef7b199e4bb15f87b2cfb0ae5f598f2fb1863a29538dd8f7f5"
+        "count": 7277,
+        "hash": "0d86da0a7fb48787fbed46a17c11f060f1b6b830b4a3d5f9361777d00719c8d3"
       },
       "vegetation": {
         "trees": 8499,
@@ -55,8 +55,8 @@
     },
     "3": {
       "outsideTrees": {
-        "count": 7302,
-        "hash": "0458dc7f72e8e1401586baa4fa54bcd598ea5632da42ecc858d44cc90295c31f"
+        "count": 7277,
+        "hash": "f478d0df5187dc49d5276f8a044b7f3e2bac346876493e3b0e334b924e3bb870"
       },
       "vegetation": {
         "trees": 8499,

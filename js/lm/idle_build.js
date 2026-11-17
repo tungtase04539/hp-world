@@ -269,7 +269,7 @@ export function publishLandmark(scene, meshes, world, { late = false, reduced = 
   // lets rear walls paint over the facade cards inside a merged building mesh.
   if(visible)for(const m of meshes){if(m.userData.gfxLandmark)continue;let c=copies.get(m.material);if(!c){c=m.material.clone();c.transparent=true;c.opacity=0;copies.set(m.material,c);}m.userData.lmOriginalMaterial=m.material;m.material=c;}
   for(const m of meshes){scene.add(m);m.updateMatrixWorld(true);m.matrixAutoUpdate=false;
-    const f=m.userData.farHide;if(late&&f&&world.farHideList)world.farHideList.push([m,f.x,f.z,f.r*f.r,false]);}
+    const f=m.userData.farHide;if(late&&f&&world.farHideList)world.farHideList.push([m,f.x,f.z,f.r*f.r,!!f.far]);}
   if(copies.size){let first;const duration=reduced?120:220;const frame=t=>{first??=t;const a=Math.min(1,(t-first)/duration),opacity=landmarkFadeAt(a);
     for(const c of copies.values())c.opacity=opacity;
     if(a<1)raf(frame);else{for(const m of meshes){if(m.userData.lmOriginalMaterial){m.material=m.userData.lmOriginalMaterial;delete m.userData.lmOriginalMaterial;}}for(const c of copies.values())c.dispose();}};raf(frame);}

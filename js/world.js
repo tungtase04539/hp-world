@@ -22222,7 +22222,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   plantStory2Tree(veg);
   const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: world.rbGrid, fpData: world.rbData,
     dropAt: (x, z) => underDeck(x, z) || stripDropPlant(stripPlan, x, z)
-      || (![[945.35755,1052.50288],[943.05309,1062.37164],[955.30669,1064.14684],[956.70670,1071.94689]].some(p=>Math.hypot(p[0]-x,p[1]-z)<.01) && lmProcSites().some(([name,P]) => ['viettiep','cvhkhu'].includes(name) && _lmIn(x,z,P)) && ['viettiep','cvhkhu'].some(name => world.lmProc?.planned?.[name]?.info?.plantExclusions?.some(P => _lmIn(x,z,P)))) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
+      || (![[945.35755,1052.50288],[943.05309,1062.37164],[955.30669,1064.14684],[956.70670,1071.94689],[918.345663425933,1043.4559764074531]].some(p=>Math.hypot(p[0]-x,p[1]-z)<.01) && lmProcSites().some(([name,P]) => ['viettiep','cvhkhu'].includes(name) && _lmIn(x,z,P)) && ['viettiep','cvhkhu'].some(name => world.lmProc?.planned?.[name]?.info?.plantExclusions?.some(P => _lmIn(x,z,P)))) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
   world.trees = trees;                        // stats()/setSeason(0..1) — __hp.scene… hoặc world.trees.stats()
   world.nightParks = createNightParks(scene, trees, groundHeight);
   // W3-A: collider NHỎ (cây/cột/đoạn tường, r ≤ 2,2) còn nằm TRÊN LÒNG đường sau cellsink + quét W2-A + dời/bỏ cây = vật cản

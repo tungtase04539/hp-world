@@ -26,7 +26,7 @@ await prepareSignFont();
 const TEXT = contentTable(SIGNS, 'content/lm/cvhkhu2_signs.json');
 const atlases = new Map();
 export const PALETTE = Object.freeze({ white:0xf2efe6, stone:0xa8a59b, dark:0x454e4b,
-  glass:0x8caaa9, gold:0xd5b65f, orange:0xe07a1f, metal:0xa7b6b6, green:0x4d6941 });
+  glass:0x929e97, gold:0xd5b65f, orange:0xe07a1f, metal:0xa7b6b6, green:0x4d6941 });
 export const PALACE_FRAME = Object.freeze({ ox:1022.2, oz:1042.65, th:Math.atan2(-.915,.402) });
 const latticeMaterials = new Map();
 let brightStucco;
@@ -56,7 +56,10 @@ function latticeMaterial(k) {
 export function finishMeshes(meshes,info) {
   // Material JSON stores colour as bounded hex. Restore this private stucco's
   // brighter diffuse term after hydration, identically on the local path.
-  for(const mesh of meshes)if(/^lmp_viettiep_stucco(?:_far)?$/.test(mesh.name))mesh.material.color.setRGB(2.4,2.4,2.34);
+  for(const mesh of meshes){
+    if(/^lmp_viettiep_stucco(?:_far)?$/.test(mesh.name))mesh.material.color.setRGB(3.1,3.1,3.02);
+    if(/^lmp_(?:viettiep|cvhkhu)_cvh_signs$/.test(mesh.name))mesh.material.color.setRGB(1.35,1.35,1.35);
+  }
   for(const row of info.instances||[]) {
     const at=meshes.findIndex(m=>m.name.endsWith('_'+row.key));if(at<0||meshes[at].isInstancedMesh)continue;
     const old=meshes[at],q=row.prototype,g=new THREE.BufferGeometry();
@@ -102,7 +105,7 @@ export function drawSignAtlas(g,w,h,{emission=false}={}) {
   const inventory=[];
   g.fillStyle=emission?'#000000':'#eeede7';g.fillRect(0,0,w,h);
   if(!emission) {
-    paintLetter(g,'palace',{x:0,y:0,w,h:h*.25},'#b89743',inventory);
+    paintLetter(g,'palace',{x:0,y:0,w,h:h*.25},'#d4b665',inventory);
     paintLetter(g,'youth',{x:0,y:h*.28,w,h:h*.25},'#164b78',inventory);
   }
   g.fillStyle=emission?'#000000':'#2e4535';g.fillRect(0,h*.58,w,h*.42);
@@ -158,17 +161,27 @@ export default {
     k.frame(PALACE_FRAME.ox,PALACE_FRAME.oz,PALACE_FRAME.th);
     const B=k.builder();B.cvhIndex=0;
     const parts={},atlas=signAtlas(k),white=PALETTE.white;
-    if(!brightStucco){brightStucco=material('stucco').clone();brightStucco.name='cvhkhu2_white_stucco';brightStucco.color.setRGB(2.4,2.4,2.34);}
+    if(!brightStucco){brightStucco=material('stucco').clone();brightStucco.name='cvhkhu2_white_stucco';brightStucco.color.setRGB(3.1,3.1,3.02);}
     B.custom.set('stucco',{m:brightStucco,tile:4,raw:false});
     // Keep the surveyed irregular footprint. The left glazed wing and taller
     // rear auditorium are individual volumes, not a cream central cuboid.
     const local=k.polyLocal().map(([x,z])=>[x*.987,z<0?z+.4:z-.4]);
-    part(B,parts,'palace-body',()=>B.mat('stucco').color(white).prism(local,.05,10.3));
+    part(B,parts,'palace-body',()=>{
+      B.mat('stucco').color(white).prism(local,.05,10.3,{sides:false});
+      // Keep the mapped shell, but leave the two glazed frontage edges open.
+      // The old opaque prism wall covered part of the left curtain wall.
+      const area=local.reduce((n,a,i)=>{const b=local[(i+1)%local.length];return n+a[0]*b[1]-b[0]*a[1];},0);
+      for(let i=0;i<local.length;i++){
+        if(i===0||i===14)continue;
+        let a=local[i],b=local[(i+1)%local.length];if(area>0)[a,b]=[b,a];
+        B.quad([a[0],.05,a[1]],[b[0],.05,b[1]],[b[0],10.3,b[1]],[a[0],10.3,a[1]]);
+      }
+    });
     part(B,parts,'left-wing',()=>{
       B.color(white).box(-21,12.45,-14,28,4.3,24,{skip:['bottom']});
-      pane(B,-35.2,.9,-7.0,9.35,.12);
-      for(let i=0;i<=10;i++)B.color(white).box(-35.2+i*2.82,5.1,.4,.18,8.7,.55,{skip:['bottom']});
-      for(const y of [.8,5.2,9.5])B.color(white).box(-21.1,y,.45,28.4,.25,.7,{skip:['bottom']});
+      pane(B,-35.2,.9,-7.0,9.35,3.32);
+      for(let i=0;i<=10;i++)B.color(white).box(-35.2+i*2.82,5.1,3.6,.18,8.7,.55,{skip:['bottom']});
+      for(const y of [.8,5.2,9.5])B.color(white).box(-21.1,y,3.65,28.4,.25,.7,{skip:['bottom']});
     });
     part(B,parts,'entrance-glass',()=>{
       pane(B,-6.6,.9,25.7,5.0,.25,PALETTE.glass);
@@ -185,7 +198,7 @@ export default {
       B.box(9.4,14.2,.6,34.2,1.15,1.0,{skip:['bottom']});
     });
     part(B,parts,'upper-windows',()=>{
-      pane(B,-7.25,10.8,26.0,13.6,-.10,PALETTE.glass);
+      pane(B,-7.25,10.8,26.0,13.6,-.10,0x908879);
       for(let i=0;i<=12;i++)B.color(white).box(-7.3+i*2.78,12.2,.30,.15,2.85,.80,{skip:['bottom']});
     });
     // A single recessed painted quad replaces the disconnected fin fragments.

@@ -5,7 +5,7 @@ import { part,rectangle,circle,pane,stairFlight,signAtlas,signQuad,PALETTE,finis
 // A concave public-parcel outline, following the youth site, narrow public walk,
 // square and avenue verge. It neither claims a bounding box nor the hospital.
 export { CVHKHU_SITE } from './cvhkhu_site.js';
-const C={beige:0xd6d4bd,glass:0x5fa9a0,mullion:0xa1c6bd,gold:0xcbb15b,
+const C={beige:0xe4e0cd,glass:0x6bb5ae,mullion:0x779e99,gold:0xdac174,
   pink:0xcd91b2,blue:0x6196be,red:0xc32935,brown:0xa17b50,green:0x326646};
 
 function arch(B,cx,y,z,r,thickness,depth,n,{inner=true,outer=true}={}) {
@@ -47,9 +47,12 @@ export default {
     const parts={},atlas=signAtlas(k),exclusions=[];
     k.frame(901.25,761.5,Math.atan2(20,21));
     const Y=k.builder();Y.cvhIndex=0;
-    exclusions.push(rectangle(-40,25,26,90).map(p=>k.toWorld(...p)));
-    const [gx,gz]=k.toLocal(962,773);exclusions.push(rectangle(gx-2,gz-12,gx+2,gz+12).map(p=>k.toWorld(...p)));
-    part(Y,parts,'youth-forecourt',()=>Y.mat('stucco').color(0xbcbcaf).prism(rectangle(-38,25.5,23,50),.025,.065));
+    // Photo94: the official fascia and side stairs are visible above paving.
+    // world applies these exclusions only inside the active public parcel;
+    // the four original whitewashed avenue trunks remain explicitly retained.
+    exclusions.push(rectangle(-43,-12,65,100).map(p=>k.toWorld(...p)));
+    const [gx,gz]=k.toLocal(972,775);exclusions.push(rectangle(gx-5,gz-12,gx+5,gz+12).map(p=>k.toWorld(...p)));
+    part(Y,parts,'youth-forecourt',()=>Y.mat('stucco').color(0xc6c6ba).prism(rectangle(-38,25.5,23,50),.025,.065));
     part(Y,parts,'tower',()=>{
       Y.mat('stucco').color(C.beige).box(0,17.1,0,34,34.2,25,{skip:['bottom']});
       // Opaque curtain walls, with real recessed grids on two visible faces.
@@ -166,23 +169,32 @@ export default {
       k.solid(circle(x,z,.85,12),11);
     });
     part(Y,parts,'flower-gateway',()=>{
-      const [cx,z]=k.toLocal(962,773);
+      // The photo-only anchor has 12 m uncertainty. The east shoulder keeps
+      // the mapped diagonal walk and the photographed tower frontage open.
+      const [cx,z]=k.toLocal(972,775);
+      // Photo91 sees the gateway across the east approach, with the tower
+      // behind its right shoulder. Its frontage is perpendicular to the tower.
+      Y.push().translate(cx,0,z).rotateY(Math.PI/2);
       for(const s of [-1,1]) {
-        Y.color(0xe5ad64).box(cx+s*8.0,3.5,z,1.1,7,1.3,{skip:['bottom']});
-        k.solid(rectangle(cx+s*8.0-.55,z-.65,cx+s*8.0+.55,z+.65),7);
-        Y.color(0x77a458);leaf(Y,cx+s*8.0,4.0,z+.25,2.7,4.7,s*.4);
-        Y.color(0xdc926a);leaf(Y,cx+s*7.1,7.3,z+.3,3.3,2.1,s*.6);
-        Y.color(0xd48ba4);leaf(Y,cx+s*8.7,7.6,z+.3,2.1,2.2,-s*.5);
+        Y.color(0xe5ad64).box(s*8.0,3.5,0,1.1,7,1.3,{skip:['bottom']});
+        k.solid(rectangle(cx-.65,z-s*8.0-.55,cx+.65,z-s*8.0+.55),7);
+        Y.color(0x77a458);leaf(Y,s*8.0,4.0,.25,2.7,4.7,s*.4);
+        Y.color(0xdc926a);leaf(Y,s*7.1,7.3,.3,3.3,2.1,s*.6);
+        Y.color(0xd48ba4);leaf(Y,s*8.7,7.6,.3,2.1,2.2,-s*.5);
       }
-      Y.color(0xe7bc67);arch(Y,cx,5.9,z,6.2,.7,.7,k.hi?24:16);
+      Y.color(0xe7bc67);arch(Y,0,5.9,0,6.2,.7,.7,k.hi?24:16);Y.pop();
       // The passage is 14.9 m; no ground-solid arch or mascot.
     });
     part(Y,parts,'night-plinth',()=>{
-      const [sx,sz]=k.toLocal(904,767);Y.push().translate(sx-51,0,sz-42);
-      Y.mat('stucco').color(0x9d7651).box(51,.42,42,12,.84,1.6,{skip:['bottom']});
-      Y.color(0x42553d).box(51,2.2,42,10,3.2,.3,{skip:['bottom']});
-      signQuad(Y,atlas,'night',51,2.2,42.18,10,3.0);
-      k.solid(rectangle(sx-6,sz-.8,sx+6,sz+.8),.84);Y.pop();
+      // Photo89 is a low freestanding display NE of the tower, distinct from
+      // the gateway. The unknown subtitle is replaced by original gold blocks.
+      const [sx,sz]=k.toLocal(962,758);Y.push().translate(sx,0,sz).rotateY(Math.PI/2);
+      Y.mat('stucco').color(0xa8794e).box(0,.42,0,12,.84,1.6,{skip:['bottom']});
+      Y.color(0xc49a60).box(0,.96,-.12,11.4,.24,1.1,{skip:['bottom']});
+      for(const x of [-4,-1,2,4.5])Y.color(C.gold).box(x,1.8,-.1,1.6,1.5,.22,{skip:['bottom']});
+      Y.color(0x42553d).box(-3,3.25,0,4.8,1.7,.18,{skip:['bottom']});
+      signQuad(Y,atlas,'night',-3,3.25,.12,4.5,1.6);
+      k.solid(rectangle(sx-.8,sz-6,sx+.8,sz+6),.84);Y.pop();
     });
 
     Y.lodTier('far');
@@ -200,6 +212,9 @@ export default {
     // plinth, relief and paving are included in this single actual draw.
     k.frame(893,1059,Math.atan2(.925,-.38));
     const S=k.builder();S.cvhIndex=1;
+    // Photo86's axial monument approach must not inherit a dense park canopy.
+    exclusions.push(rectangle(-24,-17,24,28).map(p=>k.toWorld(...p)));
+    exclusions.push([[884,1054],[900,1070],[980,1042],[972,1024]]);
     part(S,parts,'square-paving',()=>S.mat('stucco').color(0xa5a398).prism(rectangle(-24,-17,24,26),.03,.13));
     part(S,parts,'palace-forecourt',()=>{
       const [x,z]=k.toLocal(1022.2,1042.65);
@@ -286,16 +301,17 @@ export default {
     k.frame(957,1057,Math.atan2(-.915,.402));
     const H=k.builder();H.cvhIndex=3;
     part(H,parts,'shelter',()=>{
-      H.mat('stucco').color(0x8196a0).box(0,2.8,0,6.4,.17,2.0,{skip:['bottom']});
-      for(const x of [-2.75,2.75])for(const z of [-.65,.65]) {
+      H.mat('stucco').color(0x9aaeb6).box(0,2.8,0,5.6,.17,1.5,{skip:['bottom']});
+      for(const x of [-2.35,2.35])for(const z of [-.50,.50]) {
         H.color(0x8b9496).box(x,1.35,z,.10,2.7,.10,{skip:['bottom']});
         k.solid(rectangle(x-.05,z-.05,x+.05,z+.05),2.7);
       }
-      H.color(0x7b999f).box(0,1.65,-.68,5.4,1.7,.06,{skip:['bottom']});
-      H.color(0x2875a1).box(-.85,1.7,-.63,3.2,1.35,.08,{skip:['bottom']});
-      H.color(0xc2c1b4).box(0,.50,.08,5.3,.12,.52,{skip:['bottom']});
+      H.color(0xa9b6b6).box(0,1.65,-.53,4.6,1.7,.06,{skip:['bottom']});
+      H.color(0x2875a1).box(-.60,1.7,-.48,3.2,1.35,.08,{skip:['bottom']});
+      H.color(0xc2c1b4).box(0,.50,.08,5.0,.12,.52,{skip:['bottom']});
       for(const x of [-2,0,2])H.box(x,.24,.08,.14,.48,.45,{skip:['bottom']});
     });
+    part(H,parts,'shelter-sidewalk',()=>H.mat('stucco').color(0xb8aa96).prism(rectangle(-6,-1.4,6,2.0),.015,.045));
     for(const B of [Y,S,A,H])B.clean();
     return {parts,plantExclusions:exclusions,signs:atlas.inventory.filter(s=>s.key!=='palace'),
       square:{draws:1,palms:6,flagpoles:8,globePosts:8,retainedVegetation:'separate installed-tree ledger'},
