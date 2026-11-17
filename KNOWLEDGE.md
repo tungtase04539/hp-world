@@ -29165,3 +29165,9 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Làn nhịp dùng min interval của toàn pattern, tốc độ 0,78 × laneWidth / 1,8 giây, đường kính border-box clamp(4,38,speed × interval − 4), cắc bằng nửa. 390 px có lane 336 px; đo DOM cả ba pattern giữ khe ít nhất 4 px. Card kế thừa font game và các subset tiếng Việt hiện hữu.
 - Result trả Space/J/F/K về game sau khi lease đã nhả; vẫn bắt Escape. Replay cho phép cùng bán kính 2,5 m như playing, không phụ thuộc hướng nhìn; trường hợp ngoài sàn/bán kính có thông báo. Bốn primary regression về đêm/lane/result/replay đỏ trên cả mã TRONG1 9e71aa1c6 và base ghim, xanh plain/preload.
 - Dùi vẫn dài 0,75 m, tựa ray cao 0,755 m; fit N086 có residual chân/đầu 4,97/4,68 cm. N081 camera chủ yếu đồng phẳng cho residual 7,82/8,85 cm; N073 chỉ là kiểm vector nghiêng với bất định ±4 px mỗi thành phần, không chứng nhận ray tuyệt đối 5 cm. Không dịch vị trí trống đã duyệt. Chi tiết màu còn vượt do ánh sáng gián tiếp và phép đo nằm trong docs/TRONG1F_REPORT.md.
+
+## SRVIMG (2026-11-17)
+- Closure ảnh phải duyệt cả registry V2, import động, JSON, read/new URL và index NPC/story; chỉ kiểm import tĩnh từ main.js bỏ lọt nội dung khi bật cờ.
+- Docker COPY/whitelist bổ sung từng tệp đã chứng minh; build archive cần cả lib, tools và assets/ui3/icons.svg cho closure quà tặng/cầu.
+- Migration ảnh tới 262_shuttle2, mới hơn mốc 210→250 của BACKLOG_Q6; phải migrate DB production trước khi ảnh mới khởi động, theo cổng chủ dự án.
+- Docker OrbStack không truy cập được trong phiên SRVIMG: metadata ảnh để null/GAP; test manifest xanh không chứng nhận build, smoke hay phát hành. Xem docs/SRVIMG_REPORT.md.
