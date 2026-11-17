@@ -107,7 +107,15 @@ export function createLife({db,position,now=Date.now,hour=()=>vnHour(now()),seat
         const f=room.flight,n=Math.max(2,room.players.length),index=room.players.indexOf(id);
         const frozen=room.tournament?.modifiers?.[id],timing=frozen?{shuttleWindowMs:240*(1+(frozen['sport.shuttle_window_pct']||0)/100)}:await talentParameters(q,id,'shuttle',{shuttleWindowMs:240});
         if(!f||f.to!==index||Math.abs(t-f.at-1600)>timing.shuttleWindowMs)fail('missed');
-        room.hits++;room.flight={at:t,from:index,to:(index+1)%n};talentAction=true;
+        let to=(index+1)%n,kind='inside';
+        if(!room.tournament){
+          if(b.to!==undefined){if(!Number.isInteger(b.to)||b.to<0||b.to>=n||b.to===index)fail('bad_receiver',400);to=b.to;}
+          const receiver=room.players[to],unlocked=['inside'];
+          if(receiver){const rows=(await q.query('SELECT level,bits FROM shuttle_progress WHERE account_id=$1 AND level IN (3,5)',[receiver])).rows;if(rows.some(r=>r.level===3&&(r.bits&1)))unlocked.push('outside');if(rows.some(r=>r.level===5&&(r.bits&1)))unlocked.push('heel');}
+          let h=2166136261;for(const c of key+':'+t)h=Math.imul(h^c.charCodeAt(0),16777619);kind=unlocked[(h>>>0)%unlocked.length];
+        }
+        // R16: online HTTP judging retains 240ms * frozen talent for all kinds.
+        room.hits++;room.flight={at:t,from:index,to,...(!room.tournament?{kind}:{})};talentAction=true;
       }else if(b.action==='exercise') {
         if(point.kind!=='exercise'||!morning(hour()))fail('morning_only');
         if(!room.players.includes(id)){if(room.players.length>=32)fail('full');room.players.push(id);room.seen[id]=t;}

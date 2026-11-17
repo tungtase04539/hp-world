@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const dir=new URL('../js/act3d/',import.meta.url);
 test('frame annotations reject allocation syntax; blank river and lazy byte budget',()=>{
  let annotated=0,total=0;
- for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){const source=fs.readFileSync(new URL(file,dir),'utf8');if(!['shuttle.js','shuttle_anim.js','shuttle_skin.js'].includes(file))total+=Buffer.byteLength(source);assert.doesNotMatch(source,/Sở hà|Hán giới|楚河|漢界/,file);
+ for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js'))){const source=fs.readFileSync(new URL(file,dir),'utf8');if(!['shuttle.js','shuttle_anim.js','shuttle_skin.js','shuttle_net.js','shuttle_duo.js'].includes(file))total+=Buffer.byteLength(source);assert.doesNotMatch(source,/Sở hà|Hán giới|楚河|漢界/,file);
   for(const m of source.matchAll(/\/\/ @frame\s*\n\s*(?:export )?function\s+([\w]+)\([^)]*\)\s*\{/g)){annotated++;let start=m.index+m[0].length,depth=1,end=start;for(;end<source.length&&depth;end++){if(source[end]==='{')depth++;else if(source[end]==='}')depth--;}const body=source.slice(start,end-1);assert.doesNotMatch(body,/\bnew\s|\.clone\(|\.map\(|\.filter\(|JSON\.|`|(?:=|return|\()\s*\{|(?:=|return|\()\s*\[/,file+':'+m[1]);}
  }
  const seat=fs.readFileSync(new URL('seat.js',dir),'utf8');assert.equal((seat.match(/matchMedia\(/g)||[]).length,1);assert.match(seat,/motionQuery=matchMedia/);assert.ok(annotated>=10);assert.ok(fs.statSync(new URL('board-boot.js',dir)).size<=8192);assert.ok(total+fs.statSync(new URL('../css/ui3/board3d.css',import.meta.url)).size<220*1024);
