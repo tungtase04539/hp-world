@@ -1,0 +1,632 @@
+{
+  "schema": 1,
+  "rows": {
+    "A-S1": {
+      "title": {
+        "vi": "Ngồi ghế là vào đội",
+        "en": "Sit down to join"
+      },
+      "text": {
+        "vi": "Ngồi ghế đỏ hoặc ghế xanh ở cabin dự bị.",
+        "en": "Sit on a red or blue seat in the dugouts."
+      },
+      "pc": {
+        "vi": "Ngồi ghế đỏ hoặc ghế xanh ở cabin dự bị.",
+        "en": "Sit on a red or blue seat in the dugouts."
+      },
+      "phone": {
+        "vi": "Ngồi ghế đỏ hoặc ghế xanh ở cabin dự bị.",
+        "en": "Sit on a red or blue seat in the dugouts."
+      },
+      "picture": "A-S1"
+    },
+    "A-S2": {
+      "title": {
+        "vi": "Rủ bạn cùng chơi",
+        "en": "Bring your friends"
+      },
+      "text": {
+        "vi": "Bấm Mời bạn. Hoặc gửi mã phòng 4 số.",
+        "en": "Tap Invite, or share a 4-digit room code."
+      },
+      "pc": {
+        "vi": "Bấm Mời bạn. Hoặc gửi mã phòng 4 số.",
+        "en": "Tap Invite, or share a 4-digit room code."
+      },
+      "phone": {
+        "vi": "Bấm Mời bạn. Hoặc gửi mã phòng 4 số.",
+        "en": "Tap Invite, or share a 4-digit room code."
+      },
+      "picture": "A-S2"
+    },
+    "A-S3": {
+      "title": {
+        "vi": "Sẵn sàng là bắt đầu",
+        "en": "Ready means go"
+      },
+      "text": {
+        "vi": "Ai cũng Sẵn sàng thì đếm ngược 10 giây; có người mới là 15 giây.",
+        "en": "When all are Ready: 10 seconds, or 15 with a newcomer."
+      },
+      "pc": {
+        "vi": "Ai cũng Sẵn sàng thì đếm ngược 10 giây.",
+        "en": "When everyone is Ready, a 10-second countdown starts."
+      },
+      "phone": {
+        "vi": "Ai cũng Sẵn sàng thì đếm ngược 10 giây.",
+        "en": "When everyone is Ready, a 10-second countdown starts."
+      },
+      "picture": "A-S3"
+    },
+    "A-S4": {
+      "title": {
+        "vi": "Thiếu người? Có Hàng xóm",
+        "en": "Short a player? Neighbours help"
+      },
+      "text": {
+        "vi": "Ghế trống sẽ có Hàng xóm vào thay.",
+        "en": "Empty seats are filled by a Neighbour."
+      },
+      "pc": {
+        "vi": "Ghế trống sẽ có Hàng xóm vào thay.",
+        "en": "Empty seats are filled by a Neighbour."
+      },
+      "phone": {
+        "vi": "Ghế trống sẽ có Hàng xóm vào thay.",
+        "en": "Empty seats are filled by a Neighbour."
+      },
+      "picture": "A-S4"
+    },
+    "A-S5": {
+      "title": {
+        "vi": "Chơi đẹp, khen nhau",
+        "en": "Play nice, give praise"
+      },
+      "text": {
+        "vi": "Trong trận chỉ có Câu nói nhanh. Hết trận nhớ Khen.",
+        "en": "Only quick phrases in a match. Praise after it."
+      },
+      "pc": {
+        "vi": "Trong trận chỉ có Câu nói nhanh. Hết trận nhớ Khen.",
+        "en": "Only quick phrases in a match. Praise after it."
+      },
+      "phone": {
+        "vi": "Trong trận chỉ có Câu nói nhanh. Hết trận nhớ Khen.",
+        "en": "Only quick phrases in a match. Praise after it."
+      },
+      "picture": "A-S5"
+    },
+    "B-S1": {
+      "title": {
+        "vi": "Kéo qua vạch là thắng",
+        "en": "Pull past the line"
+      },
+      "text": {
+        "vi": "Kéo dải đỏ qua vạch phía đội mình.",
+        "en": "Pull the red marker past your team's line."
+      },
+      "pc": {
+        "vi": "Kéo dải đỏ qua vạch phía đội mình.",
+        "en": "Pull the red marker past your team's line."
+      },
+      "phone": {
+        "vi": "Kéo dải đỏ qua vạch phía đội mình.",
+        "en": "Pull the red marker past your team's line."
+      },
+      "picture": "B-S1"
+    },
+    "B-S2": {
+      "title": {
+        "vi": "Bấm Dô khi vòng chạm viền",
+        "en": "Tap \"Pull!\" at the rim"
+      },
+      "text": {
+        "vi": "Đúng lúc là Chuẩn, kéo đủ sức.",
+        "en": "On time is Perfect: full pull."
+      },
+      "pc": {
+        "vi": "Đúng lúc là Chuẩn, kéo đủ sức.",
+        "en": "On time is Perfect: full pull."
+      },
+      "phone": {
+        "vi": "Đúng lúc là Chuẩn, kéo đủ sức.",
+        "en": "On time is Perfect: full pull."
+      },
+      "picture": "B-S2"
+    },
+    "B-S3": {
+      "title": {
+        "vi": "Cả đội Chuẩn: Đồng lòng",
+        "en": "All Perfect: Together"
+      },
+      "text": {
+        "vi": "Bốn người cùng Chuẩn, nhịp đó kéo mạnh gấp rưỡi.",
+        "en": "All four Perfect on one beat pulls 1.5×."
+      },
+      "pc": {
+        "vi": "Bốn người cùng Chuẩn, nhịp đó kéo mạnh gấp rưỡi.",
+        "en": "All four Perfect on one beat pulls 1.5×."
+      },
+      "phone": {
+        "vi": "Bốn người cùng Chuẩn, nhịp đó kéo mạnh gấp rưỡi.",
+        "en": "All four Perfect on one beat pulls 1.5×."
+      },
+      "picture": "B-S3"
+    },
+    "B-S4": {
+      "title": {
+        "vi": "Giữ Ghì để hồi sức",
+        "en": "Hold Brace to recover"
+      },
+      "text": {
+        "vi": "Ghì thì không kéo, nhưng hồi sức và cản đối phương. Tối đa 3 nhịp; nhả Ghì qua một nhịp để hồi lượt.",
+        "en": "Brace to recover and resist, without pulling. At most 3 beats; release Brace for a beat to reset."
+      },
+      "pc": {
+        "vi": "Ghì thì không kéo, nhưng hồi sức và cản đối phương.",
+        "en": "Brace: no pull, but you recover and resist."
+      },
+      "phone": {
+        "vi": "Ghì thì không kéo, nhưng hồi sức và cản đối phương.",
+        "en": "Brace: no pull, but you recover and resist."
+      },
+      "picture": "B-S4"
+    },
+    "B-S5": {
+      "title": {
+        "vi": "Người hô chọn nhịp",
+        "en": "The Caller sets pace"
+      },
+      "text": {
+        "vi": "Chậm, Vừa hay Dồn. Nhanh thì kéo nhiều, tốn sức hơn.",
+        "en": "Slow, Steady or Rush. Faster pulls more, tires more."
+      },
+      "pc": {
+        "vi": "Chậm, Vừa hay Dồn. Nhanh thì kéo nhiều, tốn sức hơn.",
+        "en": "Slow, Steady or Rush. Faster pulls more, tires more."
+      },
+      "phone": {
+        "vi": "Chậm, Vừa hay Dồn. Nhanh thì kéo nhiều, tốn sức hơn.",
+        "en": "Slow, Steady or Rush. Faster pulls more, tires more."
+      },
+      "picture": "B-S5"
+    },
+    "C-S1": {
+      "title": {
+        "vi": "Ngắm rồi canh lực",
+        "en": "Aim, then time power"
+      },
+      "text": {
+        "vi": "Bấm khi kim ở vùng xanh, bóng bay đúng chỗ.",
+        "en": "Shoot in the green zone to hit your spot."
+      },
+      "pc": {
+        "vi": "Bấm khi kim ở vùng xanh, bóng bay đúng chỗ.",
+        "en": "Shoot in the green zone to hit your spot."
+      },
+      "phone": {
+        "vi": "Bấm khi kim ở vùng xanh, bóng bay đúng chỗ.",
+        "en": "Shoot in the green zone to hit your spot."
+      },
+      "picture": "C-S1"
+    },
+    "C-S2": {
+      "title": {
+        "vi": "Thủ môn chọn một ô",
+        "en": "Keeper picks a box"
+      },
+      "text": {
+        "vi": "Khung chia 9 ô. Chọn ô rồi bay.",
+        "en": "The goal has 9 boxes. Pick one and dive."
+      },
+      "pc": {
+        "vi": "Khung chia 9 ô. Chọn ô rồi bay.",
+        "en": "The goal has 9 boxes. Pick one and dive."
+      },
+      "phone": {
+        "vi": "Khung chia 9 ô. Chọn ô rồi bay.",
+        "en": "The goal has 9 boxes. Pick one and dive."
+      },
+      "picture": "C-S2"
+    },
+    "C-S3": {
+      "title": {
+        "vi": "Bay đúng lúc, che rộng",
+        "en": "Dive on time, cover more"
+      },
+      "text": {
+        "vi": "Vòng chạm viền mà bay thì che thêm ô hai bên.",
+        "en": "Dive at the rim to cover the boxes beside it."
+      },
+      "pc": {
+        "vi": "Vòng chạm viền mà bay thì che thêm ô hai bên.",
+        "en": "Dive at the rim to cover the boxes beside it."
+      },
+      "phone": {
+        "vi": "Vòng chạm viền mà bay thì che thêm ô hai bên.",
+        "en": "Dive at the rim to cover the boxes beside it."
+      },
+      "picture": "C-S3"
+    },
+    "C-S4": {
+      "title": {
+        "vi": "Phát Vàng tính hai bàn",
+        "en": "Golden Shot counts double"
+      },
+      "text": {
+        "vi": "Mỗi đội một lần. Cả sân sẽ thấy.",
+        "en": "Once per team. Everyone sees it."
+      },
+      "pc": {
+        "vi": "Mỗi đội một lần. Cả sân sẽ thấy.",
+        "en": "Once per team. Everyone sees it."
+      },
+      "phone": {
+        "vi": "Mỗi đội một lần. Cả sân sẽ thấy.",
+        "en": "Once per team. Everyone sees it."
+      },
+      "picture": "C-S4"
+    },
+    "C-S5": {
+      "title": {
+        "vi": "Ai cũng sút, ai cũng bắt",
+        "en": "Everyone shoots and saves"
+      },
+      "text": {
+        "vi": "Đội trưởng xếp thứ tự. Hoà thì sút thêm từng cặp.",
+        "en": "The captain sets the order. Ties go shot by shot."
+      },
+      "pc": {
+        "vi": "Đội trưởng xếp thứ tự. Hoà thì sút thêm từng cặp.",
+        "en": "The captain sets the order. Ties go shot by shot."
+      },
+      "phone": {
+        "vi": "Đội trưởng xếp thứ tự. Hoà thì sút thêm từng cặp.",
+        "en": "The captain sets the order. Ties go shot by shot."
+      },
+      "picture": "C-S5"
+    },
+    "A-T1": {
+      "title": {
+        "vi": "Đây là đồng đội bạn",
+        "en": "These are your teammates"
+      },
+      "text": {
+        "vi": "Bốn bạn có vòng sáng cùng màu là một đội.",
+        "en": "Four players with the same glow are one team."
+      },
+      "pc": {
+        "vi": "Bốn bạn có vòng sáng cùng màu là một đội.",
+        "en": "Four players with the same glow are one team."
+      },
+      "phone": {
+        "vi": "Bốn bạn có vòng sáng cùng màu là một đội.",
+        "en": "Four players with the same glow are one team."
+      },
+      "picture": "A-T1"
+    },
+    "A-T2": {
+      "title": {
+        "vi": "Chào đội một câu",
+        "en": "Cheer your team"
+      },
+      "text": {
+        "vi": "Bấm G, chọn \"Cố lên!\". / Giữ nút Trò chuyện, chọn \"Cố lên!\".",
+        "en": "Press G / hold Chat, pick \"Go team!\"."
+      },
+      "pc": {
+        "vi": "Bấm G, chọn \"Cố lên!\".",
+        "en": "Press G / hold Chat, pick \"Go team!\"."
+      },
+      "phone": {
+        "vi": "Giữ nút Trò chuyện, chọn \"Cố lên!\".",
+        "en": "Press G / hold Chat, pick \"Go team!\"."
+      },
+      "picture": "A-T2"
+    },
+    "A-T3": {
+      "title": {
+        "vi": "Xem luật lúc nào cũng được",
+        "en": "Rules any time"
+      },
+      "text": {
+        "vi": "Giữ Tab. / Chạm nút ?.",
+        "en": "Hold Tab / tap ? for score and rules."
+      },
+      "pc": {
+        "vi": "Giữ Tab.",
+        "en": "Hold Tab / tap ? for score and rules."
+      },
+      "phone": {
+        "vi": "Chạm nút ?.",
+        "en": "Hold Tab / tap ? for score and rules."
+      },
+      "picture": "A-T3"
+    },
+    "B-T1": {
+      "title": {
+        "vi": "Bấm Dô khi vòng chạm viền",
+        "en": "Tap \"Pull!\" at the rim"
+      },
+      "text": {
+        "vi": "Bấm Space. / Chạm nút Dô.",
+        "en": "Press Space / tap Heave."
+      },
+      "pc": {
+        "vi": "Bấm Space.",
+        "en": "Press Space / tap Heave."
+      },
+      "phone": {
+        "vi": "Chạm nút Dô.",
+        "en": "Press Space / tap Heave."
+      },
+      "picture": "B-T1"
+    },
+    "B-T2": {
+      "title": {
+        "vi": "Mệt thì giữ Ghì",
+        "en": "Tired? Hold Brace"
+      },
+      "text": {
+        "vi": "Giữ Shift 1 giây. / Giữ nút Ghì 1 giây.",
+        "en": "Hold Shift / hold Brace for 1 second."
+      },
+      "pc": {
+        "vi": "Giữ Shift 1 giây.",
+        "en": "Hold Shift / hold Brace for 1 second."
+      },
+      "phone": {
+        "vi": "Giữ nút Ghì 1 giây.",
+        "en": "Hold Shift / hold Brace for 1 second."
+      },
+      "picture": "B-T2"
+    },
+    "B-T3": {
+      "title": {
+        "vi": "Cùng nhịp là Đồng lòng",
+        "en": "In sync is Together"
+      },
+      "text": {
+        "vi": "Cả đội cùng Chuẩn thì kéo mạnh gấp rưỡi.",
+        "en": "All Perfect pulls 1.5×."
+      },
+      "pc": {
+        "vi": "Cả đội cùng Chuẩn thì kéo mạnh gấp rưỡi.",
+        "en": "All Perfect pulls 1.5×."
+      },
+      "phone": {
+        "vi": "Cả đội cùng Chuẩn thì kéo mạnh gấp rưỡi.",
+        "en": "All Perfect pulls 1.5×."
+      },
+      "picture": "B-T3"
+    },
+    "C-T1": {
+      "title": {
+        "vi": "Thử ngắm và sút",
+        "en": "Try aiming and shooting"
+      },
+      "text": {
+        "vi": "Rê chuột ngắm, bấm khi kim ở vùng xanh. / Kéo ngón ngắm, chạm Sút.",
+        "en": "Aim with mouse / drag, shoot in the green."
+      },
+      "pc": {
+        "vi": "Rê chuột ngắm, bấm khi kim ở vùng xanh.",
+        "en": "Aim with mouse / drag, shoot in the green."
+      },
+      "phone": {
+        "vi": "Kéo ngón ngắm, chạm Sút.",
+        "en": "Aim with mouse / drag, shoot in the green."
+      },
+      "picture": "C-T1"
+    },
+    "C-T2": {
+      "title": {
+        "vi": "Thử bay bắt bóng",
+        "en": "Try a dive"
+      },
+      "text": {
+        "vi": "Click vào ô khi vòng chạm viền. / Chạm vào ô khi vòng chạm viền.",
+        "en": "Click / tap a box when the ring meets the rim."
+      },
+      "pc": {
+        "vi": "Click vào ô khi vòng chạm viền.",
+        "en": "Click / tap a box when the ring meets the rim."
+      },
+      "phone": {
+        "vi": "Chạm vào ô khi vòng chạm viền.",
+        "en": "Click / tap a box when the ring meets the rim."
+      },
+      "picture": "C-T2"
+    },
+    "C-T3": {
+      "title": {
+        "vi": "Phát Vàng chỉ một lần",
+        "en": "One Golden Shot only"
+      },
+      "text": {
+        "vi": "Bấm Q. / Chạm ngôi sao. Lúc tập không mất lượt.",
+        "en": "Press Q / tap the star. Practice doesn't use it."
+      },
+      "pc": {
+        "vi": "Bấm Q.",
+        "en": "Press Q / tap the star. Practice doesn't use it."
+      },
+      "phone": {
+        "vi": "Chạm ngôi sao. Lúc tập không mất lượt.",
+        "en": "Press Q / tap the star. Practice doesn't use it."
+      },
+      "picture": "C-T3"
+    },
+    "A-N1": {
+      "title": {
+        "vi": "Ngồi ghế để vào đội",
+        "en": "Sit down to join"
+      },
+      "text": {
+        "vi": "Ghế đỏ là Đội Đỏ, ghế xanh là Đội Xanh.",
+        "en": "Red seats are Red Team, blue seats are Blue Team."
+      },
+      "pc": {
+        "vi": "Ghế đỏ là Đội Đỏ, ghế xanh là Đội Xanh.",
+        "en": "Red seats are Red Team, blue seats are Blue Team."
+      },
+      "phone": {
+        "vi": "Ghế đỏ là Đội Đỏ, ghế xanh là Đội Xanh.",
+        "en": "Red seats are Red Team, blue seats are Blue Team."
+      },
+      "picture": "A-N1"
+    },
+    "A-N2": {
+      "title": {
+        "vi": "Đủ tám người là đấu",
+        "en": "Eight players, then play"
+      },
+      "text": {
+        "vi": "Thiếu thì Hàng xóm vào thay.",
+        "en": "Missing players become Neighbours."
+      },
+      "pc": {
+        "vi": "Thiếu thì Hàng xóm vào thay.",
+        "en": "Missing players become Neighbours."
+      },
+      "phone": {
+        "vi": "Thiếu thì Hàng xóm vào thay.",
+        "en": "Missing players become Neighbours."
+      },
+      "picture": "A-N2"
+    },
+    "A-N3": {
+      "title": {
+        "vi": "Chơi đẹp, nhận thưởng",
+        "en": "Play nice, earn rewards"
+      },
+      "text": {
+        "vi": "Thắng 2.000 đ, thua 1.000 đ; cần 2 người thật mỗi đội. Tối đa 10.000 đ/ngày.",
+        "en": "Win 2,000 đ, lose 1,000 đ; at least 2 humans per team. Up to 10,000 đ/day."
+      },
+      "pc": {
+        "vi": "Thắng 2.000 đ, thua 1.000 đ. Tối đa 10.000 đ/ngày.",
+        "en": "Win 2,000 đ, lose 1,000 đ. Up to 10,000 đ/day."
+      },
+      "phone": {
+        "vi": "Thắng 2.000 đ, thua 1.000 đ. Tối đa 10.000 đ/ngày.",
+        "en": "Win 2,000 đ, lose 1,000 đ. Up to 10,000 đ/day."
+      },
+      "picture": "A-N3"
+    },
+    "B-N1": {
+      "title": {
+        "vi": "Bấm Dô đúng nhịp",
+        "en": "Heave on the beat"
+      },
+      "text": {
+        "vi": "Vòng chạm viền thì bấm.",
+        "en": "Tap when the ring meets the rim."
+      },
+      "pc": {
+        "vi": "Vòng chạm viền thì bấm.",
+        "en": "Tap when the ring meets the rim."
+      },
+      "phone": {
+        "vi": "Vòng chạm viền thì bấm.",
+        "en": "Tap when the ring meets the rim."
+      },
+      "picture": "B-N1"
+    },
+    "B-N2": {
+      "title": {
+        "vi": "Mệt thì Ghì",
+        "en": "Tired? Brace"
+      },
+      "text": {
+        "vi": "Ghì hồi sức, cản đối phương.",
+        "en": "Brace recovers you and resists them."
+      },
+      "pc": {
+        "vi": "Ghì hồi sức, cản đối phương.",
+        "en": "Brace recovers you and resists them."
+      },
+      "phone": {
+        "vi": "Ghì hồi sức, cản đối phương.",
+        "en": "Brace recovers you and resists them."
+      },
+      "picture": "B-N2"
+    },
+    "B-N3": {
+      "title": {
+        "vi": "Thắng hai hiệp là thắng",
+        "en": "Win two rounds"
+      },
+      "text": {
+        "vi": "Kéo dải đỏ qua vạch phía mình.",
+        "en": "Pull the red marker past your line."
+      },
+      "pc": {
+        "vi": "Kéo dải đỏ qua vạch phía mình.",
+        "en": "Pull the red marker past your line."
+      },
+      "phone": {
+        "vi": "Kéo dải đỏ qua vạch phía mình.",
+        "en": "Pull the red marker past your line."
+      },
+      "picture": "B-N3"
+    },
+    "C-N1": {
+      "title": {
+        "vi": "Ngắm rồi canh lực",
+        "en": "Aim, then time power"
+      },
+      "text": {
+        "vi": "Kim vùng xanh là bóng đúng chỗ.",
+        "en": "Green zone hits your spot."
+      },
+      "pc": {
+        "vi": "Kim vùng xanh là bóng đúng chỗ.",
+        "en": "Green zone hits your spot."
+      },
+      "phone": {
+        "vi": "Kim vùng xanh là bóng đúng chỗ.",
+        "en": "Green zone hits your spot."
+      },
+      "picture": "C-N1"
+    },
+    "C-N2": {
+      "title": {
+        "vi": "Thủ môn bay đúng lúc",
+        "en": "Keeper, dive on time"
+      },
+      "text": {
+        "vi": "Đúng lúc thì che thêm ô hai bên.",
+        "en": "On time covers the boxes beside it."
+      },
+      "pc": {
+        "vi": "Đúng lúc thì che thêm ô hai bên.",
+        "en": "On time covers the boxes beside it."
+      },
+      "phone": {
+        "vi": "Đúng lúc thì che thêm ô hai bên.",
+        "en": "On time covers the boxes beside it."
+      },
+      "picture": "C-N2"
+    },
+    "C-N3": {
+      "title": {
+        "vi": "Phát Vàng tính hai bàn",
+        "en": "Golden Shot counts double"
+      },
+      "text": {
+        "vi": "Mỗi đội một lần cả trận.",
+        "en": "Once per team per match."
+      },
+      "pc": {
+        "vi": "Mỗi đội một lần cả trận.",
+        "en": "Once per team per match."
+      },
+      "phone": {
+        "vi": "Mỗi đội một lần cả trận.",
+        "en": "Once per team per match."
+      },
+      "picture": "C-N3"
+    }
+  }
+}
