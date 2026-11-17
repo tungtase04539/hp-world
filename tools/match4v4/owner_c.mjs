@@ -91,6 +91,7 @@ try{
  for(const seat of [1,4,5])bots.push(await createBot(host,seat));
  await page.evaluate(async()=>{owner.match.send(owner.I.SEAT,0);});for(const bot of bots)bot.send(I.SEAT,bot.identity.seat);
  await page.waitForFunction(()=>owner.client.model.seated(),null,{timeout:20000});
+ await page.evaluate(()=>owner.client.tutorial.skip());
  async function shot(name){await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);console.log('OWNER_C_SHOT '+name);}
  async function viewport(phone){await page.setViewportSize(phone?{width:390,height:844}:{width:1280,height:720});await page.evaluate(phone=>{owner.touch=phone;owner.client.view.setTouch(phone);},phone);await page.waitForTimeout(120);}
  await shot('sanh_pc.jpg');await viewport(true);await shot('sanh_dt.jpg');
@@ -100,6 +101,11 @@ try{
   for(let offset=scroll.step;offset<scroll.max+scroll.step;offset+=scroll.step){await page.locator('.m4-panel').evaluate((el,y)=>el.scrollTop=y,Math.min(offset,scroll.max));await shot('huong_dan_'+tab+'_'+(phone?'dt':'pc')+'_'+String(++number).padStart(2,'0')+'.jpg');}
   receipts.layouts.push(await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},overflow:[...document.querySelectorAll('.m4-panel,.m4-guide-body')].some(e=>e.scrollWidth>e.clientWidth+1),font:getComputedStyle(document.querySelector('.m4-guide-body')).fontSize})));
  }}
+ for(const size of [{width:360,height:640},{width:390,height:540},{width:844,height:390}]){
+  await page.setViewportSize(size);await page.evaluate(()=>{owner.client.view.setTouch(true);owner.client.view.guide('B');});
+  const row=await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},overflow:[...document.querySelectorAll('.m4-panel,.m4-guide-body')].some(e=>e.scrollWidth>e.clientWidth+1),font:getComputedStyle(document.querySelector('.m4-guide-body')).fontSize,smallButtons:[...document.querySelectorAll('.m4-panel button')].filter(e=>{const r=e.getBoundingClientRect();return r.width<56||r.height<56;}).length}));
+  receipts.layouts.push(row);if(row.overflow||parseFloat(row.font)<15||row.smallButtons)throw Error('phone guide layout failed: '+JSON.stringify(row));
+ }
  await viewport(false);await page.evaluate(()=>owner.client.view.close());
  for(const tab of ['A','B'])for(let step=1;step<=3;step++){await page.evaluate(({tab,step})=>{owner.client.tutorial.start(tab,true);for(let i=1;i<step;i++)owner.client.tutorial.advance();},{tab,step});await shot('tap_dau_'+tab+'-T'+step+'.jpg');}
  await page.evaluate(()=>{owner.client.tutorial.skip();owner.client.view.close();});
