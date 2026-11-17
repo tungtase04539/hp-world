@@ -14,6 +14,12 @@
 - `tests/cifix131_street_copy.test.mjs` chạy planner thật với clock tất định: base ghim đỏ vì các lần đọc nhỏ bị gom; sau sửa xanh, khớp byte/SHA sync base. Một lần đọc opaque 510,90 ms vẫn phải bị từ chối. Không nới guard, clock hoặc test CI cũ.
 - Test world đã xanh trước job trên Mac và Linux arm64/hp-box:2; không gọi đó là tái hiện lỗi lịch sử hp-box:3. LTOVAL1 không đổi planner/checkpoint; có nạp landuse gián tiếp nhưng chưa có telemetry chứng minh đoạn nào tạo slice 510,90 ms của CI. `maxTaskMs` của scheduler còn bao gồm setup trước lần nhường đầu, khác `onSlice.ms`. Bằng chứng và giới hạn: `docs/CIFIX131_REPORT.md`.
 
+### 2026-11-17 DACAU2BFORFU — nhãn sân lưới và gateway chơi đôi
+
+- `createNetWorld` từng bỏ qua phần ẩn nhãn của world chuyền cầu nên Bác Toàn vẫn bị cắt ở mép PC. `hideNpcLabels(ctx)` trong `js/act3d/shuttle.js` nay dùng chung cho hai world: ẩn material tên/bảng NPC khi vào và mỗi frame, nhận material thay mới, trả đúng trạng thái cũ khi rời sân. Giữ nguyên người, tương tác và global HUD stacking.
+- `tests/shuttle/b_court_labels.test.mjs` tự register, kiểm L9/PC và L10/phone, material bị bật lại/thay mới và cleanup; `DACAU2BFORFU_BASE=0dcad2433b79deeffdca3aaa7bb733bcb1004c69` nạp đúng hai module runtime từ Git để đối chứng đỏ mà không sửa checkout.
+- `tests/shuttle/b_duo_gateway.test.mjs` dùng harness WebSocket localhost thật, PGlite memory và đăng ký feature production. Hai tài khoản fixture đi HELLO/READY/CAPS → invite/consent → kick/điểm → quick hai chiều/rate/invalid → forfeit/log/0 thưởng. Không gọi thẳng action authority để tạo kết quả; đây là bằng chứng gateway cục bộ, không phải WAN/jitter.
+
 ## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
 
 - G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
