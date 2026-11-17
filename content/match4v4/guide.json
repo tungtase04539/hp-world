@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "modes": {
+    "A": {
+      "title": {
+        "vi": "Vào trận",
+        "en": "Join a match"
+      },
+      "sections": {
+        "goal": {
+          "title": {
+            "vi": "Mục tiêu",
+            "en": "Goal"
+          },
+          "text": {
+            "vi": "Mỗi trận có 8 người, 4 Đỏ và 4 Xanh. Thiếu người thì Hàng xóm vào thay lúc đếm ngược.",
+            "en": "Each match has eight players, four Red and four Blue. Neighbours fill empty places when the countdown ends."
+          }
+        },
+        "play": {
+          "title": {
+            "vi": "Chơi trong 30 giây",
+            "en": "Play in 30 seconds"
+          },
+          "pc": {
+            "vi": "1. Đi tới cabin dự bị (hai mái che nhỏ cạnh cửa đường hầm, sát mép sân).\n   Cabin u −23 có 4 ghế Đỏ, cabin u +23 có 4 ghế Xanh; bảng ở bên phải cửa hầm.\n2. Đứng gần ghế, bấm E (điện thoại: chạm nút Ngồi). Ngồi xuống là vào đội.\n3. Bảng sảnh tự mở. Xem trò đang chọn. Muốn rủ bạn: bấm Mời bạn hoặc Phòng riêng.\n4. Bấm R hoặc nút Sẵn sàng (điện thoại: nút Sẵn sàng to trong bảng sảnh).\n5. Ai cũng Sẵn sàng thì đếm ngược 10 giây; có người mới là 15 giây, rồi ra sân.",
+            "en": "1. Walk to the dugouts: the two small shelters beside the tunnel at the pitch edge. The u −23 dugout has four Red seats; u +23 has four Blue seats. The guide is right of the tunnel.\n2. Stand near a seat and press E (phone: tap Sit). Sitting joins that team.\n3. The lobby opens. Check the selected game. Use Invite friends or Private room to bring friends.\n4. Press R or the large Ready button.\n5. When all humans are Ready, a 10-second countdown starts, or 15 seconds with a newcomer. Then you move onto the pitch."
+          },
+          "phone": {
+            "vi": "1. Đi tới cabin dự bị (hai mái che nhỏ cạnh cửa đường hầm, sát mép sân).\n   Cabin u −23 có 4 ghế Đỏ, cabin u +23 có 4 ghế Xanh; bảng ở bên phải cửa hầm.\n2. Đứng gần ghế, bấm E (điện thoại: chạm nút Ngồi). Ngồi xuống là vào đội.\n3. Bảng sảnh tự mở. Xem trò đang chọn. Muốn rủ bạn: bấm Mời bạn hoặc Phòng riêng.\n4. Bấm R hoặc nút Sẵn sàng (điện thoại: nút Sẵn sàng to trong bảng sảnh).\n5. Ai cũng Sẵn sàng thì đếm ngược 10 giây; có người mới là 15 giây, rồi ra sân.",
+            "en": "1. Walk to the dugouts: the two small shelters beside the tunnel at the pitch edge. The u −23 dugout has four Red seats; u +23 has four Blue seats. The guide is right of the tunnel.\n2. Stand near a seat and press E (phone: tap Sit). Sitting joins that team.\n3. The lobby opens. Check the selected game. Use Invite friends or Private room to bring friends.\n4. Press R or the large Ready button.\n5. When all humans are Ready, a 10-second countdown starts, or 15 seconds with a newcomer. Then you move onto the pitch."
+          }
+        },
+        "rules": {
+          "title": {
+            "vi": "Luật",
+            "en": "Rules"
+          },
+          "text": {
+            "vi": "- Mỗi đội 4 ghế. Hết ghế màu đó thì ngồi màu kia.\n- Chủ trận = người ngồi đầu tiên. Chủ trận chọn trò: Kéo Co hoặc Chấm 11 Mét.\n- Đội trưởng = người ngồi ghế số 1 của đội (ghế có viền vàng). Đội trưởng có thể nhường ghế số 1.\n- Mời bạn: chỉ mời người trong danh sách bạn bè. Bạn được chỉ đường tới cabin. Ghế giữ 90 giây [chốt].\n- Phòng riêng: chủ trận lấy mã phòng 4 số [chốt]. Chỉ ai nhập đúng mã mới ngồi được ghế phòng đó.\n  Nhập mã ở bảng sảnh, khi đứng gần cabin.\n- Tìm đội bạn: nhóm bạn (tối đa 4 người) bấm nút này để ghép với một nhóm khác đang chờ trong kênh.\n- Ghép ngẫu nhiên kiểm tra nhóm tuổi hoặc quan hệ bạn bè; không ghép người đã chặn nhau.\n- Còn ghế trống lúc đếm ngược: Hàng xóm (người máy) vào thay. Hàng xóm chơi đều tay, không giỏi lắm.\n- Khi mọi người khác đã Sẵn sàng, bạn chưa Sẵn sàng được nhắc ở giây 30 và tự đứng ở giây 45: bạn đó tự đứng dậy, nhường ghế [chốt].\n- Muốn rời sảnh: bấm E lần nữa (nút Đứng dậy).\n- Mỗi kênh có tối đa 2 trận cùng lúc. Sân bận thì vào hàng chờ hoặc ngồi xem.\n  Đội trước ra sân là ghế trống lại, nhóm sau ngồi vào được.\n- Khán giả: ai cũng lên khán đài ngồi xem được (E · Ngồi). Khán giả thấy tỉ số, cổ vũ bằng động tác (G).\n  Khán giả không làm gì được tới trận.\n- Trong trận: không có chat chữ, không có mic. Chỉ có Câu nói nhanh cho đội, toàn câu vui và động viên.\n- Thiên phú tạm tắt trong trận. Ai cũng dùng cùng luật; không nhận kinh nghiệm thiên phú.\n- Rời trận: Esc → Rời trận → xác nhận. Hàng xóm chơi thay. Bạn không nhận thưởng trận đó.\n- Rớt mạng: có 60 giây để vào lại. Trong lúc đó Hàng xóm chơi thay.\n  Mở lại game là thấy nút Vào lại trận. Quá 60 giây thì Hàng xóm chơi nốt.\n- Thưởng (tiền trong game): thắng 2.000 đ, thua 1.000 đ.\n  Tối đa 10.000 đ mỗi ngày, tính chung mọi trò 4v4. Sang ngày mới lúc 0 giờ (giờ Việt Nam) [chốt].\n- Không có cược. Không ai đặt tiền vào trận được.\n- Hết trận: bấm Khen cho bạn chơi hay (tối đa 3 người mỗi trận [chốt]).\n  Ai chơi xấu thì bấm Báo cáo cạnh tên người đó.\n- Thưởng cần ít nhất 2 người thật mỗi đội. Vắng mặt (không thao tác 20 giây hoặc bấm dưới 30% số nhịp một hiệp), rời sớm, hết giờ chơi, trận bất thường hoặc bị huỷ: 0 đ.\n- Bấm Chặn cạnh tên ở kết quả để không ghép cùng người đó nữa.",
+            "en": "- Each team has four seats. If one colour is full, try the other.\n- The first seated human hosts the lobby and chooses the game: Rope Pull or Penalty Spot when available.\n- The captain sits in the team's first seat, with the gold rim, and may pass that seat to a teammate.\n- Invite friends uses your friends list. Friends get directions to the dugouts. A seat is held for 90 seconds.\n- Private room creates a four-digit code. Others enter that code near the dugouts to sit.\n- Find another team is for parties of two to four seated teammates, seeking opponents in the same channel.\n- Random pairing checks age groups or friendship, and excludes blocked pairs.\n- Neighbours fill empty seats at the countdown. They play steadily but are less accurate than good human teammates.\n- If everyone else is Ready, an unready player gets a warning after 30 seconds and stands after 45 seconds, at any headcount.\n- Press E again (phone: Stand up) to leave the lobby.\n- At most two matches run in a channel. If busy, queue or watch. Once a team enters the pitch, its lobby seats become free.\n- Anyone may sit in the stands with E to watch scores and cheer with gestures via G. Spectators cannot affect play.\n- No free text or microphone during a match. Only positive fixed team phrases.\n- Talents are off. Everyone uses the same rules; matches award no talent experience.\n- Esc → Leave match → confirm. A Neighbour takes over and you earn nothing.\n- After a disconnect, a Neighbour takes over immediately. Reopen the game and Rejoin within 60 seconds; later, the Neighbour finishes.\n- In-game rewards: win 2,000 đ, lose 1,000 đ; one shared limit of 10,000 đ per day for all 4v4 games, resetting at midnight in Vietnam.\n- At least two real players per team are needed for rewards. Inactivity (no input for 20 seconds or tapping fewer than 30% of a round's beats), leaving early, reaching playtime limits, flagged inputs or an aborted match pays zero.\n- No betting. Nobody can stake money on a match.\n- After a match, praise up to three other humans with Fair play, Great teammate or Great move. Report bad behaviour beside that player's name.\n- Block is also available beside result names to prevent future pairing."
+          }
+        },
+        "tips": {
+          "title": {
+            "vi": "Mẹo",
+            "en": "Tips"
+          },
+          "text": {
+            "vi": "- Rủ đủ 4 bạn thân vào cùng đội, chơi vui hơn hẳn.\n- Muốn chỉ chơi với bạn bè: dùng Phòng riêng, gửi mã cho bạn.\n- Chưa chắc luật? Đọc bảng hướng dẫn cạnh cabin (bấm E để đọc).\n- Trong trận, giữ Tab (điện thoại: nút ?) để xem tỉ số và luật tóm tắt.\n- Thua có thể nhận 1.000 đ nếu đủ điều kiện. Cứ chơi vui, đừng trách nhau.",
+            "en": "- Bring a full team of friends.\n- Use a Private room and share the code to play with friends.\n- Read the guide beside the dugouts with E whenever unsure.\n- Hold Tab (phone: ?) during play for scores and five short rule cards.\n- A loss can still pay 1,000 đ when eligible. Enjoy playing and do not blame teammates."
+          }
+        },
+        "faq": {
+          "title": {
+            "vi": "Hỏi đáp",
+            "en": "Questions"
+          },
+          "text": {
+            "vi": "Hỏi: Thiếu người thì sao?\nĐáp: Ghế trống sẽ có Hàng xóm vào thay khi đếm ngược. Trận vẫn bắt đầu.\n\nHỏi: Đang chơi thì rớt mạng?\nĐáp: Bạn có 60 giây. Mở lại game, bấm Vào lại trận. Hàng xóm giữ chỗ cho bạn.\n\nHỏi: Mạng chậm, máy giật?\nĐáp: Máy chủ chấm theo giờ của máy chủ, nên mạng chậm vừa phải vẫn công bằng.\nNên ngồi gần bộ phát mạng ở nhà cho ổn định. Mạng quá yếu thì chơi Chấm 11 Mét (theo lượt) sẽ dễ chịu hơn.\n\nHỏi: Chơi trên điện thoại được không?\nĐáp: Được. Mọi nút đều to, chạm là xong. Máy yếu thì sân vẽ đơn giản hơn, luật vẫn y hệt.\n\nHỏi: Mỗi ngày được bao nhiêu tiền?\nĐáp: Thắng 2.000 đ, thua 1.000 đ, tối đa 10.000 đ một ngày cho mọi trò 4v4.\nĐủ rồi vẫn chơi tiếp được, chỉ là không cộng thêm tiền.\n\nHỏi: Có bạn trách mình thì làm gì?\nĐáp: Trong trận chỉ có câu vui, nên không ai nói bậy được. Ai cố tình chơi xấu thì bấm Báo cáo.\nBạn cũng có thể Chặn người đó. Đừng cãi lại, cứ chơi tiếp nhé.",
+            "en": "Q: Not enough players?\nA: Neighbours fill empty seats at the countdown, so the match can start.\nQ: Disconnected during play?\nA: You have 60 seconds. Reopen the game and tap Rejoin. A Neighbour keeps your place.\nQ: Slow network or frame drops?\nA: The server judges on its shared clock with limited delay compensation. Stay near your home router for a stable connection. Turn-based Penalty Spot can be easier on a weak connection when available.\nQ: Can I play on a phone?\nA: Yes. Large touch controls work with the same rules. Drawing detail follows your device's quality tier.\nQ: How much can I earn?\nA: Eligible wins pay 2,000 đ, losses 1,000 đ, at most 10,000 đ per Vietnam day across all 4v4 games. You may keep playing after the cap.\nQ: A teammate blames me?\nA: Team chat has positive phrases only. Report deliberate bad behaviour and use Block after the match. Keep playing without arguing."
+          }
+        }
+      }
+    },
+    "B": {
+      "title": {
+        "vi": "Kéo Co",
+        "en": "Rope Pull"
+      },
+      "sections": {
+        "goal": {
+          "title": {
+            "vi": "Mục tiêu",
+            "en": "Goal"
+          },
+          "text": {
+            "vi": "Cả đội bấm đúng nhịp \"Dô\" để kéo dải đỏ giữa dây qua vạch về phía đội mình.",
+            "en": "Tap together on the Pull beat to move the red rope marker past your team's line."
+          }
+        },
+        "play": {
+          "title": {
+            "vi": "Chơi trong 30 giây",
+            "en": "Play in 30 seconds"
+          },
+          "pc": {
+            "vi": "1. Nhìn vòng nhịp ở giữa màn hình: vòng co lại dần.\n2. Vòng chạm viền đậm (đúng tiếng \"Dô!\") thì bấm Space (phím cách).\n   Điện thoại: chạm nút Dô to ở góc phải dưới.\n3. Thấy mệt (thanh sức gần hết)? Giữ Shift để Ghì.\n   Điện thoại: giữ nút Ghì cạnh nút Dô.\n4. Nếu bạn là Người hô: bấm 1 Chậm, 2 Vừa, 3 Dồn để đổi nhịp cho đội.\n   Điện thoại: chạm 1 trong 3 nút nhịp phía trên nút Dô.\n5. Kéo dải đỏ qua vạch phía đội mình là thắng hiệp.",
+            "en": "1. Watch the rhythm ring shrink at the centre of the screen.\n2. When it meets the bold rim and you hear Pull, press Space. Phone: tap the large Pull button at bottom right.\n3. Low stamina? Hold Shift to Brace. Phone: hold Brace beside Pull.\n4. If you are the Caller, choose 1 Slow, 2 Steady or 3 Rush. Phone: use the three pace buttons above Pull.\n5. Move the red marker past your team's line to win the round."
+          },
+          "phone": {
+            "vi": "1. Nhìn vòng nhịp ở giữa màn hình: vòng co lại dần.\n2. Vòng chạm viền đậm (đúng tiếng \"Dô!\") thì bấm Space (phím cách).\n   Điện thoại: chạm nút Dô to ở góc phải dưới.\n3. Thấy mệt (thanh sức gần hết)? Giữ Shift để Ghì.\n   Điện thoại: giữ nút Ghì cạnh nút Dô.\n4. Nếu bạn là Người hô: bấm 1 Chậm, 2 Vừa, 3 Dồn để đổi nhịp cho đội.\n   Điện thoại: chạm 1 trong 3 nút nhịp phía trên nút Dô.\n5. Kéo dải đỏ qua vạch phía đội mình là thắng hiệp.",
+            "en": "1. Watch the rhythm ring shrink at the centre of the screen.\n2. When it meets the bold rim and you hear Pull, press Space. Phone: tap the large Pull button at bottom right.\n3. Low stamina? Hold Shift to Brace. Phone: hold Brace beside Pull.\n4. If you are the Caller, choose 1 Slow, 2 Steady or 3 Rush. Phone: use the three pace buttons above Pull.\n5. Move the red marker past your team's line to win the round."
+          }
+        },
+        "rules": {
+          "title": {
+            "vi": "Luật",
+            "en": "Rules"
+          },
+          "text": {
+            "vi": "- Mỗi nửa sân có một dây, tâm ở u −26 hoặc u +26. Dải đỏ buộc giữa dây. Mỗi bên có một vạch, cách giữa 2 m.\n- Dải đỏ qua vạch phía đội nào thì đội đó thắng hiệp.\n- 3 hiệp, thắng 2 hiệp là thắng trận. Cả trận khoảng 4 phút.\n- Mỗi hiệp tối đa 75 giây [chốt]. Hết giờ mà chưa qua vạch: dải đỏ lệch về bên nào, bên đó thắng hiệp.\n- Nghỉ 10 giây giữa hai hiệp [chốt].\n- Mỗi lần bấm Dô được chấm:\n  - Chuẩn (đúng lúc): kéo đủ sức.\n  - Được (hơi sớm hoặc hơi muộn): kéo hơn nửa sức.\n  - Trượt (lệch nhiều): không kéo.\n- Đồng lòng: cả 4 người cùng Chuẩn một nhịp thì nhịp đó kéo ×1,5.\n- Người hô: mỗi đội có 1 Người hô. Mỗi hiệp đổi người, ai chưa hô thì hô trước.\n  - Người hô chọn nhịp Chậm, Vừa hoặc Dồn. Đổi được nhiều lần trong hiệp.\n  - Đổi nhịp thì cả đội thấy báo trước 2 giây.\n  - Nhịp càng nhanh, kéo càng nhiều, nhưng càng tốn sức.\n  - Người hô vẫn bấm Dô như mọi người.\n- Thanh sức (dải xanh lá dưới tên bạn): Dồn tốn nhanh, Vừa tốn ít, Chậm gần như không tốn.\n  Hết sức thì bạn chỉ kéo được một nửa, tới khi hồi lại.\n- Ghì (giữ Shift / nút Ghì):\n  - Bạn không kéo, nhưng hồi sức.\n  - Đội bạn càng nhiều người Ghì, đối phương càng khó kéo. Cả 4 cùng Ghì: lực đối phương còn một nửa.\n  - Ghì tối đa 3 nhịp liền. Từ nhịp thứ 4 không kéo, không cản; phải có một nhịp nhả Ghì mới hồi lượt.\n- Bám trụ (luật gỡ hoà): dải đỏ còn 1 m nữa là tới vạch thua của đội bạn thì Ghì mạnh hơn.\n  Cả 4 cùng Ghì lúc đó: lực đối phương chỉ còn 3 phần 10.\n- Hàng xóm kéo đều tay, hiếm khi Chuẩn.\n- Không dùng phần mềm bấm tự động. Máy chủ nhận ra kiểu bấm đều như máy và không tính trận đó.\n- Chuẩn trong ±80 ms; Được trong ±180 ms được 0,6 lực. Chỉ lần bấm đầu mỗi nhịp được tính.\n- Chậm/Vừa/Dồn: 1,2/0,9/0,7 giây; mất 1/3/6 sức mỗi nhịp. Sức bắt đầu 100; Ghì hồi 8. Hết sức kéo nửa lực tới khi hồi 30.\n- Mỗi người Ghì giảm 1/8 lực đối phương; trong vùng Bám trụ 1 m giảm 7/40. Đổi nhịp cách nhau ít nhất 3 giây.\n- Hết giờ mà dây đúng giữa: đội nhiều Chuẩn hơn thắng; vẫn hoà thì bốc thăm có hạt giống.",
+            "en": "- There is one rope on each half, centred at u −26 or u +26. A red marker starts in the middle; winning lines are 2 m to either side.\n- Pull the marker over your team's line to win the round.\n- Best of three: win two rounds to win the match, usually about four minutes.\n- A round lasts at most 75 seconds. At timeout, the side the marker leans towards wins. Exactly centred: more Perfect taps wins, then a seeded coin toss.\n- Rest for 10 seconds between rounds.\n- Perfect within ±80 ms pulls at full strength; Good within ±180 ms gives 0.6 strength; Miss gives none. Only the first tap received for a player and beat counts.\n- Together: all four Perfect on one beat gives 1.5× pull.\n- Each team has a Caller. Humans rotate each round, choosing Slow, Steady or Rush. Everyone gets at least two seconds' notice of a change; changes must be at least three seconds apart. The Caller also taps Pull.\n- Slow/Steady/Rush use 1.2/0.9/0.7 seconds and cost 1/3/6 stamina per beat. Start with 100. At zero you pull half strength until recovering to 30.\n- Hold Brace to recover 8 stamina per beat without pulling. Each bracer removes 1/8 of opposing force: all four halve it.\n- Brace at most three consecutive beats. The fourth and later neither pull nor defend. Release Brace for a beat to reset the streak.\n- Hold the line: within 1 m of your losing line, each bracer removes 7/40 of opposing force. All four leave only 3/10.\n- Neighbours play steadily but rarely Perfect.\n- Do not use automatic tapping software. Unusual inputs may flag a match and remove its reward."
+          }
+        },
+        "tips": {
+          "title": {
+            "vi": "Mẹo",
+            "en": "Tips"
+          },
+          "text": {
+            "vi": "- Nghe tiếng \"Dô\" và nhìn vòng cùng lúc. Bấm theo tai thường chuẩn hơn.\n- Người hô: đầu hiệp chọn Vừa, sắp thắng thì Dồn, đội mệt thì về Chậm.\n- Ghì đúng lúc đối phương đang Dồn: họ tốn sức mà kéo không được bao nhiêu.\n- Đang thua sát vạch? Cả đội cùng Ghì để Bám trụ, hồi sức rồi kéo lại.\n- Bấm G chọn \"Đồng lòng nào!\" để cả đội cùng tập trung.\n- Bấm đúng hơn bấm nhanh. Bấm loạn chỉ ra Trượt.",
+            "en": "- Listen to the Pull sound as well as watching the ring. Timing by ear often helps.\n- Callers: start Steady, Rush when close to winning, Slow when the team tires.\n- Brace while opponents Rush: they spend stamina for less progress.\n- Close to losing? Brace together to hold the line, recover, release for a beat, then pull again.\n- Press G and choose Together now! to focus the team.\n- Timing matters more than speed. Random tapping misses."
+          }
+        },
+        "faq": {
+          "title": {
+            "vi": "Hỏi đáp",
+            "en": "Questions"
+          },
+          "text": {
+            "vi": "Hỏi: Mạng chậm thì bấm có bị lệch không?\nĐáp: Nhịp do máy chủ xếp sẵn và tính theo đồng hồ chung, nên mạng chậm vừa phải vẫn chấm đúng.\n\nHỏi: Chơi điện thoại có thiệt không?\nĐáp: Lần đầu chơi, bạn chạm 10 lần theo nhịp để game \"căn nhịp\" cho máy bạn. Sau đó chấm công bằng như PC.\n\nHỏi: Thiếu người thì sao?\nĐáp: Hàng xóm vào thay chỗ trống. Hàng xóm kéo đều tay nhưng ít khi Chuẩn, nên rủ thêm bạn vẫn tốt hơn.\n\nHỏi: Hết sức rồi làm gì?\nĐáp: Giữ Ghì để hồi sức. Nhớ Ghì tối đa 3 nhịp liền.\n\nHỏi: Bị trách vì làm Người hô chọn nhịp chưa hay?\nĐáp: Không sao, hiệp sau người khác hô. Trong trận chỉ có câu vui. Ai cố tình chơi xấu thì bấm Báo cáo sau trận.\n\nHỏi: Được bao nhiêu tiền?\nĐáp: Thắng 2.000 đ, thua 1.000 đ. Tối đa 10.000 đ một ngày cho mọi trò 4v4.",
+            "en": "Q: Will network delay spoil timing?\nA: Beats are scheduled on the shared server clock, with limited delay compensation for moderate latency.\nQ: Is a phone at a disadvantage?\nA: First time on touch, tap ten beats to calibrate your device. The same judgement windows apply as on PC.\nQ: Missing people?\nA: Neighbours fill places. They are less accurate, so bring friends.\nQ: Out of stamina?\nA: Hold Brace to recover, at most three consecutive beats; release for a beat before bracing again.\nQ: Blamed for calling the wrong pace?\nA: Another human calls next round. Use positive phrases and report deliberate bad behaviour afterwards.\nQ: Rewards?\nA: Eligible win 2,000 đ, loss 1,000 đ; shared daily cap 10,000 đ for all 4v4 games."
+          }
+        }
+      }
+    },
+    "C": {
+      "title": {
+        "vi": "Chấm 11 Mét",
+        "en": "Penalty Spot"
+      },
+      "sections": {
+        "goal": {
+          "title": {
+            "vi": "Mục tiêu",
+            "en": "Goal"
+          },
+          "text": {
+            "vi": "Sau 5 lượt mỗi đội, đội sút vào nhiều bàn hơn thì thắng.",
+            "en": "After five shots per team, the side with more goals wins."
+          }
+        },
+        "play": {
+          "title": {
+            "vi": "Chơi trong 30 giây",
+            "en": "Play in 30 seconds"
+          },
+          "pc": {
+            "vi": "1. Lượt bạn sút: rê chuột để ngắm điểm trong khung thành.\n   Điện thoại: kéo ngón tay trên khung thành để ngắm.\n2. Kim lực chạy lên xuống. Bấm chuột trái hoặc Space khi kim ở vùng xanh.\n   Điện thoại: chạm nút Sút khi kim ở vùng xanh.\n3. Lượt bạn bắt bóng: khung thành chia 9 ô. Một vòng co lại quanh khung.\n4. Click vào ô muốn bay, đúng lúc vòng chạm viền.\n   Hoặc bấm phím số: 7-8-9 hàng trên, 4-5-6 hàng giữa, 1-2-3 hàng dưới.\n   Điện thoại: chạm vào ô đúng lúc vòng chạm viền.\n5. Hai bên chốt xong, cả sân cùng xem pha bóng.",
+            "en": "1. When shooting, move the mouse to aim within the goal. Phone: drag to aim.\n2. The power needle moves up and down. Click or press Space while it is green. Phone: tap Shoot in green.\n3. When keeping, the goal has nine boxes and a shrinking ring.\n4. Click a box when the ring meets its rim, or use 7–8–9 top, 4–5–6 middle, 1–2–3 bottom. Phone: tap a box on the beat.\n5. Both choices are secret until locked; then the whole stadium watches the play."
+          },
+          "phone": {
+            "vi": "1. Lượt bạn sút: rê chuột để ngắm điểm trong khung thành.\n   Điện thoại: kéo ngón tay trên khung thành để ngắm.\n2. Kim lực chạy lên xuống. Bấm chuột trái hoặc Space khi kim ở vùng xanh.\n   Điện thoại: chạm nút Sút khi kim ở vùng xanh.\n3. Lượt bạn bắt bóng: khung thành chia 9 ô. Một vòng co lại quanh khung.\n4. Click vào ô muốn bay, đúng lúc vòng chạm viền.\n   Hoặc bấm phím số: 7-8-9 hàng trên, 4-5-6 hàng giữa, 1-2-3 hàng dưới.\n   Điện thoại: chạm vào ô đúng lúc vòng chạm viền.\n5. Hai bên chốt xong, cả sân cùng xem pha bóng.",
+            "en": "1. When shooting, move the mouse to aim within the goal. Phone: drag to aim.\n2. The power needle moves up and down. Click or press Space while it is green. Phone: tap Shoot in green.\n3. When keeping, the goal has nine boxes and a shrinking ring.\n4. Click a box when the ring meets its rim, or use 7–8–9 top, 4–5–6 middle, 1–2–3 bottom. Phone: tap a box on the beat.\n5. Both choices are secret until locked; then the whole stadium watches the play."
+          }
+        },
+        "rules": {
+          "title": {
+            "vi": "Luật",
+            "en": "Rules"
+          },
+          "text": {
+            "vi": "- Mỗi đội sút 5 lượt, hai đội sút xen kẽ. Bốc thăm đội sút trước.\n- Ai cũng sút ít nhất 1 lần và bắt ít nhất 1 lần. Có 1 người sút 2 lần.\n- Đội trưởng xếp thứ tự sút và thứ tự bắt trong 20 giây trước trận [chốt]. Không xếp thì máy xếp giúp.\n- Mỗi lượt có 10 giây. Hết giờ mà chưa chốt: máy chọn ngẫu nhiên giúp bạn.\n- Người sút và thủ môn chọn kín, không ai thấy lựa chọn của bên kia. Máy chủ phân xử xong mới phát lại.\n- Kim lực:\n  - Vùng xanh: bóng bay đúng chỗ ngắm.\n  - Vùng vàng: bóng lệch một chút.\n  - Vùng đỏ: bóng lệch nhiều, có thể dội cột hoặc vọt xà.\n- Thủ môn chọn 1 trong 9 ô rồi bay.\n  - Bay đúng lúc (vòng chạm viền): tay vươn xa, che thêm ô bên trái và ô bên phải [chốt].\n  - Bay sớm hoặc muộn: chỉ che ô đã chọn.\n- Phát Vàng: mỗi đội có 1 lần trong cả trận.\n  - Người sút bật Phát Vàng trước khi sút: PC bấm Q, điện thoại chạm nút ngôi sao.\n  - Bật là cả sân thấy ngay, thủ môn cũng biết.\n  - Vào lưới tính 2 bàn. Trượt là mất lượt Phát Vàng.\n- Một đội không thể đuổi kịp nữa (kể cả Phát Vàng chưa dùng) thì trận kết thúc sớm.\n- Hoà sau 5 lượt: luân lưu từng cặp. Mỗi đội sút thêm 1 quả, tới khi một đội hơn. Lúc này không còn Phát Vàng [chốt].\n- Người đang chờ có thể đoán hướng bóng cho vui. Đoán đúng chỉ được tiếng reo, không có thưởng.\n- Trận khoảng 5–7 phút.",
+            "en": "- Five alternating shots per team; a draw chooses who goes first.\n- Everyone shoots and keeps at least once; one player shoots twice.\n- The captain sets shooting and keeping order in 20 seconds. Otherwise the server supplies an order.\n- Each turn lasts 10 seconds. If no choice is locked, the server chooses.\n- Shooter and keeper choose secretly. The server resolves the play before replaying it.\n- Green power sends the ball at the aim point. Yellow drifts slightly. Red drifts further and may hit a post or go high.\n- The keeper picks one of nine boxes. An on-time dive reaches the neighbouring box on either side; an early or late dive covers only the selected box.\n- Each team has one Golden Shot per match. Press Q (phone: star) before shooting. Everyone, including the keeper, sees it. A goal counts two; a miss still uses it.\n- End early only when a team cannot catch up, including the possible extra goal from an unused Golden Shot.\n- Tied after five shots: one extra shot each until a pair decides it. No Golden Shot in sudden death. Cycle through the order the captain set.\n- Waiting players may guess the direction for a cheer, without any reward.\n- Usually about 5–7 minutes."
+          }
+        },
+        "tips": {
+          "title": {
+            "vi": "Mẹo",
+            "en": "Tips"
+          },
+          "text": {
+            "vi": "- Ngắm sát góc khó bắt hơn, nhưng lực lệch là dễ ra ngoài. Mới chơi thì ngắm vào trong một chút.\n- Đừng sút một chỗ mãi. Thủ môn bên kia đang nhớ đấy.\n- Thủ môn: tập bay đúng lúc. Che được 3 ô thì dễ cản phá hơn nhiều.\n- Để Phát Vàng cho người sút chắc tay nhất, vào lúc đội đang cần bàn.\n- Thấy bạn bị sút vào? Bấm G chọn \"Không sao, làm lại!\".",
+            "en": "- Corners are hard to save, but power drift may send the ball wide. Beginners should aim slightly inside.\n- Vary your aim: the other keeper remembers.\n- Practise timing your dive to cover three boxes.\n- Save Golden Shot for a confident shooter when your team needs it.\n- A teammate conceded? Press G and choose No worries, again!"
+          }
+        },
+        "faq": {
+          "title": {
+            "vi": "Hỏi đáp",
+            "en": "Questions"
+          },
+          "text": {
+            "vi": "Hỏi: Mạng chậm có sao không?\nĐáp: Không sao. Trò này chơi theo lượt, chọn kín, máy chủ phân xử. Mạng chậm chỉ làm pha bóng hiện ra muộn một chút.\n\nHỏi: Đang tới lượt thì rớt mạng?\nĐáp: Hàng xóm chơi thay ngay khi rớt mạng. Bạn có 60 giây để vào lại; quá giờ Hàng xóm chơi nốt. Hết 10 giây chưa chọn thì máy chọn giúp.\n\nHỏi: Thiếu người thì sao?\nĐáp: Hàng xóm vào thay. Hàng xóm sút và bắt bình thường, nhưng không dùng Phát Vàng.\n\nHỏi: Điện thoại có khó không?\nĐáp: Không. Kéo ngón để ngắm, chạm Sút. Thủ môn thì chạm vào ô. Nút đều to.\n\nHỏi: Mình bắt hỏng, đội trách thì sao?\nĐáp: Thủ môn ai cũng có lúc bị sút vào. Trong trận chỉ có câu vui. Ai cố tình chơi xấu thì bấm Báo cáo sau trận.\n\nHỏi: Được bao nhiêu tiền?\nĐáp: Thắng 2.000 đ, thua 1.000 đ. Tối đa 10.000 đ một ngày cho mọi trò 4v4. Không có cược.",
+            "en": "Q: Slow network?\nA: Turn-based secret choices are resolved by the server. Delay mostly makes the replay appear later.\nQ: Disconnected on my turn?\nA: A Neighbour takes over immediately. You have 60 seconds to rejoin; afterwards the Neighbour finishes. An unanswered turn uses the server's choice after 10 seconds.\nQ: Not enough players?\nA: Neighbours shoot and keep, but do not use Golden Shot.\nQ: Is phone play difficult?\nA: Drag to aim, tap Shoot, or tap a keeper box. Controls are large.\nQ: Blamed for a missed save?\nA: Every keeper concedes sometimes. Use positive phrases and report deliberate bad behaviour after the match.\nQ: Rewards?\nA: Eligible win 2,000 đ, loss 1,000 đ; all 4v4 games share the 10,000 đ daily cap. No betting."
+          }
+        }
+      }
+    }
+  }
+}

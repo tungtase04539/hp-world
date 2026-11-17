@@ -1,0 +1,98 @@
+// Native Metal owner package, one rendered client and three websocket humans.
+// Usage: timeout 5400 node tools/match4v4/owner_c.mjs --out <own output>/owner
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {acquireGpu,gpuChromeArgs} from '../qa/gpulock.mjs';
+import {PW_URL} from '../qa/pw.mjs';
+import {serve} from './b1_plan.mjs';
+import {startLocalMatchServer,fixtureIdentity,createBot,until} from './bot_c.mjs';
+import {M4_IN as I} from '../../js/shared/match4v4/consts.js';
+const argv=process.argv.slice(2),opt=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
+const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/LT4V4C/owner'));
+const video=!argv.includes('--no-video'),tier=+opt('--tier','1');
+fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});process.env.TMPDIR=path.join(OUT,'tmp');
+const receipts={tier,platform:process.platform,arch:process.arch,errors:[],httpErrors:[],stills:[],sequences:[],layouts:[],notes:['QA-only raw websocket adapter: production net.match lacks PARTY/history and remote pose ports.']};
+const save=(name,value)=>fs.writeFileSync(path.join(OUT,name),JSON.stringify(value,null,2)+'\n');
+let lease,browser,staticHost,host;const bots=[];
+try{
+ lease=await acquireGpu('LT4V4C owner Metal',45*60*1000);
+ staticHost=await serve();host=await startLocalMatchServer();
+ const {chromium}=await import(PW_URL);
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
+  args:['--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+ const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+ await context.route('**/*',route=>{const url=route.request().url();return url.startsWith(staticHost.origin+'/')||url.startsWith(host.game+'/')||/^(blob|data):/.test(url)?route.continue():route.abort();});
+ const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',error=>receipts.errors.push(error.message));page.on('response',r=>{if(r.status()>=400)receipts.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});
+ await page.goto(staticHost.origin+'/index.html?qa=1&qaTier='+tier+'&quality='+(tier<=1?'lite':'full')+'&server=off&assetsrc=local&traffic=off&perfstatic=1&timefreeze=1&time=13:00&weather=clear&aq=0',{waitUntil:'domcontentloaded',timeout:120000});
+ await page.waitForFunction(()=>window.__hp?.world?.lmProc,null,{timeout:300000});
+ await page.evaluate(async()=>{const hp=__hp;hp.world.lmProc.releaseIdle?.();await hp.world.lmProc.done;hp.pinQuality(true);hp.setPR(1);
+  document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.querySelector('#startBtn')?.click();
+  for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+  for(const n of document.body.children)if(n!==hp.renderer.domElement)n.style.display='none';
+  await document.fonts.load('700 24px "Be Vietnam Pro"','Đội Đỏ · Đội Xanh · Hướng dẫn');await document.fonts.ready;
+ });
+ receipts.boot=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu}));if(!/Apple|Metal/i.test(receipts.boot.gpu)||/SwiftShader|software|llvmpipe/i.test(receipts.boot.gpu))throw Error('native Metal required');console.log('OWNER_C_NATIVE '+JSON.stringify(receipts.boot));
+ const identity=await fixtureIdentity(host.app,0);
+ await page.evaluate(async({wsUrl,identity})=>{
+  const codec=await import('/js/shared/codec.js'),p=await import('/js/shared/protocol.js'),{M4_IN:I,M4_OUT:O}=await import('/js/shared/match4v4/consts.js');
+  const {createClient}=await import('/js/match4v4/client.js'),{on}=await import('/js/gamehooks.js'),{FIELD,DUGOUTS,TUG,CAMERAS}=await import('/js/shared/match4v4/field.js');
+  const hp=__hp,w=new codec.Writer(2048),socket=new WebSocket(wsUrl+'/play');socket.binaryType='arraybuffer';
+  let seq=0,netId=0,proof=false,offset=0;const listeners=new Set(),phrases=new Set(),names=new Map();
+  const match={supported:()=>proof,serverNow:()=>Date.now()+offset,on:fn=>(listeners.add(fn),()=>listeners.delete(fn)),
+    send(kind,a=0,b=0,event=null){if(!proof)return false;const timestamp=event&&Number.isFinite(event.timeStamp)?performance.timeOrigin+event.timeStamp:Date.now();socket.send(codec.encodeMatchInput(w,kind,seq++&65535,a,b,(timestamp+offset)>>>0));return true;},
+    phrase(index){const q=window.ownerQuick.phrases[index];socket.send(codec.encodeChat(w,p.CHANNEL.PARTY,q.vi));return true;},onPhrase:fn=>(phrases.add(fn),()=>phrases.delete(fn)),enter(){socket.send(codec.encodeAction(w,10,p.ACTION.M4_ENTER));}};
+  const {content}=await import('/js/match4v4/content.js');window.ownerQuick=content.quick;
+  window.owner={hp,match,socket,names,I,O,FIELD,DUGOUTS,TUG,CAMERAS,eye:null,target:null,client:null,netId:0,auto:false,lastBeat:-1,events:[],humanIds:[]};
+  socket.onopen=()=>socket.send(codec.encodeHello(w,{proto:p.PROTO_VERSION,ticket:identity.ticket}));
+  socket.onmessage=event=>{const msg=codec.decodeS2C(event.data);if(msg.op===p.S2C.WELCOME){netId=msg.netId;owner.netId=netId;offset=msg.serverTime-Date.now();socket.send(codec.encodeReady(w));socket.send(codec.encodeAction(w,1,p.ACTION.CAPS,0,p.CAPS.SOCIAL1|p.CAPS.M4));}
+    if(msg.op===p.S2C.NAMES)for(const row of msg.rows||msg.entries||[])names.set(row.netId,row.name);
+    if(msg.op===p.S2C.EVENT&&msg.type===p.EVENT.M4_CAPS)proof=true;
+    if(msg.op===p.S2C.CHAT&&msg.channel===p.CHANNEL.PARTY)for(const fn of phrases)fn(msg);
+    if(msg.op===p.S2C.MATCH_STATE){owner.events.push({kind:msg.kind,vals:msg.vals,serverMs:msg.serverMs,matchRef:msg.matchRef});if(owner.events.length>600)owner.events.shift();for(const fn of listeners)fn(msg);}
+  };
+  await new Promise((resolve,reject)=>{const at=performance.now(),timer=setInterval(()=>{if(proof){clearInterval(timer);resolve();}else if(performance.now()-at>10000){clearInterval(timer);reject(Error('no M4 proof'));}},20);});
+  const ctx={scene:hp.scene,camera:hp.camera,renderer:hp.renderer,pState:hp.pState,player:hp.player,world:hp.world,tier:hp.tier,isTouch:()=>false,
+    net:{match,social:{myNetId:()=>netId,nameOf:id=>names.get(id)||'',action:(type,target,arg)=>socket.send(codec.encodeAction(w,100+seq++,type,target,arg)),report:(target,reason)=>socket.send(codec.encodeReport(w,target,reason,0))},voice:{leave(){}},economy:async()=>({ok:true}),ra:()=>null}};
+  hp.teleport(DUGOUTS[0].seats[0].x,DUGOUTS[0].seats[0].z);owner.ctx=ctx;
+  owner.client=await createClient(ctx,{search:'?lt4v4=1&lt4v4pk=1',ports:{onPhrase:match.onPhrase,phrase:match.phrase}});
+  owner.cameraOff=on('camera',camera=>{if(owner.eye){camera.position.copy(owner.eye);camera.lookAt(owner.target);camera.updateMatrixWorld(true);}});
+  owner.frameOff=on('frame',async()=>{if(owner.auto&&owner.client.model.active){const msg=owner.events.findLast(m=>m.kind===O.TICK);if(msg){const {unpackTug}=await import('/js/shared/match4v4/wire.js'),{beatAt}=await import('/js/match4v4/modes/tug.js'),now=match.serverNow(),beat=beatAt(unpackTug(msg.vals),0,now),jitter=((beat.index*19)%67)-33;if(beat.index!==owner.lastBeat&&Math.abs(now-beat.time-jitter)<35){owner.lastBeat=beat.index;match.send(I.TAP,beat.index);}}}});
+  owner.ping=setInterval(()=>socket.readyState===1&&socket.send(codec.encodePing(w,performance.now()>>>0)),2000);
+ },{wsUrl:host.ws,identity});
+ await until(()=>host.app.get('sessions').get(identity.id)?.state==='active');host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),identity.point);
+ for(const seat of [1,4,5])bots.push(await createBot(host,seat));
+ await page.evaluate(async()=>{owner.match.send(owner.I.SEAT,0);});for(const bot of bots)bot.send(I.SEAT,bot.identity.seat);
+ await page.waitForFunction(()=>owner.client.model.seated(),null,{timeout:20000});
+ async function shot(name){await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);console.log('OWNER_C_SHOT '+name);}
+ async function viewport(phone){await page.setViewportSize(phone?{width:390,height:844}:{width:1280,height:720});await page.evaluate(phone=>{owner.client.view.root.classList.toggle('owner-phone',phone);},phone);await page.waitForTimeout(120);}
+ await shot('sanh_pc.jpg');await viewport(true);await shot('sanh_dt.jpg');
+ for(const phone of [false,true]){await viewport(phone);for(const tab of ['A','B','C']){
+  await page.evaluate(tab=>owner.client.view.guide(tab),tab);await shot('huong_dan_'+tab+'_'+(phone?'dt':'pc')+'.jpg');
+  let sections=await page.locator('.m4-section').count();for(let i=1;i<sections;i++){await page.locator('.m4-section').nth(i).scrollIntoViewIfNeeded();await shot('huong_dan_'+tab+'_'+(phone?'dt':'pc')+'_'+i+'.jpg');}
+  receipts.layouts.push(await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},overflow:[...document.querySelectorAll('.m4-panel,.m4-guide-body')].some(e=>e.scrollWidth>e.clientWidth+1),font:getComputedStyle(document.querySelector('.m4-guide-body')).fontSize})));
+ }}
+ await viewport(false);await page.evaluate(()=>owner.client.view.close());
+ for(const tab of ['A','B'])for(let step=1;step<=3;step++){await page.evaluate(({tab,step})=>{owner.client.tutorial.start(tab,true);for(let i=1;i<step;i++)owner.client.tutorial.advance();},{tab,step});await shot('tap_dau_'+tab+'-T'+step+'.jpg');}
+ await page.evaluate(()=>{owner.client.tutorial.skip();owner.client.view.close();});
+ async function look(which,distance=3){await page.evaluate(({which,distance})=>{const hp=owner.hp,THREE=hp.THREE;if(which==='guide'){
+    const s=owner.FIELD.th,C=Math.cos(s),S=Math.sin(s),u=7,d=45.8-distance;hp.pState.pos.set(owner.FIELD.x+C*u+S*d,2,owner.FIELD.z-S*u+C*d);owner.eye=new THREE.Vector3(hp.pState.pos.x,3.65,hp.pState.pos.z);const p=owner.DUGOUTS[0];owner.target=new THREE.Vector3(owner.FIELD.x+C*7+S*45.8,3.65,owner.FIELD.z-S*7+C*45.8);
+   }else if(which==='cushions'){const s=owner.DUGOUTS[0];hp.pState.pos.set(s.x,2,s.z);owner.eye=new THREE.Vector3(s.x-3,3.7,s.z-4);owner.target=new THREE.Vector3(s.x,2.5,s.z);}
+   else{const c=owner.CAMERAS[0].tug;owner.eye=new THREE.Vector3(c.eye.x,c.eye.y,c.eye.z);owner.target=new THREE.Vector3(c.target.x,c.target.y,c.target.z);hp.pState.pos.set(c.eye.x,2,c.eye.z);}
+  },{which,distance});await page.waitForTimeout(250);}
+ await look('guide',3);await shot(tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg');await look('guide',15.2);await shot('bang_15m.jpg');await look('cushions');await shot('B2_cushions.jpg');await look('guide',4);await shot('B2_guide.jpg');
+ await page.evaluate(()=>{owner.hp.pState.pos.set(owner.DUGOUTS[0].seats[0].x,2,owner.DUGOUTS[0].seats[0].z);owner.match.send(owner.I.READY,1);});for(const bot of bots)bot.send(I.READY,1);
+ await page.waitForFunction(()=>!!owner.client.model.active,null,{timeout:30000});await page.evaluate(()=>{owner.auto=true;owner.client.view.close();});
+ console.log('OWNER_C_LIVE '+JSON.stringify({bots:bots.length,humans:4,npc:4}));
+ async function sequence(dir,seconds,fps){fs.mkdirSync(path.join(OUT,dir),{recursive:true});const start=Date.now(),times=[];for(let i=0;i<seconds*fps;i++){const wait=start+i*1000/fps-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));await page.screenshot({path:path.join(OUT,dir,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:85});times.push(Date.now()-start);}receipts.sequences.push({dir,seconds,fps,frames:times.length,times,width:1280,height:720});}
+ await look('spectator');await shot('B2_rope.jpg');if(video)await sequence('keo_co',30,15);
+ await page.evaluate(()=>{const hp=owner.hp,g=owner.TUG[0],THREE=hp.THREE;owner.eye=new THREE.Vector3(g.centre.x-7,5,g.centre.z+10);owner.target=new THREE.Vector3(g.centre.x,3,g.centre.z);});if(video)await sequence('keo_co_hud',10,15);
+ await viewport(true);if(video)await sequence('keo_co_dt',10,15);await viewport(false);
+ receipts.performance=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),renderer:{...__hp.renderer.info.render}}));
+ await page.waitForFunction(()=>!!owner.client.model.result,null,{timeout:200000});await page.evaluate(()=>owner.client.view.result(owner.client.model,owner.client.model.result&&{netIds:[owner.netId,0,0,0,0,0,0,0],mode:1}));await shot('ket_qua_pc.jpg');await viewport(true);await shot('ket_qua_dt.jpg');
+ fs.writeFileSync(path.join(OUT,'tom_tat.txt'),'Trận 4v4 tại sân Lạch Tray, cờ mặc định tắt.\nĐỏ ở cabin u −23, Xanh ở u +23.\nBảng bên phải hầm, đọc đầy đủ bằng E.\nBa mục hướng dẫn có bản máy tính và điện thoại.\nTập thử không gửi lệnh ghi điểm.\nKéo Co theo nhịp máy chủ; Bám trụ còn 1 m.\nGhì tối đa 3 nhịp, nhả qua một nhịp để hồi lượt.\nChạy một người vẽ và ba người qua socket, thêm bốn Hàng xóm.\nChờ nối PARTY, lịch sử và tư thế người ở xa trước phát hành.\nXin duyệt B2/B3 trước bật cờ.\n');
+ save('capture-receipt.json',receipts);console.log('OWNER_C_DONE '+JSON.stringify({stills:receipts.stills.length,sequences:receipts.sequences.length,errors:receipts.errors}));
+}finally{
+ save('capture-receipt.json',receipts);
+ await browser?.close();for(const bot of bots)await bot.close();await host?.app.stop('LT4V4C owner finished');await staticHost?.close();lease?.();
+}
