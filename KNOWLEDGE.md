@@ -7,6 +7,19 @@
 - Gate đầu xanh có thể lộ assertion nền ở phía sau: build Pages tới ledger CDE ghim 42.648 byte nhưng blob WebP vốn 10.650 byte trên cả base/candidate. Phải ghi lỗi bị che khuất và chứng minh hai blob/ledger không đổi; không gọi đó là cùng lỗi base/env hay sửa asset ngoài phạm vi.
 - Giữ riêng kết quả đúng lệnh CI và harness: thêm `--test-force-exit` làm NQName 7/7 chuyển thành 5 pass / 2 cancelled trên cả hai source view. TMPDIR dưới `jobs-out/<job>` cũng khiến fixture TSPORT nhận job thật thay vì `-`/CRIT1 lồng; đối chứng base và giữ nguyên assertion, không dời fixture ra ngoài phạm vi để làm xanh.
 - `tests/v2/i1e_activation.test.mjs` còn fixture watchdog `/proc` trên Mac. Không force-exit cha khi con detached còn sống: phải dọn từ lá lên khi ancestry còn kiểm được, xác nhận cwd và PID ngay trước từng signal. CIFIX124 lưu receipt trong E; lỗi test gốc vẫn đỏ, không skip hay sửa assertion.
+## 2026-11-17 CIFIX126 — mask tab ACTGEAR1FU và ranh giới J11
+
+- Rule fade của tab bag/shop được thêm cuối `act-hobby.css`, sau mốc J11, làm guard J11 và 17 ca NX22 đỏ; literal `#000` đồng thời vi phạm token-only của ACT-STYLE-B. Đặt rule cùng nhóm bag/shop trước mốc J11; giữ nguyên guard/oracle cũ và phạm vi chung của tab.
+- Gradient CSS mask đọc alpha: `var(--ink)` đặc hoàn toàn ở cả day/night giữ nguyên fade 24 px mà không phụ thuộc độ sáng màu. Không dùng token trong suốt như `--line` để thay màu đen vì sẽ làm mờ cả hàng tab. Regression `tests/cifix126_hobby_mask.test.mjs` replay nguyên guard J11, bắt rule trôi xuống EOF, mất cue và token có alpha thấp; plain/preload đều đỏ trên base ghim, xanh sau sửa. Xem `docs/CIFIX126_REPORT.md`.
+## 2026-11-17 CIFIX127 — oracle manifest ENTRY1OR sau merge
+
+- `entry1_release` so manifest live với dispatch ENTRY1OR cũ nên từ chối hai include đã duyệt của DACAU2A và LT4V4A; DACAU2COR mới xử lý riêng `copy_c.json`. Dựng expected bằng đúng ba row, nguyên `glob`/`why` và vị trí trước anchor cũ; mọi include/key còn lại và assertion xác thực vẫn so như trước. Không bỏ toàn bộ `include`, đổi pin lịch sử hoặc gỡ JSON đang được dùng khỏi release.
+- Hồi quy `tests/pages/cifix127_entry_manifest.test.mjs` replay callback ENTRY1OR thật: base ghim đỏ cả plain/preload; sau sửa xanh, bắt include thiếu/trùng/mở rộng/đổi lý do/thêm field/dịch vị trí, drift policy và auth phrase/bounds. Xem `docs/CIFIX127_REPORT.md`.
+## 2026-11-17 CIFIX128 — NQTT2F đã được CIFIX123 sửa trước dispatch
+
+- Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
+- Đối chứng `tests/nq/cifix128_vase_gate.test.mjs` khôi phục riêng sink NQTT2F trong bộ nhớ và yêu cầu checker thật trả đúng ba witness sink/hall/yard trong log CI. Phân biệt đối chứng đỏ trên source thủ phạm với fails-on-base dispatch: base đã chứa bản sửa thì không được báo nó đỏ. Xem `docs/CIFIX128_REPORT.md`.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
@@ -2958,6 +2971,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-17 ECONGRP1 (Q8 B):** `groupMoney=[0,0,.08,.10,.12]`, giữ `min(4,n)`: 1/2/3/4+ thiết bị thật nhận 0/8/10/12%; NPC không tính. Gate c B1PRE đo lại bằng clone; solo/living/XP/soft cap/decay giữ nguyên, cặp đôi giảm 10→8% theo bảng được duyệt (câu “cặp đôi không đổi” trong spec mâu thuẫn bảng). `b1pre_sim.test.mjs` replay đầu vào cũ để giữ báo cáo lịch sử; xem `docs/ECONGRP1_REPORT.md`.
 
 - **2026-11-16 ENTRY1:** thêm luồng thẻ ENTRY_V2 mặc định OFF, dựng phố từ Vào phố, phục hồi cùng tài khoản, audio prime, tuổi UTC và gói QA/ảnh cục bộ. Xem [báo cáo ENTRY1](docs/ENTRY1_REPORT.md) và phần ENTRY_V2 ở đầu sổ trước khi bật cờ.
 

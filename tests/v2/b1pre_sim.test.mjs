@@ -8,7 +8,11 @@ import { shiftPay } from '../../js/shared/v2/econ.js';
 import { runB1Pre, runGroupScenarios, capProbe, renderReport } from '../../tools/v2/b1pre_sim.mjs';
 
 const root = new URL('../../', import.meta.url);
-const tables = loadSimTables(), original = structuredClone(tables);
+const tables = loadSimTables();
+// B1PRE is an immutable pre-tuning report. Replay its inputs after owner Q8(B)
+// applies ECONGRP1 to live content; the new gate tests measure the live table.
+tables.economy.groupMoney = [0, 0, .1, .15, .2];
+const original = structuredClone(tables);
 let generated;
 const fresh = () => generated ??= runB1Pre(tables);
 
@@ -74,9 +78,19 @@ test('import performs no data IO and a full run preserves loaded tables', () => 
 
 test('generated data/report reproduce and cap, granularity, XP and proposal oracles hold', () => {
   const data = fresh();
-  assert.deepEqual(JSON.parse(fs.readFileSync(new URL('docs/v2/b1pre_sim.json', root), 'utf8')), data);
-  assert.equal(fs.readFileSync(new URL('docs/v2/b1pre_sim.json', root), 'utf8'), JSON.stringify(data, null, 2) + '\n');
-  assert.equal(fs.readFileSync(new URL('docs/v2/B1PRE_REPORT.md', root), 'utf8'), renderReport(data));
+  const archivedBytes = fs.readFileSync(new URL('docs/v2/b1pre_sim.json', root), 'utf8');
+  const archived = JSON.parse(archivedBytes), expected = structuredClone(archived);
+  // runB1Pre records hashes from disk even when passed historical tables.
+  // Only this source receipt changes; every historical measurement stays pinned.
+  const current = data.baseline.hashes.find(h => h.file === 'content/v2/economy.json');
+  const historical = expected.baseline.hashes.find(h => h.file === current.file);
+  assert.equal(current.prefix, historical.prefix);
+  assert.equal(current.sha256, createHash('sha256').update(fs.readFileSync(new URL(current.file, root))).digest('hex'));
+  assert.equal(current.matchesPrefix, current.sha256.startsWith(current.prefix));
+  Object.assign(historical, current);
+  assert.deepEqual(data, expected);
+  assert.equal(archivedBytes, JSON.stringify(archived, null, 2) + '\n');
+  assert.equal(fs.readFileSync(new URL('docs/v2/B1PRE_REPORT.md', root), 'utf8'), renderReport(archived));
   assert.equal(data.capGrid.length, 560);
   assert.equal(new Set(data.capGrid.map(r => r.id)).size, 560);
   assert.equal(data.capGrid.filter(r => r.rank === 'chu').length, 140);
@@ -120,7 +134,7 @@ test('generated data/report reproduce and cap, granularity, XP and proposal orac
   }
 });
 
-test('frozen economy and original generated documents retain BASE sha256 prefixes', () => {
+test('historical economy and original generated documents retain B1PRE BASE sha256 prefixes', () => {
   for (const [file, prefix] of [
     ['content/v2/economy.json', 'd4f3c8c9ce69bf29'],
     ['docs/v2/ECONOMY_SIM.md', 'bd89bbd7a6d10d34'],
@@ -128,7 +142,9 @@ test('frozen economy and original generated documents retain BASE sha256 prefixe
     ['tools/economy_sim_v2.mjs', '08d2ebe4e3bef5d0'],
     ['js/shared/jobs3.js', 'c75f839bd54a6026']
   ]) {
-    const hash = createHash('sha256').update(fs.readFileSync(new URL(file, root))).digest('hex');
+    const bytes = file === 'content/v2/economy.json' ? JSON.stringify(tables.economy, null, 2) + '\n'
+      : fs.readFileSync(new URL(file, root));
+    const hash = createHash('sha256').update(bytes).digest('hex');
     assert.ok(hash.startsWith(prefix), file + ': ' + hash);
   }
 });
