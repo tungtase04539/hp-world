@@ -97,6 +97,10 @@ async function measure() {
       assert.equal(m.geometryTris,CVHKHU2_COUNTS[tier][name]);
       assert.ok(m.calls<=6);continue;
     }
+    if(name==='gear_kiosk'){
+      assert.deepEqual(r.LM_BUDGETS.gear_kiosk,{3:532,1:55,calls:4},'ACTGEAR3 owner kiosk allocation');
+      assert.deepEqual(m,{geometryTris:tier===3?506:52,calls:4,tris:tier===3?506:52});continue;
+    }
     if(name==='hoanbien'){
       assert.deepEqual(r.LM_BUDGETS.hoanbien,{3:14000,1:5000,calls:6},'fixed Ho An Bien allocation within settled global caps');
       assert.equal(m.tris,HOANBIEN_COUNTS[tier],'independent Ho An Bien published index count');
@@ -119,8 +123,8 @@ async function measure() {
   const cvh=modules.viettiep.tris+modules.cvhkhu.tris, cvhMeasured=Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0);
   assert.equal(cvh,cvhMeasured,'own measurement independent of upstream subtotal');
   assert.ok(cvh<=(tier===3?27000:9433),'package capped by independently measured BASE headroom');
-  assert.equal(total-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1],'preserve upstream module subtotal');
-  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1])+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier]+cvhMeasured,'CVHKHU2 plus Ho An Bien allocation plus measured THCS replacement');
+  assert.equal(total-modules.gear_kiosk.tris-modules.hoanbien.tris-THCS_DELTA[tier]-cvh,tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1],'preserve upstream module subtotal');
+  assert.equal(total,(tier===3?291416+NHAKEN2H_DELTA[3]+852+NQCLOCK_DELTA[3]+NQCAMPUS4_DELTA[3]+LTOVAL1_DELTA[3]:125988+NHAKEN2H_DELTA[1]+20+NQCLOCK_DELTA[1]+NQCAMPUS4_DELTA[1]+LTOVAL1_DELTA[1])+HOANBIEN_COUNTS[tier]+THCS_DELTA[tier]+cvhMeasured+modules.gear_kiosk.tris,'CVHKHU2 plus Ho An Bien allocation plus measured THCS replacement');
   assert.deepEqual(r.LM_TOTAL_BUDGETS,{3:340000,1:142000});
   assert.ok(total+flames<=r.LM_TOTAL_BUDGETS[tier],`T${tier} all-opt-in modules + queued flames ${total+flames} <= ${r.LM_TOTAL_BUDGETS[tier]}`);
   const delta=KEYS.reduce((n,k)=>n+modules[k].geometryTris-REMOVED[k].tris,0)+flames;

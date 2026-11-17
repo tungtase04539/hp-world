@@ -1,5 +1,23 @@
+import {GEAR_STALLS} from './gear_shops.js';
 // Owner gate B1–B3, 16/11: flip only after the owner approves the new structures.
 export const GEAR_STALLS_LIVE = false;
+// ACTGEAR3: metres; local +Z faces the customer. B1 centres/yaws stay immutable.
+export const GEAR_STALL_SIZE = Object.freeze({width:2.4,depth:1.6,height:2.4});
+export const GEAR_STALL_PALETTE = Object.freeze({wood:'#9A7146',dark:'#5B4935',cream:'#F4E9CF',teal:'#338E89'});
+export function gearFootprint({x,z,yaw,width,depth}){
+ const c=Math.cos(yaw),s=Math.sin(yaw);
+ return Object.freeze([[-width/2,-depth/2],[width/2,-depth/2],[width/2,depth/2],[-width/2,depth/2]].map(([u,v])=>Object.freeze([x+u*c+v*s,z-u*s+v*c])));
+}
+export const GEAR_STALL_MASSING = Object.freeze(GEAR_STALLS.map((row,i)=>{
+ const mass={id:row.id,b1:'S'+(i+1),x:row.x,z:row.z,yaw:row.yaw,...GEAR_STALL_SIZE};
+ return Object.freeze({...mass,footprint:gearFootprint(mass),counter:row.door});
+}));
+// Surveyed against the actual lm_market hoarding on Quang Trung (E/survey.json).
+// The east sidewalk is too narrow. South apron leaves >3 m to the kerb.
+export const GEAR_KIOSK = Object.freeze({x:-1110,z:275.8,yaw:0,width:3,depth:2,height:2.6,
+ counter:Object.freeze({x:-1110,z:277.25}),radius:4,
+ gate:Object.freeze({x:-1103,z:274.93,width:5,depth:.16,height:3.5}),
+ hoarding:Object.freeze([Object.freeze([-1122.4303689069213,274.53963903345]),Object.freeze([-1089.4839482398268,274.86584121827275])])});
 export const DEFAULT_IDS = Object.freeze(['life2_rod','life2_bait_cam','life2_kite_giay']);
 export const ownsGear = (id,qty) => DEFAULT_IDS.includes(id)||Number(qty)>0;
 const freezeRows=rows=>Object.freeze(rows.map(row=>Object.freeze(row)));
