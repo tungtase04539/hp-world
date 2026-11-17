@@ -7,9 +7,9 @@ import {flightAt,flightOrientation} from '../shared/shuttle_flight.js';
 import {shuttleClip,shuttleJump} from './shuttle_anim.js';
 import {node,copyText} from '../ui3/shuttle-ladder.js';
 // Textless, original feather atlas. One material for all alpha-test cards.
-export function createShuttleMesh(tier=1,skin=null,{phone=false}={}) {
+export function createShuttleMesh(tier=1,skin=null,{phone=false,night=false}={}) {
  const root=new THREE.Group(),texSize=tier<=1?256:512,canvas=document.createElement('canvas');canvas.width=canvas.height=texSize;const c=canvas.getContext('2d');
- c.clearRect(0,0,texSize,texSize);c.fillStyle='#F2F6FA';c.beginPath();c.moveTo(texSize*.48,texSize*.94);c.bezierCurveTo(0,texSize*.55,texSize*.14,0,texSize*.5,texSize*.04);c.bezierCurveTo(texSize*.86,0,texSize,texSize*.55,texSize*.52,texSize*.94);c.fill();if(phone){c.strokeStyle='#223a4a';c.lineWidth=texSize/16;c.stroke();}c.strokeStyle='#9FB3C8';c.lineWidth=texSize/100;for(let i=1;i<10;i++){c.beginPath();c.moveTo(texSize*.5,texSize*.94);c.lineTo(texSize*(.2+.06*i),texSize*.1);c.stroke();}
+ c.clearRect(0,0,texSize,texSize);c.fillStyle='#F2F6FA';c.beginPath();c.moveTo(texSize*.48,texSize*.94);c.bezierCurveTo(0,texSize*.55,texSize*.14,0,texSize*.5,texSize*.04);c.bezierCurveTo(texSize*.86,0,texSize,texSize*.55,texSize*.52,texSize*.94);c.fill();if(phone){c.strokeStyle=night?'#f2f6fa':'#223a4a';c.lineWidth=texSize/16;c.stroke();}c.strokeStyle='#9FB3C8';c.lineWidth=texSize/100;for(let i=1;i<10;i++){c.beginPath();c.moveTo(texSize*.5,texSize*.94);c.lineTo(texSize*(.2+.06*i),texSize*.1);c.stroke();}
  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
  const baseGeometry=tier<=1?new THREE.OctahedronGeometry(.065):new THREE.SphereGeometry(.065,10,6),featherGeometry=new THREE.BufferGeometry(),positions=[],uv=[];
  const count=tier<=1?5:8;
@@ -30,7 +30,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  ctx.scene.traverse(object=>{if(object.userData.worldLabel)hideLabel(object);});
  const hideNpcLabels=()=>{for(const npc of ctx.npcs||[])for(const label of [npc.sprite,npc.board])hideLabel(label);};hideNpcLabels();
  const phone=!!ctx.isTouch?.()&&Math.min(innerWidth,innerHeight)<=600;
- const skin=registry.skin(tier),shuttle=createShuttleMesh(tier,skin,{phone});shuttle.root.scale.setScalar(phone?1.55:1);group.add(shuttle.root);
+ const skin=registry.skin(tier),shuttle=createShuttleMesh(tier,skin,{phone,night:document.documentElement.dataset.theme==='night'});shuttle.root.scale.setScalar(phone?1.55:1);group.add(shuttle.root);
  const circleGeo=new THREE.RingGeometry(2.37,2.4,48),circleMat=new THREE.MeshBasicMaterial({color:0x3dd6c6,side:THREE.DoubleSide,transparent:true,opacity:.55}),circle=new THREE.Mesh(circleGeo,circleMat);circle.rotation.x=-Math.PI/2;circle.position.set(center.x,ground+.015,center.z);group.add(circle);
  const receiverLabels=node('div',undefined,'shuttle-receivers');(host.querySelector('.shuttle-hud')||host).append(receiverLabels);
  const npcSpecs=Number(level)>=7?[{id:'my',x:center.x,z:center.z-2.4,shirt:0x3dd6c6,hair:0x282322,longHair:true},{id:'tung',x:center.x-2.4,z:center.z,shirt:0xffb347,hair:0x30241c},{id:'na',x:center.x+2.4,z:center.z,shirt:0xe84c3d,hair:0x30241c,longHair:true,scale:.78}]:[{id:'my',x:center.x,z:player.z-3,shirt:0x3dd6c6,hair:0x282322,longHair:true}];
