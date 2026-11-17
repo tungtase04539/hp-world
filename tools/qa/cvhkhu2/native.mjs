@@ -177,7 +177,7 @@ try{
  report.servers=servers.map(s=>({name:s.name,origin:s.origin}));write();
  for(const tier of opt('tier')?[+opt('tier')]:[1,3]){
   if(stage==='worker'){
-   report.runs.push({root:'BASE',...await workerProof(browser,servers[0].origin,tier,'nhaken,hoanbien,baotang')});write();
+   report.runs.push({root:'BASE',...await workerProof(browser,servers[0].origin,tier)});write();
    report.runs.push({root:'final',...await workerProof(browser,servers[1].origin,tier)});write();continue;
   }
   if(stage==='opsq'){

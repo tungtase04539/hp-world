@@ -214,7 +214,9 @@ export default {
     const S=k.builder();S.cvhIndex=1;
     // Photo86's axial monument approach must not inherit a dense park canopy.
     exclusions.push(rectangle(-24,-17,24,28).map(p=>k.toWorld(...p)));
-    exclusions.push([[884,1054],[900,1070],[980,1042],[972,1024]]);
+    // Clip the north edge below the fifth retained avenue trunk (918.35,
+    // 1043.46); this keeps the established world retention rule unchanged.
+    exclusions.push([[884,1054],[900,1070],[980,1042],[972,1030]]);
     part(S,parts,'square-paving',()=>S.mat('stucco').color(0xa5a398).prism(rectangle(-24,-17,24,26),.03,.13));
     part(S,parts,'palace-forecourt',()=>{
       const [x,z]=k.toLocal(1022.2,1042.65);
