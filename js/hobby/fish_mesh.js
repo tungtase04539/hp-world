@@ -33,7 +33,8 @@ function fishGeometry(){
 export function createFishMeshes(game){
  const tier=game.tier??0,kin=new FishKinematics(),root=new THREE.Group();root.name='hobby_fish';
  const bamboo=bambooTexture(),floatMap=floatTexture(),fishMap=canvasMap(128,64,(c,w,h)=>{c.fillStyle='#e0d4ad';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){c.strokeStyle='#56766c88';c.beginPath();c.arc(x+(y%16?4:0),y,5,0,Math.PI);c.stroke();}c.fillStyle='#162d2e';c.beginPath();c.arc(112,27,3,0,7);c.fill();c.fillStyle='#fff8ee';c.fillRect(112,25,1,1);});
- const rodGeo=new THREE.CylinderGeometry(.0025,.011,3.6,tier<=1?6:8,tier<=1?8:12,true);rodGeo.translate(0,1.8,0);
+ // A 1.2 cm tip and 2.5 cm butt keep the full held rod readable.
+ const rodGeo=new THREE.CylinderGeometry(.012,.025,3.6,tier<=1?6:8,tier<=1?8:12,true);rodGeo.translate(0,1.8,0);
  const rest=rodGeo.attributes.position.array.slice(),rodMat=new THREE.MeshStandardMaterial({map:bamboo,roughness:.73});
  const rod=new THREE.Mesh(rodGeo,rodMat);rod.name='hobby_fish_rod';rod.userData.hobbyFish=true;rod.frustumCulled=false;
  const rodCache=new Map([[ROD_IDS[0],{map:bamboo,fittings:null,rest:null}]]);let activeLook=rodCache.get(ROD_IDS[0]);

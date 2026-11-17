@@ -26,6 +26,7 @@ import {createWallStore} from '../wall/wall.js';
 import {createWallUI} from '../wall/ui.js';
 import {createVisitTracker} from '../visit/tracker.js';
 import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createClassPhoto} from '../classphoto/ui.js';
 import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
 import {createRoleTasks} from '../role/tasks.js';
@@ -35,6 +36,7 @@ import {createNqUniform} from '../role/uniform.js';
 import '../extras/regalia.js';
 import {createNqSfx, NQ_PHASE_CUES} from '../audio/sfx.js';
 import * as tables from './content.js';
+import {createNqDrum} from '../world/drum.js';
 import {createNqEmitter} from './events.js';
 import {feedBoardLines, feedWallPanels} from './feeds.js';
 import {createNqView} from './view.js';
@@ -90,6 +92,7 @@ export async function createInstallation(game, opts={}) {
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
+  const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage});
   function talkTo(point, ctx) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
@@ -133,6 +136,7 @@ export async function createInstallation(game, opts={}) {
   const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
@@ -209,7 +213,7 @@ export async function createInstallation(game, opts={}) {
   function dispose() {
     if(disposal)return disposal;dead=true;pendingPosts.clear();
     for(const off of removers.splice(0))off?.();
-    for(const resource of [tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
+    for(const resource of [drum,tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
     if(win.__hp?.nq===api)delete win.__hp.nq;
     syncResource?.dispose?.();
@@ -237,7 +241,7 @@ export async function createInstallation(game, opts={}) {
   });
   const safeRole=()=>{const r=identity.get();return r?{role:r.role,khoa:r.khoa??null,share:r.share??null,hasName:!!r.name}:null;};
   const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false}),
-    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo})});
+    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum})});
   function exposeQa() {
     qaFrame=null;if(dead||!qaAllowed(win.location))return;
     if(win.__hp){win.__hp.nq=api;return;}
