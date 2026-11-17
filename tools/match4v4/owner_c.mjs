@@ -10,19 +10,19 @@ import {startLocalMatchServer,fixtureIdentity,createBot,until} from './bot_c.mjs
 import {M4_IN as I} from '../../js/shared/match4v4/consts.js';
 const argv=process.argv.slice(2),opt=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
 const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/LT4V4C/owner'));
-const video=!argv.includes('--no-video'),tier=+opt('--tier','1');
+const video=!argv.includes('--no-video'),tier=+opt('--tier','1'),metrics=argv.includes('--stage-metrics');
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});process.env.TMPDIR=path.join(OUT,'tmp');
 const receipts={tier,platform:process.platform,arch:process.arch,errors:[],httpErrors:[],stills:[],sequences:[],layouts:[],notes:['QA-only raw websocket adapter: production net.match lacks PARTY/history and remote pose ports.']};
 const save=(name,value)=>fs.writeFileSync(path.join(OUT,name),JSON.stringify(value,null,2)+'\n');
 let lease,browser,staticHost,host;const bots=[];
 try{
  lease=await acquireGpu('LT4V4C owner Metal',45*60*1000);
- staticHost=await serve();host=await startLocalMatchServer();
+ staticHost=await serve();if(!metrics)host=await startLocalMatchServer();
  const {chromium}=await import(PW_URL);
  browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,
   args:['--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
  const context=await browser.newContext({viewport:{width:1280,height:720},hasTouch:true,deviceScaleFactor:1,serviceWorkers:'block'});
- await context.route('**/*',route=>{const url=route.request().url();return url.startsWith(staticHost.origin+'/')||url.startsWith(host.game+'/')||/^(blob|data):/.test(url)?route.continue():route.abort();});
+ await context.route('**/*',route=>{const url=route.request().url();return url.startsWith(staticHost.origin+'/')||(host&&url.startsWith(host.game+'/'))||/^(blob|data):/.test(url)?route.continue():route.abort();});
  const page=await context.newPage();page.setDefaultTimeout(120000);page.on('pageerror',error=>receipts.errors.push(error.message));page.on('response',r=>{if(r.status()>=400)receipts.httpErrors.push({path:new URL(r.url()).pathname,status:r.status()});});
  await page.goto(staticHost.origin+'/index.html?qa=1&qaTier='+tier+'&quality='+(tier<=1?'lite':'full')+'&server=off&assetsrc=local&traffic=off&perfstatic=1&timefreeze=1&time=13:00&weather=clear&aq=0',{waitUntil:'domcontentloaded',timeout:120000});
  await page.waitForFunction(()=>window.__hp?.world?.lmProc,null,{timeout:300000});
@@ -34,6 +34,30 @@ try{
   await document.fonts.load('700 24px "Be Vietnam Pro"','Đội Đỏ · Đội Xanh · Hướng dẫn');await document.fonts.ready;
  });
  receipts.boot=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu}));if(!/Apple|Metal/i.test(receipts.boot.gpu)||/SwiftShader|software|llvmpipe/i.test(receipts.boot.gpu))throw Error('native Metal required');console.log('OWNER_C_NATIVE '+JSON.stringify(receipts.boot));
+ if(metrics){
+  await page.setViewportSize({width:390,height:844});
+  receipts.stageMetrics=await page.evaluate(async()=>{
+   const hp=__hp,{createStage}=await import('/js/match4v4/stage.js'),{content}=await import('/js/match4v4/content.js'),{FIELD,TUG,CAMERAS,NOTICEBOARD}=await import('/js/shared/match4v4/field.js'),{on}=await import('/js/gamehooks.js'),{createRemoteAvatars}=await import('/js/net/remote_avatars.js');
+   const stage=createStage({ctx:hp,content,tier:hp.tier,penalty:true}),ra=createRemoteAvatars({scene:hp.scene,world:hp.world,camera:hp.camera,tier:hp.tier}),rows=[];
+   hp.teleport(TUG[0].teams[0][0].x,TUG[0].teams[0][0].z);const view=CAMERAS[0].tug;
+   const offCamera=on('camera',camera=>{camera.position.set(view.eye.x,view.eye.y,view.eye.z);camera.lookAt(view.target.x,view.target.y,view.target.z);camera.updateMatrixWorld(true);});
+   const offFrame=on('frame',dt=>{stage.frame(hp.pState.pos,Date.now());ra.frame(dt,Date.now(),hp.camera.position);});
+   const stats=async label=>{const values=[];for(let i=0;i<120;i++){await new Promise(requestAnimationFrame);values.push(stage.stats().poseCpuMs);}values.sort((a,b)=>a-b);rows.push({label,stage:stage.stats(),renderer:{...hp.renderer.info.render},avatars:ra.stats(),stageCpuP50:values[60],stageCpuP95:values[114],viewport:{width:innerWidth,height:innerHeight}});};
+   await stats('idle');
+   const start=slot=>({mode:1,slot,seed:171+slot,mySeat:0,npcMask:254,netIds:[1,0,0,0,0,0,0,0],matchRef:slot+1,startAt:Date.now()});
+   stage.start(start(0));await stats('one tug: 7 NPC');stage.start(start(1));await stats('two tug: 14 NPC');
+   stage.end(1);stage.end(2);stage.start({...start(0),npcMask:0});
+   const now=Date.now(),app=new Uint8Array([12,16,2,0,0,127,1,0]);
+   for(let i=1;i<8;i++){const p=TUG[0].teams[i>>2][i%4];ra.enter(i+100,{x:p.x,z:p.z,y:2,yaw:p.yaw,spd:0,state:0},app,now);}
+   for(let i=0;i<50;i++){const C=Math.cos(FIELD.th),S=Math.sin(FIELD.th),u=-43+i%25*1.4,d=10+Math.floor(i/25)*2;ra.enter(i+200,{x:FIELD.x+C*u+S*d,z:FIELD.z-S*u+C*d,y:2,yaw:FIELD.th,spd:0,state:0},app,now);}
+   await new Promise(r=>setTimeout(r,2000));await stats('8 players including local + 50 spectators; production remote cap');
+   // Return the close atlas to the renderer for the owner's T3 comparison.
+   offCamera();const C=Math.cos(FIELD.th),S=Math.sin(FIELD.th),eye=new hp.THREE.Vector3(NOTICEBOARD.x-S*3,3.65,NOTICEBOARD.z-C*3);hp.teleport(eye.x,eye.z);
+   const close=on('camera',camera=>{camera.position.copy(eye);camera.lookAt(NOTICEBOARD.x,3.65,NOTICEBOARD.z);camera.updateMatrixWorld(true);});stage.end(1);stage.frame(eye,Date.now());
+   window.ownerMetrics={stage,ra,offFrame,close};return {tier:hp.tier,gpu:hp.gpu,rows,notes:['Synthetic rendering fixture, no gameplay or remote custom pose claim.','The production city renderer still uses its existing 40/96 cap; the 16 spectator cap is not integrated.']};
+  });
+  await page.waitForTimeout(150);const name=tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg';await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);
+ }else{
  const identity=await fixtureIdentity(host.app,0);
  await page.evaluate(async({wsUrl,identity})=>{
   const codec=await import('/js/shared/codec.js'),p=await import('/js/shared/protocol.js'),{M4_IN:I,M4_OUT:O}=await import('/js/shared/match4v4/consts.js');
@@ -110,6 +134,7 @@ try{
  }
  fs.writeFileSync(path.join(OUT,'tom_tat.txt'),'Trận 4v4 tại sân Lạch Tray, cờ mặc định tắt.\nĐỏ ở cabin u −23, Xanh ở u +23.\nBảng bên phải hầm, đọc đầy đủ bằng E.\nBa mục hướng dẫn có bản máy tính và điện thoại.\nTập thử không gửi lệnh ghi điểm.\nKéo Co theo nhịp máy chủ; Bám trụ còn 1 m.\nGhì tối đa 3 nhịp, nhả qua một nhịp để hồi lượt.\nChạy một người vẽ và ba người qua socket, thêm bốn Hàng xóm.\nChờ nối PARTY, lịch sử và tư thế người ở xa trước phát hành.\nXin duyệt B2/B3 trước bật cờ.\n');
  save('capture-receipt.json',receipts);console.log('OWNER_C_DONE '+JSON.stringify({stills:receipts.stills.length,sequences:receipts.sequences.length,errors:receipts.errors}));
+ }
 }finally{
  save('capture-receipt.json',receipts);
  await browser?.close();for(const bot of bots)await bot.close();await host?.app.stop('LT4V4C owner finished');await staticHost?.close();lease?.();
