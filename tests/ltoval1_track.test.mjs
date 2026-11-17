@@ -30,6 +30,11 @@ test('LTOVAL1: pitch, stands, cabin and tunnel clearances; 720 apron rays',async
   for(const stand of STAND_ZONES)for(const p of stand.ring){const {u,d}=t.toField(...p);if(stand.id==='W'&&t.sdCorridor(u,d)<=0)continue;assert.ok(t.sdTrack(u,d)>=8.32,stand.id);}
   const footprints=[...[-23,23].flatMap(u=>[-5,5].flatMap(a=>[44+1.1*Math.cos(Math.PI*.6),45.1].map(d=>[u+a,d]))),...[-2.8,2.8].flatMap(u=>[45.75,47.2].map(d=>[u,d]))];
   const min=Math.min(...footprints.map(p=>t.sdTrack(...p)));assert.ok(min>=7.42);
+  const corridorMax=Math.max(...footprints.map(p=>t.sdCorridor(...p)));
+  assert.ok(Math.abs(min-7.460081306187554)<1e-9,'cabin/tunnel track clearance stays pinned');
+  assert.ok(Math.abs(corridorMax-(-.6600813061875535))<1e-9,'all cabin/tunnel footprint corners stay inside the corridor');
+  for(const p of footprints){assert.ok(t.sdCorridor(...p)<0);assert.deepEqual(t.classifyStadium(...p),{cls:12,line:0,stripe:null,apron:false});}
+  console.log('LTOVAL2_FOOTPRINTS '+JSON.stringify({corridor:t.W_CORRIDOR,points:footprints.length,minTrack:min,maxCorridor:corridorMax,classes:footprints.map(p=>t.classifyStadium(...p).cls)}));
   const rays=apronRays(t,STAND_ZONES);for(const [id,s]of Object.entries(rays.stands)){
     assert.ok(s.eligible>60,id);if(id==='W'||id==='E'){
       for(const side of [-1,1])assert.ok(s.failures.filter(f=>Math.sign(f.point.u)===side).length<=5,id+' grazing rays per straight stand end');
@@ -97,4 +102,26 @@ test('LTOVAL1: shader single calls, uniform parity, derivatives and 12 named cla
   const corner=t.classifyStadium(94,25);assert.equal(corner.cls,5);assert.equal(corner.stripe,null);
   assert.equal(t.classifyStadium(0,0).stripe,Math.floor(50.961/5.662)%2);assert.equal(t.classifyStadium(70,0).stripe,null);
   assert.match(exterior,/ground:'landuse shader \(js\/shared\/lachtray_track.js\)'/);assert.doesNotMatch(exterior,/part\('track\.lanes'/);
+});
+
+test('LTOVAL2: shipped W corridor stops at both straight ends, with rounded antialiased caps',async()=>{
+  const t=await track(),o=t.TRACK_OVAL,b=t.W_CORRIDOR;
+  assert.ok(Math.abs(b.u0-(o.u-o.s))<1e-9,'W corridor starts at the negative straight end');
+  assert.ok(Math.abs(b.u1-(o.u+o.s))<1e-9,'W corridor stops at the positive straight end');
+  assert.deepEqual([b.d0,b.d1,b.r],[43,49.9,1]);
+  assert.deepEqual(t.TRACK_UNIFORMS.uLtCorridor,[-46.76,44.62,43,49.9]);
+  for(const [sign,end]of [[-1,o.u-o.s],[1,o.u+o.s]]){
+    for(const d of [44,46.45,48.9]){
+      assert.ok(Math.abs(t.sdCorridor(end,d))<1e-9,'cap lies exactly at straight end');
+      assert.ok(t.sdCorridor(end-sign*.25,d)<0);
+      assert.equal(t.classifyStadium(end-sign*.25,d).cls,12,'red inside cap');
+      assert.ok(t.sdCorridor(end+sign*.25,d)>0);
+      assert.deepEqual(t.classifyStadium(end+sign*.25,d),{cls:10,line:0,stripe:null,apron:true},'grass apron immediately beyond cap');
+    }
+    assert.ok(t.sdCorridor(end,43)>0,'one metre corner rounding retained');
+    assert.deepEqual(t.classifyStadium(end+sign*8,46),{cls:10,line:0,stripe:null,apron:true},'old wide ear is grass apron');
+  }
+  const main=shader.split('const MAIN =')[1].split('// WebGL2')[0];
+  assert.match(main.slice(0,main.indexOf('if (dry')),/max\(fwidth\(ltSD\), fwidth\(ltCorridor\)\) \* 0\.5/);
+  assert.match(shader,/if \(abs\(corridor\) < aa && sd > uLtTrack\.x \+ aa\) col = mix\(col, corridor < 0\.0 \? apron : track,\s*corridor < 0\.0 \? smoothstep\(-aa, aa, corridor\) : 1\.0 - smoothstep\(-aa, aa, corridor\)\)/);
 });

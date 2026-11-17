@@ -790,7 +790,7 @@ export function makeGroundSystem(THREE, opt = {}) {
     uLtField: { value: new THREE.Vector4(727.33, 627.805, Math.cos(Math.atan2(-67.03,76.78)), Math.sin(Math.atan2(-67.03,76.78))) },
     uLtOval: { value: new THREE.Vector4(-1.07, .45, 45.69, 35.75) },
     uLtTrack: { value: new THREE.Vector4(7.32, 1.22, .05, 9.0) },
-    uLtCorridor: { value: new THREE.Vector4(-63.83, 62.63, 43.0, 49.9) },
+    uLtCorridor: { value: new THREE.Vector4(-46.76, 44.62, 43.0, 49.9) },
     uLtApron: { value: new THREE.Vector4(10, .94, 14.0, 1) },
     uLtPitch: { value: new THREE.Vector4(50.961, 33.190, 5.662, 5) },
   };
