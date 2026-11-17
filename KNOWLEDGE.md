@@ -228,6 +228,12 @@
 - CI hp-box không có GPU: chỉ `--enable-gpu` không bảo đảm WebGL khả dụng; module tạo renderer có thể chết trước khi đặt `globalThis.gfx2fixb`, nên `waitForFunction` che lỗi gốc thành timeout 120 giây. Chọn SwiftShader tường minh và giữ nguyên toàn bộ phép đo shader, ngưỡng số học, minification, reload/restore và ngân sách.
 - Regression CIFIX95 chạy orchestration thật với browser/lease giả để kiểm cả Linux/Mac, listener port0/cleanup, backend không bị gắn nhãn sai, default native không tự fallback và nhả lease khi launch lỗi. Tự nạp register trước mọi import repo, chạy cả plain/preload; đỏ trên helper base ghim. Xem `docs/CIFIX95_REPORT.md`.
 
+## 2026-11-17 NQFIX1F — phiên ảnh đã chụp và lớp xem trước
+
+- GET ảnh lớp còn trả cùng phiên tới `shootAt + 60000`. Ghi nhớ cặp `id/shootAt` đã xử lý đến hạn server; lọc trong `adopt()` sau lần đọc consent cuối, không chỉ dựa vào `finished` bị xóa khi Leave/Start. Leave ở done là cục bộ và tăng generation để loại GET đang bay; phiên mới vẫn chụp được. Regression kiểm rời ở +5 giây, poll qua 60 giây, rồi Start/Shoot mới.
+- Stage báo `onPreviewChange` lúc mở/đóng/dispose; UI áp hidden cho bảng phiên ở mọi render/show khi còn preview. Card dùng nền opaque và z-index 1500 trên bảng 1300; kiểm cả vòng hai PC/phone và PNG 1600×900.
+- Nhánh fix/NQFIX1 được cung cấp trên Mac này là ancestor cũ, không chứa bản sửa gốc. Khôi phục solo fallback khi server off/404/offline, Start ở done, listener cancel, ba fixture sync=0 và dùi trống world-space theo palmWorld N1. Menu Enter/Space kích nút đang focus qua handler drum, không sửa input dùng chung; touch landscape chia hai cột để thấy pad. Xem docs/NQFIX1F_REPORT.md và evidence jobs-out/NQFIX1F.
+
 ## 2026-11-16 NQTT3 — ảnh lớp 20/11
 
 - `/v1/nq/classphoto` là phiên ảnh trong RAM, tối đa 12 người, theo vị trí và kênh của session server; chỉ trả netId công khai, pose và slot. Bearer → limiter → gateActor; mặc định `NQ_CLASSPHOTO_ENABLED=false`, chỉ chủ bật khi ra lệnh “phát hành”. Cửa sổ vào ảnh 20 s, đếm ngược 5 s, TTL tối đa 2 phút; host có thể mời người khác rời ảnh. Kiểm block hai chiều lúc vào và lúc chụp, loại người vào sau.
