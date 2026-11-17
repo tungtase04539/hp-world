@@ -1,0 +1,13 @@
+{
+  "decision": "BACKLOG_Q4 / CVHFLAG1: CVH release 1 when OFF; original ON pins remain in centralstrip/baseline.json",
+  "tiers": {
+    "1": {
+      "outsideTrees": {"count": 7350, "hash": "843f590092f7165e2fdd23ae79c8aa44583eb378dc9466f475f70ea23f7c71b0"},
+      "vegetation": {"trees": 8497, "triangles": 4629410, "calls": 22}
+    },
+    "3": {
+      "outsideTrees": {"count": 7350, "hash": "7941fcafb9ec7a3895bcf1a47967d90b9cbb4f2de35d4021620a2030dfda3c7c"},
+      "vegetation": {"trees": 8497, "triangles": 9958873, "calls": 22}
+    }
+  }
+}

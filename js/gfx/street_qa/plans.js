@@ -251,6 +251,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/lm/buudien.js",
   "js/lm/centralstrip.js",
   "js/lm/chuahang.js",
+  "js/lm/cvh2_flag.js",
   "js/lm/cvhkhu.js",
   "js/lm/cvhkhu_site.js",
   "js/lm/dennghe.js",

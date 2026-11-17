@@ -7,6 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createIdleScheduler, createLandmarkWorker, buildNearestFirst, cacheKey, openGeometryCache, validGeometryPacket, landmarkFadeAt, publishLandmark, hydrateGeometry, landmarkFontFaces, sourceHash, CACHE_DB } from '../js/lm/idle_build.js';
 import * as THREE from '../lib/three.module.js';
+import { cvh2Enabled } from '../js/lm/cvh2_flag.js';
 import { LM_MODULES, LM_REPLACES, LM_BUDGETS, LM_TOTAL_BUDGETS } from '../js/lm/registry.js';
 import { LM } from '../js/mapdata.js';
 import { LM_CENTROID } from '../js/landmark_polys.js';
@@ -14,14 +15,14 @@ import { SPAWNS } from '../js/shared/spawns.js';
 import { TARGETS, siteCentroid } from '../js/lm/index.js';
 const root=fileURLToPath(new URL('..',import.meta.url));
 const names=Object.keys(LM_MODULES).filter(n=>LM_MODULES[n]);
-const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien','viettiep','cvhkhu','gear_kiosk'];
+const baseNames=['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam','nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien',...(cvh2Enabled()?['viettiep','cvhkhu']:[]),'gear_kiosk'];
 const keys={baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station_bldg',nhahat:'opera'};
 const entries=names.map(name=>({name,center:LM_CENTROID[keys[name]||name]||LM[keys[name]||name]||(name==='svd_lachtray'?[727.33,627.805]:['hoanbien','cvhkhu','gear_kiosk'].includes(name)?siteCentroid(TARGETS[name].site):null)}));
 
 test('A11: real builders pass both hard totals, per-module limits and actual draw-call limits',()=>{
   assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A; HVT remains separate');
-  assert.deepEqual(LM_BUDGETS.viettiep,{3:9000,1:3500,calls:6});
-  assert.deepEqual(LM_BUDGETS.cvhkhu,{3:18000,1:6500,calls:6});
+  assert.deepEqual(LM_BUDGETS.viettiep,cvh2Enabled()?{3:9000,1:3500,calls:6}:undefined);
+  assert.deepEqual(LM_BUDGETS.cvhkhu,cvh2Enabled()?{3:18000,1:6500,calls:6}:undefined);
   const dir=mkdtempSync(path.join(tmpdir(),'a11-budget-'));
   try{
     const out=path.join(dir,'report.json'),r=spawnSync(process.execPath,['tools/lm_check.mjs','--json',out],{cwd:root,encoding:'utf8',timeout:120000,maxBuffer:4*1024*1024});
