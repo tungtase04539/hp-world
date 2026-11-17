@@ -34,6 +34,7 @@ export const LM_MODULES = {
   nhaken: 'nhaken.js',
   viettiep: 'viettiep.js',
   cvhkhu: 'cvhkhu.js',
+  gear_kiosk: 'gear_kiosk.js', // ACTGEAR3 — quầy tạm cạnh cổng công trường Chợ Sắt
 };
 
 // Các khung mới giao frustum C1–C8; chờ duyệt cảnh Gate B, chỉ bật bằng qa=1&lmproc=only:<keys>.
@@ -78,6 +79,7 @@ export const LM_BUDGETS = Object.freeze({
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
   viettiep: { 3: 9000, 1: 3500, calls: 6 },
   cvhkhu: { 3: 18000, 1: 6500, calls: 6 },
+  gear_kiosk: { 3: 650, 1: 92, calls: 4 }, // measured 616/88 (ACTGEAR3 art pass) + five percent, no global cap increase
 });
 export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });
 

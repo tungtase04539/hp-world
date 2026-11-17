@@ -85,14 +85,14 @@ test('G6f real HTTP disabled404/enabled401, no upload route, and service stop re
 
 test('G6f flag off/on preserves the real hobby sale cap and service catches write no hobby inventory or sale rows',async()=>{
  const {createLife2}=await import('../src/game/life2.js');
- const {FISH,FISH_DAILY_CAP}=await import('../../js/shared/life2.js');
+ const {FISH,FISH_DAILY_CAP,MARKET}=await import('../../js/shared/life2.js');
  for(const enabled of [false,true]){
   const unbind=bindV2Bus(),stops=[],services={};let at=atHour(10);
   const id=(await db.one("INSERT INTO accounts(age_band) VALUES('18+') RETURNING id")).id,fish=FISH[0];
   await db.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,3)',[id,fish.id]);
   const sold=FISH_DAILY_CAP-fish.price;
   await db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'life2_sell',$3,$3,1)",[id,'hobby-cap:'+id,sold]);
-  const life=createLife2({db,position:()=>({x:-1056,z:210,age:0,mode:0}),now:()=>at});
+  const life=createLife2({db,position:()=>({...MARKET,age:0,mode:0}),now:()=>at});
   const sell=()=>life.command(id,{action:'sell',item:fish.id,requestId:crypto.randomUUID()});
   try{
    const app={db,config:{v2:{enabled}},http:{get(){}},provide:(k,v)=>services[k]=v,onStop:fn=>stops.push(fn)};

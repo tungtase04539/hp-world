@@ -172,10 +172,10 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
   }
   // Resume before touching Supabase: never replace a stored character implicitly.
   if (ctx.session.hasAccount && !sessionStorage.getItem('phocang.linking') && !new URLSearchParams(location.search).has('code') && !new URLSearchParams(location.search).has('error')) {
-    const resumed = await resumeIdentity(ctx);
-    if (resumed.status === 'ok') { rememberEntry(resumed.account?.gender); return true; }
-    if (!['terms_required', 'lost'].includes(resumed.status)) throw new Error(resumed.error);
-
+    const resumed = await ctx.session.refresh();
+    if (!resumed.ok) throw new Error(resumed.error);
+    rememberEntry(ctx.session.account?.gender);
+    return true;
   }
   const callback = await identityCallback(ctx, { lang });
   if (callback.status === 'entered') return true;

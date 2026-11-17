@@ -7,6 +7,7 @@ import {createWeatherSchedule} from '../../js/weather.js';
 import {kiteSkyOk} from '../../js/shared/kite.js';
 import * as gameClock from '../../js/shared/v2/clock.js';
 import {MODE} from '../../js/shared/constants.js';
+import {MARKET} from '../../js/shared/life2.js';
 
 test('LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kite and private stamps',async()=>{
  const gamePort=Number(process.env.LIFE2_GAME_PORT||0);
@@ -43,7 +44,7 @@ test('LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kit
   }
   const headersA={authorization:'Bearer '+a.accessToken},headersB={authorization:'Bearer '+b.accessToken};
   await s.app.db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',100000,100000,1)",[a.account.id,crypto.randomUUID()]);
-  await place(A,-1056,210);const buy=await post(s,'/v1/life2',{action:'buy',item:'life2_kite_phuong',requestId:crypto.randomUUID()},headersA);assert.equal(buy.status,200);
+  await place(A,MARKET.x,MARKET.z);const buy=await post(s,'/v1/life2',{action:'buy',item:'life2_kite_phuong',requestId:crypto.randomUUID()},headersA);assert.equal(buy.status,200);
   await place(A,60,80);await place(B,64,82);
   await accepted(A);
   const fly=await post(s,'/v1/life2',{action:'kite',item:'square',kiteId:'life2_kite_phuong',line:18,requestId:crypto.randomUUID()},headersA);assert.equal(fly.status,200);
@@ -52,7 +53,7 @@ test('LD-LIFE2 HTTP with two connected clients: authenticated market, nearby kit
   await place(A,40,45);const stamp=await post(s,'/v1/life2',{action:'stamp',item:'opera',requestId:crypto.randomUUID()},headersA);assert.equal(stamp.status,200);
   assert.deepEqual((await getJson(s.game+'/v1/life2',{headers:headersA})).body.stamps,['opera']);
   assert.deepEqual((await getJson(s.game+'/v1/life2',{headers:headersB})).body.stamps,[]);
-  await place(B,-1056,210);
+  await place(B,MARKET.x,MARKET.z);
   const broke=await post(s,'/v1/life2',{action:'buy',item:'life2_rod_son',requestId:crypto.randomUUID()},headersB);
   assert.equal(broke.status,409);assert.equal(broke.body.error,'insufficient_funds');
   await s.app.db.query("INSERT INTO wallet_ledger(account_id,idempotency_key,source,amount,balance,balance_version) VALUES($1,$2,'fixture',1000,1000,1)",[b.account.id,crypto.randomUUID()]);

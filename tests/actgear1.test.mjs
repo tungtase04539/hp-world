@@ -12,8 +12,8 @@ test('ACTGEAR1 empty inventories own the three implicit defaults',()=>{
 test('ACTGEAR1 catalog preserves the legacy contract, prices and every default entitlement',async()=>{
  const {readFileSync}=await import('node:fs'),{createHash}=await import('node:crypto'),source=readFileSync(new URL('../js/shared/life2.js',import.meta.url),'utf8');
  const sha=text=>createHash('sha256').update(text).digest('hex');
- // sha256 of the dispatch-base (811ae2d4) js/shared/life2.js slices — self-contained, no git history needed.
- const BASE={'export const GEAR =':'d30046702f740de63d9efd2e2bc76b00441ecf3e74d93d9aec196fa7fdacf0d2','export const FISH =':'83894357d0ade5cedcd32d4154060a7889b5ee503ad3ae1701f27d2c3e12bd79','export const MARKET =':'543fc8c98024fee81cbb9ea19e45bd4eeba355a9f54540e55ec390d308b4b9c8','export const KITE_FIELDS =':'2989e168f16931bdccb4ac3ff0a999b509fb9ca471a975ccdf37b9ff6bebc9d9'};
+ // ACTGEAR3 owner 17/11 moves MARKET to the live kiosk; other slices pin the dispatch-base (811ae2d4) js/shared/life2.js slices — self-contained, no git history needed.
+ const BASE={'export const GEAR =':'d30046702f740de63d9efd2e2bc76b00441ecf3e74d93d9aec196fa7fdacf0d2','export const FISH =':'83894357d0ade5cedcd32d4154060a7889b5ee503ad3ae1701f27d2c3e12bd79','export const MARKET =':'f6ef89d3b3994987601ddcf8cbaeda87b9e88ca8cc577e9f0747a60771a71aef','export const KITE_FIELDS =':'2989e168f16931bdccb4ac3ff0a999b509fb9ca471a975ccdf37b9ff6bebc9d9'};
  for(const [start,end]of [['export const GEAR =','export const FISH_DAILY_CAP'],['export const FISH =','export const GEAR ='],['export const MARKET =','import {FISHING_SPOTS}'],['export const KITE_FIELDS =','export const CHECKINS =']]){
   const slice=text=>text.slice(text.indexOf(start),text.indexOf(end,text.indexOf(start))).replace(/export const KITES=[sS]*?export const FISH_DAILY_CAP/, 'export const FISH_DAILY_CAP');
   const got=start.includes('GEAR =')?source.slice(source.indexOf(start),source.indexOf('export const KITES=')):slice(source);

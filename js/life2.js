@@ -8,6 +8,7 @@ import {addPoint,setDestination,registerLayer,unregisterLayer,map2State} from '.
 import {FISH,GEAR,KITES,RODS,BAITS,ownsGear,gearKind,gearOffer,atGearShop,nearestGearShops,gearStallsPreview,GEAR_STALLS_LIVE,gearShops,FISH_DAILY_CAP,FISHING_SPOTS,KITE_FIELDS,CHECKINS,MARKET,near,life2Now,castPhase,kiteWeatherOk,biteDelayMs,pickFish} from './shared/life2.js';
 import {lang} from './i18n.js';
 import {soloLifeWalletRef} from './life_solo.js';
+import {createSoloFundsWallet,readSoloFunds} from './interior/solo-shop.js';
 import {TIER} from './device.js';
 import {PUBLIC_SOLO_SITE} from './site_mode.js';
 import {mountGearBag} from './hobby/gear_bag.js';
@@ -31,23 +32,26 @@ export function initLife2(game){
  let state=local(),online=false,serverState=null,active=null,cast=null,windLine=12,flyingLine=5,kiteId=null,kiteField=null,root=null,notice=null,remote=[],lastLocationKey='',overlayContext=null;
  // Capture legacy status before the one-time gear step; a late wallet is supported across reloads.
  let existed=false;try{existed=localStorage.getItem(SAVE)!==null;}catch{}
- const legacy=existed&&state.gearV===undefined&&state.coinsMerged===undefined;
+ const legacy=existed&&(state.coinsMerged!==true||Number.isSafeInteger(state.coins)&&state.coins>0);
  state.items||={};state.stamps||=[];state.daily||={day:'',earned:0};
  if(state.gearV!==2){if(Number(state.items.life2_rod)>0&&!state.items.life2_rod_son)state.items.life2_rod_son=1;state.gearV=2;}
- if(legacy||state.coinsMergePending===true)state.coinsMergePending=true;
+ if(legacy||state.coinsMergePending===true){state.coinsMergePending=true;delete state.coinsMerged;}
  else{state.coins=0;state.coinsMerged=true;}
  write(state);
  const stallsLive=GEAR_STALLS_LIVE||(!game.net?.online&&gearStallsPreview(globalThis.location?.search,{hostname:globalThis.location?.hostname,publicBuild:PUBLIC_SOLO_SITE}));
  const shopOptions=()=>({stallsLive,cityx:false});
- const liveGearShops=stallsLive?gearShops(shopOptions()):null;
- let stallWorld=null,stallLoad=null,stallMapLabel='',equipAccount=null,onlineEquip=null,hydratedEquipAccount=null,gearView=null,viewParams={},gearHint=null,hintLoad=null;
+ const liveGearShops=gearShops(shopOptions());
+ let stallWorld=null,stallLoad=null,stallMapLabel='',equipAccount=null,onlineEquip=null,hydratedEquipAccount=null,gearView=null,viewParams={},gearHint=null,hintLoad=null,soloFundsWallet=null;
  function mergeCoins(){
-  const wallet=soloLifeWalletRef();if(!wallet||state.coinsMerged)return wallet;
+  let wallet=soloLifeWalletRef()||soloFundsWallet;
+  if(!wallet){try{wallet=soloFundsWallet=createSoloFundsWallet({starter:state.coinsMergePending?0:40000});}catch{return null;}}
+  if(state.coinsMerged)return wallet;
   const coins=state.coins;
   if(Number.isSafeInteger(coins)&&coins>=1&&coins<=2000000000){
+   const transferred=readSoloFunds().life2Receipts||{};
    for(let left=coins,n=0;left>0;n++){
-    const chunk=Math.min(1500000,left);
-    if(!wallet.credit('life2:coins-merge:v1:'+n,chunk,'life2_merge')?.ok)return wallet;
+    const chunk=Math.min(1500000,left),key='life2:coins-merge:v1:'+n,receipt=transferred[key];
+    if(!(receipt?.amount===chunk&&receipt.kind==='life2_merge'&&receipt.direction===1)&&!wallet.credit(key,chunk,'life2_merge')?.ok)return wallet;
     left-=chunk;
    }
   }
@@ -147,7 +151,7 @@ export function initLife2(game){
   }
   if(changed)saveLocal();
  }
- if(!current()){rememberOwnedBaits();validateEquip();}
+ if(!current()){rememberOwnedBaits();validateEquip();mergeCoins();}
  let fishWarmTimer=0,fishWarmIdle=false,nextFishWarmCheck=0;
  function loadFishWorld(){
   fishLoad||=import('./hobby/fish_world.js').then(async m=>{if(!destroyed){fishWorld=m.createFishWorld(game,{command,count,owns,equip:()=>equipment(),setEquip,directions,sessionEnded:event=>pauseHobby('fish',event),now,rtt:()=>current()?(Number.isFinite(rttEstimate)?rttEstimate:150):0,liveCast:()=>cast,endSession:()=>{if(!current())cast=null;},sound:hobbySound,message:()=>message,error:()=>commandError,progress:game.life2.progress,recordProgress:game.life2.recordProgress});}await fishWorld?.prewarm?.();return fishWorld;});
@@ -338,7 +342,7 @@ export function initLife2(game){
   if(kiteProvider){const kiteHost=box('section');target.append(kiteHost);kiteProvider.directory(kiteHost,context);}else{const sorted=[...KITE_FIELDS].sort((a,b)=>Math.hypot(p().x-a.x,p().z-a.z)-Math.hypot(p().x-b.x,p().z-b.z));sorted.forEach((s,i)=>row(s,'kite',tr('Thả diều','Kites'),'kite',i));}
   const sorted=[...CHECKINS].sort((a,b)=>Math.hypot(p().x-a.x,p().z-a.z)-Math.hypot(p().x-b.x,p().z-b.z));sorted.forEach((s,i)=>row(s,'photo','Check-in','camera',i));
  };
- const offInteract=addInteraction(pos=>{const hits=[];if(fishWorld?.active())return hits;if(stallsLive&&!current()&&!game.pState.mounted&&!game.interior?.active&&!game.home?.active&&!game.photoMode){for(const shop of liveGearShops){if(shop.market)continue;const d=Math.hypot(pos.x-shop.door.x,pos.z-shop.door.z);if(d<=4)hits.push({kind:'gearshop',label:'<b>E</b> — '+tr('Xem hàng: ','Browse: ')+name(shop),d,run(){openActivity('thu-vui',{leisure:'shop',shop:shop.id});}});}}for(const spot of FISHING_SPOTS){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);const facing=Math.cos((game.pState.yaw??spot.yaw)-spot.yaw)>.5;if(activeSpot(spot)&&(d<=3||d<=4.500001&&facing))hits.push({kind:'life2-fish',experienceSource:spot.id,experienceKind:'fish',label:`<b>E</b> — ${tr('Câu cá','Fish')}: ${name(spot)}`,d:facing?-1:d,run(){closeActivity();closePhone();void startFish(spot,4.500001);}});}for(const [list,kind,r] of [[kiteProvider?[]:KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',experienceSource:spot.id,experienceKind:kind==='photo'?'checkin':kind,label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openActivity('thu-vui',{leisure:kind});}});}return hits;});
+ const offInteract=addInteraction(pos=>{const hits=[];if(fishWorld?.active())return hits;if(!game.pState.mounted&&!game.interior?.active&&!game.home?.active&&!game.photoMode){for(const shop of liveGearShops){if(!shop.market&&current())continue;const d=Math.hypot(pos.x-shop.door.x,pos.z-shop.door.z);if(d<=Math.min(4,shop.r))hits.push({kind:'gearshop',label:'<b>E</b> — '+tr('Xem hàng: ','Browse: ')+name(shop),d,run(){openActivity('thu-vui',{leisure:'shop',shop:shop.id});}});}}for(const spot of FISHING_SPOTS){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);const facing=Math.cos((game.pState.yaw??spot.yaw)-spot.yaw)>.5;if(activeSpot(spot)&&(d<=3||d<=4.500001&&facing))hits.push({kind:'life2-fish',experienceSource:spot.id,experienceKind:'fish',label:`<b>E</b> — ${tr('Câu cá','Fish')}: ${name(spot)}`,d:facing?-1:d,run(){closeActivity();closePhone();void startFish(spot,4.500001);}});}for(const [list,kind,r] of [[kiteProvider?[]:KITE_FIELDS,'kite',85],[CHECKINS,'photo',12]])for(const spot of list){const d=Math.hypot(pos.x-spot.x,pos.z-spot.z);if(d<r)hits.push({kind:'life2',experienceSource:spot.id,experienceKind:kind==='photo'?'checkin':kind,label:`<b>E</b> — ${tr('Thử việc này','Try this')}: ${name(spot)}`,d,run(){active=kind;document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:spot.id}}));openActivity('thu-vui',{leisure:kind});}});}return hits;});
  let fishPrompt='',fishPromptTitle='',fishPromptBefore=null;
  const offFishPrompt=on('prompt',act=>{if(!game.isTouch?.())return;const b=document.getElementById('ctxBtn');if(!b)return;if(act?.kind==='life2-fish'||act?.kind==='gearshop'){if(act.label===fishPrompt)return;if(!fishPrompt)fishPromptBefore={label:b.dataset.label,title:b.title,aria:b.getAttribute('aria-label')};fishPrompt=act.label;fishPromptTitle=act.label.replace(/<[^>]*>/g,'').replace(/^E\s*—\s*/,'');b.dataset.label=act.kind==='gearshop'?tr('Xem hàng','Browse'):tr('Câu cá','Fish');b.title=fishPromptTitle;b.setAttribute('aria-label',fishPromptTitle);}else if(fishPrompt){if(b.title===fishPromptTitle&&fishPromptBefore){b.dataset.label=fishPromptBefore.label;b.title=fishPromptBefore.title;b.setAttribute('aria-label',fishPromptBefore.aria);}fishPrompt='';fishPromptBefore=null;}});
  const offPose=addPose(()=>fishWorld?.pose()||null);

@@ -98,7 +98,9 @@ export function createShuttle({db,position,now=Date.now,talent,anticheat,session
    return actions.get(b.action)(q,id,b);
   });
  }
+ // Progress, paid-star ledger and VN-day budgets live outside this receipt cache.
+ async function pruneRuns() {return db.query('DELETE FROM shuttle_runs WHERE finished_at < $1',[new Date(now()-30*86400000)]);}
  async function erase(q,id) {await q.query('DELETE FROM shuttle_duo_log WHERE a=$1 OR b=$1',[id]);for(const table of ['shuttle_daily','shuttle_stats','shuttle_free','shuttle_runs','shuttle_progress'])await q.query('DELETE FROM '+table+' WHERE account_id=$1',[id]);}
  function registerLevel(levelOrMode,{sim,beforeStart,afterFinish}) {const key=String(levelOrMode);if(sim)registerSimMode(key,sim);extensions.set(key,{beforeStart,afterFinish});}
- return {command,progress,payRepeatable,grantBonusXp,registerAction:(name,fn)=>{actions.set(name,fn);},registerLevelSim:(key,factory)=>registerSimMode(String(key),factory),registerLevel,erase};
+ return {command,progress,payRepeatable,grantBonusXp,registerAction:(name,fn)=>{actions.set(name,fn);},registerLevelSim:(key,factory)=>registerSimMode(String(key),factory),registerLevel,erase,pruneRuns};
 }
