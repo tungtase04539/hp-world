@@ -3,6 +3,8 @@ import { FIELD, DUGOUTS, NOTICEBOARD, TUG as PLACES, toWorld } from '../shared/m
 import { contentText, drawUiText } from '../shared/ui_text.js';
 import { paintPictogram } from './pictograms.js';
 import { makeHumanoid } from '../character.js';
+import { TUG } from '../shared/match4v4/tug.js';
+import { fromLo32 } from '../shared/match4v4/wire.js';
 const C=Math.cos(FIELD.th),S=Math.sin(FIELD.th);
 const RED=0xc94850,BLUE=0x397bd4,GOLD=0xe4bd5d;
 export const STAGE_LIMITS=Object.freeze({build:220,release:260,detail:15,idleCalls:3,oneCalls:8,twoCalls:13,spectatorsLow:16});
@@ -75,6 +77,11 @@ export function createStage(env) {
   }
   function updateMatch(m,now) {
     if(!m.group)return;const g=PLACES[m.start.slot],mark=(m.vals?.[3]||0)/1000;
+    for(let team=0;team<2;team++){
+      let t0=m.vals?fromLo32(m.vals[11+team],now):m.start.startAt+1000,period=TUG.periods[m.vals?.[5+team]??1];
+      if(m.vals&&m.vals[7+team]>=0&&now>=fromLo32(m.vals[9+team],now)){t0=fromLo32(m.vals[9+team],now);period=TUG.periods[m.vals[7+team]];}
+      m.pulses[team]=Math.max(0,1-((now-t0)%period+period)%period/260);
+    }
     const cu=g.centre.u+mark;m.marker.position.set(FIELD.x+C*cu,2.84,FIELD.z-S*cu);
     for(let i=0;i<m.ropeN;i++){
       const a=-8+16*i/m.ropeN,b=-8+16*(i+1)/m.ropeN;
@@ -88,7 +95,7 @@ export function createStage(env) {
       const s=g.teams[i>>2][i%4],u=s.u+mark*.35,px=FIELD.x+C*u+S*s.d,pz=FIELD.z-S*u+C*s.d,brace=!!(judg&(1<<(16+i)));
       dummy.position.set(px,2.03,pz);dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();m.rings.setMatrixAt(i,dummy.matrix);m.rings.setColorAt(i,color.setHex(i<4?RED:BLUE));
       if(m.start.npcMask&(1<<i)){
-        const seed=(Math.imul(m.start.seed,i+11)>>>0),pulse=Math.max(0,1-((now-m.start.startAt-1000)%900+900)%900/260);
+        const seed=(Math.imul(m.start.seed,i+11)>>>0),pulse=m.pulses[i>>2];
         dummy.position.set(px,2,pz);dummy.rotation.set(brace?-.19:-.08-pulse*.14,s.yaw,0);dummy.scale.setScalar(.94+(seed%9)*.015);dummy.updateMatrix();
         m.npc.setMatrixAt(m.npc.count,dummy.matrix);m.npc.setColorAt(m.npc.count++,color.setHSL((seed%360)/360,.13,.85));
       }
@@ -102,7 +109,7 @@ export function createStage(env) {
     frame(pos,now){if(disposed)return;const distance=Math.hypot(pos.x-FIELD.x,pos.z-FIELD.z);if(!built&&distance<=220)build();else if(built&&distance>260)release();
       if(!built)return;panel.material=Math.hypot(pos.x-NOTICEBOARD.x,pos.z-NOTICEBOARD.z)<=15?(atlas||plain):plain;
       const at=performance.now();for(const m of matches.values())updateMatch(m,now);stats.poseCpuMs=performance.now()-at;},
-    start(start){if(start.mode!==1)return;const old=matches.get(start.matchRef);if(old)releaseMatch(old);const m={start,group:null,vals:null};matches.set(start.matchRef,m);if(built)buildMatch(m);count();},
+    start(start){if(start.mode!==1)return;const old=matches.get(start.matchRef);if(old)releaseMatch(old);const m={start,group:null,vals:null,pulses:[0,0]};matches.set(start.matchRef,m);if(built)buildMatch(m);count();},
     tick(ref,vals,now){const m=matches.get(ref);if(m){m.vals=vals;m.now=now;}},
     end(ref){const m=matches.get(ref);if(m){releaseMatch(m);matches.delete(ref);}},
     stats:()=>({...stats,matches:matches.size}),get root(){return root;},dispose(){if(disposed)return;disposed=true;release();matches.clear();}

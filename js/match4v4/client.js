@@ -87,7 +87,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
       if(model.seated()){
         const seat=SEATS[model.seat];heldPose={x:seat.x,z:seat.z,y:2.44-.86,yaw:seat.yaw,sit:true};
         if(!deviceSent){deviceSent=match.send(I.DEVICE,isTouch?1:0);}
-        if(before!==model.seat){view.lobby(model);if(model.lobby.rows[model.seat].newcomer)tutorial.start('A',true);}
+        if(before!==model.seat){view.lobby(model);if(model.lobby.rows[model.seat].newcomer&&!tutorial.hinted('A'))tutorial.start('A',true);}
         else view.updateLobby(model);
         if(model.countdown()&&!countdown&&model.lobby.rows[model.seat].newcomer)tutorial.start(model.lobby.mode===2?'C':'B',true);
         countdown=model.countdown();

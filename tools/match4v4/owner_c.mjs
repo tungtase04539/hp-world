@@ -95,6 +95,19 @@ try{
  await viewport(true);if(video)await sequence('keo_co_dt',10,15);await viewport(false);
  receipts.performance=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),renderer:{...__hp.renderer.info.render}}));
  await page.waitForFunction(()=>!!owner.client.model.result,null,{timeout:320000});await shot('ket_qua_pc.jpg');await viewport(true);await shot('ket_qua_dt.jpg');
+ if(video){
+  // A second live round is viewed by the actual SPECTATE receiver. The player
+  // HUD sequences above retain four humans; this view has three bot humans.
+  await viewport(false);await page.evaluate(()=>{owner.auto=false;owner.client.view.close();});
+  await until(()=>!host.app.get('sessions').get(identity.id)?.inMatch4v4,45000);
+  for(const bot of bots){host.app.get('serverMove').move(bot.session,bot.identity.point);bot.send(I.SEAT,bot.identity.seat);}
+  await page.waitForTimeout(800);for(const bot of bots)bot.send(I.READY,1);
+  const centre=await page.evaluate(()=>owner.TUG[0].centre);host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),{x:centre.x,z:centre.z+12});
+  await page.waitForFunction(()=>[...owner.client.model.matches.values()].some(m=>m.spectator)&&owner.events.some(m=>m.kind===owner.O.SPECTATE),null,{timeout:30000});
+  await look('spectator');await page.evaluate(()=>document.body.classList.add('owner-spectator'));await sequence('keo_co',30,15);
+  receipts.liveSpectator=await page.evaluate(()=>({humans:3,npc:5,bots:3,activePlayer:!!owner.client.model.active,receivedSpectate:owner.events.filter(e=>e.kind===owner.O.SPECTATE).length}));
+  await page.evaluate(()=>document.body.classList.remove('owner-spectator'));
+ }
  fs.writeFileSync(path.join(OUT,'tom_tat.txt'),'Trận 4v4 tại sân Lạch Tray, cờ mặc định tắt.\nĐỏ ở cabin u −23, Xanh ở u +23.\nBảng bên phải hầm, đọc đầy đủ bằng E.\nBa mục hướng dẫn có bản máy tính và điện thoại.\nTập thử không gửi lệnh ghi điểm.\nKéo Co theo nhịp máy chủ; Bám trụ còn 1 m.\nGhì tối đa 3 nhịp, nhả qua một nhịp để hồi lượt.\nChạy một người vẽ và ba người qua socket, thêm bốn Hàng xóm.\nChờ nối PARTY, lịch sử và tư thế người ở xa trước phát hành.\nXin duyệt B2/B3 trước bật cờ.\n');
  save('capture-receipt.json',receipts);console.log('OWNER_C_DONE '+JSON.stringify({stills:receipts.stills.length,sequences:receipts.sequences.length,errors:receipts.errors}));
 }finally{

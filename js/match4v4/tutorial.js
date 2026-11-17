@@ -3,6 +3,7 @@ export function createTutorial({clock=()=>performance.now(),onChange=()=>{},stor
   let keys=[],index=-1,at=0,braceAt=null,changed=false;
   const done=()=>{try{storage?.setItem('hp3d.m4.tutorial.'+keys[0]?.[0],'1');}catch{}};
   const api={
+    hinted(mode){try{return storage?.getItem('hp3d.m4.tutorial.'+mode)==='1';}catch{return false;}},
     start(mode,newcomer){if(!newcomer)return false;keys=[1,2,3].map(n=>mode+'-T'+n);index=0;at=clock();braceAt=null;changed=false;onChange(api.current());return true;},
     rhythm(){const delta=clock()-at-1000,period=900;return {phase:((delta%period)+period)%period/period,distance:Math.abs(delta-Math.round(delta/period)*period)};},
     current(){return index>=0&&index<keys.length?keys[index]:null;},
