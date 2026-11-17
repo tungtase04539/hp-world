@@ -299,6 +299,61 @@
     "en": "Slow network. Please retry.",
     "kind": "notice"
   },
+  "invalidRun": {
+    "vi": "Lượt chơi không hợp lệ.",
+    "en": "This run is invalid.",
+    "kind": "notice"
+  },
+  "runClosed": {
+    "vi": "Lượt chơi đã đóng.",
+    "en": "This run is closed.",
+    "kind": "notice"
+  },
+  "runExpired": {
+    "vi": "Lượt chơi đã hết hạn.",
+    "en": "This run has expired.",
+    "kind": "notice"
+  },
+  "dailyLimit": {
+    "vi": "Đã hết giờ chơi hôm nay.",
+    "en": "Daily play limit reached.",
+    "kind": "notice"
+  },
+  "notEligible": {
+    "vi": "Chưa mở cho tài khoản này.",
+    "en": "Not available for this account.",
+    "kind": "notice"
+  },
+  "offline": {
+    "vi": "Đang ngoại tuyến, thử lại nhé.",
+    "en": "Offline. Please reconnect and retry.",
+    "kind": "notice"
+  },
+  "serverBusy": {
+    "vi": "Máy chủ đang bận, thử lại nhé.",
+    "en": "Server busy. Please retry.",
+    "kind": "notice"
+  },
+  "rateLimited": {
+    "vi": "Chờ một chút rồi thử lại nhé.",
+    "en": "Please wait, then retry.",
+    "kind": "notice"
+  },
+  "signIn": {
+    "vi": "Hãy đăng nhập lại nhé.",
+    "en": "Please sign in again.",
+    "kind": "notice"
+  },
+  "refused": {
+    "vi": "Chưa thể nhận lượt chơi này.",
+    "en": "This run could not be accepted.",
+    "kind": "notice"
+  },
+  "loading": {
+    "vi": "Đang tải tiến độ…",
+    "en": "Loading progress…",
+    "kind": "notice"
+  },
   "comeCloser": {
     "vi": "Đến gần sân cầu để chơi.",
     "en": "Come closer to play.",
