@@ -4,6 +4,7 @@ const {default:assert}=await import('node:assert/strict');
 const THREE=await import('three');
 const {createStage,nearestSpectators}=await import('../../js/match4v4/stage.js');
 const {FIELD}=await import('../../js/shared/match4v4/field.js');
+const {M4_EV:E}=await import('../../js/shared/match4v4/consts.js');
 const {content}=await import('../../js/match4v4/content.js');
 test('all tiers: lazy radius/hysteresis, budgets with two matches, finite matrices, resources dispose exactly once',()=>{
  for(let tier=0;tier<4;tier++){
@@ -29,4 +30,14 @@ test('T0/T1 spectator selection caps 50 nearby spectators at sixteen and exclude
  const rows=Array.from({length:58},(_,i)=>({x:i,z:0,participant:i<8}));for(const tier of [0,1]){
  const result=nearestSpectators(rows,{x:0,z:0},tier);assert.equal(result.length,16);assert.deepEqual(result.map(r=>r.x),Array.from({length:16},(_,i)=>i+8));}
  assert.equal(nearestSpectators(rows,{x:0,z:0},3).length,50);
+});
+test('MATE_LOST adds a proxy body immediately and MATE_BACK restores the original NPC mask',()=>{
+ const scene=new THREE.Scene(),stage=createStage({ctx:{scene},content,tier:1});stage.frame(FIELD,10000);
+ const start={mode:1,slot:0,seed:171,mySeat:-1,npcMask:127,matchRef:43,startAt:10000};stage.start(start);
+ const bodies=()=>stage.root.children.find(n=>n.isGroup).children.find(n=>n.isInstancedMesh&&n.geometry.attributes.skinIndex);
+ assert.equal(bodies().count,7);assert.equal(typeof stage.event,'function','mate events must reach the stage');
+ stage.event(43,[E.MATE_LOST,7]);assert.equal(bodies().count,8);assert.ok(stage.stats().calls<=8);
+ stage.event(43,[E.MATE_LOST,7]);assert.equal(bodies().count,8,'repeated lost notices cannot duplicate a proxy');
+ stage.event(43,[E.MATE_BACK,7]);assert.equal(bodies().count,7);assert.equal(start.npcMask,127,'original human/NPC identity stays immutable for results');
+ stage.event(43,[E.MATE_BACK,0]);assert.equal(bodies().count,7,'an original NPC remains visible');stage.dispose();
 });

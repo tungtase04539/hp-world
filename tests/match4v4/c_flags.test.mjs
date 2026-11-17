@@ -34,7 +34,7 @@ test('registry loads tug and null penalty safely; flag OFF never requests a pena
 });
 test('mode registry contract is usable by a generic stage, HUD and input owner',async()=>{
   const {createRegistry}=await import('../../js/match4v4/modes/index.js');
-  for(const mode of await createRegistry('?lt4v4=1')){
+  for(const mode of await createRegistry('?lt4v4=1&lt4v4pk=1')){
     assert.equal(typeof mode.id,'string');assert.ok(Number.isInteger(mode.modeId));
     for(const optional of ['install','uninstall'])assert.ok(mode[optional]===undefined||typeof mode[optional]==='function');
     const instance=mode.create({match:{serverNow:()=>10000,send(){assert.fail('a spectator cannot emit match inputs');}}},{mySeat:-1,netIds:Array(8).fill(0),npcMask:255,slot:0,matchRef:1,startAt:10000});

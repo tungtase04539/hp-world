@@ -76,7 +76,8 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const style=doc.createElement('link');style.rel='stylesheet';style.href=new URL('../../css/match4v4.css',import.meta.url).href;doc.head?.append(style);
   function seat(index){if(model.lobby?.flags&1)view.codeEntry(index);else send('SEAT',index);}
   async function route(){const {setDestination}=await import('../map2/index.js');setDestination({...field.DUGOUTS[0],label:uiPlain(copy('m4.title'))});view.close();}
-  function makeLabels(start){for(let i=0;i<8;i++)if(start.npcMask&(1<<i)){
+  function makeLabels(start,mask=start.npcMask){for(let i=0;i<8;i++)if(mask&(1<<i)){
+    if(labels.has(start.matchRef+':'+i))continue;
     const node=doc.createElement('span');node.className='m4-npc-label';node.style.cssText='position:absolute;font-size:15px;background:#f5f0e5dd;padding:2px 6px;border-radius:6px;pointer-events:none;white-space:nowrap;';
     // Reuse the same registered neighbour label for every NPC, like life.js.
     setUiText(node,contentText(content.hud,['strings','m4.neighbour'],doc.documentElement.lang==='en'?'en':'vi'));
@@ -103,8 +104,10 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
         const p=field.TUG[start.slot].teams[start.mySeat>>2][start.mySeat%4];heldPose={x:p.x,z:p.z,y:2,yaw:p.yaw,sit:false};view.notice('m4.talent');}
     } else if(msg.kind===O.TICK||msg.kind===O.SPECTATE){instances.get(msg.matchRef)?.tick(msg.vals,msg.serverMs);stage.tick(msg.matchRef,msg.vals,msg.serverMs);}
     else if(msg.kind===O.EVENT){
-      instances.get(msg.matchRef)?.event(msg.vals);const [code,a,b,c]=msg.vals;
-      if(code===E.MATE_LOST||code===E.MATE_BACK){const start=model.matches.get(msg.matchRef)||(lastStart?.matchRef===msg.matchRef?lastStart:null),id=start?.netIds[a];if(id){if(code===E.MATE_LOST)offline.add(id);else offline.delete(id);}view.notice(code===E.MATE_LOST?'m4.mate.lost':'m4.mate.back');if(view.modalKind==='result')view.result(model,lastStart);}
+      instances.get(msg.matchRef)?.event(msg.vals);stage.event(msg.matchRef,msg.vals);const [code,a,b,c]=msg.vals;
+      if(code===E.MATE_LOST||code===E.MATE_BACK){const start=model.matches.get(msg.matchRef)||(lastStart?.matchRef===msg.matchRef?lastStart:null),id=start?.netIds[a];if(id){if(code===E.MATE_LOST)offline.add(id);else offline.delete(id);}
+        if(start&&model.matches.has(msg.matchRef)&&Number.isInteger(a)&&a>=0&&a<8){if(code===E.MATE_LOST)makeLabels(start,1<<a);else if(!(start.npcMask&(1<<a))){const key=msg.matchRef+':'+a;labels.get(key)?.node.remove();labels.delete(key);}}
+        view.notice(code===E.MATE_LOST?'m4.mate.lost':'m4.mate.back');if(view.modalKind==='result')view.result(model,lastStart);}
       else if(code===E.AFK_WARNING)view.notice('m4.lobby.afk',{s:a||15});
       else if(code===E.REFUSED)view.notice(a===M4_CODE.PLAYTIME?'m4.playtime':'m4.refused');
       else if(code===E.REWARD&&model.result?.matchRef===msg.matchRef){Object.assign(model.result,{reward:a,todayTotal:b,capped:c});view.result(model,lastStart);void links.economy();}
