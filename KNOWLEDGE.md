@@ -29281,3 +29281,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 ## XB10PFR (2026-11-17)
 
 - Asset runtime phải lấy đúng ASSETS_SHA từ Git cục bộ qua cache có .complete; chỉ hard-link tệp chưa có, ghi danh sách để trừ khi kiểm scope. Boot T1 sau provision đạt 58,221 giây; self-parity 47/48 RGBA, program sets=True, self-control=False; xem docs/XB10PFR_REPORT.md.
+
+## STREETBAKE2R (2026-11-17)
+- Khóa bake chứa phút/weather state nhưng live owner coalesce theo giờ nguyên/ướt; harness đổi qua giờ kế rồi quay lại facts khi không có replan, giữ cold proposals và kiểm byte/khóa đầy đủ. Lỗi ghi expectedKey/actualKey; không sửa planner/world/landuse.
+- STREET_PLAN_SOURCE_PATHS thêm đúng 66 nguồn audit BASE (21 thuộc closure tĩnh, gồm JSON UiText/LM/schools); hồi quy plain/preload đỏ trên BASE rồi xanh, có oracle byte planner thật. Plans chỉ là QA; chi tiết bake, publish và gate tại docs/STREETBAKE2R_REPORT.md.
