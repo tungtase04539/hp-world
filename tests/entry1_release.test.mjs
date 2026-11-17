@@ -56,7 +56,7 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
   for (const file of paths.filter(f => f.endsWith('.js'))) assert.deepEqual(phrases(read(file)), phrases(baseRead(file)), file);
   // ENTRYFIX1FU Task 1: phone name errors must occupy 2–3 unclipped lines.
   const expectedCss = baseRead('css/ui3/entry_v2.css').replaceAll('entry-google', 'entry-idp')
-    .replace(' #entryV2 .entry-form{gap:12px}', ' #entryV2 .entry-form{gap:12px}\n #entryV2 #entryV2NameError{max-inline-size:28ch}');
+    .replace(' #entryV2 .entry-form{gap:12px}', ' #entryV2 .entry-form{gap:12px}\n #entryV2 #entryV2NameError{max-inline-size:28ch;margin-top:4px}\n #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}');
   assert.equal(read('css/ui3/entry_v2.css'), expectedCss);
   assert.match(read('js/entry_flag.js'), /ENTRY_V2_DEFAULT = false/);
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
