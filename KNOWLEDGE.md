@@ -1,3 +1,8 @@
+## 2026-11-17 CIFIX130 — phân biệt AI xanh trên Mac với lỗi CI Linux
+
+- `tests/j13b_ai.test.mjs` đạt 11/11 bằng đúng lệnh CI trên base ghim `134c5f737`, nhưng log Linux vòng 2 vẫn có max slice 34,912 / 27,031 / 31,930 ms. Không suy ra lỗi Linux đã được sửa từ một lượt Mac xanh; CIFIX123 cũng từng xanh mà CI còn đỏ.
+- SHA-256 của engine, luật, test AI, hai fixture trực tiếp, register và loader giống hệt trước merge ENTRY1, tại merge và tại base CIFIX130. Diff ENTRY1 không có các tệp đó. Chưa xác định được nguyên nhân làm vượt wall slice; không gán cho CPU quota/GC/OS hoặc đổi clock, ngưỡng và số attempt khi thiếu trace. Xem `docs/CIFIX130_REPORT.md` và evidence của job.
+
 ## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
 
 - G1 có hai mẫu lá riêng trong `GATE_DESIGNS`/`GATE_CELLS` của `thptnq_campus_materials.js`: cánh to 14 song, 15 mũi, 7 hoa thị, 5 bông rủ; cánh bé 10/11/5/3. Bản lề cổng bé bắc ở trụ băng rôn, cổng nam đối xứng. Cả bốn cánh mở vào sân 65° theo owner 17/11; collider là vành mỏng xoay cùng cánh. Route đi bộ phải vòng qua đầu cánh bằng planner sẵn có, không giữ đoạn thẳng 90° cũ.
