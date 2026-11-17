@@ -1334,7 +1334,9 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 ### VETCAM1 — UV bleed → clamp LOD (17/11/2026)
 
 - Vệt cam/nâu trên quần, tóc và giày Meshy chủ yếu do mip lấy màu từ mảnh UV sát bên, không phải ánh sáng/AO. `actorMaterial` kẹp LOD tối đa 1,5 bằng `textureGrad`, tính footprint riêng theo `textureSize` của map/emissive/normal/roughness/metalness; chỉ WebGL2, giữ nguyên texture và ASSETS_SHA. Mảnh chạm nhau ≤2 texel (nhất là quần P3) vẫn có thể còn đốm ở mip 0–1.
-- Hook clothmask và fade NPC4 phải gọi hook trước với cả `(shader, renderer)` và nối cache key `actor_lod_clamp_v1:1.5`; bỏ renderer làm mất clamp qua kiểm WebGL2. N1, Lambert T1 và studio đều đi qua `actorMaterial`; impostor có shader riêng. Chứng cứ Metal, motion/perf và giới hạn trong `docs/VETCAM1_REPORT.md`.
+- Hook clothmask và fade NPC4 phải gọi hook trước với cả `(shader, renderer)` và nối cache key `actor_lod_clamp_v1:1.5`; bỏ renderer làm mất clamp qua kiểm loại renderer. N1, Lambert T1 và studio đều đi qua `actorMaterial`; impostor có shader riêng. Chứng cứ Metal, motion/perf và giới hạn trong `docs/VETCAM1_REPORT.md`.
+- CIFIX121OR: Three r186 chỉ tạo `WebGLRenderer` với WebGL2; dùng marker công khai `isWebGLRenderer`, không phân nhánh bằng capability tương thích cũ `isWebGL2` (X0a cấm nhánh WebGL1). Renderer không hỗ trợ vẫn giữ shader và gọi hook trước. Regex `texture2D` chỉ thay token của chunk Three, không bị `webgl1Matches` coi là nhánh WebGL1.
+- Audit shader phải dành ngân sách 128 module cho từng phép chứng minh nguồn, không nạp trước toàn bộ cache trích xuất. VETCAM1 thêm module shader khiến caller `js/main.js` bị đẩy khỏi ngân sách chung, mất provenance của sky rồi làm NX227 đỏ theo tổng missing. Nạp riêng producer `ShaderLib` toàn cục khi cần chứng minh shader thư viện; giữ nguyên mọi giới hạn và kiểm âm anchor thiếu. Xem `docs/CIFIX121OR_REPORT.md`.
 
 ### N1 trong game (B1, 24/10/2026)
 

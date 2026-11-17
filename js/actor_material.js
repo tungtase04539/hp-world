@@ -26,7 +26,8 @@ function clampActorTextureLod(material) {
     ? () => before.toString() : material.customProgramCacheKey;
   material.onBeforeCompile = function(shader, renderer) {
     before.call(this, shader, renderer);
-    if (renderer?.capabilities?.isWebGL2 !== true || shader.fragmentShader.includes('// actor:lod-clamp')) return;
+    // r186 WebGLRenderer only accepts WebGL2; keep unsupported renderers inert.
+    if (renderer?.isWebGLRenderer !== true || shader.fragmentShader.includes('// actor:lod-clamp')) return;
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\n' + lodSampling);
     for (const name of mapChunks) {
       const chunk = ShaderChunk[name].replace(/texture2D\(\s*(map|emissiveMap|normalMap|roughnessMap|metalnessMap)\s*,/g, 'actorTextureGrad( $1,');

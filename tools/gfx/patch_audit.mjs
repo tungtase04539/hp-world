@@ -536,6 +536,9 @@ class SourceProof {
    if(a.right===owner||a.right.type==='Identifier'&&a.right.name===name&&this.functions(a.right,m,env).some(f=>f.node===owner))ids.push(...this.materialIDs(this.ref(a.left.object,m,env)));
   }
   if(!ids.length)return null;
+  // Global library edits are potential inputs even when they are installed
+  // outside the consumer's direct call chain. Load those producers explicitly.
+  for(const [file,source]of this.sources)if(source.includes('ShaderLib'))this.module(file);
   const activated=this.topCalls(owner,m,new Set(),true);if(!activated.length)return null;
   const graphs=[];
   for(const model of [...this.models.values()])for(const a of model.nodes){
@@ -803,7 +806,9 @@ export function checkTargets(targets,three,inserted=[],context=null){
   const found=texts.some(s=>matches(t,s));
   if(found)return {...t,kind:'literal',status:'found'};
   const ref=t[PROOF];let proofs=[],unresolved=[];
-  if(ref?.node){const base=context instanceof SourceProof?context:ref.model.proof,engine=new SourceProof(base.sources);engine.models=new Map(base.models);engine.shaderIDs=base.shaderIDs;
+  // Unrelated extraction-cache entries must not consume this proof's module
+  // budget before its connected callers/producers are visited.
+  if(ref?.node){const base=context instanceof SourceProof?context:ref.model.proof,engine=new SourceProof(base.sources);engine.models.set(ref.model.file,ref.model);engine.shaderIDs=base.shaderIDs;
    const prove=()=>{if(!engine.guard(ref.node,ref.model,{intrinsicOnly:true},ref.node))return [];const graph=engine.input(ref.node,ref.model,{});const values=engine.render(graph,three,cache);
     unresolved=values.flatMap(parts=>parts.filter(p=>p.unknown?.reason).map(p=>p.unknown));
     return values.map(parts=>{const partial=parts.some(p=>p.unknown),whole=needsWholeRegex(t)&&partial;if(whole)unresolved.push({file:t.file,line:t.line,reason:'regex assertion requires the unresolved full input'});const direct=whole?[]:parts.filter(p=>p.text&&matches(t,p.text)).map(p=>({origins:matchedOrigins(t,p,partial)})).filter(p=>p.origins.length);const bridged=direct.length||whole?null:regexBridge(t,parts,engine);return bridged?.length?[{origins:bridged}]:direct;});};
