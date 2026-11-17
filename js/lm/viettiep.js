@@ -91,9 +91,9 @@ export function part(B, parts, id, draw) {
 export const rectangle = (x0,z0,x1,z1) => [[x0,z0],[x1,z0],[x1,z1],[x0,z1]];
 export const circle = (x,z,r,n=24) => Array.from({length:n},(_,i)=>[x+r*Math.cos(i*2*Math.PI/n),z+r*Math.sin(i*2*Math.PI/n)]);
 
-function paintLetter(g, key, box, colour, inventory) {
+function paintLetter(g, key, box, colour, inventory, heightFraction=.56) {
   const value=contentText(TEXT,key), text=uiPlain(value);
-  let font=Math.floor(box.h*.56);
+  let font=Math.floor(box.h*heightFraction);
   g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=colour;
   do {g.font=`700 ${font}px "Be Vietnam Pro", Arial, sans-serif`;if(g.measureText(text).width<=box.w*.94)break;font--;}while(font>8);
   const m=g.measureText(text), ascent=m.actualBoundingBoxAscent||font, descent=m.actualBoundingBoxDescent||font*.22;
@@ -103,21 +103,45 @@ function paintLetter(g, key, box, colour, inventory) {
 }
 export function drawSignAtlas(g,w,h,{emission=false}={}) {
   const inventory=[];
+  // The upper half retains the sign rows. The lower half supplies the two
+  // facade tiles in the SAME material bucket, with no facade emission.
+  const sh=h/2;
   g.fillStyle=emission?'#000000':'#eeede7';g.fillRect(0,0,w,h);
   if(!emission) {
-    paintLetter(g,'palace',{x:0,y:0,w,h:h*.25},'#d4b665',inventory);
-    paintLetter(g,'youth',{x:0,y:h*.28,w,h:h*.25},'#164b78',inventory);
+    paintLetter(g,'palace',{x:0,y:0,w,h:sh*.25},'#1b2a3a',inventory);
+    paintLetter(g,'youth',{x:0,y:sh*.28,w,h:sh*.25},'#164b78',inventory);
   }
-  g.fillStyle=emission?'#000000':'#2e4535';g.fillRect(0,h*.58,w,h*.42);
-  paintLetter(g,'night',{x:w*.20,y:h*.61,w:w*.60,h:h*.33},'#df659d',inventory);
-  g.fillStyle=emission?'#ffd49a':'#f6e5c8';g.fillRect(0,h*.54,w*.04,h*.035);
+  g.fillStyle=emission?'#f3d58b':'#f6e5c8';g.fillRect(0,sh*.58,w,sh*.42);
+  paintLetter(g,'night',{x:w*.25,y:sh*.60,w:w*.50,h:sh*.37},'#1b2a3a',inventory,.80);
+  g.fillStyle=emission?'#ffd49a':'#f6e5c8';g.fillRect(0,sh*.54,w*.04,sh*.035);
+  if(!emission) {
+    drawFacade(g,0,h*.52,w*.60,h*.46,{floors:10,bays:5});
+    drawFacade(g,w*.64,h*.52,w*.36,h*.46,{floors:4,bays:8});
+  }
   return inventory;
+}
+// Original canvas panels: warm plaster, thin joints, continuous floor bands
+// and recessed blue-grey slots. The reference photos never become textures.
+export function drawFacade(g,x,y,w,h,{floors,bays}) {
+  g.fillStyle='#eee8d9';g.fillRect(x,y,w,h);
+  for(let r=0;r<floors;r++) {
+    const top=y+r*h/floors,fh=h/floors;
+    g.fillStyle='#c8c2b4';g.fillRect(x,top,w,Math.max(1,fh*.055));
+    g.fillStyle='#faf5e9';g.fillRect(x,top+fh*.07,w,Math.max(1,fh*.06));
+    for(let c=0;c<bays;c++) {
+      const left=x+c*w/bays,bw=w/bays;
+      g.fillStyle='#b4afa3';g.fillRect(left,top,Math.max(1,bw*.015),fh);
+      g.fillStyle='#b9b8ab';g.fillRect(left+bw*.20,top+fh*.26,bw*.60,fh*.55);
+      g.fillStyle='#5b827d';g.fillRect(left+bw*.24,top+fh*.30,bw*.52,fh*.44);
+      g.fillStyle='#e3ded0';g.fillRect(left+bw*.20,top+fh*.81,bw*.60,Math.max(1,fh*.05));
+    }
+  }
 }
 export function signAtlas(k) {
   const size=k.tier<=1?1024:2048;
   let a=atlases.get(size);
   if(!a) {
-    const cv=document.createElement('canvas');cv.width=size;cv.height=size/4;
+    const cv=document.createElement('canvas');cv.width=size;cv.height=size/2;
     const inventory=drawSignAtlas(cv.getContext('2d'),cv.width,cv.height);
     const em=document.createElement('canvas');em.width=cv.width;em.height=cv.height;
     drawSignAtlas(em.getContext('2d'),em.width,em.height,{emission:true});
@@ -131,10 +155,13 @@ export function signAtlas(k) {
   return a;
 }
 export function signQuad(B, atlas, key, x,y,z,w,h) {
-  const rows={palace:[0,.25],youth:[.28,.53],night:[.58,1]},[v0,v1]=rows[key];
+  const rows={palace:[0,.125],youth:[.14,.265],night:[.29,.5]},[v0,v1]=rows[key];
+  // A short title needs a narrower atlas crop than the long official names;
+  // sampling the full row squeezed PHỐ ĐÊM into thin, illegible strokes.
+  const [u0,u1]=key==='night'?[.25,.75]:[0,1];
   B.use('cvh_signs',atlas.material).color(0xffffff);
   const ao=B.ao;B.ao=false;
-  B.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],[[0,1-v1],[1,1-v1],[1,1-v0],[0,1-v0]]);
+  B.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],[[u0,1-v1],[u1,1-v1],[u1,1-v0],[u0,1-v0]]);
   B.ao=ao;B.mat('stucco');
 }
 
@@ -195,7 +222,7 @@ export default {
       B.box(-7.3,7.075,.6,.8,3.15,1.0,{skip:['bottom']});
       B.box(21,7.075,.6,11,3.15,1.0,{skip:['bottom']});
       B.box(9.4,10.5,.6,34.2,.55,1.0,{skip:['bottom']});
-      B.box(9.4,14.2,.6,34.2,1.15,1.0,{skip:['bottom']});
+      B.box(9.4,14.2,.6,34.2,1.65,1.0,{skip:['bottom']});
     });
     part(B,parts,'upper-windows',()=>{
       pane(B,-7.25,10.8,26.0,13.6,-.10,0x908879);
@@ -218,7 +245,7 @@ export default {
       for(const s of [-1,1])B.tube([[21+s*.12,6.25,1.40],[21+s*.62,6.75,1.40],[21+s*.65,7.45,1.40],[21+s*.2,7.85,1.40]],.07,4);
       B.box(21,7.03,1.41,.18,1.10,.06);
     });
-    part(B,parts,'palace-name',()=>signQuad(B,atlas,'palace',9.4,14.2,1.17,33.0,1.02));
+    part(B,parts,'palace-name',()=>signQuad(B,atlas,'palace',9.4,14.2,1.17,33.0,1.52));
     stairFlight(k,B,parts,'palace-steps',{x:9,z:3.45,w:28.5,n:6});
     // Ground collision is only the wall at the back of the recessed entrance.
     // A visitor can reach the supported top tread, including at TIER 0.
