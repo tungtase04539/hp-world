@@ -56,3 +56,10 @@ test('install alone owns furniture; stage release/rebuild and instance dispose f
  instance.dispose();mode.uninstall();assert.equal(scene.children.length,0);camera.position.set(1,2,3);emit('camera',camera);assert.deepEqual(camera.position.toArray(),[1,2,3]);
  mode.install(env);assert.equal(scene.children.length,1);mode.uninstall();assert.equal(scene.children.length,0);
 });
+test('focused cameras hide the public name-tag mesh and restore it on dispose, without hiding avatars',()=>{
+ const tags=new THREE.Mesh(),body=new THREE.Mesh(),camera=new THREE.PerspectiveCamera();tags.visible=body.visible=true;
+ const env={camera,ctx:{net:{ra:()=>({tags:{mesh:tags},meshes:[body]})}},match:{serverNow:()=>12000,send:()=>true}};
+ const instance=mode.create(env,{mySeat:4,slot:0,npcMask:0});instance.tick(snapshot(),12000);instance.frame(.016,12000);emit('camera',camera);
+ assert.equal(tags.visible,false,'a close remote name tag must not cover the goal');assert.equal(body.visible,true);
+ instance.dispose();assert.equal(tags.visible,true);emit('camera',camera);assert.equal(tags.visible,true);
+});

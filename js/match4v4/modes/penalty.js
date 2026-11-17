@@ -90,7 +90,7 @@ export default {
       proxyMask=0,root=null,caption=null,pad=null,power=null,powerCtx=null,shotButton=null,goldButton=null,orderPanel=null,orderStatus=null,orderSent=false,lastRole='',selects=[],boxButtons=[];
     const hud={mode:'penalty',r:0,b:0,remaining:20,timeKey:'pk.timer',statusKey:'pk.order.mate',vars:{s:20,n:1},popup:null,controls:[]};
     const actors=scene?createActors(scene,env.tier??1):null,aimVector=new THREE.Vector3(),cameraEye=new THREE.Vector3(),cameraTarget=new THREE.Vector3(),desiredEye=new THREE.Vector3(),desiredTarget=new THREE.Vector3();
-    let cameraReady=false,earlyAt=0;
+    let cameraReady=false,earlyAt=0,focusedTags=null,tagsWereVisible=false;
     const send=(kind,a,event,b=s?.turn??0)=>!disposed&&seat>=0&&!!match.send(kind,a,b,event);
     const role=()=>!s?'none':s.phase===PK.phase.ORDER?'order':seat===s.kicker?'kicker':seat===s.keeper?'keeper':'waiting';
     function element(tag,parent,style){const n=doc.createElement(tag);if(style)n.style.cssText=style;parent?.append(n);return n;}
@@ -142,7 +142,15 @@ export default {
       if(action==='gold'&&role()==='kicker'&&!localShot&&!localGold&&!s.gold&&!(s.goldUsed&(1<<team))&&!s.sudden){localGold=send(I.GOLD,0,event);return localGold;}
       return false;
     }
-    const offCamera=seat>=0&&env.camera?on('camera',camera=>{if(!disposed&&s&&cameraReady){camera.position.copy(cameraEye);camera.lookAt(cameraTarget);camera.updateMatrixWorld(true);}}):()=>{};
+    const offCamera=seat>=0&&env.camera?on('camera',camera=>{if(!disposed&&s&&cameraReady){
+      // The renderer deliberately exposes its tag mesh. A close tag can fill
+      // the phone goal view; suppress that draw only while this camera owns it.
+      // Bodies, names, blocks and renderer pose buffers are untouched.
+      const tags=env.ctx?.net?.ra?.()?.tags?.mesh;
+      if(tags&&!focusedTags){focusedTags=tags;tagsWereVisible=tags.visible;}
+      if(focusedTags)focusedTags.visible=false;
+      camera.position.copy(cameraEye);camera.lookAt(cameraTarget);camera.updateMatrixWorld(true);
+    }}):()=>{};
     function frame(dt,now){
       if(disposed||!s)return;
       entry=scene?installs.get(scene):null;
@@ -202,6 +210,7 @@ export default {
       },input,frame,hud:()=>hud,tutorialSteps:()=>['C-T1','C-T2','C-T3'],participant:i=>penaltyPose(start,s,i,kick,match.serverNow()),
       stats:()=>({furniture:entry?.furniture.stats(),actors:actors?.stats(),camera:kick&&(match.serverNow()-kick.at)>1250?'B':'A'}),
       dispose(){if(disposed)return;disposed=true;offCamera();canvas?.removeEventListener('pointermove',pointerMove,true);canvas?.removeEventListener('pointerdown',pointerDown,true);root?.remove();actors?.dispose();
+        if(focusedTags)focusedTags.visible=tagsWereVisible;
         if(env.rig){poseRig(env.rig,'waiting',null,0,seat,team);if(env.rig.group)env.rig.group.rotation.z=0;}s=null;kick=null;}
     };
   }
