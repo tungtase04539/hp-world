@@ -539,13 +539,14 @@ function stepSplit() {
   if (!tex || gl.isContextLost()) { _strip = null; return; }
   const h = Math.min(S.rows, S.H - S.y);
   st.bindTexture(gl.TEXTURE_2D, tex);
-  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!t.premultiplyAlpha);
-  gl.pixelStorei(gl.UNPACK_ALIGNMENT, t.unpackAlignment);
-  gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
-  gl.pixelStorei(gl.UNPACK_SKIP_ROWS, S.y);
+  // Keep Three's cache coherent so the next upload restores its own unpack state.
+  st.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+  st.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !!t.premultiplyAlpha);
+  st.pixelStorei(gl.UNPACK_ALIGNMENT, t.unpackAlignment);
+  st.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+  st.pixelStorei(gl.UNPACK_SKIP_ROWS, S.y);
   try { gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, S.y, S.W, h, gl.RGBA, gl.UNSIGNED_BYTE, t.image); } catch (e) { console.warn('[asset] upload dải lỗi', e); }
-  gl.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
+  st.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
   S.y += h;
   if (S.y >= S.H) {
     if (t.generateMipmaps && t.minFilter !== NearestFilter && t.minFilter !== LinearFilter) gl.generateMipmap(gl.TEXTURE_2D);

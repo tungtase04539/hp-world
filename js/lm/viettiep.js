@@ -95,7 +95,12 @@ function paintLetter(g, key, box, colour, inventory, heightFraction=.56) {
   const value=contentText(TEXT,key), text=uiPlain(value);
   let font=Math.floor(box.h*heightFraction);
   g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=colour;
-  do {g.font=`700 ${font}px "Be Vietnam Pro", Arial, sans-serif`;if(g.measureText(text).width<=box.w*.94)break;font--;}while(font>8);
+  do {
+    g.font=`700 ${font}px "Be Vietnam Pro", Arial, sans-serif`;
+    const m=g.measureText(text),height=(m.actualBoundingBoxAscent||font)+(m.actualBoundingBoxDescent||font*.22);
+    if(m.width<=box.w*.94&&height<=box.h*.98)break;
+    font--;
+  }while(font>8);
   const m=g.measureText(text), ascent=m.actualBoundingBoxAscent||font, descent=m.actualBoundingBoxDescent||font*.22;
   const x=box.x+box.w/2,y=box.y+(box.h+ascent-descent)/2;
   drawUiText(g,value,x,y);
@@ -113,7 +118,9 @@ export function drawSignAtlas(g,w,h,{emission=false}={}) {
     paintLetter(g,'youth',{x:0,y:sh*.28,w,h:sh*.25},'#164b78',inventory);
   }
   g.fillStyle=emission?'#e6cf9a':'#f6e5c8';g.fillRect(0,sh*.58,w,sh*.42);
-  paintLetter(g,'night',{x:w*.25,y:sh*.60,w:w*.50,h:sh*.37},'#1b2a3a',inventory,.80);
+  // Fill the short title's row; black emission leaves the diffuse ink dark
+  // against the lit backing instead of adding warm light to the strokes.
+  paintLetter(g,'night',{x:w*.25,y:sh*.58,w:w*.50,h:sh*.42},emission?'#000000':'#1b2a3a',inventory,1.05);
   g.fillStyle=emission?'#ffd49a':'#f6e5c8';g.fillRect(0,sh*.54,w*.04,sh*.035);
   if(!emission) {
     drawFacade(g,0,h*.52,w*.60,h*.46,{floors:10,bays:5});
@@ -159,7 +166,7 @@ export function signQuad(B, atlas, key, x,y,z,w,h) {
   const rows={palace:[0,.125],youth:[.14,.265],night:[.29,.5]},[v0,v1]=rows[key];
   // A short title needs a narrower atlas crop than the long official names;
   // sampling the full row squeezed PHỐ ĐÊM into thin, illegible strokes.
-  const [u0,u1]=key==='night'?[.25,.75]:[0,1];
+  const [u0,u1]=key==='night'?[.255,.745]:[0,1];
   B.use('cvh_signs',atlas.material).color(0xffffff);
   const ao=B.ao;B.ao=false;
   B.quad([x-w/2,y-h/2,z],[x+w/2,y-h/2,z],[x+w/2,y+h/2,z],[x-w/2,y+h/2,z],[[u0,1-v1],[u1,1-v1],[u1,1-v0],[u0,1-v0]]);

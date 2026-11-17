@@ -8,6 +8,11 @@
 - Ref fix/DACAU2BF trên Mac còn trỏ vào base f88fc05fb; đầu đã duyệt thực tế là mac/DACAU2BF 142f451aa. Gộp trên base ghim 7b4952a4, không sửa ref dùng chung.
 - Giữ hideNpcLabels/receiverLabels và gateObserver của AFU, sàn pause/input của SHUTTLEFIX1; bổ sung walkIn/setSide và extensionSession của B. Manifest xếp copy_b trước copy_c trước copy; oracle Pages loại C rồi B để vẫn kiểm chính xác vị trí từng include và mọi pin còn lại.
 - Hồi quy tests/shuttle/b_remerge.test.mjs tự register, kiểm cả controller extension/clock, bước WALK/đổi phía/nhãn NPC và union manifest. DACAU2BFOR_SOURCE_REF=7b4952a4e2effc4f29440335b19ee3c1775c1ec5 đọc hai source cùng manifest từ Git bất biến để đối chứng fail trên base, không ghi đè working tree. Xem docs/DACAU2BFOR_REPORT.md.
+## 2026-11-17 CIFIX131 — đọc giá trị bản ghi giữa các checkpoint street planner
+
+- `copySteps` phải duyệt `Object.keys` rồi đọc từng giá trị trong vòng lặp. `Object.entries` đọc đồng loạt mọi getter trước khi recursion/checkpoint đầu tiên có thể nhường; 96 lần đọc nhỏ tổng 510,90 ms làm `placeStreetAsync` vượt admission 300 ms ngay trong finalizer. Chỉ đổi cách đọc, giữ thứ tự khóa, bản sao độc lập, validation và JSON ABI.
+- `tests/cifix131_street_copy.test.mjs` chạy planner thật với clock tất định: base ghim đỏ vì các lần đọc nhỏ bị gom; sau sửa xanh, khớp byte/SHA sync base. Một lần đọc opaque 510,90 ms vẫn phải bị từ chối. Không nới guard, clock hoặc test CI cũ.
+- Test world đã xanh trước job trên Mac và Linux arm64/hp-box:2; không gọi đó là tái hiện lỗi lịch sử hp-box:3. LTOVAL1 không đổi planner/checkpoint; có nạp landuse gián tiếp nhưng chưa có telemetry chứng minh đoạn nào tạo slice 510,90 ms của CI. `maxTaskMs` của scheduler còn bao gồm setup trước lần nhường đầu, khác `onSlice.ms`. Bằng chứng và giới hạn: `docs/CIFIX131_REPORT.md`.
 
 ### 2026-11-17 DACAU2BFORFU — nhãn sân lưới và gateway chơi đôi
 
@@ -29179,6 +29184,8 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - GFU giữ 5+6 bucket; phần geometry tăng đúng 218 tris mỗi tier. Census RAW T1/T3 140.949/318.949, gồm flame 141.511/320.005; không nới cap 142.000/340.000. Canopy nhà chờ phục hồi 6,4×1,7 m, panel xanh 5,4×2,05 m sau hồi quy diện tích của G; cổng có trụ vát/thu đầu và hai hoa nổi năm cánh. Cây, footprint, đường và mesh ngoài parcel không đổi.
 - Không dùng ảnh render kế thừa làm ảnh chủ dự án: MAC_ATTACH của GFU chỉ có README PHOTOREF và cameras/features FB, thiếu JPG cùng bộ freeze G. Không tự dựng ties hoặc tuyên bố điểm A4 mới; máy FB chỉ dùng kiểm tra trước/sau, máy V7 đêm 21:00 là supplemental. Phải khảo sát V4 độc lập và chấm lại cùng scorer khi có đúng ảnh.
 
+- CVHKHU2GFUFU (17/11): PHỐ ĐÊM dùng panel 11,7×3,55 m nằm trong silhouette <4,5 m, UV ngang 0,255..0,745; đo cả ascent+descent trước vẽ để dấu không tràn hàng atlas. Mực diffuse #1b2a3a, glyph emissive đen giữ nét tối trên backing sáng. Thêm đúng một quad hông sau podium ở phần không bị tháp che, cùng atlas/material, +2 tris mỗi tier và không thêm call/callback. Census RAW T1/T3 141.102/323.222; gồm flame 141.664/324.278, cap giữ 142.000/340.000. Ảnh gốc PHOTOREF và freeze G vẫn thiếu; không suy ra A4 từ render FB.
+
 ## 2026-11-15 CIFIX105 — oracle CENTRALSTRIP sau khi gộp khuôn viên
 
 - Snapshot `centralstrip/baseline.json` trộn census nền f6e1f446 với bốn cây THPT mới nhưng hash ngoài lô không khớp nguồn đã gộp. Đối chứng T1/T3 tháo riêng các edit world của CENTRALSTRIP giữ nguyên toàn bộ 7.346 bản ghi/thứ tự; so với f6e1f446, cả 7.342 cây cũ vẫn nguyên vẹn và đúng thứ tự, chỉ thêm bốn cây do `thptnq_campus` sở hữu. Sửa đúng hai hash; không đổi count, trần cây/scene, giao thông hay palm.
@@ -29353,3 +29360,9 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 
 - `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
 - XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.
+
+## XB10PFRFUFU (2026-11-17)
+
+- Upload chia dải trong `js/assets.js::stepSplit()` phải dùng `renderer.state.pixelStorei` cho mọi trạng thái unpack, kể cả đặt/xóa skip rows; ghi raw GL làm cache Three r186 lệch và lần upload `flipY=true` kế tiếp có thể giữ sai chiều. Không cần reset toàn renderer.
+- Regression `tests/gfx_unpack_cache.test.mjs` chạy nguyên hàm split và cache vendored: upload xen kẽ, đủ dải/mipmap, lỗi upload và mất context; đỏ trên base ghim, xanh plain/preload sau sửa. Bằng chứng parity/ảnh GPU và giới hạn nghiệm thu tại `docs/XB10PFRFUFU_REPORT.md`.
+- Sau sửa unpack-cache, không suy PASS từ một lượt self-control: XB10PFRFUFU đạt control/final 48/48 nhưng năm lượt camera còn 0–2 pixel hàng y=3. Held step(0) vẫn đổi pixel khi GPU HPSky.uTime=0, camera/uniform CPU/performance ms/visualPhase giữ nguyên; timestamp RAF vẫn tiến. Giữ preflight FAIL và chuyển residual cho XB10a/GBFXa; chưa có kết luận driver/shader cụ thể.

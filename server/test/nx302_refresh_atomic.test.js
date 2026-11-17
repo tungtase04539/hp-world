@@ -260,7 +260,7 @@ for (const name of ['refreshAccount', 'refreshToken']) {
       assert.ok(rejected.body.retryAfterS >= 1);
       assert.deepEqual(await tokens(f.db, guest.account.id), before);
       // Advance this bucket's clock explicitly; no sleep or global wall-clock timing.
-      limiter.take(key, now + 31000, 0);
+      limiter.retryAfterS(key, now + 31000); // valid keyed refill (take with cost 0 is rejected by the NX315b guard)
       assert.equal((await f.refresh(guest.refreshToken)).status, 200);
       assert.equal((await tokens(f.db, guest.account.id)).length, 2);
     } finally { await f.close(); }

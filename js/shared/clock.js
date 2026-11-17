@@ -11,6 +11,12 @@ export const CLOCK_BEST = 8;
 export const SLEW_RATE = 0.005;     // ms of correction per ms elapsed
 export const SNAP_MS = 1000;
 
+// Finite endpoints: avoid sum overflow without halving subnormals unnecessarily.
+function midpoint(a, b) {
+  const sum = a + b;
+  return Number.isFinite(sum) ? sum / 2 : a / 2 + b / 2;
+}
+
 export class ClockSync {
   constructor({ window = CLOCK_WINDOW, best = CLOCK_BEST, slew = SLEW_RATE, snapMs = SNAP_MS } = {}) {
     this.window = window; this.best = best; this.slew = slew; this.snapMs = snapMs;
@@ -25,11 +31,13 @@ export class ClockSync {
     this._tmp = new Float64Array(window);
   }
   // sentLocal / recvLocal: local ms when PING was sent / PONG received; serverTime: PONG.serverTime.
-  // Returns the sample RTT (ms). Ignores negative/NaN RTTs.
+  // Returns the sample RTT (ms), or NaN without changing state for invalid samples.
   addSample(sentLocal, serverTime, recvLocal) {
+    if (!Number.isFinite(sentLocal) || !Number.isFinite(serverTime) || !Number.isFinite(recvLocal)) return NaN;
     const rtt = recvLocal - sentLocal;
-    if (!(rtt >= 0) || !Number.isFinite(serverTime)) return NaN;
-    const offset = serverTime - (sentLocal + rtt / 2);
+    if (!Number.isFinite(rtt) || rtt < 0) return NaN;
+    const offset = serverTime - midpoint(sentLocal, recvLocal);
+    if (!Number.isFinite(offset)) return NaN;
     this.rtt[this.head] = rtt; this.off[this.head] = offset;
     this.head = (this.head + 1) % this.window;
     if (this.n < this.window) this.n++;
@@ -50,20 +58,20 @@ export class ClockSync {
     const tmp = this._tmp;
     for (let i = 0; i < k; i++) tmp[i] = this.off[idx[i]];
     const sorted = tmp.subarray(0, k).sort();
-    return k % 2 ? sorted[(k - 1) >> 1] : (sorted[k / 2 - 1] + sorted[k / 2]) / 2;
+    return k % 2 ? sorted[(k - 1) >> 1] : midpoint(sorted[k / 2 - 1], sorted[k / 2]);
   }
   // RTT statistics over the window (ms)
   get rttMin() { let m = Infinity; for (let i = 0; i < this.n; i++) if (this.rtt[i] < m) m = this.rtt[i]; return m; }
   get rttMedian() {
     if (!this.n) return NaN;
     const s = Float64Array.from(this.rtt.subarray(0, this.n)).sort();
-    return this.n % 2 ? s[(this.n - 1) >> 1] : (s[this.n / 2 - 1] + s[this.n / 2]) / 2;
+    return this.n % 2 ? s[(this.n - 1) >> 1] : midpoint(s[this.n / 2 - 1], s[this.n / 2]);
   }
   get offset() { return this.applied; }
   get synced() { return this.samples > 0; }
   // Estimated server time at local time `local` (slewed).
   serverNow(local) {
-    if (!this.samples) return NaN;
+    if (!Number.isFinite(local) || !this.samples) return NaN;
     if (!Number.isNaN(this.lastLocal) && local > this.lastLocal) {
       const err = this.target - this.applied;
       if (Math.abs(err) > this.snapMs) this.applied = this.target;

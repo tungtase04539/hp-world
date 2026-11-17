@@ -2169,7 +2169,8 @@ function build(deps) {
         const ps = G.pState, p = ps.mounted ? ps.mounted.pos : ps.pos;
         // NC-1: đang kéo về theo CORRECT → CHƯA gửi STATE (máy chủ chấm từ điểm đã sửa; gửi giữa chừng = vi phạm mới →
         // CORRECT dây chuyền → bị đuổi); phần dời do kéo không phải vận tốc của người chơi
-        if (pulled) { lx = p.x; lz = p.z; lastT = now; if (corr.pending) return; }
+        if (pulled) { lx = p.x; lz = p.z; lastT = now; }
+        if (corr.pending) return;                     // dt không hợp lệ: step() không kéo nhưng vẫn pending → vẫn giữ STATE
         const dtR = (now - lastT) / 1000;
         if (Number.isFinite(lx) && dtR > 0.004 && dtR < 1) {
           const ix = (p.x - lx) / dtR, iz = (p.z - lz) / dtR;

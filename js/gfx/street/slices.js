@@ -55,7 +55,10 @@ export function* copySteps(value,cp=createCheckpoint(),ancestors=new Set()){
   // Array.from also accepts non-iterable views (DataView -> an empty array).
   const method=value[Symbol.iterator],rows=typeof method!=='function'?Array.from(value):{[Symbol.iterator]:()=>method.call(value)};
   for(const v of rows)out.push(yield* copySteps(v,cp,ancestors));
- }else for(const [k,v] of Object.entries(value)){
+ }else for(const k of Object.keys(value)){
+  // Read each value between checkpoints; Object.entries eagerly reads a whole
+  // wide record before the first recursive copy can yield.
+  const v=value[k];
   if(v!==undefined)Object.defineProperty(out,k,{value:yield* copySteps(v,cp,ancestors),writable:true,enumerable:true,configurable:true});
   yield* cp();
  }

@@ -110,8 +110,13 @@ export default {
     part(Y,parts,'side-facades',()=>{
       facadeQuad(Y,atlas,[[17.04,.3,12.5],[17.04,.3,-12.5],[17.04,33.9,-12.5],[17.04,33.9,12.5]],'tower');
       facadeQuad(Y,atlas,[[17,.3,-12.54],[-17,.3,-12.54],[-17,33.9,-12.54],[17,33.9,-12.54]],'tower');
-      facadeQuad(Y,atlas,[[13.54,.3,24.9],[13.54,.3,12],[13.54,14.4,12],[13.54,14.4,24.9]],'podium');
-      facadeQuad(Y,atlas,[[-33.54,.3,12],[-33.54,.3,24.9],[-33.54,14.4,24.9],[-33.54,14.4,12]],'podium');
+      part(Y,parts,'podium-facades',()=>{
+        facadeQuad(Y,atlas,[[13.54,.3,24.9],[13.54,.3,12],[13.54,14.4,12],[13.54,14.4,24.9]],'podium');
+        facadeQuad(Y,atlas,[[-33.54,.3,12],[-33.54,.3,24.9],[-33.54,14.4,24.9],[-33.54,14.4,12]],'podium');
+        // The tower hides the inner rear wall; only this exposed shoulder
+        // needs a panel. Its normal faces out and it clears the solid box.
+        facadeQuad(Y,atlas,[[-17.05,.3,11.86],[-33.5,.3,11.86],[-33.5,14.4,11.86],[-17.05,14.4,11.86]],'podium');
+      });
     });
     exclusions.push(rectangle(-33.5,12,13.5,25).map(p=>k.toWorld(...p)));
     part(Y,parts,'youth-name',()=>signQuad(Y,atlas,'youth',-10,14.6,25.46,45.8,1.3));
@@ -220,10 +225,12 @@ export default {
       Y.mat('stucco').color(0xa8794e).box(0,.42,0,12,.84,1.6,{skip:['bottom']});
       Y.color(0xc49a60).box(0,.96,-.12,11.4,.24,1.1,{skip:['bottom']});
       for(const x of [-4,-1,2,4.5])Y.color(C.gold).box(x,1.8,-.1,1.6,1.5,.22,{skip:['bottom']});
-      Y.color(0xf6e5c8).box(-1.6,3.25,0,7.8,2.25,.18,{skip:['bottom']});
-      signQuad(Y,atlas,'night',-1.6,3.25,.12,7.5,2.12);
+      // Use the existing plinth's width and keep the complete sign below
+      // 4.5 m. More of the atlas row and a taller board double glyph height.
+      Y.color(0xf6e5c8).box(0,2.65,0,11.8,3.6,.18,{skip:['bottom']});
+      signQuad(Y,atlas,'night',0,2.65,.12,11.7,3.55);
       Y.color(C.gold);
-      for(const [x,y,w,h] of [[-1.6,4.43,7.8,.12],[-1.6,2.07,7.8,.12],[-5.44,3.25,.12,2.25],[2.24,3.25,.12,2.25]])Y.box(x,y,.04,w,h,.26,{skip:['bottom']});
+      for(const [x,y,w,h] of [[0,4.445,11.8,.10],[0,.855,11.8,.10],[-5.85,2.65,.10,3.6],[5.85,2.65,.10,3.6]])Y.box(x,y,.04,w,h,.26,{skip:['bottom']});
       Y.use('cvh_signs',atlas.material).color(0xffffff);
       Y.quad([-5.8,.72,.83],[5.8,.72,.83],[5.8,.88,.83],[-5.8,.88,.83],[[0,.72],[.03,.72],[.03,.73],[0,.73]]);
       Y.mat('stucco');
