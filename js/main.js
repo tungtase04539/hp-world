@@ -237,7 +237,7 @@ gamehooks.on('appearance', a => { if (document.documentElement.dataset.entryOwne
 const NET_DEFAULT_ON = false;
 let net = null;
 let trafficClockMs = Date.now();
-setTrafficClock(() => trafficClockMs);
+setTrafficClock(qaAllowed() && params.get('qa') === '1' && params.get('timefreeze') === '1' ? () => 0 : () => trafficClockMs);
 {
   let want = NET_DEFAULT_ON && !PUBLIC_SOLO_SITE;
   if (!PUBLIC_SOLO_SITE) try { want = want || params.has('server') || !!localStorage.getItem('hp3d.server'); } catch (e) { }

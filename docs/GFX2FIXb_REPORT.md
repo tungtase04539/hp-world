@@ -151,4 +151,27 @@ Không có census/registry/count/snapshot incidental edit. Không sửa source-t
 
 Item 1 C3 đã giao BASE-red→final-green ở height OFF, dawn/sunset bloom giữ nguyên. Clock function và temporal đã đạt; C1/C6 note giữ đúng bằng chứng. Item 2 OFF pixel/resource/instance vẫn chưa được chứng minh trong A/A, với owner và từng delta ở trên; marker vẫn FAIL. Strict street settlement tiếp tục thuộc GFX2FIXd, không phải lý do chặn follow-up này.
 
-STATUS: NO-GO: OFF pixel parity vượt A/A trên PC và phone; chưa đủ điều kiện GFX2FIXb_FIX PASS.
+## GFX2FIXbS
+
+Ngày 17/11, đối chứng CLOCK-EQUALIZED theo quyết định orchestrator: REF bắt đầu từ BASE ghim `d5d3464759205afd2d73020cf5d58c1bb8a2a3fa`, reverse 38 hunk js/** của bốn merge `c189e81ce`, `dec82937a`, `d5b9cd3a8`, `4a03448ad` theo first parent; giữ 12 hunk clock QA và ba bản sửa guard mới giống HEAD. Giữ dòng ngoài chuỗi đến sau khi giải xung đột. Mọi hunk và patch nằm trong [ref_recipe.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbS/ref_recipe.json).
+
+Ma trận cuối đúng lịch REF a1 → HEAD a1 → HEAD a2 → REF a2 trên mỗi thiết bị; 14 frame/boot, seed 314159, settle ≤15 s +40 frame. Bound từng frame là max hai A/A riêng cho RGB MAD, resource/shader/instance multiset; không mask, tolerance hoặc pair bổ sung. Kết quả [off-parity.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbS/off-parity.json):
+
+| Thiết bị | So sánh | Max MAD | Pixel | Resource | Shader | Instance | New paths |
+|---|---|---:|---:|---:|---:|---:|---:|
+| pc | REF A/A | 0.000090060764 | 14/14 | 14/14 | 14/14 | 14/14 | 0 |
+| pc | HEAD A/A | 0.000014467593 | 14/14 | 14/14 | 14/14 | 14/14 | 0 |
+| pc | HEAD vs REF a1 | 0.000075954861 | 12/14 | 14/14 | 14/14 | 8/14 | 0 |
+| pc | HEAD vs REF a2 | 0.000065104167 | 12/14 | 14/14 | 14/14 | 8/14 | 0 |
+| phone | REF A/A | 0.000000000000 | 14/14 | 14/14 | 14/14 | 14/14 | 0 |
+| phone | HEAD A/A | 0.000081801938 | 14/14 | 14/14 | 14/14 | 14/14 | 0 |
+| phone | HEAD vs REF a1 | 0.000081801938 | 14/14 | 14/14 | 14/14 | 13/14 | 0 |
+| phone | HEAD vs REF a2 | 0.000000000000 | 14/14 | 14/14 | 14/14 | 13/14 | 0 |
+
+C1 PC main/variant còn tổng RGB 164/180 > bound 0, vùng băng rôn trái `lmp_nhahat_nh_banners` (`js/lm/nhahat.js:267`, atlas `js/opera_banners.js:231`). Ablation hoàn nguyên mọi hunk render và diagnostic HEAD vẫn cho pixel REF; chưa chứng minh một hunk chuỗi là nguyên nhân. Instance trượt ở PC C2 variant, C3 main/variant, C4 main/variant, C8 main; phone C8 main: delta 2 > bound 0. Constructor trace xác nhận mesh ổ gà; [pothole-history.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbS/pothole-history.json) tái hiện đúng hai hash do callback 500 ms trong `potholes.js` và snapshot/cadence 400 ms trong `instcull.js` tranh ghi buffer. Chi tiết [off-owner-deltas.json](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbS/off-owner-deltas.json).
+
+Giữ sửa bloom C3: 5/5 test bloom xanh, Weber PC T3 07:00 height-OFF = **0,803397616 ≥0,60**. Clock startup signal, aSignBorn và byte buffer traffic/atlas đã sửa dưới cùng ba điều kiện QA; 45/45 test clock plain/preload, 12 assertion đỏ trên BASE; 16 control ngoài guard giống BASE từng byte. Regression 26 file trên Metal đạt 169/169. Owner sheet PC/phone C1/C3: [owner-sheet.png](/Users/macstudio/hp-world-work/jobs-out/GFX2FIXbS/owner/owner-sheet.png). Báo cáo đầy đủ và selector: [GFX2FIXbS_REPORT.md](GFX2FIXbS_REPORT.md).
+
+Đã dùng một ma trận đầy đủ sau sửa; không chạy lại để tìm xanh. `GFX2FIXb_FIX: FAIL` giữ nguyên vì parity chưa đạt cả hai thiết bị. **HOLD_MERGE until REL2_CUT**.
+
+STATUS: NO-GO: OFF C1 PC vượt bound pixel; buffer ổ gà vượt bound instance trên PC/phone.

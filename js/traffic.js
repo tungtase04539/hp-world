@@ -4,6 +4,7 @@ import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
 import * as THREE from 'three';
+import { qaAllowed } from './qagate.js';
 import { ROADS_DT } from './terrain.js';
 import { TIER } from './device.js';
 import { SIDEWALK_W, ROAD_TOP, SIDEWALK_TOP, CURB_RISE } from './xsection.js';
@@ -73,6 +74,8 @@ const pick = (arr) => arr[Math.floor(rnd() * arr.length) % arr.length];
 const smooth = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
 export function createTraffic(scene, world, opts = {}) {
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  const frozenVisuals = qaAllowed() && params.get('qa') === '1' && params.get('timefreeze') === '1';
   // N4 replaces walkers within the shared pedestrian budget; vehicle/rider caps stay unchanged.
   let walkCap = Number.isFinite(opts.walkCap) ? Math.max(0, Math.min(CAP.walk, opts.walkCap | 0)) : CAP.walk;
   let walkDensity = 1;
@@ -1202,12 +1205,17 @@ export function createTraffic(scene, world, opts = {}) {
     for (const k in groups) {
       const g = groups[k], s = g.sets[g.k];
       g.mesh.count = g.n;
-      if (!g.n) continue;
+      // A frozen capture must not retain inactive poses from native boot/LOD
+      // history. Seed the entire unused range, including empty batches.
+      if (frozenVisuals) g.arr.fill(0, g.n * STRIDE);
+      if (!g.n && !frozenVisuals) continue;
       bindSet(g, s);
+      if (!g.n) continue;
       s.ib.clearUpdateRanges(); s.ib.addUpdateRange(0, g.n * STRIDE); s.ib.needsUpdate = true;
       g.mesh.boundingSphere.center.set(px, 2, pz);
     }
     shMesh.count = ns;
+    if (frozenVisuals) { sa.fill(0, ns * SH_STRIDE); shBind(ss); }
     if (ns) {
       shBind(ss);
       ss.ib.clearUpdateRanges(); ss.ib.addUpdateRange(0, ns * SH_STRIDE); ss.ib.needsUpdate = true;

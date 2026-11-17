@@ -1,5 +1,6 @@
 // A6: one recycled, street-bucketed atlas. No three/DOM imports: allocator and
 // raster contract also run under node with a fake canvas; the worker shares them.
+import { qaAllowed } from './qagate.js';
 import { isBrand, brandWatchHit } from './brands.js';
 import wordCopy from '../content/v2/ui/shop_sign_words.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain } from './shared/ui_text.js';
@@ -239,6 +240,10 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     lastUploadBytes: 0, uploadBytes: 0, maxRasterMs: 0, frameStart: 0, frameEnd: 0, drawCalls: 1 };
   let worker = null, painter = null, inFlight = 0, disposed = false, warming = true, warmResolve = null, warmScheduled = false;
   const clock = options.clock || performance;
+  // Freeze display phase only; native time still bounds raster/upload work.
+  const params = new URLSearchParams(globalThis.location?.search ?? '');
+  const frozenVisuals = qaAllowed() && params.get('qa') === '1' && params.get('timefreeze') === '1';
+  let frozenResetVersion = -1;
   // Opt-in only: the default path allocates no coverage array, atlas or canvas.
   let streetCoverage = null;
   function setStreetCoverage(predicateOrNull) {
@@ -305,7 +310,7 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
       }
     }
     for (let k = 0; k < 16; k++) mesh.instanceMatrix.array[cell * 16 + k] = transforms[id * 16 + k];
-    born.array[cell] = now / 1000 - (warming || residency.wanted[id] === 2 ? 0.35 : 0);
+    born.array[cell] = frozenVisuals ? -0.35 : now / 1000 - (warming || residency.wanted[id] === 2 ? 0.35 : 0);
     ready[cell] = 1; busy[cell] = 0; visible.array[cell] = streetCoverage && streetCoverage(signs[id].id) ? 0 : 1; visible.needsUpdate = true;
     if (cell >= mesh.count) mesh.count = cell + 1;
     mesh.instanceMatrix.needsUpdate = true; born.needsUpdate = true; stats.drawn++;
@@ -354,8 +359,21 @@ diffuseColor.a = vSignFade;`).replace('#include <emissivemap_fragment>', `totalE
     if (disposed) return;
     const start = clock.now();
     stats.frameStart = start;
-    nowUniform.value = start / 1000;
+    nowUniform.value = frozenVisuals ? 0 : start / 1000;
     residency.select(camera.position.x, camera.position.z);
+    if (frozenVisuals && lru.clock === 0 && mesh.count === 0 && frozenResetVersion !== lru.version[0]) {
+      // An explicit idle allocator reset starts a new frozen stream. Seed every
+      // slot, not only the live prefix: old streets must not survive in buffers.
+      frozenResetVersion = lru.version[0];
+      mesh.instanceMatrix.array.fill(0);
+      for (let i = 0; i < mesh.instanceMatrix.array.length; i += 16) {
+        mesh.instanceMatrix.array[i] = mesh.instanceMatrix.array[i + 5] = mesh.instanceMatrix.array[i + 10] = mesh.instanceMatrix.array[i + 15] = 1;
+      }
+      born.array.fill(0); ready.fill(0); visible.array.fill(0);
+      for (let level = 0; level < mips.length; level++) mips[level].data.fill(0);
+      mesh.instanceMatrix.needsUpdate = true; born.needsUpdate = true; visible.needsUpdate = true;
+      texture.needsUpdate = true;
+    }
     pump(renderer, start);
     // freezeStatic assigns shadows to opaque meshes; boards are a translucent
     // fade over the existing facade box, never an additional shadow caster.
