@@ -142,7 +142,6 @@ try{
     if(s.keeper===0&&s.turn!==dive&&now>=at+3100){ownerB.client.action('dive',null,kind===1||kind===4?pointBox(desired):0);dive=s.turn;}
    },8);
   });
-  const cdp=await context.newCDPSession(page);
   let ordered=false,lastTurn=-1;
   const roleShots=new Set(),started=Date.now(),videoStart=Date.now(),frameCount=noVideo?0:450,frameTimes=[];
   fs.mkdirSync(path.join(OUT,'pk_live'),{recursive:true});
@@ -160,7 +159,9 @@ try{
 
    }
    if(receipt.frames.length<frameCount){const elapsed=Date.now()-videoStart,target=receipt.frames.length*1000/15;
-    if(elapsed>=target){const file='pk_live/'+String(receipt.frames.length).padStart(5,'0')+'.jpg';const capture=await cdp.send('Page.captureScreenshot',{format:'jpeg',quality:85,fromSurface:true,captureBeyondViewport:false,optimizeForSpeed:true});fs.writeFileSync(path.join(OUT,file),Buffer.from(capture.data,'base64'));receipt.frames.push(file);frameTimes.push(Date.now()-videoStart);}
+    // Playwright reapplies the requested viewport after phone stills. A raw
+    // CDP surface readback can retain a 633px visual viewport on this Mac.
+    if(elapsed>=target){const file='pk_live/'+String(receipt.frames.length).padStart(5,'0')+'.jpg';await page.screenshot({path:path.join(OUT,file),type:'jpeg',quality:85,fullPage:false});receipt.frames.push(file);frameTimes.push(Date.now()-videoStart);}
    }
    if(index%40===0)save();await pause(8);
   }
