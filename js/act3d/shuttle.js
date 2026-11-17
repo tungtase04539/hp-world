@@ -20,8 +20,10 @@ export function createShuttleMesh(tier=1,skin=null,{phone=false,night=false}={})
  const triangles=(baseGeometry.index?.count||baseGeometry.attributes.position.count)/3+positions.length/9;
  return {root,triangles,textureSize:texSize,dispose(){baseGeometry.dispose();featherGeometry.dispose();texture.dispose();ownBase.dispose();ownFeathers.dispose();}};
 }
-export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lang='vi',now=()=>performance.now()}={}) {
+export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lang='vi',now=()=>performance.now(),walkIn=false}={}) {
+ let viewSide=0;
  const center={x:-9,z:102},height=(x,z)=>ctx.world.footSurfaceY?.(x,z,ctx.pState.pos.y)??ctx.surfaceY(x,z,ctx.pState.pos.y),ground=height(center.x,center.z),player={x:center.x,y:ground,z:center.z+2.4,yaw:Math.PI};
+ if(walkIn){player.x=ctx.pState.pos.x;player.z=ctx.pState.pos.z;}
  const group=new THREE.Group();group.name='shuttle2_court';ctx.scene.add(group);
  // Bác Toàn's 11m nameplate is 14.5m away: the former 8m filter left a
  // giant clipped "àn" at the edge of the close camera. Suppress world labels
@@ -53,6 +55,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function arc(f,t) {const target={x:player.x+f.landing.xMm/1000,y:ground+f.landing.yMm/1000,z:player.z+f.landing.zMm/1000},source=f.beat===2?{x:player.x,y:ground+.9,z:player.z}:Number(level)<=5||level==='free'?missToss?{x:people[0].spec.x,y:ground+.9,z:people[0].spec.z}:{x:player.x,y:ground+.5,z:player.z}:{x:people[f.calledReceiver%people.length].spec.x,y:ground+.5,z:people[f.calledReceiver%people.length].spec.z};return {from:source,to:target,T:f.T,wind:{x:f.wind.xMm/1000,z:0}};}
  function update(f,s,t,aim,reducedMotion=false) {
   if(dead)return projection;hideNpcLabels();const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
+  if(walkIn){const dx=center.x-player.x,dz=center.z+(viewSide?-2.4:2.4)-player.z,d=Math.hypot(dx,dz),step=Math.min(d,3*dt);if(d>.001){player.x+=dx*step/d;player.z+=dz*step/d;ctx.player.animate?.(dt,step/Math.max(dt,.001),t/1000,0);}}
   if(ctx.player.emoteId?.()===0)ctx.player.playClip?.(shuttleClip('stance',tier));
   const age=t-kickAt;ctx.player.group.position.y=player.y+shuttleJump(kickKind,age,tier);
   for(let i=0;i<people.length;i++){const p=people[i];p.rig.animate(dt,0,t/1000,0);p.rig.tickEmote(dt);if(p.rig.emoteId()===0)p.rig.playClip(shuttleClip('stance',tier));dummy.position.copy(p.rig.group.position);dummy.position.y+=.02;dummy.rotation.set(-Math.PI/2,0,0);dummy.scale.setScalar(i===aim?1.15:1);dummy.updateMatrix();feet.setMatrixAt(i,dummy.matrix);colour.setHex(i===aim?0xffb347:0x9fb3c8);feet.setColorAt(i,colour);project(p.spec.x,p.rig.group.position.y+1.95*(p.spec.scale||1),p.spec.z,projection.receivers[i]);p.chip.style.left=projection.receivers[i].x+'px';p.chip.style.top=projection.receivers[i].y+'px';p.chip.classList.toggle('called',i===f?.calledReceiver);p.chip.classList.toggle('selected',i===aim);}
@@ -70,7 +73,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  }
  const offCamera=on('camera',(camera,mounted,dt)=>{
   const stamp=now();if(endingAt!==null){const u=Math.min(1,(stamp-endingAt)/600);camera.position.lerpVectors(endP,camera.position.clone(),u);baseQ.copy(camera.quaternion);camera.quaternion.slerpQuaternions(endQ,baseQ,u);camera.fov=endFov+(baseFov-endFov)*u;camera.updateProjectionMatrix();camera.updateMatrixWorld();if(u===1)offCamera();return;}
-  if(dead||mounted)return;const heel=incoming?.kind==='heel'?-20*Math.PI/180:0,baseYaw=heel,boom=4.2,safe=kiteCameraYaw(player.x,player.z,baseYaw,boom,trunkNear,player.x,player.z,player.y+1,player.y+2.3,baseYaw,Math.PI/6),yaw=Number.isFinite(safe)?safe:baseYaw;
+  if(dead||mounted)return;const heel=incoming?.kind==='heel'?-20*Math.PI/180:0,baseYaw=heel+viewSide*Math.PI,boom=4.2,safe=kiteCameraYaw(player.x,player.z,baseYaw,boom,trunkNear,player.x,player.z,player.y+1,player.y+2.3,baseYaw,Math.PI/6),yaw=Number.isFinite(safe)?safe:baseYaw;
   let distance=boom,raise=Number.isFinite(safe)?0:.8;for(let i=0;i<3;i++){const x=player.x+Math.sin(yaw)*distance,z=player.z+Math.cos(yaw)*distance;if(!trunkNear(x,z,1)&&!ctx.world.collide?.(x,z,.25))break;raise+=.35;distance*=.82;}
   goal.set(player.x+Math.sin(yaw)*distance,player.y+2.3+raise,player.z+Math.cos(yaw)*distance);const delta=Math.max(0,Math.min(.1,dt||.016)),omega=1.67834699/.15,decay=Math.exp(-omega*delta);error.copy(spring).sub(goal);nextError.copy(error).multiplyScalar(1+omega*delta).addScaledVector(velocity,delta).multiplyScalar(decay);velocity.multiplyScalar(1-omega*delta).addScaledVector(error,-omega*omega*delta).multiplyScalar(decay);spring.copy(goal).add(nextError);
   const blend=Math.min(1,(stamp-born)/600);camera.position.lerpVectors(startP,spring,blend);look.set(player.x,player.y+1,player.z-.35);if(incoming)look.lerp(goal.set(ballPosition.x,ballPosition.y,ballPosition.z),.25);camera.lookAt(look);baseQ.copy(camera.quaternion);camera.quaternion.slerpQuaternions(startQ,baseQ,blend);camera.fov=baseFov+((camera.aspect<1?68:55)-baseFov)*blend;camera.updateProjectionMatrix();camera.updateMatrixWorld();
@@ -78,5 +81,6 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function kick(kind){kickAt=simTime;kickKind=kind;ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip(kind,tier));}
  function grade(v,t){missToss=v.grade==='miss';if(v.grade==='perfect')petalAt=t;if(v.grade==='miss')ctx.player.playClip?.(shuttleClip('miss',tier));}
  function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');for(const [material,visible]of labels)material.visible=visible;group.removeFromParent();receiverLabels.remove();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
- return {update,kick,grade,destroy,projection,people,shuttle,group,stats:{tier,shuttleTriangles:shuttle.triangles,textureSize:shuttle.textureSize,drawCallsAdded:6,trailSegments:trailCount,npcs:people.length}};
+ function setSide(side){viewSide=side===1?1:0;if(!walkIn)player.z=center.z+(viewSide?-2.4:2.4);player.yaw=viewSide?0:Math.PI;const partner=people[0];partner.spec.z=center.z+(viewSide?2.4:-2.4);partner.rig.group.position.z=partner.spec.z;}
+ return {update,kick,grade,destroy,projection,people,shuttle,group,setSide,stats:{tier,shuttleTriangles:shuttle.triangles,textureSize:shuttle.textureSize,drawCallsAdded:6,trailSegments:trailCount,npcs:people.length}};
 }
