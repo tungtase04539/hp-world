@@ -1,7 +1,7 @@
 // A practice action is deliberately consumed here, before any transport call.
 export function createTutorial({clock=()=>performance.now(),onChange=()=>{},storage=globalThis.localStorage}={}) {
   let keys=[],index=-1,at=0,braceAt=null,changed=false;
-  const done=()=>{try{storage?.setItem('hp3d.m4.tutorial.'+keys[0]?.[0],'1');}catch{}};
+  const done=()=>{if(!keys.length)return;try{storage?.setItem('hp3d.m4.tutorial.'+keys[0][0],'1');}catch{}};
   const api={
     hinted(mode){try{return storage?.getItem('hp3d.m4.tutorial.'+mode)==='1';}catch{return false;}},
     start(mode,newcomer){if(!newcomer)return false;keys=[1,2,3].map(n=>mode+'-T'+n);index=0;at=clock();braceAt=null;changed=false;onChange(api.current());return true;},

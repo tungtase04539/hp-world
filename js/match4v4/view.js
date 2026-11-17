@@ -6,6 +6,7 @@ function setHud(node,key,vars){const text=contentText(content.hud,['strings',key
 function setName(node,raw,fallback='m4.player'){const text=userText(checkBoardText(raw,{freeSay,schoolNames}));if(text)setUiText(node,text);else setUiText(node,contentText(content.hud,['strings',fallback],language()));}
 const schoolNames=Object.freeze([]),freeSay=true;
 function copy(key,vars){const value=contentText(content.hud,['strings',key],language());return vars?uiFormat(value,vars):value;}
+const money=value=>Math.max(0,value|0).toLocaleString(language()==='en'?'en-GB':'vi-VN');
 export function nameText(raw) {return userText(checkBoardText(raw,{freeSay,schoolNames}))||copy('m4.empty');}
 export function createView(env) {
   const doc=env.document||document,root=doc.createElement('section');root.className='m4-root';root.dataset.hud='1';doc.body.append(root);
@@ -28,8 +29,8 @@ export function createView(env) {
   help.setAttribute('aria-label',uiPlain(copy('m4.guide')));
   const tutorial=el('aside',null,'m4-tutorial');tutorial.hidden=true;tutorial.setAttribute('role','region');tutorial.setAttribute('aria-label',uiPlain(copy('m4.practice')));root.append(tutorial);
   let modal=null,previous=null,tab='A',input=env.isTouch?'phone':'pc',toastUntil=0,lastPopup=null,modeHeading=null,tutorialKey=null;
-  let statusNode=null,seatNodes=[],badgeNodes=[],ready=null,modeButtons=[],roomNode=null,friendTarget=null,modalKind=null;
-  function close(){if(!modal)return;modal.remove();modal=null;modalKind=null;previous?.focus?.();previous=null;env.onClose?.();}
+  let statusNode=null,seatNodes=[],badgeNodes=[],ready=null,modeButtons=[],roomNode=null,friendTarget=null,modalKind=null,tutorialAnchor=null;
+  function close(){if(!modal)return;if(tutorial.parentNode!==root){root.append(tutorial);tutorial.classList.remove('m4-in-lobby');}modal.remove();modal=null;modalKind=null;tutorialAnchor=null;previous?.focus?.();previous=null;env.onClose?.();}
   function open(kind,title){close();previous=doc.activeElement;modalKind=kind;const layer=el('div',null,'m4-shade');modal=layer;const box=el('div',null,'m4-panel');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',uiPlain(copy(title)));box.tabIndex=-1;
     const head=el('header',null,'m4-header');head.append(el('h2',title));button(head,'m4.close',close);box.append(head);layer.append(box);root.append(layer);
     layer.addEventListener('keydown',e=>{
@@ -52,7 +53,7 @@ export function createView(env) {
     }
     for(let n=1;n<=5;n++)card(body,tab+'-S'+n);
   }
-  function lobby(state){const box=open('lobby','m4.title');statusNode=el('p');statusNode.setAttribute('role','status');box.append(statusNode);
+  function lobby(state){const box=open('lobby','m4.title');statusNode=el('p');statusNode.setAttribute('role','status');tutorialAnchor=el('div');box.append(statusNode,tutorialAnchor);
     const teams=el('div',null,'m4-teams');seatNodes=[];badgeNodes=[];
     for(let team=0;team<2;team++){const list=el('section',null,'m4-team '+(team?'m4-blue':'m4-red'));list.append(el('h3',team?'m4.blue':'m4.red'));
       for(let n=0;n<4;n++){const index=team*4+n,row=el('div',null,'m4-seat'),name=el('span'),badges=el('small');seatNodes.push(name);badgeNodes.push(badges);row.append(name,badges);row.dataset.seat=index;row.addEventListener('click',()=>env.seat?.(index));list.append(row);}teams.append(list);}
@@ -77,17 +78,17 @@ export function createView(env) {
   async function history(){const box=open('history','m4.history'),body=el('div');body.append(el('p','m4.loading'));box.append(body);const result=await env.history();if(modalKind!=='history')return;body.replaceChildren();
     if(!result.ok){body.append(el('p','m4.unavailable'));return;}
     if(!result.matches?.length)body.append(el('p','m4.history.empty'));
-    for(const item of result.matches||[]){const row=el('article',null,'m4-card');row.append(el('p',item.won?'m4.win':'m4.lose'),el('p','m4.reward',null,{amount:item.reward||0}));body.append(row);}}
+    for(const item of result.matches||[]){const row=el('article',null,'m4-card');row.append(el('p',item.won?'m4.win':'m4.lose'),el('p','m4.reward',null,{amount:money(item.reward)}));body.append(row);}}
   function quick(mode){const box=open('quick','m4.team.feed'),rows=content.quick.phrases;
     rows.forEach((phrase,i)=>{if(!phrase.modes.includes('*')&&!phrase.modes.includes(mode))return;const b=el('button');b.type='button';b.className='m4-button';setUiText(b,contentText(content.quick,['phrases',i],language()));b.addEventListener('click',()=>{env.phrase(i);close();});box.append(b);});}
-  function result(state,start){const r=state.result,box=open('result',r.won?'m4.win':'m4.lose');box.append(el('p',r.reward<0?'m4.reward.pending':'m4.reward',null,r.reward<0?undefined:{amount:r.reward}),el('p','m4.today',null,{got:r.todayTotal}));
+  function result(state,start){const r=state.result,box=open('result',r.won?'m4.win':'m4.lose');box.append(el('p',r.reward<0?'m4.reward.pending':'m4.reward',null,r.reward<0?undefined:{amount:money(r.reward)}),el('p','m4.today',null,{got:money(r.todayTotal)}));
     if(r.flagged||r.leftEarly||r.capped||r.reward===0)box.append(el('p',r.flagged?'m4.flagged':r.leftEarly?'m4.noreward':r.capped?'m4.capped':'m4.ineligible'));
     box.append(el('p','m4.praise',null,{n:r.praiseLeft}));
     for(let seat=0;seat<8;seat++){const id=start?.netIds[seat];if(!id||id===state.myId)continue;const row=el('article',null,'m4-result-row'),name=el('strong');setName(name,env.name(id));row.append(name);
       for(const p of content.quick.praise){const b=button(row,'m4.'+p.key,()=>env.praise(seat,p.kind));b.disabled=r.praiseLeft<=0||env.praised?.has(seat);}
       const report=button(row,'m4.report',()=>{const box=open('report','m4.report.choose');for(const [key,reason]of [['cheating','CHEATING'],['name','BAD_NAME'],['harass','HARASSMENT'],['other','OTHER']])button(box,'m4.reason.'+key,()=>env.report(id,reason));});report.disabled=!env.online(id);button(row,'m4.block',()=>env.block(id));box.append(row);}
     button(box,'m4.guide',()=>guide(start?.mode===2?'C':'B'));}
-  function tutorialStep(key){tutorialKey=key;tutorial.replaceChildren();tutorial.hidden=!key;if(!key)return;picture(tutorial,key);const title=el('h3'),body=el('p');setUiText(title,contentText(content.cards,['rows',key,'title'],language()));setUiText(body,contentText(content.cards,['rows',key,env.isTouch?'phone':'pc'],language()));tutorial.append(el('small','m4.practice'),title,body);
+  function tutorialStep(key){tutorialKey=key;tutorial.replaceChildren();tutorial.hidden=!key;if(!key)return;if(modalKind==='lobby'&&key.startsWith('A-')){tutorialAnchor.append(tutorial);tutorial.classList.add('m4-in-lobby');}picture(tutorial,key);const title=el('h3'),body=el('p');setUiText(title,contentText(content.cards,['rows',key,'title'],language()));setUiText(body,contentText(content.cards,['rows',key,env.isTouch?'phone':'pc'],language()));tutorial.append(el('small','m4.practice'),title,body);
     button(tutorial,'m4.skip',()=>env.tutorial.skip());button(tutorial,'m4.understood',()=>env.tutorial.advance());}
   return {
     root,guide,lobby,updateLobby,codeEntry,history,quick,result,close,tutorialStep,

@@ -89,7 +89,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
         if(!deviceSent){deviceSent=match.send(I.DEVICE,isTouch?1:0);}
         if(before!==model.seat){view.lobby(model);if(model.lobby.rows[model.seat].newcomer&&!tutorial.hinted('A'))tutorial.start('A',true);}
         else view.updateLobby(model);
-        if(model.countdown()&&!countdown&&model.lobby.rows[model.seat].newcomer)tutorial.start(model.lobby.mode===2?'C':'B',true);
+        if(model.countdown()&&!countdown){view.close();if(model.lobby.rows[model.seat].newcomer)tutorial.start(model.lobby.mode===2?'C':'B',true);view.notice('m4.lobby.go',{s:Math.ceil(model.lobby.countdownMsLeft/1000)},model.lobby.countdownMsLeft);}
         countdown=model.countdown();
       } else if(before>=0){releasePose();tutorial.skip();if(view.modalKind==='lobby')view.close();countdown=false;}
       hadSeat=model.seat;
