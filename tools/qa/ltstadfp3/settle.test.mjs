@@ -8,7 +8,7 @@ const vm = await import('node:vm');
 const { webcrypto } = await import('node:crypto');
 const inventory = await import('./inventory.mjs');
 const { waitForInventory } = inventory;
-const { settleAssets, firstReturn } = await import('./browser.mjs');
+const { settleAssets, firstReturn, lookBeforeReturn } = await import('./browser.mjs');
 
 test('LTSTADFP4 waits for ten inventory samples before measurement', async () => {
   let time = 0, reads = 0;
@@ -84,7 +84,7 @@ test('stuck advance and sample promises have a real deadline despite a frozen su
 
 // Execute the actual browser evaluate callbacks. Only imports, browser I/O and
 // the render boundary are substituted; FIRST orchestration itself is production QA.
-function client({ missing, lmOff = false, stuck = false } = {}) {
+function client({ missing, lmOff = false, stuck = false, invalidLandmark = false } = {}) {
   let time = 0; const events = [], q = { renders: 0, passes: [{}], counted: [],
     boundaryPre: {}, boundaryPost: {}, boundaryState: {}, lastRenderTotals: {} };
   const hp = { scene: { type: 'Scene', children: [] }, camera: {}, dayNight: { night: false },
@@ -92,7 +92,7 @@ function client({ missing, lmOff = false, stuck = false } = {}) {
     player: { n1Status: () => missing === 'N1' ? null : { loading: false, loaded: true } },
     horizonCity: { update() {}, stats: () => ({ pending: 0 }) },
     npc4: { ltstadfp3ReadPending: () => missing === 'NPC' ? null : { templates: ['t'], residents: ['r'], pending: [], fetching: false, deferred: [] } },
-    world: missing === 'landmark' ? {} : { lmProc: { pending: 0 } },
+    world: missing === 'landmark' ? {} : { lmProc: { pending: invalidLandmark ? NaN : 0 } },
     pState: { sit: true, pos: { toArray: () => [0, 2, 0] } } };
   const c = { held: false, now: () => time, wallNow: () => Date.now(), time: 99, hold() { this.held = true; }, release() { this.held = false; },
     step(n = 1) { events.push('render:' + n); for (let i = 0; i < n; i++) { q.renders++;
@@ -124,6 +124,7 @@ test('native missing N1/NPC/landmark observers fail; declared lmproc off exempts
   }
   await settleAssets(client({ missing: 'landmark', lmOff: true }));
   for (const missing of ['N1', 'NPC']) await assert.rejects(settleAssets(client({ missing, lmOff: true })), /required N1\/NPC/);
+  for (const lmOff of [true, false]) await assert.rejects(settleAssets(client({ invalidLandmark: true, lmOff })), /required N1\/NPC/);
 });
 test('native settle restores dt and clock in finally when an observer is stuck', { timeout: 1000 }, async () => {
   const A = client({ stuck: true }); await assert.rejects(settleAssets(A), /inventory stability timeout/);
@@ -140,5 +141,19 @@ test('actual FIRST integration settles, dismisses and prewarms before toggle/sta
     assert.ok(trigger > A.events.lastIndexOf('wait:500')); assert.ok(trigger > A.events.indexOf('dismiss-check'));
     assert.ok(A.events.indexOf('render:120') < A.events.lastIndexOf('wait:500'));
     assert.deepEqual(A.events.slice(trigger + 1, screenshot), ['render:1']);
+  }
+});
+test('extra FIRST look uses a real drag inside PC AND phone viewports and requires a changed production view', async () => {
+  for (const [width,height] of [[1920,1080],[390,844]]) {
+    const A=client(),q=A.window.__ltstadb,moves=[];
+    q.preRender={quaternion:[0,0,0,1]};
+    A.page.viewportSize=()=>({width,height});
+    A.page.mouse={async move(x,y){assert.ok(x>0&&x<width&&y>0&&y<height);moves.push([x,y]);},async down(){},async up(){}};
+    const step=A.window.__fpClock.step.bind(A.window.__fpClock);
+    A.window.__fpClock.step=n=>{step(n);q.preRender.quaternion=[.1,0,0,.99];};
+    const result=await lookBeforeReturn(A);
+    assert.equal(moves.length,2);assert.equal(result.end.x-result.start.x,50);
+    assert.notDeepEqual(result.before,result.after);assert.equal(A.window.__fpDt,1/30);assert.equal(A.window.__fpClock.held,false);
+    await assert.rejects(lookBeforeReturn(A),/must change the production FP view/);
   }
 });

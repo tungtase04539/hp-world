@@ -384,6 +384,17 @@ export async function firstReturn(A,row,label,out,kind='toggle'){
   assert.equal(A.returnFrames,1,'FIRST must return on exactly one production render');
   return snapshot(A,row,label,out);
 }
+export async function lookBeforeReturn(A){
+  const {width,height}=A.page.viewportSize(),start={x:width/2,y:height*.4},end={x:start.x+50,y:start.y+20};
+  assert.ok(start.x>0&&start.y>0&&end.x<width&&end.y<height,'look drag inside the actual viewport');
+  const before=await A.page.evaluate(()=>window.__ltstadb.preRender.quaternion);
+  await A.page.mouse.move(start.x,start.y);await A.page.mouse.down();await A.page.mouse.move(end.x,end.y,{steps:5});await A.page.mouse.up();
+  const after=await A.page.evaluate(()=>{const c=window.__fpClock,dt=window.__fpDt,held=c.held;window.__fpDt=0;c.hold();
+    try{c.step(1);return window.__ltstadb.preRender.quaternion;}
+    finally{window.__fpDt=dt;if(!held)c.release();}});
+  assert.notDeepEqual(after,before,'look input must change the production FP view before FIRST');
+  return{viewport:{width,height},start,end,before,after};
+}
 export async function sitView(A,row,label,out) {
   await A.page.evaluate(()=>{const q=window.__ltstadb;q.input.releaseKeys();q.input.pressInteract();window.__fpClock.step(30);});
   await A.page.waitForFunction(()=>window.__hp.pState.sit,null,{timeout:10000,polling:50});
@@ -425,8 +436,9 @@ export async function collect(browser,web,game,{phase,out,tiers=[1,3],profiles=[
           client=await boot(browser,web,game,extra);const route=await routes(client);
           await walk(client,await groundRoute(client,[727.33,627.805],extra),extra,'extra-gate-to-pitch');
           await walk(client,route.W.up,extra,'extra-W-climb');await sitView(client,extra,'extra-W-sit',out);
+          let look;
           if(context==='look'){
-            await client.page.mouse.move(800,400);await client.page.mouse.down();await client.page.mouse.move(850,420,{steps:5});await client.page.mouse.up();
+            look=await lookBeforeReturn(client);
           }else{
             await stand(client);await walk(client,route.near.fromCentre,extra,'extra-relocation');await sitView(client,extra,'extra-W-relocated',out);
           }
@@ -434,7 +446,7 @@ export async function collect(browser,web,game,{phase,out,tiers=[1,3],profiles=[
           await client.page.keyboard.press('KeyC');await client.page.evaluate(()=>window.__fpClock.step(30));
           await firstReturn(client,extra,'W-stand-first',out,'stand');
           if(client.errors.length)throw Error('extra FIRST native errors');
-          row.extraFirst.push({context,views:extra.views.filter(v=>v.label.endsWith('-first')),log:extra.log});
+          row.extraFirst.push({context,look,views:extra.views.filter(v=>v.label.endsWith('-first')),log:extra.log});
         }finally{await client?.context.close();}
       }
       {
@@ -599,7 +611,7 @@ export async function settleAssets(A){
       const lmOff=new URLSearchParams(location.search).get('lmproc')==='off',lm=h.world.lmProc;
       if(!assets||typeof assets.loading!=='boolean'||!horizon||!Number.isFinite(horizon.pending)||
         !npc||!Array.isArray(npc.templates)||!Array.isArray(npc.residents)||!Array.isArray(npc.pending)||
-        !Array.isArray(npc.deferred)||typeof npc.fetching!=='boolean'||(!lmOff&&(!lm||!Number.isFinite(lm.pending))))
+        !Array.isArray(npc.deferred)||typeof npc.fetching!=='boolean'||(!lmOff&&!lm)||(lm&&!Number.isFinite(lm.pending)))
         throw Error('missing/invalid required N1/NPC/horizon/landmark inventory observer');
       const resources={...h.renderer.info.memory,programs:h.renderer.info.programs.length};
       if(!['geometries','textures','programs'].every(k=>Number.isFinite(resources[k])))throw Error('invalid resource observer');
