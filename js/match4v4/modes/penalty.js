@@ -142,13 +142,16 @@ export default {
       if(action==='gold'&&role()==='kicker'&&!localShot&&!localGold&&!s.gold&&!(s.goldUsed&(1<<team))&&!s.sudden){localGold=send(I.GOLD,0,event);return localGold;}
       return false;
     }
-    const offCamera=seat>=0&&env.camera?on('camera',camera=>{if(!disposed&&s&&cameraReady){
+    function focusTags(){
       // The renderer deliberately exposes its tag mesh. A close tag can fill
       // the phone goal view; suppress that draw only while this camera owns it.
       // Bodies, names, blocks and renderer pose buffers are untouched.
       const tags=env.ctx?.net?.ra?.()?.tags?.mesh;
       if(tags&&!focusedTags){focusedTags=tags;tagsWereVisible=tags.visible;}
       if(focusedTags)focusedTags.visible=false;
+    }
+    const offCamera=seat>=0&&env.camera?on('camera',camera=>{if(!disposed&&s&&cameraReady){
+      focusTags();
       camera.position.copy(cameraEye);camera.lookAt(cameraTarget);camera.updateMatrixWorld(true);
     }}):()=>{};
     function frame(dt,now){
@@ -191,6 +194,8 @@ export default {
         if(kick&&seconds>1.25){const c=CAMERAS[start.slot].penalty.side;desiredEye.set(c.eye.x,c.eye.y,c.eye.z);const target=penaltyWorld(start.slot,{x:0,y:1.1,z:3});desiredTarget.set(target.x,target.y,target.z);}
         else{const eye=penaltyWorld(start.slot,{x:0,y:1.8,z:PK.spot+4}),target=penaltyWorld(start.slot,{x:0,y:1.15,z:0});desiredEye.set(eye.x,eye.y,eye.z);desiredTarget.set(target.x,target.y,target.z);}
         if(!cameraReady){cameraEye.copy(desiredEye);cameraTarget.copy(desiredTarget);cameraReady=true;}else{const a=1-Math.exp(-Math.min(.05,Math.max(0,dt))/.30);cameraEye.lerp(desiredEye,a);cameraTarget.lerp(desiredTarget,a);}
+        // Remote tags rebuild after the camera hook and before mode frames.
+        if(env.camera)focusTags();
       }
     }
     return {

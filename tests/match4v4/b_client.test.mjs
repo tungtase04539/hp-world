@@ -61,5 +61,6 @@ test('focused cameras hide the public name-tag mesh and restore it on dispose, w
  const env={camera,ctx:{net:{ra:()=>({tags:{mesh:tags},meshes:[body]})}},match:{serverNow:()=>12000,send:()=>true}};
  const instance=mode.create(env,{mySeat:4,slot:0,npcMask:0});instance.tick(snapshot(),12000);instance.frame(.016,12000);emit('camera',camera);
  assert.equal(tags.visible,false,'a close remote name tag must not cover the goal');assert.equal(body.visible,true);
+ tags.visible=true;instance.frame(.016,12016);assert.equal(tags.visible,false,'frame suppresses tags rebuilt after the camera hook');assert.equal(body.visible,true);
  instance.dispose();assert.equal(tags.visible,true);emit('camera',camera);assert.equal(tags.visible,true);
 });
