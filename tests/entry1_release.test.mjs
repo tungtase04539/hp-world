@@ -59,9 +59,12 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });
 
-test('ENTRY1OR manifest changes only authentication keys and lists exact full phrases with measured bounds', () => {
+test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', () => {
   const before = JSON.parse(baseRead('tools/pages_manifest.json'));
-  for (const key of Object.keys(before).filter(k => !['authenticationAllowed', '_authenticationAllowedDoc'].includes(k))) assert.deepEqual(manifest[key], before[key], key);
+  // Only authentication belongs to ENTRY1OR; later content includes have their own guards.
+  const unownedAuth = m => m.authenticationAllowed.filter(r => !paths.includes(r.path));
+  assert.deepEqual(unownedAuth(manifest), unownedAuth(before), 'pre-existing authentication allowances');
+  assert.equal(manifest._authenticationAllowedDoc, before._authenticationAllowedDoc + ' Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).');
   assert.equal(new Set(manifest.authenticationAllowed.map(r => r.path)).size, manifest.authenticationAllowed.length);
   assert.ok(manifest._authenticationAllowedDoc.endsWith('Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).'));
   for (const file of paths) {
