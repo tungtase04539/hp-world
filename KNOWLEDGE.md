@@ -2,7 +2,7 @@
 
 - Tên cổng dùng Be Vietnam Pro 700 đã nạp đủ ba subset trong worker; serif hệ điều hành Windows có thể tách dấu huyền của U+1EC0 ra bên phải Ê. Giữ UiText, đặt N theo biên mực và hạ baseline tên để dấu chồng không chạm dòng trên.
 - `tools/qa/nqgate/sign_pixels.mjs` đo component mực: dấu phải chồng khoảng x của E, khe cuối giữ giới hạn cũ, raster không phụ thuộc tracking 0/2 px. Thiếu Playwright/Chrome in SKIP ngay trong script; `--out` lưu atlas tên 1024×256. Owner tool chỉ bỏ ràng buộc GPU khi có `--allow-software` hoặc `NQGATE_ALLOW_SOFTWARE=1`, ghi rõ trong evidence.
-- T0/1 giữ nét dày, viền xám và backing #101419, nhưng đồng dùng #b09a72/#d2bd92/#7d6a4f dưới luma vữa ban ngày. Hai đầu đai thấp phía tường của cổng bé lùi 1 mm; UV vữa vẫn 4 m/lần, không đổi tris/call. Xem `docs/NQGATE1FUFU_REPORT.md`.
+- T0/1 giữ nét dày, viền xám và backing #101419, nhưng đồng dùng #b09a72/#d2bd92/#7d6a4f dưới luma vữa ban ngày. Đầu đai thấp phía tường của hai cổng bé lùi 1 mm, mặt hồi T2/3 chạy phẳng với tường; card T0/1 cách mặt tường 1 mm để tránh z-fighting. UV vữa vẫn 4 m/lần, không đổi tris/call. Xem `docs/NQGATE1FUFU_REPORT.md`.
 
 ## 2026-11-17 NQGATE1FU — độ tương phản và chữ biển cổng
 

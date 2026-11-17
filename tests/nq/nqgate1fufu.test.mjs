@@ -83,14 +83,16 @@ if(!process.env.NQGATE1FUFU_CHILD){
     const P=points(b,f).map(local);
     for(const side of [-1,1])for(const [lo,hi]of [[.37,.41],[.58,.66]]){
       const outer=side*(gate.pedestrianOffset+.825),a=side<0?outer-.22:outer,bb=side<0?outer:outer+.22;
-      const band=P.filter(([u,y,v])=>u>=a-.001&&u<=bb+.001&&y>=lo-1e-7&&y<=hi+1e-7&&Math.abs(v+.555)<1e-7);
+      const front=tier<2?-.501:-.5;
+      const band=P.filter(([u,y,v])=>u>=a-.001&&u<=bb+.001&&y>=lo-1e-7&&y<=hi+1e-7&&Math.abs(v-front)<1e-7);
       assert.ok(band.length>=4,'real small-pier front vertices');
       assert.ok(band.every(([u])=>u>=a+(side<0?.001:0)-1e-7&&u<=bb-(side>0?.001:0)+1e-7),'wall-side end sits 1 mm inside; aperture end stays flush');
+      assert.ok(!P.some(([u,y,v])=>u>=a-1e-7&&u<=bb+1e-7&&y>=lo-1e-7&&y<=hi+1e-7&&v<-.501-1e-7),'lower returns must not project in front of the wall');
       let edges=0;
       for(const r of f.ranges.filter(r=>r.key==='stucco|core')){
         const buf=b.buffers.get(r.key),indices=[...new Set(buf.i.slice(r.start,r.start+r.count))];
-        const front=indices.filter(i=>{const [u,y,v]=local(buf.p.slice(i*3,i*3+3));return u>=a-1e-7&&u<=bb+1e-7&&y>=lo-1e-7&&y<=hi+1e-7&&Math.abs(v+.555)<1e-7&&Math.abs(buf.n[i*3+1])<1e-7;});
-        for(const i of front)for(const j of front){
+        const face=indices.filter(i=>{const [u,y,v]=local(buf.p.slice(i*3,i*3+3));return u>=a-1e-7&&u<=bb+1e-7&&y>=lo-1e-7&&y<=hi+1e-7&&Math.abs(v-front)<1e-7&&Math.abs(buf.n[i*3+1])<1e-7;});
+        for(const i of face)for(const j of face){
           const p=buf.p.slice(i*3,i*3+3),q=buf.p.slice(j*3,j*3+3);
           if(Math.hypot(p[0]-q[0],p[2]-q[2])<1e-7&&Math.abs(p[1]-q[1])>.01&&buf.n.slice(i*3,i*3+3).every((v,k)=>Math.abs(v-buf.n[j*3+k])<1e-7)){
             assert.ok(Math.abs(Math.abs(buf.u[i*2+1]-buf.u[j*2+1])-Math.abs(p[1]-q[1])/4)<1e-7,'four metres per stucco repeat vertically');edges++;
