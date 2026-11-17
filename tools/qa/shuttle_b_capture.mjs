@@ -79,13 +79,17 @@ async function netFrame(page,out,name) {
  await page.waitForTimeout(800);
  // Exercise the existing location notification while the game is present.
  await page.evaluate(async()=>{const {toast}=await import('/js/ui.js');toast(document.querySelector('.u3-pc-location')?.textContent||'',30000,{icon:'pin'});});
- const layout=await page.evaluate(()=>{
+ const layout=await page.evaluate(async()=>{
+  const {Vector3}=await import('three'),{getShuttle}=await import('/js/shuttle/index.js');
   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};},visible=e=>{const s=getComputedStyle(e);return !e.hidden&&s.display!=='none'&&s.visibility!=='hidden'&&e.getBoundingClientRect().width>0;};
   const ui=Object.fromEntries(['meta','score','menu','hint','aim-name','timing'].map(k=>{const e=document.querySelector('.shuttle-net-'+k);return [k,{...rect(e),visible:visible(e)}];}));
   const chip=document.querySelector('.u3-pc-location'),toast=document.getElementById('toast'),c=__hp.camera;
-  return {viewport:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio},gpu:__hp.gpu,tier:__hp.tier,camera:{position:c.position.toArray(),fov:c.fov,quaternion:c.quaternion.toArray()},ui,locationVisible:visible(chip),locationToastVisible:visible(toast),clock:document.getElementById('clock')?.textContent,outsideHUD:[...document.querySelectorAll('#hud-wallet,#hud-map,#quest')].map(e=>({id:e.id,...rect(e),visible:visible(e)}))};
+  const group=getShuttle().controller.context.scene.getObjectByName('shuttle_temporary_net');group.updateWorldMatrix(true,false);
+  const posts=[-5.1875,5.1875].flatMap(x=>[0,1.65].map(y=>{const v=new Vector3(x,y,0).applyMatrix4(group.matrixWorld).project(c);return {x:(v.x*.5+.5)*innerWidth,y:(-.5*v.y+.5)*innerHeight};}));
+  return {viewport:{w:innerWidth,h:innerHeight,dpr:devicePixelRatio},gpu:__hp.gpu,tier:__hp.tier,camera:{position:c.position.toArray(),fov:c.fov,quaternion:c.quaternion.toArray()},posts,ui,locationVisible:visible(chip),locationToastVisible:visible(toast),clock:document.getElementById('clock')?.textContent,outsideHUD:[...document.querySelectorAll('#hud-wallet,#hud-map,#quest')].map(e=>({id:e.id,...rect(e),visible:visible(e)}))};
  });
  if(layout.locationVisible||layout.locationToastVisible)throw Error('Location chip covers net UI: '+name);
+ if(layout.posts.some(p=>p.x<8||p.x>layout.viewport.w-8||p.y<0||p.y>layout.viewport.h))throw Error('Net posts clipped: '+name);
  await page.screenshot({path:path.join(out,name+'.png')});await jpeg(page,path.join(out,name+'.jpg'));return {name,...layout};
 }
 async function artboard(context,{attach,name,out,tab,background}) {

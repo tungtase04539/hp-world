@@ -25,9 +25,10 @@ export function createNetWorld(ctx,{court=SHUTTLE_COURT,tier=ctx.tier??1,level=9
  let dead=false,simTime=0,lastSeq=-1,aiming=false,position=local(ctx.pState.pos.x,ctx.pState.pos.z),projection={landing:{x:0,y:0},head:{x:0,y:0},receivers:[]},current=null;
  const origin=performance.now(),startPos=ctx.camera.position.clone(),startQ=ctx.camera.quaternion.clone(),startFov=ctx.camera.fov,look=new THREE.Vector3(),q=new THREE.Quaternion();
  const offPose=addPose(()=>{if(dead)return null;const p=world(position.x,position.z);return {...p,y:ground,yaw:a+Math.PI,sit:false};});
- // Keep the design's 66-degree field across the portrait width so both posts
- // remain visible. THREE expects a vertical field.
- const offCamera=on('camera',(camera,mounted)=>{if(dead||mounted)return;const blend=Math.min(1,(performance.now()-origin)/600),p=world(0,6.5),fov=camera.aspect<1?2*Math.atan(Math.tan(66*Math.PI/360)/camera.aspect)*180/Math.PI:50;camera.position.lerpVectors(startPos,new THREE.Vector3(p.x,ground+4,p.z),blend);look.set(court.x,ground+1.5,court.z);camera.lookAt(look);q.copy(camera.quaternion);camera.quaternion.slerpQuaternions(startQ,q,blend);camera.fov=startFov+(fov-startFov)*blend;camera.updateProjectionMatrix();camera.updateMatrixWorld();});
+ // Portrait starts from the design's 66-degree horizontal field, then fits the
+ // 10m net and both posts inside a 4% edge gutter. THREE expects vertical FOV.
+ const postDepth=(6.5*6.5+2.5*(4-1.65))/Math.hypot(6.5,2.5),portraitTan=Math.max(Math.tan(66*Math.PI/360),5.25/(postDepth*.92));
+ const offCamera=on('camera',(camera,mounted)=>{if(dead||mounted)return;const blend=Math.min(1,(performance.now()-origin)/600),p=world(0,6.5),fov=camera.aspect<1?2*Math.atan(portraitTan/camera.aspect)*180/Math.PI:50;camera.position.lerpVectors(startPos,new THREE.Vector3(p.x,ground+4,p.z),blend);look.set(court.x,ground+1.5,court.z);camera.lookAt(look);q.copy(camera.quaternion);camera.quaternion.slerpQuaternions(startQ,q,blend);camera.fov=startFov+(fov-startFov)*blend;camera.updateProjectionMatrix();camera.updateMatrixWorld();});
  const project=(x,y,z)=>{const p=world(x,z),v=new THREE.Vector3(p.x,ground+y,p.z).project(ctx.camera);return {x:(v.x*.5+.5)*innerWidth,y:(-.5*v.y+.5)*innerHeight};};
  function update(f,result,t,aim=1,reduced=false) {
   if(dead)return projection;const dt=Math.max(0,Math.min(.1,(t-simTime)/1000));simTime=t;current=f;
