@@ -115,7 +115,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     const dialog=doc.createElement('section');dialog.className='nq-classphoto-preview';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
     const message=doc.createElement('p');setUiText(message,contentText(COPY,'labels.saved',lang()));
     const img=doc.createElement('img');img.src=url;img.alt=uiPlain(contentText(COPY,'labels.saved',lang()));
-    const link=doc.createElement('a');link.href=url;link.download='NgoQuyen-AnhLop-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';setUiText(link,contentText(COPY,'labels.saved',lang()));
+    const link=doc.createElement('a');link.href=url;link.download='NgoQuyen-AnhLop-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';setUiText(link,contentText(COPY,'labels.download',lang()));
     const close=doc.createElement('button');close.type='button';setUiText(close,contentText(COPY,'labels.close',lang()));
     close.onclick=()=>{close.onclick=null;dialog.remove();previews.delete(dialog);win.URL.revokeObjectURL(url);urls.delete(url);onPreviewChange(previews.size>0);};
     dialog.append(message,img,link,close);doc.body.append(dialog);previews.add(dialog);onPreviewChange(true);link.click();close.focus?.();
