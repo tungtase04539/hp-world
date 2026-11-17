@@ -480,5 +480,17 @@
   "serveName": {
     "vi": "Phát cầu: {name}",
     "en": "Serve: {name}"
+  },
+  "level9": {
+    "vi": "Bậc 9 · Qua lưới một chọi một",
+    "en": "Level 9 · Singles over the net"
+  },
+  "level10": {
+    "vi": "Bậc 10 · Lưới đôi vườn hoa",
+    "en": "Level 10 · Garden doubles"
+  },
+  "netGoal": {
+    "vi": "Ván tới {n} điểm",
+    "en": "First to {n} points"
   }
 }

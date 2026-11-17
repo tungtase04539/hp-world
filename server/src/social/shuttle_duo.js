@@ -4,12 +4,17 @@ import {Writer,encodeEvent} from '../../../js/shared/codec.js';
 import {teaInviteAllowed} from '../../../js/shared/trust.js';
 import {vnDay} from '../../../js/shared/talent/core.js';
 import {SHUTTLE_COURT} from '../../../js/shared/shuttle_court.js';
-import {netTouch,netFault} from '../../../js/shared/shuttle_net.js';
-import {unpackKick,packEvent,packEvent as eventArgs,DUO_INVITE,DUO_END,duoFlight,acceptKick,medianRtt,netMatchOver,duoRewardEligible} from '../../../js/shared/shuttle_duo.js';
+import {netTouch,netFault,netFar,NET_CELLS} from '../../../js/shared/shuttle_net.js';
+import {unpackKick,packShot,duoWindows,packEvent,packEvent as eventArgs,DUO_INVITE,DUO_END,duoFlight,acceptKick,medianRtt,netMatchOver,duoRewardEligible} from '../../../js/shared/shuttle_duo.js';
 const capable=s=>!!(s?.conn&&s.state==='active'&&s.entity&&(s.caps&CAPS.SHUTTLE2));
 const band=s=>({band:s.ageBand??null,level:Number(s.trust?.level)||0});
 export const duoTrustAllowed=(a,b)=>teaInviteAllowed(band(a),b.ageBand??null)&&teaInviteAllowed(band(b),a.ageBand??null);
 const near=(a,b,r)=>Math.hypot(a.x-b.x,a.z-b.z)<=r;
+const courtAngle=SHUTTLE_COURT.yaw*Math.PI/180,courtCos=Math.cos(courtAngle),courtSin=Math.sin(courtAngle);
+function receiverPosition(entity,side) {
+ const dx=entity.x-SHUTTLE_COURT.x,dz=entity.z-SHUTTLE_COURT.z,sign=side===0?1:-1;
+ return {xMm:Math.round(sign*(courtCos*dx-courtSin*dz)*1000),zMm:Math.round(sign*(courtSin*dx+courtCos*dz)*1000)};
+}
 export function createShuttleDuo({app,social,now=()=>Number(app.nowMs()),seed=()=>randomInt(0,4294967296)}) {
  const matches=new Map(),byAccount=new Map(),invites=new Map(),waiting=new Map(),rates=new Map(),quickAt=new Map(),watchAt=new Map(),lastInvite=new Map();
  let handle=1;
@@ -26,9 +31,11 @@ export function createShuttleDuo({app,social,now=()=>Number(app.nowMs()),seed=()
  function flight(m,from,to,shot={kind:0,grade:3,aim:1}) {
   if(m.ended||m.pendingResult)return;
   const recv=current(m.accounts[to]),rtt=medianRtt(m.rtts[to]),f=duoFlight({seed:m.seed,seq:m.seq,kind:shot.kind,grade:shot.grade,aim:shot.aim,rtt});
-  const factor=shot.kind===5&&shot.grade===3?.7:1,win={ok:Math.round((m.mode==='net'?230:240)*(1+m.windowPct[to])*factor),good:Math.round(140*factor),perfect:Math.round(80*factor)};
-  m.flight={...f,...win,seq:m.seq,sentAt:now(),from,to,deadline:now()+f.T+win.ok+Math.min(200,rtt)+100};m.seq=(m.seq+1)&65535;
-  const s=pair(m),word=shot.kind|(shot.grade<<3)|(shot.aim<<5)|(m.mode==='net'?1<<9:0)|(Math.round(m.windowPct[to]*100)<<10);
+  const cell=NET_CELLS[Math.min(5,shot.aim)],landing={xMm:from===to?cell[0]:-cell[0],zMm:cell[1]};
+  const far=m.mode==='net'&&!!recv&&netFar(receiverPosition(recv.entity,to),landing,f.Tdisplay);
+  const mode=m.mode==='net'?1:0,win=duoWindows({...shot,mode,far,windowPct:m.windowPct[to]});
+  m.flight={...f,...win,far,landing,seq:m.seq,sentAt:now(),from,to,deadline:now()+f.T+win.ok+Math.min(200,rtt)+100};m.seq=(m.seq+1)&65535;
+  const s=pair(m),word=packShot({...shot,mode,far,windowPct:m.windowPct[to]});
   const args=eventArgs('flight',[m.handle,m.flight.seq,s[from]?.entity?.netId||m.netIds[from],recv?.entity?.netId||m.netIds[to],word,f.Tdisplay,f.T,m.seed|0]);
   for(const session of s)emit(session,EVENT.SHUTTLE_FLIGHT,args);
   // Server-wide per-spectator limiter, shared across nearby matches.

@@ -3,7 +3,7 @@ import {createDailyRun,DAILY_TEMPLATES,dailyFor,vnDay} from '../shared/shuttle_d
 import {createRun,MAX_INPUTS} from '../shared/shuttle_sim.js';
 import {SHUTTLE_COURT} from '../shared/shuttle_court.js';
 import {EVENT,ACTION_RESULT} from '../shared/protocol.js';
-import {packKick,unpackEvent,DUO_INVITE,DUO_KIND} from '../shared/shuttle_duo.js';
+import {packKick,unpackEvent,duoFlightView,DUO_INVITE,DUO_KIND} from '../shared/shuttle_duo.js';
 import {createNetWorld} from '../act3d/shuttle_net.js';
 import {createDuoWorld,createDuoSpectator} from '../act3d/shuttle_duo.js';
 import {createShuttleWorld} from '../act3d/shuttle.js';
@@ -15,6 +15,7 @@ import {createSimClock,eventStamp} from './controller.js';
 import {setDestination} from '../map2/index.js';
 import {closeActivity} from '../ui3/activity-overlay.js';
 import {closePhone} from '../phone/registry.js';
+import {icon} from '../ui3/icon.js';
 import {on,addInteraction} from '../gamehooks.js';
 
 const names=['inside','outside','thigh','heel','high','smash'];
@@ -61,9 +62,9 @@ export function install(api){
  }
  function modal(s,title,actions){s.modal?.remove();const shade=bNode('div',undefined,'shuttle-net-modal'),panel=bNode('section');panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.append(bNode('h2',title));for(const [key,fn]of actions)panel.append(bButton(ct(key),fn));shade.append(panel);s.root.append(shade);s.modal=shade;panel.querySelector('button')?.focus();return panel;}
  function makeSession({level=9,start,run,net=true,daily=false,template=null,settings=api.settings,online=false,match,other}={}){
-  spectator.clear();closeActivity();closePhone();ctx.releaseKeys?.();const root=bNode('div',undefined,'shuttle-net-session');root.tabIndex=-1;document.body.append(root);document.body.classList.add('shuttle-playing');
+  spectator.clear();closeActivity();closePhone();ctx.releaseKeys?.();const root=bNode('div',undefined,'shuttle-net-session');root.dataset.net=String(net);root.tabIndex=-1;document.body.append(root);document.body.classList.add('shuttle-playing');
   const s={root,level,start,run,net,daily,template,settings:{...settings},online,match,other,phase:'play',aim:1,high:false,lastFrame:performance.now(),flight:null,flightAt:0,lastSeq:-1,score:[0,0],rally:0,serve:0,aNet:null,gradeUntil:0,bubbleUntil:0,raf:0,dead:false,modal:null};active=s;if(online)duo.session=s;api.controller.bindExtensionSession(s);
-  const top=bNode('div',undefined,'shuttle-net-top'),info=bNode('div',undefined,'shuttle-net-meta'),title=bNode('strong',ct(daily?'today':online?duo.mode==='net'?'duoNet':'duoRally':Number(level)===10?'tung':'court')),progress=bNode('small'),score=bNode('div',undefined,'shuttle-net-score'),scoreText=bNode('strong'),serve=bNode('small');score.append(scoreText,serve);info.append(title,progress);const menu=bButton(ct(online?'leave':'pause'),()=>s.pause());top.append(info,score,menu);root.append(top);
+  const top=bNode('div',undefined,'shuttle-net-top'),info=bNode('div',undefined,'shuttle-net-meta'),title=bNode('strong',ct(daily?'today':online?duo.mode==='net'?'duoNet':'duoRally':Number(level)===10?'level10':'level9')),progress=bNode('small'),score=bNode('div',undefined,'shuttle-net-score'),scoreText=bNode('strong'),serve=bNode('small');score.append(scoreText,serve);info.append(title,progress);const menu=bButton(ct(online?'leave':'pause'),()=>s.pause(),'shuttle-net-menu');menu.setAttribute('aria-label',uiPlain(ct(online?'leave':'pause')));menu.replaceChildren(icon(online?'logout':'pause',{size:22}));top.append(info,score,menu);root.append(top);
   const zone=bNode('div',undefined,'shuttle-net-kickzone'),timing=bNode('div',undefined,'shuttle-net-timing'),grade=bNode('div',undefined,'shuttle-net-grade'),bubble=bNode('div',undefined,'shuttle-net-bubble'),warning=bNode('div',ct('far'),'shuttle-net-warning'),hint=bNode('div',ct(ctx.input?.isTouch?'kickHint':'pcHint'),'shuttle-net-hint'),aimName=bNode('div',ct('cells.1'),'shuttle-net-aim-name');root.append(zone,timing,grade,bubble,warning,hint,aimName);
   const targets=bNode('div',undefined,'shuttle-net-targets');for(let i=0;i<6;i++){const b=bButton(ct('cells.'+i),()=>selectAim(i));b.dataset.aim=i;targets.append(b);}root.append(targets);if(!net)targets.hidden=true;
   const fan=bNode('div',undefined,'shuttle-net-thumb-fan');for(let i=0;i<3;i++)fan.append(bNode('i'));root.append(fan);if(!ctx.input?.isTouch)fan.hidden=true;
@@ -92,7 +93,7 @@ export function install(api){
   for(const name of ['blur','pagehide'])listen(window,name,()=>{if(!online)s.pause();});listen(document,'visibilitychange',()=>{if(document.hidden&&!online)s.pause();});
   s.unregister=ctx.ui?.registerModal?.({isOpen:()=>!s.dead,blocking:true,close:s.pause});
   s.destroy=()=>{if(s.dead)return;s.dead=true;cancelAnimationFrame(s.raf);clearTimeout(pendingTimer);for(const off of offs)off();s.unregister?.();s.world?.destroy();s.stage?.destroy();s.root.remove();document.body.classList.remove('shuttle-playing');if(active===s){active=null;api.controller.bindExtensionSession(null);}if(duo.session===s)duo.session=null;ctx.releaseKeys?.();};
-  s.receiveFlight=f=>{s.flightAt=performance.now();s.sentSeq=null;const receiving=f.to===ctx.net.social.myNetId(),factor=f.kind===5&&f.grade===3?.7:1,cell=NET_CELLS[Math.min(5,f.aim)];s.flight={...f,receiving,at:0,due:f.Tdisplay,T:f.Tdisplay,raised:f.kind===4,far:false,kind:names[f.kind],windows:{ok:Math.round((net?230:240)*(1+f.windowPct)*factor),good:Math.round(140*factor),perfect:Math.round(80*factor)},landing:{xMm:receiving&&f.from!==f.to?-cell[0]:cell[0],zMm:cell[1],yMm:0},wind:{xMm:0,zMm:0},pigeonBlocks:[],calledReceiver:0};};
+  s.receiveFlight=f=>{s.flightAt=performance.now();s.sentSeq=null;s.flight=duoFlightView(f,f.to===ctx.net.social.myNetId());};
   s.receivePoint=p=>{s.aNet??=p.serve;s.world?.setSide?.(ctx.net.social.myNetId()===s.aNet?0:1);s.score=p.score;s.rally=p.rally;s.serve=p.serve;if(p.badge){setUiText(bubble,uiFormat(ct('badge',{n:p.badge}),{}));s.bubbleUntil=performance.now()+2200;}};
   s.quick=line=>{setUiText(bubble,uiFormat(ct('quick.'+(line-1)),{}));s.bubbleUntil=performance.now()+2200;};
   s.wait=(other,seconds)=>{setUiText(bubble,uiFormat(ct('reconnect',{name:playerText(ctx.net.social.nameOf(other),lang()),n:seconds}),{}));s.bubbleUntil=performance.now()+1500;};
@@ -104,7 +105,7 @@ export function install(api){
    if(s.phase!=='result'){const projection=s.world?.update(f,result,t,s.aim,s.settings.reducedMotion);s.stage?.update(result,f,t,s.aim,s.settings);
     if(net){const my=online&&ctx.net.social.myNetId()!==s.aNet?1:0;setUiText(scoreText,uiFormat(ct('score',{a:result.score[my]??0,b:result.score[1-my]??0,name:online?playerText(ctx.net.social.nameOf(other),lang()):ct('my')}),{}));setUiText(serve,uiFormat(ct('serveName',{name:online?s.serve===ctx.net.social.myNetId()?ct('you'):playerText(ctx.net.social.nameOf(other),lang()):result.serve===0?ct('you'):ct('my')}),{}));}
     else{setUiText(scoreText,uiFormat(ct('rally',{n:online?s.rally:result.streak}),{}));setUiText(serve,uiFormat(ct('dailyProgress',{n:result.touches,p:result.perfect||0}),{}));}
-    if(daily)setUiText(progress,uiFormat(ct('dailyRules.'+template),{}));else setUiText(progress,uiFormat(ct(online?'playedReward':'kickHint'),{}));
+    if(daily)setUiText(progress,uiFormat(ct('dailyRules.'+template),{}));else if(online)setUiText(progress,uiFormat(ct('playedReward'),{}));else setUiText(progress,uiFormat(ct('netGoal',{n:Number(level)===10?11:7}),{}));
     warning.hidden=!f?.far;if(projection?.landing){warning.style.left=Math.max(28,Math.min(innerWidth-28,projection.landing.x))+'px';warning.style.top=Math.max(210,Math.min(innerHeight-240,projection.landing.y))+'px';const ring=f?.raised?projection.head:projection.landing;timing.style.left=ring.x+'px';timing.style.top=ring.y+'px';}
     timing.hidden=!f||tier===0||f.receiving===false;timing.classList.toggle('smash',!!f?.raised);timing.classList.toggle('far',!!f?.far);if(f)timing.style.setProperty('--ring-scale',Math.max(.65,1+2*(1-Math.min(1,(t-f.at)/f.T))));
     if(f?.raised&&Number(modeLevel)===10&&f.seq!==s.lastSeq){s.lastSeq=f.seq;setUiText(bubble,uiFormat(ct('smashCall'),{}));s.bubbleUntil=now+1600;}else if(f&&!f.raised&&Number(modeLevel)===10&&f.seq!==s.lastSeq){s.lastSeq=f.seq;setUiText(bubble,uiFormat(ct('liftCall'),{}));s.bubbleUntil=now+1200;}

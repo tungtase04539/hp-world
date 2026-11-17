@@ -51,6 +51,30 @@ test('duo: server timing at 0/120/250ms, early declared perfect, deadline, quick
  assert.ok(f.events.slice(before).filter(e=>e.id===watch.accountId&&e.type===EVENT.SHUTTLE_FLIGHT).length<=2);
  assert.equal(acceptKick({sentAt:0,arrival:1300,T:1800,Tdisplay:1800,dtLocal:1300,declaredGrade:3}).accepted,false);
 });
+test('duo: authoritative receiver position freezes Xa for both court sides and client replay',async t=>{
+ const {unpackEvent,duoFlightView,duoWindows}=await import('../../js/shared/shuttle_duo.js');
+ const {netFar}=await import('../../js/shared/shuttle_net.js');
+ const f=await fixture(t),angle=SHUTTLE_COURT.yaw*Math.PI/180,co=Math.cos(angle),si=Math.sin(angle);
+ const locate=(s,x,z,side=0)=>{const sign=side===0?1:-1;Object.assign(s.entity,{x:SHUTTLE_COURT.x+sign*(co*x+si*z),z:SHUTTLE_COURT.z+sign*(-si*x+co*z)});};
+ locate(f.a,8,1.875);locate(f.b,8,1.875,1);
+ const m=await f.start();
+ for(const receiver of [0,1]){
+  const flight=m.flight;assert.equal(flight.to,receiver);assert.equal(flight.far,true);
+  assert.equal(netFar({xMm:8000,zMm:1875},flight.landing,flight.Tdisplay),true);
+  const event=f.events.findLast(e=>e.type===EVENT.SHUTTLE_FLIGHT&&e.id===m.accounts[receiver]);
+  assert.equal(event.args.length,8);const wire=unpackEvent('flight',event.args),client=duoFlightView(wire,true);
+  assert.equal(client.far,true);assert.deepEqual(client.landing,{...flight.landing,yMm:0});
+  assert.deepEqual(client.windows,{ok:flight.ok,good:flight.good,perfect:flight.perfect});
+  assert.deepEqual(client.windows,duoWindows({...wire,far:true}));
+  assert.equal(flight.ok,184);assert.equal(flight.good,112);assert.equal(flight.perfect,64);
+  if(receiver===0){locate(f.b,8,1.875,1);assert.equal(await f.kick(m,{dt:flight.Tdisplay+65}),R.OK);assert.equal(m.flight.grade,2,'65ms is good after Xa, not perfect');}
+ }
+ const flight=m.flight,score=[...m.score];locate(f.b,0,.625,1);locate(f.a,0,.625);
+ assert.equal(flight.far,true,'moving after launch cannot widen a frozen server window');
+ assert.equal(await f.kick(m,{dt:flight.Tdisplay+185}),R.INVALID);
+ assert.equal(m.score[0]+m.score[1],score[0]+score[1]+1,'185ms misses even though a non-Xa window would accept it');
+ assert.equal(m.flight.far,false,'the next launch uses the new authoritative position');
+});
 test('duo: disconnect waits fifteen seconds, instant leave/disconnect pay nothing',async t=>{
  const f=await fixture(t),m=await f.start();f.b.conn=null;f.svc.leave(f.b);await f.svc.tick();assert.ok(f.events.some(e=>e.id===f.a.accountId&&e.args?.[0]===DUO_INVITE.WAITING_RECONNECT));f.advance(14999);await f.svc.tick();assert.equal(m.ended,false);f.advance(1);await f.svc.tick();assert.equal(m.ended,true);assert.equal((await f.db.one('SELECT count(*)::int AS n FROM wallet_ledger')).n,0);
  f.b.conn={};f.advance(2001);const other=await f.start();assert.equal(await f.svc.answer(f.a,{target:other.handle,arg:2}),R.OK);assert.ok(f.events.some(e=>e.type===EVENT.SHUTTLE_END&&e.args[4]===DUO_END.LEAVE));assert.equal((await f.db.one('SELECT count(*)::int AS n FROM shuttle_duo_log')).n,2);assert.equal((await f.db.one('SELECT count(*)::int AS n FROM wallet_ledger')).n,0);

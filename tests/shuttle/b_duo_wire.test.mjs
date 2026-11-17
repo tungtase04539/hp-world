@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+const {gitHas}=await import('../helpers/env_gate.mjs');
 const {test}=await import('node:test');
 const assert=(await import('node:assert/strict')).default;
 const {readFileSync}=await import('node:fs');
@@ -6,7 +7,9 @@ const {execFileSync}=await import('node:child_process');
 const protocol=await import('../../js/shared/protocol.js');
 test('DACAU2B protocol capability is additive and preserves legacy enumerable snapshots',async()=>{
  assert.equal(protocol.ACTION.SHUTTLE_KICK,40);assert.equal(protocol.ACTION.SHUTTLE_INVITE,41);assert.equal(protocol.ACTION.SHUTTLE_ANSWER,42);assert.equal(protocol.ACTION.SHUTTLE_QUICK,43);assert.equal(protocol.CAPS.SHUTTLE2,64);
- const base=execFileSync('git',['show','44a87f44ec6d8dddcf272627ed22a94c82993531:js/shared/protocol.js'],{encoding:'utf8',timeout:10000});
+ const pin='f88fc05fb8abea1b40d748c4bdb3d3791c0a6a43:js/shared/protocol.js';
+ assert.equal(gitHas(pin),true,'required pinned integration protocol fixture; never skip');
+ const base=execFileSync('git',['show',pin],{encoding:'utf8',timeout:10000});
  const old=await import('data:text/javascript;base64,'+Buffer.from(base).toString('base64'));
  for(const key of ['ACTION','EVENT','CAPS'])assert.deepEqual(Object.entries(protocol[key]),Object.entries(old[key]));assert.equal(protocol.PROTO_VERSION,old.PROTO_VERSION);
  for(const key of ['ACTION','EVENT']){const values=Object.getOwnPropertyNames(protocol[key]).map(n=>protocol[key][n]);assert.equal(new Set(values).size,values.length);}

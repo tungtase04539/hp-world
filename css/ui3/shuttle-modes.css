@@ -3,3 +3,30 @@
 
 .shuttle-modes h2,.shuttle-net-meta strong,.shuttle-net-modal h2{font-family:var(--font-title,'Baloo 2',sans-serif)}.shuttle-net-score{font-family:var(--font-number,'Saira Condensed',sans-serif)}.shuttle-net-session [hidden]{display:none!important}.shuttle-net-session .shuttle-world-name{pointer-events:auto}.shuttle-net-aim-name{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);padding:6px 14px;border-radius:20px;background:#173d4de0;color:#ffd290}.shuttle-net-session .shuttle-net-timing{position:absolute;left:50%;top:65%;width:72px;height:72px;transform:translate(-50%,-50%) scale(var(--ring-scale,1));border:3px solid #3dd6c6;border-radius:50%;pointer-events:none}.shuttle-net-session .shuttle-net-timing.smash{border-color:#ef536a}.shuttle-net-session .shuttle-net-timing.far{border-color:#ef6a70}.shuttle-net-lift{position:absolute;bottom:22px;left:20px}.shuttle-net-thumb-fan{display:flex;justify-content:center;gap:4px;position:absolute;right:21px;bottom:114px;width:122px;height:38px;pointer-events:none}.shuttle-net-thumb-fan i{width:20px;height:40px;border:1px solid #ffb34788;border-radius:50%;transform:rotate(-30deg)}.shuttle-net-thumb-fan i:nth-child(2){transform:none}.shuttle-net-thumb-fan i:nth-child(3){transform:rotate(30deg)}
 .act-life-ring.kind-outside{border-style:dashed;border-color:#3dd6c6}.act-life-ring.kind-heel{border-style:double;border-width:5px;border-color:#ffb347}.shuttle-net-meta small{display:block;margin-top:4px;color:#a9c6d8;line-height:1.45}.shuttle-net-score small::before{content:'';display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#ffb347}
+
+/* Net-Phone AB5 / DESIGN 5.2: independent header, score and thumb lanes. */
+.shuttle-net-session[data-net=true] .shuttle-net-top{height:72px;align-items:flex-start}
+.shuttle-net-session[data-net=true] .shuttle-net-meta{box-sizing:border-box;width:320px;max-width:calc(50vw - 140px);min-height:64px;padding:10px 16px}
+.shuttle-net-session[data-net=true] .shuttle-net-meta strong{font:600 14px/20px var(--font-body,'Be Vietnam Pro',sans-serif)}
+.shuttle-net-session[data-net=true] .shuttle-net-score{position:absolute;left:50%;top:0;transform:translateX(-50%);box-sizing:border-box;width:230px;height:72px;min-width:0;padding:8px 12px;gap:0;justify-content:center;font-size:24px;line-height:28px}
+.shuttle-net-session[data-net=true] .shuttle-net-menu{position:absolute;right:0;top:8px;width:48px;height:48px;min-width:44px;padding:0;border-radius:50%;display:grid;place-items:center}
+.shuttle-net-session[data-net=true] .shuttle-net-targets{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);bottom:20px}
+.shuttle-net-session[data-net=true] .shuttle-net-targets:focus-within{width:min(420px,calc(100vw - 32px));height:auto;overflow:visible;clip-path:none}
+.shuttle-net-session[data-net=true] .shuttle-net-hint{left:50%;right:auto;bottom:24px;transform:translateX(-50%);max-width:480px;padding:10px 18px;background:#10283ce8;border-radius:16px;font-size:13px;line-height:20px;white-space:nowrap}
+.shuttle-net-session[data-net=true] .shuttle-net-aim-name{bottom:78px;font-size:13px}
+body:has(> .shuttle-net-session[data-net=true]) :is(.u3-pc-location,#toast:has(use[href$="#u3-pin"])){visibility:hidden!important}
+@media(max-width:600px){
+ .shuttle-net-session[data-net=true] .shuttle-net-top{left:16px;right:16px;top:max(55px,env(safe-area-inset-top));height:128px}
+ .shuttle-net-session[data-net=true] .shuttle-net-meta{width:230px;max-width:calc(100% - 64px);min-height:56px;height:56px;padding:8px 12px}
+ .shuttle-net-session[data-net=true] .shuttle-net-meta strong{font-size:13px;line-height:16px;white-space:nowrap}
+ .shuttle-net-session[data-net=true] .shuttle-net-meta small{font-size:14px;line-height:20px;margin-top:2px}
+ .shuttle-net-session[data-net=true] .shuttle-net-score{top:64px;height:64px;font-size:24px;line-height:28px;border-radius:20px}
+ .shuttle-net-session[data-net=true] .shuttle-net-score small{font-size:12px;line-height:18px}
+ .shuttle-net-session[data-net=true] .shuttle-net-menu{top:6px;width:44px;height:44px}
+ .shuttle-net-session[data-net=true] .shuttle-net-hint{left:auto;right:16px;bottom:34px;transform:none;width:96px;height:96px;max-width:96px;border-radius:50%;padding:10px;white-space:normal;font-size:12px;line-height:17px}
+ .shuttle-net-session[data-net=true] .shuttle-net-thumb-fan{right:24px;bottom:136px;width:80px;height:38px}
+ .shuttle-net-session[data-net=true] .shuttle-net-aim-name{bottom:46px;left:16px;transform:none;max-width:calc(100% - 156px);box-sizing:border-box}
+ .shuttle-net-session[data-net=true] .shuttle-net-lift{left:16px;bottom:102px;padding:8px 12px;font-size:13px}
+ .shuttle-net-session[data-net=true] .shuttle-net-quick{left:16px;bottom:190px;max-width:230px}
+ .shuttle-net-session[data-net=true] .shuttle-net-kickzone{inset:300px 0 0}
+}
