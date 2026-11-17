@@ -4,7 +4,8 @@ import { lt4v4PenaltyEnabled } from '../flag.js';
  * create(env,start) -> {tick(vals,serverMs),event(vals),key(e)->boolean,
  * frame(dt,serverNow),hud()->descriptor,tutorialSteps()->tableKeys,dispose()}.
  * install is called once per stage lifetime, uninstall when that stage is freed.
- * env={ctx,match:net.match,field,content,tier,isTouch,scene,camera,rig,mySeat}.
+ * env={ctx,match:net.match,field,content,tier,isTouch,scene,camera,rig}.
+ * start owns mySeat (-1 for spectators), netIds, npcMask, slot and matchRef.
  * HUD descriptor uses content keys/numbers, never arbitrary rendered strings.
  * A null export means unavailable; no penalty edge is requested with its flag off.
  */

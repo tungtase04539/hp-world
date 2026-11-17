@@ -8,6 +8,7 @@ const {FIELD,DUGOUTS,NOTICEBOARD}=await import('../../js/shared/match4v4/field.j
 const {seatWord}=await import('../../js/shared/match4v4/wire.js');
 const {M4_IN:I,M4_OUT:O,M4_EV:E}=await import('../../js/shared/match4v4/consts.js');
 const {interactions,pose}=await import('../../js/gamehooks.js');
+const {content}=await import('../../js/match4v4/content.js');
 function fixture(){
  const calls=[],listeners=new Set(),doc=makeDocument();doc.head=new El('head');doc.documentElement.lang='vi';doc.activeElement=doc.body;
  const canvas=globalThis.document.createElement('canvas').getContext('2d');const create=doc.createElement;doc.createElement=tag=>{const n=create(tag);if(tag==='canvas')n.getContext=()=>canvas;return n;};
@@ -19,7 +20,7 @@ function fixture(){
 test('LOBBY confirms seating, all bits render, DEVICE once; E stands without optimistic sitting',async()=>{
  const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'});
  assert.equal(pose(f.ctx),null);const vals=[0,1,0,0,0,2,seatWord(17,1|2|4|8|32),seatWord(19,16|64),0,0,0,0,0,0];
- c.receive({kind:O.LOBBY,vals,serverMs:10000,matchRef:0});assert.equal(c.model.seat,0);assert.equal(c.view.modalKind,'lobby');assert.equal(pose(f.ctx).sit,true);
+ c.receive({kind:O.LOBBY,vals,serverMs:10000,matchRef:0});assert.equal(c.model.seat,0);assert.equal(c.view.modalKind,'lobby');assert.equal(pose(f.ctx).sit,true);assert.ok(Math.abs(pose(f.ctx).y+.86-2.70)<1e-6,'hips rest on the cushion top');
  const text=c.view.root.textContent;for(const expected of ['Người 17','Sẵn sàng','Đội trưởng','Chủ trận','Người mới','Được mời','Hàng xóm'])assert.ok(text.includes(expected),expected);
  c.receive({kind:O.LOBBY,vals,serverMs:10001,matchRef:0});assert.equal(f.calls.filter(v=>v[0]===I.DEVICE).length,1);
  let prevented=0;c.key({type:'keydown',code:'KeyR',preventDefault(){prevented++;}});assert.equal(f.calls.at(-1)[0],I.READY);
@@ -59,4 +60,12 @@ test('first lobby tutorial is inside the accessible dialog; countdown releases t
  c.receive({kind:O.LOBBY,vals:[0,1,0,0,0,0,...seats],serverMs:10000,matchRef:0});
  const intro=c.view.root.querySelector('.m4-tutorial');assert.ok(intro.classList.contains('m4-in-lobby'));assert.notEqual(intro.parentNode,c.view.root);
  c.receive({kind:O.LOBBY,vals:[2,1,0,15000,0,0,...seats],serverMs:10001,matchRef:0});assert.equal(c.view.modalKind,null);assert.equal(c.tutorial.current(),'B-T1');assert.equal(intro.parentNode,c.view.root);c.dispose();
+});
+test('validated teammate phrases use the registered table in team bubbles; opponents and arbitrary text never render',async()=>{
+ const f=fixture();let phrase;const c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1',ports:{onPhrase:fn=>(phrase=fn,()=>{})}}),ref=99;
+ c.receive({kind:O.START,vals:[1,0,3,17,19,0,0,23,24,0,0,204,1],serverMs:9000,matchRef:ref});
+ phrase({from:19,text:content.quick.phrases[0].vi});assert.equal(c.view.root.querySelectorAll('.m4-team-bubble').length,1);assert.equal(c.view.root.querySelector('.m4-team-bubble').textContent,content.quick.phrases[0].vi);
+ phrase({from:23,text:content.quick.phrases[1].vi});phrase({from:19,text:'arbitrary text'});assert.equal(c.view.root.querySelector('.m4-feed').children.length,1);
+ f.time(16000);c.frame(.016);assert.equal(c.view.root.querySelector('.m4-team-bubble').hidden,true);
+ c.receive({kind:O.RESULT,vals:[0,2,0,0,1,0,0,0,3,0,0],serverMs:16000,matchRef:ref});assert.equal(c.view.root.querySelectorAll('.m4-team-bubble').length,0);c.dispose();
 });

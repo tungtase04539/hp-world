@@ -9,15 +9,20 @@ test('all tiers: lazy radius/hysteresis, budgets with two matches, finite matric
  for(let tier=0;tier<4;tier++){
   const scene=new THREE.Scene(),stage=createStage({ctx:{scene},content,tier});stage.frame({x:FIELD.x+221,z:FIELD.z},10000);assert.equal(scene.children.length,0);
   stage.frame(FIELD,10000);assert.equal(stage.stats().built,true);assert.ok(stage.stats().calls<=3);
+  // Existing low-tier dugout bench top is 2.61 m (high-tier pans 2.58 m).
+  // A coloured cushion hidden inside that bench is not usable furniture.
+  const cushions=stage.root.children.find(n=>n.isInstancedMesh),matrix=new THREE.Matrix4();
+  for(const index of [0,2,3,4,5,7,8,9]){cushions.getMatrixAt(index,matrix);assert.ok(matrix.elements[13]-.04>2.61,'cushion must clear the existing chair pan');}
   const objects=new Set();stage.root.traverse(n=>{if(n.geometry)objects.add(n.geometry);if(n.material){objects.add(n.material);if(n.material.map)objects.add(n.material.map);}});
   for(let slot=0;slot<2;slot++){
    stage.start({mode:1,slot,seed:171,mySeat:-1,npcMask:255,matchRef:slot+1,startAt:10000});stage.tick(slot+1,[1,0,0,1400,85000,1,1,-1,-1,0,0,10000,10000,0,0,-1,0,0,4],10000);
    stage.frame(FIELD,10100);assert.ok(stage.stats().calls<=(slot===0?8:13));
   }
   stage.root.traverse(n=>{if(n.geometry)objects.add(n.geometry);if(n.material)objects.add(n.material);if(n.isInstancedMesh)assert.ok([...n.instanceMatrix.array].every(Number.isFinite));});
-  const disposed=new Map();for(const obj of objects)obj.addEventListener('dispose',()=>disposed.set(obj,(disposed.get(obj)||0)+1));
+  const instances=[];stage.root.traverse(n=>{if(n.isInstancedMesh)instances.push(n);});
+  const disposed=new Map();for(const obj of [...objects,...instances])obj.addEventListener('dispose',()=>disposed.set(obj,(disposed.get(obj)||0)+1));
   stage.frame({x:FIELD.x+250,z:FIELD.z},11000);assert.equal(stage.stats().built,true);stage.frame({x:FIELD.x+261,z:FIELD.z},11100);
-  assert.equal(scene.children.length,0);assert.equal(stage.stats().textures,0);assert.equal(stage.stats().geometries,0);assert.ok([...objects].every(o=>disposed.get(o)===1));stage.dispose();
+  assert.equal(scene.children.length,0);assert.equal(stage.stats().textures,0);assert.equal(stage.stats().geometries,0);assert.ok([...objects].every(o=>disposed.get(o)===1));assert.ok(instances.every(o=>disposed.get(o)===1),'release must also free the GPU instance buffers');stage.dispose();
  }
 });
 test('T0/T1 spectator selection caps 50 nearby spectators at sixteen and excludes eight participants',()=>{

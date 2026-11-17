@@ -81,11 +81,14 @@ try{
     if(msg.op===p.S2C.MATCH_STATE){owner.events.push({kind:msg.kind,vals:msg.vals,serverMs:msg.serverMs,matchRef:msg.matchRef});if(owner.events.length>600)owner.events.shift();for(const fn of listeners)fn(msg);}
   };
   await new Promise((resolve,reject)=>{const at=performance.now(),timer=setInterval(()=>{if(proof){clearInterval(timer);resolve();}else if(performance.now()-at>10000){clearInterval(timer);reject(Error('no M4 proof'));}},20);});
-  const ctx={scene:hp.scene,camera:hp.camera,renderer:hp.renderer,pState:hp.pState,player:hp.player,world:hp.world,tier:hp.tier,isTouch:()=>owner.touch,
-    net:{match,social:{myNetId:()=>netId,nameOf:id=>names.get(id)||'',action:(type,target,arg)=>socket.send(codec.encodeAction(w,100+seq++,type,target,arg)),report:(target,reason)=>socket.send(codec.encodeReport(w,target,reason,0))},voice:{leave(){}},economy:async()=>({ok:true}),ra:()=>ra}};
+  // Use the actual frame-hook context, so main's addPose lookup accepts this
+  // client exactly as it does the ONLINE loader. A cloned context would leave
+  // the rendered local avatar standing despite unit-level pose assertions.
+  const ctx=await new Promise(resolve=>{const off=on('frame',(_dt,_time,current)=>{off();resolve(current);});});
+  ctx.isTouch=()=>owner.touch;ctx.net={match,social:{myNetId:()=>netId,nameOf:id=>names.get(id)||'',action:(type,target,arg)=>socket.send(codec.encodeAction(w,100+seq++,type,target,arg)),report:(target,reason)=>socket.send(codec.encodeReport(w,target,reason,0))},voice:{leave(){}},economy:async()=>({ok:true}),ra:()=>ra};
   hp.teleport(DUGOUTS[0].seats[0].x,DUGOUTS[0].seats[0].z);owner.ctx=ctx;
   owner.client=await createClient(ctx,{search:'?lt4v4=1&lt4v4pk=1',ports:{onPhrase:match.onPhrase,phrase:match.phrase}});
-  owner.cameraOff=on('camera',camera=>{if(owner.eye){camera.position.copy(owner.eye);camera.lookAt(owner.target);camera.updateMatrixWorld(true);}});
+  owner.cameraOff=on('camera',camera=>{if(owner.eye){camera.position.copy(owner.eye);camera.lookAt(owner.target);if(owner.spectatorZoom&&camera.fov!==35){camera.fov=35;camera.updateProjectionMatrix();}camera.updateMatrixWorld(true);}});
   owner.frameOff=on('frame',async dt=>{ra.frame(dt,match.serverNow(),hp.camera.position);if(owner.eye)owner.client.stage.frame(owner.eye,match.serverNow());if(owner.auto&&owner.client.model.active){const msg=owner.events.findLast(m=>m.kind===O.TICK);if(msg){const {unpackTug}=await import('/js/shared/match4v4/wire.js'),{beatAt}=await import('/js/match4v4/modes/tug.js'),now=match.serverNow(),beat=beatAt(unpackTug(msg.vals),0,now),jitter=((beat.index*19)%67)-33;if(beat.index!==owner.lastBeat&&Math.abs(now-beat.time-jitter)<35){owner.lastBeat=beat.index;match.send(I.TAP,beat.index);}}}});
   owner.ping=setInterval(()=>socket.readyState===1&&socket.send(codec.encodePing(w,performance.now()>>>0)),2000);
  },{wsUrl:host.ws,identity});
@@ -113,11 +116,12 @@ try{
  await page.evaluate(()=>{owner.client.tutorial.skip();owner.client.view.close();});
  async function look(which,distance=3){await page.evaluate(({which,distance})=>{const hp=owner.hp,THREE=hp.THREE;if(which==='guide'){
     const s=owner.FIELD.th,C=Math.cos(s),S=Math.sin(s),u=7,d=45.8-distance;hp.pState.pos.set(owner.FIELD.x+C*u+S*d,2,owner.FIELD.z-S*u+C*d);owner.eye=new THREE.Vector3(hp.pState.pos.x,3.65,hp.pState.pos.z);const p=owner.DUGOUTS[0];owner.target=new THREE.Vector3(owner.FIELD.x+C*7+S*45.8,3.65,owner.FIELD.z-S*7+C*45.8);
-   }else if(which==='cushions'){const s=owner.DUGOUTS[0];hp.pState.pos.set(s.x,2,s.z);owner.eye=new THREE.Vector3(s.x-3,3.7,s.z-4);owner.target=new THREE.Vector3(s.x,2.5,s.z);}
+   }else if(which==='cushions'||which==='cushionsBlue'){const s=owner.DUGOUTS[which==='cushionsBlue'?1:0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th),u=(s.seats[0].u+s.seats[3].u)/2,d=44.25;
+    hp.pState.pos.set(s.x,2,s.z);owner.eye=new THREE.Vector3(owner.FIELD.x+C*(u+1.2)+S*(d-3.8),3.7,owner.FIELD.z-S*(u+1.2)+C*(d-3.8));owner.target=new THREE.Vector3(owner.FIELD.x+C*u+S*d,2.7,owner.FIELD.z-S*u+C*d);}
    else if(which==='rope'){const g=owner.TUG[0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th);owner.eye=new THREE.Vector3(g.centre.x+S*9-C*3,3.7,g.centre.z+C*9+S*3);owner.target=new THREE.Vector3(g.centre.x,2.85,g.centre.z);}
    else{const c=owner.CAMERAS[0].tug;owner.eye=new THREE.Vector3(c.eye.x,c.eye.y,c.eye.z);owner.target=new THREE.Vector3(c.target.x,c.target.y,c.target.z);hp.pState.pos.set(c.eye.x,2,c.eye.z);}
   },{which,distance});await page.waitForTimeout(250);}
- await look('guide',3);await shot(tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg');await look('guide',15.2);await shot('bang_15m.jpg');await look('cushions');await shot('B2_cushions.jpg');await look('guide',4);await shot('B2_guide.jpg');
+ await look('guide',3);await shot(tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg');await look('guide',15.2);await shot('bang_15m.jpg');await look('cushions');await shot('B2_cushions.jpg');await look('cushionsBlue');await shot('B2_cushions_blue.jpg');await look('guide',4);await shot('B2_guide.jpg');
  await page.evaluate(()=>{owner.hp.pState.pos.set(owner.DUGOUTS[0].seats[0].x,2,owner.DUGOUTS[0].seats[0].z);owner.match.send(owner.I.READY,1);});for(const bot of bots)bot.send(I.READY,1);
  await page.waitForFunction(()=>!!owner.client.model.active,null,{timeout:30000});await page.evaluate(()=>{owner.auto=true;owner.client.view.close();});
  console.log('OWNER_C_LIVE '+JSON.stringify({bots:bots.length,humans:4,npc:4}));
@@ -136,7 +140,7 @@ try{
   await page.waitForTimeout(800);for(const bot of bots)bot.send(I.READY,1);
   const centre=await page.evaluate(()=>owner.TUG[0].centre);host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),{x:centre.x,z:centre.z+12});
   await page.waitForFunction(()=>[...owner.client.model.matches.values()].some(m=>m.spectator)&&owner.events.some(m=>m.kind===owner.O.SPECTATE),null,{timeout:30000});
-  await look('spectator');await page.evaluate(()=>document.body.classList.add('owner-spectator'));await sequence('keo_co',30,15);
+  await look('spectator');await page.evaluate(()=>{owner.spectatorZoom=true;document.body.classList.add('owner-spectator');});await sequence('keo_co',30,15);
   receipts.liveSpectator=await page.evaluate(()=>({humans:3,npc:5,bots:3,activePlayer:!!owner.client.model.active,receivedSpectate:owner.events.filter(e=>e.kind===owner.O.SPECTATE).length}));
   await page.evaluate(()=>document.body.classList.remove('owner-spectator'));
  }

@@ -7,6 +7,8 @@ import { TUG } from '../shared/match4v4/tug.js';
 import { fromLo32 } from '../shared/match4v4/wire.js';
 const C=Math.cos(FIELD.th),S=Math.sin(FIELD.th);
 const RED=0xc94850,BLUE=0x397bd4,GOLD=0xe4bd5d;
+// Existing chair pans top out at 2.61 m at T0/1 and 2.58 m at T2/3.
+export const DUGOUT_SEAT_TOP=2.70;
 export const STAGE_LIMITS=Object.freeze({build:220,release:260,detail:15,idleCalls:3,oneCalls:8,twoCalls:13,spectatorsLow:16});
 export function paintGuideAtlas(canvas,{cards,hud,lang='vi',penalty=false,tier=1}) {
   canvas.width=canvas.height=tier<2?512:1024;
@@ -43,8 +45,8 @@ export function createStage(env) {
   function build() {
     if(built||disposed)return;built=true;stats.built=true;scene.add(root);
     staticParts=new THREE.InstancedMesh(own(new THREE.BoxGeometry(1,1,1)),material(0xffffff),15);staticParts.count=0;staticParts.frustumCulled=false;
-    for(const d of DUGOUTS)for(const s of d.seats){place(staticParts,staticParts.count++,s.x,2.48,s.z,.79,.08,.59,FIELD.th,s.team?BLUE:RED);
-      if(s.captain)place(staticParts,staticParts.count++,s.x,2.431,s.z,.86,.025,.66,FIELD.th,GOLD);}
+    for(const d of DUGOUTS)for(const s of d.seats){place(staticParts,staticParts.count++,s.x,DUGOUT_SEAT_TOP-.04,s.z,.79,.08,.59,FIELD.th,s.team?BLUE:RED);
+      if(s.captain)place(staticParts,staticParts.count++,s.x,DUGOUT_SEAT_TOP-.065,s.z,.86,.025,.66,FIELD.th,GOLD);}
     for(const du of [-1.15,1.15]){const p=toWorld(NOTICEBOARD.u+du,NOTICEBOARD.d);place(staticParts,staticParts.count++,p.x,3,p.z,.07,2,.07,FIELD.th,0x526577);}
     place(staticParts,staticParts.count++,NOTICEBOARD.x,3.65,NOTICEBOARD.z,3.2,1.65,.14,FIELD.th,0x526577);root.add(staticParts);
     plain=material(0xaab9ac);
@@ -62,7 +64,7 @@ export function createStage(env) {
     rig.foreL.rotation.x=-.8;rig.foreR.rotation.x=-.8;rig.group.updateMatrixWorld(true);rig.mesh.skeleton.update();
     const geometry=rig.mesh.geometry.clone(),p=geometry.attributes.position;
     for(let i=0;i<p.count;i++){scratch.fromBufferAttribute(p,i);rig.mesh.applyBoneTransform(i,scratch);p.setXYZ(i,scratch.x,scratch.y,scratch.z);}
-    geometry.computeVertexNormals();rig.mesh.geometry.dispose();rig.mesh.skeleton.dispose();rig.disposeN1?.();return own(geometry);
+    geometry.computeVertexNormals();rig.mesh.geometry.dispose();rig.mesh.skeleton.dispose();rig.blob.geometry.dispose();rig.blob.material.dispose();rig.disposeHelmet?.();return own(geometry);
   }
   function buildMatch(m) {
     if(m.group)return;const group=m.group=new THREE.Group();root.add(group);const g=PLACES[m.start.slot];
@@ -103,8 +105,8 @@ export function createStage(env) {
     m.rope.instanceMatrix.needsUpdate=true;m.rings.instanceMatrix.needsUpdate=true;m.npc.instanceMatrix.needsUpdate=true;
   }
   function count(){let calls=0,triangles=0;root.traverse(o=>{if(o.isMesh&&o.visible){calls++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);}});Object.assign(stats,{calls,triangles,geometries:[...resources].filter(r=>r.isBufferGeometry).length});}
-  function releaseMatch(m){if(!m.group)return;const local=new Set();m.group.traverse(o=>{if(o.isMesh){local.add(o.geometry);local.add(o.material);}});for(const r of local){r.dispose();resources.delete(r);}root.remove(m.group);m.group=null;count();}
-  function release(){for(const m of matches.values())releaseMatch(m);root.clear();scene.remove(root);for(const r of resources)r.dispose();resources.clear();built=false;stats.built=false;stats.calls=stats.triangles=stats.textures=stats.geometries=0;if(installed)env.onRelease?.();installed=false;}
+  function releaseMatch(m){if(!m.group)return;const local=new Set();m.group.traverse(o=>{if(o.isMesh){local.add(o.geometry);local.add(o.material);if(o.isInstancedMesh)o.dispose();}});for(const r of local){r.dispose();resources.delete(r);}root.remove(m.group);m.group=null;count();}
+  function release(){for(const m of matches.values())releaseMatch(m);staticParts?.dispose();staticParts=null;root.clear();scene.remove(root);for(const r of resources)r.dispose();resources.clear();built=false;stats.built=false;stats.calls=stats.triangles=stats.textures=stats.geometries=0;if(installed)env.onRelease?.();installed=false;}
   const api={
     frame(pos,now){if(disposed)return;const distance=Math.hypot(pos.x-FIELD.x,pos.z-FIELD.z);if(!built&&distance<=220)build();else if(built&&distance>260)release();
       if(!built)return;panel.material=Math.hypot(pos.x-NOTICEBOARD.x,pos.z-NOTICEBOARD.z)<=15?(atlas||plain):plain;

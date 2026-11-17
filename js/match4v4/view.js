@@ -97,6 +97,7 @@ export function createView(env) {
     notice(key,vars,ms=4000){setHud(toast,key,vars);toast.hidden=false;toastUntil=performance.now()+ms;},
     toastAction(key,vars,actionKey,fn){setHud(toast,key,vars);button(toast,actionKey,fn);toast.hidden=false;toastUntil=performance.now()+15000;},
     teamLine(index){const n=el('p');setUiText(n,contentText(content.quick,['phrases',index],language()));feed.append(n);if(feed.children.length>4)feed.firstChild.remove();},
+    clearTeam(){feed.replaceChildren();},
     showHud(descriptor,spectator=false){hud.hidden=!descriptor;controls.hidden=!descriptor||spectator;controls.classList.toggle('m4-touch',!!env.isTouch);if(!descriptor)return;
       setHud(score,'m4.score',{r:descriptor.r,b:descriptor.b});setHud(round,descriptor.rest?'tug.rest':'tug.time',{s:descriptor.remaining});
       roundDots.setAttribute('aria-label',uiPlain(copy('tug.rounds',{r:descriptor.r,b:descriptor.b})));for(let i=0;i<dots.length;i++)dots[i].classList.toggle('m4-dot-won',i%2<(i<2?descriptor.r:descriptor.b));
