@@ -25,7 +25,7 @@ const receipt={tier,platform:process.platform,arch:process.arch,stills:[],errors
 const save=()=>fs.writeFileSync(path.join(OUT,'capture-t'+tier+'.json'),JSON.stringify(receipt,null,2)+'\n');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function policy(seed,s,now){
- const turnStart=fromLo32(s.turnStartLo32,now),press=turnStart+1350,kind=s.turn%6;
+ const turnStart=fromLo32(s.turnStartLo32,now),press=turnStart+2750,kind=s.turn%6;
  const desired=kind===1||kind===4?{x:0,y:1.2}:kind===2?{x:3.66,y:1.2}:kind===5?{x:0,y:2.44}:{x:2,y:1.2};
  const err=resolveKick({seed,turn:s.turn,ax:0,ay:0,press,box:0,dive:press,turnStart});
  return {turnStart,press,aim:packAim((desired.x-err.p.x)/4.758*1000,(desired.y-err.p.y)/2.806*1000),box:kind===1||kind===4?pointBox(desired):0,gold:s.turn===0};
@@ -48,7 +48,7 @@ async function bot(seat){
   if(s.phase===PK.phase.ORDER&&seat%4===0&&!ordered){ordered=true;const order=packOrder([0,1,2,3,0]);send(I.ORDER,order,order);}
   if(s.phase!==PK.phase.CHOOSE)return;const p=policy(start.seed,s,now);
   if(s.kicker===seat&&s.turn!==lastShot&&now>=p.press){if(p.gold)send(I.GOLD,0,s.turn);send(I.SHOT,p.aim,s.turn);lastShot=s.turn;}
-  if(s.keeper===seat&&s.turn!==lastDive&&now>=p.turnStart+1700){send(I.DIVE,p.box,s.turn);lastDive=s.turn;}
+  if(s.keeper===seat&&s.turn!==lastDive&&now>=p.turnStart+3100){send(I.DIVE,p.box,s.turn);lastDive=s.turn;}
  },10);
  const ping=setInterval(()=>{if(socket.readyState===1)socket.send(encodePing(writer,performance.now()>>>0));},2000);
  return {identity,send,close:async()=>{clearInterval(timer);clearInterval(ping);socket.close();await pause(30);}};
@@ -137,9 +137,9 @@ try{
   await page.evaluate(async()=>{
    const {packAim,resolveKick,pointBox}=await import('/js/shared/match4v4/penalty.js'),{fromLo32}=await import('/js/shared/match4v4/wire.js');let shot=-1,dive=-1;
    ownerB.autoTimer=setInterval(()=>{const tick=ownerB.events.findLast(e=>e.kind===ownerB.O.TICK),start=ownerB.client.model.active;if(!tick||!start)return;const s=ownerB.unpackPenalty(tick.vals),now=ownerB.match.serverNow();if(s.phase!==ownerB.PK.phase.CHOOSE)return;
-    const at=fromLo32(s.turnStartLo32,now),press=at+1350,kind=s.turn%6,desired=kind===1||kind===4?{x:0,y:1.2}:kind===2?{x:3.66,y:1.2}:kind===5?{x:0,y:2.44}:{x:2,y:1.2};
+    const at=fromLo32(s.turnStartLo32,now),press=at+2750,kind=s.turn%6,desired=kind===1||kind===4?{x:0,y:1.2}:kind===2?{x:3.66,y:1.2}:kind===5?{x:0,y:2.44}:{x:2,y:1.2};
     if(s.kicker===0&&s.turn!==shot&&now>=press){const err=resolveKick({seed:start.seed,turn:s.turn,ax:0,ay:0,press,box:0,dive:press,turnStart:at});const aim=packAim((desired.x-err.p.x)/4.758*1000,(desired.y-err.p.y)/2.806*1000);ownerB.client.action('aim',null,ownerB.unpackAim(aim));if(s.turn===0)ownerB.client.action('gold');ownerB.client.action('shot');shot=s.turn;}
-    if(s.keeper===0&&s.turn!==dive&&now>=at+1700){ownerB.client.action('dive',null,kind===1||kind===4?pointBox(desired):0);dive=s.turn;}
+    if(s.keeper===0&&s.turn!==dive&&now>=at+3100){ownerB.client.action('dive',null,kind===1||kind===4?pointBox(desired):0);dive=s.turn;}
    },8);
   });
   const cdp=await context.newCDPSession(page);
@@ -153,7 +153,7 @@ try{
    if(s.phase===PK.phase.ORDER&&!ordered){ordered=true;await shot('hud/order_pc_t'+tier+'.jpg');const order=packOrder([0,1,2,3,0]);await page.evaluate(({a})=>ownerB.match.send(ownerB.I.ORDER,a,a),{a:order});}
    if(s.phase===PK.phase.CHOOSE){const p=policy(info.seed,s,info.now);
     if(s.turn!==lastTurn){lastTurn=s.turn;const role=s.kicker===0?'kicker':s.keeper===0?'keeper':'waiting';
-     if(!roleShots.has(role)){roleShots.add(role);await page.waitForTimeout(600);await shot('hud/'+role+'_pc_t'+tier+'.jpg');await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{ownerB.touch=true;ownerB.client.view.setTouch(true);});await page.waitForTimeout(80);await shot('hud/'+role+'_phone_t'+tier+'.jpg');
+     if(!roleShots.has(role)){roleShots.add(role);await page.waitForTimeout(1200);await shot('hud/'+role+'_pc_t'+tier+'.jpg');await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{ownerB.touch=true;ownerB.client.view.setTouch(true);});await page.waitForTimeout(80);await shot('hud/'+role+'_phone_t'+tier+'.jpg');
       receipt.metrics.push(await page.evaluate(()=>({viewport:{width:innerWidth,height:innerHeight},tier:__hp.tier,gpu:__hp.gpu,overflow:document.documentElement.scrollWidth>innerWidth,panel:document.querySelector('.m4-penalty-panel')?.getBoundingClientRect().toJSON()})));
       await page.setViewportSize({width:1280,height:720});await page.evaluate(()=>{ownerB.touch=false;ownerB.client.view.setTouch(false);});}
     }
