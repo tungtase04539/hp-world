@@ -1,8 +1,18 @@
+## 2026-11-17 CIFIX128 — NQTT2F đã được CIFIX123 sửa trước dispatch
+
+- Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
+- Đối chứng `tests/nq/cifix128_vase_gate.test.mjs` khôi phục riêng sink NQTT2F trong bộ nhớ và yêu cầu checker thật trả đúng ba witness sink/hall/yard trong log CI. Phân biệt đối chứng đỏ trên source thủ phạm với fails-on-base dispatch: base đã chứa bản sửa thì không được báo nó đỏ. Xem `docs/CIFIX128_REPORT.md`.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
 - Đối chứng `tests/cifix125_nx82_memory_events.test.mjs` gọi validator và classifier thật với đúng delta CI `max 0→73`, `oom/oom_kill=0`: base ghim đỏ, sau sửa xanh ở plain/preload. Đối chứng âm giữ việc từ chối tăng counters khi độc quyền, RSS vượt ngân sách, signal/timeout, TAP thiếu/sai/skip mới và tài nguyên còn lại.
 - Trên base `aaf1e4182`, đúng ba lệnh CI gfx_gbre_world/RG2/RGCLEAN3m đã xanh 1/14/10 ca; NX82 có 6 skip Linux nguyên trạng. Không sửa ba test đã xanh hoặc renderer/raster LTOVAL1. Logs CI không có membership/RSS nên không chứng minh áp lực cgroup dùng chung gây lần lỗi lịch sử, cũng không chứng minh SIGKILL là OOM. Xem `docs/CIFIX125_REPORT.md` để phân biệt lỗi validator đã tái hiện với nguyên nhân CI chưa xác nhận.
+## 2026-11-17 CIFIX123 — census còn đỏ sau các bản sửa ENTRY1
+
+- Base ghim `aaf1e418` đã có ENTRY1OR chốt riêng hai khóa xác thực trong manifest và bản sửa export trùng `soloLifeWalletRef`; 7/11 tệp CI báo đã xanh, không sửa lại các oracle đó hoặc đảo ENTRY_V2_DEFAULT.
+- Bốn tệp census còn đỏ vì `showChip` trong `js/nq/vase/overlay.js` có nhánh `typeof text === 'string'` gọi `.replace()` rồi đưa chuỗi thô vào `setUiText`. Checker kiểm cả nhánh và ghi ba witness: sink cùng hai caller hall/yard. Các caller production đều truyền UiText, nên nhánh thay dấu cách không chạy với dữ liệu hợp lệ và cũng không thể mint UiText cho chuỗi thô.
+- Giữ nguyên UiText từ JSON/contentText/uiFormat hoặc moderator đến `setUiText(chip,text)`; không sửa checker, manifest hay ledger để bỏ finding. Regression `tests/nq/cifix123_vase_text.test.mjs` đỏ trên chính base ghim ở plain/preload, kiểm gate release thật và giữ nguyên vi/en, cập nhật/ẩn chip, aria-live, từ chối chuỗi thô và thu hồi listener. Xem `docs/CIFIX123_REPORT.md`.
 
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
@@ -2944,6 +2954,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-17 ECONGRP1 (Q8 B):** `groupMoney=[0,0,.08,.10,.12]`, giữ `min(4,n)`: 1/2/3/4+ thiết bị thật nhận 0/8/10/12%; NPC không tính. Gate c B1PRE đo lại bằng clone; solo/living/XP/soft cap/decay giữ nguyên, cặp đôi giảm 10→8% theo bảng được duyệt (câu “cặp đôi không đổi” trong spec mâu thuẫn bảng). `b1pre_sim.test.mjs` replay đầu vào cũ để giữ báo cáo lịch sử; xem `docs/ECONGRP1_REPORT.md`.
 
 - **2026-11-16 ENTRY1:** thêm luồng thẻ ENTRY_V2 mặc định OFF, dựng phố từ Vào phố, phục hồi cùng tài khoản, audio prime, tuổi UTC và gói QA/ảnh cục bộ. Xem [báo cáo ENTRY1](docs/ENTRY1_REPORT.md) và phần ENTRY_V2 ở đầu sổ trước khi bật cờ.
 
@@ -29060,6 +29072,7 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - KA 9 m: 720 pháp tuyến từ mép làn 6, các ray đủ chiều sâu khán đài ≥ 4 m đạt front ≥ 0,25 m và back ≥ 1 m, trừ hai ray lướt đầu khán đài E (trong ngoại lệ ≤ 5 mỗi đầu). W/NW/SE không lỗi. Không sửa mép khán đài, ca-bin, cửa hầm, kích thước sân hay FIELD.
 - Gỡ duy nhất decal track.lanes: svd_lachtray T3 14.899 → 14.715 (−184), T1 3.577 → 3.409 (−168), calls 5 → 5; budget registry 15.535/3.647/5 nguyên vẹn. Sổ LM gồm flames 317.270/141.079 → 317.086/140.911, cap 340.000/142.000 giữ nguyên; lm_check không tính flames báo 316.030/140.349. Overlay mặt đất +0 tam giác/+0 calls, +6 vec4.
 - Bằng chứng Metal Apple M5 Ultra ở jobs-out/LTOVAL1/owner: trước/sau cùng camera B1/tầm mắt, T1 + điện thoại LITE, thảm ba lựa chọn, IAAF nét đứt và hành lang W chỉ đoạn thẳng. Chỉ capture thay uniforms cho lựa chọn, mặc định game giữ cỏ trơn + OSM + 6 làn + hành lang đầy đủ. Xem docs/LTOVAL1_REPORT.md về pixel/perf, pin và giới hạn kiểm thử; street plans phải re-bake theo nguồn landuse mới nếu dùng bộ baked.
+- LTOVAL2 (chủ duyệt 17/11/2026): mặc định mới thay hành lang W đầy đủ ở trên bằng u = TRACK_OVAL.u ± TRACK_OVAL.s = −46,76…44,62 m; giữ d 43…49,9 m, góc bo 1 m, AA R6, cỏ trơn/OSM/6 làn. Cả 12 góc footprint ca-bin/cửa hầm vẫn ở trong hành lang (min clearance 0,660081 m); CPU và uniform shader đối chiếu bằng tests/ltoval1_track.test.mjs; ảnh Metal trước/sau và báo cáo ở docs/LTOVAL2_REPORT.md.
 ## 2026-11-xx DACAU2A — Đá cầu bậc thang
 
 - Entry: `initShuttle(ctx)` installs A's Bậc thang/Tự do tabs, then calls client `ext_b.install(api)` and `ext_c.install(api)` once. `ctx.shuttle` exposes `open(pointId,{level?})`, `mountCard(host,phone,params)`, `start(level)`, `command(body)`, `getProgress()`, `registry`, `settings`, `controller`, `soloStore`, `active`, `destroy()`. `getShuttle()` returns this same instance for local QA. Online transport is `createI1ClientPorts(ctx).request({method:'POST',path:'/v1/shuttle',body})`; no net/protocol edits.
