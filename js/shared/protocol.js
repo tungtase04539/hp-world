@@ -106,6 +106,8 @@ export const ACTION = Object.freeze(Object.defineProperties({
   QUEST_INTENT: { value: 28 }, // target = catalog handle in this connection; arg = quest opcode
   JOB_INTENT: { value: 29 },   // target = offer handle in this connection; arg = accept/finish opcode
   M4_ENTER: { value: 50 }, // D4: validated walking shortcut at the stadium main gate
+  SHUTTLE_KICK: { value: 40 }, SHUTTLE_INVITE: { value: 41 },
+  SHUTTLE_ANSWER: { value: 42 }, SHUTTLE_QUICK: { value: 43 },
 }));
 
 // ---- EVENT types (S2C EVENT {type u16, args i32[≤ 8]}) — codes + params, the client localises with i18n.t() --------
@@ -152,6 +154,8 @@ export const EVENT = Object.freeze(Object.defineProperties({
   V2_STORY_PROGRESS: { value: 80 },
   V2_REP_CHANGED: { value: 81 },
   M4_CAPS: { value: 100 }, // [1, rulesVersion]; proof, only when HPW_LT4V4=1
+  SHUTTLE_FLIGHT: { value: 90 }, SHUTTLE_POINT: { value: 91 },
+  SHUTTLE_END: { value: 92 }, SHUTTLE_INVITE: { value: 93 }, SHUTTLE_QUICK: { value: 94 },
 }));
 // EVENT RIDE args[0]. To the passenger: SEATED [k, driver, seat, vmode] / DECLINED / EXPIRED [k, driver, reqId] /
 // LEFT [k, driver, seat, RIDE_END]. To the driver: ASK [k, passenger, reqId] / JOINED [k, passenger, seat] /
@@ -176,6 +180,7 @@ export const CHAT_MODE_REASON = Object.freeze({
 export const CAPS = Object.freeze(Object.defineProperties({ SOCIAL1: 1, SNAP2: 2, CHANNELS: 4, RIDE: 16 }, {
   QUEST3: { value: 8 }, V2: { value: 32 },
   M4: { value: 128 }, // 64 reserved for DACAU2B (D2)
+  SHUTTLE2: { value: 64 },
 }));
 export const TEA_KIND = Object.freeze({ INVITE: 1, ACCEPTED: 2, DECLINED: 3, EXPIRED: 4 });
 // Đợt 2: CHANNEL = a friend is on another channel — EVENT FRIEND [6, fno, channel] (0 = same channel as me / unknown).

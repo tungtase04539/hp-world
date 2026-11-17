@@ -229,6 +229,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const idleInclude=/    \{\n      "glob": "content\/npc4\/idle_n1\.json",\n      "why": "NPCIDLE1 pinned male N1 rotation data for calm NPC idle; numeric animation only\."\n    \},\n(?=    \{\n      "glob": "content\/npc4\/expand\.json")/g; // exact numeric animation include owned by NPCIDLE1
  const namesakePhotoInclude=/    \{\n      "glob": "assets\/nq\/namesakes\/hoang_ngoc_phach\.jpg",\n      "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16\/11\/2026; provenance assets\/nq\/namesakes\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // owner 16/11 + NQDANHNHAN1 exact portrait include
  const classroomPhotosInclude=/    \{\n      "glob": "assets\/nq\/school_photos\/school_wall\.jpg",\n      "why": "NQCLASS2 owner school photo crops \(14\/11\/2026\); provenance assets\/nq\/school_photos\/PROVENANCE\.json\."\n    \},\n(?=    \{\n      "glob": "assets\/nhahat_portrait\.jpg")/g; // NQCLASS2 exact photo include and position
+ const shuttleBInclude=/    \{\n      "glob": "content\/shuttle\/copy_b\.json",\n      "why": "DACAU2B: bilingual net, daily and duo copy registered by shuttle-modes\."\n    \},\n(?=    \{\n      "glob": "content\/shuttle\/copy\.json")/g; // DACAU2B Tasks 4/5: exact added copy registry row
  const shuttleCInclude=/    \{\n      "glob": "content\/shuttle\/copy_c\.json",\n      "why": "DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag\."\n    \},\n(?=    \{\n      "glob": "content\/shuttle\/copy\.json")/g; // owner 16/11 + DACAU2C Task 3: exact catalog copy registry row
  const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const path of protectedPaths){
@@ -243,7 +244,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
   }
   if(path==='tools/pages_manifest.json'){
    current=String(current);
-   for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleInclude,match4v4Include]){
+   for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleBInclude,shuttleInclude,match4v4Include]){
     assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
    }
   }

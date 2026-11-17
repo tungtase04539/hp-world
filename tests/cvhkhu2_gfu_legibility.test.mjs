@@ -25,7 +25,7 @@ if(process.argv.includes('--probe')) {
       parts[id].panel=panel.length?bounds(panel):null;
     }
   }
-  const night=partTriangles(youth,'night-plinth').filter(t=>t.buffer.startsWith('cvh_signs|')&&t.p.every(p=>p[1]>2));
+  const night=partTriangles(youth,'night-plinth').filter(t=>t.buffer.startsWith('cvh_signs|')).slice(0,2);
   const span=youth.info.parts['night-plinth'].find(s=>s.buffer.startsWith('cvh_signs|'));
   const buffer=youth.pend.builders[span.builder].bufs.get(span.buffer);
   const uv=buffer.i.slice(span.start,span.start+6).map(i=>buffer.u.slice(i*2,i*2+2));

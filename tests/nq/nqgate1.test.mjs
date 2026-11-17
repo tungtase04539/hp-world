@@ -10,6 +10,18 @@ const {points,routeAudit}=await import('../../tools/qa/nqcampus/layout_probe.mjs
 const {buildRoutes}=await import('../../tools/nq/campus4af_routes.mjs');
 
 if(!process.env.NQGATE1_CHILD){
+  test('NQGATE1FU real sign-atlas pixels keep Ề and N together at both texture sizes',()=>{
+    const env={...process.env};delete env.NODE_TEST_CONTEXT;
+    const deadline=Date.now()+20*60*1000;let r;
+    do{
+      r=spawnSync(process.execPath,['tools/qa/gpulock.mjs','run','--',process.execPath,'tools/qa/nqgate/sign_pixels.mjs'],{env,encoding:'utf8',timeout:Math.max(1,deadline-Date.now()),maxBuffer:2<<20});
+      // The shared Mac adapter limits each reservation attempt to 3 minutes.
+      // Retry only a lease rejection, before any browser/pixel assertion ran.
+      if(r.status===0||!/^GPU lock timeout:/m.test(r.stderr)||Date.now()>=deadline)break;
+      console.log('NQGATE1_GPU_WAIT reservation timed out; rejoining the shared queue');
+    }while(Date.now()<deadline);
+    assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);
+  });
   for(const tier of [0,1,2,3])test('NQGATE1 production leaves T'+tier,()=>{
     const env={...process.env,HP_TIER:String(tier),NQGATE1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
     const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:180000,maxBuffer:8<<20});
@@ -103,11 +115,38 @@ if(!process.env.NQGATE1_CHILD){
     assert.ok(b.k.world.facadeMats.includes(m),'retain the existing sign/window night switch');
   });
   test('sign renders three approved UiText lines in teal/maroon, without a phone number',()=>{
-    const text=b.paintOps.filter(o=>o.method==='fillText').slice(0,3);
+    const text=[];
+    for(const op of b.paintOps.filter(o=>o.method==='fillText')){
+      const previous=text.at(-1);
+      if(previous&&previous.args[2]===op.args[2])previous.args[0]+=op.args[0];
+      else{if(text.length===3)break;text.push({...op,args:[...op.args]});}
+    }
     assert.deepEqual(text.map(o=>o.args[0]),['TRƯỜNG TRUNG HỌC PHỔ THÔNG','NGÔ QUYỀN','ĐC: SỐ 2 - MÊ LINH - LÊ CHÂN - HP']);
     assert.deepEqual(text.map(o=>o.fillStyle),['#2e5550','#7a3a4c','#2e5550']);
     assert.ok(text.every(o=>!/[0-9](?:[\s.-]*[0-9]){5}/.test(o.args[0])));
     assert.equal(b.paintOps.filter(o=>o.method==='strokeRect'&&o.strokeStyle==='#2e5550').length,2);
+  });
+  test('T0/1 painted bars and bronze keep contrast against the opaque gaps',()=>{
+    if(tier>=2)return;
+    const ops=[];
+    const ctx=new Proxy({},{get(t,key){if(key in t)return t[key];return (...args)=>ops.push({method:key,args,ink:key==='stroke'?t.strokeStyle:t.fillStyle,width:t.lineWidth});},set(t,key,value){t[key]=value;return true;}});
+    for(const kind of ['big','small']){
+      ops.length=0;materials.paintGateLeaf(ctx,512,kind);
+      const luminance=hex=>{const rgb=hex.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
+      const backing=ops.find(o=>o.method==='fill').ink,rims=ops.filter(o=>o.method==='stroke'&&o.width>=.012&&o.width<=.017);
+      assert.ok(rims.some(o=>luminance(o.ink)>=3*luminance(backing)),'bar/scroll rims remain visible after T1 minification');
+      assert.ok(ops.some(o=>o.method==='stroke'&&o.width>=.023&&o.width<=.08&&luminance(o.ink)>=5*luminance(backing)),'bronze raised without emission or another texture');
+    }
+  });
+  test('lower main-pier bands stop at both leaf hinge faces',()=>{
+    const gate=b.info.campus.elements.G1,t=gate.facing_deg*Math.PI/180,U=[Math.cos(t),Math.sin(t)],V=[-U[1],U[0]];
+    const P=points(b,find('G1')).map(([x,y,z])=>{x-=gate.point[0];z-=gate.point[1];return [x*U[0]+z*U[1],y-2,x*V[0]+z*V[1]];});
+    for(const sign of [-1,1])for(const [lo,hi]of [[.37,.41],[.58,.66]]){
+      const centre=sign*(gate.passage+gate.pierWidth)/2;
+      const band=P.filter(([u,y,v])=>Math.abs(u-centre)<.6&&y>=lo-1e-7&&y<=hi+1e-7&&Math.abs(v+.47)<1e-7);
+      assert.ok(band.length>=4,'real front vertices at the surveyed band heights');
+      assert.ok(band.every(([u])=>Math.abs(u-centre)<=gate.pierWidth/2+1e-7),'band return must not cross the hinge side of its pier');
+    }
   });
   test('campus budget and all three gate routes retain capsule clearance',()=>{
     const s=summary(b);assert.ok(s.triangles<=(tier<2?9000:25000),JSON.stringify(s));assert.equal(s.calls,6);

@@ -25,21 +25,66 @@ export function privateStorage(config) {
   async function discard(response) {
     try { await response?.body?.cancel(); } catch { /* Disposal must not expose provider errors. */ }
   }
-  async function request({origin,key}, route, method='GET', body, raw=false, contentType='application/json', extraHeaders={}) {
-    let r;
+  async function boundedJson(response, signal) {
+    const maxBytes=1048576;
+    let body,reader,onAbort,data,failed=false;
+    const cancel = resource => {
+      // A provider's cancellation promise must not hold cleanup past the deadline.
+      try { Promise.resolve(resource?.cancel()).catch(()=>{}); } catch {}
+    };
     try {
-      r=await fetch(origin+'/storage/v1/'+route,{method,redirect:'error',signal:AbortSignal.timeout(15000),headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':raw?contentType:'application/json',...extraHeaders},body:body===undefined?undefined:raw?body:JSON.stringify(body)});
+      body=response.body;
+      reader=body.getReader();
+      if(!reader||['read','cancel','releaseLock'].some(method=>typeof reader[method]!=='function'))throw new Error();
+      const length=response.headers?.get?.('Content-Length');
+      if(typeof length==='string'&&/^\d+$/.test(length.trim())&&Number(length)>maxBytes)throw new Error();
+      let rejectRead;
+      onAbort=()=>rejectRead?.(new Error());
+      signal.addEventListener('abort',onAbort,{once:true});
+      const decoder=new TextDecoder('utf-8',{fatal:true});
+      let bytes=0,text='';
+      while(true){
+        if(signal.aborted)throw new Error();
+        // One current read and one abort listener, even with many tiny chunks.
+        const chunk=await new Promise((resolve,reject)=>{
+          rejectRead=reject;
+          Promise.resolve(reader.read()).then(resolve,reject);
+        });
+        rejectRead=undefined;
+        if(signal.aborted||!chunk||typeof chunk.done!=='boolean')throw new Error();
+        if(chunk.done)break;
+        if(!(chunk.value instanceof Uint8Array))throw new Error();
+        bytes+=chunk.value.byteLength;
+        if(bytes>maxBytes)throw new Error();
+        text+=decoder.decode(chunk.value,{stream:true});
+      }
+      text+=decoder.decode();
+      data=JSON.parse(text);
+      if(!data||typeof data!=='object')throw new Error();
+    } catch { failed=true; }
+    finally {
+      if(onAbort)signal.removeEventListener('abort',onAbort);
+      if(failed)cancel(reader||body);
+      if(reader){
+        try { reader.releaseLock(); }
+        catch { if(!failed)cancel(reader);failed=true; }
+      }
+    }
+    if(failed)throw new Error('Invalid private storage response');
+    return data;
+  }
+  async function request({origin,key}, route, method='GET', body, raw=false, contentType='application/json', extraHeaders={}) {
+    let r,signal;
+    try {
+      signal=AbortSignal.timeout(15000);
+      r=await fetch(origin+'/storage/v1/'+route,{method,redirect:'error',signal,headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':raw?contentType:'application/json',...extraHeaders},body:body===undefined?undefined:raw?body:JSON.stringify(body)});
     } catch { throw new Error('Private storage request failed'); }
     if(!r||typeof r.ok!=='boolean'||!Number.isInteger(r.status)||r.status<200||r.status>599){
       await discard(r);throw new Error('Invalid private storage response');
     }
     if(!r.ok){await discard(r);throw new Error('Private storage request failed: '+r.status);}
     if(r.status===204){await discard(r);return null;}
-    try {
-      const data=await r.json();
-      if(!data||typeof data!=='object')throw new Error();
-      return data;
-    } catch { await discard(r);throw new Error('Invalid private storage response'); }
+    return boundedJson(r,signal);
   }
   async function runRequest(...args){return request(read(),...args);}
   const bucket=encodeURIComponent(config.bucket);

@@ -53,7 +53,8 @@ export function createCorrector({ pState, surfaceY }) {
     // mỗi khung (sau khi nhân vật di chuyển, trước khi gửi STATE). Trả true nếu khung này có kéo (kể cả khung kéo xong):
     // khi đó net.js bỏ phần dời khỏi ước lượng vận tốc; còn `pending` thì chưa gửi STATE.
     step(dt) {
-      if (!pend) return false;
+      // Khung có dt lỗi không tiêu phần kéo còn lại; chờ một delta hữu hạn, dương.
+      if (!pend || !Number.isFinite(dt) || dt <= 0) return false;
       const k = pend.left <= dt ? 1 : dt / pend.left;
       const ax = pend.dx * k, az = pend.dz * k;
       const p = target();

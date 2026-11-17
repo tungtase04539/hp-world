@@ -1,0 +1,496 @@
+{
+  "today": {
+    "vi": "Hôm nay",
+    "en": "Today"
+  },
+  "duo": {
+    "vi": "Chơi đôi",
+    "en": "Play together"
+  },
+  "dailyTitle": {
+    "vi": "Thử thách {date}",
+    "en": "Challenge {date}"
+  },
+  "attempts": {
+    "vi": "Còn {n} lượt",
+    "en": "{n} attempts left"
+  },
+  "best": {
+    "vi": "Tốt nhất: {n} chạm",
+    "en": "Best: {n} touches"
+  },
+  "dailyReward": {
+    "vi": "1.500 đ · lần đầu đạt",
+    "en": "1,500 đ · first success"
+  },
+  "tryDaily": {
+    "vi": "Thử ngay",
+    "en": "Try now"
+  },
+  "boardTitle": {
+    "vi": "Bạn bè và Hội",
+    "en": "Friends and club"
+  },
+  "top": {
+    "vi": "Bạn ở top {n} % hôm nay",
+    "en": "You are in today's top {n}%"
+  },
+  "you": {
+    "vi": "Bạn",
+    "en": "You"
+  },
+  "number": {
+    "vi": "{n}",
+    "en": "{n}"
+  },
+  "duoRally": {
+    "vi": "Chuyền đôi",
+    "en": "Partner rally"
+  },
+  "duoNet": {
+    "vi": "Đấu lưới 1–1",
+    "en": "Net 1–1"
+  },
+  "duoRallyRule": {
+    "vi": "Cùng giữ cầu, chuỗi chung",
+    "en": "Keep the shuttle up together"
+  },
+  "netRule": {
+    "vi": "Ván tới 11, hơn 2 điểm · trần 15",
+    "en": "First to 11, win by 2 · cap 15"
+  },
+  "rallyReward": {
+    "vi": "30 chạm: 500 đ · mỗi ngày một lần",
+    "en": "30 touches: 500 đ · once a day"
+  },
+  "choose": {
+    "vi": "Chọn chế độ",
+    "en": "Choose mode"
+  },
+  "invited": {
+    "vi": "Đã gửi lời mời",
+    "en": "Invitation sent"
+  },
+  "dailyToast": {
+    "vi": "Thử thách hôm nay",
+    "en": "Today's challenge"
+  },
+  "newDay": {
+    "vi": "Đã có thử thách mới",
+    "en": "A new challenge is ready"
+  },
+  "bestPoints": {
+    "vi": "Tốt nhất: {n} điểm",
+    "en": "Best: {n} points"
+  },
+  "rewarded": {
+    "vi": "Đã nhận thưởng hôm nay",
+    "en": "Today's reward received"
+  },
+  "board": {
+    "vi": "Bạn bè và Hội",
+    "en": "Friends and club"
+  },
+  "emptyBoard": {
+    "vi": "Bạn bè và Hội chưa chơi hôm nay",
+    "en": "Your friends and club have not played today"
+  },
+  "try": {
+    "vi": "Thử ngay",
+    "en": "Try now"
+  },
+  "onlineOnly": {
+    "vi": "Kết nối trực tuyến để chơi cùng bạn và thử thách hôm nay.",
+    "en": "Connect online for friends and today's challenge."
+  },
+  "loading": {
+    "vi": "Đang lấy thử thách…",
+    "en": "Loading challenge…"
+  },
+  "rallyName": {
+    "vi": "Chuyền đôi",
+    "en": "Partner rally"
+  },
+  "rallyRule": {
+    "vi": "Cùng giữ cầu, chuỗi chung",
+    "en": "Keep the shuttle up together"
+  },
+  "netName": {
+    "vi": "Đấu lưới 1–1",
+    "en": "Net duel"
+  },
+  "netReward": {
+    "vi": "Thắng 600 đ · thua 300 đ · 3 ván/ngày, 2 ván/cặp",
+    "en": "Win 600 đ · lose 300 đ · 3 games/day, 2/pair"
+  },
+  "playedReward": {
+    "vi": "Có thưởng khi chơi ít nhất 11 điểm và 90 giây.",
+    "en": "Rewards require at least 11 points and 90 seconds."
+  },
+  "rewardCap": {
+    "vi": "Thưởng lặp tối đa 4.000 đ mỗi ngày Việt Nam",
+    "en": "Repeat rewards: at most 4,000 đ per Vietnamese day"
+  },
+  "friends": {
+    "vi": "Mời bạn bè",
+    "en": "Invite friends"
+  },
+  "invite": {
+    "vi": "Mời",
+    "en": "Invite"
+  },
+  "invitePrompt": {
+    "vi": "{name} mời bạn chơi {mode}",
+    "en": "{name} invites you to {mode}"
+  },
+  "accept": {
+    "vi": "Nhận lời",
+    "en": "Accept"
+  },
+  "decline": {
+    "vi": "Để sau",
+    "en": "Later"
+  },
+  "declined": {
+    "vi": "Bạn hẹn chơi sau",
+    "en": "Your friend will play later"
+  },
+  "expired": {
+    "vi": "Lời mời đã hết hạn",
+    "en": "Invitation expired"
+  },
+  "wait": {
+    "vi": "Hoặc đứng chờ ở sân cầu",
+    "en": "Or wait at the shuttle court"
+  },
+  "waiting": {
+    "vi": "Đang chờ bạn chơi · {n} giây",
+    "en": "Waiting for a partner · {n} seconds"
+  },
+  "cancelWait": {
+    "vi": "Dừng chờ",
+    "en": "Stop waiting"
+  },
+  "goodNetwork": {
+    "vi": "Mạng tốt · {n} ms",
+    "en": "Good connection · {n} ms"
+  },
+  "poorNetwork": {
+    "vi": "Mạng chập chờn · {n} ms",
+    "en": "Unstable connection · {n} ms"
+  },
+  "unknownNetwork": {
+    "vi": "Đang đo kết nối",
+    "en": "Measuring connection"
+  },
+  "route": {
+    "vi": "Chỉ đường tới sân lưới",
+    "en": "Directions to the net court"
+  },
+  "court": {
+    "vi": "Sân lưới vườn hoa",
+    "en": "Garden net court"
+  },
+  "courtSquare": {
+    "vi": "Sân lưới quảng trường",
+    "en": "Square net court"
+  },
+  "comeCloser": {
+    "vi": "Tới sân cầu để bắt đầu",
+    "en": "Come to the court to begin"
+  },
+  "onFoot": {
+    "vi": "Xuống xe để chơi đá cầu",
+    "en": "Leave your vehicle to play"
+  },
+  "unavailable": {
+    "vi": "Chưa thể bắt đầu, hãy thử lại",
+    "en": "Cannot start yet, please try again"
+  },
+  "noAttempts": {
+    "vi": "Bạn đã dùng hết 3 lượt hôm nay",
+    "en": "You used all 3 attempts today"
+  },
+  "assistRefused": {
+    "vi": "Tắt Hỗ trợ chậm từ lượt sau để chơi thử thách",
+    "en": "Turn off Slow assist for the next challenge run"
+  },
+  "score": {
+    "vi": "Bạn {a} – {b} {name}",
+    "en": "You {a} – {b} {name}"
+  },
+  "my": {
+    "vi": "Chị Mỹ",
+    "en": "My"
+  },
+  "tung": {
+    "vi": "Anh Tùng",
+    "en": "Tung"
+  },
+  "partner": {
+    "vi": "Bạn chơi",
+    "en": "Partner"
+  },
+  "rally": {
+    "vi": "Chuỗi {n}",
+    "en": "Rally {n}"
+  },
+  "badge": {
+    "vi": "Mốc {n} chạm",
+    "en": "{n} touch badge"
+  },
+  "far": {
+    "vi": "Xa",
+    "en": "Far"
+  },
+  "smash": {
+    "vi": "Bổ!",
+    "en": "Smash!"
+  },
+  "liftCall": {
+    "vi": "Nâng cho anh!",
+    "en": "Lift it for me!"
+  },
+  "smashCall": {
+    "vi": "Bổ đi!",
+    "en": "Smash it!"
+  },
+  "serve": {
+    "vi": "Phát cầu",
+    "en": "Serve"
+  },
+  "pause": {
+    "vi": "Tạm dừng",
+    "en": "Pause"
+  },
+  "resume": {
+    "vi": "Chơi tiếp",
+    "en": "Resume"
+  },
+  "leave": {
+    "vi": "Rời ván",
+    "en": "Leave game"
+  },
+  "leaveConfirm": {
+    "vi": "Rời ván? Bạn sẽ bị tính thua.",
+    "en": "Leave game? This counts as a loss."
+  },
+  "back": {
+    "vi": "Trở lại",
+    "en": "Back"
+  },
+  "retry": {
+    "vi": "Chơi lại",
+    "en": "Play again"
+  },
+  "win": {
+    "vi": "Qua bậc",
+    "en": "Level cleared"
+  },
+  "lose": {
+    "vi": "Chưa qua bậc",
+    "en": "Level not cleared"
+  },
+  "complete": {
+    "vi": "Kết thúc ván",
+    "en": "Game finished"
+  },
+  "dailyWin": {
+    "vi": "Đạt thử thách hôm nay",
+    "en": "Today's challenge completed"
+  },
+  "early": {
+    "vi": "Sớm",
+    "en": "Early"
+  },
+  "late": {
+    "vi": "Muộn",
+    "en": "Late"
+  },
+  "out": {
+    "vi": "Ra ngoài",
+    "en": "Out"
+  },
+  "net": {
+    "vi": "Chạm lưới",
+    "en": "Net fault"
+  },
+  "liftTip": {
+    "vi": "Nâng cao rồi bổ trong vòng đỏ; đổi vai với anh Tùng.",
+    "en": "Lift high, then smash inside the red ring; alternate with Tung."
+  },
+  "timingTip": {
+    "vi": "Đợi vòng khép rồi đá sâu về góc sân.",
+    "en": "Wait for the ring, then aim deep into a corner."
+  },
+  "perfect": {
+    "vi": "Chuẩn!",
+    "en": "Perfect!"
+  },
+  "good": {
+    "vi": "Đẹp",
+    "en": "Good"
+  },
+  "ok": {
+    "vi": "Được",
+    "en": "OK"
+  },
+  "miss": {
+    "vi": "Hụt",
+    "en": "Miss"
+  },
+  "kickHint": {
+    "vi": "Chạm để đá · vuốt để ngắm",
+    "en": "Tap to kick · swipe to aim"
+  },
+  "pcHint": {
+    "vi": "Dấu cách: đá · W: nâng · mũi tên: ngắm",
+    "en": "Space: kick · W: lift · arrows: aim"
+  },
+  "cells": [
+    {
+      "vi": "trái · gần",
+      "en": "left · near"
+    },
+    {
+      "vi": "giữa · gần",
+      "en": "centre · near"
+    },
+    {
+      "vi": "phải · gần",
+      "en": "right · near"
+    },
+    {
+      "vi": "trái · sâu",
+      "en": "left · deep"
+    },
+    {
+      "vi": "giữa · sâu",
+      "en": "centre · deep"
+    },
+    {
+      "vi": "phải · sâu",
+      "en": "right · deep"
+    }
+  ],
+  "quick": [
+    {
+      "vi": "Đẹp lắm!",
+      "en": "Nice one!"
+    },
+    {
+      "vi": "Chuyền nhẹ thôi",
+      "en": "Easy passes"
+    },
+    {
+      "vi": "Bổ đi!",
+      "en": "Smash it!"
+    },
+    {
+      "vi": "Thêm ván nữa?",
+      "en": "One more game?"
+    },
+    {
+      "vi": "Mình phải đi rồi",
+      "en": "I have to go"
+    },
+    {
+      "vi": "Cảm ơn bạn",
+      "en": "Thanks"
+    }
+  ],
+  "reconnect": {
+    "vi": "Đang chờ {name} kết nối lại · {n} s",
+    "en": "Waiting for {name} to reconnect · {n} s"
+  },
+  "reward": {
+    "vi": "Thưởng: {n} đ",
+    "en": "Reward: {n} đ"
+  },
+  "dailyRules": [
+    {
+      "vi": "Tâng 25 chạm, ít nhất 5 Chuẩn.",
+      "en": "Make 25 touches, at least 5 perfect."
+    },
+    {
+      "vi": "Chuỗi 15 có 3 cú gót.",
+      "en": "A streak of 15 including 3 heel kicks."
+    },
+    {
+      "vi": "Đỡ đùi 6 bộ liền.",
+      "en": "Six consecutive thigh and foot pairs."
+    },
+    {
+      "vi": "Gió mạnh: tâng 15 chạm.",
+      "en": "Strong wind: make 15 touches."
+    },
+    {
+      "vi": "Theo nhịp 110: 20 phách, 80 % đúng nhịp.",
+      "en": "110 BPM: 20 beats, 80% on beat."
+    },
+    {
+      "vi": "Vòng bốn người: 20 chạm, đúng người được gọi.",
+      "en": "Circle of four: 20 touches to the called receiver."
+    },
+    {
+      "vi": "Chỉ má ngoài: 12 chạm.",
+      "en": "Outside kicks only: 12 touches."
+    },
+    {
+      "vi": "Một quả cầu: ghi ít nhất 100 điểm, đá càng dài càng tốt.",
+      "en": "One shuttle: score at least 100, then keep going."
+    },
+    {
+      "vi": "Đổi chân: xen kẽ má trong và má ngoài 10 lần.",
+      "en": "Alternate inside and outside kicks 10 times."
+    },
+    {
+      "vi": "Bồ câu bay ngang: né 5 đàn, chuỗi 15.",
+      "en": "Avoid 5 flocks and keep a streak of 15."
+    },
+    {
+      "vi": "Nhịp nhanh dần từ 90 tới 130.",
+      "en": "The rhythm speeds up from 90 to 130 BPM."
+    },
+    {
+      "vi": "Lưới với chị Mỹ: ghi 3 điểm trước.",
+      "en": "Net against My: be first to score 3 points."
+    }
+  ],
+  "countdown": {
+    "vi": "Sẵn sàng · {n}",
+    "en": "Ready · {n}"
+  },
+  "dailyProgress": {
+    "vi": "{n} chạm · {p} Chuẩn",
+    "en": "{n} touches · {p} perfect"
+  },
+  "stars": {
+    "vi": "{n} sao",
+    "en": "{n} stars"
+  },
+  "lift": {
+    "vi": "Nâng cao",
+    "en": "Lift high"
+  },
+  "serverWaiting": {
+    "vi": "Đang chờ cầu từ bạn",
+    "en": "Waiting for your partner"
+  },
+  "serveName": {
+    "vi": "Phát cầu: {name}",
+    "en": "Serve: {name}"
+  },
+  "level9": {
+    "vi": "Bậc 9 · Qua lưới một chọi một",
+    "en": "Level 9 · Singles over the net"
+  },
+  "level10": {
+    "vi": "Bậc 10 · Lưới đôi vườn hoa",
+    "en": "Level 10 · Garden doubles"
+  },
+  "netGoal": {
+    "vi": "Ván tới {n} điểm",
+    "en": "First to {n} points"
+  }
+}
