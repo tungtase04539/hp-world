@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gpuChromeArgs} from '../gpulock.mjs';
 import {PW_URL} from '../pw.mjs';
@@ -56,7 +57,9 @@ try{
     const context=await browser.newContext({viewport:{width:900,height:1200},deviceScaleFactor:1,serviceWorkers:'block'});
     await context.addInitScript(()=>{let seed=17112026;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});
     const origin=origins[version];await context.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
-    const page=await context.newPage(),run={version,tier,pageErrors:[],shaderErrors:[],missing:[]};result.runs.push(run);save();
+    const sourceRoot=version==='before'?BASE:ROOT;
+    const sourceHashes=Object.fromEntries(['thptnq_campus.js','thptnq_campus_materials.js','thptnq_detail.js'].map(name=>[name,createHash('sha256').update(fs.readFileSync(path.join(sourceRoot,'js/lm',name))).digest('hex')]));
+    const page=await context.newPage(),run={version,tier,sourceHashes,pageErrors:[],shaderErrors:[],missing:[]};result.runs.push(run);save();
     page.on('pageerror',e=>run.pageErrors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/shader|GL_INVALID|WebGL.*error/i.test(m.text()))run.shaderErrors.push(m.text());});
     page.on('response',r=>{if(r.status()>=400)run.missing.push(new URL(r.url()).pathname);});
     await page.goto(origin+`/index.html?qa=1&qaTier=${tier}&time=13.5&timefreeze=1&perfstatic=1&nq2011=1&schools2011=0`,{waitUntil:'domcontentloaded',timeout:120000});
