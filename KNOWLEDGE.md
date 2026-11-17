@@ -1,3 +1,10 @@
+## 2026-11-17 GEARFIX1 — một Ví solo cho câu cá, diều và điện thoại
+
+- Khi V2 tắt/chưa gắn, LIFE2 dùng `createSoloFundsWallet` trong `js/interior/solo-shop.js`: đọc `readSoloFunds`, ghi `writeSoloFunds` vào QUAN, giữ metadata và fallback nội thất. Khởi tạo LIFE2 solo mới đặt 40.000 đ vào ví chung trước khi mở UI; số dư QUAN/nội thất đã lưu, kể cả 0, được giữ nguyên. Ví V2 đã gắn vẫn là nguồn tiền cũ, không nhận thêm starter LIFE2.
+- Tiền LIFE2 chưa ghép (kể cả save gearV=2, hoặc coinsMerged=true nhưng còn coins do bán cá khi V2 tắt) chuyển đúng một lần; khi chưa có số dư chung thì bắt đầu từ 0 để không cộng hai starter. Mỗi chunk ≤1.500.000 đ ghi số dư và `life2Receipts` cùng một lần ghi QUAN. Chỉ xoá coins sau khi đủ credit; đọc receipt này cả khi V2 gắn muộn để không cộng lại phần đã chuyển nếu lần ghi LIFE2 trước đó thất bại. Lỗi khởi tạo storage giữ coins chờ thử lại.
+- Rule mask tab bag/shop phải ở **trước** comment J11; cả hai gradient dùng `black` (alpha không đổi), không dùng hex. Fixture bỏ import của LIFE2 phải truyền thêm hai dependency ví mới; assertion tiền đọc QUAN thay vì coins đã nghỉ dùng.
+- Regression `tests/gearfix1_wallet.test.mjs` tự register ngay câu đầu; `GEARFIX1_SOURCE_REF=62515e60264292eb2f25796343ee10461f41ef8f` đối chứng đúng cùng byte test với nguồn base bất biến qua Git. Có mua/bán, replay/reload, save cũ, số dư 0, lỗi ghi và gắn V2 muộn. Owner chụp game thật trên Apple M5 Ultra/ANGLE Metal, hai Ví 40.000 → 25.000 đ sau mua cần 15.000 đ; xem `docs/GEARFIX1_REPORT.md`.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)

@@ -8,10 +8,10 @@ const savedKey='hp3d.life2.solo.v1';
 function walletFixture(balance=100000){const receipts=new Map(),moves=[];return {moves,receipts,balance:()=>balance,
  credit(key,amount,kind){if(receipts.has(key))return {ok:true};if(amount>1500000)return {ok:false};receipts.set(key,true);moves.push({key,amount,kind});balance+=amount;return {ok:true};},
  debit(key,amount,kind){if(receipts.has(key))return {ok:true};if(amount>balance)return {ok:false};receipts.set(key,true);moves.push({key,amount:-amount,kind});balance-=amount;return {ok:true};}};}
-function setup(state,{existing=true,wallet=null}={}){
+function setup(state,{existing=true,wallet=null,fallback=walletFixture(40000)}={}){
  const disk=new Map();if(existing)disk.set(savedKey,JSON.stringify(state));const storage={getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)};
  const start=source.indexOf(' // Capture legacy status'),end=source.indexOf(' const balance=',start);
- const ports={...life,SAVE:savedKey,state,game:{net:null},write:value=>storage.setItem(savedKey,JSON.stringify(value)),soloLifeWalletRef:()=>wallet,localStorage:storage,PUBLIC_SOLO_SITE:false};
+ const ports={...life,SAVE:savedKey,state,game:{net:null},write:value=>storage.setItem(savedKey,JSON.stringify(value)),soloLifeWalletRef:()=>wallet,createSoloFundsWallet:()=>fallback,readSoloFunds:()=>({}),localStorage:storage,PUBLIC_SOLO_SITE:false};
  const result=new Function(...Object.keys(ports),source.slice(start,end)+';return {state,mergeCoins,shopOptions};')(...Object.values(ports));
  return {...result,disk,attach(value){wallet=value;}};
 }
@@ -24,11 +24,11 @@ test('ACTGEAR1 legacy empty bait stacks still count as previously bought for hin
   remember();remember();assert.deepEqual(state.gearBought,{life2_bait:true,life2_bait_tom:true});assert.equal(writes,1);
  }
 });
-test('ACTGEAR1 fresh saves never merge a free 40000, including a wallet attached late',()=>{
- for(const attachLate of [false,true]){const wallet=walletFixture(),f=setup(empty(),{existing:false,wallet:attachLate?null:wallet});assert.equal(f.state.coins,0);assert.equal(f.state.coinsMerged,true);f.attach(wallet);f.mergeCoins();assert.equal(wallet.moves.length,0);assert.equal(wallet.balance(),100000);}
+test('ACTGEAR1 fresh saves use the shared starter without a second grant on a late V2 attachment',()=>{
+ for(const attachLate of [false,true]){const fallback=walletFixture(40000),wallet=walletFixture(attachLate?40000:100000),f=setup(empty(),{existing:false,wallet:attachLate?null:wallet,fallback});assert.equal(f.state.coins,0);assert.equal(f.state.coinsMerged,true);assert.equal(f.mergeCoins().balance(),attachLate?40000:100000);f.attach(wallet);f.mergeCoins();assert.equal(wallet.moves.length,0);assert.equal(wallet.balance(),attachLate?40000:100000);}
 });
 test('ACTGEAR1 legacy coins merge once in bounded chunks and survive a late wallet or failed credit',()=>{
- const state={...empty(),coins:3100000,items:{life2_rod:1}},wallet=walletFixture(),f=setup(state);
+ const state={...empty(),coins:3100000,items:{life2_rod:1}},wallet=walletFixture(),fallback={credit:()=>({ok:false})},f=setup(state,{fallback});
  assert.equal(state.gearV,2);assert.equal(state.items.life2_rod_son,1);assert.equal(state.coins,3100000);f.mergeCoins();assert.equal(state.coinsMerged,undefined);
  const reloaded=setup(JSON.parse(f.disk.get(savedKey)));assert.equal(reloaded.state.coins,3100000);reloaded.attach({credit:()=>({ok:false})});reloaded.mergeCoins();assert.equal(reloaded.state.coins,3100000);
  reloaded.attach(wallet);reloaded.mergeCoins();reloaded.mergeCoins();assert.equal(reloaded.state.coins,0);assert.equal(reloaded.state.coinsMerged,true);

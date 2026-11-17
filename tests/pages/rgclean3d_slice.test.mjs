@@ -8,6 +8,7 @@ const {compileRules,selectFiles,parseSignBaseline,checkContent,releaseText}=awai
 const {createSourceModules,publicPlacesFromSources,classifySourceText}=await import('../../tools/source_text_context.mjs');
 const {contentTable,contentText,uiFormat,drawUiText}=await import('../../js/shared/ui_text.js');
 const {mountGearBag}=await import('../../js/hobby/gear_bag.js');
+const {createSoloFundsWallet,readSoloFunds}=await import('../../js/interior/solo-shop.js');
 const {default:NAMETAGS}=await import('../../content/v2/ui/nametags.json',{with:{type:'json'}});
 const contract=await import('../../js/shared/life2.js');
 const {scanBrandText,scanContentJson}=await import('../../tools/ci_brand_grep.mjs');
@@ -163,7 +164,7 @@ test('RGCLEAN3d full import-stripping VM initializes and cleans up with the real
  const input=read('js/ui3/activity-overlay.js');
  const bindActivityInput=new Function(input.slice(input.indexOf('export function bindActivityInput'),input.indexOf('let current=null')).replace('export function','function')+';return bindActivityInput;')();
  const executable=source.replace(/^import .*;\r?\n/gm,'').replace('export function initLife2','function initLife2');
- const layers=new Map(),deps={mountGearBag,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
+ const layers=new Map(),deps={mountGearBag,createSoloFundsWallet,readSoloFunds,soloLifeWalletRef:()=>null,PUBLIC_SOLO_SITE:false,TIER:0,activityIsOpen:()=>false,NAMETAGS,contentTable,contentText,uiFormat,drawUiText};
  const fixture=new Function('uiTextDependencies','bindActivityInput','contract','executable','layers',body+';return fixture;')(deps,bindActivityInput,contract,executable,layers);
  const f=await fixture();
  try{
