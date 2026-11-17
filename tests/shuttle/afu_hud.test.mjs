@@ -4,7 +4,7 @@ const assert=(await import('node:assert/strict')).default;
 const fs=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
 const {registerHooks}=await import('node:module');
-const root=new URL('../../',import.meta.url),base='1af498ad3b7bd3864e5f84db6349726defa2640d';
+const root=new URL('../../',import.meta.url),base='5752f63d352e6b6c742f708f76ebcfd2ff694b67';
 const baseline=process.env.DACAU2AFU_BASE;
 if(baseline){
  assert.equal(baseline,base);
@@ -88,7 +88,8 @@ test('four result variants keep their complete action list and callbacks',async(
 test('phone shuttle is larger and its accent trajectory has real width; desktop and motion settings stay independent',async()=>withTestDOM(async({doc})=>{
  enhance(doc);
  const previous=[globalThis.innerWidth,globalThis.innerHeight];
- try{for(const phone of [false,true]){
+ try{for(const theme of ['day','night'])for(const phone of [false,true]){
+  doc.documentElement.dataset.theme=theme;
   Object.assign(globalThis,{innerWidth:phone?390:1280,innerHeight:phone?844:720});
   const rig=makeHumanoid({backpack:0}),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,1000),ctx={tier:3,scene,camera,isTouch:()=>phone,pState:{pos:new THREE.Vector3(-9,0,104.4)},surfaceY:()=>0,world:{footSurfaceY:()=>0},player:rig};
   const label=new THREE.Sprite(new THREE.SpriteMaterial()),previouslyHidden=new THREE.Sprite(new THREE.SpriteMaterial());label.userData.worldLabel=true;label.position.set(-23.49,4.2,102.87);previouslyHidden.userData.worldLabel=true;previouslyHidden.material.visible=false;scene.add(label,previouslyHidden);
@@ -96,7 +97,7 @@ test('phone shuttle is larger and its accent trajectory has real width; desktop 
   try{
    world.update(run.next(),run.result(),700,0);assert.equal(label.material.visible,false,'the distant world label must not clip the close camera');assert.equal(previouslyHidden.material.visible,false);assert.equal(world.shuttle.root.scale.x,phone?1.55:1);
    const trail=world.group.children.find(n=>phone?n.isInstancedMesh&&n.geometry.type==='CylinderGeometry':n.isLine);assert.ok(trail,'trajectory geometry');assert.equal(trail.visible,true);
-   if(phone){assert.ok(trail.geometry.parameters.radiusTop>=.02);assert.equal(trail.material.color.getHex(),0xe84c3d);assert.ok(trail.material.opacity>=.85);assert.ok(trail.instanceMatrix.version>0);}
+   if(phone){assert.ok(trail.geometry.parameters.radiusTop>=.02);assert.equal(trail.material.color.getHex(),theme==='night'?0xffb347:0xcf2b1b);assert.ok(trail.material.opacity>=.85);assert.ok(trail.instanceMatrix.version>0);const effects=world.group.children.find(n=>n.isInstancedMesh&&n.geometry.type==='PlaneGeometry');assert.equal(effects.material.color.getHex(),0xe84c3d);assert.notEqual(trail.material.color.getHex(),effects.material.color.getHex());}
    world.update(run.next(),run.result(),710,0,true);assert.equal(trail.visible,false);assert.equal(world.stats.tier,3);
   }finally{world.destroy();assert.equal(label.material.visible,true);assert.equal(previouslyHidden.material.visible,false);label.material.dispose();previouslyHidden.material.dispose();rig.mesh.geometry.dispose();rig.mesh.skeleton.dispose();rig.blob.geometry.dispose();rig.blob.material.dispose();}
  }}finally{[globalThis.innerWidth,globalThis.innerHeight]=previous;}

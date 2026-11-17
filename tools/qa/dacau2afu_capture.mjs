@@ -8,8 +8,8 @@ import {PW_URL} from './pw.mjs';
 
 const ROOT=fileURLToPath(new URL('../../',import.meta.url));
 const args=process.argv.slice(2),opt=(key,fallback)=>args.includes(key)?args[args.indexOf(key)+1]:fallback;
-const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/DACAU2AFU'));
-const probe=args.includes('--probe'),owner=path.join(OUT,'E/owner');
+const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/DACAU2AFUF'));
+const probe=args.includes('--probe'),owner=OUT;
 fs.mkdirSync(owner,{recursive:true});
 const temp=path.join(OUT,'tmp');fs.mkdirSync(temp,{recursive:true});process.env.TMPDIR=temp;
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.glb':'model/gltf-binary','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.svg':'image/svg+xml'};
@@ -25,12 +25,12 @@ let browser,release;
 try{
  release=await acquireGpu('DACAU2AFU HUD owner',20*60*1000);
  const {chromium}=await import(PW_URL);
- browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding',...gpuChromeArgs()]});
  const scenarios=probe?[{name:'probe',width:1280,height:720,night:true,level:6}]:[
   {name:'play-pc-night-1280',width:1280,height:720,night:true,level:6},
   {name:'play-pc-night-1440',width:1440,height:900,night:true,level:7},
   {name:'play-phone-day',width:390,height:844,phone:true,level:2},
-  {name:'play-phone-landscape',width:844,height:390,phone:true,level:7}
+  {name:'play-phone-night',width:390,height:844,phone:true,night:true,level:7}
  ];
  for(const scenario of scenarios){
   console.log('BOOT '+scenario.name);
@@ -55,7 +55,7 @@ try{
   },scenario);
   await page.waitForTimeout(1000);
   run.before=await page.evaluate(()=>{const worldLabels=[];__hp.scene.traverse(o=>{if(o.userData.worldLabel&&o.position.distanceTo(__hp.player.group.position)<25)worldLabels.push({id:o.uuid,label:o.userData.labelText,visible:o.material.visible});});return {tier:__hp.tier,gpu:__hp.gpu,body:document.body.className,worldLabels,dom:[...document.body.querySelectorAll('[id]')].filter(n=>/hud|route|banner|toast|quest|prompt/i.test(n.id)).map(n=>({id:n.id,text:n.textContent.slice(0,100),display:getComputedStyle(n).display,rect:n.getBoundingClientRect().toJSON()}))};});
-  if(!/Metal|Apple|ANGLE.*AMD|ANGLE.*NVIDIA/i.test(run.before.gpu)||/SwiftShader|llvmpipe|software/i.test(run.before.gpu))throw Error('Native GPU required: '+run.before.gpu);
+  if(!/Metal/i.test(run.before.gpu)||/SwiftShader|llvmpipe|software/i.test(run.before.gpu))throw Error('Native Metal GPU required: '+run.before.gpu);
   await page.evaluate(async level=>{if(!await shuttleOwner.start(level))throw Error('start refused');},scenario.level);
   await page.waitForFunction(()=>{const s=shuttleOwner.controller.session;if(s?.phase==='pause')shuttleOwner.controller.resume();const f=s?.run.next();return s?.phase==='play'&&f&&(s.clock.at()-f.at)/f.T>.86;},null,{timeout:60000});
   await page.evaluate(()=>{const s=shuttleOwner.controller.session;s.clock.pause();});
@@ -69,10 +69,10 @@ try{
     hud:[...document.querySelectorAll('.shuttle-hud-top,.shuttle-hud-box,.shuttle-coach,.shuttle-thumb,.shuttle-timing,#btnJumpT,#hud-left,#hud-top,#phoneLauncher,#hud-objective,#routeChip,#routeEdge,#map2Turn,#banner,#toast,#prompt,#hud-map,#coach-overlay,#resident-coach')].map(n=>({id:n.id,cls:n.className,text:n.textContent.slice(0,140),visible:visible(n),display:getComputedStyle(n).display,rect:rect(n)})),
     atLeft:document.elementsFromPoint(5,160).map(n=>({id:n.id,cls:n.className,tag:n.tagName})),overflow:document.documentElement.scrollWidth>innerWidth};
   });
-  if(!probe){await page.screenshot({path:path.join(owner,scenario.name+'.png')});console.log('SHOT '+scenario.name);}
+  if(!probe&&scenario.name!=='play-pc-night-1440'){await page.screenshot({path:path.join(owner,scenario.name+'.png')});console.log('SHOT '+scenario.name);}
   if(!probe){
    // Layout assertions use the actual game DOM and real solo replay receipts.
-   // No screenshot is added for this matrix (the owner package stays at four).
+   // The 1440px frame shows the failed result after this matrix; four PNGs total.
    run.layouts=[];
    const sizes=scenario.phone?[{width:390,height:844},{width:844,height:390}]:[{width:1280,height:720},{width:1440,height:900},{width:1920,height:1080}];
    for(const size of sizes){
@@ -110,6 +110,12 @@ try{
       const value={width:innerWidth,height:innerHeight,lang,variant:view.root.dataset.variant,initial,actions,scrollHeight:view.root.scrollHeight,clientHeight:view.root.clientHeight};view.destroy();host.remove();document.body.classList.remove('shuttle-playing');return value;
      },{index,lang}));
     }
+    await page.setViewportSize({width:1440,height:900});
+    await page.evaluate(async()=>{
+     const {mountResult}=await import('/js/ui3/shuttle-ladder.js'),host=document.createElement('div');host.className='shuttle-session has-result shuttle-kit';document.body.classList.add('shuttle-playing');document.body.append(host);
+     window.shuttleResultFrame=mountResult(host,shuttleReceipts[1],{registry:shuttleOwner.registry,lang:'vi',retry(){},back(){},how(){}});await new Promise(r=>requestAnimationFrame(r));
+    });
+    await page.screenshot({path:path.join(owner,'result-pc-night-1440.png')});console.log('SHOT result-pc-night-1440');
    }
   }
   await context.close();
@@ -118,7 +124,7 @@ try{
   metrics.failures=metrics.runs.flatMap(run=>[
    ...run.errors.map(error=>run.name+': '+error),...(!run.play.shuttleVisible?[run.name+': shuttle outside view or covered by HUD']:[]),
    ...run.layouts.flatMap(layout=>[...layout.collisions.map(pair=>run.name+': overlap '+pair.join(' / ')),...layout.clipped.map(box=>run.name+': clipped '+box.name),...layout.hidden.filter(n=>!n.hidden).map(n=>run.name+': world HUD visible '+n.id),...(layout.thumbPadding?.some(value=>value<12)?[run.name+': thumb padding']:[])]),
-   ...run.results.flatMap(result=>[...result.actions.filter(a=>!a.inCard||!a.inViewport||!a.hit||a.height<44).map(a=>run.name+': result action '+a.label),...(result.width===1440&&result.height===900&&result.initial.some(value=>!value)?[run.name+': initial result clipped '+result.variant]:[])]),
+   ...run.results.flatMap(result=>[...result.actions.filter(a=>!a.inCard||!a.inViewport||!a.hit||a.height<(result.width<=600?52:48)).map(a=>run.name+': result action '+a.label),...(result.width===1440&&result.height===900&&result.initial.some(value=>!value)?[run.name+': initial result clipped '+result.variant]:[])]),
    ...(run.restore.session||run.restore.classActive||run.restore.avatarDisplay!==run.before.dom.find(n=>n.id==='hud-left').display||run.restore.topDisplay==='none'||run.restore.mapDisplay==='none'?[run.name+': HUD not restored']:[]),
    ...run.before.worldLabels.filter(before=>run.restore.labels.find(after=>after.id===before.id)?.visible!==before.visible).map(before=>run.name+': label not restored '+before.label)
   ]);

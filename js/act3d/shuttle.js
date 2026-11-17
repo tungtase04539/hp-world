@@ -41,7 +41,8 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  // tube draw so the accent stays several pixels wide on a high-DPR display.
  const trailCount=tier<=1?8:24,trailGeo=phone?new THREE.CylinderGeometry(.022,.022,1,5):new THREE.BufferGeometry(),trailPositions=new Float32Array((trailCount+1)*3);
  if(!phone)trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPositions,3));
- const trailMat=phone?new THREE.MeshBasicMaterial({color:0xe84c3d,transparent:true,opacity:.9,depthWrite:false}):new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.35}),trail=phone?new THREE.InstancedMesh(trailGeo,trailMat,trailCount):new THREE.Line(trailGeo,trailMat);trail.frustumCulled=false;group.add(trail);
+ const trailAccent=document.documentElement.dataset.theme==='night'?0xffb347:0xcf2b1b;
+ const trailMat=phone?new THREE.MeshBasicMaterial({color:trailAccent,transparent:true,opacity:.9,depthWrite:false}):new THREE.LineBasicMaterial({color:0xffb347,transparent:true,opacity:.35}),trail=phone?new THREE.InstancedMesh(trailGeo,trailMat,trailCount):new THREE.Line(trailGeo,trailMat);trail.frustumCulled=false;group.add(trail);
  const effectGeo=new THREE.PlaneGeometry(.09,.05),effectMat=new THREE.MeshBasicMaterial({color:0xe84c3d,side:THREE.DoubleSide,transparent:true,opacity:.8}),effects=new THREE.InstancedMesh(effectGeo,effectMat,40);effects.frustumCulled=false;effects.count=0;group.add(effects);
  let glow=null;if(skin?.glow){glow=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffd27a,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false}));glow.scale.set(.35,.35,1);group.add(glow);}
  const unpose=addPose(()=>!dead?{...player,sit:false}:null);ctx.releaseKeys?.();ctx.life?.suppressAmbient.add('shuttle-opera');ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip('stance',tier));
