@@ -22,9 +22,11 @@ export function paintRodLook(c,w,h,id){
   }else if(look===3){
    c.fillStyle='#ffffff0b';c.fillRect(22,0,2,256);c.fillStyle='#242424';c.fillRect(0,235,64,21);
    for(let y=236;y<256;y+=3){c.fillStyle='#454545';c.fillRect(0,y,64,1);}
+   // Silver grip wraps stay distinct from the ebony rod's warm cork in a full frame.
+   c.fillStyle='#DCE7EC';c.fillRect(0,235,64,5);c.fillRect(0,250,64,5);
   }else{
    // More pale inlay over the exposed height survives minification on the
-   // unchanged thin cylinder; the dark lacquer remains visible between flecks.
+   // tapered cylinder; the dark lacquer remains visible between flecks.
    for(let y=6;y<240;y+=6)for(let x=4;x<64;x+=16){const xx=x+(y%12?4:0);c.fillStyle=(x+y)%3?'#F6EEF8':'#DDEFF2';c.beginPath();c.moveTo(xx,y-2.2);c.lineTo(xx+10,y);c.lineTo(xx,y+2.2);c.lineTo(xx-10,y);c.closePath();c.fill();}
   }
   const count=look===3?5:4;for(let i=0;i<count;i++){c.fillStyle=look===3?'#DCE7EC':'#E3BE5A';c.fillRect(0,22+i*54,64,look===3?4:6);}
@@ -40,9 +42,9 @@ export function rodFittings(T,merge,id,tier){
   for(let i=0;i<p.count;i++){colors[i*3]=col.r;colors[i*3+1]=col.g;colors[i*3+2]=col.b;}
   g.setAttribute('color',new T.BufferAttribute(colors,3));pieces.push(g);
  }
- function ring(y,r,color){const g=new T.TorusGeometry(r,.0025,3,segments);g.rotateX(Math.PI/2);piece(g,color,0,y);}
- if(look===1)ring(3.57,.007,'#E3BE5A');
- else if(look===2||look===4){for(const y of [.12,.35,1.15,2.9])ring(y,.013-y*.0015,'#E3BE5A');}
+ function ring(y,color){const r=.025+(.012-.025)*y/3.6+.003,g=new T.TorusGeometry(r,.0025,3,segments);g.rotateX(Math.PI/2);piece(g,color,0,y);}
+ if(look===1)ring(3.57,'#E3BE5A');
+ else if(look===2||look===4){for(const y of [.12,.35,1.15,2.9])ring(y,'#E3BE5A');}
  else{
   for(const y of [.75,1.35,2,2.7,3.45]){
    piece(new T.BoxGeometry(.006,.006,.025),'#C5D5DD',0,y,.018);

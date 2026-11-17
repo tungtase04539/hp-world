@@ -391,7 +391,7 @@
       "tools/gfx/kit_cost.mjs": "5e902010b886a52e36df237647a6c9e9bfa5d538b4979df51393fdee044e6e39",
       "tools/gfx/ktx2_pack.mjs": "7d150393bd2130e2867998da44d3eef3e6bba4070d9e4f9acb824ceb896ee1c3",
       "tools/gfx/ktx2_verify.mjs": "a4d21f38a66076749e40406e16e44a0f6ea8fb510492dc5dff44e35da52894a8",
-      "tools/gfx/patch_audit.mjs": "be097bd2f11d2edcb435e4a26282be7551a642ddbfc844f33ed8c3e1bc01a7d4",
+      "tools/gfx/patch_audit.mjs": "18d3ea29fa7946a50a0c2ba2e7ab79716c0b313b81e373d2dbcc48d48706991c",
       "tools/gfx/ring_budget.mjs": "69f0a19180e3c5e78759dd072cdbb6f2810d326d5096db2a89984891bd9015ea",
       "tools/gfx/ring_lib/cell.mjs": "e835d635cc1f10223a21dd24ba22849eae5e9f369f187bfa460d1226334d96a2",
       "tools/gfx/ring_lib/stream.mjs": "3064c2f0d1dd0da1e1bb7229b533caa5c1062480d8548d8dd107f1d8f5e64f30",

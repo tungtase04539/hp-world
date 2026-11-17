@@ -8,15 +8,15 @@ export function createRouteBeacon(scene,{tier=0}={}){
  gradient.addColorStop(0,'#000000');gradient.addColorStop(.25,'#777777');gradient.addColorStop(1,'#ffffff');ctx.fillStyle=gradient;ctx.fillRect(0,0,1,64);
  const alphaMap=new THREE.CanvasTexture(canvas);
  const material=new THREE.MeshBasicMaterial({color:0xffcf6a,alphaMap,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
- // Fade grazing faces into the scene so the light has no hard cylinder rim.
+ // Soften grazing faces while retaining a glow even when looking steeply down.
  // Keep the existing mesh, vertical alpha map and single additive draw.
  material.onBeforeCompile=shader=>{
   shader.vertexShader='varying float vBeaconFacing;\n'+shader.vertexShader;
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvBeaconFacing=abs(dot(normalize(normalMatrix*normal),normalize(-mvPosition.xyz)));');
   shader.fragmentShader='varying float vBeaconFacing;\n'+shader.fragmentShader;
-  shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\ndiffuseColor.a*=pow(vBeaconFacing,3.0);');
+  shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>','#include <alphamap_fragment>\ndiffuseColor.a*=mix(0.35,1.0,pow(vBeaconFacing,3.0));');
  };
- material.customProgramCacheKey=()=> 'actgear2fu-soft-beacon-v1';
+ material.customProgramCacheKey=()=> 'actgear2p-soft-beacon-floor-v1';
  const mesh=new THREE.Mesh(geometry,material);mesh.name='route_beacon';mesh.visible=false;mesh.raycast=()=>{};scene.add(mesh);
  let disposed=false;
  function update(destination,distance,groundY=0,night=false,blocked=false){

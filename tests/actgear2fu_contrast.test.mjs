@@ -38,12 +38,16 @@ test('ACTGEAR2FU pearl inlay covers the shaft with a high-value pattern and the 
  const grip=trace(live.paintRodLook,'life2_rod_mun').fills.find(f=>f.rect&&f.rect[0]===0&&f.rect[1]===231&&f.rect[2]===64&&f.rect[3]===25);
  assert.ok(light(grip.color)>.55,'cork stays light against ebony');
 });
-test('ACTGEAR2FU brighter guide/reel metal retains every fitting vertex and triangle at all tiers',()=>{
+test('ACTGEAR2FU brighter guide/reel metal retains fitting topology, axial placement and UVs at all tiers',()=>{
  for(const tier of [0,1,2,3])for(const id of live.ROD_IDS){
   const a=live.rodFittings(T,mergeGeometries,id,tier),b=old.rodFittings(T,mergeGeometries,id,tier);
   try{
    assert.equal(!!a,!!b);if(!a)continue;
-   for(const key of ['position','normal','uv'])assert.deepEqual(a.attributes[key].array,b.attributes[key].array,id+' '+key);
+   for(const key of ['uv'])assert.deepEqual(a.attributes[key].array,b.attributes[key].array,id+' '+key);
+   const p=a.attributes.position,q=b.attributes.position;assert.equal(p.count,q.count);
+   for(let i=0;i<p.count;i++)assert.equal(p.getY(i),q.getY(i),id+' fitting height');
+   for(let i=0;i<a.attributes.normal.array.length;i++)assert.ok(Math.abs(a.attributes.normal.array[i]-b.attributes.normal.array[i])<1e-6,id+' normal');
+   if(id==='life2_rod_soi')assert.deepEqual(p.array,q.array,id+' guide/reel geometry');
    assert.deepEqual(a.index?.array,b.index?.array);
    if(id==='life2_rod_soi'){
     const c=a.attributes.color.array,values=[];for(let i=0;i<c.length;i+=3)values.push(c[i]*.2126+c[i+1]*.7152+c[i+2]*.0722);
@@ -56,7 +60,7 @@ test('ACTGEAR2FU default and unknown rod painters keep the pinned base operation
  for(const id of ['life2_rod',undefined,'unknown'])assert.deepEqual(trace(live.paintRodLook,id),trace(old.paintRodLook,id));
  for(const id of live.ROD_IDS)assert.ok(!trace(live.paintRodLook,id).ops.some(op=>/Text|Image/.test(op[0])));
 });
-test('ACTGEAR2FU beacon fades grazing faces without adding geometry, textures or draws',()=>{
+test('ACTGEAR2FU beacon softens grazing faces with an alpha floor without adding geometry, textures or draws',()=>{
  const beacon=ref=>{
   const source=ref?execFileSync('git',['show',ref+':js/map2/route_beacon.js'],{encoding:'utf8',timeout:10000}):fs.readFileSync(new URL('../js/map2/route_beacon.js',import.meta.url),'utf8');
   return Function('THREE',source.replace(/^import .*;\r?\n/gm,'').replace(/\bexport /g,'')+';return createRouteBeacon;')(T);
@@ -70,7 +74,7 @@ test('ACTGEAR2FU beacon fades grazing faces without adding geometry, textures or
    assert.equal(a.mesh.material.alphaMap.image.height,b.mesh.material.alphaMap.image.height);
    assert.equal(a.mesh.material.forceSinglePass,true);assert.equal(a.mesh.material.depthWrite,false);
    const shader={vertexShader:'#include <project_vertex>',fragmentShader:'#include <alphamap_fragment>'};a.mesh.material.onBeforeCompile(shader);
-   assert.match(shader.vertexShader,/normalMatrix\*normal/);assert.match(shader.fragmentShader,/diffuseColor.a\*=pow\(vBeaconFacing,3.0\)/);
+   assert.match(shader.vertexShader,/normalMatrix\*normal/);assert.match(shader.fragmentShader,/diffuseColor.a\*=mix\(0.35,1.0,pow\(vBeaconFacing,3.0\)\)/);
   }finally{a.destroy();b.destroy();}
  }
 });

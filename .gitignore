@@ -9,6 +9,9 @@ glbview.html
 node_modules
 water_debug.png
 
+# thư mục bằng chứng của hộp, không commit
+/E/
+
 # OSM data tải từ Overpass (regeneratable: bash tools/fetch_osm.sh) — nặng, không commit
 tools/osm_*.json
 tools/mask_debug.png
