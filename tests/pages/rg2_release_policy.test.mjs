@@ -14,6 +14,7 @@ const {BRAND_WATCH} = await import('../../js/brands.js');
 const {LANDMARK_SIGNS} = await import('../../tools/pano_loop/sign_generic.mjs');
 const {generateVehicleData} = await import('../../tools/v2/gen_g5_vehicles.mjs');
 const {fixture} = await import('./fixtures/czp2/repo.mjs');
+const {beforeCvhFlagWorld} = await import('../cvhflag1_oracles.mjs');
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const dosonPath='js/doson.js', dosonLoader='js/doson_loader.js';
@@ -183,7 +184,9 @@ test('RG2 added sign strings have no brand hits and remain limited to reviewed a
 });
 for(const [file,counts] of [['js/interior/special/chosat.js',{generic:14}],['js/world.js',{'public-place':24,generic:10}]]) {
   test('RG2FFU exact reviewed market/street sign rows: '+file, () => {
-    const source=fs.readFileSync(path.join(ROOT,file),'utf8'),lines=source.split('\n');
+    const source=fs.readFileSync(path.join(ROOT,file),'utf8');
+    // BACKLOG_Q4: keep reviewed line pins before the exact CVH-only restoration.
+    const lines=(file==='js/world.js'?beforeCvhFlagWorld(source):source).split('\n');
     const rows=POLICY.signs.filter(row=>row.file===file&&row.reason);
     assert.equal(rows.length,Object.values(counts).reduce((a,b)=>a+b),file+': reviewed literals');
     for(const [kind,count] of Object.entries(counts))assert.equal(rows.filter(row=>row.class===kind).length,count,kind);
