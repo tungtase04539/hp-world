@@ -23,7 +23,7 @@ export function paintGateName(g,W,H){
       const n=uiPlain(text).length,prefix=uiSlice(text,0,n-1),last=uiSlice(text,n-1,n);
       g.textAlign='left';
       const a=g.measureText(uiPlain(prefix)),b=g.measureText(uiPlain(last));
-      const al=a.actualBoundingBoxLeft||0,ar=a.actualBoundingBoxRight??a.width,bl=b.actualBoundingBoxLeft||0,br=b.actualBoundingBoxRight??b.width,gap=H*.006;
+      const al=a.actualBoundingBoxLeft||0,ar=a.actualBoundingBoxRight??a.width,bl=b.actualBoundingBoxLeft||0,br=b.actualBoundingBoxRight??b.width,gap=Math.max(1.5,H*.006);
       const x=(W-al-ar-gap-bl-br)/2+al;
       drawUiText(g,prefix,x,y);drawUiText(g,last,x+ar+gap+bl,y);
     }else drawUiText(g,text,align==='left'?W*.038:W/2,y,maxWidth);

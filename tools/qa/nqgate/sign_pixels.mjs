@@ -72,9 +72,13 @@ async function main(){
     await page.goto(origin,{waitUntil:'load',timeout:30000});
     // Inject only the pure analyser: the CLI module imports Node APIs.
     await page.addScriptTag({content:'window.measureNamePixels = '+measureNamePixels.toString()});
-    const {rows:result,png}=await page.evaluate(async()=>{
+    const {rows:result,png,fonts}=await page.evaluate(async()=>{
       const {paintGateName}=await import('/js/lm/thptnq_detail.js');
-      await document.fonts.load('700 32px "Be Vietnam Pro"');await document.fonts.ready;
+      // FontFaceSet.load without text can request only the Latin space glyph.
+      // Match the production worker: load every 700 subset, including U+1EC0.
+      const faces=[...document.fonts].filter(f=>f.family.includes('Be Vietnam Pro')&&f.weight==='700');
+      if(!faces.length)throw Error('bundled Be Vietnam Pro 700 faces unavailable');
+      await Promise.all(faces.map(f=>f.load()));await document.fonts.ready;
       const rows=[];let png;
       for(const W of [512,1024])for(const inheritedSpacing of ['0px','2px']){
         const H=W/4,cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -84,8 +88,9 @@ async function main(){
         rows.push({W,inheritedSpacing,...window.measureNamePixels(px,W,H),rasterHash});
         if(W===1024&&inheritedSpacing==='0px')png=cv.toDataURL('image/png');
       }
-      return {rows,png};
+      return {rows,png,fonts:faces.map(f=>({family:f.family,weight:f.weight,status:f.status,unicodeRange:f.unicodeRange}))};
     });
+    console.log('NQGATE1_SIGN_FONTS '+JSON.stringify(fonts));
     console.log('NQGATE1_SIGN_PIXELS '+JSON.stringify(result));
     if(!process.argv.includes('--measure')){
       for(const row of result)assertNamePixels(row);
