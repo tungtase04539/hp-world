@@ -62,7 +62,49 @@
 @media(prefers-reduced-motion:reduce){.shuttle-kit *{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 .shuttle-kit[data-reduced=true] *{animation:none!important;transition:none!important}
 
-.shuttle-playing #coach-overlay,.shuttle-playing #resident-coach{display:none!important}
+/* Same session-class visibility mechanism as hobby-world/kite-hud. CSS leaves
+   the world's hidden/folded state intact, so removing the class restores it. */
+body.shuttle-playing :is(#hud-left,#hud-right,#hud-top,#hud-map,#hud-save,#hud-objective,#routeChip,#routeEdge,#map2Turn,#map2mini,#prompt,#toast,#banner,#coach-overlay,#resident-coach,#experienceSigns,#experienceHelp,#ctxBtn,#btnRideT,#btnHorn,#joystick,#autoRunBadge,.u3-pc-quickbar,.u3-pc-ridebar,.u3-pc-vehicle-card){display:none!important}
+
+/* Keep the stage and its own guidance in flow instead of stacking fixed pills. */
+.shuttle-hud{display:flex;flex-direction:column;align-items:flex-start}
+.shuttle-hud-top{width:100%;flex:none}
+.shuttle-hud-top>.shuttle-hud-box:first-child{min-width:0;width:320px}
+.shuttle-coach{position:static;flex:none;margin:0 20px;max-width:min(360px,calc(100vw - 40px));overflow-wrap:anywhere}
+.shuttle-coach>span:last-child{min-width:0}
+.shuttle-result{height:auto;overscroll-behavior:contain;scroll-padding-block:24px}
+.shuttle-result>*{flex-shrink:0}
+.shuttle-result-actions{flex:none}
+.shuttle-kit .shuttle-result-actions>button{min-height:48px}
+.shuttle-receivers{display:contents}
+
+@media(max-width:600px){
+ .shuttle-hud-top{display:grid;grid-template-columns:minmax(0,240px) minmax(44px,1fr);padding-bottom:0}
+ .shuttle-hud-top>.shuttle-hud-box:first-child{width:100%}
+ .shuttle-hud-right{grid-column:2;grid-row:1;justify-self:end}
+ .shuttle-streak{position:static;grid-column:1 / -1;justify-self:center;transform:none;min-width:140px;flex-direction:row;justify-content:center;gap:8px}
+ .shuttle-streak .shuttle-chip{position:static}
+ .shuttle-coach{margin:12px 16px 0;max-width:calc(100vw - 32px);font-size:14px;line-height:20px}
+ .shuttle-portrait{width:36px;height:36px}
+ .shuttle-receivers{display:flex;justify-content:center;gap:8px;width:calc(100vw - 32px);max-width:calc(100vw - 32px);margin:12px 16px 0}
+ .shuttle-receivers .shuttle-world-name{position:static;transform:none;min-width:44px;max-width:112px;flex:0 1 112px}
+ .shuttle-thumb{left:16px;bottom:max(16px,env(safe-area-inset-bottom));width:144px;height:144px;padding:16px;text-align:center;gap:4px;background:var(--glass-solid)}
+ .shuttle-thumb :is(strong,small){max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:18px}
+ .shuttle-thumb small{font-size:12px}
+ .shuttle-result{height:auto;max-height:calc(100dvh - env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ .shuttle-kit .shuttle-result-actions>button{min-height:52px}
+}
+@media(max-height:500px) and (pointer:coarse){
+ .shuttle-hud-top{padding:12px 16px 8px}
+ .shuttle-hud-top>.shuttle-hud-box:first-child{width:240px}
+ .shuttle-coach{margin-inline:16px;max-width:280px;padding:10px 12px;font-size:13px;line-height:18px}
+ .shuttle-streak{min-width:140px;flex-direction:row;justify-content:center;gap:8px;padding:8px 12px}
+ .shuttle-streak>strong{font-size:28px;line-height:32px}.shuttle-streak .shuttle-chip{position:static}
+ .shuttle-portrait{width:32px;height:32px}
+ .shuttle-hud[data-touch=true] .shuttle-key-hints{display:none}
+ .shuttle-hud[data-touch=true] .shuttle-thumb{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;left:16px;bottom:max(12px,env(safe-area-inset-bottom));width:136px;height:136px;padding:16px;gap:4px;border:2px dashed var(--accent);border-radius:50%;background:var(--glass-solid);text-align:center}
+ .shuttle-thumb strong{font-size:13px;line-height:18px}.shuttle-thumb small{font-size:12px;line-height:18px}
+}
 .shuttle-stage2d .act-life-shuttle{color:var(--shuttle-swatch,var(--alert))}
 
 .shuttle-stage2d[data-kind=heel] .act-life-ring{display:none}.shuttle-2d-target[data-kind=heel]{border-style:dashed}.shuttle-2d-target[data-kind=heel] .shuttle-heel-needle{display:block}

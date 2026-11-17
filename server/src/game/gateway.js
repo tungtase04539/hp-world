@@ -25,7 +25,7 @@ import { vnHour } from '../../../js/game_time.js';
 import { Writer, decodeC2S, encodePong, encodeSystem, encodeWelcome, encodeWorld, encodeCorrect, encodeEvent, encodeChatS } from '../../../js/shared/codec.js';
 import { C2S, SYS, CLOSE, OP_NAMES, PROTO_VERSION, HELLO_FLAG, AUTH_REASON, KICK_REASON, CORRECT_REASON, ACTION, EVENT, CHAT_CODE, REPORT_CODE, CHANNEL, ACTION_RESULT, SANCTION_KIND, CHAT_MODE, CAPS, CHANNEL_REASON } from '../../../js/shared/protocol.js';
 import { RATE, NET, CHAT, MODE, LAND_H, SFLAG, vmodeOf, seatFlags } from '../../../js/shared/constants.js';
-import { vmaxOf, clampY, isMountedMode } from '../../../js/shared/move.js';
+import { vmaxOf, clampY, isMountedMode, landOk, inStandZone } from '../../../js/shared/move.js';
 import { TokenBucket, isExemptIp, ipKey } from './ratelimit.js';
 import { vehicleAllowed, MV_NAMES, VAL } from './validate.js';
 import { loadPlayer } from './persist.js';
@@ -137,6 +137,15 @@ export function register(app) {
       e.setPose(p.x+1.5,p.z,clampY(p.x+1.5,p.z,e.y,MODE.WALK),e.yaw,0,MODE.WALK,0);
       S.world.relocate(e); s.dirty=true; s._activeAt={x:e.x,z:e.z};
       sendCorrect(s,CORRECT_REASON.SERVER_MOVE);
+    },
+  });
+  // LT4V4: same correction path as platformTeleport, validated on-foot target.
+  app.provide('serverMove', {
+    move(s, {x,z,yaw}) {
+      const e=s?.entity;
+      if(!e||![MODE.WALK,MODE.RUN].includes(e.mode)||e.vehicleRef||!Number.isFinite(x)||!Number.isFinite(z)||!landOk(x,z)||inStandZone(x,z))return false;
+      e.setPose(x,z,clampY(x,z,e.y,MODE.WALK),Number.isFinite(yaw)?yaw:e.yaw,0,MODE.WALK,0);
+      S.world.relocate(e);s.dirty=true;s._activeAt={x:e.x,z:e.z};sendCorrect(s,CORRECT_REASON.SERVER_MOVE);return true;
     },
   });
   async function observeQuestEvent(s, event) {
@@ -817,7 +826,7 @@ export function register(app) {
       // server may send the social events (TRUST now, FRIEND/BENCH by the later WPs through the bus).
       case ACTION.CAPS: {
         if (!(m.arg & CAPS.SOCIAL1)) { actionResult(s, m.reqId, ACTION_RESULT.INVALID); return; }
-        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0) | (v2Enabled ? CAPS.V2 : 0));
+        s.caps = (m.arg >>> 0) & (CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (questEnabled() ? CAPS.QUEST3 : 0) | (v2Enabled ? CAPS.V2 : 0) | (app.has('match4v4') ? CAPS.M4 : 0));
         actionResult(s, m.reqId, ACTION_RESULT.OK);
         if (s.caps & CAPS.QUEST3) {
           const capsConn = s.conn;
@@ -993,7 +1002,7 @@ export function register(app) {
     // Đợt 2: only the sender's channel is walked — SAY never crosses a channel boundary (§0.1 "Kênh")
     S.world.forNear(e.x, e.z, CHAT.RADIUS, (o) => {
       const r = o.session;
-      if (!r || !r.conn || r.state !== 'active') return false;
+      if (!r || !r.conn || r.state !== 'active' || r.inMatch4v4) return false;
       if ((r.entity.homeUntil || 0) > Date.now()) return false;
       if (r !== s && isBlocked(r, s)) return false;
       if (!mayReceive(r, s, isPreset)) return false;
@@ -1013,6 +1022,7 @@ export function register(app) {
     let n = 0;
     for (const r of list) {
       if (!r || !r.conn || r.state !== 'active') continue;
+      if (r.inMatch4v4 && ch !== CHANNEL.PARTY && ch !== CHANNEL.SYSTEM) continue;
       if (((Number(r.caps) || 0) & CAPS.SOCIAL1) === 0) continue;
       if (shadow && r !== s) continue;
       if (r !== s && (isBlocked(r, s) || isBlocked(s, r))) continue;
@@ -1051,7 +1061,8 @@ export function register(app) {
     // answers BEFORE chat.handle, so a refused channel costs no rate token and writes no chat_log row.
     const soc = social();
     let ch = channel, ctx = null, rt = null;
-    if (channel === CHANNEL.BENCH || channel === CHANNEL.DM) {
+    if (s.inMatch4v4 && channel === CHANNEL.SAY) { send(conn,encodeEvent(w,EVENT.CHAT_REJECTED,[CHAT_CODE.CHANNEL,0])); return; }
+    if (channel === CHANNEL.BENCH || channel === CHANNEL.DM || channel === CHANNEL.PARTY) {
       const route = soc && soc.capsOn(s) ? soc.routeFor(channel) : null;
       if (!route) {
         send(conn, encodeEvent(w, EVENT.CHAT_REJECTED, [CHAT_CODE.CHANNEL, 0]));
@@ -1190,6 +1201,9 @@ export function register(app) {
           return;
         }
         case C2S.STATE: onState(conn, s, m); return;
+        case C2S.MATCH_INPUT:
+          if (app.has('match4v4') && (s.caps & CAPS.M4)) app.get('match4v4').input(s, {...m}, now());
+          return;
         case C2S.ACTION:
           // decodeC2S(pool) reuses one object per opcode. ACTION handlers may retain the
           // message across awaits (quest/social routes), so hand them a snapshot before

@@ -25,7 +25,7 @@ try {
     const vi = await page.locator('[data-brand="intro"]').innerText();
     assert.match(vi, solo ? /một người chơi/ : /đăng nhập/);
     assert.ok(await page.locator('#brandPlay').isVisible());
-    assert.equal(await page.locator('#brandGoogle').count(), solo?0:1);
+    assert.equal(await page.locator('#brandIdp').count(), solo?0:1);
     await page.screenshot({path:`${out}/${builtSolo?'built-solo':solo?'solo':'online'}-${width}-vi.png`});
     await page.locator('#brandLang').click();
     const en = await page.locator('[data-brand="intro"]').innerText();

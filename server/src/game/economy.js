@@ -126,5 +126,9 @@ export function createEconomy({ db, now = Date.now, random = () => randomInt(100
       if(!Number.isSafeInteger(amount)||amount<=0||amount>1500000)fail('bad_amount');
       return wallet(q,account,key,source,-amount);
     },
+    creditTx(q,account,key,source,amount){
+      if(!Number.isSafeInteger(amount)||amount<=0||amount>1500000)fail('bad_amount');
+      return wallet(q,account,key,source,amount);
+    },
     grantDemoTitle: account => now() >= demoStart && now() < demoEnd ? db.tx(async q => { await lock(q,account); await title(q,account); }) : Promise.resolve() };
 }
