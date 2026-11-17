@@ -2,6 +2,7 @@
   "schema": "hp.gfx.lm_materials/1",
   "rows": {},
   "modules": {
+    "gear_kiosk": { "age": { "provisional": true, "value": 0.5 } },
     "viettiep": { "age": { "provisional": true, "value": 0.5 } },
     "cvhkhu": { "age": { "provisional": true, "value": 0.5 } },
     "svd_lachtray": { "age": { "provisional": true, "value": 0.5 } },
@@ -175,6 +176,8 @@
     }
   },
   "excluded": {
+    "gear_kiosk:gear_kiosk_body": "flat-untextured",
+    "gear_kiosk:gear_kiosk_copy": "sign",
     "svd_lachtray:flat": "flat-untextured",
     "svd_lachtray:stadium_seats": "uv-authored",
     "svd_lachtray:stadium_rail": "cutout-atlas",

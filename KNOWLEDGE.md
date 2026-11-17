@@ -7,6 +7,7 @@
 - `tests/actgear3.test.mjs` tự nạp register đầu tệp; kiểm điểm mua/route/arrival, B1→B2, lối đi/props và geometry/solid/LOD/ngân sách. Chụp owner bằng `node tools/qa/gpulock.mjs run -- node tools/qa/actgear3_capture.mjs E/owner`; báo cáo cuối ở `docs/ACTGEAR3_REPORT.md`.
 
 - Khi thêm LM mặc định, `tests/lm/m2l5_ben_nghieng.test.mjs` còn ghim hash toàn registry/index và ba danh sách active; cập nhật đúng phần được owner cho phép, giữ các mutation của CIFIX109. Fixture server mua/bán phải dùng MARKET chung thay tọa độ Chợ Sắt cũ.
+- Kiosk mới cần ba hàng catalogue `content/gfx/lm_materials.json` (module provisional + body flat-untextured + copy sign), đích hữu hạn `gear_kiosk` và hai SHA nguồn LM trong `tools/qa/i1_offgraph.mjs`. Đã đối chiếu AST import với base: mọi biểu thức động giữ nguyên; guard/unknown vẫn fail closed. `tests/nhaken2_integration.test.mjs` chỉ loại đúng import/hàng kiosk mới trước khi kiểm byte upstream, giữ các assertion Nhà Kèn.
 
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
