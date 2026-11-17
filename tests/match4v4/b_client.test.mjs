@@ -35,6 +35,14 @@ test('early notice follows the outcome during REVEAL while the mode HUD is still
  f.instance.event([PK.event.EARLY,0]);f.instance.frame(.016,12400);assert.equal(f.instance.hud().popup,'pk.goal');
  f.clock(13600);f.instance.frame(.016,13600);assert.equal(f.instance.hud().popup,'pk.early');f.instance.dispose();
 });
+test('REVEAL keeps the current pair number after the second team has completed its kick',()=>{
+ const f=fixture();
+ for(const [turn,kicks,n]of [[1,1,1],[3,2,2],[9,5,5]]){
+  f.instance.tick(snapshot({phase:PK.phase.REVEAL,turn,kicksR:kicks,kicksB:kicks}),12000);
+  assert.equal(f.instance.hud().vars.n,n,'the score update must not advance the replay label');
+ }
+ f.instance.dispose();
+});
 test('revealed box drives a closed-form keeper arc, role positions use the approved waiting points',()=>{
  const start={slot:0},s=unpackPenalty(snapshot()),kick={box:8,at:10000,points:1};
  const before=penaltyPose(start,s,4,null,10000),after=penaltyPose(start,s,4,kick,10760);

@@ -40,3 +40,13 @@ test('C-fix: C-T1 Space, C-T2 keypad and C-T3 Q practice advance locally without
   }assert.equal(f.sent.length,n);
  }finally{c.dispose();}
 });
+test('penalty captions retain the revealed regular and sudden-death pair numbers',async()=>{
+ const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1&lt4v4pk=1'});
+ try{
+  c.receive({kind:O.START,vals:[2,0,71,17,18,0,0,23,24,0,0,204,1],serverMs:10000,matchRef:43});
+  for(const [turn,kicks,sudden,caption]of [[1,1,0,'Lượt 1/5'],[9,5,0,'Lượt 5/5'],[11,6,1,'Luân lưu · lượt 1']]){
+   c.receive({kind:O.TICK,vals:snap({phase:PK.phase.REVEAL,turn,kicker:4,keeper:0,kicksR:kicks,kicksB:kicks,sudden}),serverMs:12000,matchRef:43});
+   c.frame(.016);assert.ok(f.doc.body.querySelector('.m4-penalty-panel').textContent.includes(caption),caption);
+  }
+ }finally{c.dispose();}
+});

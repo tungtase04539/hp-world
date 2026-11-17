@@ -159,7 +159,8 @@ export default {
       if(disposed||!s)return;
       entry=scene?installs.get(scene):null;
       const turnStart=fromLo32(s.turnStartLo32,now),end=fromLo32(s.turnEndLo32,now),r=role(),seconds=kick?(now-kick.at)/1000:-1;
-      hud.remaining=Math.max(0,Math.ceil((end-now)/1000));hud.vars={s:hud.remaining,n:Math.min(s.kicksR,s.kicksB)+1};hud.r=s.scoreR;hud.b=s.scoreB;
+      const pair=Math.floor(Math.max(0,s.turn)/2)+1;
+      hud.remaining=Math.max(0,Math.ceil((end-now)/1000));hud.vars={s:hud.remaining,n:pair};hud.r=s.scoreR;hud.b=s.scoreB;
       const locked=r==='kicker'&&(localShot||s.locked&1)||r==='keeper'&&(localDive||s.locked&2);
       const touch=typeof env.ctx?.isTouch==='function'?env.ctx.isTouch():env.isTouch;
       hud.statusKey=s.gold||localGold?'pk.gold.on':locked?'pk.locked':s.phase===PK.phase.ORDER?'pk.order.mate':r==='kicker'?(touch?'pk.shoot.touch':'pk.shoot'):r==='keeper'?'pk.keep':'pk.wait';
@@ -175,8 +176,8 @@ export default {
         if(order)setUiText(caption,cap?uiFormat(contentText(env.content.hud,['strings','pk.order'],lang()),{s:hud.remaining}):contentText(env.content.hud,['strings','pk.order.mate'],lang()));
         else if(s.phase===PK.phase.REVEAL&&kick?.outcome===PK.outcome.BAR)setUiText(caption,contentText(extra,['strings','bar'],lang()));
         else if(s.phase===PK.phase.REVEAL&&kick?.outcome===PK.outcome.OVER)setUiText(caption,contentText(extra,['strings','over'],lang()));
-        else if(s.sudden)setUiText(caption,uiFormat(contentText(extra,['strings','suddenTurn'],lang()),{n:Math.min(s.kicksR,s.kicksB)-PK.kicks+1}));
-        else setUiText(caption,uiFormat(contentText(env.content.hud,['strings','pk.turn'],lang()),{n:Math.min(s.kicksR,s.kicksB)+1}));
+        else if(s.sudden)setUiText(caption,uiFormat(contentText(extra,['strings','suddenTurn'],lang()),{n:pair-PK.kicks}));
+        else setUiText(caption,uiFormat(contentText(env.content.hud,['strings','pk.turn'],lang()),{n:pair}));
         if(s.phase===PK.phase.CHOOSE&&r==='kicker'&&powerCtx){const c=powerCtx;c.clearRect(0,0,440,32);c.fillStyle='#b4554b';c.fillRect(0,5,440,22);c.fillStyle='#dfb44f';c.fillRect(440*.28,5,440*.44,22);c.fillStyle='#55b689';c.fillRect(440*.42,5,440*.16,22);c.fillStyle='#fff';c.fillRect(needleAt(now,turnStart)*436,0,4,32);
           pad.style.backgroundImage='radial-gradient(circle at '+(ax+1000)/20+'% '+(100-ay/10)+'%,#ffe797 0 4px,transparent 5px)';
         }else if(s.phase===PK.phase.CHOOSE&&r==='keeper'&&powerCtx){const c=powerCtx;c.clearRect(0,0,440,32);c.strokeStyle=Math.abs(ringDelta(now,turnStart))<=PK.onTimeMs?'#75edac':'#eed58b';c.lineWidth=3;c.beginPath();c.arc(220,16,3+Math.abs(ringDelta(now,turnStart))/500*12,0,Math.PI*2);c.stroke();}
