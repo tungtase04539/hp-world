@@ -4,6 +4,11 @@
 - `js/shuttle/errors.js` ánh xạ mã từ chối sang copy VI/EN qua UiText; chỉ mạng/offline/timeout/5xx/rate-limit có nút thử lại cùng body/requestId. API phân biệt `daily_limit` với `not_eligible`; ladder online chờ tiến độ máy chủ, không dùng sao solo khi tải lỗi.
 - `createShuttle().pruneRuns()` xóa receipt có `finished_at` cũ hơn 30 ngày, chạy qua timer `shuttle_cleanup` mỗi ngày. Giữ lượt mở và receipt đúng mốc 30 ngày; progress, ledger sao, ngân sách ngày VN và thử thách ngày nằm ở bảng riêng nên không bị xóa.
 - Hồi quy `tests/shuttle/fix1.test.mjs` và `server/test/shuttle_retention.test.js` tự nạp register đầu tệp; gồm hitch → resume → replay máy chủ thật/PGlite, L1/L2 vượt trần, lý do lỗi/retry VI/EN và retention không trả sao hai lần. Oracle route census nhận `daily_limit` là từ chối u18 có tên; vẫn bắt mọi write và control sai. Xem `docs/SHUTTLEFIX1_REPORT.md` cùng bằng chứng ngoài Git.
+## 2026-11-17 ENTRYFIX1 — giữ release-1 khi ENTRY_V2 OFF
+
+- Legacy `enterIdentity` phải gọi `session.refresh()` và ném nguyên lỗi khi refresh thất bại, đúng `6f01789e7`; không đi tiếp vào SDK/callback/form hoặc đổi nhân vật ngầm. `resumeIdentity` dành cho card V2: vẫn giữ thông báo mất phiên, xác nhận đổi người và chỉ khôi phục cùng identity.
+- Card V2 giữ `nameReason` từ validator và phản hồi server (`reason`) để chọn copy VI/EN riêng cho tên trùng, độ dài, ký tự sai và từ không phù hợp/giả danh. Mã chưa biết dùng lời nhắc tên hợp lệ, không báo trùng; không đưa tên/năm sinh vào thông báo lỗi.
+- Gate ENTRY1OR chỉ đối chiếu hai khóa xác thực với dispatch và phần thay đổi ENTRY1OR được duyệt; không ghim các include nội dung của task khác. Giữ kiểm token/maxHits và SHA phần auth trong RGCLEAN3b/3d. `tests/entry1_fix.test.mjs` replay máy trạng thái, copy/DOM assignment thật và callback gate thật, chạy plain/preload.
 ## 2026-11-17 CIFIX126 — mask tab ACTGEAR1FU và ranh giới J11
 
 - Rule fade của tab bag/shop được thêm cuối `act-hobby.css`, sau mốc J11, làm guard J11 và 17 ca NX22 đỏ; literal `#000` đồng thời vi phạm token-only của ACT-STYLE-B. Đặt rule cùng nhóm bag/shop trước mốc J11; giữ nguyên guard/oracle cũ và phạm vi chung của tab.

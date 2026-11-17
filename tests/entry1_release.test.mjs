@@ -59,21 +59,15 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });
 
-test('ENTRY1OR manifest changes only authentication keys and lists exact full phrases with measured bounds', () => {
+test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', () => {
   const before = JSON.parse(baseRead('tools/pages_manifest.json'));
-  // DACAU2A Task 6, DACAU2C Task 3 / DACAU2COR §5 and LT4V4AOR R3 approve
-  // these sibling includes after dispatch. Pin their full rows and positions.
-  const siblingIncludes = new Map([
-    ['content/nq/**/*.json', [
-      {glob:'content/shuttle/copy_c.json',why:'DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag.'},
-      {glob:'content/shuttle/copy.json',why:'DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder.'},
-    ]],
-    ['content/dot3q/*.json', [
-      {glob:'content/match4v4/*.json',why:'LT4V4 shared fixed team phrases and praise; original bilingual content.'},
-    ]],
-  ]);
-  before.include = before.include.flatMap(row => [...(siblingIncludes.get(row.glob) || []), row]);
-  for (const key of Object.keys(before).filter(k => !['authenticationAllowed', '_authenticationAllowedDoc'].includes(k))) assert.deepEqual(manifest[key], before[key], key);
+  // Only authentication belongs to ENTRY1OR; later content includes have their own guards.
+  // DACAU2COR §5 / DACAU2C Task 3: permit exactly the required cosmetic-copy include.
+  const shuttleCopy = row => row.glob === 'content/shuttle/copy_c.json';
+  assert.deepEqual(manifest.include.filter(shuttleCopy), [{glob:'content/shuttle/copy_c.json',why:'DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag.'}]);
+  const unownedAuth = m => m.authenticationAllowed.filter(r => !paths.includes(r.path));
+  assert.deepEqual(unownedAuth(manifest), unownedAuth(before), 'pre-existing authentication allowances');
+  assert.equal(manifest._authenticationAllowedDoc, before._authenticationAllowedDoc + ' Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).');
   assert.equal(new Set(manifest.authenticationAllowed.map(r => r.path)).size, manifest.authenticationAllowed.length);
   assert.ok(manifest._authenticationAllowedDoc.endsWith('Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).'));
   for (const file of paths) {
