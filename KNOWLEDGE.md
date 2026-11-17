@@ -4,12 +4,29 @@
 - `js/shuttle/errors.js` ánh xạ mã từ chối sang copy VI/EN qua UiText; chỉ mạng/offline/timeout/5xx/rate-limit có nút thử lại cùng body/requestId. API phân biệt `daily_limit` với `not_eligible`; ladder online chờ tiến độ máy chủ, không dùng sao solo khi tải lỗi.
 - `createShuttle().pruneRuns()` xóa receipt có `finished_at` cũ hơn 30 ngày, chạy qua timer `shuttle_cleanup` mỗi ngày. Giữ lượt mở và receipt đúng mốc 30 ngày; progress, ledger sao, ngân sách ngày VN và thử thách ngày nằm ở bảng riêng nên không bị xóa.
 - Hồi quy `tests/shuttle/fix1.test.mjs` và `server/test/shuttle_retention.test.js` tự nạp register đầu tệp; gồm hitch → resume → replay máy chủ thật/PGlite, L1/L2 vượt trần, lý do lỗi/retry VI/EN và retention không trả sao hai lần. Oracle route census nhận `daily_limit` là từ chối u18 có tên; vẫn bắt mọi write và control sai. Xem `docs/SHUTTLEFIX1_REPORT.md` cùng bằng chứng ngoài Git.
+## 2026-11-17 CIFIX126 — mask tab ACTGEAR1FU và ranh giới J11
+
+- Rule fade của tab bag/shop được thêm cuối `act-hobby.css`, sau mốc J11, làm guard J11 và 17 ca NX22 đỏ; literal `#000` đồng thời vi phạm token-only của ACT-STYLE-B. Đặt rule cùng nhóm bag/shop trước mốc J11; giữ nguyên guard/oracle cũ và phạm vi chung của tab.
+- Gradient CSS mask đọc alpha: `var(--ink)` đặc hoàn toàn ở cả day/night giữ nguyên fade 24 px mà không phụ thuộc độ sáng màu. Không dùng token trong suốt như `--line` để thay màu đen vì sẽ làm mờ cả hàng tab. Regression `tests/cifix126_hobby_mask.test.mjs` replay nguyên guard J11, bắt rule trôi xuống EOF, mất cue và token có alpha thấp; plain/preload đều đỏ trên base ghim, xanh sau sửa. Xem `docs/CIFIX126_REPORT.md`.
+## 2026-11-17 CIFIX127 — oracle manifest ENTRY1OR sau merge
+
+- `entry1_release` so manifest live với dispatch ENTRY1OR cũ nên từ chối hai include đã duyệt của DACAU2A và LT4V4A; DACAU2COR mới xử lý riêng `copy_c.json`. Dựng expected bằng đúng ba row, nguyên `glob`/`why` và vị trí trước anchor cũ; mọi include/key còn lại và assertion xác thực vẫn so như trước. Không bỏ toàn bộ `include`, đổi pin lịch sử hoặc gỡ JSON đang được dùng khỏi release.
+- Hồi quy `tests/pages/cifix127_entry_manifest.test.mjs` replay callback ENTRY1OR thật: base ghim đỏ cả plain/preload; sau sửa xanh, bắt include thiếu/trùng/mở rộng/đổi lý do/thêm field/dịch vị trí, drift policy và auth phrase/bounds. Xem `docs/CIFIX127_REPORT.md`.
+## 2026-11-17 CIFIX128 — NQTT2F đã được CIFIX123 sửa trước dispatch
+
+- Đúng lệnh CI của `tests/nq/nqtt2_vase.test.mjs` đã xanh 18/18 trên base ghim `d5d34647`; commit `77cd25f49` đã bỏ nhánh chuỗi thô tại `showChip`. Không sửa lại runtime hoặc oracle đã xanh chỉ vì attachment còn ghi lỗi lịch sử.
+- Đối chứng `tests/nq/cifix128_vase_gate.test.mjs` khôi phục riêng sink NQTT2F trong bộ nhớ và yêu cầu checker thật trả đúng ba witness sink/hall/yard trong log CI. Phân biệt đối chứng đỏ trên source thủ phạm với fails-on-base dispatch: base đã chứa bản sửa thì không được báo nó đỏ. Xem `docs/CIFIX128_REPORT.md`.
 
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
 - Đối chứng `tests/cifix125_nx82_memory_events.test.mjs` gọi validator và classifier thật với đúng delta CI `max 0→73`, `oom/oom_kill=0`: base ghim đỏ, sau sửa xanh ở plain/preload. Đối chứng âm giữ việc từ chối tăng counters khi độc quyền, RSS vượt ngân sách, signal/timeout, TAP thiếu/sai/skip mới và tài nguyên còn lại.
 - Trên base `aaf1e4182`, đúng ba lệnh CI gfx_gbre_world/RG2/RGCLEAN3m đã xanh 1/14/10 ca; NX82 có 6 skip Linux nguyên trạng. Không sửa ba test đã xanh hoặc renderer/raster LTOVAL1. Logs CI không có membership/RSS nên không chứng minh áp lực cgroup dùng chung gây lần lỗi lịch sử, cũng không chứng minh SIGKILL là OOM. Xem `docs/CIFIX125_REPORT.md` để phân biệt lỗi validator đã tái hiện với nguyên nhân CI chưa xác nhận.
+## 2026-11-17 CIFIX123 — census còn đỏ sau các bản sửa ENTRY1
+
+- Base ghim `aaf1e418` đã có ENTRY1OR chốt riêng hai khóa xác thực trong manifest và bản sửa export trùng `soloLifeWalletRef`; 7/11 tệp CI báo đã xanh, không sửa lại các oracle đó hoặc đảo ENTRY_V2_DEFAULT.
+- Bốn tệp census còn đỏ vì `showChip` trong `js/nq/vase/overlay.js` có nhánh `typeof text === 'string'` gọi `.replace()` rồi đưa chuỗi thô vào `setUiText`. Checker kiểm cả nhánh và ghi ba witness: sink cùng hai caller hall/yard. Các caller production đều truyền UiText, nên nhánh thay dấu cách không chạy với dữ liệu hợp lệ và cũng không thể mint UiText cho chuỗi thô.
+- Giữ nguyên UiText từ JSON/contentText/uiFormat hoặc moderator đến `setUiText(chip,text)`; không sửa checker, manifest hay ledger để bỏ finding. Regression `tests/nq/cifix123_vase_text.test.mjs` đỏ trên chính base ghim ở plain/preload, kiểm gate release thật và giữ nguyên vi/en, cập nhật/ẩn chip, aria-live, từ chối chuỗi thô và thu hồi listener. Xem `docs/CIFIX123_REPORT.md`.
 
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
@@ -337,6 +354,8 @@
 - Khi chuyển trang QA từ CSS nội tuyến sang stylesheet, server của `nq20_wall_shot.mjs` phải trả `.css` với `Content-Type: text/css`; kiểu dự phòng `application/octet-stream` không dùng được cho stylesheet. Giữ chờ `document.fonts.load` và `document.fonts.ready` trước dựng tường. Regression `tests/nq/cifix66_fonts.test.mjs` dùng server loopback thật, giả lập biên browser/GPU, kiểm stylesheet cùng chín WOFF2 của ba weight 400/500/600; tự nạp register và chạy cả plain/preload. Bằng chứng: `docs/CIFIX66_REPORT.md`.
 
 ## 2026-11-17 NQTT2F — chip hoa ở sân và tránh HUD thật
+
+- NQTT2G: mặt bảng sân dùng emissiveMap chung texture, diffuse đen và đường cong màu sau lọc để giữ xanh tối/nét phấn; giữ chunk emissive của post.js để bù phơi sáng đêm, không sửa bố cục/canvas. Cường độ 0,43, mip trilinear (giữ coverage nét mảnh) và anisotropy T0/T1=2, T2/T3=4; kiểm PNG GPU thật 6 m ở PC T3 và phone DPR3 T1, 10:00/20:00, so đỉnh sáng với biển sân và ghim toàn op-log/geometry trên base. Xem docs/NQTT2G_REPORT.md.
 
 - Chip sân dùng cùng overlay với chip hội trường; chỉ hiện khi không có cell và `inSchool()` đúng. Factory vẫn bất động khi sync off/thiếu transport; chờ ready rồi mới đọc đồng hồ, storage hoặc gọi callback. Tổng lấy từ JSON đã đăng ký → contentText/uiFormat; chip sân chuyển giá trị runtime qua `userText(checkBoardText(raw,{freeSay:true}))` rồi `setUiText`, không ghép chữ trong glue.
 - Nhãn nổi đo rectangle của HUD đang hiện, xếp chip/toast từ trên xuống và lời cảm ơn lên trên phụ đề, hộp thoại, chat/joystick/nút cảm ứng. Cập nhật theo tick một giây sẵn có và resize; thu hồi listener cùng overlay. Với coach phải đo `.coach-tip`, không đo root toàn màn hình của popover. Safe area gồm cả trái/phải; khi nhãn trên/dưới chạm nhau, chỉ co đệm và dùng chữ 15px, không đổi tier hoặc blackboard dùng chung.
@@ -1358,6 +1377,13 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Hook clothmask và fade NPC4 phải gọi hook trước với cả `(shader, renderer)` và nối cache key `actor_lod_clamp_v1:1.5`; bỏ renderer làm mất clamp qua kiểm loại renderer. N1, Lambert T1 và studio đều đi qua `actorMaterial`; impostor có shader riêng. Chứng cứ Metal, motion/perf và giới hạn trong `docs/VETCAM1_REPORT.md`.
 - CIFIX121OR: Three r186 chỉ tạo `WebGLRenderer` với WebGL2; dùng marker công khai `isWebGLRenderer`, không phân nhánh bằng capability tương thích cũ `isWebGL2` (X0a cấm nhánh WebGL1). Renderer không hỗ trợ vẫn giữ shader và gọi hook trước. Regex `texture2D` chỉ thay token của chunk Three, không bị `webgl1Matches` coi là nhánh WebGL1.
 - Audit shader phải dành ngân sách 128 module cho từng phép chứng minh nguồn, không nạp trước toàn bộ cache trích xuất. VETCAM1 thêm module shader khiến caller `js/main.js` bị đẩy khỏi ngân sách chung, mất provenance của sky rồi làm NX227 đỏ theo tổng missing. Nạp riêng producer `ShaderLib` toàn cục khi cần chứng minh shader thư viện; giữ nguyên mọi giới hạn và kiểm âm anchor thiếu. Xem `docs/CIFIX121OR_REPORT.md`.
+
+### VETCAM2 — repack/bake thử nghiệm, NO-GO (17/11/2026)
+
+- Xếp hạng đủ 184 GLB full/lite tại pin `9073cf7f`, theo DIAG clamp 1,5 ở 150 px/m (8 m), chọn P5 l0/f1 lite 1,84%, N1 Nữ lite 1,80%, P5 l0/f0 lite 1,74%; không mặc định nam sinh/Anh Hiển là ba model nặng nhất. Sáu GLB thử nằm ở nhánh riêng `mac/VETCAM2-assets`, KHÔNG ghim game/phát hành; xem `docs/VETCAM2_REPORT.md`.
+- Repack giữ hình đảo không đủ: N1 Nữ full có 1.492 đảo; thêm lề mà giữ mật độ làm atlas vượt ô 0–1. Ép fit làm giảm mật độ, nhất là lite, và không đạt giảm vệt 80% trên mọi cự ly/ngày đêm. Giữ LOD clamp VETCAM1 và pin cũ; chưa nghiệm thu cách B.
+- Blender dùng V từ dưới lên, glTF V từ trên xuống: phải đổi `1-v` khi đưa UV nguồn vào bake và đổi lại khi ghi UV mới. Làm proxy bake chỉ weld vị trí+UV, bỏ qua hard-normal split; không weld hay sửa skin asset cuối. RNA UV layer phải lấy lại sau edit-mode round trip ở Blender 5.2.
+- Công cụ `tools/qa/vetcam2/` bake từng baseColor/normal/ORM bằng emission (đảo không xoay), dilation 16 px ở 2048; phục hồi nguyên byte semantic geometry/skin/clip rồi meshopt lossless, WebP q88 cho màu với `EXT_texture_webp`, PNG cho normal/ORM. Gate so checksum theo corner để không nhầm đổi thứ tự đỉnh với đổi trọng số; kiểm cả morph sparse. QA Metal có đối chứng mip-zero 6×, ba clip và ABBA/timer GPU; không dùng hình đẹp hoặc metric CPU đơn lẻ để bỏ gate mật độ/80%.
 
 ### N1 trong game (B1, 24/10/2026)
 
@@ -2942,6 +2968,8 @@ A4 thay cổng QA v1 ở trên bằng `qa/weather/run.sh` → `run_v2.sh`, cổn
 - Vercel (tùy chọn): import repo, không cần build command (site tĩnh).
 
 ## 10. Nhật ký cập nhật (thêm dòng mới ở TRÊN CÙNG)
+
+- **2026-11-17 ECONGRP1 (Q8 B):** `groupMoney=[0,0,.08,.10,.12]`, giữ `min(4,n)`: 1/2/3/4+ thiết bị thật nhận 0/8/10/12%; NPC không tính. Gate c B1PRE đo lại bằng clone; solo/living/XP/soft cap/decay giữ nguyên, cặp đôi giảm 10→8% theo bảng được duyệt (câu “cặp đôi không đổi” trong spec mâu thuẫn bảng). `b1pre_sim.test.mjs` replay đầu vào cũ để giữ báo cáo lịch sử; xem `docs/ECONGRP1_REPORT.md`.
 
 - **2026-11-16 ENTRY1:** thêm luồng thẻ ENTRY_V2 mặc định OFF, dựng phố từ Vào phố, phục hồi cùng tài khoản, audio prime, tuổi UTC và gói QA/ảnh cục bộ. Xem [báo cáo ENTRY1](docs/ENTRY1_REPORT.md) và phần ENTRY_V2 ở đầu sổ trước khi bật cờ.
 
@@ -29058,6 +29086,7 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - KA 9 m: 720 pháp tuyến từ mép làn 6, các ray đủ chiều sâu khán đài ≥ 4 m đạt front ≥ 0,25 m và back ≥ 1 m, trừ hai ray lướt đầu khán đài E (trong ngoại lệ ≤ 5 mỗi đầu). W/NW/SE không lỗi. Không sửa mép khán đài, ca-bin, cửa hầm, kích thước sân hay FIELD.
 - Gỡ duy nhất decal track.lanes: svd_lachtray T3 14.899 → 14.715 (−184), T1 3.577 → 3.409 (−168), calls 5 → 5; budget registry 15.535/3.647/5 nguyên vẹn. Sổ LM gồm flames 317.270/141.079 → 317.086/140.911, cap 340.000/142.000 giữ nguyên; lm_check không tính flames báo 316.030/140.349. Overlay mặt đất +0 tam giác/+0 calls, +6 vec4.
 - Bằng chứng Metal Apple M5 Ultra ở jobs-out/LTOVAL1/owner: trước/sau cùng camera B1/tầm mắt, T1 + điện thoại LITE, thảm ba lựa chọn, IAAF nét đứt và hành lang W chỉ đoạn thẳng. Chỉ capture thay uniforms cho lựa chọn, mặc định game giữ cỏ trơn + OSM + 6 làn + hành lang đầy đủ. Xem docs/LTOVAL1_REPORT.md về pixel/perf, pin và giới hạn kiểm thử; street plans phải re-bake theo nguồn landuse mới nếu dùng bộ baked.
+- LTOVAL2 (chủ duyệt 17/11/2026): mặc định mới thay hành lang W đầy đủ ở trên bằng u = TRACK_OVAL.u ± TRACK_OVAL.s = −46,76…44,62 m; giữ d 43…49,9 m, góc bo 1 m, AA R6, cỏ trơn/OSM/6 làn. Cả 12 góc footprint ca-bin/cửa hầm vẫn ở trong hành lang (min clearance 0,660081 m); CPU và uniform shader đối chiếu bằng tests/ltoval1_track.test.mjs; ảnh Metal trước/sau và báo cáo ở docs/LTOVAL2_REPORT.md.
 ## 2026-11-xx DACAU2A — Đá cầu bậc thang
 
 - Entry: `initShuttle(ctx)` installs A's Bậc thang/Tự do tabs, then calls client `ext_b.install(api)` and `ext_c.install(api)` once. `ctx.shuttle` exposes `open(pointId,{level?})`, `mountCard(host,phone,params)`, `start(level)`, `command(body)`, `getProgress()`, `registry`, `settings`, `controller`, `soloStore`, `active`, `destroy()`. `getShuttle()` returns this same instance for local QA. Online transport is `createI1ClientPorts(ctx).request({method:'POST',path:'/v1/shuttle',body})`; no net/protocol edits.
