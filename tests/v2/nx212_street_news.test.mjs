@@ -175,7 +175,11 @@ test('NX212 solo without a V2 world preserves the pinned home DOM in both langua
   for(const lang of ['vi','en'])for(const native of [false,true]){
     const opts=homeOptions(lang,native);opts.game.net.online=false;opts.game.v2={search:'?v2=0'};
     renderPhoneHome(host,opts);const before=serialize(host);
-    hashes[`${lang}:${native}`]=createHash('sha256').update(before).digest('hex');
+    // WALLETFIX1 changes only fresh solo money; retain every other byte of the historical DOM pin.
+    const format=value=>new Intl.NumberFormat(lang==='en'?'en-US':'vi-VN').format(value)+(native?' đ':'');
+    const fresh=JSON.stringify(format(40000)),historical=JSON.stringify(format(150000));
+    assert.equal(before.split(fresh).length-1,1,'the fresh wallet amount appears exactly once');
+    hashes[`${lang}:${native}`]=createHash('sha256').update(before.replace(fresh,historical)).digest('hex');
     renderPhoneHome(host,{...opts,streetNews:[]});assert.equal(serialize(host),before);
     assert.equal(host.querySelector('.phoneStreetNews'),null);
   }
