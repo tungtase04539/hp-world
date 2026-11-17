@@ -226,6 +226,8 @@ function build(deps) {
   // §2.2: client Đợt 2 nói đủ 3 bit (SOCIAL1|SNAP2|CHANNELS = 7); máy chủ Đợt 1 trả OK và bỏ qua bit lạ.
   // D3-10 opts the integrated UI in. Existing clients keep the exact legacy CAPS byte.
   const CAPS_ALL = CAPS.SOCIAL1 | CAPS.SNAP2 | CAPS.CHANNELS | CAPS.RIDE | (deps.quest3 === true ? CAPS.QUEST3 : 0);
+  let m4Requested=deps.match4v4===true,m4Supported=false,m4Seq=0;
+  const m4Listeners=new Set();
   let qEnabled = false, qState = null, qRevision = -1, qRequest = 1, qSyncSeq = 0;
   async function qFetch(path, method = 'GET', body) {
     if ((!qEnabled && !['/v1/resident','/v1/resident/cohort','/v1/tour/stamps'].includes(path)) || mode !== 'online' || conn !== 'live') return { ok: false, error: 'unsupported' };
@@ -277,10 +279,11 @@ function build(deps) {
     if (capsEpoch === connEpoch) return;
     capsEpoch = connEpoch;
     const ep = connEpoch;
-    action(ACTION.CAPS, 0, CAPS_ALL, (code) => {
+    const caps = CAPS_ALL | (m4Requested ? CAPS.M4 : 0);
+    action(ACTION.CAPS, 0, caps, (code) => {
       if (ep !== connEpoch) return;                 // kết quả của kết nối cũ
       if (code === ACTION_RESULT.OK) {
-        if (!sEnabled) { sEnabled = true; sEmit('enabled', { caps: CAPS_ALL }); }
+        if (!sEnabled) { sEnabled = true; sEmit('enabled', { caps }); }
         return;
       }
       sEnabled = false;
@@ -1184,6 +1187,9 @@ function build(deps) {
         return;
       case 'chat': return onChat(m);
       case 'event': return onEvent(m.type, m.args);
+      case 'match':
+        if(m4Supported&&mode==='online'&&conn==='live')for(const fn of m4Listeners){try{fn(m);}catch{}}
+        return;
       case 'system': return onSystem(m.code, m.arg);
       case 'correct': return onCorrect(m);
       case 'clock':
@@ -1247,6 +1253,7 @@ function build(deps) {
     dayEpoch = m.dayEpoch; dayLength = m.dayLength || 1440;
     // D1-13: máy chủ đặt caps = 0 mỗi lần gắn kết nối → tắt xã hội tới khi CAPS mới trả OK; thời tiết lấy từ WELCOME.
     connEpoch++;
+    m4Supported=false;
     sEnabled = false; sTrust = null; qEnabled = false; qRevision = -1; qState = null; qSyncSeq++;
     wNow = m.weather && typeof m.weather === 'object' ? { ...m.weather } : null;
     wPlan = null;
@@ -1440,6 +1447,9 @@ function build(deps) {
       }
       case EVENT.QUEST_CAPS:
         if ((a[0] | 0) === 1 && conn === 'live') { qEnabled = true; qSync(); sEmit('quest3Enabled', {}); }
+        return;
+      case EVENT.M4_CAPS:
+        if(m4Requested&&(a[0]|0)===1&&conn==='live')m4Supported=true;
         return;
       case EVENT.QUEST_DELTA: case EVENT.JOB_DELTA: {
         if (!qEnabled) return;
@@ -1801,6 +1811,25 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // API cho main.js (không bao giờ ném)
   const api = {
+    // LT4V4C: no UI or content is loaded by this plumbing. Only the server
+    // proof enables sends. Pass the DOM event as argument 4 to avoid frame delay.
+    match:{
+      enable(){if(!m4Requested){m4Requested=true;capsEpoch=-1;sendCaps();}},
+      supported:()=>m4Supported&&mode==='online'&&conn==='live',
+      send(kind,a=0,b=0,event=null){
+        if(!m4Supported||mode!=='online'||conn!=='live'||!Number.isInteger(kind)||kind<1||kind>255)return false;
+        let stamp=serverNow();
+        if(Number.isFinite(event?.timeStamp)&&Number.isFinite(clockOff)){
+          const ts=event.timeStamp;
+          stamp=(ts>1e12?ts:performance.timeOrigin+ts)+clockOff;
+        }
+        if(!Number.isFinite(stamp))return false;
+        wpost({t:'match',kind,seq:m4Seq++&65535,a:a|0,b:b|0,tMs:Math.trunc(stamp)>>>0});return true;
+      },
+      on(fn){if(typeof fn!=='function')return ()=>{};m4Listeners.add(fn);return ()=>m4Listeners.delete(fn);},
+      serverNow,rttMs:()=>tel.rttMs,
+      enter(){if(!m4Supported||conn!=='live')return false;action(ACTION.M4_ENTER,0,0);return true;}
+    },
     identityMilestone() { identityReminder?.milestone(); },
     cfg,
     hudIdentity() { const a=session.account; return {playerId:a?.id || 'solo',playerName:session.displayName || ''}; },
@@ -2012,6 +2041,17 @@ function build(deps) {
       workJob: (offerId, action, yaw) => qFetch('/v1/jobs3/work', 'POST', { offerId, reqId: qRequest++ & 65535, action, ...(yaw === undefined ? {} : { yaw }) }),
       ride: (action, stepId, rideId) => qFetch('/v1/quest3/ride', 'POST', { action, stepId, ...(rideId ? { rideId } : {}) }),
     },
+    async nqClassPhotoApi(method='GET', body) {
+      if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
+      try {
+        const access=await session.ensureAccess();
+        if(!access.ok) return {ok:false,error:'unauthorized'};
+        const res=await fetch(cfg.http+'/v1/nq/classphoto',{method,headers:{authorization:'Bearer '+access.token,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000)});
+        const data=await res.json().catch(()=>null);
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||(data===null?'non_json':'server_error'),status:res.status};
+      } catch {return {ok:false,error:'network'};}
+    },
+    photoStage(spec){try{return !!ra&&ra.stage(spec)!==false;}catch{return false;}},
     async nqId(method='GET', body, path='') {
       if(mode!=='online'||conn!=='live') return {ok:false,error:'offline'};
       if(!['','/report'].includes(path)||!['GET','HEAD','POST','DELETE'].includes(method)||(path&&method!=='POST')) return {ok:false,error:'bad_request'};

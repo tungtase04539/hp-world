@@ -48,6 +48,10 @@
     "noYears": {"vi": "Chào mừng cựu học sinh về thăm lớp", "en": "Welcome back to class, alumni"}
   },
   "activities": {
+    "drum": {
+      "title": {"vi": "Trực trống", "en": "Drum duty"},
+      "hint": {"vi": "Đánh một hồi trống đạt từ 70 % đúng nhịp trở lên.", "en": "Play one drum call with at least 70% on the beat."}
+    },
     "flag": {
       "title": {"vi": "Cùng chào cờ", "en": "Join the flag ceremony"},
       "hint": {"vi": "Đến gần cột cờ khi bắt đầu chào cờ.", "en": "Gather near the flagpole during the flag phase."}
