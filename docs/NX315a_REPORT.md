@@ -137,4 +137,9 @@ Phạm vi sửa chỉ khôi phục lần đọc sau lỗi; trong lúc DB còn l�
 - Lỗi đọc ngân sách phải tiếp tục từ chối admission, không cài record 0. Test phục hồi cần quan sát cả rejection lặp lại của BASE và giữ nguyên dữ liệu persisted, đặc biệt đủ 3.600 giây của tài khoản dưới 18.
 - Test qua nửa đêm phải giữ truy vấn cũ bằng barrier, tiêm clock UTC+7, kiểm tra lại ngày sau await và đếm query theo ngày; không phụ thuộc tốc độ DB/thời gian thực.
 
-STATUS: NO-GO: Đang hoàn tất A3–A5 và phân loại các ca đỏ route census.
+## Ghi chú duyệt (17/11)
+
+- Mã duyệt: sửa đúng TASK 1/2 (đăng ký flight trước khi db.one có thể ném đồng bộ; dọn có kiểm identity). Chạy native: nx315a_playtime_retry.test.js 7/7 pass; với playtime.js của BASE test đỏ 2/7 (G1, G2 đồng bộ).
+- A2 (RO_TESTS cũ: playtime, fix_dot0_playtime_midnight, audit_playtime, age_band, anticheat_review, nx144_gift), A3 test_select, A4 quét thương hiệu: CHƯA chạy được trên máy duyệt (Docker sập, thiếu gói ws → ERR_MODULE_NOT_FOUND); giao cho CI noibo VPS2 chạy lại sau gộp.
+
+STATUS: NO-GO: mã đạt, nhưng A2–A4 chưa có bằng chứng chạy (thiếu ws/Docker); CI noibo xác nhận sau gộp
