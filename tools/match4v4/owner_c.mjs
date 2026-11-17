@@ -122,7 +122,7 @@ try{
  await page.waitForFunction(()=>!!owner.client.model.active,null,{timeout:30000});await page.evaluate(()=>{owner.auto=true;owner.client.view.close();});
  console.log('OWNER_C_LIVE '+JSON.stringify({bots:bots.length,humans:4,npc:4}));
  async function sequence(dir,seconds,fps){fs.mkdirSync(path.join(OUT,dir),{recursive:true});const start=Date.now(),times=[];for(let i=0;i<seconds*fps;i++){const wait=start+i*1000/fps-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));await page.screenshot({path:path.join(OUT,dir,String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:85});times.push(Date.now()-start);}receipts.sequences.push({dir,seconds,fps,frames:times.length,times,...page.viewportSize(),elapsedMs:Date.now()-start});}
- await look('rope');await shot('B2_rope.jpg');await look('spectator');await page.evaluate(()=>document.body.classList.add('owner-spectator'));if(video)await sequence('keo_co',30,15);await page.evaluate(()=>document.body.classList.remove('owner-spectator'));
+ await look('rope');await shot('B2_rope.jpg');
  await page.evaluate(()=>{const hp=owner.hp,g=owner.TUG[0],THREE=hp.THREE;owner.eye=new THREE.Vector3(g.centre.x-7,5,g.centre.z+10);owner.target=new THREE.Vector3(g.centre.x,3,g.centre.z);});if(video)await sequence('keo_co_hud',10,15);
  await viewport(true);if(video)await sequence('keo_co_dt',10,15);await viewport(false);
  receipts.performance=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),renderer:{...__hp.renderer.info.render}}));
