@@ -44,7 +44,7 @@ export function initLife2(game){
  let stallWorld=null,stallLoad=null,stallMapLabel='',equipAccount=null,onlineEquip=null,hydratedEquipAccount=null,gearView=null,viewParams={},gearHint=null,hintLoad=null,soloFundsWallet=null;
  function mergeCoins(){
   let wallet=soloLifeWalletRef()||soloFundsWallet;
-  if(!wallet){try{wallet=soloFundsWallet=createSoloFundsWallet({starter:state.coinsMergePending?0:40000});}catch{return null;}}
+  if(!wallet){try{wallet=soloFundsWallet=createSoloFundsWallet();}catch{return null;}}
   if(state.coinsMerged)return wallet;
   const coins=state.coins;
   if(Number.isSafeInteger(coins)&&coins>=1&&coins<=2000000000){

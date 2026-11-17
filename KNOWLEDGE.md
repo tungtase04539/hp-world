@@ -1,3 +1,8 @@
+## 2026-11-17 WALLETFIX1 — giữ tiền bản 1 đã hiển thị
+
+- `solo-shop.js` chụp dấu vết bản 1 ngay khi module nạp, trước boot; `readSoloFunds` và `createSoloFundsWallet` dùng chung seed, lưu `soloSeed` cùng QUAN. Người cũ thiếu QUAN giữ `interior.balance ?? 150000`, cộng coins LIFE2 đúng một lần; người mới chỉ 40000 và HUD trước boot cũng 40000. Quyết định này thay rule seed 0 cho legacy trong GEARFIX1 bên dưới.
+- Nhận diện bằng LIFE2 chưa `coinsMerged`, hoặc QUAN/interior/economy/home/life/progress/quest3/interior.phone/lastPos/phone.met có sẵn; chỉ kiểm danh sách khóa hữu hạn đã xác minh writer ở `6f01789e7`. Khóa xuất hiện sau snapshot không đổi seed; QUAN đã có số dư, kể cả 0, luôn được giữ. Không đổi online hay bridge V2.
+- `tests/walletfix1_returning.test.mjs` tự register, đối chứng nguồn Git qua `WALLETFIX1_SOURCE_REF`, kiểm A/B=190000, C/D=150000, fresh=40000, ba boot, lỗi ghi và mua lại. Chi tiết danh sách khóa/oracle và kết quả: `docs/WALLETFIX1_REPORT.md`.
 ## 2026-11-17 NQFIX2 — trả chỗ máy chủ sau ảnh lớp
 
 - Leave ở done vẫn về idle ngay và tăng generation; ảnh online đã xử lý gửi thêm POST leave best-effort, không chờ hoặc nhận lại trạng thái từ phản hồi. Giữ handled theo cặp id/shootAt tới shootAt+60s để GET cũ không chụp lại; SOLO/fallback không gửi leave.

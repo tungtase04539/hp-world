@@ -65,7 +65,10 @@ test('G20 legacy readers agree with the actual quest and shop oracles on the fix
       {'hp3d.interior.solo.v1': '{"balance":33}'}, {'hp3d.quan.solo.v1': '{"balance":null}', 'hp3d.interior.solo.v1': '{"balance":20}'},
       {'hp3d.quan.solo.v1': 'bad', 'hp3d.interior.solo.v1': '{"balance":44}'}]) {
       const storage = fake(entries); globalThis.localStorage = storage;
-      assert.equal(readLegacyWallets(storage).quan.value, readSoloFunds().balance);
+      // WALLETFIX1: V2's historical subtraction stays 150000; a fresh flag-off wallet starts at 40000.
+      const fresh = Object.keys(entries).length === 0;
+      assert.equal(readLegacyWallets(storage).quan.value, fresh ? LEGACY_WALLETS.quan.default : readSoloFunds().balance);
+      if (fresh) assert.equal(readSoloFunds().balance, 40000);
     }
     for (const balance of [-1, 1.5, '20', Number.MAX_SAFE_INTEGER + 1]) {
       const read = readLegacyWallets(fake({'hp3d.quan.solo.v1': JSON.stringify({balance})}));
@@ -144,7 +147,7 @@ test('G20 legacy subtraction defaults match their defining source expressions; l
   const read = path => fs.readFileSync(new URL('../../' + path, import.meta.url), 'utf8');
   const anchors = {
     quest: read('js/quest3_solo_tutorial.js').match(/const fresh\s*=[\s\S]*?wallet:\s*(\d+)/),
-    quan: read('js/interior/solo-shop.js').match(/q\.balance\?\?=read\('hp3d\.interior\.solo\.v1',\{\}\)\.balance\?\?(\d+)/),
+    quan: read('js/interior/solo-shop.js').match(/balance:read\('hp3d\.interior\.solo\.v1',\{\}\)\.balance\?\?\(returning\?(\d+):40000\)/),
     life: read('js/life_solo.js').match(/state=\{version:1,balance:(\d+)/),
   };
   for (const [key, match] of Object.entries(anchors)) { assert.ok(match, key); assert.equal(Number(match[1]), LEGACY_WALLETS[key].default); }

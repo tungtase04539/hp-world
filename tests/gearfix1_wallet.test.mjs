@@ -56,16 +56,16 @@ test('GEARFIX1 V2-off fresh hobby and phone share 40000, rod purchase, replay an
 });
 test('GEARFIX1 a fish sale credits the phone wallet once and persists after reload',async()=>{
  const storage=disk({[SAVE]:legacy(40000,{items:{fish_ca_doi:2}})}),f=setup(storage);
- await sameWallet(f,40000);
+ await sameWallet(f,190000);
  const request={requestId:'gearfix1-sale'};
  await f.command('sell','fish_ca_doi',request);await f.command('sell','fish_ca_doi',request);
- await sameWallet(f,41800);assert.equal(f.state.items.fish_ca_doi,1);assert.equal(f.state.daily.earned,1800);
- const reloaded=setup(storage);await sameWallet(reloaded,41800);
- await reloaded.command('sell','fish_ca_doi',request);await sameWallet(reloaded,41800);assert.equal(reloaded.state.items.fish_ca_doi,1);
+ await sameWallet(f,191800);assert.equal(f.state.items.fish_ca_doi,1);assert.equal(f.state.daily.earned,1800);
+ const reloaded=setup(storage);await sameWallet(reloaded,191800);
+ await reloaded.command('sell','fish_ca_doi',request);await sameWallet(reloaded,191800);assert.equal(reloaded.state.items.fish_ca_doi,1);
 });
 test('GEARFIX1 legacy coins migrate once with existing QUAN/interior metadata and zero balances',async()=>{
  for(const [entries,coins,expected]of [
-  [{},17000,17000],
+  [{},17000,167000],
   [{[FUNDS]:JSON.stringify({balance:90000,food:{kept:1},earned:12})},17000,107000],
   [{'hp3d.interior.solo.v1':JSON.stringify({balance:9000})},17000,26000],
   [{[FUNDS]:JSON.stringify({balance:0,food:{kept:1}})},0,0],
@@ -108,7 +108,7 @@ test('GEARFIX1 failed transfer credit preserves pending coins and retries the re
 test('GEARFIX1 unavailable initial storage preserves legacy coins and retries without breaking initialization',async()=>{
  const storage=disk({[SAVE]:legacy(17000)});storage.failFundsAt=1;
  const f=setup(storage);assert.equal(f.state.coins,17000);assert.notEqual(f.state.coinsMerged,true);
- assert.equal(storage.getItem(FUNDS),null);f.mergeCoins();await sameWallet(f,17000);
+ assert.equal(storage.getItem(FUNDS),null);f.mergeCoins();await sameWallet(f,167000);
 });
 test('GEARFIX1 insufficient funds leaves inventory and both balances unchanged',async()=>{
  const f=setup(disk({[FUNDS]:JSON.stringify({balance:14000})}));

@@ -26,6 +26,7 @@ const CENSUS_ALLOW = {
   'tests/j13c_materials.test.mjs': 'Git baseline is opt-in through J13CF_PIECES_BASE.',
   'tests/match4v4/c_flags.test.mjs': 'LT4V4C requires its immutable dispatch base f88fc05fb for the solo import-edge comparison; bounded Git reads fail if absent, never skip.',
   'tests/gearfix1_wallet.test.mjs': 'GEARFIX1_SOURCE_REF is an opt-in immutable baseline control; bounded offline Git reads fail if absent. Normal tests use current sources without historical Git.',
+  'tests/walletfix1_returning.test.mjs': 'WALLETFIX1_SOURCE_REF is an opt-in immutable baseline control; bounded offline Git reads fail if absent. Normal tests use current sources without historical Git.',
   'tests/rel2fix1_regression.test.mjs': 'REL2FIX1_SOURCE_REF is an opt-in immutable source control; bounded offline Git reads fail if absent. Normal tests use current sources and the declared ENTRY1OR dispatch input.',
   'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
   'tests/nq/nqclass1.test.mjs': 'NQCLASS1_BASE is an opt-in immutable dispatch-layout negative control; bounded Git reads fail if the pin is absent. Normal tests read current committed JSON and never require historical Git.',
