@@ -1,6 +1,6 @@
 # XB10PF — parity QA preflight
 
-PARITY_PREFLIGHT: FAIL A2 views=48/48 exact=47/48 programSets=True selfControl=False; T1/cam_high_center bf=0 cf=1 (NONDETERMINISTIC-CONTROL); T3/cam_high_center bf=3 cf=1 (NONDETERMINISTIC-CONTROL); XB10PFRFU: FAIL product unpack-cache drift; cam_high_center still nondeterministic; owner XB10a/GBFXa; see docs/XB10PFRFU_REPORT.md
+PARITY_PREFLIGHT: FAIL XB10PFRFUFU A2 views=48/48 exact=24/48 programSets=True selfControl=True (control/final exact=48/48); product unpack-cache PASS; 5x cam_high_center control/final residual=0-2 pixels at y=3; held frames reproduce y=3 with GPU sky uTime=0 and stable CPU uniforms (RAF timestamp still advances); owner XB10a/GBFXa; certificate and following timing/base-tree lines remain historical; see docs/XB10PFRFUFU_REPORT.md
 PARITY_MAC_SECONDS: total=1656.135 boot_T1=58.755 boot_T3=106.571 max_boot=106.571
 XB10_BASE_TREE: node tools/qa/gfx/xb10_base_tree.mjs --sha d5d3464759205afd2d73020cf5d58c1bb8a2a3fa --like . --out /Users/macstudio/hp-world-work/jobs-out/XB10PFR/base-tree
 
