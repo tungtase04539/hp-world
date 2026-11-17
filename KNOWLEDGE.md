@@ -1,3 +1,9 @@
+## 2026-11-17 CIFIX136 — clock fixture của refresh sau NX315b
+
+- NX315b yêu cầu `take(now, n)`/keyed `take(key, now, n)` chỉ nhận cost hữu hạn `>0`; cost 0 phải trả false trước refill và không đổi quota/clock. Không dùng `take(..., 0)` để mô phỏng thời gian trong test.
+- Với bucket đã có, dùng `retryAfterS(key, futureNow)` (cost mặc định 1) để refill không debit, rồi kiểm kết quả 0 trước khi gửi lại token bị 429. Giữ kiểm burst 5, không xoay/revoke khi 429, reuse/race và purge; NX302 trong chính merge NX315b đã dùng cùng API.
+- `server/test/cifix136_refresh_refill.test.js` replay nguyên callback HTTP/PGlite của test growth với limiter production, chặn cost không hợp lệ và kiểm đủ năm lần refill. Đỏ trên base `4837a6a80792`, xanh sau sửa fixture; chứng cứ và ngoại lệ oracle ở `docs/CIFIX136_REPORT.md`.
+
 ## 2026-11-17 WALLETFIX1 — giữ tiền bản 1 đã hiển thị
 
 - `solo-shop.js` chụp dấu vết bản 1 ngay khi module nạp, trước boot; `readSoloFunds` và `createSoloFundsWallet` dùng chung seed, lưu `soloSeed` cùng QUAN. Người cũ thiếu QUAN giữ `interior.balance ?? 150000`, cộng coins LIFE2 đúng một lần; người mới chỉ 40000 và HUD trước boot cũng 40000. Quyết định này thay rule seed 0 cho legacy trong GEARFIX1 bên dưới.
