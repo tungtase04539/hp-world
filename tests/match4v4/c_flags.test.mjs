@@ -25,12 +25,12 @@ test('only one ONLINE row changed; solo list and static imports are byte-identic
   assert.equal((current.match(/match4v4\/index\.js/g)||[]).length,1);
 });
 const child=await import('node:child_process');function requireNode(){return child;}
-test('registry loads tug and null penalty safely; flag OFF never requests a penalty edge',async()=>{
+test('registry loads penalty only under both flags; flag OFF never requests a penalty edge',async()=>{
   const {createRegistry,checkMode}=await import('../../js/match4v4/modes/index.js');
   const off=await createRegistry('?lt4v4=1');assert.deepEqual(off.map(m=>m.id),['tug']);assert.ok(checkMode(off[0]));
-  const on=await createRegistry('?lt4v4=1&lt4v4pk=1');assert.deepEqual(on.map(m=>m.id),['tug']);
+  const on=await createRegistry('?lt4v4=1&lt4v4pk=1');assert.deepEqual(on.map(m=>m.id),['tug','penalty']);
   const s=fs.readFileSync(new URL('../../js/match4v4/modes/index.js',import.meta.url),'utf8');assert.match(s,/if\(lt4v4PenaltyEnabled\(search\)\)[\s\S]*import\('\.\/penalty\.js'\)/);
-  assert.equal(fs.readFileSync(new URL('../../js/match4v4/modes/penalty.js',import.meta.url),'utf8').trim(),'export default null; // LT4V4B');
+  assert.equal(on[1].modeId,2);assert.equal(typeof on[1].create,'function');
 });
 test('mode registry contract is usable by a generic stage, HUD and input owner',async()=>{
   const {createRegistry}=await import('../../js/match4v4/modes/index.js');

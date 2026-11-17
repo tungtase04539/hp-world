@@ -29,6 +29,29 @@ function leaf(B,x,y,z,w,h,tilt=0) {
   }
   B.pop();
 }
+function flower(B,x,y,z,color) {
+  B.color(color);
+  for(let i=0;i<5;i++) {
+    const a=i*Math.PI*2/5;
+    leaf(B,x+Math.sin(a)*.64,y+Math.cos(a)*.64,z,.86,1.58,-a);
+  }
+  B.color(0xf2d17b).push().translate(x,y,z+.24).rotateX(Math.PI/2);
+  B.lathe(0,0,[[.38,0],[.38,.13]],6,{cap:true,capBottom:true});B.pop();
+}
+function taperedPier(B,x) {
+  const ring=(w,d,y)=>[[-w/2+.16,-d/2],[w/2-.16,-d/2],[w/2,-d/2+.16],[w/2,d/2-.16],
+    [w/2-.16,d/2],[-w/2+.16,d/2],[-w/2,d/2-.16],[-w/2,-d/2+.16]].map(([u,v])=>[x+u,y,v]);
+  const bottom=ring(1.5,1.4,0),top=ring(.92,1.12,7.2);
+  for(let i=0;i<8;i++){const j=(i+1)%8;B.quad(bottom[j],bottom[i],top[i],top[j]);}
+  B.poly(top.slice().reverse());
+}
+function facadeQuad(B,atlas,points,tile) {
+  const [u0,v0,u1,v1]=tile==='tower'?[0,.52,.60,.98]:[.64,.52,1,.98];
+  B.use('cvh_signs',atlas.material).color(0xffffff);
+  const ao=B.ao;B.ao=false;
+  B.quad(...points,[[u0,1-v1],[u1,1-v1],[u1,1-v0],[u0,1-v0]]);
+  B.ao=ao;B.mat('stucco');
+}
 function palm(B,x,z,high,n) {
   B.color(0x9c947b).cyl(x,z,.12,high,.22,.16,6,{cap:true});
   const leaves=n?10:7;
@@ -84,6 +107,12 @@ export default {
       for(let i=1;i<6;i++)Y.box(-10,1+i*2.15,25.08,44.8,.065,.10,{skip:['bottom']});
       Y.color(C.beige).box(-10,14.6,25.18,47,1.4,.5,{skip:['bottom']});
     });
+    part(Y,parts,'side-facades',()=>{
+      facadeQuad(Y,atlas,[[17.04,.3,12.5],[17.04,.3,-12.5],[17.04,33.9,-12.5],[17.04,33.9,12.5]],'tower');
+      facadeQuad(Y,atlas,[[17,.3,-12.54],[-17,.3,-12.54],[-17,33.9,-12.54],[17,33.9,-12.54]],'tower');
+      facadeQuad(Y,atlas,[[13.54,.3,24.9],[13.54,.3,12],[13.54,14.4,12],[13.54,14.4,24.9]],'podium');
+      facadeQuad(Y,atlas,[[-33.54,.3,12],[-33.54,.3,24.9],[-33.54,14.4,24.9],[-33.54,14.4,12]],'podium');
+    });
     exclusions.push(rectangle(-33.5,12,13.5,25).map(p=>k.toWorld(...p)));
     part(Y,parts,'youth-name',()=>signQuad(Y,atlas,'youth',-10,14.6,25.46,45.8,1.3));
     part(Y,parts,'sun-relief',()=>{
@@ -109,7 +138,7 @@ export default {
     });
     part(Y,parts,'entrance-night-strip',()=>{
       Y.use('cvh_signs',atlas.material).color(0xffffff);
-      Y.quad([-28,2.35,25.3],[8,2.35,25.3],[8,2.55,25.3],[-28,2.55,25.3],[[0,.44],[.03,.44],[.03,.46],[0,.46]]);
+      Y.quad([-28,2.35,25.3],[8,2.35,25.3],[8,2.55,25.3],[-28,2.55,25.3],[[0,.72],[.03,.72],[.03,.73],[0,.73]]);
       Y.mat('stucco');
     });
     // Side approaches pass around the distinct gold screen to the upper doors.
@@ -176,14 +205,13 @@ export default {
       // behind its right shoulder. Its frontage is perpendicular to the tower.
       Y.push().translate(cx,0,z).rotateY(Math.PI/2);
       for(const s of [-1,1]) {
-        Y.color(0xe5ad64).box(s*8.0,3.5,0,1.1,7,1.3,{skip:['bottom']});
-        k.solid(rectangle(cx-.65,z-s*8.0-.55,cx+.65,z-s*8.0+.55),7);
+        part(Y,parts,'gateway-pillars',()=>{Y.color(0xe5ad64);taperedPier(Y,s*8.0);});
+        k.solid(rectangle(cx-.70,z-s*8.0-.75,cx+.70,z-s*8.0+.75),7.2);
         Y.color(0x77a458);leaf(Y,s*8.0,4.0,.25,2.7,4.7,s*.4);
-        Y.color(0xdc926a);leaf(Y,s*7.1,7.3,.3,3.3,2.1,s*.6);
-        Y.color(0xd48ba4);leaf(Y,s*8.7,7.6,.3,2.1,2.2,-s*.5);
+        part(Y,parts,'gateway-flowers',()=>flower(Y,s*8.0,7.6,.3,s<0?0xdc926a:0xd48ba4));
       }
-      Y.color(0xe7bc67);arch(Y,0,5.9,0,6.2,.7,.7,k.hi?24:16);Y.pop();
-      // The passage is 14.9 m; no ground-solid arch or mascot.
+      Y.color(0xe7bc67);arch(Y,0,5.9,.15,6.2,1.1,1.15,k.hi?24:16);Y.pop();
+      // The passage is 14.5 m; no ground-solid arch or mascot.
     });
     part(Y,parts,'night-plinth',()=>{
       // Photo89 is a low freestanding display NE of the tower, distinct from
@@ -192,8 +220,13 @@ export default {
       Y.mat('stucco').color(0xa8794e).box(0,.42,0,12,.84,1.6,{skip:['bottom']});
       Y.color(0xc49a60).box(0,.96,-.12,11.4,.24,1.1,{skip:['bottom']});
       for(const x of [-4,-1,2,4.5])Y.color(C.gold).box(x,1.8,-.1,1.6,1.5,.22,{skip:['bottom']});
-      Y.color(0x42553d).box(-3,3.25,0,4.8,1.7,.18,{skip:['bottom']});
-      signQuad(Y,atlas,'night',-3,3.25,.12,4.5,1.6);
+      Y.color(0xf6e5c8).box(-1.6,3.25,0,7.8,2.25,.18,{skip:['bottom']});
+      signQuad(Y,atlas,'night',-1.6,3.25,.12,7.5,2.12);
+      Y.color(C.gold);
+      for(const [x,y,w,h] of [[-1.6,4.43,7.8,.12],[-1.6,2.07,7.8,.12],[-5.44,3.25,.12,2.25],[2.24,3.25,.12,2.25]])Y.box(x,y,.04,w,h,.26,{skip:['bottom']});
+      Y.use('cvh_signs',atlas.material).color(0xffffff);
+      Y.quad([-5.8,.72,.83],[5.8,.72,.83],[5.8,.88,.83],[-5.8,.88,.83],[[0,.72],[.03,.72],[.03,.73],[0,.73]]);
+      Y.mat('stucco');
       k.solid(rectangle(sx-.8,sz-6,sx+.8,sz+6),.84);Y.pop();
     });
 
@@ -229,16 +262,18 @@ export default {
       k.solid(rectangle(-3.3,-5.7,3.3,-.3),.71);
     });
     part(S,parts,'twin-uprights',()=>{
+      // Keep the mapped monument anchor/plinth, reduce only its over-wide
+      // stucco uprights. Height and the separate approach stay unchanged.
       const left=[[-3.2,.7],[-2.1,2.0],[-1.4,4.0],[-1.4,22.2],[-.65,21.8],[-.46,20.9],[-.46,4.0],[-1.0,2.1]];
       for(const s of [-1,1]) {
-        const p=left.map(([x,y])=>[x*s,y]);
+        const p=left.map(([x,y])=>[x*s*.60,y]);
         S.color(0xc9c5af).flatPolyZ(p,-2.15);
         S.push().translate(0,0,-3.7).rotateY(Math.PI).flatPolyZ(p.map(([x,y])=>[-x,y]),0).pop();
         for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];S.quad([a[0],a[1],-2.15],[a[0],a[1],-3.7],[b[0],b[1],-3.7],[b[0],b[1],-2.15]);}
-        k.solid(rectangle(s<0?-1.4:.46,-3.7,s<0?-.46:1.4,-2.15),22.2);
+        k.solid(rectangle((s<0?-1.4:.46)*.60,-3.7,(s<0?-.46:1.4)*.60,-2.15),22.2);
       }
-      S.color(C.gold).box(0,15.3,-2.04,1.65,1.75,.18);
-      S.color(0x936949);leaf(S,0,3.0,-2.0,2.3,2.9);
+      S.color(C.gold).box(0,15.3,-2.04,.99,1.75,.18);
+      S.color(0x936949);leaf(S,0,3.0,-2.0,1.38,2.9);
     });
     part(S,parts,'square-palms',()=>{
       for(const [x,z] of [[-17,-8],[-11,-12],[-6,-14],[6,-14],[11,-12],[17,-8]]) {
@@ -286,7 +321,10 @@ export default {
       }
     });
     part(A,parts,'blue-frontage',()=>{
-      A.color(0x526e8a).box(973,3.45,1098,10.5,.18,4.0,{skip:['bottom']});
+      A.color(0x6e91a6).box(973,3.45,1098,10.5,.18,4.0,{skip:['bottom']});
+      // Thin raised seams catch the light along the existing blue frontage;
+      // retain its surveyed anchor and the original trees until re-surveyed.
+      for(let i=0;i<12;i++)A.color(0x9bb2bd).box(968.1+i*.88,3.55,1098,.035,.025,4,{skip:['bottom','px','nx','pz','nz']});
       for(let i=0;i<=6;i++) {
         const x=967.8+i*1.7;
         A.color(0xc3c6b8).box(x,.95,1095.9,.10,1.9,.10,{skip:['bottom']});
@@ -303,14 +341,14 @@ export default {
     k.frame(957,1057,Math.atan2(-.915,.402));
     const H=k.builder();H.cvhIndex=3;
     part(H,parts,'shelter',()=>{
-      H.mat('stucco').color(0x9aaeb6).box(0,2.8,0,5.6,.17,1.5,{skip:['bottom']});
-      for(const x of [-2.35,2.35])for(const z of [-.50,.50]) {
+      H.mat('stucco').color(0x9aaeb6).box(0,2.8,0,6.4,.17,1.7,{skip:['bottom']});
+      for(const x of [-2.75,2.75])for(const z of [-.58,.58]) {
         H.color(0x8b9496).box(x,1.35,z,.10,2.7,.10,{skip:['bottom']});
         k.solid(rectangle(x-.05,z-.05,x+.05,z+.05),2.7);
       }
-      H.color(0xa9b6b6).box(0,1.65,-.53,4.6,1.7,.06,{skip:['bottom']});
-      H.color(0x2875a1).box(-.60,1.7,-.48,3.2,1.35,.08,{skip:['bottom']});
-      H.color(0xc2c1b4).box(0,.50,.08,5.0,.12,.52,{skip:['bottom']});
+      H.color(0xa9b6b6).box(0,1.60,-.61,5.6,2.15,.06,{skip:['bottom']});
+      H.color(0x2875a1).box(0,1.60,-.56,5.4,2.05,.08,{skip:['bottom']});
+      H.color(0xc2c1b4).box(0,.50,.08,5.8,.12,.52,{skip:['bottom']});
       for(const x of [-2,0,2])H.box(x,.24,.08,.14,.48,.45,{skip:['bottom']});
     });
     part(H,parts,'shelter-sidewalk',()=>H.mat('stucco').color(0xb8aa96).prism(rectangle(-6,-1.4,6,2.0),.015,.045));

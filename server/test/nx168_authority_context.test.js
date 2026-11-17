@@ -61,6 +61,7 @@ const outside = [
   ['game/v2/service_work.js', 'id', 1, 'warm(ids) before service-work transaction'],
   ['game/v2/service_work.js', 'claims.sub', 1, 'HTTP identity before service-work transaction'],
   ['game/v2/street_help.js', 'id', 1, 'initial authority before street-help db.tx'],
+  ['social/shuttle_duo.js', 's.accountId', 1, 'WS eligibility before shuttle reward transaction'],
 ];
 const transactional = [
   'api/talents.js', 'game/jobs4/port.js', 'game/jobs4/service_tour.js',
