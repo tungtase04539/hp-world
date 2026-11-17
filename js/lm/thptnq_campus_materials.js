@@ -68,12 +68,13 @@ export function gateBarBottom(kind,x){
 export function paintGateLeaf(g,W,kind){
   const d=GATE_DESIGNS[kind],[x,y,w,h]=GATE_CELLS[kind];
   const iron=HI?'#24272b':'#353b42',rim=HI?'#41413b':'#858984';
-  const bronze=HI?'#8a7a62':'#c0a580',highlight=HI?'#b09a72':'#dac39b',recess=HI?'#6c5c45':'#a28c6d';
+  const bronze=HI?'#8a7a62':'#e8d3af',highlight=HI?'#b09a72':'#fff1ce',recess=HI?'#6c5c45':'#c4ad84';
   g.save();g.translate(x*W,(y+h)*W);g.scale(w*W/d.width,-h*W/d.height);
   g.clearRect(0,0,d.width,d.height);g.lineJoin='round';g.lineCap='round';
   const path=commands=>{g.beginPath();for(const [op,...p]of commands)g[op](...p);};
   const stroke=(commands,width=.023)=>{
-    path(commands);g.strokeStyle=HI?'#302b27':'#747570';g.lineWidth=width+.013;g.stroke();
+    if(!HI)width=Math.max(.018,width*1.35);
+    path(commands);g.strokeStyle=HI?'#302b27':'#9b9e98';g.lineWidth=width+.013;g.stroke();
     g.strokeStyle=bronze;g.lineWidth=width;g.stroke();
     g.save();g.translate(-.003,.003);path(commands);g.strokeStyle=highlight;g.lineWidth=HI?width*.29:Math.max(.012,width*.4);g.stroke();g.restore();
   };

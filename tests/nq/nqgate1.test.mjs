@@ -128,7 +128,7 @@ if(!process.env.NQGATE1_CHILD){
       const luminance=hex=>{const rgb=hex.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];};
       const backing=ops.find(o=>o.method==='fill').ink,rims=ops.filter(o=>o.method==='stroke'&&o.width>=.012&&o.width<=.017);
       assert.ok(rims.some(o=>luminance(o.ink)>=3*luminance(backing)),'bar/scroll rims remain visible after T1 minification');
-      assert.ok(ops.some(o=>o.method==='stroke'&&o.width>=.023&&o.width<=.025&&luminance(o.ink)>=5*luminance(backing)),'bronze raised without emission or another texture');
+      assert.ok(ops.some(o=>o.method==='stroke'&&o.width>=.023&&o.width<=.04&&luminance(o.ink)>=5*luminance(backing)),'bronze raised without emission or another texture');
     }
   });
   test('lower main-pier bands stop at both leaf hinge faces',()=>{

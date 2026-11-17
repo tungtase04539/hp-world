@@ -14,6 +14,7 @@ const args=process.argv.slice(2),opt=(key,fallback)=>args.includes(key)?args[arg
 const OUT=path.resolve(opt('--out',path.join(ROOT,'E'))),BASE=path.resolve(opt('--base',path.join(ROOT,'E/base')));
 const walkOnly=args.includes('--walk-only'),sheetsOnly=args.includes('--sheets-only');
 const polish=args.includes('--polish'),baseRef=opt('--base-ref','d5d3464759205afd2d73020cf5d58c1bb8a2a3fa');
+const versions=args.includes('--after-only')?['after']:['before','after'],tiers=opt('--tiers','3,1').split(',').map(Number),nightOnly=args.includes('--night-only');
 fs.mkdirSync(path.join(OUT,'owner'),{recursive:true});fs.mkdirSync(path.join(OUT,'frames'),{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});
 process.env.TMPDIR=opt('--tmp-dir',path.join(OUT,'tmp'));
 const result=walkOnly||sheetsOnly?JSON.parse(fs.readFileSync(path.join(OUT,'native.json'))):{base:baseRef,at:new Date().toISOString(),runs:[],frames:[],photosReferenceOnly:true};
@@ -50,7 +51,7 @@ try{
   const origins={before:await serve(BASE),after:await serve(ROOT)};
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH,timeout:120000,args:[...gpuChromeArgs(),'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  for(const version of (sheetsOnly?[]:walkOnly?['after']:['before','after']))for(const tier of (walkOnly?[3]:[3,1])){
+  for(const version of (sheetsOnly?[]:walkOnly?['after']:versions))for(const tier of (walkOnly?[3]:tiers)){
     console.log('NQGATE1_NATIVE boot '+version+' T'+tier);
     const context=await browser.newContext({viewport:{width:900,height:1200},deviceScaleFactor:1,serviceWorkers:'block'});
     await context.addInitScript(()=>{let seed=17112026;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);});
@@ -91,13 +92,13 @@ try{
       await page.screenshot({path:path.join(OUT,'frames',file),type:'jpeg',quality:94,timeout:30000});
       result.frames.push({file,version,tier,size,view,night,phone,phoneMode:phone?'390px viewport, TIER 1 forced; not a physical phone':null});save();console.log('NQGATE1_NATIVE '+file);
     }
-    for(const [name,view]of Object.entries(views))if(tier===3||name==='B3_big'||name==='B3_small_n')await shot(name,view);
+    if(!nightOnly)for(const [name,view]of Object.entries(views))if(tier===3||name==='B3_big'||name==='B3_small_n')await shot(name,view);
     if(polish){
-      if(tier===3)await shot('B3_big_PC_10h',{...views.B3_big,size:[1280,720],hour:10});
+      if(tier===3&&!nightOnly)await shot('B3_big_PC_10h',{...views.B3_big,size:[1280,720],hour:10});
       if(tier===1)for(const name of ['B3_big','B3_small_n'])await shot(name,views[name],true,true);
     }
     if(version==='after'&&tier===3)for(const name of ['B3_big','B3_small_n'])await shot(name,views[name],true);
-    if(version==='after'&&tier===1)for(const name of ['B3_big','B3_small_n'])await shot(name,views[name],false,true);
+    if(version==='after'&&tier===1&&!nightOnly)for(const name of ['B3_big','B3_small_n'])await shot(name,views[name],false,true);
     if(version==='after'&&(tier===3||polish)){
       const atlas=await page.evaluate(async W=>{
         const {paintCampusAtlas}=await import('/js/lm/thptnq_campus_materials.js'),cv=document.createElement('canvas');cv.width=W;cv.height=3*W;paintCampusAtlas(cv.getContext('2d'),W);return cv.toDataURL('image/png');
@@ -105,7 +106,7 @@ try{
     }
     await context.close();save();
   }
-  if(!walkOnly){
+  if(!walkOnly&&!nightOnly&&!args.includes('--after-only')){
   const page=await browser.newPage();
   const attach=process.env.MAC_ATTACH_DIR;assert.ok(attach,'MAC_ATTACH_DIR is required for reference panels');
   const data=f=>'data:image/'+(f.endsWith('.png')?'png':'jpeg')+';base64,'+fs.readFileSync(f).toString('base64');
