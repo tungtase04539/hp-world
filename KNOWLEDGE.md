@@ -1,3 +1,9 @@
+## 2026-11-17 ENTRYFIX1FU — lỗi tên V2 trên điện thoại
+
+- Ở viewport 390×844 DPR3 với Be Vietnam Pro, giới hạn thông báo tên di động ở `28ch` để copy độ dài có 2 dòng và copy không phù hợp/giả danh có 2–3 dòng trong VI/EN. Card không cần cuộn; Play vẫn nằm trọn trong màn hình. Giữ nguyên copy và màu token của ENTRYFIX1.
+- `tests/entry1_name_layout.test.mjs` mở card production qua cờ ON, mock identity/options và giữ request dựng phố trong lúc đo DOM; kiểm cả 5 lý do × VI/EN × day/night, font thật, clipping, Play và tương phản ≥4.5:1. Tự nạp register đầu tệp; plain/preload phải xanh. Trên Mac dùng GPU lease/Metal; Linux chỉ kiểm bố cục bằng backend phần mềm tường minh, không chứng nhận GPU thật.
+- Bộ ảnh owner dùng 4 contact sheet, mỗi sheet chứa 5 viewport điện thoại độc lập 390×844 DPR3, theo hai ngôn ngữ và hai theme. Đối chứng mới trên base ghim đỏ vì copy độ dài chỉ có 1 dòng; gate release chỉ bổ sung đúng rule CSS được task này yêu cầu, giữ các pin còn lại. Xem `docs/ENTRYFIX1_REPORT.md` và jobs-out/ENTRYFIX1FU.
+
 ## 2026-11-17 CIFIX124 — hồi quy DACAU2A và finding bị lỗi nạp che khuất
 
 - Export `soloLifeWalletRef` trùng trong merge DACAU2A đã được `d46ccc4b9` sửa trước base CIFIX124; chạy lại đúng lệnh CI rồi giữ nguyên các tệp đã xanh. Sau khi module nạp được, NQ13/Pages mới lộ ba finding UiText ở `js/nq/vase/overlay.js`: nhánh `typeof text === "string"` gọi replace trước sink làm mất provenance. Chip vốn nhận UiText; chuyển nguyên token vào `setUiText`, giữ nội dung VI/EN và việc từ chối chuỗi thô.
