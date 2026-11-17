@@ -1,3 +1,9 @@
+## 2026-11-17 CVHFLAG1 — cờ Cung Văn hoá cho Release 2
+
+- `js/lm/cvh2_flag.js` giữ `CVH2_LIVE=false`; chỉ một tham số `?cvh2=1` bật bản dựng lại. OFF bỏ cả hai dòng module/ngân sách Việt–Tiệp và thanh thiếu nhi, không tạo worker job/draw/claim khu đất mới; hai hàm legacy và claim cũ trong `world.js` khôi phục nguyên thân từ `6f01789e7`. ON giữ nguyên các builder hiện tại, kể cả biển JSON/UiText. Manifest Pages vẫn include JSON để QA ON dùng được; OFF không tải bảng biển.
+- Không rollback toàn tệp: kiosk Chợ Sắt, guard sáu cây NQ và mọi byte ngoài CVH trong `world.js`/registry được kiểm với base ghim `91689cc15035e99b9f5904c36eb91436f99330b6`. Pin nguồn cũ chỉ trừ đúng nhánh CVH đã kiểm SHA; không repin các phần khác. Census centralstrip có fixture OFF riêng, pin ON cũ giữ nguyên.
+- Hồi quy `tests/cvhflag1_runtime.test.mjs` tự register, dựng world thật T1/T3 ở cả hai trạng thái, kiểm mesh legacy, registry/ngân sách, kiosk và hash cây ngoài khu CVH; `CVHFLAG1_BASE=<base ghim>` thay đúng ba module bằng blob Git bất biến để chứng minh đỏ trên base. Ảnh Metal dùng camera RGBUILD3, seed 17112026; xem `docs/CVHFLAG1_REPORT.md` và bằng chứng ngoài Git.
+
 ## 2026-11-17 NQGATE1FUFU — dấu Ề và đồng cổng T1
 
 - Tên cổng dùng Be Vietnam Pro 700 đã nạp đủ ba subset trong worker; serif hệ điều hành Windows có thể tách dấu huyền của U+1EC0 ra bên phải Ê. Giữ UiText, đặt N theo biên mực với sàn khe 1,5 px để mực không dính ở atlas 512, hạ baseline tên để dấu chồng không chạm dòng trên.

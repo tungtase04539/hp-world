@@ -35,7 +35,8 @@ test('migration has one registration/target at unchanged LM.nhaken; structural w
   assert.equal(registry.LM_MODULES.nhaken,'nhaken.js');
   assert.deepEqual(registry.LM_BUDGETS.nhaken,{3:6000,1:2200,calls:6});
   assert.deepEqual(registry.LM_TOTAL_BUDGETS,{3:340000,1:142000},'NHAKEN2G owner option A');
-  assert.equal(F.read('js/lm/registry.js').replace(/^  (?:nhaken|hoanbien|viettiep|cvhkhu|gear_kiosk):.*\n/gm,'')
+  const {beforeCvhFlagRegistry}=await import('./cvhflag1_oracles.mjs');
+  assert.equal(beforeCvhFlagRegistry(F.read('js/lm/registry.js')).replace(/^  (?:nhaken|hoanbien|viettiep|cvhkhu|gear_kiosk):.*\n/gm,'')
     .replace('  thcsnq: { 3: 2048, 1: 768, calls: 6 },','  thcsnq: { 3: 114, 1: 114, calls: 5 },').replace(
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });',
     'export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 300000, 1: 130000 });'),base('js/lm/registry.js'));
