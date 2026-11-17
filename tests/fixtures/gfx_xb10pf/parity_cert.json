@@ -1,0 +1,12 @@
+{
+  "baseSha": "d5d3464759205afd2d73020cf5d58c1bb8a2a3fa",
+  "assetsSha": "9073cf7f5a87f03794ce3aa3ba1d5ec2421d860e",
+  "views": 48,
+  "exact": 47,
+  "programShaSetsEqual": true,
+  "selfControl": false,
+  "bootSeconds": {
+    "T1": 58.755,
+    "T3": 106.571
+  }
+}
