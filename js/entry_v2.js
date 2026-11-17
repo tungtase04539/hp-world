@@ -32,7 +32,12 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const copy = Object.freeze({
     male: say('Nam', 'Male'),
     female: say('Nữ', 'Female'),
-    nameLabel: say('Tên trong phố (3–16 chữ)', 'Name in the city (3–16 letters)'),
+    nameLabel: say('Tên trong phố (3–16 ký tự)', 'Name in the city (3–16 characters)'),
+    nameTaken: say('Tên này có người dùng rồi, thử tên khác nhé.', 'This name is taken. Try another one.'),
+    nameLength: say('Tên cần có từ 3 đến 16 ký tự. Bạn sửa lại nhé.', 'Your name needs 3–16 characters. Please edit it.'),
+    nameChars: say('Tên có ký tự không hợp lệ. Bạn sửa lại nhé.', 'Your name contains invalid characters. Please edit it.'),
+    nameForbidden: say('Tên có từ không phù hợp hoặc giả danh người khác. Chọn tên khác nhé.', 'This name contains inappropriate words or impersonates someone. Please choose another.'),
+    nameInvalid: say('Chọn tên 3–16 ký tự phù hợp, không giả danh người khác nhé.', 'Choose an appropriate name of 3–16 characters without impersonating anyone.'),
     yearLabel: say('Năm sinh', 'Birth year'),
     yearHint: say('Từ 16 tuổi. Chỉ để kiểm tuổi, không ai thấy.', 'Ages 16+. Only used to check age, never shown.'),
     waitNote: say('Đã bấm Chơi — phố dựng xong là vào ngay, không cần bấm thêm.', 'Play is pressed — you will enter as soon as the city is ready.'),
@@ -186,7 +191,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     switchNotice.textContent = s.linked ? copy.linkedSwitch : copy.guestSwitch;
     link.hidden = !!s.linked || inAppBrowser(); switchBrowserNote.hidden = !!s.linked || !inAppBrowser();
     alert.textContent = s.error && (!s.field || form.hidden) ? s.error === 'start_blocked' ? say('Chưa vào được phố. Thử lại hoặc về trang chủ nhé.', 'The city could not start. Try again or return home.') : entryError(s.error, lang) : '';
-    nameError.textContent = s.field === 'name' ? say('Tên này có người dùng rồi, thử tên khác nhé.', 'This name is taken. Try another one.') : '';
+    nameError.textContent = s.field === 'name' ? s.error === 'nick_taken' ? copy.nameTaken : s.nameReason === 'length' ? copy.nameLength : s.nameReason === 'chars' ? copy.nameChars : ['reserved', 'brand', 'profanity', 'contact', 'personal', 'impersonation'].includes(s.nameReason) ? copy.nameForbidden : copy.nameInvalid : '';
     yearError.textContent = s.field === 'year' ? say('Phố Cảng dành cho người từ 16 tuổi. Hẹn gặp bạn sau nhé. Năm sinh không được lưu, chỉ dùng để kiểm tuổi.', 'Phố Cảng is for ages 16+. See you later. Birth year is never saved; it only checks age.') : '';
     captchaError.textContent = s.field === 'captcha' ? say('Chưa xác minh được. Bạn thử lại nhé.', 'Verification failed. Please try again.') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : '';
     name.setAttribute('aria-invalid', String(s.field === 'name')); year.setAttribute('aria-invalid', String(s.field === 'year'));

@@ -3,7 +3,7 @@ import { entryName } from './shared/entry-name.js';
 
 export const ENTRY_DRAFT = 'hp3d.entryDraft.v1';
 const pendingStates = new Set(['pressed-waiting', 'entering']);
-const names = new Set(['nick_taken', 'nick_invalid', 'nickname_invalid']);
+const names = new Set(['nick_taken', 'nick_invalid', 'nickname_invalid', 'invalid_nickname']);
 export function nameSuggestions(name, lang = 'vi') {
   const say = (vi, en) => lang === 'en' ? en : vi;
   // These are character names in both languages, rather than translated labels.
@@ -39,14 +39,14 @@ export function createEntryMachine(deps) {
   let contextReady, submissionQueued = false, switching = false, activeResume = null, deferredResume = null;
   let previousState = 'returning', switchUser = null, idpReturn = 'building+form';
   const s = { state: 'idle', phase: '', pct: deps.pct || 0, gender: 'male', name: '', account: deps.account || null, returningCard: !!deps.account,
-    error: '', field: '', suggestions: [], pending: false, soloAvailable: false, callbackGesture: false, lost: false };
+    error: '', field: '', nameReason: '', suggestions: [], pending: false, soloAvailable: false, callbackGesture: false, lost: false };
   try {
     const draft = JSON.parse(deps.storage?.getItem(ENTRY_DRAFT) || 'null');
     if (typeof draft?.name === 'string') s.name = draft.name.slice(0, 32);
     if (['male', 'female'].includes(draft?.gender)) s.gender = draft.gender;
   } catch {}
   function paint() { s.pending = switching || (pendingStates.has(s.state) && !s.error); deps.view?.({ ...s }); }
-  function state(value, patch = {}) { Object.assign(s, { state: value, error: '', field: '', suggestions: [] }, patch); paint(); }
+  function state(value, patch = {}) { Object.assign(s, { state: value, error: '', field: '', nameReason: '', suggestions: [] }, patch); paint(); }
   function draft() { try { deps.storage?.setItem(ENTRY_DRAFT, JSON.stringify({ name: s.name, gender: s.gender })); } catch {} }
   function gender(value = s.gender, commit = false) {
     if (!['male', 'female'].includes(value)) return;
@@ -71,10 +71,10 @@ export function createEntryMachine(deps) {
     state(s.returningCard ? 'returning' : 'pressed-waiting', { phase: 'waiting-build' });
     checkEnter();
   }
-  function error(code = 'network', origin = 'building+form') {
+  function error(code = 'network', origin = 'building+form', reason = '') {
     if (code === 'network' || code === 'timeout') networkFailures++;
     state(origin, { error: code, field: names.has(code) ? 'name' : code === 'age_blocked' ? 'year' : code === 'captcha_failed' ? 'captcha' : '',
-      suggestions: names.has(code) ? nameSuggestions(s.name, deps.lang) : [],
+      nameReason: names.has(code) ? reason : '', suggestions: names.has(code) ? nameSuggestions(s.name, deps.lang) : [],
       soloAvailable: ['registration_closed', 'maintenance'].includes(code) || networkFailures >= 2 });
     if (code === 'banned') s.blocked = true;
     paint();
@@ -154,7 +154,8 @@ export function createEntryMachine(deps) {
     if (s.state === 'returning-terms') return terms({ trusted });
     if (['solo', 'solo-fallback', 'legacy-age'].includes(s.state)) return solo({ birthYear, trusted });
     s.name = nickname.normalize('NFC').trim(); draft(); gender(s.gender, true);
-    if (!entryName(s.name).ok) { error('nickname_invalid'); return; }
+    const checkedName = entryName(s.name);
+    if (!checkedName.ok) { error('nickname_invalid', 'building+form', checkedName.reason); return; }
     if (!checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked'); return; }
     deps.releaseWarmGate?.();
     submissionQueued = true; build(); state('pressed-waiting', { phase: 'connecting' });
@@ -184,14 +185,14 @@ export function createEntryMachine(deps) {
         state('pressed-waiting', { phase: 'exchanging' });
         const r = await ctx.session.exchangeIdentity(identity.access_token, { nickname: s.name, birthYear,
           gender: s.gender === 'female' ? 1 : 0, acceptTerms: true, policyVersion: ctx.options.policyVersion });
-        if (!r.ok) throw new Error(r.error);
+        if (!r.ok) throw Object.assign(new Error(r.error), { reason: r.reason });
         s.account = r.account; entered();
       });
     } catch (e) {
       const code = e.code || e.message;
       if (code === 'identity_conflict') await deps.chooseAccount?.();
       if (code === 'captcha_failed' || code === 'timeout') deps.resetCaptcha?.();
-      error(code);
+      error(code, 'building+form', e.reason);
     }
   }
   async function terms({ trusted = false } = {}) {
