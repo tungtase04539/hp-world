@@ -1,3 +1,9 @@
+## 2026-11-17 CIFIX123 — census còn đỏ sau các bản sửa ENTRY1
+
+- Base ghim `aaf1e418` đã có ENTRY1OR chốt riêng hai khóa xác thực trong manifest và bản sửa export trùng `soloLifeWalletRef`; 7/11 tệp CI báo đã xanh, không sửa lại các oracle đó hoặc đảo ENTRY_V2_DEFAULT.
+- Bốn tệp census còn đỏ vì `showChip` trong `js/nq/vase/overlay.js` có nhánh `typeof text === 'string'` gọi `.replace()` rồi đưa chuỗi thô vào `setUiText`. Checker kiểm cả nhánh và ghi ba witness: sink cùng hai caller hall/yard. Các caller production đều truyền UiText, nên nhánh thay dấu cách không chạy với dữ liệu hợp lệ và cũng không thể mint UiText cho chuỗi thô.
+- Giữ nguyên UiText từ JSON/contentText/uiFormat hoặc moderator đến `setUiText(chip,text)`; không sửa checker, manifest hay ledger để bỏ finding. Regression `tests/nq/cifix123_vase_text.test.mjs` đỏ trên chính base ghim ở plain/preload, kiểm gate release thật và giữ nguyên vi/en, cập nhật/ẩn chip, aria-live, từ chối chuỗi thô và thu hồi listener. Xem `docs/CIFIX123_REPORT.md`.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)
