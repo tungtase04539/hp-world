@@ -1,6 +1,6 @@
 import COPY_JSON from '../../content/shuttle/copy_b.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,setUiText,userText,uiPlain} from '../shared/ui_text.js';
-import {checkBoardText} from '../nq/board/rules.js';
+import {checkBoardText} from '../shared/board_text.js';
 import {friendInviteTarget} from '../shared/shuttle_duo.js';
 export const COPY_B=contentTable(COPY_JSON,'content/shuttle/copy_b.json');
 export const bText=(key,vars,lang=document.documentElement.lang==='en'?'en':'vi')=>vars?uiFormat(contentText(COPY_B,key,lang),vars):contentText(COPY_B,key,lang);
