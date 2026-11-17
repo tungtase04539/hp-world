@@ -18,7 +18,13 @@ export function createV2Bus({validate=validateBusEvent,log}={}) {
     on(kind,fn){
       if(!Object.hasOwn(BUS_EVENTS,kind)||typeof fn!=='function')return offNothing;
       const set=listeners.get(kind)||new Set();listeners.set(kind,set);set.add(fn);
-      return Object.freeze(()=>{set.delete(fn);if(!set.size)listeners.delete(kind);});
+      let disposed=false;
+      return Object.freeze(()=>{
+        if(disposed)return;
+        disposed=true;
+        set.delete(fn);
+        if(!set.size&&listeners.get(kind)===set)listeners.delete(kind);
+      });
     },
     size(){let n=0;for(const set of listeners.values())n+=set.size;return n;},
   });
