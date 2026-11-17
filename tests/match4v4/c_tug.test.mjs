@@ -33,3 +33,10 @@ test('spectators never send; judgements, unity, brace limit, rest and stamina de
   for(const [event,arg,key]of [[E.JUDGE,2,'tug.perfect'],[E.BRACE_MAX,0,'tug.brace.max'],[E.UNITY,0,'tug.unity']]){c.event(event===E.JUDGE?[event,0,arg]:[event,arg]);c.frame(.016,now);assert.equal(c.hud().popup,key);}
   c.event([E.REST,10000]);c.frame(.016,now);assert.equal(c.hud().rest,true);assert.equal(c.hud().remaining,2);c.dispose();
 });
+test('A-fix NEAR is delivered to the team approaching its winning line on either half',()=>{
+ for(const team of [0,1]){
+  const server=createTug({startAt:10000,seats:Array(8).fill({})});server.drainEvents();
+  for(let k=0;k<3;k++){const time=11000+k*900;for(let seat=team*4;seat<team*4+4;seat++)server.input(seat,I.TAP,k,0,time);server.tick(time+TUG.closeMs);}
+  const near=server.drainEvents().filter(e=>e.vals[0]===E.NEAR);assert.ok(near.length>0);assert.ok(near.every(e=>e.to==='team'+team),'NEAR must encourage the winning side, not its opponents');
+ }
+});
