@@ -94,6 +94,13 @@ test('WALLETFIX1 a failed seed write keeps legacy coins pending until a successf
  storage.failFunds=false;f.mergeCoins();await balanceAtEveryReader(f,shop,190000);
  for(let n=0;n<2;n++){const next=await loadShop(storage);await balanceAtEveryReader(boot(storage,next),next,190000);}
 });
+test('WALLETFIX1 blocked storage keeps the HUD reader safe and refuses to consume a seed',async()=>{
+ const blocked={getItem(){throw Error('storage-blocked');},setItem(){throw Error('storage-blocked');}};
+ const shop=await loadShop(blocked);assert.equal(shop.readSoloFunds().balance,40000);
+ assert.throws(()=>shop.createSoloFundsWallet(),/storage-blocked/);
+ Object.defineProperty(globalThis,'localStorage',{configurable:true,get(){throw Error('storage-blocked');}});
+ assert.equal(shop.readSoloFunds().balance,40000);assert.throws(()=>shop.createSoloFundsWallet(),/storage-blocked/);
+});
 test('WALLETFIX1 migrated money can buy hobby gear and phone furniture with replay and reload',async()=>{
  const storage=disk({[SAVE]:JSON.stringify({...JSON.parse(legacy()),items:{}})}),shop=await loadShop(storage),f=boot(storage,shop);
  await balanceAtEveryReader(f,shop,190000);

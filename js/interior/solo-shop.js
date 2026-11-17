@@ -6,10 +6,10 @@ const RETURNING_KEYS=['hp3d.quan.solo.v1','hp3d.interior.solo.v1','hp3d.economy.
  'hp3d.life.solo.v1','hp3d.progress.v1','hp3d.quest3.v1','hp3d.interior.phone.solo.v1','hp3d.lastPos','hp3d.phone.met.v1'];
 const bootSeeds=new WeakMap();
 function soloFundsSeed(){
- const storage=globalThis.localStorage;
+ let storage;try{storage=globalThis.localStorage;}catch{}
  if(storage&&bootSeeds.has(storage))return bootSeeds.get(storage);
  const life2=read('hp3d.life2.solo.v1',null);
- const returning=!!(life2&&life2.coinsMerged!==true)||RETURNING_KEYS.some(key=>storage?.getItem(key)!=null);
+ const returning=!!(life2&&life2.coinsMerged!==true)||RETURNING_KEYS.some(key=>{try{return storage?.getItem(key)!=null;}catch{return false;}});
  const seed={version:1,returning,balance:read('hp3d.interior.solo.v1',{}).balance??(returning?150000:40000)};
  if(storage)bootSeeds.set(storage,seed);
  return seed;
