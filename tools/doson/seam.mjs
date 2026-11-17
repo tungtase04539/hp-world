@@ -2,7 +2,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {execFileSync} from 'node:child_process';
 import {gunzipSync} from 'node:zlib';
 
 const R = 10000, CUT = [4780, 8792], END = [11676, 16437];
@@ -290,7 +289,7 @@ function readJson(file) {
 }
 function repositoryInput() {
   const read = name => readJson(path.join(ROOT, name));
-  const base = execFileSync('git', ['rev-list', '--max-parents=0', 'HEAD'], {cwd: ROOT, encoding: 'utf8'}).trim();
+  const base = null;
   const manifest = read('content/doson/manifest.json'), index = read('content/cityx/ring_b/se/sector.json');
   const ports = read('content/cityx/ring_b/se/seams.json').portsForR2e;
   const errors = [], keys = index.ownedKeys.filter(k => { const [x, z] = k.split(',').map(Number); return x >= 9 && x <= 11 && z >= 18 && z <= 20; }).sort();
