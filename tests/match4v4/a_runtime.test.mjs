@@ -47,10 +47,10 @@ test('all offline for 10s aborts without reward and releases slot; explicit leav
   const s=runtime();input(s,'a',I.LEAVE_MATCH,0,200);s.tick(200);assert.equal(s.matches.get(1).players[0].outcome,'left_early');
   s.enqueue({type:'presence',id:'b',online:false,reason:'playtime',player:player('b')});s.tick(201);assert.equal(s.matches.get(1).players[4].outcome,'playtime');
 });
-test('no input for 20s becomes AFK, mode does not accept reserved penalty inputs, mode loader safely gates missing mode',async()=>{
+test('no input for 20s becomes AFK, mode does not accept reserved penalty inputs, mode loader safely gates the optional mode',async()=>{
   const r=runtime();input(r,'a',I.SHOT,0,1000);r.tick(1000);assert.equal(r.matches.get(1).players[0].lastInput,100);
   const b=r.tick(20100);assert.equal(r.matches.get(1).players[0].afk,true);assert.ok(b.sends.some(m=>m.vals[0]===E.MATE_LOST));
-  assert.equal(await loadMode(2,{penalty:false}),null);let logs=0;assert.equal(await loadMode(2,{penalty:true,log:{warn:()=>logs++}}),null);assert.equal(logs,1);
+  assert.equal(await loadMode(2,{penalty:false}),null);let logs=0;assert.equal((await loadMode(2,{penalty:true,log:{warn:()=>logs++}})).modeId,2);assert.equal(logs,0);
 });
 test('under thirty percent taps still becomes AFK when non-tap inputs keep the twenty-second timer alive',()=>{
   const r=runtime(),m=r.matches.get(1);

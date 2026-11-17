@@ -2,7 +2,11 @@ import { contentText, setUiText, uiPlain, uiFormat, userText } from '../shared/u
 import { checkBoardText } from '../shared/board_text.js';
 import { content, language } from './content.js';
 import { paintPictogram } from './pictograms.js';
-function setHud(node,key,vars){const text=contentText(content.hud,['strings',key],language());setUiText(node,vars?uiFormat(text,vars):text);}
+function setHud(node,key,vars){const text=contentText(content.hud,['strings',key],language());
+  // A mode descriptor shares variables between clock, status and popup. Each
+  // UiText format receives exactly its own placeholders (TXP1 is strict).
+  const names=[...uiPlain(text).matchAll(/\{([A-Za-z_][A-Za-z0-9_]*)\}/g)].map(m=>m[1]);
+  setUiText(node,vars?uiFormat(text,Object.fromEntries(names.map(name=>[name,vars[name]]))):text);}
 function setName(node,raw,fallback='m4.player'){const text=userText(checkBoardText(raw,{freeSay,schoolNames}));if(text)setUiText(node,text);else setUiText(node,contentText(content.hud,['strings',fallback],language()));}
 const schoolNames=Object.freeze([]),freeSay=true;
 function copy(key,vars){const value=contentText(content.hud,['strings',key],language());return vars?uiFormat(value,vars):value;}

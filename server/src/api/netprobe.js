@@ -172,6 +172,8 @@ export function register(app) {
     return rows;
   }
   async function purge(days = PROBE.RETENTION_DAYS) {
+    if (typeof days !== 'number') throw new TypeError('Retention days must be a number');
+    if (!Number.isInteger(days) || days < 0 || days > 2147483647) throw new RangeError('Retention days must be an integer between 0 and 2147483647');
     const r = await app.db.query(`DELETE FROM netprobe_results WHERE created_at < now() - make_interval(days => $1)`, [days]);
     return r.rowCount;
   }
