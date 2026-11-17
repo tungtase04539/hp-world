@@ -1,3 +1,9 @@
+## 2026-11-17 WALLETFIX1 — giữ tiền bản 1 đã hiển thị
+
+- `solo-shop.js` chụp dấu vết bản 1 ngay khi module nạp, trước boot; `readSoloFunds` và `createSoloFundsWallet` dùng chung seed, lưu `soloSeed` cùng QUAN. Người cũ thiếu QUAN giữ `interior.balance ?? 150000`, cộng coins LIFE2 đúng một lần; người mới chỉ 40000 và HUD trước boot cũng 40000. Quyết định này thay rule seed 0 cho legacy trong GEARFIX1 bên dưới.
+- Nhận diện bằng LIFE2 chưa `coinsMerged`, hoặc QUAN/interior/economy/home/life/progress/quest3/interior.phone/lastPos/phone.met có sẵn; chỉ kiểm danh sách khóa hữu hạn đã xác minh writer ở `6f01789e7`. Khóa xuất hiện sau snapshot không đổi seed; QUAN đã có số dư, kể cả 0, luôn được giữ. Không đổi online hay bridge V2.
+- `tests/walletfix1_returning.test.mjs` tự register, đối chứng nguồn Git qua `WALLETFIX1_SOURCE_REF`, kiểm A/B=190000, C/D=150000, fresh=40000, ba boot, lỗi ghi và mua lại. Chi tiết danh sách khóa/oracle và kết quả: `docs/WALLETFIX1_REPORT.md`.
+
 ## 2026-11-17 REL2FIX1 — giữ hợp đồng kiểm thử release 2 sau merge
 
 - Base `91689cc1` đã có bốn computed edge hữu hạn, 0 unknown/missing và đủ guard trong `i1_offgraph.mjs`; không repin hay sửa LM lần nữa. Lỗi XB9 hiện còn lại là hai bucket cổng `gear_gate_body`/`gear_gate_copy` của ACTGEAR3 chưa có bằng chứng loại trừ; sân NQ đã có `paving` từ NQCAMPUS4AF. Khai báo đúng `flat-untextured`/`sign`, giữ vật liệu và hình học.

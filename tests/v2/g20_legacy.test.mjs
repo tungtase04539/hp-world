@@ -222,16 +222,17 @@ test('G20 importing four modules touches no browser globals or timers', () => {
   assert.doesNotThrow(() => execFileSync(process.execPath, ['--input-type=module', '-e', script], {stdio: 'pipe'}));
 });
 
-// GOLDEN_BASE: literal output from the untouched /work/base before any G20 runtime edit.
+// GOLDEN_BASE plus WALLETFIX1's required durable soloSeed; all balances and other storage bytes stay pinned.
 const GOLDEN = {
   "funds": {
-    "balance": 300000
+    "balance": 300000,
+    "soloSeed": {"version":1,"returning":true,"balance":900000}
   },
   "storage": {
     "hp3d.economy.solo.v1": "{\"items\":[\"n2_phuong_do\"],\"equipped\":32}",
     "hp3d.interior.solo.v1": "{\"balance\":900000,\"items\":{}}",
     "hp3d.life.solo.v1": "{\"version\":1,\"balance\":97000,\"rooms\":{\"cafe-test\":{\"joined\":true,\"game\":null,\"hits\":0}},\"progress\":{\"drink\":{\"item\":\"tea\",\"balance\":97000,\"at\":1234}},\"awards\":{\"cafe_regular\":1},\"receipts\":{\"join\":{\"ok\":true,\"serverAt\":1234,\"hour\":6,\"point\":\"cafe-test\",\"players\":1,\"you\":0,\"seat\":0,\"game\":null,\"hits\":0,\"progress\":{},\"balance\":100000,\"achievements\":[]},\"tea\":{\"ok\":true,\"serverAt\":1234,\"hour\":6,\"point\":\"cafe-test\",\"players\":1,\"you\":0,\"seat\":0,\"game\":null,\"hits\":0,\"progress\":{\"drink\":{\"item\":\"tea\",\"balance\":97000,\"at\":1234}},\"balance\":97000,\"achievements\":[{\"achievement\":\"cafe_regular\",\"value\":1}]}}}",
-    "hp3d.quan.solo.v1": "{\"balance\":300000}"
+    "hp3d.quan.solo.v1": "{\"balance\":300000,\"soloSeed\":{\"version\":1,\"returning\":true,\"balance\":900000}}"
   }
 };
 test('G20 flag-off golden: the same life/shop/funds script preserves exact base storage strings', async () => {

@@ -1,15 +1,33 @@
 import {CLOTHES} from '../shared/economy.js';
 import {FURNITURE} from '../shared/home.js';
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))||fallback;}catch{return fallback;}};
+// Verified release-1 writers at 6f01789e7. Snapshot before release-2 boot writes any of them.
+const RETURNING_KEYS=['hp3d.quan.solo.v1','hp3d.interior.solo.v1','hp3d.economy.solo.v1','hp3d.home.solo.v1',
+ 'hp3d.life.solo.v1','hp3d.progress.v1','hp3d.quest3.v1','hp3d.interior.phone.solo.v1','hp3d.lastPos','hp3d.phone.met.v1'];
+const bootSeeds=new WeakMap();
+function soloFundsSeed(){
+ const storage=globalThis.localStorage;
+ if(storage&&bootSeeds.has(storage))return bootSeeds.get(storage);
+ const life2=read('hp3d.life2.solo.v1',null);
+ const returning=!!(life2&&life2.coinsMerged!==true)||RETURNING_KEYS.some(key=>storage?.getItem(key)!=null);
+ const seed={version:1,returning,balance:read('hp3d.interior.solo.v1',{}).balance??(returning?150000:40000)};
+ if(storage)bootSeeds.set(storage,seed);
+ return seed;
+}
+try{soloFundsSeed();}catch{} // Storage can be unavailable; the wallet retries without consuming LIFE2 coins.
+function seededSoloFunds(){
+ const q=read('hp3d.quan.solo.v1',{});
+ if(q.balance==null){const seed=q.soloSeed??soloFundsSeed();q.balance=seed.balance;q.soloSeed=seed;}
+ return q;
+}
 let soloFundsBridge=null;
 export function attachSoloFunds(bridge){soloFundsBridge=bridge;}
-// QUAN is the sole solo balance. Import the old interior balance once, never mint a second grant.
-export function readSoloFunds(){if(soloFundsBridge)return soloFundsBridge.readFunds();const q=read('hp3d.quan.solo.v1',{});q.balance??=read('hp3d.interior.solo.v1',{}).balance??150000;return q;}
+// Both readers use the same seed; a HUD read remains read-only, including before LIFE2 initializes.
+export function readSoloFunds(){if(soloFundsBridge)return soloFundsBridge.readFunds();return seededSoloFunds();}
 export function writeSoloFunds(funds){localStorage.setItem('hp3d.quan.solo.v1',JSON.stringify(funds));}
 // LIFE2's flag-off wallet uses the phone's persisted funds, including its existing metadata.
-export function createSoloFundsWallet({starter=40000}={}){
- const q=read('hp3d.quan.solo.v1',{});
- if(q.balance==null){q.balance=read('hp3d.interior.solo.v1',{}).balance??starter;writeSoloFunds(q);}
+export function createSoloFundsWallet(){
+ if(read('hp3d.quan.solo.v1',{}).balance==null)writeSoloFunds(seededSoloFunds());
  function move(key,amount,kind,direction){
   const funds=readSoloFunds(),receipt=funds.life2Receipts?.[key];
   if(receipt)return {ok:receipt.amount===amount&&receipt.kind===kind&&receipt.direction===direction};
