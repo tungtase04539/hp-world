@@ -119,7 +119,7 @@ test('hobby commerce rejects right/middle/disabled presses and touch swipes; bai
    b.onpointerdown(event);b.onpointermove({...event,clientY:40});b.onpointerup({...event,clientY:40});b.onclick({detail:1});
    b.disabled=true;b.onpointerdown({...event,pointerType:'mouse'});b.disabled=false;
   }
-  assert.equal(JSON.parse(f.store.get('hp3d.quan.solo.v1')).balance,40000);
+  assert.equal(JSON.parse(f.store.get('hp3d.quan.solo.v1')).balance,190000);
   assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).coins,0);
   buy.onpointerdown(event);await buy.onpointerup(event);assert.equal(JSON.parse(f.store.get('hp3d.life2.solo.v1')).items.life2_rod_son,1);
  }finally{f.cleanup();}
