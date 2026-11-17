@@ -6,6 +6,15 @@ import {kiteCameraYaw} from '../hobby/kite_camera.js';
 import {flightAt,flightOrientation} from '../shared/shuttle_flight.js';
 import {shuttleClip,shuttleJump} from './shuttle_anim.js';
 import {node,copyText} from '../ui3/shuttle-ladder.js';
+// Both close court cameras suppress world name ink, keeping NPC bodies and
+// interactions intact. Replacements (for example after changing language) join
+// the same lifecycle; leaving restores each material's original visibility.
+export function hideNpcLabels(ctx) {
+ const labels=new Map(),hideLabel=label=>{if(label?.material){if(!labels.has(label.material))labels.set(label.material,label.material.visible);label.material.visible=false;}};
+ ctx.scene.traverse(object=>{if(object.userData.worldLabel)hideLabel(object);});
+ const update=()=>{for(const npc of ctx.npcs||[])for(const label of [npc.sprite,npc.board])hideLabel(label);};update();
+ return {update,restore(){for(const [material,visible]of labels)material.visible=visible;labels.clear();}};
+}
 // Textless, original feather atlas. One material for all alpha-test cards.
 export function createShuttleMesh(tier=1,skin=null,{phone=false,night=false}={}) {
  const root=new THREE.Group(),texSize=tier<=1?256:512,canvas=document.createElement('canvas');canvas.width=canvas.height=texSize;const c=canvas.getContext('2d');
@@ -28,9 +37,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  // Bác Toàn's 11m nameplate is 14.5m away: the former 8m filter left a
  // giant clipped "àn" at the edge of the close camera. Suppress world labels
  // for this view, preserving each material's state and the interaction API.
- const labels=new Map(),hideLabel=label=>{if(label?.material&&!labels.has(label.material)){labels.set(label.material,label.material.visible);label.material.visible=false;}};
- ctx.scene.traverse(object=>{if(object.userData.worldLabel)hideLabel(object);});
- const hideNpcLabels=()=>{for(const npc of ctx.npcs||[])for(const label of [npc.sprite,npc.board])hideLabel(label);};hideNpcLabels();
+ const labels=hideNpcLabels(ctx);
  const phone=!!ctx.isTouch?.()&&Math.min(innerWidth,innerHeight)<=600;
  const skin=registry.skin(tier),shuttle=createShuttleMesh(tier,skin,{phone,night:document.documentElement.dataset.theme==='night'});shuttle.root.scale.setScalar(phone?1.55:1);group.add(shuttle.root);
  const circleGeo=new THREE.RingGeometry(2.37,2.4,48),circleMat=new THREE.MeshBasicMaterial({color:0x3dd6c6,side:THREE.DoubleSide,transparent:true,opacity:.55}),circle=new THREE.Mesh(circleGeo,circleMat);circle.rotation.x=-Math.PI/2;circle.position.set(center.x,ground+.015,center.z);group.add(circle);
@@ -54,7 +61,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  function project(x,y,z,out){projected.set(x,y,z).project(ctx.camera);out.x=(projected.x*.5+.5)*viewWidth;out.y=(-projected.y*.5+.5)*viewHeight;return out;}
  function arc(f,t) {const target={x:player.x+f.landing.xMm/1000,y:ground+f.landing.yMm/1000,z:player.z+f.landing.zMm/1000},source=f.beat===2?{x:player.x,y:ground+.9,z:player.z}:Number(level)<=5||level==='free'?missToss?{x:people[0].spec.x,y:ground+.9,z:people[0].spec.z}:{x:player.x,y:ground+.5,z:player.z}:{x:people[f.calledReceiver%people.length].spec.x,y:ground+.5,z:people[f.calledReceiver%people.length].spec.z};return {from:source,to:target,T:f.T,wind:{x:f.wind.xMm/1000,z:0}};}
  function update(f,s,t,aim,reducedMotion=false) {
-  if(dead)return projection;hideNpcLabels();const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
+  if(dead)return projection;labels.update();const dt=Math.min(.1,Math.max(0,(t-simTime)/1000));simTime=t;incoming=f;viewWidth=innerWidth;viewHeight=innerHeight;
   if(walkIn){const dx=center.x-player.x,dz=center.z+(viewSide?-2.4:2.4)-player.z,d=Math.hypot(dx,dz),step=Math.min(d,3*dt);if(d>.001){player.x+=dx*step/d;player.z+=dz*step/d;ctx.player.animate?.(dt,step/Math.max(dt,.001),t/1000,0);}}
   if(ctx.player.emoteId?.()===0)ctx.player.playClip?.(shuttleClip('stance',tier));
   const age=t-kickAt;ctx.player.group.position.y=player.y+shuttleJump(kickKind,age,tier);
@@ -80,7 +87,7 @@ export function createShuttleWorld(ctx,{tier=ctx.tier??1,level,registry,host,lan
  });
  function kick(kind){kickAt=simTime;kickKind=kind;ctx.player.stopEmote?.();ctx.player.playClip?.(shuttleClip(kind,tier));}
  function grade(v,t){missToss=v.grade==='miss';if(v.grade==='perfect')petalAt=t;if(v.grade==='miss')ctx.player.playClip?.(shuttleClip('miss',tier));}
- function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');for(const [material,visible]of labels)material.visible=visible;group.removeFromParent();receiverLabels.remove();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
+ function destroy(){if(dead)return;dead=true;endingAt=now();endP=ctx.camera.position.clone();endQ=ctx.camera.quaternion.clone();endFov=ctx.camera.fov;unpose();ctx.releaseKeys?.();ctx.player.stopEmote?.();ctx.player.group.position.y=player.y;ctx.life?.suppressAmbient.delete('shuttle-opera');labels.restore();group.removeFromParent();receiverLabels.remove();for(const p of people){p.chip.remove();p.rig.disposeHelmet?.();p.rig.mesh.geometry.dispose();p.rig.mesh.skeleton?.dispose();p.rig.blob.geometry.dispose();p.rig.blob.material.dispose();}shuttle.dispose();for(const g of [circleGeo,footGeo,trailGeo,effectGeo])g.dispose();for(const m of [circleMat,footMat,trailMat,effectMat,glow?.material])m?.dispose();}
  function setSide(side){viewSide=side===1?1:0;if(!walkIn)player.z=center.z+(viewSide?-2.4:2.4);player.yaw=viewSide?0:Math.PI;const partner=people[0];partner.spec.z=center.z+(viewSide?2.4:-2.4);partner.rig.group.position.z=partner.spec.z;}
  return {update,kick,grade,destroy,projection,people,shuttle,group,setSide,stats:{tier,shuttleTriangles:shuttle.triangles,textureSize:shuttle.textureSize,drawCallsAdded:6,trailSegments:trailCount,npcs:people.length}};
 }
