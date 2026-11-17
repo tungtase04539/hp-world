@@ -1,3 +1,11 @@
+## NQOCQ4 (2026-11-17)
+
+- Release 2b dùng 14 preimage R1 `9073cf7f…` và hai P2 plain-bar `76247b71…`; xác minh cả blob Git, SHA256 và byte trước khi đo. Logo Q3 được loại khỏi cổng 2b, nhưng texel logo R1 và thanh ngực P2 vẫn phải được khóa ở mọi mip.
+- Preview NQOCQ3 trích `change` production cũng cần closure `held`, `hold`, `maleIdleClip = null`, như phép đo CPU CIFIX120. Chạy hồi quy bằng chính factory của preview để bắt lỗi trước khi lấy ảnh hiệu chuẩn; không sửa runtime.
+- Hiệu chuẩn BASE ba lần phải có đủ crop, healthy/defect controls, T số và negative controls thật. Displaced-finger phải được đưa qua `protectedSurfaceWitness`/`skinInvariant`, không chỉ so một delta tự tính. Khóa hash tool/annotation từ đầu đến cuối phép đo.
+- Coverage 100% của tập cạnh winter legacy chỉ chứng minh đủ tập đã chọn; không chứng minh census toàn bộ vải. Không dùng các anchor này để tuyên bố Q6 toàn phần. Thiếu crop nguồn gốc vẫn chặn sửa/đóng gói dù detector đã đạt; không phát sinh marker ứng viên hoặc gói giả.
+- Trên Mac, dùng đường dẫn E tuyệt đối thay vì symlink thư mục untracked: A14 đọc danh sách Git cả cached/others bằng `readFileSync`, nên symlink E gây `EISDIR`. Chạy cả diff-check staged trước freeze; sửa dù chỉ dòng trống trong tool sau freeze cũng phải hiệu chuẩn lại và giữ freeze cũ.
+
 ## 2026-11-17 CIFIX125 — phạm vi bộ đếm bộ nhớ NX82
 
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.

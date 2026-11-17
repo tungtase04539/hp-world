@@ -148,6 +148,12 @@ export async function main(args) {
   const [command, ...rest] = args, options = {};
   for (let i = 0; i < rest.length; i += 2) { check(/^--[a-z-]+$/.test(rest[i]) && rest[i + 1], 'expected --key value'); options[rest[i].slice(2)] = rest[i + 1]; }
   check(options.out, '--out required'); const out = path.resolve(options.out);
+  const release2b = ['build', 'pack'].includes(command) && (options.release === '2b' ||
+    (await readJSON(path.join(out, 'calibration.json')).catch(e => { if (e.code === 'ENOENT') return null; throw e; }))?.schema === 'hp.nqocq4-calibration/1');
+  if (release2b) {
+    const { runGuardedStage } = await import('../nqocq4/stages.mjs');
+    return runGuardedStage(command, out);
+  }
   if (command === 'baseline') return baseline(out);
   throw Error('NQOCQ3 repair/pack unavailable until complete BASE calibration and native-readable ideal are frozen');
 }

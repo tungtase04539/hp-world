@@ -123,6 +123,10 @@ export async function freezeBaselineAudit(out) {
 // after that prerequisite failure and is reported explicitly.
 export async function auditRelease2({ out }) {
   const calibration = await json(path.join(out, 'calibration.json'));
+  if (calibration.schema === 'hp.nqocq4-calibration/1') {
+    const { auditRelease2b } = await import('../nqocq4/stages.mjs');
+    return auditRelease2b({ out });
+  }
   const expected = (await fs.readFile(path.join(out, 'calibration.json.sha256'), 'utf8')).split(/\s/)[0];
   need(sha256(await fs.readFile(path.join(out, 'calibration.json'))) === expected, 'calibration preimage tamper');
   const failures = [...calibration.failures];

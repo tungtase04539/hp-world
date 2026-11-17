@@ -1,0 +1,550 @@
+{
+  "schema": "hp.nqocq4-base-annotations/1",
+  "authority": "NQOCQ4: BASE-only visual labels, before any repair; folds/seams/pocket/stripes/wisps retained",
+  "viewport": [
+    1280,
+    720
+  ],
+  "usesUpscaledMeasurement": false,
+  "authoredBoundaryRadiusNativePx": 2,
+  "features": [
+    {
+      "id": "P7",
+      "crop": "torso",
+      "kind": "approved zipper",
+      "polyline": [
+        [
+          640,
+          327
+        ],
+        [
+          633,
+          343
+        ],
+        [
+          627,
+          358
+        ],
+        [
+          623,
+          369
+        ],
+        [
+          620,
+          378
+        ],
+        [
+          616,
+          395
+        ],
+        [
+          610,
+          430
+        ],
+        [
+          598,
+          480
+        ]
+      ],
+      "radiusPx": 3
+    },
+    {
+      "id": "P8",
+      "crop": "torso",
+      "kind": "approved zipper",
+      "polyline": [
+        [
+          640,
+          330
+        ],
+        [
+          636,
+          353
+        ],
+        [
+          630,
+          380
+        ],
+        [
+          622,
+          415
+        ],
+        [
+          615,
+          465
+        ]
+      ],
+      "radiusPx": 3
+    }
+  ],
+  "rows": [
+    {
+      "name": "cloth-1",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P1",
+      "tier": "full",
+      "crop": "torso",
+      "rect": [
+        640,
+        330,
+        42,
+        40
+      ],
+      "semantic": "approved grey pocket stitching and surrounding blouse",
+      "sourceFile": "quality/P1_full_r0_torso_shaded.png",
+      "sourcePngSha256": "da0a75f1e3f321ff6d414f34189ed756588b536aa4fa93fe74d657640c8ba68e",
+      "sourceGlbSha256": "644515256da8f7cac982a5d7869e4befff1e2c071aa95af27c8d2f904c136f45"
+    },
+    {
+      "name": "cloth-2",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P1",
+      "tier": "lite",
+      "crop": "torso",
+      "rect": [
+        640,
+        330,
+        42,
+        40
+      ],
+      "semantic": "approved grey pocket stitching and surrounding blouse",
+      "sourceFile": "quality/P1_lite_r0_torso_shaded.png",
+      "sourcePngSha256": "4130a77bf048a53c2f9d576282143f674c1ae807b7b1397707a8f47520c8f045",
+      "sourceGlbSha256": "d81a4e37104bbc6796bc16dc19f994b28b73ceebb85d27c1c8a3eaf8432a2eed"
+    },
+    {
+      "name": "cloth-3",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P3",
+      "tier": "full",
+      "crop": "torso",
+      "rect": [
+        620,
+        350,
+        35,
+        45
+      ],
+      "semantic": "broad gown fold next to approved stole seam",
+      "sourceFile": "quality/P3_full_r0_torso_shaded.png",
+      "sourcePngSha256": "fda31efa7219674dbb9df6c34c860e419bef5f4f95057cd8dc667a978547e49b",
+      "sourceGlbSha256": "cccc45bd32e0005550ab89afb00a2b28bc3abc45a6137c90b33d0ad7cb700f80"
+    },
+    {
+      "name": "cloth-4",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P3",
+      "tier": "lite",
+      "crop": "torso",
+      "rect": [
+        620,
+        350,
+        35,
+        45
+      ],
+      "semantic": "broad gown fold next to approved stole seam",
+      "sourceFile": "quality/P3_lite_r0_torso_shaded.png",
+      "sourcePngSha256": "993b8426e8338d4c50701aee86e70bc731e97f5c8ec5af0eb829f376815f9439",
+      "sourceGlbSha256": "1ed6b2458e0282e8499f8347407d659eef80495b566366c309719d69b47826e6"
+    },
+    {
+      "name": "cloth-5",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P6",
+      "tier": "full",
+      "crop": "torso",
+      "rect": [
+        620,
+        340,
+        40,
+        45
+      ],
+      "semantic": "broad aodai fold, original shading retained",
+      "sourceFile": "quality/P6_full_r0_torso_shaded.png",
+      "sourcePngSha256": "3a78c38d60fc7036aa806ecb57da0510fe7c720a84a6ab5154df40ab25687708",
+      "sourceGlbSha256": "1262c9412c501f57b8370109f4baff3401aaf22f6a7d4a2bee38c0a0b1361d58"
+    },
+    {
+      "name": "cloth-6",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P6",
+      "tier": "lite",
+      "crop": "torso",
+      "rect": [
+        620,
+        340,
+        40,
+        45
+      ],
+      "semantic": "broad aodai fold, original shading retained",
+      "sourceFile": "quality/P6_lite_r0_torso_shaded.png",
+      "sourcePngSha256": "a6a059c9b2e57283a1b8660df9368b7128907d8023201936ba0d0fb000d8e0a9",
+      "sourceGlbSha256": "db1bce5ee0c9b947b2897623886fc81af40c0ee2f17a850f61022b94aea1414e"
+    },
+    {
+      "name": "cloth-7",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P7",
+      "tier": "full",
+      "crop": "torso",
+      "rect": [
+        605,
+        335,
+        70,
+        45
+      ],
+      "semantic": "approved stripe boundary and zipper, with frozen feature exclusion",
+      "sourceFile": "quality/P7_full_r0_torso_shaded.png",
+      "sourcePngSha256": "8b85b48855156d89be80cf1dadbb72893c5cea7bca27a4dc5fa31532f41ec067",
+      "sourceGlbSha256": "f7f8cf0f804b7cacbd0af44fbc1fd1ff3b97338b5c168341944e72f1fe2dddb8"
+    },
+    {
+      "name": "cloth-8",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P7",
+      "tier": "lite",
+      "crop": "torso",
+      "rect": [
+        605,
+        335,
+        70,
+        45
+      ],
+      "semantic": "approved stripe boundary and zipper, with frozen feature exclusion",
+      "sourceFile": "quality/P7_lite_r0_torso_shaded.png",
+      "sourcePngSha256": "c7179dfb9ec864be5a92cff33fdc09af7667452e54c65bc586c990e167b001f9",
+      "sourceGlbSha256": "e5def52b631d828bcef32f2dcb360a04275d9cd7458042fd64095a96f41dfd40"
+    },
+    {
+      "name": "cloth-9",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P8",
+      "tier": "full",
+      "crop": "torso",
+      "rect": [
+        605,
+        335,
+        70,
+        45
+      ],
+      "semantic": "approved stripe boundary and zipper, with frozen feature exclusion",
+      "sourceFile": "quality/P8_full_r0_torso_shaded.png",
+      "sourcePngSha256": "b50a8300d76d31a46d81791b283fa40135474f90485a197a3c0fde275cff9961",
+      "sourceGlbSha256": "a8ec75a289baf10c23175c755dcfe3f79d874305f1fb825c40bdc9ff318e076a"
+    },
+    {
+      "name": "cloth-10",
+      "kind": "cloth",
+      "label": "healthy",
+      "id": "P8",
+      "tier": "lite",
+      "crop": "torso",
+      "rect": [
+        605,
+        335,
+        70,
+        45
+      ],
+      "semantic": "approved stripe boundary and zipper, with frozen feature exclusion",
+      "sourceFile": "quality/P8_lite_r0_torso_shaded.png",
+      "sourcePngSha256": "c605411067db2f893d45e70107b99ff3f9ae172445ed96cea3d28339bd6bb50d",
+      "sourceGlbSha256": "da97fd6c95c4d3aedec2be7740e134386e0a335a3fb1bd8529f56d7d8960fb0e"
+    },
+    {
+      "name": "cloth-11",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P7",
+      "tier": "full",
+      "crop": "legs",
+      "rect": [
+        650,
+        380,
+        40,
+        75
+      ],
+      "semantic": "unapproved warm speckles and thin vertical ridges on navy trousers",
+      "sourceFile": "quality/P7_full_r0_legs_shaded.png",
+      "sourcePngSha256": "0aa4661ad2614b82fe077ce30fd143e54c4c828d8408196d03bbac6fd66abfe6",
+      "sourceGlbSha256": "f7f8cf0f804b7cacbd0af44fbc1fd1ff3b97338b5c168341944e72f1fe2dddb8"
+    },
+    {
+      "name": "cloth-12",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P7",
+      "tier": "lite",
+      "crop": "legs",
+      "rect": [
+        650,
+        380,
+        40,
+        75
+      ],
+      "semantic": "unapproved warm speckles and thin vertical ridges on navy trousers",
+      "sourceFile": "quality/P7_lite_r0_legs_shaded.png",
+      "sourcePngSha256": "8896bd0e8b05a5daf496a0edc9e2b43cd72c728968bd6e4551617e53cf280798",
+      "sourceGlbSha256": "e5def52b631d828bcef32f2dcb360a04275d9cd7458042fd64095a96f41dfd40"
+    },
+    {
+      "name": "cloth-13",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P8",
+      "tier": "full",
+      "crop": "legs",
+      "rect": [
+        600,
+        290,
+        65,
+        135
+      ],
+      "semantic": "unapproved warm speckles and thin vertical ridges on navy trousers",
+      "sourceFile": "quality/P8_full_r0_legs_shaded.png",
+      "sourcePngSha256": "bd185ebc57a6117706639638b266155fab568506b61b5e2b83eaed096b229243",
+      "sourceGlbSha256": "a8ec75a289baf10c23175c755dcfe3f79d874305f1fb825c40bdc9ff318e076a"
+    },
+    {
+      "name": "cloth-14",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P8",
+      "tier": "lite",
+      "crop": "legs",
+      "rect": [
+        600,
+        290,
+        65,
+        135
+      ],
+      "semantic": "unapproved warm speckles and thin vertical ridges on navy trousers",
+      "sourceFile": "quality/P8_lite_r0_legs_shaded.png",
+      "sourcePngSha256": "a191648cd3500b651fde39c5e22a9de49b23d6a5739faca0e9df59e10b1a9525",
+      "sourceGlbSha256": "da97fd6c95c4d3aedec2be7740e134386e0a335a3fb1bd8529f56d7d8960fb0e"
+    },
+    {
+      "name": "cloth-15",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P3",
+      "tier": "full",
+      "crop": "legs",
+      "rect": [
+        655,
+        270,
+        40,
+        70
+      ],
+      "semantic": "unapproved bright flecks on gown, clear of stole",
+      "sourceFile": "quality/P3_full_r0_legs_shaded.png",
+      "sourcePngSha256": "187f1e4b7140c0823ce0da1a62d14c98a28129a154f4c4381eea435db0cf31a4",
+      "sourceGlbSha256": "cccc45bd32e0005550ab89afb00a2b28bc3abc45a6137c90b33d0ad7cb700f80"
+    },
+    {
+      "name": "cloth-16",
+      "kind": "cloth",
+      "label": "defect",
+      "id": "P3",
+      "tier": "lite",
+      "crop": "legs",
+      "rect": [
+        655,
+        270,
+        40,
+        70
+      ],
+      "semantic": "unapproved bright flecks on gown, clear of stole",
+      "sourceFile": "quality/P3_lite_r0_legs_shaded.png",
+      "sourcePngSha256": "c357dd5dd024c74ff03ff2c82efcd31781863b0507ce890978b65243b8b90dc2",
+      "sourceGlbSha256": "1ed6b2458e0282e8499f8347407d659eef80495b566366c309719d69b47826e6"
+    },
+    {
+      "name": "hair-17",
+      "kind": "hair",
+      "label": "healthy",
+      "id": "P8",
+      "tier": "full",
+      "crop": "hair",
+      "rect": [
+        610,
+        316,
+        18,
+        18
+      ],
+      "semantic": "original short dark wisps and hair edge, no coloured fleck",
+      "sourceFile": "quality/P8_full_r0_hair_light_shaded.png",
+      "sourcePngSha256": "9bb0bf9d8bd259b91bf53e69d49ed5de46a690bbe8175525a7562cf18d7fb12d",
+      "sourceGlbSha256": "a8ec75a289baf10c23175c755dcfe3f79d874305f1fb825c40bdc9ff318e076a"
+    },
+    {
+      "name": "hair-18",
+      "kind": "hair",
+      "label": "healthy",
+      "id": "P8",
+      "tier": "lite",
+      "crop": "hair",
+      "rect": [
+        610,
+        316,
+        18,
+        18
+      ],
+      "semantic": "original short dark wisps and hair edge, no coloured fleck",
+      "sourceFile": "quality/P8_lite_r0_hair_light_shaded.png",
+      "sourcePngSha256": "bb10e286a03a8079397d6fcd55c9ff1f39ec5f6aed0c9d97fa9821821aeefe76",
+      "sourceGlbSha256": "da97fd6c95c4d3aedec2be7740e134386e0a335a3fb1bd8529f56d7d8960fb0e"
+    },
+    {
+      "name": "hair-19",
+      "kind": "hair",
+      "label": "healthy",
+      "id": "P5",
+      "tier": "full",
+      "crop": "hair",
+      "rect": [
+        620,
+        312,
+        18,
+        18
+      ],
+      "semantic": "original short black hair and soft natural interior variation",
+      "sourceFile": "quality/P5_full_r0_hair_light_shaded.png",
+      "sourcePngSha256": "b11993d0d9bb48d37caa7c1b88383deee3ff3ea5fd463246153eebf0ef9a2979",
+      "sourceGlbSha256": "a3c3ee7b9619cd84054a9f5d06ccaabff3fda402b9cd2b9b78ff0411ca5148de"
+    },
+    {
+      "name": "hair-20",
+      "kind": "hair",
+      "label": "healthy",
+      "id": "P5",
+      "tier": "lite",
+      "crop": "hair",
+      "rect": [
+        620,
+        312,
+        18,
+        18
+      ],
+      "semantic": "original short black hair and soft natural interior variation",
+      "sourceFile": "quality/P5_lite_r0_hair_light_shaded.png",
+      "sourcePngSha256": "6dfe330d87560786ff464866e87eba9c768898865095518c05875e6cceff6f45",
+      "sourceGlbSha256": "ea1f324e85378d0e0d65f41cfbaf9b34ac9b79ec9b69e403b0ea0776f6ad8b7c"
+    },
+    {
+      "name": "hair-21",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P1",
+      "tier": "full",
+      "crop": "hair",
+      "rect": [
+        610,
+        308,
+        18,
+        18
+      ],
+      "semantic": "unapproved two-pixel warm fleck in dark hair",
+      "sourceFile": "quality/P1_full_r0_hair_light_shaded.png",
+      "sourcePngSha256": "0ae00ac08d6ce5d968fb4359d63f1a2884a3960e17810fa24f8d567ef94dcd20",
+      "sourceGlbSha256": "644515256da8f7cac982a5d7869e4befff1e2c071aa95af27c8d2f904c136f45"
+    },
+    {
+      "name": "hair-22",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P1",
+      "tier": "lite",
+      "crop": "hair",
+      "rect": [
+        610,
+        308,
+        18,
+        18
+      ],
+      "semantic": "unapproved two-pixel warm fleck in dark hair",
+      "sourceFile": "quality/P1_lite_r0_hair_light_shaded.png",
+      "sourcePngSha256": "74f179b662222bd5d8c99a4455d75323b4d7ddfaab3ea1b2cc0a9f682637e70c",
+      "sourceGlbSha256": "d81a4e37104bbc6796bc16dc19f994b28b73ceebb85d27c1c8a3eaf8432a2eed"
+    },
+    {
+      "name": "hair-23",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P2",
+      "tier": "full",
+      "crop": "hair",
+      "rect": [
+        610,
+        316,
+        18,
+        18
+      ],
+      "semantic": "unapproved warm flecks in dark hair",
+      "sourceFile": "quality/P2_full_r0_hair_light_shaded.png",
+      "sourcePngSha256": "40aeab5dede93f81258981461aad25a766171a0c85cffe62c6ae4d75d8c58a3d",
+      "sourceGlbSha256": "93a262d01b18c246519427abae199d4e9f3df42c80bb32ce0c6668ad3cf6744b"
+    },
+    {
+      "name": "hair-24",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P2",
+      "tier": "lite",
+      "crop": "hair",
+      "rect": [
+        610,
+        316,
+        18,
+        18
+      ],
+      "semantic": "unapproved warm flecks in dark hair",
+      "sourceFile": "quality/P2_lite_r0_hair_light_shaded.png",
+      "sourcePngSha256": "5a9c0fdc99774d372734a036b393baf1faa0490f04b40a0278e9a9e3ba2b278b",
+      "sourceGlbSha256": "542451836894583009a154f109a92c0d6f66de8c5536f18fd6985e98d9bf22a0"
+    },
+    {
+      "name": "hair-25",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P7",
+      "tier": "full",
+      "crop": "hair",
+      "rect": [
+        614,
+        306,
+        18,
+        18
+      ],
+      "semantic": "unapproved warm flecks in dark hair",
+      "sourceFile": "quality/P7_full_r0_hair_light_shaded.png",
+      "sourcePngSha256": "074d81dc494aa4dfa398e72a1c96a884427812eaec8e441bbde8b951d8739339",
+      "sourceGlbSha256": "f7f8cf0f804b7cacbd0af44fbc1fd1ff3b97338b5c168341944e72f1fe2dddb8"
+    },
+    {
+      "name": "hair-26",
+      "kind": "hair",
+      "label": "defect",
+      "id": "P7",
+      "tier": "lite",
+      "crop": "hair",
+      "rect": [
+        614,
+        306,
+        18,
+        18
+      ],
+      "semantic": "unapproved warm flecks in dark hair",
+      "sourceFile": "quality/P7_lite_r0_hair_light_shaded.png",
+      "sourcePngSha256": "a6d30dbbf71e9f49e76b7c6dc43da6940bb713e101feeaf38141053311e01e59",
+      "sourceGlbSha256": "e5def52b631d828bcef32f2dcb360a04275d9cd7458042fd64095a96f41dfd40"
+    }
+  ]
+}
