@@ -6,6 +6,7 @@ const {createHash} = await import('node:crypto');
 const {parse} = await import('../../tools/gfx/patch_audit.mjs');
 const {checkGround} = await import('../../tools/qa/opsq_ground_check.mjs');
 const {checkStripGround}=await import('../../tools/qa/centralstrip/ground_check.mjs');
+const {beforeCvhFlagWorld}=await import('../cvhflag1_oracles.mjs');
 const {classifySourceText, publicPlacesFromSources} = await import('../../tools/source_text_context.mjs');
 
 const {assertStage,stageExpected,stageRules,cleanStageControl}=await import('./rgclean3_shared.mjs');
@@ -35,7 +36,7 @@ const sourceFiles = ['js/world.js', 'js/foot_surface.js', 'js/lm/quanhoa.js'];
 const groundTitle = 'OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving tops';
 function groundOracle(fixtures = captures(), sources = {}) {
   return oracle('tests/opsq_square_ground.test.mjs', groundTitle, {
-    assert, createHash, checkGround, checkStripGround,
+    assert, createHash, checkGround, checkStripGround, beforeCvhFlagWorld,
     fs: {readFileSync: file => Buffer.from(sources[file] ?? read(file))},
     fixture: name => fixtures[name],
   });

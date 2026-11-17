@@ -1,4 +1,6 @@
-// js/lm/registry.js — BẢNG ĐĂNG KÝ LMPROC (KHÔNG import gì: assets.js đọc ĐỒNG BỘ lúc nạp module, trước PRELOAD_HINT và trước khi
+import { cvh2Enabled } from './cvh2_flag.js';
+const CVH2_ON = cvh2Enabled();
+// js/lm/registry.js — BẢNG ĐĂNG KÝ LMPROC (chỉ import cờ đồng bộ: assets.js đọc ĐỒNG BỘ lúc nạp module, trước PRELOAD_HINT và trước khi
 // world.js gọi registerModel/placeGLB). js/lm/index.js re-export LM_MODULES và dựng theo lmActiveList().
 //
 // URL (A/B, QA): ?lmproc=off (tắt hết — y hệt trước LMPROC, mọi GLB Meshy như cũ) · ?lmproc=only:baotang,nhatho · ?lmproc=dummy
@@ -32,8 +34,7 @@ export const LM_MODULES = {
   thcstp: 'thcstp.js',
   bvviettiep: 'bvviettiep.js',
   nhaken: 'nhaken.js',
-  viettiep: 'viettiep.js',
-  cvhkhu: 'cvhkhu.js',
+  ...(CVH2_ON ? { viettiep: 'viettiep.js', cvhkhu: 'cvhkhu.js' } : {}),
   gear_kiosk: 'gear_kiosk.js', // ACTGEAR3 — quầy tạm cạnh cổng công trường Chợ Sắt
 };
 
@@ -77,8 +78,10 @@ export const LM_BUDGETS = Object.freeze({
   thcsnq: { 3: 2048, 1: 768, calls: 6 },
   thcstp: { 3: 105, 1: 105, calls: 5 },
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
-  viettiep: { 3: 9000, 1: 3500, calls: 6 },
-  cvhkhu: { 3: 18000, 1: 6500, calls: 6 },
+  ...(CVH2_ON ? {
+    viettiep: { 3: 9000, 1: 3500, calls: 6 },
+    cvhkhu: { 3: 18000, 1: 6500, calls: 6 },
+  } : {}),
   gear_kiosk: { 3: 650, 1: 92, calls: 4 }, // measured 616/88 (ACTGEAR3 art pass) + five percent, no global cap increase
 });
 export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });
@@ -98,7 +101,8 @@ export function lmActiveList() {
   if (LM_FLAG.startsWith('only:')) { const want = new Set(LM_FLAG.slice(5).split(',')); return list.filter(([n]) => want.has(n)); }
   const defaults = list.filter(([n]) => !LM_OPT_IN.includes(n));
   if (LM_FLAG === 'dummy') return [...defaults.filter(([n]) => n !== 'trienlam'), ['trienlam', '_dummy.js']];
-  if (LM_DUMMY_AT && !LM_OPT_IN.includes(LM_DUMMY_AT)) return [...defaults.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];
+  if (LM_DUMMY_AT && !LM_OPT_IN.includes(LM_DUMMY_AT)
+    && (CVH2_ON || !['viettiep', 'cvhkhu'].includes(LM_DUMMY_AT))) return [...defaults.filter(([n]) => n !== LM_DUMMY_AT), [LM_DUMMY_AT, LM_DUMMY_FILE]];
   return defaults;
 }
 

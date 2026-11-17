@@ -195,11 +195,12 @@ if (process.argv.includes('--probe-tier')) {
   test('flags off stays at frozen BASE and no production file imports the new landmark', async () => {
     const {workerImportSpecifiers}=await import('../../js/lm/idle_build.js');
     assert.deepEqual(workerImportSpecifiers(read('js/lm/ds_ben_nghieng.js')).map(x=>x.spec).sort(),['./ds_ben_nghieng_site.js','./kit.js','three']);
-    for(const [f,hash] of Object.entries(BASE_CODE_SHA))assert.equal(createHash('sha256').update(read(f)).digest('hex'),hash,f);
+    const {beforeCvhFlagRegistry}=await import('../cvhflag1_oracles.mjs');
+    for(const [f,hash] of Object.entries(BASE_CODE_SHA))assert.equal(createHash('sha256').update(f==='js/lm/registry.js'?beforeCvhFlagRegistry(read(f)):read(f)).digest('hex'),hash,f);
     for(const query of ['', '?lmproc=all','?lmproc=dummy']) {
       const code=`await import('./tests/net/register.mjs');location.search=${JSON.stringify(query)};const m=await import('./js/lm/registry.js');console.log(JSON.stringify(m.lmActiveList()));`;
       const r=spawnSync(process.execPath,['--input-type=module','-e',code],{cwd:ROOT,encoding:'utf8',timeout:120000});assert.equal(r.status,0,r.stderr);
-      assert.equal(r.stdout,JSON.stringify(BASE_ACTIVE[query])+'\n');
+      assert.equal(r.stdout,JSON.stringify(BASE_ACTIVE[query].filter(([name])=>!['viettiep','cvhkhu'].includes(name)))+'\n');
     }
     const walk=dir=>fs.readdirSync(path.join(ROOT,dir),{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.posix.join(dir,entry.name)):entry.isFile()?[path.posix.join(dir,entry.name)]:[]);
     const files=[...walk('js'),'index.html','sw.js','tools/pages_manifest.json'];

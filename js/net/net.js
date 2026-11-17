@@ -2055,7 +2055,7 @@ function build(deps) {
         if(!access.ok) return {ok:false,error:'unauthorized'};
         const res=await fetch(cfg.http+'/v1/nq/classphoto',{method,headers:{authorization:'Bearer '+access.token,...(body===undefined?{}:{'content-type':'application/json'})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(8000)});
         const data=await res.json().catch(()=>null);
-        return res.ok?{ok:true,data}:{ok:false,error:data?.error||(data===null?'non_json':'server_error'),status:res.status};
+        return res.ok?{ok:true,data}:{ok:false,error:data?.error||(data===null?'non_json':'server_error'),status:res.status,...(typeof data?.id==='string'?{id:data.id}:{})};
       } catch {return {ok:false,error:'network'};}
     },
     photoStage(spec){try{return !!ra&&ra.stage(spec)!==false;}catch{return false;}},

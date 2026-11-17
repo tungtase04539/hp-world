@@ -4,6 +4,8 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
   let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
   const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
+  const handledId=id=>typeof id==='string'&&[...handled].some(([key,expires])=>now()+offset<expires&&JSON.parse(key)[0]===id);
+  async function leaveShot(id){try{await net.nqClassPhotoApi('POST',{op:'leave',id});}catch{}}
   const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
   function adopt(data) {
@@ -41,7 +43,10 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
   async function act(op,{id,pose='wave',netId}={}) {
     if(dead||busy)return false;
     if(op==='leave'&&(state==='done'||solo)){
-      session=null;finished=null;state='idle';solo=false;generation++;publish();return true;
+      const leaveId=state==='done'&&!solo&&!isSolo()&&handled.has(finished?.key)?finished.id:null;
+      session=null;finished=null;state='idle';solo=false;generation++;
+      if(leaveId)void leaveShot(leaveId);
+      publish();return true;
     }
     if(op!=='leave'&&locked())return false;
     if(op==='start'&&Math.hypot(getPosition().x-site.photo.x,getPosition().z-site.photo.z)>6)return false;
@@ -50,7 +55,13 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     busy=true;generation++;const epoch=generation;publish();
     try{
       const body={op,...(op==='start'?{}:{id:id??session?.id??finished?.id}),...(['start','join'].includes(op)?{pose}:{}),...(op==='kick'?{netId}:{})};
-      const r=await net.nqClassPhotoApi('POST',body);
+      let r=await net.nqClassPhotoApi('POST',body);
+      if(!dead&&epoch===generation&&['start','join'].includes(op)&&r.status===409&&r.error==='session_exists'&&handledId(r.id)){
+        // Recover a lost Leave (or Start/Join directly from done) once only.
+        await leaveShot(r.id);
+        if(dead||epoch!==generation)return false;
+        r=await net.nqClassPhotoApi('POST',body);
+      }
       if(dead||epoch!==generation)return false;
       if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='offline'||r.status===503&&r.error==='nq_classphoto_off'))return startSolo(pose);
       if(r.ok){finished=null;if(op==='leave')state='idle';adopt(r.data);return true;}

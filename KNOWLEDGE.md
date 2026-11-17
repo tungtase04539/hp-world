@@ -3,6 +3,11 @@
 - `solo-shop.js` chụp dấu vết bản 1 ngay khi module nạp, trước boot; `readSoloFunds` và `createSoloFundsWallet` dùng chung seed, lưu `soloSeed` cùng QUAN. Người cũ thiếu QUAN giữ `interior.balance ?? 150000`, cộng coins LIFE2 đúng một lần; người mới chỉ 40000 và HUD trước boot cũng 40000. Quyết định này thay rule seed 0 cho legacy trong GEARFIX1 bên dưới.
 - Nhận diện bằng LIFE2 chưa `coinsMerged`, hoặc QUAN/interior/economy/home/life/progress/quest3/interior.phone/lastPos/phone.met có sẵn; chỉ kiểm danh sách khóa hữu hạn đã xác minh writer ở `6f01789e7`. Khóa xuất hiện sau snapshot không đổi seed; QUAN đã có số dư, kể cả 0, luôn được giữ. Không đổi online hay bridge V2.
 - `tests/walletfix1_returning.test.mjs` tự register, đối chứng nguồn Git qua `WALLETFIX1_SOURCE_REF`, kiểm A/B=190000, C/D=150000, fresh=40000, ba boot, lỗi ghi và mua lại. Chi tiết danh sách khóa/oracle và kết quả: `docs/WALLETFIX1_REPORT.md`.
+## 2026-11-17 NQFIX2 — trả chỗ máy chủ sau ảnh lớp
+
+- Leave ở done vẫn về idle ngay và tăng generation; ảnh online đã xử lý gửi thêm POST leave best-effort, không chờ hoặc nhận lại trạng thái từ phản hồi. Giữ handled theo cặp id/shootAt tới shootAt+60s để GET cũ không chụp lại; SOLO/fallback không gửi leave.
+- Hàm mạng ảnh lớp giữ id của phản hồi lỗi. Start/Join gặp đúng 409 session_exists trỏ tới ảnh có trong handled chưa hết TTL thì leave và thử lại đúng một lần; không rời phiên đang mở hoặc phiên của host khác. Máy chủ và hạn Start một lần/phút giữ nguyên.
+- Hồi quy `tests/nq/nqfix2_classphoto_leave.test.mjs` ghép createRouter/register, hàm mạng production và client thật; host Start lại ở +61s khi ảnh cũ chưa hết TTL, guest Join ngay, lỗi mạng/404/409, giới hạn retry và SOLO. Xem `docs/NQFIX2_REPORT.md`.
 
 ## 2026-11-17 REL2FIX1 — giữ hợp đồng kiểm thử release 2 sau merge
 
@@ -11,6 +16,13 @@
 - ENTRYFIX1 cố ý tách quyền auth khỏi include sibling và đổi tên ca test; CIFIX127 không được bám tên hiển thị cũ. Callback `entryAuthenticationPolicy` có tên ổn định; seam replay auth thật và kiểm toàn bộ manifest ngoài auth với dispatch bất biến cộng đúng bốn include DACAU2A/B/C, LT4V4. Giữ đủ mutation cũ, thêm ca đổi title, thiếu/trùng callback, row B và key ngoài hợp đồng. Chi tiết `docs/REL2FIX1_REPORT.md`.
 - NX140 trên Mac có thể bắt đúng synchronous throw nhưng `minimizedReplay.verified=false`: control bỏ frame chạm trần RSS 1 GiB ngay lúc boot, trước client/fault. Cùng test/helper byte trên release 1 cũng tái hiện (4/5 lượt đỏ, base 3/5); mọi lượt bắt đúng throw và cleanup đủ. Giữ trần/oracle, lưu RSS từng control để phân biệt lỗi tài nguyên nền với gateway nuốt lỗi.
 - Đối chứng mask bằng browser thực qua gpulock/ANGLE Metal: `black` và `var(--ink)` cho ảnh day/night trùng từng pixel (0 kênh khác). Hai bucket cổng được loại đúng vì body phẳng không texture và copy là biển UiText; cảnh production riêng vẫn 616 tam giác/4 mesh. Không suy bằng chứng toàn game từ cảnh riêng hoặc từ SwiftShader của regression cũ.
+## 2026-11-17 CVHFLAG1 — cờ Cung Văn hoá cho Release 2
+
+- `js/lm/cvh2_flag.js` giữ `CVH2_LIVE=false`; chỉ một tham số `?cvh2=1` bật bản dựng lại. OFF bỏ cả hai dòng module/ngân sách Việt–Tiệp và thanh thiếu nhi, không tạo worker job/draw/claim khu đất mới; hai hàm legacy và claim cũ trong `world.js` khôi phục nguyên thân từ `6f01789e7`. ON giữ nguyên các builder hiện tại, kể cả biển JSON/UiText. Manifest Pages vẫn include JSON để QA ON dùng được; OFF không tải bảng biển.
+- Không rollback toàn tệp: kiosk Chợ Sắt, guard sáu cây NQ và mọi byte ngoài CVH trong `world.js`/registry được kiểm với base ghim `91689cc15035e99b9f5904c36eb91436f99330b6`. Pin nguồn cũ chỉ trừ đúng nhánh CVH đã kiểm SHA; không repin các phần khác. Census centralstrip có fixture OFF riêng, pin ON cũ giữ nguyên. Oracle RG2 dùng cùng phép hoàn nguyên cho pin số dòng; quét fresh-sign vẫn nhận source thật. Oracle sân cầu giữ hash world BASE sau hoàn nguyên, đồng thời kiểm producer vẫn ghi hash source thật; CIFIX109 phải truyền helper vào callback M2L5 được replay.
+- `tools/qa/i1_offgraph.mjs` ghim hash mới của registry; tập hữu hạn vẫn gồm cả hai builder CVH để URL QA ON không biến thành cạnh import không xác định. Không đổi cơ chế fail-closed, expression hay danh sách target đã duyệt.
+- `js/gfx/street_qa/plans.js` thêm đúng nguồn `js/lm/cvh2_flag.js` vào inventory để street bake xác minh đủ static closure và từ chối cache sai nguồn; không đổi planner hoặc payload.
+- Hồi quy `tests/cvhflag1_runtime.test.mjs` tự register, dựng world thật T1/T3 ở cả hai trạng thái, kiểm mesh legacy, registry/ngân sách, kiosk và hash cây ngoài khu CVH; `CVHFLAG1_BASE=<base ghim>` thay đúng ba module bằng blob Git bất biến để chứng minh đỏ trên base. Ảnh Metal dùng camera RGBUILD3, seed 17112026; xem `docs/CVHFLAG1_REPORT.md` và bằng chứng ngoài Git.
 
 ## 2026-11-17 NQGATE1FUFU — dấu Ề và đồng cổng T1
 

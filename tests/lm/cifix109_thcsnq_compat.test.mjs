@@ -11,6 +11,7 @@ const {parse, walk} = await import('../../tools/gfx/patch_audit.mjs');
 const worker = await import('../../js/lm/idle_build.js');
 const {LM_MODULES} = await import('../../js/lm/registry.js');
 const {releaseText} = await import('../../tools/build_pages.mjs');
+const {beforeCvhFlagRegistry} = await import('../cvhflag1_oracles.mjs');
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -33,8 +34,8 @@ test('CIFIX109 real M2L5 source guards accept the approved school budget and rej
   const guards = callback.body.body.filter(node => node.type === 'ForOfStatement' &&
     text(node).includes('Object.entries(BASE_CODE_SHA)'));
   assert.equal(guards.length, 1, 'execute the original whole-file hash assertion');
-  const guard = Function('assert', 'BASE_CODE_SHA', 'createHash', 'read', text(guards[0]));
-  const check = input => guard(assert, expected, createHash, input);
+  const guard = Function('assert', 'BASE_CODE_SHA', 'createHash', 'read', 'beforeCvhFlagRegistry', text(guards[0]));
+  const check = input => guard(assert, expected, createHash, input, beforeCvhFlagRegistry);
   check(read);
   const registry = read('js/lm/registry.js');
   const mutations = [

@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+location.search = '?cvh2=1';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -6,7 +7,7 @@ const {fileURLToPath}=await import('node:url');
 const {ROOT,read,production,build,hook,fullWorld,capsuleFree}=await import('../tools/qa/cvhkhu2/fixture.mjs');
 const SELF=fileURLToPath(import.meta.url),CWD=fileURLToPath(new URL('../',import.meta.url));
 async function modeProbe(){
- const flag=process.env.CVHKHU2_FLAG??'all',f=await hook(flag),names=Object.keys(f.state.built);
+ const flag=process.env.CVHKHU2_FLAG??'all',f=await hook(flag+'&cvh2=1'),names=Object.keys(f.state.built);
  const objects={};f.scene.traverse(m=>{const match=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(match){(objects[match[1]]||(objects[match[1]]=[])).push({name:m.name,castShadow:m.castShadow,noMerge:m.userData.noMerge,far:m.userData.farHide,instances:m.isInstancedMesh?m.count:0,triangles:m.geometry.index.count/3*(m.isInstancedMesh?m.count:1)});}});
  console.log('CVHKHU2_MODE '+JSON.stringify({flag,names,planned:Object.keys(f.state.planned),objects,error:f.state.error,complete:f.state.complete,pending:f.state.pending,colliders:f.colliders.filter(c=>c.r===30),sites:f.index.lmProcSites().map(([n])=>n),plants:f.plants}));
 }
@@ -54,10 +55,9 @@ else if(process.argv.includes('--world'))await installedProbe();
 else{
  test('CVHKHU2: source retirement, one hook and protected palace/hospital identities',async()=>{
   const source=read('js/world.js');assert.equal((source.match(/await buildProcLandmarks\(scene,/g)||[]).length,1);
-  assert.ok(!source.includes('function buildVietTiep('),'old cream block / central emblem producer retired at source');
-  assert.ok(!source.includes("'cvh_thanhnien'"),'old bbox claim retired');
-  assert.ok(!source.includes("signTexture('CUNG VĂN HÓA THANH NIÊN'"),'wrong youth label retired');
-  assert.ok(!/const cx = 947, cz = 803;[\s\S]{0,2500}addCollider\(cx, cz, 30\)/.test(source),'old radius30 retired');
+  assert.ok(source.includes('if (!CVH2_ON) buildLegacyVietTiep();'),'legacy palace is gated OFF');
+  assert.ok(source.includes('if (!CVH2_ON) buildLegacyYouthPalace();'),'legacy youth palace is gated OFF');
+  assert.ok(source.includes("if (!CVH2_ON) claimBox(947, 800, 30, 27, 0, 'civic', 'cvh_thanhnien')"),'legacy claim is gated OFF');
   const {LM}=await production('js/mapdata.js'),{LM_POLY,LM_CENTROID}=await production('js/landmark_polys.js');
   assert.deepEqual(LM.viettiep,[1054,1032]);assert.deepEqual(LM_CENTROID.viettiep,[1052.7,1023.3]);assert.equal(LM_POLY.viettiep.length,16);
   assert.ok(Math.hypot(LM_CENTROID.bvviettiep[0]-LM.viettiep[0],LM_CENTROID.bvviettiep[1]-LM.viettiep[1])>1500);
