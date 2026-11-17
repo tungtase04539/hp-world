@@ -16,7 +16,7 @@ const REJECTIONS = {
   missing: ['unauthorized'], missing_query: ['unauthorized'],
   deleted: ['unauthorized', 'banned', 'account_inactive', 'not_eligible', 'account_deleted', 'friend_denied', 'NOT_ELIGIBLE'],
   banned: ['unauthorized', 'banned', 'account_inactive', 'not_eligible', 'account_deleted', 'friend_denied', 'NOT_ELIGIBLE'],
-  u18: ['playtime_over', 'not_eligible', 'NOT_ELIGIBLE', 'NO_SESSION'],
+  u18: ['playtime_over', 'daily_limit', 'not_eligible', 'NOT_ELIGIBLE', 'NO_SESSION'],
 };
 const AUTH_CODES = new Set(Object.values(REJECTIONS).flat());
 const key = r => `${r.mode} ${r.method} ${r.template} ${r.probe}`;

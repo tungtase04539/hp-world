@@ -9,7 +9,7 @@ export function register(app){
  const weather=createWeatherSchedule({dayEpoch:app.config.dayEpoch,dayLength:app.config.dayLength});
  let phoSchedule;
  const phoActive=()=>app.has('v2bus');
- const life2=createLife2({db:app.db,position:id=>{
+ const life2=createLife2({db:app.db,shuttleProgress:(q,id)=>app.get('shuttle').progress(q,id),position:id=>{
   const s=app.has('sessions')?app.get('sessions').byAccount.get(id):null,t=app.nowMs();
   if(!s?.entity||s.state!=='active'||s.v?.pending||!Number.isFinite(s.lastAcceptT))return null;
   return {x:s.entity.x,z:s.entity.z,mode:s.entity.mode,age:t-s.lastAcceptT};

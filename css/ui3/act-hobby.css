@@ -218,7 +218,7 @@
 
 /* ACTGEAR1 inventory, shop and pause card use the shared activity frame. */
 .pc-kit.gear-panel{display:flex;flex-direction:column;gap:16px;font:400 16px/1.5 var(--font-ui);color:var(--ink)}
-.gear-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.gear-tabs{display:flex;gap:8px;flex-wrap:wrap;padding-block:4px;overflow:visible}
 .act-hobby .gear-tabs .pc-btn{margin:0;background:var(--fill-quiet);border-color:var(--line);color:var(--ink);box-shadow:none}
 .act-hobby .gear-tabs .pc-btn:is(:hover,:focus){background:var(--fill-quiet);color:var(--ink);box-shadow:none}
 .act-hobby .gear-tabs .pc-btn[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:var(--on-accent)}
@@ -246,6 +246,8 @@
 .act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop]){gap:8px}
 .act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;gap:6px;padding:3px 3px 6px;scroll-padding-inline:3px}
 .act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs .pc-btn{flex:none;min-width:44px;min-height:44px;padding:8px 10px;font-size:16px}
+/* Gradient masks use alpha, so the opaque ink token preserves both themes. */
+.act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs{-webkit-mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent)}
 .act-hobby .gear-panel{gap:8px}
 .gear-shop-header{display:flex;flex-direction:column;gap:2px}
 .gear-shop-header h3,.gear-shop-header p{margin:0}
@@ -282,5 +284,3 @@
  body.touch:not(.touch-pc) .hobby-gear[open]>*:not(summary){margin-top:0}
  body.touch:not(.touch-pc) .hobby-gear .hobby-card-row{min-height:24px}
 }
-
-.act-hobby .hobby-shell:is([data-leisure=bag],[data-leisure=shop])>.hobby-tabs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
