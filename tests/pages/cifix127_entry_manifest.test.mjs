@@ -2,41 +2,15 @@ await import('../net/register.mjs');
 const {test} = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const fs = await import('node:fs');
-const {dispatchRead} = await import('../fixtures/entry1or/dispatch_input.mjs');
-const {parse, walk} = await import('../../tools/gfx/patch_audit.mjs');
-const {compileRules, releaseText, selectFiles} = await import('../../tools/build_pages.mjs');
+const {createEntryManifestReplay} = await import('../fixtures/entry1or/manifest_replay.mjs');
+const {compileRules, selectFiles} = await import('../../tools/build_pages.mjs');
 
 const root = new URL('../../', import.meta.url);
 const manifestFile = 'tools/pages_manifest.json';
 const manifest = JSON.parse(fs.readFileSync(new URL(manifestFile, root), 'utf8'));
 const source = fs.readFileSync(new URL('tests/entry1_release.test.mjs', root), 'utf8');
-const ast = parse(source), callbacks = [];
-walk(ast, node => {
-  if (node.type === 'CallExpression' && node.callee.name === 'test'
-    && node.arguments[0]?.value === 'ENTRY1OR manifest changes only authentication keys and lists exact full phrases with measured bounds') {
-    callbacks.push(source.slice(node.arguments[1].start, node.arguments[1].end));
-  }
-});
-assert.equal(callbacks.length, 1, 'replay the actual ENTRY1OR manifest oracle');
-const names = new Set(['paths', 'read', 'manifest', 'phrases']);
-const setup = ast.body.filter(node => node.type === 'VariableDeclaration'
-  && node.declarations.some(declaration => names.has(declaration.id.name)))
-  .map(node => source.slice(node.start, node.end)).join('\n');
-const run = Function('assert', 'fs', 'baseRead', 'parse', 'walk', 'releaseText',
-  setup + '\nreturn (' + callbacks[0] + ')();');
-// Only immutable dispatch reads are cached; the oracle still parses each
-// candidate manifest and reads the real production entry sources.
-const cache = new Map();
-const baseRead = file => {
-  if (!cache.has(file)) cache.set(file, dispatchRead(file));
-  return cache.get(file);
-};
-const replay = (candidate = manifest) => run(assert, {
-  ...fs,
-  readFileSync(file, ...args) {
-    return file === manifestFile ? JSON.stringify(candidate) : fs.readFileSync(file, ...args);
-  },
-}, baseRead, parse, walk, releaseText);
+const checkManifest = createEntryManifestReplay(source);
+const replay = (candidate = manifest) => checkManifest(candidate);
 
 test('CIFIX127 ENTRY1OR accepts the approved merged manifest and Pages still ships the sibling copy', () => {
   replay();

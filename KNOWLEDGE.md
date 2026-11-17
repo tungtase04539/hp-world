@@ -1,3 +1,9 @@
+## 2026-11-17 REL2FIX1 — giữ hợp đồng kiểm thử release 2 sau merge
+
+- Base `91689cc1` đã có bốn computed edge hữu hạn, 0 unknown/missing và đủ guard trong `i1_offgraph.mjs`; không repin hay sửa LM lần nữa. Lỗi XB9 hiện còn lại là hai bucket cổng `gear_gate_body`/`gear_gate_copy` của ACTGEAR3 chưa có bằng chứng loại trừ; sân NQ đã có `paving` từ NQCAMPUS4AF. Khai báo đúng `flat-untextured`/`sign`, giữ vật liệu và hình học.
+- GEARFIX1 gộp rule trùng đã giữ bản mask `black`, bỏ bản token của CIFIX126. Dùng lại `var(--ink)` đặc ở day/night, trước mốc J11, giữ fade 24 px và alpha; oracle GEARFIX1 đổi đúng biểu diễn màu tương đương, các kiểm tra còn lại giữ nguyên.
+- ENTRYFIX1 cố ý tách quyền auth khỏi include sibling và đổi tên ca test; CIFIX127 không được bám tên hiển thị cũ. Callback `entryAuthenticationPolicy` có tên ổn định; seam replay auth thật và kiểm toàn bộ manifest ngoài auth với dispatch bất biến cộng đúng bốn include DACAU2A/B/C, LT4V4. Giữ đủ mutation cũ, thêm ca đổi title, thiếu/trùng callback, row B và key ngoài hợp đồng. Chi tiết `docs/REL2FIX1_REPORT.md`.
+
 ## 2026-11-17 NQGATE1FUFU — dấu Ề và đồng cổng T1
 
 - Tên cổng dùng Be Vietnam Pro 700 đã nạp đủ ba subset trong worker; serif hệ điều hành Windows có thể tách dấu huyền của U+1EC0 ra bên phải Ê. Giữ UiText, đặt N theo biên mực với sàn khe 1,5 px để mực không dính ở atlas 512, hạ baseline tên để dấu chồng không chạm dòng trên.

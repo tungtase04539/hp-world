@@ -131,6 +131,6 @@ test('GEARFIX1 tab fade stays before the J11 guard, with identical opaque alpha 
  const fades=rules.filter(row=>row[1].includes("[data-leisure=bag]")&&row[1].includes(">.hobby-tabs")),fade=fades[fades.length-1];
  assert.equal(fades.length,1,"exactly one tab fade rule");
  assert.ok(fade,'tab fade remains present');assert.ok(fade.index<boundary,'general tab fade precedes J11-owned suffix');
- for(const property of ['-webkit-mask-image','mask-image'])assert.ok(fade[2].includes(property+':linear-gradient(90deg,black calc(100% - 24px),transparent)'),property+' keeps the same alpha gradient');
+ for(const property of ['-webkit-mask-image','mask-image'])assert.ok(fade[2].includes(property+':linear-gradient(90deg,var(--ink) calc(100% - 24px),transparent)'),property+' keeps the same alpha gradient');
  assert.doesNotMatch(fade[2],/#[0-9a-f]{3,8}/i);
 });
