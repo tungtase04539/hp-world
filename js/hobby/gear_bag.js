@@ -3,15 +3,20 @@ import {bindActivityInput} from '../ui3/activity-overlay.js';
 import {lang} from '../i18n.js';
 import {icon} from '../ui3/icon.js';
 import {gearThumbnail} from './gear_thumbs.js';
+import {mountShuttleGearSection,shuttleDirectionsButton,shuttleCStyle} from '../ui3/shuttle-bag.js';
+import COPY_C from '../../content/shuttle/copy_c.json' with {type:'json'};
+import {contentTable,contentText,setUiText} from '../shared/ui_text.js';
+const SHUTTLE_COPY=contentTable(COPY_C,'content/shuttle/copy_c.json');
 const tr=(vi,en)=>lang==='en'?en:vi;
 const name=row=>lang==='en'?row.en:row.vi;
-const categories=[{slot:'rod',vi:'Cần câu',en:'Rods',rows:RODS},{slot:'bait',vi:'Mồi câu',en:'Bait',rows:BAITS},{slot:'kite',vi:'Diều',en:'Kites',rows:KITES}];
+const categories=[{slot:'rod',vi:'Cần câu',en:'Rods',rows:RODS},{slot:'bait',vi:'Mồi câu',en:'Bait',rows:BAITS},{slot:'kite',vi:'Diều',en:'Kites',rows:KITES},{slot:'shuttle',vi:'Cầu',en:'Shuttles'}];
 const money=n=>n.toLocaleString(lang==='en'?'en-US':'vi-VN')+tr(' đ',' ₫');
 export const gearDistance=metres=>metres>=1000?(metres/1000).toLocaleString(lang==='en'?'en-US':'vi-VN',{minimumFractionDigits:1,maximumFractionDigits:1})+' km':Math.round(metres/10)*10+' m';
 const el=(tag,text,cls)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;if(cls)node.className=cls;return node;};
 export function mountGearBag(host,api){
  const {game,mode,params,count,owns,equip,setEquip,command,balance,shopOptions,directions}=api;
- let disposed=false,category=gearKind(params.item)||'rod';
+ let disposed=false,category=gearKind(params.item)||'rod',cProgress=api.shuttleProgress?.()||{levels:[],totalStars:0};
+ if(globalThis.document?.head)shuttleCStyle();
  const panel=el('section',null,'pc-kit gear-panel');panel.dataset.mode=mode;host.append(panel);
  const p=()=>game.pState.pos;
  const shop=()=>nearestGearShops(p(),20,shopOptions()).find(row=>row.id===params.shop)||nearestGearShops(p(),1,shopOptions())[0];
@@ -19,12 +24,17 @@ export function mountGearBag(host,api){
  function render(){
   if(disposed)return;panel.replaceChildren();
   const destination=shop(),distance=Math.hypot(p().x-destination.door.x,p().z-destination.door.z),here=atGearShop(p(),shopOptions());
-  if(mode==='shop'){const header=el('header',null,'gear-shop-header');header.append(el('h3',name(destination)));const place=lang==='en'?destination.placeEn:destination.placeVi;header.append(el('p',[place,gearDistance(distance)].filter(Boolean).join(' · '),'gear-shop-meta gear-muted'));panel.append(header);const nav=el('nav',null,'gear-tabs');nav.setAttribute('aria-label',tr('Loại đồ','Gear category'));
-   for(const {slot,vi,en}of categories){const b=button(nav,tr(vi,en),()=>{category=slot;render();});b.setAttribute('aria-pressed',String(slot===category));}panel.append(nav);
+  if(mode==='shop'&&category==='shuttle'&&!destination.market)category='rod';
+  if(mode==='shop'){const header=el('header',null,'gear-shop-header'),title=el('h3',destination.market?null:name(destination));if(destination.market)setUiText(title,contentText(SHUTTLE_COPY,'shop',lang));header.append(title);const place=destination.market?name(destination):lang==='en'?destination.placeEn:destination.placeVi;header.append(el('p',[place,gearDistance(distance)].filter(Boolean).join(' · '),'gear-shop-meta gear-muted'));panel.append(header);const nav=el('nav',null,'gear-tabs');nav.setAttribute('aria-label',tr('Loại đồ','Gear category'));
+   for(const {slot,vi,en}of categories){if(slot==='shuttle'&&!destination.market)continue;const b=button(nav,slot==='shuttle'?null:tr(vi,en),()=>{category=slot;render();});if(slot==='shuttle')setUiText(b,contentText(SHUTTLE_COPY,'category',lang));b.setAttribute('aria-pressed',String(slot===category));}panel.append(nav);
    if(!here||here.id!==destination.id)panel.append(el('p',tr('Lại gần sạp để mua','Get closer to buy'),'gear-muted'));
+   if(!destination.market){const line=el('aside',null,'shuttle-c-market-only'),text=el('span');setUiText(text,contentText(SHUTTLE_COPY,'marketOnly',lang));line.append(text,shuttleDirectionsButton('life2_cau_phuong',directions));panel.append(line);}
   }
   for(const {slot,rows,vi,en}of categories){
    if(mode==='shop'&&slot!==category)continue;
+   if(slot==='shuttle'){
+    mountShuttleGearSection(panel,{...api,progress:()=>api.shuttleProgress?api.shuttleProgress()||{}:cProgress},{shop:mode==='shop',canBuy:!!here&&here.id===destination.id&&destination.market,params,rerender:render});continue;
+   }
    const section=el('section',null,'gear-section');if(mode==='bag')section.append(el('h3',tr(vi,en)));panel.append(section);
    const ordered=[...rows].sort((a,b)=>Number(!!b.default)-Number(!!a.default)||Number(owns(b.id))-Number(owns(a.id))||Number(b.id===equip()[slot])-Number(a.id===equip()[slot]));
    for(const item of ordered){
@@ -55,5 +65,5 @@ export function mountGearBag(host,api){
    void api.suggestions?.().then(value=>{if(!disposed&&typeof value==='boolean')input.checked=value;});input.addEventListener('change',()=>void api.setSuggestions?.(input.checked));
   }
  }
- render();return {render,dispose(){disposed=true;}};
+ render();if(game.shuttle?.getProgress)void game.shuttle.getProgress().then(value=>{if(!disposed&&value?.ok!==false){cProgress=value;render();}}).catch(()=>{});return {render,dispose(){disposed=true;}};
 }
