@@ -1,3 +1,12 @@
+## 2026-11-17 CIFIX124 — hồi quy DACAU2A và finding bị lỗi nạp che khuất
+
+- Export `soloLifeWalletRef` trùng trong merge DACAU2A đã được `d46ccc4b9` sửa trước base CIFIX124; chạy lại đúng lệnh CI rồi giữ nguyên các tệp đã xanh. Sau khi module nạp được, NQ13/Pages mới lộ ba finding UiText ở `js/nq/vase/overlay.js`: nhánh `typeof text === "string"` gọi replace trước sink làm mất provenance. Chip vốn nhận UiText; chuyển nguyên token vào `setUiText`, giữ nội dung VI/EN và việc từ chối chuỗi thô.
+- DACAU2A Task 5 duyệt duy nhất phương thức `playClip(clip)` trong character, giữ nguyên emote cũ. Hai pin NPCIDLE3/4 phải cộng đúng 11 dòng đã duyệt vào blob dispatch rồi so hash toàn tệp; không repin toàn character hoặc bỏ kiểm N1/female/idle. Fixture riêng ở `tests/shuttle/cifix124_character_pin.mjs`; regression replay nguyên callback và từ chối thiếu/trùng/đổi method, sửa emote/fade và byte ngoài phạm vi.
+- Hai regression CIFIX124 tự register ở statement đầu, đỏ trên base ghim cả plain/preload, kiểm checker thật và DOM chip VI/EN, raw text/cleanup. Chi tiết before/after và mọi ngoại lệ oracle ở `docs/CIFIX124_REPORT.md`.
+- Các gate gọi `planBuild({commit:'HEAD'})` đọc blob đã commit, không đọc working tree/index. Sau sửa source, phải commit trên nhánh job rồi chạy lại gate đó; nếu không finding cũ vẫn xuất hiện dù checker đọc file trực tiếp đã xanh.
+- Gate đầu xanh có thể lộ assertion nền ở phía sau: build Pages tới ledger CDE ghim 42.648 byte nhưng blob WebP vốn 10.650 byte trên cả base/candidate. Phải ghi lỗi bị che khuất và chứng minh hai blob/ledger không đổi; không gọi đó là cùng lỗi base/env hay sửa asset ngoài phạm vi.
+- Giữ riêng kết quả đúng lệnh CI và harness: thêm `--test-force-exit` làm NQName 7/7 chuyển thành 5 pass / 2 cancelled trên cả hai source view. TMPDIR dưới `jobs-out/<job>` cũng khiến fixture TSPORT nhận job thật thay vì `-`/CRIT1 lồng; đối chứng base và giữ nguyên assertion, không dời fixture ra ngoài phạm vi để làm xanh.
+- `tests/v2/i1e_activation.test.mjs` còn fixture watchdog `/proc` trên Mac. Không force-exit cha khi con detached còn sống: phải dọn từ lá lên khi ancestry còn kiểm được, xác nhận cwd và PID ngay trước từng signal. CIFIX124 lưu receipt trong E; lỗi test gốc vẫn đỏ, không skip hay sửa assertion.
 ## 2026-11-17 ACTGEAR3 — quầy tạm Chợ Sắt và B2 chín sạp
 
 - `MARKET` là điểm đứng trước quầy tại `(-1110, 277.25)`, bán kính mua 4 m; `gearShops`, phía server/solo, Chỉ đường và mở hàng dùng cùng dữ liệu. Điểm cũ `(-1056, 210)` không bán đồ nữa. Bán cá giữ bán kính 60 m hiện hữu quanh MARKET mới.
