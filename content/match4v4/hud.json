@@ -732,6 +732,14 @@
     "tug.rounds": {
       "vi": "Ván thắng: Đỏ {r}, Xanh {b}",
       "en": "Rounds won: Red {r}, Blue {b}"
+    },
+    "m4.you": {
+      "vi": "Bạn",
+      "en": "You"
+    },
+    "m4.player": {
+      "vi": "Người chơi",
+      "en": "Player"
     }
   }
 }

@@ -3,7 +3,7 @@ import { checkBoardText } from '../shared/board_text.js';
 import { content, language } from './content.js';
 import { paintPictogram } from './pictograms.js';
 function setHud(node,key,vars){const text=contentText(content.hud,['strings',key],language());setUiText(node,vars?uiFormat(text,vars):text);}
-function setName(node,raw){const text=userText(checkBoardText(raw,{freeSay,schoolNames}));if(text)setUiText(node,text);else setUiText(node,contentText(content.hud,['strings','m4.empty'],language()));}
+function setName(node,raw,fallback='m4.player'){const text=userText(checkBoardText(raw,{freeSay,schoolNames}));if(text)setUiText(node,text);else setUiText(node,contentText(content.hud,['strings',fallback],language()));}
 const schoolNames=Object.freeze([]),freeSay=true;
 function copy(key,vars){const value=contentText(content.hud,['strings',key],language());return vars?uiFormat(value,vars):value;}
 export function nameText(raw) {return userText(checkBoardText(raw,{freeSay,schoolNames}))||copy('m4.empty');}
@@ -67,7 +67,7 @@ export function createView(env) {
   function updateLobby(state){if(modalKind!=='lobby')return;const l=state.lobby;if(!l)return;const self=l.rows[state.seat];
     const key=l.flags&2?'m4.lobby.busy':l.phase===2?'m4.lobby.go':self?.ready?'m4.lobby.readyok':'m4.lobby.wait';
     setHud(statusNode,key,key==='m4.lobby.go'?{s:Math.ceil(l.countdownMsLeft/1000)}:key==='m4.lobby.wait'?{n:l.rows.filter(s=>s.occupied).length}:undefined);
-    for(let i=0;i<8;i++){const s=l.rows[i];s.occupied?setName(seatNodes[i],env.name(s.netId)):setHud(seatNodes[i],s.held?'m4.held':s.npc?'m4.neighbour':'m4.empty');
+    for(let i=0;i<8;i++){const s=l.rows[i];s.occupied?setName(seatNodes[i],env.name(s.netId),s.netId===state.myId?'m4.you':'m4.player'):setHud(seatNodes[i],s.held?'m4.held':s.npc?'m4.neighbour':'m4.empty');
       badgeNodes[i].replaceChildren();for(const [bit,key]of [['ready','m4.ready'],['captain','m4.captain'],['host','m4.host'],['newcomer','m4.new'],['held','m4.held.badge'],['npc','m4.neighbour']])if(s[bit])badgeNodes[i].append(el('span',key,'m4-badge'));}
     for(const [b,id]of modeButtons){b.disabled=!self?.host;b.setAttribute('aria-pressed',String(l.mode===id));}
     ready.disabled=!self;setHud(roomNode,l.roomCode?'m4.room.code':'m4.lobby.npc',l.roomCode?{code:l.roomCode}:undefined);

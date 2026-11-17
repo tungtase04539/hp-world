@@ -34,7 +34,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const tier=ctx.tier??1,isTouch=typeof ctx.isTouch==='function'?ctx.isTouch():!!ctx.isTouch;
   const links=clientPorts(ctx,ports),model=createModel(ctx.net.social?.myNetId?.()??0),instances=new Map(),praised=new Set();
   let disposed=false,deviceSent=false,hadSeat=-1,countdown=false,lastStart=null,heldPose=null,view,calib=null,soundContext=null;
-  const screen=new THREE.Vector3(),labels=new Map();
+  const screen=new THREE.Vector3(),labels=new Map();let labelFrame=0;
   const env={ctx,match,field,content,tier,isTouch,scene:ctx.scene,camera:ctx.camera,rig:ctx.player,penalty:lt4v4PenaltyEnabled(search),
     onBuild(){for(const mode of modes)mode.install?.(env);},onRelease(){for(const mode of modes)mode.uninstall?.();}};
   const stage=createStage(env);
@@ -125,13 +125,14 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     else if((model.active||tutorial.current())&&e.code==='KeyG'&&e.type==='keydown'){openQuick();handled=true;}
     else if((model.active||tutorial.current())&&e.code==='Tab'){if(e.type==='keydown')openRules();else if(view.modalKind==='rules')view.close();handled=true;}
     else if(model.active&&e.code==='Escape'&&e.type==='keydown'){if(view.modalKind)view.close();else view.leave();handled=true;}
+    else if(model.active&&['KeyT','Slash'].includes(e.code)&&e.type==='keydown'){view.notice('m4.chat.off');handled=true;}
     else if((model.active||tutorial.current()||calib)&&e.code==='Space'&&e.type==='keydown')handled=action('tap',e);
     else if((model.active||tutorial.current())&&['ShiftLeft','ShiftRight'].includes(e.code))handled=action('brace',e,e.type==='keydown');
     else if(model.active)handled=current()?.key(e)||false;
     if(handled){e.preventDefault();e.stopImmediatePropagation?.();}
   }
   doc.addEventListener('keydown',key,true);doc.addEventListener('keyup',key,true);
-  const touchGuard=e=>{if(!model.active)return;const node=e.target?.closest?.('#touchQuickT,#touchChatT,#chatToggle,#btnChat,#voiceToggle');if(node){e.preventDefault();e.stopImmediatePropagation();if(node.id==='voiceToggle')view.notice('m4.chat.off');else openQuick();}};
+  const touchGuard=e=>{if(!model.active)return;const node=e.target?.closest?.('#touchQuickT,#touchChatT,#chatToggle,#btnChat,#voiceToggle');if(node){e.preventDefault();e.stopImmediatePropagation();view.notice('m4.chat.off');}};
   doc.addEventListener('pointerdown',touchGuard,true);
   const offInteractions=addInteraction((pos,currentCtx)=>{
     if(currentCtx&&currentCtx!==ctx||disposed||model.active||ctx.pState.mounted||ctx.pState.ride)return null;
@@ -148,7 +149,13 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     const calibration=calib?{r:0,b:0,remaining:Math.max(0,Math.ceil((calib.t0+calib.n*calib.period-now)/1000)),phase:((now-calib.t0)%calib.period+calib.period)%calib.period/calib.period,stamina:100,caller:false,popup:null,calibrating:true}:null;
     view.showHud(calibration||show?.hud()||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current()&&!calib);
     if(calib){const beat=Math.round((now-calib.t0)/calib.period);if(beat>=0&&beat<calib.n&&beat!==calib.last&&Math.abs(now-(calib.t0+beat*calib.period))<60){calib.last=beat;sound();}if(now>calib.t0+calib.n*calib.period+400)calib=null;}
-    for(const row of labels.values()){screen.set(row.point.x,4.05,row.point.z).project(ctx.camera);row.node.hidden=screen.z>1||screen.z<0;row.node.style.left=(screen.x*.5+.5)*globalThis.innerWidth+'px';row.node.style.top=(-screen.y*.5+.5)*globalThis.innerHeight+'px';}
+    labelFrame++;
+    for(const row of labels.values()){
+      screen.set(row.point.x,4.05,row.point.z).project(ctx.camera);const x=(screen.x*.5+.5)*globalThis.innerWidth,y=(-screen.y*.5+.5)*globalThis.innerHeight;
+      let hidden=screen.z>1||screen.z<0||Math.abs(screen.x)>1||Math.abs(screen.y)>1||Math.hypot(row.point.x-ctx.camera.position.x,row.point.z-ctx.camera.position.z)>35;
+      if(!hidden)for(const other of labels.values())if(other.visibleAt===labelFrame&&Math.abs(x-other.x)<100&&Math.abs(y-other.y)<24){hidden=true;break;}
+      row.node.hidden=hidden;if(!hidden){row.x=x;row.y=y;row.visibleAt=labelFrame;row.node.style.left=x+'px';row.node.style.top=y+'px';}
+    }
   }
   const offFrame=on('frame',frame);
   const api={model,stage,view,tutorial,receive,action,key,frame,ports:links,
