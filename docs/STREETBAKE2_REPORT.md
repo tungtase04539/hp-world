@@ -5,7 +5,7 @@ Kết quả: **NO-GO**. Lệnh bake Chromium bắt buộc trên BASE thất bạ
 ## Cây mã và hợp đồng
 
 - BASE ghim: `d5d3464759205afd2d73020cf5d58c1bb8a2a3fa`; nhánh riêng `mac/STREETBAKE2`, ban đầu sạch và HEAD đúng BASE.
-- SHA mã runtime cuối: `d5d3464759205afd2d73020cf5d58c1bb8a2a3fa` (runtime không đổi). SHA HEAD được dùng cho planBuild: `d5d3464759205afd2d73020cf5d58c1bb8a2a3fa`. SHA commit báo cáo bàn giao được ghi bằng `git rev-parse HEAD` trong `/Users/macstudio/hp-world-work/jobs-out/STREETBAKE2/final-head.txt` sau commit cuối, tránh tự tham chiếu SHA của chính báo cáo.
+- SHA mã runtime cuối: `d5d3464759205afd2d73020cf5d58c1bb8a2a3fa` (runtime không đổi). SHA HEAD được dùng cho planBuild: `5364eb0afcc948cf8904324d8c28765b98dc57af`. SHA commit báo cáo bàn giao được ghi bằng `git rev-parse HEAD` trong `/Users/macstudio/hp-world-work/jobs-out/STREETBAKE2/final-head.txt` sau commit cuối, tránh tự tham chiếu SHA của chính báo cáo.
 - Đọc CLAUDE.md, các mục KNOWLEDGE về LTOVAL1/LTOVAL2, GBRb/GBRbF và primer. Năm REQUIRES đạt; Git xác nhận các commit LTOVAL1, CIFIX125 và LTOVAL2 là tổ tiên BASE; xem `contracts.log`.
 - Không dùng ref noibo cục bộ. Không push/deploy/release/restart, không tác tử con, không đọc thông tin xác thực; Chromium chạy CPU với GPU và software rasterization bị tắt bởi baker.
 
@@ -23,7 +23,7 @@ Lệnh thực tế (`set -o pipefail`, `HPW_NO_DEPLOY=1`):
 
 `timeout --signal=TERM --kill-after=5s 1800s node tools/gfx/street_bake.mjs --engine browser --workers 6 --profiles T3,T2M,T1 --capture "/Users/macstudio/hp-world-work/jobs-out/STREETBAKE2/capture-probe.json" --out "/Users/macstudio/hp-world-work/jobs-out/STREETBAKE2/plans-base"`
 
-Bắt đầu 05:02:12 UTC, kết thúc 05:06:26 UTC; 254 giây, exit 1. Log `base-bake.log`, thời gian `base-bake-timing.txt`, kiểm hash độc lập `base-bake-summary.json`. Guard ở **tools/gfx/street_bake.mjs:165**, caller :147; owner **GBRbF / offline street baker**, commit nguồn `716127f54c29b68e43bac8fb8164ed20cf8014a4`. Đây là lỗi hợp đồng refresh/facts của baker với street owner; log hiện không chỉ ra đủ dữ liệu để kết luận task nào hay căn nguyên. Không suy lỗi Math.atan2, scheduler hoặc môi trường khi chưa có bằng chứng.
+Bắt đầu 05:02:12 UTC, kết thúc 05:06:26 UTC; 254 giây, exit 1. Môi trường: macOS arm64, Node `v24.22.2`, Chromium `157.0.8103.79`, 6 worker CPU. Log `base-bake.log`, thời gian `base-bake-timing.txt`, kiểm hash độc lập `base-bake-summary.json`. Guard ở **tools/gfx/street_bake.mjs:165**, caller :147; owner **GBRbF / offline street baker**, commit nguồn `716127f54c29b68e43bac8fb8164ed20cf8014a4`. Đây là lỗi hợp đồng refresh/facts của baker với street owner; log hiện không chỉ ra đủ dữ liệu để kết luận task nào hay căn nguyên. Không suy lỗi Math.atan2, scheduler hoặc môi trường khi chưa có bằng chứng.
 
 | Profile | Entry đã lưu | Byte gzip | Tổng ms tác vụ đã lưu | Min–max ms |
 |---|---:|---:|---:|---:|
@@ -117,8 +117,8 @@ Lệnh: `timeout --signal=TERM --kill-after=5s 1200s node /Users/macstudio/hp-wo
 
 | Đích | Số file | ms | errors |
 |---|---:|---:|---|
-| default | 4542 | 64195.429 | [] |
-| phocang | 4542 | 63324.844 | [] |
+| default | 4542 | 56688.934 | [] |
+| phocang | 4542 | 57078.745 | [] |
 
 ## A4 — street tests và selector
 
@@ -139,20 +139,29 @@ Danh sách bắt buộc (12 tệp), chạy tuần tự bằng Node với timeout
 
 | Chế độ | Pass | Fail | Skip |
 |---|---:|---:|---:|
-| plain node --test | đang chạy | đang chạy | đang chạy |
-| --import ./tests/net/register.mjs | đang chạy | đang chạy | đang chạy |
+| plain node --test | 57 | 2 | 0 |
+| --import ./tests/net/register.mjs | 109 | 0 | 0 |
 
-Logs: `street-plain.log`, `street-preload.log`, `street-status.txt`. Đây là test chức năng có sẵn, không chứng nhận GPU hoặc Gate B.
+Logs: `street-plain.log`, `street-preload.log`, `street-status.txt`. Hai lỗi plain là thiếu package `three` ở gfx_xb10ardy_street (qua js/gfx/warmup.js) và gfx_xb5bpln_injection; chạy lại đúng hai file trên detached BASE cho cùng hai thông báo sau chuẩn hóa gốc checkout. Phân loại **base/env**, xem `street-classification.md`, `street-classification.json`, `street-base-plain-failures.log`. Không sửa loader/test kế thừa. Lượt preload đạt 109/109. Đây là test chức năng có sẵn, không chứng nhận GPU hoặc Gate B.
 
-Selector dùng đúng BASE ghim. Bản host primer và bản MAC_ATTACH có cùng SHA-256 `b787c706c256b349470c836de819baa09b98d29c7464513dee1170555298c01a`. Mọi lệnh selector có timeout **5400 giây** theo TEST SLOT RULE (ghi đè ví dụ bound 180); không chạy full suite. Preview theo bốn file dự định ban đầu chọn 619/1991, nhưng không dùng preview đó làm kết quả cây bàn giao sau STOP. JSON cuối chọn đang chạy/?; FULL=đang chạy.
+Selector dùng đúng BASE ghim. Bản host primer và bản MAC_ATTACH có cùng SHA-256 `b787c706c256b349470c836de819baa09b98d29c7464513dee1170555298c01a`. Mọi lệnh selector có timeout **5400 giây** theo TEST SLOT RULE (ghi đè ví dụ bound 180); không chạy full suite. Preview theo bốn file dự định ban đầu chọn 619/1991, nhưng không dùng preview đó làm kết quả cây bàn giao sau STOP. JSON cuối chọn 66/1990; FULL=false.
 
 `timeout --signal=TERM --kill-after=5s 5400s node /Users/macstudio/hp-world-work/macq/jobs/STREETBAKE2/incoming/inputs/box-attach/primer/test_select.mjs --base d5d3464759205afd2d73020cf5d58c1bb8a2a3fa --json --no-cache`
 
 `timeout --signal=TERM --kill-after=5s 5400s node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base d5d3464759205afd2d73020cf5d58c1bb8a2a3fa --run`
 
-TEST_SELECT: đang chạy
+TEST_SELECT pass=910 fail=4 files=65 ms=723001 skip=8
 
 Selector logs/JSON: `selector-final.json`, `selector-final.log`, `selector-run.log`. Các dòng TEST_SELECT_DARWIN_SKIP được giữ nguyên là base/env, không coi là lỗi deliverable. Phân loại đỏ được bổ sung trong `selector-classification.md` nếu phát sinh; không suy lỗi kế thừa chỉ từ tên.
+
+- `tests/v2/i1e_activation.test.mjs:153`, `I1e smoke timeout cleans a real detached grandchild before returning`: **base/env: macOS lacks /proc**. Thông báo và stack lỗi chính giống hệt sau chuẩn hóa đường dẫn. Xem `selector-classification.json`.
+- `tests/pages/build_pages.test.mjs:175`, `kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GLB IP_REMOVED, đủ cặp gốc/lite, version.json = HEAD`: **base/env: pin provenance ảnh đã lệch trên BASE**. Cùng assertion assets/art/cde/D_portrait_man_ga.webp: 10650 !== 42648, cùng blob ảnh/provenance/test. Xem `selector-classification.json`.
+- `tests/tools/tsport_test_select.test.mjs:136`, `F2: HPW_TEST_SLOTS=1 ⇒ waiter overflow sau wait max; holder SIGKILL ⇒ waiter lấy được trong < 5 s`: **base/env: fixture dưới jobs-out nhận jobId STREETBAKE2**. Cùng lỗi/oracle và dòng assertion; chỉ PID/timestamp/timing chẩn đoán khác: expected job=-; actual job=STREETBAKE2. Xem `selector-classification.json`.
+- `tests/tools/tsport_test_select.test.mjs:157`, `F2: hai lượt giữ cùng lúc tuần tự hoá; override chỉnh nóng N; 1 suất dành cho găng`: **base/env: fixture dưới jobs-out nhận jobId STREETBAKE2**. Cùng lỗi/oracle và dòng assertion; chỉ PID/timestamp/timing chẩn đoán khác: Cannot read properties of null (reading 'slot'). Xem `selector-classification.json`.
+
+Selector chọn 66 tệp, chạy 65 sau một quarantine Darwin; 8 skip trong footer được giữ nguyên. Đủ 4 ca đỏ trong 3 file có đối chứng BASE, không có lỗi selector chưa phân loại. Lượt này chờ 1.200.012 ms rồi primer phát TEST_SELECT_WAIT_OVERFLOW và chạy theo cơ chế fail-open có sẵn; tổng thời gian shell 05:11:52–05:43:57 UTC, thời gian test trong footer 723.001 ms. Không đổi giới hạn slot hoặc chế độ chạy.
+
+Đối chứng I1e dùng `timeout 120s node --import ./tests/net/register.mjs --test --test-name-pattern 'I1e smoke timeout cleans a real detached grandchild before returning' tests/v2/i1e_activation.test.mjs`. Ca chính đã đỏ với ENOENT tại tools/qa/i1_boot_smoke.mjs:285/300 trước khi lượt BASE chạm outer deadline; exit 124 và file cancellation cũng được giữ nguyên, không gọi hai termination khác nhau là giống hệt. Helper không dọn được bốn Node fixture của chính hai lượt này trên Mac. Chỉ SIGTERM đúng các PID đã ghi nhận, sau xác minh ancestry/cwd; hai PID BASE bị reparent sau timeout còn được đối chiếu PID start time, lệnh và ancestry đã chụp trước timeout. `owned-fixture-process-audit.json`, `owned-fixture-cleanup.jsonl`, `owned-fixture-cleanup.json` ghi bằng chứng trước mỗi signal và xác nhận cả bốn đã thoát. Không sửa oracle/helper, không đổi lỗi cleanup thành PASS.
 
 ## A5 — phạm vi, brand và commit
 
