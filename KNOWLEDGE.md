@@ -29285,3 +29285,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 ## STREETBAKE2R (2026-11-17)
 - Khóa bake chứa phút/weather state nhưng live owner coalesce theo giờ nguyên/ướt; harness đổi qua giờ kế rồi quay lại facts khi không có replan, giữ cold proposals và kiểm byte/khóa đầy đủ. Lỗi ghi expectedKey/actualKey; không sửa planner/world/landuse.
 - STREET_PLAN_SOURCE_PATHS thêm đúng 66 nguồn audit BASE (21 thuộc closure tĩnh, gồm JSON UiText/LM/schools); hồi quy plain/preload đỏ trên BASE rồi xanh, có oracle byte planner thật. Plans chỉ là QA; chi tiết bake, publish và gate tại docs/STREETBAKE2R_REPORT.md.
+## XB10PFRFU (2026-11-17)
+
+- `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
+- XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.
