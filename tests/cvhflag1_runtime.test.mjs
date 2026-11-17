@@ -1,3 +1,4 @@
+import { envSkip, gitHas } from './helpers/env_gate.mjs';
 await import('./net/register.mjs');
 const { default: test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
@@ -41,13 +42,15 @@ if (process.argv.includes('--probe')) {
     error: world.lmProc.error, complete: world.lmProc.complete };
   console.log('CVHFLAG1_STATE ' + JSON.stringify(data));
 } else {
-  test('CVHFLAG1: only exact release-1 CVH bodies and the flag change production bytes', async () => {
+  const CVH_BASE = '91689cc15035e99b9f5904c36eb91436f99330b6';
+  const cvhBaseSkip = envSkip('cvhflag1-base', { missing: gitHas(CVH_BASE + '^{commit}') ? [] : ['git commit ' + CVH_BASE], owner: 'CVHFLAG1', hint: 'needs a checkout with full noibo history' });
+  test('CVHFLAG1: only exact release-1 CVH bodies and the flag change production bytes', { skip: cvhBaseSkip }, async () => {
     const { readFileSync } = await import('node:fs');
     const { execFileSync } = await import('node:child_process');
     const { beforeCvhFlagWorld, beforeCvhFlagRegistry } = await import('./cvhflag1_oracles.mjs');
     for (const [file, normalize] of [['js/world.js', beforeCvhFlagWorld], ['js/lm/registry.js', beforeCvhFlagRegistry]]) {
       const source = readFileSync(new URL('../' + file, import.meta.url), 'utf8');
-      const base = execFileSync('git', ['show', '91689cc15035e99b9f5904c36eb91436f99330b6:' + file],
+      const base = execFileSync('git', ['show', CVH_BASE + ':' + file],
         { cwd: root, encoding: 'utf8', timeout: 20000, maxBuffer: 8 << 20 });
       assert.equal(normalize(source), base, 'all outside-CVH bytes unchanged: ' + file);
       assert.throws(() => normalize(file==='js/world.js'?source.replace('if (!CVH2_ON)', 'if (CVH2_ON)'):source.replace('CVH2_ON ? {', 'false ? {')), { code: 'ERR_ASSERTION' });
