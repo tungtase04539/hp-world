@@ -1338,6 +1338,13 @@ Quy trình đã kiểm chứng (scratchpad `bake.mjs`, dùng `@gltf-transform/co
 - Vệt cam/nâu trên quần, tóc và giày Meshy chủ yếu do mip lấy màu từ mảnh UV sát bên, không phải ánh sáng/AO. `actorMaterial` kẹp LOD tối đa 1,5 bằng `textureGrad`, tính footprint riêng theo `textureSize` của map/emissive/normal/roughness/metalness; chỉ WebGL2, giữ nguyên texture và ASSETS_SHA. Mảnh chạm nhau ≤2 texel (nhất là quần P3) vẫn có thể còn đốm ở mip 0–1.
 - Hook clothmask và fade NPC4 phải gọi hook trước với cả `(shader, renderer)` và nối cache key `actor_lod_clamp_v1:1.5`; bỏ renderer làm mất clamp qua kiểm WebGL2. N1, Lambert T1 và studio đều đi qua `actorMaterial`; impostor có shader riêng. Chứng cứ Metal, motion/perf và giới hạn trong `docs/VETCAM1_REPORT.md`.
 
+### VETCAM2 — repack/bake thử nghiệm, NO-GO (17/11/2026)
+
+- Xếp hạng đủ 184 GLB full/lite tại pin `9073cf7f`, theo DIAG clamp 1,5 ở 150 px/m (8 m), chọn P5 l0/f1 lite 1,84%, N1 Nữ lite 1,80%, P5 l0/f0 lite 1,74%; không mặc định nam sinh/Anh Hiển là ba model nặng nhất. Sáu GLB thử nằm ở nhánh riêng `mac/VETCAM2-assets`, KHÔNG ghim game/phát hành; xem `docs/VETCAM2_REPORT.md`.
+- Repack giữ hình đảo không đủ: N1 Nữ full có 1.492 đảo; thêm lề mà giữ mật độ làm atlas vượt ô 0–1. Ép fit làm giảm mật độ, nhất là lite, và không đạt giảm vệt 80% trên mọi cự ly/ngày đêm. Giữ LOD clamp VETCAM1 và pin cũ; chưa nghiệm thu cách B.
+- Blender dùng V từ dưới lên, glTF V từ trên xuống: phải đổi `1-v` khi đưa UV nguồn vào bake và đổi lại khi ghi UV mới. Làm proxy bake chỉ weld vị trí+UV, bỏ qua hard-normal split; không weld hay sửa skin asset cuối. RNA UV layer phải lấy lại sau edit-mode round trip ở Blender 5.2.
+- Công cụ `tools/qa/vetcam2/` bake từng baseColor/normal/ORM bằng emission (đảo không xoay), dilation 16 px ở 2048; phục hồi nguyên byte semantic geometry/skin/clip rồi meshopt lossless, WebP q88 cho màu với `EXT_texture_webp`, PNG cho normal/ORM. Gate so checksum theo corner để không nhầm đổi thứ tự đỉnh với đổi trọng số; kiểm cả morph sparse. QA Metal có đối chứng mip-zero 6×, ba clip và ABBA/timer GPU; không dùng hình đẹp hoặc metric CPU đơn lẻ để bỏ gate mật độ/80%.
+
 ### N1 trong game (B1, 24/10/2026)
 
 - `js/n1_character.js` là adapter đồng bộ trên API `makeHumanoid`, tải GLB bất đồng bộ và giữ hình cũ khi tải lỗi. Mẫu full/lite cache theo giới + LOD; bản sao dùng chung geometry/material/texture/clip nhưng xương, mixer và bone texture riêng. `js/n1_assets.js` nhận bộ phân giải URL từ `assets.js`: KHÔNG import bộ preload địa danh từ module nhân vật (làm harness mạng Node sinh Worker/fetch ngoài ý muốn).
