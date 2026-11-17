@@ -3,7 +3,7 @@ const {test} = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const {readFileSync} = await import('node:fs');
 const {execFileSync} = await import('node:child_process');
-const {createEntryManifestReplay} = await import('./fixtures/entry1or/manifest_replay.mjs');
+const {createEntryManifestReplay} = await import('./pages/entry_manifest_replay.mjs');
 
 // Identical test/seam bytes can read the pinned base without changing checkout.
 const ref = process.env.REL2FIX1_SOURCE_REF;

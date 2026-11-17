@@ -2,7 +2,7 @@ await import('../net/register.mjs');
 const {test} = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const fs = await import('node:fs');
-const {createEntryManifestReplay} = await import('../fixtures/entry1or/manifest_replay.mjs');
+const {createEntryManifestReplay} = await import('./entry_manifest_replay.mjs');
 const {compileRules, selectFiles} = await import('../../tools/build_pages.mjs');
 
 const root = new URL('../../', import.meta.url);

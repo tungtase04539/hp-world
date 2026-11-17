@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import {parse, walk} from '../../../tools/gfx/patch_audit.mjs';
-import {releaseText} from '../../../tools/build_pages.mjs';
-import {dispatchRead} from './dispatch_input.mjs';
+import {parse, walk} from '../../tools/gfx/patch_audit.mjs';
+import {releaseText} from '../../tools/build_pages.mjs';
+import {dispatchRead} from '../fixtures/entry1or/dispatch_input.mjs';
 
 const manifestFile = 'tools/pages_manifest.json';
 // Approved sibling rows, in insertion order. Keep the exact reason and anchor;
