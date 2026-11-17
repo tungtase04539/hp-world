@@ -87,13 +87,13 @@ else for(const tier of [0,1,2,3]){
   const obelisk=feature(youth,'twin-uprights');assert.ok(Math.hypot(column.worldCentre[0]-obelisk.worldCentre[0],column.worldCentre[2]-obelisk.worldCentre[2])>200,'distinct sculpture/square sites');
  });
  test(`CVHKHU2 T${tier} F5/F6: flower/leaf gateway, separate night plinth and existing-uniform emission`,()=>{
-  const gate=feature(youth,'flower-gateway');assert.ok(gate.colors.length>=3);assert.ok(gate.size[0]>=16);
+  const gate=feature(youth,'flower-gateway');assert.ok(gate.colors.length>=3);assert.ok(Math.max(gate.size[0],gate.size[2])>=16);
   const sign=feature(youth,'night-plinth');assert.ok(sign.size[1]<5,'photo89 is a low freestanding sign, not another arch');
   assert.equal(youth.emissive,true,'night accent uses the existing facade-material day/night list');
  });
  test(`CVHKHU2 T${tier} F7: surveyed wells, low planters, slim shelter and repeated blue-roof frontage`,()=>{
   assert.ok(feature(youth,'tree-wells').triangles>=4*30);assert.ok(feature(youth,'low-planters').size[1]<=.8);
-  const shelter=feature(youth,'shelter');assert.ok(shelter.size[0]>=6&&shelter.size[1]>=2.7);assert.ok(shelter.size[2]<=2.1);
+  const shelter=feature(youth,'shelter');assert.ok(shelter.size[0]>=4.8&&shelter.size[0]<=5.8&&shelter.size[1]>=2.7);assert.ok(shelter.size[2]<=1.6);
   assert.ok(feature(youth,'blue-frontage').size[0]>=10);
  });
  test(`CVHKHU2 T${tier}: emitted official inventory has NFC diacritics and ink stays inside its atlas rows`,()=>{

@@ -69,7 +69,7 @@ export function createTug({seed=1,seats=Array(8).fill(null),slot=0,startAt=0,rul
     const impulse=values.reduce((a,b)=>a+b,0)*(tm.unity?cfg.unity:1)*(1-n*(hold?cfg.holdReduction:cfg.braceReduction));
     marker+=(team===0?-1:1)*impulse*cfg.step;
     if(hold&&n)emit('team'+other,E.HOLD,n);
-    if(Math.abs(marker)>=cfg.line-cfg.near)emit('team'+(marker>0?0:1),E.NEAR,Math.round((cfg.line-Math.abs(marker))*1000));
+    if(Math.abs(marker)>=cfg.line-cfg.near)emit('team'+(marker<0?0:1),E.NEAR,Math.round((cfg.line-Math.abs(marker))*1000));
   }
   function win(winner,at){
     score[winner]++;emit('all',E.ROUND_WIN,winner,score[0],score[1]);

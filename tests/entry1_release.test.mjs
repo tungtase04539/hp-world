@@ -54,17 +54,25 @@ test('ENTRY1OR internal names are neutral; the external import and fixed SDK wir
 
 test('ENTRY1OR keeps every complete visible provider phrase byte-identical to dispatch', () => {
   for (const file of paths.filter(f => f.endsWith('.js'))) assert.deepEqual(phrases(read(file)), phrases(baseRead(file)), file);
-  assert.equal(read('css/ui3/entry_v2.css'), baseRead('css/ui3/entry_v2.css').replaceAll('entry-google', 'entry-idp'));
+  // ENTRYFIX1FU Task 1: phone name errors must occupy 2–3 unclipped lines.
+  const expectedCss = baseRead('css/ui3/entry_v2.css').replaceAll('entry-google', 'entry-idp')
+    .replace(' #entryV2 .entry-form{gap:12px}', ' #entryV2 .entry-form{gap:12px}\n #entryV2 #entryV2NameError{max-inline-size:28ch;margin-top:4px}\n #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}');
+  const phoneCss = expectedCss.replace(' #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}',
+    ' #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}\n /* Unlabelled captcha fallback text has no state; embedded challenges keep their own typography. */\n #entryV2 .u3-captcha{font-size:0;line-height:0}\n #entryV2 .u3-captcha :is([role=status],[role=alert],[aria-label]){font:400 14px/20px var(--font-ui)}');
+  assert.equal(read('css/ui3/entry_v2.css'), phoneCss);
   assert.match(read('js/entry_flag.js'), /ENTRY_V2_DEFAULT = false/);
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });
 
-test('ENTRY1OR manifest changes only authentication keys and lists exact full phrases with measured bounds', () => {
+test('ENTRY1OR authentication policy lists exact full phrases with measured bounds', () => {
   const before = JSON.parse(baseRead('tools/pages_manifest.json'));
+  // Only authentication belongs to ENTRY1OR; later content includes have their own guards.
   // DACAU2COR §5 / DACAU2C Task 3: permit exactly the required cosmetic-copy include.
   const shuttleCopy = row => row.glob === 'content/shuttle/copy_c.json';
   assert.deepEqual(manifest.include.filter(shuttleCopy), [{glob:'content/shuttle/copy_c.json',why:'DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag.'}]);
-  for (const key of Object.keys(before).filter(k => !['authenticationAllowed', '_authenticationAllowedDoc'].includes(k))) assert.deepEqual(key === 'include' ? manifest[key].filter(row => !shuttleCopy(row)) : manifest[key], before[key], key);
+  const unownedAuth = m => m.authenticationAllowed.filter(r => !paths.includes(r.path));
+  assert.deepEqual(unownedAuth(manifest), unownedAuth(before), 'pre-existing authentication allowances');
+  assert.equal(manifest._authenticationAllowedDoc, before._authenticationAllowedDoc + ' Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).');
   assert.equal(new Set(manifest.authenticationAllowed.map(r => r.path)).size, manifest.authenticationAllowed.length);
   assert.ok(manifest._authenticationAllowedDoc.endsWith('Owner approved 2026-11-16: ENTRY_V2 Google sign-in/link phrases (exact, listed paths).'));
   for (const file of paths) {

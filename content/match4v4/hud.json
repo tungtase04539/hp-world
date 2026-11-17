@@ -1,0 +1,761 @@
+{
+  "schema": 1,
+  "strings": {
+    "m4.seat.red": {
+      "vi": "E · Ngồi · vào Đội Đỏ",
+      "en": "E · Sit · join Red Team"
+    },
+    "m4.seat.red.touch": {
+      "vi": "Ngồi · vào Đội Đỏ",
+      "en": "Sit · join Red Team"
+    },
+    "m4.seat.blue": {
+      "vi": "E · Ngồi · vào Đội Xanh",
+      "en": "E · Sit · join Blue Team"
+    },
+    "m4.seat.blue.touch": {
+      "vi": "Ngồi · vào Đội Xanh",
+      "en": "Sit · join Blue Team"
+    },
+    "m4.seat.locked": {
+      "vi": "Ghế này cần mã phòng",
+      "en": "This seat needs a room code"
+    },
+    "m4.lobby.wait": {
+      "vi": "Chờ thêm người… {n}/8",
+      "en": "Waiting for players… {n}/8"
+    },
+    "m4.lobby.ready": {
+      "vi": "R · Sẵn sàng",
+      "en": "R · Ready"
+    },
+    "m4.lobby.ready.touch": {
+      "vi": "Chạm Sẵn sàng",
+      "en": "Tap Ready"
+    },
+    "m4.lobby.readyok": {
+      "vi": "Đã sẵn sàng! Chờ các bạn khác…",
+      "en": "Ready! Waiting for the others…"
+    },
+    "m4.lobby.go": {
+      "vi": "Đủ người! Bắt đầu sau {s} giây",
+      "en": "Full house! Starting in {s} s"
+    },
+    "m4.lobby.npc": {
+      "vi": "Ghế trống: Hàng xóm vào thay",
+      "en": "Empty seat: a Neighbour steps in"
+    },
+    "m4.lobby.afk": {
+      "vi": "Bấm Sẵn sàng trong {s} giây nhé",
+      "en": "Tap Ready within {s} s"
+    },
+    "m4.lobby.stand": {
+      "vi": "E · Đứng dậy",
+      "en": "E · Stand up"
+    },
+    "m4.lobby.stand.touch": {
+      "vi": "Đứng dậy",
+      "en": "Stand up"
+    },
+    "m4.lobby.busy": {
+      "vi": "Sân đang có 2 trận. Vào hàng chờ?",
+      "en": "2 matches running. Join the queue?"
+    },
+    "m4.lobby.queue": {
+      "vi": "Bạn đứng thứ {n} trong hàng chờ",
+      "en": "You are #{n} in the queue"
+    },
+    "m4.invite.sent": {
+      "vi": "Đã mời! Giữ ghế {s} giây",
+      "en": "Invited! Seat held {s} s"
+    },
+    "m4.room.code": {
+      "vi": "Mã phòng của bạn: {code}",
+      "en": "Your room code: {code}"
+    },
+    "m4.count": {
+      "vi": "Bắt đầu sau {s}…",
+      "en": "Starting in {s}…"
+    },
+    "m4.talent": {
+      "vi": "Thiên phú tạm tắt trong trận",
+      "en": "Talents are off during matches"
+    },
+    "m4.quick": {
+      "vi": "G · Câu nói nhanh cho đội",
+      "en": "G · Team quick phrases"
+    },
+    "m4.quick.touch": {
+      "vi": "Giữ Trò chuyện · Câu nói nhanh",
+      "en": "Hold Chat · Quick phrases"
+    },
+    "m4.help": {
+      "vi": "Giữ Tab · Tỉ số và luật",
+      "en": "Hold Tab · Score and rules"
+    },
+    "m4.help.touch": {
+      "vi": "Chạm ? · Tỉ số và luật",
+      "en": "Tap ? · Score and rules"
+    },
+    "m4.chat.off": {
+      "vi": "Trong trận chỉ dùng Câu nói nhanh",
+      "en": "Only quick phrases during a match"
+    },
+    "m4.leave.ask": {
+      "vi": "Rời trận? Hàng xóm sẽ chơi thay, bạn không nhận thưởng.",
+      "en": "Leave? A Neighbour takes over and you get no reward."
+    },
+    "m4.mate.lost": {
+      "vi": "Đồng đội mất mạng · Hàng xóm chơi thay",
+      "en": "Teammate disconnected · Neighbour playing"
+    },
+    "m4.mate.back": {
+      "vi": "Đồng đội đã quay lại!",
+      "en": "Your teammate is back!"
+    },
+    "m4.reconnect": {
+      "vi": "Trận vẫn đang đấu. Vào lại trong {s} giây",
+      "en": "Your match is still on. Rejoin within {s} s"
+    },
+    "m4.rejoin": {
+      "vi": "Vào lại trận",
+      "en": "Rejoin match"
+    },
+    "m4.spectate": {
+      "vi": "Bạn đang xem trận · E Đứng dậy",
+      "en": "Watching a match · E Stand up"
+    },
+    "m4.spectate.touch": {
+      "vi": "Bạn đang xem trận",
+      "en": "Watching a match"
+    },
+    "m4.win": {
+      "vi": "Đội bạn thắng!",
+      "en": "Your team wins!"
+    },
+    "m4.lose": {
+      "vi": "Thua rồi, trận sau gỡ nhé!",
+      "en": "Lost this one, next time!"
+    },
+    "m4.today": {
+      "vi": "Hôm nay: {got}/10.000 đ",
+      "en": "Today: {got}/10,000 đ"
+    },
+    "m4.capped": {
+      "vi": "Đủ 10.000 đ hôm nay. Mai nhận tiếp!",
+      "en": "10,000 đ reached today. More tomorrow!"
+    },
+    "m4.noreward": {
+      "vi": "Bạn rời giữa trận nên không có thưởng",
+      "en": "You left mid-match, so no reward"
+    },
+    "m4.praise": {
+      "vi": "Khen bạn chơi hay (còn {n} lượt)",
+      "en": "Praise a great player ({n} left)"
+    },
+    "m4.praised": {
+      "vi": "Bạn nhận {n} lời khen!",
+      "en": "You got {n} praises!"
+    },
+    "m4.report.ok": {
+      "vi": "Đã gửi báo cáo. Cảm ơn bạn!",
+      "en": "Report sent. Thank you!"
+    },
+    "tug.calib": {
+      "vi": "Chạm 10 lần theo nhịp để căn máy",
+      "en": "Tap 10 times on the beat to calibrate"
+    },
+    "tug.calib.touch": {
+      "vi": "Chạm 10 lần theo nhịp để căn máy",
+      "en": "Tap 10 times on the beat to calibrate"
+    },
+    "tug.beat": {
+      "vi": "Space · Dô!",
+      "en": "Space · Pull!"
+    },
+    "tug.beat.touch": {
+      "vi": "Chạm Dô!",
+      "en": "Tap Heave!"
+    },
+    "tug.perfect": {
+      "vi": "Chuẩn!",
+      "en": "Perfect!"
+    },
+    "tug.good": {
+      "vi": "Được!",
+      "en": "Good!"
+    },
+    "tug.miss": {
+      "vi": "Trượt",
+      "en": "Miss"
+    },
+    "tug.unity": {
+      "vi": "ĐỒNG LÒNG ×1,5!",
+      "en": "TOGETHER ×1.5!"
+    },
+    "tug.brace": {
+      "vi": "Giữ Shift · Ghì",
+      "en": "Hold Shift · Brace"
+    },
+    "tug.brace.touch": {
+      "vi": "Giữ Ghì",
+      "en": "Hold Brace"
+    },
+    "tug.brace.max": {
+      "vi": "Ghì đủ 3 nhịp rồi! Nhả Ghì qua một nhịp.",
+      "en": "3 braced beats! Release Brace for a beat."
+    },
+    "tug.tired": {
+      "vi": "Hết sức! Ghì để hồi",
+      "en": "Out of stamina! Brace to recover"
+    },
+    "tug.hold": {
+      "vi": "Bám trụ! Còn 1 m tới vạch thua · cùng Ghì nào",
+      "en": "Hold the line! 1 m from losing · brace together"
+    },
+    "tug.near": {
+      "vi": "Còn 1 m tới vạch thắng! Kéo mạnh!",
+      "en": "1 m to the winning line! Pull!"
+    },
+    "tug.caller.you": {
+      "vi": "Bạn là Người hô · 1 Chậm · 2 Vừa · 3 Dồn",
+      "en": "You are the Caller · 1 Slow · 2 Steady · 3 Rush"
+    },
+    "tug.caller.you.touch": {
+      "vi": "Bạn là Người hô · chọn nhịp",
+      "en": "You are the Caller · pick a pace"
+    },
+    "tug.caller.mate": {
+      "vi": "Nghe Người hô đội bạn nhé",
+      "en": "Follow your team's Caller"
+    },
+    "tug.pace.slow": {
+      "vi": "Sắp đổi nhịp: Chậm",
+      "en": "Pace change: Slow"
+    },
+    "tug.pace.mid": {
+      "vi": "Sắp đổi nhịp: Vừa",
+      "en": "Pace change: Steady"
+    },
+    "tug.pace.fast": {
+      "vi": "Sắp đổi nhịp: Dồn!",
+      "en": "Pace change: Rush!"
+    },
+    "tug.round": {
+      "vi": "Hiệp {n} · Hò dô!",
+      "en": "Round {n} · Pull together!"
+    },
+    "tug.time": {
+      "vi": "Còn {s} giây",
+      "en": "{s} s left"
+    },
+    "tug.round.win": {
+      "vi": "Thắng hiệp {n}!",
+      "en": "Round {n} won!"
+    },
+    "tug.round.lose": {
+      "vi": "Hiệp sau gỡ lại nhé!",
+      "en": "Win the next one!"
+    },
+    "tug.rest": {
+      "vi": "Nghỉ {s} giây · đổi Người hô",
+      "en": "Rest {s} s · new Caller"
+    },
+    "pk.order": {
+      "vi": "Xếp thứ tự sút và bắt · {s} giây",
+      "en": "Set shooting and keeping order · {s} s"
+    },
+    "pk.order.mate": {
+      "vi": "Đội trưởng đang xếp thứ tự",
+      "en": "Your captain is setting the order"
+    },
+    "pk.shoot": {
+      "vi": "Lượt bạn sút · rê chuột để ngắm",
+      "en": "Your shot · move the mouse to aim"
+    },
+    "pk.shoot.touch": {
+      "vi": "Lượt bạn sút · kéo ngón để ngắm",
+      "en": "Your shot · drag to aim"
+    },
+    "pk.power": {
+      "vi": "Bấm khi kim ở vùng xanh",
+      "en": "Shoot when the needle is in the green"
+    },
+    "pk.power.touch": {
+      "vi": "Chạm Sút khi kim ở vùng xanh",
+      "en": "Tap Shoot in the green"
+    },
+    "pk.keep": {
+      "vi": "Lượt bạn bắt · chọn ô, bay đúng lúc",
+      "en": "You're in goal · pick a box, dive on time"
+    },
+    "pk.ring": {
+      "vi": "Click vào ô khi vòng chạm viền",
+      "en": "Click a box when the ring meets the rim"
+    },
+    "pk.ring.touch": {
+      "vi": "Chạm vào ô khi vòng chạm viền",
+      "en": "Tap a box when the ring meets the rim"
+    },
+    "pk.gold.can": {
+      "vi": "Q · Phát Vàng (tính 2 bàn)",
+      "en": "Q · Golden Shot (counts 2)"
+    },
+    "pk.gold.can.touch": {
+      "vi": "Chạm ngôi sao · Phát Vàng",
+      "en": "Tap the star · Golden Shot"
+    },
+    "pk.gold.on": {
+      "vi": "PHÁT VÀNG! Bàn này tính 2",
+      "en": "GOLDEN SHOT! This one counts 2"
+    },
+    "pk.locked": {
+      "vi": "Đã chốt! Chờ bên kia…",
+      "en": "Locked in! Waiting for the other side…"
+    },
+    "pk.timer": {
+      "vi": "{s} giây",
+      "en": "{s} s"
+    },
+    "pk.auto": {
+      "vi": "Hết giờ · máy chọn giúp",
+      "en": "Time's up · picked for you"
+    },
+    "pk.goal": {
+      "vi": "VÀO!",
+      "en": "GOAL!"
+    },
+    "pk.goal2": {
+      "vi": "VÀO! +2 bàn",
+      "en": "GOAL! +2"
+    },
+    "pk.save": {
+      "vi": "Cản phá!",
+      "en": "Saved!"
+    },
+    "pk.post": {
+      "vi": "Dội cột!",
+      "en": "Off the post!"
+    },
+    "pk.bar": {
+      "vi": "Vọt xà!",
+      "en": "Over the bar!"
+    },
+    "pk.wide": {
+      "vi": "Ra ngoài!",
+      "en": "Wide!"
+    },
+    "pk.wait": {
+      "vi": "Đoán xem bóng đi đâu?",
+      "en": "Where will it go? Guess!"
+    },
+    "pk.guess.ok": {
+      "vi": "Đoán trúng!",
+      "en": "Good guess!"
+    },
+    "pk.sudden": {
+      "vi": "Hoà! Mỗi đội sút thêm từng quả",
+      "en": "Tied! One more shot each"
+    },
+    "pk.early": {
+      "vi": "Đã rõ đội thắng · hết trận",
+      "en": "The winner is decided · match over"
+    },
+    "pk.turn": {
+      "vi": "Lượt {n}/5",
+      "en": "Shot {n}/5"
+    },
+    "qc.go": {
+      "vi": "Cố lên!",
+      "en": "Go team!"
+    },
+    "qc.nice": {
+      "vi": "Hay lắm!",
+      "en": "Nice one!"
+    },
+    "qc.thanks": {
+      "vi": "Cảm ơn bạn!",
+      "en": "Thanks!"
+    },
+    "qc.again": {
+      "vi": "Không sao, làm lại!",
+      "en": "No worries, again!"
+    },
+    "qc.trust": {
+      "vi": "Tin bạn đấy!",
+      "en": "I believe in you!"
+    },
+    "qc.unity": {
+      "vi": "Đồng lòng nào!",
+      "en": "Together now!"
+    },
+    "qc.brace": {
+      "vi": "Ghì chặt nào!",
+      "en": "Brace hard!"
+    },
+    "qc.pull": {
+      "vi": "Kéo đi!",
+      "en": "Pull!"
+    },
+    "qc.shot": {
+      "vi": "Sút đẹp quá!",
+      "en": "Great shot!"
+    },
+    "qc.save": {
+      "vi": "Bắt hay quá!",
+      "en": "Great save!"
+    },
+    "m4.title": {
+      "vi": "Trận 4v4 · Lạch Tray",
+      "en": "4v4 · Lạch Tray"
+    },
+    "m4.enter": {
+      "vi": "E · Vào sân 4v4",
+      "en": "E · Enter the 4v4 pitch"
+    },
+    "m4.read": {
+      "vi": "E · Đọc",
+      "en": "E · Read"
+    },
+    "m4.read.touch": {
+      "vi": "Đọc",
+      "en": "Read"
+    },
+    "m4.guide": {
+      "vi": "Hướng dẫn",
+      "en": "How to play"
+    },
+    "m4.close": {
+      "vi": "Đóng",
+      "en": "Close"
+    },
+    "m4.back": {
+      "vi": "Quay lại",
+      "en": "Back"
+    },
+    "m4.tab.A": {
+      "vi": "Vào trận",
+      "en": "Join a match"
+    },
+    "m4.tab.B": {
+      "vi": "Kéo Co",
+      "en": "Rope Pull"
+    },
+    "m4.tab.C": {
+      "vi": "Chấm 11 Mét",
+      "en": "Penalty Spot"
+    },
+    "m4.goal": {
+      "vi": "Mục tiêu",
+      "en": "Goal"
+    },
+    "m4.play": {
+      "vi": "Chơi trong 30 giây",
+      "en": "Play in 30 seconds"
+    },
+    "m4.rules": {
+      "vi": "Luật",
+      "en": "Rules"
+    },
+    "m4.tips": {
+      "vi": "Mẹo",
+      "en": "Tips"
+    },
+    "m4.faq": {
+      "vi": "Hỏi đáp",
+      "en": "Questions"
+    },
+    "m4.pc": {
+      "vi": "Máy tính",
+      "en": "PC"
+    },
+    "m4.phone": {
+      "vi": "Điện thoại",
+      "en": "Phone"
+    },
+    "m4.red": {
+      "vi": "Đội Đỏ",
+      "en": "Red Team"
+    },
+    "m4.blue": {
+      "vi": "Đội Xanh",
+      "en": "Blue Team"
+    },
+    "m4.neighbour": {
+      "vi": "Hàng xóm",
+      "en": "Neighbour"
+    },
+    "m4.empty": {
+      "vi": "Ghế trống",
+      "en": "Empty seat"
+    },
+    "m4.held": {
+      "vi": "Đang giữ ghế",
+      "en": "Seat held"
+    },
+    "m4.ready": {
+      "vi": "Sẵn sàng",
+      "en": "Ready"
+    },
+    "m4.captain": {
+      "vi": "Đội trưởng",
+      "en": "Captain"
+    },
+    "m4.host": {
+      "vi": "Chủ trận",
+      "en": "Host"
+    },
+    "m4.new": {
+      "vi": "Người mới",
+      "en": "Newcomer"
+    },
+    "m4.invite": {
+      "vi": "Mời bạn",
+      "en": "Invite friends"
+    },
+    "m4.private": {
+      "vi": "Phòng riêng",
+      "en": "Private room"
+    },
+    "m4.public": {
+      "vi": "Mở phòng công khai",
+      "en": "Open room"
+    },
+    "m4.call": {
+      "vi": "Tìm đội bạn",
+      "en": "Find another team"
+    },
+    "m4.queue": {
+      "vi": "Vào hàng chờ",
+      "en": "Join queue"
+    },
+    "m4.code": {
+      "vi": "Mã phòng 4 số",
+      "en": "4-digit room code"
+    },
+    "m4.join": {
+      "vi": "Vào đội",
+      "en": "Join team"
+    },
+    "m4.history": {
+      "vi": "Lịch sử trận",
+      "en": "Match history"
+    },
+    "m4.history.empty": {
+      "vi": "Chưa có trận nào.",
+      "en": "No matches yet."
+    },
+    "m4.unavailable": {
+      "vi": "Tính năng này đang chờ kết nối máy chủ.",
+      "en": "Waiting for the server connection."
+    },
+    "m4.loading": {
+      "vi": "Đang tải…",
+      "en": "Loading…"
+    },
+    "m4.offline": {
+      "vi": "Người chơi đã ngoại tuyến",
+      "en": "Player is offline"
+    },
+    "m4.route": {
+      "vi": "Đi tới cabin",
+      "en": "Go to the dugouts"
+    },
+    "m4.invited": {
+      "vi": "Có bạn mời vào đội!",
+      "en": "A friend invited you!"
+    },
+    "m4.called": {
+      "vi": "Có đội đang tìm bạn đấu!",
+      "en": "A team is looking for opponents!"
+    },
+    "m4.queue.turn": {
+      "vi": "Có ghế trống! Giữ trong {s} giây",
+      "en": "Your seat is held for {s} seconds"
+    },
+    "m4.leave": {
+      "vi": "Rời trận",
+      "en": "Leave match"
+    },
+    "m4.confirm": {
+      "vi": "Xác nhận rời",
+      "en": "Confirm leave"
+    },
+    "m4.skip": {
+      "vi": "Bỏ qua",
+      "en": "Skip"
+    },
+    "m4.understood": {
+      "vi": "Đã hiểu",
+      "en": "Got it"
+    },
+    "m4.practice": {
+      "vi": "Tập thử · không tính điểm",
+      "en": "Practice · no score"
+    },
+    "m4.next": {
+      "vi": "Tiếp",
+      "en": "Next"
+    },
+    "m4.report": {
+      "vi": "Báo cáo",
+      "en": "Report"
+    },
+    "m4.block": {
+      "vi": "Chặn",
+      "en": "Block"
+    },
+    "m4.reason.cheating": {
+      "vi": "Gian lận",
+      "en": "Cheating"
+    },
+    "m4.reason.name": {
+      "vi": "Tên xấu",
+      "en": "Bad name"
+    },
+    "m4.reason.harass": {
+      "vi": "Quấy rối",
+      "en": "Harassment"
+    },
+    "m4.reason.other": {
+      "vi": "Khác",
+      "en": "Other"
+    },
+    "m4.flagged": {
+      "vi": "Trận bị đánh dấu bất thường: không có thưởng.",
+      "en": "Unusual input flagged: no reward."
+    },
+    "m4.ineligible": {
+      "vi": "Cần ít nhất 2 người thật mỗi đội và chơi tích cực để nhận thưởng.",
+      "en": "Rewards need at least 2 humans per team and active play."
+    },
+    "m4.afk": {
+      "vi": "Bạn vắng mặt nên Hàng xóm chơi thay, không có thưởng.",
+      "en": "You were inactive. A Neighbour takes over; no reward."
+    },
+    "m4.playtime": {
+      "vi": "Cần còn ít nhất 8 phút chơi để vào trận. Hết giờ: Hàng xóm thay, không có thưởng.",
+      "en": "At least 8 minutes of playtime must remain. At the limit a Neighbour takes over; no reward."
+    },
+    "m4.reward": {
+      "vi": "+{amount} đ",
+      "en": "+{amount} đ"
+    },
+    "m4.reward.pending": {
+      "vi": "Đang tính thưởng…",
+      "en": "Calculating reward…"
+    },
+    "m4.score": {
+      "vi": "Đỏ {r} : {b} Xanh",
+      "en": "Red {r} : {b} Blue"
+    },
+    "m4.round.dots": {
+      "vi": "Hiệp đã thắng: Đỏ {r}, Xanh {b}",
+      "en": "Rounds won: Red {r}, Blue {b}"
+    },
+    "m4.seat.number": {
+      "vi": "Ghế {n}",
+      "en": "Seat {n}"
+    },
+    "m4.praise.sent": {
+      "vi": "Đã khen!",
+      "en": "Praise sent!"
+    },
+    "m4.report.choose": {
+      "vi": "Chọn lý do báo cáo",
+      "en": "Choose a report reason"
+    },
+    "m4.team.feed": {
+      "vi": "Câu nói nhanh cho đội",
+      "en": "Team phrases"
+    },
+    "m4.calib.progress": {
+      "vi": "Căn nhịp {n}/10",
+      "en": "Calibration {n}/10"
+    },
+    "m4.praise.fair": {
+      "vi": "Chơi đẹp",
+      "en": "Fair play"
+    },
+    "m4.praise.teammate": {
+      "vi": "Đồng đội tốt",
+      "en": "Great teammate"
+    },
+    "m4.praise.move": {
+      "vi": "Pha hay",
+      "en": "Great move"
+    },
+    "m4.refused": {
+      "vi": "Chưa làm được. Hãy kiểm tra ghế, mã phòng và kết nối.",
+      "en": "Unable to do that. Check the seat, room code and connection."
+    },
+    "tug.pull": {
+      "vi": "Dô",
+      "en": "Pull"
+    },
+    "tug.brace.button": {
+      "vi": "Ghì",
+      "en": "Brace"
+    },
+    "tug.stamina": {
+      "vi": "Thanh sức",
+      "en": "Stamina"
+    },
+    "tug.pace.0": {
+      "vi": "Chậm",
+      "en": "Slow"
+    },
+    "tug.pace.1": {
+      "vi": "Vừa",
+      "en": "Steady"
+    },
+    "tug.pace.2": {
+      "vi": "Dồn",
+      "en": "Rush"
+    },
+    "m4.chat.button": {
+      "vi": "Trò chuyện",
+      "en": "Chat"
+    },
+    "m4.help.button": {
+      "vi": "?",
+      "en": "?"
+    },
+    "m4.held.badge": {
+      "vi": "Được mời",
+      "en": "Invited"
+    },
+    "m4.mode": {
+      "vi": "Trò đang chọn",
+      "en": "Selected game"
+    },
+    "tug.rounds": {
+      "vi": "Ván thắng: Đỏ {r}, Xanh {b}",
+      "en": "Rounds won: Red {r}, Blue {b}"
+    },
+    "m4.you": {
+      "vi": "Bạn",
+      "en": "You"
+    },
+    "m4.player": {
+      "vi": "Người chơi",
+      "en": "Player"
+    },
+    "m4.queue.count": {
+      "vi": "Hàng chờ: {n} người",
+      "en": "Queue: {n} players"
+    },
+    "m4.queue.enter": {
+      "vi": "E · Vào hàng chờ",
+      "en": "E · Join queue"
+    },
+    "m4.queue.enter.touch": {
+      "vi": "Vào hàng chờ",
+      "en": "Join queue"
+    },
+    "m4.call.waiting": {
+      "vi": "Đang tìm đội bạn…",
+      "en": "Looking for another team…"
+    }
+  }
+}

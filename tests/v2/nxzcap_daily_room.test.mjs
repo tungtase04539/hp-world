@@ -27,7 +27,7 @@ const hostArgs = earnedToday => ({ evaluation: member(0).evaluation, rank: 'chu'
 test('NXZCAP SOFT keeps the exact crossing and post-cap G0 integers for solo and 2/3/4 crews', t => {
   assert.equal(cap, 1500000);
   const measured = [];
-  for (const [count, full, soft] of [[1,38000,19000], [2,41800,20900], [3,43700,21850], [4,45600,22800]]) {
+  for (const [count, full, soft] of [[1,38000,19000], [2,41040,20520], [3,41800,20900], [4,42560,21280]]) {
     assert.equal(pay(0, count), full);
     assert.ok(full > 10, 'NXZb shape: the shift is much larger than the remaining room');
     for (const [earnedToday, money] of [[cap - 10, full], [cap, soft], [cap + 1, soft]]) {

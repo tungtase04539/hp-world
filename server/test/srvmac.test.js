@@ -115,6 +115,7 @@ test('SRVMAC1 build archives the ref, isolates context and verifies arm64 uWS',a
   const {main,REPO}=await ownImport(moduleUrl),p=await paths(t),{runner,calls}=runnerFor();
   const r=await main(['build','--ref',SHA,'--json'],{env:{E:p.dir},runner});assert.equal(r.code,0,JSON.stringify(r));assert.equal(r.tag,IMAGE);
   assert(calls.find(c=>c.cmd==='git'&&c.args[0]==='archive').args.includes(SHA));
+  for(const source of ['lib','tools','assets/ui3/icons.svg'])assert(calls.find(c=>c.cmd==='git'&&c.args[0]==='archive').args.includes(source),'SRVIMG archive missing '+source);
   const b=calls.find(c=>c.cmd==='docker'&&c.args[0]==='build');assert.notEqual(b.options.cwd,REPO);assert(b.options.cwd.startsWith(p.dir));
   for(const v of ['server/Dockerfile','HPMP_BUILD='+SHA.slice(0,12),'org.opencontainers.image.revision='+SHA,'linux/arm64',IMAGE])assert(b.args.includes(v),v);
   assert.equal(b.options.env.DOCKER_BUILDKIT,'0');

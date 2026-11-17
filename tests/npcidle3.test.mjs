@@ -7,6 +7,7 @@ const THREE = await import('../lib/three.module.js');
 const { numericRig, pinnedAsset, hash } = await import('../tools/npc/extract_n1_idle.mjs');
 const { rigFromNumeric, measureClip, failures, MALE_BODIES } = await import('../tools/npc/meshy_idle.mjs');
 const { handBodyProbe } = await import('../tools/npc/idle_geometry.mjs');
+const { withShuttlePlayClip } = await import('./shuttle/cifix124_character_pin.mjs');
 const BASE = '092284a6c6af4398bc184d6badb45cd9c0640985';
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const base = f => execFileSync('git', ['show', `${BASE}:${f}`], { encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
@@ -119,9 +120,9 @@ test('NPCIDLE3 rest-delta rotation and hip-height translation survive different 
   }
 });
 
-test('NPCIDLE3 female runtime and legacy numeric source are byte-identical to dispatch', () => {
+test('NPCIDLE3 female runtime and legacy numeric source retain dispatch bytes outside DACAU2A playClip', () => {
   for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
-    assert.equal(hash(read(file)), hash(base(file)), file);
+    assert.equal(hash(read(file)), hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')
