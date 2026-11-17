@@ -1,3 +1,10 @@
+## 2026-11-17 CIFIX124 — hồi quy DACAU2A và finding bị lỗi nạp che khuất
+
+- Export `soloLifeWalletRef` trùng trong merge DACAU2A đã được `d46ccc4b9` sửa trước base CIFIX124; chạy lại đúng lệnh CI rồi giữ nguyên các tệp đã xanh. Sau khi module nạp được, NQ13/Pages mới lộ ba finding UiText ở `js/nq/vase/overlay.js`: nhánh `typeof text === "string"` gọi replace trước sink làm mất provenance. Chip vốn nhận UiText; chuyển nguyên token vào `setUiText`, giữ nội dung VI/EN và việc từ chối chuỗi thô.
+- DACAU2A Task 5 duyệt duy nhất phương thức `playClip(clip)` trong character, giữ nguyên emote cũ. Hai pin NPCIDLE3/4 phải cộng đúng 11 dòng đã duyệt vào blob dispatch rồi so hash toàn tệp; không repin toàn character hoặc bỏ kiểm N1/female/idle. Fixture riêng ở `tests/shuttle/cifix124_character_pin.mjs`; regression replay nguyên callback và từ chối thiếu/trùng/đổi method, sửa emote/fade và byte ngoài phạm vi.
+- Hai regression CIFIX124 tự register ở statement đầu, đỏ trên base ghim cả plain/preload, kiểm checker thật và DOM chip VI/EN, raw text/cleanup. Chi tiết before/after và mọi ngoại lệ oracle ở `docs/CIFIX124_REPORT.md`.
+- `tests/v2/i1e_activation.test.mjs` còn fixture watchdog `/proc` trên Mac. Không force-exit cha khi con detached còn sống: phải dọn từ lá lên khi ancestry còn kiểm được, xác nhận cwd và PID ngay trước từng signal. CIFIX124 lưu receipt trong E; lỗi test gốc vẫn đỏ, không skip hay sửa assertion.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)
