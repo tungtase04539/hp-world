@@ -71,15 +71,20 @@ test('ACTGEAR3 kiosk footprint and customer/gate approaches clear kerb, hoarding
 
 test('ACTGEAR3 live LM module pins tier budgets, solid, text and night materials',async()=>{
  assert.equal(LM_MODULES.gear_kiosk,'gear_kiosk.js');assert.ok(lmActiveList().some(([id])=>id==='gear_kiosk'));
- assert.deepEqual(LM_BUDGETS.gear_kiosk,{3:532,1:55,calls:4});assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000});
+ assert.deepEqual(LM_BUDGETS.gear_kiosk,{3:650,1:92,calls:4});assert.deepEqual(LM_TOTAL_BUDGETS,{3:340000,1:142000});
  const {makeCtx,TARGETS}=await import('../js/lm/index.js'),{default:module}=await import('../js/lm/gear_kiosk.js');
  for(const tier of [0,1,2,3]){
   const world={facadeMats:[]},scene=null,{k,pend}=makeCtx('gear_kiosk',TARGETS.gear_kiosk,{world,groundHeightNoDeck:()=>2,LAND_H:2},scene);k.tier=tier;
   const info=module.build(k);let tris=0,calls=0;for(const B of pend.builders)for(const b of B.bufs.values()){tris+=b.i.length/3;calls++;for(const n of [...b.p,...b.n,...b.c,...b.u])assert.ok(Number.isFinite(n));}
-  assert.equal(tris,tier<=1?52:506);assert.equal(calls,4);assert.equal(info.proxy,tier<=1);
+  assert.equal(tris,tier<=1?88:616);assert.equal(calls,4);assert.equal(info.proxy,tier<=1);
   assert.equal(pend.solids.length,1);assert.deepEqual(pend.solids[0].ring,life.gearFootprint(life.GEAR_KIOSK));assert.equal(pend.solids[0].h,2.6);
   assert.equal(world.facadeMats.length,2);assert.ok(world.facadeMats.every(m=>m.emissive.getHex()>0));
-  assert.equal(pend.builders[0].bufs.get('gear_kiosk_body|core').i.length/3,tier<=1?12:406,'low proxy is one box; high tier carries merchandise');
+  assert.ok(world.facadeMats.every(m=>!/gate/.test(m.name)),'closed gate never glows at night');
+  assert.equal(pend.builders[0].bufs.get('gear_kiosk_body|core').i.length/3,tier<=1?48:516,'low proxy is four boxes (counter, lip, roof, back); high tier carries merchandise');
  }
- const source=fs.readFileSync(new URL('../js/lm/gear_kiosk.js',import.meta.url),'utf8');assert.doesNotMatch(source,/\.fillText\(|\.strokeText\(/);assert.match(source,/contentTable\(COPY,'content\/v2\/ui\/gear_kiosk.json'\)/);assert.match(source,/drawUiText\(c,contentText\(copy,'goods','vi'\)/);
+ const source=fs.readFileSync(new URL('../js/lm/gear_kiosk.js',import.meta.url),'utf8');
+ const fanLine=source.split(/\r?\n/).find(l=>l.includes('.48]'));
+ const pts=Function('x','return '+fanLine.match(/poly\((.*)\)/)[1])(0);
+ let nz=0;for(let i=0;i<4;i++){const [x1,y1]=pts[i],[x2,y2]=pts[(i+1)%4];nz+=x1*y2-x2*y1;}assert.ok(nz>0,'shuttle fans wound CCW seen from +Z (front-face, not culled)');
+ assert.doesNotMatch(source,/\.fillText\(|\.strokeText\(/);assert.match(source,/contentTable\(COPY,'content\/v2\/ui\/gear_kiosk.json'\)/);assert.match(source,/drawUiText\(c,contentText\(copy,'goods','vi'\)/);
 });

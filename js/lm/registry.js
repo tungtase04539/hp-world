@@ -79,7 +79,7 @@ export const LM_BUDGETS = Object.freeze({
   bvviettiep: { 3: 2984, 1: 2595, calls: 7 },
   viettiep: { 3: 9000, 1: 3500, calls: 6 },
   cvhkhu: { 3: 18000, 1: 6500, calls: 6 },
-  gear_kiosk: { 3: 532, 1: 55, calls: 4 }, // measured 506/52 + five percent, no global cap increase
+  gear_kiosk: { 3: 650, 1: 92, calls: 4 }, // measured 616/88 (ACTGEAR3 art pass) + five percent, no global cap increase
 });
 export const LM_TOTAL_BUDGETS = Object.freeze({ 3: 340000, 1: 142000 });
 

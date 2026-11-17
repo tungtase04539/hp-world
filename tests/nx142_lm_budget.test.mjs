@@ -98,8 +98,8 @@ async function measure() {
       assert.ok(m.calls<=6);continue;
     }
     if(name==='gear_kiosk'){
-      assert.deepEqual(r.LM_BUDGETS.gear_kiosk,{3:532,1:55,calls:4},'ACTGEAR3 owner kiosk allocation');
-      assert.deepEqual(m,{geometryTris:tier===3?506:52,calls:4,tris:tier===3?506:52});continue;
+      assert.deepEqual(r.LM_BUDGETS.gear_kiosk,{3:650,1:92,calls:4},'ACTGEAR3 owner kiosk allocation');
+      assert.deepEqual(m,{geometryTris:tier===3?616:88,calls:4,tris:tier===3?616:88});continue;
     }
     if(name==='hoanbien'){
       assert.deepEqual(r.LM_BUDGETS.hoanbien,{3:14000,1:5000,calls:6},'fixed Ho An Bien allocation within settled global caps');
