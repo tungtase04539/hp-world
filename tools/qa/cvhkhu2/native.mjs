@@ -15,7 +15,9 @@ const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf('--'+k);return i<0?d
 const E=path.resolve(opt('out')),BASE=path.resolve(opt('base')),stage=opt('stage','capture'),tag=opt('tag','');
 const prefix=tag?tag+'-':'';
 const cameras=JSON.parse(fs.readFileSync(path.join(E,'cameras.json'))),route=JSON.parse(fs.readFileSync(path.join(E,'route.json')));
-const report={stage,tag,started:new Date().toISOString(),sourceHashes:Object.fromEntries(['js/world.js','js/lm/index.js','js/lm/registry.js','js/lm/viettiep.js','js/lm/cvhkhu.js','content/lm/cvhkhu2_signs.json'].map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(ROOT,p))).digest('hex')])),cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex'),routeHash:createHash('sha256').update(fs.readFileSync(path.join(E,'route.json'))).digest('hex'),runs:[],errors:[]};
+const sourceFiles=['js/world.js','js/lm/index.js','js/lm/registry.js','js/lm/idle_build.js','js/lm/viettiep.js','js/lm/cvhkhu.js','js/lm/cvhkhu_site.js','content/lm/cvhkhu2_signs.json'];
+const sourceHashes=root=>Object.fromEntries(sourceFiles.map(p=>[p,createHash('sha256').update(fs.readFileSync(path.join(root,p))).digest('hex')]));
+const report={stage,tag,started:new Date().toISOString(),cameraHash:createHash('sha256').update(fs.readFileSync(path.join(E,'cameras.json'))).digest('hex'),routeHash:createHash('sha256').update(fs.readFileSync(path.join(E,'route.json'))).digest('hex'),runs:[],errors:[]};
 const write=()=>fs.writeFileSync(path.join(E,'native-'+stage+(tag?'-'+tag:'')+'.json'),JSON.stringify(report,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.wasm':'application/wasm'};
 const compact='<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/css/ui3/fonts.css"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>';
@@ -29,8 +31,8 @@ async function serve(root){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));return {server,origin:'http://127.0.0.1:'+server.address().port};
 }
-async function context(browser){
- const ctx=await browser.newContext({viewport:{width:1448,height:1086},deviceScaleFactor:1,serviceWorkers:'block'});
+async function context(browser,profile={}){
+ const ctx=await browser.newContext({viewport:{width:1448,height:1086},deviceScaleFactor:1,serviceWorkers:'block',...profile});
  await ctx.route('**/*',r=>{const u=new URL(r.request().url());return ['data:','blob:'].includes(u.protocol)||u.hostname==='127.0.0.1'||u.hostname==='localhost'?r.continue():r.abort('blockedbyclient');});
  await ctx.addInitScript(()=>{
   let seed=1411;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -38,7 +40,8 @@ async function context(browser){
  });return ctx;
 }
 async function boot(browser,origin,tier){
- const ctx=await context(browser),pg=await ctx.newPage(),errors=[],responses=[];
+ const profile=stage==='night'?(tier===1?{viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'}:{viewport:{width:1280,height:720},deviceScaleFactor:1}):{};
+ const ctx=await context(browser,profile),pg=await ctx.newPage(),errors=[],responses=[];
  pg.on('pageerror',e=>errors.push('pageerror: '+e.message));pg.on('console',m=>{if(m.type()==='error')errors.push('console: '+m.text().slice(0,500));});
  pg.on('response',r=>{if(r.status()>=400)responses.push({status:r.status(),path:new URL(r.url()).pathname});});
  const started=Date.now();
@@ -52,11 +55,12 @@ async function boot(browser,origin,tier){
    __hp.resident?.coach?.setEnabled?.(false);__hp.resident?.practice?.('later');
   });
   await pg.waitForFunction(()=>!window.__hp.world.lmProc?.pending,null,{timeout:120000});
+  await pg.waitForFunction(()=>['viettiep','cvhkhu'].every(n=>Object.hasOwn(__hp.world.lmProc.built,n)&&Number.isFinite(__hp.world.lmProc.built[n].tris)),null,{timeout:120000});
   await pg.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:120000});
   await pg.waitForTimeout(1200);
   await pg.evaluate(()=>{for(const id of ['titleScreen','hud','dialogue','prompt','toast','banner','touchControls','demoToolbar','gpuWarn']){const e=document.getElementById(id);if(e)e.style.display='none';}for(const e of document.querySelectorAll('dialog[open]'))e.close();});
   await pg.addStyleTag({content:'#coach-overlay,#resident-coach,.lean-coach-tip{display:none!important}'});
-  const identity=await pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,DPR:__hp.renderer.getPixelRatio(),time:__hp.dayNight.t,weather:__hp.weather?.kind}));
+  const identity=await pg.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,DPR:__hp.renderer.getPixelRatio(),devicePixelRatio,viewport:[innerWidth,innerHeight],userAgent:navigator.userAgent,time:__hp.dayNight.t,weather:__hp.weather?.kind}));
   if(identity.tier!==tier||!/Apple|Metal/i.test(identity.gpu)||/SwiftShader|llvmpipe|software/i.test(identity.gpu))throw Error('native tier/GPU mismatch '+JSON.stringify(identity));
   return {ctx,pg,errors,responses,identity,bootMs:Date.now()-started};
  }catch(e){report.errors.push({tier,origin,errors,responses,message:String(e)});write();await ctx.close();throw e;}
@@ -64,14 +68,14 @@ async function boot(browser,origin,tier){
 async function pose(pg,v,night=false){
  await pg.evaluate(({v,night})=>{
   const hp=__hp,T=hp.THREE;hp.teleport(v.eye[0],v.eye[2],0,.1,.1);
-  const camera=new T.PerspectiveCamera(v.fov,1448/1086,.05,16000);camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();hp._aerialCam=camera;hp.setTime(night?21/24:10/24);hp.player.group.visible=false;
+  const camera=new T.PerspectiveCamera(v.fov,innerWidth/innerHeight,.05,16000);camera.position.fromArray(v.eye);camera.lookAt(...v.target);camera.updateMatrixWorld(true);camera.updateProjectionMatrix();hp._aerialCam=camera;hp.setTime(night?20/24:10/24);hp.player.group.visible=false;
  },{v,night});
 }
 async function inventory(pg){return pg.evaluate(()=>{
  const hp=__hp,w=hp.world,textures=new Set(),modules={},meshes=[],materials=new Set();let textureBytes=0,calls=0,triangles=0;
  hp.scene.traverse(m=>{
   if(m.isMesh&&m.geometry){materials.add(m.material);const count=(m.geometry.index?.count??m.geometry.attributes.position.count)/3*(m.isInstancedMesh?m.instanceMatrix.count:1);calls++;triangles+=count;
-   const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const row=modules[hit[1]]||(modules[hit[1]]={triangles:0,calls:0});row.triangles+=count;row.calls++;meshes.push({name:m.name,triangles:count,castShadow:m.castShadow,visible:m.visible,material:m.material.name,color:m.material.color?.toArray(),emissive:m.material.emissive?.toArray()});}}
+   const hit=/^lmp_(viettiep|cvhkhu)_/.exec(m.name);if(hit){const row=modules[hit[1]]||(modules[hit[1]]={triangles:0,calls:0});row.triangles+=count;row.calls++;meshes.push({name:m.name,triangles:count,castShadow:m.castShadow,visible:m.visible,farHide:m.userData.farHide,material:m.material.name,color:m.material.color?.toArray(),emissive:m.material.emissive?.toArray()});}}
   for(const mat of Array.isArray(m.material)?m.material:[m.material])if(mat)for(const key of ['map','emissiveMap','normalMap','roughnessMap','alphaMap','aoMap']){const t=mat[key],im=t?.image;if(t&&!textures.has(t)&&im?.width&&im?.height){textures.add(t);textureBytes+=im.width*im.height*4*(t.generateMipmaps?4/3:1);}}
  });
  const trees=w.trees?.recs||[];
@@ -167,12 +171,13 @@ async function sample(pg){return pg.evaluate(async({views,route})=>{
 
 const servers=[],release=await acquireGpu('CVHKHU2 '+stage,+opt('lease-timeout',900000));let browser;
 try{
+ report.sourceHashes=sourceHashes(ROOT);report.baseSourceHashes=sourceHashes(BASE);report.leaseAcquiredAt=new Date().toISOString();
  const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,args:[...gpuChromeArgs(),'--use-angle=metal','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
  for(const [name,root]of [['BASE',BASE],['final',ROOT]]){const s=await serve(root);servers.push({name,...s});}
  report.servers=servers.map(s=>({name:s.name,origin:s.origin}));write();
  for(const tier of opt('tier')?[+opt('tier')]:[1,3]){
   if(stage==='worker'){
-   report.runs.push({root:'BASE',...await workerProof(browser,servers[0].origin,tier,'nhaken,hoanbien,baotang')});write();
+   report.runs.push({root:'BASE',...await workerProof(browser,servers[0].origin,tier)});write();
    report.runs.push({root:'final',...await workerProof(browser,servers[1].origin,tier)});write();continue;
   }
   if(stage==='opsq'){
@@ -201,6 +206,20 @@ try{
    try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);views.push({id:v.id,census:await drawCensus(b.pg)});}report.runs.push({root:s.name,tier,identity:b.identity,views,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();}
    finally{await b.ctx.close();}
   }
+  if(stage==='night')for(const s of servers){
+   const b=await boot(browser,s.origin,tier);
+   try{
+    const v={id:'youth-night-20h',eye:[914,5,843],target:[901,15,762],fov:55};
+    await pose(b.pg,v,true);await b.pg.waitForTimeout(2200);
+    const overlay=await b.pg.evaluate(()=>{const e=document.getElementById('rotateHint'),r=e?.getBoundingClientRect(),style=e&&getComputedStyle(e);return {exists:!!e,hidden:!!e&&(e.classList.contains('hidden')||style.display==='none'||style.visibility==='hidden'||r.width===0||r.height===0),className:e?.className,display:style?.display,rect:r?.toJSON(),landscape:innerWidth>innerHeight};});
+    if(!overlay.hidden||!overlay.landscape)throw Error('night capture must show landscape game with hidden rotateHint: '+JSON.stringify(overlay));
+    if(tier===1&&(b.identity.devicePixelRatio!==3||b.identity.viewport.join('x')!=='844x390'||!/Mobile/.test(b.identity.userAgent)))throw Error('phone capture profile mismatch');
+    const actualClock=await b.pg.evaluate(()=>__hp.dayNight.t*24);
+    if(Math.abs(actualClock-20)>.001)throw Error('night capture clock mismatch: '+actualClock);
+    const file=`${prefix}${s.name}-night-${tier===1?'phone-T1':'PC-T3'}.png`;await b.pg.screenshot({path:path.join(E,file)});
+    report.runs.push({root:s.name,tier,file,pose:v,hours:actualClock,overlay,identity:b.identity,inventory:await inventory(b.pg),errors:b.errors,responses:b.responses});write();
+   }finally{await b.ctx.close();}
+  }
   if(stage==='capture')for(const s of servers.filter(s=>!opt('roots')||opt('roots').split(',').includes(s.name))){
    const b=await boot(browser,s.origin,tier),shots=[];
    try{for(const v of cameras.views){await pose(b.pg,v);await b.pg.waitForTimeout(1800);const file=`${prefix}${s.name}-T${tier}-${v.id}.png`;await b.pg.screenshot({path:path.join(E,file)});shots.push({id:v.id,file,inventory:await inventory(b.pg)});}
@@ -219,4 +238,4 @@ try{
   }
  }
 }catch(error){report.errors.push(String(error.stack||error));process.exitCode=1;}
-finally{await browser?.close();for(const s of servers)await new Promise(r=>s.server.close(r));release();report.closed=true;report.finished=new Date().toISOString();write();}
+finally{await browser?.close();for(const s of servers)await new Promise(r=>s.server.close(r));release();report.closed=true;report.finished=new Date().toISOString();report.sourceStable=JSON.stringify(report.sourceHashes)===JSON.stringify(sourceHashes(ROOT));if(!report.sourceStable){report.errors.push('Product sources changed during native evidence run');process.exitCode=1;}write();}

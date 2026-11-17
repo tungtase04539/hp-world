@@ -23,7 +23,7 @@ const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4
 // update. Includes every merged plant and both road-paint meshes; no removal.
 const HOANBIEN_COUNTS = {3:9983,1:4963};
 // CVHKHU2 independent producer index census, including square palms and all props.
-const CVHKHU2_COUNTS={3:{viettiep:1345,cvhkhu:8427},1:{viettiep:1217,cvhkhu:6095}};
+const CVHKHU2_COUNTS={3:{viettiep:1341,cvhkhu:8487},1:{viettiep:1213,cvhkhu:6155}};
 
 async function measure() {
   await import('./net/register.mjs');
