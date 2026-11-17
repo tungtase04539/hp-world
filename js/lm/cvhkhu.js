@@ -222,6 +222,8 @@ export default {
       for(const x of [-4,-1,2,4.5])Y.color(C.gold).box(x,1.8,-.1,1.6,1.5,.22,{skip:['bottom']});
       Y.color(0xf6e5c8).box(-1.6,3.25,0,7.8,2.25,.18,{skip:['bottom']});
       signQuad(Y,atlas,'night',-1.6,3.25,.12,7.5,2.12);
+      Y.color(C.gold);
+      for(const [x,y,w,h] of [[-1.6,4.43,7.8,.12],[-1.6,2.07,7.8,.12],[-5.44,3.25,.12,2.25],[2.24,3.25,.12,2.25]])Y.box(x,y,.04,w,h,.26,{skip:['bottom']});
       Y.use('cvh_signs',atlas.material).color(0xffffff);
       Y.quad([-5.8,.72,.83],[5.8,.72,.83],[5.8,.88,.83],[-5.8,.88,.83],[[0,.72],[.03,.72],[.03,.73],[0,.73]]);
       Y.mat('stucco');

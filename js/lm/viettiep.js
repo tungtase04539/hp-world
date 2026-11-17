@@ -108,10 +108,11 @@ export function drawSignAtlas(g,w,h,{emission=false}={}) {
   const sh=h/2;
   g.fillStyle=emission?'#000000':'#eeede7';g.fillRect(0,0,w,h);
   if(!emission) {
-    paintLetter(g,'palace',{x:0,y:0,w,h:sh*.25},'#1b2a3a',inventory);
+    g.fillStyle='#f6e5c8';g.fillRect(0,0,w,sh*.26);
+    paintLetter(g,'palace',{x:0,y:0,w,h:sh*.25},'#1b2a3a',inventory,.75);
     paintLetter(g,'youth',{x:0,y:sh*.28,w,h:sh*.25},'#164b78',inventory);
   }
-  g.fillStyle=emission?'#f3d58b':'#f6e5c8';g.fillRect(0,sh*.58,w,sh*.42);
+  g.fillStyle=emission?'#e6cf9a':'#f6e5c8';g.fillRect(0,sh*.58,w,sh*.42);
   paintLetter(g,'night',{x:w*.25,y:sh*.60,w:w*.50,h:sh*.37},'#1b2a3a',inventory,.80);
   g.fillStyle=emission?'#ffd49a':'#f6e5c8';g.fillRect(0,sh*.54,w*.04,sh*.035);
   if(!emission) {
