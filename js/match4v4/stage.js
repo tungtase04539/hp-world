@@ -34,6 +34,7 @@ export function nearestSpectators(rows,centre,tier,out=[]) {
 export function createStage(env) {
   const {ctx,content,tier=1,penalty=false,lang='vi'}=env,scene=env.scene||ctx.scene;
   const root=new THREE.Group();root.name='match4v4';const matches=new Map();
+  let remoteSeats=0;
   let built=false,disposed=false,atlas=null,plain=null,panel=null,staticParts=null,installed=false;
   const resources=new Set(),matrix=new THREE.Matrix4(),dummy=new THREE.Object3D(),color=new THREE.Color();
   const scratch=new THREE.Vector3(),end=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
@@ -43,6 +44,12 @@ export function createStage(env) {
   const place=(mesh,i,x,y,z,sx,sy,sz,yaw=0,c=0xffffff)=>{
     dummy.position.set(x,y,z);dummy.rotation.set(0,yaw,0);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();mesh.setMatrixAt(i,dummy.matrix);mesh.setColorAt(i,color.setHex(c));
   };
+  function cushions(){if(!staticParts)return;let index=0;
+    for(const d of DUGOUTS)for(const s of d.seats){const scale=remoteSeats&(1<<s.index)?0:1;
+      place(staticParts,index++,s.x,DUGOUT_SEAT_TOP-.04,s.z,.79*scale,.08*scale,.59*scale,FIELD.th,s.team?BLUE:RED);
+      if(s.captain)place(staticParts,index++,s.x,DUGOUT_SEAT_TOP-.065,s.z,.86*scale,.025*scale,.66*scale,FIELD.th,GOLD);
+    }staticParts.instanceMatrix.needsUpdate=true;
+  }
   function build() {
     if(built||disposed)return;built=true;stats.built=true;scene.add(root);
     staticParts=new THREE.InstancedMesh(own(new THREE.BoxGeometry(1,1,1)),material(0xffffff),15);staticParts.count=0;staticParts.frustumCulled=false;
@@ -56,7 +63,7 @@ export function createStage(env) {
       atlas=own(new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide}));stats.textures=1;}
     panel=new THREE.Mesh(own(new THREE.PlaneGeometry(3.08,1.55)),atlas||plain);panel.position.set(NOTICEBOARD.x,3.65,NOTICEBOARD.z);panel.rotation.y=NOTICEBOARD.yaw;
     panel.position.x+=Math.sin(NOTICEBOARD.yaw)*.085;panel.position.z+=Math.cos(NOTICEBOARD.yaw)*.085;root.add(panel);
-    installed=true;env.onBuild?.(env);for(const m of matches.values())buildMatch(m);count();
+    cushions();installed=true;env.onBuild?.(env);for(const m of matches.values())buildMatch(m);count();
   }
   function bakedNpc() {
     // Reuse the project's compatibility humanoid used by npc4. Bake its pull
@@ -109,6 +116,10 @@ export function createStage(env) {
   function releaseMatch(m){if(!m.group)return;const local=new Set();m.group.traverse(o=>{if(o.isMesh){local.add(o.geometry);local.add(o.material);if(o.isInstancedMesh)o.dispose();}});for(const r of local){r.dispose();resources.delete(r);}root.remove(m.group);m.group=null;count();}
   function release(){for(const m of matches.values())releaseMatch(m);staticParts?.dispose();staticParts=null;root.clear();scene.remove(root);for(const r of resources)r.dispose();resources.clear();built=false;stats.built=false;stats.calls=stats.triangles=stats.textures=stats.geometries=0;if(installed)env.onRelease?.();installed=false;}
   const api={
+    // The remote API exposes no reversible rig/seat offset. Hide only our own
+    // cushion under a confirmed remote human; never change that actor or its
+    // shared block state. Free/local cushions and the original city chairs stay owned by their modules.
+    lobby(rows,myId){remoteSeats=0;for(let i=0;i<rows.length;i++)if(rows[i].occupied&&rows[i].netId&&rows[i].netId!==myId)remoteSeats|=1<<i;cushions();},
     frame(pos,now){if(disposed)return;const distance=Math.hypot(pos.x-FIELD.x,pos.z-FIELD.z);if(!built&&distance<=220)build();else if(built&&distance>260)release();
       if(!built)return;panel.material=Math.hypot(pos.x-NOTICEBOARD.x,pos.z-NOTICEBOARD.z)<=15?(atlas||plain):plain;
       const at=performance.now();for(const m of matches.values())updateMatch(m,now);stats.poseCpuMs=performance.now()-at;},

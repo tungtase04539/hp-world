@@ -62,11 +62,11 @@ test('touch calibration shows a 900 ms ring and sends at most ten distinct CALIB
  assert.ok(c.view.root.textContent.includes('10'));f.time(12000);c.frame(.016);const ring=c.view.root.querySelector('.m4-ring');assert.ok(Number.isFinite(Number(ring.style.transform.slice(6,-1))));
  c.view.quick('tug');const n=f.calls.length;c.key({code:'Space',type:'keydown',target:{tagName:'BUTTON'},preventDefault(){assert.fail('modal keyboard must stay with its button');}});assert.equal(f.calls.length,n);c.dispose();
 });
-test('first lobby tutorial is inside the accessible dialog; countdown releases that dialog for mode practice',async()=>{
+test('seated lobby has no practice overlay; countdown releases the dialog for the common introduction',async()=>{
  const f=fixture(),c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1'}),seats=[seatWord(17,1|8|32),0,0,0,0,0,0,0];
  c.receive({kind:O.LOBBY,vals:[0,1,0,0,0,0,...seats],serverMs:10000,matchRef:0});
- const intro=c.view.root.querySelector('.m4-tutorial');assert.ok(intro.classList.contains('m4-in-lobby'));assert.notEqual(intro.parentNode,c.view.root);
- c.receive({kind:O.LOBBY,vals:[2,1,0,15000,0,0,...seats],serverMs:10001,matchRef:0});assert.equal(c.view.modalKind,null);assert.equal(c.tutorial.current(),'B-T1');assert.equal(intro.parentNode,c.view.root);c.dispose();
+ const intro=c.view.root.querySelector('.m4-tutorial');assert.equal(intro.hidden,true);assert.equal(c.tutorial.current(),null);
+ c.receive({kind:O.LOBBY,vals:[2,1,0,15000,0,0,...seats],serverMs:10001,matchRef:0});assert.equal(c.view.modalKind,null);assert.equal(c.tutorial.current(),'A-T1');assert.equal(intro.parentNode,c.view.root);c.dispose();
 });
 test('validated teammate phrases use the registered table in team bubbles; opponents and arbitrary text never render',async()=>{
  const f=fixture();let phrase;const c=await createClient(f.ctx,{document:f.doc,search:'?lt4v4=1',ports:{onPhrase:fn=>(phrase=fn,()=>{})}}),ref=99;

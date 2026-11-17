@@ -21,6 +21,7 @@ export function createView(env) {
   const caller=el('p'),feed=el('div',null,'m4-feed');feed.setAttribute('role','log');feed.setAttribute('aria-label',uiPlain(copy('m4.team.feed')));
   hud.append(score,round,roundDots,rhythm,feedback,stamina,caller,feed);
   const controls=el('div',null,'m4-controls'),paces=el('div',null,'m4-paces');root.append(controls);
+  const modeControls=el('div',null,'m4-mode-controls');let lastControls=null,tugControls=true;
   for(let p=0;p<3;p++)button(paces,'tug.pace.'+p,e=>env.action('pace',e,p));controls.append(paces);
   const brace=button(controls,'tug.brace.button',()=>{}),pull=button(controls,'tug.pull',e=>env.action('tap',e));pull.classList.add('m4-pull');
   pull.dataset.coach='match4v4.tug.beat';brace.dataset.coach='match4v4.tug.brace';
@@ -100,6 +101,18 @@ export function createView(env) {
     teamLine(index){const n=el('p');setUiText(n,contentText(content.quick,['phrases',index],language()));feed.append(n);if(feed.children.length>4)feed.firstChild.remove();},
     clearTeam(){feed.replaceChildren();},
     showHud(descriptor,spectator=false){hud.hidden=!descriptor;hud.classList.toggle('m4-spectator',spectator);controls.hidden=!descriptor||spectator;controls.classList.toggle('m4-touch',!!env.isTouch);if(!descriptor)return;
+      const tug=!descriptor.mode||descriptor.mode==='tug';
+      if(!tug){
+        if(lastControls!==descriptor.controls){lastControls=descriptor.controls;modeControls.replaceChildren();for(const control of descriptor.controls||[]){
+          const node=button(modeControls,control.key,control.hold?()=>{}:e=>env.action(control.action,e,control.value));
+          if(control.hold)for(const name of ['pointerdown','pointerup','pointercancel','lostpointercapture'])node.addEventListener(name,e=>{e.preventDefault();if(name==='pointerdown')node.setPointerCapture?.(e.pointerId);env.action(control.action,e,name==='pointerdown');});
+        }}
+        if(tugControls){controls.replaceChildren(modeControls,chat,help);tugControls=false;}rhythm.hidden=stamina.hidden=roundDots.hidden=true;feed.hidden=spectator;
+        setHud(score,'m4.score',{r:descriptor.r,b:descriptor.b});round.hidden=!descriptor.timeKey;if(descriptor.timeKey)setHud(round,descriptor.timeKey,{s:descriptor.remaining,...descriptor.vars});
+        caller.hidden=!spectator&&!descriptor.statusKey;if(!caller.hidden)setHud(caller,spectator?'m4.spectate.touch':descriptor.statusKey,descriptor.vars);
+        feedback.hidden=spectator||!descriptor.popup;if(!feedback.hidden)setHud(feedback,descriptor.popup,descriptor.vars);lastPopup=null;return;
+      }
+      if(!tugControls){controls.replaceChildren(paces,brace,pull,chat,help);tugControls=true;}round.hidden=roundDots.hidden=caller.hidden=false;
       rhythm.hidden=stamina.hidden=feed.hidden=spectator;
       setHud(score,'m4.score',{r:descriptor.r,b:descriptor.b});setHud(round,descriptor.rest?'tug.rest':'tug.time',{s:descriptor.remaining});
       roundDots.setAttribute('aria-label',uiPlain(copy('tug.rounds',{r:descriptor.r,b:descriptor.b})));for(let i=0;i<dots.length;i++)dots[i].classList.toggle('m4-dot-won',i%2<(i<2?descriptor.r:descriptor.b));

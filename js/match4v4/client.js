@@ -28,16 +28,16 @@ export function clientPorts(ctx,extra={}) {
     economy:()=>ctx.net.economy?.('GET'),...extra
   };
 }
-export async function createClient(ctx,{ports={},search=globalThis.location?.search||'',document:doc=globalThis.document}={}) {
+export async function createClient(ctx,{ports={},search=globalThis.location?.search||'',document:doc=globalThis.document,registry=null,tutorialOptions={}}={}) {
   if(!ctx?.net?.match?.supported())return null;
-  const match=ctx.net.match,modes=await createRegistry(search);
+  const match=ctx.net.match,modes=registry??await createRegistry(search),installations=new Map();
   if(!match.supported())return null;
   const tier=ctx.tier??1,isTouch=typeof ctx.isTouch==='function'?ctx.isTouch():!!ctx.isTouch;
   const links=clientPorts(ctx,ports),model=createModel(ctx.net.social?.myNetId?.()??0),instances=new Map(),praised=new Set(),offline=new Set();
   let disposed=false,deviceSent=false,hadSeat=-1,countdown=false,lastStart=null,heldPose=null,view,calib=null,soundContext=null;
   const screen=new THREE.Vector3(),labels=new Map(),bubbles=new Map();let labelFrame=0;
   const env={ctx,match,field,content,tier,isTouch,scene:ctx.scene,camera:ctx.camera,rig:ctx.player,penalty:lt4v4PenaltyEnabled(search),
-    onBuild(){for(const mode of modes)mode.install?.(env);},onRelease(){for(const mode of modes)mode.uninstall?.();}};
+    onBuild(){for(const mode of modes)installations.set(mode.modeId,mode.install?.(env));},onRelease(){for(const mode of modes)mode.uninstall?.();installations.clear();}};
   const stage=createStage(env);
   function sound(){
     const settings=ctx.audio?.audioSettings?.();if(settings&&(settings.muted||settings.master<=0||settings.sfx<=0))return;
@@ -50,8 +50,9 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     if(rig.foreL)rig.foreL.rotation.x=-.7;if(rig.foreR)rig.foreR.rotation.x=-.7;
     if(rig.legL)rig.legL.rotation.x=brace?-.22:-.07;if(rig.shinL)rig.shinL.rotation.x=brace?.34:.1;
   }
-  const tutorial=createTutorial({onChange:key=>view?.tutorialStep(key)});
+  const tutorial=createTutorial({...tutorialOptions,onChange:key=>view?.tutorialStep(key)});
   const current=()=>model.active?instances.get(model.active.matchRef):null;
+  const participant=(start,seat)=>installations.get(start.mode)?.participant?.(start,seat,instances.get(start.matchRef))??null;
   function send(key,a=0,b=0,event=null){if(disposed)return false;const okay=match.send(I[key],a,b,event);if(!okay)view.notice('m4.unavailable');return okay;}
   function action(kind,event,value){
     if(calib&&kind==='tap'){
@@ -81,27 +82,30 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     const node=doc.createElement('span');node.className='m4-npc-label';node.style.cssText='position:absolute;font-size:15px;background:#f5f0e5dd;padding:2px 6px;border-radius:6px;pointer-events:none;white-space:nowrap;';
     // Reuse the same registered neighbour label for every NPC, like life.js.
     setUiText(node,contentText(content.hud,['strings','m4.neighbour'],doc.documentElement.lang==='en'?'en':'vi'));
-    view.root.append(node);labels.set(start.matchRef+':'+i,{node,point:field.TUG[start.slot].teams[i>>2][i%4],ref:start.matchRef});
+    view.root.append(node);labels.set(start.matchRef+':'+i,{node,seat:i,start,ref:start.matchRef});
   }}
   function dropMatch(ref){instances.get(ref)?.dispose();instances.delete(ref);stage.end(ref);for(const [key,row]of labels)if(row.ref===ref){row.node.remove();labels.delete(key);}for(const [id,row]of bubbles)if(row.ref===ref){row.node.remove();bubbles.delete(id);}}
   function receive(msg){if(disposed)return;const before=model.seat,old=model.matches.get(msg.matchRef);model.receive(msg);
     if(msg.kind===O.LOBBY){
+      stage.lobby(model.lobby.rows,model.myId);
       if(model.seated()){
         const seat=SEATS[model.seat];heldPose={x:seat.x,z:seat.z,y:DUGOUT_SEAT_TOP-.86,yaw:seat.yaw,sit:true};
         if(!deviceSent){deviceSent=match.send(I.DEVICE,isTouch?1:0);}
-        if(before!==model.seat){view.lobby(model);if(model.lobby.rows[model.seat].newcomer&&!tutorial.hinted('A'))tutorial.start('A',true);}
+        if(before!==model.seat)view.lobby(model);
         else view.updateLobby(model);
-        if(model.countdown()&&!countdown){view.close();if(model.lobby.rows[model.seat].newcomer)tutorial.start(model.lobby.mode===2?'C':'B',true);view.notice('m4.lobby.go',{s:Math.ceil(model.lobby.countdownMsLeft/1000)},model.lobby.countdownMsLeft);}
+        if(model.countdown()&&!countdown){view.close();tutorial.start(model.lobby.mode===2?'C':'B',model.lobby.rows[model.seat].newcomer,{intro:!tutorial.hinted('A')});view.notice('m4.lobby.go',{s:Math.ceil(model.lobby.countdownMsLeft/1000)},model.lobby.countdownMsLeft);}
+        if(!model.countdown()&&countdown)tutorial.stop();
         countdown=model.countdown();
-      } else if(before>=0){releasePose();tutorial.skip();if(view.modalKind==='lobby')view.close();countdown=false;}
+      } else if(before>=0){releasePose();tutorial.stop();if(view.modalKind==='lobby')view.close();countdown=false;}
       else if(view.modalKind==='lobby')view.updateLobby(model);
       hadSeat=model.seat;
     } else if(msg.kind===O.START){
       const start=model.matches.get(msg.matchRef),mode=modes.find(m=>m.modeId===start.mode);if(!mode)return;
       if(instances.has(msg.matchRef))dropMatch(msg.matchRef);
+      stage.frame(ctx.pState.pos,msg.serverMs);
       instances.set(msg.matchRef,mode.create({...env,pose:start.spectator?undefined:pose,sound:start.spectator?undefined:sound},start));stage.start(start);makeLabels(start);
       if(!start.spectator){lastStart=start;praised.clear();offline.clear();view.clearTeam();tutorial.skip();view.close();ctx.net.voice?.leave?.();doc.body.classList.add('m4-playing');
-        const p=field.TUG[start.slot].teams[start.mySeat>>2][start.mySeat%4];heldPose={x:p.x,z:p.z,y:2,yaw:p.yaw,sit:false};view.notice('m4.talent');}
+        heldPose=participant(start,start.mySeat);countdown=false;view.notice('m4.talent');}
     } else if(msg.kind===O.TICK||msg.kind===O.SPECTATE){instances.get(msg.matchRef)?.tick(msg.vals,msg.serverMs);stage.tick(msg.matchRef,msg.vals,msg.serverMs);}
     else if(msg.kind===O.EVENT){
       instances.get(msg.matchRef)?.event(msg.vals);stage.event(msg.matchRef,msg.vals);const [code,a,b,c]=msg.vals;
@@ -136,8 +140,8 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     else if((model.active||tutorial.current())&&e.code==='Tab'){if(e.type==='keydown')openRules();else if(view.modalKind==='rules')view.close();handled=true;}
     else if(model.active&&e.code==='Escape'&&e.type==='keydown'){if(view.modalKind)view.close();else view.leave();handled=true;}
     else if(model.active&&['KeyT','Slash'].includes(e.code)&&e.type==='keydown'){view.notice('m4.chat.off');handled=true;}
-    else if((model.active||tutorial.current()||calib)&&e.code==='Space'&&e.type==='keydown')handled=action('tap',e);
-    else if((model.active||tutorial.current())&&['ShiftLeft','ShiftRight'].includes(e.code))handled=action('brace',e,e.type==='keydown');
+    else if((tutorial.current()||calib)&&e.code==='Space'&&e.type==='keydown')handled=action('tap',e);
+    else if(tutorial.current()&&['ShiftLeft','ShiftRight'].includes(e.code))handled=action('brace',e,e.type==='keydown');
     else if(model.active)handled=current()?.key(e)||false;
     if(handled){e.preventDefault();e.stopImmediatePropagation?.();}
   }
@@ -156,14 +160,16 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
   const offPose=addPose(currentCtx=>!disposed&&(!currentCtx||currentCtx===ctx)?heldPose:null);
   function frame(dt=0){if(disposed)return;if(!match.supported()){api.dispose();return;}const now=match.serverNow();stage.frame(ctx.pState.pos,now);tutorial.frame();view.frame();
     for(const instance of instances.values())instance.frame(dt,now);
+    if(model.active)heldPose=participant(model.active,model.active.mySeat);
     const show=current()||instances.values().next().value;
     const calibration=calib?{r:0,b:0,remaining:Math.max(0,Math.ceil((calib.t0+calib.n*calib.period-now)/1000)),phase:((now-calib.t0)%calib.period+calib.period)%calib.period/calib.period,stamina:100,caller:false,popup:null,calibrating:true}:null;
     view.showHud(calibration||show?.hud()||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current()&&!calib);
     if(calib){const beat=Math.round((now-calib.t0)/calib.period);if(beat>=0&&beat<calib.n&&beat!==calib.last&&Math.abs(now-(calib.t0+beat*calib.period))<60){calib.last=beat;sound();}if(now>calib.t0+calib.n*calib.period+400)calib=null;}
     labelFrame++;
     for(const row of labels.values()){
-      screen.set(row.point.x,4.05,row.point.z).project(ctx.camera);const x=(screen.x*.5+.5)*globalThis.innerWidth,y=(-screen.y*.5+.5)*globalThis.innerHeight;
-      let hidden=screen.z>1||screen.z<0||Math.abs(screen.x)>1||Math.abs(screen.y)>1||Math.hypot(row.point.x-ctx.camera.position.x,row.point.z-ctx.camera.position.z)>35;
+      const point=participant(row.start,row.seat);if(!point){row.node.hidden=true;continue;}
+      screen.set(point.x,(point.y??2)+2.05,point.z).project(ctx.camera);const x=(screen.x*.5+.5)*globalThis.innerWidth,y=(-screen.y*.5+.5)*globalThis.innerHeight;
+      let hidden=screen.z>1||screen.z<0||Math.abs(screen.x)>1||Math.abs(screen.y)>1||Math.hypot(point.x-ctx.camera.position.x,point.z-ctx.camera.position.z)>35;
       if(!hidden)for(const other of labels.values())if(other.visibleAt===labelFrame&&Math.abs(x-other.x)<100&&Math.abs(y-other.y)<24){hidden=true;break;}
       row.node.hidden=hidden;if(!hidden){row.x=x;row.y=y;row.visibleAt=labelFrame;row.node.style.left=x+'px';row.node.style.top=y+'px';}
     }

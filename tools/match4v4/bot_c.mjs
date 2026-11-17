@@ -17,14 +17,15 @@ export async function startLocalMatchServer(){
   const host=await bootTestServer({INVITE_REQUIRED:'false',HP_VOICE_CREDENTIALS:'owner-c-no-voice.json'},{features});
   await until(()=>host.app.get('match4v4').live());return host;
 }
-export async function fixtureIdentity(app,seat){
+export async function fixtureIdentity(app,seat,{kit=false}={}){
   const n=++serial,point=DUGOUTS[seat>>2].seats[seat%4],name='Đồng đội '+n;
   const account=await app.db.one("INSERT INTO accounts(kind,age_band,play_seconds) VALUES('full','18+',3600) RETURNING id");
   await app.db.query('INSERT INTO characters(account_id,nickname,discriminator,display_name,pos_x,pos_z) VALUES($1,$2,1,$2,$3,$4)',[account.id,name,point.x,point.z]);
+  if(kit)await app.db.query('UPDATE characters SET appearance=$2 WHERE account_id=$1',[account.id,new Uint8Array([12,16,2,0,4,127,1,0])]);
   return {id:account.id,ticket:app.get('tickets').issue(account.id).ticket,point,seat};
 }
-export async function createBot(host,seat){
-  const identity=await fixtureIdentity(host.app,seat),ws=await openWs(host.ws+'/play'),writer=new Writer(1024),messages=[];
+export async function createBot(host,seat,options={}){
+  const identity=await fixtureIdentity(host.app,seat,options),ws=await openWs(host.ws+'/play'),writer=new Writer(1024),messages=[];
   let netId=0,proof=false,seq=0,snap=null,lastBeat=-1;
   const send=(kind,a=0,b=0)=>ws.readyState===1&&ws.send(encodeMatchInput(writer,kind,seq++&65535,a,b,host.app.nowMs()>>>0));
   ws.on('message',data=>{const msg=decodeS2C(data);messages.push(msg);if(messages.length>500)messages.shift();

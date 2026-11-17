@@ -10,7 +10,8 @@ import {startLocalMatchServer,fixtureIdentity,createBot,until} from './bot_c.mjs
 import {M4_IN as I} from '../../js/shared/match4v4/consts.js';
 const argv=process.argv.slice(2),opt=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
 const OUT=path.resolve(opt('--out','/Users/macstudio/hp-world-work/jobs-out/LT4V4C/owner'));
-const video=!argv.includes('--no-video'),spectatorStill=argv.includes('--spectator-still'),tier=+opt('--tier','1'),metrics=argv.includes('--stage-metrics');
+const fixShots=argv.includes('--fix-shots');
+const video=!fixShots&&!argv.includes('--no-video'),spectatorStill=argv.includes('--spectator-still'),tier=+opt('--tier','1'),metrics=argv.includes('--stage-metrics');
 fs.mkdirSync(OUT,{recursive:true});fs.mkdirSync(path.join(OUT,'tmp'),{recursive:true});process.env.TMPDIR=path.join(OUT,'tmp');
 const receipts={tier,platform:process.platform,arch:process.arch,errors:[],httpErrors:[],stills:[],sequences:[],layouts:[],notes:['QA-only raw websocket adapter: production net.match lacks PARTY/history and remote pose ports.']};
 const save=(name,value)=>fs.writeFileSync(path.join(OUT,name),JSON.stringify(value,null,2)+'\n');
@@ -60,7 +61,7 @@ try{
   });
   await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(150);const name=tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg';await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);
  }else{
- const identity=await fixtureIdentity(host.app,0);
+ const identity=await fixtureIdentity(host.app,0,{kit:fixShots});
  await page.evaluate(async({wsUrl,identity})=>{
   const codec=await import('/js/shared/codec.js'),p=await import('/js/shared/protocol.js'),{M4_IN:I,M4_OUT:O}=await import('/js/shared/match4v4/consts.js');
   const {createClient}=await import('/js/match4v4/client.js'),{on}=await import('/js/gamehooks.js'),{FIELD,DUGOUTS,TUG,CAMERAS}=await import('/js/shared/match4v4/field.js');
@@ -93,12 +94,31 @@ try{
   owner.ping=setInterval(()=>socket.readyState===1&&socket.send(codec.encodePing(w,performance.now()>>>0)),2000);
  },{wsUrl:host.ws,identity});
  await until(()=>host.app.get('sessions').get(identity.id)?.state==='active');host.app.get('serverMove').move(host.app.get('sessions').get(identity.id),identity.point);
- for(const seat of [1,4,5])bots.push(await createBot(host,seat));
+ for(const seat of [1,4,5])bots.push(await createBot(host,seat,{kit:fixShots}));
  await page.evaluate(async()=>{owner.match.send(owner.I.SEAT,0);});for(const bot of bots)bot.send(I.SEAT,bot.identity.seat);
  await page.waitForFunction(()=>owner.client.model.seated(),null,{timeout:20000});
  await page.evaluate(()=>owner.client.tutorial.skip());
  async function shot(name){await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);console.log('OWNER_C_SHOT '+name);}
  async function viewport(phone){await page.setViewportSize(phone?{width:390,height:844}:{width:1280,height:720});await page.evaluate(phone=>{owner.touch=phone;owner.client.view.setTouch(phone);},phone);await page.waitForTimeout(120);}
+ async function look(which,distance=3){await page.evaluate(({which,distance})=>{const hp=owner.hp,THREE=hp.THREE;if(which==='guide'){
+    const s=owner.FIELD.th,C=Math.cos(s),S=Math.sin(s),u=7,d=45.8-distance;hp.pState.pos.set(owner.FIELD.x+C*u+S*d,2,owner.FIELD.z-S*u+C*d);owner.eye=new THREE.Vector3(hp.pState.pos.x,3.65,hp.pState.pos.z);const p=owner.DUGOUTS[0];owner.target=new THREE.Vector3(owner.FIELD.x+C*7+S*45.8,3.65,owner.FIELD.z-S*7+C*45.8);
+   }else if(which==='cushions'||which==='cushionsBlue'){const s=owner.DUGOUTS[which==='cushionsBlue'?1:0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th),u=(s.seats[0].u+s.seats[3].u)/2,d=44.25;
+    hp.pState.pos.set(s.x,2,s.z);owner.eye=new THREE.Vector3(owner.FIELD.x+C*(u+1.2)+S*(d-3.8),3.7,owner.FIELD.z-S*(u+1.2)+C*(d-3.8));owner.target=new THREE.Vector3(owner.FIELD.x+C*u+S*d,2.7,owner.FIELD.z-S*u+C*d);}
+   else if(which==='rope'){const g=owner.TUG[0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th);owner.eye=new THREE.Vector3(g.centre.x+S*9-C*3,3.7,g.centre.z+C*9+S*3);owner.target=new THREE.Vector3(g.centre.x,2.85,g.centre.z);}
+   else{const c=owner.CAMERAS[0].tug;owner.eye=new THREE.Vector3(c.eye.x,c.eye.y,c.eye.z);owner.target=new THREE.Vector3(c.target.x,c.target.y,c.target.z);hp.pState.pos.set(c.eye.x,2,c.eye.z);}
+  },{which,distance});await page.waitForTimeout(250);}
+ if(fixShots){
+  await viewport(false);await page.evaluate(()=>owner.client.view.close());
+  receipts.lobby=await page.evaluate(()=>({seats:owner.client.model.lobby.rows.map(r=>({seat:r.index,netId:r.netId,occupied:r.occupied})),remote:owner.ra.positions(),tutorial:owner.client.tutorial.current()}));
+  await look('cushions');await shot('fix_lobby_red.jpg');
+  await look('cushionsBlue');await shot('fix_lobby_blue.jpg');
+  await page.evaluate(()=>{owner.hp.pState.pos.set(owner.DUGOUTS[0].seats[0].x,2,owner.DUGOUTS[0].seats[0].z);owner.match.send(owner.I.READY,1);});for(const bot of bots)bot.send(I.READY,1);
+  await page.waitForFunction(()=>!!owner.client.model.active,null,{timeout:30000});
+  await page.evaluate(()=>{owner.auto=true;owner.client.view.close();});await look('rope');await page.waitForTimeout(1200);await shot('fix_match.jpg');
+  receipts.live=await page.evaluate(()=>({humans:4,bots:3,npc:4,tier:__hp.tier,gpu:__hp.gpu,stage:owner.client.stage.stats(),receivedTicks:owner.events.filter(e=>e.kind===owner.O.TICK).length}));
+  receipts.notes.push('LT4V4CF: three owner frames only. Occupied remote cushions are hidden; remote rig poses and npc4 base factory require separate hooks.');
+  save('capture-receipt.json',receipts);console.log('OWNER_CF_DONE '+JSON.stringify({stills:receipts.stills.length,errors:receipts.errors}));
+ }else{
  await shot('sanh_pc.jpg');await viewport(true);await shot('sanh_dt.jpg');
  for(const phone of [false,true]){await viewport(phone);for(const tab of ['A','B','C']){
   await page.evaluate(tab=>owner.client.view.guide(tab),tab);await shot('huong_dan_'+tab+'_'+(phone?'dt':'pc')+'.jpg');
@@ -114,13 +134,6 @@ try{
  await viewport(false);await page.evaluate(()=>owner.client.view.close());
  for(const tab of ['A','B'])for(let step=1;step<=3;step++){await page.evaluate(({tab,step})=>{owner.client.tutorial.start(tab,true);for(let i=1;i<step;i++)owner.client.tutorial.advance();},{tab,step});await shot('tap_dau_'+tab+'-T'+step+'.jpg');}
  await page.evaluate(()=>{owner.client.tutorial.skip();owner.client.view.close();});
- async function look(which,distance=3){await page.evaluate(({which,distance})=>{const hp=owner.hp,THREE=hp.THREE;if(which==='guide'){
-    const s=owner.FIELD.th,C=Math.cos(s),S=Math.sin(s),u=7,d=45.8-distance;hp.pState.pos.set(owner.FIELD.x+C*u+S*d,2,owner.FIELD.z-S*u+C*d);owner.eye=new THREE.Vector3(hp.pState.pos.x,3.65,hp.pState.pos.z);const p=owner.DUGOUTS[0];owner.target=new THREE.Vector3(owner.FIELD.x+C*7+S*45.8,3.65,owner.FIELD.z-S*7+C*45.8);
-   }else if(which==='cushions'||which==='cushionsBlue'){const s=owner.DUGOUTS[which==='cushionsBlue'?1:0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th),u=(s.seats[0].u+s.seats[3].u)/2,d=44.25;
-    hp.pState.pos.set(s.x,2,s.z);owner.eye=new THREE.Vector3(owner.FIELD.x+C*(u+1.2)+S*(d-3.8),3.7,owner.FIELD.z-S*(u+1.2)+C*(d-3.8));owner.target=new THREE.Vector3(owner.FIELD.x+C*u+S*d,2.7,owner.FIELD.z-S*u+C*d);}
-   else if(which==='rope'){const g=owner.TUG[0],C=Math.cos(owner.FIELD.th),S=Math.sin(owner.FIELD.th);owner.eye=new THREE.Vector3(g.centre.x+S*9-C*3,3.7,g.centre.z+C*9+S*3);owner.target=new THREE.Vector3(g.centre.x,2.85,g.centre.z);}
-   else{const c=owner.CAMERAS[0].tug;owner.eye=new THREE.Vector3(c.eye.x,c.eye.y,c.eye.z);owner.target=new THREE.Vector3(c.target.x,c.target.y,c.target.z);hp.pState.pos.set(c.eye.x,2,c.eye.z);}
-  },{which,distance});await page.waitForTimeout(250);}
  await look('guide',3);await shot(tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg');await look('guide',15.2);await shot('bang_15m.jpg');await look('cushions');await shot('B2_cushions.jpg');await look('cushionsBlue');await shot('B2_cushions_blue.jpg');await look('guide',4);await shot('B2_guide.jpg');
  await page.evaluate(()=>{owner.hp.pState.pos.set(owner.DUGOUTS[0].seats[0].x,2,owner.DUGOUTS[0].seats[0].z);owner.match.send(owner.I.READY,1);});for(const bot of bots)bot.send(I.READY,1);
  await page.waitForFunction(()=>!!owner.client.model.active,null,{timeout:30000});await page.evaluate(()=>{owner.auto=true;owner.client.view.close();});
@@ -147,6 +160,7 @@ try{
  }
  fs.writeFileSync(path.join(OUT,'tom_tat.txt'),'Trận 4v4 tại sân Lạch Tray, cờ mặc định tắt.\nĐỏ ở cabin u −23, Xanh ở u +23.\nBảng bên phải hầm, đọc đầy đủ bằng E.\nBa mục hướng dẫn có bản máy tính và điện thoại.\nTập thử không gửi lệnh ghi điểm.\nKéo Co theo nhịp máy chủ; Bám trụ còn 1 m.\nGhì tối đa 3 nhịp, nhả qua một nhịp để hồi lượt.\nChạy một người vẽ và ba người qua socket, thêm bốn Hàng xóm.\nChờ nối PARTY, lịch sử và tư thế người ở xa trước phát hành.\nXin duyệt B2/B3 trước bật cờ.\n');
  save('capture-receipt.json',receipts);console.log('OWNER_C_DONE '+JSON.stringify({stills:receipts.stills.length,sequences:receipts.sequences.length,errors:receipts.errors}));
+ }
  }
 }finally{
  save('capture-receipt.json',receipts);

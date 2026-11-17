@@ -20,6 +20,7 @@ export function eventServerTime(event,match,perf=globalThis.performance) {
 }
 export default {
   id:'tug',modeId:1,
+  install(env){const placements=new WeakMap();return {participant(start,seat){let rows=placements.get(start);if(!rows){rows=env.field.TUG[start.slot].teams.flat().map(p=>({x:p.x,y:2,z:p.z,yaw:p.yaw,sit:false}));placements.set(start,rows);}return rows[seat];}};},
   create(env,start){
     const seat=start.mySeat,team=seat<0?0:seat>>2,{match}=env;
     let snapshot=null,brace=false,disposed=false,popup=null,popupUntil=0,restUntil=0,lastSound=-1;

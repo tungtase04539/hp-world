@@ -6,6 +6,19 @@ const {createStage,nearestSpectators}=await import('../../js/match4v4/stage.js')
 const {FIELD}=await import('../../js/shared/match4v4/field.js');
 const {M4_EV:E}=await import('../../js/shared/match4v4/consts.js');
 const {content}=await import('../../js/match4v4/content.js');
+test('remote occupied seats hide their cushion and captain rim without changing free or local seats; release restores them',()=>{
+ const scene=new THREE.Scene(),stage=createStage({ctx:{scene},content,tier:1}),rows=Array.from({length:8},(_,i)=>({netId:i===0?17:18+i,occupied:i<3}));
+ try{
+  stage.lobby(rows,17);stage.frame(FIELD,10000);
+  const mesh=stage.root.children.find(n=>n.isInstancedMesh),m=new THREE.Matrix4();
+  const height=i=>(mesh.getMatrixAt(i,m),m.elements[5]);
+  assert.ok(height(0)>0,'local cushion stays visible');assert.equal(height(2),0);assert.equal(height(3),0);assert.ok(height(4)>0,'free cushion stays visible');
+  stage.lobby(rows.map(r=>({...r,occupied:false})),17);assert.ok(height(2)>0);assert.ok(height(3)>0);
+  rows[0].netId=99;stage.lobby(rows,17);assert.equal(height(0),0);assert.equal(height(1),0,'remote captain rim also disappears');
+  stage.frame({x:FIELD.x+261,z:FIELD.z},11000);stage.frame(FIELD,12000);assert.equal(height(0),0,'old mesh was released');
+  const fresh=stage.root.children.find(n=>n.isInstancedMesh);fresh.getMatrixAt(0,m);assert.equal(m.elements[5],0,'rebuild retains authoritative occupancy');
+ }finally{stage.dispose();}
+});
 test('all tiers: lazy radius/hysteresis, budgets with two matches, finite matrices, resources dispose exactly once',()=>{
  for(let tier=0;tier<4;tier++){
   const scene=new THREE.Scene(),stage=createStage({ctx:{scene},content,tier});stage.frame({x:FIELD.x+221,z:FIELD.z},10000);assert.equal(scene.children.length,0);
