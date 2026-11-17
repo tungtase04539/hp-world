@@ -45,8 +45,9 @@ test('FISH_DAILY_CAP: 12,000 VND per VN day and every fish fits below it', () =>
   assert.equal(FISH_DAILY_CAP + 18000, 30000, 'fish + stall side income stays in the 30k budget');
 });
 
-test('MARKET: the Chợ Sắt market anchor is stable', () => {
-  assert.deepEqual(MARKET, { id: 'tam_bac_market', vi: 'Chợ Sắt', en: 'Chợ Sắt', x: -1056, z: 210 });
+test('MARKET: the Chợ Sắt temporary counter is the shared shop anchor', () => {
+  // ACTGEAR3 A, owner 17/11: move the real shop to the construction-gate kiosk.
+  assert.deepEqual(MARKET, { id: 'tam_bac_market', vi: 'Chợ Sắt', en: 'Chợ Sắt', x: -1110, z: 277.25, r: 4 });
 });
 
 test('FISHING_SPOTS: 136 unique banks with exact stand and cast coordinates', () => {

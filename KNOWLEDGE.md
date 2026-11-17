@@ -6,6 +6,8 @@
 - Kiosk + cổng đo 506/52 tam giác T3/T1, 4 call trước freeze; registry ghim 532/55 và 4 call. Tổng LM không tăng trần 340.000/142.000; campus không đổi. `GEAR_STALL_MASSING` giữ đủ S1–S9 ở tâm/góc B1, khối 2,4 × 1,6 × 2,4 m; `GEAR_STALLS_LIVE=false` giữ nguyên, chỉ xem bằng cờ localhost đã có.
 - `tests/actgear3.test.mjs` tự nạp register đầu tệp; kiểm điểm mua/route/arrival, B1→B2, lối đi/props và geometry/solid/LOD/ngân sách. Chụp owner bằng `node tools/qa/gpulock.mjs run -- node tools/qa/actgear3_capture.mjs E/owner`; báo cáo cuối ở `docs/ACTGEAR3_REPORT.md`.
 
+- Khi thêm LM mặc định, `tests/lm/m2l5_ben_nghieng.test.mjs` còn ghim hash toàn registry/index và ba danh sách active; cập nhật đúng phần được owner cho phép, giữ các mutation của CIFIX109. Fixture server mua/bán phải dùng MARKET chung thay tọa độ Chợ Sắt cũ.
+
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 
 ## 2026-11-16 ENTRY1 — ENTRY_V2 one-gesture city build (default OFF)

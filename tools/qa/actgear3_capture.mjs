@@ -17,14 +17,14 @@ async function boot({phone=false,preview=true}={}){
  await game.pg.evaluate(async()=>{document.getElementById('rotateDismiss')?.click();document.querySelector('[data-coach="resident.later"]')?.click();(await import('/js/ui.js')).closeDialogue();__hp.coach?.clear();});
  await game.pg.evaluate(()=>document.fonts.ready);await game.cleanUI();
  await game.pg.addStyleTag({content:'#coach-overlay,#resident-coach,.coach-tip,[data-coach-card],.resident-hint{display:none!important}'});
- await game.pg.waitForFunction(()=>__hp.world.lmProc.built.gear_kiosk?.state!=='planned'&&!!__hp.world.lmProc.built.gear_kiosk,null,{timeout:120000});
+ await game.pg.waitForFunction(expected=>{const built=__hp.world.lmProc.built;return Object.hasOwn(built,'gear_kiosk')&&built.gear_kiosk.tris===expected;},phone?52:506,{timeout:120000});
 }
 async function close(){report.errors.push(...game.errors);report.httpErrors.push(...game.failedResponses);await game.close();game=null;save();}
 async function shot(file,{stall,hour=12,distance=7,lateral=1.6,title,phone=false,closeup=false,wide=false}={}){
  const data=await game.pg.evaluate(async({stall,hour,distance,lateral,closeup,title,wide})=>{
   const {GEAR_KIOSK}=await import('/js/shared/life2_gear.js');const q=stall||GEAR_KIOSK,c=Math.cos(q.yaw),s=Math.sin(q.yaw);
-  __hp.setTime(hour/24);hp3dTheme.setMode(hour===12?'day':'night');__hp.teleport(q.x+s*(q.depth/2+1.7),q.z+c*(q.depth/2+1.7),q.yaw,.2,6);
-  // Eye stays 1.7m above the local pavement. Player remains visible for scale.
+  __hp.setTime(hour/24);hp3dTheme.setMode(hour===12?'day':'night');__hp.teleport(q.x+s*(q.depth/2+1.7)+(closeup?c*2.6:0),q.z+c*(q.depth/2+1.7)-(closeup?s*2.6:0),q.yaw,.2,6);
+  // Eye stays 1.7m above the local pavement. Keep the player aside for legible sign detail.
   const y=__hp.pState.pos.y;__hp._aerialCam=__hp.camera;
   __hp.camera.position.set(q.x+s*distance+c*lateral,y+1.7,q.z+c*distance-s*lateral);
   __hp.camera.lookAt(q.x+(wide?3:0),y+(closeup?2.2:1.25),q.z);__hp.camera.updateMatrixWorld();
@@ -60,7 +60,8 @@ try{
  await shot('B2_S1_dem.jpg',{stall:stalls[0],hour:21,title:'S1 · Sông Tam Bạc · T3 đêm · sạp chưa phát hành'});
  await p.setViewportSize({width:2160,height:1480});
  report.overlays=await p.evaluate(async names=>{
-  const {drawBase}=await import('/js/map2/render.js'),{GEAR_STALL_MASSING}=await import('/js/shared/life2_gear.js');
+  const {drawBase,refreshPalette}=await import('/js/map2/render.js'),{GEAR_STALL_MASSING}=await import('/js/shared/life2_gear.js');
+  __hp.setTime(.5);hp3dTheme.setMode('day');refreshPalette();
   const root=document.createElement('div');root.dataset.actgear3Map='1';Object.assign(root.style,{position:'fixed',inset:'0',background:'#f4ecdb',padding:'20px',zIndex:'2147483647',font:'700 20px "Be Vietnam Pro",sans-serif',color:'#18423f'});
   const title=document.createElement('h2');title.textContent='B1 → B2 · Mặt bằng từng sạp · tâm giữ nguyên (Δ 0,00 m)';root.append(title);
   const note=document.createElement('p');note.textContent='Chấm xanh: tâm B1 · Khối vàng: mái B2 2,4 × 1,6 m · Mũi tên: hướng quầy · Mỗi ô rộng 30 m';root.append(note);
@@ -71,7 +72,8 @@ try{
    drawBase(c,cv.width,cv.height,m.x,m.z,30,Math.PI,true,'paper',false);
    c.fillStyle='#edb94099';c.strokeStyle='#94621c';c.lineWidth=3;c.beginPath();m.footprint.forEach((p,j)=>{const [x,y]=pt(p);j?c.lineTo(x,y):c.moveTo(x,y);});c.closePath();c.fill();c.stroke();
    c.fillStyle='#087e83';c.beginPath();c.arc(cv.width/2,cv.height/2,5,0,Math.PI*2);c.fill();
-   const dx=Math.sin(m.yaw),dz=Math.cos(m.yaw);c.strokeStyle='#7c3426';c.beginPath();c.moveTo(cv.width/2,cv.height/2);c.lineTo(cv.width/2+dx*scale*3,cv.height/2+dz*scale*3);c.stroke();
+   const dx=Math.sin(m.yaw),dz=Math.cos(m.yaw),ax=cv.width/2+dx*scale*3,az=cv.height/2+dz*scale*3;c.strokeStyle='#7c3426';c.beginPath();c.moveTo(cv.width/2,cv.height/2);c.lineTo(ax,az);c.stroke();
+   c.fillStyle='#7c3426';c.beginPath();c.moveTo(ax+dx*10,az+dz*10);c.lineTo(ax-dx*5+dz*5,az-dz*5-dx*5);c.lineTo(ax-dx*5-dz*5,az-dz*5+dx*5);c.closePath();c.fill();
    c.strokeStyle='#18423f';c.lineWidth=4;c.beginPath();c.moveTo(24,cv.height-24);c.lineTo(24+5*scale,cv.height-24);c.stroke();
   }
   return GEAR_STALL_MASSING.map(m=>({id:m.id,delta:0,footprint:m.footprint,yaw:m.yaw}));
@@ -85,7 +87,7 @@ try{
   const gates=[];for(let x=q.gate.x-2;x<=q.gate.x+2;x+=.5)gates.push({x,z:277.5,free:w.isFree(x,277.5,.35)});
   const campus=w.lmProc.built.thptnq;return {mass,samples,gates,colliders:w.colliders.filter(c=>Math.hypot(c.x-q.x,c.z-q.z)<8).map(({x,z,r})=>({x,z,r})),campus:campus?{tris:campus.tris,calls:campus.meshes}:null};
  });
- assert.ok(report.collision.mass);assert.ok(report.collision.gates.every(s=>s.free),'gate approach clear');
+ assert.ok(report.collision.mass);assert.ok(report.collision.samples.every(s=>Math.hypot(s.pos.x-s.x,s.pos.z-s.z)>.3),'installed kiosk pushes every inside sample out');assert.ok(report.collision.gates.every(s=>s.free),'gate approach clear');
  await close();await boot({phone:true,preview:true});
  await shot('B2_S1_dien_thoai.jpg',{stall:stalls[0],phone:true,distance:6,title:'S1 · xem trên điện thoại T1 · chỉ bản xem trước'});
  await board(game.pg,'B2_9_sap.jpg','<h1>B2 · Chín sạp nội đô — giữ nguyên mặt bằng B1, chưa phát hành</h1><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+stalls.map((s,i)=>'<figure style="height:365px"><img data-frame="B2_S'+(i+1)+'_T3.jpg"><figcaption>S'+(i+1)+' · '+names[i]+' · mắt 1,7 m / T3 ngày</figcaption></figure>').join('')+'</div><div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-top:12px;height:380px"><figure><img data-frame="B2_S1_dem.jpg"><figcaption>S1 · T3 đêm</figcaption></figure><figure><img style="object-fit:contain" data-frame="B2_S1_dien_thoai.jpg"><figcaption>S1 · điện thoại T1</figcaption></figure></div>',2160,1590);
