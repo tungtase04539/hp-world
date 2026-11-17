@@ -29289,3 +29289,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 
 - `assets.js::stepSplit()` dùng raw `gl.pixelStorei` làm cache unpack của Three lệch GL thực; T3 đã có land.png đảo chiều giữa boot. Giữ FAIL, chuyển XB10a/GBFXa; giữ buffer và finish() chưa sửa được hàng y=3. Xem docs/XB10PFRFU_REPORT.md.
 - XB10PFR: 58,221 s là boot probe T1 riêng; 58,755 s trong fixture là boot T1 lớn nhất của lượt parity.
+
+## XB10PFRFUFU (2026-11-17)
+
+- Upload chia dải trong `js/assets.js::stepSplit()` phải dùng `renderer.state.pixelStorei` cho mọi trạng thái unpack, kể cả đặt/xóa skip rows; ghi raw GL làm cache Three r186 lệch và lần upload `flipY=true` kế tiếp có thể giữ sai chiều. Không cần reset toàn renderer.
+- Regression `tests/gfx_unpack_cache.test.mjs` chạy nguyên hàm split và cache vendored: upload xen kẽ, đủ dải/mipmap, lỗi upload và mất context; đỏ trên base ghim, xanh plain/preload sau sửa. Bằng chứng parity/ảnh GPU và giới hạn nghiệm thu tại `docs/XB10PFRFUFU_REPORT.md`.
