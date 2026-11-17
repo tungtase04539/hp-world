@@ -82,7 +82,7 @@ test('vertical floor gate, facing and S9/L2 prompt competition',()=>{
 });
 test('one lease, one PC Space hit, immediate stray sound, stick and held prop restored',()=>{
   const h=host(),{drum}=h;drum.tick();const restParent=drum.stick.parent,rest=drum.stick.position.clone();
-  assert.equal(drum.open(),true);assert.equal(h.prop,0);assert.equal(drum.stick.parent,h.foreR);assert.equal(h.calls.taken,1);assert.equal(drum.open(),false);
+  assert.equal(drum.open(),true);assert.equal(h.prop,0);assert.equal(drum.stick.parent,h.scene);assert.equal(h.calls.taken,1);assert.equal(drum.open(),false);
   assert.equal(drum.choose('vao_lop'),true);h.advance(3000);assert.equal(drum.snapshot().state,'playing');
   assert.equal(h.key('Space'),1);assert.equal(h.played.length,1);assert.equal(h.played[0].cue,'drum_tung');assert.equal(drum.snapshot().result.perfect,1);
   h.advance(200);drum.strike('tang');assert.equal(h.played.length,2);assert.equal(drum.snapshot().result.judged,1);

@@ -120,7 +120,7 @@ test('NQTT3 ceremony, mounted, riding, indoor and another photo refuse start/joi
 });
 test('NQTT3F countdown clears the consent panel and keeps an accessible cancel dock even after closing',async()=>{
   for(const open of [false,true]){
-    const h=host({search:''}),ui=createClassPhoto(h.options);
+    const h=host({search:'?nq2011sync=0'}),ui=createClassPhoto(h.options);
     if(open)ui.show();
     await ui.action('start');
     const nodes=h.all(h.doc.body),panel=nodes.find(n=>n.dataset.nqClassphoto==='panel'),dock=nodes.find(n=>n.dataset.nqClassphoto==='countdown-dock'),counter=nodes.find(n=>n.dataset.nqClassphoto==='countdown');
@@ -134,7 +134,7 @@ test('NQTT3F countdown clears the consent panel and keeps an accessible cancel d
   }
 });
 test('NQTT3 offline solo completes same countdown, NPC staging and download with no network',async()=>{
-  for(const options of [{online:false},{search:''},{online:false,noRemote:true}]){
+  for(const options of [{online:false},{search:'?nq2011sync=0'},{online:false,noRemote:true}]){
     const h=host(options);if(options.noRemote){h.game.net.ra=()=>null;h.game.net.photoStage=()=>false;}
     const ui=createClassPhoto(h.options),countdown=h.all(h.doc.body).find(n=>n.dataset.nqClassphoto==='countdown'),announcements=[];
     Object.defineProperty(countdown,'textContent',{get:()=>announcements.at(-1)??'',set:value=>announcements.push(value)});
@@ -177,7 +177,7 @@ test('NQTT3 late capture waits for visible pose peak; changed consent fills only
   h.frame(.1);assert.equal(await p,true);assert.equal(h.downloads.length,1);stage.dispose();h.cleanup();
 });
 test('NQTT3 locks appearing mid-countdown cancel staging, and disposed font waits cannot download',async()=>{
-  const h=host(),ui=createClassPhoto({...h.options,search:''});await ui.action('start');assert.ok(ui.stage.stats().npcs>0);
+  const h=host(),ui=createClassPhoto({...h.options,search:'?nq2011sync=0'});await ui.action('start');assert.ok(ui.stage.stats().npcs>0);
   h.setPhase('flag');h.frame();await flush();assert.equal(ui.stage.stats().npcs,0);assert.equal(ui.session.snapshot().state,'idle');ui.dispose();
   let load;h.doc.fonts.load=()=>new Promise(resolve=>load=resolve);const stage=createClassPhotoStage(h.options),p=stage.capture(view(5000));stage.dispose();load();await flush();assert.equal(await p,false);assert.equal(h.downloads.length,0);h.cleanup();
 });

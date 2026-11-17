@@ -41,7 +41,7 @@ export function classPhotoSpec(session,net,slots) {
   return {keep,place,emote};
 }
 
-export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang=()=> 'vi',emit=()=>{},canCapture=()=>true}) {
+export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang=()=> 'vi',emit=()=>{},canCapture=()=>true,onPreviewChange=()=>{}}) {
   const slots=classPhotoSlots(site),root=new Group(),rigs=[],hiddenNodes=[],urls=new Set(),previews=new Set();
   root.name='nq_classphoto_students';root.userData.dyn=true;
   let dead=false,current=null,layoutKey='',warmed=false,warmElapsed=0,spec=null,pending=null,armed=null,mode=null,captureCamera=null,ownSaved=null,oldEmote=0;
@@ -117,8 +117,8 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     const img=doc.createElement('img');img.src=url;img.alt=uiPlain(contentText(COPY,'labels.saved',lang()));
     const link=doc.createElement('a');link.href=url;link.download='NgoQuyen-AnhLop-'+new Date().toISOString().replace(/[:.]/g,'-')+'.png';setUiText(link,contentText(COPY,'labels.saved',lang()));
     const close=doc.createElement('button');close.type='button';setUiText(close,contentText(COPY,'labels.close',lang()));
-    close.onclick=()=>{dialog.remove();previews.delete(dialog);win.URL.revokeObjectURL(url);urls.delete(url);};
-    dialog.append(message,img,link,close);doc.body.append(dialog);previews.add(dialog);link.click();close.focus?.();
+    close.onclick=()=>{close.onclick=null;dialog.remove();previews.delete(dialog);win.URL.revokeObjectURL(url);urls.delete(url);onPreviewChange(previews.size>0);};
+    dialog.append(message,img,link,close);doc.body.append(dialog);previews.add(dialog);onPreviewChange(true);link.click();close.focus?.();
   }
   function rendered() {
     if(!armed||!ownSaved)return;
@@ -165,5 +165,5 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     });
   }
   return {begin,warm,capture,clear,ownsPhoto:()=>!!mode&&game.photoMode===mode,stats:()=>({npcs:rigs.length,keep:[...(spec?.keep??[])],staged:!!mode}),
-    dispose(){if(dead)return;dead=true;clear();offFrame();offRendered();for(const node of previews)node.remove();previews.clear();for(const url of urls)win.URL.revokeObjectURL(url);urls.clear();}};
+    dispose(){if(dead)return;dead=true;clear();offFrame();offRendered();for(const node of previews)node.remove();previews.clear();for(const url of urls)win.URL.revokeObjectURL(url);urls.clear();onPreviewChange(false);}};
 }
