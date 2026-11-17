@@ -1,3 +1,107 @@
+# ENTRYFIX1FU — kiểm bằng mắt thông báo lỗi tên V2
+
+Base ghim: `daf0c29ff3e291353e3c4c6628d073bf731c2887`. Nhánh: `mac/ENTRYFIX1FU`. Commit mã và regression: `30a0fb30f`. E: `/Users/macstudio/hp-world-work/jobs-out/ENTRYFIX1FU`.
+
+## Kết quả và thay đổi
+
+Đã kiểm đủ taken, length, chars, forbidden và other, VI/EN, day/night, trên Apple M5 Ultra qua ANGLE Metal. Bản base để nameLength trên 1 dòng, chưa đúng yêu cầu 2–3 dòng của Task 1. Thêm duy nhất `max-inline-size:28ch` cho `#entryV2NameError` trong media query điện thoại tại `css/ui3/entry_v2.css:65`; bề rộng đo được 227.125 CSS px. Giữ nguyên toàn bộ copy lỗi, token màu và logic entry.
+
+Precondition trước sửa: `nameForbidden` có ở 2 dòng của `js/entry_v2.js`; `ENTRYFIX1` có trong KNOWLEDGE.md. `protection-receipt.json` xác nhận 11 tệp bảo vệ không đổi byte so với base, gồm entry JS/machine/flag/brand, manifest, ba text/build checker và hai guard RGCLEAN3b/3d. Cờ nguồn vẫn OFF.
+
+| Lý do | Dòng VI | Dòng EN | Quan sát cả day/night |
+|---|---:|---:|---|
+| taken | 2 | 1 | Không clipping; submit bottom=711/844 |
+| length | 2 | 2 | Không clipping; submit bottom=711/844 |
+| chars | 2 | 2 | Không clipping; submit bottom=711/844 |
+| forbidden | 2 | 3 | Không clipping; submit bottom=711/844 |
+| other | 2 | 3 | Không clipping; submit bottom=711/844 |
+
+Đã mở và xem bằng mắt cả 4 PNG gốc. Chữ lỗi không mất dấu, không cắt glyph, không đè lên năm sinh hay submit. Card top=278–324, bottom=844; scrollHeight−clientHeight=0. Submit nằm tại y=655–711, cao 56 px; còn 133 px tới đáy viewport.
+
+## Bản dựng, GPU và ảnh owner
+
+Bản dựng local đúng target online: `node tools/build_pages.mjs --project phocang --entry2 --out E/build-online --json`, từ commit `30a0fb30f`; build thành công, 4.544 tệp. Artifact không chỉnh tay. `ENTRY_V2_DEFAULT=true` chỉ trong bản dựng và `PUBLIC_SOLO_SITE=false`; URL ảnh không cần `?entry2=1`. CSS artifact khớp chính xác `releaseText` của source candidate; SHA source/artifact nằm trong `visual-evidence.json`.
+
+Lệnh capture: `TMPDIR=E/tmp timeout 600 node tools/qa/gpulock.mjs run --timeout-sec 420 -- node E/owner_shots.mjs`. Chromium 157.0.8103.79; renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Ultra, Unspecified Version)`; phone Lite TIER=1. Server tự cấp port 0; đóng browser/server sau chụp. Options, Supabase identity, captcha và đăng ký bị từ chối dùng fixture; mọi request ra ngoài được chặn trước mạng. Giữ request main.js trong lúc đo card đang dựng phố; không tuyên bố perf/render phố hoặc kiểm thiết bị iPhone thật/bàn phím ảo.
+
+Đúng 4 lần chụp, 4 PNG gốc 5850×2700. Mỗi contact sheet chứa 5 tài liệu sản phẩm độc lập 390×844 CSS px, DPR3 (mỗi phone 1170×2532 pixel), theo thứ tự taken/length/chars/forbidden/other:
+
+- `name-errors-vi-day.png`
+- `name-errors-en-day.png`
+- `name-errors-vi-night.png`
+- `name-errors-en-night.png`
+
+Cả 4 ảnh có ở E và E/owner/, SHA-256 hai bản khớp. `owner/index.html` mở từng phone bằng CSS crop từ pixel ảnh gốc; không chụp thêm hoặc sửa pixel. `owner/visual-evidence.json`, `owner/visual-review.json` và README đi kèm. Caption QA thô có lỗi encoding ở dấu phân cách; viewer có heading UTF-8 riêng, còn chữ VI trong cả 20 tài liệu sản phẩm đều đúng.
+
+## Tương phản
+
+Đo computed color của lỗi (var(--alert)) và nền đặc của card. Dùng WCAG sRGB linearization, luminance 0.2126R+0.7152G+0.0722B, ratio=(Lmax+0.05)/(Lmin+0.05).
+
+| Theme | Alert | Card | Tương phản | Ngưỡng |
+|---|---|---|---:|---:|
+| Day | #B3261E | #FFF8EE | 6.198325:1 | ≥4.5:1 |
+| Night | #FF5A4D | #13263A | 4.993754:1 | ≥4.5:1 |
+
+Phạm vi số đo là card solid của phone Lite trong ảnh; không gán số này cho nền blur hoặc cảnh khác.
+
+## Test và fails-on-base
+
+| Gate | Kết quả | Bằng chứng E |
+|---|---|---|
+| Ba tệp bắt buộc với --import | 39/39 PASS | required-tests.log |
+| Regression bố cục mới, plain | 21/21 PASS (20 case + parent) | layout-candidate-plain.log |
+| Regression bố cục mới, preload | 21/21 PASS | layout-candidate-preload.log |
+| Cùng regression trên source base, plain/preload | Cả hai exit 1; 4 case nameLength đỏ, parent đỏ; 16 case khác xanh | layout-base-plain.log, layout-base-preload.log |
+| Bản online --entry2 | PASS | build-online.log, build-online.build.json |
+| Capture native + kiểm hình học/tương phản + xem bằng mắt | 20/20 card, 4 ảnh | owner-shots.log, visual-evidence.json, visual-review.json |
+
+Lệnh bắt buộc đã chạy: `timeout 900 node --import ./tests/net/register.mjs --test tests/entry1_fix.test.mjs tests/entry1_release.test.mjs tests/entry1_resume.test.mjs`.
+
+Regression mới `tests/entry1_name_layout.test.mjs` tự nạp register ở câu đầu, mở card production thật, gửi form tới fixture, đo font/Range rects, clipping, viewport/card/submit, scroll và contrast; không pin CSS để thay cho kiểm hành vi. Chạy bằng `node --test tests/entry1_name_layout.test.mjs` và `node --import ./tests/net/register.mjs --test tests/entry1_name_layout.test.mjs`, đều dưới gpulock CLI trên Mac. Đối chứng dùng `ENTRY1_NAME_SOURCE_ROOT=E/base`: source browser lấy từ git archive đúng base ghim; cùng test/mocks/390×844 DPR3, không sửa assertion. Đỏ chính xác “length: expected 2–3 lines, got 1” ở cả VI/EN × day/night.
+
+## Selector
+
+Đã gọi đúng: `timeout 5400 node /Users/macstudio/hp-world-work/box-attach/primer/test_select.mjs --base daf0c29ff3e291353e3c4c6628d073bf731c2887 --run`. Selector chọn 94/1999 tệp, full=no; không chạy full suite. Thời gian chờ suất toàn Mac là hàng đợi được phép, không dùng làm lý do NO-GO. Những browser test được chọn vẫn chạy headless; regression mới dùng Metal và lease GPU. Log đầy đủ: `test-select.log`.
+
+`TEST_SELECT pass=1294 fail=13 files=93 ms=734382 skip=18`
+
+`TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs`: base/env, /proc không có trên Mac; Linux CI chạy lại.
+
+Đối chứng đủ 13/13 lỗi ở 6/6 tệp đỏ trên checkout base ghim. Không có lỗi mới thuộc ENTRYFIX1FU. 11 lỗi là fixture Linux trên Darwin; 2 lỗi Pages là oracle đã có trên base (không gọi chúng là lỗi OS). Theo MAC TEST RULE, ghi tất cả dưới nhóm base/env và không dùng chúng riêng lẻ làm lý do NO-GO. Lượt other/server không có lỗi. 18 skip là skip sẵn của các test được chọn; regression mới có 0 skip. Một Darwin quarantine được selector ghi riêng trước lượt chạy.
+
+| Tệp | Phân loại | Đối chứng |
+|---|---|---|
+| tests/nx86_mackit_negative_fixture.test.mjs | base/env | 4 ca cùng lỗi thiếu symbol prctl trên Darwin; base-nx86.log, source test không đổi. |
+| tests/v2/i1e_activation.test.mjs | base/env | 1 ca cùng ENOENT scandir /proc; base-i1e.log. Dọn đúng các process fixture có ownership proof; owned-i1e-cleanup.json. |
+| tests/v2/nx07_migration_scope.test.mjs | base/env | 2 ca cùng supervisor yêu cầu Linux/prctl/proc, unsupported platform darwin; base-nx07.log. |
+| tests/v2/nx75_migration_fixture_lifetime.test.mjs | base/env | 4 ca cùng lỗi startup must be held và supervisor Linux không hỗ trợ Darwin; base-nx75.log. |
+| tests/pages/build_pages.test.mjs | base/env (oracle có sẵn) | 1 ca cùng pin ảnh assets/art/cde/D_portrait_man_ga.webp: actual 10650, expected 42648; base-pages.log. Oracle có sẵn trên base, không do CSS. |
+| tests/pages/cifix127_entry_manifest.test.mjs | base/env (oracle có sẵn) | 1 lỗi module cùng AST callback count 0 !== 1 tại dòng 20; base-pages.log. Oracle cũ trên base; job này không đổi test đó. |
+
+
+Các lượt đối chứng chỉ chạy đúng tệp đỏ trên checkout E/base-wt, HEAD đúng base ghim; dependency nối tới bộ preinstalled của worktree. Lệnh có timeout 300/600 giây, không có full-suite ở base. `base-env-proofs.json` đối chiếu tên ca lỗi và fingerprint lỗi, đồng thời xác nhận source test không đổi; `base-pages.log` giữ đối chứng riêng của hai lỗi Pages.
+
+Fixture I1e của cả candidate và base ném lỗi /proc trước khi tự dọn process. Đã SIGTERM đúng bốn PID fixture 71663/71662 và 74872/74871, sau khi kiểm PID generation, chuỗi tổ tiên về timeout/shell launch của chính session và cwd trong worktree/E/base-wt. `owned-i1e-cleanup.json` giữ toàn bộ chuỗi kiểm; đã xác nhận cả bốn PID biến mất. Không signal process group hoặc process chọn theo tên/port/command line, không chạm process của job khác.
+
+## Test oracles updated
+
+- `tests/entry1_release.test.mjs:57–60` (trong WRITE_SET): trước so toàn bộ CSS với dispatch chỉ đổi entry-google→entry-idp; sau vẫn so toàn bộ byte, cộng đúng một rule `#entryV2 #entryV2NameError{max-inline-size:28ch}` sau mobile form gap. Quyết định viện dẫn: ENTRYFIX1FU Task 1 yêu cầu lỗi dài trên phone wrap 2–3 dòng và cho phép sửa css/ui3/entry_v2.css. Các assertion provider phrase, default OFF, token/maxHits, manifest và mutation guard giữ nguyên.
+
+## Incidental
+
+Không có sửa incidental ngoài WRITE_SET. Các tệp đổi của job: css/ui3/entry_v2.css, tests/entry1_name_layout.test.mjs, tests/entry1_release.test.mjs, KNOWLEDGE.md và docs/ENTRYFIX1_REPORT.md.
+
+## Quan sát ngoài phạm vi bản sửa
+
+Artifact giữ nhãn submit “Entering the city…” sau lỗi server vì renderer base còn đọc phase=exchanging khi pending=false; nút vẫn bật, nhận lần submit kế tiếp và nằm trọn viewport. Code JS và machine liên quan không đổi byte. Bản sửa này chứng nhận copy lỗi tên và vị trí nút; không tuyên bố đã sửa hành vi nhãn phase đó. Ảnh không phải bằng chứng Safari trên máy iPhone thật hoặc bàn phím ảo.
+
+## Bàn giao
+
+Chỉ commit trên nhánh mac/ENTRYFIX1FU; không push/deploy/release, không cài dependency hoặc fetch mạng. Không có child agent. Ba bản report docs/ENTRYFIX1_REPORT.md, E/ENTRYFIX1_REPORT.md và E/ENTRYFIX1FU_REPORT.md cùng nội dung. E/commit.json ghi commit bàn giao cuối.
+
+<details>
+<summary>Báo cáo ENTRYFIX1 lịch sử trước follow-up (giữ nguyên từ base, không phải kết quả ENTRYFIX1FU)</summary>
+
 # ENTRYFIX1 — sửa entry sau audit 17/11
 
 Base ghim: `62515e60264292eb2f25796343ee10461f41ef8f`. Nhánh: `mac/ENTRYFIX1`.
@@ -85,5 +189,9 @@ Không có fixture census/registry ngoài WRITE_SET cần sửa.
 - Đề bài GPU=0: không tạo ảnh giả hoặc tuyên bố kiểm GPU; gói owner chứng minh logic, không phải ảnh chụp game.
 - Báo cáo docs/ENTRYFIX1_REPORT.md được đồng bộ nguyên byte sang E/ENTRYFIX1_REPORT.md và jobs-out/ENTRYFIX1/ENTRYFIX1_REPORT.md sau kiểm chứng cuối. E/ bị ignore và không được commit.
 - Chỉ commit trên mac/ENTRYFIX1, không push/deploy/release; test deploy_pages dùng --dry-run và stub_wrangler, không tài khoản Cloudflare. SHA commit cuối sẽ ghi trong jobs-out/ENTRYFIX1/commit.json.
+
+STATUS: GO
+
+</details>
 
 STATUS: GO
