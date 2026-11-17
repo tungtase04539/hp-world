@@ -3,6 +3,11 @@
 - `memory.events` thuộc cả cgroup như `memory.current`, không thuộc riêng cây consumer. Helper NX82 đã dùng `fixtureMemory` để phân biệt cgroup dùng chung/không rõ membership khi kiểm RAM, nhưng còn so counters vô điều kiện. Chỉ áp dụng oracle counters bất biến khi toàn bộ khoảng lấy mẫu có membership độc quyền; luôn giữ RSS riêng, peak ở các mẫu sole-tenant, ngưỡng 6656 MiB, exit/signal/TAP/worker/cleanup. Counter gốc vẫn được lưu trong telemetry.
 - Đối chứng `tests/cifix125_nx82_memory_events.test.mjs` gọi validator và classifier thật với đúng delta CI `max 0→73`, `oom/oom_kill=0`: base ghim đỏ, sau sửa xanh ở plain/preload. Đối chứng âm giữ việc từ chối tăng counters khi độc quyền, RSS vượt ngân sách, signal/timeout, TAP thiếu/sai/skip mới và tài nguyên còn lại.
 - Trên base `aaf1e4182`, đúng ba lệnh CI gfx_gbre_world/RG2/RGCLEAN3m đã xanh 1/14/10 ca; NX82 có 6 skip Linux nguyên trạng. Không sửa ba test đã xanh hoặc renderer/raster LTOVAL1. Logs CI không có membership/RSS nên không chứng minh áp lực cgroup dùng chung gây lần lỗi lịch sử, cũng không chứng minh SIGKILL là OOM. Xem `docs/CIFIX125_REPORT.md` để phân biệt lỗi validator đã tái hiện với nguyên nhân CI chưa xác nhận.
+## 2026-11-17 CIFIX123 — census còn đỏ sau các bản sửa ENTRY1
+
+- Base ghim `aaf1e418` đã có ENTRY1OR chốt riêng hai khóa xác thực trong manifest và bản sửa export trùng `soloLifeWalletRef`; 7/11 tệp CI báo đã xanh, không sửa lại các oracle đó hoặc đảo ENTRY_V2_DEFAULT.
+- Bốn tệp census còn đỏ vì `showChip` trong `js/nq/vase/overlay.js` có nhánh `typeof text === 'string'` gọi `.replace()` rồi đưa chuỗi thô vào `setUiText`. Checker kiểm cả nhánh và ghi ba witness: sink cùng hai caller hall/yard. Các caller production đều truyền UiText, nên nhánh thay dấu cách không chạy với dữ liệu hợp lệ và cũng không thể mint UiText cho chuỗi thô.
+- Giữ nguyên UiText từ JSON/contentText/uiFormat hoặc moderator đến `setUiText(chip,text)`; không sửa checker, manifest hay ledger để bỏ finding. Regression `tests/nq/cifix123_vase_text.test.mjs` đỏ trên chính base ghim ở plain/preload, kiểm gate release thật và giữ nguyên vi/en, cập nhật/ẩn chip, aria-live, từ chối chuỗi thô và thu hồi listener. Xem `docs/CIFIX123_REPORT.md`.
 
 - ENTRY1OR (17/11/2026): định danh nội bộ không chứa chữ Google; chỉ cụm UI chủ dự án duyệt vào authenticationAllowed.
 

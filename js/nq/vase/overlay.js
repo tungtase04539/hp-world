@@ -49,7 +49,7 @@ export function createVaseOverlay({win,doc,tier=0}={}) {
     if(dead)return null;
     if(!text){remove(chip);return null;}
     if(!chip){chip=node('div',kind,{...labelStyle,top:'max(18px,env(safe-area-inset-top))'});chip.setAttribute('role','status');chip.setAttribute('aria-live','polite');}
-    setUiText(chip,typeof text==='string'?text.replace(/(\d) (bông)/g,'$1 $2'):text);return chip;
+    setUiText(chip,text);return chip;
   }
   function hall(text){hallChip=showChip(hallChip,'hall',text);layout();}
   function yard(text){yardChip=showChip(yardChip,'yard',text);layout();}
