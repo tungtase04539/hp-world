@@ -8,6 +8,11 @@
 - Ref fix/DACAU2BF trên Mac còn trỏ vào base f88fc05fb; đầu đã duyệt thực tế là mac/DACAU2BF 142f451aa. Gộp trên base ghim 7b4952a4, không sửa ref dùng chung.
 - Giữ hideNpcLabels/receiverLabels và gateObserver của AFU, sàn pause/input của SHUTTLEFIX1; bổ sung walkIn/setSide và extensionSession của B. Manifest xếp copy_b trước copy_c trước copy; oracle Pages loại C rồi B để vẫn kiểm chính xác vị trí từng include và mọi pin còn lại.
 - Hồi quy tests/shuttle/b_remerge.test.mjs tự register, kiểm cả controller extension/clock, bước WALK/đổi phía/nhãn NPC và union manifest. DACAU2BFOR_SOURCE_REF=7b4952a4e2effc4f29440335b19ee3c1775c1ec5 đọc hai source cùng manifest từ Git bất biến để đối chứng fail trên base, không ghi đè working tree. Xem docs/DACAU2BFOR_REPORT.md.
+## 2026-11-17 CIFIX131 — đọc giá trị bản ghi giữa các checkpoint street planner
+
+- `copySteps` phải duyệt `Object.keys` rồi đọc từng giá trị trong vòng lặp. `Object.entries` đọc đồng loạt mọi getter trước khi recursion/checkpoint đầu tiên có thể nhường; 96 lần đọc nhỏ tổng 510,90 ms làm `placeStreetAsync` vượt admission 300 ms ngay trong finalizer. Chỉ đổi cách đọc, giữ thứ tự khóa, bản sao độc lập, validation và JSON ABI.
+- `tests/cifix131_street_copy.test.mjs` chạy planner thật với clock tất định: base ghim đỏ vì các lần đọc nhỏ bị gom; sau sửa xanh, khớp byte/SHA sync base. Một lần đọc opaque 510,90 ms vẫn phải bị từ chối. Không nới guard, clock hoặc test CI cũ.
+- Test world đã xanh trước job trên Mac và Linux arm64/hp-box:2; không gọi đó là tái hiện lỗi lịch sử hp-box:3. LTOVAL1 không đổi planner/checkpoint; có nạp landuse gián tiếp nhưng chưa có telemetry chứng minh đoạn nào tạo slice 510,90 ms của CI. `maxTaskMs` của scheduler còn bao gồm setup trước lần nhường đầu, khác `onSlice.ms`. Bằng chứng và giới hạn: `docs/CIFIX131_REPORT.md`.
 
 ## 2026-11-17 NQGATE1 — cổng sắt Ngô Quyền theo ảnh chủ nhà
 
