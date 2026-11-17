@@ -140,6 +140,7 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     else if((model.active||tutorial.current())&&e.code==='Tab'){if(e.type==='keydown')openRules();else if(view.modalKind==='rules')view.close();handled=true;}
     else if(model.active&&e.code==='Escape'&&e.type==='keydown'){if(view.modalKind)view.close();else view.leave();handled=true;}
     else if(model.active&&['KeyT','Slash'].includes(e.code)&&e.type==='keydown'){view.notice('m4.chat.off');handled=true;}
+    else if(tutorial.current()?.startsWith('C-')&&e.type==='keydown'&&['Space','KeyQ','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Numpad1','Numpad2','Numpad3','Numpad4','Numpad5','Numpad6','Numpad7','Numpad8','Numpad9'].includes(e.code))handled=action(e.code==='Space'?'shot':e.code==='KeyQ'?'gold':'dive',e);
     else if((tutorial.current()||calib)&&e.code==='Space'&&e.type==='keydown')handled=action('tap',e);
     else if(tutorial.current()&&['ShiftLeft','ShiftRight'].includes(e.code))handled=action('brace',e,e.type==='keydown');
     else if(model.active)handled=current()?.key(e)||false;
@@ -163,7 +164,8 @@ export async function createClient(ctx,{ports={},search=globalThis.location?.sea
     if(model.active)heldPose=participant(model.active,model.active.mySeat);
     const show=current()||instances.values().next().value;
     const calibration=calib?{r:0,b:0,remaining:Math.max(0,Math.ceil((calib.t0+calib.n*calib.period-now)/1000)),phase:((now-calib.t0)%calib.period+calib.period)%calib.period/calib.period,stamina:100,caller:false,popup:null,calibrating:true}:null;
-    view.showHud(calibration||show?.hud()||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current()&&!calib);
+    const practice=tutorial.current()?.startsWith('C-')?{mode:'penalty',r:0,b:0,remaining:5,timeKey:'pk.timer',statusKey:tutorial.current()==='C-T1'?'pk.power':tutorial.current()==='C-T2'?'pk.ring':'pk.gold.can',vars:{s:5},controls:[{key:tutorial.current()==='C-T1'?'pk.power':tutorial.current()==='C-T2'?'pk.ring':'pk.gold.can',action:tutorial.current()==='C-T1'?'shot':tutorial.current()==='C-T2'?'dive':'gold'}]}:null;
+    view.showHud(calibration||show?.hud()||practice||(tutorial.current()?{r:0,b:0,remaining:Math.max(0,Math.ceil((model.lobby?.countdownMsLeft||15000)/1000)),phase:tutorial.rhythm().phase,stamina:100,caller:false,popup:null}:null),!model.active&&!tutorial.current()&&!calib);
     if(calib){const beat=Math.round((now-calib.t0)/calib.period);if(beat>=0&&beat<calib.n&&beat!==calib.last&&Math.abs(now-(calib.t0+beat*calib.period))<60){calib.last=beat;sound();}if(now>calib.t0+calib.n*calib.period+400)calib=null;}
     labelFrame++;
     for(const row of labels.values()){
