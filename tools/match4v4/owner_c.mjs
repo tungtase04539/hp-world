@@ -47,7 +47,9 @@ try{
    const start=slot=>({mode:1,slot,seed:171+slot,mySeat:0,npcMask:254,netIds:[1,0,0,0,0,0,0,0],matchRef:slot+1,startAt:Date.now()});
    stage.start(start(0));await stats('one tug: 7 NPC');stage.start(start(1));await stats('two tug: 14 NPC');
    stage.end(1);stage.end(2);stage.start({...start(0),npcMask:0});
-   const now=Date.now(),app=new Uint8Array([12,16,2,0,0,127,1,0]);
+   // An existing tracksuit outfit exercises actual instanced bodies without
+   // depending on missing local N1 source GLBs. It is a valid player look.
+   const now=Date.now(),app=new Uint8Array([12,16,2,0,4,127,1,0]);
    for(let i=1;i<8;i++){const p=TUG[0].teams[i>>2][i%4];ra.enter(i+100,{x:p.x,z:p.z,y:2,yaw:p.yaw,spd:0,state:0},app,now);}
    for(let i=0;i<50;i++){const C=Math.cos(FIELD.th),S=Math.sin(FIELD.th),u=-43+i%25*1.4,d=10+Math.floor(i/25)*2;ra.enter(i+200,{x:FIELD.x+C*u+S*d,z:FIELD.z-S*u+C*d,y:2,yaw:FIELD.th,spd:0,state:0},app,now);}
    await new Promise(r=>setTimeout(r,2000));await stats('8 players including local + 50 spectators; production remote cap');
@@ -56,7 +58,7 @@ try{
    const close=on('camera',camera=>{camera.position.copy(eye);camera.lookAt(NOTICEBOARD.x,3.65,NOTICEBOARD.z);camera.updateMatrixWorld(true);});stage.end(1);stage.frame(eye,Date.now());
    window.ownerMetrics={stage,ra,offFrame,close};return {tier:hp.tier,gpu:hp.gpu,rows,notes:['Synthetic rendering fixture, no gameplay or remote custom pose claim.','The production city renderer still uses its existing 40/96 cap; the 16 spectator cap is not integrated.']};
   });
-  await page.waitForTimeout(150);const name=tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg';await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);
+  await page.setViewportSize({width:1280,height:720});await page.waitForTimeout(150);const name=tier<2?'bang_gan_t1.jpg':'bang_gan_t3.jpg';await page.screenshot({path:path.join(OUT,name),type:'jpeg',quality:85});receipts.stills.push(name);
  }else{
  const identity=await fixtureIdentity(host.app,0);
  await page.evaluate(async({wsUrl,identity})=>{
