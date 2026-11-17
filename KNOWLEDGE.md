@@ -29136,6 +29136,8 @@ Join the complete pending UiText token to the source footer with `uiJoin`; use c
 - GFU giữ 5+6 bucket; phần geometry tăng đúng 218 tris mỗi tier. Census RAW T1/T3 140.949/318.949, gồm flame 141.511/320.005; không nới cap 142.000/340.000. Canopy nhà chờ phục hồi 6,4×1,7 m, panel xanh 5,4×2,05 m sau hồi quy diện tích của G; cổng có trụ vát/thu đầu và hai hoa nổi năm cánh. Cây, footprint, đường và mesh ngoài parcel không đổi.
 - Không dùng ảnh render kế thừa làm ảnh chủ dự án: MAC_ATTACH của GFU chỉ có README PHOTOREF và cameras/features FB, thiếu JPG cùng bộ freeze G. Không tự dựng ties hoặc tuyên bố điểm A4 mới; máy FB chỉ dùng kiểm tra trước/sau, máy V7 đêm 21:00 là supplemental. Phải khảo sát V4 độc lập và chấm lại cùng scorer khi có đúng ảnh.
 
+- CVHKHU2GFUFU (17/11): PHỐ ĐÊM dùng panel 11,7×3,55 m nằm trong silhouette <4,5 m, UV ngang 0,255..0,745; đo cả ascent+descent trước vẽ để dấu không tràn hàng atlas. Mực diffuse #1b2a3a, glyph emissive đen giữ nét tối trên backing sáng. Thêm đúng một quad hông sau podium ở phần không bị tháp che, cùng atlas/material, +2 tris mỗi tier và không thêm call/callback. Census RAW T1/T3 141.102/323.222; gồm flame 141.664/324.278, cap giữ 142.000/340.000. Ảnh gốc PHOTOREF và freeze G vẫn thiếu; không suy ra A4 từ render FB.
+
 ## 2026-11-15 CIFIX105 — oracle CENTRALSTRIP sau khi gộp khuôn viên
 
 - Snapshot `centralstrip/baseline.json` trộn census nền f6e1f446 với bốn cây THPT mới nhưng hash ngoài lô không khớp nguồn đã gộp. Đối chứng T1/T3 tháo riêng các edit world của CENTRALSTRIP giữ nguyên toàn bộ 7.346 bản ghi/thứ tự; so với f6e1f446, cả 7.342 cây cũ vẫn nguyên vẹn và đúng thứ tự, chỉ thêm bốn cây do `thptnq_campus` sở hữu. Sửa đúng hai hash; không đổi count, trần cây/scene, giao thông hay palm.
