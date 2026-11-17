@@ -29165,3 +29165,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Làn nhịp dùng min interval của toàn pattern, tốc độ 0,78 × laneWidth / 1,8 giây, đường kính border-box clamp(4,38,speed × interval − 4), cắc bằng nửa. 390 px có lane 336 px; đo DOM cả ba pattern giữ khe ít nhất 4 px. Card kế thừa font game và các subset tiếng Việt hiện hữu.
 - Result trả Space/J/F/K về game sau khi lease đã nhả; vẫn bắt Escape. Replay cho phép cùng bán kính 2,5 m như playing, không phụ thuộc hướng nhìn; trường hợp ngoài sàn/bán kính có thông báo. Bốn primary regression về đêm/lane/result/replay đỏ trên cả mã TRONG1 9e71aa1c6 và base ghim, xanh plain/preload.
 - Dùi vẫn dài 0,75 m, tựa ray cao 0,755 m; fit N086 có residual chân/đầu 4,97/4,68 cm. N081 camera chủ yếu đồng phẳng cho residual 7,82/8,85 cm; N073 chỉ là kiểm vector nghiêng với bất định ±4 px mỗi thành phần, không chứng nhận ray tuyệt đối 5 cm. Không dịch vị trí trống đã duyệt. Chi tiết màu còn vượt do ánh sáng gián tiếp và phép đo nằm trong docs/TRONG1F_REPORT.md.
+
+## STREETBAKE2 (2026-11-17)
+- Bake Chromium trên BASE d5d346475 dừng 8/48: `Browser refresh did not accept the requested facts`, guard `tools/gfx/street_bake.mjs:165` (GBRbF); theo STOP của đặc tả, chưa sửa nguồn hoặc xuất plan set.
+- Audit Node T3/T1 báo 60 nguồn thiếu, guard bao đóng tĩnh báo 18; đây là hai bằng chứng riêng, không coi bổ sung danh sách là cách chữa lỗi refresh. Xem `docs/STREETBAKE2_REPORT.md`.
