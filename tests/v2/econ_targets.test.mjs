@@ -24,10 +24,10 @@ test('legacy decay/soft cap/AFK parity grid including exact boundaries',()=>{
 });
 test('quality/weather clamps and real group multiplier outside modifier cap',()=>{
   assert.equal(e.shiftPay(table,{...base,quality:99}),475000);assert.equal(e.shiftPay(table,{...base,quality:-99}),304000);
-  assert.equal(e.shiftPay(table,{...base,modifiers:[.1,.15,.25],groupRealPlayers:4}),Math.floor(380000*1.35*1.2));
+  assert.equal(e.shiftPay(table,{...base,modifiers:[.1,.15,.25],groupRealPlayers:4}),Math.floor(380000*1.35*1.12));
   const members=n=>Array.from({length:n},(_,i)=>({accountId:`a${i}`,deviceId:`d${i}`,verified:true}));
-  for(let n=1;n<=6;n++)assert.equal(e.groupMoneyBonus(table,members(n),'a0'),[0,0,.1,.15,.2,.2,.2][n]);
-  const m=members(4);m[1].deviceId=m[0].deviceId;assert.equal(e.groupMoneyBonus(table,m,'a0'),.15);m[2].npc=true;m[3].verified=false;assert.equal(e.groupMoneyBonus(table,m,'a0'),0);
+  for(let n=1;n<=6;n++)assert.equal(e.groupMoneyBonus(table,members(n),'a0'),[0,0,.08,.1,.12,.12,.12][n]);
+  const m=members(4);m[1].deviceId=m[0].deviceId;assert.equal(e.groupMoneyBonus(table,m,'a0'),.1);m[2].npc=true;m[3].verified=false;assert.equal(e.groupMoneyBonus(table,m,'a0'),0);
   assert.equal(e.groupMoneyBonus(table,m,'missing'),0);
   assert.equal(e.talentXpMul(table,{groupBonusPct:100,u18Active:true}),2);
   const g=members(4).map((m,i)=>({...m,clubId:'c',clubJoinedAt:0,roleId:['trade','drive','craft','social'][i]}));

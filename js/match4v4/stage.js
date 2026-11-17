@@ -82,7 +82,7 @@ export function createStage(env) {
     for(let i=0;i<2;i++){const p=toWorld(g.centre.u+(i?2:-2),0);place(m.decals,i,p.x,2.018,p.z,.08,.015,8,FIELD.th);}group.add(m.decals);
     m.rings=new THREE.InstancedMesh(own(new THREE.RingGeometry(.32,.41,tier<2?12:24)),material(0xffffff),8);m.rings.material.side=THREE.DoubleSide;
     m.marker=new THREE.Mesh(own(new THREE.BoxGeometry(.16,.28,.16)),material(RED));group.add(m.rings,m.marker);
-    m.npc=new THREE.InstancedMesh(bakedNpc(),own(new THREE.MeshBasicMaterial({vertexColors:true})),8);m.npc.frustumCulled=false;group.add(m.npc);
+    m.npc=new THREE.InstancedMesh(bakedNpc(),own(new THREE.MeshLambertMaterial({vertexColors:true})),8);m.npc.frustumCulled=false;group.add(m.npc);
     m.ropeN=ropeSegments;updateMatch(m,m.now||m.start.startAt);
   }
   function updateMatch(m,now) {
@@ -107,7 +107,7 @@ export function createStage(env) {
       if((m.start.npcMask|m.proxyMask)&(1<<i)){
         const seed=(Math.imul(m.start.seed,i+11)>>>0),pulse=m.pulses[i>>2];
         dummy.position.set(px,2,pz);dummy.rotation.set(brace?-.19:-.08-pulse*.14,s.yaw,0);dummy.scale.setScalar(.94+(seed%9)*.015);dummy.updateMatrix();
-        m.npc.setMatrixAt(m.npc.count,dummy.matrix);m.npc.setColorAt(m.npc.count++,color.setHSL((seed%360)/360,.13,.85));
+        m.npc.setMatrixAt(m.npc.count,dummy.matrix);m.npc.setColorAt(m.npc.count++,color.setHSL((seed%360)/360,.18,.62));
       }
     }
     m.rope.instanceMatrix.needsUpdate=true;m.rings.instanceMatrix.needsUpdate=true;m.npc.instanceMatrix.needsUpdate=true;

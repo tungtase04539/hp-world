@@ -12,11 +12,11 @@ function ctx(refresh, got={data:{session:identity}}, exchange={ok:true,account})
 function globals(){globalThis.sessionStorage=makeStorage();globalThis.localStorage=makeStorage();globalThis.location={search:'?server=http://127.0.0.1:9804',origin:'http://127.0.0.1',pathname:'/index.html'};globalThis.history={replaceState(){}};}
 globals();
 const { resumeIdentity, enterIdentity, identityCallback } = await import('../js/entry.js');
-test('R1 regression: flag-OFF expired returning player silently keeps the same account',async()=>{
+test('R1 regression: flag-OFF expired returning player retains release-1 refresh rejection',async()=>{
  globals();const {pathToFileURL}=await import('node:url');
  const subject=process.env.ENTRY1_BASE_DIR?await import(pathToFileURL(process.env.ENTRY1_BASE_DIR+'/js/entry.js')):{enterIdentity};
  const c=ctx({ok:false,status:401,error:'unauthorized'});
- assert.equal(await subject.enterIdentity(c),true);assert.equal(c.calls.anonymous,0);assert.deepEqual(c.calls.exchange,[[identity.access_token]]);
+ await assert.rejects(subject.enterIdentity(c),/unauthorized/);assert.equal(c.calls.anonymous,0);assert.equal(c.calls.get,0);assert.deepEqual(c.calls.exchange,[]);
 });
 test('R1 expired refresh silently recovers the SAME account with no declaration or anonymous sign-in',async()=>{
  for(const r of [{ok:false,status:401,error:'unauthorized'},...['unauthorized','no_account','refresh_reused'].map(error=>({ok:false,error}))]) {
@@ -70,14 +70,12 @@ test('R1 recovery never overwrites a newer account saved by another tab',async()
  c.client.auth.getSession=async()=>{localStorage.setItem('hp3d.mp.v1',JSON.stringify({[origin]:{refreshToken:'newer-fixture',account:newer}}));return {error:{code:'network'}};};
  assert.equal((await resumeIdentity(c)).status,'offline');assert.equal(JSON.parse(localStorage.getItem('hp3d.mp.v1'))[origin].account.id,'newer');
 });
-test('F7 flag-OFF legacy mapping: ok/recovered remember; offline/banned throw; lost/terms continue callback path',async()=>{
+test('F7 flag-OFF legacy mapping: successful refresh remembers; every failed refresh throws before callback',async()=>{
  globals();
  assert.equal(await enterIdentity(ctx({ok:true,account})),true);
- assert.equal(await enterIdentity(ctx({ok:false,status:401,error:'unauthorized'})),true);
- for(const code of ['network','banned'])await assert.rejects(enterIdentity(ctx({ok:false,error:code})),new RegExp(code));
- for(const code of ['terms_required','supabase_auth_required']){
-  const c=ctx({ok:false,error:code});let gets=0;c.client.auth.getSession=async()=>({data:{session:code==='supabase_auth_required'&&gets++===0?null:identity}});
-  assert.equal(await enterIdentity(c),true);assert.equal(c.calls.anonymous,0);
+ for(const code of ['unauthorized','network','banned','terms_required','supabase_auth_required']){
+  const c=ctx({ok:false,error:code});await assert.rejects(enterIdentity(c),new RegExp(code));
+  assert.equal(c.calls.get,0);assert.equal(c.calls.exchange.length,0);assert.equal(c.calls.anonymous,0);
  }
 });
 test('R7/R20 card callback leaves wardrobe merging to its owner; legacy callback keeps its existing write',async()=>{
