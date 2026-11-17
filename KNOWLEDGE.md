@@ -29226,3 +29226,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Docker COPY/whitelist bổ sung từng tệp đã chứng minh; build archive cần cả lib, tools và assets/ui3/icons.svg cho closure quà tặng/cầu.
 - Migration ảnh tới 262_shuttle2, mới hơn mốc 210→250 của BACKLOG_Q6; phải migrate DB production trước khi ảnh mới khởi động, theo cổng chủ dự án.
 - Docker OrbStack không truy cập được trong phiên SRVIMG: metadata ảnh để null/GAP; test manifest xanh không chứng nhận build, smoke hay phát hành. Xem docs/SRVIMG_REPORT.md.
+
+## STREETBAKE2R (2026-11-17)
+- Khóa bake chứa phút/weather state nhưng live owner coalesce theo giờ nguyên/ướt; harness đổi qua giờ kế rồi quay lại facts khi không có replan, giữ cold proposals và kiểm byte/khóa đầy đủ. Lỗi ghi expectedKey/actualKey; không sửa planner/world/landuse.
+- STREET_PLAN_SOURCE_PATHS thêm đúng 66 nguồn audit BASE (21 thuộc closure tĩnh, gồm JSON UiText/LM/schools); hồi quy plain/preload đỏ trên BASE rồi xanh, có oracle byte planner thật. Plans chỉ là QA; chi tiết bake, publish và gate tại docs/STREETBAKE2R_REPORT.md.
