@@ -10,7 +10,7 @@
 //  - 19 địa danh OSM (js/landmark_polys.js) — GLB địa danh luôn được vẽ.
 import { makeFootprintGrid, heightOf, PARAPET_H } from './buildings_data.js';
 import { LM_POLY } from './landmark_polys.js';
-import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP } from './cam_volumes.js';
+import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep } from './cam_volumes.js';
 
 const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây
 // Chiều cao THÂN chính của địa danh (m, ước theo ảnh/pano; tháp chuông/vòm nhỏ không tính — chỉ dùng cho camera).
@@ -74,12 +74,12 @@ export function footprintIndex(world = {}) {
   }
   // Như vòng lấy mẫu cũ nhưng bỏ các mass của địa danh nhiều tầng (chúng được cắt chính xác bằng cv.ray) — trước đây
   // sàn (đứng đầu danh sách) che mất tường/trụ ⇒ camera xuyên tường và vọt lên trên mái khi lên tầng 2.
-  function campusBoom(cv, tx, ty, tz, dx, dy, dz, maxD, minD) {
+  function campusBoom(cv, tx, ty, tz, dx, dy, dz, maxD, minD, thin = true) {
     const lmCam = (x, z) => {
       for (const l of lms) if (!cv.keys.has(l.k) && x >= l.x0 && x <= l.x1 && z >= l.z0 && z <= l.z1 && pip(l.pts, x, z)) return l;
       return null;
     };
-    const startB = bAt(tx, tz), startL = lmCam(tx, tz), limit = cv.ray(tx, ty, tz, dx, dy, dz, maxD);
+    const startB = bAt(tx, tz), startL = lmCam(tx, tz), limit = cv.ray(tx, ty, tz, dx, dy, dz, maxD, thin);
     for (let s = 0.45; s <= maxD && s < limit; s += 0.45) {
       const x = tx + dx * s, z = tz + dz * s, b = bAt(x, z);
       let top = -1;
@@ -89,6 +89,19 @@ export function footprintIndex(world = {}) {
     }
     // Hành lang hẹp (2,2 m): tường sát sau lưng — cho camera tới 0,8 m thay vì 1,2 m (minD đẩy camera RA SAU tường).
     return limit < maxD ? Math.max(Math.min(minD, 0.8), limit - 0.6) : maxD;
+  }
+  // HFF 18/11 (phản biện): cần boom CÓ TRẠNG THÁI của camera người chơi — trụ mảnh (trụ vòm hiên) lướt qua khi đang đi
+  // không cắt cần boom (trước: 12 m → 0,8 m ở MỖI trụ rồi nhả, ~12 lần thụt/hành lang); chính sách ở cam_volumes.js
+  // pierStep. Trạng thái nằm trên `cam` (cam.pier). Tia không chạm hộp khuôn viên: trả NGUYÊN idx.boom (bitwise).
+  function camBoom(cam, dt, snap, tx, ty, tz, dx, dy, dz, maxD) {
+    const cv = campus();
+    if (!cv || !cv.touches(tx, tz, dx, dz, maxD)) { if (cam.pier) cam.pier = null; return idx.boom(tx, ty, tz, dx, dy, dz, maxD); }
+    let st = cam.pier || (cam.pier = pierState()), moved = Math.hypot(tx - st.x, tz - st.z);
+    if (!(moved < 4)) { st = cam.pier = pierState(); moved = 0; }      // khung đầu / dịch chuyển tức thời: làm lại từ đầu
+    st.x = tx; st.z = tz;
+    const hard = campusBoom(cv, tx, ty, tz, dx, dy, dz, maxD, 1.2, false);
+    const full = cv.thin ? campusBoom(cv, tx, ty, tz, dx, dy, dz, maxD, 1.2) : hard;
+    return pierStep(st, hard, full, moved, dt, snap, cam.cur);
   }
   function slabRay(tx, ty, tz, dx, dy, dz, maxD) {
     const slabs = world.camSlabs;
@@ -150,7 +163,7 @@ export function footprintIndex(world = {}) {
     // HFF: mặt dưới trần/sàn tầng trên thấp nhất phía trên cao độ y tại (x,z) (khuôn viên nhiều tầng); Infinity = ngoài trời.
     ceilingAt(x, z, y) { const cv = campus(); return cv ? cv.ceilingAt(x, z, y) : Infinity; },
     // Chính sách camera dưới trần dùng chung (main.js updateCamera đọc qua fp — seam test cameraHost giữ nguyên biến tự do).
-    indoor: Object.freeze({ targetHeight, headroomStep, cappedSin, CEIL_GAP }),
+    indoor: Object.freeze({ targetHeight, headroomStep, cappedSin, CEIL_GAP, boom: camBoom }),
     // Convex roof rings are read live: idle landmark plans can arrive after
     // this index. Clip the ray exactly, including its target (no mass skip).
     slabBoom(tx, ty, tz, dx, dy, dz, maxD, near = 0, fov = 60, aspect = 16 / 9) {

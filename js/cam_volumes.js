@@ -63,6 +63,32 @@ function vol(ring, y0, y1, kind) {
   return { ring, y0, y1, kind, x0, z0, x1, z1 };
 }
 
+// TRỤ MẢNH (trụ vòm hiên 1,15 × 0,6 m, cột, trụ cổng): solid gọn có mọi cạnh ≤ THIN_MAX — người chơi đi ngang qua
+// trong < 0,5 s. Mảnh tường mỏng (0,18 m) KHÔNG tính: diện tích < cạnh dài² / 2,5; trụ DÍNH vào solid khác (trụ góc
+// nhà, trụ đôi — cách ≤ THIN_GAP) là một phần của tường, cũng không tính (campusVolumes).
+export const THIN_MAX = 1.3, THIN_GAP = 0.05;
+export function thinRing(ring) {
+  let twice = 0, edge = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    edge = Math.max(edge, Math.hypot(ring[i][0] - ring[j][0], ring[i][1] - ring[j][1]));
+    twice += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  }
+  return edge <= THIN_MAX && Math.abs(twice) / 2 >= edge * edge / 2.5;
+}
+
+// Hai vòng chạm nhau: có đỉnh của vòng này nằm trong hoặc cách biên vòng kia ≤ gap.
+function ringsTouch(A, B, gap) {
+  for (const [P, Q] of [[A, B], [B, A]]) for (const [x, z] of P) {
+    if (pointIn(Q, x, z)) return true;
+    for (let i = 0, j = Q.length - 1; i < Q.length; j = i++) {
+      const ax = Q[j][0], az = Q[j][1], ex = Q[i][0] - ax, ez = Q[i][1] - az, len2 = ex * ex + ez * ez;
+      const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / len2)) : 0;
+      if (Math.hypot(x - ax - t * ex, z - az - t * ez) <= gap) return true;
+    }
+  }
+  return false;
+}
+
 const ringKey = ring => ring.map(p => p[0] + ',' + p[1]).join(';');
 // masses: world.lmMasses; terraces: world.decks.terraces (bản JSON của kế hoạch LM — cùng vòng với mass của terrace,
 // lm/index.js installPlan đẩy cả hai). Terrace sàn mỏng (solidBelow:false) gắn `cam` vào mass cùng vòng; chỉ các key
@@ -77,6 +103,7 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
   }
   if (!keys.size) return null;
   const vols = [];
+  let thin = 0;
   for (const m of masses) {
     if (!keys.has(m.key)) continue;
     const cam = camOf.get(m);
@@ -85,25 +112,29 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
       for (const p of cam.plates) if (p.y > landH + 0.5) vols.push(vol(p.ring, p.y - PLATE, p.y, 'floor'));
       if (Number.isFinite(cam.ceil)) vols.push(vol(m.ring, cam.ceil, cam.ceil + CEIL, 'ceil'));
       for (const w of cam.walls || []) vols.push(vol(w.ring, w.y0, w.y1, 'solid'));   // tường chỉ cho camera (lanh tô, vỏ cầu thang)
-    } else vols.push(vol(m.ring, -Infinity, landH + m.h, 'solid'));
+    } else { const v = vol(m.ring, -Infinity, landH + m.h, 'solid'); if (thinRing(m.ring)) { v.thin = true; thin++; } vols.push(v); }
   }
+  // Trụ mảnh phải ĐỨNG RIÊNG: chạm bất kỳ solid nào khác của địa danh (tường, trụ đôi ở góc nhà) thì là một phần của tường.
+  const joined = thin ? vols.filter(v => v.thin && vols.some(w => w !== v && w.kind === 'solid' && w.y0 === -Infinity && w.x1 >= v.x0 - THIN_GAP
+    && w.x0 <= v.x1 + THIN_GAP && w.z1 >= v.z0 - THIN_GAP && w.z0 <= v.z1 + THIN_GAP && ringsTouch(v.ring, w.ring, THIN_GAP))) : [];
+  for (const v of joined) { v.thin = false; thin--; }
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const v of vols) { x0 = Math.min(x0, v.x0); x1 = Math.max(x1, v.x1); z0 = Math.min(z0, v.z0); z1 = Math.max(z1, v.z1); }
   return {
-    keys, vols, box: { x0, z0, x1, z1 },
+    keys, vols, thin, box: { x0, z0, x1, z1 },
     // Đoạn tia [T, T + maxD·d] có chạm hộp bao khuôn viên không (ngoài hộp: footprints chạy NGUYÊN đường cũ).
     touches(tx, tz, dx, dz, maxD) {
       const ex = tx + dx * maxD, ez = tz + dz * maxD;
       return !(Math.max(tx, ex) < x0 || Math.min(tx, ex) > x1 || Math.max(tz, ez) < z0 || Math.min(tz, ez) > z1);
     },
     // Khoảng cách đầu tiên dọc tia (hướng đơn vị) mà camera chạm khối; Infinity nếu thoáng. Solid chứa chính điểm
-    // nhìn được bỏ qua (như footprints: dữ liệu lệch vài cm không được làm camera co sát đầu).
-    ray(tx, ty, tz, dx, dy, dz, maxD) {
+    // nhìn được bỏ qua (như footprints: dữ liệu lệch vài cm không được làm camera co sát đầu). thin=false: bỏ trụ mảnh.
+    ray(tx, ty, tz, dx, dy, dz, maxD, thin = true) {
       const ex = tx + dx * maxD, ez = tz + dz * maxD;
       const bx0 = Math.min(tx, ex), bx1 = Math.max(tx, ex), bz0 = Math.min(tz, ez), bz1 = Math.max(tz, ez);
       let first = Infinity;
       for (const v of vols) {
-        if (bx1 < v.x0 || bx0 > v.x1 || bz1 < v.z0 || bz0 > v.z1) continue;
+        if (bx1 < v.x0 || bx0 > v.x1 || bz1 < v.z0 || bz0 > v.z1 || (v.thin && !thin)) continue;
         const lo = v.y0 - MARGIN, hi = v.y1 + MARGIN;
         let a = 0, b = maxD;
         if (Math.abs(dy) < 1e-12) { if (ty < lo || ty > hi) continue; }
@@ -149,4 +180,32 @@ export function headroomStep(prev, want, free, dt, snap = false) {
 export function cappedSin(sp, head, dist) {
   if (!Number.isFinite(head) || !(dist > 0) || sp * dist <= head) return sp;
   return Math.max(-0.15, Math.min(sp, head / dist));
+}
+
+// ---- Trụ mảnh không làm camera thụt ra thụt vào (footprints.js camBoom → main.js updateCamera qua fp.indoor.boom) ----
+// Lỗi 18/11 (phản biện HFF): camera ở phía sân, người chơi đi dọc hiên ⇒ MỖI trụ vòm cắt cần boom 12 m → 0,8 m tức thì,
+// rồi nhả 2,5/s, trụ sau lại cắt: ~12 lần thụt/hành lang. Quy tắc (hard = cần boom bỏ qua trụ mảnh, full = tính cả trụ):
+//  - trụ lướt qua khi người chơi ĐANG ĐI: nhìn xuyên (trả hard) — camera đứng yên ngoài sân, trụ trôi ngang khung hình;
+//  - bị trụ che mà đứng yên WAIT giây (đi chậm hơn PACE tính một phần), hoặc bị che liên tục suốt SPAN mét đường đi
+//    (góc xiên — dãy trụ thành "tường"): VÀO chế độ co — co MƯỢT tới full (camera ngoài trụ ở chỗ thoáng, không cần cắt gấp);
+//  - đã co thì GIỮ mức thấp nhất tới khi thoáng trụ HOLD giây đứng yên hoặc CLEAR mét đường đi (khe giữa hai trụ không
+//    làm nhả) rồi mới để main.js nhả 2,5/s. Tường/trần/sàn (hard) vẫn cắt NGAY như cũ.
+export const PIER = Object.freeze({ WAIT: 0.5, PACE: 1, SPAN: 2, HOLD: 0.8, CLEAR: 2.5, EASE: 8, RATE: 2 });
+export const pierState = () => ({ on: false, lim: Infinity, bt: 0, bs: 0, ct: 0, cs: 0, x: NaN, z: NaN });
+// st: pierState; moved: quãng ngang điểm nhìn đi từ khung trước (m); cur: độ dài cần boom hiện tại (cam.cur).
+export function pierStep(st, hard, full, moved, dt, snap, cur) {
+  const blocked = full < hard;
+  if (snap) { st.on = blocked; st.lim = full; st.bt = st.bs = st.ct = st.cs = 0; return full; }
+  const still = Math.max(0, dt - moved / PIER.PACE);
+  if (blocked) {
+    st.bt += still; st.bs += moved; st.ct = st.cs = 0;
+    if (!st.on && (st.bt >= PIER.WAIT || st.bs >= PIER.SPAN)) { st.on = true; st.lim = full; }
+  } else {
+    st.ct += still; st.cs += moved; st.bt = st.bs = 0;
+    if (st.on && (st.ct >= PIER.HOLD || st.cs >= PIER.CLEAR)) st.on = false;
+  }
+  if (!st.on) return hard;
+  if (blocked) st.lim = Math.min(st.lim, full);
+  const lim = st.lim, eased = lim < cur ? Math.max(lim, cur - Math.max((cur - lim) * (1 - Math.exp(-PIER.EASE * dt)), PIER.RATE * dt)) : lim;
+  return Math.min(eased, hard);
 }

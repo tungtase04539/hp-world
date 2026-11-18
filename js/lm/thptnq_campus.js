@@ -225,6 +225,9 @@ export function buildCampus(k,{atlas,louvres}){
         B.color(C.trim);panel(0,ceiling-.14,L,ceiling+.005,.009);if(y>0)B.quad([0,y+.95,0],[L,y+.95,0],[L,y+.95,-.1],[0,y+.95,-.1]);B.color(C.wall);
       }B.pop();
       if(collision)for(let i=0;i<=bays;i++){const x=Math.min(L-pier/2,Math.max(pier/2,i*bw));stripSolid(f,x-pier/2,x+pier/2,-pierDepth,0,eave);}
+      // HFF: camera-only face bands (no player collider) — ground arch spandrel up to the floor-2 parapet, and
+      // the upper spandrel. Without them a yard camera settles inside the upper veranda behind the parapet.
+      if(collision){const rise=(bw-pier)*(q.archRiseSpan??.15),band=rect(f,0,L,-.18,0);camWalls.push({ring:band,y0:upper-rise-.24,y1:upper+.95},{ring:band,y0:eave-rise-.24,y1:eave});}
       if(backWall){
         const ra=at(f,0,-depth),rb=at(f,L,-depth),rf=basis(ra,rb),holes=[];
         for(let i=0;i<bays;i++){
