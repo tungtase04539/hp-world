@@ -191,12 +191,15 @@
     {
       "id": "mc_spot",
       "act": "talk",
-      "x": 2.25,
-      "z": 9,
-      "y": 0.8,
-      "yaw": 1.5707963267948966,
+      "x": 5.6,
+      "z": 9.2,
+      "yaw": 90,
       "o": {
         "teacherId": "nq_t03",
+        "npcSpot": {
+          "x": 4.6,
+          "z": 9.2
+        },
         "label": {
           "vi": "Trò chuyện với cô dạy Văn",
           "en": "Talk to the literature teacher"

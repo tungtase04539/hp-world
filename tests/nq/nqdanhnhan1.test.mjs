@@ -117,7 +117,7 @@ test('NQDANHNHAN1 licensed portrait is an exact small metadata-free local releas
 test('NQDANHNHAN1 eight frozen cells validate, links are reciprocal and all seats remain reachable',async()=>{
  const {ROOM_LOADERS,NAMED_CLASSROOM_IDS}=await import('../../js/nq/rooms/registry.js');const cells=await Promise.all(Object.values(ROOM_LOADERS).map(async load=>(await load()).cellData()));
  assert.equal(cells.length,8);
- assert.deepEqual(validateLinks(cells),['nq_hoi_truong:mc_spot: unreachable point']);
+ assert.deepEqual(validateLinks(cells),[]);   // NQQA1: mc_spot moved to the hall floor (was unreachable on the stage)
  for(const cell of cells){assert.deepEqual(validateCell(cell),{ok:true,errors:[]});freezeCheck(cell);}
  const hall=cells.find(c=>c.id==='nq_hanh_lang_a2');assert.equal(hall.W,16.4);assert.equal(hall.D,3);
  for(const id of NAMED_CLASSROOM_IDS){const c=cells.find(c=>c.id===id);assert.equal(hall.pointsOut.filter(p=>p.o.to===id).length,1);assert.equal(c.pointsOut.find(p=>p.id==='to_hanh_lang').o.to,hall.id);assert.ok(!c.pointsOut.some(p=>['teacher','duty_board'].includes(p.id)));assert.ok(c.rects.some(r=>r.prop==='namesake_memory'));}

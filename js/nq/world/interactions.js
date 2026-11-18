@@ -28,19 +28,25 @@ function crossingPoint(a,b) {
 // HFH (owner 18/11): room doors. Prompts reach 6 m (the stage D1 door keeps its
 // 4 m contract), each door only answers on its own floor, and the two classroom
 // doors also enter when the player walks into the doorway (once per approach).
-export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DOOR_FLOOR_TOLERANCE=1.5, DOOR_FACING=.5;
+export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DOOR_FLOOR_TOLERANCE=1.5, DOOR_FACING=.5, DOOR_EXIT_OFFSET=.4;
 const GROUND_Y=Number.isFinite(SITE.groundY)?SITE.groundY:2;
 export function roomDoors(anchors) {
   const rows=[];
-  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title}={})=>{
+  // NQQA1: `entry` travels to controller.enter(). `exit` puts the player back at the
+  // door they used (just outside it, facing out, on that door's floor) instead of
+  // always at the stage door; `via` spawns them in the corridor at that room's door.
+  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title,prompt='d1',via,returns=false}={})=>{
     if(!valid(anchor))return;
     const yaw=Number.isFinite(anchor.yaw)?anchor.yaw*Math.PI/180:null;
-    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,y:Number.isFinite(anchor.y)?anchor.y:null,
+    const y=Number.isFinite(anchor.y)?anchor.y:null;
+    const exit=returns&&yaw!==null?{x:anchor.x+Math.sin(yaw)*DOOR_EXIT_OFFSET,z:anchor.z+Math.cos(yaw)*DOOR_EXIT_OFFSET,yaw:anchor.yaw,...(y!==null?{y}:{})}:null;
+    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,prompt,y,
+      entry:exit||via?Object.freeze({...(via?{via}:{}),...(exit?{exit:Object.freeze(exit)}:{})}):undefined,
       inward:yaw===null?null:{x:-Math.sin(yaw),z:-Math.cos(yaw)}});
   };
   add('d1','nq:d1',anchors?.d1,CELL_IDS.HANH_LANG,{radius:4});
-  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true});
-  add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2'});
+  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,prompt:'l1',via:CELL_IDS.LOP_HOC,returns:true});
+  add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2',returns:true});
   return rows;
 }
 // Upper-floor doors need the player on that deck; ground doors ignore positions
@@ -73,7 +79,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell),door.title==='a2'?a2Title():undefined,door.radius);
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,strings.prompt[door.prompt]?door.prompt:'d1',door.anchor,()=>controller.enter(door.cell,door.entry),door.title==='a2'?a2Title():undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));
@@ -92,7 +98,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
       if(!armed.get(door.id) || d>DOOR_WALK_RADIUS || !facing)continue;
       if(facing.x*door.inward.x+facing.z*door.inward.z<DOOR_FACING)continue;
       armed.set(door.id,false);
-      try { const r=controller.enter(door.cell); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
+      try { const r=controller.enter(door.cell,door.entry); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
       return;
     }
   }

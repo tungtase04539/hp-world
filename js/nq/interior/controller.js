@@ -119,7 +119,8 @@ function nearestFocus(s) {
 
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
-  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1
+  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1,
+  preferredSeat = () => null
 } = {}) {
   if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
   async function defaultActor() {
@@ -168,7 +169,7 @@ export function createNqInterior(game, {
         if (i >= 0 && source.points.pointsOut[i].o?.label) { const typed = contentText(source.points, ['pointsOut', i, 'o', 'label'], lang); if (uiPlain(typed) === plain) return typed; }
       }
     }
-    for (const key of ['leave', 'sit', 'stand', 'goTo']) {
+    for (const key of ['leave', 'sit', 'sitMine', 'stand', 'goTo']) {
       const typed = contentText(interiorCopy, key, lang); if (uiPlain(typed) === plain) return typed;
     }
     if (point?.act === 'wall') return contentText(integrationCopy, 'wall', lang);
@@ -180,11 +181,23 @@ export function createNqInterior(game, {
     return uiLabel(label, cell) ?? label;
   }
   const unavailable = () => game.ui?.toast?.(labels ? text(labels.unavailable) : '');
-  const teleportOut = () => {
-    if (typeof game.place === 'function') game.place(exitTo.x, exitTo.z, (exitTo.yaw ?? 0) * DEG);
-    else if (typeof game.teleport === 'function') game.teleport(exitTo.x, exitTo.z, exitTo.yaw);
-    else if (game.pState?.pos) { game.pState.pos.x = exitTo.x; game.pState.pos.z = exitTo.z; game.pState.yaw = (exitTo.yaw ?? 0) * DEG; }
+  // NQQA1: a room entered through its own door returns the player to that door
+  // (upper-floor doors keep their deck height); other entries keep the stage door.
+  const teleportOut = (door) => {
+    const to = door && Number.isFinite(door.x) && Number.isFinite(door.z) ? door : exitTo;
+    if (typeof game.place === 'function') game.place(to.x, to.z, (to.yaw ?? 0) * DEG);
+    else if (typeof game.teleport === 'function') game.teleport(to.x, to.z, to.yaw);
+    else if (game.pState?.pos) { game.pState.pos.x = to.x; game.pState.pos.z = to.z; game.pState.yaw = (to.yaw ?? 0) * DEG; }
+    if (Number.isFinite(to.y) && game.pState?.pos) {
+      game.pState.pos.y = to.y; if ('vy' in game.pState) game.pState.vy = 0;
+      game.player?.group?.position?.copy?.(game.pState.pos);
+    }
   };
+  // Another modal dialog (exhibit reader, teacher, board…) owns the keyboard while it is open.
+  // The classroom's short notes (roll call, fan/light messages) close themselves on Esc and
+  // never stopped the player from walking on, so they stay out of this.
+  const dialogOpen = () => Array.from(doc?.querySelectorAll?.('[role="dialog"][aria-modal="true"]:not([data-nq-classroom])') ?? [])
+    .some(el => !session?.panel?.el?.contains?.(el) && !el.hidden && (typeof el.getClientRects !== 'function' || el.getClientRects().length > 0));
   const valid = (token, s) => token === epoch && !dead && (!s || session === s);
   const clearKeys = () => { keyboard.clear(); pointerKeys.clear(); };
   const listen = (s, target, name, fn, capture = false) => { target?.addEventListener?.(name, fn, capture); s.listeners.push(() => target?.removeEventListener?.(name, fn, capture)); };
@@ -283,14 +296,30 @@ export function createNqInterior(game, {
     }
     return result.sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
   }
+  // Seats of one bench share an approach point: offer one "sit" per bench, and
+  // the player's assigned seat (if it is on that bench) under its own label.
+  function nearbyActions() {
+    let mine = null; try { mine = preferredSeat?.() ?? null; } catch { mine = null; }
+    const kept = [], benches = new Map();
+    for (const action of actions()) {
+      if (action.d > RANGE) continue;
+      if (action.act !== 'sit') { kept.push(action); continue; }
+      const key = action.point.x + ':' + action.point.z, at = benches.get(key);
+      if (at === undefined) { benches.set(key, kept.length); kept.push(action); }
+      else if (action.seatId === mine) kept[at] = action;
+    }
+    if (mine === null || !labels?.sitMine) return kept;
+    return kept.map(action => action.act === 'sit' && action.seatId === mine
+      ? Object.freeze({ ...action, text: text(labels.sitMine), uiText: uiLabel(labels.sitMine) }) : action);
+  }
   function paintActions() {
     if (!session?.panel) return;
-    const available = actions().filter(action => action.d <= RANGE), signature = JSON.stringify(available.map(action => [action.id, action.text]));
+    const available = nearbyActions(), signature = JSON.stringify(available.map(action => [action.id, action.text]));
     if (signature === session.actionSignature) return;
     session.actionSignature = signature; session.panel.setActions(available);
   }
   async function act(id) {
-    const s = session, nearby = actions().filter(action => action.d <= RANGE);
+    const s = session, nearby = id === undefined ? nearbyActions() : actions().filter(action => action.d <= RANGE);
     const action = id === undefined ? nearby.find(action => action.act !== 'exit' && action.act !== 'leave') ?? nearby[0] : nearby.find(action => action.id === id);
     if (!action || !s || s.acting) return false;
     if (action.act === 'cell_link') return changeCell(action.point.o.to, s.cell.id);
@@ -316,6 +345,7 @@ export function createNqInterior(game, {
   const stop = event => { event.preventDefault?.(); event.stopImmediatePropagation?.(); };
   function keydown(event) {
     if (!session || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName?.toUpperCase()) || event.target?.isContentEditable) return;
+    if (dialogOpen()) return;
     const key = keyName(event);
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) { stop(event); keyboard.add(key); }
     else if (key?.toLowerCase() === 'e') { stop(event); if (!event.repeat) void act(); }
@@ -373,7 +403,7 @@ export function createNqInterior(game, {
     reserve(doc?.querySelector?.('[data-nq-caption]'));
     s.layoutDirty = false;
   }
-  async function enter(id) {
+  async function enter(id, entry) {
     if (dead || busy || session || game.interior.active) return false;
     busy = true; const token = ++epoch; let candidate;
     try {
@@ -390,7 +420,8 @@ export function createNqInterior(game, {
         if (!valid(token)) { cleanup(candidate); return; }
         if (!candidate.actor?.group?.isObject3D) throw new TypeError('nq_invalid_actor');
         candidate.actor.group.name = 'nq-player';
-        candidate.player = entryPoint(prepared.cell); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
+        candidate.exit = entry?.exit ?? null;
+        candidate.player = entryPoint(prepared.cell, typeof entry?.via === 'string' ? entry.via : undefined); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
         candidate.scene = new THREE.Scene(); candidate.scene.background = new THREE.Color('#172c32');
         candidate.lights = cellLights(prepared.cell); candidate.camera = createInteriorCamera();
         candidate.built.setShowState?.(showState);
@@ -467,7 +498,7 @@ export function createNqInterior(game, {
           stand(s, false); session = null;
           if (s.adopted) { s.adopted = false; game.interior.adopt(null); }
           try { cleanup(s); }
-          finally { game.releaseKeys?.(); teleportOut(); }
+          finally { game.releaseKeys?.(); teleportOut(s.exit); }
         });
         return true;
       } catch (error) {

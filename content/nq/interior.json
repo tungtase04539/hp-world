@@ -10,6 +10,7 @@
   },
   "leave": {"vi": "Rời phòng", "en": "Leave the room"},
   "sit": {"vi": "Ngồi vào chỗ", "en": "Take a seat"},
+  "sitMine": {"vi": "Ngồi vào chỗ của bạn", "en": "Take your assigned seat"},
   "stand": {"vi": "Đứng lên", "en": "Stand up"},
   "goTo": {"vi": "Sang phòng bên", "en": "Go to the next room"},
   "more": {"vi": "Thêm hành động", "en": "More actions"},
