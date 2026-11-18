@@ -9,7 +9,7 @@ const S={kind:'s',given:'An',khoa:'2024–2027'};
 function fixture(){
   const id=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
   const sessions={byAccount:new Map()};
-  for(let n=1;n<=8;n++)sessions.byAccount.set(id(n),{accountId:id(n),netId:n,conn:{},state:'active',channel:1,entity:{x:n,z:0}});
+  for(let n=1;n<=8;n++)sessions.byAccount.set(id(n),{accountId:id(n),netId:n,conn:{},state:'active',channel:1,entity:{x:-250+n,z:280}}); // FB-NQID 19/11: inside the campus
   const services={sessions,auth:{verifyAccess:async sub=>({sub})},playtime:{blocked:async()=>({blocked:false})},chat:{isBanned:async()=>false},
     social:{sessionsNear(_x,_z,_r,fn){for(const s of sessions.byAccount.values())fn(s);}}};
   const http=createRouter(),admin=createRouter();

@@ -7,6 +7,7 @@ import {createIpAllow,createHostAllow,safeEqual,SEC_HEADERS} from '../admin/secu
 import {AOI,NET} from '../../../js/shared/constants.js';
 import {givenName} from '../../../js/shared/person_name.js';
 import {isMinor} from '../../../js/shared/safety.js';
+import {inSite} from '../../../js/nq/site.js';
 import {normalizeId,needsReview} from './nq_id_rules.js';
 
 const MAX=20000,RETAIN_MS=30*60000,REPORT_MAX=2000,DENY_MAX=5000;
@@ -62,11 +63,14 @@ export function register(app,opts={}){
   function near(accountId){
     const s=sessions().get(accountId),e=s?.entity,result=[];
     if(!active(s)||!Number.isFinite(e?.x)||!Number.isFinite(e?.z))return result;
+    // FB-NQID 19/11 (owner): name and cohort exist only inside the campus. A viewer outside
+    // it is sent nobody, and a player outside it is sent to nobody (six-vertex polygon test).
+    if(!inSite(e.x,e.z))return result;
     const ch=chanOf(s),radius=AOI.RADIUS_MAX;
     app.get('social').sessionsNear(e.x,e.z,radius,other=>{
       if(!active(other)||other.accountId===accountId||chanOf(other)!==ch||!Number.isInteger(other.netId)||other.netId<=0||!other.entity||blocked(accountId,other.accountId))return;
       if(Object.hasOwn(other,'ageBand'))downgrade(other.accountId,other.ageBand);
-      const value=ids.get(other.accountId);if(!value)return;
+      const value=ids.get(other.accountId);if(!value||!inSite(other.entity.x,other.entity.z))return;
       const d2=(other.entity.x-e.x)**2+(other.entity.z-e.z)**2;
       if(!Number.isFinite(d2)||d2>radius*radius)return;
       result.push({session:other,value,d2});
