@@ -60,7 +60,7 @@ const painters = [
     code: helpers + 'const _swMatCache = {};\n' + section('function sidewalkMaterial(', '// ===== FACADE'),
     call: 'sidewalkMaterial(' + JSON.stringify(type) + ')', rects: [292, 316, 383, 356][i]})),
   {name: 'fcSpeckle facade dirt', code: section('function fcSpeckle(', '/* bản sao makeTex'), call: 'fcSpeckle(g,4,8,256,256,23,.05,localRandom(314159))', rects: 23},
-  {name: 'opera square stone', code: 'const paint = ' + callback('const sqTex = makeTex(512, 512,'), call: 'paint(g,512,512)', rects: 241},
+  {name: 'opera square stone', code: 'const paint = ' + callback('const sqTex = makeTex(512, 512,'), call: 'paint(g,512,512)', rects: 2841},
   {name: 'French warehouse weathering', code: 'const paint = ' + callback('const khoTex = makeTex(512, 256,'), call: 'paint(g,512,256)', rects: 426},
   {name: 'eroded warehouse wall', code: 'const paint = ' + callback('const eroded = makeTex(256, 256,'), call: 'paint(g,256,256)', rects: 35},
   {name: 'Binh ferry gravel pad', code: 'const paint = ' + callback('dirtTex = makeTex(256, 256,', true), call: 'paint(g,256,256)', rects: 701},
