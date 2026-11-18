@@ -294,6 +294,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/lm/thptnq_r1.js",
   "js/lm/thptnq_r1_pose.js",
   "js/lm/trienlam.js",
+  "js/lm/trienlam_park.js", // PARK1: world closure includes the rear garden
   "js/lm/viettiep.js",
   "js/main.js",
   "js/mapdata.js",

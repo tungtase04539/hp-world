@@ -71,12 +71,16 @@ async function stripProbe() {
   const marker = "test('outside installed tree hashes, vegetation budgets and whole-scene costs',()=>{";
   const start = source.indexOf(marker), end = source.indexOf('\n });', start);
   assert.ok(start >= 0 && end > start, 'locate the real installed-cost assertion');
-  const check = new Function('assert', 'now', 'base', 'process', 'console', source.slice(start + marker.length, end));
+  // PARK1 owner tasks 2/4: replay the approved park allowance and keep the
+  // negative controls one unit beyond that allowance, not inside it.
+  const parkDelta = JSON.parse(source.match(/const PARK1_DELTA = (.+);/)?.[1] || '{}');
+  const check = new Function('assert', 'now', 'base', 'process', 'console', 'w', 'PARK1_DELTA', source.slice(start + marker.length, end));
   const {cvhFlagStripBaseline}=await import('../cvhflag1_oracles.mjs');
   const base = cvhFlagStripBaseline().tiers[process.env.HP_TIER];
   const { fullWorld, census } = await import('../../tools/qa/centralstrip/world_fixture.mjs');
   const f = await fullWorld(), now = census(f);
-  const verify = value => check(assert, value, base, process, { log() {} });
+  const delta = f.world.trienlamPark ? parkDelta[process.env.HP_TIER] : { vegetation: 0, triangles: 0, calls: 0 };
+  const verify = value => check(assert, value, base, process, { log() {} }, f.world, parkDelta);
   verify(now);
 
   const recs = f.world.trees.recs;
@@ -102,10 +106,10 @@ async function stripProbe() {
   } finally { recs.pop(); }
   for (const field of ['triangles', 'calls']) {
     const changed = structuredClone(now);
-    changed.vegetation[field] = base.vegetation[field] + 1;
+    changed.vegetation[field] = base.vegetation[field] + (field === 'triangles' ? delta.vegetation : 0) + 1;
     assert.throws(() => verify(changed), { code: 'ERR_ASSERTION' }, 'vegetation ' + field);
     const whole = structuredClone(now);
-    whole.wholeScene[field] = base.wholeScene[field] + (field === 'calls' ? 2 : +process.env.HP_TIER === 1 ? 6000 : 14000) + 1;
+    whole.wholeScene[field] = base.wholeScene[field] + delta[field] + (field === 'calls' ? 2 : +process.env.HP_TIER === 1 ? 6000 : 14000) + 1;
     assert.throws(() => verify(whole), { code: 'ERR_ASSERTION' }, 'whole scene ' + field);
   }
   verify(census(f));
