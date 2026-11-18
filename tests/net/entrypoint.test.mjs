@@ -81,7 +81,8 @@ test('js/assets.js: entryPoint drives LD radius and quality-based preload pool',
   const entry = /const ENTRY = \(\(\) => \{([\s\S]*?)\}\)\(\);/.exec(src);
   assert.ok(entry, 'thiếu khối ENTRY');
   assert.doesNotMatch(entry[1], /\bawait\b/);
-  assert.match(entry[1], /entryPoint\(hash, last, SPAWNS\)/);
+  // phone-I: vùng chơi của máy này (iOS nhỏ hơn) — PC/Android = 1588 như cũ
+  assert.match(entry[1], /entryPoint\(hash, last, SPAWNS, playRadiusOf\(pickBuildRadius\(IS_IOS, globalThis\.location\)\)\)/);
   // tâm của phép so PRELOAD_RADIUS = điểm vào
   assert.match(src, /const isCentral = \(def\.x - ENTRY\.x\) \* \(def\.x - ENTRY\.x\) \+ \(def\.z - ENTRY\.z\) \* \(def\.z - ENTRY\.z\) < PRELOAD_RADIUS \* PRELOAD_RADIUS;/);
   // thứ tự gợi ý theo khoảng cách (giữ nguyên danh sách khi điểm vào = tâm)

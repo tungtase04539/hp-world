@@ -1,7 +1,8 @@
 import { Box3, Vector3, RGBAFormat, UnsignedByteType, NearestFilter, LinearFilter, REVISION } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { IS_MOBILE, LITE, TIER, GRAPHICS } from './device.js';
+import { IS_MOBILE, IS_IOS, LITE, TIER, GRAPHICS } from './device.js';
+import { pickBuildRadius, playRadiusOf } from './build_radius.js';   // iOS: vùng chơi nhỏ hơn (cùng hàm world.js dùng)
 import { fetchGlbParts } from './glbparts.js';
 import { lmReplaced } from './lm/registry.js';   // LMPROC đợt 2: GLB bị địa danh tự dựng thay — không preload, không đăng ký
 import { entryPoint } from './entrypoint.js';    // D2-13: điểm vào (#khu= / vị trí cuối của máy này) biết trước khi dựng thế giới
@@ -271,7 +272,7 @@ const ENTRY = (() => {
   let hash = '', last = null;
   try { hash = location.hash || ''; } catch (e) { }
   try { last = localStorage.getItem('hp3d.lastPos'); } catch (e) { }
-  try { return entryPoint(hash, last, SPAWNS); } catch (e) { return { x: 0, z: 0, src: 'center' }; }
+  try { return entryPoint(hash, last, SPAWNS, playRadiusOf(pickBuildRadius(IS_IOS, globalThis.location))); } catch (e) { return { x: 0, z: 0, src: 'center' }; }
 })();
 // Vị trí model gợi ý = tâm địa danh (js/mapdata.js, một nguồn; mặc định khoá trùng tên tệp GLB) — CHỈ để xếp thứ tự tải.
 const HINT_LM = { nhahat: 'opera', nhatho: 'cathedral', buudien: 'postoffice', baotang: 'museum', ga: 'station_bldg' };

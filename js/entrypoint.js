@@ -11,29 +11,31 @@ const KHU_RE = /^#khu=([A-Za-z0-9_]+)$/;                       // cùng dạng i
 
 // hp3d.lastPos = {x, z, t} do main.js ghi (làm tròn 1 m). Chỉ nhận khi đủ 3 số hữu hạn, trong vùng chơi và
 // chưa quá 30 ngày; mọi thứ khác (JSON hỏng, toạ độ lạ, đồng hồ chạy ngược) = coi như chưa có vị trí cũ.
-function readLastPos(lastPosJson) {
+function readLastPos(lastPosJson, playRadius) {
   let v = lastPosJson;
   if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { return null; } }
   if (!v || typeof v !== 'object') return null;
   const x = v.x, z = v.z, t = v.t;
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(t)) return null;
-  if (x * x + z * z > PLAY_RADIUS * PLAY_RADIUS) return null;   // ngoài vùng chơi = dữ liệu cũ/hỏng
+  if (x * x + z * z > playRadius * playRadius) return null;   // ngoài vùng chơi = dữ liệu cũ/hỏng (iOS: vùng nhỏ hơn)
   const age = Date.now() - t;
   if (!(age >= 0 && age < LAST_POS_MAX_AGE_MS)) return null;   // tương lai hoặc ≥ 30 ngày
   return { x, z };
 }
 
-export function entryPoint(hash, lastPosJson, spawns) {
+// playRadius: vùng chơi của MÁY NÀY (mặc định đĩa chung 1588 m; iOS truyền đĩa nhỏ hơn — js/build_radius.js): điểm
+// #khu / vị trí cuối nằm ngoài vùng đã dựng → tâm, không thả người chơi xuống chỗ chưa có thế giới.
+export function entryPoint(hash, lastPosJson, spawns, playRadius = PLAY_RADIUS) {
   const h = typeof hash === 'string' ? hash : '';
   if (h) {
     // Có hash: chỉ link khu hợp lệ mới rời tâm. '#meet=' (vị trí do máy chủ + người tạo quyết) và hash lạ → tâm.
     const m = KHU_RE.exec(h);
     const list = Array.isArray(spawns) ? spawns : SPAWNS;
     const s = m ? list.find((sp) => sp && sp.id === m[1].toLowerCase()) : null;
-    if (s && Number.isFinite(s.x) && Number.isFinite(s.z)) return { x: s.x, z: s.z, src: 'khu' };
+    if (s && Number.isFinite(s.x) && Number.isFinite(s.z) && s.x * s.x + s.z * s.z <= playRadius * playRadius) return { x: s.x, z: s.z, src: 'khu' };
     return { x: 0, z: 0, src: 'center' };
   }
-  const p = readLastPos(lastPosJson);
+  const p = readLastPos(lastPosJson, playRadius);
   return p ? { x: p.x, z: p.z, src: 'last' } : { x: 0, z: 0, src: 'center' };
 }
 
