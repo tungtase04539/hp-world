@@ -64,8 +64,9 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(snap.hostLeft)node('p','labels.hostLeft').setAttribute('role','status');
     if(locked())node('p','labels.locked');
     if(snap.solo)node('p','labels.offline');
+    if(snap.state==='done')node('p','labels.saved').setAttribute('role','status'); // NQBOARD3: saved note above the footer.
     if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
-    if(['idle','hosting','joined'].includes(snap.state)){
+    if(['idle','hosting','joined','done'].includes(snap.state)){
       node('p','labels.pose');const choices=node('div');choices.className='nq-classphoto-actions';
       for(const value of ['wave','clap']){
         const b=button('poses.'+value,()=>{pose=value;if(s)void action('join',{id:s.id});else render(true);},choices);
@@ -76,14 +77,14 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(!s){
       if(snap.nearby.length&&snap.enabled){
         for(const nearby of snap.nearby){const b=button('labels.join',()=>void action('join',{id:nearby.id}),actions);b.dataset.classphotoControl='join';b.disabled=snap.busy||locked();}
-      }else{const b=button('labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked()||snap.startWaitSeconds>0;}
+      }
+      if(!snap.nearby.length||!snap.enabled||snap.state==='done'){const b=button(snap.state==='done'?'labels.retake':'labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked()||snap.startWaitSeconds>0;} // NQBOARD3: reuse session's one-shot Leave recovery.
     }
     if(s&&['hosting','joined','countdown'].includes(snap.state)){
       if(s.self.slot===0&&s.shootAt===null){const b=button('labels.shootNow',()=>void action('shoot'),actions);b.disabled=snap.busy||locked();}
       button(s.self.slot===0?'labels.cancel':'labels.leave',()=>void action('leave'),actions).disabled=snap.busy;
       if(s.self.slot===0&&s.shootAt===null)for(const p of s.participants)if(p.slot!==0){const b=button('labels.remove',()=>void action('kick',{netId:p.netId}),body,{n:p.slot+1});b.disabled=snap.busy;}
     }
-    if(snap.state==='done'){node('p','labels.saved');button('labels.leave',()=>void action('leave'),actions).disabled=snap.busy;}
     button('labels.close',()=>{open=false;panel.hidden=true;game.releaseKeys?.();},actions).dataset.classphotoControl='close';
     if(focused)panel.querySelector?.('[data-classphoto-control="'+focused+'"]')?.focus?.();
   }

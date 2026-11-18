@@ -13,6 +13,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
     return typeof L === 'function' ? (L(content.ui.title, lang) === content.ui.title.en ? 'en' : 'vi') : lang;
   };
   const label = key => contentText(content, ['ui', key], language());
+  const shared = () => { try { return store.syncStatus?.() === 'online'; } catch { return false; } }; // NQBOARD3
   function listen(node, type, fn) { node.addEventListener(type, fn); removers.push(() => node.removeEventListener(type, fn)); }
   function node(tag, text, name) {
     const result = doc.createElement(tag);
@@ -37,7 +38,8 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
     const header = node('header'), closeButton = node('button', label('close'));
     Object.assign(header.style, { position: 'sticky', top: '-20px', background: '#182b25', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', padding: '8px 0', zIndex: '1' });
     closeButton.type = 'button'; closeButton.className = 'u3-button nqDialogClose'; header.append(node('h2', label('title')), closeButton);
-    panel.append(header, node('p', label('intro')), node('p', label('localNotice')));
+    const notice = node('p', label(shared() ? 'onlineNotice' : 'localNotice')); // NQBOARD3
+    panel.append(header, node('p', label('intro')), notice);
     const list = node('div');
     let shown = null;
     const signature = () => { try { return store.list().map(entry => entry.id).join(','); } catch { return null; } };
@@ -97,7 +99,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
         const current = identity();
         let khoa;
         try { khoa = parseKhoa(current.khoa, { nowMs: now() }); } catch {}
-        if (current.role !== 'alumni') { setUiText(status, uiJoin([label('alumniOnly')])); return; }
+        if (current.role !== 'alumni') { close(); open(); return; } // NQBOARD3: revoke stale controls too.
         if (!khoa || !['tpl', 'free'].includes(kind.value)) { setUiText(status, uiJoin([label('blocked')])); return; }
         const input = { role: current.role, khoa: khoa.label, kind: kind.value, freeSay: allowed() };
         if (kind.value === 'free') {
@@ -133,7 +135,17 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
       }
     });
     // Marks pulled from the server arrive after the dialog opened; redraw only when the entry set changed.
-    refreshOpen = () => { if (signature() !== shown) refresh(); };
+    // NQBOARD3: role/takeover and language changes rebuild consent controls.
+    const openedRole = identity().role, openedLanguage = language();let shownShared = shared();
+    refreshOpen = () => {
+      if (identity().role !== openedRole || language() !== openedLanguage) { close(); open(); return; }
+      if (shownShared !== shared()) { shownShared = shared();setUiText(notice, uiJoin([label(shownShared ? 'onlineNotice' : 'localNotice')])); }
+      if (signature() !== shown) refresh();
+    };
+    if (doc.defaultView?.addEventListener) {
+      listen(doc.defaultView, 'hp3d:nq', () => refreshOpen?.());
+      listen(doc.defaultView, 'storage', () => refreshOpen?.());
+    }
     refresh(); closeButton.focus(); return true;
   }
   function dispose() { close(); disposed = true; }

@@ -28,7 +28,7 @@
   "signatures": {
     "student": { "vi": "Một học sinh", "en": "A student" },
     "alumni": { "vi": "Một cựu học sinh", "en": "A former student" },
-    "parent": { "vi": "Một phụ huynh", "en": "A parent" }
+    "parent": { "vi": "Một phụ huynh hoặc khách", "en": "A parent or visitor" }
   },
   "schoolNames": [
     { "vi": "trường THPT Ngô Quyền", "en": "Ngô Quyền High School" },
@@ -39,7 +39,8 @@
   "ui": {
     "title": { "vi": "Bảng lời tri ân", "en": "Board of thanks" },
     "intro": { "vi": "Gửi lời cảm ơn tới thầy cô bằng câu mẫu hoặc lời nhắn ngắn.", "en": "Thank your teachers with a prepared message or a short note." },
-    "localNotice": { "vi": "Lời mới được lưu trên thiết bị này. Những lời có sẵn là lời tri ân mẫu.", "en": "New notes are kept on this device. The supplied notes are examples of thanks." },
+    "localNotice": { "vi": "Lời mới được lưu trên thiết bị này và sẽ gửi khi kết nối trở lại. Những lời có sẵn là lời tri ân mẫu.", "en": "New notes are saved on this device and will be sent when the connection returns. The supplied notes are examples of thanks." },
+    "onlineNotice": { "vi": "Lời mới được chia sẻ với mọi người trên bảng tri ân của trường. Những lời có sẵn là lời tri ân mẫu.", "en": "New notes are shared with everyone on the school board. The supplied notes are examples of thanks." },
     "kind": { "vi": "Cách viết", "en": "Message format" },
     "template": { "vi": "Chọn câu mẫu", "en": "Use a prepared message" },
     "free": { "vi": "Tự viết lời tri ân", "en": "Write a note" },

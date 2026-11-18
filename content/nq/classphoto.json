@@ -2,6 +2,7 @@
   "schema": "nq.classphoto/1",
   "labels": {
     "start": {"vi": "Chụp ảnh lớp", "en": "Take a class photo"},
+    "retake": {"vi": "Chụp lại", "en": "Take another photo"},
     "open": {"vi": "Mở bảng ảnh lớp", "en": "Open class photo panel"},
     "openShort": {"vi": "Ảnh lớp", "en": "Class photo"},
     "moment": {"vi": "Đã lưu khoảnh khắc ngày trở về.", "en": "Your homecoming moment is saved."},

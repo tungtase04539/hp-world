@@ -359,7 +359,8 @@ owned('NQ20 UI submit rechecks role and freeSay and swallows sync failures', asy
   h.named('kind').value = 'free'; h.named('kind').fire('change'); h.named('text').value = 'Em nhớ thầy cô trường Ngô Quyền';
   allowed = false; h.tag('form').fire('submit'); assert.equal(h.store.list().length, 0);
   allowed = true; identity = { ...identity, role: 'student' }; h.tag('form').fire('submit'); assert.equal(h.store.list().length, 0);
-  identity = { ...identity, role: 'alumni' }; h.tag('form').fire('submit'); await Promise.resolve(); await Promise.resolve(); assert.equal(h.store.list().length, 1); assert.equal(h.events.length, 1); assert.equal(synced, 1);
+  // NQBOARD3 item 4: revocation removes the old form; regain alumni consent through fresh controls.
+  identity = { ...identity, role: 'alumni' }; h.ui.refresh(); h.named('kind').value = 'free'; h.named('text').value = 'Em nhớ thầy cô trường Ngô Quyền'; h.tag('form').fire('submit'); await Promise.resolve(); await Promise.resolve(); assert.equal(h.store.list().length, 1); assert.equal(h.events.length, 1); assert.equal(synced, 1);
   h.ui.dispose(); assert.equal(h.listeners.size, 0);
 });
 

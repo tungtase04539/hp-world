@@ -31,6 +31,7 @@ const CENSUS_ALLOW = {
   'tests/rel2fix1_regression.test.mjs': 'REL2FIX1_SOURCE_REF is an opt-in immutable source control; bounded offline Git reads fail if absent. Normal tests use current sources and the declared ENTRY1OR dispatch input.',
   'tests/net/fixride.test.mjs': 'Existing own asset presence guard on the real actor test.',
   'tests/nq/nqclass1.test.mjs': 'NQCLASS1_BASE is an opt-in immutable dispatch-layout negative control; bounded Git reads fail if the pin is absent. Normal tests read current committed JSON and never require historical Git.',
+  'tests/nq/nqboard3_flows.test.mjs': 'NQBOARD3_BASE is an opt-in immutable source control; bounded offline Git reads fail if absent. Normal tests use current sources and an isolated memory database.',
   'tests/nq/nqfix1ffu_preview_layout.test.mjs': 'NQFIX1FFU_SOURCE_REF is an opt-in immutable baseline control; bounded offline Git reads fail if absent. Normal layout tests use current sources and host-supplied CHROME_PATH.',
   'tests/nq/nqoe3f_lite.test.mjs': 'CIFIX118 bounded offline Git reads distinguish an exact published-pin overlay from the current source rebake; all hash/schema assertions still run, wrong/missing source fails, only the existing donor comparison may envSkip.',
   'tests/npc4_catalog.test.mjs': 'Host path is test data for parsing; never read as an input.',

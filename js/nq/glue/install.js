@@ -94,6 +94,7 @@ export async function createInstallation(game, opts={}) {
   };
   const merged=surface=>mergeEntries((surface==='wall'?wallStore:boardStore).list(),syncResource?.remote?.(surface)??(surface==='wall'?wallEntries:boardEntries)).filter(row=>row.kind!=='free'||canReadFree());
   const boardView={...boardStore,list:()=>merged('board')}, wallView={...wallStore,list:()=>merged('wall')};
+  boardView.syncStatus=wallView.syncStatus=()=>syncResource?.status?.()??'local'; // NQBOARD3
   const messages=()=>feedBoardLines({entries:merged('board'),seed:tables.board_seed,templates:tables.board_templates,lang:lang(),canFreeSay:canReadFree()});
   const panels=()=>feedWallPanels({entries:merged('wall'),seed:tables.wall_seed});
   const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
@@ -264,6 +265,7 @@ export async function createInstallation(game, opts={}) {
   let surfaceLang=lang();
   function tick(nowMs=now()) {
     if(dead||!Number.isFinite(nowMs))return;
+    void syncResource?.resync?.();boardUI.refresh();wallUI.refresh(); // NQBOARD3: reconnect and live role/language changes.
     stamp=nowMs;const dt=previous===null?0:Math.max(0,(nowMs-previous)/1000);previous=nowMs;
     ceremonyState=clock.state();
     if(surfaceLang!==lang()){ // NQMISC2
@@ -340,6 +342,7 @@ export async function createInstallation(game, opts={}) {
           request:game.net.nqBoardApi,
           isOnline:()=>typeof game.net?.nqBoardApi==='function'&&game.net.online!==false&&(game.net.conn===undefined||game.net.conn==='live'),
           storage,now,templates:tables.board_templates,
+          localEntries:surface=>(surface==='wall'?wallStore:boardStore).list(),onChange:()=>refresh(), // NQBOARD3
           readFree:canReadFree
         }):loaded;
         for(const entry of pendingPosts.values())void sync.post(entry);pendingPosts.clear();

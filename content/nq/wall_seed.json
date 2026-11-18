@@ -10,7 +10,8 @@
     "close": { "vi": "Đóng", "en": "Close" },
     "more": { "vi": "{s}…", "en": "{s}…" },
     "intro": { "vi": "Những khóa học cùng gửi lời tri ân tới thầy cô.", "en": "Generations share their gratitude to teachers." },
-    "localNotice": { "vi": "Các lời có sẵn là dấu nhớ mẫu. Lời mới được giữ trên thiết bị này.", "en": "The supplied memories are examples. New memories are kept on this device." },
+    "localNotice": { "vi": "Các lời có sẵn là dấu nhớ mẫu. Lời mới được lưu trên thiết bị này và sẽ gửi khi kết nối trở lại.", "en": "The supplied memories are examples. New memories are saved on this device and will be sent when the connection returns." },
+    "onlineNotice": { "vi": "Các lời có sẵn là dấu nhớ mẫu. Lời mới được chia sẻ với mọi người trên tường niên khóa của trường.", "en": "The supplied memories are examples. New memories are shared with everyone on the school cohort wall." },
     "saved": { "vi": "Đã lưu dấu nhớ của niên khóa trên thiết bị này.", "en": "Your class memory has been saved on this device." },
     "savedMemory": { "vi": "Dấu nhớ được giữ trong phiên này. Thiết bị hiện chưa lưu được lâu dài.", "en": "Your memory is kept for this session. This device cannot save it for later right now." }
   },

@@ -25,20 +25,23 @@ export function mergeEntries(local=[], remote=[], pushedIds={}) {
   return result.slice(0,result.some(row=>row.khoa)?240:120);
 }
 
-export function createNqSync({request, isOnline=()=>true, storage, now=Date.now, templates, readFree=()=>false}={}) {
+export function createNqSync({request, isOnline=()=>true, storage, now=Date.now, templates, readFree=()=>false, localEntries=()=>[], onChange=()=>{}}={}) {
   let backing, disposed=false, enabled=null, disabledUntil=0;
   const state=Object.fromEntries(surfaces.map(surface=>[surface,{rows:[],next:0,pull:null,writeUntil:0}]));
   const pushed={board:Object.create(null),wall:Object.create(null)}, inflight=new Map();
+  // NQBOARD3: only device stores feed the outbox; remote/seed rows never enter it.
+  let draining=null, wasOnline=false, retryOnReconnect=false, nextUpload=0, halted=null;
   const time=()=>{try{const at=now();return Number.isFinite(at)&&at>=0?at:null;}catch{return null;}};
   const online=()=>{try{return !disposed&&typeof request==='function'&&isOnline()===true;}catch{return false;}};
   const canRead=()=>{try{return readFree()===true;}catch{return false;}};
   const outcome=reason=>({ok:false,error:reason});
   function persist() {
-    try {backing?.setItem(KEY,JSON.stringify({version:1,pushed}));}catch{}
+    try {backing?.setItem(KEY,JSON.stringify({version:1,pushed,halted}));}catch{}
   }
   try {
     backing=storage===undefined?globalThis.localStorage:storage;
     const saved=JSON.parse(backing?.getItem(KEY)??'null');
+    if(saved?.version===1&&['daily_limit','rate_limited','invalid'].includes(saved.halted?.error)&&typeof saved.halted.day==='string')halted=saved.halted;
     if(saved?.version===1)for(const surface of surfaces) {
       if(!plain(saved.pushed?.[surface]))continue;
       for(const [id,remoteId]of Object.entries(saved.pushed[surface]).slice(-512)) {
@@ -131,9 +134,15 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
           const body={surface,clientId:local.id,kind:local.kind,
             ...(local.kind==='tpl'?{tpl:local.tpl}:{text:local.text}),
             ...(surface==='board'?{sig:local.sig}:{khoa:local.khoa})};
+          nextUpload=(time()??at)+1000; // NQBOARD3: also space catch-up after a fresh user POST.
           const result=await request('POST',body);
           if(disposed)return outcome('disposed');
           if(result?.error==='nq_board_off'||result?.data?.enabled===false){disabled(time()??at);return outcome('disabled');}
+          // Preserve refusals so the outbox stops, rather than retrying a rejected note.
+          if(result?.ok!==true&&['daily_limit','rate_limited','invalid','bad_request','text_refused','free_text_not_allowed'].includes(result?.error)) {
+            const error=['daily_limit','rate_limited'].includes(result.error)?result.error:'invalid';
+            halted={error,day:vnDay(time()??at)};persist();return outcome(error);
+          }
           const row=result?.ok===true&&result.data?.enabled===true?entry(surface,result.data.entry,true):null;
           if(!row){target.writeUntil=(time()??at)+300000;return outcome('network');}
           pushed[surface][local.id]=row.id;
@@ -148,6 +157,37 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
       return await pending;
     }catch{return outcome('network');}
   }
+  function status() { return online()&&enabled===true?'online':'local'; }
+  function resync() {
+    const live=online(), at=time();
+    if(!live){wasOnline=false;return Promise.resolve(outcome('offline'));}
+    if(!wasOnline){wasOnline=true;retryOnReconnect=false;for(const surface of surfaces)state[surface].writeUntil=0;}
+    if(draining)return draining;
+    if(at===null||at<nextUpload||retryOnReconnect)return Promise.resolve(outcome('backoff'));
+    if(halted&&halted.error!=='invalid'&&halted.day!==vnDay(at)){halted=null;persist();}
+    if(halted)return Promise.resolve(outcome(halted.error));
+    nextUpload=at+1000;
+    let changed=false;
+    draining=Promise.resolve().then(async()=>{
+      const pending=surfaces.flatMap(surface=>{
+        const rows=localEntries(surface);
+        return (Array.isArray(rows)?rows:[]).filter(row=>idOK(row?.id)&&!row.id.startsWith('remote-')&&!pushed[surface][row.id]).map(row=>({surface,row}));
+      }).sort((a,b)=>a.row.at-b.row.at||a.row.id.localeCompare(b.row.id));
+      if(!pending.length)return {ok:true};
+      const {surface,row}=pending[0];
+      if(!entry(surface,row)){halted={error:'invalid',day:vnDay(at)};persist();return outcome('invalid');}
+      const ready=await pull(surface);
+      changed=ready.ok||ready.error==='disabled';
+      if(!ready.ok||!online()||enabled!==true)return ready;
+      if(halted)return outcome(halted.error);
+      const result=await push(surface,row);
+      // Measure spacing after completion too; a slow POST cannot cause a burst.
+      nextUpload=(time()??at)+1000;
+      if(!result.ok&&['network','offline'].includes(result.error))retryOnReconnect=true;
+      return result;
+    }).catch(()=>{retryOnReconnect=true;return outcome('network');}).finally(()=>{draining=null;if(changed&&!disposed)try{onChange();}catch{}});
+    return draining;
+  }
   function dispose() {disposed=true;for(const surface of surfaces)state[surface].rows=[];inflight.clear();}
-  return {pull,push,remote,dispose};
+  return {pull,push,remote,dispose,resync,status};
 }
