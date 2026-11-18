@@ -97,7 +97,8 @@ test('missing DecompressionStream disables CITYX once and does not retry',async(
 test('runtime mapdata excludes tool-only CITYX inputs and keeps the core build radius',()=>{
   const current=fs.readFileSync(new URL('../js/mapdata.js',import.meta.url),'utf8');
   assert.doesNotMatch(current,/\bCITYX_(?:ROADS|ALLEYS|AREAS)\b/);
-  assert.equal(/export const BUILD_RADIUS = 1600/.test(fs.readFileSync(new URL('../js/world.js',import.meta.url),'utf8')),true);
+  assert.equal(/export const BUILD_RADIUS_FULL = 1600;/.test(fs.readFileSync(new URL('../js/build_radius.js',import.meta.url),'utf8')),true);
+  assert.equal(/export const BUILD_RADIUS = pickBuildRadius\(IS_IOS, globalThis\.location\);/.test(fs.readFileSync(new URL('../js/world.js',import.meta.url),'utf8')),true);
 });
 
 test('pending IO and staging builds retain the resident hysteresis margin',async()=>{

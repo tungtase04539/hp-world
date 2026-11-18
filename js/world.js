@@ -21,7 +21,8 @@ import { makeCellSink, realBuildings } from './cellsink.js';
 import { initClearance, sweepAssemblies, flushClearance, releaseClearance, onCarriageDisc, nearPano as clrNearPano, nudgeDisc as clrNudge, corridorPen as clrCorridorPen } from './clearance.js';   // Đợt 3 W2-A: khoảng trống phố/camera pano
 import { FLAG as RB_FLAG } from './buildings_data.js';
 import { registerModel, shrinkTexturesForMobile, assetURL, IP_REMOVED } from './assets.js';
-import { IS_MOBILE, LITE, TIER } from './device.js';
+import { IS_MOBILE, IS_IOS, LITE, TIER } from './device.js';
+import { BUILD_RADIUS_FULL, pickBuildRadius } from './build_radius.js';
 import {
   WORLD_BOUNDS, LM, LM_DIR, LM_FACE, EXTRAS, TREES, PARKS, RAIL, DT_BOX, ROADS_DT, BRIDGES, BUILDINGS,
   groundHeight, groundHeightNoDeck, isWater, landAt, riverFactor,
@@ -214,7 +215,9 @@ const _matCache = new Map();
 // tile merge ngoài bán kính bị BỎ lúc build, mesh lẻ ngoài bán kính bị CẮT ở freezeStatic.
 // Muốn mở lại full Hải Phòng (Đồ Sơn/Cát Bà/cầu Bính...): tăng số này (vd 99999).
 // 1600 (thay vì 1500 chẵn) để trọn cụm CẢNG (portAnchor ~1565m) không bị cắt nham nhở.
-export const BUILD_RADIUS = 1600;
+// PC/Android: BUILD_RADIUS_FULL = 1600 (giữ nguyên). iPhone/iPad: BUILD_RADIUS_IOS nhỏ hơn (trần bộ nhớ WebKit — js/build_radius.js).
+export const BUILD_RADIUS = pickBuildRadius(IS_IOS, globalThis.location);
+export const BUILD_RADIUS_REDUCED = BUILD_RADIUS < BUILD_RADIUS_FULL;   // true = vùng ngoài BUILD_RADIUS chưa mở trên máy này
 // ĐỢT 3: nguồn nhà dân. 'real' (mặc định) = footprint thật Overture/OSM dựng bởi citygen.js; '?fabric=proc' = bộ sinh
 // nhà giả cũ (OSM BUILDINGS đùn khối + house() + shophouse_infill + block_infill + kho cảng/anchor/tower) để A/B.
 export const FABRIC = (() => {
