@@ -29784,6 +29784,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Nhạc công hiển thị nhịp máy chủ xác nhận /31, khoảng 2–3 giây (nhắm 2,5), thông báo reset và hoàn thành. Không đổi timing/server; sau reload số nhịp chưa biết hiển thị dấu gạch, cho máy chủ kiểm tra khi giao việc. Chat đọc reason/time thật từ CHAT_MODE/TRUST, kể cả payload tới trước khi quest UI được cài; không cấp thêm quyền gõ.
 - Bảng nhãn nội thất VI/EN là `content/dot3q/interior_labels.json` (nằm trong allowlist phát hành sẵn có); dùng contentTable/contentText/UiText, tên và chat người chơi qua checkBoardText/userText. Nhánh lỗi entry mặc định dùng soft_focus; landing đổi Open beta; thẻ bản đồ dùng EXPERIENCE_KINDS.
 - `tests/pubfix1_*.test.mjs` tự register trước import repo; `PUBFIX1_BASE=<SHA>` replay mã runtime từ Git để kiểm đỏ trên base, xanh trên nhánh ở cả plain/preload. Báo cáo, các oracle tối thiểu và ảnh Chrome Metal/Safari TIER 1: `docs/PUBFIX1_REPORT.md`, evidence ở jobs-out/PUBFIX1/E. B01 thuộc chủ dự án, không sửa Điều khoản/Quyền riêng tư.
+
+
 ## NQCOLLIDE3 — chặn xuyên tường và cứu vị trí Ngô Quyền (18/11/2026)
 
 - Base hotfix: `57cb59fe3c602c21d1eb1fe8c75a18487340520d`. Bắt đầu từ prototype NQCOLLIDE2 bị từ chối; chỉ thêm dữ liệu `playerSolids`, `playerCollisionRing`, `playerSafePoints` trên terrace sân và hook cao độ trong `footprints.js` / ba dòng movement của `main.js` (vẫn 1798 dòng). Không đổi buffer hình học, camera, text hay behaviour ngoài khuôn viên.
