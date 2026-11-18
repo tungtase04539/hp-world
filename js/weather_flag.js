@@ -12,11 +12,12 @@ export function weatherLive(search = globalThis.location?.search ?? '', qa = fal
   return new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('weather') === 'on';
 }
 
-// Trời quang tuyệt đối (preset clear của weather.js, gió 0 để không có tiếng gió thời tiết).
+// Trời quang tuyệt đối = preset clear của weather.js (gió .1 như trời quang cũ: diều vẫn bay — wind 0 làm diều rơi
+// ở bãi nội đô 07–11h/20h; tiếng gió thời tiết .1×.035 ≈ không nghe, gust chỉ khi gió ≥ .45).
 // from = 'clear' để tod.weatherLight/fog2 không nội suy từ trạng thái lịch cũ (vd. dông → quang).
 export function clearWeather(sample = {}) {
   return {
-    ...sample, state: 'clear', from: 'clear', cloud: .4, precipitation: 0, humidity: .45, fog: 0, wind: 0,
-    windVector: { x: 0, z: 0 }, wetness: 0, temperatureBand: 'mild', riverFog: false,
+    ...sample, state: 'clear', from: 'clear', cloud: .4, precipitation: 0, humidity: .45, fog: 0, wind: .1,
+    windVector: { x: .1, z: .03 }, wetness: 0, temperatureBand: 'mild', riverFog: false,
   };
 }
