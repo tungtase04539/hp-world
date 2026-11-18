@@ -16,6 +16,7 @@ const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
 const out=path.resolve(arg('--out','E/NQCOLLIDE3')),base=arg('--base'),runtimeRoot=arg('--runtime-root'),tier=Number(arg('--tier','1')),tmpRoot=arg('--tmp-root');
 const mergeOnly=process.argv.includes('--merge-only'); // NQCOLLIDE4: native checks on the merged runtime.
+const stairsOnly=process.argv.includes('--stairs-only'); // NQCOLLIDE6: edge-hugging keyboard receipts.
 if(base&&runtimeRoot)throw Error('choose --base or --runtime-root');
 if(mergeOnly&&(base||runtimeRoot))throw Error('--merge-only requires the current merged tree');
 fs.mkdirSync(out,{recursive:true});
@@ -42,7 +43,7 @@ const server=http.createServer((req,res)=>{
 });
 let browser,release,deadline,ownedTemp;const previousTmp=process.env.TMPDIR;
 try{
-  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=mergeOnly||process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
+  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=stairsOnly||mergeOnly||process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
   const tour=fullTour?nativeRoutes(prepared):null;
   release=await acquireGpu('NQCOLLIDE3 keyboard wall probe',600000);
   // Change only the browser's scratch location, AFTER acquiring the host GPU
@@ -74,6 +75,10 @@ try{
   if(mergeOnly){
     const {verandaSamples,yardWallSample}=await import('./collision_merge_checks.mjs'),{captureMergeChecks}=await import('./collision_merge_native.mjs');
     result.merge=await captureMergeChecks(page,{samples:verandaSamples(prepared),actPoint:await yardWallSample(prepared),out,save:merge=>{result.merge=merge;save();}});save();
+  }
+  if(stairsOnly){
+    const {captureStairs}=await import('./collision_stairs_native.mjs');
+    result.stairs=await captureStairs(page,{ctx,out,save:stairs=>{result.stairs=stairs;save();}});save();
   }
   for(const sample of samples){
     const row={id:sample.id,start:sample.start};result.probes.push(row);
@@ -114,3 +119,5 @@ try{
 }catch(e){result.error=e.stack;process.exitCode=1;}
 finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));release?.();if(previousTmp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=previousTmp;if(ownedTemp)fs.rmSync(ownedTemp,{recursive:true,force:true});save();}
 console.log('NQCOLLIDE3_NATIVE '+JSON.stringify({complete:result.complete,tier:result.tier,renderer:result.renderer,pageErrors:result.pageErrors,probes:result.probes.map(r=>({id:r.id,entered:r.entered,end:r.end?{x:r.end.x,y:r.end.y,z:r.end.z}:null})),error:result.error}));
+// NQCOLLIDE6: all owned resources are closed; imported timers must not retain the GPU CLI lease.
+process.exit(process.exitCode??0);

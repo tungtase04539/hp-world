@@ -279,7 +279,16 @@ export function buildCampus(k,{atlas,louvres}){
         rows.push({d0,d1,y:h});
       }
     },{footprint:P,treads:steps,width:b.u1-b.u0,rise:(y1-y0)/steps,motifs:2});surface(id,P,y1,{frame:f,rows,solidBelow,ceiling});stairs.push({id,poly:P,y0,y1,steps});
-    if(steps>6){const a=at(f,0,b.v0),slope=(y1-y0)/len;playerSolid(id+'_under',P,0,y1,{under:{x0:a[0],z0:a[1],y:NQ_PLAN.Y0+y0-.16,dx:f.n[0]*slope,dz:f.n[1]*slope}});} // NQCOLLIDE3
+    // NQCOLLIDE6: cap each upper-flight underside below the adjacent return
+    // tread, including two risers reached by the .45 m body disc. Keep the full
+    // footprint so ground-side low-headroom strips cannot become walkable.
+    if(steps>6){
+      const a=at(f,0,b.v0),slope=(y1-y0)/len,lower=id.endsWith('_upper')?stairs.find(s=>s.id===id.replace('_upper','_lower')):null;
+      for(let i=0;i<(lower?steps:1);i++){
+        const top=lower?Math.min(y1,lower.y1+(lower.y0-lower.y1)*(i+1)/steps-.45):y1;
+        if(top>0)playerSolid(id+'_under'+(lower?'_'+i:''),lower?rect(f,b.u0,b.u1,b.v0+len*i/steps,b.v0+len*(i+1)/steps):P,0,top,{under:{x0:a[0],z0:a[1],y:NQ_PLAN.Y0+y0-.16,dx:f.n[0]*slope,dz:f.n[1]*slope}});
+      }
+    }
   }
   function stairwell(q,host){
     const f=frameOf(host),b=boxOf(q.poly.map(p=>uv(f,p))),w=b.u1-b.u0,um=(b.u0+b.u1)/2,vb=b.v0+1.4;
