@@ -1,3 +1,8 @@
+## 2026-11-18 NQPHOTO2 — báo thời gian chờ khi mở ảnh lớp liên tiếp
+
+- Start nhận đúng 429/rate_limited giữ idle, không retry/fallback SOLO; snapshot có `startWaitSeconds`, tính theo lần Start thành công và đồng hồ now/offset. Không có lịch sử (tải lại client) thì báo chờ tối đa 60 giây, giữ nguyên khoảng chờ khi đồng bộ offset lần đầu; lỗi lặp không kéo dài hạn đang chờ. Máy chủ và giới hạn một Start/phút giữ nguyên.
+- UI dùng `labels.startWait` qua contentTable/contentText/uiFormat/setUiText, cập nhật mỗi giây và khóa riêng nút Start đến hết hạn. Join vẫn được phép ngay; thành công xóa thông báo. Regression `tests/nq/nqphoto2_start_limit.test.mjs` dùng router/register/transport thật, kiểm +20s/+61s, lệch đồng hồ, khách và UI song ngữ.
+
 ## 2026-11-18 GFX-N2 — nền lát quảng trường Nhà hát lớn: phiến granite thật, không tự phát sáng
 
 - Vấn đề (kiểm toán mỹ thuật 18/11): `sqTex` (js/world.js, khối `lm_opera_square_paving`) vẽ 4×4 phiến 4,2 m với mạch đậm 6 px/α 0,7 ⇒ cả sân thành "giấy kẻ ô" khổng lồ; vật liệu `opera_plaza_stone` có `emissive 0x56524c × 1,28` + `emissiveMap` (bù sáng từ OPSQFU) ⇒ đêm sân sáng rực hơn hẳn lòng đường/vỉa hè quanh.

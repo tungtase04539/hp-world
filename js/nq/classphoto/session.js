@@ -2,16 +2,21 @@ import {nqSyncEnabled} from '../flag.js';
 
 export function createClassPhotoSession({net,search='',now=Date.now,getPosition,site,locked=()=>false,onChange=()=>{},onCapture=()=>{}}) {
   let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
+  let lastStartAt=null,startLimitedUntil=0;
   const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
   const handledId=id=>typeof id==='string'&&[...handled].some(([key,expires])=>now()+offset<expires&&JSON.parse(key)[0]===id);
   async function leaveShot(id){try{await net.nqClassPhotoApi('POST',{op:'leave',id});}catch{}}
-  const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
+  const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,startWaitSeconds:Math.max(0,Math.ceil((startLimitedUntil-now()-offset)/1000)),seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
   function adopt(data) {
     if(data?.enabled===false){enabled=false;next=now()+600000;session=null;nearby=[];state='idle';generation++;publish();return;}
     enabled=true;
-    if(Number.isFinite(data?.now))offset=data.now-now();
+    if(Number.isFinite(data?.now)){
+      const previousOffset=offset;offset=data.now-now();
+      // Without Start history, preserve the relative wait across clock sync.
+      if(lastStartAt===null&&startLimitedUntil)startLimitedUntil+=offset-previousOffset;
+    }
     for(const [key,expires]of handled)if(now()+offset>=expires)handled.delete(key);
     const incoming=data?.session??null;
     // The server retains a shot for 60s. Its next GET must not re-arm it,
@@ -35,7 +40,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     return pollTask;
   }
   function startSolo(pose) {
-    solo=true;enabled=true;offset=0;finished=null;generation++;
+    solo=true;enabled=true;offset=0;finished=null;startLimitedUntil=0;generation++;
     session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
       participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
     state='countdown';publish();return true;
@@ -64,7 +69,17 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
       }
       if(dead||epoch!==generation)return false;
       if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='offline'||r.status===503&&r.error==='nq_classphoto_off'))return startSolo(pose);
-      if(r.ok){finished=null;if(op==='leave')state='idle';adopt(r.data);return true;}
+      if(r.ok){
+        if(op==='start')lastStartAt=Number.isFinite(r.data?.now)?r.data.now:now()+offset;
+        startLimitedUntil=0;finished=null;if(op==='leave')state='idle';adopt(r.data);return true;
+      }
+      if(op==='start'&&r.status===429&&r.error==='rate_limited'){
+        // Only Start is limited. Keep the original deadline across rejections;
+        // a fresh client without that history conservatively waits one minute.
+        const at=now()+offset,knownUntil=lastStartAt===null?0:lastStartAt+60000;
+        startLimitedUntil=knownUntil>at?knownUntil:startLimitedUntil>at?startLimitedUntil:at+60000;
+        session=null;finished=null;state='idle';solo=false;return false;
+      }
       if(r.status===503&&r.error==='nq_classphoto_off')adopt({enabled:false});
       if(r.error==='session_exists')next=0;
       return false;
