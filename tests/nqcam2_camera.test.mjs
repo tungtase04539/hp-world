@@ -212,14 +212,16 @@ test('NQCAM2 far zoom (> 40 m) under a campus ceiling keeps the roof guard; outd
     assert.ok(s.c.y <= roof - .05, 'zoom ' + dist + ' yaw ' + yaw + ' pitch ' + pitch + ': camera above the roof (y ' + s.c.y.toFixed(2) + ' > ' + roof + ')');
     assert.ok(s.visible && !s.inWall, 'zoom ' + dist + ' yaw ' + yaw + ': player hidden / camera in a wall');
   }
-  // same on the ground veranda, the stairs and under the bike shed
-  for (const [x, z, yref] of [[...along(terrace('D7_veranda_0'), .5), 2.5], [...terrace('S9_landing').ring.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), 4.3], [-222.46, 326.05, 2.5]]) {
+  // same on the ground veranda and the stairs
+  for (const [x, z, yref] of [[...along(terrace('D7_veranda_0'), .5), 2.5], [...terrace('S9_landing').ring.reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), 4.3]]) {
     const s = settle(x, z, yref, 0, { pitch: .8, dist: 60 }), ceil = ctx.fp.ceilingAt(x, z, s.y + .5);
     assert.ok(Number.isFinite(ceil) && s.c.y <= ceil - .05 && s.visible, 'zoom 60 under a ceiling at ' + [x, z] + ': camera y ' + s.c.y + ' ceiling ' + ceil);
   }
-  // open yard: no ceiling ⇒ the far camera flies free exactly as before (no occlusion, full boom)
-  for (const dist of [45, 90]) for (const yaw of [0, 90, 180, 270]) {
-    const c = SITE.yard.centre, s = settle(c.x, c.z, 2.5, yaw, { pitch: .8, dist });
+  // open yard, and open-air covers (main gate canopy, bike shed): the far camera flies free exactly as before
+  assert.equal(ctx.fp.ceilingAt(SITE.gate.x, SITE.gate.z, 2.6, true), Infinity, 'gate canopy is not an indoor ceiling'); assert.equal(ctx.fp.ceilingAt(-222.46, 326.05, 2.6, true), Infinity);
+  assert.ok(Number.isFinite(ctx.fp.ceilingAt(...along(terrace('D7_veranda_0'), .5), 2.6, true)), 'a veranda is');
+  for (const dist of [45, 90]) for (const yaw of [0, 90, 180, 270]) for (const c of [SITE.yard.centre, SITE.gate, { x: -222.46, z: 326.05 }]) {
+    const s = settle(c.x, c.z, 2.5, yaw, { pitch: .8, dist });
     assert.equal(s.boom, dist); assert.ok(Math.abs(s.c.y - (s.y + 2.2 + Math.sin(.8) * dist)) < 1e-9, 'free far camera in the yard');
   }
   console.log('NQCAM2_FARZOOM ' + JSON.stringify(rows));

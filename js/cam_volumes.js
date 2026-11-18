@@ -117,7 +117,7 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
       for (const p of cam.plates) if (p.y > landH + 0.5) vols.push(vol(p.ring, p.y - PLATE, p.y, 'floor'));
       if (Number.isFinite(cam.ceil)) vols.push(vol(m.ring, cam.ceil, cam.ceil + CEIL, 'ceil'));
       for (const w of cam.walls || []) { const v = vol(w.ring, w.y0, w.y1, 'solid'); if (w.under) { v.under = true; under++; } vols.push(v); }   // tường chỉ cho camera (lanh tô, vỏ cầu thang)
-      for (const r of cam.roofs || []) { const v = vol(r.ring, r.y0, r.y1, r.cover ? 'ceil' : 'roof'); if (r.under) { v.under = true; under++; } vols.push(v); }
+      for (const r of cam.roofs || []) { const v = vol(r.ring, r.y0, r.y1, r.cover ? 'ceil' : 'roof'); if (r.cover) v.open = true; if (r.under) { v.under = true; under++; } vols.push(v); }
     } else { const v = vol(m.ring, -Infinity, landH + m.h, 'solid'); if (thinRing(m.ring)) { v.thin = true; thin++; } vols.push(v); }
   }
   // Trụ mảnh phải ĐỨNG RIÊNG: chạm bất kỳ solid nào khác của địa danh (tường, trụ đôi ở góc nhà) thì là một phần của tường.
@@ -193,12 +193,13 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
       }
       return cap;
     },
-    // Mặt dưới trần/sàn thấp nhất phía trên cao độ y tại (x, z); Infinity = ngoài trời.
-    ceilingAt(x, z, y) {
+    // Mặt dưới trần/sàn thấp nhất phía trên cao độ y tại (x, z); Infinity = ngoài trời. indoor=true: bỏ mái che ngoài
+    // trời (cổng, nhà xe, mái che — `open`), chỉ tính trần/sàn của nhà: main.js dùng để giữ chống che khi zoom xa.
+    ceilingAt(x, z, y, indoor = false) {
       let best = Infinity;
       const l = cells.get(Math.floor(x / GRID) * 65536 + Math.floor(z / GRID));
       if (l) for (const v of l) {
-        if (v.kind === 'solid' || v.kind === 'roof' || v.y0 <= y || v.y0 >= best || x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
+        if (v.kind === 'solid' || v.kind === 'roof' || (indoor && v.open) || v.y0 <= y || v.y0 >= best || x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
         if (pointIn(v.ring, x, z)) best = v.y0;
       }
       return best;

@@ -507,7 +507,7 @@ function updateCamera(dt) {
   const v = pState.mounted;
   // HFF 18/11: dưới trần/mái (khuôn viên NQ nhiều tầng — js/cam_volumes.js) hạ điểm nhìn và giữ camera DƯỚI trần.
   // Ngoài trời ceilingAt = Infinity ⇒ điểm nhìn 2,2 m, pitch tự do như cũ.
-  const ci = !v && cam.occlude && fp && (cam.dist <= 40 || (fp.ceilingAt && Number.isFinite(fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5)))) ? fp.indoor : null;   // NQCAM2: dưới trần khuôn viên thì zoom xa (> 40 m) vẫn chống che — camera không vọt lên trên mái
+  const ci = !v && cam.occlude && fp && (cam.dist <= 40 || (fp.ceilingAt && Number.isFinite(fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5, true)))) ? fp.indoor : null;   // NQCAM2: dưới trần NHÀ của khuôn viên thì zoom xa (> 40 m) vẫn chống che — camera không vọt lên trên mái (mái che ngoài trời: bay tự do như cũ)
   const ceil = ci ? fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5) : Infinity;
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
   else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.look ? ci.look(cam, ceil - pState.pos.y, dt) : ci.targetHeight(ceil - pState.pos.y) : 2.2));

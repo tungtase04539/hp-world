@@ -177,7 +177,7 @@ export function footprintIndex(world = {}) {
       return maxD;
     },
     // HFF: mặt dưới trần/sàn tầng trên thấp nhất phía trên cao độ y tại (x,z) (khuôn viên nhiều tầng); Infinity = ngoài trời.
-    ceilingAt(x, z, y) { const cv = campus(); return cv ? cv.ceilingAt(x, z, y) : Infinity; },
+    ceilingAt(x, z, y, indoor = false) { const cv = campus(); return cv ? cv.ceilingAt(x, z, y, indoor) : Infinity; },
     // Chính sách camera dưới trần dùng chung (main.js updateCamera đọc qua fp — seam test cameraHost giữ nguyên biến tự do).
     indoor: Object.freeze({ targetHeight, headroomStep, cappedSin, CEIL_GAP, boom: camBoom, head: camHead, look: lookStep, lookY }),
     // Convex roof rings are read live: idle landmark plans can arrive after
