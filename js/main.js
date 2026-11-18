@@ -468,7 +468,7 @@ function updatePlayerShadow(dt) {
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
-const CAM_MIN = 3, CAM_MAX = 640;
+const CAM_MIN = 3, CAM_MAX = TIER <= 1 ? 90 : 640;   // 18/11 chủ dự án: điện thoại có trần zoom out (90 m); PC giữ 640
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
