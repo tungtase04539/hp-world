@@ -28,6 +28,9 @@ const copy={
 function valid(s){return s&&/^[a-z0-9-]+$/.test(s.id)&&KINDS.has(s.kind)&&Number.isFinite(s.x)&&Number.isFinite(s.z)&&Math.hypot(s.x,s.z)<4000&&['name','description','receives'].every(k=>['vi','en'].every(l=>typeof s[k]?.[l]==='string'&&s[k][l].length>5))&&Number.isInteger(s.minutes)&&s.minutes>=2&&s.minutes<=5&&TALENTS.has(s.talent)&&typeof s.source==='string'&&s.source.length>1&&typeof s.host==='string'&&s.host.length>2&&(s.online===undefined||typeof s.online==='boolean');}
 export async function initDiscover(game,loadSpots=typeof setUiText==='function'?()=>loadContentTable('content/discover/spots.json'):async()=>{const r=await fetch('content/discover/spots.json');if(!r.ok)throw Error('catalog');return r.json();}){
  try{const data=await loadSpots();if(!Array.isArray(data)||!data.every(valid)||new Set(data.map(s=>s.id)).size!==data.length)throw Error('schema');spots=data;}catch(e){console.warn('[discover]',e);return;}
+ // PUBFIX1: share the anchor used to place Linh, including world collision adjustments.
+ const guide=game.world?.npcSpots?.guide;
+ if(guide)spots=spots.map(s=>s.id==='guide-opera'?{...s,x:guide[0],z:guide[1]}:s);
  setExperienceSpots(spots);
  document.addEventListener('hp3d:experience-complete',e=>markExperience(e.detail?.source));
  // This event is a command from the story, not the phone's own lifecycle event.
@@ -43,7 +46,7 @@ export async function initDiscover(game,loadSpots=typeof setUiText==='function'?
   setUiText(name,contentText(content,[spots.indexOf(s),'name'],lang));setUiText(description,contentText(content,[spots.indexOf(s),'description'],lang));
   help.replaceChildren(copy.helpBefore[lang],name,' · ',description,' ',copy.helpAfter[lang]);help.dataset.experienceState='help';help.hidden=false;clearTimeout(helpTimer);helpTimer=setTimeout(()=>help.hidden=true,150000);
  });
- const coachTargets={cafe:'life.cafe.join',chess:'life.chess.join',exercise:'life.exercise.join',shuttle:'life.shuttle.join',fish:'life.fish.cast',kite:'life.kite.fly',checkin:'life.checkin',quan:'quan.open',shipper:'quest.job.shipper',photographer:'quest.photo',musician:'quest.job.musician',guide:'quest.job.guide',quancoc:'quest.job.quancoc'};
+ const coachTargets={cafe:'life.cafe.join',chess:'life.chess.join',exercise:'life.exercise.join',shuttle:'life.shuttle.join',fish:'life.fish.cast',kite:'life.kite.fly',checkin:'life.checkin',quan:'quan.open',shipper:'quest.job.shipper',photographer:'quest.job.photographer',musician:'quest.job.musician',guide:'quest.job.guide',quancoc:'quest.job.quancoc'};
  let experienceCoachTarget=null,coachTimer;
  document.addEventListener('hp3d:experience-start',e=>{const s=spots.find(p=>p.source===e.detail?.source||p.id===e.detail?.source);const target=s&&coachTargets[s.kind];if(!target||tried.has(s.id)||game.coach?.target)return;queueMicrotask(()=>{if(game.coach?.target)return;experienceCoachTarget=target;game.coach?.point(target,{text:document.documentElement.lang==='en'?'Use this control to try the activity.':'Bấm nút này để thử hoạt động nhé.',pulse:true});clearTimeout(coachTimer);coachTimer=setTimeout(()=>{if(game.coach?.target===target)game.coach.clear();experienceCoachTarget=null;},150000);});});
  document.addEventListener('hp3d:experience-tried',()=>{help.hidden=true;clearTimeout(helpTimer);});
@@ -51,7 +54,7 @@ export async function initDiscover(game,loadSpots=typeof setUiText==='function'?
  const budget=1;
  const waypoint=document.createElement('button');waypoint.type='button';waypoint.className='experienceSign trackedWaypoint';waypoint.hidden=true;waypoint.onclick=()=>openPhone('maps');overlay.append(waypoint);
  const jobsUnavailable=()=>game.ui.toast(copy.jobsBreak[document.documentElement.lang==='en'?'en':'vi']);
- const hidden=s=>s.online&&!game.net?.online&&!(s.kind==='photographer'&&typeof game.openPhoto==='function');
+ const hidden=s=>s.online&&!game.net?.online;
  async function approach(s){
   const version=++approachVersion;
   const content=await loadContentTable('content/discover/spots.json');
@@ -64,7 +67,7 @@ export async function initDiscover(game,loadSpots=typeof setUiText==='function'?
  }
  function startExperience(s,fromGreeting=false){
   clearApproach();
-  const action=experienceAction(s,{entries:interactions(game.pState.pos,game),online:!!game.net?.online,canPhoto:typeof game.openPhoto==='function'});
+  const action=experienceAction(s,{entries:interactions(game.pState.pos,game),online:!!game.net?.online,canPhoto:!s.online&&typeof game.openPhoto==='function'});
   if(action.type==='run')return action.entry.run(game);
   if(action.type==='photo')return game.openPhoto();
   if(action.type==='job')return typeof game.openJobOffer==='function'?game.openJobOffer(action.jobId):jobsUnavailable();
@@ -132,7 +135,6 @@ export async function initDiscover(game,loadSpots=typeof setUiText==='function'?
    if(hidden(s))return jobsUnavailable();
    document.dispatchEvent(new CustomEvent('hp3d:experience-start',{detail:{source:s.source}}));
    if(s.kind==='quan')return openPhone('quan');
-   if(s.kind==='photographer'&&typeof game.openPhoto==='function')return game.openPhoto();
    if(typeof game.openJobOffer==='function')return game.openJobOffer(s.kind);
    jobsUnavailable();
   }};

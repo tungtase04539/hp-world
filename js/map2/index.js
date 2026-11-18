@@ -28,7 +28,6 @@ const coachEvent=(event,extra)=>document.dispatchEvent(new CustomEvent('hp:coach
 const $ = (id) => document.getElementById(id);
 const LAYER_LABELS = { landmarks: 'Địa danh', quests: 'Nhiệm vụ', jobs: 'Việc làm', friends: 'Bạn bè', parking: 'Bãi xe', food: 'Ăn uống', collectibles: 'Sưu tầm' };
 const LAYER_EN={landmarks:'Landmarks',quests:'Quests',jobs:'Jobs',friends:'Friends',parking:'Parking',food:'Food',collectibles:'Collections'};
-const EXPERIENCE_KINDS={cafe:['Cà phê','Coffee'],chess:['Cờ tướng','Xiangqi'],exercise:['Thể dục','Exercise'],shuttle:['Đá cầu','Shuttlecock'],fish:['Câu cá','Fishing'],kite:['Thả diều','Kites'],checkin:['Check-in','Check-in'],quan:['Mở quán','Food stall'],shipper:['Giao hàng','Delivery'],photographer:['Thợ ảnh','Photographer'],musician:['Nhạc công','Musician'],guide:['Hướng dẫn','Guide'],quancoc:['Quán cóc','Tea stall'],shop:['Cửa hàng','Shop'],mall:['TT thương mại','Shopping centre']};
 const state = { style: 'clean', night: false, paletteMode: 'normal', northUp: false, arrows: true, fog: true, layers: Object.fromEntries(Object.keys(LAYER_LABELS).map((k) => [k, true])), metres: 420, center: { x: 0, z: 0 }, open: false, destination: null, route: null, mode: 'walk', markers: [], pins: [], points: new Map(), custom: new Map(), visited: new Set(), speeds: { ...SPEED }, world: null, provider: null, social: null, big: null, mini: null, overlay: null };
 state.layers.experience = true;
 state.experience = [];
@@ -224,12 +223,13 @@ function drawCanvas(canvas, center, metres, yaw, northUp, large) {
   const {width:w,height:h}=mapGeometry.get(canvas); if(!w||!h)return;
   largeLabels=large;labelCount=0;const o=fitCanvas(canvas,w,h); o.clearRect(0,0,w,h); drawBase(o,w,h,center.x,center.z,metres,yaw,northUp,state.style,state.night); drawDynamic(o,w,h,center.x,center.z,metres,yaw,northUp,large);if(large)for(let i=labelCount;i<labelPool.length;i++)domHidden(labelPool[i],true);largeLabels=false;
 }
+const EXPERIENCE_KINDS={cafe:['Cà phê','Coffee'],chess:['Cờ tướng','Xiangqi'],exercise:['Thể dục','Exercise'],shuttle:['Đá cầu','Shuttlecock'],fish:['Câu cá','Fishing'],kite:['Thả diều','Kites'],checkin:['Check-in','Check-in'],quan:['Mở quán','Food stall'],shipper:['Giao hàng','Delivery'],photographer:['Thợ ảnh','Photographer'],musician:['Nhạc công','Musician'],guide:['Hướng dẫn','Guide'],quancoc:['Quán cóc','Tea stall'],shop:['Cửa hàng','Shop'],mall:['TT thương mại','Shopping centre']};
 function drawLarge(){
  if(!state.open)return;drawCanvas($('map2Canvas'),state.center,state.metres,Math.PI,true,true);
  const p=pos(),near=state.route?distanceToPolyline(p,state.route.points):null,speed=routeSpeed(p);
  domText($('map2Info'),state.destination?.label||local('Khám phá Hải Phòng','Explore Hải Phòng'));
  const stamp=state.stampCatalog?.find(s=>s.landmarkId===state.destination?.id);const order=$('map2PlaceOrder');domHidden(order,!stamp);if(stamp)domText(order,stamp.displayOrder);
- const kind=$('map2PlaceKind');domHidden(kind,!state.destination);domText(kind,stamp?`${local('Điểm','Stop')} ${stamp.displayOrder} ${local('của chuyến làm quen','of the city tour')}`:state.destination?.kind||local('Điểm đến','Destination'));
+ const kind=$('map2PlaceKind');domHidden(kind,!state.destination);domText(kind,stamp?`${local('Điểm','Stop')} ${stamp.displayOrder} ${local('của chuyến làm quen','of the city tour')}`:EXPERIENCE_KINDS[state.destination?.kind]?.[lang==='en'?1:0]||state.destination?.kind||local('Điểm đến','Destination'));
  const width=mapGeometry.get($('map2Canvas')).width,raw=70*state.metres/width,mag=10**Math.floor(Math.log10(raw)),units=(raw/mag>=5?5:raw/mag>=2?2:1)*mag,scale=$('map2Scale');if(scale&&Number.isFinite(units)){domText(scale.lastChild,units+' m');domStyle(scale.firstChild,'width',units*width/state.metres+'px');}
  domText($('map2Distance'),state.route?`${Math.round(near.remaining)} m · ${local('khoảng','about')} ${Math.ceil(near.remaining/speed/60)} ${local('phút','min')}`:state.destination?local('Không tìm được tuyến phù hợp','No suitable route found'):local('Chạm bản đồ để đặt điểm đến','Tap the map to set a destination'));
  domHidden($('map2RouteAction'),!state.destination);refreshModes();

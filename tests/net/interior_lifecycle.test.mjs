@@ -6,6 +6,10 @@ import {runScenario} from './fixtures/nx06/harness.mjs';
 // Execute the real room controller; replace only rendering/import dependencies.
 const source=fs.readFileSync(new URL('../../js/interior/index.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'');
 const prelude=`
+// PUBFIX1 M06: retain the real content/moderation dependencies in the controller harness.
+import {contentTable,contentText,userText,uiJoin,uiFormat,setUiText,isUiText,uiPlain} from '${new URL('../../js/shared/ui_text.js',import.meta.url).href}';
+import {checkBoardText} from '${new URL('../../js/shared/board_text.js',import.meta.url).href}';
+const LABELS_JSON=${fs.readFileSync(new URL('../../content/dot3q/interior_labels.json',import.meta.url),'utf8')};
 export const harness={current:null};
 const getV2Enabled=()=>false;
 const createShop4Scene=()=>{throw Error('shop4 must not run in legacy mall scenarios');};

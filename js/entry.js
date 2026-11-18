@@ -6,6 +6,7 @@ import { entryError, inAppBrowser } from './ui3/outgame.js';
 import { entryName } from './shared/entry-name.js';
 import { ageBandFromYear } from './demo.js';
 import { POLICY_VERSION } from './demo_content.js';
+import { focusText } from './ui/soft_focus.js';
 
 // Default N1 characters, face crops from their original GPT concept sheet (docs/brand/ui3-out-art.json); decorative, the card label names the choice.
 function entryPortrait(gender) {
@@ -221,7 +222,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       e.preventDefault(); if(submitting)return; const f = new FormData(form), birthYear = Number(f.get('year')), nickname = String(f.get('nickname')).normalize('NFC').trim();
       const nameValid=validateName(true), ageValid=!!ageBandFromYear(birthYear);
       yearInput.setAttribute('aria-invalid',String(!ageValid));showError(yearError,ageValid?'':entryError('age_blocked',lang));
-      if(!nameValid){nameInput.focus();return;}if(!ageValid){yearInput.focus();return;}
+      if(!nameValid){focusText(nameInput);return;}if(!ageValid){focusText(yearInput);return;}
       if(f.get('terms')!=='on'){showError(alert,entryError('terms_required',lang));form.elements.terms.focus();return;}
       submitting=true;submit.disabled=true;submit.setAttribute('aria-busy','true');alert.textContent='';
       submit.querySelector('span').textContent=say('Đang vào phố…','Entering…');
@@ -238,7 +239,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       } catch (e) {
         const code = e.code || e.message;
         showError(alert,entryError(code,lang));
-        if(code==='nick_taken'){nameInput.setAttribute('aria-invalid','true');showError(nameError,entryError(code,lang));alert.textContent='';nameInput.focus();}
+        if(code==='nick_taken'){nameInput.setAttribute('aria-invalid','true');showError(nameError,entryError(code,lang));alert.textContent='';focusText(nameInput);}
 
       }
       finally { submitting=false;submit.disabled=false;submit.removeAttribute('aria-busy');submit.querySelector('span').textContent=say('Chơi ngay','Play now'); }
