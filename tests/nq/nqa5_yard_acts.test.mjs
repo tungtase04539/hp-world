@@ -249,12 +249,14 @@ test('NQA5 applause burst: a small untextured instanced burst that disposes with
   h.acts.update(.016); h.acts.trigger(); h.acts.update(.1);
   const mesh = parent.children.find(node => node.name === 'nq_yard_clap');
   assert.ok(mesh?.isInstancedMesh, 'NQA5: the burst is one instanced mesh');
-  assert.ok(mesh.count > 0 && mesh.count <= 16);
+  assert.ok(mesh.count > 0 && mesh.count <= 24);
   assert.equal(mesh.geometry.attributes.position.count, 4, 'NQA5: each piece is one quad');
   assert.equal(mesh.material.map, null, 'NQA5: no texture on phones');
   assert.equal(mesh.visible, true);
   for (let i = 0; i < 12; i++) h.acts.update(.1);
-  assert.equal(mesh.visible, false, 'NQA5: the burst ends in about a second');
+  assert.equal(mesh.visible, true, 'NQA5: the rings follow the applause sound');
+  for (let i = 0; i < 13; i++) h.acts.update(.1);
+  assert.equal(mesh.visible, false, 'NQA5: the burst ends with the applause (under 2.5 s)');
   h.acts.dispose();
   assert.equal(parent.children.length, 0);
 });

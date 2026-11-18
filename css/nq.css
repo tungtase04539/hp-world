@@ -72,5 +72,6 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 [data-nq-yardact][data-touch="1"] kbd{display:none}
 [data-nq-yardact][data-state="active"]{background:#17353af2;border-color:#d9b45a;cursor:default}
 [data-nq-yardact][data-state="cooling"]{opacity:.62;cursor:default}
-@media (max-height:500px){[data-nq-yardact]{top:calc(64px + env(safe-area-inset-top,0px));min-height:44px;padding:8px 18px;font-size:15px}}
+/* Short landscape phones: the notice (toast) sits where the ceremony caption is; the notice wins while it shows. */
+@media (max-height:500px){[data-nq-yardact]{top:calc(64px + env(safe-area-inset-top,0px));min-height:44px;padding:8px 18px;font-size:15px}body:has(#toast:not(.hidden):not(.hud-hint-muted)) [data-nq-caption]{visibility:hidden}}
 body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}

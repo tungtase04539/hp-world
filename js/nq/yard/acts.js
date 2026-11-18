@@ -67,15 +67,16 @@ export function yardTeacherSpot(site, surfaceY) {
   return {x, y: Number.isFinite(ground) ? ground : site.groundY ?? 2, z, yaw: Math.atan2(nx, nz)};
 }
 
-// Two quick rings of small untextured quads around the shoulders: the applause is visible without a pose.
+// Four quick rings of small untextured quads around the shoulders, in step with the applause
+// sound: the clapping is visible without a pose. One instanced mesh, no texture.
 function createBurst(THREE, parent) {
-  const COUNT = 16, LIFE = 1.1;
+  const COUNT = 24, PULSES = 4, GAP = .5, RING = .75, LIFE = GAP * (PULSES - 1) + RING;
   const geometry = new THREE.PlaneGeometry(.18, .18);
-  const material = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, transparent: true, depthWrite: false});
+  const material = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, transparent: true, opacity: .95, depthWrite: false});
   const mesh = new THREE.InstancedMesh(geometry, material, COUNT);
   mesh.name = 'nq_yard_clap'; mesh.frustumCulled = false; mesh.visible = false; mesh.count = 0;
   const colours = [0xffc93c, 0xe5484d, 0xfff3c4, 0xf08a24].map(hex => new THREE.Color(hex));
-  for (let i = 0; i < COUNT; i++) mesh.setColorAt(i, colours[i % colours.length]);
+  for (let i = 0; i < COUNT; i++) mesh.setColorAt(i, colours[(i >> 2) % colours.length]);
   const matrix = new THREE.Matrix4(), position = new THREE.Vector3(), rotation = new THREE.Quaternion(), scale = new THREE.Vector3();
   const euler = new THREE.Euler(), origin = {x: 0, y: 0, z: 0, rx: 1, rz: 0, yaw: 0};
   let age = LIFE;
@@ -89,13 +90,12 @@ function createBurst(THREE, parent) {
       if (age >= LIFE) { mesh.visible = false; mesh.count = 0; return; }
       age += dt;
       mesh.visible = true; mesh.count = COUNT;
-      material.opacity = Math.max(0, 1 - (age / LIFE) ** 2);
       for (let i = 0; i < COUNT; i++) {
-        const ring = i % 2, t = Math.max(0, Math.min(1, (age - ring * .32) / (LIFE - .32)));
-        const angle = i / COUNT * Math.PI * 2, radius = .14 + t * (.62 + ring * .16), side = Math.cos(angle) * radius;
+        const pulse = i % PULSES, t = (age - pulse * GAP) / RING, live = t >= 0 && t <= 1;
+        const angle = (i / COUNT + pulse * .11) * Math.PI * 2, radius = .16 + t * .72, side = Math.cos(angle) * radius;
         position.set(origin.x + origin.rx * side, origin.y + Math.sin(angle) * radius, origin.z + origin.rz * side);
         rotation.setFromEuler(euler.set(0, origin.yaw, angle + t * 2));
-        scale.setScalar(age < ring * .32 ? 0 : 1 - t * .45);
+        scale.setScalar(live ? 1 - t * t * .85 : 0);
         mesh.setMatrixAt(i, matrix.compose(position, rotation, scale));
       }
       mesh.instanceMatrix.needsUpdate = true;
