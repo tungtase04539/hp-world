@@ -66,7 +66,9 @@ async function probe() {
     const expectedInfo = name === 'nhahat'
       ? { ...before.info, frontage: 29, columnHeight: 12.3 - 3.6, columns: 4 }
       : before.info;
-    assert.deepEqual(after.info, expectedInfo, name + ' public dimensions and metadata');
+    // LMSIGN1 Part B mandates public entrance anchors; all older fields stay exact.
+    const entrance = name === 'nhahat' ? {point:[0.3220799805328052,25.099974608011195],normal:[0.002299997972167203,0.999997355001166],approachClearance:3.1800000000000006} : {point:[-244.04515441564934,-604.9399249555536],normal:[-0.3162277660168383,0.9486832980505137]};
+    assert.deepEqual(after.info, {...expectedInfo, entrance}, name + ' public dimensions and metadata');
     assert.equal(after.profiles.length, before.profiles.length, name + ' retains every lathe');
     let removed = 0, maxDeviation = 0;
     const tolerance = tier === 3 ? .03 : .05;

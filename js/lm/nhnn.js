@@ -428,6 +428,6 @@ export default {
     // ---- VA CHẠM ----
     k.solid(ring, H.top + H.para);
     k.solid([[XC, PZ0], [XCOL + 0.95, PZ0], [XCOL + 0.95, PZ1], [XC, PZ1]], H.pod);
-    return { body: [XE - XW, ZF - ZB], top: H.attic, fence: { dF: +dF.toFixed(2), dB: +dB.toFixed(2), dE: +dE.toFixed(2) } };
+    return { entrance: { point: k.toWorld(xE - 1.2, zF - 1.2), normal: [Math.sin((fit?.th ?? k.F.th) + Math.PI / 4), Math.cos((fit?.th ?? k.F.th) + Math.PI / 4)] }, /* LMSIGN1: opening between the two corner gate piers */ body: [XE - XW, ZF - ZB], top: H.attic, fence: { dF: +dF.toFixed(2), dB: +dB.toFixed(2), dE: +dE.toFixed(2) } };
   },
 };

@@ -139,6 +139,6 @@ export default {
     k.solid(ringN, ridge);
     k.solid(tring, TH);
     k.solid(AP, WH);
-    return { tower: TH + 1.6 + 3.8, ridge: +ridge.toFixed(1) };
+    return { entrance: { point: k.toWorld(TX0, 0), normal: [-Math.cos(k.F.th), Math.sin(k.F.th)] }, /* LMSIGN1: tower portal */ tower: TH + 1.6 + 3.8, ridge: +ridge.toFixed(1) };
   },
 };

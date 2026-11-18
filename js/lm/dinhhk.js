@@ -391,6 +391,6 @@ export default {
     k.solid([[-PX, -PZ], [PX, -PZ], [PX, PZ], [-PX, PZ]], EAVE + RISE);
     k.solid([[-HCX - 0.5, HCZ1 - 0.5], [HCX + 0.5, HCZ1 - 0.5], [HCX + 0.5, OMZ1], [OMX + 0.5, OMZ1], [OMX + 0.5, -PZ], [-OMX - 0.5, -PZ], [-OMX - 0.5, OMZ1], [-HCX - 0.5, OMZ1]], E2 + 3.6);
     k.collider(SX, SZ, 1.2);
-    return { face: 'west', plan: 'chữ Đinh', ridge: +(EAVE + RISE).toFixed(1) };
+    return { entrance: { point: k.toWorld(0, PZ), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: west-facing main steps */ face: 'west', plan: 'chữ Đinh', ridge: +(EAVE + RISE).toFixed(1) };
   },
 };

@@ -570,6 +570,6 @@ export default {
     for (const z of [TB[1] + bw, TB[3] - bw]) k.collider(TB[2] + 2.6, z, 0.5);
     k.collider(TB[2] + 5.2, (TB[1] + TB[3]) / 2, 0.75);
     k.collider(-2.6, 3.0, 0.25);
-    return { site: 'OSM 12 way + khung phố', flags: flags.length };
+    return { entrance: { point: k.toWorld(27.5, -.05), normal: [-Math.sin(k.F.th), -Math.cos(k.F.th)] }, /* LMSIGN1: public Le Chan gate */ site: 'OSM 12 way + khung phố', flags: flags.length };
   },
 };

@@ -148,7 +148,7 @@ export default {
       for(const [field,size]of [['p',3],['n',3],['c',3],['u',2]])b[field]=used.flatMap(i=>b[field].slice(i*size,i*size+size));
       b.i=b.i.map(i=>map.get(i));
     }
-    return { kiosks: KIOSKS.length, umbrellas: UMBS.length, goods: 0, fans: 0, south: S, trees: TREES.length, flowerKiosks: KIOSKS.map(K=>({x:K.x*S,z:KZ,L:K.L,D:K.D,kind:K.kind,buckets:HI?12:9})), eave:EAVE, rise:RISE, pitch:.45 };
+    return { entrance: { point: k.toWorld(0, KZ + KIOSKS[2].D / 2), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: central kiosk frontage */ kiosks: KIOSKS.length, umbrellas: UMBS.length, goods: 0, fans: 0, south: S, trees: TREES.length, flowerKiosks: KIOSKS.map(K=>({x:K.x*S,z:KZ,L:K.L,D:K.D,kind:K.kind,buckets:HI?12:9})), eave:EAVE, rise:RISE, pitch:.45 };
   },
 };
 
