@@ -29727,6 +29727,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Publication fade: luôn lấy `lmOriginalMaterial` nếu có; chỉ thay slot gốc bằng material opaque đã patch, để bản transparent tạm do idle_build tự quản lý. Clone nhầm bản tạm sẽ giữ opacity thấp vĩnh viễn. Hồi quy mô phỏng đủ hai slot này cùng chu kỳ remove/re-add.
 - Đối chứng GPU xen kẽ từng khung ABBA (600 mẫu mỗi nhánh, cùng cảnh động T1): median 0,937958 → 0,941416 ms, CPU render 2,0 → 2,0 ms, draw median 239 → 239; chỉ dùng để ước lượng chi phí shader trên host chia sẻ. Fixture ngoài trường chạy nguồn base bất biến cùng engine, tránh pin nhầm sai khác Math.sin một ULP giữa arm64/x64.
 - Render bằng camera phụ/photo hoặc camera điện ảnh đã đổi vị trí mà chưa chạy updateCamera phải tắt uniform dither cũ. Material kiểm camera + vị trí mắt ngay trước draw và trả lại uniform cho view chính trong cùng khung; không để lỗ nhìn theo pose đi bộ xuất hiện trong ảnh chụp.
+
+
 ## NQCOLLIDE3 — chặn xuyên tường và cứu vị trí Ngô Quyền (18/11/2026)
 
 - Base hotfix: `57cb59fe3c602c21d1eb1fe8c75a18487340520d`. Bắt đầu từ prototype NQCOLLIDE2 bị từ chối; chỉ thêm dữ liệu `playerSolids`, `playerCollisionRing`, `playerSafePoints` trên terrace sân và hook cao độ trong `footprints.js` / ba dòng movement của `main.js` (vẫn 1798 dòng). Không đổi buffer hình học, camera, text hay behaviour ngoài khuôn viên.
