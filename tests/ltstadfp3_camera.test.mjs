@@ -81,7 +81,9 @@ function fixture({ install = true, realInput = false, list = stadium.seats } = {
     const wrapPI=a=>Math.atan2(Math.sin(a),Math.cos(a)); ${chaseSource}; return updateCamera;
   `)(THREE, pState, camera, cam, footprintIndex(world), surfaceY, hooks);
   const applyPose = new Function('pState', 'player', 'surfaceY', 'footSurfaceY', 'seatFromPose', `let _poseActive=false,_poseOwnY=false; ${poseSource};return applyPose;`)(pState, player, surfaceY, surfaceY, seatFromPose);
-  new Function('canvas', 'window', 'cam', pointerSource)(canvas, win, cam);
+  // HOTFIX-K2 (18/11, c69c286cf): the pointer block reads main.js's TIER import for the phone zoom-out cap
+  // (CAM_MAX = TIER <= 1 ? 90 : 640). This fixture is the desktop host, as before the hotfix: TIER 3 ⇒ 640.
+  new Function('canvas', 'window', 'cam', 'TIER', pointerSource)(canvas, win, cam, 3);
   const stopInput = realInput ? inputModule.initInput() : () => {};
   const stop = install ? init(ctx) : () => {};
   function tick() {
