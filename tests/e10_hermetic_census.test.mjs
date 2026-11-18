@@ -65,6 +65,10 @@ const CENSUS_ALLOW = {
   'tests/ld_feedback.test.mjs': 'Test-data regex contains a colon and escaped newline; no host file is read.',
   'tests/net/delete_request.test.mjs': 'Test-data regex for a formatted timestamp; no host file is read.',
   'tests/net/regression_css.test.mjs': 'Test-data CSS regex; no host file is read.',
+  'tests/nq/nqa12_clock.test.mjs': 'Test-data HH:MM regex asserts no hard-coded clock in the source; no host file is read.',
+  'tests/nq/nqpolish1_feedback.test.mjs': 'NQPOLISH1_BASE is an opt-in base control; bounded 30 s Git read, otherwise the checked-out source is read.',
+  'tests/nq/nqpolish1_pose.test.mjs': 'NQPOLISH1_BASE is an opt-in base control; bounded 30 s Git read, otherwise the checked-out source is read.',
+  'tests/nq/nqpolish1_shuttle.test.mjs': 'NQPOLISH1_BASE is an opt-in base control; bounded 30 s Git read, otherwise the checked-out source is read.',
 };
 const tracked = execFileSync('git', ['ls-files', '-z', '--', 'tests'], { cwd: ROOT, encoding: 'utf8' })
   .split('\0').filter(f => f.endsWith('.mjs') && !f.startsWith('tests/fixtures/') && f !== SELF);
