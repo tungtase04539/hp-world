@@ -15,10 +15,13 @@ import {nativeRoutes,keyboardRoute,routeEndpoint} from './collision_tour.mjs';
 const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
 const out=path.resolve(arg('--out','E/NQCOLLIDE3')),base=arg('--base'),runtimeRoot=arg('--runtime-root'),tier=Number(arg('--tier','1')),tmpRoot=arg('--tmp-root');
+const mergeOnly=process.argv.includes('--merge-only'); // NQCOLLIDE4: native checks on the merged runtime.
 if(base&&runtimeRoot)throw Error('choose --base or --runtime-root');
+if(mergeOnly&&(base||runtimeRoot))throw Error('--merge-only requires the current merged tree');
 fs.mkdirSync(out,{recursive:true});
 const result={base:base??null,runtimeRoot:runtimeRoot??null,requestedTier:tier,probes:[],pageErrors:[],httpErrors:[],externalBlocked:[],complete:false,runtimeSha:{}};
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
+if(mergeOnly){const {mergeHashes}=await import('./collision_merge_checks.mjs');result.mergeRuntimeSha=mergeHashes(ROOT);}
 const baseFiles=new Map();
 for(const f of COLLISION_RUNTIME_FILES){ // NQCOLLIDE3: replace every permitted runtime seam, including main and room exit.
   const bytes=base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000,maxBuffer:16<<20}):fs.readFileSync(path.join(runtimeRoot??ROOT,f));
@@ -39,7 +42,7 @@ const server=http.createServer((req,res)=>{
 });
 let browser,release,deadline,ownedTemp;const previousTmp=process.env.TMPDIR;
 try{
-  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
+  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=mergeOnly||process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
   const tour=fullTour?nativeRoutes(prepared):null;
   release=await acquireGpu('NQCOLLIDE3 keyboard wall probe',600000);
   // Change only the browser's scratch location, AFTER acquiring the host GPU
@@ -50,10 +53,13 @@ try{
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   deadline=setTimeout(()=>{result.deadline=true;void browser?.close();server.closeAllConnections();},1200000);
   const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+  // NQCOLLIDE4: deterministic ceremony calendar; the game's real frame loop and
+  // keyboard listeners still drive poses. Only the clock advances between phases.
+  if(mergeOnly)await context.addInitScript(()=>{const origin=Date.now();window.__nqCollisionClock=0;Date.now=()=>origin+window.__nqCollisionClock;});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();result.externalBlocked.push(u.origin+u.pathname);return route.abort();});
   const page=await context.newPage();page.on('pageerror',e=>{result.pageErrors.push(e.message);save();});
   page.on('response',r=>{if(r.status()>=400)result.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});});
-  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?qa=1&server=off&qaTier=${tier}&nq2011=1&nq2011sync=0&time=10:00&timefreeze=1&weather=clear`,{waitUntil:'domcontentloaded',timeout:120000});
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?qa=1&server=off&qaTier=${tier}&nq2011=1&nq2011sync=0&time=10:00&timefreeze=1&weather=clear${mergeOnly?'&nq2011date=2026-11-20T07:31':''}`,{waitUntil:'domcontentloaded',timeout:120000});
   await page.waitForFunction(()=>window.__hp?.teleport&&window.__hp?.nq,null,{timeout:180000});
   await page.evaluate(()=>window.__hp.nq.ready);
   await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:180000});
@@ -65,6 +71,10 @@ try{
   await page.waitForTimeout(6000);
   Object.assign(result,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),playerSolidPlans:h.world.decks.terraces.filter(t=>t.playerSolids).map(t=>({id:t.id,volumes:t.playerSolids.length}))};}));
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
+  if(mergeOnly){
+    const {verandaSamples,yardWallSample}=await import('./collision_merge_checks.mjs'),{captureMergeChecks}=await import('./collision_merge_native.mjs');
+    result.merge=await captureMergeChecks(page,{samples:verandaSamples(prepared),actPoint:await yardWallSample(prepared),out,save:merge=>{result.merge=merge;save();}});save();
+  }
   for(const sample of samples){
     const row={id:sample.id,start:sample.start};result.probes.push(row);
     await page.evaluate(q=>{const hp=window.__hp;hp.teleport(q.start.x,q.start.z,Math.atan2(-q.direction.x,-q.direction.z),.2,3);hp.pState.pos.y=q.start.y;hp.pState.vy=0;},sample);
