@@ -1,12 +1,12 @@
 import {nqSyncEnabled} from '../flag.js';
 
 export function createClassPhotoSession({net,search='',now=Date.now,getPosition,site,locked=()=>false,onChange=()=>{},onCapture=()=>{}}) {
-  let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
+  let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0,lastStart=null,refusal=null;
   const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
   const handledId=id=>typeof id==='string'&&[...handled].some(([key,expires])=>now()+offset<expires&&JSON.parse(key)[0]===id);
   async function leaveShot(id){try{await net.nqClassPhotoApi('POST',{op:'leave',id});}catch{}}
-  const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
+  const snapshot=()=>({state,session,nearby,enabled,solo,busy,refusal,now:now()+offset,seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
   function adopt(data) {
     if(data?.enabled===false){enabled=false;next=now()+600000;session=null;nearby=[];state='idle';generation++;publish();return;}
@@ -42,6 +42,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
   }
   async function act(op,{id,pose='wave',netId}={}) {
     if(dead||busy)return false;
+    refusal=null;
     if(op==='leave'&&(state==='done'||solo)){
       const leaveId=state==='done'&&!solo&&!isSolo()&&handled.has(finished?.key)?finished.id:null;
       session=null;finished=null;state='idle';solo=false;generation++;
@@ -64,7 +65,11 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
       }
       if(dead||epoch!==generation)return false;
       if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='offline'||r.status===503&&r.error==='nq_classphoto_off'))return startSolo(pose);
-      if(r.ok){finished=null;if(op==='leave')state='idle';adopt(r.data);return true;}
+      if(r.ok){finished=null;if(op==='start')lastStart=now();if(op==='leave')state='idle';adopt(r.data);return true;}
+      // The server admits one Start per account and minute. Say how long is left instead of a bare refusal;
+      // one spare second covers the limiter's own rounding at the boundary.
+      const left=lastStart===null?60:Math.ceil((lastStart+61000-now())/1000);
+      refusal={op,status:r.status??null,error:r.error??null,wait:op==='start'&&r.status===429?Math.min(60,Math.max(1,Number.isFinite(left)?left:60)):null};
       if(r.status===503&&r.error==='nq_classphoto_off')adopt({enabled:false});
       if(r.error==='session_exists')next=0;
       return false;

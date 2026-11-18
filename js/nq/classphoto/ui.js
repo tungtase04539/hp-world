@@ -6,7 +6,7 @@ import {classPhotoSlots} from './slots.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
-  let dead=false,open=false,previewOpen=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null;
+  let dead=false,open=false,previewOpen=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null,noticeVars=null;
   const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked(),onPreviewChange:value=>{previewOpen=value;render();}});
   const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
   const style=doc.createElement('style');style.textContent=`
@@ -31,9 +31,15 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
   async function action(op,extra={}) {
     if(dead)return false;
+    noticeVars=null;
     if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
     notice=null;const ok=await session.act(op,{pose,...extra});
-    if(!ok)notice='labels.unavailable';render(true);return ok;
+    if(!ok){
+      const refusal=session.snapshot().refusal;
+      if(refusal?.op===op&&refusal.wait!==null&&refusal.wait!==undefined){notice='labels.startWait';noticeVars={s:refusal.wait};}
+      else notice=refusal?.op===op&&refusal.error==='full'?'labels.full':refusal?.op===op&&refusal.error==='closed'?'labels.closed':'labels.unavailable';
+    }
+    render(true);return ok;
   }
   function render(force=false) {
     if(dead||!session)return;
@@ -43,7 +49,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(countdown.hidden)lastSecond=null;
     else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
     panel.hidden=!open||previewOpen||['countdown','capture'].includes(snap.state);
-    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,locked(),lang()]);
+    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,noticeVars,locked(),lang()]);
     if(!force&&key===lastKey)return;lastKey=key;
     if(snap.state==='countdown'){
       setUiText(joined,uiFormat(contentText(COPY,'labels.joined',lang()),{n:s.participants.length}));
@@ -54,7 +60,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     const focused=doc.activeElement?.dataset?.classphotoControl;
     panel.replaceChildren();node('h2','labels.start');
     const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
-    if(notice)node('p',notice).setAttribute('role','status');
+    if(notice)node('p',notice,noticeVars??undefined).setAttribute('role','status');
     if(locked())node('p','labels.locked');
     if(snap.solo)node('p','labels.offline');
     if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
@@ -91,7 +97,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   });
   const layout=classPhotoSlots(site),anchor=anchors.photo??site.photo,rotation=layout[0].yaw;
   const offer={x:anchor.x+Math.cos(rotation)*2.8+Math.sin(rotation)*1.8,z:anchor.z-Math.sin(rotation)*2.8+Math.cos(rotation)*1.8};
-  function show(){if(dead)return false;open=true;notice=locked()?'labels.locked':null;void session.poll();render(true);panel.querySelector?.('button')?.focus?.();return true;}
+  function show(){if(dead)return false;open=true;noticeVars=null;notice=locked()?'labels.locked':null;void session.poll();render(true);panel.querySelector?.('button')?.focus?.();return true;}
   const offInteraction=hooks.addInteraction(pos=>{
     if(dead||game.interior?.active||Math.hypot(pos.x-anchor.x,pos.z-anchor.z)>4)return [];
     const d=Math.hypot(pos.x-offer.x,pos.z-offer.z);if(d>4)return [];

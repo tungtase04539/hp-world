@@ -1,6 +1,7 @@
 ## 2026-11-18 NQQA2 — kiểm trực tuyến THPT Ngô Quyền (2 máy khách + bot, máy chủ cục bộ)
 
 - **Hộp bảng/tường đang mở không thấy bài mới của người khác**: `sync.pull()` chạy SAU khi hộp đã vẽ danh sách một lần, nên bài vừa kéo về chỉ hiện khi đóng rồi mở lại (đo: GET trả n=2 nhưng hộp vẫn 0 bài mới). `createBoardUI`/`createWallUI` có thêm `refresh()` (chỉ vẽ lại khi tập id đổi — giữ vị trí đang đọc); `refresh()` của glue gọi cả hai. Rời phòng (`adopt(null)`) đóng luôn hai hộp (trước đây hộp modal sống sót ngoài sân nếu phòng bị đóng bằng mã). Hồi quy `tests/nq/nqqa2_board_wall.test.mjs` (đỏ trên bản cũ).
+- **Ảnh lớp — hạn Start 1 lần/phút/tài khoản** (máy chủ `startLimiter`, giữ nguyên): chủ phiên Hủy rồi mở lại, hoặc chụp xong (25 s) mở lượt nữa, đều nhận 429 và máy khách chỉ nói "Chưa thể vào ảnh". `session.snapshot().refusal = {op,status,error,wait}`; Start bị 429 → `labels.startWait` (số giây còn lại, tính từ lần Start thành công gần nhất + 1 s dự phòng làm tròn của bộ hạn; chưa biết thì 60), 409 `full`/`closed` có lời riêng; vào ảnh của bạn khác vẫn được ngay. Chủ phiên rời giữa chừng ⇒ khách về idle KHÔNG có lời báo (chưa sửa). Hồi quy `tests/nq/nqqa2_classphoto.test.mjs` ghép router + `register` thật.
 
 ## 2026-11-18 GFX-N2 — nền lát quảng trường Nhà hát lớn: phiến granite thật, không tự phát sáng
 
