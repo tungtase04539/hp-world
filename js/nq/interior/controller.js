@@ -119,7 +119,8 @@ function nearestFocus(s) {
 
 export function createNqInterior(game, {
   rooms = {}, loadRoom = defaultLoadRoom, roomOpts = {}, strings, handlers = {}, now = Date.now,
-  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1
+  emit, doc = globalThis.document, win = globalThis.window, makeActor, outfitControl = null, exitTo = SITE.d1,
+  preferredSeat = () => null
 } = {}) {
   if (typeof game?.interior?.transition !== 'function' || typeof game.interior.adopt !== 'function' || typeof now !== 'function') throw new TypeError('nq_invalid_host');
   async function defaultActor() {
@@ -168,7 +169,7 @@ export function createNqInterior(game, {
         if (i >= 0 && source.points.pointsOut[i].o?.label) { const typed = contentText(source.points, ['pointsOut', i, 'o', 'label'], lang); if (uiPlain(typed) === plain) return typed; }
       }
     }
-    for (const key of ['leave', 'sit', 'stand', 'goTo']) {
+    for (const key of ['leave', 'sit', 'sitMine', 'stand', 'goTo']) {
       const typed = contentText(interiorCopy, key, lang); if (uiPlain(typed) === plain) return typed;
     }
     if (point?.act === 'wall') return contentText(integrationCopy, 'wall', lang);
@@ -199,6 +200,11 @@ export function createNqInterior(game, {
     if (pos && Number.isFinite(to.y)) { const y = game.surfaceY?.(to.x, to.z, to.y); pos.y = Number.isFinite(y) && Math.abs(y - to.y) <= 1.2 ? y : to.y; }
     if (game.cam && Number.isFinite(to.camYaw)) { game.cam.yaw = to.camYaw; game.cam.snap = true; }
   };
+  // Another modal dialog (exhibit reader, teacher, board…) owns the keyboard while it is open.
+  // The classroom's short notes (roll call, fan/light messages) close themselves on Esc and
+  // never stopped the player from walking on, so they stay out of this.
+  const dialogOpen = () => Array.from(doc?.querySelectorAll?.('[role="dialog"][aria-modal="true"]:not([data-nq-classroom])') ?? [])
+    .some(el => !session?.panel?.el?.contains?.(el) && !el.hidden && (typeof el.getClientRects !== 'function' || el.getClientRects().length > 0));
   const valid = (token, s) => token === epoch && !dead && (!s || session === s);
   const clearKeys = () => { keyboard.clear(); pointerKeys.clear(); };
   const listen = (s, target, name, fn, capture = false) => { target?.addEventListener?.(name, fn, capture); s.listeners.push(() => target?.removeEventListener?.(name, fn, capture)); };
@@ -297,14 +303,30 @@ export function createNqInterior(game, {
     }
     return result.sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
   }
+  // Seats of one bench share an approach point: offer one "sit" per bench, and
+  // the player's assigned seat (if it is on that bench) under its own label.
+  function nearbyActions() {
+    let mine = null; try { mine = preferredSeat?.() ?? null; } catch { mine = null; }
+    const kept = [], benches = new Map();
+    for (const action of actions()) {
+      if (action.d > RANGE) continue;
+      if (action.act !== 'sit') { kept.push(action); continue; }
+      const key = action.point.x + ':' + action.point.z, at = benches.get(key);
+      if (at === undefined) { benches.set(key, kept.length); kept.push(action); }
+      else if (action.seatId === mine) kept[at] = action;
+    }
+    if (mine === null || !labels?.sitMine) return kept;
+    return kept.map(action => action.act === 'sit' && action.seatId === mine
+      ? Object.freeze({ ...action, text: text(labels.sitMine), uiText: uiLabel(labels.sitMine) }) : action);
+  }
   function paintActions() {
     if (!session?.panel) return;
-    const available = actions().filter(action => action.d <= RANGE), signature = JSON.stringify(available.map(action => [action.id, action.text]));
+    const available = nearbyActions(), signature = JSON.stringify(available.map(action => [action.id, action.text]));
     if (signature === session.actionSignature) return;
     session.actionSignature = signature; session.panel.setActions(available);
   }
   async function act(id) {
-    const s = session, nearby = actions().filter(action => action.d <= RANGE);
+    const s = session, nearby = id === undefined ? nearbyActions() : actions().filter(action => action.d <= RANGE);
     const action = id === undefined ? nearby.find(action => action.act !== 'exit' && action.act !== 'leave') ?? nearby[0] : nearby.find(action => action.id === id);
     if (!action || !s || s.acting) return false;
     if (action.act === 'cell_link') return changeCell(action.point.o.to, s.cell.id);
@@ -330,6 +352,7 @@ export function createNqInterior(game, {
   const stop = event => { event.preventDefault?.(); event.stopImmediatePropagation?.(); };
   function keydown(event) {
     if (!session || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName?.toUpperCase()) || event.target?.isContentEditable) return;
+    if (dialogOpen()) return;
     const key = keyName(event);
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) { stop(event); keyboard.add(key); }
     else if (key?.toLowerCase() === 'e') { stop(event); if (!event.repeat) void act(); }
@@ -387,7 +410,7 @@ export function createNqInterior(game, {
     reserve(doc?.querySelector?.('[data-nq-caption]'));
     s.layoutDirty = false;
   }
-  async function enter(id, { exit } = {}) {
+  async function enter(id, { exit, via } = {}) {
     if (dead || busy || session || game.interior.active) return false;
     busy = true; const token = ++epoch; let candidate; const pose = exitPose(exit);
     try {
@@ -404,7 +427,8 @@ export function createNqInterior(game, {
         if (!valid(token)) { cleanup(candidate); return; }
         if (!candidate.actor?.group?.isObject3D) throw new TypeError('nq_invalid_actor');
         candidate.actor.group.name = 'nq-player';
-        candidate.player = entryPoint(prepared.cell); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
+        // NQQA1: a door may name the room it serves (`via`), so the player spawns at that room's corridor door.
+        candidate.player = entryPoint(prepared.cell, typeof via === 'string' ? via : undefined); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
         candidate.scene = new THREE.Scene(); candidate.scene.background = new THREE.Color('#172c32');
         candidate.lights = cellLights(prepared.cell); candidate.camera = createInteriorCamera();
         candidate.built.setShowState?.(showState);

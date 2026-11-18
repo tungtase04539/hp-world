@@ -3,7 +3,7 @@ import { acquireBoardStyle } from './style.js';
 
 function setUiText(node, text) { node.textContent = String(text ?? ''); }
 
-export function createBoardUI({ doc = globalThis.document, L, templates, seed = [], store, canFreeSay = () => false, emit, now = Date.now }) {
+export function createBoardUI({ doc = globalThis.document, L, templates, seed = [], store, canFreeSay = () => false, emit, now = Date.now, getRole = () => null }) {
   let root = null, disposed = false, restoreFocus = null, releaseStyle = null, refreshOpen = null;
   const removers = [];
   const localise = (pair, values = {}) => {
@@ -71,6 +71,8 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     const wish = picker(templateFields, 'w', 'wish', templates.wishes);
     form.append(templateFields);
     const sig = picker(form, 'sig', 'signature', Object.entries(templates.signatures).map(([id, pair]) => ({ id, ...pair })));
+    // NQQA1: sign as the visitor's own role by default (an alumnus used to sign "Một học sinh").
+    try { const role = getRole?.()?.role; if (typeof role === 'string' && Object.hasOwn(templates.signatures, role)) sig.value = role; } catch { /* keep the first signature */ }
     let textarea = null, freeFields = null;
     if (freeAtOpen) {
       freeFields = element('label', undefined, undefined, 'nqBoardField nqBoardFreeFields'); freeFields.hidden = true;

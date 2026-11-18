@@ -32,15 +32,16 @@ export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DO
 const GROUND_Y=Number.isFinite(SITE.groundY)?SITE.groundY:2;
 export function roomDoors(anchors) {
   const rows=[];
-  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title}={})=>{
+  // NQQA1: `via` names the room a door serves; the corridor then spawns the player at that room's door.
+  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title,via}={})=>{
     if(!valid(anchor))return;
     const yaw=Number.isFinite(anchor.yaw)?anchor.yaw*Math.PI/180:null;
-    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,y:Number.isFinite(anchor.y)?anchor.y:null,
+    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,...(via?{via}:{}),y:Number.isFinite(anchor.y)?anchor.y:null,
       inward:yaw===null?null:{x:-Math.sin(yaw),z:-Math.cos(yaw)}});
   };
   add('d1','nq:d1',anchors?.d1,CELL_IDS.HANH_LANG,{radius:4});
   // NQA34: L1 opens the corridor to classroom 11; prompt and plaque both say so.
-  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,title:'l1'});
+  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,title:'l1',via:CELL_IDS.LOP_HOC});
   add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2'});
   return rows;
 }
@@ -57,6 +58,8 @@ export function doorExit(door,pos) {
   if(!valid(pos))return undefined;
   return {x:pos.x,z:pos.z,...(Number.isFinite(pos.y)?{y:pos.y}:{}),...(Number.isFinite(door?.anchor?.yaw)?{yaw:door.anchor.yaw}:{})};
 }
+// What a door hands to controller.enter(): the NQCAM2 outdoor pose, plus the room it serves (NQQA1) when it names one.
+const doorEntry=(door,pos)=>({exit:doorExit(door,pos),...(door.via?{via:door.via}:{})});
 
 export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,
   decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
@@ -82,7 +85,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,{exit:doorExit(door,ctx?.pState?.pos ?? pos)}),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos ?? pos)),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     // NQA34: no standalone photo prompt. The class photo (classphoto/ui.js) is the
@@ -102,7 +105,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
       if(!armed.get(door.id) || d>DOOR_WALK_RADIUS || !facing)continue;
       if(facing.x*door.inward.x+facing.z*door.inward.z<DOOR_FACING)continue;
       armed.set(door.id,false);
-      try { const r=controller.enter(door.cell,{exit:doorExit(door,pos)}); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
+      try { const r=controller.enter(door.cell,doorEntry(door,pos)); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
       return;
     }
   }

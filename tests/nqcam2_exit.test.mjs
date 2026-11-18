@@ -73,7 +73,8 @@ test('NQCAM2 door prompts and walk-in entries hand the controller their outdoor 
     const pos = { x: anchor.x + 1, y, z: anchor.z + .5 }, ctx = { pState: { pos } };
     const item = w.provider(pos, ctx).find(i => i.kind === kind); assert.ok(item, kind);
     pos.x += .25; item.run();
-    assert.deepEqual(calls.at(-1)[1], { exit: { x: pos.x, z: pos.z, y, yaw: anchor.yaw } }, kind);
+    // NQQA1: the classroom door also names the room it serves, so the corridor spawns the player at that room's door.
+    assert.deepEqual(calls.at(-1)[1], { exit: { x: pos.x, z: pos.z, y, yaw: anchor.yaw }, ...(kind === 'nq:l1' ? { via: 'nq_lop_hoc' } : {}) }, kind);
   }
   assert.equal(W.doorExit({ anchor: {} }, { x: 1, z: 2 }).yaw, undefined);
   assert.equal(W.doorExit({ anchor: { yaw: 3 } }, null), undefined);

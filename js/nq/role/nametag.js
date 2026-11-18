@@ -20,7 +20,16 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
     sprite = texture = material = canvas = ctx = null;
     last = null;
   }
-  function update(record, inSchool) {
+  // NQQA1: the player's own tag is 3.2 m wide; with the camera pulled in (rooms,
+  // walls, selfie distance) it covered the middle of the screen. Shrink it with
+  // the camera distance; callers that pass no distance keep the full size.
+  function fitCamera(distance) {
+    if (!sprite || !Number.isFinite(distance)) return;
+    const k = Math.max(.42, Math.min(1, distance / 14));
+    sprite.scale.set(3.2 * k, 1.0 * k, 1);
+    sprite.position.y = 1.75 + .5 * k + .04 * (1 - k);
+  }
+  function update(record, inSchool, cameraDistance) {
     if (disposed) return false;
     if(hidden()){if(sprite)sprite.visible=false;return false;}
     if (!inSchool || !['student','alumni'].includes(record?.role)) { hide(); return false; }
@@ -30,7 +39,7 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
     const key = record.role === 'student' ? (khoa?'nametag.studentYears':'nametag.student') : khoa ? 'nametag.alumniYears' : 'nametag.alumni';
     const label = uiFormat(contentText(ROLES, key, language), khoa ? (record.role==='student'?{khoa,grade}:{khoa}) : {});
     const signature=JSON.stringify([record.role,record.name,khoa,grade,language]);
-    if(sprite)sprite.visible=true;
+    if(sprite){sprite.visible=true;fitCamera(cameraDistance);}
     if (signature === last) return true;
     let verdict;
     try{verdict=moderate(record.name);}catch{/* A refused name leaves the role/cohort line. */}
@@ -47,6 +56,7 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
       sprite.position.set(0,2.25,0);
       sprite.scale.set(3.2,1.0,1);
       parent.add(sprite);
+      fitCamera(cameraDistance);
     }
     ctx.clearRect(0,0,512,160);
     ctx.fillStyle = 'rgba(22,43,38,0.86)';

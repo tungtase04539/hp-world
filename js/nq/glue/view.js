@@ -34,7 +34,8 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     if (!audible || !rows?.length) { if(subtitle){subtitle.remove();subtitle=null;captionKey=null;layoutChanged();}return; }
     if (!subtitle) {
       subtitle=node('p',doc.body);subtitle.dataset.nqCaption='1';subtitle.setAttribute('aria-live','polite');
-      Object.assign(subtitle.style,{position:'fixed',zIndex:'1300',bottom:'100px',left:'max(10%,168px)',right:'10%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
+      // NQQA1: below #toast (z-index 920). On a phone both sit in the same band and the ceremony line used to cover every toast.
+      Object.assign(subtitle.style,{position:'fixed',zIndex:'910',bottom:'100px',left:'max(10%,168px)',right:'10%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
     }
     const index=Math.min(rows.length-1,Math.floor(state.tPhase*rows.length));
     const key=state.phase+'/'+index+'/'+lang();
@@ -44,11 +45,19 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     const nodes=doc.querySelectorAll?.('[aria-modal="true"]') ?? [doc.querySelector?.('[aria-modal="true"]')];
     return [...nodes].some(el=>el&&!el.hidden&&(!el.getClientRects||el.getClientRects().length>0)&&win?.getComputedStyle?.(el)?.visibility!=='hidden');
   }
+  // NQQA1: the portrait "rotate your phone" sheet (z-index 60) must cover the school chips (z-index 900) too.
+  function rotateHintVisible() {
+    const el=doc.getElementById?.('rotateHint');
+    return !!el&&!el.hidden&&!el.classList?.contains('hidden')&&(!el.getClientRects||el.getClientRects().length>0);
+  }
   function showControls(on, active = false) {
     wantControls=on;inside=active;
-    if (!on || active || modalVisible()) { controls?.remove();controls=null;visitChip=null;menuOpen=false;return; }
+    if (!on || active || modalVisible() || rotateHintVisible()) { controls?.remove();controls=null;visitChip=null;menuOpen=false;return; }
+    // NQQA1: the chips were painted once, so they stayed Vietnamese after switching the game to English.
+    // The visit chip is rebuilt with them; the clock line moves over below and keeps the host's text.
+    if (controls && controls.dataset.lang !== lang()) { controls.remove();controls=null;visitChip=null; }
     if (!controls) {
-      controls=node('div',doc.body);controls.dataset.nqControls='1';
+      controls=node('div',doc.body);controls.dataset.nqControls='1';controls.dataset.lang=lang();
       Object.assign(controls.style,{position:'fixed',top:'calc(80px + env(safe-area-inset-top, 0px))',right:'calc(12px + env(safe-area-inset-right, 0px))',display:'flex',gap:'8px',zIndex:'900'});
       if(interior){
         const menu=label('button',controls,contentText(interior,'moreShort',lang()));menu.type='button';menu.className='nq-chip nqControlsMenu';
@@ -90,8 +99,18 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     setUiText(clockSpan,text);
     if(controls&&clockNode.parentNode!==controls)showControls(wantControls,inside);
   }
+  // NQQA1: the seat is described by where it is in the room (bench row counted
+  // from the blackboard, window or door side), never by its internal id.
+  function seatPlace(classroom, seatId) {
+    const seat=classroom?.seats?.find(row=>row.id===seatId);
+    if(!seat||!Number.isFinite(seat.z))return null;
+    const rows=[...new Set(classroom.seats.map(row=>row.z).filter(Number.isFinite))].sort((a,b)=>a-b);
+    return {row:rows.indexOf(seat.z)+1,side:(seat.approach?.x??seat.x)<classroom.W/2?'window':'door'};
+  }
   function activities(roles, ids, progress, classroom, journey) {
     const root=dialog(contentText(content,'tasks',lang()));root.dataset.nqPanel='tasks';
+    const place=seatPlace(classroom,progress.assignedSeat);
+    const seatLine=()=>{const line=label('p',root,uiFormat(contentText(content,'seat',lang()),{row:place.row,side:contentText(content,'seatSide.'+place.side,lang())}));line.dataset.nqSeat=place.row+':'+place.side;line.style.margin='0 0 2px';};
     if (visit && journey) {
       // NQA12 visit passport: the seven journey steps, above the role tasks.
       label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:journey.count,total:journey.total}));
@@ -108,19 +127,21 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
       if (ids.length) node('hr',root).className='nqPassportRule';
     }
     for (const id of ids) {
-      label('h3',root,contentText(roles,['activities',id,'title'],lang()));
-      label('p',root,contentText(roles,['activities',id,'hint'],lang()));
-      if (progress.done.includes(id)) label('small',root,contentText(content,'done',lang()));
+      label('h3',root,contentText(roles,['activities',id,'title'],lang())).style.margin='14px 0 2px';
+      label('p',root,contentText(roles,['activities',id,'hint'],lang())).style.margin='0 0 2px';
+      // NQQA1: today's seat stands right under the activity it belongs to.
+      if (id==='seat'&&place) seatLine();
+      if (progress.done.includes(id)) { const done=label('small',root,contentText(content,'done',lang()));done.dataset.nqTaskDone=id;done.style.fontWeight='600'; }
     }
-    const index=classroom.seats.findIndex(seat=>seat.id===progress.assignedSeat);
-    if(index>=0) label('p',root,uiFormat(contentText(content,'seat',lang()),{seat:contentText(classroom,['seats',index,'id'],lang())}));
+    if(place&&!ids.includes('seat')) seatLine();
   }
   function dutyProgress(seconds) {
     if (seconds === null) { duty?.remove();duty=null;return; }
     if (!duty) { duty=node('p',doc.body);duty.dataset.nqDuty='1';Object.assign(duty.style,{position:'fixed',zIndex:'1300',bottom:'160px',left:'10%',background:'#17242d',color:'#fffdf5',padding:'12px'}); }
     setUiText(duty,uiFormat(contentText(content,'duty',lang()),{seconds:Math.min(3,Math.floor(seconds))}));
   }
-  listen(doc,'keydown',event=>{if(event.key==='Escape')close();});
+  // NQQA1: stop a handled Escape: the host must not also read it as "leave the room" or "open the street menu".
+  listen(doc,'keydown',event=>{if(event.key==='Escape'&&overlay){event.preventDefault?.();event.stopPropagation?.();close();}});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }
