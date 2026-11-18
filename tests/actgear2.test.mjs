@@ -9,7 +9,7 @@ const fn=(s,name)=>{const a=s.indexOf('export function '+name+'('),b=s.indexOf('
 
 test('ACTGEAR2 primary: reusable guide destination stores its flag, identity and cityx policy',()=>{
  const s=source('js/map2/index.js'),state={world:{cityx:true}},events=[];
- const ports={state,CITYX_BOUNDS,validPoint,local:vi=>vi,reroutePolicy:{reset(){}},makeRoute(){state.route=validPoint(state.destination)?{points:[]}:null;},drawLarge(){},updateRouteUi(){},coachEvent:(event,extra)=>events.push({event,...extra})};
+ const ports={BUILD_RADIUS_REDUCED:false,BUILD_RADIUS:1600,toast(){},state,CITYX_BOUNDS,validPoint,local:vi=>vi,reroutePolicy:{reset(){}},makeRoute(){state.route=validPoint(state.destination)?{points:[]}:null;},drawLarge(){},updateRouteUi(){},coachEvent:(event,extra)=>events.push({event,...extra})};
  const set=Function(...Object.keys(ports),fn(s,'setDestination')+';return setDestination;')(...Object.values(ports));
  assert.equal(set({x:200,z:50,id:'gearshop:test',kind:'gearshop',label:'Chợ Sắt',guide:true}),true);
  assert.equal(state.destination.guide,true);assert.equal(state.destination.id,'gearshop:test');
