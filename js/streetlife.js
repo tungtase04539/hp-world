@@ -27,6 +27,10 @@ export const TRAN_PHU_POTS = Object.freeze({ x: 685.4, z: -323.9, radius: 16 });
 // MÔ HÌNH (local: +Z = hướng ra LÒNG ĐƯỜNG, X = dọc phố, y = 0 mặt vỉa). G = bộ dựng hình của props.js.
 // aPaint: 0 cố định · (0,1] pha màu instance · 2 bảng A (hàng hoá) · 3 bảng B (múi ô/bạt thứ 2)
 // ---------------------------------------------------------------------------------------------------------------------
+// GFX N4 (kiểm toán đồ hoạ 18/11/2026: ô dù/bạt "màu nguyên chất"): bạc màu bạt/nhựa phơi nắng — giữ sắc gốc, hạ bão hoà + hơi tối
+// (HSL trong sRGB; cùng công thức fade() của props.js — chép tại đây vì props.js import module này).
+const _fc = new THREE.Color(), _fh = { h: 0, s: 0, l: 0 };
+const fade = (hex, sat = 0.7, lum = 0.94) => { _fc.setHex(hex).getHSL(_fh, THREE.SRGBColorSpace); return _fc.setHSL(_fh.h, _fh.s * sat, Math.min(1, _fh.l * lum), THREE.SRGBColorSpace).getHex(); };
 function tri(list) {   // [[ax,ay,az],[bx..],[cx..]]… → BufferGeometry phẳng (pháp tuyến mặt)
   const p = new Float32Array(list.length * 9);
   list.forEach((t, i) => { for (let k = 0; k < 3; k++) { p[i * 9 + k * 3] = t[k][0]; p[i * 9 + k * 3 + 1] = t[k][1]; p[i * 9 + k * 3 + 2] = t[k][2]; } });
@@ -47,8 +51,9 @@ function modelUmbrella(G, R = 1.45, yRim = 1.85, yTop = 2.2, nSeg = 8) {   // ô
     const b0 = rim(i, yRim - 0.14), b1 = rim(i + 1, yRim - 0.14);
     val[i & 1].push([p0, b1, b0], [p0, p1, b1], [p0, b0, b1], [p0, b1, p1]);
   }
-  P.push(G.finish(tri(top[0]), 0xffffff, 1), G.finish(tri(top[1]), 0xffffff, 3));
-  P.push(G.finish(tri(val[0]), 0xf0f0f0, 1), G.finish(tri(val[1]), 0xf0f0f0, 3));
+  // GFX N4: múi sẫm dần từ đỉnh ra mép (màu đỉnh) + diềm sẫm hơn tán — hết là mảng màu phẳng; số tam giác giữ nguyên
+  P.push(G.shadeY(G.finish(tri(top[0]), 0xffffff, 1), yRim, 0.86, yTop, 1), G.shadeY(G.finish(tri(top[1]), 0xffffff, 3), yRim, 0.86, yTop, 1));
+  P.push(G.finish(tri(val[0]), 0xd6d6d6, 1), G.finish(tri(val[1]), 0xd6d6d6, 3));
   P.push(G.finish(tri(und), 0xb0b0b0, 0.6));
   P.push(G.finish(G.cyl(0.02, 0.026, yTop, 5, 0, yTop / 2, 0), 0x7d8084));
   return G.mergeParts(P);
@@ -62,9 +67,10 @@ function modelUmbrellaSq(G, solid = false) {
   const t0 = [], t1 = [], u = [], vl = [];
   for (let i = 0; i < 4; i++) { const p0 = c[i], p1 = c[(i + 1) % 4]; (i & 1 && !solid ? t1 : t0).push([A, p1, p0]); u.push([[0, yT - 0.04, 0], p0, p1]);
     if (solid) { const b0 = [p0[0], y - 0.12, p0[2]], b1 = [p1[0], y - 0.12, p1[2]]; vl.push([p0, b1, b0], [p0, p1, b1], [p0, b0, b1], [p0, b1, p1]); } }
-  P.push(G.finish(tri(t0), 0xffffff, 1), G.finish(tri(u), 0xa8a8a8, 0.6));
-  if (t1.length) P.push(G.finish(tri(t1), 0xffffff, 3));
-  if (vl.length) P.push(G.finish(tri(vl), 0xe8e8e8, 1));
+  // GFX N4: múi sẫm dần ra mép; ô MỘT màu (solid) thêm 2 múi đối nhau sẫm hơn 12% để thấy nếp gấp bạt
+  P.push(G.shade(G.finish(tri(t0), 0xffffff, 1), (x, yy, z, t) => (solid && t & 1 ? 0.88 : 1) * (0.86 + 0.14 * Math.min(1, Math.max(0, (yy - y) / (yT - y))))), G.finish(tri(u), 0xa8a8a8, 0.6));
+  if (t1.length) P.push(G.shadeY(G.finish(tri(t1), 0xffffff, 3), y, 0.86, yT, 1));
+  if (vl.length) P.push(G.finish(tri(vl), 0xd2d2d2, 1));
   P.push(G.finish(G.cyl(0.025, 0.03, yT, 5, 0, yT / 2, 0), 0xd0d0c8));
   return G.mergeParts(P);
 }
@@ -75,10 +81,10 @@ function modelTarp(G) {
   const q = (a, b, c, d) => [[a, b, c], [a, c, d]];
   const r0 = [-W, yB, 0], r1 = [W, yB, 0], m0 = [-W, ym, 0.5], m1 = [W, ym, 0.5], f0 = [-W, yF, 1], f1 = [W, yF, 1];
   // mặt trên: pháp tuyến hướng lên (thứ tự ngược chiều kim đồng hồ nhìn từ trên)
-  P.push(G.finish(tri([...q(r0, m0, m1, r1), ...q(m0, f0, f1, m1)]), 0xffffff, 1));
+  P.push(G.shadeY(G.finish(tri([...q(r0, m0, m1, r1), ...q(m0, f0, f1, m1)]), 0xffffff, 1), yF, 0.84, yB, 1));   // GFX N4: chỗ võng/mép trước bám bụi sẫm hơn
   P.push(G.finish(tri([...q(r0, r1, m1, m0), ...q(m0, m1, f1, f0)].map((t) => t.map((p) => [p[0], p[1] - 0.015, p[2]]))), 0x9a9a9a, 0.75));
   const d0 = [-W, yF - 0.2, 1], d1 = [W, yF - 0.2, 1];
-  P.push(G.finish(tri([...q(f0, d0, d1, f1), ...q(f0, f1, d1, d0)]), 0xe8e8e8, 1));
+  P.push(G.finish(tri([...q(f0, d0, d1, f1), ...q(f0, f1, d1, d0)]), 0xd2d2d2, 1));
   for (const s of [-1, 1]) P.push(G.finish(G.box(0.03, yF, 0.012, s * (W - 0.05), yF / 2, 0.985), 0x8c8f92));
   return G.mergeParts(P);
 }
@@ -462,7 +468,11 @@ export function modelCoach(G) {
 export function modelKiosk(G) {
   const P = [];
   P.push(G.finish(G.box(2.0, 0.2, 1.3, 0, 0.1, 0), 0x9a968c));
-  P.push(G.finish(G.box(1.85, 1.9, 1.15, 0, 1.15, 0), 0xc9c6bb, 0.35));
+  // GFX N4: hết là hộp xám trơn — thân tôn ố bẩn dần từ chân lên (màu đỉnh) + khe cửa đôi mặt trước/sau lấy từ 4 tam giác
+  // mặt đỉnh/đáy thân (bị mái và đế che kín) → số tam giác giữ nguyên
+  const body = G.shadeY(G.finish(G.box(1.85, 1.9, 1.15, 0, 1.15, 0), 0xc9c6bb, 0.35), 0.2, 0.64, 2.1, 1);
+  G.seamZ(body, 12, -0.014, 0.014, 0.28, 2.04, 0.583, 0x4c4e50); G.seamZ(body, 18, -0.014, 0.014, 0.28, 2.04, -0.583, 0x4c4e50);
+  P.push(body);
   P.push(G.finish(G.box(1.95, 0.08, 1.25, 0, 2.14, 0), 0x8a8e90));
   for (const x of [-0.45, 0.45]) P.push(G.finish(G.box(0.7, 0.5, 0.02, x, 1.55, 0.585), 0x7d8286));   // lá sách
   P.push(G.finish(G.box(0.18, 0.18, 0.02, 0.6, 0.85, 0.585), 0xe0c020));                             // biển cảnh báo
@@ -724,10 +734,11 @@ export function placeStreetLife(P) {
   // Đ3-W5-C: pano ≤ 40 m nói "đông người" (props_evidence deco 2048 — chợ 446/460/124, quán 469)
   const crowdAt = (S, k) => { const e = S.ev[k]; if (!e || !(e[9] & 2048)) return false; const [x, z] = cellPos(S, k, XS(S).park); return Math.hypot(e[0] - x, e[1] - z) < 40; };
   // màu ô dù chợ (ảnh pano: đỏ, xanh dương, xanh lá, cam, tím, hồng, trắng chấm…) / bạt (xanh dương chiếm đa số)
-  const UMB = [0xc8282a, 0xd83a2e, 0x1f5fb0, 0x2c8a4a, 0xe07a1e, 0x7a4aa0, 0xe86a9a, 0xf0f0ea, 0x2a9ac8, 0xd8c020];
-  const TARP = [0x2f6db5, 0x2f6db5, 0x3a7cc8, 0x2a5a9a, 0xd9692a, 0x3f8f4a, 0xd8d8d0, 0xb83a2a];
-  const GTARP = [0x2f6db5, 0x2f6db5, 0xb83a2a, 0x3f8f4a, 0x8a8a88];
-  const STOOL = [0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4];
+  // GFX N4: bảng gốc (sắc theo ảnh pano) qua fade() — bạt ô bạc nắng 0,66 · bạt nhựa 0,74 · ghế nhựa 0,82
+  const UMB = [0xc8282a, 0xd83a2e, 0x1f5fb0, 0x2c8a4a, 0xe07a1e, 0x7a4aa0, 0xe86a9a, 0xf0f0ea, 0x2a9ac8, 0xd8c020].map((c) => fade(c, 0.66, 0.95));
+  const TARP = [0x2f6db5, 0x2f6db5, 0x3a7cc8, 0x2a5a9a, 0xd9692a, 0x3f8f4a, 0xd8d8d0, 0xb83a2a].map((c) => fade(c, 0.74, 0.95));
+  const GTARP = [0x2f6db5, 0x2f6db5, 0xb83a2a, 0x3f8f4a, 0x8a8a88].map((c) => fade(c, 0.74, 0.95));
+  const STOOL = [0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4].map((c) => fade(c, 0.82, 0.95));
   const pick = (a, u) => a[Math.min(a.length - 1, (u * a.length) | 0)];
   // ---- kiểm tra 1 vật: (x,z) tâm, r = bán kính THẬT (mép xa nhất của mô hình đã co giãn), road = được phép ở dải lòng
   //      đường sát bó vỉa của CHÍNH phố này ----
@@ -1059,7 +1070,7 @@ export function placeStreetLife(P) {
   //      hiên như ảnh) + bộ bàn ghế nhựa dưới tán + 1-3 khách ngồi (nhóm ngân sách `sp`). Màu: bit 4096 (ô ĐỎ) → 85% đỏ, còn lại
   //      kem/xanh lá/xanh dương/đỏ. Vỉa ≥ 2,2 m; ô có mặt tiền nhà thật; không ô chợ/sân trước công trình/ô đồ cửa hàng/cột.
   {
-    const RED = [0xc8282a, 0xb8231f, 0xd0302a, 0xc02a26], MIX = [0xe8e2d4, 0x2c8a4a, 0x1f5fb0, 0xc8282a, 0xe8e2d4, 0xd8c88a];
+    const RED = [0xc8282a, 0xb8231f, 0xd0302a, 0xc02a26].map((c) => fade(c, 0.74, 0.95)), MIX = [0xe8e2d4, 0x2c8a4a, 0x1f5fb0, 0xc8282a, 0xe8e2d4, 0xd8c88a].map((c) => fade(c, 0.68, 0.95));   // GFX N4
     const SEATS = [[0.52, 0.05], [-0.5, -0.06], [0.04, 0.55], [-0.05, -0.53]];
     const L = P.lists;
     st.terraces = 0; st.terraceCells = 0;
@@ -1419,7 +1430,7 @@ export function buildStreetLifeMeshes(B, L) {
   const { G, inst, LITE } = B;
   const matMkt = G.propMaterial({ name: 'market',
     palA: [0x4f8a2b, 0xc2361f, 0xe08a1e, 0xe8c43a, 0x7a4a2a, 0x9fbf3a, 0x6b2a5a, 0xd9d2c0],
-    palB: [0xf2f2ee, 0x1f5fb0, 0xf2f2ee, 0xc8282a, 0x2c8a4a, 0xf0f0ea, 0x2a4f9a, 0xe0c020] });
+    palB: [0xf2f2ee, 0x1f5fb0, 0xf2f2ee, 0xc8282a, 0x2c8a4a, 0xf0f0ea, 0x2a4f9a, 0xe0c020].map((c) => fade(c, 0.7, 0.95)) });   // GFX N4: múi ô/sọc bạt thứ 2
   // hàng dưới đất ≤ 100 m (LITE 70): nhóm 6 biến thể ~900 tam giác/instance (đỉnh suy biến của biến thể khác) — bản ≤ 150 m: 533
   // instance thấy được ở khung chợ 446 = 479k tam giác (+ lượt bóng); hàng 0,5-1 m ở 100 m chỉ còn 3-6 px
   // Đ3-W5-C: chợ mức 3 dày hơn (+15% món) → hàng đất ≤ 100 → 80 m, đống nông sản ≤ 60 → 45 m (ở 80-100 m món 0,5-1 m còn 3-5 px;

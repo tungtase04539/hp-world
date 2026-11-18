@@ -47,6 +47,27 @@ function hash3(x, z, s) {
 const _c = new THREE.Color();
 const lin = (hex) => { _c.setHex(hex); return [_c.r, _c.g, _c.b]; };
 const pick = (arr, u) => arr[Math.min(arr.length - 1, (u * arr.length) | 0)];
+// GFX N4 (kiểm toán đồ hoạ 18/11/2026: ô dù/ghế/thùng "màu nhựa đồ chơi"): bạc màu kiểu bạt/nhựa/sơn phơi nắng — GIỮ sắc gốc, hạ
+// bão hoà + hơi tối (HSL trong sRGB). Dùng cho bảng màu instance; không đổi hình, không thêm draw call.
+const _hsl = { h: 0, s: 0, l: 0 };
+const fade = (hex, sat = 0.7, lum = 0.94) => { _c.setHex(hex).getHSL(_hsl, THREE.SRGBColorSpace); return _c.setHSL(_hsl.h, _hsl.s * sat, Math.min(1, _hsl.l * lum), THREE.SRGBColorSpace).getHex(); };
+// nhân màu ĐỈNH theo độ cao (k0 ở y0 → k1 ở y1) hoặc theo hàm (x, y, z, chỉ số tam giác) → hệ số: bóng múi ô, ố bẩn chân tủ.
+// Chỉ sửa attribute color sẵn có của finish() — số tam giác/đỉnh giữ nguyên.
+function shade(g, fn) {
+  const p = g.attributes.position, c = g.attributes.color;
+  for (let i = 0; i < p.count; i++) { const k = fn(p.getX(i), p.getY(i), p.getZ(i), (i / 3) | 0); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k, c.getZ(i) * k); }
+  return g;
+}
+// thay 2 tam giác (6 đỉnh từ `at`) của hình không-index bằng 1 tấm chữ nhật mảnh trên mặt ±z (khe cửa tủ điện). Lấy 2 tam giác
+// của mặt đáy/đỉnh hộp vốn bị che kín → thêm chi tiết mà số tam giác KHÔNG đổi. BoxGeometry không index: 6 đỉnh/mặt theo thứ tự
+// +x −x +y −y +z −z (mặt +y bắt đầu ở đỉnh 12, mặt −y ở đỉnh 18).
+function seamZ(g, at, x0, x1, y0, y1, z, hex) {
+  const p = g.attributes.position, nr = g.attributes.normal, c = g.attributes.color, sg = Math.sign(z), k = lin(hex);
+  const q = sg > 0 ? [[x0, y0], [x1, y0], [x1, y1], [x0, y0], [x1, y1], [x0, y1]] : [[x1, y0], [x0, y0], [x0, y1], [x1, y0], [x0, y1], [x1, y1]];
+  q.forEach(([x, y], i) => { p.setXYZ(at + i, x, y, z); nr.setXYZ(at + i, 0, 0, sg); c.setXYZ(at + i, k[0], k[1], k[2]); });
+  return g;
+}
+const shadeY = (g, y0, k0, y1, k1) => shade(g, (x, y) => k0 + (k1 - k0) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))));
 // góc rotation.y để trục LOCAL +Z (headZ) hoặc LOCAL +X (headX) chỉ theo hướng (dx,dz) — quy ước world.js:
 // local X → (cosθ, −sinθ), local Z → (sinθ, cosθ)
 const headZ = (dx, dz) => Math.atan2(dx, dz);
@@ -125,7 +146,7 @@ function mergeParts(parts) {
 const triCount = (g) => (g.index ? g.index.count : g.attributes.position.count) / 3;
 // bộ dựng hình + vật liệu chung truyền cho js/streetlife.js (W3-E) — không tạo program shader mới
 function mergeGeometriesRaw(parts) { const m = mergeGeometries(parts, false); parts.forEach((p) => p.dispose()); m.computeBoundingSphere(); m.computeBoundingBox(); return m; }
-const G = { finish, box, taper, cyl, beam, mergeParts, variants, propMaterial: (o) => propMaterial(o), mergeGeometriesRaw };
+const G = { finish, box, taper, cyl, beam, mergeParts, variants, propMaterial: (o) => propMaterial(o), mergeGeometriesRaw, fade, shade, shadeY, seamZ };
 
 // =====================================================================================================================
 // 2. VẬT LIỆU: Lambert + vertex colour + mặt nạ sơn/phụ kiện (+ dáng đi bộ trên GPU), bóng đổ khớp (customDepthMaterial)
@@ -217,9 +238,15 @@ function propMaterial({ palA = [0xffffff], palB = [0xffffff], gate = [1, 1], nam
 }
 
 // Dây điện: LineSegments, màu tối, alpha giảm theo khoảng cách (dây 1-2 cm thật < 1 px ở xa → không thành vệt đen)
+// GFX N4 (kiểm toán 18/11/2026, Chợ Sắt: "bó dây đen dày che nửa trời"): đường 1 px = độ phủ của sợi 1,5 cm chỉ tới ~14 m (màn
+// 1080 px, FOV 60°) — hệ số cũ 34/d giữ nét đen đặc tới 34 m ⇒ dây dày gấp ~2,4 lần thật. Nay uThin/d với uThin tính MỖI KHUNG
+// từ khung vẽ thật: uThin = 0,017 m × chiều cao đích vẽ (px) × P[1][1] / 2 (≈ 16 m ở 1080p; ≈ 6 m ở khung 430 px của điện
+// thoại TIER 1 — ở đó 1 px to gấp 2,5 lần nên bản cũ thành dải đen đặc), kẹp 4..24, sàn alpha 0,06; camera trực giao (ảnh vệ
+// tinh) giữ 34 như cũ. Màu xám than 0x34373b thay đen 0x1d1d1f; uNight (0 ngày → 1 đêm) kéo về gần đen để dây không sáng hơn
+// trời đêm (vật liệu không nhận ánh sáng).
 function cableMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { color: { value: new THREE.Color(0x1d1d1f) }, opacity: { value: 0.92 }, uFar: { value: 520 } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { color: { value: new THREE.Color(0x34373b) }, opacity: { value: 0.86 }, uFar: { value: 520 }, uThin: { value: 16 }, uNight: { value: 0 } }]),
     vertexShader: /* glsl */`
       #include <common>
       #include <fog_pars_vertex>
@@ -231,14 +258,14 @@ function cableMaterial() {
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */`
-      uniform vec3 color; uniform float opacity; uniform float uFar;
+      uniform vec3 color; uniform float opacity; uniform float uFar; uniform float uThin; uniform float uNight;
       #include <common>
       #include <fog_pars_fragment>
       varying float vDist;
       void main() {
         if (vDist > uFar) discard;
-        float a = opacity * clamp(34.0 / max(vDist, 1.0), 0.10, 1.0) * (1.0 - smoothstep(uFar * 0.7, uFar, vDist));
-        gl_FragColor = vec4(color, a);
+        float a = opacity * clamp(uThin / max(vDist, 1.0), 0.06, 1.0) * (1.0 - smoothstep(uFar * 0.7, uFar, vDist));
+        gl_FragColor = vec4(color * (1.0 - 0.72 * uNight), a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
         #include <fog_fragment>
@@ -291,10 +318,10 @@ function modelTransformer() {
   for (const z of [-0.9, 0, 0.9]) P.push(finish(cyl(0.035, 0.05, 0.16, 5, 0, POLE_H - 0.42, z), 0xd8d6ce));
   P.push(finish(box(1.2, 0.1, 2.3, 0.15, 4.4, 0), 0x55595e));                                            // giàn
   for (const z of [-0.6, 0, 0.6]) {
-    P.push(finish(cyl(0.26, 0.26, 0.8, 8, 0.25, 4.85, z), 0x7c857e));                                     // máy biến áp
+    P.push(shadeY(finish(cyl(0.26, 0.26, 0.8, 8, 0.25, 4.85, z), 0x7c857e), 4.45, 0.66, 5.25, 1));         // máy biến áp (GFX N4: đáy thùng ố dầu/bụi)
     P.push(finish(cyl(0.05, 0.06, 0.3, 5, 0.25, 5.4, z), 0xd8d6ce));
   }
-  P.push(finish(box(0.5, 0.7, 0.35, -0.3, 2.0, 0), 0xcfcabb));                                           // tủ hạ thế
+  P.push(shadeY(finish(box(0.5, 0.7, 0.35, -0.3, 2.0, 0), 0xcfcabb), 1.65, 0.7, 2.35, 1));               // tủ hạ thế
   P.push(finish(box(0.32, 0.26, 0.34, 0, 6.4, 0.95), 0x2a2a2c));
   return mergeParts(P);
 }
@@ -431,8 +458,10 @@ function modelStoolSet() {
 function modelParasol() {
   const P = [];
   P.push(finish(cyl(0.025, 0.03, 2.3, 5, 0, 1.15, 0), 0xd8d8d0));
-  P.push(finish(new THREE.ConeGeometry(1.25, 0.42, 8, 1, true).translate(0, 2.3, 0), 0xffffff, 1));
-  P.push(finish(new THREE.ConeGeometry(1.25, 0.06, 8, 1, true).rotateX(Math.PI).translate(0, 2.06, 0), 0xffffff, 0.7));
+  // GFX N4: 8 múi xen kẽ sáng/sẫm nhẹ + mép tán sẫm hơn đỉnh (bạt bạc nắng, không còn 1 mảng màu phẳng); mặt dưới tối.
+  // Nón hở 8 cạnh = đúng 1 tam giác/múi → chỉ số tam giác = chỉ số múi. Số tam giác giữ nguyên.
+  P.push(shade(finish(new THREE.ConeGeometry(1.25, 0.42, 8, 1, true).translate(0, 2.3, 0), 0xffffff, 1), (x, y, z, t) => (t & 1 ? 0.84 : 1) * (y > 2.4 ? 1 : 0.9)));
+  P.push(finish(new THREE.ConeGeometry(1.25, 0.06, 8, 1, true).rotateX(Math.PI).translate(0, 2.06, 0), 0xb4b4b4, 0.7));
   return mergeParts(P);
 }
 // XE ĐẨY bán hàng: thùng + tủ kính + 2 bánh + mái che (màu instance) — ~150 tam giác
@@ -449,8 +478,8 @@ function modelCart() {
 // THÙNG RÁC 240 L có nắp (màu instance xanh/cam/vàng) — ~40 tam giác
 function modelBin() {
   const P = [];
-  P.push(finish(taper(0.52, 0.6, 0.58, 0.72, 0.95, 0, 0, 0), 0xffffff, 1));
-  P.push(finish(box(0.62, 0.06, 0.78, 0, 0.98, 0.02), 0xffffff, 0.8));
+  P.push(shadeY(finish(taper(0.52, 0.6, 0.58, 0.72, 0.95, 0, 0, 0), 0xffffff, 1), 0, 0.7, 0.95, 1));   // GFX N4: chân thùng bám bẩn
+  P.push(finish(box(0.62, 0.06, 0.78, 0, 0.98, 0.02), 0xe6e6e6, 0.8));
   for (const s of [-1, 1]) P.push(finish(cyl(0.09, 0.09, 0.06, 8, s * 0.26, 0.09, -0.3, 'x'), C.tyre));
   return mergeParts(P);
 }
@@ -463,7 +492,11 @@ function modelHydrant() {
   return mergeParts(P);
 }
 // TỦ ĐIỆN / tủ cáp vỉa hè — 12 tam giác
-function modelCabinet() { return mergeParts([finish(box(0.85, 1.35, 0.5, 0, 0.675, 0), 0xffffff, 1)]); }
+// GFX N4: hết là hộp xám trơn — chân tủ ố bẩn dần lên (màu đỉnh) + khe cửa đôi phía lòng đường (2 tam giác của mặt đáy bị che)
+function modelCabinet() {
+  const b = shadeY(finish(box(0.85, 1.35, 0.5, 0, 0.675, 0), 0xffffff, 1), 0, 0.62, 1.35, 1);
+  return mergeParts([seamZ(b, 18, -0.014, 0.014, 0.1, 1.27, 0.26, 0x4a4c4e)]);
+}
 // BIỂN ĐỨNG chữ A (2 mặt, texture atlas chữ chung chung — KHÔNG tên thương hiệu)
 const AFRAME_WORDS = [['CÀ PHÊ', 'GIẢI KHÁT'], ['PHỞ BÒ', 'BÚN CÁ'], ['CƠM', 'VĂN PHÒNG'], ['SỬA XE', 'VÁ SĂM'], ['GỘI ĐẦU', 'CẮT TÓC'], ['TRÀ ĐÁ', 'NƯỚC MÍA'], ['BÁNH MÌ', 'XÔI'], ['SIM THẺ', 'PHOTO']];
 const AFRAME_BG = ['#c62828', '#1565c0', '#f9a825', '#2e7d32', '#ffffff', '#e65100', '#6a1b9a', '#00838f'];
@@ -778,9 +811,92 @@ function cullUpdate(camera, force = false) {
 //   surfaceY(x,z)         — tuỳ chọn: cao độ TUYỆT ĐỐI mặt đang vẽ (vỉa hè/nền/lòng) để chân prop chạm đất; thiếu →
 //                           hằng LAND_H + SIDEWALK_TOP (đúng với vỉa hè WP6 roadnet). dot3 cũ: layRoadSurfaceY(...)
 // }
+// =====================================================================================================================
+// 5b. GFX N4 — TÔNG MÀU CÂY CẢNH CẮT TỈA + THẢM CỎ DỰNG TAY CỦA world.js (không sửa world.js, không thêm mesh/draw call)
+// =====================================================================================================================
+// Kiểm toán đồ hoạ 18/11/2026: bóng cây cảnh quảng trường Nhà hát / đảo giao thông là Lambert MỘT màu xanh tươi (0x3d8a44) →
+// đọc thành "bóng nhựa"; thảm cỏ nút cầu Hoàng Văn Thụ xanh nõn phẳng. buildProps chạy NGAY TRƯỚC lượt gộp tĩnh của world.js,
+// và lượt gộp GIỮ attribute color có sẵn (chỉ bake material.color khi hình CHƯA có màu đỉnh) ⇒ ghi màu đỉnh loang lổ ở đây:
+//   · khối lá: màu nền dịu × nhiễu theo VỊ TRÍ đỉnh (đỉnh trùng nhau cùng màu, không lộ cạnh) × lệch nhẹ theo từng tam giác
+//     (búi lá) × tối dần xuống đáy khối (bóng tự che); ít đỉnh ngả vàng (lộc non);
+//   · cỏ: nền ô liu + mảng cỏ khô (nhiễu giá trị 9 m, liên tục theo toạ độ thế giới) — giữ độ loang theo đỉnh sẵn có.
+// Mesh lẻ không vào lượt gộp (vật liệu gốc không vertexColors) vẫn dịu nhờ đổi màu vật liệu dùng chung. Số tam giác không đổi.
+const s2l = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+const l2s = (c) => (c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const LEAF_TONE = new Map([   // màu vật liệu gốc → nền sRGB mới
+  [0x3d8a44, [0.285, 0.44, 0.21]],   // sharedMats.leafDark: bóng cây cảnh quảng trường/đảo giao thông, tàu cau hòn non bộ
+  [0x3f7a3a, [0.275, 0.42, 0.21]],   // vòm cắt tỉa quanh tượng đài Lê Chân
+  [0x4b6d2c, [0.27, 0.395, 0.185]],  // tùng xén tầng + bụi tròn đảo giao thông nút cầu HVT (hvt_island_topiary)
+]);
+const LAWN_TONE = { hvt_island_lawn: [0.315, 0.39, 0.215], rockery_mound: [0.325, 0.4, 0.22] }, LAWN_DRY = [0.46, 0.43, 0.25];
+function valueNoise(x, z, cell, seed) {
+  const fx = x / cell, fz = z / cell, ix = Math.floor(fx), iz = Math.floor(fz), u = fx - ix, v = fz - iz;
+  const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+  const a = hash3(ix, iz, seed), b = hash3(ix + 1, iz, seed), c = hash3(ix, iz + 1, seed), d = hash3(ix + 1, iz + 1, seed);
+  return a + (b - a) * su + (c - a) * sv + (a - b - c + d) * su * sv;
+}
+export function toneGreens(scene) {
+  const leaf = [], lawn = [], foreign = new Set(), st = { leafMeshes: 0, leafVerts: 0, lawnMeshes: 0, lawnVerts: 0 };
+  if (!scene || typeof scene.traverse !== 'function') return st;   // scene giả của test (chỉ có add) — không có gì để tông
+  const toneOf = (m) => (m && !Array.isArray(m) && m.isMeshLambertMaterial && !m.map && !m.vertexColors ? LEAF_TONE.get(m.color.getHex()) : undefined);
+  scene.traverse((o) => {
+    if (!o.isMesh || o.isInstancedMesh || !o.geometry || !o.geometry.attributes.position) return;
+    if (LAWN_TONE[o.name]) { lawn.push(o); return; }
+    if (toneOf(o.material)) leaf.push(o); else foreign.add(o.geometry);
+  });
+  const done = new Map(), mats = new Set();
+  for (const o of leaf) {
+    const base = toneOf(o.material), src = o.geometry;
+    mats.add(o.material);
+    if (foreign.has(src) || src.attributes.color) continue;   // hình dùng chung với vật liệu khác / đã có màu đỉnh: để nguyên
+    let g = done.get(src);
+    if (!g) {
+      g = src.index ? src.toNonIndexed() : src;
+      const p = g.attributes.position, n = p.count, col = new Float32Array(n * 3);
+      let y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < n; i++) { const y = p.getY(i); if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const hy = Math.max(1e-3, y1 - y0);
+      for (let i = 0; i < n; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), f = (i / 3) | 0;
+        const n1 = hash3(x * 1.7 + y * 3.1, z * 1.7 - y * 2.3, 191), n2 = hash3(x * 2.3 - y * 1.9, z * 2.3 + y * 2.7, 192);
+        const t = Math.min(1, (y - y0) / hy), ao = 0.7 + 0.3 * t * t * (3 - 2 * t);
+        const k = (0.76 + 0.42 * n1) * (0.9 + 0.2 * hash3(f, f * 0.37, 193)) * ao, yel = n2 > 0.8 ? (n2 - 0.8) * 0.5 : 0;
+        col[i * 3] = s2l(Math.min(1, (base[0] + yel) * k)); col[i * 3 + 1] = s2l(Math.min(1, (base[1] + yel * 0.6) * k)); col[i * 3 + 2] = s2l(Math.min(1, (base[2] - yel * 0.2) * k));
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      done.set(src, g); st.leafVerts += n;
+    }
+    if (g !== src) o.geometry = g;
+    st.leafMeshes++;
+  }
+  for (const g of done.keys()) if (done.get(g) !== g) g.dispose();
+  for (const m of mats) { const b = LEAF_TONE.get(m.color.getHex()); if (b) m.color.setRGB(b[0] * 0.92, b[1] * 0.92, b[2] * 0.92, THREE.SRGBColorSpace); }
+  for (const o of lawn) {
+    const g = o.geometry, p = g.attributes.position, n = p.count, base = LAWN_TONE[o.name];
+    if (g.userData.n4Tone) continue;   // gọi lại không chồng tông
+    g.userData.n4Tone = true;
+    let c = g.attributes.color;
+    const had = !!c;
+    if (!c) { c = new THREE.BufferAttribute(new Float32Array(n * 3), 3); g.setAttribute('color', c); }
+    o.updateMatrixWorld(true);
+    const e = o.matrixWorld.elements;
+    for (let i = 0; i < n; i++) {
+      const lx = p.getX(i), ly = p.getY(i), lz = p.getZ(i), x = e[0] * lx + e[4] * ly + e[8] * lz + e[12], z = e[2] * lx + e[6] * ly + e[10] * lz + e[14];
+      // độ loang theo đỉnh: giữ của world.js nếu có (kênh G sRGB ÷ 0,47 → 0,82..1,08), không thì hash theo vị trí
+      const t0 = had ? l2s(c.getY(i)) / 0.47 : 0.84 + 0.24 * hash3(x, z, 194);
+      const t = 0.88 + (Math.min(1.1, Math.max(0.8, t0)) - 0.82) * 0.92;
+      const dry = Math.min(0.4, Math.max(0, (valueNoise(x, z, 9, 195) - 0.58) * 2.2)) * (0.6 + 0.4 * valueNoise(x, z, 2.3, 196));
+      c.setXYZ(i, s2l((base[0] + (LAWN_DRY[0] - base[0]) * dry) * t), s2l((base[1] + (LAWN_DRY[1] - base[1]) * dry) * t), s2l((base[2] + (LAWN_DRY[2] - base[2]) * dry) * t));
+    }
+    c.needsUpdate = true; st.lawnMeshes++; st.lawnVerts += n;
+  }
+  return st;
+}
+
 export function buildProps(ctx) {
   const T0 = performance.now();
   const { scene, LAND_H, ROADS_DT, groundHeightNoDeck, isWater, lakeSD } = ctx;
+  const greenTone = toneGreens(scene);   // GFX N4: trước lượt gộp tĩnh của world.js (xem 5b)
   const R_MAX = ctx.radius || 1600;
   // W3-E: pedsMarket = ngân sách RIÊNG người chợ (bán ngồi ghế đẩu/khách đứng trước sạp — chỉ trong ô chợ, xa > 60 m là LOD
   // 0,24k); peds giữ như dot3 cho người đi bộ + đứng/ngồi quán
@@ -1168,7 +1284,9 @@ export function buildProps(ctx) {
     }
     // bó dây viễn thông/hạ thế: số sợi theo mức rối
     const tg = Math.max(A.tangle, B.tangle);
-    const nB = tg >= 2 ? 12 + ((hs * 19) | 0) : tg === 1 ? 6 + ((hs * 7) | 0) : 4 + ((hs * 4) | 0);
+    // GFX N4: 12-30 / 6-12 / 4-7 sợi → 8-16 / 5-8 / 3-5 (các sợi cùng nhịp chồng lên nhau thành mảng đen; bó thật là vài cáp
+    // gộp + ít sợi lẻ) — bớt ~40% đỉnh đường thẳng toàn thành phố, vẫn 1 draw call
+    const nB = tg >= 2 ? 8 + ((hs * 9) | 0) : tg === 1 ? 5 + ((hs * 4) | 0) : 3 + ((hs * 3) | 0);
     for (let i = 0; i < nB; i++) {
       const u1 = hash3(A.x + i, A.z, 34), u2 = hash3(B.x, B.z + i, 35), u3 = hash3(A.x + i, B.z, 36);
       const ya = yA + 5.5 + u1 * 1.6, yb = yB + 5.5 + u2 * 1.6;
@@ -1181,7 +1299,7 @@ export function buildProps(ctx) {
   for (const P of (GS ? [] : [...poleI, ...poleLampI, ...trafoI])) {
     const arr = cableArr;
     const S = P.S, nxA = -S.nx, nzA = -S.nz, y0 = P.y;
-    const nDrop = P.tangle >= 2 ? 4 + ((hash3(P.x, P.z, 41) * 5) | 0) : 1 + ((hash3(P.x, P.z, 41) * 3) | 0);
+    const nDrop = P.tangle >= 2 ? 3 + ((hash3(P.x, P.z, 41) * 3) | 0) : 1 + ((hash3(P.x, P.z, 41) * 3) | 0);   // GFX N4: 4-8 → 3-5 dây vào nhà ở cột rối
     const fl = facadeLine(P.S), fl0 = furnitureLine(P.S);
     for (let i = 0; i < nDrop; i++) {
       const u1 = hash3(P.x + i, P.z, 42), u2 = hash3(P.x, P.z + i, 43), u3 = hash3(P.x + i, P.z + i, 44);
@@ -1322,7 +1440,7 @@ export function buildProps(ctx) {
       const hb = hash3(x, z, 71);
       if (hb < ((cl & 4) ? 0.06 : 0.03)) {
         if (obst.hit(x, z, 0.45) || !clearPt(x, z, 0.4)) continue;   // W2-A: không trên nhựa, ≥ 3,4 m camera pano
-        binI.push({ x, z, heading: Math.atan2(-S.nx, -S.nz), col: pick([0x2f7d3e, 0x2f7d3e, 0xe07a1f, 0xe8c12c, 0x2b6cb3], hash3(x, z, 72)) });
+        binI.push({ x, z, heading: Math.atan2(-S.nx, -S.nz), col: fade(pick([0x2f7d3e, 0x2f7d3e, 0xe07a1f, 0xe8c12c, 0x2b6cb3], hash3(x, z, 72)), 0.8, 0.9) });
         ctx.addCollider(x, z, 0.35); obst.add(x, z, 0.45); S.occ[k] |= OCC_SHOP;
       } else if (hb > 1 - ((cl & 32) ? 0.03 : 0.006)) {
         if (obst.hit(x, z, 0.3) || !clearPt(x, z, 0.3)) continue;
@@ -1668,7 +1786,7 @@ export function buildProps(ctx) {
   const carRej = [0, 0, 0, 0, 0, 0, 0, 0], carRejPts = [];
   const QA_PTS = (() => { try { return navigator.webdriver === true || /[?&]qa=1/.test(location.search); } catch (e) { return false; } })();
   const CAR_COLS = [0xeeeeec, 0xeeeeec, 0xe4e4e1, 0x16171a, 0x16171a, 0xb4b8bc, 0x8e9398, 0x6c7176, 0x9a1d1d, 0x24406e, 0x6b5a48, 0xcfc4ae];
-  const TAXI_COLS = [0xf4f4f0, 0x2f8f4e, 0x3aa35a, 0xe9e9e4, 0x2c5aa0];   // trắng · xanh lá · xanh dương-trắng (taxi HP)
+  const TAXI_COLS = [0xf4f4f0, 0x2f8f4e, 0x3aa35a, 0xe9e9e4, 0x2c5aa0].map((c) => fade(c, 0.78, 0.95));   // GFX N4: sơn xe bớt 'nhựa đồ chơi'   // trắng · xanh lá · xanh dương-trắng (taxi HP)
   const CAR_LEN = [4.5, 4.6, 3.9, 3.9, 4.8, 5.25];
   // hàng chợ lấn dải lòng đường + ba gác (LIFE.stallsRoad, hình chữ nhật dọc phố của chúng) — lưới 16 m; thân xe (tâm, trục u,
   // nửa dài ha, nửa rộng hb) chạm hình chữ nhật nào (SAT trên 2 trục của xe — đủ vì 2 bên gần như song song)?
@@ -1802,7 +1920,7 @@ export function buildProps(ctx) {
     const heading = headZ(S.ux * dirSign, S.uz * dirSign) + (hash3(x, z, 105) - 0.5) * 0.04;
     // nâng phía vỉa hè: local +X = (cosθ, −sinθ); nếu nó chỉ ra vỉa (n) → quay dương quanh trục dọc
     const lxDotN = Math.cos(heading) * S.nx - Math.sin(heading) * S.nz;
-    const col = mi === 3 ? pick(TAXI_COLS, hash3(x, z, 106)) : mi === 4 ? pick([0xf0f0ec, 0xf0f0ec, 0x2c5aa0, 0xd8d4c8], hash3(x, z, 106))
+    const col = mi === 3 ? pick(TAXI_COLS, hash3(x, z, 106)) : mi === 4 ? pick([0xf0f0ec, 0xf0f0ec, 0x35568a, 0xd8d4c8], hash3(x, z, 106))
       : mi === 5 ? pick([0xf2f2ef, 0xf2f2ef, 0xe6e6e2, 0xb9bdc1, 0x9aa0a6, 0x1f3f73], hash3(x, z, 106)) : pick(CAR_COLS, hash3(x, z, 106));
     // phố r: bánh phía lề đứng trên MẶT ĐANG VẼ ở đó (vỉa +0,14 so với lòng → nghiêng lên ~0,09 rad như cũ; dot3 cũ
     // phố r không vỉa → nền thấp hơn lòng ~0,1 m → nghiêng xuống mép lòng). Vệt bánh ~1,55 m.
@@ -1988,7 +2106,7 @@ export function buildProps(ctx) {
   const seedOf = (it, k) => Math.floor(hash3(it.x, it.z, k) * 256);
   const parkedFar = () => optWord([OPT.PARKED], 0);
   const matPole = propMaterial({ name: 'pole', gate: [0.55, 0.45] });
-  const matClut = propMaterial({ name: 'clutter', palA: [0xd8322a, 0x2a62c4, 0x2f9a4c, 0xe8e2d4, 0xd8322a, 0xf0b52c, 0x2a62c4, 0xe8e2d4] });
+  const matClut = propMaterial({ name: 'clutter', palA: [0xd8322a, 0x2a62c4, 0x2f9a4c, 0xe8e2d4, 0xd8322a, 0xf0b52c, 0x2a62c4, 0xe8e2d4].map((c) => fade(c, 0.8, 0.95)) });
   const matPed = kitMaterial({ name: 'props_ped', std: !LITE, walk: 'path' });
   const SHIRT = [0xe9e6df, 0xe9e6df, 0x3a6ea5, 0xb5473a, 0x4a7a52, 0x6a6f76, 0xd8b24a, 0xc86a92, 0x2f3540, 0xf2f2f0, 0x8a5a3c, 0x5c8fbf, 0xd96b2b];
   // vật liệu kính đèn/bóng đèn của RIÊNG props (cùng program với propMaterial) — cường độ chép từ sharedMats.lampGlow mỗi khung
@@ -2087,9 +2205,13 @@ export function buildProps(ctx) {
   if (glow2.length) inst('props_lamp_glow2', variants([modelOrnate2Globes(G), modelOrnate5Globes(G)]), matGlow, glow2, { rMax: FAR_POLE, cast: false });
   // ĐỒ LẶT VẶT (1 draw call): ghế nhựa, ô dù, xe đẩy, thùng rác, trụ cứu hoả, tủ điện
   const NEAR_CL = LITE ? 140 : 260;
-  for (const it of stoolI) it.col = pick([0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4], hash3(it.x, it.z, 141));
-  for (const it of paraI) if (it.col === undefined) it.col = pick([0xd8322a, 0x2a62c4, 0xe8a42c, 0x2f9a4c, 0xe8e2d4, 0xc0392b], hash3(it.x, it.z, 142));
-  for (const it of cartI) it.col = pick([0x2a62c4, 0xd8322a, 0xe8e2d4, 0x2f9a4c, 0xe8a42c], hash3(it.x, it.z, 143));
+  // GFX N4: bảng màu gốc (đỏ/xanh/vàng thuần) qua fade() — nhựa ghế bạc nhẹ, bạt ô dù bạc nhiều hơn
+  const STOOL_COLS = [0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4].map((c) => fade(c, 0.82, 0.95));
+  const PARA_COLS = [0xd8322a, 0x2a62c4, 0xe8a42c, 0x2f9a4c, 0xe8e2d4, 0xc0392b].map((c) => fade(c, 0.66, 0.95));
+  const CART_COLS = [0x2a62c4, 0xd8322a, 0xe8e2d4, 0x2f9a4c, 0xe8a42c].map((c) => fade(c, 0.72, 0.95));
+  for (const it of stoolI) it.col = pick(STOOL_COLS, hash3(it.x, it.z, 141));
+  for (const it of paraI) if (it.col === undefined) it.col = pick(PARA_COLS, hash3(it.x, it.z, 142));
+  for (const it of cartI) it.col = pick(CART_COLS, hash3(it.x, it.z, 143));
   for (const it of hydI) it.col = 0xffffff;
   const clutter = [tag(stoolI, 0), tag(paraI, 1), tag(cartI, 2), tag(binI, 3), tag(hydI, 4), tag(cabI, 5)].flat();
   inst('props_clutter', variants([modelStoolSet(), modelParasol(), modelCart(), modelBin(), modelHydrant(), modelCabinet()]), matClut, clutter, { rMax: NEAR_CL, color: (it) => it.col });
@@ -2119,9 +2241,9 @@ export function buildProps(ctx) {
         const rows = list.slice(emitted[i]); emitted[i] = list.length; return rows;
       });
       groundAll([stools, parasols, carts, aframes, overI, groundI]);
-      for (const it of stools) it.col = pick([0xd8322a, 0xd8322a, 0x2a62c4, 0x2a62c4, 0x2f9a4c, 0xe8e2d4], hash3(it.x, it.z, 141));
-      for (const it of parasols) if (it.col === undefined) it.col = pick([0xd8322a, 0x2a62c4, 0xe8a42c, 0x2f9a4c, 0xe8e2d4, 0xc0392b], hash3(it.x, it.z, 142));
-      for (const it of carts) it.col = pick([0x2a62c4, 0xd8322a, 0xe8e2d4, 0x2f9a4c, 0xe8a42c], hash3(it.x, it.z, 143));
+      for (const it of stools) it.col = pick(STOOL_COLS, hash3(it.x, it.z, 141));
+      for (const it of parasols) if (it.col === undefined) it.col = pick(PARA_COLS, hash3(it.x, it.z, 142));
+      for (const it of carts) it.col = pick(CART_COLS, hash3(it.x, it.z, 143));
       const rows = [tag(stools, 0), tag(parasols.filter(it => !it.dead), 1), tag(carts, 2)].flat();
       if (rows.length) inst('props_clutter', variants([modelStoolSet(), modelParasol(), modelCart(), modelBin(), modelHydrant(), modelCabinet()]), matClut, rows, { rMax: NEAR_CL, color: it => it.col });
       emitAFrames(aframes);
@@ -2201,6 +2323,7 @@ export function buildProps(ctx) {
   // ---------------------------------------------------------------------------------------------------------------
   // 6.9 CẬP NHẬT MỖI KHUNG: cull theo camera (scene.onBeforeRender), dây điện theo ô, vũng sáng đêm, thời gian người đi
   // ---------------------------------------------------------------------------------------------------------------
+  let viewH = 1080;   // GFX N4: chiều cao (px) của đích vẽ lượt render hiện tại — móc onBeforeRender bên dưới gán trước mỗi lần gọi update
   const update = (camera) => {
     if (GS) GS.update(camera);
     // freezeStatic gán castShadow cho MỌI mesh không trong suốt → trả lại ý định của ta (LOD xa/kính/cờ không đổ bóng).
@@ -2209,8 +2332,13 @@ export function buildProps(ctx) {
     cullUpdate(camera, GS ? GS.takeLegacyChange() : false);
     const gI = glow ? glow.emissiveIntensity / 1.6 : 0;      // daynight: lampGlow = đêm·1,6
     matGlow.emissiveIntensity = gI * 1.9;
-    if (camera.isOrthographicCamera) cableMat.uniforms.uFar.value = 4000;   // ảnh vệ tinh (aerial): không cắt theo khoảng cách
-    else cableMat.uniforms.uFar.value = LITE ? 280 : 520;
+    if (camera.isOrthographicCamera) { cableMat.uniforms.uFar.value = 4000; cableMat.uniforms.uThin.value = 34; }   // ảnh vệ tinh (aerial): không cắt theo khoảng cách, độ đậm như cũ
+    else {
+      cableMat.uniforms.uFar.value = LITE ? 280 : 520;
+      // GFX N4: khoảng cách mà sợi 1,7 cm phủ đúng 1 px của ĐÍCH VẼ hiện tại (xem cableMaterial)
+      cableMat.uniforms.uThin.value = Math.min(24, Math.max(4, 0.0085 * viewH * camera.projectionMatrix.elements[5]));
+    }
+    cableMat.uniforms.uNight.value = Math.min(1, gI);
     if (pools) {
       const on = gI > 0.03;
       pools.visible = on && pools.count > 0;
@@ -2222,7 +2350,7 @@ export function buildProps(ctx) {
   const prevHook = scene.onBeforeRender;
   scene.onBeforeRender = function (renderer, sc, camera, rt) {
     if (prevHook) prevHook.call(this, renderer, sc, camera, rt);
-    if (camera && camera.isCamera) update(camera);
+    if (camera && camera.isCamera) { viewH = rt ? rt.height : renderer.domElement.height; update(camera); }
   };
 
   const T1 = performance.now();
@@ -2232,6 +2360,7 @@ export function buildProps(ctx) {
     msBreak: { sample: Math.round(tPoles - T0), cables: Math.round(tCables - tPoles), shops: Math.round(tShops - tCables), bikes: Math.round(tBikes - tShops), cars: Math.round(tCars - tBikes), peds: Math.round(tPeds - tCars), inst: Math.round(tInst - tPeds) },
     bikes: nBikes, bikeRows: bikeRows.length, bikeKeep: +keepRow.toFixed(3), cars: nCars, lotCars: nLotCars, carCand: carCand.length, carKeep: +keepCar.toFixed(3),
     poles: poleI.length + poleLampI.length, trafos: trafoI.length, spans: spans.length, cables: nCables, cableVerts,
+    greenTone,
     lampsCobra: cobraI.length, lampsOrnate: ornI.length, lampsOnPole: poleLampI.length, flags: flagI.length,
     ornate2: ornI.filter((o) => o.globes === 2).length, ornate5: ornI.filter((o) => o.globes === 5).length, kiosks: kioskI.length,
     coaches: coachI.length, carsCovered: coveredI.length, bikesDisplay: bikeDisplay.length, bikesCovered: bikeCov.length, life: LIFE.stats, carRej,
