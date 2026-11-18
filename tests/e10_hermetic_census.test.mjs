@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/net/nqsync1_old_client.test.mjs': 'NQSYNC1 requires release-2 client 9e86c4f06 as the owner-named compatibility fixture; 30 s bounded Git reads fail if absent, never skip.',
   'tests/a2_npc4_textures.test.mjs': 'Own hasOutputs guard skips asset integration when outputDir is absent.',
   'tests/a7_audio.test.mjs': 'Committed F5 fixture first; Git is an optional provenance cross-check.',
   'tests/a8_lechan.test.mjs': 'Own fixture guard: missing A8 input has a stated skip reason.',

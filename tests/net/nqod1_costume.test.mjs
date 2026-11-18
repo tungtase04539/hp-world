@@ -109,7 +109,7 @@ test('NQOD1 procedural compatibility and clear restore the latest split wardrobe
   assert.equal(rig.n1Status().compatibility,false); assert.equal(rig.mesh.visible,false); assert.equal(root(rig).visible,true);
   rig.setProp(1); rig.tickN1(.1); assert.equal(rig.n1Status().compatibility,true); assert.equal(rig.mesh.visible,true);
   rig.setProp(0);
-  for(const id of [2,3,6]) { rig.playEmote(id); rig.tickN1(.1); assert.equal(rig.n1Status().compatibility,true); rig.stopEmote(); }
+  for(const id of [2,3,6]) { rig.playEmote(id); rig.tickN1(.1); assert.equal(rig.n1Status().compatibility,id!==3,'NQSYNC1 item 1: clap retains the uniform'); rig.stopEmote(); }
   rig.setOutfit(32); rig.setCostumeOverride(null); await rig.ready; rig.tickN1(.1);
   const costume=outfitById(32).n2;
   assert.ok(requests.includes(`assets/n2s/${costume}_male.glb`)); assert.ok(requests.includes(`assets/n2/${costume}_male.glb`));

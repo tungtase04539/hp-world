@@ -5,7 +5,7 @@ import fs from 'node:fs';
 
 await import('../net/register.mjs');
 const {createYardActs, yardActFor, yardTeacherOn, yardTeacherSpot, YARD_TEACHER_ID, YARD_ACT_KEY, CLAP_PHASES, CLAP_GAP_MS,
-  SALUTE_RADIUS, TEACHER_LINGER_MS, TEACHER_REACH} = await import('../../js/nq/yard/acts.js');
+  TEACHER_LINGER_MS, TEACHER_REACH} = await import('../../js/nq/yard/acts.js');
 const {SITE, inYard} = await import('../../js/nq/site.js');
 const {NQ_PHASES, parseCeremonyTable, parseCeremonyOverrides, createCeremonyClock, ceremonyStateAt} = await import('../../js/nq/shared/ceremony.js');
 const {createNqEmitter} = await import('../../js/nq/glue/events.js');
@@ -84,7 +84,7 @@ function harness({phase = 'flag', pos = nearFlag(), role = 'student', lang = 'vi
   return {doc, win, seen, toasts, cues, emotes, clips, socialSent, world, game, tasks, tracker, acts, rigs, scene, shown, talk, offers, stops: () => stops};
 }
 
-test('NQA5 prompt: the salute is offered only in the flag phase near the flagpole, applause only from the show to the closing', () => {
+test('NQA5 prompt: the salute is offered only in the flag phase throughout the yard, applause only from the show to the closing', () => {
   const near = nearFlag(), centre = SITE.yard.centre;
   assert.equal(inYard(near.x, near.z), true, 'NQA5: the test position must be inside the yard');
   for (const phase of NQ_PHASES) {
@@ -93,8 +93,8 @@ test('NQA5 prompt: the salute is offered only in the flag phase near the flagpol
   }
   assert.deepEqual(CLAP_PHASES, ['show', 'flowers', 'confetti']);
   assert.equal(yardActFor(null, near, SITE), null);
-  assert.equal(yardActFor('flag', {x: SITE.flagpole.x + SALUTE_RADIUS + 1, z: SITE.flagpole.z}, SITE), null, 'NQA5: salute must stay within the flag task radius');
-  assert.equal(yardActFor('flag', {x: SITE.flagpole.x + SALUTE_RADIUS - .5, z: SITE.flagpole.z}, SITE), 'salute');
+  assert.equal(yardActFor('flag', {x: SITE.yard.centre.x + 100, z: SITE.yard.centre.z}, SITE), null, 'NQSYNC1 item 3: salute stays inside the yard');
+  assert.equal(yardActFor('flag', {x: -220, z: 280}, SITE), 'salute');
   assert.equal(yardActFor('show', {x: centre.x + 60, z: centre.z}, SITE), null, 'NQA5: applause is a yard action');
   assert.equal(yardActFor('flag', {x: NaN, z: 0}, SITE), null);
 
@@ -215,19 +215,20 @@ test('NQA5 uniform: a detailed avatar keeps its outfit — no gesture swap for t
   const detailed = {loaded: true, compatibility: false, fallback: null};
   const h = harness({phase: 'flag', n1: detailed, social: 'on'});
   h.acts.update(.016); h.acts.trigger();
-  assert.equal(h.clips.length, 0, 'NQA5: the uniformed avatar must not switch to the procedural body');
+  assert.equal(h.clips.length, 1, 'NQSYNC1 item 1: attention plays on the uniformed N1 skeleton');
+  assert.equal(h.clips[0].nqAttention, true);
   assert.deepEqual(h.toasts, ['Bạn đã cùng cả trường chào cờ.']);
   assert.deepEqual(h.tasks.progress().done, ['flag']);
   assert.equal(h.acts.state().saluting, true);
   assert.ok(Math.abs(h.game.pState.yaw - Math.atan2(SITE.flagpole.x - h.game.pState.pos.x, SITE.flagpole.z - h.game.pState.pos.z)) < 1e-9);
   h.game.pState.pos.z += 1; h.acts.update(.016);
   assert.equal(h.acts.state().saluting, false);
-  assert.equal(h.stops(), 0, 'NQA5: nothing to stop when no clip was played');
+  assert.equal(h.stops(), 1, 'NQSYNC1 item 4: release the attention layer');
   h.world.state = {...h.world.state, phase: 'show'}; h.game.pState.pos = {...SITE.yard.centre, y: 2}; h.acts.update(.016);
   assert.equal(h.acts.trigger(), true);
   assert.deepEqual(h.cues.map(row => row[0]), ['applause']);
-  assert.deepEqual(h.emotes, [], 'NQA5: no clap emote on the detailed avatar');
-  assert.deepEqual(h.socialSent, []);
+  assert.deepEqual(h.emotes, [['emote', 3]], 'NQSYNC1 items 1–2: clap on the detailed rig');
+  assert.deepEqual(h.socialSent, [3]);
   // An avatar already drawn procedurally (wardrobe outfit, fallback, not loaded) may pose.
   for (const status of [{loaded: true, compatibility: true}, {loaded: false, compatibility: false}, {loaded: true, compatibility: false, fallback: 'error'}]) {
     const p = harness({phase: 'flag', n1: status}); p.acts.update(.016); p.acts.trigger();

@@ -739,7 +739,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // distance alone must never opt them into the old procedural body.
         const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : RIG_SHOW;
         const savedStage=stageSaved.get(a.netId);
-        const meshyAppearance = staging ? savedStage?.meshy : g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
+        const meshyAppearance = staging ? savedStage?.meshy : g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1 && !(a.emoteId === 3 || (!a.emoteId && a.pose === POSE_OF[3] && a.poseEnd === 2.4))); // NQSYNC1: retain N1 through the clap and its fade.
         let useN1 = staging ? savedStage?.near : meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
         if (RIG_LIMIT && !staging) {   // HOTFIX G: trần theo hạng của khung hình trước; còn chỗ thì cấp ngay (không trễ 1 khung)
           a.n1Want = !!useN1;
@@ -892,7 +892,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   function saveStage(a) {
     return {live:stageFields.map(k=>a[k]),pose:stagePoseFields.map(k=>a[k]),near:a.n1Near,
-      meshy:(a.nqLook!=='none'||!a.app.outfit||a.app.outfit>=32)&&!a.app.prop&&!(a.pose&&a.emoteId!==1),
+      meshy:(a.nqLook!=='none'||!a.app.outfit||a.app.outfit>=32)&&!a.app.prop&&!(a.pose&&a.emoteId!==1&&!(a.emoteId===3||(!a.emoteId&&a.pose===POSE_OF[3]&&a.poseEnd===2.4))), // NQSYNC1
       position:a.rig?.group.position.clone(),quaternion:a.rig?.group.quaternion.clone(),scale:a.rig?.group.scale.clone(),visible:a.rig?.group.visible};
   }
   function stage(spec) {

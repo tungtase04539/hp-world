@@ -402,6 +402,7 @@ export function makeN1Player(scheme = {}) {
   let held=null,holdPose=null,holdGripMeshes=[];
   const kiteHold=k=>!!k&&k.plantFeet!==undefined;
   const oldPlay = rig.playEmote.bind(rig), oldStop = rig.stopEmote.bind(rig);
+  const oldClip = rig.playClip.bind(rig); // NQSYNC1
   const fallbackHold = rig.setHold.bind(rig), fallbackPalm = rig.palmWorld.bind(rig);
   let hold = null, gripMeshes = [];
   const holdBend = [1, -.45, 0], palmScale = new THREE.Vector3(), aimTo = new THREE.Vector3(), wantedElbow = new THREE.Vector3();
@@ -472,6 +473,65 @@ export function makeN1Player(scheme = {}) {
   let riderArms = null, riderLegs = null, riderHips = null, rootBaseY = 0, riderHeightRatio = 1;
   let rideRest = [], rideOptions = {}, footRest = [];
   let seatOpts = null, seatCache = null;
+  // NQSYNC1: ceremony poses are baked once per loaded skeleton, then blended
+  // over its normal mixer. No per-frame IK, allocations, or work on idle crowds.
+  let ceremonyKind = 0, ceremonyTime = 0, ceremonyWeight = 0, ceremonyPose = null;
+  function bakeCeremonyPose() {
+    if (!riderArms) return null;
+    const rows = rideRest.filter(([b]) => /^(Hips|Spine|Spine01|Spine02|neck|Head|(?:Left|Right)(?:Shoulder|Arm|ForeArm|Hand|UpLeg|Leg|Foot|ToeBase))$/.test(b.name));
+    const before = rows.map(([b]) => b.quaternion.clone()), saved = rideRest.map(([b]) => [b.position.clone(), b.quaternion.clone()]);
+    const hipsBefore = riderHips?.position.clone(), hipsRest = rideRest.find(([b]) => b === riderHips)?.[1];
+    const isArm = rows.map(([b]) => /Shoulder|Arm|Hand/.test(b.name));
+    const reset = () => { for (const [b, p, q] of rideRest) { b.position.copy(p); b.quaternion.copy(q); } root.updateMatrixWorld(true); };
+    const capture = () => rows.map(([b]) => b.quaternion.clone());
+    reset();
+    const shoulders = riderArms.map(([arm]) => rig.group.worldToLocal(arm.getWorldPosition(new THREE.Vector3())));
+    const h = (shoulders[0].y + shoulders[1].y) / 2, size = Math.max(.5, h / 1.4);
+    // Attention: both arm segments point down beside the body, never to the brow.
+    for (let i = 0; i < riderArms.length; i++) {
+      const [arm, fore, palm, side] = riderArms[i], p = shoulders[i];
+      rig.group.localToWorld(target.set(p.x + side * .025 * size, p.y - .4 * size, p.z));
+      aim(arm, fore, target);
+      fore.getWorldPosition(target); target.y -= .4 * size;
+      aim(fore, palm, target);
+    }
+    const attention = capture(), clap = [];
+    for (const spread of [.18, .04]) {
+      reset();
+      solve(riderArms, [spread * size, h - .23 * size, .32 * size], [.8, -.7, 0]);
+      for (const [, , palm, side] of riderArms) {
+        rig.group.getWorldQuaternion(turn);
+        turn.multiply(localTurn.setFromAxisAngle(axis.set(0, 1, 0), -side * Math.PI / 2));
+        palm.parent.getWorldQuaternion(parentQ); palm.quaternion.copy(parentQ.invert().multiply(turn));
+      }
+      clap.push(capture());
+    }
+    for (let i = 0; i < rideRest.length; i++) { const b = rideRest[i][0]; b.position.copy(saved[i][0]); b.quaternion.copy(saved[i][1]); }
+    let applied = false;
+    return {
+      restore() { if (applied) { for (let i = 0; i < rows.length; i++) rows[i][0].quaternion.copy(before[i]); if (hipsBefore) riderHips.position.copy(hipsBefore); applied = false; } },
+      apply(kind, time, weight) {
+        const beat = (1 - Math.cos(Math.max(0, time - .25) * Math.PI * 4)) / 2;
+        for (let i = 0; i < rows.length; i++) {
+          const b = rows[i][0]; before[i].copy(b.quaternion);
+          if (kind === -1) b.quaternion.slerp(attention[i], weight);
+          else if (isArm[i]) b.quaternion.slerp(localTurn.copy(clap[0][i]).slerp(clap[1][i], beat), weight);
+        }
+        if (hipsBefore) { hipsBefore.copy(riderHips.position); if (kind === -1) riderHips.position.lerp(hipsRest, weight); }
+        applied = true;
+      },
+    };
+  }
+  function poseCeremony(dt, procedural) {
+    if (!ceremonyKind && !ceremonyWeight) return;
+    ceremonyTime += dt;
+    const active = !!ceremonyKind && !procedural && !riding && !phone && !held && !hold && rig.emoteId() === ceremonyKind && (ceremonyKind !== 3 || ceremonyTime < 2.4);
+    ceremonyWeight = Math.max(0, Math.min(1, ceremonyWeight + (active ? 1 : -1) * dt / .22));
+    if (!ceremonyWeight) { ceremonyKind = 0; return; }
+    ceremonyPose ??= bakeCeremonyPose();
+    if (!procedural) ceremonyPose?.apply(ceremonyKind, ceremonyTime, ceremonyWeight * ceremonyWeight * (3 - 2 * ceremonyWeight));
+  }
+  // NQSYNC1 end: alignSoles and its remote optimization below remain exact.
   const solePoint = new THREE.Vector3();
   // Only remote avatars opt in. Keep the local/preview sole path unchanged.
   const remoteSoleMatrices = scheme.remoteSoles ? new WeakMap() : null;
@@ -738,7 +798,7 @@ export function makeN1Player(scheme = {}) {
   rig.setClubUniform=badge=>{const key=JSON.stringify(badge);if(key===clubKey)return Promise.resolve();clubKey=key;clubBadge=badge;return updateClub().catch(()=>{});};
   // Existing wardrobe meshes and non-Meshy gestures retain their procedural representation.
   // Their bones/props must remain visible until those modes end; default gameplay uses N1.
-  const compatibility = () => !!((rig.outfitId() && !costume && !liveOverride()) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1));
+  const compatibility = () => !!((rig.outfitId() && !costume && !liveOverride()) || rig.propId() || (rig.emoteId() && rig.emoteId() !== 1 && rig.emoteId() !== 3 && !(rig.emoteId() === -1 && ceremonyKind === -1))); // NQSYNC1
   function detachOutfit() {
     for (const mesh of garmentMeshes) mesh.removeFromParent();
     garmentMeshes = [];
@@ -771,6 +831,7 @@ export function makeN1Player(scheme = {}) {
     rig.tris = 0; root.traverse(m => { if (m.isMesh) rig.tris += (m.geometry.index?.count || m.geometry.attributes.position.count) / 3; });
   }
   function release() {
+    ceremonyPose?.restore(); ceremonyPose = null; // NQSYNC1: rebuild for gender/LOD swaps.
     activeNqSlot = null;
     disposeNqExtras();
     clubGeneration++;clubUndo?.();clubUndo=null;
@@ -955,7 +1016,8 @@ export function makeN1Player(scheme = {}) {
     else { oldRide(false); root?.traverse(m => { if (m.morphTargetInfluences && m.userData.rideGripMorph !== undefined) m.morphTargetInfluences[m.userData.rideGripMorph] = 0; }); } poseRider(); };
   rig.setPhone = (on) => { phone = !!on; };
   rig.setN1Shadow = (on) => { shadow = !!on; };
-  rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; return ok; };
+  rig.playEmote = (id) => { const ok = oldPlay(id); if (ok && id === 1) waveLeft = 2; if (ok) { ceremonyKind = id === 3 ? 3 : 0; ceremonyTime = 0; if (ceremonyKind) waveLeft = 0; } return ok; }; // NQSYNC1
+  rig.playClip = c => { const ok = oldClip(c); if (ok) { ceremonyKind = c.nqAttention === true ? -1 : 0; ceremonyTime = 0; if (ceremonyKind) waveLeft = 0; } return ok; }; // NQSYNC1
   rig.stopEmote = () => { waveLeft = 0; oldStop(); };
   // Only the game player explicitly acquires this role; ticking a preview or
   // remote (with or without distance) never claims local template priority.
@@ -975,6 +1037,7 @@ export function makeN1Player(scheme = {}) {
     if (useProcedural && seatOpts && seated && !riding) oldSit('stool', { seatTop: seatOpts.seatTop, groundY: .86 - seatOpts.seatTop });
     const cast = shadow && TIER >= 2 && distance < 18;
     if (cast !== lastShadow) { root.traverse((o) => { if (o.isMesh && o.name !== 'traffic-helmet') o.castShadow = cast; }); lastShadow = cast; }
+    ceremonyPose?.restore(); // NQSYNC1: restore before the next mixer/idle layer, including low cadence ticks.
     maleIdlePose?.restore();
     elapsed += dt;
     let alignIdleSoles = false;
@@ -1004,6 +1067,9 @@ export function makeN1Player(scheme = {}) {
       // weights must not turn source-clip sole variation into root motion.
       if (maleIdlePose.influence >= 1) maleIdleRootY = root.position.y;
     }
+    poseCeremony(dt, useProcedural); // NQSYNC1: clap only touches the upper body.
+    // Attention also uncrosses the female Idle legs; ground that result with the exact existing solver.
+    if (ceremonyKind === -1 && ceremonyWeight && !useProcedural) { root.position.y = rootBaseY; alignSoles(); }
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
     override: { key: overrideKey, active: liveOverride(), error: overrideError } });
