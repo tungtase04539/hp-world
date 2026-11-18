@@ -109,7 +109,7 @@ export async function createInstallation(game, opts={}) {
   const host={...game,tier,place:(...args)=>game.place?.(...args),interior:{
     get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
     adopt(adapter){
-      if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
+      if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();boardUI.close();wallUI.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
       return game.interior.adopt({render(renderer){tick(now());adapter.render(renderer);},leave:()=>adapter.leave()});
     }
   }};
@@ -134,7 +134,7 @@ export async function createInstallation(game, opts={}) {
   const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
-  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
+  const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());boardUI.refresh();wallUI.refresh();};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
   const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());

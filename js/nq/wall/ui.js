@@ -4,7 +4,7 @@ import { groupByKhoa, parseKhoa } from './wall.js';
 import { templateText } from '../glue/templates.js';
 
 export function createWallUI({ doc = globalThis.document, L, content, templates, store, getRole, canFreeSay = () => false, emit, now = Date.now, sync = null }) {
-  let root = null, disposed = false, previousFocus = null;
+  let root = null, disposed = false, previousFocus = null, refreshOpen = null;
   const removers = [];
   const identity = () => { try { return getRole?.() ?? {}; } catch { return {}; } };
   const allowed = () => { try { return canFreeSay() === true; } catch { return false; } };
@@ -23,7 +23,7 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
   function close() {
     if (!root) return false;
     for (const remove of removers.splice(0)) remove();
-    root.remove(); root = null; previousFocus?.focus?.(); previousFocus = null;
+    root.remove(); root = null; refreshOpen = null; previousFocus?.focus?.(); previousFocus = null;
     return true;
   }
   function open() {
@@ -39,7 +39,10 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
     closeButton.type = 'button'; closeButton.className = 'u3-button nqDialogClose'; header.append(node('h2', label('title')), closeButton);
     panel.append(header, node('p', label('intro')), node('p', label('localNotice')));
     const list = node('div');
+    let shown = null;
+    const signature = () => { try { return store.list().map(entry => entry.id).join(','); } catch { return null; } };
     function refresh() {
+      shown = signature();
       list.replaceChildren();
       for (const cohort of groupByKhoa(store.list(), content.marks)) {
         const section = node('section'), heading = uiFormat(contentText(content, 'ui.panel', language()), { khoa: cohort.khoa });
@@ -129,8 +132,10 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
         else if (!event.shiftKey && doc.activeElement === last) { event.preventDefault(); first?.focus(); }
       }
     });
+    // Marks pulled from the server arrive after the dialog opened; redraw only when the entry set changed.
+    refreshOpen = () => { if (signature() !== shown) refresh(); };
     refresh(); closeButton.focus(); return true;
   }
   function dispose() { close(); disposed = true; }
-  return { open, close, dispose, isOpen: () => root !== null };
+  return { open, close, dispose, isOpen: () => root !== null, refresh() { if (!disposed && root) refreshOpen?.(); } };
 }

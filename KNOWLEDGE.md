@@ -1,3 +1,7 @@
+## 2026-11-18 NQQA2 — kiểm trực tuyến THPT Ngô Quyền (2 máy khách + bot, máy chủ cục bộ)
+
+- **Hộp bảng/tường đang mở không thấy bài mới của người khác**: `sync.pull()` chạy SAU khi hộp đã vẽ danh sách một lần, nên bài vừa kéo về chỉ hiện khi đóng rồi mở lại (đo: GET trả n=2 nhưng hộp vẫn 0 bài mới). `createBoardUI`/`createWallUI` có thêm `refresh()` (chỉ vẽ lại khi tập id đổi — giữ vị trí đang đọc); `refresh()` của glue gọi cả hai. Rời phòng (`adopt(null)`) đóng luôn hai hộp (trước đây hộp modal sống sót ngoài sân nếu phòng bị đóng bằng mã). Hồi quy `tests/nq/nqqa2_board_wall.test.mjs` (đỏ trên bản cũ).
+
 ## 2026-11-18 GFX-N2 — nền lát quảng trường Nhà hát lớn: phiến granite thật, không tự phát sáng
 
 - Vấn đề (kiểm toán mỹ thuật 18/11): `sqTex` (js/world.js, khối `lm_opera_square_paving`) vẽ 4×4 phiến 4,2 m với mạch đậm 6 px/α 0,7 ⇒ cả sân thành "giấy kẻ ô" khổng lồ; vật liệu `opera_plaza_stone` có `emissive 0x56524c × 1,28` + `emissiveMap` (bù sáng từ OPSQFU) ⇒ đêm sân sáng rực hơn hẳn lòng đường/vỉa hè quanh.
