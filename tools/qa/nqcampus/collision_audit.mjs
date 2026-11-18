@@ -1,5 +1,5 @@
 // NQCOLLIDE1: repeatable movement/reachability audit, without constructing the city.
-// node tools/qa/nqcampus/collision_audit.mjs --base-root <pinned checkout> --out <report.json>
+// node tools/qa/nqcampus/collision_audit.mjs --base-root <pinned checkout> --out <report.json> --frames [--require-safe]
 // The graph is static: moving NPCs/traffic and seasonal props are not obstructions.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,6 +11,10 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const url = (root, name) => pathToFileURL(path.join(root, name)).href;
 const sha = data => createHash('sha256').update(data).digest('hex');
 const pos = p => ({x:p.x, y:p.y, z:p.z});
+
+// NQCOLLIDE2: A/B capture must replace the movement and exit hooks as well as
+// the collision data. Serving only campus/footprints would measure a hybrid.
+export const COLLISION_RUNTIME_FILES=Object.freeze(['js/lm/thptnq_campus.js','js/lm/thptnq_geometry.js','js/lm/thptnq_detail.js','js/main.js','js/footprints.js','js/clearance.js','js/world.js','js/nq/interior/controller.js']);
 
 // Execute the unchanged production functions, including substeps, slide, idle
 // collision, the post-collision speed cap and vertical grounding. Only external
@@ -114,9 +118,9 @@ export function returnableKeys(nav) {
 export function movementChecks(prepared,nav) {
   const {ctx,host,volume}=prepared,floorTwo=[],saved=[],underStairs=[];
   for(const q of floorTwoSamples(ctx)){
-    host.place(q.start);const end=host.walk(q.direction.x,q.direction.z,1.2);
+    host.place(q.start);const end=host.walk(q.direction.x,q.direction.z,3);
     const signed=(end.x-q.wall.a[0])*q.wall.n[0]+(end.z-q.wall.a[1])*q.wall.n[1];
-    floorTwo.push({...q,end,entered:signed<-.2});
+    floorTwo.push({...q,end,seconds:3,frames:180,entered:signed<-.2});
     const inside={x:q.start.x+q.direction.x*3,y:q.start.y,z:q.start.z+q.direction.z*3};
     host.place(inside);const idle=host.walk(0,0,6);
     saved.push({id:q.id,start:inside,end:idle,moved:Math.hypot(idle.x-inside.x,idle.z-inside.z),stillBlocked:volume?volume.hits(idle).length>0:null,
@@ -133,8 +137,115 @@ export function movementChecks(prepared,nav) {
   return {floorTwo,saved,underStairs,sourceSha:host.sourceSha};
 }
 
+// NQCOLLIDE2: a recovery certificate must inspect the FIRST production frame.
+// Six seconds of idle updates can conceal both a capped push-out and a pop-up.
+// Callback checks are deliberately independent of the runtime rescue algorithm.
+export function atomicRecovery(host,start,{blocked=()=>false,reachable=()=>false,returnable=()=>false}={}) {
+  const startBlocked=!!blocked(start);host.place(start);const end=host.walk(0,0,1/60);
+  const sameFloor=Math.abs(end.y-start.y)<=.1+1e-7,stillBlocked=!!blocked(end),mainComponent=!!reachable(end),canReturn=!!returnable(end);
+  return {start:pos(start),end,moved:Math.hypot(end.x-start.x,end.z-start.z),frames:1,startBlocked,sameFloor,stillBlocked,mainComponent,canReturn,
+    pass:sameFloor&&!stillBlocked&&mainComponent&&canReturn};
+}
+
+// Real-frame steering: only the initial pose is placed. Every subsequent point
+// is reached through updatePlayerOnFoot, including slide, cap and grounding.
+export function followMovementRoute(host,points,{secondsPerLeg=15,dt=1/60,tolerance=.08}={}) {
+  if(points.length<2)throw Error('route requires at least two poses');
+  host.place(points[0]);const trace=[pos(host.pState.pos)],legs=[];let time=0,maxFrameDistance=0;
+  for(const target of points.slice(1)){
+    let frames=0;
+    while(Math.hypot(target.x-host.pState.pos.x,target.z-host.pState.pos.z)>tolerance&&frames<Math.ceil(secondsPerLeg/dt)){
+      const before=pos(host.pState.pos),dx=target.x-before.x,dz=target.z-before.z;
+      host.cam.yaw=Math.atan2(-dx,-dz);host.input.forward=1;host.input.right=0;host.input.run=false;
+      host.update(dt,time);time+=dt;frames++;
+      const after=pos(host.pState.pos);maxFrameDistance=Math.max(maxFrameDistance,Math.hypot(after.x-before.x,after.z-before.z));trace.push(after);
+    }
+    const end=pos(host.pState.pos),reached=Math.hypot(end.x-target.x,end.z-target.z)<=tolerance&&Math.abs(end.y-target.y)<=.25;
+    legs.push({target,end,frames,reached});if(!reached)break;
+  }
+  host.input.forward=0;
+  return {start:points[0],end:pos(host.pState.pos),legs,frames:trace.length-1,maxFrameDistance,traceSha:sha(JSON.stringify(trace)),
+    pass:legs.length===points.length-1&&legs.every(q=>q.reached)&&maxFrameDistance<=.06};
+}
+
+export function stairRoutes(ctx) {
+  const rows=[];
+  for(const id of ['S2','S8','S9']){
+    const a=ctx.b.pend.terraces.find(t=>t.id===id+'_lower'),b=ctx.b.pend.terraces.find(t=>t.id===id+'_upper');
+    if(!a||!b)continue;
+    const at=(t,d,y)=>{const f=t.frame,u=(t.u0+t.u1)/2,c=Math.cos(f.th),s=Math.sin(f.th);return {x:f.ox+u*c+d*s,z:f.oz-u*s+d*c,y};};
+    const lo=a.rows[0].d0,hi=a.rows.at(-1).d1,ul=b.rows[0].d0,uh=b.rows.at(-1).d1,half=a.rows.at(-1).y,top=b.rows.at(-1).y;
+    const up=[at(a,lo-.8,2.08),at(a,lo+.15,a.rows[0].y),at(a,hi-.15,half),at(a,hi+.5,half),at(b,ul-.5,half),at(b,ul+.15,b.rows[0].y),at(b,uh-.15,top),at(b,uh+.8,top)];
+    rows.push({id:id+'_up',points:up},{id:id+'_down',points:up.slice().reverse()});
+  }
+  return rows;
+}
+
+// No campus-specific callbacks are allowed in these controls. The harness
+// executes the same production functions at three non-campus coordinates,
+// exercising ordinary street, raised deck and low-slab collision behaviour.
+export async function nonCampusTrace(root=ROOT) {
+  const {THREE}=await setup(root),fp=await import(url(root,'js/footprints.js'));
+  const cases=[{id:'street',x:100,z:100,y:2.08},{id:'raised_deck',x:600,z:-900,y:12},{id:'low_slab',x:-600,z:600,y:2.08}];
+  return cases.map(q=>{
+    const decks={terraces:[],yAt:(x)=>q.id==='low_slab'&&x>q.x+1?2.6:q.y,crossesParapet:(x,z,nx)=>nx>q.x+3,pushOutBelow(){}};
+    const world={decks},ctx={root,THREE,world,surfaceY:(x,z)=>decks.yAt(x,z),b:{pend:{solids:[{ring:[[q.x+2,q.z-1],[q.x+2.2,q.z-1],[q.x+2.2,q.z+1],[q.x+2,q.z+1]]}],colliders:[],plants:[]}}};
+    if(fp.playerVolumeIndex)world.landmarkCollision=fp.playerVolumeIndex(world);
+    const h=movementHost(ctx);h.place(q);const trace=[];
+    for(const [dx,dz,frames]of [[1,0,90],[0,1,60],[-1,0,90],[0,-1,60],[0,0,20]]){
+      h.cam.yaw=Math.atan2(-dx,-dz);h.input.forward=dx||dz?1:0;
+      for(let i=0;i<frames;i++){h.update(1/60,i/60);trace.push({...pos(h.pState.pos),vy:h.pState.vy,onGround:h.pState.onGround,yaw:h.pState.yaw});}
+    }
+    return {id:q.id,frames:trace.length,sha256:sha(JSON.stringify(trace)),trace};
+  });
+}
+
+// Fail closed. Raw public-node loss remains a failure even when a prototype
+// labels it a wall buffer; changing that definition would weaken the task.
+export function safetyGate(report) {
+  const failures=[];
+  const fail=(code,count,details)=>{if(count)failures.push({code,count,...(details?{details}:{})});};
+  fail('protected_nodes_removed',report.protectedRemoved,Object.entries(report.zones??{}).filter(([,r])=>r.protected&&r.removed).map(([zone,r])=>({zone,removed:r.removed})));
+  fail('disconnected_nodes',report.newlyDisconnectedNodes,report.newlyDisconnectedComponents);
+  fail('one_way_traps',(report.returnToGate?.branchCannotReturn??report.returnToGate?.newCannotReturn)?.length);
+  fail('interaction_front_nodes_removed',(report.anchors??[]).reduce((n,a)=>n+a.frontRemoved,0));
+  fail('upper_walls_crossed',(report.movement?.branch?.floorTwo??[]).filter(q=>q.entered).length);
+  const proof=report.frameProof;
+  if(!proof)failures.push({code:'missing_frame_proof',count:1});
+  else {
+    fail('atomic_rescue_failed',proof.branch.recovery.filter(q=>!q.pass).length,proof.branch.recovery.filter(q=>!q.pass).map(q=>({id:q.id,start:q.start,end:q.end,mainComponent:q.mainComponent,sameFloor:q.sameFloor})));
+    fail('stair_route_failed',proof.branch.stairs.filter(q=>!q.pass).length,proof.branch.stairs.filter(q=>!q.pass).map(q=>q.id));
+    fail('outside_trace_changed',proof.nonCampus.filter(q=>!q.identical).length);
+    const tested=new Set(proof.branch.recovery.filter(q=>q.startBlocked&&q.frames===1).map(q=>JSON.stringify(q.start)));
+    if(tested.size<20)failures.push({code:'insufficient_rescue_samples',count:20-tested.size});
+    const stairs=new Set(proof.branch.stairs.map(q=>q.id));
+    for(const id of ['S2_up','S2_down','S8_up','S8_down','S9_up','S9_down'])if(!stairs.has(id))failures.push({code:'missing_stair_route',count:1,details:id});
+    if(new Set(proof.nonCampus.filter(q=>q.frames>0).map(q=>q.id)).size!==3)failures.push({code:'missing_outside_traces',count:1});
+    for(const requirement of proof.notDone??[])failures.push({code:'proof_not_done',count:1,details:requirement});
+  }
+  return {pass:failures.length===0,failures};
+}
+
+export async function frameProof(before,after,bn,an) {
+  const br=returnableKeys(bn),ar=returnableKeys(an);
+  // Twelve upper shell locations plus eight ground shell locations. Identical
+  // authored poses are used on base and branch; none are cherry-picked exits.
+  const poses=floorTwoSamples(before.ctx).map(q=>({id:q.id+'_inside',x:q.start.x+q.direction.x*3,z:q.start.z+q.direction.z*3,y:q.start.y}));
+  for(const id of ['D1','D3','D6','D7','D8','J1','J2','D1']){
+    const P=before.ctx.E[id].poly,p=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+    poses.push({id:id+'_ground_'+poses.length,x:p[0]+(poses.length===19?1:0),z:p[1],y:2.08});
+  }
+  const check=(p,nav,ret)=>({
+    recovery:poses.map(q=>({id:q.id,...atomicRecovery(p.host,q,{blocked:end=>(!nav.highDeck(end.x,end.z,end.y)&&p.ctx.block(end.x,end.z,.44))||p.playerBlocked(end.x,end.z,end.y,.44),reachable:end=>pointStatus(p.ctx,nav,end,p.playerBlocked).reachable,returnable:end=>ret.has(pointStatus(p.ctx,nav,end,p.playerBlocked).node)})})),
+    stairs:stairRoutes(p.ctx).map(q=>({id:q.id,...followMovementRoute(p.host,q.points)})),
+  });
+  const b=check(before,bn,br),a=check(after,an,ar),bt=await nonCampusTrace(before.ctx.root),at=await nonCampusTrace(after.ctx.root);
+  return {base:b,branch:a,nonCampus:bt.map((q,i)=>({id:q.id,frames:q.frames,baseSha:q.sha256,branchSha:at[i].sha256,identical:JSON.stringify(q.trace)===JSON.stringify(at[i].trace)})),
+    notDone:['Six wall spots on every block and every available floor (only D7/D8 upper twelve-point probes are measured).','Every possible stored interior exit and anchor after recovery; the finite samples do not exhaust those poses.','All standable spawn components, including surfaces unreachable on the baseline.','A complete accepted native keyboard tour, including L1/L2 entry and exit.']};
+}
+
 const isPublic=z=>!/^g_D[13678]$|^g_J[12]$|^D[78]_rooms2$/.test(z);
-export async function compare(baseRoot,root=ROOT,{step=.25}={}) {
+export async function compare(baseRoot,root=ROOT,{step=.25,frames=false}={}) {
   const before=await prepare(baseRoot),after=await prepare(root);
   const bn=buildNav(before.ctx,{step,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
   const an=buildNav(after.ctx,{step,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
@@ -177,14 +288,16 @@ export async function compare(baseRoot,root=ROOT,{step=.25}={}) {
     const current=an.list.filter(n=>onDoorFloor(d,n)&&Math.hypot(n.x-d.anchor.x,n.z-d.anchor.z)<=d.radius);
     return {door:d.id,baseExitNodes:old.length,branchExitNodes:current.length,oldExitNodesRemoved:old.filter(n=>!an.nodes.has(n.k)).length};
   });
-  const hashes=ctx=>Object.fromEntries(['js/lm/thptnq_campus.js','js/footprints.js','js/main.js','js/world.js','js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
+  const hashes=ctx=>Object.fromEntries([...COLLISION_RUNTIME_FILES,'js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
   const geometry=ctx=>sha(JSON.stringify([...ctx.b.buffers].map(([k,b])=>[k,b.p,b.n,b.c,b.u,b.i])));
-  return {schema:1,baseRoot,root,step,radius:.44,mainSeed:after.ctx.SITE.gate,
+  const report={schema:1,baseRoot,root,step,radius:.44,mainSeed:after.ctx.SITE.gate,
     assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','Newly isolated means previously gate-reachable nodes that remain standable; pre-existing orphan surfaces are outside this comparison.'],
     hashes:{base:hashes(before.ctx),branch:hashes(after.ctx)},geometryUnchanged:geometry(before.ctx)===geometry(after.ctx),
-    baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,protectedRemoved:lost.filter(n=>isPublic(n.zone)).length,
+    baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,baseCannotReturn:bn.list.filter(n=>!br.has(n.k)).map(pos),branchCannotReturn:an.list.filter(n=>!ar.has(n.k)).map(pos),newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,protectedRemoved:lost.filter(n=>isPublic(n.zone)).length,
     newlyDisconnectedNodes:isolated.length,newlyDisconnectedComponents:components,anchors,exits,
     movement:{base:movementChecks(before,bn),branch:movementChecks(after,an)},removedSamples:lost.slice(0,30)};
+  if(frames)report.frameProof=await frameProof(before,after,bn,an);
+  report.safetyGate=safetyGate(report);return report;
 }
 
 export function table(report) {
@@ -208,9 +321,10 @@ export async function barrierAblations(root=ROOT,{step=.25}={}) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const base=arg('--base-root'),out=arg('--out');if(!base||!out)throw Error('--base-root and --out are required');
-  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
+  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames')});
   if(process.argv.includes('--ablations'))report.ablations=await barrierAblations(path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
   fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(out.replace(/\.json$/,'.md'),table(report)+'\n');
-  console.log('NQCOLLIDE1_AUDIT '+JSON.stringify({base:report.baseNodes,branch:report.branchNodes,removed:report.removedNodes,protectedRemoved:report.protectedRemoved,disconnected:report.newlyDisconnectedNodes,geometryUnchanged:report.geometryUnchanged}));
+  console.log('NQCOLLIDE2_AUDIT '+JSON.stringify({base:report.baseNodes,branch:report.branchNodes,removed:report.removedNodes,protectedRemoved:report.protectedRemoved,disconnected:report.newlyDisconnectedNodes,geometryUnchanged:report.geometryUnchanged,safe:report.safetyGate.pass,failures:report.safetyGate.failures.map(q=>q.code)}));
+  if(process.argv.includes('--require-safe')&&!report.safetyGate.pass)process.exitCode=2;
 }
