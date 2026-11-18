@@ -84,7 +84,8 @@ if(!process.env.PARK1_WORLD_CHILD){
   assert.deepEqual(now.census.traffic,old.census.traffic,'road marking buffers and signals stay identical');
   assert.equal(now.census.updaters,old.census.updaters);assert.equal(now.census.vegetation.calls,old.census.vegetation.calls);
   const {readFileSync}=await import('node:fs');
-  const d=JSON.parse(readFileSync(new URL('./centralstrip_integration.test.mjs',import.meta.url),'utf8').match(/const PARK1_DELTA = (.+);/)[1])[process.env.HP_TIER];
+  const oracleSource=readFileSync(new URL('./centralstrip_integration.test.mjs',import.meta.url),'utf8');
+  const allowances=JSON.parse(oracleSource.match(/const PARK1_DELTA = (.+);/)[1]),d=allowances[process.env.HP_TIER];
   assert.equal(now.census.outsideTrees.count,old.census.outsideTrees.count);
   assert.equal(now.census.outsideTrees.hash,d.hash);
   assert.equal(now.census.vegetation.triangles-old.census.vegetation.triangles,d.vegetation);
@@ -92,6 +93,24 @@ if(!process.env.PARK1_WORLD_CHILD){
   assert.equal(now.census.wholeScene.calls-old.census.wholeScene.calls,d.calls);
   assert.ok(d.calls<=5&&d.triangles<25000,'bounded park cost');
   assert.equal(now.census.vegetation.trees-old.census.vegetation.trees,5,'twelve shade trees replace seven interior trees');
+  // Exercise the historical assertion against this task's immutable control;
+  // its older CVH fixture has a separate, pre-existing whole-scene cap failure.
+  const marker="test('outside installed tree hashes, vegetation budgets and whole-scene costs',()=>{";
+  const start=oracleSource.indexOf(marker),end=oracleSource.indexOf('\n });',start);
+  assert.ok(start>=0&&end>start);
+  const check=new Function('assert','now','base','process','console','w','PARK1_DELTA',oracleSource.slice(start+marker.length,end));
+  const verify=value=>check(assert,value,old.census,process,{log(){}},w,allowances);
+  verify(now.census);
+  for(const field of ['triangles','calls']){
+   const vegetation=structuredClone(now.census);
+   vegetation.vegetation[field]=old.census.vegetation[field]+(field==='triangles'?d.vegetation:0)+1;
+   assert.throws(()=>verify(vegetation),{code:'ERR_ASSERTION'},'vegetation '+field+' beyond approved allowance');
+   const whole=structuredClone(now.census);
+   whole.wholeScene[field]=old.census.wholeScene[field]+d[field]+(field==='calls'?2:+process.env.HP_TIER===1?6000:14000)+1;
+   assert.throws(()=>verify(whole),{code:'ERR_ASSERTION'},'whole scene '+field+' beyond approved allowance');
+  }
+  const missing=structuredClone(now.census);missing.outsideTrees.count--;
+  assert.throws(()=>verify(missing),{code:'ERR_ASSERTION'},'outside tree count remains pinned');
   console.log('PARK1_PROVENANCE '+JSON.stringify({tier:+process.env.HP_TIER,outsidePark:now.outsidePark,delta:d}));
  });
  }

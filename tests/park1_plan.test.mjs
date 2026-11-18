@@ -44,7 +44,7 @@ test('PARK1 static surfaces conserve terrain area; furniture has thin solids and
  const globes=scene.getObjectByName('park1_globes');assert.ok(globes);assert.equal(globes.material,LG);assert.equal(globes.isInstancedMesh,undefined,'existing night registry reads non-instanced lamp geometry');
  const body=scene.getObjectByName('park1_stucco').geometry;body.computeBoundingBox();
  assert.ok(Math.abs(body.boundingBox.min.y-2)<1e-5,'furniture starts on terrain, without a second frame-height offset');
- assert.ok(body.boundingBox.max.y<6,'post arms meet the globes at their surveyed height');
+ assert.ok(body.boundingBox.max.y<6,'post arms meet the globes at their authored height');
  const area=g=>{const P=g.attributes.position,I=g.index?.array||Array.from({length:P.count},(_,i)=>i);let n=0;for(let i=0;i<I.length;i+=3){const a=new T.Vector3().fromBufferAttribute(P,I[i]),b=new T.Vector3().fromBufferAttribute(P,I[i+1]),c=new T.Vector3().fromBufferAttribute(P,I[i+2]);n+=b.sub(a).cross(c.sub(a)).length()/2;}return n;};
  const surfaces=scene.children.filter(m=>['ground_lake','centralstrip_forecourt','park1_paths','park1_lawns'].includes(m.name));
  assert.ok(Math.abs(surfaces.reduce((n,m)=>n+area(m.geometry),0)-40000)<.1,'same terrain area, no cut or overlay');
