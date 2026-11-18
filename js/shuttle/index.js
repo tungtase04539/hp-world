@@ -20,10 +20,17 @@ export function initShuttle(ctx) {
  const solo=createSoloShuttle(),settings=defaultSettings();try{const s=JSON.parse(localStorage.getItem('hp3d.shuttle.settings'));if(s){settings.assist=s.assist===true;settings.offsetMs=Math.max(-80,Math.min(80,Math.round(s.offsetMs)||0));settings.reducedMotion=s.reducedMotion===true||settings.reducedMotion;}}catch{}
  const saveSettings=()=>{try{localStorage.setItem('hp3d.shuttle.settings',JSON.stringify(settings));}catch{}};
  let ports=null,net=null,view=null,mountTicket=0;
+ const ineligible=new Set();
  async function command(body) {
   if(!ctx.net?.online){ports?.dispose();ports=null;net=null;return solo.command(body);}
   if(net!==ctx.net||!ports?.current()){ports?.dispose();net=ctx.net;ports=createI1ClientPorts(ctx);}
-  const reply=await ports.request({method:'POST',path:'/v1/shuttle',body});return reply.ok?reply.data:{ok:false,error:reply.error,code:reply.error,status:reply.status};
+  const requestPorts=ports,account=requestPorts.account??net;
+  if(ineligible.has(account))return {ok:false,error:'not_eligible',code:'not_eligible',status:403};
+  const reply=await requestPorts.request({method:'POST',path:'/v1/shuttle',body});
+  // Keep the account refusal across reconnects, but never adopt a stale reply
+  // from a replaced account/transport. Other failures remain retryable.
+  if(reply.status===403&&reply.error==='not_eligible'&&ports===requestPorts&&requestPorts.current())ineligible.add(account);
+  return reply.ok?reply.data:{ok:false,error:reply.error,code:reply.error,status:reply.status};
  }
  async function getProgress() {const p=await command({action:'state'});if(p.ok)registry.events.dispatchEvent(new CustomEvent('progress',{detail:p}));return p;}
  registry.bindProgress(getProgress);

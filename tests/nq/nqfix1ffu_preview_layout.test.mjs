@@ -35,7 +35,7 @@ test('NQFIX1FFU actual preview controls fit short screens and share a row on a 3
     const h=photoHost({online:false}),ui=createClassPhoto({...h.options,lang:()=>lang});
     try{
       ui.show();assert.equal(await ui.action('start'),true);h.advance(5000);
-      for(let i=0;i<20;i++){h.frame();await flush();}
+      for(let i=0;i<30;i++){h.frame();await flush();}
       const preview=h.all(h.doc.body).find(node=>node.className==='nq-classphoto-preview');assert.ok(preview);
       const css=h.doc.head.children.map(node=>node.textContent).join('\n');
       for(const viewport of [{width:844,height:390},{width:667,height:375},{width:390,height:844}])await t.test(`${lang} ${viewport.width}x${viewport.height}`,async()=>{

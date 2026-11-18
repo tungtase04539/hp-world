@@ -1,13 +1,11 @@
 import {Group,PerspectiveCamera,Vector3,WebGLRenderTarget,HalfFloatType,UnsignedByteType} from 'three';
 import {FinalPass} from '../../post.js';
 import {emit as emitGame} from '../../gamehooks.js';
-import {EMOTES} from '../../shared/emotes.js';
 import copyJson from '../../../content/nq/classphoto.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,uiPlain,drawUiText,setUiText} from '../../shared/ui_text.js';
-import {classPhotoSlots,classPhotoCamera} from './slots.js';
+import {classPhotoSlots,classPhotoCamera,CLASS_PHOTO_POSE} from './slots.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
-const poseId=pose=>EMOTES.find(e=>e.key===pose)?.id??1;
 export const CLASS_PHOTO_SIZE=Object.freeze({width:1600,height:900,aspect:16/9});
 function cameraFor(site,aspect) {
   const v=classPhotoCamera(site,aspect),camera=new PerspectiveCamera(v.fov,v.aspect,.1,400);
@@ -36,7 +34,7 @@ export function classPhotoSpec(session,net,slots) {
   const ra=net?.ra?.(),present=new Set((ra?.positions?.()??[]).filter(p=>!p.hidden&&!ra?.isHidden?.(p.netId)).map(p=>p.netId));
   const own=net?.social?.myNetId?.(),keep=new Set(),place=new Map(),emote=new Map();
   for(const p of session.participants)if(p.netId!==own&&present.has(p.netId)&&slots[p.slot]){
-    keep.add(p.netId);place.set(p.netId,slots[p.slot]);emote.set(p.netId,poseId(p.pose));
+    keep.add(p.netId);place.set(p.netId,slots[p.slot]);emote.set(p.netId,CLASS_PHOTO_POSE.emote);
   }
   return {keep,place,emote};
 }
@@ -70,7 +68,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     current=session;spec=classPhotoSpec(session,game.net,slots);
     // Stage owns visibility only; the network and pState never move.
     if(!applyStage(spec))throw Error('classphoto_stage_unavailable');
-    oldEmote=game.player?.emoteId?.()??0;localEmote(poseId(session.self.pose));
+    oldEmote=game.player?.emoteId?.()??0;localEmote(CLASS_PHOTO_POSE.emote);
     for(let i=0;i<rigs.length;i++)rigs[i].playEmote?.(i%2?3:1);
     warmElapsed=0;warmed=true;
   }
@@ -96,11 +94,14 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(current&&!canCapture()){clear();return;}
     if(warmed)warmElapsed+=Math.max(0,Math.min(.1,dt));
     for(const rig of rigs){rig.animate?.(dt,0,0,0);rig.tickEmote?.(dt);}
-    if(!armed||ownSaved||warmElapsed<.79)return;
+    if(!armed||ownSaved||warmElapsed<CLASS_PHOTO_POSE.settleSeconds)return;
     if(game.photoMode){clear();return;}
     const g=game.player?.group;
     if(!g){clear();return;}
     ownSaved={position:g.position.clone(),quaternion:g.quaternion.clone()};
+    // Movement during the countdown must not leave the local N1 walking in
+    // the saved frame. Its normal locomotion update resumes after restore.
+    game.player.animate?.(0,0,0,0);game.player.tickN1?.(.25,0);
     const p=slots[current.self.slot],point=new Vector3(p.x,p.y,p.z);
     g.parent?.worldToLocal?.(point);g.position.copy(point);g.rotation.set(0,p.yaw,0);g.updateMatrixWorld(true);
     // Hide the local role tag and unrelated campus actors for this render only.

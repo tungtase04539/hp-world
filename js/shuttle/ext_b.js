@@ -43,7 +43,7 @@ export function install(api){
   }
  }
  const observer=new MutationObserver(decorate);observer.observe(document.body,{childList:true,subtree:true});
- async function refreshDaily(){if(!ctx.net?.online)return;try{const s=await api.command({action:'daily_state'});if(!s.ok||dead)return;dailyState=s;if(dailyDay!==s.day){dailyDay=s.day;let old;try{old=localStorage.getItem('hp3d.shuttle.daily.notice');localStorage.setItem('hp3d.shuttle.daily.notice',s.day);}catch{}if(old!==s.day)toast(old?'newDay':'dailyToast');}decorate();}catch{/* Retry on the next poll. */}}
+ async function refreshDaily(){if(!ctx.net?.online)return;try{const s=await api.command({action:'daily_state',requestId:crypto.randomUUID()});if(!s.ok||dead)return;dailyState=s;if(dailyDay!==s.day){dailyDay=s.day;let old;try{old=localStorage.getItem('hp3d.shuttle.daily.notice');localStorage.setItem('hp3d.shuttle.daily.notice',s.day);}catch{}if(old!==s.day)toast(old?'newDay':'dailyToast');}decorate();}catch{/* Retry on the next poll. */}}
  const offFrame=on('frame',()=>{if(performance.now()>nextDaily){nextDaily=performance.now()+30000;void refreshDaily();}});
  void refreshDaily();
  async function start(level,settings=api.settings){

@@ -115,7 +115,7 @@ test('NQPHOTO2 real UI shows a live bilingual wait, retains it on reopen, and re
   t.after(()=>{ui.dispose();dom.cleanup();});ui.show();await flush();
   assert.equal(await ui.action('start'),true);assert.equal(await ui.action('shoot'),true);
   h.advance(5000);ui.session.tick();
-  for(let frame=0;frame<12;frame++){dom.frame();await flush();}
+  for(let frame=0;frame<30;frame++){dom.frame();await flush();}
   assert.equal(ui.session.snapshot().state,'done');assert.equal(dom.downloads.length,1);
   const preview=dom.all(dom.doc.body).find(n=>n.className==='nq-classphoto-preview');
   dom.all(preview).find(n=>n.tagName==='BUTTON').click();

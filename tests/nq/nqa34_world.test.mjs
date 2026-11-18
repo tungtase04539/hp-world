@@ -181,7 +181,7 @@ test('NQA34 no standalone photo prompt: the solo class photo completes the visit
   const items=h.providers.flatMap(p=>p(offer,{}));
   assert.deepEqual(items.map(i=>[i.kind,i.label,i.short]),[['nq:class_photo','Mở bảng ảnh lớp','Ảnh lớp']]);
   assert.equal(await ui.action('start'),true);assert.equal(ui.session.snapshot().state,'countdown');
-  for(let i=0;i<3;i++){h.advance(1000);h.frame();}h.advance(1200);h.frame();for(let i=0;i<8;i++){h.advance(100);h.frame();}await flush();h.frame();await flush();
+  for(let i=0;i<3;i++){h.advance(1000);h.frame();}h.advance(1200);h.frame();for(let i=0;i<8;i++){h.advance(100);h.frame();}await flush();for(let i=0;i<18;i++)h.frame();await flush();
   assert.equal(ui.session.snapshot().state,'done');assert.equal(h.downloads.length,1,'photo handed to the player');
   assert.equal(step(),true,'the class photo did not report the visit photo step');
   // The preview covers the toast line: the confirmation follows its Close button.

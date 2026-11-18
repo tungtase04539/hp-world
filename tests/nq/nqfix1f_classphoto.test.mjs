@@ -96,7 +96,7 @@ test('NQFIX1F round-two preview hides the session panel until closed, including 
   for(let round=0;round<2;round++){
     if(round)assert.equal(await ui.action('leave'),true);
     assert.equal(await ui.action('start'),true);h.advance(5000);h.frame();await flush();
-    for(let frame=0;frame<10;frame++){h.frame();await flush();}
+    for(let frame=0;frame<30;frame++){h.frame();await flush();}
     assert.equal(ui.session.snapshot().state,'done');assert.equal(h.downloads.length,round+1);
     const preview=h.all(h.doc.body).find(n=>n.className==='nq-classphoto-preview');assert.ok(preview);
     assert.equal(panel().hidden,true,'session text must not show behind the saved photo');ui.show();h.frame();assert.equal(panel().hidden,true);
