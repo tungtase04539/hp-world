@@ -38,10 +38,11 @@ async function fixture(fn,{eligible=false,refusal=null,poll=true}={}){
         {sent:false,aborted:false,send(status,_headers,text){this.sent=true;result={status,body:JSON.parse(text)};}});
       Object.assign(row,result);return {ok:result.status===200,status:result.status,json:async()=>result.body};
     }});
-    const session={get account(){return {id};},accessToken:async()=> 'fixture-only'},net={online:true,cfg:{http:'http://shuttle.fixture',origin:'fixture'},session,economyAccountId:()=>id};
+    const session={get account(){return {id};},accessToken:async()=> 'fixture-only'},net={online:true,conn:'live',cfg:{http:'http://shuttle.fixture',origin:'fixture'},session,economyAccountId:()=>id};
     const ctx={net,tier:0,pState:{pos:{x:-247.599,y:2,z:284.695}},releaseKeys(){}};
     const registry=createRegistry();registry.toast=()=>{};
-    const deps={registry,createSoloShuttle,createI1ClientPorts,installB:poll?installB:()=>{},installC(){},createShuttleController:()=>({context:ctx,destroy(){}})};
+    // PUBFIX1 H02: only an active gameplay session can establish the NQPOLISH1 refusal cache.
+    const deps={on,registry,createSoloShuttle,createI1ClientPorts,installB:poll?installB:()=>{},installC(){},createShuttleController:()=>({context:ctx,destroy(){}})};
     const init=new Function('deps','const {'+Object.keys(deps).join(',')+'}=deps;'+indexSource+';return initShuttle;')(deps);
     let api;
     try{api=init(ctx);await turn();await fn({api,ctx,requests,setEligible:v=>canPlay=v,setRefusal:v=>gate=v,account:n=>id=account(n),advance:async()=>{at+=30001;emit('frame',.1);await turn();},hold:()=>{hold=deferred();return hold;}});}

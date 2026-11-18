@@ -29711,3 +29711,13 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Hộp bảng/tường đổi lời giới thiệu theo sync đang live và server đã bật. Tường thu hồi form ngay khi role_set/storage đổi vai, refresh/language/reopen cũng đọc lại vai; server vẫn CHƯA kiểm vai alumni (ngoài phạm vi client-only).
 - Done của ảnh lớp có “Chụp lại”, đổi dáng và trạng thái đã lưu trước footer; giữ nguyên cơ chế NQFIX2 thu hồi Leave bị mất một lần và hạn Start 60 giây NQPHOTO2. Không đổi stage, server hoặc CSS footer NQPOLISH2.
 - Regression `tests/nq/nqboard3_flows.test.mjs`: router thật, hai client HTTP/PGlite, reconnect qua glue thật, alias ACK/giới hạn và form alumni; đối chứng `NQBOARD3_BASE` chỉ khi được đặt, đọc Git có timeout, thiếu pin thì fail. Ảnh trước/sau Metal và nhật ký ở jobs-out/NQBOARD3; xem docs/NQBOARD3_REPORT.md.
+
+
+## 2026-11-19 PUBFIX1 — sửa lượt soát ngoài campus trước PUBLIC
+
+- Base hotfix được ghim: `85378188b62810f8abdefee4b7b9a054b460174b`. Lối nghề ảnh qua biển/NPC mở hợp đồng Thợ ảnh; máy ảnh tự do vẫn ở app riêng. Điểm trải nghiệm Linh lấy `world.npcSpots.guide`, dùng chung với NPC thật và bản đồ.
+- Đá cầu chỉ gửi request online khi `net.conn === 'live'`; 403 `not_eligible` chỉ vào cache khi câu trả lời còn thuộc tài khoản/transport ACTIVE. Frame chuyển sang live đọc lại tiến độ và làm mới thẻ đang mở; từ chối ACTIVE thật vẫn giữ back-off NQPOLISH1 qua reconnect.
+- Giao dịch nội thất và giao nghề phát `hp3d:balance-changed` kèm chủ tài khoản. HUD vô hiệu cả lần đọc đang chờ, giữ polling 60 giây. `hp3d:stamp-added` chỉ vẽ lại thẻ chuyến đi, không remount truyện, và tháo listener khi đóng.
+- Nhạc công hiển thị nhịp máy chủ xác nhận /31, khoảng 2–3 giây (nhắm 2,5), thông báo reset và hoàn thành. Không đổi timing/server; sau reload số nhịp chưa biết hiển thị dấu gạch, cho máy chủ kiểm tra khi giao việc. Chat đọc reason/time thật từ CHAT_MODE/TRUST, kể cả payload tới trước khi quest UI được cài; không cấp thêm quyền gõ.
+- Bảng nhãn nội thất VI/EN là `content/dot3q/interior_labels.json` (nằm trong allowlist phát hành sẵn có); dùng contentTable/contentText/UiText, tên và chat người chơi qua checkBoardText/userText. Nhánh lỗi entry mặc định dùng soft_focus; landing đổi Open beta; thẻ bản đồ dùng EXPERIENCE_KINDS.
+- `tests/pubfix1_*.test.mjs` tự register trước import repo; `PUBFIX1_BASE=<SHA>` replay mã runtime từ Git để kiểm đỏ trên base, xanh trên nhánh ở cả plain/preload. Báo cáo, các oracle tối thiểu và ảnh Chrome Metal/Safari TIER 1: `docs/PUBFIX1_REPORT.md`, evidence ở jobs-out/PUBFIX1/E. B01 thuộc chủ dự án, không sửa Điều khoản/Quyền riêng tư.

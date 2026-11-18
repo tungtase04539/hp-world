@@ -1,7 +1,7 @@
 import { v2Requested } from './v2/flag.js';
 // Single integration owner: optional quest failure never blocks the world.
 import { on, emit, addInteraction, interactions } from './gamehooks.js';
-import { lang, onLangChange, tx } from './i18n.js';
+import { lang, onLangChange, tx, chatTrustHint } from './i18n.js';
 import { createTutorialSolo } from './quest3_solo_tutorial.js';
 import { createOnboardingPanel } from './ui/onboarding3.js';
 import { setQuest3Entitlements } from './ui/wardrobe.js';
@@ -9,6 +9,7 @@ import { TUTORIAL_SIGNALS } from './onboarding3.js';
 import { JOB_IDS } from './shared/quest3_catalog.js';
 import { photoHeading } from './quest3_adapters.js';
 import { icon } from './ui/port-kit.js';
+import { setProp } from './ui/hud-dom.js';
 
 const HINTS_KEY = 'hp3d.quest3.hints';
 // i18n has no unsubscribe port. One dispatcher retains only live owners.
@@ -45,6 +46,7 @@ export async function init(ctx) {
   let resident, v2Enabled = false, v2Loading, v2Content, v2Origin, firstHour, v2Scene;
   let started, paused, destroyed = false, choice = !ctx.story30 && !!ctx.returning;
   let offers = [], loading;
+  const musicProgress = new Map(); // PUBFIX1: only server acknowledgements advance the beat count.
   let backup, data, busy;
   const entered = new Map();
   const host = document.createElement('div'); host.id = 'dot3q-host'; host.hidden = true;
@@ -335,6 +337,12 @@ export async function init(ctx) {
   }
   const launcher = button(document.getElementById('topRight'), '📖', openMenu); launcher.id = 'btnQuest3';
   const off = [];
+  // PUBFIX1: augment the chat note without changing input visibility or permission checks.
+  let chatMode;
+  const refreshChatHint=()=>{const trust=ctx.net?.social?.trust?.(),note=document.getElementById('chatModeNote');if(!trust||!note)return;const text=chatTrustHint(trust,ctx.net?.chat?.()?.modeState?.()||chatMode);note.textContent=text;note.classList.toggle('hidden',!text);};
+  if(ctx.net?.social?.on)off.push(ctx.net.social.on('trust',refreshChatHint));
+  off.push(on('chatMode',(mode,reason,waitMin)=>{chatMode={mode,reason,waitMin};refreshChatHint();}));
+  const offChatReady=on('frame',()=>{if(ctx.net?.chat?.()&&document.getElementById('chatModeNote')){refreshChatHint();offChatReady();}});off.push(offChatReady);
   function prefs(value) { paused = value; try { localStorage.setItem(HINTS_KEY, value ? 'off' : 'on'); } catch (_) {} }
   function openMenu() {
     if (v2Enabled) { openBook(); return; }
@@ -388,21 +396,38 @@ export async function init(ctx) {
       actions.appendChild(row);
       if (offer?.available && offer.offerId) {
         const accepted = offer.status === 'accepted';
+        const music = id === 'musician' ? musicProgress.get(offer.offerId) : null;
+        if (id === 'musician' && accepted) {
+          const progress = document.createElement('p'); progress.dataset.musicProgress = ''; progress.setAttribute('role', 'status');
+          progress.textContent = `${music?.complete ? 31 : music?.beats ?? '—'}/31 · ` + copy('Gõ mỗi 2–3 giây (nên nhắm 2,5 giây).', 'Tap every 2–3 seconds (aim for 2.5 seconds).')
+            + ' ' + (music?.complete ? copy('Đã đủ nhịp. Bạn có thể giao việc.', 'All beats accepted. You can submit the job.') : music?.notice || copy('Tiến độ được máy chủ xác nhận sau mỗi nhịp.', 'The server confirms progress after each beat.'));
+          actions.appendChild(progress);
+        }
         const targets = (offer.route ?? []).map(p => ctx.signs.find(s => s.lm.id === p.landmarkId)?.lm.name).filter(Boolean);
         if (targets.length) { const route = document.createElement('p'); route.textContent = targets.map(x => typeof x === 'string' ? x : x[lang] ?? x.vi).join(' → '); actions.appendChild(route); }
         if (accepted) for (const action of [...new Set((offer.route ?? []).flatMap(p => p.work ?? []))]) {
-          const names = { prepare: ['Pha món', 'Prepare'], serve: ['Phục vụ NPC', 'Serve NPC'], frame: ['Căn ảnh địa danh', 'Frame landmark'], beat: ['Gõ nhịp (2 giây)', 'Play beat (2 seconds)'] };
-          button(actions, copy(...(names[action] ?? [action, action])), async () => {
-            const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? photoHeading(ctx.cam.yaw) : undefined);
-            ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
+          const names = { prepare: ['Pha món', 'Prepare'], serve: ['Phục vụ NPC', 'Serve NPC'], frame: ['Căn ảnh địa danh', 'Frame landmark'] };
+          const workButton=button(actions, action==='beat'?copy('Gõ nhịp','Play beat'):copy(...(names[action] ?? [action, action])), async () => {
+            if(workButton.disabled)return;setProp(workButton,'disabled',true);
+            try {
+              const r = await qnet.workJob(offer.offerId, action, action === 'frame' ? photoHeading(ctx.cam.yaw) : undefined);
+              if(action==='beat'){
+                if(r?.ok)musicProgress.set(offer.offerId,{beats:r.data.complete?31:r.data.beats,complete:r.data.complete===true});
+                else if(r?.error==='not_eligible')musicProgress.set(offer.offerId,{beats:0,complete:false,notice:copy('Nhịp bị từ chối. Chuỗi đặt lại khi khoảng nhịp ngoài 2–3 giây; hãy đứng đúng điểm và bắt đầu lại.', 'Beat rejected. Gaps outside 2–3 seconds reset the sequence; stand at the job location and start again.')});
+                else musicProgress.set(offer.offerId,{...musicProgress.get(offer.offerId),notice:copy('Chưa xác nhận được nhịp. Kiểm tra kết nối rồi thử lại.', 'Beat not confirmed. Check the connection and try again.')});
+                if(!destroyed)renderMenu();
+              }else ctx.ui.toast(r?.ok ? copy('Máy chủ đã kiểm thao tác', 'Action checked by server') : copy('Chưa đúng điểm hoặc nhịp', 'Check the location or timing'));
+            } finally {setProp(workButton,'disabled',false);}
           });
+          if(action==='beat')setProp(workButton,'disabled',music?.complete===true);
         }
         const jobButton=button(actions, accepted ? copy('Giao việc để máy chủ kiểm tra', 'Submit work for verification') : copy('Nhận việc', 'Accept job'), async () => {
           if (busy) return; busy = true;
           try {
             const r = await (accepted ? qnet.finishJob(offer.offerId) : qnet.acceptJob(offer.offerId));
             if (!r?.ok) { unavailable(); return; }
-            if(accepted)document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:id}}));
+            if(accepted){document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:id}}));window.dispatchEvent(new CustomEvent('hp3d:balance-changed',{detail:{account:ctx.net?.economyAccountId?.()}}));}
+            else if(id==='musician')musicProgress.set(offer.offerId,{beats:0,complete:false});
             emit('demo:job',{id:offer.jobId ?? offer.job_id ?? 'unknown',action:accepted?'finish':'accept'});
             await qnet.sync();
             const next = await qnet.jobs(); if (next?.ok) offers = next.data.jobs ?? [];
@@ -410,6 +435,8 @@ export async function init(ctx) {
           } finally { busy = false; }
         });
         jobButton.dataset.coach=accepted?'quest.job.finish':'quest.job.'+id;
+        // An unknown count after reload may still be complete on the server; allow verification then.
+        if(accepted&&id==='musician'&&music?.beats!==undefined&&!music.complete)jobButton.disabled=true;
       }
     }
     if (backup) button(actions, copy('Tải bản lưu', 'Download backup'), async () => (await import('./ui/questbook3.js')).downloadSave(backup));
@@ -493,7 +520,7 @@ export async function init(ctx) {
     }
   }));
   if (!languageSubscribed) { languageSubscribed = true; onLangChange(() => { for (const update of languageOwners) update(); }); }
-  const updateLanguage = () => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); };
+  const updateLanguage = () => { deskX = Infinity; launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); book?.setLanguage(lang); panel.setLanguage(lang); render(); if (!menu.hidden) renderMenu(); refreshChatHint(); };
   languageOwners.add(updateLanguage); off.push(() => languageOwners.delete(updateLanguage));
   launcher.title = copy('Menu nhiệm vụ', 'Quest menu'); launcher.setAttribute('aria-label', launcher.title);
   const questKey = e => { if (!destroyed && e.key === 'Escape'&&!ctx.photoMode) { menu.hidden = true; book?.hide(); v2Scene?.hide(); story?.hide({keepTour:!!ctx.tourQuest}); render(); } };

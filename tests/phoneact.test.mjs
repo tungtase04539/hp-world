@@ -64,8 +64,7 @@ for(const s of spots)test('PHONEACT near sign owns '+s.id,async()=>{
  if(s.kind==='quan'){
   // The actual discovery E entry owns the quan app, so use it rather than a fake.
   assert.deepEqual(h.log.filter(x=>x[0]==='phone'),[['phone','quan']]);
- }else if(s.kind==='photographer'){assert.equal(h.calls.photo,1);assert.equal(h.calls.phone,0);}
- else if(s.online){assert.deepEqual(h.calls.job,[s.kind]);assert.equal(h.calls.phone,0);}
+ }else if(s.online){assert.deepEqual(h.calls.job,[s.kind]);assert.equal(h.calls.phone,0);}
  else{assert.equal(h.calls.run,1);assert.equal(h.calls.phone,0);}
 });
 
@@ -91,21 +90,21 @@ test('PHONEACT pure selector uses source before kind, then minimum distance, wit
  assert.equal(actions.shouldShowExperienceSign({distance:1,hidden:true}),false);
 });
 
-test('PHONEACT offline hides four job signs but leaves camera available',async()=>{
- for(const s of spots.filter(s=>s.online&&s.kind!=='photographer')){
+test('PHONEACT offline hides job signs; free camera stays in its own app (PUBFIX1 H01)',async()=>{
+ for(const s of spots.filter(s=>s.online)){
   const h=await harness();h.game.pState.pos={x:s.x,z:s.z};h.frame();assert.equal(h.sign(s).hidden,true,s.id);
  }
  const h=await harness(),s=byId('photo-job-opera');h.game.pState.pos={x:s.x,z:s.z};
- const es=h.providers.flatMap(fn=>fn(h.game.pState.pos,h.game));assert.equal(es.length,1);es[0].run(h.game);
- assert.equal(h.calls.photo,1);assert.equal(h.calls.quest,0);assert.equal(h.calls.phone+h.calls.layer,0);
+ const es=h.providers.flatMap(fn=>fn(h.game.pState.pos,h.game));assert.equal(es.length,0);
+ assert.equal(h.calls.photo,0);assert.equal(h.calls.quest,0);assert.equal(h.calls.phone+h.calls.layer,0);
 });
 
-test('PHONEACT offline camera E wins a stale legacy desk distance after a collision nudge',async()=>{
- const h=await harness(),s=byId('photo-job-opera');h.game.pState.pos={x:s.x-.81,z:s.z+.81};
+test('PHONEACT online photo job E wins a stale legacy desk distance after a collision nudge (PUBFIX1 H01)',async()=>{
+ const h=await harness({online:true}),s=byId('photo-job-opera');h.game.pState.pos={x:s.x-.81,z:s.z+.81};
  const desk={kind:'questDesk',d:-.01,run(){h.calls.quest++;}};
  const entries=[desk,...h.providers.flatMap(fn=>fn(h.game.pState.pos,h.game))];
  entries.reduce((best,e)=>!best||e.d<best.d?e:best,null).run(h.game);
- assert.equal(h.calls.photo,1);assert.equal(h.calls.quest,0);assert.equal(h.calls.phone+h.calls.layer,0);
+ assert.deepEqual(h.calls.job,['photographer']);assert.equal(h.calls.photo,0);assert.equal(h.calls.quest,0);assert.equal(h.calls.phone+h.calls.layer,0);
 });
 
 test('PHONEACT online E opens the named offer and avoids duplicate Try labels and mojibake',async()=>{
@@ -144,7 +143,7 @@ test('PHONEACT quan E keeps quan, and provider tags cover all fifteen sources',a
  }
  assert.match(read('js/hobby/kite_install.js'),/way\.experienceSource=LEGACY\[i\]\.f\.id/);
  assert.match(read('js/hobby/kite_install.js'),/entry\.experienceSource=s\.id/);
- assert.match(read('js/discover.js'),/photographer\s*:\s*'quest\.photo'/);
+ assert.match(read('js/discover.js'),/photographer\s*:\s*'quest\.job\.photographer'/);
 });
 
 test('PHONEACT coach job touch fallback never points at the phone',()=>{
