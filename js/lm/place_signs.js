@@ -2,10 +2,11 @@
 import * as THREE from 'three';
 import { mergeGeometries } from '../../lib/jsm/utils/BufferGeometryUtils.js';
 import { LM, LM_FACE } from '../mapdata.js';
+import { OPERA_DISPLAY_SPEC } from '../opera_banners_data.js';
 import { LM_POLY, LM_CENTROID } from '../landmark_polys.js';
 import { LM_MODULES } from './registry.js';
 import { obbOf } from './index.js';
-import { claimAt } from '../claims.js';
+import { claimAt, claimsAll } from '../claims.js';
 import { nearestStreet, onCarriageDisc, clearDisc, clearanceReady, initClearance, releaseClearance } from '../clearance.js';
 import { ROADS_DT, BRIDGE_WAYS, ELEVATED_RI, LAKE_POLY } from '../terrain.js';
 import { lang, onLangChange } from '../i18n.js';
@@ -26,11 +27,21 @@ const PAINTED_FORECOURTS=Object.freeze({
   thcstp:4, // Same schoolCompound gate recipe; the street is beyond an alley.
   chuahang:4, // Bell-gate approach: tiled apron beyond the model's stair flight.
 });
-export function paintedForecourtAt(x,z,anchor){
-  const depth=PAINTED_FORECOURTS[anchor.id];if(!depth)return false;
+// These two legacy halls have landscaped entrance forecourts, not a paved
+// terrace. Use only the forecourt edge immediately beside their public portal.
+// The next street is 90+ m away (across water at the youth palace), so treating
+// the whole lawn as a candidate would recreate the owner's distant-sign bug.
+const LANDSCAPED_FORECOURT_EDGES=Object.freeze({viettiep:4,cvhkhu:4});
+function inEntranceStrip(x,z,anchor,depth){
+  if(!depth)return false;
   const dx=x-anchor.entrance[0],dz=z-anchor.entrance[1],[nx,nz]=anchor.normal;
-  const along=dx*nx+dz*nz,side=dx*nz-dz*nx;
-  return along>=0&&along<=depth&&Math.abs(side)<=2.5;
+  return dx*nx+dz*nz>=0&&dx*nx+dz*nz<=depth&&Math.abs(dx*nz-dz*nx)<=2.5;
+}
+export function paintedForecourtAt(x,z,anchor){
+  return inEntranceStrip(x,z,anchor,PAINTED_FORECOURTS[anchor.id]);
+}
+export function landscapedForecourtAt(x,z,anchor){
+  return inEntranceStrip(x,z,anchor,LANDSCAPED_FORECOURT_EDGES[anchor.id]);
 }
 const unit=([x,z])=>{const d=Math.hypot(x,z)||1;return [x/d,z/d];};
 
@@ -63,12 +74,14 @@ export function placeAnchors(world, signs, radius=1600) {
   for(const id of Object.keys(LM_MODULES))if(world.lmProc?.planned[id])ids.add(ALIAS[id]||id);
   // CVH2 is optional, but its legacy palace is part of the live city too.
   if(LM.viettiep)ids.add('viettiep');
+  const youthClaim=claimsAll().find(c=>c.name==='cvh_thanhnien'&&c.type==='box');
+  if(youthClaim)ids.add('cvhkhu');
   const out=[];
   for(const id of ids){
     if(!copy.places[id])continue;
     const module=Object.keys(ALIAS).find(k=>ALIAS[k]===id)||id,key=KEYS[id]||id;
     const plan=world.lmProc?.planned[module],info=plan?.info||{},old=signs.find(s=>s.lm.id===id);
-    let center=LM_CENTROID[key]||LM[key]||info.center||(plan?.frame?[plan.frame.ox,plan.frame.oz]:old?[old.lm.x,old.lm.z]:null);
+    let center=LM_CENTROID[key]||LM[key]||info.center||(id==='cvhkhu'&&youthClaim?[youthClaim.cx,youthClaim.cz]:null)||(plan?.frame?[plan.frame.ox,plan.frame.oz]:old?[old.lm.x,old.lm.z]:null);
     if(!center)continue;
     let normal=LM_FACE[key]||[0,1],anchor=info.entrance;
     if(anchor?.point&&anchor?.normal)anchor={...anchor,normal:unit(anchor.normal)};else anchor=null;
@@ -102,6 +115,10 @@ export function placeAnchors(world, signs, radius=1600) {
     // The hospital publishes the main gate independently of its optional model.
     if(!anchor&&id==='bvviettiep'){const g=world.bvviettiep?.gates?.find(g=>g[0]==='main');if(g)anchor={point:[g[1],g[2]],normal:[1,0]};}
     if(!anchor&&['thcsnq','thcstp','viettiep'].includes(id)&&LM_POLY[key])anchor=entranceOnStreetEdge(LM_POLY[key],normal,id==='viettiep'?.3:1.2);
+    // CVH2-off still renders a named youth palace. Its legacy semicircular
+    // lobby faces local -Z; the published civic claim gives the public edge.
+    // Derive this approach from that footprint, without a hardcoded sign point.
+    if(!anchor&&id==='cvhkhu'&&youthClaim){const n=[-Math.sin(youthClaim.rot),-Math.cos(youthClaim.rot)];anchor={point:[youthClaim.cx+n[0]*youthClaim.hz,youthClaim.cz+n[1]*youthClaim.hz],normal:n,source:'legacy youth palace public edge from civic claim'};}
     // Hoàng Văn Thụ has ramps, not a building door. Its public pedestrian
     // approach is beside a ground-level ramp end, derived from the bridge way.
     if(!anchor&&id==='bridge'){
@@ -125,12 +142,13 @@ export function placeAnchors(world, signs, radius=1600) {
 // Prefer the nearest valid point, then the right-hand side of the approach.
 export function solveSignPlacement(anchor, probe) {
   const [nx,nz]=unit(anchor.normal),t=[nz,-nx];
-  for(let along=anchor.approachClearance||.8;along<=120;along+=.4)for(const side of [2, -2, 2.5, -2.5, 1.5, -1.5, 1, -1]){
+  for(let along=anchor.approachClearance||.8;along<=120;along+=.4){let waterBarrier=true;for(const side of [2, -2, 2.5, -2.5, 1.5, -1.5, 1, -1]){
     const x=anchor.entrance[0]+nx*along+t[0]*side,z=anchor.entrance[1]+nz*along+t[1]*side;
     const state=probe(x,z,anchor);
+    if(!state?.water)waterBarrier=false;
     if(!state||state.road||state.water||state.insideSolid||state.obstructed||state.stairs||state.crossing||state.kerbDistance<.6||!state.walkable||!Number.isFinite(state.y))continue;
     return {...anchor,position:[x,z],y:state.y,normal:[nx,nz],sideOffset:side,approachDistance:along,entranceDistance:Math.hypot(side,along),onSidewalk:state.sidewalk,forecourt:!state.sidewalk,insideSolid:false,facingError:0,kerbDistance:state.kerbDistance,surface:state.surface};
-  }
+  }if(waterBarrier)return null;}
   return null;
 }
 
@@ -139,16 +157,17 @@ export function worldProbe(world, surfaceY, scene) {
   scene?.traverse(o=>{if(o.isMesh&&/^ground_(local|lake|hosen)$/.test(o.name))grounds.push(o);});
   const groundAt=(x,z,anchor)=>{
     const bare=world.groundHeight(x,z),base=surfaceY?surfaceY(x,z,3):bare+(world.roadNet?.surfaceAt(x,z)||0);
-    if(!scene)return {y:base,paved:base>bare+.025};
+    const forecourtEdge=landscapedForecourtAt(x,z,anchor);
+    if(!scene)return {y:base,paved:base>bare+.025,forecourtEdge};
     if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,list);}
     ray.set(new THREE.Vector3(x,base+1.6,z),new THREE.Vector3(0,-1,0));ray.far=1.7;
     const top=ray.intersectObjects(meshes.get(anchor.module),false).find(h=>h.face?.normal.y>.9);
     let y=Math.max(base,top?.point.y||base);
     const paved=base>bare+.025||!!(top&&top.point.y>bare+.025)||!!claimAt(x,z,['plaza'])||paintedForecourtAt(x,z,anchor);
-    // The large terrain meshes need a ray only for a confirmed flat plaza.
+    // The large terrain meshes need a ray only for a confirmed forecourt.
     // Never raycast the whole city for rejected grass/road/solid candidates.
-    if(paved&&y<bare+.025){const land=ray.intersectObjects(grounds,false)[0];if(land)y=Math.max(y,land.point.y);}
-    return {y,paved};
+    if((paved||forecourtEdge)&&y<bare+.025){const land=ray.intersectObjects(grounds,false)[0];if(land)y=Math.max(y,land.point.y);}
+    return {y,paved,forecourtEdge};
   };
   return (x,z,anchor)=>{
     const surf=world.roadNet?.surfaceAt(x,z)||0,road=onCarriageDisc(x,z,.8),nr=nearestStreet(x,z,50);
@@ -157,8 +176,8 @@ export function worldProbe(world, surfaceY, scene) {
     const crossing=world.roadNet?.junctions?.some(q=>q.zebra&&Math.hypot(x-q.x,z-q.z)<q.rad+.9)||false;
     const state={surface:surf,sidewalk,road,water:world.groundHeight(x,z)<1.2,insideSolid,obstructed:!world.isFree(x,z,.9)||!clearDisc(x,z,.35,0),stairs:false,crossing,kerbDistance:nr?nr.d-nr.hw:1000,walkable:false,y:surfaceY?surfaceY(x,z,3):world.groundHeight(x,z)+surf};
     if(road||state.water||insideSolid||state.obstructed||crossing||state.kerbDistance<.6)return state;
-    const ground=groundAt(x,z,anchor);state.y=ground.y;state.paved=ground.paved;
-    state.walkable=sidewalk||(anchor.forecourt&&ground.paved&&surf===0&&ground.y>=1.7&&ground.y<4);
+    const ground=groundAt(x,z,anchor);state.y=ground.y;state.paved=ground.paved;state.forecourtEdge=ground.forecourtEdge;
+    state.walkable=sidewalk||(anchor.forecourt&&(ground.paved||ground.forecourtEdge)&&surf===0&&ground.y>=1.7&&ground.y<4);
     if(!state.walkable)return state;
     const sample=[[-.65,0],[.65,0],[0,-.4],[0,.4]].map(([dx,dz])=>groundAt(x+dx,z+dz,anchor).y);
     state.stairs=Math.max(...sample)-Math.min(...sample)>.08;
@@ -193,6 +212,17 @@ export function trimLegacyBoard(geometry, box, frame=null) {
   for(let i=0;i<count;i+=3){const ids=[0,1,2].map(j=>index?index.getX(i+j):i+j);if(ids.every(inside))removed++;else keep.push(...ids);}
   if(removed){geometry.setIndex(keep);geometry.computeBoundingSphere();}
   return removed;
+}
+
+// A10 replaces the opera's simple discovery board before the deferred sign
+// pass, merging it with the square flag. Retire its exact local bounds while
+// retaining the flag, banner atlas and all architectural lettering unchanged.
+export function retireOperaDiscoveryBoard(scene, world, position) {
+  const mesh=scene.getObjectByName('opera_displays');if(!mesh||!position)return 0;
+  const [x,z]=position,d=OPERA_DISPLAY_SPEC;
+  const th=Math.atan2(LM.opera[0]+LM_FACE.opera[0]*15-x,LM.opera[1]+LM_FACE.opera[1]*15-z);
+  return trimLegacyBoard(mesh.geometry,{min:[-d.boardWidth/2-.001,-.001,-d.thickness/2-.001],max:[d.boardWidth/2+.001,d.boardBottom+d.boardHeight+.001,d.thickness/2+.001]},
+    {ox:x,oz:z,y0:world.groundHeight(x,z),th});
 }
 
 export function buildPlaceSignMesh(rows,tier) {
@@ -232,6 +262,8 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
     for(const anchor of anchors){const placed=solveSignPlacement(anchor,probe);if(placed)audit.push(placed);else unplaced.push({id:anchor.id,reason:'No clear point on the entrance approach',entrance:anchor.entrance});}
   } finally {if(ownedClearance)releaseClearance();}
   const card=createPlaceCard(game),visual=buildPlaceSignMesh(audit,game.tier),retired=oldGeometry(scene,audit.filter(r=>r.old).map(r=>r.old));
+  const oldOpera=audit.find(r=>r.id==='opera')?.old?.lm,legacyOperaPosition=oldOpera?[oldOpera.x,oldOpera.z]:null;
+  const retiredOperaTriangles=retireOperaDiscoveryBoard(scene,world,legacyOperaPosition);
   for(const o of retired){scene.remove(o);o.geometry.dispose();o.material.dispose();}
   if(world.farHideList)world.farHideList=world.farHideList.filter(([m])=>!retired.includes(m));
   scene.add(visual.mesh);(world.signMats||(world.signMats=[])).push(visual.mesh.material);
@@ -262,7 +294,7 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
   };
   events.addEventListener('pointerdown',down,true);events.addEventListener('pointermove',move,true);events.addEventListener('pointerup',up,true);events.addEventListener('pointercancel',cancel,true);
   const offLang=onLangChange(visual.paint);
-  let retiredBaked=0;
+  let retiredBaked=retiredOperaTriangles;
   const removeBaked=()=>{const plan=world.lmProc?.planned.nhaken,p=plan?.info?.signMove?.nhaken;if(!p||!audit.some(r=>r.id==='nhaken'))return;
     scene.traverse(o=>{if(!o.isMesh||!o.name.startsWith('lmp_nhaken_')||o.userData.placeBoardRetired)return;o.userData.placeBoardRetired=true;
       retiredBaked+=trimLegacyBoard(o.geometry,{min:[p[0]-1.201,plan.frame.y0-.001,p[1]-.151],max:[p[0]+1.201,plan.frame.y0+3.001,p[1]+.151]});});
@@ -277,6 +309,6 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
       for(const q of world.colliders||[])if(q.r===.3&&Math.hypot(q.x-wx,q.z-wz)<.001){q.x=1e7;q.z=1e7;}}
   }
   removeBaked();const offBaked=hooks.on('frame',()=>{removeBaked();if(!world.lmProc?.pending)offBaked();});
-  world.placeSigns={audit:audit.map(({old,...r})=>r),unplaced,budget:visual.budget,get retiredBakedTriangles(){return retiredBaked;},mesh:visual.mesh,card,open:id=>{const r=audit.find(r=>r.id===id);return r?open(r):false;},dispose(){offInteraction();offFrame();offBaked();offLang?.();card.dispose();for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])events.removeEventListener(type,fn,true);scene.remove(visual.mesh);visual.mesh.geometry.dispose();visual.mesh.material.map.dispose();visual.mesh.material.dispose();}};
+  world.placeSigns={audit:audit.map(({old,...r})=>r),unplaced,budget:visual.budget,get retiredBakedTriangles(){return retiredBaked;},retiredOperaTriangles,legacyOperaPosition,mesh:visual.mesh,card,open:id=>{const r=audit.find(r=>r.id===id);return r?open(r):false;},dispose(){offInteraction();offFrame();offBaked();offLang?.();card.dispose();for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])events.removeEventListener(type,fn,true);scene.remove(visual.mesh);visual.mesh.geometry.dispose();visual.mesh.material.map.dispose();visual.mesh.material.dispose();}};
   return world.placeSigns;
 }

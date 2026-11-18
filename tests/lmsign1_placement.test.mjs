@@ -100,3 +100,45 @@ test('painted-apron exceptions cannot admit grass outside their surveyed entranc
   for(const p of [[2,5],[3,1],[2,-1]])assert.equal(api.paintedForecourtAt(...p,a),false);
   assert.equal(api.paintedForecourtAt(2,1,{...a,id:'viettiep'}),false,'the palace lawn never becomes a forecourt');
 });
+
+test('LMSIGN1 regression: the real opera world hook leaves no old road board and keeps its merged flag',async()=>{
+  assert.ok(api?.retireOperaDiscoveryBoard,'the legacy replacement board must be retired too');
+  const THREE=await import('three'),O=await import('../js/opera_banners.js'),{LANDMARKS}=await import('../js/landmarks.js'),{EXTRAS}=await import('../js/mapdata.js');
+  const old=LANDMARKS.find(l=>l.id==='opera'),scene=new THREE.Scene(),world={groundHeight:()=>2,farHideList:[]};
+  const board=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,.16),new THREE.MeshLambertMaterial());board.position.set(old.x,4.4,old.z);
+  const flag=new THREE.Mesh(new THREE.PlaneGeometry(4,2.6),new THREE.MeshLambertMaterial());flag.userData.dyn=true;
+  flag.position.set(EXTRAS.square[0]+LM_FACE.opera[0]*9+20,16.5,EXTRAS.square[1]+LM_FACE.opera[1]*9-6);scene.add(board,flag);
+  assert.deepEqual(O.finishOperaDisplays({scene,world}),{boards:1,flag:true,displayCalls:1,bannerCalls:1});
+  const mesh=scene.getObjectByName('opera_displays'),g=mesh.geometry,count=g.index.count;
+  const p=g.attributes.position,expected=[];for(let i=0;i<count;i+=3){const ids=[g.index.getX(i),g.index.getX(i+1),g.index.getX(i+2)];if(ids.every(j=>p.getY(j)>10))expected.push(...ids);}
+  assert.ok(expected.length>0,'the actual square flag is in the merged buffer');
+  assert.equal(api.retireOperaDiscoveryBoard(scene,world,[old.x,old.z]),124);
+  assert.deepEqual([...g.index.array],expected,'every flag index survives, every board index is gone');
+  assert.equal(api.retireOperaDiscoveryBoard(scene,world,[old.x,old.z]),0,'idempotent');
+  g.dispose();board.geometry.dispose();flag.geometry.dispose();board.material.dispose();flag.material.dispose();
+});
+
+test('LMSIGN1 regression: the named legacy youth palace is covered while its optional module is off',async()=>{
+  assert.ok(api,'legacy named places need entrance readers too');
+  const {claimsAll}=await import('../js/claims.js'),claims=claimsAll(),count=claims.length;
+  claims.push({type:'box',kind:'civic',name:'cvh_thanhnien',cx:100,cz:200,hx:30,hz:27,rot:0});
+  try{const a=api.placeAnchors({lmProc:{planned:{}}},[]).find(r=>r.id==='cvhkhu');assert.ok(a);assert.deepEqual(a.entrance,[100,173]);assert.ok(Math.abs(a.normal[0])<1e-9&&a.normal[1]===-1);}
+  finally{claims.length=count;}
+});
+
+test('LMSIGN1 regression: a water barrier cannot put an entrance sign on the opposite shore',()=>{
+  assert.ok(api,'an entrance approach must remain on the same shore');
+  const a={entrance:[0,0],normal:[0,1]};
+  assert.equal(api.solveSignPlacement(a,(x,z)=>z<1?{...safe,walkable:false}:z<3?{...safe,water:true}:safe),null);
+});
+
+test('LMSIGN1 regression: landscaped hall forecourt edges stay within the entrance strip',()=>{
+  assert.ok(api?.landscapedForecourtAt,'do not move a hall sign to a distant street across its garden');
+  for(const id of ['viettiep','cvhkhu']){
+    const a={id,entrance:[0,0],normal:[0,1]};assert.equal(api.landscapedForecourtAt(2,1,a),true);
+    for(const p of [[2,5],[3,1],[2,-1]])assert.equal(api.landscapedForecourtAt(...p,a),false);
+    const w={groundHeight:()=>2,roadNet:{surfaceAt:()=>0},isFree:()=>true};
+    assert.equal(api.worldProbe(w,()=>2,null)(2,1,{...a,forecourt:true}).walkable,true);
+    assert.equal(api.worldProbe(w,()=>2,null)(2,5,{...a,forecourt:true}).walkable,false);
+  }
+});
