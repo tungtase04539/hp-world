@@ -121,7 +121,9 @@ test('R7/R20 callback latches account gender when the saved key is absent or inv
 });
 test('R20 callback form starts building only on its first card gesture; recovery form has no stored year',async()=>{
  const f=fixture({deps:{callback:async()=>({status:'form',error:'age_blocked'})}});await f.machine.open({reason:'callback'});assert.equal(f.calls.build,0);f.machine.gesture();f.machine.gesture();assert.equal(f.calls.build,1);
- const r=fixture();await r.machine.open({reason:'recovery',recovery:{entry2:true,entered:false}});assert.equal(r.machine.snapshot.state,'building+form');assert.equal(r.calls.build,1);assert.equal('birthYear' in r.machine.snapshot,false);
+ // hotfix phone-D: a killed boot rebuilds only after a player gesture (brand.js passes tapped:true from the Vào phố tap).
+ const r=fixture();await r.machine.open({reason:'recovery',recovery:{entry2:true,entered:false}});assert.equal(r.machine.snapshot.state,'building+form');assert.equal(r.calls.build,0);r.machine.gesture();r.machine.gesture();assert.equal(r.calls.build,1);assert.equal('birthYear' in r.machine.snapshot,false);
+ const t=fixture();await t.machine.open({reason:'recovery',recovery:{entry2:true,entered:false,tapped:true}});assert.equal(t.calls.build,1);
 });
 test('F6 start watchdog gives retry and home after swallowed click; no premature fade',async()=>{
  const f=fixture();await f.machine.open();await submit(f);f.machine.ready();f.machine.arm();const job=[...f.jobs.values()].find(j=>j.ms===3000);job.fn();assert.equal(f.machine.snapshot.error,'start_blocked');assert.equal(f.machine.snapshot.pending,false);assert.equal(f.calls.fade,0);await f.machine.retry();assert.equal(f.calls.enter.length,2);

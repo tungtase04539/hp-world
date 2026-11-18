@@ -5,7 +5,7 @@ import { on } from '../gamehooks.js';
 const KEY = 'hp3d.appearance.v1';
 const valid = (v) => v === 'male' || v === 'female';
 
-export function initAppearance({ ui, releaseKeys }) {
+export function initAppearance({ ui, releaseKeys, deferRig = null }) {
   let gender = 'male', chosen = false, ctx = null, pending = null, opener = null, explicitChoice = false, profile = {};
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
@@ -97,7 +97,9 @@ export function initAppearance({ ui, releaseKeys }) {
     render();
     if (pending) { const resume = pending; pending = null; resume(); }
   }
-  on('appearance', (a) => { if (valid(a?.gender)) select(a.gender, false); });
+  // deferRig (TIER <= 1 entry card, hotfix phone-D): Nam/Nữ toggles do not reload the player body; the committed
+  // choice (Chơi) does, so at most one lite body is parsed while the city builds.
+  on('appearance', (a) => { if (!valid(a?.gender) || (!a.commit && deferRig?.())) return; select(a.gender, false); });
   onLangChange(render); render();
   return {
     get gender() { return gender; },

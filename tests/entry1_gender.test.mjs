@@ -19,15 +19,22 @@ test('R7 female before and after init reaches rig; profile merge preserves unrel
  const f=fixture();localStorage.setItem('hp3d.appearance.v1',JSON.stringify({hat:'keep'}));latchEntryGender('female');assert.equal(f.rig,'female');assert.equal(f.a.ensureChosen(()=>{}),true);assert.equal(JSON.parse(localStorage.getItem('hp3d.appearance.v1')).hat,'keep');
  const second=initAppearance({ui:{registerModal(){},toast:()=>assert.fail('must be chosen')},releaseKeys(){}});assert.equal(second.gender,'female');assert.equal(second.ensureChosen(()=>{}),true);
 });
-test('R7 stable gender preloads once per body; LITE waits 800ms or commits at Play without evicting either template',()=>{
+test('R7 stable gender preloads once per body; LITE (hotfix phone-D) preloads only the committed body, never on a timer',()=>{
  const src=fs.readFileSync('js/main.js','utf8'),begin=src.indexOf('const _entryPreloaded'),end=src.indexOf('// NET_DEFAULT_ON',begin);
  for(const tier of [1,3]){
-  const calls=['male'],jobs=new Map();let listener,serial=0;
+  const calls=['male'];let listener;
   runInNewContext(src.slice(begin,end),{appearance:{gender:'male'},document:{documentElement:{dataset:{entryOwner:'card'}}},TIER:tier,
    gamehooks:{on:(_key,fn)=>listener=fn},preloadN1:({gender,lite})=>{assert.equal(lite,tier===1);calls.push(gender);return Promise.resolve();},
-   setTimeout:(fn,ms)=>{assert.equal(ms,800);jobs.set(++serial,fn);return serial;},clearTimeout:id=>jobs.delete(id)});
+   setTimeout:()=>assert.fail('no delayed preload'),clearTimeout:()=>{}});
   listener({gender:'female'});listener({gender:'male'});
-  if(tier===1){for(const fn of jobs.values())fn();assert.deepEqual(calls,['male']);listener({gender:'female'});listener({gender:'female',commit:true});}
+  if(tier===1){assert.deepEqual(calls,['male']);listener({gender:'female'});assert.deepEqual(calls,['male']);listener({gender:'female',commit:true});}
   listener({gender:'female',commit:true});listener({gender:'male',commit:true});assert.deepEqual(calls,['male','female']);
  }
+});
+test('hotfix phone-D deferRig: TIER <= 1 card toggles do not swap the player body; the commit does; legacy unchanged',()=>{
+ globalThis.document=makeDocument();document.getElementById('startBtn');const help=new El('button');help.id='btnHelp';document.body.appendChild(help);globalThis.localStorage=makeStorage();globalThis.window={};globalThis.matchMedia=()=>({matches:false});
+ let defer=true;const swaps=[];const a=initAppearance({ui:{registerModal(){},toast(){}},releaseKeys(){},deferRig:()=>defer});a.bind({pState:{},player:{setGender:g=>swaps.push(g),setHelmetProfile(){}},getNet:()=>null});swaps.length=0;
+ emit('appearance',{gender:'female'});emit('appearance',{gender:'male'});emit('appearance',{gender:'female'});assert.deepEqual(swaps,[]);
+ emit('appearance',{gender:'female',commit:true});assert.deepEqual(swaps,['female']);assert.equal(a.gender,'female');
+ defer=false;emit('appearance',{gender:'male'});assert.deepEqual(swaps,['female','male']);
 });

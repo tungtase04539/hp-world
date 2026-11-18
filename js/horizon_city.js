@@ -157,7 +157,7 @@ export function createHorizonCity(scene,world) {
       const search=globalThis.location?.search||'',raw=new URLSearchParams(search).get('gfx2');
       if(raw==='1'||raw?.split(',').includes('lod')){const look=await import('./gfx/lod/horizon_look.js');if(look.horizonLookOn(search)){const profile=await look.horizonProfile();horizonLook=look.createHorizonLook({profile,nightU,fadeU,tier1U,cameraU,cityx:cityxHandoff});renderMaterial=horizonLook.material;}}
       const r=await fetch('content/horizon/manifest.json');if(!r.ok)throw Error(`HLOD manifest ${r.status}`);manifest=await r.json();
-      texture=await new THREE.TextureLoader().loadAsync(url(`${variant}/horizon/land.png`));texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;
+      texture=await new THREE.TextureLoader().loadAsync(url(`${variant}/horizon/land.png`));texture.colorSpace=THREE.SRGBColorSpace;texture.anisotropy=2;globalThis.__hpTexCap?.texture(texture,false);
       worker=new Worker(new URL('./horizon_worker.js',import.meta.url),{type:'module'});
       worker.onmessage=({data:m})=>{
         const job=inflight;inflight=null;

@@ -161,7 +161,40 @@ export function validGeometryPacket(packet) {
     [...packet.buffers,...(packet.gfx??[])].reduce((n,b)=>n+b.i.length/3,0)===packet.tris;
 }
 
-export function createLandmarkWorker(entries, tier) {
+// Hotfix phone-D (iOS TIER 1 only, js/tex_cap.js): box-filter an RGBA8 snapshot by a power of two until it fits
+// maxPx. Power-of-two keeps atlas cells aligned. Pure: worker-side and node-tested.
+export function downsampleRGBA(pixels, width, height, maxPx) {
+  let f = 1;
+  if (maxPx > 0) while (Math.max(width, height) / f > maxPx) f *= 2;
+  if (f === 1) return { pixels, width, height, factor: 1 };
+  const w = Math.ceil(width / f), h = Math.ceil(height / f), out = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++) {
+    const y0 = y * f, y1 = Math.min(height, y0 + f);
+    for (let x = 0; x < w; x++) {
+      const x0 = x * f, x1 = Math.min(width, x0 + f);
+      let r = 0, g = 0, b = 0, a = 0;
+      for (let sy = y0; sy < y1; sy++) for (let i = (sy * width + x0) * 4, e = (sy * width + x1) * 4; i < e; i += 4) {
+        r += pixels[i]; g += pixels[i + 1]; b += pixels[i + 2]; a += pixels[i + 3];
+      }
+      const n = (y1 - y0) * (x1 - x0), o = (y * w + x) * 4;
+      out[o] = Math.round(r / n); out[o + 1] = Math.round(g / n); out[o + 2] = Math.round(b / n); out[o + 3] = Math.round(a / n);
+    }
+  }
+  return { pixels: out, width: w, height: h, factor: f };
+}
+// Reduce every RGBA pixel snapshot of a build result to maxPx, in place. Returns how many were reduced.
+export function capPacketTextures(result, maxPx) {
+  let reduced = 0;
+  if (!(maxPx > 0)) return reduced;
+  for (const m of result?.materials || []) for (const t of Object.values(m.textures || {})) {
+    if (!t?.pixels || t.dataTexture || !t.width || !t.height) continue;
+    const d = downsampleRGBA(t.pixels, t.width, t.height, maxPx);
+    if (d.factor > 1) { t.pixels = d.pixels; t.width = d.width; t.height = d.height; reduced++; }
+  }
+  return reduced;
+}
+
+export function createLandmarkWorker(entries, tier, texCap = globalThis.__hpTexCap) {
   if (typeof Worker !== 'function' || typeof OffscreenCanvas !== 'function') return null;
   let worker;
   try { worker = new Worker(new URL('./idle_build.js', import.meta.url), { type: 'module', name: 'hp3d-landmarks' }); }
@@ -174,7 +207,8 @@ export function createLandmarkWorker(entries, tier) {
     const id = ++sequence;
     return new Promise((resolve, reject) => { pending.set(id, {resolve,reject}); worker.postMessage({id,type,...data}); });
   };
-  const ready = call('init', {entries,tier});
+  // texCap exists only on iOS TIER 1 (js/device.js → js/tex_cap.js); the init message is unchanged elsewhere.
+  const ready = call('init', texCap ? {entries,tier,texCap:{hero:texCap.hero,other:texCap.other}} : {entries,tier});
   // The caller awaits this at the world hook; avoid an early unhandled rejection.
   ready.catch(() => {});
   return { ready, async plan(data) { await ready; return call('plan', {data}); }, async build(name, gfx = null) { await ready; return call('build', gfx ? {name,gfx} : {name}); },
@@ -418,8 +452,8 @@ async function workerMain() {
     })();urls.set(url,promise);return promise;
   };
   const loadConverter=()=>import(new URL('../gfx/lm/convert.js',import.meta.url).href);
-  async function initialize({entries,tier}){
-    state={tier,entries,plans:new Map(),packets:new Map()};
+  async function initialize({entries,tier,texCap=null}){
+    state={tier,texCap,entries,plans:new Map(),packets:new Map()};
     const load=async relative=>import(await moduleURL(new URL(relative,import.meta.url).href));
     const [index,kit,THREE,terrain,modules]=await Promise.all([
       load('./index.js'),load('./kit.js'),import(new URL('../lib/three.module.js',base)),load('../terrain.js'),
@@ -512,6 +546,9 @@ async function workerMain() {
   let chain=Promise.resolve();
   globalThis.onmessage=({data})=>{chain=chain.then(async()=>{try{
     const result=data.type==='init'?await initialize(data):data.type==='plan'?await plan(data.data):data.type==='gfx-init'?await enableGfx():await build(data.name,data.gfx);
+    // iOS TIER 1 (hotfix phone-D): box-downsample landmark textures before the bitmap/canvas is made, so the UI never
+    // uploads more than 1024 px for the NQ campus or 512 px for other landmarks. texCap is absent on Android/PC.
+    if(data.type==='build'&&state?.texCap)capPacketTextures(result,/^(thptnq|nq)/.test(data.name)?state.texCap.hero:state.texCap.other);
     if(data.type==='build'&&typeof createImageBitmap==='function'){
       // ImageBitmap upload ignores Texture.flipY/premultiplyAlpha. Apply those
       // exact flags here, in the worker; the UI only attaches the bitmap.
