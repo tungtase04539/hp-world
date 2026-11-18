@@ -215,7 +215,7 @@ const _matCache = new Map();
 // tile merge ngoài bán kính bị BỎ lúc build, mesh lẻ ngoài bán kính bị CẮT ở freezeStatic.
 // Muốn mở lại full Hải Phòng (Đồ Sơn/Cát Bà/cầu Bính...): tăng số này (vd 99999).
 // 1600 (thay vì 1500 chẵn) để trọn cụm CẢNG (portAnchor ~1565m) không bị cắt nham nhở.
-// PC/Android: BUILD_RADIUS_FULL = 1600 (giữ nguyên). iPhone/iPad: BUILD_RADIUS_IOS nhỏ hơn (trần bộ nhớ WebKit — js/build_radius.js).
+// PC/Android: BUILD_RADIUS_FULL = 1600 (giữ nguyên). iOS: BUILD_RADIUS_IOS nhỏ hơn (trần bộ nhớ WebKit — js/build_radius.js).
 export const BUILD_RADIUS = pickBuildRadius(IS_IOS, globalThis.location);
 export const BUILD_RADIUS_REDUCED = BUILD_RADIUS < BUILD_RADIUS_FULL;   // true = vùng ngoài BUILD_RADIUS chưa mở trên máy này
 // ĐỢT 3: nguồn nhà dân. 'real' (mặc định) = footprint thật Overture/OSM dựng bởi citygen.js; '?fabric=proc' = bộ sinh

@@ -2,9 +2,9 @@
 // Module THUẦN (không import, không đụng DOM khi nạp): world.js gọi pickBuildRadius(IS_IOS, location) đúng 1 lần;
 // assets.js/entrypoint dùng lại cùng hàm; test Node import trực tiếp.
 //
-// PC + Android: 1600 m quanh Nhà hát lớn — GIỮ NGUYÊN (chủ dự án). iPhone/iPad (IS_IOS, mọi trình duyệt iOS = WebKit):
+// PC + Android: 1600 m quanh Nhà hát lớn — GIỮ NGUYÊN (chủ dự án). máy iOS (IS_IOS, mọi trình duyệt iOS = WebKit):
 // bán kính nhỏ hơn vì iOS giết tab khi WebContent vượt trần bộ nhớ — đo WebKit thật (Safari macOS, bản phát hành 2,
-// lite/TIER 1, solo): WebContent 3,4 GB lúc vừa nạp xong 100 % ⇒ iPhone văng về màn chào. Số đo + lựa chọn:
+// lite/TIER 1, solo): WebContent 3,4 GB lúc vừa nạp xong 100 % ⇒ máy iOS văng về màn chào. Số đo + lựa chọn:
 // KNOWLEDGE.md §8e (hotfix/phone-I).
 //
 // Máy chủ KHÔNG đổi: js/shared/constants.js BUILD_RADIUS/PLAY_RADIUS (1600/1588) là đĩa hợp lệ của máy chủ cho MỌI
