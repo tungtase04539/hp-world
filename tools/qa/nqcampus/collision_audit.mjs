@@ -17,7 +17,8 @@ const pos = p => ({x:p.x, y:p.y, z:p.z});
 
 // NQCOLLIDE2: A/B capture must replace the movement and exit hooks as well as
 // the collision data. Serving only campus/footprints would measure a hybrid.
-export const COLLISION_RUNTIME_FILES=Object.freeze(['js/lm/thptnq_campus.js','js/lm/thptnq_geometry.js','js/lm/thptnq_detail.js','js/main.js','js/footprints.js','js/clearance.js','js/world.js','js/nq/interior/controller.js']);
+import {COLLISION_RUNTIME_FILES} from './collision_manifest.mjs';
+export {COLLISION_RUNTIME_FILES};
 
 // Execute the unchanged production functions, including substeps, slide, idle
 // collision, the post-collision speed cap and vertical grounding. Only external
@@ -243,6 +244,8 @@ export function safetyGate(report) {
       fail('wide_lane_failed',proof.wideLanes?.filter(q=>!q.pass).length??1);
     }
   }
+  // NQCOLLIDE4: a merged-tree certificate also needs current sign/camera/act evidence.
+  if(report.schema>=4&&!report.mergeProof?.pass)fail('merged_runtime_proof_incomplete',1,report.mergeProof?.failures);
   return {pass:failures.length===0,failures};
 }
 
@@ -346,7 +349,7 @@ export function wideLaneProof(p){
 }
 
 const isPublic=z=>!/^g_D[13678]$|^g_J[12]$|^D[78]_rooms2$/.test(z);
-export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch}={}) {
+export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof}={}) {
   const before=await prepare(baseRoot),after=await prepare(root);
   const bn=buildNav(before.ctx,{step,boundaryApron:1,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
   const an=buildNav(after.ctx,{step,boundaryApron:1,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
@@ -401,6 +404,11 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
     movement:{base:movementChecks(before,bn),branch:movementChecks(after,an)},removedSamples:lost.slice(0,30)};
   if(frames)report.frameProof=await frameProof(before,after,bn,an);
   if(captureBase&&captureBranch)report.nativeProof=verifyNativeProof(report,captureBase,captureBranch,before,after,bn,an);
+  if(mergeProof){
+    const {mergeHashes,mergedProofFailures}=await import('./collision_merge_checks.mjs');
+    const proof=JSON.parse(fs.readFileSync(mergeProof,'utf8')),failures=mergedProofFailures(proof,mergeHashes(root));
+    report.schema=4;report.mergeProof={file:path.resolve(mergeProof),sha256:sha(fs.readFileSync(mergeProof)),pass:failures.length===0,failures};
+  }
   report.safetyGate=safetyGate(report);return report;
 }
 
@@ -454,7 +462,7 @@ export async function barrierAblations(root=ROOT,{step=.25}={}) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const base=arg('--base-root'),out=arg('--out');if(!base||!out)throw Error('--base-root and --out are required');
-  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch')});
+  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof')});
   if(process.argv.includes('--ablations'))report.ablations=await barrierAblations(path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
   fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(out.replace(/\.json$/,'.md'),table(report)+'\n');
