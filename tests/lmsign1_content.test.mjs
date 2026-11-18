@@ -13,7 +13,7 @@ test('LMSIGN1 regression: landmark cards have a bilingual, sourced content table
   assert.deepEqual(Object.keys(info.places).sort(),Object.keys(sources.places).sort());
   for(const [id,p] of Object.entries(info.places)){
     const s=sources.places[id];assert.equal(s.facts.length,p.facts.length,id);
-    assert.ok(p.facts.length===0||(p.facts.length>=3&&p.facts.length<=5),id);
+    assert.ok(p.facts.length<=5,id); // fact-check 19/11: unverifiable facts removed (a card may keep 1–2 verified facts)
     for(const value of [p.name,p.kind,p.what,...p.facts,...(p.game?[p.game]:[])])for(const lang of ['vi','en'])assert.ok(typeof value[lang]==='string'&&value[lang].trim(),id+' '+lang);
     for(const lang of ['vi','en']){const words=[p.name[lang],p.what[lang],...p.facts.map(f=>f[lang]),p.game?.[lang]||''].join(' ').trim().split(/\s+/);assert.ok(words.length<=90,`${id}/${lang}: ${words.length}`);}
     for(const fact of s.facts){assert.ok(new Set(fact.urls).size>=2,id);fact.urls.forEach(url=>assert.equal(new URL(url).protocol,'https:'));}

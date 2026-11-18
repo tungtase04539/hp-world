@@ -34,7 +34,9 @@ test('Men cang uses the approved palette, all ten category glyphs and the 1.9 m 
 
 test('every landmark has factual bilingual category copy; all pre-existing reader content is byte-equivalent as data',()=>{
   // Canonical JSON of info.json on dispatch c271a3356bf892c0a14f71ca663ece675ef35cc6.
-  const before='93ac52051a8b2a56e358624fccfabfbd27e53263e127125c3282cefecbd2f40c';
+  // INT-NIGHT fact-check 19/11: dispatch pin was 93ac5205…f40c; the only content change since is the owner-approved fact-check
+  // (4 facts deleted, 3 facts and 4 'what' lines reworded, rap78 kind and market subtitle fixed; see info.sources.json omitted[]).
+  const before='162b50bb91ae78b744b9b8d2477fd103e7a0fe27d6b49e089dba3f10a7fd9abd';
   const expected={opera:'culture',quanhoa:'market',station:'station',market:'market',museum:'museum',cathedral:'worship',svd_lachtray:'sport',thptnq:'school',lechan:'heritage',ubnd:'civic'};
   const stripped=structuredClone(raw);
   for(const [id,p] of Object.entries(raw.places)){

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked": "2026-11-18",
+  "checked": "2026-11-19",
   "places": {
     "opera": {
       "what": [
@@ -207,8 +207,9 @@
         {
           "index": 0,
           "urls": [
-            "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
-            "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+            "https://news.baohaiphong.vn/print/524810.html",
+            "https://vietnamnews.vn/sunday/1348950/french-architecture-hai-phong-s-treasured-history.html",
+            "https://123job.vn/company/buu-dien-thanh-pho-hai-phong-DOvZe5Kqnp"
           ]
         },
         {
@@ -221,8 +222,8 @@
         {
           "index": 2,
           "urls": [
-            "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
-            "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+            "https://news.baohaiphong.vn/print/524810.html",
+            "https://e.vnexpress.net/photo/places/french-era-landmarks-in-the-heart-of-hai-phong-4507802.html"
           ]
         }
       ],
@@ -508,30 +509,19 @@
             "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
             "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
           ]
-        },
-        {
-          "index": 1,
-          "urls": [
-            "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
-            "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
-          ]
-        },
-        {
-          "index": 2,
-          "urls": [
-            "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
-            "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
-          ]
         }
       ],
       "game": [],
       "note": "Original wording; independently reported shared facts only. Checked 2026-11-18."
     },
     "nhnn": {
-      "what": [],
+      "what": [
+        "https://nguoiquansat.vn/tru-so-ngan-hang-duy-nhat-o-viet-nam-lam-bang-da-ghep-duoc-nguoi-phap-xay-dung-tu-the-ky-xix-la-minh-chung-lich-su-cua-thanh-pho-cang-117918.html",
+        "https://thuonghieucongluan.com.vn/ngan-hang-nha-nuoc-chi-nhanh-hai-phong--cong-trinh-kien-truc-mang-dam-dau-an-lich-su-dang-bi-tan-pha-a25111.html"
+      ],
       "facts": [],
       "game": [],
-      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "note": "Plain identification after fact-check 19/11; no model description and no historical claims.",
       "gameGeometry": [
         "js/world.js",
         "js/lm/registry.js"
@@ -541,17 +531,20 @@
       "what": [],
       "facts": [],
       "game": [],
-      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "note": "Plain identification after fact-check 19/11; no model description and no historical claims.",
       "gameGeometry": [
         "js/world.js",
         "js/lm/registry.js"
       ]
     },
     "rap78": {
-      "what": [],
+      "what": [
+        "https://baophapluat.vn/do-thi-hai-phong-va-nha-hat-tuong-lai-tu-hien-tuong-thi-hieu-thay-doi-post161412.html",
+        "https://news.baohaiphong.vn/print/552198.html"
+      ],
       "facts": [],
       "game": [],
-      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "note": "Performing-arts theatre (not a cinema), fact-check 19/11. No historical claims.",
       "gameGeometry": [
         "js/world.js",
         "js/lm/registry.js"
@@ -609,10 +602,13 @@
       ]
     },
     "trienlam": {
-      "what": [],
+      "what": [
+        "https://baovanhoa.vn/nghe-thuat/hai-phong-trien-lam-80-nam-hai-phong-lam-theo-loi-bac-274956.html",
+        "https://nhandan.vn/khai-mac-trien-lam-gom-phu-dieu-hai-phong-post350483.html"
+      ],
       "facts": [],
       "game": [],
-      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "note": "Plain identification after fact-check 19/11; no model description and no historical claims.",
       "gameGeometry": [
         "js/world.js",
         "js/lm/registry.js"
@@ -661,20 +657,6 @@
             "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
             "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
           ]
-        },
-        {
-          "index": 1,
-          "urls": [
-            "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
-            "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
-          ]
-        },
-        {
-          "index": 2,
-          "urls": [
-            "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
-            "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
-          ]
         }
       ],
       "game": [],
@@ -718,6 +700,41 @@
       "claim": "construction date and street number",
       "reason": "Published dates and street numbers differ. Only street name retained."
     },
-    "Tam Kỳ: sources describe different reconstruction/architectural phases; no founding date, roof style or festival ritual is asserted."
+    "Tam Kỳ: sources describe different reconstruction/architectural phases; no founding date, roof style or festival ritual is asserted.",
+    {
+      "place": "dentamky",
+      "claim": "It became a city-level historic site in 2020.",
+      "reason": "fact-check 19/11: single-source or not independently verified"
+    },
+    {
+      "place": "dentamky",
+      "claim": "Trần Hưng Đạo is also commemorated here.",
+      "reason": "fact-check 19/11: single-source or not independently verified"
+    },
+    {
+      "place": "viettiep",
+      "claim": "Photography is among the club activities.",
+      "reason": "fact-check 19/11: founding year and photography club not verified by two independent sources (no sourced replacement available)"
+    },
+    {
+      "place": "viettiep",
+      "claim": "The palace was established in 1989.",
+      "reason": "fact-check 19/11: founding year and photography club not verified by two independent sources (no sourced replacement available)"
+    },
+    {
+      "place": "cathedral",
+      "claim": "Parishes gather here for major religious celebrations.",
+      "reason": "fact-check 19/11: parish gatherings unverified; replaced by the cathedral status"
+    },
+    {
+      "place": "postoffice",
+      "claim": "It stands between Hoàng Văn Thụ and Nguyễn Tri Phương streets.",
+      "reason": "fact-check 19/11: \"between two streets\" imprecise (single source)"
+    },
+    {
+      "place": "postoffice",
+      "claim": "The building has undergone several renovations.",
+      "reason": "fact-check 19/11: \"several renovations\" unverified"
+    }
   ]
 }

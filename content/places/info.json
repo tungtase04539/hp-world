@@ -192,8 +192,8 @@
       },
       "kindIcon": "market",
       "subtitle": {
-        "vi": "Khu chợ Tam Bạc",
-        "en": "Tam Bạc market site"
+        "vi": "Khu Chợ Sắt",
+        "en": "Chợ Sắt market site"
       }
     },
     "cathedral": {
@@ -219,8 +219,8 @@
           "en": "Mass is celebrated here."
         },
         {
-          "vi": "Các giáo xứ quy tụ tại đây trong những dịp lễ lớn.",
-          "en": "Parishes gather here for major religious celebrations."
+          "vi": "Đây là nhà thờ của giám mục giáo phận.",
+          "en": "It is the seat of the diocese’s bishop."
         }
       ],
       "kindIcon": "worship",
@@ -244,16 +244,16 @@
       },
       "facts": [
         {
-          "vi": "Nằm giữa phố Hoàng Văn Thụ và Nguyễn Tri Phương.",
-          "en": "It stands between Hoàng Văn Thụ and Nguyễn Tri Phương streets."
+          "vi": "Địa chỉ là số 5 phố Nguyễn Tri Phương.",
+          "en": "Its address is 5 Nguyễn Tri Phương Street."
         },
         {
           "vi": "Kiến trúc mang dấu ấn thời Pháp thuộc.",
           "en": "Its architecture reflects the French colonial period."
         },
         {
-          "vi": "Tòa nhà đã trải qua nhiều đợt tu sửa.",
-          "en": "The building has undergone several renovations."
+          "vi": "Tòa nhà được xây dựng năm 1905.",
+          "en": "The building was built in 1905."
         }
       ],
       "kindIcon": "civic",
@@ -641,14 +641,6 @@
         {
           "vi": "Đền thờ Quan Lớn Đệ Tam, vị thần sông nước.",
           "en": "The temple honours Quan Lớn Đệ Tam, a water deity."
-        },
-        {
-          "vi": "Nơi đây còn thờ vọng Trần Hưng Đạo.",
-          "en": "Trần Hưng Đạo is also commemorated here."
-        },
-        {
-          "vi": "Đền được xếp hạng di tích lịch sử cấp thành phố năm 2020.",
-          "en": "It became a city-level historic site in 2020."
         }
       ],
       "kindIcon": "worship",
@@ -667,8 +659,8 @@
         "en": "Public building"
       },
       "what": {
-        "vi": "Tòa Ngân hàng Nhà nước với hàng cột và cổng góc trong game.",
-        "en": "The State Bank building, colonnade and corner gate in the game."
+        "vi": "Trụ sở Ngân hàng Nhà nước chi nhánh Hải Phòng.",
+        "en": "The State Bank’s Hải Phòng branch building."
       },
       "facts": [],
       "kindIcon": "civic",
@@ -687,8 +679,8 @@
         "en": "Public building"
       },
       "what": {
-        "vi": "Tòa Ủy ban trên bản đồ game, có sân và các dãy nhà quanh sân.",
-        "en": "The committee building on the game map, with its courtyard and surrounding wings."
+        "vi": "Trụ sở Ủy ban nhân dân thành phố.",
+        "en": "The city People’s Committee headquarters."
       },
       "facts": [],
       "kindIcon": "civic",
@@ -703,18 +695,18 @@
         "en": "Rạp Tháng Tám"
       },
       "kind": {
-        "vi": "Rạp",
-        "en": "Cinema"
+        "vi": "Rạp hát",
+        "en": "Theatre"
       },
       "what": {
-        "vi": "Rạp Tháng Tám được tái hiện trên bản đồ game.",
-        "en": "The Tháng Tám cinema recreated on the game map."
+        "vi": "Nhà hát Tháng Tám được tái hiện trên bản đồ game.",
+        "en": "The Tháng Tám Theatre recreated on the game map."
       },
       "facts": [],
       "kindIcon": "culture",
       "subtitle": {
-        "vi": "Rạp",
-        "en": "Cinema"
+        "vi": "Rạp hát",
+        "en": "Theatre"
       }
     },
     "nhaken": {
@@ -800,8 +792,8 @@
         "en": "Exhibition building"
       },
       "what": {
-        "vi": "Công trình Triển lãm và Mỹ thuật với sân lát phía trước trong game.",
-        "en": "The Exhibition and Fine Arts building and its paved forecourt in the game."
+        "vi": "Nhà trưng bày triển lãm của thành phố trên dải vườn hoa trung tâm.",
+        "en": "The city’s exhibition hall on the central garden strip."
       },
       "facts": [],
       "kindIcon": "culture",
@@ -858,16 +850,8 @@
       },
       "facts": [
         {
-          "vi": "Cung được thành lập năm 1989.",
-          "en": "The palace was established in 1989."
-        },
-        {
           "vi": "Các câu lạc bộ tổ chức hoạt động văn nghệ tại đây.",
           "en": "Clubs organise arts activities here."
-        },
-        {
-          "vi": "Nhiếp ảnh là một trong các hoạt động của câu lạc bộ.",
-          "en": "Photography is among the club activities."
         }
       ],
       "kindIcon": "culture",
