@@ -71,6 +71,8 @@ Red-on-base dùng `base-register.mjs`/`base-loader.mjs` overlay đúng bốn fil
 
 `direct-tests.txt` liệt kê đủ 58 file gọi/đọc literal các runtime/pin thay đổi và danh sách task yêu cầu. Chạy từng file một, cả hai mode: **116 lượt, 97 xanh, 19 base/env**; không còn regression riêng của job. `direct-results.json` và `tests/base-*` ghi phân loại. Các required NQA5, NQCROWD1, emote_anim, remote_avatars, n1_remote, remote_pose, NPCIDLE3/4, NQ18, nqpolish1_pose, NQ06 đều xanh trong mode đã có register; các file self-load xanh cả hai mode. Class-photo vẫn upright, không sửa code classphoto.
 
+Sau commit mã `c3d3cc49b`, rà lại mọi literal path của tất cả file đổi (kể cả registry/docs) và chạy thêm **10 file × 2 mode** trong `extra-tests.txt`: **8 xanh, 12 base/env**, cùng tên assertion/lỗi trên base. `extra-results.json` và `tests/extra-*` giữ kết quả. Tổng direct/reference: **68 file, 136 lượt, 105 xanh, 31 base/env**, không regression riêng của job. Không chạy lại selector rộng.
+
 19 base/env của loạt direct gồm E10 ở cả hai mode và 17 test cũ không tự nạp register ở plain (`ERR_MODULE_NOT_FOUND`/import setup), cũng đỏ như vậy trên pinned base. Các plain-only file: `tests/gfx_xb4b_contact.test.mjs`, `tests/gfx_xb7_hooks.test.mjs`, `tests/net/avatar_update_ranges.test.mjs`, `tests/net/emote_anim.test.mjs`, `tests/net/fixride.test.mjs`, `tests/net/helmet_remote_relb.test.mjs`, `tests/net/helmet_state_relb.test.mjs`, `tests/net/helmets_n1.test.mjs`, `tests/net/n1_preload.test.mjs`, `tests/net/n1_remote.test.mjs`, `tests/net/n1_rig.test.mjs`, `tests/net/nametags.test.mjs`, `tests/net/nqod1_standin.test.mjs`, `tests/net/remote_avatars.test.mjs`, `tests/net/remote_feel.test.mjs`, `tests/net/remote_look.test.mjs`, `tests/net/remote_pose.test.mjs`. Không sửa các loader test cũ ngoài scope.
 
 ## Test selector và phân loại base/env
@@ -104,7 +106,7 @@ TEST_SELECT pass=1833 fail=25 files=152 ms=1280911 skip=53
 - `tests/v2/nx07_migration_scope.test.mjs` → `tests/selector-base-v2-nx07-preload.log`.
 - `tests/v2/nx75_migration_fixture_lifetime.test.mjs` → `tests/selector-base-v2-nx75-preload.log`.
 
-Nguyên nhân: E10 thiếu bốn registry dòng cũ NQA12 clock + NQPOLISH1 feedback/pose/shuttle và các census wrapper kế thừa; NX20 có sai khác float `g5b` trên Mac; NX86 cần Linux `prctl`; NX07/NX75 cần Linux `/proc` supervisor; NQOCFU extractor thiếu biến `remoteSoleMatrices` đã có trên base; Pages pin CDE sai kích thước **10650 ≠ 42648** trên cả base/branch. Pages base chạy đúng failing test name, v2 base chạy cả mode selector preload. Không sửa bất kỳ assertion nào trong các lỗi này.
+Nguyên nhân: E10 thiếu bốn registry dòng cũ NQA12 clock + NQPOLISH1 feedback/pose/shuttle và các census wrapper kế thừa; NX20 có sai khác float `g5b` trên Mac; NX86 cần Linux `prctl`; NX07/NX75 cần Linux `/proc` supervisor; NQOCFU extractor thiếu biến `remoteSoleMatrices` đã có trên base; Pages pin CDE sai kích thước **10650 ≠ 42648** trên cả base/branch. Pages base chạy đúng failing test name, v2 base chạy cả mode selector preload. Không sửa bất kỳ assertion nào trong các lỗi này. Kiểm tra Pages trực tiếp trên commit mã `c3d3cc49b` (`tests/postcommit-pages-build.log`) cũng tới đúng lỗi CDE 10650 ≠ 42648, sau assertion `plan.errors` rỗng; đây không phải lỗi build mới do NQSYNC1.
 
 `TEST_SELECT_DARWIN_SKIP tests/fix2fu_watchdog.test.mjs` được tool ghi base/env; laptop CI chạy lại trên Linux. Các test browser có sẵn được để chạy headless theo selector; không dùng Node-only để từ chối. Không chạy full suite.
 
