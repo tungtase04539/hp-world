@@ -29711,6 +29711,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Hộp bảng/tường đổi lời giới thiệu theo sync đang live và server đã bật. Tường thu hồi form ngay khi role_set/storage đổi vai, refresh/language/reopen cũng đọc lại vai; server vẫn CHƯA kiểm vai alumni (ngoài phạm vi client-only).
 - Done của ảnh lớp có “Chụp lại”, đổi dáng và trạng thái đã lưu trước footer; giữ nguyên cơ chế NQFIX2 thu hồi Leave bị mất một lần và hạn Start 60 giây NQPHOTO2. Không đổi stage, server hoặc CSS footer NQPOLISH2.
 - Regression `tests/nq/nqboard3_flows.test.mjs`: router thật, hai client HTTP/PGlite, reconnect qua glue thật, alias ACK/giới hạn và form alumni; đối chứng `NQBOARD3_BASE` chỉ khi được đặt, đọc Git có timeout, thiếu pin thì fail. Ảnh trước/sau Metal và nhật ký ở jobs-out/NQBOARD3; xem docs/NQBOARD3_REPORT.md.
+
+
 ## 2026-11-18 NQCAM3 — trụ hiên, camera ngồi/chơi trống và khung rời L2
 
 - Giao hoàn chỉnh mục 1, 4, 5 của NQCAM3. Mục 2 (easing/hysteresis khi tường quét) và 3 (tán cây) **NOT DONE**: thử nghiệm đã gỡ vì tăng khung trong tường hoặc làm đỏ kiểm tra hiên tầng 2; không giao phần thử dở.
