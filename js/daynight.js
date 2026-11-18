@@ -80,7 +80,7 @@ export const LIGHT = {
   skyViewGain: 1.2, skyViewSat: 0.62, skyViewGainLow: 0.76, skyDayEl: [3, 15],
   // W3-D: vòm hiển thị ban ngày nhân thêm hệ số theo độ cao (dải thấp ≤ ~7° → LO, ≥ ~37° → HI) — xem shader SKY_FS
   skyGradeLo: [0.84, 0.90, 0.97], skyGradeHi: [1.0, 1.06, 1.2],
-  hemiScale: 0.46, hemiSat: 0.25, hazeDesat: 0.35,
+  hemiScale: 0.51, hemiSat: 0.25, hazeDesat: 0.35,
   groundAlbedo: [0.17, 0.155, 0.135],   // mặt phố (nhựa/gạch/mái) — màu ánh dội cho hemi.groundColor
   // ĐÊM: trăng (đèn chủ, có bóng mờ) + "nền đêm" (trời có trăng + đèn phố dội lên mù ẩm) cộng vào bán cầu. Chỉ bật
   // khi mặt trời đã xuống dưới moonFade[0]° và đầy đủ ở moonFade[1]° — giờ xanh (0..−8°) do CHÍNH bầu trời chiếu sáng,

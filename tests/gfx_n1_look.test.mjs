@@ -16,7 +16,7 @@ const scalar = (name) => { const m = lightSrc.match(new RegExp(`\\b${name}: ([0-
 const vector = (name) => { const m = lightSrc.match(new RegExp(`\\b${name}: \\[([^\\]]+)\\]`)); assert.ok(m, name); return nums(m[1]); };
 
 test('GFX-N1 day look: deeper shade, bluer sky', () => {
-  assert.equal(scalar('hemiScale'), 0.46);
+  assert.equal(scalar('hemiScale'), 0.51);   // 18/11 điều phối: 0,46 làm chiều tối (17:30) tối đi 13 % — chủ dự án chê tối ⇒ lấy mức giữa
   assert.equal(scalar('skyViewSat'), 0.62);
   assert.deepEqual(vector('skyGradeHi'), [1.0, 1.06, 1.2]);
   // untouched neighbours: the tweak must not drift the rest of the daylight model
