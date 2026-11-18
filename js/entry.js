@@ -215,7 +215,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
     }
     nameInput.addEventListener('input',()=>{validateName();alert.textContent='';});
     yearInput.addEventListener('input',()=>{yearError.textContent='';yearInput.removeAttribute('aria-invalid');});
-    d.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{nameInput.value=b.dataset.name;validateName(true);nameInput.focus();});
+    d.querySelectorAll('[data-name]').forEach(b=>b.onclick=()=>{nameInput.value=b.dataset.name;validateName(true);if(!globalThis.matchMedia?.('(pointer: coarse)')?.matches)nameInput.focus();});
     let submitting=false;
     form.onsubmit = async e => {
       e.preventDefault(); if(submitting)return; const f = new FormData(form), birthYear = Number(f.get('year')), nickname = String(f.get('nickname')).normalize('NFC').trim();

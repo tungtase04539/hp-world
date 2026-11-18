@@ -29,7 +29,10 @@ test('R10/R19 DOM-only card has captcha before Play, keyboard viewport and modal
 });
 test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
  const slice=s=>s.slice(s.indexOf('  return new Promise(resolve => {',s.indexOf('export async function enterIdentity')));
- assert.equal(slice(fs.readFileSync('js/entry.js','utf8')),slice(baseRead('js/entry.js')));
+ // 18/11 (chủ dự án: bàn phím tự bật trên máy cảm ứng): CHỈ một khác biệt được phép so với base — bấm tên gợi ý không tự focus ô tên trên màn cảm ứng.
+ const soft="if(!globalThis.matchMedia?.('(pointer: coarse)')?.matches)nameInput.focus();";
+ const cur=fs.readFileSync('js/entry.js','utf8');assert.equal(cur.split(soft).length,2,'exactly one soft-focus site');
+ assert.equal(slice(cur.replace(soft,'nameInput.focus();')),slice(baseRead('js/entry.js')));
 });
 test('R2/F10 every entry2 build claims ownership before bootguard import; legacy autoStart remains isolated',()=>{
  const src=read('js/brand.js');assert.match(src,/if\(extra\.entry2\)document\.documentElement\.dataset\.entryOwner='card'/);
