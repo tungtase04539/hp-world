@@ -528,7 +528,7 @@ function updateCamera(dt) {
   } else cam.head = Infinity;
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
-  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
+  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(ci ? ci.boom(cam, dt, snapped, _tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
   if (allow < cam.cur) cam.cur = allow;                               // co NGAY: không bao giờ lọt vào trong nhà
   else cam.cur += (allow - cam.cur) * (1 - Math.exp(-2.5 * dt));      // nhả ra từ từ
   _des.set(_tgtS.x + ux * cam.cur, _tgtS.y + sp * cam.cur, _tgtS.z + uz * cam.cur);

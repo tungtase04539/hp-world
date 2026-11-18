@@ -182,6 +182,128 @@ test('HFF cam_volumes pure rules: concave spans, solids/plates/ceilings, start-i
   assert.equal(CV.targetHeight(Infinity), 2.2); assert.ok(Math.abs(CV.targetHeight(3.2) - 1.6) < 1e-12); assert.equal(CV.targetHeight(9), 2.2); assert.equal(CV.targetHeight(2), 1.5);
 });
 
+// ---- Review 18/11: camera on the yard side, player walking along the veranda — arcade piers must not pump the boom ----
+// The walk test above turns the camera behind the walking direction and skips "deliberate shrink" frames, so it could
+// not see this: with a FIXED yaw on the yard side every 1.15 m pier cut the boom 12 m -> 0.8 m at once, updateCamera
+// let it out at 2.5/s and the next pier cut it again (~12 zoom cycles per corridor). Yaws are the reviewer's.
+function arcadeWalk(id, yawDeg, { speed = 3, f0 = .04, f1 = .96, stopAtHidden = false } = {}) {
+  const t = terrace(id), { pState, camera, cam, update } = cameraHost(mainBody, fp);
+  const [ax, az] = along(t, f0), [bx, bz] = along(t, f1), y = Math.max(...t.rows.map(r => r.y));
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / (speed / 60));
+  Object.assign(cam, { yaw: yawDeg * Math.PI / 180, pitch: .34, dist: 13, cur: 13, snap: true });
+  pState.pos.set(ax, y, az); for (let i = 0; i < 120; i++) update(1 / 60);       // 2 s standing at the start
+  const s = { id, yawDeg, speed, frames: 0, jumps: 0, zoomIns: 0, hidden: 0, streak: 0, above: 0, min: Infinity, max: 0 };
+  let prev = cam.cur, run = 0, falling = false;
+  const hiddenNow = (x, z) => blocker(camera.position.clone(), new THREE.Vector3(x, y + 1.2, z)) !== null && blocker(camera.position.clone(), new THREE.Vector3(x, y + 1.7, z)) !== null;
+  const frame = (x, z) => {
+    pState.pos.set(x, y, z); update(1 / 60); s.frames++;
+    const d = cam.cur - prev; prev = cam.cur;
+    if (Math.abs(d) > 3) s.jumps++;                                              // boom jump > 3 m between two 60 Hz frames
+    if (d < -.02) { if (!falling) s.zoomIns++; falling = true; } else if (d > .005) falling = false;
+    const h = hiddenNow(x, z); run = h ? run + 1 : 0;
+    s.hidden += h; s.streak = Math.max(s.streak, run); s.above += camera.position.y > t.ceiling - .05;
+    s.min = Math.min(s.min, cam.cur); s.max = Math.max(s.max, cam.cur);
+    return h;
+  };
+  for (let j = 1; j <= n; j++) {
+    const x = ax + (bx - ax) * j / n, z = az + (bz - az) * j / n, h = frame(x, z);
+    if (stopAtHidden && h && j > n * .3 && run >= 6) return { s, cam, frame, x, z, hiddenNow, step: [(bx - ax) / n, (bz - az) / n] };
+  }
+  return { s };
+}
+
+test('HFF arcade walk, fixed yaw on the yard side: piers never pump the boom (D8 135/180/225, D7 0/45/315, both floors)', () => {
+  const rows = [];
+  for (const [id, yaws] of [['D8_veranda_1', [135, 180, 225]], ['D7_veranda_1', [0, 45, 315]], ['D8_veranda_0', [135, 180, 225]], ['D7_veranda_0', [0, 45, 315]]])
+    for (const yaw of yaws) for (const speed of id.endsWith('_1') ? [3, 7] : [3]) rows.push(arcadeWalk(id, yaw, { speed }).s);
+  console.log('HFF_ARCADE ' + JSON.stringify(rows.map(r => [r.id, r.yawDeg, r.speed, 'jumps', r.jumps, 'zoomIns', r.zoomIns, 'hidden', r.hidden + '/' + r.frames, 'streak', r.streak, 'boom', +r.min.toFixed(2), +r.max.toFixed(2)])));
+  for (const r of rows) {
+    const tag = JSON.stringify(r);
+    assert.equal(r.jumps, 0, 'boom jumps > 3 m in one frame: ' + tag);
+    assert.ok(r.zoomIns <= 2, 'zoom-in episodes on one corridor walk (was ~12, one per pier): ' + tag);
+    assert.equal(r.above, 0, 'camera above the veranda ceiling: ' + tag);
+    // a pier passing in front may hide the player briefly, never for long and never most of the time
+    assert.ok(r.streak <= 60 * 3 / r.speed, 'player hidden behind one pier for more than 1 s at walking pace: ' + tag);
+    assert.ok(r.hidden <= r.frames * .5, 'player hidden in more than half of the frames: ' + tag);
+  }
+});
+
+test('HFF stopping behind an arcade pier: the boom eases in (no jump), the player is visible, and it lets out again when walking on', () => {
+  const w = arcadeWalk('D8_veranda_1', 180, { stopAtHidden: true });
+  assert.ok(w.frame, 'the walk passes behind a pier while the boom stays out');
+  assert.ok(w.cam.cur > 10, 'still out while walking: ' + w.cam.cur);
+  const jumps0 = w.s.jumps;
+  let seenAt = -1;
+  for (let i = 0; i < 150; i++) { const h = w.frame(w.x, w.z); if (!h && seenAt < 0) seenAt = i; }      // 2.5 s standing
+  assert.ok(seenAt >= 0 && seenAt <= 75, 'player visible within 1.25 s of stopping: frame ' + seenAt);
+  assert.equal(w.hiddenNow(w.x, w.z), false);
+  assert.ok(w.cam.cur < 3, 'boom came in: ' + w.cam.cur);
+  assert.equal(w.s.jumps, jumps0, 'eased, not cut');
+  let x = w.x, z = w.z;
+  for (let i = 0; i < 240; i++) { x += w.step[0]; z += w.step[1]; w.frame(x, z); }                       // 12 m further
+  assert.ok(w.cam.cur > 10, 'boom let out again after walking on: ' + w.cam.cur);
+  assert.equal(w.s.jumps, jumps0);
+  console.log('HFF_PIER_STOP ' + JSON.stringify({ seenAt, zoomIns: w.s.zoomIns, boom: +w.cam.cur.toFixed(2) }));
+});
+
+test('HFF thin piers: classification, see-through ray, pierStep policy (walk past, stand, oblique span, hold, snap, hard cut)', () => {
+  assert.ok(CV?.pierStep, 'js/cam_volumes.js pierStep');
+  const rect = (w, d) => [[0, 0], [w, 0], [w, d], [0, d]];
+  assert.equal(CV.thinRing(rect(1.15, .6)), true, 'arcade pier'); assert.equal(CV.thinRing(rect(.09, .09)), true, 'post'); assert.equal(CV.thinRing(rect(.8, .8)), true, 'gate pier');
+  assert.equal(CV.thinRing(rect(.55, .18)), false, 'wall stub joined to a long wall'); assert.equal(CV.thinRing(rect(1.5, .6)), false); assert.equal(CV.thinRing(rect(11, .18)), false, 'wall');
+  const cv = CV.campusVolumes(world.lmMasses, LAND_H, b.decks.terraces), thin = cv.vols.filter(v => v.thin);
+  assert.equal(cv.thin, thin.length);
+  for (const v of thin) assert.ok(v.kind === 'solid' && v.y0 === -Infinity && Math.hypot(v.x1 - v.x0, v.z1 - v.z0) <= CV.THIN_MAX * Math.SQRT2 + 1e-9);
+  // every pier between two bays of the D8/D7 arcades (13 bays: 12 inner piers each) is thin; long walls never are
+  for (const id of ['D8_veranda_1', 'D7_veranda_1']) {
+    const R = terrace(id).ring, bays = E[id.slice(0, 2)].bays, out = [R[3][0] - R[0][0], R[3][1] - R[0][1]], len = Math.hypot(...out);
+    assert.equal(bays, 13);
+    for (let i = 1; i < bays; i++) {
+      const x = R[3][0] + (R[2][0] - R[3][0]) * i / bays - out[0] / len * .25, z = R[3][1] + (R[2][1] - R[3][1]) * i / bays - out[1] / len * .25;
+      assert.ok(thin.some(v => CV.pointIn(v.ring, x, z)), id + ' pier ' + i + ' is thin');
+    }
+  }
+  const edges = R => R.map((p, i) => Math.hypot(R[(i + 1) % R.length][0] - p[0], R[(i + 1) % R.length][1] - p[1])).sort((a, c) => a - c);
+  const piers = b.pend.solids.filter(q => { const e = edges(q.ring); return q.ring.length === 4 && Math.abs(e[0] - .6) < .01 && Math.abs(e[3] - 1.15) < .01; });
+  const free = piers.filter(q => thin.some(v => v.ring === q.ring)).length;
+  assert.ok(piers.length >= 34 && free >= 24 && free < piers.length, 'free-standing piers are thin, corner piers joined to a wall are not: ' + free + '/' + piers.length);
+  const sq = [[-5, -5], [5, -5], [5, 5], [-5, 5]], pier = [[2, -.5], [2.6, -.5], [2.6, .5], [2, .5]], wall = [[6, -5], [6.3, -5], [6.3, 5], [6, 5]];
+  const v = CV.campusVolumes([{ key: 'k', ring: sq, h: .08, cam: { plates: [{ ring: sq, y: 2.08 }], walls: [{ ring: pier.map(p => [p[0] - 6, p[1]]), y0: 2, y1: 9 }] } }, { key: 'k', ring: pier, h: 7.5 }, { key: 'k', ring: wall, h: 7.5 }], 2);
+  assert.equal(v.thin, 1, 'only the free pier: camera-only walls are never thin');
+  const joined = CV.campusVolumes([{ key: 'k', ring: sq, h: .08, cam: { plates: [{ ring: sq, y: 2.08 }] } }, { key: 'k', ring: pier.map(p => [p[0] + 3.4, p[1]]), h: 7.5 }, { key: 'k', ring: pier.map(p => [p[0] + 2.8, p[1]]), h: 7.5 }, { key: 'k', ring: wall, h: 7.5 }], 2);
+  assert.equal(joined.thin, 0, 'a pier touching a wall is part of the wall, and so is the pier touching that pier');
+  assert.equal(CV.campusVolumes([{ key: 'k', ring: sq, h: .08, cam: { plates: [{ ring: sq, y: 2.08 }] } }, { key: 'k', ring: pier, h: 7.5 }, { key: 'k', ring: pier.map(p => [p[0] + .6, p[1]]), h: 7.5 }], 2).thin, 0, 'twin piers are one wide block');
+  assert.ok(Math.abs(v.ray(0, 4, 0, 1, 0, 0, 13) - 2) < 1e-9, 'pier at 2 m'); assert.ok(Math.abs(v.ray(0, 4, 0, 1, 0, 0, 13, false) - 6) < 1e-9, 'see-through: wall behind at 6 m');
+  assert.ok(Math.abs(v.ray(0, 4, 0, -1, 0, 0, 13, false) - 3.4) < 1e-9, 'camera wall still blocks');
+  const P = CV.PIER, dt = 1 / 60, hard = 12, full = .8;
+  // walking past (3 m/s): 1.15 m blocked, never engages
+  let st = CV.pierState(), cur = hard;
+  for (let i = 0; i < 23; i++) assert.equal(CV.pierStep(st, hard, full, .05, dt, false, cur), hard);
+  assert.equal(st.on, false); assert.equal(CV.pierStep(st, hard, hard, .05, dt, false, cur), hard); assert.equal(st.bs, 0);
+  // standing behind a pier: engages after WAIT, eases (each step < 3 m) down to full and stays
+  st = CV.pierState(); cur = hard; let engagedAt = -1, maxStep = 0;
+  for (let i = 0; i < 120; i++) { const out = CV.pierStep(st, hard, full, 0, dt, false, cur); if (st.on && engagedAt < 0) engagedAt = i; maxStep = Math.max(maxStep, cur - out); assert.ok(out >= full && out <= cur + 1e-12); cur = out; }
+  assert.ok(Math.abs((engagedAt + 1) * dt - P.WAIT) < 2 * dt, 'engaged after WAIT: ' + engagedAt); assert.ok(maxStep < 3 && maxStep > .5, 'eased: ' + maxStep); assert.equal(cur, full);
+  // hold: clear but standing — stays in for HOLD, then releases to hard (main.js lets the boom out at 2.5/s)
+  for (let i = 0; i < Math.floor(P.HOLD / dt) - 2; i++) assert.equal(CV.pierStep(st, hard, hard, 0, dt, false, cur), full);
+  for (let i = 0; i < 4; i++) CV.pierStep(st, hard, hard, 0, dt, false, cur);
+  assert.equal(st.on, false); assert.equal(CV.pierStep(st, hard, hard, 0, dt, false, cur), hard);
+  // oblique view: blocked along SPAN metres of walking = the colonnade is a wall — engage, and hold across gaps < CLEAR
+  st = CV.pierState(); cur = hard;
+  for (let i = 0; i < Math.ceil(P.SPAN / .05) + 1; i++) cur = Math.min(cur, CV.pierStep(st, hard, full, .05, dt, false, cur));
+  assert.equal(st.on, true);
+  for (let i = 0; i < Math.floor(P.CLEAR / .05) - 2; i++) CV.pierStep(st, hard, hard, .05, dt, false, cur);
+  assert.equal(st.on, true, 'gap between two piers keeps the hold');
+  CV.pierStep(st, hard, 1.5, .05, dt, false, cur); assert.equal(st.lim, full, 'held at the lowest pier limit');
+  for (let i = 0; i < Math.ceil(P.CLEAR / .05) + 1; i++) CV.pierStep(st, hard, hard, .05, dt, false, cur);
+  assert.equal(st.on, false, 'released after CLEAR metres without a pier');
+  // snap (teleport, first frame): occlusion applies at once; a hard limit (wall/ceiling) always cuts at once
+  st = CV.pierState(); assert.equal(CV.pierStep(st, hard, full, 0, dt, true, hard), full); assert.equal(st.on, true);
+  st = CV.pierState(); assert.equal(CV.pierStep(st, hard, hard, 0, dt, true, hard), hard); assert.equal(st.on, false);
+  st = CV.pierState(); st.on = true; st.lim = 5; assert.equal(CV.pierStep(st, 1.3, 1.3, 0, dt, false, 12), 1.3, 'wall cut is immediate while holding');
+  assert.equal(CV.pierStep(CV.pierState(), 1.3, 1.3, .05, dt, false, 12), 1.3);
+});
+
 // ---- Outdoor camera elsewhere is unchanged (bitwise) ----
 const FIX = new URL('./fixtures/hffcam/', import.meta.url);
 test('HFF BASE fixtures are verbatim HEAD copies', () => {
@@ -201,6 +323,7 @@ test('HFF outdoor boom and updateCamera are bitwise identical to BASE away from 
   const plain = { lmMasses: [{ key: 'blk', ring: [[10, 10], [30, 10], [30, 25], [10, 25]], h: 12 }, { key: 'yard', ring: [[0, 0], [40, 0], [40, 40], [0, 40]], h: .08 }] };
   const pairs = [[footprintIndex(world), baseIndex({ lmMasses: campusMasses().map(({ cam, ...m }) => m), decks: b.decks }), true], [footprintIndex(plain), baseIndex(plain), false]];
   let seed = 0x5eed11, compared = 0;
+  const camSt = { cur: 13 };
   const rand = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   for (const [now, old, skipCampus] of pairs) for (let i = 0; i < 6000; i++) {
     const yaw = rand() * Math.PI * 2, pitch = rand() * 1.4 - .15, u = [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)];
@@ -208,6 +331,8 @@ test('HFF outdoor boom and updateCamera are bitwise identical to BASE away from 
     const end = [T[0] + u[0] * 13, T[2] + u[2] * 13];
     if (skipCampus && !(Math.max(T[0], end[0]) < box.x0 - 1 || Math.min(T[0], end[0]) > box.x1 + 1 || Math.max(T[2], end[1]) < box.z0 - 1 || Math.min(T[2], end[1]) > box.z1 + 1)) continue;
     assert.equal(now.boom(...T, ...u, 13), old.boom(...T, ...u, 13), JSON.stringify({ T, u }));
+    // the player camera's stateful boom (pier policy) is the plain boom away from the campus, and keeps no state there
+    if (now.indoor?.boom) { assert.equal(now.indoor.boom(camSt, 1 / 60, i % 7 === 0, ...T, ...u, 13), old.boom(...T, ...u, 13)); assert.equal(camSt.pier ?? null, null); }
     if (now.ceilingAt) assert.equal(now.ceilingAt(T[0], T[2], T[1]), Infinity);
     compared++;
   }
