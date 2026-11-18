@@ -81,7 +81,7 @@ const cases = [
   ['1990–1997',NOW,'alumni',{ok:false,code:'length'}],
   ['1990–1991',NOW,'alumni',{ok:false,code:'length'}],
   ['1919–1922',NOW,'alumni',{ok:false,code:'range'}],
-  ['1920–1923',NOW,'alumni',{ok:false,code:'too_old'}],
+  ['1920–1923',NOW,'alumni',{ok:true,khoa:'1920–1923'}], // NQIDQA1 owner: earliest cohort 1920–1923.
   ['2027–2030',NOW,'student',{ok:false,code:'not_started'}],
   ['2026–2029',NOW,'student',{ok:true,khoa:'2026–2029',grade:10}],
   ['2026–2029',NOW,'alumni',{ok:false,code:'future'}],

@@ -19,7 +19,8 @@ export function register(app,opts={}){
   const now=()=>opts.now?.()??app.nowMs?.()??Date.now();
   const ids=new Map(),reports=new Map(),personalReports=new Map(),denied=new Set();
   const secret=crypto.randomBytes(32);
-  const hashOf=row=>row.name||row.given?crypto.createHmac('sha256',secret).update(row.name??row.given).digest('hex').slice(0,12):null;
+  // NQIDQA1: moderation belongs to one account/name, never everyone called An.
+  const hashOf=(accountId,row)=>row.name||row.given?crypto.createHmac('sha256',secret).update(accountId+'\0'+(row.name??row.given)).digest('hex').slice(0,12):null;
   const denyKey=(id,hash)=>id+':'+hash;
   const readLimiter=createKeyedLimiter({rate:.4,burst:6,max:MAX});
   const postLimiter=createKeyedLimiter({rate:.2,burst:3,max:MAX});
@@ -42,7 +43,7 @@ export function register(app,opts={}){
     const previous=ids.get(accountId);
     if(!isMinor(band)||!previous?.row.name)return;
     const row={kind:previous.row.kind,given:givenName(previous.row.name),khoa:previous.row.khoa};
-    ids.set(accountId,{row,at:previous.at,hash:hashOf(row)});
+    ids.set(accountId,{row,at:previous.at,hash:hashOf(accountId,row)});
     if(reports.get(previous.hash)?.accountId===accountId){reports.delete(previous.hash);clearPersonal(previous.hash);}
   }
   app.bus.on('account:age_band',({accountId,band}={})=>downgrade(accountId,band));
@@ -95,7 +96,7 @@ export function register(app,opts={}){
   app.http.post('/v1/nq/id',req=>{
     const actor=req.nqIdActor,row=normalizeId(req.json,{ageBand:actor.ageBand,nowMs:now()});
     if(!row)throw httpError(400,'bad_request');
-    const hash=hashOf(row);if(hash&&denied.has(denyKey(actor.accountId,hash)))throw httpError(400,'bad_request');
+    const hash=hashOf(actor.accountId,row);if(hash&&denied.has(denyKey(actor.accountId,hash)))throw httpError(400,'bad_request');
     sweep(now());
     const previous=ids.get(actor.accountId);
     if(!same(previous?.row,row)){

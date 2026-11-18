@@ -5,7 +5,8 @@ import {compileNamePolicy, parseName} from '../../shared/person_name.js';
 import {parseKhoa as parseSchoolKhoa} from '../../shared/school_year.js';
 import {checkBoardText} from '../../shared/board_text.js';
 
-export const NQ_RULES = Object.freeze({founded:1920,gradeSpan:3,firstGrade:10,yearStart:'09-05',gradFrom:'06-01',maxAgeYears:90,
+// NQIDQA1: match the server's founding-year bound, without inferring the player's age.
+export const NQ_RULES = Object.freeze({founded:1920,gradeSpan:3,firstGrade:10,yearStart:'09-05',gradFrom:'06-01',maxAgeYears:Infinity,
   legacySpan:Object.freeze({before:1956,min:2,max:4})});
 export const NAME_POLICY = compileNamePolicy(policyJson);
 const defaultModerate = s => checkBoardText(s,{freeSay:true,schoolNames:boardJson.schoolNames});
