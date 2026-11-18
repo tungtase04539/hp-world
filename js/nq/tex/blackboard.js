@@ -20,7 +20,7 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
   }});
   const ctx = canvas.getContext('2d');
   let disposed = false, loaded = typeof document.fonts?.load !== 'function';
-  let cards = [], heading = fallback, wiped=0;
+  let cards = [], heading = fallback, notice = null, wiped=0;
   const setFont = size => { ctx.font = '400 '+size+'px '+FONT; };
   const linesFor = (t,maxWidth) => wrapText(t,maxWidth,s=>ctx.measureText(s).width);
 
@@ -41,7 +41,16 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     // Two rows leave the lower third green at high tiers. Keep the measured
     // body sizes, including the fallback for 140-character cards.
     const columns=tier<2?3:4, bodySize=tier<2?37:48, sigSize=bodySize*(tier<2?.72:.74);
-    const contentTop=48, colWidth=width/columns;
+    // NQA12: an optional ceremony-clock line in yellow chalk under the rule; cards start below it.
+    let contentTop=48;
+    if (notice) {
+      let noticeSize=tier<2?44:64, noticeLines;
+      do { setFont(noticeSize); noticeLines=linesFor(notice,width-2*margin); if (noticeLines.length<=1) break; noticeSize*=.94; } while (noticeSize>20);
+      ctx.fillStyle='#ffe08a';
+      noticeLines.forEach((t,i)=>drawUiText(ctx,t,margin,52+i*noticeSize*1.2,width-2*margin));
+      contentTop=Math.round(52+noticeLines.length*noticeSize*1.3);
+    }
+    const colWidth=width/columns;
     const layout=(count,rows,compact=false,areaHeight=height)=>{
       const visible=cards.slice(-count), rowHeight=(areaHeight-contentTop)/rows;
       const blocks=visible.map(card=>{
@@ -68,14 +77,15 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     texture.needsUpdate = true;
   }
 
-  function update(messages,{header=fallback}={}) {
+  function update(messages,{header=fallback,clock=null}={}) {
     if (disposed) throw new Error('nq_chalk_disposed');
     if (!Array.isArray(messages)) throw new TypeError('nq_messages_array_required');
     uiPlain(header);
+    if (clock !== null) uiPlain(clock);
     for (const card of messages) { uiPlain(card?.text); uiPlain(card?.sig); }
     // Input order is oldest to newest; retain immutable UiText values by reference.
     cards = messages.slice(-12).map(card=>({text:card.text,sig:card.sig}));
-    heading = header; wiped=0;paint();
+    heading = header; notice = clock; wiped=0;paint();
   }
   const ready = loaded ? Promise.resolve() : Promise.resolve(document.fonts.load('400 18px "Be Vietnam Pro"',uiPlain(contentText(LOP,'header','vi')))).then(()=>{loaded=true;paint();});
   paint();

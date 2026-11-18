@@ -5,7 +5,7 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   const bindings = [];
   let overlay = null, subtitle = null, controls = null, duty = null;
   let wantControls = false, inside = false, menuOpen = false, captionKey = null;
-  let visitCount = null, visitChip = null, visitDirty = false;
+  let visitCount = null, visitChip = null, visitDirty = false, clockNode = null, clockSpan = null;
   const listen = (node,type,fn) => { node.addEventListener(type,fn); bindings.push(()=>node.removeEventListener(type,fn)); };
   function node(tag, parent) { const result=doc.createElement(tag); parent?.append(result); return result; }
   function label(tag, parent, text) { const result=node(tag,parent); setUiText(result,text); return result; }
@@ -68,20 +68,30 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
       }
       setUiText(visitChip,uiFormat(contentText(visit,'ui.progress',lang()),{count:visitCount.count,total:visitCount.total}));visitDirty=false;
     }
+    // NQA12: the read-only ceremony clock line keeps its text across rebuilt controls.
+    if(clockNode&&clockNode.parentNode!==controls)controls.append(clockNode);
     const width=win?.innerWidth,height=win?.innerHeight,touch=(win?.navigator?.maxTouchPoints??0)>0||win?.matchMedia?.('(any-pointer: coarse)')?.matches;
     const compact=Number.isFinite(width)&&width>0&&(width<=600||height>width||touch&&width<=1000);
     controls.dataset.compact=compact?'1':'0';
     controls.dataset.menuOpen=menuOpen?'1':'0';
     controls.dataset.touch=touch?'1':'0';
     for(const child of controls.children){
+      if(child===clockNode)continue;
       const menu=child.className.split(/\s+/).includes('nqControlsMenu');
       child.hidden=menu?!compact:compact&&!menuOpen;
       if(menu)child.setAttribute('aria-expanded',String(menuOpen));
     }
   }
   function setVisit(count, total) { visitCount={count,total};visitDirty=true;if(controls)showControls(wantControls,inside); }
+  // NQA12: a line under the chips (never hidden by the phone menu); null removes it.
+  function setClock(text) {
+    if(!text){clockNode?.remove();clockNode=clockSpan=null;return;}
+    if(!clockNode){clockNode=node('p');clockNode.dataset.nqClock='1';clockSpan=node('span',clockNode);}
+    setUiText(clockSpan,text);
+    if(controls&&clockNode.parentNode!==controls)showControls(wantControls,inside);
+  }
   function activities(roles, ids, progress, classroom, journey) {
-    const root=dialog(contentText(content,'tasks',lang()));
+    const root=dialog(contentText(content,'tasks',lang()));root.dataset.nqPanel='tasks';
     if (visit && journey) {
       // NQA12 visit passport: the seven journey steps, above the role tasks.
       label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:journey.count,total:journey.total}));
@@ -112,5 +122,5 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   listen(doc,'keydown',event=>{if(event.key==='Escape')close();});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {reader,badge,activities,setVisit,update,showControls,dutyProgress,close,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }
