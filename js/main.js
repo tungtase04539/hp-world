@@ -507,10 +507,10 @@ function updateCamera(dt) {
   const v = pState.mounted;
   // HFF 18/11: dưới trần/mái (khuôn viên NQ nhiều tầng — js/cam_volumes.js) hạ điểm nhìn và giữ camera DƯỚI trần.
   // Ngoài trời ceilingAt = Infinity ⇒ điểm nhìn 2,2 m, pitch tự do như cũ.
-  const ci = !v && cam.occlude && cam.dist <= 40 && fp ? fp.indoor : null;
+  const ci = !v && cam.occlude && fp && (cam.dist <= 40 || (fp.ceilingAt && Number.isFinite(fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5, true)))) ? fp.indoor : null;   // NQCAM2: dưới trần NHÀ của khuôn viên thì zoom xa (> 40 m) vẫn chống che — camera không vọt lên trên mái (mái che ngoài trời: bay tự do như cũ)
   const ceil = ci ? fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5) : Infinity;
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
-  else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.targetHeight(ceil - pState.pos.y) : 2.2));
+  else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.look ? ci.look(cam, ceil - pState.pos.y, dt) : ci.targetHeight(ceil - pState.pos.y) : 2.2));
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
   if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
@@ -518,17 +518,17 @@ function updateCamera(dt) {
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
   const snapped = cam.snap;
   if (cam.snap) { _tgtS.copy(_tgt); cam.cur = cam.dist; cam.snap = false; }
-  else _tgtS.lerp(_tgt, 1 - Math.exp(-12 * dt));
+  else { const y0 = _tgtS.y; _tgtS.lerp(_tgt, 1 - Math.exp(-12 * dt)); if (ci && ci.lookY && cam.pier) _tgtS.y = ci.lookY(y0, _tgtS.y, dt); }   // NQCAM2: bậc thang/bước hụt không giật điểm nhìn
   let cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   // Trần: camera ở cam.dist không cao quá (trần − 0,4 m); hạ nhanh khi vào, nâng chậm khi ra (không giật).
   if (ci) {
-    cam.head = ci.headroomStep(cam.head, Number.isFinite(ceil) ? Math.max(0.2, ceil - ci.CEIL_GAP - _tgtS.y) : Infinity, sp * cam.dist, dt, snapped);
+    cam.head = ci.headroomStep(cam.head, ci.head ? ci.head(cam, ceil, _tgtS.x, _tgtS.y, _tgtS.z) : Number.isFinite(ceil) ? Math.max(0.2, ceil - ci.CEIL_GAP - _tgtS.y) : Infinity, sp * cam.dist, dt, snapped);
     const spc = ci.cappedSin(sp, cam.head, cam.dist);
     if (spc !== sp) { sp = spc; cp = Math.sqrt(1 - sp * sp); }
   } else cam.head = Infinity;
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
-  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(ci ? ci.boom(cam, dt, snapped, _tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
+  if (cam.occlude && (cam.dist <= 40 || ci) && fp) allow = Math.min(ci ? ci.boom(cam, dt, snapped, _tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
   if (allow < cam.cur) cam.cur = allow;                               // co NGAY: không bao giờ lọt vào trong nhà
   else cam.cur += (allow - cam.cur) * (1 - Math.exp(-2.5 * dt));      // nhả ra từ từ
   _des.set(_tgtS.x + ux * cam.cur, _tgtS.y + sp * cam.cur, _tgtS.z + uz * cam.cur);
@@ -536,7 +536,7 @@ function updateCamera(dt) {
   if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
-  camera.lookAt(_tgtS);
+  camera.lookAt(_tgtS); if (cam.hid ? !ci || cam.cur > 0.72 : ci && cam.cur < 0.6) { cam.hid = !cam.hid; if (typeof player !== 'undefined') player.group.visible = !cam.hid; }   // NQCAM2: camera sát đầu (lưng dựa tường) ⇒ ẩn nhân vật
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);
 }

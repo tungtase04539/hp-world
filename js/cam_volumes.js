@@ -11,6 +11,7 @@
 export const PLATE = 0.3;     // bề dày tấm sàn dưới mặt đi
 export const CEIL = 0.3;      // bề dày tấm trần trên mặt dưới
 export const MARGIN = 0.3;    // khoảng hở cao độ (mặt phẳng gần camera 0,3 m)
+export const GRID = 8;        // ô lưới tra khối (m)
 
 // Terrace (kế hoạch LM, cao độ tuyệt đối) → {plates:[{ring,y}], ceil?, walls?}; null nếu không phải sàn mỏng.
 // walls: tường bao chỉ cho camera {ring, y0, y1} (vỏ cầu thang không có va chạm người chơi).
@@ -24,7 +25,11 @@ export function terraceCam(t) {
   }
   const cam = { plates };
   if (Number.isFinite(t.ceiling)) cam.ceil = t.ceiling;
-  if (t.walls?.length) cam.walls = t.walls.map(w => ({ ring: w.ring, y0: w.y0, y1: w.y1 }));
+  if (t.walls?.length) cam.walls = t.walls.map(w => ({ ring: w.ring, y0: w.y0, y1: w.y1, ...(w.under ? { under: true } : {}) }));
+  // NQCAM2: mái/tán chỉ cho camera {ring, y0 (mặt dưới), y1 (đỉnh), cover, under}. Mái nào cũng chắn tia (camera không
+  // chui qua ngói); cover = có người đi bên dưới ngoài trời (cổng, nhà xe, mái che) ⇒ còn là TRẦN (ceilingAt);
+  // under (cả ở walls: mảng tường trên vòm cổng) = camera HẠ GÓC để luồn qua bên dưới thay vì cắt cần boom.
+  if (t.roofs?.length) cam.roofs = t.roofs.map(r => ({ ring: r.ring, y0: r.y0, y1: r.y1, ...(r.cover ? { cover: true } : {}), ...(r.under ? { under: true } : {}) }));
   return cam;
 }
 
@@ -103,7 +108,7 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
   }
   if (!keys.size) return null;
   const vols = [];
-  let thin = 0;
+  let thin = 0, under = 0;
   for (const m of masses) {
     if (!keys.has(m.key)) continue;
     const cam = camOf.get(m);
@@ -111,7 +116,8 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
       // sàn sát mặt đất (sân, nền tầng 1, bậc đầu) không chắn gì: camera đã kẹp ≥ mặt đất + 1,2 m
       for (const p of cam.plates) if (p.y > landH + 0.5) vols.push(vol(p.ring, p.y - PLATE, p.y, 'floor'));
       if (Number.isFinite(cam.ceil)) vols.push(vol(m.ring, cam.ceil, cam.ceil + CEIL, 'ceil'));
-      for (const w of cam.walls || []) vols.push(vol(w.ring, w.y0, w.y1, 'solid'));   // tường chỉ cho camera (lanh tô, vỏ cầu thang)
+      for (const w of cam.walls || []) { const v = vol(w.ring, w.y0, w.y1, 'solid'); if (w.under) { v.under = true; under++; } vols.push(v); }   // tường chỉ cho camera (lanh tô, vỏ cầu thang)
+      for (const r of cam.roofs || []) { const v = vol(r.ring, r.y0, r.y1, r.cover ? 'ceil' : 'roof'); if (r.cover) v.open = true; if (r.under) { v.under = true; under++; } vols.push(v); }
     } else { const v = vol(m.ring, -Infinity, landH + m.h, 'solid'); if (thinRing(m.ring)) { v.thin = true; thin++; } vols.push(v); }
   }
   // Trụ mảnh phải ĐỨNG RIÊNG: chạm bất kỳ solid nào khác của địa danh (tường, trụ đôi ở góc nhà) thì là một phần của tường.
@@ -120,8 +126,21 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
   for (const v of joined) { v.thin = false; thin--; }
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const v of vols) { x0 = Math.min(x0, v.x0); x1 = Math.max(x1, v.x1); z0 = Math.min(z0, v.z0); z1 = Math.max(z1, v.z1); }
+  // NQCAM2: lưới ô GRID m — camera người chơi bắn 4–5 tia mỗi khung qua ~640 khối; chỉ xét khối ở các ô tia đi qua
+  // (kết quả y hệt quét hết: `brute` trong test).
+  const cells = new Map(), seen = new Uint32Array(vols.length), unders = vols.filter(v => v.under), picked = [];
+  let tick = 0;
+  vols.forEach((v, n) => { v.n = n; for (let i = Math.floor(v.x0 / GRID); i <= Math.floor(v.x1 / GRID); i++) for (let j = Math.floor(v.z0 / GRID); j <= Math.floor(v.z1 / GRID); j++) { const k = i * 65536 + j; let l = cells.get(k); if (!l) cells.set(k, l = []); l.push(v); } });
+  function pick(bx0, bz0, bx1, bz1) {
+    picked.length = 0; if (++tick > 4e9) { seen.fill(0); tick = 1; }
+    // cắt theo hộp khuôn viên: zoom 640 m dưới mái không duyệt hàng nghìn ô trống
+    for (let i = Math.floor(Math.max(bx0, x0) / GRID); i <= Math.floor(Math.min(bx1, x1) / GRID); i++) for (let j = Math.floor(Math.max(bz0, z0) / GRID); j <= Math.floor(Math.min(bz1, z1) / GRID); j++) {
+      const l = cells.get(i * 65536 + j); if (l) for (const v of l) if (seen[v.n] !== tick) { seen[v.n] = tick; picked.push(v); }
+    }
+    return picked;
+  }
   return {
-    keys, vols, thin, box: { x0, z0, x1, z1 },
+    keys, vols, thin, under, box: { x0, z0, x1, z1 },
     // Đoạn tia [T, T + maxD·d] có chạm hộp bao khuôn viên không (ngoài hộp: footprints chạy NGUYÊN đường cũ).
     touches(tx, tz, dx, dz, maxD) {
       const ex = tx + dx * maxD, ez = tz + dz * maxD;
@@ -129,11 +148,13 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
     },
     // Khoảng cách đầu tiên dọc tia (hướng đơn vị) mà camera chạm khối; Infinity nếu thoáng. Solid chứa chính điểm
     // nhìn được bỏ qua (như footprints: dữ liệu lệch vài cm không được làm camera co sát đầu). thin=false: bỏ trụ mảnh.
-    ray(tx, ty, tz, dx, dy, dz, maxD, thin = true) {
+    // under=true (camera người chơi, zoom ≤ UNDER_MAX): khối `under` mà tia đi vào TỪ DƯỚI đỉnh và luồn qua được
+    // (underCap ≥ UNDER_MIN) không chắn — underCap hạ góc camera cho tia chui qua bên dưới.
+    ray(tx, ty, tz, dx, dy, dz, maxD, thin = true, under = false, brute = false) {
       const ex = tx + dx * maxD, ez = tz + dz * maxD;
       const bx0 = Math.min(tx, ex), bx1 = Math.max(tx, ex), bz0 = Math.min(tz, ez), bz1 = Math.max(tz, ez);
       let first = Infinity;
-      for (const v of vols) {
+      for (const v of brute ? vols : pick(bx0, bz0, bx1, bz1)) {
         if (bx1 < v.x0 || bx0 > v.x1 || bz1 < v.z0 || bz0 > v.z1 || (v.thin && !thin)) continue;
         const lo = v.y0 - MARGIN, hi = v.y1 + MARGIN;
         let a = 0, b = maxD;
@@ -142,6 +163,8 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
         if (a > b || a >= first) continue;
         const spans = insideSpans(v.ring, tx, tz, dx, dz, maxD);
         if (v.kind === 'solid' && spans.length && spans[0][0] === 0) spans.shift();
+        if (under && v.under && spans.length && ty + dy * spans[0][0] < v.y1
+          && (v.y0 - CEIL_GAP - ty) / (Math.min(spans[spans.length - 1][1], maxD) * Math.hypot(dx, dz)) >= UNDER_MIN) continue;
         for (const [s0, s1] of spans) {
           const s = Math.max(s0, a);
           if (s <= Math.min(s1, b)) { first = Math.min(first, s); break; }
@@ -149,11 +172,34 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
       }
       return first;
     },
-    // Mặt dưới trần/sàn thấp nhất phía trên cao độ y tại (x, z); Infinity = ngoài trời.
-    ceilingAt(x, z, y) {
+    // tan(góc ngẩng) lớn nhất để tia ngang hướng (hx, hz) (đơn vị) dài dist luồn DƯỚI mọi khối `under` nó đi qua;
+    // Infinity = không vướng. tanWant: góc người chơi muốn — tia vốn đi hẳn PHÍA TRÊN khối thì không ép.
+    underCap(tx, ty, tz, hx, hz, dist, tanWant) {
+      if (!under) return Infinity;
+      const ex = tx + hx * dist, ez = tz + hz * dist, bx0 = Math.min(tx, ex), bx1 = Math.max(tx, ex), bz0 = Math.min(tz, ez), bz1 = Math.max(tz, ez);
+      let cap = Infinity, want = tanWant;
+      for (let pass = 0; pass < 3; pass++) {
+        let next = cap;
+        for (const v of unders) {
+          if (bx1 < v.x0 || bx0 > v.x1 || bz1 < v.z0 || bz0 > v.z1) continue;
+          const spans = insideSpans(v.ring, tx, tz, hx, hz, dist);
+          if (v.kind === 'solid' && spans.length && spans[0][0] === 0) spans.shift();
+          if (!spans.length || ty + want * spans[0][0] >= v.y1 + MARGIN) continue;
+          const t = (v.y0 - CEIL_GAP - ty) / spans[spans.length - 1][1];
+          if (t >= UNDER_MIN && t < next) next = t;
+        }
+        if (next >= cap) break;
+        cap = next; want = Math.min(want, cap);
+      }
+      return cap;
+    },
+    // Mặt dưới trần/sàn thấp nhất phía trên cao độ y tại (x, z); Infinity = ngoài trời. indoor=true: bỏ mái che ngoài
+    // trời (cổng, nhà xe, mái che — `open`), chỉ tính trần/sàn của nhà: main.js dùng để giữ chống che khi zoom xa.
+    ceilingAt(x, z, y, indoor = false) {
       let best = Infinity;
-      for (const v of vols) {
-        if (v.kind === 'solid' || v.y0 <= y || v.y0 >= best || x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
+      const l = cells.get(Math.floor(x / GRID) * 65536 + Math.floor(z / GRID));
+      if (l) for (const v of l) {
+        if (v.kind === 'solid' || v.kind === 'roof' || (indoor && v.open) || v.y0 <= y || v.y0 >= best || x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
         if (pointIn(v.ring, x, z)) best = v.y0;
       }
       return best;
@@ -163,6 +209,14 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
 
 // ---- Camera bám người chơi dưới trần (main.js updateCamera) ----
 export const CEIL_GAP = 0.4;          // camera cách mặt dưới trần (mặt phẳng gần 0,3 m)
+// Luồn dưới khối `under` (vòm cổng, mái cổng): chỉ khi còn ngẩng được ≥ UNDER_MIN (tan) và zoom ≤ UNDER_MAX m —
+// zoom xa hơn thì khối đó chắn tia như mọi mái khác.
+export const UNDER_MIN = 0.02, UNDER_MAX = 16;
+// Độ cao tối đa của camera trên điểm nhìn ở khoảng dist: trần phía trên người chơi VÀ các khối `under` dọc cần boom.
+export function headWant(ceil, ty, dist, capTan) {
+  const base = Number.isFinite(ceil) ? Math.max(0.2, ceil - CEIL_GAP - ty) : Infinity;
+  return Number.isFinite(capTan) ? Math.min(base, dist * capTan / Math.hypot(1, capTan)) : base;
+}
 // Chiều cao điểm nhìn trên chân: 2,2 m ngoài trời; dưới trần thấp hạ dần (≥ 1,5 m) để còn khoảng nhìn xuống.
 export function targetHeight(clear) {
   return Number.isFinite(clear) ? Math.max(1.5, Math.min(2.2, clear - 1.6)) : 2.2;
@@ -181,6 +235,29 @@ export function cappedSin(sp, head, dist) {
   if (!Number.isFinite(head) || !(dist > 0) || sp * dist <= head) return sp;
   return Math.max(-0.15, Math.min(sp, head / dist));
 }
+
+// ---- NQCAM2: camera sát tường ----
+// SIDE: nửa bề rộng quét của cần boom (mặt phẳng gần 0,3 m, FOV 60°, khung ngang điện thoại: nửa rộng ≈ 0,37 m).
+export const SIDE = 0.3, NEAR_MIN = 0.25, PLAYER_HIDE = 0.6, PLAYER_SHOW = 0.72;
+// Độ dài cần boom khi tia chạm khối ở khoảng limit: lùi 0,6 m như cũ khi còn chỗ (≥ 0,8 m); tường sát hơn thì camera
+// đứng TRƯỚC mặt tường 0,35 m (tới NEAR_MIN) thay vì bị đẩy 0,8 m ra SAU tường. Dưới PLAYER_HIDE main.js ẩn nhân vật
+// (camera gần như ở vị trí đầu — góc nhìn thứ nhất), hiện lại khi cần boom > PLAYER_SHOW.
+export function nearBoom(limit) {
+  const far = limit - 0.6;
+  return far >= 0.8 ? far : Math.max(NEAR_MIN, Math.min(0.8, limit - 0.35));
+}
+// Chiều cao điểm nhìn làm mượt (≤ LOOK_RATE m/s): đi vào dưới bản thang/trần thấp không còn giật điểm nhìn 0,7 m.
+export const LOOK_RATE = 3;
+export function lookStep(cam, clear, dt) {
+  const want = targetHeight(clear);
+  if (cam.snap || !Number.isFinite(cam.look)) return cam.look = want;
+  const d = want - cam.look, m = LOOK_RATE * Math.max(0, dt);
+  return cam.look = Math.abs(d) <= m ? want : cam.look + Math.sign(d) * m;
+}
+// Điểm nhìn (đã bám trễ) không đổi cao độ nhanh hơn LOOK_VY m/s: bước lên bậc/bục 0,2–1,2 m tức thời, bước hụt khỏi mép
+// không còn giật khung hình; đi thang bình thường (≤ 4 m/s) không bị chạm trần này.
+export const LOOK_VY = 5;
+export function lookY(prev, next, dt) { const m = LOOK_VY * Math.max(0, dt), d = next - prev; return d > m ? prev + m : d < -m ? prev - m : next; }
 
 // ---- Trụ mảnh không làm camera thụt ra thụt vào (footprints.js camBoom → main.js updateCamera qua fp.indoor.boom) ----
 // Lỗi 18/11 (phản biện HFF): camera ở phía sân, người chơi đi dọc hiên ⇒ MỖI trụ vòm cắt cần boom 12 m → 0,8 m tức thì,

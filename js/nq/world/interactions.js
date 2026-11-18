@@ -52,6 +52,12 @@ export function onDoorFloor(door,pos) {
   return !Number.isFinite(y) || y<GROUND_Y+2.5;
 }
 
+// NQCAM2: where leaving the room puts the player — the spot they entered from (their floor), facing out of the door.
+export function doorExit(door,pos) {
+  if(!valid(pos))return undefined;
+  return {x:pos.x,z:pos.z,...(Number.isFinite(pos.y)?{y:pos.y}:{}),...(Number.isFinite(door?.anchor?.yaw)?{yaw:door.anchor.yaw}:{})};
+}
+
 export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,
   decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
   let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity,wasIndoor=false;
@@ -76,7 +82,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,{exit:doorExit(door,ctx?.pState?.pos ?? pos)}),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     // NQA34: no standalone photo prompt. The class photo (classphoto/ui.js) is the
@@ -96,7 +102,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
       if(!armed.get(door.id) || d>DOOR_WALK_RADIUS || !facing)continue;
       if(facing.x*door.inward.x+facing.z*door.inward.z<DOOR_FACING)continue;
       armed.set(door.id,false);
-      try { const r=controller.enter(door.cell); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
+      try { const r=controller.enter(door.cell,{exit:doorExit(door,pos)}); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
       return;
     }
   }
