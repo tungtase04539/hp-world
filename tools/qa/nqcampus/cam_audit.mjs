@@ -153,7 +153,7 @@ function blockIndex(b, C = 2, R = .45) {
 
 // ---- Lưới đi bộ nhiều tầng theo luật main.js: tryMove (không bước hụt > 1,2 m, bước lên ≤ 1,2 m) + resolveAll (collider
 // 2D chỉ áp khi KHÔNG đứng trên sàn cao hơn đất 2,5 m — onHighDeck) ----
-export function buildNav(ctx, { step = .25, radius = .44, street = 7 } = {}) {
+export function buildNav(ctx, { step = .25, radius = .44, street = 7, start = ctx.SITE.yard.centre, playerBlocked = () => false } = {}) {
   const { POLY, SITE, surfaceY, block, b } = ctx;
   const pb = boxOf(POLY), x0 = pb.x0 - street - 1, z0 = pb.z0 - street - 1, nx = Math.ceil((pb.x1 - x0 + street + 1) / step), nz = Math.ceil((pb.z1 - z0 + street + 1) / step);
   // Ngoài tường rào: chỉ dải phố trước cổng chính (cạnh đông) và cổng phụ (cạnh bắc) — nhà hàng xóm không có trong harness.
@@ -166,16 +166,16 @@ export function buildNav(ctx, { step = .25, radius = .44, street = 7 } = {}) {
   const okCache = new Map();
   const standable = (i, j, y) => {       // điểm (i,j) ở cao độ mặt y có đứng được không (đã qua va chạm)
     const k = key(i, j, y); let v = okCache.get(k); if (v !== undefined) return v;
-    const [x, z] = at(i, j); v = i >= 0 && j >= 0 && i < nx && j < nz && allowed(x, z) && (highDeck(x, z, y) || !block(x, z, radius)); okCache.set(k, v); return v;
+    const [x, z] = at(i, j); v = i >= 0 && j >= 0 && i < nx && j < nz && allowed(x, z) && (highDeck(x, z, y) || !block(x, z, radius)) && !playerBlocked(x, z, y, radius); okCache.set(k, v); return v;
   };
   const move = (n, di_, dj) => {
     const i = n.i + di_, j = n.j + dj, [x, z] = at(i, j), s = surfaceY(x, z, n.y);
-    if (s < n.y - 1.2 || !standable(i, j, s)) return null;
+    if (s < n.y - 1.2 || !standable(i, j, s) || playerBlocked(x, z, n.y, radius)) return null;
     return { i, j, y: s };
   };
   const queue = [], seeds = [SITE.gate, ...SITE.gateWalkways, SITE.sideGate, SITE.yard.centre];
   const push = (q, from) => { const k = key(q.i, q.j, q.y); if (nodes.has(k)) return; const [x, z] = at(q.i, q.j); const n = { ...q, x, z, k, id: nodes.size, from: from ? from.k : null, nb: [] }; nodes.set(k, n); queue.push(n); };
-  { const c = SITE.yard.centre, i = Math.round((c.x - x0) / step), j = Math.round((c.z - z0) / step); push({ i, j, y: surfaceY(...at(i, j), LAND_H + .3) }, null); }
+  { const c = start, i = Math.round((c.x - x0) / step), j = Math.round((c.z - z0) / step), y = surfaceY(...at(i, j), c.y ?? LAND_H + .3); if (standable(i, j, y)) push({ i, j, y }, null); }
   const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
   for (let h = 0; h < queue.length; h++) {
     const n = queue[h];
@@ -186,7 +186,7 @@ export function buildNav(ctx, { step = .25, radius = .44, street = 7 } = {}) {
     }
   }
   const list = [...nodes.values()];
-  return { step, nx, nz, x0, z0, nodes, list, at, key, seeds, allowed, highDeck };
+  return { step, nx, nz, x0, z0, nodes, list, at, key, seeds, allowed, highDeck, standable, move };
 }
 
 export function zoneOf(ctx, x, z, y) {
