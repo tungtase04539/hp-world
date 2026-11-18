@@ -114,9 +114,9 @@ for(const [lang,idx]of [['vi',2],['en',3]]){
 
 test('online ladder waits for server progress and never falls back to unlocked solo progress',async()=>withTestDOM(async({doc,host,storage})=>{
  enhance(doc);storage.setItem('hp3d.shuttle.v2',JSON.stringify({version:2,levels:{1:{bits:7},2:{bits:7}},free:{best:0},paidBits:{},runs:{}}));
- const pending=deferred(),registry=createRegistry(),ctx={net:{online:true}},source=readFileSync(new URL('../../js/shuttle/index.js',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'').replaceAll('export ','').replaceAll('import.meta.url',JSON.stringify(new URL('../../js/shuttle/index.js',import.meta.url).href));
+ const pending=deferred(),registry=createRegistry(),ctx={net:{online:true,conn:'live'}},source=readFileSync(new URL('../../js/shuttle/index.js',import.meta.url),'utf8').replace(/^import[^\n]*\n/gm,'').replaceAll('export ','').replaceAll('import.meta.url',JSON.stringify(new URL('../../js/shuttle/index.js',import.meta.url).href));
  let failure;
- const deps={registry,createSoloShuttle,createShuttleController:()=>({destroy(){}}),installB(){},installC(){},createI1ClientPorts:()=>({current:()=>true,request:()=>pending.promise,dispose(){}}),mountLadder,copyText,node,button,shuttleFailure:(...args)=>failure(...args),uiPlain:()=>'',openActivity(){},closeActivity(){},setDestination(){}};
+ const deps={registry,createSoloShuttle,createShuttleController:()=>({destroy(){}}),installB(){},installC(){},createI1ClientPorts:()=>({current:()=>true,request:()=>pending.promise,dispose(){}}),mountLadder,copyText,node,button,shuttleFailure:(...args)=>failure(...args),uiPlain:()=>'',openActivity(){},closeActivity(){},setDestination(){},on:()=>()=>{}}; // INT-NIGHT: PUBFIX1 H02 adds a gamehooks frame listener and only queries an ACTIVE (conn live) session
  const init=new Function('deps','const {'+Object.keys(deps).join(',')+'}=deps;'+source+';return initShuttle;')(deps),api=init(ctx);
  const card=api.mountCard(host,{lang:'vi'},{});assert.equal(host.querySelector('.shuttle-ladder'),null,'solo stars must not enable online levels while loading');assert.match(host.textContent,/Đang tải/);
  failure=(await import('../../js/shuttle/errors.js')).shuttleFailure;
