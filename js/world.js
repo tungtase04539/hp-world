@@ -20051,24 +20051,24 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
     // Một nền granite tới đường/vỉa hè; biên và sân dùng chung cao độ, UV thế giới.
     const sqTex = makeTex(512, 512, (g, w, h) => {
-      const rnd = localRandom(0x53515541);
-      g.fillStyle = '#a4a8a6'; g.fillRect(0, 0, w, h);
-      const s = w / 4;
-      for (let z = 0; z < 4; z++) for (let x = 0; x < 4; x++) {
-        const tone = 1 + (rnd() * 2 - 1) * .075;
-        g.fillStyle = `rgb(${Math.round(164*tone)},${Math.round(168*tone)},${Math.round(166*tone)})`;
-        g.beginPath(); g.rect(x*s, z*s, s, s); g.fill();
+      const rnd = localRandom(0x53515541), N = 16, s = w / N;
+      g.fillStyle = '#a8a8a4'; g.fillRect(0, 0, w, h);
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        // GFX-N2: phiến 52,5 cm so le nửa viên; hàng 0 = dải đá ghi sẫm. Tông lệch CHỈ theo độ sáng (không nhiễu từng kênh).
+        const band = r === 0, x = c * s + (r & 1) * s / 2, y = r * s, v = (band ? 132 : 168) + (rnd() + rnd() - 1) * (band ? 5 : 8);
+        g.fillStyle = `rgb(${Math.round(v + 1)},${Math.round(v)},${Math.round(v - 2)})`;
+        g.fillRect(x, y, s, s); if (x + s > w) g.fillRect(x - w, y, s, s);
+        for (let i = 0; i < 9; i++) {   // hạt đá: chấm 1–2 px sáng/tối rất nhạt, nằm gọn trong phiến
+          const d = rnd() < .5 ? 56 : 236, q = 1 + (rnd() * 2 | 0);
+          g.fillStyle = `rgba(${d},${d},${d},${(.05 + rnd() * .08).toFixed(3)})`; g.fillRect((x + 1 + rnd() * (s - 3)) % w, y + 1 + rnd() * (s - 3), q, q);
+        }
       }
-      for (let i = 0; i < 240; i++) { const v = 150 + rnd() * 26 | 0; g.fillStyle = `rgba(${v},${v+2},${v},0.5)`; g.fillRect(rnd()*w, rnd()*h, 6, 6); }
-      // Dải cát xám hai bên mạch giữ độ tương phản khi atlas xuống mip xa.
-      g.strokeStyle = 'rgba(130,132,130,.35)'; g.lineWidth = 10;
-      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
-      g.strokeStyle = 'rgba(70,74,72,.7)'; g.lineWidth = 6;
-      for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i*s,0); g.lineTo(i*s,h); g.moveTo(0,i*s); g.lineTo(w,i*s); g.stroke(); }
+      g.fillStyle = 'rgba(98,100,98,.5)';   // mạch xám mảnh 1 px (≈1,6 cm) thay lưới đậm 4,2 m cũ
+      for (let r = 0; r < N; r++) { g.fillRect(0, r * s, w, 1); for (let c = 0; c < N; c++) g.fillRect(c * s + (r & 1) * s / 2, r * s + 1, 1, s - 1); }
     });
     sqTex.wrapS = sqTex.wrapT = THREE.RepeatWrapping;
     sqTex.anisotropy = TIER >= 2 ? 8 : 4;
-    // Mỗi phiến 4,2 m; atlas 4×4 = 16,8 m, cùng tỷ lệ ở mọi tier.
+    // Ô lặp 8,4 m = 16×16 phiến 52,5 cm, cùng tỷ lệ ở mọi tier; pha UV neo tâm đài phun (đài nằm giữa hai dải ghi sẫm).
     const pcx = EXTRAS.square[0] + LM_FACE.opera[0] * 9;
     const pcz = EXTRAS.square[1] + LM_FACE.opera[1] * 9;
     const [ftX, ftZ] = EXTRAS.fountain;
@@ -20085,11 +20085,11 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const pavingGeo = mergeGeometries([stoneGeo, borderGeo], true);
     stoneGeo.dispose(); borderGeo.dispose();
     const pos = pavingGeo.attributes.position, uv = new Float32Array(pos.count * 2);
-    for (let i = 0; i < pos.count; i++) { uv[i * 2] = pos.getX(i) / 16.8; uv[i * 2 + 1] = pos.getZ(i) / 16.8; }
+    for (let i = 0; i < pos.count; i++) { uv[i * 2] = (pos.getX(i) - ftX) / 8.4; uv[i * 2 + 1] = (pos.getZ(i) - ftZ) / 8.4 + 15 / 32; }
     pavingGeo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-    const stone = new THREE.MeshLambertMaterial({ map: sqTex, emissiveMap: sqTex, emissive: 0x56524c, emissiveIntensity: 1.28, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    const stone = new THREE.MeshLambertMaterial({ map: sqTex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   // không tự phát sáng: đêm nhận đèn/ambient như vỉa hè quanh
     stone.name = 'opera_plaza_stone';
-    const border = stone.clone(); border.color.setHex(0x8b9294); border.emissive.multiply(border.color).multiplyScalar(.75); border.name = 'opera_plaza_border';
+    const border = stone.clone(); border.color.setHex(0xa8acac); border.name = 'opera_plaza_border';
     const plaza = new THREE.Mesh(pavingGeo, [stone, border]);
     plaza.position.y = LAND_H + OPERA_PLAZA_DY;
     plaza.receiveShadow = true; plaza.name = 'lm_opera_square_paving';

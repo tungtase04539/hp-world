@@ -12,6 +12,7 @@ test('OPSQ single square paving', () => {
 const { checkGround } = await import('../tools/qa/opsq_ground_check.mjs');
 const {checkStripGround}=await import('../tools/qa/centralstrip/ground_check.mjs');
 const {beforeCvhFlagWorld}=await import('./cvhflag1_oracles.mjs');
+const {beforeGfxN2World}=await import('./gfxn2_oracles.mjs');
 const { OPERA_PLAZA_RING: ring, OPERA_PLAZA_DY, inOperaPlaza, footSurfaceLevel } = await import('../js/foot_surface.js');
 
 const cross = (a,b,c) => (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
@@ -93,7 +94,8 @@ test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving 
   const base=fixture('base_t3'),historical=[fixture('after_t3'),fixture('after_t1')],a=fixture('centralstripf_t3'),b=fixture('centralstripf_t1');
   const source=f=>{
     let s=String(fs.readFileSync(f));
-    if(f==='js/world.js')s=beforeCvhFlagWorld(s); // BACKLOG_Q4: exact CVH-only restoration, all other bytes pinned.
+    // GFX-N2: exact restoration of the reviewed paving texture/UV/emissive hunks (no geometry, height, name or group change).
+    if(f==='js/world.js')s=beforeCvhFlagWorld(beforeGfxN2World(s)); // BACKLOG_Q4: exact CVH-only restoration, all other bytes pinned.
     // NQCAMPUS4A task 4 mandates only this NQ import/legacy-tree guard.
     // Preserve the OPSQ capture hash for every other source byte.
     const guard="if (!lmActiveList().some(([name]) => name === 'thptnq')) ";
@@ -151,7 +153,9 @@ test('OPSQF preserved Opera steps bound the paving, but new coplanar overlaps st
   catches(c,'C5',{base});
 });
 
-test('OPSQF granite painter has distinct neutral slabs, strong joints and anisotropic sampling', async () => {
+// GFX-N2 (owner-approved art fix, 18/11/2026): real 52.5 cm slabs with thin joints replace the 4.2 m slabs
+// and 6 px/.7 joints, which read as a giant dark grid. Neutral independent tones and sampling stay pinned.
+test('OPSQF granite painter has distinct neutral slabs, thin joints and anisotropic sampling', async () => {
   const {runInNewContext}=await import('node:vm');
   const {localRandom}=await import('../js/rng_local.js');
   const root=process.env.OPSQF_SOURCE_ROOT||'.';
@@ -161,28 +165,37 @@ test('OPSQF granite painter has distinct neutral slabs, strong joints and anisot
   const tail=source.slice(at+anchor.length),end=/\n\s*\}\);/.exec(tail);
   const commands=[],g=new Proxy({}, {set(o,k,v){o[k]=v;commands.push([k,v]);return true;},get(o,k){return o[k]??((...args)=>commands.push([k,...args]));}});
   runInNewContext('const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,512,512)',{g,localRandom,Math});
-  assert.ok(commands.some(c=>c[0]==='fillStyle'&&c[1]==='#a4a8a6'),'neutral darker granite');
+  assert.ok(commands.some(c=>c[0]==='fillStyle'&&c[1]==='#a8a8a4'),'neutral granite ground');
   const tones=commands.filter(c=>c[0]==='fillStyle'&&/^rgb\(/.test(c[1])).map(c=>c[1]);
   assert.ok(new Set(tones).size>=8,'slabs vary independently');
-  for(const tone of tones){const rgb=tone.match(/\d+/g).map(Number);for(let i=0;i<3;i++)assert.ok(Math.abs(rgb[i]/[164,168,166][i]-1)<=.085,tone);}
-  const slab=commands.find(c=>c[0]==='rect');
-  const uvMetres=Number(/pos\.getX\(i\) \/ ([0-9.]+)/.exec(source)?.[1]);
-  assert.equal(uvMetres*slab[3]/512,4.2,'one slab spans 4.2 world metres');
-  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===6));
-  assert.ok(commands.some(c=>c[0]==='strokeStyle'&&/\.7/.test(c[1])));
+  const field=[],course=[];
+  for(const tone of tones){const [r,green,b]=tone.match(/\d+/g).map(Number);assert.deepEqual([r-green,green-b],[1,2],'brightness-only variation: '+tone);(green<150?course:field).push(green);}
+  assert.equal(field.length,240);assert.equal(course.length,16,'one darker accent course per repeat');
+  for(const v of field)assert.ok(Math.abs(v/168-1)<=.05,'field slab '+v);
+  for(const v of course)assert.ok(Math.abs(v/132-1)<=.04,'accent course slab '+v);
+  const rects=commands.filter(c=>c[0]==='fillRect'),slabs=rects.filter(c=>c[3]===32&&c[4]===32);
+  assert.equal(slabs.length,264,'16 x 16 slabs plus eight wrapped half slabs of the running bond');
+  const uvMetres=Number(/\(pos\.getX\(i\) - ftX\) \/ ([0-9.]+)/.exec(source)?.[1]);
+  assert.equal(uvMetres*slabs[0][3]/512,.525,'one slab spans 0.525 world metres');
+  assert.ok(!commands.some(c=>['lineWidth','strokeStyle','stroke','rect'].includes(c[0])),'no stroked grid lines');
+  const joints=rects.filter(c=>Math.min(c[3],c[4])===1&&Math.max(c[3],c[4])>=31);
+  assert.equal(joints.length,272,'one-pixel joints: 16 courses and 256 slab ends');
+  const jointStyle=commands.filter(c=>c[0]==='fillStyle').at(-1)[1],jointAlpha=Number(/^rgba\(\d+,\d+,\d+,([\d.]+)\)$/.exec(jointStyle)?.[1]);
+  assert.ok(jointAlpha>0&&jointAlpha<=.5,'thin joints stay subtle: '+jointStyle);
+  assert.ok(commands.indexOf(joints[0])>commands.lastIndexOf(slabs.at(-1)),'joints are drawn over the slabs');
   const sampling=/sqTex\.anisotropy\s*=\s*TIER\s*>=\s*2\s*\?\s*(\d+)\s*:\s*(\d+)/.exec(source);
   assert.ok(sampling,'tier-specific anisotropy is explicit');
   assert.ok(+sampling[1]>=8&&+sampling[1]<=16,'full tiers use anisotropy 8–16');
   assert.ok(+sampling[2]>=4,'every lower tier keeps at least anisotropy 4');
 });
 
-test('OPSQFUF slab atlas survives mip sampling without shared RNG', async () => {
+test('OPSQFUF slab atlas keeps a stable far-mip tone without shared RNG', async () => {
   const {runInNewContext}=await import('node:vm');
   const {localRandom}=await import('../js/rng_local.js');
   const source=fs.readFileSync(`${process.env.OPSQF_SOURCE_ROOT||'.'}/js/world.js`,'utf8');
   const match=/const sqTex = makeTex\((\d+), (\d+),/.exec(source);
   assert.ok(match,'production slab painter exists');
-  assert.deepEqual(match.slice(1).map(Number),[512,512],'512 px atlas preserves low-angle joints');
+  assert.deepEqual(match.slice(1).map(Number),[512,512],'512 px atlas: same texture memory as before GFX-N2');
   const tail=source.slice(match.index+match[0].length),end=/\n\s*\}\);/.exec(tail);
   const code='const paint='+tail.slice(0,end.index+end[0].lastIndexOf('}')+1)+';paint(g,512,512)';
   const draw=()=>{
@@ -192,11 +205,16 @@ test('OPSQFUF slab atlas survives mip sampling without shared RNG', async () => 
   };
   const commands=draw();assert.deepEqual(draw(),commands);
   const tones=commands.filter(c=>c[0]==='fillStyle'&&/^rgb\(/.test(c[1])).map(c=>c[1].match(/\d+/g).map(Number));
-  assert.equal(tones.length,16);
-  const lumas=tones.map(([r,g,b])=>.2126*r+.7152*g+.0722*b),neutral=.2126*164+.7152*168+.0722*166;
-  assert.ok(Math.max(...lumas)-Math.min(...lumas)>=neutral*.11,'independent slab tones remain visible in far mips');
-  for(const y of lumas)assert.ok(Math.abs(y/neutral-1)<=.085);
-  assert.ok(commands.some(c=>c[0]==='lineWidth'&&c[1]===6));
+  assert.equal(tones.length,256);
+  // GFX-N2: slabs are 32 px, so far mips average them. The fully minified tone must stay near the field
+  // tone (no darkening or brightening with distance); only the accent course differs from the field.
+  const lumas=tones.map(([r,g,b])=>.2126*r+.7152*g+.0722*b),neutral=.2126*169+.7152*168+.0722*166;
+  const fieldLumas=lumas.filter(y=>y>150),mean=lumas.reduce((a,b)=>a+b,0)/lumas.length;
+  assert.equal(fieldLumas.length,240);
+  assert.ok(Math.max(...fieldLumas)-Math.min(...fieldLumas)>=neutral*.05,'independent slab tones remain visible up close');
+  for(const y of fieldLumas)assert.ok(Math.abs(y/neutral-1)<=.05);
+  assert.ok(Math.abs(mean/neutral-1)<=.03,'far-mip average stays within 3% of the field tone');
+  assert.ok(!commands.some(c=>c[0]==='lineWidth'||c[0]==='stroke'),'no stroked grid survives into the mips');
   assert.doesNotMatch(code,/Math\.random/);
 });
 
@@ -226,4 +244,19 @@ test('OPSQFUF basin keeps one white merged mesh with smooth stem normals and few
   const water=Number(/const poolWater = new THREE.Mesh\(new THREE.CylinderGeometry\(([\d.]+)/.exec(source)?.[1]);
   assert.ok(water>=4.32&&water<=4.38);
   assert.ok(water<=wall.radiusTop*Math.cos(Math.PI/wall.radialSegments)-.02,'water clears wall faces by 2 cm, including polygon midpoints');
+});
+
+test('GFX-N2 plaza stone is lit only by scene lights and its byte restoration is exact', () => {
+  const source=fs.readFileSync('js/world.js','utf8'),lines=source.split('\n');
+  const at=lines.findIndex(line=>line.includes("stone.name = 'opera_plaza_stone';"));
+  assert.ok(at>0&&lines.filter(line=>line.includes('opera_plaza_stone')).length===1,'one plaza stone material');
+  const material=lines.slice(at-1,at+2).join('\n');
+  assert.ok(material.includes('new THREE.MeshLambertMaterial({ map: sqTex, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });'));
+  assert.ok(material.includes("border.name = 'opera_plaza_border';"),'border is the adjacent clone');
+  assert.doesNotMatch(material.replace(/\/\/.*/g,''),/emissive/i,'no self-illumination: night follows lamps and ambient like the sidewalks');
+  const prior=beforeGfxN2World(source);
+  assert.notEqual(prior,source);assert.equal(prior.split('\n').length,lines.length,'line pins below the plaza do not move');
+  assert.ok(prior.includes('emissive: 0x56524c, emissiveIntensity: 1.28')&&prior.includes('pos.getX(i) / 16.8;'));
+  assert.throws(()=>beforeGfxN2World(prior),{code:'ERR_ASSERTION'},'restoration applies exactly once');
+  assert.throws(()=>beforeGfxN2World(source.replace('/ 8.4;','/ 8.5;')),{code:'ERR_ASSERTION'},'a further paving edit needs fresh review');
 });
