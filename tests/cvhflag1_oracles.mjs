@@ -20,9 +20,31 @@ export function beforeCvhFlagRegistry(source) {
   return source;
 }
 
+// HOTFIX phone-I (18/11/2026, 5c9df2fa9 + 4a3675ec1): js/world.js takes BUILD_RADIUS from js/build_radius.js so
+// iOS can use its own build radius. Undo exactly the two reviewed edits (each must occur once) before historical
+// byte pins; any other change to world.js still reaches the original hash/comparison unchanged. Off iOS
+// pickBuildRadius returns BUILD_RADIUS_FULL = 1600 (tests/phone_i_build_radius.test.mjs), so PC/Android evidence
+// captured from the pinned source stays valid.
+export function beforePhoneIWorld(source) {
+  for (const [added, prior] of [
+    ["import { IS_MOBILE, IS_IOS, LITE, TIER } from './device.js';\nimport { BUILD_RADIUS_FULL, pickBuildRadius } from './build_radius.js';\n",
+      "import { IS_MOBILE, LITE, TIER } from './device.js';\n"],
+    ["// PC/Android: BUILD_RADIUS_FULL = 1600 (giữ nguyên). iOS: BUILD_RADIUS_IOS nhỏ hơn (trần bộ nhớ WebKit — js/build_radius.js).\n"
+      + "export const BUILD_RADIUS = pickBuildRadius(IS_IOS, globalThis.location);\n"
+      + "export const BUILD_RADIUS_REDUCED = BUILD_RADIUS < BUILD_RADIUS_FULL;   // true = vùng ngoài BUILD_RADIUS chưa mở trên máy này\n",
+      "export const BUILD_RADIUS = 1600;\n"],
+  ]) {
+    assert.equal(source.split(added).length, 2, 'one reviewed phone-I BUILD_RADIUS edit');
+    source = source.replace(added, () => prior);
+  }
+  return source;
+}
+
 // The only world additions are the switch, one claim and the two exact
 // release-1 bodies. Hash them before restoring the original outside-CVH pin.
+// The reviewed phone-I build-radius edits are undone first (see above).
 export function beforeCvhFlagWorld(source) {
+  source = beforePhoneIWorld(source);
   for (const [title, name, end, hash, prior] of [
     ['nguyên nhánh release 1, chỉ gọi khi bản dựng lại OFF.', 'VietTiep',
       '  // ===== BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP',
