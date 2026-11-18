@@ -64,3 +64,13 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 .nq-id-dialog h2{font-size:18px;margin:0 0 12px}.nq-id-row{border-top:1px solid #c5d0de;padding:8px 0;display:flex;align-items:center;gap:12px;justify-content:space-between}
 .nq-id-row p{margin:0;overflow-wrap:anywhere}.nq-id-row button{flex-shrink:0}.nq-id-dialog button:focus-visible{outline:3px solid #007eaa;outline-offset:2px}
 .nq-id-confirm{border:1px solid #8799ad;padding:10px;margin-top:8px}.nq-id-confirm button{margin:4px}
+
+/* NQA5: ceremony action (salute / applause). Top centre: clear of the character, the caption, the joystick and the touch actions. */
+[data-nq-yardact]{position:fixed;z-index:890;left:50%;top:calc(92px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:48px;max-width:calc(100vw - 32px);padding:10px 22px;border:2px solid #f3d688;border-radius:999px;background:#8f1f1ff2;color:#fffdf5;font:inherit;font-size:17px;font-weight:700;line-height:1.25;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 18px #0009}
+[data-nq-yardact]:hover,[data-nq-yardact]:focus-visible{background:#a82a26;outline:3px solid #fff1b8;outline-offset:2px}
+[data-nq-yardact] kbd{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:6px;background:#fffdf5;color:#5b1212;font:inherit;font-size:14px;font-weight:800}
+[data-nq-yardact][data-touch="1"] kbd{display:none}
+[data-nq-yardact][data-state="active"]{background:#17353af2;border-color:#d9b45a;cursor:default}
+[data-nq-yardact][data-state="cooling"]{opacity:.62;cursor:default}
+@media (max-height:500px){[data-nq-yardact]{top:calc(64px + env(safe-area-inset-top,0px));min-height:44px;padding:8px 18px;font-size:15px}}
+body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}

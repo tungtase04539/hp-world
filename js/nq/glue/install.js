@@ -14,6 +14,7 @@ import {anchorsFrom} from '../world/entrances.js';
 import {createDoorSigns} from '../world/door_signs.js';
 import {createNqCrowd} from '../world/crowd.js';
 import {createYardProps} from '../yard/props.js';
+import {createYardActs} from '../yard/acts.js';
 import {yardLayout} from '../yard/decor.js';
 import {createBlackboard} from '../tex/blackboard.js';
 import {createFlowers} from '../teachers/flowers.js';
@@ -139,6 +140,7 @@ export async function createInstallation(game, opts={}) {
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
   const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
   const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
+  const yardActs=createYardActs({doc,win,THREE,game,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
@@ -190,7 +192,7 @@ export async function createInstallation(game, opts={}) {
     worldRoot.visible=near&&!game.interior.active;
     yard.update(pos,effectiveNow());
     if(!game.interior.active&&!game.pState.mounted&&!game.pState.ride)pushOut(pos,yard.colliders());
-    gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);
+    gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);yardActs.update(dt);
     const key=near&&!game.interior.active&&ceremonyState.session?JSON.stringify([ceremonyState.day,ceremonyState.session,yard.visibleKinds()]):null;
     if(key!==crowdKey) {crowd?.dispose();crowd=null;crowdKey=key;if(key)crowd=createNqCrowd({tier,anchors,parent:crowdRoot,makeBody:makeHumanoid,avoid:colliderCircles(yard.colliders())});}
     if(key)crowd.update(Math.min(.1,dt),pos,ceremonyState);
@@ -242,8 +244,8 @@ export async function createInstallation(game, opts={}) {
     return true;
   });
   const safeRole=()=>{const r=identity.get();return r?{role:r.role,khoa:r.khoa??null,share:r.share??null,hasName:!!r.name}:null;};
-  const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false}),
-    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum})});
+  const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false,yardActs:yardActs.state()}),
+    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum,yardAct:()=>yardActs.trigger()})});
   function exposeQa() {
     qaFrame=null;if(dead||!qaAllowed(win.location))return;
     if(win.__hp){win.__hp.nq=api;return;}
