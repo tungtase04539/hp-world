@@ -57,7 +57,7 @@ export function readSharpState(storage, now = Date.now()) {
  * `on:false` ⇒ pixelRatio 1, antialias false = đúng đường cũ của TIER ≤ 1 (TIER ≥ 2 không đọc pixelRatio này).
  */
 export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cssW = 0, cssH = 0, params = null,
-  saved = {}, killed = false, battery = false } = {}) {
+  saved = {}, killed = false, battery = false, iosOptIn = false } = {}) {
   const off = reason => ({ on: false, pixelRatio: 1, antialias: false, cap: 1, level: 1, reason });
   if (!(tier <= 1)) return off('tier');
   const url = parseSharpParam(params);
@@ -73,6 +73,7 @@ export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cs
   if (!isMobile) return off('desktop');
   if (killed || saved.off) return off('kill');
   if (battery) return off('battery');
+  if (isIOS && iosOptIn) return off('ios-opt-in');   // 18/11: iOS chưa đo trên máy thật ⇒ chỉ bật khi ?sharp=1 (main.js truyền iosOptIn:true); Android bật mặc định
   if (!(cssW * cssH >= SHARP.MIN_CSS_PX)) return off('no-viewport');   // trang nạp khi chưa có khung nhìn: không đoán cỡ màn
   if (saved.cap <= 1) return off('adaptive-off');   // đã hạ hết nấc và lần nào cũng nhanh hơn ⇒ GPU yếu: về hẳn đường cũ (thử lại sau TTL)
   const cap = Math.min(platformCap, saved.cap ?? Infinity);
@@ -87,7 +88,7 @@ export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cs
  * recovery: boot_session.recover(); storage: localStorage; session: sessionStorage.
  */
 export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cssW = 0, cssH = 0, params = null,
-  battery = false, recovery = null, storage = safeStore('localStorage'), session = safeStore('sessionStorage'), now = Date.now, adaptive = true } = {}) {
+  battery = false, iosOptIn = false, recovery = null, storage = safeStore('localStorage'), session = safeStore('sessionStorage'), now = Date.now, adaptive = true } = {}) {
   const read = (s, key) => { try { return s?.getItem(key) ?? null; } catch { return null; } };
   const write = (s, key, value) => { try { s?.setItem(key, value); } catch {} };
   const remove = (s, key) => { try { s?.removeItem(key); } catch {} };
@@ -99,7 +100,7 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
   const killed = phone && (recovery?.killed === true || runKilled);
   if (killed) write(storage, SHARP_KEY, JSON.stringify({ off: true, why: runKilled ? 'run-kill' : 'boot-kill', at: now() }));
   const saved = phone ? readSharpState(storage, now()) : {};
-  const policy = sharpPolicy({ tier, isMobile, isIOS, dpr, cssW, cssH, params, saved, killed, battery });
+  const policy = sharpPolicy({ tier, isMobile, isIOS, dpr, cssW, cssH, params, saved, killed, battery, iosOptIn });
   const base = policy.pixelRatio, exact = url.pixelRatio !== null;   // ?sharp=<số>: đúng con số, không kẹp megapixel
   let level = policy.level, area = Math.max(1, cssW * cssH), current = base, apply = null, marked = false, batteryOn = !!battery, locked = false, pending = null;
   const fitted = () => exact ? level : Math.max(1, round2(Math.min(level, Math.sqrt(SHARP.MAX_MP * 1e6 / area))));

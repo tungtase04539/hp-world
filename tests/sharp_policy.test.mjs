@@ -185,3 +185,14 @@ test('đổi cỡ khung nhìn: drawing buffer luôn ≤ MAX_MP (máy gập mở 
   const off = createSharp({ ...phone, params: q('sharp=0'), storage: store(), session: store() }); let n = 0; off.bind(() => { n++; }, 0);
   off.resize(1600, 1200); off.setBattery(true); assert.equal(n, 1); assert.equal(off.current, 1);
 });
+
+test('iOS chờ chủ dự án thử máy thật: iosOptIn ⇒ mặc định tắt, ?sharp=1 vẫn bật, Android không đổi', () => {
+  isOff(sharpPolicy({ ...phone, iosOptIn: true }), 'ios-opt-in');
+  const forced = sharpPolicy({ ...phone, iosOptIn: true, params: q('sharp=1') });
+  assert.equal(forced.on, true); assert.equal(forced.pixelRatio, SHARP.IOS_CAP); assert.equal(forced.antialias, true);
+  const a = sharpPolicy({ ...android, iosOptIn: true });
+  assert.equal(a.on, true); assert.equal(a.reason, 'default');
+  const c = createSharp({ ...phone, iosOptIn: true, storage: store(), session: store() });
+  assert.equal(c.describe().on, false); assert.equal(c.describe().reason, 'ios-opt-in');
+  assert.match(fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8'), /createSharp\(\{[^\n]*isIOS: IS_IOS, iosOptIn: true,/);
+});

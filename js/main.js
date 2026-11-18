@@ -91,7 +91,7 @@ const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfst
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
 // màn cảm ứng từng bị coi là điện thoại: tắt bóng/AA/bloom, khoá 30 fps (kiểm toán 2026-09-05).
 const isTouchDevice = HAS_TOUCH;
-const WEAK_GPU = TIER <= 1, _sharp = createSharp({ tier: _gfx.core ? 3 : TIER, isMobile: IS_MOBILE, isIOS: IS_IOS, dpr: window.devicePixelRatio || 1, cssW: window.innerWidth, cssH: window.innerHeight, params, battery: GRAPHICS.battery, recovery: TIER <= 1 ? bootSession().recover() : null, adaptive: !(navigator.webdriver === true || params.get('aq') === '0') });   // GFX-P2 (js/sharp.js): pixel ratio + MSAA cho điện thoại TIER 1, có lưới an toàn bộ nhớ
+const WEAK_GPU = TIER <= 1, _sharp = createSharp({ tier: _gfx.core ? 3 : TIER, isMobile: IS_MOBILE, isIOS: IS_IOS, iosOptIn: true, dpr: window.devicePixelRatio || 1, cssW: window.innerWidth, cssH: window.innerHeight, params, battery: GRAPHICS.battery, recovery: TIER <= 1 ? bootSession().recover() : null, adaptive: !(navigator.webdriver === true || params.get('aq') === '0') });   // GFX-P2 (js/sharp.js): pixel ratio + MSAA cho điện thoại TIER 1, có lưới an toàn bộ nhớ
 const canvas = document.getElementById('scene');
 // Máy/trình duyệt không có WebGL2 (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
