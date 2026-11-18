@@ -1752,3 +1752,8 @@ animate();
   const pb = document.getElementById('preloadBar');
   if (pb) pb.classList.remove('hidden');
 });
+// Hotfix 18/11 (điện thoại bị WebKit giết tab vì bộ nhớ): TIER ≤ 1 nhả ảnh/mảng CPU của thứ TĨNH sau khi upload GPU
+// (js/gpu_free.js — quét scene, không sửa nơi tạo). TIER ≥ 2 trả null, không gắn/đụng gì: PC giữ nguyên. Đặt ở CUỐI tệp để
+// không xê dịch số dòng mà các kiểm toán (gfx_patch_audit…) ghim.
+import { installGpuFree } from './gpu_free.js';
+installGpuFree({ tier: TIER, renderer, scene, hp: window.__hp });
