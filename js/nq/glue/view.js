@@ -33,7 +33,8 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     if (!audible || !rows?.length) { if(subtitle){subtitle.remove();subtitle=null;captionKey=null;layoutChanged();}return; }
     if (!subtitle) {
       subtitle=node('p',doc.body);subtitle.dataset.nqCaption='1';subtitle.setAttribute('aria-live','polite');
-      Object.assign(subtitle.style,{position:'fixed',zIndex:'1300',bottom:'100px',left:'max(10%,168px)',right:'10%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
+      // NQQA1: below #toast (z-index 920). On a phone both sit in the same band and the ceremony line used to cover every toast.
+      Object.assign(subtitle.style,{position:'fixed',zIndex:'910',bottom:'100px',left:'max(10%,168px)',right:'10%',textAlign:'center',padding:'12px',background:'#17242de8',color:'#fffdf5',borderRadius:'12px',pointerEvents:'none'});
     }
     const index=Math.min(rows.length-1,Math.floor(state.tPhase*rows.length));
     const key=state.phase+'/'+index+'/'+lang();
@@ -85,13 +86,15 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   function activities(roles, ids, progress, classroom, visit, visitProgress) {
     const root=dialog(contentText(content,'tasks',lang()));
+    const place=seatPlace(classroom,progress.assignedSeat);
+    const seatLine=()=>{const line=label('p',root,uiFormat(contentText(content,'seat',lang()),{row:place.row,side:contentText(content,'seatSide.'+place.side,lang())}));line.dataset.nqSeat=place.row+':'+place.side;line.style.margin='0 0 2px';};
     for (const id of ids) {
       label('h3',root,contentText(roles,['activities',id,'title'],lang())).style.margin='14px 0 2px';
       label('p',root,contentText(roles,['activities',id,'hint'],lang())).style.margin='0 0 2px';
+      if (id==='seat'&&place) seatLine();
       if (progress.done.includes(id)) { const done=label('small',root,contentText(content,'done',lang()));done.dataset.nqTaskDone=id;done.style.fontWeight='600'; }
     }
-    const place=seatPlace(classroom,progress.assignedSeat);
-    if(place) label('p',root,uiFormat(contentText(content,'seat',lang()),{row:place.row,side:contentText(content,'seatSide.'+place.side,lang())})).dataset.nqSeat=place.row+':'+place.side;
+    if(place&&!ids.includes('seat')) seatLine();
     // The 7-step school visit (keepsake badge) is open to every role.
     if(visit&&visitProgress?.steps?.length) {
       const head=label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:visitProgress.count,total:visitProgress.total}));

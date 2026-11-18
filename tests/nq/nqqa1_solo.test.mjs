@@ -238,6 +238,18 @@ test('NQQA1 on a touch phone a toast goes before the standing coach hint', () =>
   assert.deepEqual(hudHints({touch: true, touchPc: true, coach: true}), ['resident-coach'], 'touch laptop keeps the old single-surface order');
   assert.deepEqual(hudHints({coach: true}), ['map2Turn', 'prompt', 'resident-coach'], 'desktop lanes unchanged');
 });
+test('NQQA1 the ceremony caption stays under the HUD toast', () => {
+  const h = host(); h.doc.querySelectorAll = () => [];
+  const view = createNqView({doc: h.doc, win: h.win, content: contentTable(integration, 'content/nq/integration.json'),
+    interior: contentTable(interior, 'content/nq/interior.json'), captions: contentTable(read('content/nq/captions.json'), 'content/nq/captions.json'), lang: () => 'vi', onRole() {}, onUniform() {}, onTasks() {}});
+  view.update({phase: 'show', tPhase: 0}, true);
+  const caption = descend(h.body).find(el => el.dataset.nqCaption);
+  assert.ok(caption && caption.textContent.trim(), 'caption shown');
+  const toastZ = Number(/#toast\s*\{[^}]*z-index:\s*(\d+)/.exec(fs.readFileSync(new URL('../../css/lean-hud.css', import.meta.url), 'utf8') + fs.readFileSync(new URL('../../css/game-ui.css', import.meta.url), 'utf8'))?.[1] ?? 920);
+  assert.ok(Number(caption.style.zIndex) < toastZ, `caption z ${caption.style.zIndex} must stay below #toast ${toastZ}`);
+  assert.ok(Number(caption.style.zIndex) > 35, 'still above the interior panel');
+  view.dispose();
+});
 test('NQQA1 school chips hide under the portrait rotate sheet', () => {
   const {h, view} = viewHost();
   let rotate = {hidden: false, classList: {contains: () => false}, getClientRects: () => [1]};
