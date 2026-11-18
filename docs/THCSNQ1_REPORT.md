@@ -148,4 +148,7 @@ Quyết định được viện dẫn: task 1–2 yêu cầu đường live và 
 
 Kiểm tra cuối: 19 file JS/MJS qua ESM syntax check; `git -c core.whitespace=cr-at-eol diff --check` xanh, giữ CRLF vốn có; main vẫn 1798 dòng; KNOWLEDGE giữ nguyên byte prefix của base. `final-code-checks.json` khóa SHA toàn bộ mã thay đổi và kiểm phạm vi 21 file code/test/knowledge trước khi thêm báo cáo. Không có file E/evidence được track. Báo cáo tại `docs/THCSNQ1_REPORT.md`, `E/THCSNQ1_REPORT.md` và thư mục jobs-out có cùng nội dung.
 
+
+Commit mã đã kiểm tra: `2636544ccaad0f32cadfc075a2a3e045d6e8fb1f` trên nhánh `mac/THCSNQ1`. `planBuild` cho target `phocang` trên chính commit này có 0 lỗi; world, THCS và cả ba module mới đều có trong kế hoạch và được đường runtime tham chiếu. `release-plan-committed.json` lưu kết quả. Chỉ lập kế hoạch/đọc nguồn, không dựng bundle, publish hay deploy. Báo cáo được chốt bằng commit tài liệu tiếp theo; mã không đổi sau commit đã kiểm tra.
+
 STATUS: NO-GO: thiếu GPS trong cả bốn ảnh đầu vào; chưa xác nhận được vị trí thực địa tuyệt đối của hai cổng.
