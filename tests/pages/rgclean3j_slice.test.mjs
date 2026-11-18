@@ -83,7 +83,8 @@ const DISPATCH_UNCHANGED={
   "js/lm/kit.js": "b3384002d7192817abce7bffbe535882075d67263118bdf05c4e8d57c1fd536b",
   // RGCLEAN3hF 2757dcba and THCSNQ2 ae657d60 intentionally replace these dispatch sources.
   "js/lm/school_kit.js": "794826a93d3c594accd74447854a6d26f0597a2a1ce2c579d0efe02478ae3ace",
-  "js/lm/thcsnq.js": "6ec89ab56bce5488f1b31c79a6ed8002d739f56fc1fdffc26bd0ab6acd30ebdb",
+  // THCSNQ1 tasks 1-5: exact source delta is checked in thcsnq1_provenance.test.mjs.
+  "js/lm/thcsnq.js": "00b4684c3eba74eb446153df0e4a478ddfbb66fd5b628e5a52f4ce84793d0cd0",
   "js/lm/thcstp.js": "9a8c7483aadee95509f2204f2dc98d804fd3d0e200e15ebf2774308dff7764d8"
 };
 // Frozen JSON.stringify({vi,en}) hashes of all 12 dispatch pairs. That table's

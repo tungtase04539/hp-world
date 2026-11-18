@@ -10,10 +10,10 @@ const SELF = fileURLToPath(import.meta.url);
 const KEYS = ['ubnd','rap78','thcsnq','thcstp','bvviettiep'];
 // Producer measurements, not target-derived baselines. Native pre-freeze GPU
 // inventory in NX142's --gpu lane must independently confirm all removals.
-const NEW = {3:{ubnd:5355,rap78:60,thcsnq:1072,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:768,thcstp:100,bvviettiep:2585}};
+const NEW = {3:{ubnd:5355,rap78:60,thcsnq:1058,thcstp:100,bvviettiep:2955},1:{ubnd:3961,rap78:60,thcsnq:754,thcstp:100,bvviettiep:2585}}; // THCSNQ1 measured street gates
 // THCSNQ2 replaces the measured 108-triangle BASE builder and retires exactly
 // one installed flame tree. Other allocations/removal credits remain their own.
-const THCS_BASE = {3:108,1:108}, THCS_DELTA = {3:964,1:660};
+const THCS_BASE = {3:108,1:108}, THCS_DELTA = {3:950,1:646}; // THCSNQ1: 1058/754 minus the same historical base
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};

@@ -108,7 +108,7 @@ if (process.argv.includes('--probe')) {
   const ceremonyTable = parseCeremonyTable(JSON.parse(q.source('content/nq/ceremony.json')));
   const anchor = SCHOOL_ANCHORS.find(row => row.id === 'thcsnq'), anchorBefore = structuredClone(anchor);
   assert.ok(Math.hypot(anchor.gate.x - q.SURVEY.decorGate[0], anchor.gate.z - q.SURVEY.decorGate[1]) < .001);
-  assert.equal(anchor.gate.th, q.SURVEY.yaw); assert.equal(anchor.gate.w, 7.8);
+  assert.equal(anchor.gate.th, -2.937136); /* THCSNQ1: retained decor anchor, independent of the new street gate */ assert.equal(anchor.gate.w, 7.8);
   const permanent = JSON.stringify([...installed.buffers]), decorScene = scene;
   let now = Date.parse('2026-11-01T10:00:00+07:00');
   const schools = initSchools(world, { scene: decorScene, tier: a.tier, schools: [], anchors: [anchor], names: {},

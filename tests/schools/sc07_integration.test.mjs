@@ -39,7 +39,8 @@ function centroid(D, b) {
   }
   return Math.abs(A) < 1e-6 ? [D.x[s], D.z[s]] : [cx / (3 * A), cz / (3 * A)];
 }
-const worldSource = read('js/world.js');
+const { beforeThcsnq1World } = await import('../thcsnq1_oracles.mjs');
+const worldSource = beforeThcsnq1World(read('js/world.js')); // THCSNQ1 exact hook provenance
 const blocks = [...worldSource.matchAll(/^[ \t]*\/\/ SCHOOLS2011:begin (flag|claim|init|legacy)\n([\s\S]*?)^[ \t]*\/\/ SCHOOLS2011:end\n/gm)];
 const block = kind => blocks.filter(m => m[1] === kind).map(m => m[2]).join('\n');
 
