@@ -27,6 +27,7 @@ import {createWallStore} from '../wall/wall.js';
 import {createWallUI} from '../wall/ui.js';
 import {createVisitTracker} from '../visit/tracker.js';
 import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createKeepsake} from '../visit/keepsake.js';
 import {createClassPhoto} from '../classphoto/ui.js';
 import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
@@ -91,7 +92,11 @@ export async function createInstallation(game, opts={}) {
   const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
   const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
-  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom),onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom);if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  // NQA34: keepsake card of the earned visit badge (drawn and saved on this device only).
+  const badgeYear=()=>new Date(effectiveNow()+7*3600000).getUTCFullYear();
+  const keepsake=createKeepsake({doc,win,lang,getYear:badgeYear,allowed:()=>tracker.progress().badge,toast:text=>game.ui?.toast?.(text),
+    getPerson(){const r=identity.get(),name=r?.name?userText(checkBoardText(r.name,{freeSay:true})):null;return name&&r.khoa?{name,khoa:r.khoa}:null;}});removers.push(()=>keepsake.dispose());
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
   const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage});
   function talkTo(point, ctx) {
@@ -163,7 +168,9 @@ export async function createInstallation(game, opts={}) {
     if(detail?.type==='board_post'||detail?.type==='role_set')refresh();
     if(detail?.type==='show_watched'){for(const row of rooms.live.values())row.manualShow=false;if(ceremonyState.phase!=='show')sfx.stopMelody();}
     if(detail?.type==='badge_earned') {
-      game.ui?.toast?.(localise(tables.integration.badge));view.badge(new Date(effectiveNow()+7*3600000).getUTCFullYear());
+      game.ui?.toast?.(localise(tables.integration.badge));
+      // The card dialog carries the medal; the plain medal dialog remains the fallback.
+      void keepsake.open({quiet:true}).then(ok=>{if(!ok&&!dead)view.badge(badgeYear());});
     }
   }
   win.addEventListener(NQ_EVENT,onEvent);removers.push(()=>win.removeEventListener(NQ_EVENT,onEvent));
