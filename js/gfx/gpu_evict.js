@@ -1,5 +1,5 @@
 // GPU residency for phones (TIER <= 1 only; TIER 2/3 never create an evictor).
-// BÀI HỌC 18/11/2026 (hotfix điện thoại): iOS/WebKit giết tab vì bộ nhớ tăng dần khi chơi. Đo (iPhone giả lập, vòng
+// BÀI HỌC 18/11/2026 (hotfix điện thoại): iOS/WebKit giết tab vì bộ nhớ tăng dần khi chơi. Đo (máy iOS giả lập, vòng
 // dịch chuyển spawn → Nhà hát → cổng NQ → chợ): JS heap phẳng sau lượt đầu, nhưng VRAM bậc thang theo mỗi khu MỚI
 // đến (three upload geometry/texture lần đầu vẽ và KHÔNG BAO GIỜ trả lại khi người chơi đi xa).
 // Cơ chế: ghi nhận lần vẽ cuối của từng object (onAfterRender), định kỳ gọi geometry.dispose()/texture.dispose()
