@@ -14,7 +14,7 @@
 // Máy chủ KHÔNG đổi: js/shared/constants.js BUILD_RADIUS/PLAY_RADIUS (1600/1588) là đĩa hợp lệ của máy chủ cho MỌI
 // máy; iOS chỉ tự giới hạn chính nó trong đĩa nhỏ hơn (main.js clampToPlayArea, entrypoint, map2 setDestination).
 export const BUILD_RADIUS_FULL = 1600;
-export const BUILD_RADIUS_IOS = 1000;   // 18/11 tạm chọn 1000 m (diện tích ×0,39; NQ ~340 m, Chợ Sắt, Nhà hát trong vùng) — chờ số đo Safari để chốt
+export const BUILD_RADIUS_IOS = 1600;   // đo Safari 18/11: 1200 chỉ −6 %, 900 −25 % nhưng mất Chợ Sắt ⇒ giữ 1600 (bán kính không phải đòn bẩy)
 // QA: ?qa=1&buildR=<m> chỉ trên máy dev (localhost/127.0.0.1/[::1]/*.localhost) — đo bộ nhớ nhiều bán kính bằng 1 bản dựng.
 export const QA_BUILD_R_MIN = 400;
 
