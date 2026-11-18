@@ -2,6 +2,7 @@ import { contentText, setUiText, uiPlain, uiFormat, userText } from '../shared/u
 import { checkBoardText } from '../shared/board_text.js';
 import { content, language } from './content.js';
 import { paintPictogram } from './pictograms.js';
+import { focusText } from '../ui/soft_focus.js';
 function setHud(node,key,vars){const text=contentText(content.hud,['strings',key],language());
   // A mode descriptor shares variables between clock, status and popup. Each
   // UiText format receives exactly its own placeholders (TXP1 is strict).
@@ -80,7 +81,7 @@ export function createView(env) {
     ready.disabled=!self;setHud(roomNode,l.roomCode?'m4.room.code':'m4.lobby.npc',l.roomCode?{code:l.roomCode}:undefined);
   }
   function codeEntry(seat){const box=open('code','m4.seat.locked'),label=el('label','m4.code'),field=el('input');field.type='text';field.inputMode='numeric';field.pattern='[0-9]{4}';field.maxLength=4;label.append(field);box.append(label);
-    button(box,'m4.join',()=>{if(/^\d{4}$/.test(field.value))env.send('SEAT',seat,Number(field.value));});field.focus();}
+    button(box,'m4.join',()=>{if(/^\d{4}$/.test(field.value))env.send('SEAT',seat,Number(field.value));});focusText(field);}
   async function history(){const box=open('history','m4.history'),body=el('div');body.append(el('p','m4.loading'));box.append(body);const result=await env.history();if(modalKind!=='history')return;body.replaceChildren();
     if(!result.ok){body.append(el('p','m4.unavailable'));return;}
     if(!result.matches?.length)body.append(el('p','m4.history.empty'));

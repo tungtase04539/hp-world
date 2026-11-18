@@ -12,6 +12,7 @@ import {releaseEntryArt} from './entry_art.js';
 import {readEntryV2} from './entry_flag.js';
 import {primeAudio} from './audio_prime.js';
 import {birthYearBand as checkBirthYear} from './shared/age_rule.js';
+import {focusText} from './ui/soft_focus.js';
 let entryStorage; try { entryStorage=sessionStorage; } catch {}
 const ENTRY_V2=readEntryV2({search:location.search,storage:entryStorage});
 document.documentElement.dataset.entryV2=ENTRY_V2?'1':'0';
@@ -124,10 +125,10 @@ let entering=false;
 async function identityEntry(login=false){
   if(entering||loading)return;entering=true;document.querySelectorAll('#brandPlay,#brandIdp,[data-enter]').forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');});$('brandEntryStatus').textContent=strings[lang].loading;
   try {
-    if (PUBLIC_SOLO) { if (!login) { $('brandAge').showModal(); $('brandYear').focus(); } return; }
+    if (PUBLIC_SOLO) { if (!login) { $('brandAge').showModal(); focusText($('brandYear')); } return; }
     const {entryContext,enterIdentity}=await import('./entry.js');
     const ctx=await entryContext();
-    if(!ctx){if(login)throw new Error('idp_unavailable');$('brandAge').showModal();$('brandYear').focus();return;}
+    if(!ctx){if(login)throw new Error('idp_unavailable');$('brandAge').showModal();focusText($('brandYear'));return;}
     if(await enterIdentity(ctx,{login,lang}))await launch(true);
   }catch(e){$('brandEntryStatus').textContent=entryError(e,lang);}
   finally{entering=false;document.querySelectorAll('#brandPlay,#brandIdp,[data-enter]').forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});if($('brandEntryStatus').textContent===strings[lang].loading)$('brandEntryStatus').textContent='';}

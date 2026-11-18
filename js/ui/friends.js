@@ -3,6 +3,7 @@ import { on } from '../gamehooks.js';
 import { t, tf, onLangChange } from '../i18n.js';
 import { SPAWNS } from '../shared/spawns.js';
 import { ACTION, ACTION_RESULT, FRIEND_KIND, TEA_KIND } from '../shared/protocol.js';
+import { blurText } from './soft_focus.js';
 import { friendChannelView } from './channel.js';   // D2-8: nhãn "Kênh N" + nút "Theo bạn" trên dòng bạn
 
 const HK = 'hp3d.hideStrangerEmotes';
@@ -620,7 +621,7 @@ async function redeem() {
   if (!h || !E.codeIn) return;
   const code = String(E.codeIn.value == null ? '' : E.codeIn.value).trim();
   if (!code) return;
-  E.codeGo.disabled = true;
+  E.codeGo.disabled = true; blurText(E.codeIn);
   try {
     let r = await h.redeem(code);
     if (r && r.ok) { doneRedeem(r); return; }

@@ -1,16 +1,17 @@
 // Public demo registration. Year stays in memory for this request only.
+import { focusText } from '../ui/soft_focus.js';
 export async function publicRegistration(options) {
   if (!options.open) throw new Error('Đăng ký đang đóng / Registration is closed');
   const birthYear = await new Promise(resolve => {
     const overlay = document.createElement('div'); overlay.className = 'mpCodeOverlay';
     const form = document.createElement('form'); form.className = 'mpCodeCard';
     const label = document.createElement('label'); label.textContent = 'Năm sinh (từ 16 tuổi) / Birth year (16+)';
-    const input = document.createElement('input'); input.type = 'number'; input.required = true; input.min = new Date().getFullYear()-110; input.max = new Date().getFullYear(); label.append(input);
+    const input = document.createElement('input'); input.type = 'number'; input.inputMode = 'numeric'; input.required = true; input.min = new Date().getFullYear()-110; input.max = new Date().getFullYear(); label.append(input);
     const button = document.createElement('button'); button.textContent = 'Tiếp tục / Continue'; button.type = 'submit';
     const cancel = document.createElement('button'); cancel.textContent = 'Huỷ / Cancel'; cancel.type = 'button';
     cancel.onclick = () => { overlay.remove(); resolve(null); };
     form.onsubmit = e => { e.preventDefault(); const year = Number(input.value); input.value = ''; overlay.remove(); resolve(year); };
-    form.append(label, button, cancel); overlay.append(form); document.body.append(overlay); input.focus();
+    form.append(label, button, cancel); overlay.append(form); document.body.append(overlay); focusText(input);
   });
   if (birthYear === null) return null;
   if (new Date().getFullYear() - birthYear < 16) throw new Error('Phố Cảng dành cho người từ 16 tuổi / Ages 16+');

@@ -27,6 +27,7 @@ import { createTelemetry } from './telemetry.js';
 import { createRemoteAvatars } from './remote_avatars.js';   // C2: người chơi khác instanced (≤ 5 draw call, bảng tên, vòng sáng)
 import { createChat, lowerAgeBands } from '../ui/chat.js';
 import { CHAT_MAX, clampBytes } from '../ui/ime.js';
+import { focusText } from '../ui/soft_focus.js';
 import { createSocial, parseInvite } from './social.js';
 import { PHRASE_EMOTE } from '../shared/emotes.js';
 import { presetId } from '../shared/quickchat.js';
@@ -712,7 +713,7 @@ function build(deps) {
   async function createAccount() {
     if (ageAskBusy) return;
     const nick = $('mpNick').value.normalize('NFC').trim();
-    if (!nick) { setErr(t('mpNeedNick')); $('mpNick').focus(); return; }
+    if (!nick) { setErr(t('mpNeedNick')); focusText($('mpNick')); return; }
     if (ageGateActive()) { applyAgeGate(); return; }
     // D0-8: khai tuổi TRƯỚC khi tạo tài khoản. Nhóm đã chọn không được nhớ trên máy; chỉ gửi đúng nhóm trong body.
     ageAskBusy = true;

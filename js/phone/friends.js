@@ -1,5 +1,6 @@
 import { SPAWNS } from '../shared/spawns.js';
 import { icon } from '../ui3/icon.js';
+import { blurText } from '../ui/soft_focus.js';
 import { tr, add, action, iconButton, avatar, body, tabs, tabCount, heading, status, row, lifecycle } from './social-ui.js';
 
 // Game-specific contact actions are supplied by apps.js, their existing owner.
@@ -156,7 +157,7 @@ export function registerFriends(registerPhoneApp, contacts) {
     });
     const form=add(parent,'form',null,'social-composer'),input=add(form,'input');input.placeholder=tr(ctx,'Mã kết bạn','Friend code');input.setAttribute('aria-label',input.placeholder);input.autocomplete='off';
     const redeem=action(form,tr(ctx,'Đổi mã','Redeem'),()=>{},true);redeem.type='submit';redeem.dataset.coach='social.friend';
-    form.addEventListener('submit',async e=>{e.preventDefault();if(redeem.disabled||!input.value.trim())return;redeem.disabled=true;
+    form.addEventListener('submit',async e=>{e.preventDefault();if(redeem.disabled||!input.value.trim())return;redeem.disabled=true;blurText(input);
       try{
         const code=input.value.trim();const r=await api.redeem(code);if(!life.valid(token))return;
         if(r?.error==='friend_confirm'){
