@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/nqcam3_camera.test.mjs': 'NQCAM3 requires owner-pinned hotfix cebe77f81901141eff417876f2d059bac93a0ebd; bounded Git reads of camera/footprints/volumes supply a same-engine Float64 fixture and fail if absent.',
   'tests/a2_npc4_textures.test.mjs': 'Own hasOutputs guard skips asset integration when outputDir is absent.',
   'tests/a7_audio.test.mjs': 'Committed F5 fixture first; Git is an optional provenance cross-check.',
   'tests/a8_lechan.test.mjs': 'Own fixture guard: missing A8 input has a stated skip reason.',

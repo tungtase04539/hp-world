@@ -124,7 +124,7 @@ test('NQ01 seat approach is required, emits one seat event and restores standing
   assert.deepEqual(h.events, [{ type: 'seat', detail: { cell: 'nq_lop_hoc', seatId: 'seat_a' } }]);
   assert.equal(await c.act('sit:seat_a'), false); h.render();
   assert.equal(h.renders.at(-1).camera.fov, 55);
-  assert.ok(Math.abs(h.renders.at(-1).camera.position.y - (0.48 + 1.15)) < 1e-8);
+  assert.ok(Math.abs(h.renders.at(-1).camera.position.y - (0.48 + 1.15 + .38)) < 1e-8); // NQCAM3 item 4: seated eye clears own head
   assert.equal(await c.act('stand'), true); assert.equal(c.snapshot.seated, null);
   assert.deepEqual(c.snapshot.player, { x: 6, z: 5, y: 0, yaw: 0 });
   await c.dispose();

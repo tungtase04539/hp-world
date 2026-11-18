@@ -10,7 +10,7 @@
 //  - 19 địa danh OSM (js/landmark_polys.js) — GLB địa danh luôn được vẽ.
 import { makeFootprintGrid, heightOf, PARAPET_H } from './buildings_data.js';
 import { LM_POLY } from './landmark_polys.js';
-import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep, headWant, UNDER_MAX, SIDE, nearBoom, lookStep, lookY } from './cam_volumes.js';
+import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep, headWant, UNDER_MAX, SIDE, nearBoom, lookStep, lookY, createPierFade } from './cam_volumes.js';
 
 const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây
 // Chiều cao THÂN chính của địa danh (m, ước theo ảnh/pano; tháp chuông/vòm nhỏ không tính — chỉ dùng cho camera).
@@ -68,6 +68,7 @@ export function footprintIndex(world = {}) {
   // nào → null → đường cũ y nguyên.
   let camVol = null, camVolN = -1, camVolT = -1, camVolArr = null, camOthers = lms;
   const camNear = [];
+  const fadePiers = createPierFade(); // NQCAM3: state belongs to this world, never a shared landmark material
   function campus() {
     const ms = world.lmMasses, n = ms ? ms.length : 0, ts = world.decks?.terraces, tn = ts ? ts.length : 0;
     if (n !== camVolN || tn !== camVolT || ms !== camVolArr) { camVolN = n; camVolT = tn; camVolArr = ms; camVol = n ? campusVolumes(ms, LAND_H, ts) : null; camOthers = camVol ? lms.filter(l => !camVol.keys.has(l.k)) : lms; }
@@ -179,7 +180,8 @@ export function footprintIndex(world = {}) {
     // HFF: mặt dưới trần/sàn tầng trên thấp nhất phía trên cao độ y tại (x,z) (khuôn viên nhiều tầng); Infinity = ngoài trời.
     ceilingAt(x, z, y, indoor = false) { const cv = campus(); return cv ? cv.ceilingAt(x, z, y, indoor) : Infinity; },
     // Chính sách camera dưới trần dùng chung (main.js updateCamera đọc qua fp — seam test cameraHost giữ nguyên biến tự do).
-    indoor: Object.freeze({ targetHeight, headroomStep, cappedSin, CEIL_GAP, boom: camBoom, head: camHead, look: lookStep, lookY }),
+    indoor: Object.freeze({ targetHeight, headroomStep, cappedSin, CEIL_GAP, boom: camBoom, head: camHead, look: lookStep, lookY,
+      fade(scene,camera,feet) { const cv=campus(); fadePiers(scene,camera,feet&&cv?.campusRing&&pip(cv.campusRing,feet.x,feet.z)?feet:null); } }), // NQCAM3
     // Convex roof rings are read live: idle landmark plans can arrive after
     // this index. Clip the ray exactly, including its target (no mass skip).
     slabBoom(tx, ty, tz, dx, dy, dz, maxD, near = 0, fov = 60, aspect = 16 / 9) {

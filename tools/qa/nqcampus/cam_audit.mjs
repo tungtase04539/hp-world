@@ -37,6 +37,7 @@ export async function setup(root) {
   const mainBody = source.slice(a, source.indexOf('\ncamera.position.set(SPAWN.x', a));
   const ctx = { root, THREE, b, probe, fp, world, surfaceY, SITE, POLY, CV, mainBody, E: b.info.campus.elements };
   ctx.tri = triGrid(b);
+  ctx.fadeRing = b.pend.terraces.find(t=>t.id==='ground_yard')?.ring ?? POLY; // NQCAM3: exact renderer boundary
   ctx.block = blockIndex(b);
   ctx.terraces = b.pend.terraces.map(t => ({ id: t.id, ring: t.ring, y0: Math.min(...t.rows.map(r => r.y)), y1: Math.max(...t.rows.map(r => r.y)), area: probe.area(t.ring), ceiling: t.ceiling, box: boxOf(t.ring) }));
   ctx.solids = b.pend.solids.map(s => ({ ring: s.ring, top: LAND_H + s.h, box: boxOf(s.ring), thin: CV?.thinRing ? CV.thinRing(s.ring) : false }));
@@ -65,7 +66,8 @@ function ringGap(ring, x, z) {      // khoảng cách tới biên (≥ 0)
 // ---- Tam giác thật của khuôn viên trong lưới 2 m (XZ) — tia/đoạn cắt hai mặt, DDA ----
 function triGrid(b, C = 2) {
   let n = 0; for (const buf of b.buffers.values()) n += buf.i.length / 3;
-  const T = new Float64Array(n * 9), dbl = new Uint8Array(n), lo = [Infinity, Infinity], hi = [-Infinity, -Infinity];
+  const T = new Float64Array(n * 9), dbl = new Uint8Array(n), pier = new Uint8Array(n), lo = [Infinity, Infinity], hi = [-Infinity, -Infinity]; // NQCAM3
+  let fadeEye=null,fadeFeet=null,coverage=null;
   let k = 0;
   // Vật liệu khuôn viên vẽ MỘT mặt (stucco/flat/ngói/lát): mặt quay lưng bị cull — camera sau tường nhìn XUYÊN chứ không
   // bị che. Riêng atlas `sign_thptnq` (trần/soffit, cánh cổng, biển) là DoubleSide.
@@ -89,7 +91,7 @@ function triGrid(b, C = 2) {
   let tick = 0;
   // Giao điểm gần nhất của đoạn A→B trong (near, len − back); −1 nếu thoáng. any=false: chỉ mặt NHÌN THẤY (mặt trước hoặc
   // vật liệu hai mặt); any=true: mọi mặt, api.back = mặt gần nhất là mặt lưng bị cull (camera ở trong/sau khối).
-  function seg(ax, ay, az, bx, by, bz, near = 0, back = 0, any = false) {
+  function seg(ax, ay, az, bx, by, bz, near = 0, back = 0, any = false, opaque = false) {
     let dx = bx - ax, dy = by - ay, dz = bz - az; const len = Math.hypot(dx, dy, dz);
     if (!(len > 1e-9)) return -1;
     dx /= len; dy /= len; dz /= len; const far = len - back;
@@ -113,7 +115,12 @@ function triGrid(b, C = 2) {
           const qx = vy * e1z - vz * e1y, qy = vz * e1x - vx * e1z, qz = vx * e1y - vy * e1x, v = (dx * qx + dy * qy + dz * qz) * inv;
           if (v < 0 || u + v > 1) continue;
           const s = (e2x * qx + e2y * qy + e2z * qz) * inv;
-          if (s > near && s < far && s < best) { best = s; api.back = det < 0 && !dbl[t]; api.hit = t; }
+          if (s > near && s < far && s < best) {
+            // NQCAM3: only actual pier triangles inside the projected avatar ellipse lose opaque coverage.
+            // Raw geometry stays available (opaque=true); physical inside-geometry counters remain unchanged.
+            if (!opaque && pier[t] && coverage && coverage(fadeEye,fadeFeet,{x:ax+dx*s,y:ay+dy*s,z:az+dz*s})<.2) continue;
+            best = s; api.back = det < 0 && !dbl[t]; api.hit = t;
+          }
         }
       }
       const t1 = Math.min(tx, tz);
@@ -125,8 +132,8 @@ function triGrid(b, C = 2) {
   }
   // tam giác → feature (id, loại) của bộ dựng khuôn viên, để biết CÁI GÌ che/bị nhìn xuyên
   const feat = new Array(n).fill('?'); { let base = 0; const start = new Map(); for (const [name, buf] of b.buffers) { start.set(name, base); base += buf.i.length / 3; }
-    for (const q of b.info.campus.features || []) for (const r of q.ranges || []) { const o = start.get(r.key); if (o === undefined) continue; for (let t = r.start / 3; t < (r.start + r.count) / 3; t++) feat[o + t] = q.id + ':' + (q.kind || ''); } }
-  const api = { n, seg, back: false, hit: -1, T, dbl, feat };
+    for (const q of b.info.campus.features || []) for (const r of q.ranges || []) { const o = start.get(r.key); if (o === undefined) continue; for (let t = r.start / 3; t < (r.start + r.count) / 3; t++) { feat[o + t] = q.id + ':' + (q.kind || ''); if(q.kind==='arcade-pier')pier[o+t]=1; } } }
+  const api = { n, seg, back: false, hit: -1, T, dbl, feat, pier, fade(eye,feet,fn) {fadeEye=eye;fadeFeet=feet;coverage=feet&&typeof fn==='function'?fn:null;} };
   return api;
 }
 
@@ -254,7 +261,8 @@ export function simulate(ctx, pts, cfg, { examples = 4, onFrame, events = null }
   camera.aspect = aspect; camera.updateProjectionMatrix();
   const S = { frames: 0, metres: 0, hiddenF: 0, hiddenE: 0, hiddenMax: 0, partF: 0, xrayF: 0, xrayE: 0, tightF: 0, aboveF: 0, aboveE: 0, wallF: 0, pierF: 0, plateF: 0, lowF: 0, clipF: 0, clipE: 0, jumpE: 0, camJumpE: 0, oscE: 0, zoomIns: 0,
     vpopE: 0, tpopE: 0, maxCamDy: 0, maxTgtDy: 0, minBoom: Infinity };
-  const zones = {}, ex = {}, zf = {}, why = {};
+  const zones = {}, ex = {}, zf = {}, why = {}, zoneMetrics = {}; // NQCAM3: per-zone frame counts, not just events
+  const metricKeys=['hiddenF','xrayF','wallF','pierF','clipF','jumpE','oscE','aboveF'],previousMetrics=new Float64Array(metricKeys.length);
   const tally = (kind, zone_) => { const id = tri.feat[tri.hit] || '?', k = kind + '|' + zone_ + '|' + id.split(':')[1] + '[' + id.split(':')[0].replace(/_d+(_d+)?$/, '').replace(/d+$/, '#') + ']'; why[k] = (why[k] || 0) + 1; };
   const note = (type, x, z, y, extra) => {
     const zone = zoneOf(ctx, x, z, y), k = type + '|' + zone; zones[k] = (zones[k] || 0) + 1;
@@ -284,6 +292,7 @@ export function simulate(ctx, pts, cfg, { examples = 4, onFrame, events = null }
     update(DT); S.frames++;
     const c = camera.position, cx = c.x, cy = c.y, cz = c.z;
     if (S.frames - zoneAt >= 15) { zone = zoneOf(ctx, x, z, y); zoneAt = S.frames; } zf[zone] = (zf[zone] || 0) + 1;
+    tri.fade(c,pointIn(ctx.fadeRing,x,z)?pState.pos:null,ctx.CV?.pierCoverage); // NQCAM3: base module has no dither; identical triangle matrix
     // 1. người chơi bị che (ngực VÀ đầu) / che một phần
     const chest = tri.seg(cx, cy, cz, x, y + 1.2, z, .3, .3) >= 0, head = chest && tri.seg(cx, cy, cz, x, y + 1.7, z, .3, .3) >= 0;
     if (chest) S.partF++;
@@ -323,9 +332,11 @@ export function simulate(ctx, pts, cfg, { examples = 4, onFrame, events = null }
     S.maxTgtDy = Math.max(S.maxTgtDy, tgtDy); if (tgtDy > .1) { S.tpopE++; note('lookYpop', x, z, y, { dy: +tgtDy.toFixed(3) }); }
     S.minBoom = Math.min(S.minBoom, cam.cur);
     prevCur = cam.cur; prevCam.copy(c); prevCamY = cy; prevTgtY = tgt.y; prevYaw = cam.yaw;
+    const zm=zoneMetrics[zone]||(zoneMetrics[zone]=Object.fromEntries(metricKeys.map(k=>[k,0])));
+    for(let i=0;i<metricKeys.length;i++){const k=metricKeys[i];zm[k]+=S[k]-previousMetrics[i];previousMetrics[i]=S[k];}
     if (onFrame) onFrame({ x, y, z, cam, camera, S, chest, head });
   }
-  return { cfg, S, zones, ex, zf, why };
+  return { cfg, S, zones, ex, zf, why, zoneMetrics };
 }
 
 export function matrix(quick = false) {
@@ -345,15 +356,16 @@ export async function routes(ctx) {
 }
 
 function merge(results) {
-  const total = {}, zones = {}, ex = {}, zf = {}, why = {};
+  const total = {}, zones = {}, ex = {}, zf = {}, why = {}, zoneMetrics = {};
   for (const r of results) {
     for (const [k, v] of Object.entries(r.S)) total[k] = k.startsWith('max') || k === 'hiddenMax' ? Math.max(total[k] ?? 0, v) : k === 'minBoom' ? Math.min(total[k] ?? Infinity, v) : (total[k] || 0) + v;
     for (const [k, v] of Object.entries(r.zones)) zones[k] = (zones[k] || 0) + v;
     for (const [k, v] of Object.entries(r.zf || {})) zf[k] = (zf[k] || 0) + v;
     for (const [k, v] of Object.entries(r.why || {})) why[k] = (why[k] || 0) + v;
+    for(const [zone,row] of Object.entries(r.zoneMetrics||{})){const target=zoneMetrics[zone]||(zoneMetrics[zone]={});for(const [k,v]of Object.entries(row))target[k]=(target[k]||0)+v;}
     for (const [k, l] of Object.entries(r.ex)) { const o = ex[k] || (ex[k] = []); for (const e of l) if (o.length < 6) o.push({ cfg: cfgName(r.cfg), ...e }); }
   }
-  return { total, zones, ex, zf, why };
+  return { total, zones, ex, zf, why, zoneMetrics };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === HERE) {
@@ -379,6 +391,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === HERE) {
     const results = parts.flat(), all = merge(results);
     const groups = {}; for (const r of results) { const g = r.cfg.dist > 40 ? 'drone90' : r.cfg.rev ? 'reverse' : r.cfg.speed < 1 ? 'slow' : 'main'; (groups[g] || (groups[g] = [])).push(r); }
     const summary = { root: ctx.root, seconds: (Date.now() - t0) / 1000, passes: results.length, nav: { nodes: R.nav.list.length, tourMetres: +len.toFixed(0), byZone }, total: all.total, groups: Object.fromEntries(Object.entries(groups).map(([g, l]) => [g, merge(l).total])), zones: all.zones, zoneFrames: all.zf, why: all.why, groupWhy: Object.fromEntries(Object.entries(groups).map(([g, l]) => [g, merge(l).why])), groupZoneFrames: Object.fromEntries(Object.entries(groups).map(([g, l]) => [g, merge(l).zf])), ex: all.ex,
+      zoneMetrics:all.zoneMetrics, groupZoneMetrics:Object.fromEntries(Object.entries(groups).map(([g,l])=>[g,merge(l).zoneMetrics])),
       perCfg: results.map(r => ({ cfg: cfgName(r.cfg), ...r.S })) };
     if (out) fs.writeFileSync(out, JSON.stringify(summary, null, 1));
     console.log('TOTAL ' + JSON.stringify(all.total));

@@ -30,6 +30,7 @@ export function terraceCam(t) {
   // chui qua ngói); cover = có người đi bên dưới ngoài trời (cổng, nhà xe, mái che) ⇒ còn là TRẦN (ceilingAt);
   // under (cả ở walls: mảng tường trên vòm cổng) = camera HẠ GÓC để luồn qua bên dưới thay vì cắt cần boom.
   if (t.roofs?.length) cam.roofs = t.roofs.map(r => ({ ring: r.ring, y0: r.y0, y1: r.y1, ...(r.cover ? { cover: true } : {}), ...(r.under ? { under: true } : {}) }));
+  if (t.id === 'ground_yard') cam.campusRing = t.ring; // NQCAM3: pier fading stays inside this campus
   return cam;
 }
 
@@ -140,7 +141,7 @@ export function campusVolumes(masses, landH = 2, terraces = []) {
     return picked;
   }
   return {
-    keys, vols, thin, under, box: { x0, z0, x1, z1 },
+    keys, vols, thin, under, campusRing: [...camOf.values()].find(c=>c.campusRing)?.campusRing, box: { x0, z0, x1, z1 }, // NQCAM3
     // Đoạn tia [T, T + maxD·d] có chạm hộp bao khuôn viên không (ngoài hộp: footprints chạy NGUYÊN đường cũ).
     touches(tx, tz, dx, dz, maxD) {
       const ex = tx + dx * maxD, ez = tz + dz * maxD;
@@ -285,4 +286,84 @@ export function pierStep(st, hard, full, moved, dt, snap, cur) {
   if (blocked) st.lim = Math.min(st.lim, full);
   const lim = st.lim, eased = lim < cur ? Math.max(lim, cur - Math.max((cur - lim) * (1 - Math.exp(-PIER.EASE * dt)), PIER.RATE * dt)) : lim;
   return Math.min(eased, hard);
+}
+
+// ---- NQCAM3: campus-only pier visibility (no renderer dependency) ----
+// Projected avatar ellipse, clipped between the eye and the avatar. Used by the audit as well as the shader.
+// Only an explicitly tagged pier can use this; all other campus surfaces retain full coverage.
+export function pierCoverage(eye,feet,p) {
+  const ax=feet.x-eye.x,ay=feet.y+.95-eye.y,az=feet.z-eye.z,l2=ax*ax+ay*ay+az*az;
+  if (l2<=.25) return 1;
+  const px=p.x-eye.x,py=p.y-eye.y,pz=p.z-eye.z,t=(px*ax+py*ay+pz*az)/l2;
+  if (t<=0 || t>=1) return 1;
+  const h=Math.hypot(ax,az),len=Math.sqrt(l2),right=h>1e-6?(px*az-pz*ax)/h:px;
+  const up=h>1e-6?(py*h-(px*ax+pz*az)*ay/h)/len:py;
+  const radius=Math.hypot(right/(.7*t),up/(1.3*t)),s=Math.max(0,Math.min(1,(radius-.7)/.3));
+  return .06+.94*s*s*(3-2*s);
+}
+
+// Install lazily after landmark publication (worker, cache or local builder). The material was already cloned
+// by buildCampus, so freezeStatic never merges it with another landmark. No texture copy, pass or draw added.
+export function createPierFade() {
+  let root=null,children=-1; const bound=new Set(),uniforms=new Set(),changed=()=>{children=-1;};
+  return (scene,camera,feet) => {
+    if (!feet) { for(const u of uniforms)u.on.value=0; return; }
+    if (scene!==root) {
+      root?.removeEventListener('childadded',changed);root?.removeEventListener('childremoved',changed);
+      root=scene;root.addEventListener('childadded',changed);root.addEventListener('childremoved',changed);children=-1;
+    }
+    if (scene.children.length!==children) {
+      children=scene.children.length;
+      scene.traverse(mesh=>{
+        const source=mesh.userData?.lmOriginalMaterial||mesh.material,ranges=source?.userData?.nqCam3Piers,g=mesh.geometry;
+        if (!mesh.isMesh || !ranges?.length || !g?.index || bound.has(mesh)) return;
+        bound.add(mesh);
+        const data=new Float32Array(g.attributes.position.count);
+        for (const [start,count] of ranges) for (let i=start;i<start+count;i++) data[g.index.array[i]]=1;
+        g.setAttribute('nqPier',new g.attributes.position.constructor(data,1));
+        const m=source.clone(),prior=source.onBeforeCompile,key=source.customProgramCacheKey.bind(source);
+        const eye={value:camera.position.clone()},right={value:camera.position.clone()},up={value:camera.position.clone()},axis={value:camera.position.clone()},on={value:0},state={eye,right,up,axis,on};uniforms.add(state);
+        m.onBeforeCompile=(shader,renderer)=>{
+          prior.call(source,shader,renderer);
+          Object.assign(shader.uniforms,{nqCamEye:eye,nqCamRight:right,nqCamUp:up,nqCamAxis:axis,nqCamOn:on});
+          shader.vertexShader=shader.vertexShader.replace('#include <common>',`#include <common>
+attribute float nqPier;
+uniform vec3 nqCamEye;
+uniform vec3 nqCamRight;
+uniform vec3 nqCamUp;
+uniform vec3 nqCamAxis;
+varying float vNqPier;
+varying vec3 vNqProjection;`).replace('#include <begin_vertex>',`#include <begin_vertex>
+vNqPier=nqPier;
+vec3 nqDelta=(modelMatrix*vec4(position,1.0)).xyz-nqCamEye;
+vNqProjection=vec3(dot(nqDelta,nqCamRight),dot(nqDelta,nqCamUp),dot(nqDelta,nqCamAxis));`);
+          shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
+uniform float nqCamOn;
+varying float vNqPier;
+varying vec3 vNqProjection;`).replace('#include <alphatest_fragment>',`#include <alphatest_fragment>
+if(nqCamOn>0.5 && vNqPier>0.5){
+ float t=vNqProjection.z;
+ if(t>0.0 && t<1.0){
+  float radius=length(vNqProjection.xy/t);
+  float coverage=mix(0.06,1.0,smoothstep(0.7,1.0,radius));
+  if(fract(dot(floor(gl_FragCoord.xy),vec2(0.754877666,0.569840296)))>coverage)discard;
+ }
+}`);
+        };
+        m.customProgramCacheKey=()=>key()+'|nqcam3-pier-v1';
+        // Keep the owner's temporary fade copy untouched; publish our opaque/night-patched source when it finishes.
+        if(mesh.userData.lmOriginalMaterial)mesh.userData.lmOriginalMaterial=m;else mesh.material=m;
+        const removed=()=>{changed();bound.delete(mesh);uniforms.delete(state);if(mesh.material===m)mesh.material=source;if(mesh.userData.lmOriginalMaterial===m)mesh.userData.lmOriginalMaterial=source;mesh.removeEventListener('removed',removed);m.dispose();};
+        mesh.addEventListener('removed',removed);
+      });
+    }
+    // Project once per camera update, then interpolate the same affine coordinates. No per-fragment basis/square roots.
+    const e=camera.position,ax=feet?feet.x-e.x:0,ay=feet?feet.y+.95-e.y:0,az=feet?feet.z-e.z:0,l2=ax*ax+ay*ay+az*az,h=Math.hypot(ax,az),len=Math.sqrt(l2);
+    for(const u of uniforms){
+      u.eye.value.copy(e);u.on.value=feet&&l2>.25?1:0;if(!u.on.value)continue;
+      u.right.value.set(h>1e-6?az/h/.7:1/.7,0,h>1e-6?-ax/h/.7:0);
+      u.up.value.set(h>1e-6?-ax*ay/h/len/1.3:0,h>1e-6?h/len/1.3:1/1.3,h>1e-6?-az*ay/h/len/1.3:0);
+      u.axis.value.set(ax/l2,ay/l2,az/l2);
+    }
+  };
 }
