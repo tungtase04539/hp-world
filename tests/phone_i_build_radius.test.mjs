@@ -12,11 +12,13 @@ import { LIFE_POINTS } from '../js/shared/life.js';
 
 const read = (p) => fs.readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const loc = (search, hostname) => ({ search, hostname });
-const IOS_PLAY = playRadiusOf(BUILD_RADIUS_IOS);
+// Đo WebKit 18/11 (KNOWLEDGE): bán kính KHÔNG phải đòn bẩy bộ nhớ ⇒ BUILD_RADIUS_IOS giữ 1600. Nhánh thu nhỏ vẫn phải đúng
+// (bật bằng 1 hằng số): thử với 1200 = bán kính nhỏ nhất còn giữ Quán/Chợ Sắt.
+const R_TEST = 1200, IOS_PLAY = playRadiusOf(R_TEST);
 
-test('PC/Android giữ nguyên 1600; iOS dùng bán kính riêng nhỏ hơn', () => {
+test('PC/Android giữ nguyên 1600; iOS có hằng số riêng', () => {
   assert.equal(BUILD_RADIUS_FULL, 1600);
-  assert.ok(BUILD_RADIUS_IOS < BUILD_RADIUS_FULL && BUILD_RADIUS_IOS >= QA_BUILD_R_MIN);
+  assert.ok(BUILD_RADIUS_IOS <= BUILD_RADIUS_FULL && BUILD_RADIUS_IOS >= 1200, 'iOS < 1200 làm mất Quán/Chợ Sắt');
   for (const l of [undefined, null, loc('', ''), loc('', 'phocang.app'), loc('?quality=lite', 'localhost')])
     assert.equal(pickBuildRadius(false, l), 1600);
   assert.equal(pickBuildRadius(true, loc('', 'phocang.app')), BUILD_RADIUS_IOS);
@@ -64,15 +66,18 @@ test('entrypoint: mặc định như cũ; vùng iOS nhỏ hơn → #khu/vị tr�
   assert.match(read('js/assets.js'), /entryPoint\(hash, last, SPAWNS, playRadiusOf\(pickBuildRadius\(IS_IOS, globalThis\.location\)\)\)/);
 });
 
-test('điểm neo phải nằm trong vùng chơi iOS', () => {
+test('điểm neo nằm trong vùng chơi iOS (cả khi thu về 1200)', () => {
+  assert.ok(R_TEST >= QA_BUILD_R_MIN);
   const anchors = {
     nha_hat: [0, 0], nq_gate: [-198.25, 274.6], thpt_nq_campus_far_corner: [-300, 330], da_cau_court: [SHUTTLE_COURT.x, SHUTTLE_COURT.z],
-    spawn_main: [15, 80],
+    spawn_main: [15, 80], cau_hoang_van_thu: [-36, -915],
   };
   for (const p of LIFE_POINTS.filter((p) => /opera/.test(p.id))) anchors[p.id] = [p.x, p.z];
-  for (const [id, [x, z]] of Object.entries(anchors)) assert.ok(Math.hypot(x, z) <= IOS_PLAY - 20, id + ' r=' + Math.hypot(x, z).toFixed(0));
-  // Quán (xe đẩy lối Chợ Sắt): nằm trong vùng khi bán kính iOS ≥ 1200 (xem KNOWLEDGE §8e phone-I)
-  if (BUILD_RADIUS_IOS >= 1200) assert.ok(Math.hypot(QUAN_ZONE.x, QUAN_ZONE.z) + QUAN_ZONE.halfZ <= IOS_PLAY, 'Quán Chợ Sắt');
+  for (const R of [BUILD_RADIUS_IOS, R_TEST]) {
+    const play = playRadiusOf(R);
+    for (const [id, [x, z]] of Object.entries(anchors)) assert.ok(Math.hypot(x, z) <= play - 20, id + ' r=' + Math.hypot(x, z).toFixed(0));
+    assert.ok(Math.hypot(QUAN_ZONE.x, QUAN_ZONE.z) + QUAN_ZONE.halfZ <= play, 'Quán Chợ Sắt');
+  }
 });
 
 // Chạy NGUYÊN VĂN clampReducedPlayArea của main.js với bản giả net/ui/time.
