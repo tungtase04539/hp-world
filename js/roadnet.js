@@ -1613,7 +1613,7 @@ function makeQueries(segs, jd, jpoly, pub, ARCH, gq = new Float32Array(0)) {
   // MẶT ĐI ĐƯỢC: độ cao mặt nhựa / mặt vỉa hè so với groundHeight tại (x,z) — cho chân người chơi/NPC/prop
   // (groundHeight là NỀN LAND_H; lòng đường nổi +0,11..0,13 m, vỉa hè +0,25 m theo xsection.js). Trả 0 ngoài mạng đường
   // và trên mặt cầu vòm (mô hình cầu riêng). Lòng thắng vỉa hè; trong đa giác nút giao = lòng (kể cả vùng góc bo).
-  const surfaceAt = (x, z) => {
+  const surfaceAtRef = (x, z) => {
     if (ARCH.length && onArch(x, z)) return 0;
     let road = -1, side = false;
     const ix = Math.floor(x / C), iz = Math.floor(z / C);
@@ -1633,5 +1633,95 @@ function makeQueries(segs, jd, jpoly, pub, ARCH, gq = new Float32Array(0)) {
     if (nG) { const gy = inGap(x, z); if (gy >= 0) return gy; }
     return side ? SIDEWALK_TOP : 0;
   };
+  // ---------- surfaceAt NHANH (GFX-N3) — CÙNG phép thử, CÙNG kết quả từng bit với surfaceAtRef ở trên ----------
+  // Đo hồ sơ CPU lúc dựng: props/cây gọi surfaceAt ~11 triệu lần (chân đồ vỉa hè × 9 điểm đĩa), mỗi lần bản gốc tra 9 ô
+  // lưới đoạn (≈ 40 lần segDist, phần lớn trùng lặp/ở xa) + 9 ô lưới nút giao + 1 closure ⇒ ~3 s của bước `final`.
+  // Bản nhanh chỉ BỎ các phép thử chứng minh được là không thể đổi kết quả, phép thử còn lại giữ NGUYÊN biểu thức:
+  //  • mỗi ô 16 m (đúng ô của `grid`) gộp 9 danh sách lân cận 1 lần, khử trùng (max/side không phụ thuộc thứ tự, lặp lại
+  //    vô hại) rồi chia 4×4 ô con 4 m: ô con chỉ giữ đoạn có khoảng cách tâm ô con ≤ max(hw, mép vỉa) + nửa đường chéo
+  //    + EPS. Đoạn bị loại cách MỌI điểm ô con > max(hw, mép vỉa) + EPS (bất đẳng thức tam giác; EPS = 1 mm ≫ sai số
+  //    dấu phẩy động ~1e-9 m của segDist) ⇒ nhánh `d <= hw` lẫn `d <= outer` đều sai ở bản gốc ⇒ bỏ không đổi gì.
+  //    So sánh viết dạng !(d > …) để NaN ⇒ GIỮ đoạn (an toàn).
+  //  • nút giao: lấy ứng viên từ ĐÚNG các khoá jgrid mà bản gốc sẽ tra cho điểm trong ô (cửa sổ 3×3 ô 50 m), giữ thứ tự
+  //    duyệt gốc (cột x tăng → hàng z tăng → thứ tự danh sách); mỗi lần tra lọc lại theo cửa sổ 3×3 của CHÍNH điểm đó
+  //    rồi chạy nguyên phép thử bán kính + pip ⇒ nút giao khớp đầu tiên trùng bản gốc. Loại trước: không có đa giác
+  //    (cb luôn sai) hoặc tâm ô cách tâm nút ≥ |rad| + nửa đường chéo ô + EPS (phép thử bán kính chắc chắn sai).
+  //  • toạ độ không hữu hạn / ngoài ±LIM ô (khoá ix·100003+iz hết đơn trị) ⇒ gọi thẳng bản gốc.
+  // Bộ đệm theo ô có trần CELL_CAP (đầy thì xoá sạch, kết quả không đổi); surfaceAt.trim() nhả hết (clearance gọi sau
+  // khi dựng xong). surfaceAt.ref = bản gốc (test tests/gfxn3_surface_identity.test.mjs so từng bit).
+  const SUB = 4, EPS = 1e-3, HALF_SUB = SUB * Math.SQRT1_2 + EPS, HALF_CELL = C * Math.SQRT1_2 + EPS, LIM = 40000, CELL_CAP = 8192;
+  const stamp = new Int32Array(nSeg); let gen = 0;
+  const cells = new Map(), EMPTY = { A: new Int32Array(17).fill(17), J: null }; let lastK = NaN, lastRec = null;
+  const buildCell = (ix, iz) => {
+    const uniq = [], mx = ix * C + C / 2, mz = iz * C + C / 2; gen++;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const l = grid.get((ix + a) * 100003 + iz + b); if (!l) continue;
+      for (const s of l) if (stamp[s] !== gen) {
+        stamp[s] = gen; const o = s * 7;   // lọc thô cả ô 16 m trước (cùng lập luận, nửa đường chéo ô)
+        if (!(segDist(mx, mz, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]) > Math.max(segs[o + 4], segs[o + 6]) + HALF_CELL)) uniq.push(o);
+      }
+    }
+    // A = [17 mốc][o = s·7 của từng đoạn ứng viên, xếp theo ô con]: ô con q dùng A[A[q] … A[q+1])
+    const flat = [], start = new Array(17);
+    for (let sx = 0; sx < 4; sx++) for (let sz = 0; sz < 4; sz++) {
+      const cx = ix * C + (sx + 0.5) * SUB, cz = iz * C + (sz + 0.5) * SUB;
+      start[sx << 2 | sz] = 17 + flat.length;
+      for (const o of uniq) if (!(segDist(cx, cz, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]) > Math.max(segs[o + 4], segs[o + 6]) + HALF_SUB)) flat.push(o);
+    }
+    start[16] = 17 + flat.length;
+    // nút giao: [i, ô50 x, ô50 z]×n theo thứ tự duyệt gốc; null nếu không có ứng viên
+    const jl = [];
+    const fx0 = Math.floor(ix * C / 50) - 1, fx1 = Math.floor((ix * C + C) / 50) + 1, fz0 = Math.floor(iz * C / 50) - 1, fz1 = Math.floor((iz * C + C) / 50) + 1;
+    for (let fx = fx0; fx <= fx1; fx++) for (let fz = fz0; fz <= fz1; fz++) {
+      const l = jgrid.get(fx * 100003 + fz); if (!l) continue;
+      for (const i of l) {
+        if (!jpoly[i]) continue;
+        if (Math.hypot(jd[i * 4] - mx, jd[i * 4 + 1] - mz) >= Math.abs(jd[i * 4 + 2]) + HALF_CELL) continue;
+        jl.push(i, fx, fz);
+      }
+    }
+    if (!flat.length && !jl.length) return EMPTY;   // ô xa mọi đường/nút giao (công viên, mặt nước): dùng chung 1 bản ghi
+    const A = new Int32Array(17 + flat.length); A.set(start, 0); A.set(flat, 17);
+    return { A, J: jl.length ? Int32Array.from(jl) : null };
+  };
+  const surfaceAt = (x, z) => {
+    const ix = Math.floor(x / C), iz = Math.floor(z / C);
+    if (!(ix > -LIM && ix < LIM && iz > -LIM && iz < LIM)) return surfaceAtRef(x, z);
+    if (ARCH.length && onArch(x, z)) return 0;
+    const k = ix * 100003 + iz;
+    let rec = lastRec;
+    if (k !== lastK) {
+      rec = cells.get(k);
+      if (!rec) { if (cells.size >= CELL_CAP) cells.clear(); cells.set(k, (rec = buildCell(ix, iz))); }
+      lastK = k; lastRec = rec;
+    }
+    // ô con: x − ix·C ∈ [0, 16] (làm tròn có thể chạm đúng 16 khi x âm sát 0) ⇒ chặn 3; lệch ≤ 1 ulp nằm trong EPS
+    let sx = (x - ix * C) * 0.25 | 0, sz = (z - iz * C) * 0.25 | 0;
+    if (sx > 3) sx = 3; if (sz > 3) sz = 3;
+    const A = rec.A, q = sx << 2 | sz;
+    let road = -1, side = false;
+    for (let p = A[q], e = A[q + 1]; p < e; p++) {
+      const o = A[p], d = segDist(x, z, segs[o], segs[o + 1], segs[o + 2], segs[o + 3]);
+      if (d <= segs[o + 4]) road = Math.max(road, segs[o + 5]);
+      else if (d <= segs[o + 6]) side = true;
+    }
+    let jy = -1;
+    const J = rec.J;
+    if (J) {
+      const jx = Math.floor(x / 50), jz = Math.floor(z / 50);
+      for (let p = 0; p < J.length; p += 3) {
+        const a = J[p + 1] - jx, b = J[p + 2] - jz;
+        if (a < -1 || a > 1 || b < -1 || b > 1) continue;   // ngoài cửa sổ 3×3 bản gốc tra cho điểm này
+        const i = J[p], r = jd[i * 4 + 2] + 0;
+        if ((jd[i * 4] - x) ** 2 + (jd[i * 4 + 1] - z) ** 2 < r * r && pip(jpoly[i], x, z)) { jy = jd[i * 4 + 3]; break; }
+      }
+    }
+    if (jy >= 0) return Math.max(jy, road);
+    if (road >= 0) return road;
+    if (nG) { const gy = inGap(x, z); if (gy >= 0) return gy; }
+    return side ? SIDEWALK_TOP : 0;
+  };
+  surfaceAt.ref = surfaceAtRef;
+  surfaceAt.trim = () => { cells.clear(); lastK = NaN; lastRec = null; };
   return { nearJunction, surfaceAt };
 }

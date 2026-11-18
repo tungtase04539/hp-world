@@ -67,6 +67,10 @@ export function initClearance(ctx) {
 let _released = false;
 export function releaseClearance() {
   _cc.clear(); _deadV.clear(); _deadM.clear(); _dirty.clear();
+  // GFX-N3: nhả luôn bộ đệm ô của roadnet.surfaceAt (≤ ~3 MB) và bộ đệm chân đồ vật (FOOTPRINTS giữ theo geometry sống
+  // suốt phiên: ~9 nghìn danh sách chân riêng từng chậu cây/sạp chợ ≈ hàng chục MB heap) — chỉ dùng lúc dựng
+  if (_st && _st.surf && typeof _st.surf.trim === 'function') _st.surf.trim();
+  FOOTPRINTS = new WeakMap(); VARIANT_PARTS = new WeakMap();
   _st = null;   // lưới đoạn phố (~10 nghìn đoạn) cũng nhả: sau đó mọi tra cứu trả "không chặn" (chỉ dùng lúc dựng)
   _released = true;
 }
@@ -103,10 +107,12 @@ export function onCarriageFast(x, z) {
   return onCarriage(x, z);
 }
 // đĩa bán kính r chạm lòng đường? (tâm + 8 điểm vành)
+// GFX-N3: cos/sin của 8 hướng tính 1 lần bằng CHÍNH biểu thức cũ (Math.cos(k * Math.PI / 4)) ⇒ toạ độ mẫu trùng từng bit
+const DISC_COS = Array.from({ length: 8 }, (_, k) => Math.cos(k * Math.PI / 4)), DISC_SIN = Array.from({ length: 8 }, (_, k) => Math.sin(k * Math.PI / 4));
 export function onCarriageDisc(x, z, r = 0) {
   if (onCarriage(x, z)) return true;
   if (r <= 0) return false;
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; if (onCarriage(x + Math.cos(a) * r, z + Math.sin(a) * r)) return true; }
+  for (let k = 0; k < 8; k++) if (onCarriage(x + DISC_COS[k] * r, z + DISC_SIN[k] * r)) return true;
   return false;
 }
 // camera pano gần nhất trong bán kính r → {d, x, z} | null
@@ -233,7 +239,31 @@ export function safeLightRuns(paths, { surfaceAt, groundHeight, isWater, landH, 
   return runs;
 }
 
-const FOOTPRINTS = new WeakMap();
+let FOOTPRINTS = new WeakMap(), VARIANT_PARTS = new WeakMap();
+// GFX-N3: đỉnh + tam giác của TỪNG biến thể, tính 1 lần cho mỗi (geometry, variant). Bản cũ mỗi lần gọi (mỗi chậu cây có
+// tham số `green` riêng ⇒ ~9 nghìn lần) duyệt lại MỌI đỉnh và MỌI tam giác của geometry gộp nhiều biến thể.
+// vi = chỉ số đỉnh qua phép lọc aVar (tăng dần — đúng thứ tự duyệt cũ); tri = bộ ba VỊ TRÍ trong vi của các tam giác có
+// đủ 3 đỉnh thuộc biến thể (đúng thứ tự tam giác cũ; tam giác thiếu đỉnh bị bỏ như `tri.some(v=>!v)`).
+function variantParts(geometry, variant) {
+  let byVar = VARIANT_PARTS.get(geometry);
+  if (!byVar) VARIANT_PARTS.set(geometry, byVar = new Map());
+  let part = byVar.get(variant);
+  if (part) return part;
+  const { position:p, aVar } = geometry.attributes;
+  const vi = [], slot = new Int32Array(p.count).fill(-1);
+  for(let i=0;i<p.count;i++) {
+    if(aVar && Math.abs(aVar.getX(i)-variant)>.5) continue;
+    slot[i]=vi.length;vi.push(i);
+  }
+  const index=geometry.index, count=index ? index.count : p.count, tri=[];
+  for(let i=0;i<count;i+=3) {
+    let a=index ? index.getX(i) : i,b=index ? index.getX(i+1) : i+1,c=index ? index.getX(i+2) : i+2;
+    a=slot[a];b=slot[b];c=slot[c];   // ngoài mảng → undefined → bỏ (như vertices[…] === undefined)
+    if(a>=0 && b>=0 && c>=0) tri.push(a,b,c);
+  }
+  byVar.set(variant, part = { vi:Int32Array.from(vi), tri:Int32Array.from(tri) });
+  return part;
+}
 // Geometry-driven support footprint, shared by emission and CPU regression tests.
 // The base/legs matter here; an umbrella canopy or a signal arm may overhang the road.
 export function propFootprint(geometry, variant = 0, green = null, supportHeight = 1.6) {
@@ -241,35 +271,45 @@ export function propFootprint(geometry, variant = 0, green = null, supportHeight
   if (!cache) FOOTPRINTS.set(geometry, cache = new Map());
   const key = variant + ':' + supportHeight + ':' + (green ? green.join(',') : '');
   if (cache.has(key)) return cache.get(key);
-  const { position:p, aVar, aPart } = geometry.attributes;
-  const points = [], vertices=[]; let bottom=Infinity;
-  for(let i=0;i<p.count;i++) {
-    if(aVar && Math.abs(aVar.getX(i)-variant)>.5) continue;
+  const { position:p, aPart } = geometry.attributes;
+  const { vi, tri } = variantParts(geometry, variant), nv = vi.length;
+  // toạ độ (đã biến đổi theo `green`) của các đỉnh biến thể theo thứ tự vi; inc = đỉnh có mặt trong `points` cũ
+  const X = new Float64Array(nv), Y = new Float64Array(nv), Z = new Float64Array(nv), inc = new Uint8Array(nv);
+  let bottom=Infinity;
+  for(let q=0;q<nv;q++) {
+    const i=vi[q];
     let x=p.getX(i),y=p.getY(i),z=p.getZ(i);
     if(green && aPart) {
       const pot=green[1]>=.5?1:0,tr=green[1]>=1.5?1:0;
       if(aPart.getX(i)<1.5) {if(!pot)continue;x*=tr?2.3:1;z*=tr?.8:1;}
       else {y=y*green[2]+.4*pot-.06*(1-pot);x*=green[3]*(tr?2.15:1);z*=green[3]*(tr?.8:1);}
     }
-    bottom=Math.min(bottom,y);points.push([x,y,z]);vertices[i]=[x,y,z];
+    bottom=Math.min(bottom,y);X[q]=x;Y[q]=y;Z[q]=z;inc[q]=1;
   }
+  // Khử trùng theo ô 5 cm, giữ điểm ĐẦU TIÊN theo đúng thứ tự cũ (đỉnh trước, rồi mẫu cạnh theo tam giác). Khoá số
+  // kx·2²⁶+kz đơn ánh khi |kx|,|kz| < 2²⁵ (≡ khoá chuỗi "kx,kz" cũ; −0 ≡ 0 ở cả hai); ngoài khoảng/NaN → khoá chuỗi cũ.
+  const lim=bottom+supportHeight, seen=new Set(), foot=[]; let seenText=null;
+  const add=(x,y,z)=>{
+    if(!(y<=lim)) return;
+    const kx=Math.round(x*20),kz=Math.round(z*20);
+    if(kx>-33554432 && kx<33554432 && kz>-33554432 && kz<33554432) {
+      const k=kx*67108864+kz; if(seen.has(k)) return; seen.add(k);
+    } else {
+      const k=kx+','+kz; if(!seenText) seenText=new Set(); if(seenText.has(k)) return; seenText.add(k);
+    }
+    foot.push([x,z]);
+  };
+  for(let q=0;q<nv;q++) if(inc[q]) add(X[q],Y[q],Z[q]);
   // Long rails/table feet can straddle an alley with both end vertices outside it.
   // Sample low triangle edges as well, with at most 0.4 m between probes.
-  const index=geometry.index, count=index ? index.count : p.count;
-  for(let i=0;i<count;i+=3) {
-    const tri=[0,1,2].map(k=>vertices[index ? index.getX(i+k) : i+k]);
-    if(tri.some(v=>!v)) continue;
+  for(let t=0;t<tri.length;t+=3) {
+    if(!(inc[tri[t]] && inc[tri[t+1]] && inc[tri[t+2]])) continue;
     for(let k=0;k<3;k++) {
-      const a=tri[k],b=tri[(k+1)%3];
-      if(a[1]>bottom+supportHeight || b[1]>bottom+supportHeight) continue;
-      const n=Math.ceil(Math.hypot(b[0]-a[0],b[2]-a[2])/.4);
-      for(let j=1;j<n;j++) {const t=j/n;points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]);}
+      const a=tri[t+k],b=tri[t+(k+1)%3];
+      if(Y[a]>lim || Y[b]>lim) continue;
+      const n=Math.ceil(Math.hypot(X[b]-X[a],Z[b]-Z[a])/.4);
+      for(let j=1;j<n;j++) {const u=j/n;add(X[a]+(X[b]-X[a])*u,Y[a]+(Y[b]-Y[a])*u,Z[a]+(Z[b]-Z[a])*u);}
     }
-  }
-  const seen=new Set(),foot=[];
-  for(const [x,y,z] of points) if(y<=bottom+supportHeight) {
-    const k=Math.round(x*20)+','+Math.round(z*20);
-    if(!seen.has(k)) {seen.add(k);foot.push([x,z]);}
   }
   cache.set(key,foot);return foot;
 }
