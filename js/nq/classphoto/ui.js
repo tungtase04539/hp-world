@@ -36,7 +36,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(dead)return false;
     if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
     notice=null;const ok=await session.act(op,{pose,...extra});
-    if(!ok&&!(op==='start'&&session.snapshot().startWaitSeconds>0))notice='labels.unavailable';render(true);return ok;
+    if(!ok&&!(op==='start'&&session.snapshot().startWaitSeconds>0)){const refused=session.snapshot().refusal;notice=refused?.op===op?`labels.${refused.error}`:'labels.unavailable';}render(true);return ok;
   }
   function render(force=false) {
     if(dead||!session)return;

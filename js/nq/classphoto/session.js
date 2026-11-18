@@ -2,12 +2,12 @@ import {nqSyncEnabled} from '../flag.js';
 
 export function createClassPhotoSession({net,search='',now=Date.now,getPosition,site,locked=()=>false,onChange=()=>{},onCapture=()=>{}}) {
   let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
-  let lastStartAt=null,startLimitedUntil=0;
+  let lastStartAt=null,startLimitedUntil=0,refusal=null;
   const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
   const handledId=id=>typeof id==='string'&&[...handled].some(([key,expires])=>now()+offset<expires&&JSON.parse(key)[0]===id);
   async function leaveShot(id){try{await net.nqClassPhotoApi('POST',{op:'leave',id});}catch{}}
-  const snapshot=()=>({state,session,nearby,enabled,solo,busy,now:now()+offset,startWaitSeconds:Math.max(0,Math.ceil((startLimitedUntil-now()-offset)/1000)),seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
+  const snapshot=()=>({state,session,nearby,enabled,solo,busy,refusal,now:now()+offset,startWaitSeconds:Math.max(0,Math.ceil((startLimitedUntil-now()-offset)/1000)),seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
   function adopt(data) {
     if(data?.enabled===false){enabled=false;next=now()+600000;session=null;nearby=[];state='idle';generation++;publish();return;}
@@ -57,7 +57,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     if(op==='start'&&Math.hypot(getPosition().x-site.photo.x,getPosition().z-site.photo.z)>6)return false;
     if(op==='start'&&(isSolo()||!enabled))return startSolo(pose);
     if(solo)return false;
-    busy=true;generation++;const epoch=generation;publish();
+    busy=true;refusal=null;generation++;const epoch=generation;publish();
     try{
       const body={op,...(op==='start'?{}:{id:id??session?.id??finished?.id}),...(['start','join'].includes(op)?{pose}:{}),...(op==='kick'?{netId}:{})};
       let r=await net.nqClassPhotoApi('POST',body);
@@ -82,6 +82,8 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
       }
       if(r.status===503&&r.error==='nq_classphoto_off')adopt({enabled:false});
       if(r.error==='session_exists')next=0;
+      // NQQA2: the panel names the two refusals a guest can do nothing about (photo full / already closed).
+      if(op==='join'&&['full','closed'].includes(r.error))refusal={op,error:r.error};
       return false;
     }catch{if(!dead&&epoch===generation&&op==='start')return startSolo(pose);return false;}finally{busy=false;publish();if(next===0)void poll();}
   }
