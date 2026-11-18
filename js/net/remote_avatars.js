@@ -30,6 +30,7 @@ import {nqLookOk, nqCostumeKey, nqLookExtras, nqLookFar} from '../shared/nq_look
 // hình (nametags.js xếp chỗ theo ưu tiên: gần · đang hiện · bạn · huy hiệu), mờ dần từ 17 m. Vòng sáng xanh mảnh dưới chân = người thật (NPC/người đi đường không có); xám + "vắng mặt" khi họ rớt mạng.
 import * as THREE from 'three';
 import { TIER as DEVICE_TIER } from '../device.js';
+import * as DEVICE from '../device.js';   // không gắn tên: bản giả device.js của test node không có IS_IOS
 import { surfaceY as worldSurfaceY, footSurfaceY as worldFootSurfaceY } from '../world.js';
 import { pedestrianGeometry, motorbikeGeometry, motorbikeFarGeometry, kitMaterial, kitShadowMaterial, shared,
   contactShadowGeometry, OPT, optWord, BIKE_PAINT, SHIRT, JACKET, KIT_POSE, kitPoseWalk } from '../models_kit.js';
@@ -134,10 +135,20 @@ function vehicleTierMaterial(base) {
   return material;
 }
 
-export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0 } = {}) {
+export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE_TIER, surfaceY = null, declutter = true, wet = 0, ios = !!DEVICE.IS_IOS } = {}) {
   const sY = surfaceY || (world && world.surfaceY) || worldSurfaceY;
   const fY = (world && world.footSurfaceY) || worldFootSurfaceY;
   const CAP = CAP_BY_TIER(tier);
+  // HOTFIX G (bộ nhớ điện thoại, đo IOSMEM/growth.json): mỗi người chơi khác trong 20 m giữ 1 bộ khung N1 ĐẦY ĐỦ (lưới
+  // da + áo + ảnh) tới tận leave() (ngoài AOI 168 m) — 3 người mới mỗi 15 s = +550 MB trên iPhone. TIER ≤ 1: tối đa
+  // RIG_MAX bộ khung (gần nhất trước, ưu tiên 3 m cho người đang có khung — không đổi qua lại); khung KHÔNG hiện quá
+  // RIG_IDLE_MS mà người đó ngoài RIG_DROP (hoặc đang vượt trần) → disposeN1() (đường giải phóng công khai của
+  // n1_character.js: trả áo/khung/xương), người đó về dấu tròn dưới chân như người ở xa. iOS chặt hơn (4 người, 18 m;
+  // bán kính hiện 14 + trễ 4 m để không tạo/huỷ qua lại ở mép). TIER 2/3 (PC) giữ nguyên hành vi cũ.
+  const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 4 : 5, RIG_DROP = ios ? 18 : 28, RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
+  const RIG_SHOW = Math.min(20, RIG_DROP - 4), RIG_DROP2 = RIG_DROP * RIG_DROP, RIG_KEEP_BONUS = 3;
+  const rigRank = [];
+  let nRigs = 0, rigDrops = 0, nCap = 0;
   const v2 = vehicleTiersEnabled(), STRIDE = v2 ? 32 : 28; // +16 bytes/instance/buffer; three rotating buffers.
   const tierColours = v2 ? TIERS.map(row => new THREE.Color(row.color)) : [];
   const tierEmissions = v2 ? TIERS.map(row => new THREE.Color(row.emissive)) : [];
@@ -269,7 +280,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   function makeAvatar(netId, appearance) {
     const a = {
-      rig: null, n1Near: false, emoteId: 0, emoteUntil: 0, nqLook:'none', nqKey:null, nqX:null,
+      rig: null, n1Near: false, n1Want: false, n1On: false, n1Cap: false, rigOff: NaN, rigKey: 0, emoteId: 0, emoteUntil: 0, nqLook:'none', nqKey:null, nqX:null,
       netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
@@ -398,7 +409,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       nqIdMap.delete(netId | 0);nqIdEntered.delete(netId | 0);nqIdHidden.delete(netId | 0);tags.setIdLine(netId | 0,null);tags.forget(netId | 0);
       const a = avatars.get(netId | 0);
       if (!a) return;
-      if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); a.rig = null; }
+      dropRig(a);
       avatars.delete(netId | 0);
       const i = list.indexOf(a); if (i >= 0) list.splice(i, 1);
       if (a.riding) a.riding.pillion = null;
@@ -450,12 +461,32 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // ---------- mỗi khung ----------
   function makeNearRig(a, now) {
     a.rig = makeN1Player({ gender: a.app.gender, costumeOverride: nqCostumeKey(a.nqLook, a.app.gender) });
+    nRigs++; a.rigOff = NaN;
     a.rig.group.visible = false;
     // Select N2 before the base template can become the first visible body.
     a.rig.setOutfit(a.app.outfit);
     syncNqLook(a,true);
     scene.add(a.rig.group);
     if (a.emoteId && now < a.emoteUntil) a.rig.playEmote(a.emoteId);
+  }
+  // giải phóng bộ khung N1 của một người (leave · dispose · HOTFIX G hết hạn/vượt trần)
+  function dropRig(a) {
+    if (!a.rig) return;
+    const rig = a.rig; a.rig = null; a.n1Near = false; a.n1On = false; a.rigOff = NaN; nRigs--;
+    try { rig.disposeN1(); } catch (e) { }
+    scene.remove(rig.group);
+  }
+  // HOTFIX G: hết chỗ (RIG_HARD) → bỏ ngay khung đang ẩn lâu nhất; không có thì thôi tạo khung mới
+  function evictIdleRig(now, keep) {
+    let best = null, bestT = -1;
+    for (const b of list) {
+      if (!b.rig || b === keep || b.n1On) continue;
+      const t = b.rigOff === b.rigOff ? now - b.rigOff : 0;
+      if (t > bestT) { bestT = t; best = b; }
+    }
+    if (!best) return false;
+    dropRig(best); rigDrops++;
+    return true;
   }
   function drawNearRig(a, dt, now, py, sx, mode, ax = a.x, az = a.z, ayaw = a.yaw, seatRoot = NaN) {
     const rig = a.rig;
@@ -483,6 +514,26 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     rig.tickN1(dt, Math.sqrt(a.d2));
   }
 
+  // HOTFIX G (TIER ≤ 1): xếp hạng người MUỐN có khung theo khoảng cách (người đang có khung được ưu tiên RIG_KEEP_BONUS m)
+  // → RIG_MAX người đầu được khung ở khung hình sau; khung ẩn quá RIG_IDLE_MS mà ở xa/vượt trần → giải phóng.
+  function rigBudget(now) {
+    let nw = 0;
+    for (const a of list) {
+      if (!a.n1Want) { a.n1Cap = false; continue; }
+      a.rigKey = Math.sqrt(a.d2) - (a.n1Cap || a.rig ? RIG_KEEP_BONUS : 0);
+      let j = nw++;
+      while (j > 0 && rigRank[j - 1].rigKey > a.rigKey) { rigRank[j] = rigRank[j - 1]; j--; }
+      rigRank[j] = a;
+    }
+    for (let i = 0; i < nw; i++) { rigRank[i].n1Cap = i < RIG_MAX; rigRank[i] = null; }
+    nCap = Math.min(nw, RIG_MAX);
+    for (const a of list) {
+      if (!a.rig) continue;
+      if (a.n1On) { a.rigOff = NaN; continue; }
+      if (!(a.rigOff === a.rigOff)) a.rigOff = now;
+      if (now - a.rigOff >= RIG_IDLE_MS && (a.d2 > RIG_DROP2 || nRigs > RIG_MAX)) { dropRig(a); rigDrops++; }
+    }
+  }
   const _cam = new THREE.Vector3();
   function frame(dt, nowServerMs, camPos) {
     const t0 = performance.now();
@@ -626,6 +677,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       for (let i = 0; i < list.length; i++) {
         const a = list[i];
         if (a.rig) a.rig.group.visible = false;
+        a.n1Want = false; a.n1On = false;
         if (!a.sel || staging && (!staging.keep.has(a.netId) || hidden.has(a.netId))) continue;
         drawnList[nDrawnL++] = a;
         if (a.riding) {   // thân người ngồi sau nằm trong mô hình xe của người lái
@@ -685,13 +737,17 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         // Keep the existing rig radius/crowd cap. Distant Meshy candidates use
         // only the neutral ground marker until a near template is available;
         // distance alone must never opt them into the old procedural body.
-        const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : 20;
+        const nearLimit = tier >= 3 ? 45 : tier >= 2 ? 32 : RIG_SHOW;
         const savedStage=stageSaved.get(a.netId);
         const meshyAppearance = staging ? savedStage?.meshy : g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
-        const useN1 = staging ? savedStage?.near : meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
-        a.n1Near = useN1;
+        let useN1 = staging ? savedStage?.near : meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
+        if (RIG_LIMIT && !staging) {   // HOTFIX G: trần theo hạng của khung hình trước; còn chỗ thì cấp ngay (không trễ 1 khung)
+          a.n1Want = !!useN1;
+          if (useN1 && !a.n1Cap) { if (nCap < RIG_MAX) { a.n1Cap = true; nCap++; } else useN1 = false; }
+        }
+        a.n1Near = useN1; a.n1On = !!useN1;
         if (useN1) {
-          if (!a.rig && !staging) makeNearRig(a, now);
+          if (!a.rig && !staging && (!RIG_LIMIT || nRigs < RIG_HARD || evictIdleRig(now, a))) makeNearRig(a, now);
           if (a.rig?.n1Ready) drawNearRig(a, dt, now, py, sx, m, ax, az, ayaw, seatRoot);
         }
         if (g.n >= g.cap) continue;
@@ -799,8 +855,9 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       }
       if (tags.mesh.visible) calls++;
       for (let i = 0; i < nDrawnL; i++) drawnList[i] = null;   // không giữ tham chiếu người đã rời
+      if (RIG_LIMIT && !staging) rigBudget(now);
       st.count = list.length; st.drawn = nDrawnL;
-      st.n1 = 0;
+      st.n1 = 0; st.rigs = nRigs; st.rigDrops = rigDrops;
       for (const a of list) if (a.n1Near && a.rig?.n1Ready && a.rig.group.visible) { st.n1++; calls += visibleMeshes(a.rig.group); }
       st.drawCalls = calls;
       st.peds = gPed.n + (gHelmetPed?.n || 0); st.bikes = gBike.n + (gCyclo?.n || 0); st.bikesFar = gBikeFar.n + (gCycloFar?.n || 0); st.rings = tags.ringCount();
@@ -884,7 +941,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       if (v2) vehMat.dispose();
       shMesh.dispose(); shGeo.dispose();
       tags.dispose();
-      for (const a of list) if (a.rig) { a.rig.disposeN1(); scene.remove(a.rig.group); }
+      for (const a of list) dropRig(a);
       avatars.clear(); list.length = 0; drawnList.length = 0; cand.length = 0; names.clear(); hidden.clear();
       nqLookMap.clear(); nqEntered.clear();nqIdMap.clear();nqIdEntered.clear();nqIdHidden.clear();
     } catch (e) { }
