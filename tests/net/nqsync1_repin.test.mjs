@@ -42,8 +42,8 @@ export function undoNqSync1(source) {
   assert.equal(sha(source),'36c09173fcdcf9eb0684b46a2046c288518d70da59ce184d85b28c2b0150810f','all other approved N1 bytes, including alignSoles, stay exact');
   return source;
 }
-test('NQSYNC1 repin: exact current hash and approved base plus only reviewed gesture blocks',()=>{
+test('NQSYNC1 repin: exact current hash and approved base plus only reviewed gesture blocks',async()=>{
   const read=f=>readFileSync(new URL('../../'+f,import.meta.url),'utf8'),source=read('js/n1_character.js');
   for(const file of ['tests/npcidle3.test.mjs','tests/npcidle4.test.mjs'])assert.equal(read(file).match(/file === 'js\/n1_character\.js' \? '([0-9a-f]{64})'/)?.[1],sha(source),file);
-  undoNqSync1(source);
+  undoNqSync1((await import('./fbsalute_repin.test.mjs')).undoFbSalute(source)); // FBSALUTE: later reviewed layer, undone first.
 });

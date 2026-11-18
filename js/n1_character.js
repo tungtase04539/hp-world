@@ -532,6 +532,7 @@ export function makeN1Player(scheme = {}) {
     if (!procedural) ceremonyPose?.apply(ceremonyKind, ceremonyTime, ceremonyWeight * ceremonyWeight * (3 - 2 * ceremonyWeight));
   }
   // NQSYNC1 end: alignSoles and its remote optimization below remain exact.
+  let ceremonyGroundFor = null, ceremonyGroundY = 0, ceremonyGroundScale = 1, ceremonyGroundAge = 0; // FBSALUTE
   const solePoint = new THREE.Vector3();
   // Only remote avatars opt in. Keep the local/preview sole path unchanged.
   const remoteSoleMatrices = scheme.remoteSoles ? new WeakMap() : null;
@@ -1054,7 +1055,11 @@ export function makeN1Player(scheme = {}) {
       if (standingMaleIdle(useProcedural)) {
         if (maleIdleRootY === null) alignIdleSoles = true;
         else root.position.y = maleIdleRootY;
-      } else { maleIdleRootY = null; alignSoles(); }
+      } else {
+        maleIdleRootY = null;
+        // FBSALUTE: while a remote rig holds attention the ceremony layer below sets the height (cached or solved).
+        if (!(ceremonyGroundFor && ceremonyKind === -1 && !useProcedural && !riding && !phone && !held && !hold && rig.emoteId() === -1)) alignSoles();
+      }
       poseSeat();
       if (held && !useProcedural) holdPose?.apply(held); else poseHold();
     }
@@ -1069,7 +1074,13 @@ export function makeN1Player(scheme = {}) {
     }
     poseCeremony(dt, useProcedural); // NQSYNC1: clap only touches the upper body.
     // Attention also uncrosses the female Idle legs; ground that result with the exact existing solver.
-    if (ceremonyKind === -1 && ceremonyWeight && !useProcedural) { root.position.y = rootBaseY; alignSoles(); }
+    // FBSALUTE: a fully blended attention pose is constant, so a remote crowd standing at attention reuses
+    // its solved height (same solver, solved again at least once a second) instead of solving every frame.
+    if (ceremonyKind === -1 && ceremonyWeight && !useProcedural) {
+      const steady = remoteSoleMatrices && ceremonyWeight === 1 ? ceremonyPose : null;
+      if (steady && ceremonyGroundFor === steady && ceremonyGroundScale === rig.group.scale.y && (ceremonyGroundAge += dt) < 1) root.position.y = ceremonyGroundY;
+      else { root.position.y = rootBaseY; alignSoles(); ceremonyGroundFor = steady; ceremonyGroundY = root.position.y; ceremonyGroundScale = rig.group.scale.y; ceremonyGroundAge = 0; }
+    } else ceremonyGroundFor = null;
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
     override: { key: overrideKey, active: liveOverride(), error: overrideError } });

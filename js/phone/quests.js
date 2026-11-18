@@ -14,7 +14,7 @@ export function mountQuests(host,ctx,params={}) {
   if(!document.getElementById('u3-quests-css')){const link=document.createElement('link');link.id='u3-quests-css';link.rel='stylesheet';link.href=new URL('../../css/phone-quests.css',import.meta.url).href;document.head.append(link);}
   const tr=(vi,en)=>ctx.lang==='en'?en:vi, text=v=>v?.[ctx.lang]||v?.vi||'', game=ctx.game;
   ctx.shell?.setAction?.({icon:'guide',label:tr('Cẩm nang','Guide'),onClick:()=>ctx.openApp('guide',{section:'quests'})});
-  host.replaceChildren();const root=el(host,'section',null,'u3-quests');let tab=Object.keys(params).length?questTab(params):lastTab,timer,disposed=false;
+  host.replaceChildren();const root=el(host,'section',null,'u3-quests');let tab=Object.keys(params).length?questTab(params):lastTab,timer,disposed=false,tourHost;
   ctx.shell?.setBackHandler(()=>{const opened=[...root.querySelectorAll('details')].filter(d=>d.open).at(-1);if(!opened)return false;opened.open=false;opened.querySelector('summary')?.focus();return true;});
   const tabs=el(root,'div',null,'u3-quest-tabs');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',tr('Loại nhiệm vụ','Quest category'));
   const panel=el(root,'div',null,'u3-quest-content');panel.id='u3-quest-content';panel.setAttribute('role','tabpanel');
@@ -27,7 +27,7 @@ export function mountQuests(host,ctx,params={}) {
   function story(){const detail=el(panel,'details',null,'u3-quest-scenes');detail.open=!!params.story;const summary=el(detail,'summary',null,'u3-quest-story-link'),words=el(summary,'span'),snapshot=game?.questPhoneData?.(),current=snapshot?.catalog?.find(q=>snapshot.progress?.some(p=>p.questId===q.id&&p.status==='active'));el(words,'small',tr('Truyện thành phố','City stories'));el(words,'strong',current?text(current.title):tr('Chọn cảnh trong phố','Choose a city story'));summary.append(icon('chevron-down',{size:18}));const body=el(detail,'div',null,'u3-quest-story');
     const mount=()=>{if(disposed||!body.isConnected)return;if(game?.mountStory)game.mountStory(body,{tab});else{body.textContent=tr('Đang mở truyện…','Opening the story…');timer=setTimeout(mount,250);}};mount();}
   async function tour(){
-    const progress=el(panel,'section',null,'u3-tour-progress');
+    tourHost.replaceChildren();const progress=el(tourHost,'section',null,'u3-tour-progress');
     const count=el(progress,'strong',tr('Đang mở sổ tem…','Opening stamp book…'));
     try{
       const response=await fetch('content/tour/stamps.json');if(!response.ok)throw Error('catalog');
@@ -67,7 +67,7 @@ export function mountQuests(host,ctx,params={}) {
   }
   function render(){clearTimeout(timer);game?.unmountStory?.();game?.unmountResidentGuide?.();panel.replaceChildren();for(const b of tabs.children){const selected=b.dataset.tab===tab;b.setAttribute('aria-selected',String(selected));b.tabIndex=selected?0:-1;}panel.setAttribute('aria-labelledby','u3-quest-tab-'+tab);
     const snapshot=game?.questPhoneData?.()||{catalog:[],progress:[]};
-    if(tab==='tour'){tour();story();const guide=el(panel,'details',null,'u3-quest-guide');guide.open=params.section==='resident'||!!params.step;el(guide,'summary',tr('Cẩm nang cư dân mới · tập cùng Linh','New resident guide · practise with Linh'));const body=el(guide,'div');if(game?.mountResidentGuide)game.mountResidentGuide(body,params);else button(body,tr('Tập từng bước cùng Linh','Practise with Linh'),()=>ctx.openApp('resident-guide',{step:params.step}),'guide');}
+    if(tab==='tour'){tourHost=el(panel,'div');tour();story();const guide=el(panel,'details',null,'u3-quest-guide');guide.open=params.section==='resident'||!!params.step;el(guide,'summary',tr('Cẩm nang cư dân mới · tập cùng Linh','New resident guide · practise with Linh'));const body=el(guide,'div');if(game?.mountResidentGuide)game.mountResidentGuide(body,params);else button(body,tr('Tập từng bước cùng Linh','Practise with Linh'),()=>ctx.openApp('resident-guide',{step:params.step}),'guide');}
     if(tab==='daily'){
       const completed=Number(quests.flowers>=quests.FLOWER_GOAL)+Number(quests.food)+Number(discoveredCount()>=quests.LANDMARK_GOAL);
       el(panel,'p',tr('Việc hôm nay · Xong ','Today · Complete ')+completed+'/3','u3-quest-meta');
@@ -87,5 +87,7 @@ export function mountQuests(host,ctx,params={}) {
       story();
     }
   }
-  render();return ()=>{disposed=true;clearTimeout(timer);ctx.shell?.setBackHandler(null);game?.unmountStory?.();game?.unmountResidentGuide?.();};
+  const stampAdded=()=>{if(!disposed&&tab==='tour')void tour();};
+  window.addEventListener('hp3d:stamp-added',stampAdded);
+  render();return ()=>{disposed=true;window.removeEventListener('hp3d:stamp-added',stampAdded);clearTimeout(timer);ctx.shell?.setBackHandler(null);game?.unmountStory?.();game?.unmountResidentGuide?.();};
 }

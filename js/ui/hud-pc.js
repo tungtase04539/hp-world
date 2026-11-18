@@ -128,6 +128,8 @@ export function initPCHUD(hud,{wake,openPhone,readWallet,isModalOpen=()=>false})
   document.addEventListener('hp:hud-objective',()=>{paintStampCount();hud.classList.remove('u3-pc-idle');wake();});
   const refresh=()=>{heading.textContent=tr('À, bạn muốn làm gì?','What would you like to do?');close.textContent=tr('Đóng menu','Close menu');for(const {b,vi,en} of actionButtons)b.lastElementChild.textContent=tr(vi,en);for(const {label,vi,en} of quick)label.textContent=tr(vi,en);horn.lastElementChild.textContent=tr('Còi','Horn');leaveRide.lastElementChild.textContent=tr('Xuống xe','Dismount');};refresh();onLangChange(refresh);
   let previousPlace='',previousMounted=false,walletOwner=null,walletAt=0,walletRevision=0,walletReading=false,turnObserved=false,previousLimit=null,wasSpeeding=false,limitTimer=0;
+  // PUBFIX1: invalidate in-flight reads too; a pre-purchase response must not repaint the old balance.
+  window.addEventListener('hp3d:balance-changed',e=>{if(e.detail?.account!==walletOwner)return;walletRevision++;walletAt=0;wake();});
   const clearLimitTimer=()=>{if(limitTimer){globalThis.clearTimeout?.(limitTimer);limitTimer=0;}};
   const hideLimit=()=>{setProp(limitBadge,'hidden',true);limitTimer=0;};
   return {update({weather:kind,clock,place,mounted,playerId,idle}){

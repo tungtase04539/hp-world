@@ -32,7 +32,9 @@ test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
  // 18/11 (chủ dự án: bàn phím tự bật trên máy cảm ứng): CHỈ một khác biệt được phép so với base — bấm tên gợi ý không tự focus ô tên trên màn cảm ứng.
  const soft="if(!globalThis.matchMedia?.('(pointer: coarse)')?.matches)nameInput.focus();";
  const cur=fs.readFileSync('js/entry.js','utf8');assert.equal(cur.split(soft).length,2,'exactly one soft-focus site');
- assert.equal(slice(cur.replace(soft,'nameInput.focus();')),slice(baseRead('js/entry.js')));
+ // PUBFIX1 M05 (owner dispatch): three validation-error focus sites now use the shared touch guard.
+ assert.equal((cur.match(/focusText\((?:nameInput|yearInput)\)/g)||[]).length,3);
+ assert.equal(slice(cur.replace(soft,'nameInput.focus();').replace(/focusText\((nameInput|yearInput)\)/g,'$1.focus()')),slice(baseRead('js/entry.js')));
 });
 test('R2/F10 every entry2 build claims ownership before bootguard import; legacy autoStart remains isolated',()=>{
  const src=read('js/brand.js');assert.match(src,/if\(extra\.entry2\)document\.documentElement\.dataset\.entryOwner='card'/);

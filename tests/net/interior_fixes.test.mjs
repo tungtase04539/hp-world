@@ -26,5 +26,5 @@ test('solo UI permits wallet and room notifications remain visible; network cont
  const source=f=>readFileSync(new URL('../../'+f,import.meta.url),'utf8');
  assert.match(source('js/phone/wallet.js'),/solo:true/);assert.match(source('js/interior/index.js'),/openPhone\('wallet'\)/);
  assert.doesNotMatch(source('css/interior.css'),/#toast\{display:none/);
- assert.match(source('js/main.js'),/if \(gameCtx.interior\?\.active \|\| gameCtx.home\?\.active\) \{\s*net\?\.preFrame\(dt\);\s*net\?\.frame/);
+ assert.match(source('js/main.js'),/if \(gameCtx.interior\?\.active \|\| gameCtx.home\?\.active\) \{\s*net\?\.preFrame\(dt, true\);\s*net\?\.frame/);
 });

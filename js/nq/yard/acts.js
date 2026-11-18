@@ -1,13 +1,14 @@
 // NQA5 — taking part in the 20/11 yard ceremony: stand to attention in the flag
 // phase, applaud from the show to the closing, and one roster teacher by the
-// stage while flowers are given. NQSYNC1: clap uses the existing emote channel;
-// attention stays local because release 2 has no compatible attention emote ID.
+// stage while flowers are given. NQSYNC1: clap uses the existing emote channel.
+// FBSALUTE: attention has no emote ID; pState.nqSalute rides the state byte (js/shared/nq_attention.js).
 import json from '../../../content/nq/yard_acts.json' with {type:'json'};
 import {contentTable, contentText, setUiText, uiPlain} from '../../shared/ui_text.js';
 import {emit as emitGame} from '../../gamehooks.js';
 import {ceremonyStateAt} from '../shared/ceremony.js';
 import {createTeacherRoster} from '../teachers/roster.js';
 import {inYard} from '../site.js'; // NQSYNC1: the whole yard during the flag phase.
+import {NQ_ATTENTION as ATTENTION} from '../../shared/nq_attention.js';
 
 const TEXT = contentTable(json, 'content/nq/yard_acts.json');
 const DAY_MS = 86400000, OFFSET_MS = 7 * 3600000;
@@ -17,12 +18,6 @@ export const SALUTE_PHASE = 'flag';
 export const CLAP_PHASES = Object.freeze(['show', 'flowers', 'confetti']);
 export const CLAP_RADIUS = 36, CLAP_GAP_MS = 3000, CLAP_EMOTE = 3;
 export const TEACHER_LINGER_MS = 600000, TEACHER_REACH = 3, TEACHER_OFFSET = 3.2, SALUTE_BREAK = .5;
-// Arms straight at the sides, chin raised towards the flag; a slow loop only breathes.
-const ATTENTION = Object.freeze({nqAttention: true, loop: true, keys: Object.freeze([
-  Object.freeze({t: 0, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.03, 0, 0], head: [-.2, 0, 0]})}),
-  Object.freeze({t: 2, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.04, 0, 0], head: [-.22, 0, 0]})}),
-  Object.freeze({t: 4, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.03, 0, 0], head: [-.2, 0, 0]})}),
-])});
 const finitePoint = p => !!p && Number.isFinite(p.x) && Number.isFinite(p.z);
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -117,6 +112,7 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
   function stopSalute() {
     if (!salute) return;
     const posed = salute.posed; salute = null;
+    if (game.pState) game.pState.nqSalute = false; // FBSALUTE: other players see the release.
     if (posed && game.player?.emoteId?.() === -1) game.player.stopEmote?.();
   }
   function startSalute(state, pos) {
@@ -128,6 +124,7 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     }
     const posed = game.player?.playClip?.(ATTENTION) === true; // NQSYNC1: N1 ceremony layer, same fallback clip.
     salute = {x: pos.x, z: pos.z, posed};
+    game.pState.nqSalute = true; // FBSALUTE: net.js sends it once, then on the usual cadence.
     game.ui?.toast?.(uiPlain(contentText(TEXT, 'salute.done', language())));
     const key = state.day + '/' + state.session;
     if (salutedKey !== key) { salutedKey = key; emit?.('flag_visit', {flag: 'salute', phase: SALUTE_PHASE}); }
@@ -205,7 +202,10 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     else if (!wanted && roster) { roster.dispose(); roster = null; }
     roster?.update(step, time / 1000);
     const offered = onFoot() ? yardActFor(state.phase, pos, site) : null;
-    if (salute && (offered !== 'salute' || distance(pos, salute) > SALUTE_BREAK)) stopSalute();
+    // FBSALUTE: opening the phone ends the salute for everyone (the phone pose wins on every rig, the button resets).
+    if (salute && (offered !== 'salute' || distance(pos, salute) > SALUTE_BREAK || game.pState.phoneOpen)) stopSalute();
+    // FBSALUTE: after a real gesture ends the local rig returns to attention, exactly as remote viewers see it.
+    if (salute?.posed && game.player?.emoteId?.() === 0) salute.posed = game.player.playClip?.(ATTENTION) === true;
     // NQSYNC1: turning without walking must not turn the attention pose away from the flag.
     if (salute) {
       game.pState.yaw = Math.atan2(site.flagpole.x - pos.x, site.flagpole.z - pos.z);

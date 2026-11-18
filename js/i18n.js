@@ -222,8 +222,10 @@ const dict = {
     chatGroup_1: 'Chào hỏi', chatGroup_2: 'Đi cùng', chatGroup_3: 'Ăn uống',
     chatGroup_4: 'Cảm xúc', chatGroup_5: 'Đi chơi', chatGroup_6: 'Giúp nhau', chatGroup_7: 'Cử chỉ',
     chatMode_1: 'Bạn dùng câu soạn sẵn vì nhóm tuổi của bạn — để giữ an toàn cho mọi người.',
-    chatMode_2: 'Tài khoản mới dùng câu soạn sẵn trong ngày đầu, sau đó có thể gõ chữ.',
-    chatMode_3: 'Chơi thêm khoảng {M} phút nữa là bạn gõ chữ được.',
+    chatMode_2: 'Tài khoản mới dùng câu soạn sẵn. Gõ chữ cần liên kết tài khoản và đạt mức tin cậy do máy chủ xác nhận.',
+    chatMode_3: 'Máy chủ yêu cầu chơi thêm khoảng {M} phút. Gõ chữ còn cần liên kết tài khoản và đủ mức tin cậy.',
+    chatTrustWait: 'Điều kiện thời gian do máy chủ báo: còn khoảng {M} phút. Đây không phải thời điểm hứa mở gõ chữ.',
+    chatTrustLink: 'Gõ chữ cần liên kết tài khoản và đủ mức tin cậy; chờ lâu hơn không tự mở tính năng.',
     chatMode_4: 'Bạn tạm thời chỉ dùng câu soạn sẵn do vi phạm gần đây.',
     chatMode_5: 'Máy chủ đang tạm tắt gõ chữ, mọi người dùng câu soạn sẵn.',
     chatMode_6: 'Hãy khai nhóm tuổi ở màn hình chính để dùng đầy đủ tính năng chat.',
@@ -454,8 +456,10 @@ const dict = {
     chatGroup_1: 'Greetings', chatGroup_2: 'Come along', chatGroup_3: 'Food & drink',
     chatGroup_4: 'Feelings', chatGroup_5: 'Outings', chatGroup_6: 'Helping', chatGroup_7: 'Gestures',
     chatMode_1: 'You are using preset phrases because of your age group — this keeps everyone safe.',
-    chatMode_2: 'New accounts use preset phrases on their first day; after that you can type messages.',
-    chatMode_3: 'About {M} more minutes of play and you will be able to type messages.',
+    chatMode_2: 'New accounts use preset phrases. Typing requires a linked account and enough trust confirmed by the server.',
+    chatMode_3: 'The server requires about {M} more minutes of play. Typing also requires a linked account and enough trust.',
+    chatTrustWait: 'Time condition reported by the server: about {M} minutes remain. This is not a promised time for typing to unlock.',
+    chatTrustLink: 'Typing requires a linked account and enough trust; waiting longer does not unlock it on its own.',
     chatMode_4: 'You can only use preset phrases for now because of a recent violation.',
     chatMode_5: 'Typing is temporarily turned off on the server; everyone is using preset phrases.',
     chatMode_6: 'Declare your age group on the main screen to use the full chat features.',
@@ -513,6 +517,17 @@ export function tf(key, params) {
   const s = (dict[lang] && dict[lang][key]) ?? dict.vi[key] ?? key;
   if (typeof s !== 'string' || !s.includes('{')) return s;
   return s.replace(/\{(\w+)\}/g, (m, k) => (params && k in params ? String(params[k]) : k in vars ? String(vars[k]) : m));
+}
+
+// PUBFIX1: server reason/time are presentation only, never a client permission grant.
+export function chatTrustHint(trust, mode) {
+  if(!trust||mode?.mode==='free'||!mode&&trust.caps?.freeSay)return '';
+  const reason=mode?.reason??trust.reason,minutes=mode?.waitMin??Math.ceil((trust.waitS||0)/60);
+  const key='chatMode_'+reason;
+  const parts=[(dict[lang]?.[key]??t('chatTrustLink')).replace('{M}',String(Math.max(0,minutes)))];
+  if(reason===2&&minutes>0)parts.push(tf('chatTrustWait',{M:minutes}));
+  if(reason===9)parts.push(t('chatTrustLink'));
+  return parts.join(' ');
 }
 
 // Chọn bản dịch từ object {vi, en}
