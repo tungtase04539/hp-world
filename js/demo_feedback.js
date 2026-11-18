@@ -2,6 +2,23 @@ import { on } from './gamehooks.js';
 import { lang } from './i18n.js';
 import { wireVoiceEvidence } from './demo_voice_evidence.js';
 import { cleanDiagnostic,diagnosticState,recordDiagnostic } from './demo_diagnostics.js';
+import { nqEnabled } from './nq/flag.js';
+import { inSite } from './nq/site.js';
+import { createCeremonyClock,parseCeremonyOverrides,parseCeremonyTable } from './nq/shared/ceremony.js';
+import ceremonyJson from '../content/nq/ceremony.json' with {type:'json'};
+
+// Activity roots only: the campus controls, clock and flower counters persist
+// while idle. Several dialogs are removed on close; photo roots use hidden.
+const NQ_ACTIVITY_UI = '[data-nq-classphoto], .nq-classphoto-preview, .nqBoardOverlay, .nqDialogClose, '
+  + '[data-nq-teacher-id], .nqDrum, [data-nq-timeline], [aria-labelledby="nq-role-title"], '
+  + '[data-nq-reader], [data-nq-keepsake], [data-nq-classroom], .nq-id-overlay, '
+  + '[data-nq-vase="flying"], [data-nq-vase="toast"], [data-nq-vase="caption"], [data-nq-vase="confetti"]';
+function nqActivityOpen() {
+  return [...document.querySelectorAll(NQ_ACTIVITY_UI)].some(node=>{
+    for(let parent=node;parent;parent=parent.parentElement)if(parent.hidden||parent.style?.display==='none')return false;
+    return true;
+  });
+}
 
 const copy = (vi, en) => lang === 'en' ? en : vi;
 const DAY = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0,10);
@@ -67,6 +84,9 @@ export function initDemoFeedback(ctx) {
   if (ctx.solo || !ctx.net) return null;
   const releaseKeys=ctx.releaseKeys ?? (()=>{});
   const net = ctx.net, queue = createEventQueue(), logs = diagnosticState.logs;
+  const search=location.search;
+  const nqClock=nqEnabled(search)?createCeremonyClock({table:parseCeremonyTable(ceremonyJson),
+    overrides:parseCeremonyOverrides(search,{flagOn:true})}):null;
   const sessionId = crypto.randomUUID();
   let ready = false, surveyShown = false, consentEpoch=0;
   let version = 'dot3q-D2-local';
@@ -236,7 +256,11 @@ export function initDemoFeedback(ctx) {
     elapsed+=dt; sample+=dt; flush+=dt;
     if(elapsed>1200 && !surveyShown && !panel.open) {
       const busy=ctx.ui?.isAnyModalOpen?.() || ctx.interior?.active || ctx.home?.active
-        || document.querySelector('#story3-panel:not([hidden]), [data-tutorial-ride]');
+        || document.querySelector('#story3-panel:not([hidden]), [data-tutorial-ride]')
+        || nqActivityOpen() || ctx.photoMode
+        // The DOM countdown hides while fonts/the capture frame are pending.
+        || ctx.scene?.children?.some(node=>node.name==='nq_classphoto_students')
+        || (nqClock && inSite(ctx.pState.pos.x,ctx.pState.pos.z) && nqClock.state().phase);
       if(!busy) survey();
     }
     if(sample>=15) {

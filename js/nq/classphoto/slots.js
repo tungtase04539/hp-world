@@ -1,4 +1,7 @@
 // Metres, radians. Follow the existing photo frame's inward-facing orientation.
+// Wave is the only N1-compatible emote. Let its 2s play and .22s Idle
+// crossfade finish before the shutter; clap would replace the uniformed rig.
+export const CLASS_PHOTO_POSE=Object.freeze({emote:1,settleSeconds:2.5});
 function basis(site) {
   let yaw=site.photo.yaw*Math.PI/180;
   if(Math.sin(yaw)*(site.yard.centre.x-site.photo.x)+Math.cos(yaw)*(site.yard.centre.z-site.photo.z)<0)yaw+=Math.PI;

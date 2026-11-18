@@ -94,7 +94,7 @@ test('NQTT3 effective keep excludes nearby nonparticipants and blocks, tier only
 test('NQTT3 portrait capture uses one fixed 16:9 target, own slot in frame, download/event once',async()=>{
   const h=host(),before=h.game.player.group.position.clone(),pState=structuredClone(h.game.pState),stage=createClassPhotoStage(h.options),s=view(5000);
   h.game.renderer.domElement.width=390;h.game.renderer.domElement.height=844;
-  stage.begin(s);stage.warm(s);for(let i=0;i<8;i++)h.hooks.emit('frame',.1);
+  stage.begin(s);stage.warm(s);for(let i=0;i<25;i++)h.hooks.emit('frame',.1);
   const result=stage.capture(s);await flush();
   // Simulate main's player update before the final frame hook (R12).
   h.game.player.group.position.set(10,2,10);h.frame();assert.equal(await result,true);
@@ -140,7 +140,7 @@ test('NQTT3 offline solo completes same countdown, NPC staging and download with
     Object.defineProperty(countdown,'textContent',{get:()=>announcements.at(-1)??'',set:value=>announcements.push(value)});
     assert.equal(await ui.action('start'),true);assert.equal(ui.session.snapshot().state,'countdown');assert.equal(ui.stage.stats().npcs,11);
     for(let i=0;i<5;i++)h.frame(.016);assert.deepEqual(announcements,['5'],'aria-live announces a second once, even when multiple frames render it');
-    for(let i=0;i<3;i++){h.advance(1000);h.frame();}h.advance(1200);h.frame();for(let i=0;i<8;i++){h.advance(100);h.frame();}await flush();h.frame();await flush();assert.deepEqual(announcements,['5','4','3','2','1']);assert.equal(ui.session.snapshot().state,'done');assert.equal(h.downloads.length,1);assert.equal(h.requests.length,0);ui.dispose();assert.equal(h.requests.length,0);h.cleanup();
+    for(let i=0;i<3;i++){h.advance(1000);h.frame();}h.advance(1200);h.frame();for(let i=0;i<8;i++){h.advance(100);h.frame();}await flush();for(let i=0;i<18;i++)h.frame();await flush();assert.deepEqual(announcements,['5','4','3','2','1']);assert.equal(ui.session.snapshot().state,'done');assert.equal(h.downloads.length,1);assert.equal(h.requests.length,0);ui.dispose();assert.equal(h.requests.length,0);h.cleanup();
   }
 });
 test('NQTT3 capture refuses an online client whose remote visibility cannot be staged',async()=>{
@@ -170,10 +170,10 @@ test('NQTT3 final consent read cancels a kicked client before any capture',async
   await s.poll();h.setServer({enabled:true,session:null,nearby:[]});h.advance(5000);s.tick();await flush();await flush();
   assert.equal(captures,0);assert.equal(s.snapshot().state,'idle');s.dispose();h.cleanup();
 });
-test('NQTT3 late capture waits for visible pose peak; changed consent fills only free slots',async()=>{
+test('NQTT3 late capture waits for upright pose; changed consent fills only free slots',async()=>{
   const h=host(),stage=createClassPhotoStage(h.options),s=view(5000);stage.begin(s);assert.equal(stage.stats().npcs,10);
   const changed={...s,participants:[s.participants[0]]};stage.begin(changed);assert.equal(stage.stats().npcs,11);
-  const p=stage.capture(changed);await flush();for(let i=0;i<7;i++)h.frame(.1);assert.equal(h.downloads.length,0);
+  const p=stage.capture(changed);await flush();for(let i=0;i<24;i++)h.frame(.1);assert.equal(h.downloads.length,0);
   h.frame(.1);assert.equal(await p,true);assert.equal(h.downloads.length,1);stage.dispose();h.cleanup();
 });
 test('NQTT3 locks appearing mid-countdown cancel staging, and disposed font waits cannot download',async()=>{
@@ -184,7 +184,7 @@ test('NQTT3 locks appearing mid-countdown cancel staging, and disposed font wait
 test('NQTT3 a ceremony lock introduced after frame placement prevents the rendered copy',async()=>{
   for(const competing of [false,true]){
     const h=host(),before=h.game.player.group.position.clone(),other={camera:{}};let allowed=true;const stage=createClassPhotoStage({...h.options,canCapture:()=>allowed}),s=view(5000);
-    stage.begin(s);stage.warm(s);for(let i=0;i<8;i++)h.hooks.emit('frame',.1);
+    stage.begin(s);stage.warm(s);for(let i=0;i<25;i++)h.hooks.emit('frame',.1);
     const result=stage.capture(s);await flush();const off=h.hooks.on('frame',()=>{if(competing)h.game.photoMode=other;else allowed=false;});h.frame();
     assert.equal(await result,false);assert.equal(h.downloads.length,0);assert.equal(h.drawn.length,0);assert.equal(h.game.photoMode,competing?other:null);assert.deepEqual(h.game.player.group.position,before);assert.equal(stage.stats().npcs,0);off();stage.dispose();h.cleanup();
   }
