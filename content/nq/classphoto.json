@@ -24,7 +24,7 @@
     "full": {"vi": "Ảnh này đã đủ 12 bạn. Chờ lượt chụp sau nhé.", "en": "This photo already has 12 people. Please wait for the next one."},
     "closed": {"vi": "Lượt chụp này đã đóng. Chờ lượt chụp sau nhé.", "en": "This photo has closed. Please wait for the next one."},
     "hostLeft": {"vi": "Bạn mở ảnh đã rời lượt chụp. Bạn có thể mở lượt mới.", "en": "The photo host has left the session. You can start a new one."},
-    "startWait": {"vi": "Vừa chụp xong — chờ {n} giây rồi mở ảnh mới nhé.", "en": "Just finished a photo — wait {n} s before starting another."},
+    "startWait": {"vi": "Bạn vừa mở một lượt chụp — chờ {n} giây rồi mở lượt mới nhé.", "en": "You recently started a photo session — wait {n} s before starting another."},
     "failed": {"vi": "Chưa lưu được ảnh. Bạn thử chụp lại nhé.", "en": "Unable to save the photo. Please try again."},
     "remove": {"vi": "Mời bạn ở vị trí {n} rời ảnh", "en": "Remove participant in position {n}"}
   },

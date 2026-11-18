@@ -80,7 +80,8 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
     for(const target of [dialog,win])for(const type of ['pointerup','pointercancel'])listen(target,type,release);
     noteOff.push(()=>{b.onclick=null;});
   }
-  // Registered before the controller's capture listener, so TV Esc stops the show without leaving the room.
+  // The controller yields Esc to this room even when it was built by changeCell.
+  const handlesEscape=()=>state.tv||dialog!==null;
   function keydown(e){if(e.key==='Escape'&&(state.tv||dialog)){e.preventDefault?.();e.stopImmediatePropagation?.();if(state.tv){state.tv=false;atlas.setTv(false);}closeDialog();}}
   function setInstances(meshes,positions,angle,axis='y') {
     for(let i=0;i<positions.length;i++){
@@ -183,7 +184,7 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
     const ready=Promise.all([writing.ready,atlas.ready,panel.ready]);group.updateMatrixWorld(true);
     return {group,cell:CELL,ready,info:{portraitSource:CELL.portraitSource,atlasCount:1,panelCount:1,panelLayout:panel.layout,schoolPhotos:atlas.photoStatus},
       entriesFor(id){return id==='view_namesake'?panel.entries():id==='gallery_w'?atlas.entries.slice(0,Math.ceil(atlas.entries.length/2)):id==='gallery_e'?atlas.entries.slice(Math.ceil(atlas.entries.length/2)):[];},
-      handleAction,showText,beginWipe(){writing.wipe?.(0);handProp('duster',3);},stopWipe(){wiping=0;propSeconds=0;duster.visible=false;},
+      handleAction,showText,handlesEscape,beginWipe(){writing.wipe?.(0);handProp('duster',3);},stopWipe(){wiping=0;propSeconds=0;duster.visible=false;},
       state(){return {...state,windows:[...state.windows],doorAngle,fanAngle,windowAngles:[...windowAngles]};},
       setMessages(messages,opts){if(disposed)throw new Error('nq_cell_disposed');writing.update(messages,opts);},
       tick(dt,lights){

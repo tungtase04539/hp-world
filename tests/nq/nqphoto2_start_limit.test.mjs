@@ -124,14 +124,14 @@ test('NQPHOTO2 real UI shows a live bilingual wait, retains it on reopen, and re
   const panel=dom.all(dom.doc.body).find(n=>n.dataset.nqClassphoto==='panel');
   const status=()=>dom.all(panel).find(n=>n.attributes.role==='status')?.textContent;
   const startButton=()=>panel.querySelector('[data-classphoto-control="start"]');
-  assert.equal(status(),'Vừa chụp xong — chờ 40 giây rồi mở ảnh mới nhé.');
+  assert.equal(status(),'Bạn vừa mở một lượt chụp — chờ 40 giây rồi mở lượt mới nhé.');
   assert.equal(startButton().disabled,true);assert.equal(panel.hidden,false);
   startButton().click();await flush();assert.equal(h.posts(1,'start').length,2,'disabled Start sends nothing');
   panel.querySelector('[data-classphoto-control="close"]').click();ui.show();await flush();
-  assert.equal(status(),'Vừa chụp xong — chờ 40 giây rồi mở ảnh mới nhé.');
+  assert.equal(status(),'Bạn vừa mở một lượt chụp — chờ 40 giây rồi mở lượt mới nhé.');
   h.advance(1000);dom.frame();await flush();
-  assert.equal(status(),'Vừa chụp xong — chờ 39 giây rồi mở ảnh mới nhé.');
-  language='en';dom.frame();assert.equal(status(),'Just finished a photo — wait 39 s before starting another.');
+  assert.equal(status(),'Bạn vừa mở một lượt chụp — chờ 39 giây rồi mở lượt mới nhé.');
+  language='en';dom.frame();assert.equal(status(),'You recently started a photo session — wait 39 s before starting another.');
   language='vi';h.advance(39000);dom.frame();await flush();
   assert.equal(status(),undefined);assert.equal(startButton().disabled,false);
   assert.equal(h.posts(1,'start').length,2,'expiry never starts a photo automatically');

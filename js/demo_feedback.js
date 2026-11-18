@@ -3,9 +3,6 @@ import { lang } from './i18n.js';
 import { wireVoiceEvidence } from './demo_voice_evidence.js';
 import { cleanDiagnostic,diagnosticState,recordDiagnostic } from './demo_diagnostics.js';
 import { nqEnabled } from './nq/flag.js';
-import { inSite } from './nq/site.js';
-import { createCeremonyClock,parseCeremonyOverrides,parseCeremonyTable } from './nq/shared/ceremony.js';
-import ceremonyJson from '../content/nq/ceremony.json' with {type:'json'};
 
 // Activity roots only: the campus controls, clock and flower counters persist
 // while idle. Several dialogs are removed on close; photo roots use hidden.
@@ -85,8 +82,14 @@ export function initDemoFeedback(ctx) {
   const releaseKeys=ctx.releaseKeys ?? (()=>{});
   const net = ctx.net, queue = createEventQueue(), logs = diagnosticState.logs;
   const search=location.search;
-  const nqClock=nqEnabled(search)?createCeremonyClock({table:parseCeremonyTable(ceremonyJson),
-    overrides:parseCeremonyOverrides(search,{flagOn:true})}):null;
+  const nqOn=nqEnabled(search);
+  let nqClock=null,nqInSite=null,nqLoading=nqOn;
+  const nqReady=nqOn?Promise.all([
+    import('./nq/site.js'),import('./nq/shared/ceremony.js'),import('../content/nq/ceremony.json',{with:{type:'json'}})
+  ]).then(([site,ceremony,{default:table}])=>{
+    nqInSite=site.inSite;
+    nqClock=ceremony.createCeremonyClock({table:ceremony.parseCeremonyTable(table),overrides:ceremony.parseCeremonyOverrides(search,{flagOn:true})});
+  }).catch(()=>{}).finally(()=>{nqLoading=false;}):Promise.resolve();
   const sessionId = crypto.randomUUID();
   let ready = false, surveyShown = false, consentEpoch=0;
   let version = 'dot3q-D2-local';
@@ -257,10 +260,10 @@ export function initDemoFeedback(ctx) {
     if(elapsed>1200 && !surveyShown && !panel.open) {
       const busy=ctx.ui?.isAnyModalOpen?.() || ctx.interior?.active || ctx.home?.active
         || document.querySelector('#story3-panel:not([hidden]), [data-tutorial-ride]')
-        || nqActivityOpen() || ctx.photoMode
+        || ctx.photoMode
         // The DOM countdown hides while fonts/the capture frame are pending.
-        || ctx.scene?.children?.some(node=>node.name==='nq_classphoto_students')
-        || (nqClock && inSite(ctx.pState.pos.x,ctx.pState.pos.z) && nqClock.state().phase);
+        || (nqOn && (nqLoading || nqActivityOpen() || ctx.scene?.children?.some(node=>node.name==='nq_classphoto_students')
+          || (nqClock && nqInSite(ctx.pState.pos.x,ctx.pState.pos.z) && nqClock.state().phase)));
       if(!busy) survey();
     }
     if(sample>=15) {
@@ -278,5 +281,5 @@ export function initDemoFeedback(ctx) {
   on('mount',v => queue.push({type:'mount',action:v?'enter':'exit'}));
   // Same-origin build identity; development has no version.json and performs no request.
   if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.sha) {version=String(v.sha).slice(0,80);diagnosticState.version=version;}}).catch(()=>{});
-  return { open,settings,survey,queue };
+  return { open,settings,survey,queue,nqReady };
 }

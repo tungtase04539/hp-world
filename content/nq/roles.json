@@ -82,7 +82,7 @@
     },
     "flowers": {
       "title": {"vi": "Gửi một bó hoa", "en": "Offer a bouquet"},
-      "hint": {"vi": "Nhận hoa ở quầy “Hoa tri ân” gần cổng, rồi trò chuyện với một thầy cô và chọn “Tặng hoa”.", "en": "Collect flowers at the “Thank-you flowers” stall near the gate, then talk to a teacher and choose “Give flowers”."}
+      "hint": {"vi": "Nhận hoa ở quầy “Hoa tri ân” gần cổng, rồi trò chuyện với một thầy hoặc cô và chọn “Tặng hoa”.", "en": "Collect flowers at the “Thank-you flowers” stall near the gate, then talk to a teacher and choose “Give flowers”."}
     }
   },
   "alumniLines": {

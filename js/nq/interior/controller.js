@@ -354,6 +354,8 @@ export function createNqInterior(game, {
     if (!session || event.altKey || event.ctrlKey || event.metaKey || ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target?.tagName?.toUpperCase()) || event.target?.isContentEditable) return;
     if (dialogOpen()) return;
     const key = keyName(event);
+    // changeCell keeps this listener ahead of the new room's capture listener.
+    if (key === 'Escape' && session.built.handlesEscape?.()) return;
     if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(key)) { stop(event); keyboard.add(key); }
     else if (key?.toLowerCase() === 'e') { stop(event); if (!event.repeat) void act(); }
     else if (key === 'Escape') { stop(event); void leave(); }

@@ -143,8 +143,8 @@ export async function createInstallation(game, opts={}) {
   const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
-  // NQA12 ceremony clock: one line for the chip and the yard chalkboard, recomputed at most once a minute.
-  let clockLine=null, clockPlain='', clockMinute=null, clockPhase=null;
+  // One line for the chip and chalkboard: invalidate on minute, phase or locale only.
+  let clockLine=null, clockPlain='', clockMinute=null, clockPhase=null, clockLang=null;
   const paintChalk=()=>chalk.update(messages(),clockLine?{...vase.yardHeader(),clock:clockLine}:vase.yardHeader());
   function syncClock() {
     const line=ceremonyNoticeText(tables.integration,tables.ceremony,ceremonyNotice(effectiveNow(),ceremony,ceremonyState),lang()), plain=line?uiPlain(line):'';
@@ -161,13 +161,32 @@ export async function createInstallation(game, opts={}) {
   // NQA12 visit passport: progress chip, plus a toast and the bell for each finished step or role task.
   const visitDone=new Set(), SHOW_WATCH_S=20;
   let lastCell=null, showSeen=0, showKey=null;
+  // NQFIX3: count steps immediately; announce them after the input dialog closes.
+  const pendingStepToasts=[];
+  let nextStepToast=0;
+  const stepToastBlocked=()=>overlayOpen()||boardUI.isOpen()||wallUI.isOpen()||
+    [...doc.querySelectorAll?.('[data-nq-timeline], [data-nq-classphoto], .nq-classphoto-preview, [data-nq-reader], [data-nq-keepsake], [data-nq-teacher-id], [aria-labelledby="nq-role-title"]')??[]].some(node=>{
+      for(let el=node;el;el=el.parentElement??el.parentNode)if(el.hidden||el.style?.display==='none')return false;
+      return (!node.getClientRects||node.getClientRects().length>0)&&win.getComputedStyle?.(node)?.visibility!=='hidden';
+    });
+  function showStepToast({index,n}) {
+    game.ui?.toast?.(uiPlain(uiFormat(contentText(tables.integration,'stepToast',lang()),{label:contentText(tables.visit,['steps',index,'label'],lang()),n})),5200);
+  }
+  function flushStepToasts() {
+    if(!pendingStepToasts.length||now()<nextStepToast||stepToastBlocked())return;
+    showStepToast(pendingStepToasts.shift());nextStepToast=now()+5200;
+  }
   function syncVisit(announce) {
     const progress=tracker.progress(), fresh=progress.steps.filter(step=>step.done&&!visitDone.has(step.id));
     for(const step of fresh)visitDone.add(step.id);
     if(announce&&fresh.length) {
       // The seventh step is announced by the keepsake badge itself.
       const index=progress.badge?-1:tables.visit.steps.findIndex(row=>row.id===fresh[0].id);
-      if(index>=0)game.ui?.toast?.(uiPlain(uiFormat(contentText(tables.integration,'stepToast',lang()),{label:contentText(tables.visit,['steps',index,'label'],lang()),n:progress.total-progress.count})),5200);
+      if(index>=0){
+        const notice={index,n:progress.total-progress.count};
+        if(pendingStepToasts.length||stepToastBlocked())pendingStepToasts.push(notice);
+        else showStepToast(notice);
+      }
       sfx.play('bell');
     }
     if(!announce||fresh.length)view.setVisit(progress.count,progress.total);
@@ -237,12 +256,13 @@ export async function createInstallation(game, opts={}) {
       if(nextCue)for(const cue of [].concat(NQ_PHASE_CUES[ceremonyState.phase] ?? []))sfx.play(cue);
     }
     const minute=Math.floor(effectiveNow()/60000);
-    if((near||controller.active)&&(minute!==clockMinute||clockPhase!==nextKey)) {clockMinute=minute;clockPhase=nextKey;syncClock();}
+    if((near||controller.active)&&(minute!==clockMinute||clockPhase!==nextKey||clockLang!==lang())) {clockMinute=minute;clockPhase=nextKey;clockLang=lang();syncClock();}
     if(lastCell!==(controller.cell??null)) {lastCell=controller.cell??null;if(lastCell)tasks.roomEntered();}
     // Watching the real ceremony performance (yard or hall) counts for the passport, as the hall show does.
     if(ceremonyState.phase!=='show'||showKey===nextKey)showSeen=0;
     else if(hall||!game.interior.active&&inSite(pos.x,pos.z)) {showSeen+=Math.min(1,dt);if(showSeen>=SHOW_WATCH_S){showKey=nextKey;emit('show_watched',{showId:'ceremony'});}}
     view.update(ceremonyState,audible&&(!hall||ceremonyState.phase==='show'));view.showControls(inSite(pos.x,pos.z),controller.active);
+    flushStepToasts();
     for(const [cell,row] of rooms.live) {
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase==='show'&&row.built.info?.showState!=='show') {controller.setShowState('show');sfx.startMelody();}
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase!=='show'&&row.ceremonyShow)controller.setShowState('idle');
@@ -275,7 +295,7 @@ export async function createInstallation(game, opts={}) {
     return false;
   }
   function dispose() {
-    if(disposal)return disposal;dead=true;pendingPosts.clear();
+    if(disposal)return disposal;dead=true;pendingPosts.clear();pendingStepToasts.length=0;
     for(const off of removers.splice(0))off?.();
     for(const resource of [drum,tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
