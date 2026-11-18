@@ -3,7 +3,7 @@ import {contentTable,contentText,uiPlain} from '../../shared/ui_text.js';
 import {NAMED_CORRIDOR_ID} from '../rooms/registry.js';
 const A2=contentTable(A2_IMPORT,'content/nq/rooms/hanh_lang_a2.json');
 import {CELL_IDS, EVENT_TYPES, L as localise, emit as emitNq} from '../contract.js';
-import {POLY, inSite} from '../site.js';
+import {POLY, SITE, inSite} from '../site.js';
 import * as gamehooks from '../../gamehooks.js';
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
@@ -25,10 +25,38 @@ function crossingPoint(a,b) {
   return Number.isFinite(first)?{x:a.x+first*dx,z:a.z+first*dz}:b;
 }
 
+// HFH (owner 18/11): room doors. Prompts reach 6 m (the stage D1 door keeps its
+// 4 m contract), each door only answers on its own floor, and the two classroom
+// doors also enter when the player walks into the doorway (once per approach).
+export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DOOR_FLOOR_TOLERANCE=1.5, DOOR_FACING=.5;
+const GROUND_Y=Number.isFinite(SITE.groundY)?SITE.groundY:2;
+export function roomDoors(anchors) {
+  const rows=[];
+  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title}={})=>{
+    if(!valid(anchor))return;
+    const yaw=Number.isFinite(anchor.yaw)?anchor.yaw*Math.PI/180:null;
+    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,y:Number.isFinite(anchor.y)?anchor.y:null,
+      inward:yaw===null?null:{x:-Math.sin(yaw),z:-Math.cos(yaw)}});
+  };
+  add('d1','nq:d1',anchors?.d1,CELL_IDS.HANH_LANG,{radius:4});
+  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true});
+  add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2'});
+  return rows;
+}
+// Upper-floor doors need the player on that deck; ground doors ignore positions
+// without y (old callers) and reject a player standing on the floor above.
+export function onDoorFloor(door,pos) {
+  const y=pos?.y;
+  if(door.y!==null)return Math.abs((Number.isFinite(y)?y:0)-door.y)<DOOR_FLOOR_TOLERANCE;
+  return !Number.isFinite(y) || y<GROUND_Y+2.5;
+}
+
 export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,photo,
   decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
-  let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity;
+  let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity,wasIndoor=false;
+  const doors=roomDoors(anchors),armed=new Map(doors.map(d=>[d.id,false]));
   const near=pos=>enabled && !disposed && valid(pos) && distance(pos,anchors.centre)<=150;
+  const a2Title=()=>uiPlain(contentText(A2.strings,'entry',L(A2.strings.entry)===A2.strings.entry.en?'en':'vi'));
   function gateEnter(via,gate) {
     const time=now();
     if (!Number.isFinite(time) || time-lastGate<30000) return;
@@ -37,25 +65,42 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
   function provider(pos,ctx) {
     if (!near(pos) || ctx?.pState?.ride || ctx?.pState?.mounted || isIndoor()) return [];
     const items=[];
-    function offer(kind,key,anchor,run,title) {
+    function offer(kind,key,anchor,run,title,radius=4) {
       const d=distance(pos,anchor);
-      if (d<=4) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),d,run:()=>{
+      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),d,run:()=>{
         if (!disposed) return run();
       }});
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      offer('nq:d1','d1',anchors.d1,()=>controller.enter(CELL_IDS.HANH_LANG));
-      if(anchors.classroom)offer('nq:l1','d1',anchors.classroom,()=>controller.enter(CELL_IDS.HANH_LANG));
-      if(anchors.namesakeClassrooms&&Math.abs((pos.y??0)-anchors.namesakeClassrooms.y)<1.2)offer('nq:l2','d1',anchors.namesakeClassrooms,()=>controller.enter(NAMED_CORRIDOR_ID),uiPlain(contentText(A2.strings,'entry',L(A2.strings.entry)===A2.strings.entry.en?'en':'vi')));
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell),door.title==='a2'?a2Title():undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));
     return items;
   }
-  function step(dt,pos) {
-    if (!near(pos)) {previous=null;flagArmed=true;return;}
-    if (isIndoor()) {previous=null;return;}
+  // Walk-in entry: armed only after the player was seen outdoors beyond the
+  // re-arm radius (or off that floor), so spawning/exiting at a door, standing
+  // still or strolling along the veranda never enters; facing the door does.
+  function walkIn(pos,pState) {
+    if(typeof controller?.enter!=='function' || pState?.mounted || pState?.ride)return;
+    const facing=Number.isFinite(pState?.yaw)?{x:Math.sin(pState.yaw),z:Math.cos(pState.yaw)}:null;
+    for(const door of doors) {
+      if(!door.walk)continue;
+      const d=distance(pos,door.anchor);
+      if(!onDoorFloor(door,pos) || d>DOOR_REARM_RADIUS) {armed.set(door.id,true);continue;}
+      if(!armed.get(door.id) || d>DOOR_WALK_RADIUS || !facing)continue;
+      if(facing.x*door.inward.x+facing.z*door.inward.z<DOOR_FACING)continue;
+      armed.set(door.id,false);
+      try { const r=controller.enter(door.cell); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
+      return;
+    }
+  }
+  function step(dt,pos,pState) {
+    if (!near(pos)) {previous=null;flagArmed=true;for(const id of armed.keys())armed.set(id,true);return;}
+    if (isIndoor()) {previous=null;wasIndoor=true;return;}
+    if (wasIndoor) {wasIndoor=false;for(const id of armed.keys())armed.set(id,false);}
+    walkIn(pos,pState);
     const d=distance(pos,anchors.flag);
     if(d>10)flagArmed=true;
     if(d<=6 && flagArmed) {
@@ -81,7 +126,7 @@ export function installNqWorld(game,opts={}) {
   if(!opts.enabled)return()=>{};
   const hooks=game?.hooks ?? gamehooks,world=createNqInteractions(opts);
   const remove=hooks.addInteraction(world.provider);
-  const offFrame=hooks.on?.('frame',(dt,time,ctx)=>world.step(dt,(ctx ?? game)?.pState?.pos));
+  const offFrame=hooks.on?.('frame',(dt,time,ctx)=>{const p=(ctx ?? game)?.pState;world.step(dt,p?.pos,p);});
   let disposed=false;
   return()=>{if(disposed)return;disposed=true;remove?.();offFrame?.();world.dispose();};
 }
