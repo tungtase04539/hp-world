@@ -136,3 +136,7 @@ body:has([data-nq-keepsake]:not([hidden])) :is(#coach-overlay,#resident-coach,[d
   [data-nq-caption]{left:calc(220px + env(safe-area-inset-left,0px))!important;right:calc(180px + env(safe-area-inset-right,0px))!important;box-sizing:border-box}
 }
 /* End NQMISC2. */
+
+/* INT-NIGHT: the new-player coach yields to the class-photo panel and preview, as it does to the keepsake card (NQFIX3). */
+body:has([data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden])) :is(#coach-overlay,#resident-coach){display:none!important}
+/* End INT-NIGHT. */
