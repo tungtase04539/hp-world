@@ -6,17 +6,18 @@ import {BRAND_LINKS} from './brand_config.js';
 import { loadGraphicsSettings, mountGraphicsSettings } from './graphics_settings.js';
 import {icon} from './ui3/icon.js';
 import {pageLanguage,rememberLanguage,entryError} from './ui3/outgame.js';
-import {bootSession,beginBoot,pickBootLite} from './boot_session.js';
+import {bootSession,beginBoot,pickBootLite,pickBootMemorySaver} from './boot_session.js';
 import {showLoopDialog} from './boot_dialog.js';
 import {releaseEntryArt} from './entry_art.js';
 import {readEntryV2} from './entry_flag.js';
-import {primeAudio,resumeOnNextGesture} from './audio_prime.js';
+import {primeAudio} from './audio_prime.js';
 import {birthYearBand as checkBirthYear} from './shared/age_rule.js';
 let entryStorage; try { entryStorage=sessionStorage; } catch {}
 const ENTRY_V2=readEntryV2({search:location.search,storage:entryStorage});
 document.documentElement.dataset.entryV2=ENTRY_V2?'1':'0';
 const bootRecovery = bootSession().recover();
 if (bootRecovery.lite) pickBootLite();
+if (bootRecovery.saver) pickBootMemorySaver();
 const $=id=>document.getElementById(id);
 for(const key of ['zalo','discord']){const el=document.querySelector(`[data-community="${key}"]`);const url=BRAND_LINKS[key];if(el&&/^https:\/\//.test(url)){el.href=url;el.target='_blank';el.rel='noopener noreferrer';el.removeAttribute('aria-disabled');el.removeAttribute('title');}else if(el){el.hidden=true;}}
 for(const el of document.querySelectorAll('[data-brand="community"]'))if(!BRAND_LINKS.zalo&&!BRAND_LINKS.discord)el.hidden=true;
@@ -112,8 +113,10 @@ function cardEntry(reason,extra={}){
   if(reason==='play') { resolveServer(); startBuild({identity:false,extra:{entry2:true,entered:false}}); }
   return import('./entry_v2.js').then(m=>m.openEntry({reason,lang,startBuild,buildStarted:loading,...extra}));
 }
+let pendingRecovery=null;
 function playEntry(){
   primeAudio();
+  if(pendingRecovery){const resume=pendingRecovery;pendingRecovery=null;return resume();}
   if(ENTRY_V2&&!qaBoot)return cardEntry('play');
   return identityEntry();
 }
@@ -162,5 +165,11 @@ if(bootRecovery.killed&&!hasIdentityCallback){
  document.body.append(notice);
  setTimeout(()=>notice.remove(),15000);
  // Resume only the already-approved boot. Net retains its age/identity/terms gates.
- if(ENTRY_V2&&!qaBoot){resumeOnNextGesture();cardEntry('recovery',{recovery:bootRecovery});}else launch(bootRecovery.identity);
+ // A loop only shows the loop dialog (its buttons are the gesture). Otherwise wait for a tap on Vào phố: an automatic
+ // rebuild after an iOS memory kill crashes again before the player can act (hotfix phone-D).
+ if(bootRecovery.loop)launch(bootRecovery.identity);else armRecoveryTap();
+}
+function armRecoveryTap(){
+ pendingRecovery=()=>{$('brandEntryStatus').textContent='';return ENTRY_V2&&!qaBoot?cardEntry('recovery',{recovery:{...bootRecovery,tapped:true}}):launch(bootRecovery.identity);};
+ $('brandEntryStatus').textContent=bootRecovery.saver?(lang==='en'?'Memory saver is on (fewer walkers, nearer view). Tap Enter the city to try again.':'Đã bật Tiết kiệm bộ nhớ (ít người đi bộ, nhìn gần hơn). Bấm Vào phố để thử lại.'):(lang==='en'?'Tap Enter the city to try again.':'Bấm Vào phố để thử lại.');
 }

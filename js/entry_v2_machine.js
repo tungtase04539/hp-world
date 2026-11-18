@@ -28,6 +28,32 @@ export async function loadEntryOptions(session, timers = { setTimeout: (fn, ms) 
   return last;
 }
 
+// Turnstile lifecycle (hotfix phone-D). eager (TIER >= 2): the widget is rendered as soon as the card has its
+// context, as before. Otherwise (TIER <= 1) it is rendered only when Chơi asks for a token and removed as soon as
+// that token is handed out, so the Turnstile runtime does not run through the whole world build on phones.
+export function captchaHolder({ create, eager = true }) {
+  let widget = null, siteKey = null, mount = null, generation = 0;
+  const drop = () => { generation++; const w = widget; widget = null; w?.remove(); };
+  return {
+    async prepare(key, slot) {
+      drop(); siteKey = key || null; mount = slot;
+      if (!eager || !siteKey) return;
+      const mine = generation, w = await create(siteKey, mount);
+      if (mine !== generation) w?.remove(); else widget = w;
+    },
+    async token(ms) {
+      if (!widget && !eager && siteKey) { const mine = generation, w = await create(siteKey, mount); if (mine !== generation) { w?.remove(); throw new Error('captcha_failed'); } widget = w; }
+      if (!widget) throw new Error('captcha_failed');
+      const w = widget;
+      try { return await w.token(ms); }
+      finally { if (!eager && widget === w) drop(); }
+    },
+    reset() { widget?.reset(); },
+    remove() { drop(); siteKey = null; },
+    get rendered() { return !!widget; },
+  };
+}
+
 // No DOM, URL, network or browser globals. Birth year is used only on the submit
 // stack and in its declaration; snapshots and drafts never contain it.
 export function createEntryMachine(deps) {
@@ -109,7 +135,10 @@ export function createEntryMachine(deps) {
   async function open({ reason = 'play', recovery } = {}) {
     if (opened) return; opened = true;
     gender(initialGender || (s.account?.gender === 1 || s.account?.gender === 'female' ? 'female' : s.gender));
-    if (reason !== 'callback' && reason !== 'idp') build();
+    // After a killed boot the world is rebuilt only on a player gesture (hotfix phone-D): an automatic rebuild
+    // on iOS reaches the same memory peak and is killed again before the player can act.
+    if (reason === 'recovery' && !recovery?.tapped) s.buildOnGesture = true;
+    else if (reason !== 'callback' && reason !== 'idp') build();
     state(reason === 'callback' ? 'idp-callback' : reason === 'idp' ? 'idp-redirect' : s.account ? 'returning' : 'building+form', { phase: 'connecting' });
     let kind;
     try { contextReady = context(); kind = await contextReady; } catch { kind = 'down'; }
@@ -157,7 +186,8 @@ export function createEntryMachine(deps) {
     const checkedName = entryName(s.name);
     if (!checkedName.ok) { error('nickname_invalid', 'building+form', checkedName.reason); return; }
     if (!checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked'); return; }
-    deps.releaseWarmGate?.();
+    // TIER <= 1: shader warmup and texture upload wait for entered(), not overlapping the captcha and sign-in.
+    if (!deps.lowMem) deps.releaseWarmGate?.();
     submissionQueued = true; build(); state('pressed-waiting', { phase: 'connecting' });
     try {
       const kind = await contextReady;
@@ -197,7 +227,7 @@ export function createEntryMachine(deps) {
   }
   async function terms({ trusted = false } = {}) {
     if (!trusted || s.pending) return;
-    deps.releaseWarmGate?.();
+    if (!deps.lowMem) deps.releaseWarmGate?.();
     gender(s.gender, true); build(); state('pressed-waiting', { phase: 'exchanging' });
     try {
       const got = await ctx.client.auth.getSession();

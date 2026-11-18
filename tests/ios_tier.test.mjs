@@ -32,10 +32,20 @@ test('iPhone and iPad default to LITE even with a modern Apple GPU', async () =>
   assert.deepEqual(await tierFor({ ua: IPAD_DESKTOP_UA, touch: 5 }), { tier: 1, ios: true });
 });
 
-test('an explicit graphics choice on iOS is respected', async () => {
-  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'medium' } })).tier, 2);
-  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'high' } })).tier, 3);
+test('hotfix phone-D: a saved Vừa/Cao or full preference on iOS stays LITE; only ?quality=full overrides', async () => {
+  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'medium' } })).tier, 1);
+  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'high' } })).tier, 1);
+  assert.equal((await tierFor({ ua: IPAD_DESKTOP_UA, touch: 5, graphics: { quality: 'high' } })).tier, 1);
+  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'low' } })).tier, 1);
   assert.equal((await tierFor({ ua: IPHONE, touch: 5, search: '?quality=full' })).tier, 3);
+  assert.equal((await tierFor({ ua: IPHONE, touch: 5, graphics: { quality: 'high' }, search: '?quality=full' })).tier, 3);
+});
+
+test('hotfix phone-D: non-iOS saved graphics choices are unchanged (Android, Mac, PC)', async () => {
+  assert.equal((await tierFor({ ua: ANDROID, touch: 5, renderer: 'Adreno (TM) 750', graphics: { quality: 'medium' } })).tier, 2);
+  assert.equal((await tierFor({ ua: ANDROID, touch: 5, renderer: 'Adreno (TM) 750', graphics: { quality: 'high' } })).tier, 3);
+  assert.equal((await tierFor({ ua: IPAD_DESKTOP_UA, touch: 0, graphics: { quality: 'medium' } })).tier, 2);
+  assert.equal((await tierFor({ ua: IPAD_DESKTOP_UA, touch: 0, graphics: { quality: 'low' } })).tier, 1);
 });
 
 test('Mac Safari Apple GPU gets desktop quality; modern Android defaults to LITE (owner 04/11)', async () => {

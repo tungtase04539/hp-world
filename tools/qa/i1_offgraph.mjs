@@ -32,7 +32,8 @@ const pins=Object.freeze({
   'js/phone/v2_apps.js':'95bcd8a8b4df912eeb09f26d0904f473d173124f2e9fbcb6f32fbf1cbfa9d3b9',
   'js/lm/index.js':'6b15df7dbc710c614c970656b5bba6eb33ce2539d3359305bb5dab3f9ba6fac1',
   'js/lm/registry.js':'98a5c74422f308b07d65d191082c3c1db381140b6dc612089c686c319a23e1fc',
-  'js/lm/idle_build.js':'442629c85144cf82d2267f2a5faad730a8afbaade75b4a101dd7293310b3f7b2',
+  // hotfix phone-D 18/11: iOS T1 texture cap (capPacketTextures) added; computed import targets unchanged.
+  'js/lm/idle_build.js':'e2b3a5ae73a629fa93852d25afe07ff6e18756118d085c458eeb154cf5c119b7',
 });
 const landmarks=Object.freeze(['baotang','dennghe','dentamky','dinhhk','lechan','quanhoa','thptnq','trienlam',
   'nhatho','buudien','ga','chuahang','nhnn','nhahat','ubnd','rap78','thcsnq','thcstp','bvviettiep','svd_lachtray','nhaken','hoanbien','viettiep','cvhkhu','gear_kiosk','_dummy','_dummy2'].map(name=>'js/lm/'+name+'.js'));

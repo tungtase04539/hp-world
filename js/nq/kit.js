@@ -131,12 +131,13 @@ export function buildCellGroup(cell,{tier=1}={}) {
     return {group,cell,stats:()=>measure(group),dispose(){if(disposed)return;disposed=true;group.clear();tracker.dispose();}};
   }catch(error){group.clear();tracker.dispose();throw error;}
 }
-export function canvasTexture({width,height,draw,tracker,createCanvas=()=>globalThis.document.createElement('canvas')}) {
+// capHero (hotfix phone-D, iOS T1 only via js/tex_cap.js): static atlases only — callers that redraw texture.image later must not pass it.
+export function canvasTexture({width,height,draw,tracker,capHero=false,createCanvas=()=>globalThis.document.createElement('canvas')}) {
   if(!Number.isInteger(width)||width<1||!Number.isInteger(height)||height<1||typeof draw!=='function')throw new TypeError('nq_invalid_canvas');
   const canvas=createCanvas();canvas.width=width;canvas.height=height;
   const context=canvas.getContext('2d');if(!context)throw new Error('nq_canvas_context_unavailable');
   draw(context,canvas);
-  const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false;
+  const texture=new THREE.CanvasTexture((capHero&&globalThis.__hpTexCap?.image(canvas,true,createCanvas))||canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false;
   return tracker?tracker.own(texture):texture;
 }
 export async function fontReady() {

@@ -143,7 +143,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     }
     positions.needsUpdate=true;solids.geometry.computeBoundingBox();solids.geometry.computeBoundingSphere();group.add(solids);
 
-    const atlas=canvasTexture({width:ATLAS_SIZE.width,height:ATLAS_SIZE.height,createCanvas:canvas,
+    const atlas=canvasTexture({width:ATLAS_SIZE.width,height:ATLAS_SIZE.height,createCanvas:canvas,capHero:true,
       draw:ctx=>{
         paintYardAtlas(ctx,YARD,lang);
         const headline=contentText(YARD,'headline',lang),plain=uiPlain(headline),split=plain.indexOf('20/11');

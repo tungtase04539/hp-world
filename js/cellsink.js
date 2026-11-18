@@ -1122,7 +1122,8 @@ function atlasKept(kept, createdTex, THREE) {
       g.drawImage(t.image, c.x + c.G, c.y + c.G, c.w - 2 * c.G, c.h - 2 * c.G);  // ảnh thật 1:1 ở giữa (c.w-2G = w gốc)
       if (fx) g.filter = 'none';
     }
-    const tx = new THREE.CanvasTexture(cv);
+    // hotfix phone-D, iOS T1 only (js/tex_cap.js): page 2048 → 1024 before upload; UV is normalised by AT_PAGE/P.H.
+    const tx = new THREE.CanvasTexture(globalThis.__hpTexCap?.image(cv, true) || cv);
     tx.colorSpace = ref.colorSpace; tx.anisotropy = ref.anisotropy; tx.name = 'cellAtlas' + k;
     return tx;
   });

@@ -9,6 +9,7 @@
 //       2 = iGPU hiện đại / desktop thường  3 = GPU rời mạnh
 // Ép tay: menu đồ hoạ hoặc ?quality=full|lite|auto cũ.
 import { loadGraphicsSettings, saveGraphicsSettings } from './graphics_settings.js';
+import { installTexCap, iosTexCap } from './tex_cap.js';
 
 export const HAS_TOUCH = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
 export const IS_MOBILE = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
@@ -81,14 +82,15 @@ export const TIER = (() => {
   const urlQuality = new URLSearchParams(location.search).get('quality');
   if (urlQuality === 'full') return 3;
   if (urlQuality === 'lite') return 1;
+  // iOS (hotfix phone-D 18/11): WebKit kills the tab at T2 memory; a saved Vừa/Cao or "full" preference must not
+  // lift the tier above LITE. Only an explicit ?quality=full (above) overrides.
+  if (IS_IOS) return GRAPHICS.quality === 'low' || QUALITY_PREF === 'lite' || !RE_SOFT.test(GPU_NAME) ? 1 : 0;
   if (GRAPHICS.quality === 'high') return 3;
   if (GRAPHICS.quality === 'medium') return 2;
   if (GRAPHICS.quality === 'low') return 1;
   if (QUALITY_PREF === 'full') return 3;
   if (QUALITY_PREF === 'lite') return 1;
   if (RE_SOFT.test(GPU_NAME)) return 0;
-  // iOS: mặc định LITE như bản workers.dev chạy mượt; chọn Vừa/Cao trong cài đặt đồ hoạ vẫn được tôn trọng ở trên.
-  if (IS_IOS) return 1;
   if (RE_WEAK.test(GPU_NAME)) return 1;
   // Chủ dự án 04/11: Android Adreno/Mali/Immortalis hoặc GPU chưa rõ mặc định Nhẹ; lựa chọn rõ ràng ở trên vẫn thắng.
   if (/Android/i.test(navigator.userAgent) && (/Adreno|Mali|Immortalis/i.test(GPU_NAME)
@@ -99,6 +101,9 @@ export const TIER = (() => {
   return 2;                                      // GPU chưa rõ: mức vừa, không suy ra yếu từ cảm ứng/mobile
 })();
 export const LITE = TIER <= 1;
+// iOS TIER 1 only: globalThis.__hpTexCap downscales large procedural atlases/horizon before upload (js/tex_cap.js,
+// hotfix phone-D). Android/PC: no global, the call sites keep their old path.
+installTexCap(iosTexCap({ ios: IS_IOS, tier: TIER }));
 
 // NÚM CHẤT LƯỢNG ÁNH SÁNG (Đợt 3 WP5) — NGUỒN DUY NHẤT, chỉ theo TIER (không bao giờ theo cảm ứng).
 //  post: chuỗi hậu kỳ (scene RT MSAA + AO + bloom + tone/grade) — TIER ≥ 2; TIER ≤ 1 vẽ thẳng ra màn hình nhưng

@@ -22,7 +22,7 @@ export function createBootSession({ storage, now = Date.now, ios = false } = {})
     const starts = killed ? recordBoot(prior, at).starts : [];
     write(RELOAD_LOOP.KEY, JSON.stringify(starts));
     recovery = { killed, kills: starts.length, loop: starts.length >= RELOAD_LOOP.MAX,
-      lite: killed && starts.length >= (ios ? 1 : 2), identity: marker?.identity === true, entry2: marker?.entry2 === true, entered: marker?.entered === true };
+      lite: killed && starts.length >= (ios ? 1 : 2), saver: killed && ios, identity: marker?.identity === true, entry2: marker?.entry2 === true, entered: marker?.entered === true };
     return recovery;
   }
   function begin(identity = false, extra = {}) {
@@ -48,7 +48,7 @@ export function createBootSession({ storage, now = Date.now, ios = false } = {})
     }
   }
   function fail() { active = null; stableAt = lastFrame = null; remove(BOOTING_KEY); }
-  function retry() { fail(); remove(RELOAD_LOOP.KEY); recovery = { killed: false, kills: 0, loop: false, lite: false }; }
+  function retry() { fail(); remove(RELOAD_LOOP.KEY); recovery = { killed: false, kills: 0, loop: false, lite: false, saver: false }; }
   return { recover, begin, markEntered, pulse, frame, fail, retry, get active() { return !!active; } };
 }
 
@@ -76,6 +76,20 @@ export function markBootNavigation() {
   try { sessionStorage.setItem(NAV_INTENT_KEY, String(Date.now())); } catch {}
 }
 
+// iOS is already LITE (device.js), so pickBootLite alone changes nothing there. After a killed boot on iOS
+// also persist the settings that actually lower peak memory: data saver (smaller preload radius, one fetch at a
+// time, no lite HLOD pump), half the walkers and the near view. The player can change them back in Đồ hoạ.
+export const MEMORY_SAVER = Object.freeze({ data: true, npc: 'low', view: 'near' });
+export function pickBootMemorySaver(storage) {
+  try {
+    storage ||= localStorage;
+    let saved; try { saved = JSON.parse(storage.getItem('hp3d.graphics.v1') || '{}'); } catch {}
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+    storage.setItem('hp3d.graphics.v1', JSON.stringify({ ...saved, ...MEMORY_SAVER }));
+    return true;
+  } catch { return false; }
+}
+
 // Set BOTH quality stores and the URL before device.js is evaluated. A saved
 // medium/high graphics setting otherwise overrides hp3d.quality=lite.
 export function pickBootLite() {
@@ -90,3 +104,4 @@ export function pickBootLite() {
     history.replaceState(null, '', url.toString());
   } catch {}
 }
+

@@ -1,4 +1,4 @@
-import { createEntryMachine, loadEntryOptions } from './entry_v2_machine.js';
+import { createEntryMachine, loadEntryOptions, captchaHolder } from './entry_v2_machine.js';
 import { resumeIdentity, identityCallback, idpLink, signInIdp, chooseAccount } from './entry.js';
 import { PUBLIC_SOLO } from './solo.js';
 import { resolveServer } from './server-config.js';
@@ -131,11 +131,14 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   card.append(grabber, avatar, heading, subtitle, notice, form, waitNote, alert, retry, solo, idpRow, switchBtn, idpPanel, switchPanel, home);
   root.append(progress, live);
   const inert = new Map();
-  const exempt = n => n === root || !!n.querySelector?.('#outAccountChoice,#outBrowserHelp') || ['outAccountChoice', 'outBrowserHelp'].includes(n.id);
+  // #bootLoopDialog must stay operable: its Retry/Lite buttons are the only way out of a reload loop.
+  const exempt = n => n === root || !!n.querySelector?.('#outAccountChoice,#outBrowserHelp,#bootLoopDialog') || ['outAccountChoice', 'outBrowserHelp', 'bootLoopDialog'].includes(n.id);
   const sweep = () => { for (const child of document.body.children) if (!exempt(child)) { if (!inert.has(child)) inert.set(child, child.inert); if (!child.inert) child.inert = true; } };
   document.body.append(root); sweep();
   const observer = new MutationObserver(sweep); observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['inert'] });
-  let captcha, ctx, lastFocus = '', lastState = '', lastQuarter = -1, clone;
+  let ctx, lastFocus = '', lastState = '', lastQuarter = -1, clone;
+  const lowMem = entryDevice.TIER <= 1;
+  const captcha = captchaHolder({ eager: !lowMem, create: async (key, slot) => (await import('./net/supabase.js')).captchaWidget(key, slot) });
   const cleanups = [];
   const listen = (target, type, fn, options) => { target?.addEventListener(type, fn, options); cleanups.push(() => target?.removeEventListener(type, fn, options)); };
   const safeName = (node, raw) => {
@@ -220,13 +223,13 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const account = cfg ? read(localStorage, 'hp3d.mp.v1')?.[cfg.origin]?.account : null;
   const releaseWarmGate = () => window.__hpEntryWarmRelease?.();
   const machine = createEntryMachine({
-    lang, account, buildStarted, publicSolo: PUBLIC_SOLO, storage: sessionStorage, locks: navigator.locks,
+    lang, account, buildStarted, publicSolo: PUBLIC_SOLO, lowMem, storage: sessionStorage, locks: navigator.locks,
     pct: window.__hpBootPct || 0, ready: window.__hpBootPct === 100, armed: document.getElementById('startBtn')?.dataset.armed === '1',
     savedGender: () => read(localStorage, 'hp3d.appearance.v1')?.gender, gender: latchEntryGender, startBuild, releaseWarmGate,
     resume: resumeIdentity, callback: c => identityCallback(c, { lang, remember: false, beforeRedirect: () => bootSession().fail() }), view, soloLocked,
     async newPlayer() {
-      captcha?.remove(); captcha = null;
-      if (ctx?.options?.siteKey) { const { captchaWidget } = await import('./net/supabase.js'); captcha = captchaWidget(ctx.options.siteKey, captchaSlot); }
+      captcha.remove();
+      if (ctx?.options?.siteKey) await captcha.prepare(ctx.options.siteKey, captchaSlot);
     },
     chooseAccount: () => chooseAccount(lang === 'en'), idpLink, signInIdp, inAppBrowser, redirectTo: location.origin + location.pathname,
     failMarker: () => bootSession().fail(), markEntered: () => bootSession().markEntered(), resumeOnNextGesture,
@@ -240,14 +243,14 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       if (!r.ok) return { kind: 'down', ctx };
       if (!r.body.enabled) return { kind: 'legacy', ctx };
       try {
-        const { identityClient, captchaWidget } = await import('./net/supabase.js');
+        const { identityClient } = await import('./net/supabase.js');
         ctx.client = await identityClient(r.body);
         const got = await ctx.client.auth.getSession();
-        if (!got.data?.session && r.body.siteKey) { captcha?.remove(); captcha = captchaWidget(r.body.siteKey, captchaSlot); }
+        if (!got.data?.session && r.body.siteKey) await captcha.prepare(r.body.siteKey, captchaSlot);
         return { kind: 'online', ctx };
       } catch (e) { window.__hpEntryContextError = e.code || e.message; return { kind: 'down', ctx }; }
     },
-    captchaToken: ms => { if (!captcha) throw new Error('captcha_failed'); return captcha.token(ms); }, resetCaptcha: () => captcha?.reset(),
+    captchaToken: ms => captcha.token(ms), resetCaptcha: () => captcha.reset(),
     dispatchEntered: detail => { try { sessionStorage.setItem('phocang.age16', '1'); } catch {} document.dispatchEvent(new CustomEvent('phocang:entered', { detail })); },
     requestEnter(mode) { const soloButton = document.getElementById('mpSolo'); (mode === 'solo' && soloButton ? soloButton : document.getElementById('startBtn'))?.click(); },
     legacy() { releaseWarmGate(); try { sessionStorage.setItem('phocang.age16', '1'); } catch {} delete document.documentElement.dataset.entryOwner; window.dispatchEvent(new Event('hp3d:entry-legacy')); },
@@ -262,7 +265,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       root.classList.add('entry-revealing');
     },
     close() {
-      machine.dispose(); observer.disconnect(); cleanups.forEach(f => f()); captcha?.remove(); clone?.remove();
+      machine.dispose(); observer.disconnect(); cleanups.forEach(f => f()); captcha.remove(); clone?.remove();
       root.remove(); document.body.classList.remove('entry-v2', 'entry-world-ready');
       for (const [n, value] of inert) if (n.isConnected) n.inert = n.id === 'titleScreen' ? false : value;
       // Dismiss the existing blocking rotation hint after a touch entry.
