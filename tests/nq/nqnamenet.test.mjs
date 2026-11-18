@@ -92,8 +92,10 @@ test('NQNAMENET index gates id and report modules by sync flag/API/null loader a
   const {installNq}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));let loads=0,starts=0,stops=0;
   const loadIdSync=async()=>{loads++;return {createNqIdSync(){starts++;return {dispose(){stops++;}};}};},loadIdReport=async()=>({createNqIdReportUI(){starts++;return {dispose(){stops++;}};}});
   const opts={search:SEARCH+'&nq2011id=1',loadIdSync,loadIdReport,loadLookSync:null};
-  await installNq({net:{}},opts);await installNq({net:{nqId(){}}},{...opts,search:'?nq2011=1'});await installNq({net:{nqId(){}}},{...opts,loadIdSync:null});assert.equal(loads,0);
-  const installed=await installNq({net:{nqId(){}}},opts);assert.equal(loads,1);assert.equal(starts,2);installed.dispose();assert.equal(stops,2);delete globalThis.__nqnamenetInstallation;
+  await installNq({net:{}},opts);// Owner 19/11/2026: identity sync is ON by default; it is switched off by ?nq2011id=0, ?nq2011sync=0 or ?nq2011=0.
+  for(const search of ['?nq2011=1&nq2011id=0','?nq2011=1&nq2011sync=0','?nq2011=0'])await installNq({net:{nqId(){}}},{...opts,search});await installNq({net:{nqId(){}}},{...opts,loadIdSync:null});assert.equal(loads,0);
+  const installed=await installNq({net:{nqId(){}}},opts);assert.equal(loads,1);assert.equal(starts,2);installed.dispose();assert.equal(stops,2);
+  const byDefault=await installNq({net:{nqId(){}}},{...opts,search:''});assert.equal(loads,2,'no query parameter: identity sync starts');byDefault.dispose();assert.equal(stops,4);delete globalThis.__nqnamenetInstallation;
 });
 function remote(){const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,1,.3,500);camera.position.set(0,4,8);camera.lookAt(0,1,0);camera.updateMatrixWorld();return createRemoteAvatars({scene,camera,tier:1,world:{surfaceY:()=>2,footSurfaceY:()=>2}});}
 test('NQNAMENET remote pending/replace/bad/hide/leave/reuse and QA redaction',()=>{

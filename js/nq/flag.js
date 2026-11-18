@@ -1,6 +1,6 @@
 export const NQ_DEFAULT = true;
 export const NQ_SYNC_DEFAULT = true;
-export const NQ_ID_SYNC_DEFAULT = false;
+export const NQ_ID_SYNC_DEFAULT = true;
 
 function value(search, key, fallback) {
   const values = new URLSearchParams(search ?? '').getAll(key);

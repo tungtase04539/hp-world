@@ -234,11 +234,12 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const path of protectedPaths){
   let current=fs.readFileSync(new URL(path,root));
-  // Owner 16/11 release 2 + orchestrator 17/11 R6: exact sync ON / identity OFF bytes.
+  // Owner 16/11 release 2: sync ON. Owner 19/11/2026 (FB-NQID, "players should see each other's NAME and
+  // COHORT inside the campus — make it work"): identity ON. Exact bytes; supersedes orchestrator 17/11 R6 (identity OFF).
   if(path==='js/nq/flag.js'){
    const historical=execFileSync('git',['show',BASE+':'+path],{cwd:root,encoding:'utf8',timeout:20000,maxBuffer:32*1024*1024});
    const reviewed=historical.replace('export const NQ_DEFAULT = false;','export const NQ_DEFAULT = true;')
-    .replace('export const NQ_SYNC_DEFAULT = false;','export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+    .replace('export const NQ_SYNC_DEFAULT = false;','export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = true;')+
     "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n";
    assert.equal(String(current),reviewed);continue;
   }
