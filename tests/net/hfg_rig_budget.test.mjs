@@ -36,26 +36,26 @@ function wave({ tier, ios = false, seconds = 240 }) {
 test('TIER 1: other players far away for > 6 s release their N1 rig — rigs do not pile up', () => {
   const r = wave({ tier: 1 });
   assert.equal(r.live.length, 51);
-  assert.ok(r.rigs <= 5, `rigs at end ${r.rigs}`);
-  assert.ok(r.maxRigs <= 7, `max live rigs ${r.maxRigs}`);
+  assert.ok(r.rigs <= 10, `rigs at end ${r.rigs}`);
+  assert.ok(r.maxRigs <= 12, `max live rigs ${r.maxRigs}`);
   const near = r.ra.positions().filter(p => p.n1).map(p => p.netId).sort();
   assert.deepEqual(near, r.live.filter(a => a.near).map(a => a.id).sort(), 'the current near wave still gets full rigs');
   r.ra.dispose(); assert.equal(rigCount(r.scene), 0);
 });
 
-test('TIER 1: at most 5 full rigs (nearest first), the rest keep the cheap marker; iOS 4 rigs within 18 m', () => {
-  for (const [ios, max, inR, outR] of [[false, 5, 19, 22], [true, 4, 13, 16]]) {
+test('TIER 1: at most 10 full rigs (nearest first), the rest keep the cheap marker; iOS 8', () => {
+  for (const [ios, max, inR, outR] of [[false, 10, 19, 22], [true, 8, 19, 22]]) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.3, 500);
     camera.position.set(0, 4, 0); camera.updateMatrixWorld();
     const ra = createRemoteAvatars({ scene, camera, tier: 1, ios });
     const m = withN1Gender(null, 'male');
-    for (let i = 0; i < 8; i++) ra.enter(10 + i, rec(2 + i, 0), m, 1000);   // 2..9 m
+    for (let i = 0; i < max + 3; i++) ra.enter(10 + i, rec(2 + i, 0), m, 1000);   // 2..14 m
     ra.enter(50, rec(inR, 0), m, 1000); ra.enter(51, rec(outR, 0), m, 1000);
     for (let k = 0; k < 5; k++) ra.frame(1 / 30, 1120 + k * 33, camera.position);
     const n1 = ra.positions().filter(p => p.n1).map(p => p.netId).sort((a, b) => a - b);
     assert.deepEqual(n1, Array.from({ length: max }, (_, i) => 10 + i), `ios=${ios}`);
     assert.equal(rigCount(scene), max);
-    assert.equal(ra.positions().length, 10, 'everybody is still drawn as a marker');
+    assert.equal(ra.positions().length, max + 5, 'everybody is still drawn as a marker');
     // nearest five walk 150 m away → after 6 s their rigs are freed and the next ones get rigs
     for (let i = 0; i < max; i++) ra.update(10 + i, rec(150 + i, 150), 1200);
     for (let k = 0; k < 250; k++) { const t = 1300 + k * 33; for (let i = 0; i < max; i++) ra.update(10 + i, rec(150 + i, 150), t - 100); ra.frame(1 / 30, t, camera.position); }

@@ -145,7 +145,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // RIG_IDLE_MS mà người đó ngoài RIG_DROP (hoặc đang vượt trần) → disposeN1() (đường giải phóng công khai của
   // n1_character.js: trả áo/khung/xương), người đó về dấu tròn dưới chân như người ở xa. iOS chặt hơn (4 người, 18 m;
   // bán kính hiện 14 + trễ 4 m để không tạo/huỷ qua lại ở mép). TIER 2/3 (PC) giữ nguyên hành vi cũ.
-  const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 4 : 5, RIG_DROP = ios ? 18 : 28, RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
+  const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 8 : 10, RIG_DROP = ios ? 24 : 28, RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
   const RIG_SHOW = Math.min(20, RIG_DROP - 4), RIG_DROP2 = RIG_DROP * RIG_DROP, RIG_KEEP_BONUS = 3;
   const rigRank = [];
   let nRigs = 0, rigDrops = 0, nCap = 0;
@@ -480,7 +480,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function evictIdleRig(now, keep) {
     let best = null, bestT = -1;
     for (const b of list) {
-      if (!b.rig || b === keep || b.n1On) continue;
+      if (!b.rig || b === keep || b.n1On || !(b.rigOff === b.rigOff && now - b.rigOff >= RIG_IDLE_MS)) continue;   // soát G: chỉ loại khung đã ẩn đủ lâu (hết dựng/huỷ ~1 lần/giây)
       const t = b.rigOff === b.rigOff ? now - b.rigOff : 0;
       if (t > bestT) { bestT = t; best = b; }
     }
@@ -520,7 +520,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     let nw = 0;
     for (const a of list) {
       if (!a.n1Want) { a.n1Cap = false; continue; }
-      a.rigKey = Math.sqrt(a.d2) - (a.n1Cap || a.rig ? RIG_KEEP_BONUS : 0);
+      a.rigKey = Math.sqrt(a.d2) * (a.n1Cap || a.rig ? 0.6 : 1) - (a.n1Cap || a.rig ? RIG_KEEP_BONUS : 0);   // soát G: trễ theo tỉ lệ cho người đang giữ chỗ
       let j = nw++;
       while (j > 0 && rigRank[j - 1].rigKey > a.rigKey) { rigRank[j] = rigRank[j - 1]; j--; }
       rigRank[j] = a;
