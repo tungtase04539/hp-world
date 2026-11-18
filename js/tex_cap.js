@@ -1,5 +1,5 @@
-// iOS TIER 1 texture caps (hotfix phone-D, 18/11/2026). WebKit kills the iPhone tab from memory; at the NQ gate
-// ~331 MB of WebGL textures were live (Chrome iPhone emulation, T1). Large procedural atlases and the horizon ground
+// iOS TIER 1 texture caps (hotfix phone-D, 18/11/2026). WebKit kills the iOS tab from memory; at the NQ gate
+// ~331 MB of WebGL textures were live (Chrome iOS emulation, T1). Large procedural atlases and the horizon ground
 // are downscaled BEFORE their first upload: hero textures (city facade atlas, NQ campus) to 1024 px, others to 512 px.
 // js/device.js installs globalThis.__hpTexCap ONLY for iOS at TIER <= 1. Call sites use `globalThis.__hpTexCap?.…`,
 // so Android/PC run exactly the old code path (no global, no import: byte-pinned modules stay untouched).
