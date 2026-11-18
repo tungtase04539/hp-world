@@ -1,10 +1,11 @@
 import {contentText, setUiText, uiFormat, uiPlain} from '../../shared/ui_text.js';
 import {badgeCanvas} from '../visit/badge.js';
 
-export function createNqView({doc, win = globalThis.window, content, interior, captions, lang, onRole, onUniform, onTasks}) {
+export function createNqView({doc, win = globalThis.window, content, interior, captions, lang, onRole, onUniform, onTasks, visit = null}) {
   const bindings = [];
   let overlay = null, subtitle = null, controls = null, duty = null;
   let wantControls = false, inside = false, menuOpen = false, captionKey = null;
+  let visitCount = null, visitChip = null, visitDirty = false, clockNode = null, clockSpan = null;
   const listen = (node,type,fn) => { node.addEventListener(type,fn); bindings.push(()=>node.removeEventListener(type,fn)); };
   function node(tag, parent) { const result=doc.createElement(tag); parent?.append(result); return result; }
   function label(tag, parent, text) { const result=node(tag,parent); setUiText(result,text); return result; }
@@ -45,7 +46,7 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   function showControls(on, active = false) {
     wantControls=on;inside=active;
-    if (!on || active || modalVisible()) { controls?.remove();controls=null;menuOpen=false;return; }
+    if (!on || active || modalVisible()) { controls?.remove();controls=null;visitChip=null;menuOpen=false;return; }
     if (!controls) {
       controls=node('div',doc.body);controls.dataset.nqControls='1';
       Object.assign(controls.style,{position:'fixed',top:'calc(80px + env(safe-area-inset-top, 0px))',right:'calc(12px + env(safe-area-inset-right, 0px))',display:'flex',gap:'8px',zIndex:'900'});
@@ -59,19 +60,53 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
         button.onclick=()=>{menuOpen=false;fn();showControls(wantControls,inside);};
       }
     }
+    // NQA12: the visit passport chip appears once the host has reported progress; it opens the activities panel.
+    if(visit&&visitCount&&(visitDirty||!visitChip)){
+      if(!visitChip){
+        visitChip=node('button',controls);visitChip.type='button';visitChip.className='nq-chip';visitChip.dataset.nqControl='visit';
+        visitChip.onclick=()=>{menuOpen=false;onTasks();showControls(wantControls,inside);};
+      }
+      setUiText(visitChip,uiFormat(contentText(visit,'ui.progress',lang()),{count:visitCount.count,total:visitCount.total}));visitDirty=false;
+    }
+    // NQA12: the read-only ceremony clock line keeps its text across rebuilt controls.
+    if(clockNode&&clockNode.parentNode!==controls)controls.append(clockNode);
     const width=win?.innerWidth,height=win?.innerHeight,touch=(win?.navigator?.maxTouchPoints??0)>0||win?.matchMedia?.('(any-pointer: coarse)')?.matches;
     const compact=Number.isFinite(width)&&width>0&&(width<=600||height>width||touch&&width<=1000);
     controls.dataset.compact=compact?'1':'0';
     controls.dataset.menuOpen=menuOpen?'1':'0';
     controls.dataset.touch=touch?'1':'0';
     for(const child of controls.children){
+      if(child===clockNode)continue;
       const menu=child.className.split(/\s+/).includes('nqControlsMenu');
       child.hidden=menu?!compact:compact&&!menuOpen;
       if(menu)child.setAttribute('aria-expanded',String(menuOpen));
     }
   }
-  function activities(roles, ids, progress, classroom) {
-    const root=dialog(contentText(content,'tasks',lang()));
+  function setVisit(count, total) { visitCount={count,total};visitDirty=true;if(controls)showControls(wantControls,inside); }
+  // NQA12: a line under the chips (never hidden by the phone menu); null removes it.
+  function setClock(text) {
+    if(!text){clockNode?.remove();clockNode=clockSpan=null;return;}
+    if(!clockNode){clockNode=node('p');clockNode.dataset.nqClock='1';clockSpan=node('span',clockNode);}
+    setUiText(clockSpan,text);
+    if(controls&&clockNode.parentNode!==controls)showControls(wantControls,inside);
+  }
+  function activities(roles, ids, progress, classroom, journey) {
+    const root=dialog(contentText(content,'tasks',lang()));root.dataset.nqPanel='tasks';
+    if (visit && journey) {
+      // NQA12 visit passport: the seven journey steps, above the role tasks.
+      label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:journey.count,total:journey.total}));
+      if (journey.badge) label('p',root,contentText(visit,'ui.earned',lang()));
+      const list=node('ol',root);list.className='nqPassport';
+      for (const step of journey.steps) {
+        const index=visit.steps.findIndex(row=>row.id===step.id);
+        if (index<0) continue;
+        const row=node('li',list);row.dataset.nqStep=step.id;row.dataset.done=step.done?'1':'0';
+        label('strong',row,contentText(visit,['steps',index,'label'],lang()));
+        if (step.done) label('small',row,contentText(visit,'ui.done',lang()));
+        label('p',row,contentText(visit,['steps',index,'hint'],lang()));
+      }
+      if (ids.length) node('hr',root).className='nqPassportRule';
+    }
     for (const id of ids) {
       label('h3',root,contentText(roles,['activities',id,'title'],lang()));
       label('p',root,contentText(roles,['activities',id,'hint'],lang()));
@@ -87,5 +122,5 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   listen(doc,'keydown',event=>{if(event.key==='Escape')close();});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {reader,badge,activities,update,showControls,dutyProgress,close,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }

@@ -64,3 +64,30 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 .nq-id-dialog h2{font-size:18px;margin:0 0 12px}.nq-id-row{border-top:1px solid #c5d0de;padding:8px 0;display:flex;align-items:center;gap:12px;justify-content:space-between}
 .nq-id-row p{margin:0;overflow-wrap:anywhere}.nq-id-row button{flex-shrink:0}.nq-id-dialog button:focus-visible{outline:3px solid #007eaa;outline-offset:2px}
 .nq-id-confirm{border:1px solid #8799ad;padding:10px;margin-top:8px}.nq-id-confirm button{margin:4px}
+
+/* NQA12 visit passport inside the "Hoạt động của bạn" dialog. */
+[data-nq-reader] .nqPassport{display:grid;gap:8px;margin:8px 0 4px;padding-left:26px}
+[data-nq-reader] .nqPassport li{line-height:1.4}
+[data-nq-reader] .nqPassport strong{font-weight:600}
+[data-nq-reader] .nqPassport small{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#2f6b4f;color:#f1fff4;font-size:12px;white-space:nowrap}
+[data-nq-reader] .nqPassport small::before{content:'\2713\00a0'}
+[data-nq-reader] .nqPassport p{margin:2px 0 0;font-size:13px;opacity:.85}
+[data-nq-reader] .nqPassport li[data-done="1"] p{opacity:.6}
+[data-nq-reader] .nqPassportRule{border:0;border-top:1px solid #d9b45a66;margin:14px 0 4px}
+/* The chip row is transparent: only the chips themselves take pointer input. */
+[data-nq-controls]{pointer-events:none}
+[data-nq-controls] .nq-chip{pointer-events:auto}
+/* NQA12 ceremony clock: a read-only line under the chips, also shown beside the phone "Thêm" menu. */
+[data-nq-controls] [data-nq-clock]{order:9;flex:0 0 100%;display:flex;justify-content:flex-end;margin:0;pointer-events:none}
+[data-nq-controls] [data-nq-clock] span{box-sizing:border-box;max-width:min(440px,100%);padding:6px 12px;border:1px solid #d9b45a88;border-radius:12px;background:#17242de6;color:#ffe9a8;font-size:14px;line-height:1.35;text-align:right;text-wrap:balance}
+[data-nq-controls][data-compact="1"] [data-nq-clock]{flex:0 0 auto;grid-column:1/-1}
+[data-nq-controls][data-compact="1"] [data-nq-clock] span{max-width:min(300px,66vw);padding:5px 10px;font-size:12px}
+/* Landscape phone: the open menu wraps beside the left HUD instead of crossing it; the clock line yields to it. */
+@media (min-width:700px) and (max-height:500px){
+  [data-nq-controls][data-compact="1"][data-menu-open="1"]{flex-wrap:wrap;max-width:max(300px,calc(100vw - 372px))}
+  [data-nq-controls][data-compact="1"][data-menu-open="1"] [data-nq-clock]{display:none}
+}
+/* The activities panel: close button beside the title; on short screens it uses the full height. */
+[data-nq-panel="tasks"] h2{margin:0 0 10px;padding-right:96px}
+[data-nq-panel="tasks"] .nqDialogClose{position:absolute;top:14px;right:16px}
+@media (max-height:500px){[data-nq-panel="tasks"]{top:8px!important;max-height:calc(100vh - 16px)!important;max-height:calc(100dvh - 16px)!important;padding:14px 18px!important}}
