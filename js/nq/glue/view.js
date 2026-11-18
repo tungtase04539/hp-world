@@ -52,8 +52,10 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   function showControls(on, active = false) {
     wantControls=on;inside=active;
     if (!on || active || modalVisible() || rotateHintVisible()) { controls?.remove();controls=null;menuOpen=false;return; }
+    // NQQA1: the chips were painted once, so they stayed Vietnamese after switching the game to English.
+    if (controls && controls.dataset.lang !== lang()) { controls.remove();controls=null; }
     if (!controls) {
-      controls=node('div',doc.body);controls.dataset.nqControls='1';
+      controls=node('div',doc.body);controls.dataset.nqControls='1';controls.dataset.lang=lang();
       Object.assign(controls.style,{position:'fixed',top:'calc(80px + env(safe-area-inset-top, 0px))',right:'calc(12px + env(safe-area-inset-right, 0px))',display:'flex',gap:'8px',zIndex:'900'});
       if(interior){
         const menu=label('button',controls,contentText(interior,'moreShort',lang()));menu.type='button';menu.className='nq-chip nqControlsMenu';

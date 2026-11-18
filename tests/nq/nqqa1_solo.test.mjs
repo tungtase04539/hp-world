@@ -238,6 +238,29 @@ test('NQQA1 on a touch phone a toast goes before the standing coach hint', () =>
   assert.deepEqual(hudHints({touch: true, touchPc: true, coach: true}), ['resident-coach'], 'touch laptop keeps the old single-surface order');
   assert.deepEqual(hudHints({coach: true}), ['map2Turn', 'prompt', 'resident-coach'], 'desktop lanes unchanged');
 });
+test('NQQA1 school chips follow the game language', () => {
+  const h = host(); h.doc.querySelectorAll = () => []; let language = 'vi';
+  const view = createNqView({doc: h.doc, win: h.win, content: contentTable(integration, 'content/nq/integration.json'),
+    interior: contentTable(interior, 'content/nq/interior.json'), captions: {ceremony: {}}, lang: () => language, onRole() {}, onUniform() {}, onTasks() {}});
+  const labels = () => descend(h.body).filter(el => el.dataset.nqControl).map(el => el.textContent);
+  view.showControls(true, false);
+  assert.deepEqual(labels(), ['Chọn vai tham quan', 'Hoạt động của bạn', 'Bật/tắt đồng phục']);
+  language = 'en'; view.showControls(true, false);
+  assert.deepEqual(labels(), ['Choose a visitor role', 'Your activities', 'Toggle school uniform']);
+  assert.equal(descend(h.body).filter(el => el.dataset.nqControls).length, 1, 'one chip row only');
+  view.dispose();
+});
+test('NQQA1 teachers carry no backpack and the two women teachers have long hair', async () => {
+  const {createTeacherRoster} = await import('../../js/nq/teachers/roster.js');
+  const data = read('content/nq/teachers.json'), schemes = [];
+  const makeHumanoid = scheme => { schemes.push(scheme); return {group: new THREE.Group(), torso: new THREE.Object3D()}; };
+  const spots = Object.fromEntries(data.teachers.map(t => [t.id, {x: 0, y: 0, z: 0, yaw: 0}]));
+  createTeacherRoster({makeHumanoid, teachers: data.teachers, spots, parent: new THREE.Group()});
+  assert.equal(schemes.length, 4);
+  assert.ok(schemes.every(s => s.backpack === null && s.hat === null), 'no default yellow backpack on staff');
+  assert.deepEqual(Object.fromEntries(data.teachers.map((t, i) => [t.role.vi, schemes[i].longHair])),
+    {'Cô chủ nhiệm': true, 'Thầy dạy Sử': false, 'Cô dạy Văn': true, 'Bác bảo vệ': false});
+});
 test('NQQA1 the ceremony caption stays under the HUD toast', () => {
   const h = host(); h.doc.querySelectorAll = () => [];
   const view = createNqView({doc: h.doc, win: h.win, content: contentTable(integration, 'content/nq/integration.json'),

@@ -7,7 +7,9 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent }) {
     const spot = spots?.[teacher.id];
     if (!finiteSpot(spot)) { missing.push(teacher.id); continue; }
     const { shirt, shorts, hair, skin } = teacher.look;
-    const rig = makeHumanoid({ shirt, shorts, hair, skin, shortsLong: true, hat: null });
+    // NQQA1: the body builder defaults to a yellow tourist backpack; staff carry none, and the two
+    // "Cô …" teachers get the long-hair head so they do not read as men.
+    const rig = makeHumanoid({ shirt, shorts, hair, skin, shortsLong: true, hat: null, backpack: null, longHair: /^Cô(\s|$)/u.test(teacher.role?.vi ?? '') });
     rig.group.name = 'nq_teacher:' + teacher.id;
     rig.group.userData.nqTeacherId = teacher.id;
     rig.group.position.set(spot.x, spot.y, spot.z);
