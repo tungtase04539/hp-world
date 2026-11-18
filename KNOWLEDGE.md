@@ -29784,6 +29784,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Nhạc công hiển thị nhịp máy chủ xác nhận /31, khoảng 2–3 giây (nhắm 2,5), thông báo reset và hoàn thành. Không đổi timing/server; sau reload số nhịp chưa biết hiển thị dấu gạch, cho máy chủ kiểm tra khi giao việc. Chat đọc reason/time thật từ CHAT_MODE/TRUST, kể cả payload tới trước khi quest UI được cài; không cấp thêm quyền gõ.
 - Bảng nhãn nội thất VI/EN là `content/dot3q/interior_labels.json` (nằm trong allowlist phát hành sẵn có); dùng contentTable/contentText/UiText, tên và chat người chơi qua checkBoardText/userText. Nhánh lỗi entry mặc định dùng soft_focus; landing đổi Open beta; thẻ bản đồ dùng EXPERIENCE_KINDS.
 - `tests/pubfix1_*.test.mjs` tự register trước import repo; `PUBFIX1_BASE=<SHA>` replay mã runtime từ Git để kiểm đỏ trên base, xanh trên nhánh ở cả plain/preload. Báo cáo, các oracle tối thiểu và ảnh Chrome Metal/Safari TIER 1: `docs/PUBFIX1_REPORT.md`, evidence ở jobs-out/PUBFIX1/E. B01 thuộc chủ dự án, không sửa Điều khoản/Quyền riêng tư.
+
 ## NQIDQA1 — 18/11/2026: kiểm tra trước khi bật NQ_ID
 
 - Giữ `NQ_ID_SYNC_DEFAULT=false`; chưa cho phép bật public. Probe HTTP trực tiếp trên stack local `NODE_ENV=production`, `NQ_ID_ENABLED=true`, PGlite memory từ chối 59/66 tên hostile; 7 chuỗi vẫn được nhận. `content/nq/name_policy.json` còn `leaders_current_REVIEW.names=[]`; phải duyệt lại policy cùng các ngoại lệ D1/D2 trước khi bật. Xem `docs/NQIDQA1_REPORT.md` và bằng chứng tại jobs-out/NQIDQA1.
@@ -29835,6 +29836,7 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - **Trình duyệt 2 máy khách:** `node tools/qa/gpulock.mjs run -- node tools/qa/nq/fbnqid_browser.mjs [--only=main|legacy|off] [--force-id]` → `jobs-out/FBNQID/`. Máy chủ thử chạy `NODE_ENV=production` SẼ đọc cấu hình nhà cung cấp danh tính thật ở thư mục người dùng (guest trả 409 `supabase_required`) ⇒ công cụ đặt `SUPABASE_CONFIG_FILE` tới đường dẫn không tồn tại trước khi bật máy chủ.
 - **Bật:** commit riêng đổi `NQ_ID_SYNC_DEFAULT = true` (`js/nq/flag.js`) — hoàn tác riêng được; máy chủ cần `NQ_ID_ENABLED=true`. Máy chủ tắt ⇒ client mới im lặng (1 lượt GET mỗi 10 phút, không POST, không toast). Web cũ `9e86c4f06` không gọi `/v1/nq/id`.
 - **Còn mở:** kho danh tính + lượt duyệt chỉ ở RAM (khởi động lại = duyệt lại); chưa có trang quản trị cho hàng duyệt (API `/admin/api/nq/id/reports|review`); tường niên khóa vẫn theo vai tự khai.
+
 ## 2026-11-19 PARK1 - park behind the exhibition hall
 
 - The existing PARKS polygon [[-368,162],[-314,151],[-301,207],[-355,218]] is west of trienlam's east-facing facade. It had grass and generic trees, but no GARDENS furnishing owner; the old centralstrip bounds also stopped at x=-340. Do not edit generated mapdata or expand a building claim to fix this parcel.
