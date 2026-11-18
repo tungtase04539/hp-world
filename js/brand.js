@@ -160,6 +160,9 @@ if(bootRecovery.killed&&!hasIdentityCallback){
  const notice=document.createElement('p');notice.id='bootRecoveryNotice';notice.className='u3-out';notice.setAttribute('role','status');
  notice.textContent=bootRecovery.lite?(lang==='en'?'Memory ran low while loading. Switched to Lite.':'Máy hết bộ nhớ lúc tải, đã chuyển sang Nhẹ.'):(lang==='en'?'Loading was interrupted. Trying again.':'Lần tải trước bị gián đoạn. Đang thử lại.');
  document.body.append(notice);
+ // Hotfix phone-A: vụn bộ nhớ cuối của lượt bị giết (chỉ TIER <= 1 hoặc ?memdiag ghi). Đọc ĐỒNG BỘ trước khi game mới ghi đè.
+ let memCrumb=null;try{memCrumb=localStorage.getItem('hp3d.memcrumb');}catch{}
+ if(memCrumb)import('./memdiag.js').then(m=>{const text=m.recoveryCrashLine({raw:memCrumb,lang});if(!text||!notice.isConnected)return;const line=document.createElement('span');line.className='boot-crash-line';line.style.display='block';line.textContent=text;notice.append(line);}).catch(()=>{});
  setTimeout(()=>notice.remove(),15000);
  // Resume only the already-approved boot. Net retains its age/identity/terms gates.
  if(ENTRY_V2&&!qaBoot){resumeOnNextGesture();cardEntry('recovery',{recovery:bootRecovery});}else launch(bootRecovery.identity);
