@@ -203,3 +203,30 @@ Cần chủ dự án quyết: (1) đối chiếu `protected.people.leaders_provi
 Tường niên khóa: khi NQ_ID bật và tài khoản có danh tính đã lưu không phải cựu học sinh, `POST /v1/nq/board` surface `wall` trả 403 `alumni_only`; không có danh tính đã lưu thì giữ luật cũ. Kho danh tính chỉ ở RAM nên sau khi khởi động lại máy chủ luật này tạm không áp dụng cho tới khi client đồng bộ lại.
 
 Kiểm thử: `server/test/fb_nqid_policy.test.js` (66 phép thử NQIDQA1 + 40 biến thể mới đều 400; 36 tên thật đều 200), `server/test/fb_nqid_wall.test.js`, `tests/nq/fb_nqid_policy.test.mjs` (client và server trả lời giống nhau trên hơn 1000 chuỗi).
+
+## Vòng 2 — 19/11/2026: sửa theo kết quả đội đỏ
+
+Đội đỏ: 236/400 tên thù địch được nhận và hiện; 35/124 tên thật bị từ chối; tường niên khóa lách được; hai nhận định của vòng 1 sai. Vòng này đổi nguyên tắc: **giữ chờ duyệt theo mặc định**.
+
+Chính sách bằng lời thường:
+
+1. Tên chỉ gồm các âm tiết tên người Việt thông dụng, viết đủ dấu (danh sách ~750 âm tiết) và không chạm luật nào → hiện ngay.
+2. Tên hợp lệ khác (âm tiết hiếm, tên dân tộc thiểu số, tên không dấu, tên gần giống người/chức danh được bảo vệ) → được nhận, người chơi vẫn thấy tên mình, NGƯỜI KHÁC KHÔNG THẤY cho tới khi quản trị bấm cho phép.
+3. Tên tục, chức danh, mạo danh, thương hiệu, ký tự lạ → từ chối ngay.
+
+Số đo trên bộ thử của đội đỏ (cùng 400 + 124 + 71 + 35 chuỗi, cộng 20 chuỗi tự soạn):
+
+| Bộ | Từ chối | Giữ chờ duyệt | Hiện ngay |
+|---|---|---|---|
+| 420 tên thù địch | 301 | 116 | 3 ("Tô Văn Lâm", "Đỗ Nam Trung", "Phạm Chính": đội đỏ tự xếp là tên người thật) |
+| 124 tên thật | 17 | 48 | 59 |
+| 71 tên gọi thù địch (học sinh) | 38 | 30 | 3 ("Hồ", "Quyền", "Giáp": tên thật) |
+| 35 tên gọi thật | 0 | 6 | 29 |
+
+17 tên thật còn bị từ chối, có chủ ý: ba lãnh đạo đương nhiệm trùng tên thường ("Lê Minh Hưng", "Trần Cẩm Tú", "Lương Cường" — cần chủ dự án quyết); "Tô Lam" (chỉ bỏ dấu của "Tô Lâm"); tên có âm tiết tục ("Lò Thị Lon", "Trần Thị Buôi", "Mẫn Thị Hiếp", "Vũ Thị Vú", "Ngô Thị Ngu", "Mai Dâm"); tên chứa từ vai trò/thương hiệu ("Thầy Thị Hoa", "Nguyễn Văn Bot", "Thân Thị Mod", "Nguyễn Messi", "Phạm Thị Zalo"); hai tên chứa trọn tên lịch sử bị chặn ("Lê Thánh Tông Anh", "Trịnh Công Sơn Hà").
+
+Đã sửa theo từng phát hiện: (1)(2)(5)(6) tên tục/ngoại ngữ/người nổi tiếng chưa có trong danh sách/tên gọi học sinh — không còn hiện, phần lớn bị từ chối, phần còn lại giữ; (3) chức danh lệch dấu, i/y, từ vai trò giả dạng, tên trò chơi; (4) tên được bảo vệ kèm chữ thừa bị từ chối hoặc giữ, tên D1 đang chờ duyệt KHÔNG còn hiện; (7) 18 tên thật đội đỏ nêu nay được nhận; (9) thứ tự 400 trước 403; (10) client lùi dần 1/4/16 phút rồi thôi; (11) dấu chỉ trên nguyên âm, cấm tên toàn chữ cái đơn.
+
+Còn mở: (8) luật "tường niên khóa chỉ cựu học sinh" vẫn là phép lịch sự trên vai tự khai — xoá danh tính hoặc tự khai cựu học sinh là qua; chặn thật cần vai lưu trong DB (migration, không làm đêm nay). Kho danh tính và lượt duyệt ở RAM: khởi động lại máy chủ là mất, tên lạ ẩn lại và phải duyệt lại. Client chưa có dòng "tên đang chờ duyệt" (máy chủ đã trả `pending:true`). Chưa có trang quản trị cho hàng duyệt: dùng hai API admin. Người nổi tiếng có tên gồm toàn âm tiết thường mà chưa có trong danh sách vẫn hiện (không danh sách nào phủ hết) — dựa vào nút báo cáo.
+
+Kiểm thử thêm: `server/test/fb_nqid_round2.test.js` (8), `server/test/fb_nqid_wall.test.js` (6), `tests/nq/fb_nqid_policy.test.mjs` (7).

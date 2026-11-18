@@ -56,6 +56,17 @@ test('FB-NQID a stored student identity cannot sign the cohort wall: 403 alumni_
   assert.deepEqual(f.rows.map(r=>r.surface),['board']);
 });
 
+test('FB-NQID r2 every validation answer precedes the role answer',async()=>{
+  const f=fixture();assert.equal((await f.id(1,STUDENT)).status,200);
+  const bad=await f.post(1,wall({tpl:{o:'x',t:'y',w:'z'}}));
+  assert.equal(bad.status,400,'unknown template');assert.equal(bad.body.error,'bad_request');
+  const free=await f.post(1,{surface:'wall',clientId:'fb-wall-free',kind:'free',text:'xin chào',khoa:'1990–1993'});
+  assert.equal(free.status,403);assert.equal(free.body.error,'free_text_not_allowed');
+  const role=await f.post(1,wall());
+  assert.equal(role.status,403);assert.equal(role.body.error,'alumni_only');
+  assert.equal(f.rows.length,0);
+});
+
 test('FB-NQID a stored alumni identity signs the wall, with or without a shared name',async()=>{
   const f=fixture();
   assert.equal((await f.id(1,ALUMNA)).status,200);

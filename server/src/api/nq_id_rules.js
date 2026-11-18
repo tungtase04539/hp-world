@@ -17,6 +17,13 @@ export function checkName(value){const result=parseName(value,{policy,moderate})
 export function checkGiven(value){const result=parseGiven(value,{policy,moderate});return result.ok===true&&result.name===value;}
 export function checkKhoaWire(khoa,kind,nowMs){return parseKhoa(khoa,nowMs,kind==='s'?'student':kind==='a'?'alumni':null,NQ_ID_RULES);}
 export function reservedLike(body){return typeof body?.name==='string'&&parseName(body.name,{policy,moderate}).reservedLike===true;}
+// FB-NQID round 2: an accepted name outside the allow-listed syllables, or close to a
+// protected person or office, is stored but shown to nobody else until an admin allows it.
+export function needsReview(body){
+  if(typeof body?.name==='string')return parseName(body.name,{policy,moderate}).review===true;
+  if(typeof body?.given==='string')return parseGiven(body.given,{policy,moderate}).review===true;
+  return false;
+}
 export function normalizeId(body,{ageBand,nowMs}={}){
   if(!body||typeof body!=='object'||Array.isArray(body)||!['s','a'].includes(body.kind))return null;
   const {kind,khoa}=body,field=kind==='s'?'given':'name';

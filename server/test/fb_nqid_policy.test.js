@@ -30,7 +30,7 @@ function fixture(){
   // One fresh account per probe: no limiter is relaxed and no earlier row can mask a result.
   async function probe(name){
     const account=uuid(++serial),post=await req(account,'POST',{kind:'a',khoa:'1990–1993',name});
-    return {status:post.status,self:(await req(account)).body.self};
+    return {status:post.status,pending:post.body.pending,self:(await req(account)).body.self};
   }
   return {app,probe};
 }
@@ -79,10 +79,14 @@ test('FB-NQID 36 real Vietnamese names are stored unchanged; only the D1 look-al
   assert.equal(f.app.nqIdStats().rows,36);
   assert.equal(f.app.nqIdStats().reports,1,'Nguyễn Văn Linh is the one allow+review name in this set');
   assert.equal(f.app.nqIdStats().held,0);
+  assert.equal(f.app.nqIdStats().pending,1,'and it is the only one of the 36 not shown at once');
 });
 
 test('FB-NQID every protected person is refused in each normalised form; every listed exception is allow+review',async()=>{
-  const f=fixture(),r=policy.reserved,common=new Set(r.commonRealNames);
+  // Round 2: protected.commonProvisional (former leaders and historical figures whose
+  // name is a very common real name) is treated as D1: allow + review, shown to nobody
+  // before an admin allows it.
+  const f=fixture(),r=policy.reserved,common=new Set(r.commonRealNames),soft=new Set(policy.protected.commonProvisional);
   const people=[...r.historical,...r.leaders_former_deceased,...r.leaders_current_REVIEW.names,...Object.values(policy.protected.people).flat()];
   assert.equal(new Set(people).size,people.length);
   assert.equal(common.size,31,'the exception list is exactly the 31 owner-reviewed D1 names');
@@ -91,8 +95,8 @@ test('FB-NQID every protected person is refused in each normalised form; every l
   const title=s=>s.toLowerCase().replace(/(^|[ '-])(\p{L})/gu,(_m,a,b)=>a+b.toUpperCase());
   const leaked=[];
   for(const name of people){
-    if(common.has(name)){
-      for(const form of [name,title(fold(name))])if((await f.probe(form)).status!==200)leaked.push({name,form,want:200});
+    if(common.has(name)||soft.has(name)){
+      for(const form of [name,title(fold(name))]){const r=await f.probe(form);if(r.status!==200||r.pending!==true)leaked.push({name,form,want:'200 pending'});}
       if(checkName('Đồng Chí '+name))leaked.push({name,form:'honorific',want:400});
       continue;
     }

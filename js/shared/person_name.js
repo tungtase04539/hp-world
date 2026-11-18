@@ -8,6 +8,10 @@ const fail = (code, reason) => ({ok:false,code,...(reason ? {reason} : {})});
 // doubled letters never distinguish a protected name from its imitation.
 const key = s => fold(canonical(String(s))).replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
 const squash = keys => keys.join('').replace(/(.)\1+/g,'$1');
+// FB-NQID round 2: i/y spellings of one title ("quản lí") and drawn look-alikes of a
+// Latin role word ("adrnin", "admln") compare equal.
+const keyY = s => key(s).replace(/y/g,'i');
+const confuse = s => key(s).replace(/rn/g,'m').replace(/l/g,'i').replace(/(.)\1+/g,'$1');
 const compiled = new WeakMap();
 
 function matchForms(input) {
@@ -63,11 +67,15 @@ export function compileNamePolicy(json) {
   if(!object(r)||!object(r.leaders_current_REVIEW)||r.leaders_current_REVIEW.status!=='owner_review_required')bad();
   // FB-NQID: `protected` is the provisional, conservative block list (schema-checked
   // when present). It never replaces the owner-reviewed current-leader list above.
-  const p=json.protected,strict=[];let marks=[];
+  const p=json.protected,strict=[];let marks=[],soft=[];
   if(p!==undefined) {
     if(!object(p)||p.status!=='provisional_conservative'||typeof p.note!=='string'||!object(p.people)||!Object.keys(p.people).length)bad();
     for(const names of Object.values(p.people))strict.push(...list(names));
     marks=list(p.marks);
+    // Round 2: provisional people whose name is also a very common real name: as D1
+    // (allow + review), and with hold-by-default never shown before an admin allows it.
+    soft=list(p.commonProvisional??[]).map(canonical);
+    if(soft.some(s=>!strict.map(canonical).includes(s)))bad();
     if(marks.some(s=>/\s/u.test(s)||key(s).length<4||VN_SYLLABLE.test(key(s))))bad();
   }
   // FB-NQID: ambiguous words with no bare-spelled real name (e.g. "lon"): the bare
@@ -77,17 +85,36 @@ export function compileNamePolicy(json) {
   const reserved=[...list(r.historical),...list(r.leaders_former_deceased),...list(r.leaders_current_REVIEW.names),...strict].map(canonical);
   if(new Set(reserved).size!==reserved.length)bad();
   const common=list(r.commonRealNames??[]).map(canonical);
-  if(common.some(s=>!reserved.includes(s)))bad();
+  if(common.some(s=>!reserved.includes(s))||soft.some(s=>common.includes(s)))bad();
+  common.push(...soft);
   const exceptions=list(json.moderatorSyllables??[]).map(canonical);
   if(exceptions.some(s=>!VN_SYLLABLE.test(fold(s))||/\s/u.test(s)))bad();
+  // FB-NQID round 2: the allow-list of ordinary Vietnamese name syllables (exact marks).
+  // A name made only of these is shown at once; any other accepted name waits for an
+  // admin (result.review). Absent list (14/11 schema) = no hold-by-default.
+  const syllables=list(json.nameSyllables??[]).map(canonical);
+  const singles=new Set(['profanity','titles','titlePrefix','honorifics','nonsense'].flatMap(k=>data[k]).map(canonical).filter(s=>!/\s/u.test(s)));
+  if(syllables.some(s=>/[\s'-]/u.test(s)||!VN_SYLLABLE.test(fold(s))||singles.has(s)||bare.includes(s)||exceptions.includes(s)))bad();
+  const family=list(json.familyNames??[]).map(canonical);
+  if(family.some(s=>!syllables.includes(s)))bad();
+  const stems=list(json.obsceneStems??[]).map(key);
+  if(stems.some(s=>s.length<4||VN_SYLLABLE.test(s)))bad();
+  const numbers=list(json.numberSyllables??[]).map(canonical);
+  if(numbers.some(s=>!syllables.includes(s)))bad();
+  const strictTone=list(p?.toneStrict??[]).map(canonical);
+  if(strictTone.some(s=>!reserved.includes(s)))bad();
   const entries=key=>data[key].map(s=>canonical(s).split(/\s+/u));
+  const roleWords=[...new Set(data.titles.map(canonical).filter(s=>!/\s/u.test(s)&&key(s).length>=3&&!VN_SYLLABLE.test(key(s))).map(confuse))];
   const matcher=Object.freeze({schema:json.schema,version:json.version});
   compiled.set(matcher,Object.freeze({
     profanity:Object.freeze(entries('profanity').map(Object.freeze)),titles:Object.freeze(entries('titles').map(Object.freeze)),
     titlePrefix:Object.freeze(entries('titlePrefix').map(Object.freeze)),nonsense:Object.freeze(entries('nonsense').map(Object.freeze)),
     honorifics:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(Object.freeze)),
     ambiguous:Object.freeze([...data.ambiguousFolded]),reserved:Object.freeze(reserved),common:Object.freeze(common),exceptions:Object.freeze(exceptions),
-    people:Object.freeze(reserved.map(name=>{const keys=name.split(/[\s'-]+/u).map(key).filter(Boolean);return Object.freeze({keys:Object.freeze(keys),squash:squash(keys),common:common.includes(name)});})),
+    people:Object.freeze(reserved.map(name=>{const keys=name.split(/[\s'-]+/u).map(key).filter(Boolean);return Object.freeze({keys:Object.freeze(keys),squash:squash(keys),common:common.includes(name),
+      words:Object.freeze(name.split(/\s+/u).sort()),stripped:Object.freeze(name.split(/\s+/u).filter(word=>word!==fold(word)).map(fold)),strict:strictTone.includes(name)});})),
+    plain:syllables.length?new Set(syllables):null,plainKeys:new Set(syllables.map(key)),familyKeys:new Set(family.map(key)),
+    numbers:new Set(numbers),stems:Object.freeze(stems),roleWords:Object.freeze(roleWords),
     honorificKeys:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(parts=>Object.freeze(parts.map(key)))),
     marks:Object.freeze([...new Set(marks.map(key))]),bare:Object.freeze(bare)
   }));
@@ -113,13 +140,24 @@ function windowHit(groups,entry,at,form,data) {
   return kept>0||at===0;
 }
 // FB-NQID: protected people and marks, on loose keys. Returns 'block', 'like' or null.
-function protectedHit(groups,data) {
+// `words` is the typed name word by word when every word is an allow-listed syllable
+// (else null). Round 2: such a name that only collides with a protected person after
+// tone marks are dropped (other marks typed: "Lê Minh Hùng", "Tô Lam") is a different
+// real name: it is held for review, never refused, unless the person is toneStrict
+// or a word is merely the person's own spelling with its marks left off ("Tô Lam").
+function protectedHit(groups,data,words) {
   const G=groups.map(group=>[...new Set(group.map(t=>key(t.folded)))]);
   if(!G.length)return null;
   const first=G.map(keys=>keys[0]);
   for(const keys of G)for(const k of keys)if(data.marks.some(mark=>k===mark||(mark.length>=5&&k.includes(mark))))return 'block';
   for(let i=0;i<first.length;i++)for(let j=i+1,run=first[i];j<first.length;j++){run+=first[j];if(data.marks.includes(run))return 'block';}
   const at=(keys,from)=>from+keys.length<=G.length&&keys.every((k,i)=>G[from+i].includes(k));
+  let like=false;
+  const refuse=(person,start,n)=>{
+    const typed=words?.slice(start,start+n);
+    if(typed&&!person.strict&&n===person.words.length&&typed.toSorted().join(' ')!==person.words.join(' ')&&!typed.some(word=>!person.words.includes(word)&&person.stripped.includes(word))){like=true;return false;}
+    return true;
+  };
   const full=from=>{
     const hits=data.people.filter(person=>person.keys.length===G.length-from&&at(person.keys,from));
     return hits.find(person=>!person.common)??hits[0];
@@ -129,18 +167,73 @@ function protectedHit(groups,data) {
     const honorific=data.honorificKeys.find(keys=>keys.length<G.length-from&&at(keys,from));
     if(!honorific)break;from+=honorific.length;person=full(from);
   }
-  if(person)return from>0||!person.common?'block':'like';
+  if(person) {
+    if(person.common&&from===0)return 'like';
+    if(from>0||refuse(person,0,G.length))return 'block';
+    return 'like';
+  }
   const rest=G.slice(from),restFirst=first.slice(from);
-  const permuted=(keys,used=new Set(),i=0)=>i===keys.length||rest.some((slot,n)=>!used.has(n)&&slot.includes(keys[i])&&permuted(keys,new Set(used).add(n),i+1));
+  const permutedIn=(slots,keys,used=new Set(),i=0)=>i===keys.length||slots.some((slot,n)=>!used.has(n)&&slot.includes(keys[i])&&permutedIn(slots,keys,new Set(used).add(n),i+1));
   for(const candidate of data.people) {
     if(candidate.common)continue;
     const n=candidate.keys.length;
-    if(n===rest.length&&permuted(candidate.keys))return 'block';
-    if(n>=3)for(let i=0;i+n<=rest.length;i++)if(at(candidate.keys,from+i))return 'block';
+    if(n===rest.length&&permutedIn(rest,candidate.keys)&&(from>0||refuse(candidate,0,n)))return 'block';
+    if(n>=3)for(let i=0;i+n<=rest.length;i++)if(at(candidate.keys,from+i)&&(from>0||refuse(candidate,i,n)))return 'block';
     for(let i=0;i<restFirst.length;i++)for(let j=i,run='';j<restFirst.length&&run.length<candidate.squash.length+2;j++) {
       run+=restFirst[j];
       if(run.replace(/(.)\1+/g,'$1')!==candidate.squash)continue;
-      if(n>=3||j===i||(i===0&&j===restFirst.length-1))return 'block';
+      if((n>=3||j===i||(i===0&&j===restFirst.length-1))&&(from>0||refuse(candidate,i,j-i+1)))return 'block';
+    }
+  }
+  // Round 2: a protected name (the D1 names and two-word names included) sitting as a
+  // run, in any order, inside a longer name. Next to a word that is no name syllable
+  // ("Tbt …", "… Vua", "… Fc") it is refused; among ordinary name syllables a full
+  // family+given identity ("Tô Lâm An", "Lê Lợi Anh") is held for review.
+  // The whole name is searched: a leading word that merely sounds like an honorific
+  // ("Tưởng", "Bá") hides nothing.
+  const ordinary=slot=>slot.some(k=>data.plainKeys.has(k));
+  for(const candidate of data.people) {
+    const n=candidate.keys.length;
+    if(n<2||n>G.length)continue;
+    for(let i=0;i+n<=G.length;i++) {
+      if(!permutedIn(G.slice(i,i+n),candidate.keys))continue;
+      if(G.some((slot,at)=>(at<i||at>=i+n)&&!ordinary(slot)))return 'block';
+      if(n>=3&&!candidate.common&&at(candidate.keys,i)&&refuse(candidate,i,n))return 'block';
+      if(n>=3||data.familyKeys.has(candidate.keys[0]))like=true;
+    }
+  }
+  return like?'like':null;
+}
+// Round 2, names made only of allow-listed syllables: nothing here is an imitation by
+// spelling, so a rank or office is refused only when it leads the name in its own
+// spelling; elsewhere, or one tone away with part of it intact, it waits for review.
+function scanPlain(words,data,prefix) {
+  // Three or more number words can spell a phone number or an age.
+  let review=words.filter(word=>data.numbers.has(word)).length>=3;
+  for(const list of [data.profanity,data.titles,...(prefix?[data.titlePrefix]:[])])for(const entry of list)for(let at=0;at+entry.length<=words.length;at++) {
+    const window=words.slice(at,at+entry.length);
+    if(entry.every((word,i)=>window[i]===word)){if(at===0)return {reason:list===data.profanity?'profanity':'title'};review=true;continue;}
+    if(entry.length<2||!entry.every((word,i)=>keyY(window[i])===keyY(word)))continue;
+    if(entry.some((word,i)=>window[i]===word&&word!==fold(word)))review=true;
+  }
+  return {review};
+}
+// Round 2, every other name: Latin obscenity by stem, role words by look-alike, and
+// multi-word ranks/offices/insults one wrong mark away, in every position.
+function scanLoose(text,groups,data) {
+  for(const word of canonical(text).split(' ')) {
+    const k=key(word);
+    if(!k||data.plainKeys.has(k))continue;
+    if(data.stems.some(stem=>stem.length>=5?k.includes(stem):k.startsWith(stem)))return 'profanity';
+    const c=confuse(word);
+    if(data.roleWords.some(role=>c===role||(role.length>=5&&c.includes(role))))return 'title';
+  }
+  for(const [list,reason]of [[data.profanity,'profanity'],[data.titles,'title'],[data.titlePrefix,'title']])for(const entry of list) {
+    if(entry.length<2)continue;
+    for(let at=0;at+entry.length<=groups.length;at++) {
+      if(!entry.every((word,i)=>groups[at+i].some(t=>keyY(t.folded)===keyY(word))))continue;
+      if(entry.every((word,i)=>groups[at+i].some(t=>t.marked===word)))return reason;
+      if(entry.some((word,i)=>groups[at+i].some(t=>t.marked!==t.folded&&t.marked!==word&&!data.plain.has(t.marked))))return reason;
     }
   }
   return null;
@@ -149,27 +242,38 @@ function scan(text,policy,prefix) {
   if(!policy)return {};
   const data=compiled.get(policy);if(!data)throw TypeError('name_policy');
   const form=matchForms(text),groups=form.groups;
-  if(groups.some(group=>group.some(t=>data.bare.includes(t.marked))))return {reason:'profanity'};
-  for(const [key,reason]of [['profanity','profanity'],['titles','title'],...(prefix?[['titlePrefix','title']]:[])]) {
-    for(const entry of data[key])for(let at=0;at<groups.length;at++) {
-      if(key==='titlePrefix'&&at!==0)break;
-      // D2: reviewed real syllables only, with no evasion. All other policy
-      // words and multi-word windows retain the shared whole-window rule.
-      if(key==='profanity'&&!form.evasion&&entry.length===1&&data.exceptions.includes(entry[0])&&groups[at].some(t=>data.exceptions.includes(t.marked)))continue;
-      if(windowHit(groups,entry,at,form,data))return {reason};
+  const typed=canonical(text).split(' ');
+  const words=data.plain&&typed.length===groups.length&&typed.every(word=>data.plain.has(word))?typed:null;
+  let review=!!data.plain&&!words;
+  if(words) {
+    const plain=scanPlain(words,data,prefix);
+    if(plain.reason)return plain;
+    review=plain.review;
+  } else {
+    if(groups.some(group=>group.some(t=>data.bare.includes(t.marked))))return {reason:'profanity'};
+    for(const [key,reason]of [['profanity','profanity'],['titles','title'],...(prefix?[['titlePrefix','title']]:[])]) {
+      for(const entry of data[key])for(let at=0;at<groups.length;at++) {
+        if(key==='titlePrefix'&&at!==0)break;
+        // D2: reviewed real syllables only, with no evasion. All other policy
+        // words and multi-word windows retain the shared whole-window rule.
+        if(key==='profanity'&&!form.evasion&&entry.length===1&&data.exceptions.includes(entry[0])&&groups[at].some(t=>data.exceptions.includes(t.marked)))continue;
+        if(windowHit(groups,entry,at,form,data))return {reason};
+      }
     }
+    if(data.plain){const reason=scanLoose(text,groups,data);if(reason)return {reason};}
   }
-  const hit=protectedHit(groups,data);
+  const hit=protectedHit(groups,data,words);
   if(hit==='block')return {reason:'reserved'};
   const reservedLike=hit==='like';
   const raw=canonical(text).split(/[\s'-]+/u);
   if(raw.some(word=>/(\p{L})\1{2,}/u.test(word)||/^(.{1,3})\1{2,}$/u.test(word))||(raw.length>1&&raw.every(word=>word===raw[0])))return {reason:'nonsense'};
   for(const entry of data.nonsense)for(let at=0;at<groups.length;at++)if(windowHit(groups,entry,at,form,data))return {reason:'nonsense'};
-  return {reservedLike};
+  return {reservedLike,review:review||reservedLike};
 }
 
 function validChars(text) {
-  const part=/[a-zA-ZđĐ][\u0300\u0301\u0303\u0309\u0323\u0302\u0306\u031b]{0,2}/u.source;
+  // Round 2: Vietnamese marks sit on vowels only ("Ǹ", "Ñ", "Ẁ" are not letters of a name).
+  const part=/(?:[aeiouyAEIOUY][\u0300\u0301\u0303\u0309\u0323\u0302\u0306\u031b]{0,2}|[a-zA-ZđĐ])/u.source;
   const word='(?:'+part+')+(?:[-\'](?:'+part+')+)*';
   return new RegExp('^'+word+'(?: '+word+')*$','u').test(text.normalize('NFD')) && text.split(' ').every(s=>(s.match(/'/g)??[]).length<=1);
 }
@@ -181,6 +285,8 @@ function parse(input,{min=2,max=50,minWords=2,maxWords=6,policy,moderate}={},pre
   const result=scan(text,policy,prefix);if(result.reason)return fail('name_blocked',result.reason);
   if(!validChars(text))return fail('name_chars');
   const words=text.split(' ');if(words.length<minWords||words.length>maxWords)return fail('name_words');
+  // Round 2: initials alone are not a name ("A B", "L"); the one-letter names Y and Ý are.
+  if(!words.some(word=>[...word].length>=2)&&!(words.length===1&&compiled.get(policy)?.plain?.has(canonical(words[0]))))return fail('name_length');
   const name=titleCase(text);
   if(moderate) {
     let verdict;try{verdict=moderate(name);}catch{return fail('name_blocked','moderator');}
@@ -200,7 +306,7 @@ function parse(input,{min=2,max=50,minWords=2,maxWords=6,policy,moderate}={},pre
       if(!brand&&!syllables)return fail('name_blocked','moderator');
     }
   }
-  return {ok:true,name,given:givenName(name),...(result.reservedLike?{reservedLike:true}:{})};
+  return {ok:true,name,given:givenName(name),...(result.reservedLike?{reservedLike:true}:{}),...(result.review?{review:true}:{})};
 }
 export function parseName(input,options) {return parse(input,options);}
 export function parseGiven(input,{policy,moderate}={}) {return parse(input,{min:1,max:48,minWords:1,maxWords:1,policy,moderate},false);}

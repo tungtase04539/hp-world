@@ -15,6 +15,7 @@ const {contentTable}=await import('../../js/shared/ui_text.js');
 const {L}=await import('../../js/nq/contract.js');
 const {vnDay}=await import('../../js/shared/v2/clock.js');
 const read=path=>JSON.parse(fs.readFileSync(new URL(path,import.meta.url),'utf8'));
+const round2=read('../../server/test/fixtures/fb_nqid_round2.json');
 const cases=read('../../server/test/fixtures/fb_nqid_cases.json'),policy=read('../../content/nq/name_policy.json'),boardJson=read('../../content/nq/board_templates.json');
 const moderate=s=>checkBoardText(s,{freeSay:true,schoolNames:boardJson.schoolNames});
 const NOW=Date.parse('2026-11-18T12:00:00+07:00');
@@ -30,6 +31,7 @@ function everyCase(){
   }
   for(const mark of policy.protected.marks)set.add(mark+' An');
   for(const word of [...policy.titles,...policy.profanity])set.add('Nguyễn '+word);
+  for(const row of [...round2.hostile,...round2.legit])set.add(row.input);
   return [...set];
 }
 
@@ -44,6 +46,7 @@ test('FB-NQID client and server validators agree on every case',()=>{
       if(!server.checkName(local.name))split.push({input,client:local.name,server:false});
       if(server.checkName(input)!==(input===local.name))split.push({input,client:local.name,server:server.checkName(input)});
       if(server.reservedLike({name:local.name})!==(local.reservedLike===true))split.push({input,reservedLike:local.reservedLike===true});
+      if(server.needsReview({name:local.name})!==(local.review===true))split.push({input,review:local.review===true});
     } else if(server.checkName(input))split.push({input,client:local.code+':'+(local.reason??''),server:true});
   }
   assert.deepEqual(split,[]);
@@ -68,6 +71,27 @@ test('FB-NQID the local identity store applies the same answers, including for g
     assert.equal(identity.get().name,input);
   }
   for(const given of ['An','Lâm','Tùng','Bưởi','Admin','Mod','Lon','Facebook','Hitler','Thầy'])assert.equal(parseGiven(given,{policy:NAME_POLICY,moderate}).ok===true,server.checkGiven(given),given);
+});
+
+test('FB-NQID r2 the client gives the server fixture answer on every red-team name: refused, held or shown',()=>{
+  const answer=(input,given)=>{
+    const r=(given?parseGiven:parseName)(input,{policy:NAME_POLICY,moderate});
+    return !r.ok||r.name!==input?'refused':r.review?'held':'shown';
+  };
+  const wrong=[];
+  for(const [rows,given]of [[round2.hostile,false],[round2.legit,false],[round2.givenHostile,true],[round2.givenLegit,true]])for(const row of rows){
+    const got=answer(row.input,given);
+    if(got!==row.want)wrong.push({input:row.input,want:row.want,got});
+    const local=(given?parseGiven:parseName)(row.input,{policy:NAME_POLICY,moderate});
+    if(local.ok&&local.name===row.input&&server.needsReview(given?{given:row.input}:{name:row.input})!==(local.review===true))wrong.push({input:row.input,review:'split'});
+    if((given?server.checkGiven:server.checkName)(row.input)!==(got!=='refused'))wrong.push({input:row.input,server:'split'});
+  }
+  assert.deepEqual(wrong,[]);
+  assert.deepEqual(round2.hostile.filter(row=>row.want==='shown').map(row=>row.input),['Tô Văn Lâm','Đỗ Nam Trung','Phạm Chính']);
+  // A held name is still a valid local identity: the player keeps it on their own device.
+  const identity=createIdentity({storage:null,now:()=>NOW});
+  assert.deepEqual(identity.set({role:'alumni',name:'Vàng Thị Mỷ',khoa:'1990–1993'}),{ok:true});
+  assert.equal(identity.get().name,'Vàng Thị Mỷ');
 });
 
 const tpl={o:boardJson.openers[0].id,t:boardJson.targets[0].id,w:boardJson.wishes[0].id};
@@ -98,6 +122,25 @@ test('FB-NQID alumni_only keeps the wall note local, never halts the outbox and 
   refuse=false;clock+=61000;
   const again=await sync.resync();
   assert.equal(again.ok,true,JSON.stringify(again));assert.deepEqual(posts,['wall','board','wall']);
+  sync.dispose();
+});
+
+test('FB-NQID r2 a wall that keeps answering alumni_only is asked again after 1, 4 and 16 minutes, then no more',async()=>{
+  let clock=at;const posts=[],map=new Map();
+  const storage={getItem:key=>map.get(key)??null,setItem:(key,value)=>map.set(key,value)};
+  const rows={board:[],wall:[local('wall','w-1')]};
+  const request=async(method,body)=>{
+    if(method==='GET')return {ok:true,data:{enabled:true,entries:[]}};
+    posts.push(clock-at);return {ok:false,status:403,error:'alumni_only'};
+  };
+  const sync=createNqSync({request,isOnline:()=>true,storage,now:()=>clock,templates:boardJson,localEntries:surface=>rows[surface]});
+  // One attempt a second for two days of client time.
+  for(let step=0;step<2*86400;step+=30){clock=at+step*1000;await sync.resync();}
+  assert.equal(posts.length,4,JSON.stringify(posts));
+  const gaps=posts.slice(1).map((t,i)=>Math.round((t-posts[i])/60000));
+  assert.deepEqual(gaps,[1,4,16]);
+  assert.equal(JSON.parse(map.get('hp3d.nq.sync.v1')??'{}').halted??null,null,'the outbox is never halted for it');
+  assert.equal(rows.wall.length,1,'the note stays on the device');
   sync.dispose();
 });
 

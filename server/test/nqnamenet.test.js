@@ -104,7 +104,7 @@ test('NQNAMENET reports hide only for requester, distinct N holds, self unchange
 });
 test('NQNAMENET admin auth, reserved review, allow immunity, deny account/hash and no public text',async()=>{
   const h=await harness();for(let i=1;i<=5;i++)h.join(i,i);await h.req(1,'POST',{...A,name:'Nguyễn Văn Linh'});
-  assert.equal(h.stats().reports,1);assert.equal((await h.req(2)).body.ids[0].name,'Nguyễn Văn Linh');
+  assert.equal(h.stats().reports,1);assert.equal((await h.req(2)).body.ids[0].name,undefined,'FB-NQID round 2: a queued name is hidden until an admin allows it');
   assert.equal((await h.req(1,'GET',undefined,'/admin/api/nq/id/reports',{authorization:''})).status,401);
   assert.equal((await h.req(1,'POST',{hash:'a',action:'deny'},'/admin/api/nq/id/review',{authorization:''})).status,401);
   const admin={authorization:'Bearer fixture-admin'};let reports=(await h.req(1,'GET',undefined,'/admin/api/nq/id/reports',admin)).body.reports;
@@ -114,7 +114,7 @@ test('NQNAMENET admin auth, reserved review, allow immunity, deny account/hash a
   for(const i of [2,3,4])await h.req(i,'POST',{netId:1},'/v1/nq/id/report');assert.equal(h.stats().held,0);assert.ok((await h.req(5)).body.ids[0].name);
   assert.equal((await h.req(1,'POST',{hash,action:'deny'},'/admin/api/nq/id/review',admin)).status,200);h.advance(6000);
   assert.equal((await h.req(1,'POST',{...A,name:'Nguyễn Văn Linh'})).status,400);h.advance(3000);assert.equal((await h.req(5)).body.ids[0].name,undefined);
-  assert.equal((await h.req(1,'POST',{...A,name:'Lê Minh Tuấn'})).status,200);assert.deepEqual(Object.keys(h.stats()).sort(),['held','reports','rows']);assert.deepEqual(h.logs,[]);
+  assert.equal((await h.req(1,'POST',{...A,name:'Lê Minh Tuấn'})).status,200);assert.deepEqual(Object.keys(h.stats()).sort(),['held','pending','reports','rows']);assert.deepEqual(h.logs,[]);
 });
 test('NQNAMENET bounded store, disconnect never served, lazy sweep and restart empty',async()=>{
   const h=await harness();h.join(1);h.join(2,3);await h.req(2,'POST',S);assert.equal((await h.req(1)).body.ids.length,1);

@@ -7,7 +7,7 @@ import {createIpAllow,createHostAllow,safeEqual,SEC_HEADERS} from '../admin/secu
 import {AOI,NET} from '../../../js/shared/constants.js';
 import {givenName} from '../../../js/shared/person_name.js';
 import {isMinor} from '../../../js/shared/safety.js';
-import {normalizeId,reservedLike} from './nq_id_rules.js';
+import {normalizeId,needsReview} from './nq_id_rules.js';
 
 const MAX=20000,RETAIN_MS=30*60000,REPORT_MAX=2000,DENY_MAX=5000;
 const active=s=>!!s?.conn&&s.state==='active';
@@ -43,7 +43,8 @@ export function register(app,opts={}){
     const previous=ids.get(accountId);
     if(!isMinor(band)||!previous?.row.name)return;
     const row={kind:previous.row.kind,given:givenName(previous.row.name),khoa:previous.row.khoa};
-    ids.set(accountId,{row,at:previous.at,hash:hashOf(accountId,row)});
+    // Round 2: the given name alone is judged again; a held one stays hidden.
+    ids.set(accountId,{row,at:previous.at,hash:hashOf(accountId,row),...(needsReview({given:row.given})?{pending:true}:{})});
     if(reports.get(previous.hash)?.accountId===accountId){reports.delete(previous.hash);clearPersonal(previous.hash);}
   }
   app.bus.on('account:age_band',({accountId,band}={})=>downgrade(accountId,band));
@@ -72,8 +73,11 @@ export function register(app,opts={}){
     },ch);
     result.sort((a,b)=>a.d2-b.d2||a.session.netId-b.session.netId);return result;
   }
+  // FB-NQID round 2: hold-by-default. `pending` lives on the stored row, so a review
+  // entry evicted from the bounded queue never makes its name visible.
+  const waiting=value=>value?.pending===true&&reports.get(value.hash)?.allowed!==true;
   function project(accountId,{session,value}){
-    const q=reports.get(value.hash),hide=q?.held||personalReports.get(denyKey(session.accountId,value.hash))?.has(accountId)||denied.has(denyKey(session.accountId,value.hash));
+    const q=reports.get(value.hash),hide=waiting(value)||q?.held||personalReports.get(denyKey(session.accountId,value.hash))?.has(accountId)||denied.has(denyKey(session.accountId,value.hash));
     const {kind,khoa}=value.row;
     return {netId:session.netId,kind,...(!hide&&value.row.name?{name:value.row.name}:{}),...(!hide&&value.row.given?{given:value.row.given}:{}),khoa};
   }
@@ -98,20 +102,20 @@ export function register(app,opts={}){
     if(!row)throw httpError(400,'bad_request');
     const hash=hashOf(actor.accountId,row);if(hash&&denied.has(denyKey(actor.accountId,hash)))throw httpError(400,'bad_request');
     sweep(now());
-    const previous=ids.get(actor.accountId);
+    const previous=ids.get(actor.accountId),review=!!hash&&needsReview(row);
     if(!same(previous?.row,row)){
       if(!previous&&ids.size>=MAX)throw httpError(503,'nq_id_full');
       if(previous?.hash!==hash){const old=reports.get(previous?.hash);if(old?.accountId===actor.accountId&&old.allowed)reports.delete(previous.hash);}
-      const value={row,at:now(),hash};ids.set(actor.accountId,value);
-      if(hash&&reservedLike(req.json))queued(actor.accountId,value);
-    }
-    return {enabled:true,self:row};
+      const value={row,at:now(),hash,...(review?{pending:true}:{})};ids.set(actor.accountId,value);
+      if(review)queued(actor.accountId,value);
+    }else if(previous.pending&&!reports.has(previous.hash))queued(actor.accountId,previous);
+    return {enabled:true,self:row,...(waiting(ids.get(actor.accountId))?{pending:true}:{})};
   },{bodyLimit:256});
   app.http.delete('/v1/nq/id',req=>{sweep(now());ids.delete(req.nqIdActor.accountId);return {enabled:true,self:null};},{bodyLimit:256});
   app.http.get('/v1/nq/id',req=>{
     if(Object.keys(req.queryObj).length)throw httpError(400,'bad_request');sweep(now());
     const id=req.nqIdActor.accountId;
-    return {enabled:true,self:ids.get(id)?.row??null,ids:near(id).slice(0,128).map(value=>project(id,value))};
+    return {enabled:true,self:ids.get(id)?.row??null,...(waiting(ids.get(id))?{pending:true}:{}),ids:near(id).slice(0,128).map(value=>project(id,value))};
   });
   app.http.post('/v1/nq/id/report',req=>{
     const body=req.json;if(!exact(body,['netId'])||!Number.isInteger(body.netId)||body.netId<=0)throw httpError(400,'bad_request');
@@ -126,7 +130,7 @@ export function register(app,opts={}){
   },{bodyLimit:64});
   const adminRead=req=>{
     if(Object.keys(req.queryObj).length)throw httpError(400,'bad_request');sweep(now());
-    return {reports:[...reports].map(([hash,q])=>({hash,accountId:q.accountId,row:{...q.row},reporters:q.reporters.size,at:q.at,held:q.held,allowed:q.allowed}))};
+    return {reports:[...reports].map(([hash,q])=>({hash,accountId:q.accountId,row:{...q.row},reporters:q.reporters.size,at:q.at,held:q.held,allowed:q.allowed,pending:ids.get(q.accountId)?.hash===hash&&waiting(ids.get(q.accountId))}))};
   };
   const adminReview=req=>{
     const b=req.json;if(!exact(b,['hash','action'])||typeof b.hash!=='string'||!/^[a-f0-9]{12}$/.test(b.hash)||!['allow','deny'].includes(b.action))throw httpError(400,'bad_request');
@@ -159,5 +163,5 @@ export function register(app,opts={}){
     const row=ids.get(accountId)?.row;return row?{kind:row.kind,khoa:row.khoa}:null;
   };
   // Counts only; no stored identity enters diagnostics.
-  app.nqIdStats=()=>({rows:ids.size,reports:reports.size,held:[...reports.values()].filter(q=>q.held).length});
+  app.nqIdStats=()=>({rows:ids.size,reports:reports.size,held:[...reports.values()].filter(q=>q.held).length,pending:[...ids.values()].filter(waiting).length});
 }
