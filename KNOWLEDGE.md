@@ -29695,12 +29695,15 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Thẻ tên riêng smoothstep từ 1 xuống .70 trong night 0→.04 (trước khi bloom bật); đêm .70 × 1.18/exposure = .826/exposure dưới bloom .87/exposure hiện tại. Không đổi post/main hoặc ánh sáng cảnh. Caption ngang 932×430 dùng mép trái 220 px, phải 180 px (+ safe area), cách joystick 12 px.
 - Sweep GPU thật T3 và qaTier=1 ở 10:00/15:00/19:30: D6/D7/D8, Nhà hát, Bưu điện, Ga, Chợ Sắt, NHNN. Chưa tái hiện mảng xám/dây chấm ban ngày: NIGHT_U=0, night_place_bulbs.visible=false ngay trên base. Chỉ bỏ ngưỡng bật 3% và cutoff alpha .004 để dây đèn fade tới 0; ánh sáng đêm không giảm. Esc cũng chưa tái hiện: 50 chu kỳ/thiết bị/base-nhánh, thay đổi focus, không cần sửa listener.
 - Hồi quy mới nqmisc2_{behaviour,layout,night}: statement đầu tự register; plain/preload đều kiểm base ghim cebe77f81901141eff417876f2d059bac93a0ebd. GPU qua gpulock, ANGLE Metal Apple M5 Ultra, localhost server=off, cổng tự cấp. Theo phần ORCHESTRATOR riêng NQMISC2, không chạy selector dài/full suite; chỉ test được nêu và tham chiếu trực tiếp. Xem docs/NQMISC2_REPORT.md và jobs-out/NQMISC2.
+
 ## 2026-11-18 NQSYNC1 — động tác N1 và vỗ tay đồng bộ ở lễ chào cờ
 
 - `yard/acts.js` phát vỗ tay ID 3 qua hook + `net.social.emote` cả khi N1 đang hiện. Release 2 `9e86c4f06` đã dùng đủ ID 1–24, không có tư thế đứng nghiêm: **chào cờ vẫn cục bộ**, đúng phương án dự phòng chủ duyệt; không đổi giao thức/máy chủ, không mượn ID cúi chào/nhảy/chắp tay.
 - `n1_character.js` nhận clip `nqAttention:true` (id nội bộ −1) và emote 3. Dựng các quaternion mục tiêu một lần mỗi skeleton từ bind pose bằng IK sẵn có, rồi trộn 0,22 s trên mixer; vỗ tay chỉ tay/vai, đứng nghiêm thêm thân/chân để bỏ chân chéo của Idle nữ. Khôi phục lớp trước mixer mỗi tick (kể cả xa), dựng lại khi đổi giới/LOD. `alignSoles` và nhánh remoteSoles NQCROWD1 giữ nguyên từng byte; chuỗi provenance NQSYNC1 → NQCROWD1 → pin trước đó.
 - Trong pha `flag`, nút N phủ đúng polygon `SITE.yard` (`inYard`), nhiệm vụ học sinh nhận cả sân; bán kính thăm cột cờ ngoài lễ giữ nguyên. Đứng nghiêm luôn quay về cờ, nhả khi đi >0,5 m/hết pha. Vỗ tay vẫn cách nhau ≥3 s. Hạt giữ cục bộ: Metal/TIER1 đo bật/tắt cùng cảnh thêm **2 draw call / 96 tam giác** (transparent DoubleSide), phía nhận không dựng hạt.
 - Kiểm chứng: `tests/{net,nq}/nqsync1_*.test.mjs` tự nạp register, chạy plain/preload; regression động tác/toàn sân/facing đỏ trên base `cebe77f81901141eff417876f2d059bac93a0ebd`. Hai client thật trong hai context của một Chrome/Metal, server PGlite memory/cổng 0 với NQ flags production, ảnh trước/sau và số đo CPU ghép cặp ở `jobs-out/NQSYNC1`; báo cáo `docs/NQSYNC1_REPORT.md`. QA đổi phase bằng context mới phải kết thúc đúng session fixture cũ, nếu không avatar limbo còn ở cùng chỗ làm ảnh chồng hai thân.
+
+
 ## 2026-11-18 NQBOARD3 — chữ ký khách, bài ngoại tuyến và chụp lại
 
 - Chữ ký khách mặc định vẫn lưu `parent`, hiển thị “Một phụ huynh hoặc khách” / “A parent or visitor” qua bảng nội dung dùng chung. Hộp bảng nay nhận content đã đăng ký và chỉ ghi UiText; fixture NQ07 dùng cùng hợp đồng như glue.
