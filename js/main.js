@@ -7,7 +7,7 @@ import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
-import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
+import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, BUILD_RADIUS_REDUCED, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
 import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
 import { createTraffic } from './traffic.js';
@@ -1116,6 +1116,7 @@ function updateNearCull() {
 let _edgeToastAt = -9;
 function clampToPlayArea(pos) {
   const r = Math.hypot(pos.x, pos.z);
+  if (BUILD_RADIUS_REDUCED) return clampReducedPlayArea(pos, r);   // chỉ iOS (js/build_radius.js) — PC/Android không qua đây
   if (r <= PLAY_RADIUS) return false;
   if (cityx && cityxInBounds(pos.x,pos.z)) return false;
   if (cityx) {
@@ -1129,6 +1130,28 @@ function clampToPlayArea(pos) {
     ui.toast(tx({ vi: '🚧 Hết ranh giới bản đồ giai đoạn này — quay lại trung tâm nhé!', en: '🚧 Edge of the map for this stage — head back downtown!' }));
   }
   return true;
+}
+// iOS (BUILD_RADIUS_REDUCED): thế giới chỉ dựng trong BUILD_RADIUS nhỏ hơn, nhưng MÁY CHỦ vẫn dùng đĩa 1588 m chung
+// (js/shared/constants.js) nên có thể ĐẶT người chơi ngoài vùng đã dựng (vị trí lưu từ PC, điểm xuất phát xa, #khu,
+// CORRECT). Kéo tức thì về mép = nhảy hàng trăm mét ⇒ máy chủ cờ TELEPORT ⇒ CORRECT ngược ra ⇒ vòng lặp mãi.
+// Nên khi ONLINE: chỗ máy chủ vừa đặt (nhảy > 8 m) ngoài mép thành giới hạn tạm — cho đứng đó và đi VÀO, cấm đi xa
+// thêm; giới hạn co dần theo bước vào trong tới mép thật. Solo: kẹp thẳng về mép như PC (vị trí do chính máy chọn).
+let _iosAllowR = 0, _iosPrevR = 0;
+function clampReducedPlayArea(pos, r) {
+  let limit = PLAY_RADIUS;
+  if (net && net.online) {
+    if (r > PLAY_RADIUS && Math.abs(r - _iosPrevR) > 8) _iosAllowR = r;
+    _iosAllowR = Math.min(_iosAllowR, Math.max(r, PLAY_RADIUS));
+    limit = Math.max(PLAY_RADIUS, _iosAllowR);
+  }
+  let clamped = false;
+  if (r > limit) { const s = limit / r; pos.x *= s; pos.z *= s; clamped = true; }
+  _iosPrevR = Math.min(r, limit);
+  if (r > PLAY_RADIUS && time - _edgeToastAt > 5) {
+    _edgeToastAt = time;
+    ui.toast(tx({ vi: '🚧 Khu này chưa mở trên máy iOS — quay về phía trung tâm nhé!', en: '🚧 This area is not open on iOS yet — head back downtown!' }));
+  }
+  return clamped;
 }
 
 // MÁY YẾU (TIER ≤ 1): vào chế độ tiết kiệm ngay, không đợi đo FPS. Sương gần (nấc 3) chỉ cho TIER 0 và

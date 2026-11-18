@@ -74,7 +74,7 @@ export async function kitCost({profile,views,entries,drawBatches,plan,radius,rec
 /** Additive accounting: the unmodified LOD0 result remains available as .lod0. */
 export async function combinedKitCost(options){
  const {profile,cellM=KIT_RENDER.cardLodCellM}=options,views=options.views||standardViews(),budget=budgetFor(profile),radius1=budget.kitLodRadiusM[1],radius0=budget.kitLodRadiusM[0]??0;
- const lod0=await kitCost({...options,includeLods:false,views}),world=fs.readFileSync(new URL('js/world.js',root),'utf8'),match=world.match(/export const BUILD_RADIUS\s*=\s*(\d+(?:\.\d+)?)/);if(!match)throw Error('BUILD_RADIUS anchor missing');const buildRadius=Number(match[1]);
+ const lod0=await kitCost({...options,includeLods:false,views}),world=fs.readFileSync(new URL('js/build_radius.js',root),'utf8'),match=world.match(/export const BUILD_RADIUS_FULL\s*=\s*(\d+(?:\.\d+)?)/);if(!match)throw Error('BUILD_RADIUS anchor missing');const buildRadius=Number(match[1]);
  let entries=options.lodEntries;
  if(!entries){const {inputs}=coreInputs(),catalog=options.catalog||read('content/gfx/materials.json');entries=[];
   for(const input of inputs){const {rec}=input;if(Math.hypot(rec.cx,rec.cz)>buildRadius+Math.sqrt(rec.area))continue;const lods=[buildLod1Chunks(input,{profile,cards:cardCatalog,catalog}),buildLod2Chunks(input,{profile,catalog})];entries.push({id:rec.id,family:input.kitRaw.family,cx:rec.cx,cz:rec.cz,bbox:boxUnion(lods.flatMap(b=>b.chunks)),geometry:{features:lods[0].features,decisions:lods[0].decisions,roofForm:lods[0].roofForm},lods:lods.map(b=>({tris:b.tris,bytes:b.bytes,chunks:b.chunks.map(c=>({poolKey:c.poolKey,kind:c.kind,tris:c.tris,bytes:c.bytes,...(c.cardSets?{cardSets:c.cardSets}:{})}))}))});}

@@ -17,8 +17,10 @@ export function realRoads(){
   const source=fs.readFileSync(new URL('../../../../js/world.js',import.meta.url),'utf8');
   const construction=source.match(/const DECK_RI = new Set\([\s\S]*?export const trafficRoads = [^\n]+/)[0];
   const options=source.match(/const net = buildRoadNet\(ROADS_NET, (\{[\s\S]*?\n    \})\);/)[1];
-  const constants=Object.fromEntries(['LAND_H','BUILD_RADIUS'].map(name=>{
-    const value=Number(source.match(new RegExp('(?:export )?const '+name+' = ([0-9.]+);'))?.[1]);
+  // BUILD_RADIUS: world.js chọn theo máy (pickBuildRadius) — fixture Node dùng bán kính PC/Android BUILD_RADIUS_FULL.
+  const radiusSource=fs.readFileSync(new URL('../../../../js/build_radius.js',import.meta.url),'utf8');
+  const constants=Object.fromEntries([['LAND_H','LAND_H',source],['BUILD_RADIUS','BUILD_RADIUS_FULL',radiusSource]].map(([name,key,text])=>{
+    const value=Number(text.match(new RegExp('(?:export )?const '+key+' = ([0-9.]+);'))?.[1]);
     if(!Number.isFinite(value))throw Error('world_constant_unavailable:'+name);
     return [name,value];
   }));

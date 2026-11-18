@@ -8,7 +8,8 @@ import { NPC_DATA } from '../npcs.js';
 import { quests } from '../quests.js';
 import { waterSD } from '../terrain.js';
 import { buildRoadGraph } from '../roadgraph.js';
-import { groundHeightNoDeck } from '../world.js';
+import { groundHeightNoDeck, BUILD_RADIUS, BUILD_RADIUS_REDUCED } from '../world.js';
+import { toast } from '../ui.js';
 import * as THREE from 'three';
 import { LIMIT, SPEED, validPoint, search, route, worldToScreen, screenToWorld, zoomBy, fitRouteBounds, distanceToPolyline, createReroutePolicy, nearestExperience } from './core.js';
 import { openPhone, notify } from '../phone/registry.js';
@@ -96,6 +97,8 @@ export function setDestination(p) {
  const b=CITYX_BOUNDS;
  const cityGuide=p?.guide===true&&state.world?.cityx&&Number.isFinite(p.x)&&Number.isFinite(p.z)&&p.x>=b.minX&&p.x<=b.maxX&&p.z>=b.minZ&&p.z<=b.maxZ;
  if(!validPoint(p)&&!cityGuide)return false;
+ // iOS (BUILD_RADIUS_REDUCED, js/build_radius.js): ngoài vùng đã dựng không có thế giới — không dẫn đường ra đó.
+ if(BUILD_RADIUS_REDUCED&&!cityGuide&&Math.hypot(p.x,p.z)>BUILD_RADIUS-14){toast(local('🚧 Khu này chưa mở trên máy iOS','🚧 This area is not open on iOS yet'));return false;}
  state.destination={x:p.x,z:p.z,label:String(p.label||local('Điểm đến','Destination')).slice(0,80),id:p.id,kind:p.kind,guide: p.guide===true};
  reroutePolicy.reset();makeRoute();drawLarge();
  if(state.route||state.destination.guide)coachEvent('map:destination',{id:p.id,kind:p.kind});

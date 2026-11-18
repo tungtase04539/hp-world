@@ -11,7 +11,7 @@ const read=p=>JSON.parse(fs.readFileSync(new URL(p,root),'utf8'));
 
 /** Match the actual population used by combinedKitCost, including edge parcels. */
 export function costCoreInputs(inputs=coreInputs().inputs){
- const match=fs.readFileSync(new URL('js/world.js',root),'utf8').match(/export const BUILD_RADIUS\s*=\s*(\d+(?:\.\d+)?)/);
+ const match=fs.readFileSync(new URL('js/build_radius.js',root),'utf8').match(/export const BUILD_RADIUS_FULL\s*=\s*(\d+(?:\.\d+)?)/);
  if(!match)throw Error('BUILD_RADIUS anchor missing');
  const radius=Number(match[1]);
  return inputs.filter(({rec})=>Math.hypot(rec.cx,rec.cz)<=radius+Math.sqrt(rec.area));
