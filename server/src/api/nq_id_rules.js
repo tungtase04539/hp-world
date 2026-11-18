@@ -9,7 +9,8 @@ const policy=compileNamePolicy(JSON.parse(fs.readFileSync(new URL('../../../cont
 const templates=JSON.parse(fs.readFileSync(new URL('../../../content/nq/board_templates.json',import.meta.url),'utf8'));
 const moderate=s=>checkBoardText(s,{freeSay:true,schoolNames:templates.schoolNames});
 // NQ pack parameters, not a second parser. Shared school_year owns every decision.
-export const NQ_ID_RULES=Object.freeze({founded:1920,gradeSpan:3,firstGrade:10,yearStart:'09-05',gradFrom:'06-01',maxAgeYears:90,
+// NQIDQA1: the owner admits every cohort from 1920; a cohort is not an age declaration.
+export const NQ_ID_RULES=Object.freeze({founded:1920,gradeSpan:3,firstGrade:10,yearStart:'09-05',gradFrom:'06-01',maxAgeYears:Infinity,
   legacySpan:Object.freeze({before:1956,min:2,max:4})});
 export const NQ_ID_POLICY=Object.freeze({student:'given',alumni:'full',alumniOptOut:true,under18:'given'});
 export function checkName(value){const result=parseName(value,{policy,moderate});return result.ok===true&&result.name===value;}

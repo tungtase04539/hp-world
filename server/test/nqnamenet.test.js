@@ -67,7 +67,7 @@ test('NQNAMENET HTTP rejects exact schema, fixtures, givens, bad cohorts and bod
   const h=await harness();
   for(const value of [...cases.blocked,...cases.format.map(x=>x.input),'nguyễn văn an']){h.advance(6000);const r=await h.req(1,'POST',{...A,name:value});assert.equal(r.status,400);assert.deepEqual(r.body,{error:'bad_request'});}
   for(const value of cases.allowed){const p=parseName(value,{policy,moderate});h.advance(6000);assert.equal((await h.req(1,'POST',{...A,name:p.name})).status,200);}
-  for(const body of [{...S,name:'Nguyễn Văn An'},...['Admin','Đm','Thầy','Mod'].map(given=>({...S,given})),...['2024-2027','2023–2026','2027–2030','2024–2028'].map(khoa=>({...S,khoa})),...['1935–1938','1960–1962','2024–2027'].map(khoa=>({...A,khoa}))]){h.advance(6000);assert.equal((await h.req(1,'POST',body)).status,400);}
+  for(const body of [{...S,name:'Nguyễn Văn An'},...['Admin','Đm','Thầy','Mod'].map(given=>({...S,given})),...['2024-2027','2023–2026','2027–2030','2024–2028'].map(khoa=>({...S,khoa})),...['1919–1922','1960–1962','2024–2027'].map(khoa=>({...A,khoa}))]){h.advance(6000);assert.equal((await h.req(1,'POST',body)).status,400);}
   h.advance(6000);assert.equal((await h.req(1,'POST',{...S,padding:'x'.repeat(300)})).status,413);h.advance(6000);assert.equal((await h.req(1,'POST',null,undefined,{},'{')).status,400);
   h.advance(3000);assert.equal((await h.req(1,'GET',undefined,'/v1/nq/id?name=anything')).status,400);
 });
