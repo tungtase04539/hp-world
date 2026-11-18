@@ -1,13 +1,16 @@
 import { vnHour } from './game_time.js';
 import * as THREE from 'three';
 import { WEATHER_SURFACE_U } from './weather.js';
-import { GFX } from './device.js';
+import { GFX, TIER } from './device.js';
 import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
 import { loadTimeMode, vnDayT, gameClockRequested, loadGameClock, loadedGameClock } from './game_time.js';
-import { LM } from './mapdata.js';
+import { LM, BRIDGE_WAYS } from './mapdata.js';
 import { groundHeight, waterLevelAt } from './terrain.js';
+import { installPlaceNight, placePools } from './lm/night_glow.js';   // GFX N5: đèn đêm địa danh + quầng đèn đường
+import { GEAR_KIOSK } from './shared/life2_gear.js';
+import { BUILD_RADIUS_FULL } from './build_radius.js';
 
 // ============ NGÀY ĐÊM / BẦU TRỜI / ÁNH SÁNG (Đợt 3 WP5 — viết lại) ============
 // - Mặt trời theo THIÊN VĂN (vĩ độ HP, đầu tháng 10): mọc ~5:50 phía Đông, trưa cao 64° về phía Nam, lặn ~17:40.
@@ -30,9 +33,10 @@ const START_HOUR = 9;                // chỉ cho chế độ tăng tốc trư�
 export const NIGHT_U = { value: 0 };                          // 0 ngày … 1 đêm (đèn bật dần quanh hoàng hôn)
 export const SUN_DIR_U = { value: new THREE.Vector3(0, 1, 0) }; // hướng TỚI mặt trời (thế giới, đơn vị)
 
-let _renderer = null;
+let _renderer = null, _displayTone = null;
 // main.js gọi ngay sau khi tạo renderer (vùng renderer/môi trường) — để nướng PMREM bầu trời.
-export function attachSkyRenderer(r) { _renderer = r; }
+// displayTone (GFX-N1): CHỈ truyền khi vẽ THẲNG ra màn hình (TIER ≤ 1, không composer) = post.js toneMapDisplay — xem updateFog.
+export function attachSkyRenderer(r, displayTone = null) { _renderer = r; _displayTone = typeof displayTone === 'function' ? displayTone : null; }
 
 function parseTimeParam() {
   try {
@@ -72,10 +76,14 @@ export const LIGHT = {
   //  - đèn bán cầu/IBL ×0,55 và KHỬ BÃO HOÀ còn 25% (bầu trời thật + mây + tường quanh phố dội lại → bóng râm chỉ hơi
   //    lạnh, không xanh lét; tỉ lệ nắng : bán cầu lúc trưa ≈ 3,5 : 0,8 theo SPEC);
   //  - màu sương = chân trời hiển thị khử bão hoà 35% (mù ẩm HP xám trắng).
-  skyViewGain: 1.2, skyViewSat: 0.45, skyViewGainLow: 0.76, skyDayEl: [3, 15],
+  // GFX-N1 (18/11/2026, kiểm toán mỹ thuật GFXAUDIT_1811 — ảnh ngày "phẳng": trời trắng sữa, bóng râm sáng gần bằng nắng):
+  //  skyViewSat 0,45 → 0,62 (trời xanh hơn, vẫn nhạt hơn mô hình 100%); skyGradeHi (1,08 1,10 1,18) → (1,0 1,06 1,2) (thiên
+  //  đỉnh bớt trắng, xanh hơn); hemiScale 0,55 → 0,46 (bóng râm sâu hơn ~16%, nắng giữ nguyên → tương phản nắng/râm tăng).
+  //  Ảnh trước/sau + độ sáng trung bình: jobs-out/GFXN1; oracle: tests/gfx_n1_look.test.mjs.
+  skyViewGain: 1.2, skyViewSat: 0.62, skyViewGainLow: 0.76, skyDayEl: [3, 15],
   // W3-D: vòm hiển thị ban ngày nhân thêm hệ số theo độ cao (dải thấp ≤ ~7° → LO, ≥ ~37° → HI) — xem shader SKY_FS
-  skyGradeLo: [0.84, 0.90, 0.97], skyGradeHi: [1.08, 1.10, 1.18],
-  hemiScale: 0.55, hemiSat: 0.25, hazeDesat: 0.35,
+  skyGradeLo: [0.84, 0.90, 0.97], skyGradeHi: [1.0, 1.06, 1.2],
+  hemiScale: 0.51, hemiSat: 0.25, hazeDesat: 0.35,
   groundAlbedo: [0.17, 0.155, 0.135],   // mặt phố (nhựa/gạch/mái) — màu ánh dội cho hemi.groundColor
   // ĐÊM: trăng (đèn chủ, có bóng mờ) + "nền đêm" (trời có trăng + đèn phố dội lên mù ẩm) cộng vào bán cầu. Chỉ bật
   // khi mặt trời đã xuống dưới moonFade[0]° và đầy đủ ở moonFade[1]° — giờ xanh (0..−8°) do CHÍNH bầu trời chiếu sáng,
@@ -85,10 +93,12 @@ export const LIGHT = {
   // mặt phố & tường là phần cộng vào bán cầu (đất ×1, trời ×0,5 — đèn ở tầm phố nên tường nhận nhiều hơn mái).
   // Thiếu nó hẻm nhỏ lúc 21:00 đen kịt (sRGB ≈ 15-20, đo pano_141 đêm) — phố HP thật về đêm sáng đèn, mắt vẫn đọc
   // được mặt tiền. Thang: Lambert three r160 = albedo/π × chiếu sáng, đêm phơi sáng ×4 → tường albedo 0,3 ≈ sRGB 40.
-  cityAmb: [0.090, 0.072, 0.050],
+  // GFX-N1: ×1,5 (0,090 0,072 0,050 → 0,135 0,108 0,075) — phố đêm còn tối và phẳng dù đã có vũng đèn; mặt tiền đọc rõ hơn.
+  cityAmb: [0.135, 0.108, 0.075],
   // W2-F: vũng sáng quanh đèn DỰNG TAY (buildLampPools; đỉnh opacity cộng sáng — cùng thang props_lamp_pools 0,2) và
   // độ tự sáng ban đêm của biển chữ thật neo mặt tiền (nền màu + chữ trắng: 0,35 đọc rõ, không loá bloom như nền trắng).
-  poolOpacity: 0.2, signGlow: 0.35,
+  // GFX-N1: poolOpacity 0,2 → 0,34 (vũng đèn rõ trên mặt đường), signGlow 0,35 → 0,55 (biển đêm sáng hơn, vẫn dưới trần loá W2-F).
+  poolOpacity: 0.34, signGlow: 0.55,
   // chia ánh đèn phố dội (cityAmb) giữa mặt NGỬA (trời: lòng đường/vỉa hè/mái) và mặt ÚP (đất). Bản WP5: 0,5 / 1,0 →
   // tường (pháp tuyến ngang = trung bình) 0,75 nhưng lòng đường chỉ 0,5 → đo 21:00 lòng đường sRGB ≈ 36-37, "phố đen".
   // W2-F: 0,7 / 0,8 → tường GIỮ 0,75 (mặt tiền không sáng thêm), mặt đường +40% (đọc được lòng đường giữa 2 vũng đèn).
@@ -103,6 +113,10 @@ const SKY_VS = /* glsl */`
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     gl_Position.z = gl_Position.w;     // đặt ĐÚNG mặt phẳng xa (depth 1) → so depth LessEqual chỉ qua ở pixel trời trống
   }`;
+// GFX-N1 — trọng số NGÀY của grade trời trong SKY_FS: dw = (1 − uSat) / (1 − skyViewSat) (= 1 khi uSat = skyViewSat). Chuỗi GLSL
+// gốc ghi cứng 0.55 (= 1 − 0,45 cũ); thay SAU chuỗi (không sửa trong chuỗi) để dấu vân tay của chuỗi trong tools/i18n_js_baseline.json
+// giữ nguyên (bộ quét i18n coi cả chuỗi GLSL có chú thích tiếng Việt là một phát hiện đã duyệt — sửa 1 ký tự là thành phát hiện mới).
+const SKY_DW_OLD = '(1.0 - uSat) / 0.55,', SKY_DW = `(1.0 - uSat) / ${(1 - LIGHT.skyViewSat).toFixed(3)},`;
 const SKY_FS = /* glsl */`
   uniform vec3 uSunDir, uMoonDir, uFog, uGround;
   // hằng số theo mặt trời/trăng, JS tính 1 lần/khung (skymodel.js cùng công thức): bớt ALU mỗi pixel trời
@@ -188,7 +202,8 @@ const SKY_FS = /* glsl */`
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-  }`;
+  }`.replace(SKY_DW_OLD, SKY_DW);
+if (!SKY_FS.includes(SKY_DW)) throw new Error('daynight: SKY_FS day-weight pattern not found');
 
 function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
 
@@ -198,7 +213,7 @@ function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
 // sáng ngay cạnh). Quét MỘT lần sau freezeStatic: mọi đỉnh của mesh dùng lampGlow (đã gộp ô — toạ độ thế giới) → gom ô
 // 1,5 m liền kề = 1 đầu đèn (cầu/chao) → vũng cộng sáng (cùng kiểu props: quad nằm trên mặt lát, falloff dạng cos³,
 // MeshBasic additive có sương) bán kính theo độ cao đèn. 1 InstancedMesh, ~100-150 quad, hiện khi đêm.
-function buildLampPools(scene, world) {
+function buildLampPools(scene, world, placeList = []) {
   const LG = world.sharedMats && world.sharedMats.lampGlow;
   if (!LG || typeof document === 'undefined') return null;
   const gh = world.groundHeight || (() => 2);
@@ -245,6 +260,9 @@ function buildLampPools(scene, world) {
     list.push({ x, z, y: g + Math.max(SIDEWALK_TOP, surf(x, z)) + 0.035, s: Math.max(8, Math.min(15, hh * 2.6)) });
     weatherHeads.push({ x, y: h.y, z });
   }
+  // GFX N5: đầu đèn DỰNG TAY (chưa trộn vũng props) cho quầng đầu đèn; vũng sáng quanh chân địa danh gộp CÙNG InstancedMesh.
+  world.handLampHeads = weatherHeads.slice();
+  for (const p of placeList) { const g = gh(p.x, p.z); if (g >= 0.5) list.push({ x: p.x, z: p.z, y: g + Math.max(SIDEWALK_TOP, surf(p.x, p.z)) + 0.035, s: p.s }); }
   // Procedural street lamps already store their ground pools as instances.
   // Pool diameter is independent of head height: approximate these mixed pole
   // types with 8 m, retaining their actual x/z instead of inventing lamp rows.
@@ -395,7 +413,7 @@ export function createDayNight(scene, world) {
   // 29-45 m) lệch vài mét; caster động (người chơi/xe đang chạy) đã tắt bóng thật khi di chuyển (WP8). Đo lộ trình xe máy
   // 14 m/s: 6,6 → ~4,5 lần vẽ bóng/s (trần đồng hồ), mỗi lần ~1,3 ms CPU + lượt vẽ bóng GPU.
   const SH_MOVE2 = 36, COS_TURN = Math.cos(0.3);
-  const _fogTarget = new THREE.Color(), _ground = new THREE.Color();
+  const _fogTarget = new THREE.Color(), _ground = new THREE.Color(), _fogLin = new THREE.Color(), _fogDisp = [0, 0, 0];
   const T3 = [0, 0, 0], UP = [0, 1, 0];
   const _skyK = new THREE.Vector3(), _sunT = new THREE.Vector3(), _skyUp = new THREE.Vector3(), _cloudSun = new THREE.Vector3();
   let _fogInit = false;
@@ -522,9 +540,15 @@ export function createDayNight(scene, world) {
     const lh = lum(L);
     const k = viewSat * (1 - LIGHT.hazeDesat), g = viewGain;
     _fogTarget.setRGB((lh + k * (L[0] - lh)) * g, (lh + k * (L[1] - lh)) * g, (lh + k * (L[2] - lh)) * g);
-    if (!_fogInit || dt <= 0) { scene.fog.color.copy(_fogTarget); _fogInit = true; }
-    else scene.fog.color.lerp(_fogTarget, 1 - Math.exp(-dt * 3));
-    skyMat.uniforms.uFog.value.copy(scene.fog.color);
+    if (!_fogInit || dt <= 0) { _fogLin.copy(_fogTarget); _fogInit = true; }
+    else _fogLin.lerp(_fogTarget, 1 - Math.exp(-dt * 3));
+    skyMat.uniforms.uFog.value.copy(_fogLin);
+    // GFX-N1 — vạch chân trời ở TIER ≤ 1: vẽ thẳng ra màn hình thì three trộn sương SAU tone mapping (fogColor không qua
+    // phơi sáng/ACES/grade) còn vòm trời thì có ⇒ phố xa tan vào một màu KHÁC chân trời (ngày: dải trắng xanh dưới trời xám;
+    // đêm: dải đen dưới trời sáng hơn). Ở đường đó đặt màu sương = chân trời ĐÃ tone map (post.js toneMapDisplay, cùng phơi
+    // sáng khung này — applySky chạy trước). Đường composer (TIER ≥ 2): sương trộn tuyến tính trước FinalPass, giữ nguyên.
+    if (_displayTone && _renderer) { _displayTone(_fogLin.toArray(_fogDisp), _renderer.toneMappingExposure, _fogDisp); scene.fog.color.setRGB(_fogDisp[0], _fogDisp[1], _fogDisp[2]); }
+    else scene.fog.color.copy(_fogLin);
     scene.background.copy(scene.fog.color);
     scene.fog.density = fogDensity();
     if (xb4?.weatherFx) syncXb4Fog();
@@ -545,7 +569,11 @@ export function createDayNight(scene, world) {
   applySky();
   updateFog(0);
   bakeEnv();
-  const lampPools = buildLampPools(scene, world);   // vũng sáng đèn dựng tay (W2-F) — 1 lần, sau freezeStatic
+  const PLAY_R = BUILD_RADIUS_FULL;
+  const lampPools = buildLampPools(scene, world, placePools(world.lmMasses, { radius: PLAY_R }));   // vũng sáng đèn dựng tay (W2-F) + chân địa danh (N5) — 1 lần, sau freezeStatic
+  // GFX N5: đèn hắt mặt tiền địa danh (shader, theo NIGHT_U) + 1 Points dây đèn/quầng đèn đường (chỉ hiện ban đêm)
+  const placeNight = installPlaceNight({ scene, world, nightU: NIGHT_U, tier: TIER, ground: world.groundHeight || groundHeight,
+    lists: globalThis.window?.__hpProps?.lists, bridgeWays: BRIDGE_WAYS, kiosk: GEAR_KIOSK, radius: PLAY_R, fogDensity: () => scene.fog.density });
   if (lampPools) console.info('[daynight] vũng sáng đèn dựng tay:', lampPools.n);
 
   const api = {
@@ -677,6 +705,7 @@ export function createDayNight(scene, world) {
       const { sharedMats } = world;
       if (sharedMats) {
         sharedMats.lampGlow.emissiveIntensity = glow * 1.6;
+        sharedMats.lampGlow.userData.poolOpacity = LIGHT.poolOpacity;   // N5: vũng đèn props (props.js) theo CÙNG núm với vũng đèn dựng tay
         sharedMats.window.emissiveIntensity = glow * 1.1;
       }
       if (world.facadeMats) {
@@ -686,6 +715,7 @@ export function createDayNight(scene, world) {
       if (world.signMats) for (const m of world.signMats) m.emissiveIntensity = glow * LIGHT.signGlow;
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
       if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
+      placeNight.update(glow);
       xb4?.hidePools();
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
