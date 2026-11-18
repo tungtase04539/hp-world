@@ -1,5 +1,5 @@
 // ============ NHẢ BẢN CPU SAU KHI ĐÃ UPLOAD GPU — CHỈ ĐIỆN THOẠI (TIER ≤ 1) ============
-// VÌ SAO (hotfix 18/11, iPhone 15 Pro Max bị WebKit giết tab vì bộ nhớ, lúc tải và sau ~2 phút chơi): sau khi three upload,
+// VÌ SAO (hotfix 18/11, iOS 15 Pro Max bị WebKit giết tab vì bộ nhớ, lúc tải và sau ~2 phút chơi): sau khi three upload,
 // ảnh đã giải mã (ImageBitmap/HTMLImage/canvas) sau mỗi Texture và mảng typed sau mỗi BufferAttribute VẪN nằm ở RAM CPU —
 // trên điện thoại (bộ nhớ hợp nhất, trần bộ nhớ mỗi tab) tức là ~gấp đôi. Module này nhả bản CPU của những thứ TĨNH.
 // Chủ dự án 18/11: "trên máy tính vẫn giữ nguyên" ⇒ TIER ≥ 2 installGpuFree trả null, không gắn gì, không chạm thuộc tính
