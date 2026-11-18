@@ -99,7 +99,7 @@ test('a loaded previous gender cannot certify a failed current selection at boot
   assert.equal(rig.n1Ready, false, 'boot discards the obsolete root after current failure');
 });
 
-test('N2 preserves hand props and non-Wave gestures on completion and every tick', async t => {
+test('N2 preserves hand props and gesture visibility on completion and every tick', async t => {
   const { waiting, gltf, rig } = await local(t);
   rig.setOutfit(32); rig.setProp(1); await flush();
   waiting.get(asset('male')).resolve(gltf);
@@ -118,8 +118,8 @@ test('N2 preserves hand props and non-Wave gestures on completion and every tick
   for (const id of [2, 3, 6]) {
     assert.equal(rig.playEmote(id), true);
     rig.tickEmote(.1); rig.tickN1(.1);
-    assert.equal(rig.mesh.visible, true, `gesture ${id} uses its procedural bones`);
-    assert.equal(root.visible, false);
+    assert.equal(rig.mesh.visible, id !== 3, `NQSYNC1 item 1: only clap joins wave on N1 (${id})`);
+    assert.equal(root.visible, id === 3);
     rig.stopEmote(); rig.tickEmote(.25); rig.tickN1(.1);
     assert.equal(rig.mesh.visible, false); assert.equal(root.visible, true);
   }

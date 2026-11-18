@@ -1,6 +1,6 @@
 import json from '../../../content/nq/roles.json' with {type:'json'};
 import {CELL_IDS, NQ_EVENT, L} from '../contract.js';
-import {SITE} from '../site.js';
+import {SITE, inYard} from '../site.js'; // NQSYNC1
 import {vnDay} from '../../shared/v2/clock.js';
 import {contentTable, contentText, uiFormat} from '../../shared/ui_text.js';
 import {NQ18_EVENT_TYPES, dispatchRoleEvent, parseKhoa} from './identity.js';
@@ -69,7 +69,9 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
     if (detail.type === NQ18_EVENT_TYPES.role_set) { signature = null; resetHolds(); }
     const record = sync();
     if (record?.role === 'student') {
-      if ((detail.type === 'ceremony_phase' || detail.type === 'flag_visit') && detail.phase === 'flag' && near(getPos(),points.flagpole,25)) complete('flag','student');
+      // NQSYNC1: ceremony participation covers the yard; ordinary flagpole visits keep their existing radius.
+      const pos = getPos(), yard = (!pos?.cell || pos.cell === 'world') && inYard(pos?.x,pos?.z);
+      if ((detail.type === 'ceremony_phase' || detail.type === 'flag_visit') && detail.phase === 'flag' && (yard || near(pos,points.flagpole,25))) complete('flag','student');
       if (detail.type === 'seat' && detail.cell === CELL_IDS.LOP_HOC && detail.seatId != null && detail.seatId === assignedSeat(record)) complete('seat','student');
     } else if (record?.role === 'alumni') {
       if (detail.type === 'badge_earned') complete('visit','alumni');

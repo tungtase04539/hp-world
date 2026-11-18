@@ -1,14 +1,13 @@
 // NQA5 — taking part in the 20/11 yard ceremony: stand to attention in the flag
 // phase, applaud from the show to the closing, and one roster teacher by the
-// stage while flowers are given. Client only, no new network messages.
-// The detailed (N1) avatar leaves its outfit for the procedural body during any
-// gesture except a wave, so a player shown in uniform keeps standing as they are;
-// only an avatar already drawn procedurally plays the attention clip / clap emote.
+// stage while flowers are given. NQSYNC1: clap uses the existing emote channel;
+// attention stays local because release 2 has no compatible attention emote ID.
 import json from '../../../content/nq/yard_acts.json' with {type:'json'};
 import {contentTable, contentText, setUiText, uiPlain} from '../../shared/ui_text.js';
 import {emit as emitGame} from '../../gamehooks.js';
 import {ceremonyStateAt} from '../shared/ceremony.js';
 import {createTeacherRoster} from '../teachers/roster.js';
+import {inYard} from '../site.js'; // NQSYNC1: the whole yard during the flag phase.
 
 const TEXT = contentTable(json, 'content/nq/yard_acts.json');
 const DAY_MS = 86400000, OFFSET_MS = 7 * 3600000;
@@ -16,11 +15,10 @@ export const YARD_ACT_KEY = 'KeyN';
 export const YARD_TEACHER_ID = 'nq_t01';
 export const SALUTE_PHASE = 'flag';
 export const CLAP_PHASES = Object.freeze(['show', 'flowers', 'confetti']);
-// The salute radius equals the student "flag" task radius (role/tasks.js).
-export const SALUTE_RADIUS = 25, CLAP_RADIUS = 36, CLAP_GAP_MS = 3000, CLAP_EMOTE = 3;
+export const CLAP_RADIUS = 36, CLAP_GAP_MS = 3000, CLAP_EMOTE = 3;
 export const TEACHER_LINGER_MS = 600000, TEACHER_REACH = 3, TEACHER_OFFSET = 3.2, SALUTE_BREAK = .5;
 // Arms straight at the sides, chin raised towards the flag; a slow loop only breathes.
-const ATTENTION = Object.freeze({loop: true, keys: Object.freeze([
+const ATTENTION = Object.freeze({nqAttention: true, loop: true, keys: Object.freeze([
   Object.freeze({t: 0, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.03, 0, 0], head: [-.2, 0, 0]})}),
   Object.freeze({t: 2, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.04, 0, 0], head: [-.22, 0, 0]})}),
   Object.freeze({t: 4, bones: Object.freeze({armL: [0, 0, .03], armR: [0, 0, -.03], foreL: [0, 0, 0], foreR: [0, 0, 0], torso: [-.03, 0, 0], head: [-.2, 0, 0]})}),
@@ -31,7 +29,7 @@ const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // Which ceremony action the yard offers at this position: 'salute', 'clap' or null.
 export function yardActFor(phase, pos, site) {
   if (!finitePoint(pos)) return null;
-  if (phase === SALUTE_PHASE) return distance(pos, site.flagpole) <= SALUTE_RADIUS ? 'salute' : null;
+  if (phase === SALUTE_PHASE) return inYard(pos.x, pos.z) ? 'salute' : null;
   if (CLAP_PHASES.includes(phase)) return distance(pos, site.yard.centre) <= CLAP_RADIUS ? 'clap' : null;
   return null;
 }
@@ -112,11 +110,6 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
   let dead = false, button = null, label = null, shownKey = null, act = null;
   let salute = null, salutedKey = null, lastClap = -Infinity, roster = null, burst = null, claps = 0;
   const onFoot = () => !game.interior?.active && !game.pState?.mounted && !game.pState?.ride;
-  // True when the player is already drawn with the procedural body (no detailed avatar to lose).
-  const proceduralBody = () => {
-    try { const status = game.player?.n1Status?.(); return !status || !status.loaded || status.compatibility === true || !!status.fallback; }
-    catch { return false; }
-  };
   function modalVisible() {
     const nodes = doc?.querySelectorAll?.('[aria-modal="true"],dialog[open]') ?? [];
     return [...nodes].some(el => el && !el.hidden && (!el.getClientRects || el.getClientRects().length > 0));
@@ -133,7 +126,7 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
       game.pState.yaw = yaw;
       if (game.player?.group?.rotation) game.player.group.rotation.y = yaw;
     }
-    const posed = proceduralBody() && game.player?.playClip?.(ATTENTION) === true;
+    const posed = game.player?.playClip?.(ATTENTION) === true; // NQSYNC1: N1 ceremony layer, same fallback clip.
     salute = {x: pos.x, z: pos.z, posed};
     game.ui?.toast?.(uiPlain(contentText(TEXT, 'salute.done', language())));
     const key = state.day + '/' + state.session;
@@ -145,13 +138,11 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     if (!Number.isFinite(time) || time - lastClap < CLAP_GAP_MS) return false;
     lastClap = time; claps++;
     sfx?.play?.('applause', {seconds: 2.4});
-    if (proceduralBody()) {
-      (hooks?.emit ?? emitGame)('emote', CLAP_EMOTE);
-      try {
-        const social = game.net?.social;
-        if (social?.enabled?.() && typeof social.emote === 'function') social.emote(CLAP_EMOTE);
-      } catch { /* The local applause never depends on the connection. */ }
-    }
+    (hooks?.emit ?? emitGame)('emote', CLAP_EMOTE);
+    try {
+      const social = game.net?.social;
+      if (social?.enabled?.() && typeof social.emote === 'function') social.emote(CLAP_EMOTE);
+    } catch { /* The local applause never depends on the connection. */ }
     if (THREE && parent) {
       burst ??= createBurst(THREE, parent);
       burst.spawn(pos, (Number.isFinite(pos.y) ? pos.y : site.groundY ?? 2) + 1.45, game.pState.yaw);
@@ -215,6 +206,11 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     roster?.update(step, time / 1000);
     const offered = onFoot() ? yardActFor(state.phase, pos, site) : null;
     if (salute && (offered !== 'salute' || distance(pos, salute) > SALUTE_BREAK)) stopSalute();
+    // NQSYNC1: turning without walking must not turn the attention pose away from the flag.
+    if (salute) {
+      game.pState.yaw = Math.atan2(site.flagpole.x - pos.x, site.flagpole.z - pos.z);
+      if (game.player?.group?.rotation) game.player.group.rotation.y = game.pState.yaw;
+    }
     act = offered && !modalVisible() ? offered : null;
     burst?.update(step);
     render(act === 'clap' && time - lastClap < CLAP_GAP_MS);

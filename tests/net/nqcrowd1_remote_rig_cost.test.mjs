@@ -153,6 +153,7 @@ test('NQCROWD1 re-pin: exact current bytes and only the reviewed remote sole opt
     const pin = read(file).match(/file === 'js\/n1_character\.js' \? '([0-9a-f]{64})'/)?.[1];
     assert.equal(pin, current, file + ': live pin equals current bytes');
   }
+  source = (await import('./nqsync1_repin.test.mjs')).undoNqSync1(source); // NQSYNC1 owner-approved layer; retain the sole provenance chain.
   for (const [added, prior] of reviewedSoleChanges) {
     assert.equal(source.split(added).length, 2, 'reviewed block occurs exactly once');
     source = source.replace(added, () => prior);
