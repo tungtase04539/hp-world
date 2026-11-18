@@ -15,7 +15,7 @@ const source=process.env.NQPOLISH1_BASE
 // Isolate the lifetime hook; exercise the complete shipped frame/survey code.
 const imports=source.match(/^import .*;$/gm).filter(line=>!line.includes("from './gamehooks.js'"));
 const dependencies=await import('data:text/javascript,'+encodeURIComponent(imports.join('\n').replace(/from '([^']+)'/g,(_,p)=>"from '"+new URL(p,url).href+"'")+"\nexport {"+imports.map(line=>line.match(/import \{([^}]+)\}/)?.[1]??line.match(/import (\w+)/)[1]).join(',')+"};"));
-function initWithHooks(on){return new Function('deps','on','const {'+Object.keys(dependencies).join(',')+'}=deps;'+source.replace(/^import .*;\n/gm,'').replaceAll('export ','')+';return initDemoFeedback;')(dependencies,on);}
+function initWithHooks(on){return new Function('deps','on','const {'+Object.keys(dependencies).join(',')+'}=deps;'+source.replace(/^import .*;\n/gm,'').replaceAll('export ','').replace(/import\('([^']+)'/g,(_,p)=>"import('"+new URL(p,url).href+"'")+';return initDemoFeedback;')(dependencies,on);}
 
 async function fixture(fn,{search='',now=Date.parse('2026-11-19T12:00:00+07:00'),onCampus=false}={}) {
   return withTestDOM(async({doc,storage})=>{
@@ -23,7 +23,7 @@ async function fixture(fn,{search='',now=Date.parse('2026-11-19T12:00:00+07:00')
     Date.now=()=>at;location.search=search;
     const ctx={net:{online:false},pState:{pos:new Vector3(onCampus?SITE.yard.centre.x:0,2,onCampus?SITE.yard.centre.z:0)},cam:{yaw:0},scene:new Scene()};
     const init=initWithHooks((event,fn)=>{if(event==='frame')frame=fn;return()=>{};});
-    try{init(ctx);await fn({doc,storage,ctx,step:dt=>frame(dt),advance:ms=>at+=ms,panel:()=>doc.getElementById('demoFeedbackDialog')});}
+    try{await init(ctx).nqReady;await fn({doc,storage,ctx,step:dt=>frame(dt),advance:ms=>at+=ms,panel:()=>doc.getElementById('demoFeedbackDialog')});}
     finally{Date.now=oldNow;location.search=oldSearch;}
   });
 }

@@ -125,3 +125,8 @@ body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}
 .nq-classphoto-body>button{display:block;width:100%;margin-top:8px}
 @media(max-height:520px){.nq-classphoto-panel[data-nq-classphoto="panel"]{top:16px;max-height:calc(100dvh - 32px);width:min(560px,calc(100vw - 24px));padding:14px}}
 /* End NQPOLISH2. */
+
+/* NQFIX3: input dialogs also cover notices that began before the dialog opened. */
+body:has([data-nq-timeline]:not([hidden]),[data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden]),.nqBoardOverlay,.nqDialogClose,[aria-labelledby="nq-role-title"],[data-nq-reader],[data-nq-keepsake]:not([hidden]),[data-nq-teacher-id]) #toast{visibility:hidden;pointer-events:none}
+body:has([data-nq-keepsake]:not([hidden])) :is(#coach-overlay,#resident-coach,[data-nq-caption]){display:none!important}
+/* End NQFIX3. */
