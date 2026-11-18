@@ -7,6 +7,7 @@
 import { SPAWNS, pickSpawn } from '../../../js/shared/spawns.js';
 import { inPlayDisc, landOk } from '../../../js/shared/move.js';
 import { relocate } from '../../../js/shared/footprints.js';
+import { inSite as inNqCampus } from '../../../js/nq/site.js';
 
 export const SPAWN_CROWD_R = 40;   // m: players within this radius count as "near" a spawn point
 const CLEAR_M = 1;                 // m: a saved spot must be farther than this from every footprint
@@ -25,7 +26,11 @@ export function savedSpawnOk(x, z) {
 export function chooseSpawn(world, char, rand = Math.random, fp = FP, radius = FP_RADIUS, ch = 1) {
   if (char && savedSpawnOk(char.x, char.z)) {
     const yaw = Number.isFinite(char.yaw) ? char.yaw : 0;
-    if (!fp || !(radius > 0) || fp.free(char.x, char.z, CLEAR_M)) return { x: char.x, z: char.z, yaw, id: 'saved' };
+    // NQQA2 (18/11/2026): the Ngô Quyền campus is ONE landmark footprint in the index (yard, corridors and all), but it
+    // is walkable ground with its own client-side colliders. Without this exemption every fresh session of a player
+    // standing anywhere in the school (page reload, a second device, a server restart, a resume lease that expired) was
+    // 'relocated' 2–44 m to the nearest spot OUTSIDE the campus boundary — often behind the school, not at the gate.
+    if (!fp || !(radius > 0) || fp.free(char.x, char.z, CLEAR_M) || inNqCampus(char.x, char.z)) return { x: char.x, z: char.z, yaw, id: 'saved' };
     const p = relocate(fp, char.x, char.z, radius);
     if (p) return { x: p.x, z: p.z, yaw, id: 'relocated' };
     // no free spot within the radius → the ordinary spawn point (never leave the player inside a wall)
