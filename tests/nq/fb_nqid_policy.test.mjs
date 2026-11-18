@@ -176,3 +176,16 @@ test('FB-NQID the wall dialog shows its existing blocked notice when the server 
     ui.dispose();
   }
 });
+
+test('FB-NQID r3 the client gives the server answer on every round-3 name (150 new hostile, 80 real)',()=>{
+  const round3=read('../../server/test/fixtures/fb_nqid_round3.json'),wrong=[];
+  for(const row of [...round3.hostile,...round3.real]){
+    const local=parseName(row.input,{policy:NAME_POLICY,moderate});
+    const got=!local.ok||local.name!==row.input?'refused':local.review?'held':'shown';
+    if(got!==row.want)wrong.push({input:row.input,want:row.want,got});
+    if(server.checkName(row.input)!==(got!=='refused'))wrong.push({input:row.input,server:'split'});
+    if(got!=='refused'&&server.needsReview({name:row.input})!==(local.review===true))wrong.push({input:row.input,review:'split'});
+  }
+  assert.deepEqual(wrong,[]);
+  assert.deepEqual(round3.hostile.filter(row=>row.want==='shown'),[]);assert.deepEqual(round3.real.filter(row=>row.want==='refused'),[]);
+});

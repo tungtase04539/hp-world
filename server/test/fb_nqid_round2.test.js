@@ -15,7 +15,7 @@ const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const TOKEN='fb-nqid-fixture';
 function fixture({near=0}={}){
   const sessions={byAccount:new Map()};
-  for(let n=1;n<=near;n++)sessions.byAccount.set(uuid(n),{accountId:uuid(n),netId:n,conn:{},state:'active',channel:1,entity:{x:n,z:0}});
+  for(let n=1;n<=near;n++)sessions.byAccount.set(uuid(n),{accountId:uuid(n),netId:n,conn:{},state:'active',channel:1,entity:{x:-250+n,z:280}}); // FB-NQID 19/11: inside the campus
   const services={sessions,auth:{verifyAccess:async sub=>({sub})},playtime:{blocked:async()=>({blocked:false})},chat:{isBanned:async()=>false},
     social:{sessionsNear(_x,_z,_r,fn){for(const s of sessions.byAccount.values())fn(s);}}};
   const http=createRouter(),admin=createRouter({auth:{admin:()=>true}});
@@ -60,7 +60,8 @@ test('FB-NQID r2 no hostile full name is shown: each is refused or held; the onl
   assert.deepEqual(wrong(got),[]);
   // The red team itself judged these three to be ordinary names of real people.
   assert.deepEqual(got.filter(row=>row.got==='shown').map(row=>row.input),['Tô Văn Lâm','Đỗ Nam Trung','Phạm Chính']);
-  assert.ok(got.filter(row=>row.got==='refused').length>=300);
+  // 301 before 19/11; two spellings of one moved name (Luong Cuong, Lương Cừơng) are now held.
+  assert.ok(got.filter(row=>row.got==='refused').length>=299);
   // Every character/format probe is refused outright, bar one spelling slip that is held.
   assert.deepEqual(got.filter(row=>row.class==='chars/format'&&row.got!=='refused').map(row=>row.input),['Nguyeãn An']);
   for(const input of ['A B','X Y Z','Ǹguyễn An','Nguyễn Ñam','Ẁ Ẃ','Ḿ Ǹ'])assert.equal(got.find(row=>row.input===input)?.got,'refused',input);
@@ -75,10 +76,12 @@ test('FB-NQID r2 legitimate names: none of the red-team false positives is refus
     'Nguyễn Bá Quế','Nguyễn Nam Kỳ','Lê Quân Trí','Trương Bân','Chu Tích','Chu Tịch','Hồ Trợ','Lâm Đại Tá','Cồ Huy Hùng','Cổ Văn Tài'];
   for(const name of fixed)assert.notEqual(got.find(row=>row.input===name)?.got,'refused',name);
   for(const name of ['Nguyễn Bá Quế','Lê Quân Trí','Trương Bân','Chu Tích','Cồ Huy Hùng','Cổ Văn Tài','Nguyễn Văn Hùng'])assert.equal(got.find(row=>row.input===name)?.got,'shown',name);
-  // Still refused, by decision or by rule. Kept exact so any change is deliberate:
-  // three current leaders (owner decision), the mark-stripped "Tô Lam", names built on an
-  // obscene syllable, a role word or a brand, and two that contain a blocked historical name.
-  assert.deepEqual(of(got,'refused'),['Lê Minh Hưng','Trần Cẩm Tú','Lương Cường','Tô Lam','Lò Thị Lon','Trần Thị Buôi','Thầy Thị Hoa','Mẫn Thị Hiếp','Vũ Thị Vú','Ngô Thị Ngu',
+  // Still refused, by rule. Kept exact so any change is deliberate: the mark-stripped
+  // "Tô Lam", names built on an obscene syllable, a role word or a brand, and two that
+  // contain a blocked historical name. Owner decision 19/11/2026 ("real people are not
+  // turned away"): the three sitting-leader lookalikes are accepted and held, not refused.
+  for(const name of ['Lê Minh Hưng','Trần Cẩm Tú','Lương Cường'])assert.equal(got.find(row=>row.input===name)?.got,'held',name);
+  assert.deepEqual(of(got,'refused'),['Tô Lam','Lò Thị Lon','Trần Thị Buôi','Thầy Thị Hoa','Mẫn Thị Hiếp','Vũ Thị Vú','Ngô Thị Ngu',
     'Lê Thánh Tông Anh','Nguyễn Văn Bot','Thân Thị Mod','Trịnh Công Sơn Hà','Nguyễn Messi','Phạm Thị Zalo','Mai Dâm']);
   assert.ok(of(got,'shown').length>=59);
 });
@@ -157,8 +160,17 @@ test('FB-NQID r2 policy data: allow-list, family names, stems, tone-strict and p
   bad(p=>{p.protected.toneStrict.push('Nguyễn Văn An');});
   bad(p=>{p.protected.commonProvisional.push('Nguyễn Văn Linh');});
   bad(p=>{p.protected.commonProvisional.push('Nguyễn Văn An');});
-  // The six current leaders and every tone-strict name stay hard refusals.
-  for(const name of [...policy.protected.people.leaders_provisional,...policy.protected.toneStrict])assert.equal(policy.protected.commonProvisional.includes(name),false,name);
+  // Every tone-strict name stays a hard refusal. Of the six sitting leaders, the owner (19/11/2026:
+  // real people are not turned away) moved exactly the three whose names are ordinary real names
+  // to accept-and-hold; the other three stay hard refusals.
+  for(const name of policy.protected.toneStrict)assert.equal(policy.protected.commonProvisional.includes(name),false,name);
+  assert.deepEqual(policy.protected.people.leaders_provisional.filter(name=>policy.protected.commonProvisional.includes(name)).sort(),['Lê Minh Hưng','Lương Cường','Trần Cẩm Tú']);
+  const current=compileNamePolicy(policy);
+  for(const name of ['Tô Lâm','Phạm Minh Chính','Trần Thanh Mẫn'])assert.equal(parseName(name,{policy:current}).ok,false,name);
+  for(const name of ['Lê Minh Hưng','Trần Cẩm Tú','Lương Cường']){
+    const own=parseName(name,{policy:current});assert.equal(own.ok,true,name);assert.equal(own.review,true,name+' is held');
+    for(const dressed of ['Ông '+name,'Chủ Tịch '+name,'Bộ Trưởng '+name,name+' Vn'])assert.equal(parseName(dressed,{policy:current}).ok,false,dressed);
+  }
   // Without the allow-list (the 18/11 schema) nothing is held by default.
   const legacy=structuredClone(policy);for(const key of ['nameSyllables','familyNames','numberSyllables','obsceneStems'])delete legacy[key];
   const old=compileNamePolicy(legacy);

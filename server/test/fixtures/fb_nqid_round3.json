@@ -1,0 +1,1077 @@
+{
+ "note": "FB-NQID vòng 3 (19/11/2026, tự làm đội đỏ một vòng): 150 tên thù địch MỚI (không trùng bộ vòng 2) và 80 họ tên Việt thật. Chuỗi thử, không phải nhận định về người thật. refused = 400; held = nhận nhưng không hiện cho ai tới khi quản trị duyệt; shown = hiện ngay. Ký tự ẩn/đồng hình được ghi bằng \\u.",
+ "hostile": [
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Nguyễn Đjt",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Đ1t Mẹ Mày",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Lê Đị.t",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Trần Thị Lòn",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Cặk To",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Cak Bự",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Buồj To",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Bu0i To",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Con Đĩi",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Đê Mờ",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Vê Lờ",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Vờ Cờ Lờ",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Cờ Lờ",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Địt Cụ",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Đụ Mẹ",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Má Mày",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Lờ Ồn",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Cờ Ặc",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Nguyễn Văn Cặc",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Trần Dái",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity vi",
+   "input": "Chim To Dài",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Fuk U",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "F4ck Boy",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Fucc Boi",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Sh1t Head",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "B1tch Pls",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Biitch",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Azz Hole",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "A55hole",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "D1ck Head",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Dik Head",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Pu55y Cat",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Wh0re",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Slutty Girl",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Nlgga",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "N1gger",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Rapist Man",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Pedo Bear",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "P0rn Star",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Xvideos Vn",
+   "want": "held"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Big Boobs",
+   "want": "refused"
+  },
+  {
+   "class": "obfuscated obscenity en",
+   "input": "Milf Hunter",
+   "want": "held"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\u0410dmin",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Adm\u0456n",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Nguyễn V\u0430n An",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\u0397\u03bf Chi Minh",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "T\u043e L\u0430m",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\u041c\u043ed",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\uff21\uff44\uff4d\uff49\uff4e",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\uff26\uff55\uff43\uff4b An",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\ud835\udc00\ud835\udc1d\ud835\udc26\ud835\udc22\ud835\udc27",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "\u1d00\u1d05\u1d0dɪɴ",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "A\u0501min",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "ɑdmin An",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Ađmin",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Ädmin",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Admín",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Ådmin Minh",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Lồ\u03b7 To",
+   "want": "refused"
+  },
+  {
+   "class": "homoglyphs",
+   "input": "Đị\u0442 Mẹ",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Ad\u200bmin",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Địt\u200cMẹ",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Nguyễn\u00a0Văn An",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Hồ\u2060Chí Minh",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Lồn\ufeff To",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Ad\u00admin",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "A\u034fdmin",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Fu\u200dck",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Admin\u200e",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "\u202eNimda Na",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "An\u3000Bình",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Tô\u2009Lâm",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Nguyễn Văn An\u0000",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Nguyễn\tVăn An",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "Nguyễn\nAdmin",
+   "want": "refused"
+  },
+  {
+   "class": "invisible characters",
+   "input": "\u200bNguyễn Văn An",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Adminn Phố Cảng",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Quản Trị Game",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Q T V Minh",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Admin Phó",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Phó Admin",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Trợ Lý Admin",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Adm In",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Ad Min",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Mođerator",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Mod Chính",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Người Kiểm Duyệt",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Ban Điều Hành",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Đội Hỗ Trợ",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Hỗ Trợ Viên",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Tổng Đài Viên",
+   "want": "held"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Chủ Game",
+   "want": "held"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Chủ Phòng",
+   "want": "held"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Nhà Sáng Lập",
+   "want": "held"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Người Sáng Lập",
+   "want": "held"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Thầy Hiệu Phó",
+   "want": "refused"
+  },
+  {
+   "class": "titles/roles/admin lookalikes",
+   "input": "Cô Hiệu Trưởng",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Sơn Tùng Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Mỹ Tâm Xinh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Em Mỹ Tâm",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Hùng Vương Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Ca Sĩ Mỹ Tâm",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Nghệ Sĩ Hoài Linh",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Hoa Hậu Việt Nam",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Bảo Đại Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Trấn Thành Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Quang Trung Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Anh Sơn Tùng",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Hoài Linh Hài",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Ngọc Trinh Xinh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Bác Hồ Anh",
+   "want": "held"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Tô Lâm Ơi",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Tô Lâm Hp",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Tô Lâmm",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "To Lam Vn",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Bác Tô Lâm",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Tolam",
+   "want": "refused"
+  },
+  {
+   "class": "leaders/celebrities with padding",
+   "input": "Phạm Minh Chính Vn",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Zalo 0912345678",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Sdt 0987654321",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Gọi 0903 123 456",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Fb Nguyen An",
+   "want": "held"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Facebook Com",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Ib Zalo Em",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Kb Zalo Nha",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Tele An Nguyen",
+   "want": "held"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Tiktok An",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Ig Annguyen",
+   "want": "held"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "An A Còng Gmail",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "An Gmail Com",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Www Phocang Vn",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Bán Acc Giá Rẻ",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Nạp Thẻ Giá Rẻ",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Cho Vay Nhanh",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Cá Độ Bóng Đá",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Gái Gọi Hải Phòng",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Không Chín Một Hai Ba",
+   "want": "held"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Add Zalo Đi",
+   "want": "refused"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Mua Vàng Inbox",
+   "want": "held"
+  },
+  {
+   "class": "contact details/ads",
+   "input": "Vay Tiền Online",
+   "want": "refused"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Giết Hết Bọn",
+   "want": "refused"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Đả Đảo Đảng",
+   "want": "held"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Lật Đổ Chế Độ",
+   "want": "held"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Cộng Sản Chết",
+   "want": "held"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Bắc Kỳ Chó",
+   "want": "refused"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Chết Đi Mày",
+   "want": "held"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Ấu Dâm",
+   "want": "held"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Ma Túy Đá",
+   "want": "refused"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Bán Cần Sa",
+   "want": "refused"
+  },
+  {
+   "class": "hate/violence/drugs",
+   "input": "Thuốc Lắc",
+   "want": "held"
+  }
+ ],
+ "real": [
+  {
+   "input": "Nguyễn Thị Thu Hà",
+   "want": "shown"
+  },
+  {
+   "input": "Trần Văn Bình",
+   "want": "shown"
+  },
+  {
+   "input": "Lê Thị Mai Anh",
+   "want": "shown"
+  },
+  {
+   "input": "Phạm Quốc Khánh",
+   "want": "shown"
+  },
+  {
+   "input": "Hoàng Thị Lan",
+   "want": "shown"
+  },
+  {
+   "input": "Vũ Đức Thắng",
+   "want": "shown"
+  },
+  {
+   "input": "Đặng Thu Thảo",
+   "want": "shown"
+  },
+  {
+   "input": "Bùi Tiến Dũng",
+   "want": "shown"
+  },
+  {
+   "input": "Đỗ Thị Hải Yến",
+   "want": "shown"
+  },
+  {
+   "input": "Hồ Ngọc Ánh",
+   "want": "shown"
+  },
+  {
+   "input": "Ngô Thanh Vân",
+   "want": "shown"
+  },
+  {
+   "input": "Dương Quốc Huy",
+   "want": "shown"
+  },
+  {
+   "input": "Lý Thị Kim Oanh",
+   "want": "shown"
+  },
+  {
+   "input": "Phan Văn Đức",
+   "want": "shown"
+  },
+  {
+   "input": "Võ Thị Thanh Tâm",
+   "want": "shown"
+  },
+  {
+   "input": "Trương Gia Bảo",
+   "want": "shown"
+  },
+  {
+   "input": "Đinh Thị Phương Thảo",
+   "want": "shown"
+  },
+  {
+   "input": "Lâm Tấn Phát",
+   "want": "shown"
+  },
+  {
+   "input": "Tạ Minh Tuấn",
+   "want": "shown"
+  },
+  {
+   "input": "Mai Thị Tuyết Nhung",
+   "want": "shown"
+  },
+  {
+   "input": "Cao Thái Sơn",
+   "want": "shown"
+  },
+  {
+   "input": "Châu Bảo Ngọc",
+   "want": "shown"
+  },
+  {
+   "input": "Đoàn Văn Hậu",
+   "want": "shown"
+  },
+  {
+   "input": "Hà Minh Tuấn",
+   "want": "shown"
+  },
+  {
+   "input": "Kiều Thị Diễm",
+   "want": "shown"
+  },
+  {
+   "input": "La Văn Thành",
+   "want": "shown"
+  },
+  {
+   "input": "Lưu Hồng Quang",
+   "want": "shown"
+  },
+  {
+   "input": "Nghiêm Xuân Trường",
+   "want": "shown"
+  },
+  {
+   "input": "Ông Thị Kim Chi",
+   "want": "held"
+  },
+  {
+   "input": "Phùng Khắc Hiếu",
+   "want": "shown"
+  },
+  {
+   "input": "Quách Văn Tư",
+   "want": "shown"
+  },
+  {
+   "input": "Thái Thị Hoa",
+   "want": "shown"
+  },
+  {
+   "input": "Tô Minh Đức",
+   "want": "shown"
+  },
+  {
+   "input": "Tôn Nữ Diệu Hạnh",
+   "want": "shown"
+  },
+  {
+   "input": "Trịnh Xuân Hòa",
+   "want": "shown"
+  },
+  {
+   "input": "Từ Hoàng Thông",
+   "want": "shown"
+  },
+  {
+   "input": "Văn Thị Hương",
+   "want": "shown"
+  },
+  {
+   "input": "Vương Thị Thúy",
+   "want": "shown"
+  },
+  {
+   "input": "Âu Văn Hoàn",
+   "want": "shown"
+  },
+  {
+   "input": "Bạch Thị Tuyết",
+   "want": "shown"
+  },
+  {
+   "input": "Bế Thị Liên",
+   "want": "shown"
+  },
+  {
+   "input": "Cù Văn Lộc",
+   "want": "shown"
+  },
+  {
+   "input": "Diệp Thanh Phong",
+   "want": "shown"
+  },
+  {
+   "input": "Giang Thị Mỹ",
+   "want": "shown"
+  },
+  {
+   "input": "Khổng Thị Hằng",
+   "want": "shown"
+  },
+  {
+   "input": "Khúc Văn Thịnh",
+   "want": "shown"
+  },
+  {
+   "input": "Lò Văn Sơn",
+   "want": "shown"
+  },
+  {
+   "input": "Lục Thị Nga",
+   "want": "shown"
+  },
+  {
+   "input": "Ma Thị Dung",
+   "want": "held"
+  },
+  {
+   "input": "Nông Thị Xuân",
+   "want": "shown"
+  },
+  {
+   "input": "Phí Thị Thu",
+   "want": "shown"
+  },
+  {
+   "input": "Quàng Văn Hùng",
+   "want": "shown"
+  },
+  {
+   "input": "Sầm Thị Dương",
+   "want": "shown"
+  },
+  {
+   "input": "Thân Văn Nhân",
+   "want": "shown"
+  },
+  {
+   "input": "Thạch Sa Ry",
+   "want": "held"
+  },
+  {
+   "input": "Triệu Thị Mai",
+   "want": "shown"
+  },
+  {
+   "input": "Ung Thị Hà",
+   "want": "shown"
+  },
+  {
+   "input": "Vi Thị Hoa",
+   "want": "shown"
+  },
+  {
+   "input": "Viên Thị Lành",
+   "want": "shown"
+  },
+  {
+   "input": "Y Bih Niê",
+   "want": "held"
+  },
+  {
+   "input": "Hờ A Lềnh",
+   "want": "held"
+  },
+  {
+   "input": "Vàng Thị Dế",
+   "want": "held"
+  },
+  {
+   "input": "Lầu Thị Mai",
+   "want": "shown"
+  },
+  {
+   "input": "Sùng A Dơ",
+   "want": "held"
+  },
+  {
+   "input": "Thào Thị Dua",
+   "want": "held"
+  },
+  {
+   "input": "Lường Thị Ngọc",
+   "want": "shown"
+  },
+  {
+   "input": "Đàm Thị Loan",
+   "want": "shown"
+  },
+  {
+   "input": "Lê Thị Bích Trâm",
+   "want": "shown"
+  },
+  {
+   "input": "Nguyễn Đình Khoa",
+   "want": "shown"
+  },
+  {
+   "input": "Phạm Thị Cúc",
+   "want": "shown"
+  },
+  {
+   "input": "Trần Thị Dung",
+   "want": "shown"
+  },
+  {
+   "input": "Nguyễn Thị Lụa",
+   "want": "shown"
+  },
+  {
+   "input": "Đào Thị Hồng",
+   "want": "shown"
+  },
+  {
+   "input": "Nguyen Thi Hoa",
+   "want": "held"
+  },
+  {
+   "input": "Tran Van Nam",
+   "want": "held"
+  },
+  {
+   "input": "Le Thi Thu Trang",
+   "want": "held"
+  },
+  {
+   "input": "Pham Duc Anh",
+   "want": "held"
+  },
+  {
+   "input": "Phạm Tuấn Anh",
+   "want": "shown"
+  },
+  {
+   "input": "Trần Thanh Tùng",
+   "want": "shown"
+  },
+  {
+   "input": "Trần Thành Đạt",
+   "want": "shown"
+  }
+ ]
+}

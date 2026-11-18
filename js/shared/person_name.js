@@ -103,6 +103,9 @@ export function compileNamePolicy(json) {
   if(numbers.some(s=>!syllables.includes(s)))bad();
   const strictTone=list(p?.toneStrict??[]).map(canonical);
   if(strictTone.some(s=>!reserved.includes(s)))bad();
+  // Round 3: protected two-word names matched by their own spelling only (see protectedHit).
+  const spelledOnly=list(p?.spelledOnly??[]).map(canonical);
+  if(spelledOnly.some(s=>!reserved.includes(s)||s.split(/\s+/u).length!==2||strictTone.includes(s)))bad();
   const entries=key=>data[key].map(s=>canonical(s).split(/\s+/u));
   const roleWords=[...new Set(data.titles.map(canonical).filter(s=>!/\s/u.test(s)&&key(s).length>=3&&!VN_SYLLABLE.test(key(s))).map(confuse))];
   const matcher=Object.freeze({schema:json.schema,version:json.version});
@@ -112,7 +115,7 @@ export function compileNamePolicy(json) {
     honorifics:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(Object.freeze)),
     ambiguous:Object.freeze([...data.ambiguousFolded]),reserved:Object.freeze(reserved),common:Object.freeze(common),exceptions:Object.freeze(exceptions),
     people:Object.freeze(reserved.map(name=>{const keys=name.split(/[\s'-]+/u).map(key).filter(Boolean);return Object.freeze({keys:Object.freeze(keys),squash:squash(keys),common:common.includes(name),
-      words:Object.freeze(name.split(/\s+/u).sort()),stripped:Object.freeze(name.split(/\s+/u).filter(word=>word!==fold(word)).map(fold)),strict:strictTone.includes(name)});})),
+      words:Object.freeze(name.split(/\s+/u).sort()),ordered:Object.freeze(name.split(/\s+/u)),stripped:Object.freeze(name.split(/\s+/u).filter(word=>word!==fold(word)).map(fold)),strict:strictTone.includes(name),spelledOnly:spelledOnly.includes(name)});})),
     plain:syllables.length?new Set(syllables):null,plainKeys:new Set(syllables.map(key)),familyKeys:new Set(family.map(key)),
     numbers:new Set(numbers),stems:Object.freeze(stems),roleWords:Object.freeze(roleWords),
     honorificKeys:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(parts=>Object.freeze(parts.map(key)))),
@@ -145,6 +148,11 @@ function windowHit(groups,entry,at,form,data) {
 // tone marks are dropped (other marks typed: "Lê Minh Hùng", "Tô Lam") is a different
 // real name: it is held for review, never refused, unless the person is toneStrict
 // or a word is merely the person's own spelling with its marks left off ("Tô Lam").
+// Round 3: every typed word is one of the person's own words, marks intact or merely left off.
+const spelled=(person,typed)=>{
+  const left=[...person.ordered];
+  return typed.every(word=>{const at=left.findIndex(mine=>mine===word||fold(mine)===word);if(at<0)return false;left.splice(at,1);return true;});
+};
 function protectedHit(groups,data,words) {
   const G=groups.map(group=>[...new Set(group.map(t=>key(t.folded)))]);
   if(!G.length)return null;
@@ -155,6 +163,7 @@ function protectedHit(groups,data,words) {
   let like=false;
   const refuse=(person,start,n)=>{
     const typed=words?.slice(start,start+n);
+    if(typed&&person.spelledOnly&&!spelled(person,typed)){like=true;return false;}
     if(typed&&!person.strict&&n===person.words.length&&typed.toSorted().join(' ')!==person.words.join(' ')&&!typed.some(word=>!person.words.includes(word)&&person.stripped.includes(word))){like=true;return false;}
     return true;
   };
@@ -199,7 +208,18 @@ function protectedHit(groups,data,words) {
       if(!permutedIn(G.slice(i,i+n),candidate.keys))continue;
       if(G.some((slot,at)=>(at<i||at>=i+n)&&!ordinary(slot)))return 'block';
       if(n>=3&&!candidate.common&&at(candidate.keys,i)&&refuse(candidate,i,n))return 'block';
-      if(n>=3||data.familyKeys.has(candidate.keys[0]))like=true;
+      // Round 3. `own`: the typed words are the person's own words, in any order, marks intact
+      // or merely left off (always true for a name outside the allow-list: that one waits anyway).
+      // A person whose loose key is also an everyday family+middle pair (spelledOnly: "Trấn Thành"
+      // against every "Trần Thanh …", "Phạm Tuân" against every "Phạm Tuấn …") holds only
+      // the person's own spelling.
+      const own=!words||spelled(candidate,words.slice(i,i+n));
+      if(n>=3||(data.familyKeys.has(candidate.keys[0])&&(own||!candidate.spelledOnly)))like=true;
+      // A two-word protected name (a stage name, a king) is an ordinary given name only inside
+      // a name that opens with a family name ("Nguyễn Sơn Tùng", "Lê Sơn Tùng Lâm"). Leading
+      // the name, or behind a word that is no family name ("Sơn Tùng Anh", "Em Mỹ Tâm",
+      // "Hùng Vương Anh"), it is held.
+      else if(own&&(i===0||!G[0].some(k=>data.familyKeys.has(k))))like=true;
     }
   }
   return like?'like':null;

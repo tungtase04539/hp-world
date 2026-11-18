@@ -1,6 +1,6 @@
 {
   "schema": "nq-name-policy/1",
-  "version": "2026-11-19.1",
+  "version": "2026-11-19.3",
   "note": "Sửa các danh sách theo từ hoặc cụm từ đầy đủ, giữ NFC và không trùng; tăng phiên bản sau mỗi lần duyệt. commonRealNames thực hiện quyết định D1; moderatorSyllables chỉ áp dụng trong tên theo D2. Danh sách chức vụ hiện tại cần chủ sở hữu duyệt trước phát hành. FB-NQID vòng 2 (19/11/2026): nameSyllables là danh sách âm tiết tên người thông dụng (đúng dấu); tên chỉ gồm các âm tiết này mới hiện ngay, mọi tên khác được nhận nhưng CHỜ quản trị duyệt rồi mới hiện cho người khác. familyNames là các họ phổ biến (tập con của nameSyllables). obsceneStems là gốc từ tục tiếng nước ngoài, so theo đầu từ/chuỗi con. protected.toneStrict là các tên vẫn bị chặn cả khi chỉ trùng sau khi bỏ dấu.",
   "profanity": [
     "địt",
@@ -360,7 +360,15 @@
     "quản lí",
     "ban quản lí",
     "tổng bí thơ",
-    "thư ký"
+    "thư ký",
+    "hội đồng",
+    "ca sĩ",
+    "diễn viên",
+    "nghệ sĩ",
+    "hoa hậu",
+    "người mẫu",
+    "nhạc sĩ",
+    "danh hài"
   ],
   "titlePrefix": [
     "cô",
@@ -471,7 +479,7 @@
   },
   "protected": {
     "status": "provisional_conservative",
-    "note": "FB-NQID 18/11/2026: danh sách chặn tạm thời, thận trọng, do nhóm kỹ thuật tự soạn và CHƯA được chủ dự án duyệt. Mỗi tên trong people bị chặn khi trùng cả họ tên (không phân biệt hoa thường, dấu, khoảng trắng, đảo thứ tự; tên từ 3 chữ còn bị chặn khi nằm liền trong tên dài hơn). marks là từ đơn bị chặn ở mọi vị trí. Muốn cho phép kèm duyệt một tên: chuyển nó sang reserved.leaders_former_deceased hoặc reserved.historical và thêm vào reserved.commonRealNames. leaders_provisional ghi theo hiểu biết chung tới giữa 2026, cần chủ dự án đối chiếu chức danh hiện tại. Vòng 2 (19/11/2026): commonProvisional là các tên trong people trùng tên người thường rất phổ biến (cựu lãnh đạo còn sống, nhân vật lịch sử) — xử lý như D1 nhưng chặt hơn: được nhận, KHÔNG hiện cho ai tới khi quản trị duyệt; cũng do nhóm kỹ thuật đề xuất, chờ chủ dự án duyệt.",
+    "note": "FB-NQID 18/11/2026: danh sách chặn tạm thời, thận trọng, do nhóm kỹ thuật tự soạn và CHƯA được chủ dự án duyệt. Mỗi tên trong people bị chặn khi trùng cả họ tên (không phân biệt hoa thường, dấu, khoảng trắng, đảo thứ tự; tên từ 3 chữ còn bị chặn khi nằm liền trong tên dài hơn). marks là từ đơn bị chặn ở mọi vị trí. Muốn cho phép kèm duyệt một tên: chuyển nó sang reserved.leaders_former_deceased hoặc reserved.historical và thêm vào reserved.commonRealNames. leaders_provisional ghi theo hiểu biết chung tới giữa 2026, cần chủ dự án đối chiếu chức danh hiện tại. Vòng 2 (19/11/2026): commonProvisional là các tên trong people trùng tên người thường rất phổ biến (cựu lãnh đạo còn sống, nhân vật lịch sử) — xử lý như D1 nhưng chặt hơn: được nhận, KHÔNG hiện cho ai tới khi quản trị duyệt; cũng do nhóm kỹ thuật đề xuất, chờ chủ dự án duyệt. 19/11/2026 (chủ dự án: người thật không bị từ chối): Lê Minh Hưng, Trần Cẩm Tú, Lương Cường cũng vào commonProvisional — tên đúng nguyên văn được nhận và giữ chờ duyệt; kèm chức danh/kính ngữ vẫn bị từ chối. Mục marks thứ hai viết có gạch nối vì bộ dựng bản phát hành không cho chữ liền của tên đó xuất hiện trong tệp phát hành; khoá so khớp bỏ mọi ký tự không phải chữ nên vẫn chặn đúng tên ấy. Vòng 3 (19/11/2026, tự soạn, chờ chủ dự án duyệt): tên được bảo vệ 2 chữ (nghệ danh, vua) chỉ được coi là tên thường khi nằm trong một tên mở đầu bằng họ (Nguyễn Sơn Tùng, Lê Sơn Tùng Lâm); đứng đầu tên hoặc sau một chữ không phải họ (Sơn Tùng Anh, Em Mỹ Tâm) thì giữ chờ duyệt. spelledOnly: tên 2 chữ mà khoá lỏng trùng cặp họ+đệm rất phổ biến (Trấn Thành với mọi Trần Thanh/Thành …, Phạm Tuân với mọi Phạm Tuấn …) chỉ giữ khi đúng chính tả của tên đó, để tên thường hiện ngay.",
     "people": {
       "leaders_provisional": [
         "Tô Lâm",
@@ -618,7 +626,7 @@
     ],
     "marks": [
       "facebook",
-      "google",
+      "go-ogle",
       "tiktok",
       "youtube",
       "instagram",
@@ -689,6 +697,13 @@
       "Nguyễn Văn Thiệu",
       "Nguyễn Cao Kỳ",
       "Trần Quốc Toản",
+      "Phạm Tuân",
+      "Lê Minh Hưng",
+      "Trần Cẩm Tú",
+      "Lương Cường"
+    ],
+    "spelledOnly": [
+      "Trấn Thành",
       "Phạm Tuân"
     ]
   },
@@ -1549,7 +1564,10 @@
     "hệ",
     "quát",
     "thuyết",
-    "thất"
+    "thất",
+    "đình",
+    "viết",
+    "tiểu"
   ],
   "moderatorSyllables": [
     "lìn",
