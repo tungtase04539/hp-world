@@ -3,7 +3,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
   const cursors = new Map(), bindings = [];
   let root = null, previousFocus = null, disposed = false;
   let buttons, teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
-  let extras = [];
+  let extras = [], custom = null;
   function listen(target, type, handler, options) {
     target.addEventListener(type, handler, options);
     bindings.push({ target, type, handler, options });
@@ -31,7 +31,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     return node;
   }
   function selectLine(mode, advance = false) {
-    const lines = teacher[mode], key = teacher.id + ':' + mode;
+    const lines = mode === 'custom' ? custom : teacher[mode], key = teacher.id + ':' + mode;
     let cursor = cursors.get(key);
     if (cursor === undefined) {
       const supplied = typeof index === 'function' ? index({ teacherId: teacher.id, kind: mode, length: lines.length }) : index;
@@ -68,7 +68,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (!root) return;
     unlisten();
     root.remove(); root = null;
-    teacher = buttons = line = gift = claimButton = nextButton = closeButton = null;
+    teacher = buttons = line = gift = claimButton = nextButton = closeButton = custom = null;
     extras = [];
     const focus = previousFocus; previousFocus = null;
     focus?.focus?.();
@@ -84,13 +84,15 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
       event.preventDefault(); buttons[next]?.focus();
     }
   }
-  function show({ teacherId, role, highlightGift = false }) {
+  // `lines` (vi/en pairs) replaces the room greeting where the teacher stands elsewhere.
+  function show({ teacherId, role, highlightGift = false, lines = null }) {
     if (disposed || !records.has(teacherId)) return;
     if (!root) previousFocus = doc.activeElement;
     else { unlisten(); root.remove(); }
     gift = claimButton = null;
     teacher = records.get(teacherId);
-    kind = role === 'alumni' ? 'alumni' : 'greet';
+    custom = Array.isArray(lines) && lines.length ? lines : null;
+    kind = custom ? 'custom' : role === 'alumni' ? 'alumni' : 'greet';
     highlight = highlightGift;
     root = doc.createElement('section');
     root.className = 'u3-card';
