@@ -79,7 +79,7 @@ import { qaAllowed } from './qagate.js';
 import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js'; import { installMemdiag } from './memdiag.js';   // hotfix phone-A: chẩn đoán bộ nhớ
-import { initGfx2 } from './gfx/index.js'; import { createSharp } from './sharp.js';   // GFX-P2 độ nét điện thoại (cùng dòng: số dòng main.js bị ghim)
+import { initGfx2 } from './gfx/index.js'; import { createSharp } from './sharp.js'; import { createBlobShadows, blobItems, blobShadowsWanted } from './gfx/blob_shadows.js'; import { kitShadowMaterial } from './models_kit.js'; import { treeSystem } from './trees.js'; import { ROAD_TOP } from './xsection.js';   // GFX-P2 độ nét điện thoại (cùng dòng: số dòng main.js bị ghim)
 import { v2Requested } from './v2/flag.js'; import { createGpuEvictor } from './gfx/gpu_evict.js';   // 1 dòng: tests/gfx_patch_audit ghim số dòng main.js
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -1176,7 +1176,7 @@ if (TIER <= 1) {
 }
 // HOTFIX ĐIỆN THOẠI 18/11: TIER ≤ 1 trả VRAM của geometry/texture ở xa > 600 m và không vẽ ≥ 30 s (js/gfx/gpu_evict.js;
 // three tự upload lại khi quay lại). TIER 2/3: createGpuEvictor trả null — PC không đổi.
-const _gpuEvict = createGpuEvictor({ scene, camera, tier: TIER, paused: () => !!(window.__hp && window.__hp._aerialCam) });
+const _gpuEvict = createGpuEvictor({ scene, camera, tier: TIER, paused: () => !!(window.__hp && window.__hp._aerialCam) }); const _blob = blobShadowsWanted({ tier: TIER, params }) ? createBlobShadows({ THREE, material: kitShadowMaterial(), scene, items: blobItems({ trees: treeSystem()?.recs, kits: treeSystem()?.kits, cars: world.props?.parkedCars, stalls: world.props?.stalls, roadY: 2 + ROAD_TOP, surfaceY: footSurfaceY }) }) : null;   // GFX-P2: bóng tiếp đất tĩnh (cây, ô tô đỗ, sạp) cho TIER 1 không shadow map — 1 lượt vẽ; roadY = LAND_H + ROAD_TOP như props.js
 function applyGraphicsSettings() {
   renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
   const wantNear = GRAPHICS.view === 'near' || (GRAPHICS.view === 'auto' && (GRAPHICS.battery || (TIER <= 1 && (TIER === 0 || IS_MOBILE))));
@@ -1364,7 +1364,7 @@ function animate(ts) {
     const _ae = window.__hp && window.__hp._aerialArea;
     const cullX = _ae ? _ae.cx : pState.pos.x, cullZ = _ae ? _ae.cz : pState.pos.z;
     updateNearCull();
-    _gpuEvict?.tick();
+    _gpuEvict?.tick(); _blob?.update(cullX, cullZ);
     world.updateFarHide(cullX, cullZ);   // biển hiệu/đèn lẻ >350 m: ẩn (nhịp 0,5 s bên trong)
     // CULLING TỪNG INSTANCE: quét lại định kỳ (cây/model GLB nạp async sau khi world dựng),
     // rồi nén danh sách theo khoảng cách (nhịp riêng bên trong, 0.4s).
@@ -1498,7 +1498,7 @@ window.__hp = {
   vehicles, mount, player,   // chẩn đoán/thử nghiệm cưỡi xe
   get net() { return net ? net.qa : null; },   // MP-2 QA: status()/say()/players()/drop()… (null khi chơi một mình)
   world, pState, traffic, npc4, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
-  ...(_gpuEvict ? { gpuEvict: _gpuEvict } : {}),   // chỉ TIER ≤ 1 (hotfix điện thoại 18/11): stats()/scan()
+  ...(_gpuEvict ? { gpuEvict: _gpuEvict } : {}), blob: _blob,   // chỉ TIER ≤ 1 (hotfix điện thoại 18/11): stats()/scan()
   bootProfile: boot.durs,    // ms từng bước khởi động (code/ground/…/freeze/actors/shaders)
   camOcclusion(on) { if (on !== undefined) cam.occlude = !!on; return cam.occlude; },   // A/B cần boom chống xuyên tường
   // Khoá autoQuality ở nấc hiện tại (tools/qa/shoot.mjs, perf.mjs gọi ngay sau Bắt đầu). Lý do: headless trên máy
