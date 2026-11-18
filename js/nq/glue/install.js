@@ -116,7 +116,7 @@ export async function createInstallation(game, opts={}) {
   const host={...game,tier,place:(...args)=>game.place?.(...args),interior:{
     get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
     adopt(adapter){
-      if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
+      if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();boardUI.close();wallUI.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
       return game.interior.adopt({render(renderer){tick(now());adapter.render(renderer);},leave:()=>adapter.leave()});
     }
   }};
@@ -149,7 +149,7 @@ export async function createInstallation(game, opts={}) {
     if(plain===clockPlain)return;
     clockPlain=plain;clockLine=line;view.setClock(line);paintChalk();
   }
-  const refresh=()=>{if(dead)return;rooms.refresh();paintChalk();};
+  const refresh=()=>{if(dead)return;rooms.refresh();paintChalk();boardUI.refresh();wallUI.refresh();};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   // NQA12 visit passport: progress chip, plus a toast and the bell for each finished step or role task.
   const visitDone=new Set(), SHOW_WATCH_S=20;

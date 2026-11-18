@@ -4,7 +4,7 @@ import { acquireBoardStyle } from './style.js';
 function setUiText(node, text) { node.textContent = String(text ?? ''); }
 
 export function createBoardUI({ doc = globalThis.document, L, templates, seed = [], store, canFreeSay = () => false, emit, now = Date.now }) {
-  let root = null, disposed = false, restoreFocus = null, releaseStyle = null;
+  let root = null, disposed = false, restoreFocus = null, releaseStyle = null, refreshOpen = null;
   const removers = [];
   const localise = (pair, values = {}) => {
     const lang = doc.documentElement?.lang === 'en' ? 'en' : 'vi';
@@ -32,7 +32,7 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
   function close() {
     if (!root) return false;
     for (const remove of removers.splice(0)) remove();
-    root.remove(); root = null;
+    root.remove(); root = null; refreshOpen = null;
     restoreFocus?.focus?.(); restoreFocus = null;
     return true;
   }
@@ -92,7 +92,10 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
       preview.hidden = free;
       setUiText(preview, localise({ vi: composeTemplate(templates, ids(), 'vi') ?? '', en: composeTemplate(templates, ids(), 'en') ?? '' }));
     }
+    let shown = null;
+    const signature = () => { try { return store.list().map(row => row.id).join(','); } catch { return null; } };
     function refreshList() {
+      shown = signature();
       list.replaceChildren();
       const rows = store.list().slice().sort((a, b) => b.at - a.at).concat(seed);
       let count = 0;
@@ -141,9 +144,11 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
       refreshList();
       notify({ type: 'board_post', kind: entry.kind, sig: entry.sig });
     });
+    // Remote entries usually arrive after the dialog has opened; redraw only when the entry set changed.
+    refreshOpen = () => { if (signature() !== shown) refreshList(); };
     refreshPreview(); refreshList(); closeButton.focus();
     return true;
   }
   function dispose() { close(); releaseStyle?.(); releaseStyle = null; disposed = true; }
-  return { open, close, dispose, isOpen: () => root !== null };
+  return { open, close, dispose, isOpen: () => root !== null, refresh() { if (!disposed && root) refreshOpen?.(); } };
 }

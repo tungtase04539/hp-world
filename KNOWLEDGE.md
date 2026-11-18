@@ -2,6 +2,9 @@
 
 - Start nhận đúng 429/rate_limited giữ idle, không retry/fallback SOLO; snapshot có `startWaitSeconds`, tính theo lần Start thành công và đồng hồ now/offset. Không có lịch sử (tải lại client) thì báo chờ tối đa 60 giây, giữ nguyên khoảng chờ khi đồng bộ offset lần đầu; lỗi lặp không kéo dài hạn đang chờ. Máy chủ và giới hạn một Start/phút giữ nguyên.
 - UI dùng `labels.startWait` qua contentTable/contentText/uiFormat/setUiText, cập nhật mỗi giây và khóa riêng nút Start đến hết hạn. Join vẫn được phép ngay; thành công xóa thông báo. Regression `tests/nq/nqphoto2_start_limit.test.mjs` dùng router/register/transport thật, kiểm +20s/+61s, lệch đồng hồ, khách và UI song ngữ.
+## 2026-11-18 NQQA2 — kiểm trực tuyến THPT Ngô Quyền (2 máy khách + bot, máy chủ cục bộ)
+
+- **Hộp bảng/tường đang mở không thấy bài mới của người khác**: `sync.pull()` chạy SAU khi hộp đã vẽ danh sách một lần, nên bài vừa kéo về chỉ hiện khi đóng rồi mở lại (đo: GET trả n=2 nhưng hộp vẫn 0 bài mới). `createBoardUI`/`createWallUI` có thêm `refresh()` (chỉ vẽ lại khi tập id đổi — giữ vị trí đang đọc); `refresh()` của glue gọi cả hai. Rời phòng (`adopt(null)`) đóng luôn hai hộp (trước đây hộp modal sống sót ngoài sân nếu phòng bị đóng bằng mã). Hồi quy `tests/nq/nqqa2_board_wall.test.mjs` (đỏ trên bản cũ).
 
 ## 2026-11-18 GFX-N2 — nền lát quảng trường Nhà hát lớn: phiến granite thật, không tự phát sáng
 
