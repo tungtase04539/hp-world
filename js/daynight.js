@@ -687,6 +687,7 @@ export function createDayNight(scene, world) {
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
       if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
       xb4?.hidePools();
+        sharedMats.lampGlow.userData.poolOpacity = LIGHT.poolOpacity;   // N5: vũng đèn props (props.js) theo CÙNG núm với vũng đèn dựng tay
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
       }
