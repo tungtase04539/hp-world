@@ -23,7 +23,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     if(incoming)hostLeft=false;
     // The server retains a shot for 60s. Its next GET must not re-arm it,
     // including after a local Leave or a new Start has cleared finished.
-    session=handled.has(shotKey(incoming))?null:incoming;nearby=data?.nearby??[];
+    session=handled.has(shotKey(incoming))?null:incoming;nearby=(data?.nearby??[]).filter(row=>!handledId(row.id)); // NQBOARD3: a completed shot is not a new invitation.
     if(!session){if(state!=='done')state='idle';}
     else if(shotKey(session)!==finished?.key)state=session.shootAt!==null?'countdown':session.self.slot===0?'hosting':'joined';
     publish();

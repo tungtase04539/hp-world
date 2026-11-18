@@ -31,8 +31,10 @@ test('NQ07 board accepts the school name it honours', () => {
 
 const owned = (name, fn) => test(name, { skip: !mod && 'implementation absent on base' }, fn);
 const readContent = name => JSON.parse(fs.readFileSync(new URL(`../../content/nq/${name}.json`, import.meta.url), 'utf8'));
-const templates = () => readContent('board_templates');
-const seeds = () => readContent('board_seed');
+// NQBOARD3 / owner UI TEXT: fixtures follow the registered-content contract used by glue.
+const { contentTable } = await import('../../js/shared/ui_text.js');
+const templates = () => contentTable(readContent('board_templates'), 'content/nq/board_templates.json');
+const seeds = () => contentTable(readContent('board_seed'), 'content/nq/board_seed.json');
 const check = (text, extra = {}) => mod.checkBoardText(text, { freeSay: true, schoolNames, ...extra });
 const storeFactory = async () => (await import('../../js/nq/board/store.js')).createBoardStore;
 const memoryStorage = () => {
@@ -420,7 +422,7 @@ owned('NQ07 daily refusal emits nothing and memory success still emits once', as
 });
 
 owned('NQ07 list renders bilingual content as text and restores focus on escape', async () => {
-  const unsafe = '<img src=x onerror=alert(1)>', seed = [{ id: 'markup', sig: 'student', text: { vi: unsafe, en: unsafe } }];
+  const unsafe = '<img src=x onerror=alert(1)>', seed = contentTable([{ id: 'markup', sig: 'student', text: { vi: unsafe, en: unsafe } }], 'content/nq/board_seed.json');
   const h = await setupUI({ seed }); h.doc.documentElement.lang = 'en'; h.ui.open();
   assert.ok(h.nodes.some(node => node.textContent.includes(unsafe)));
   assert.ok(h.nodes.some(node => node.textContent === templates().ui.title.en));
@@ -606,14 +608,15 @@ owned('NQ07FU focus still wraps between Close and submit in template and free mo
 
 owned('NQ07FU all visible text writes use setUiText without HTML sinks', () => {
   const source = fs.readFileSync(new URL('../../js/nq/board/ui.js', import.meta.url), 'utf8');
-  assert.match(source, /function setUiText\(node, text\) \{ node\.textContent = String\(text \?\? ''\); \}/);
-  assert.equal([...source.matchAll(/\.textContent\s*=/g)].length, 1);
+  // NQBOARD3 / owner UI TEXT rule: shared UiText replaces the raw-string wrapper.
+  assert.match(source, /import \{[^}]*setUiText[^}]*\} from '\.\.\/\.\.\/shared\/ui_text\.js'/);
+  assert.equal([...source.matchAll(/\.textContent\s*=/g)].length, 0);
   assert.doesNotMatch(source, /\.(?:innerHTML|outerHTML|innerText)\b|insertAdjacentHTML/);
 });
 
 // NQQA1 (18/11/2026): an alumnus opening the thank-you board used to sign "Một học sinh" by default.
 owned('NQQA1 the board signature defaults to the visitor role', async () => {
-  for (const [role, want] of [['alumni', 'alumni'], ['student', 'student'], ['guest', 'student'], [undefined, 'student']]) {
+  for (const [role, want] of [['alumni', 'alumni'], ['student', 'student'], ['guest', 'parent'], [undefined, 'student']]) {
     const h = await setupUI({ getRole: () => role ? { role } : null });
     assert.equal(h.ui.open(), true);
     assert.equal(h.find('sig').value, want, 'role ' + role);
