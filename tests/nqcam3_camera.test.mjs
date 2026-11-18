@@ -44,6 +44,11 @@ test('NQCAM3 dither is restricted to pier vertices of the private campus materia
   const d=point.clone().sub(shader.uniforms.nqCamEye.value),t=d.dot(shader.uniforms.nqCamAxis.value),r=Math.hypot(d.dot(shader.uniforms.nqCamRight.value)/t,d.dot(shader.uniforms.nqCamUp.value)/t),s=Math.max(0,Math.min(1,(r-.7)/.3));
   const gpu=t>0&&t<1?.06+.94*s*s*(3-2*s):1;assert.ok(Math.abs(gpu-CV.pierCoverage(camera.position,feet,point))<1e-12,'vertex projection agrees with independent world-ray oracle');
  }
+ const renderWith=view=>mesh.material.onBeforeRender({},scene,view,mesh.geometry,mesh,null),photo=new T.PerspectiveCamera();photo.position.copy(camera.position);
+ renderWith(photo);assert.equal(shader.uniforms.nqCamOn.value,0,'a photo/secondary camera cannot inherit the walking-camera hole');
+ renderWith(camera);assert.equal(shader.uniforms.nqCamOn.value,1,'the main view restores its coverage in the same frame');
+ camera.position.x+=1;renderWith(camera);assert.equal(shader.uniforms.nqCamOn.value,0,'a cinematic move without updateCamera disables stale projection');camera.position.x-=1;
+ renderWith(camera);assert.equal(shader.uniforms.nqCamOn.value,1);
  fade(scene,camera,null);assert.equal(shader.uniforms.nqCamOn.value,0,'outside or mounted disables fading');
  for(let i=0;i<120;i++)fade(scene,camera,feet);assert.equal(scene.children.length,count,'no per-frame material or mesh growth');
  assert.equal(CV.pierCoverage({x:0,y:1,z:0},{x:0,y:.05,z:10},{x:0,y:1,z:5}),.06);

@@ -307,7 +307,7 @@ export function pierCoverage(eye,feet,p) {
 export function createPierFade() {
   let root=null,children=-1; const bound=new Set(),uniforms=new Set(),changed=()=>{children=-1;};
   return (scene,camera,feet) => {
-    if (!feet) { for(const u of uniforms)u.on.value=0; return; }
+    if (!feet) { for(const u of uniforms){u.enabled=0;u.on.value=0;} return; }
     if (scene!==root) {
       root?.removeEventListener('childadded',changed);root?.removeEventListener('childremoved',changed);
       root=scene;root.addEventListener('childadded',changed);root.addEventListener('childremoved',changed);children=-1;
@@ -322,7 +322,10 @@ export function createPierFade() {
         for (const [start,count] of ranges) for (let i=start;i<start+count;i++) data[g.index.array[i]]=1;
         g.setAttribute('nqPier',new g.attributes.position.constructor(data,1));
         const m=source.clone(),prior=source.onBeforeCompile,key=source.customProgramCacheKey.bind(source);
-        const eye={value:camera.position.clone()},right={value:camera.position.clone()},up={value:camera.position.clone()},axis={value:camera.position.clone()},on={value:0},state={eye,right,up,axis,on};uniforms.add(state);
+        const eye={value:camera.position.clone()},right={value:camera.position.clone()},up={value:camera.position.clone()},axis={value:camera.position.clone()},on={value:0},state={eye,right,up,axis,on,camera,enabled:0};uniforms.add(state);
+        // Photo/cinematic/secondary cameras must never inherit the walking camera's projected hole.
+        const priorDraw=source.onBeforeRender;
+        m.onBeforeRender=function(renderer,scene,view,...args){priorDraw?.call(this,renderer,scene,view,...args);on.value=state.enabled&&view===state.camera&&view.position.distanceToSquared(eye.value)<1e-10?1:0;};
         m.onBeforeCompile=(shader,renderer)=>{
           prior.call(source,shader,renderer);
           Object.assign(shader.uniforms,{nqCamEye:eye,nqCamRight:right,nqCamUp:up,nqCamAxis:axis,nqCamOn:on});
@@ -360,7 +363,7 @@ if(nqCamOn>0.5 && vNqPier>0.5){
     // Project once per camera update, then interpolate the same affine coordinates. No per-fragment basis/square roots.
     const e=camera.position,ax=feet?feet.x-e.x:0,ay=feet?feet.y+.95-e.y:0,az=feet?feet.z-e.z:0,l2=ax*ax+ay*ay+az*az,h=Math.hypot(ax,az),len=Math.sqrt(l2);
     for(const u of uniforms){
-      u.eye.value.copy(e);u.on.value=feet&&l2>.25?1:0;if(!u.on.value)continue;
+      u.camera=camera;u.eye.value.copy(e);u.enabled=feet&&l2>.25?1:0;u.on.value=u.enabled;if(!u.enabled)continue;
       u.right.value.set(h>1e-6?az/h/.7:1/.7,0,h>1e-6?-ax/h/.7:0);
       u.up.value.set(h>1e-6?-ax*ay/h/len/1.3:0,h>1e-6?h/len/1.3:1/1.3,h>1e-6?-az*ay/h/len/1.3:0);
       u.axis.value.set(ax/l2,ay/l2,az/l2);
