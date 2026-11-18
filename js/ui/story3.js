@@ -45,7 +45,8 @@ export function createStoryUI({ ctx, host, solo, qnet, catalog, progress, receiv
     const b=document.createElement('button');b.type='button';b.className='pc-btn';b.textContent=lang()==='en'?'See Try-it spots':'Xem chỗ Trải nghiệm';b.onclick=experience;host.append(b);
   }});
   const jumpToHour = hour => {
-    if(ctx.dayNight.mode!=='pho')saveTimeMode('fast');
+    // Session only (18/11/2026): a story shortcut must not leave every later visit on the 24-minute day.
+    if(ctx.dayNight.mode!=='pho')saveTimeMode('fast',{persist:false});
     ctx.weather?.releaseSoloClock();
     ctx.dayNight.t = hour / 24;
     render();

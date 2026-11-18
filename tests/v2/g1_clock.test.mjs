@@ -252,7 +252,7 @@ test('G1 exercise countdown uses real minutes, retains base copy and fits both c
 test('G1 graphics picker binds the legacy path and hides only its own label/note in v2', async () => {
   const { mountGraphicsSettings } = await import('../../js/graphics_settings.js');
   const saved = { document: globalThis.document, window: globalThis.window, localStorage: globalThis.localStorage, search: location.search };
-  const values = new Map([['hp3d.timeMode.v1','fast']]);
+  const values = new Map([['hp3d.timeMode.v2','fast']]); // 18/11/2026: saved choice key is v2 (stale v1 'fast' ignored, tests/weather_off.test.mjs)
   try {
     globalThis.localStorage = { getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v) };
     for (const [search,pho,matching] of [['?v2=0',false,true],['?v2=1',true,true],['?v2=1',true,false]]) {
@@ -265,7 +265,7 @@ test('G1 graphics picker binds the legacy path and hides only its own label/note
       assert.equal(label.hidden,pho);assert.equal(note.hidden,pho&&matching);
       assert.equal(controlEvents,pho?0:1);assert.equal(windowEvents,pho?0:1);
       if(!pho)assert.equal(control.value,'fast');
-      assert.equal(values.get('hp3d.timeMode.v1'),'fast','v2 preserves the saved old choice');
+      assert.equal(values.get('hp3d.timeMode.v2'),'fast','v2 preserves the saved old choice');
     }
   } finally { globalThis.document=saved.document;globalThis.window=saved.window;globalThis.localStorage=saved.localStorage;location.search=saved.search; }
 });

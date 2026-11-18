@@ -317,7 +317,8 @@ export function createFog2Pass({profile,shoreTexture,uvScale,lightGrid}={}) {
   // The bridge supplies ENV5's real/server clock (or an already eased T).
   // Keep this weather module independent of the optional sky package.
   const t=from===state?1:Number.isFinite(w.transitionT)?clamp(w.transitionT):Number.isFinite(w.now)&&w.transitionEnd>w.transitionStart?smooth(w.transitionStart,w.transitionEnd,w.now):1,mix=(a,b)=>a+(b-a)*t;
-  const amountAt=state=>riverFogAmount({...frame,season:w.season??'spring',state,humidity:w.humidity??0}),amount=mix(amountAt(from),amountAt(state));
+  // weather_flag (18/11/2026): weather off ⇒ the sample carries riverFog:false — no morning/evening river fog either.
+  const amountAt=state=>riverFogAmount({...frame,season:w.season??'spring',state,humidity:w.humidity??0}),amount=w.riverFog===false?0:mix(amountAt(from),amountAt(state));
   cityWeight=mix(+(from==='fog'),+(state==='fog'));
   uniforms.gfx4d_fogAmount.value=amount;uniforms.gfx4d_fogCore.value=d.layer.densityCore+(d.layer.densityPeakFogState-d.layer.densityCore)*cityWeight;
   const clearTop=d.layer.coreTopM+(d.liftTopM-d.layer.coreTopM)*smooth(...d.burnSunEl,frame.sunEl??45);
