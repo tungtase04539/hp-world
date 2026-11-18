@@ -65,11 +65,20 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
   const fanSpots=CELL.rects.filter(r=>r.prop==='fan').map(r=>[r.x+.6,2.96,r.z+.6]);
   let lastDaylight=-1,lastLighting=null;
   let fanMeshes=[],louvreMeshes=[],doorMeshes=[],tubeMaterials=[],cup,duster,propAnchor=null;
-  function closeDialog(){dialog?.remove();dialog=null;}
+  let noteDeadline=0,noteHover=false;const notePointers=new Set(),noteOff=[];
+  function closeDialog(){for(const off of noteOff.splice(0))off();dialog?.remove();dialog=null;notePointers.clear();noteHover=false;}
   function showText(t){
     if(disposed)return;closeDialog();dialog=doc.createElement('section');dialog.dataset.nqClassroom='1';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
     Object.assign(dialog.style,{position:'fixed',zIndex:'1460',left:'50%',bottom:'18%',transform:'translateX(-50%)',width:'min(520px,85vw)',padding:'20px',background:'#f2e5ca',color:'#302a23',border:'2px solid #94734c',borderRadius:'12px',font:'18px "Be Vietnam Pro",sans-serif'});
     const p=doc.createElement('p');setUiText(p,t);const b=doc.createElement('button');b.type='button';b.className='nqDialogClose';b.style.minWidth='44px';b.style.minHeight='44px';setUiText(b,contentText(LOP.strings,'close',lang));b.onclick=closeDialog;dialog.append(p,b);doc.body.append(dialog);
+    noteDeadline=now()+4000;
+    const listen=(target,type,fn)=>{target?.addEventListener?.(type,fn);noteOff.push(()=>target?.removeEventListener?.(type,fn));};
+    listen(dialog,'pointerenter',()=>{noteHover=true;});
+    listen(dialog,'pointerleave',()=>{noteHover=false;noteDeadline=now()+4000;});
+    listen(dialog,'pointerdown',event=>{notePointers.add(event.pointerId);});
+    const release=event=>{if(notePointers.delete(event.pointerId))noteDeadline=now()+4000;};
+    for(const target of [dialog,win])for(const type of ['pointerup','pointercancel'])listen(target,type,release);
+    noteOff.push(()=>{b.onclick=null;});
   }
   // Registered before the controller's capture listener, so TV Esc stops the show without leaving the room.
   function keydown(e){if(e.key==='Escape'&&(state.tv||dialog)){e.preventDefault?.();e.stopImmediatePropagation?.();if(state.tv){state.tv=false;atlas.setTv(false);}closeDialog();}}
@@ -179,6 +188,7 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
       setMessages(messages,opts){if(disposed)throw new Error('nq_cell_disposed');writing.update(messages,opts);},
       tick(dt,lights){
         if(disposed||!group.visible)return;
+        if(dialog&&!noteHover&&!notePointers.size&&now()>=noteDeadline)closeDialog();
         if(state.platformView&&viewActor&&Math.hypot(viewActor.position.x-viewAt.x,viewActor.position.z-viewAt.z)>1.2)state.platformView=false;
         if(state.platformView&&renderCamera){renderCamera.clearViewOffset();renderCamera.fov=65;renderCamera.position.set(viewAt.x,1.80,viewAt.z);renderCamera.lookAt(viewTarget);renderCamera.updateProjectionMatrix();renderCamera.updateMatrixWorld(true);}
         // The aisle camera sees through the side before its player ray reaches the roof.

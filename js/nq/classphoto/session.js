@@ -2,12 +2,12 @@ import {nqSyncEnabled} from '../flag.js';
 
 export function createClassPhotoSession({net,search='',now=Date.now,getPosition,site,locked=()=>false,onChange=()=>{},onCapture=()=>{}}) {
   let dead=false,busy=false,pollTask=null,next=0,offset=0,state='idle',session=null,nearby=[],enabled=true,solo=false,finished=null,generation=0;
-  let lastStartAt=null,startLimitedUntil=0,refusal=null;
+  let lastStartAt=null,startLimitedUntil=0,refusal=null,hostLeft=false,captureStarted=false;
   const handled=new Map(),shotKey=s=>s?JSON.stringify([s.id,s.shootAt]):null;
   const isSolo=()=>!nqSyncEnabled(search)||typeof net?.nqClassPhotoApi!=='function'||net.online===false||net.conn!==undefined&&net.conn!=='live';
   const handledId=id=>typeof id==='string'&&[...handled].some(([key,expires])=>now()+offset<expires&&JSON.parse(key)[0]===id);
   async function leaveShot(id){try{await net.nqClassPhotoApi('POST',{op:'leave',id});}catch{}}
-  const snapshot=()=>({state,session,nearby,enabled,solo,busy,refusal,now:now()+offset,startWaitSeconds:Math.max(0,Math.ceil((startLimitedUntil-now()-offset)/1000)),seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
+  const snapshot=()=>({state,session,nearby,enabled,solo,busy,refusal,hostLeft,now:now()+offset,startWaitSeconds:Math.max(0,Math.ceil((startLimitedUntil-now()-offset)/1000)),seconds:!session||session.shootAt===null?null:Math.max(1,Math.ceil((session.shootAt-now()-offset)/1000))});
   const publish=()=>{if(!dead)onChange(snapshot());};
   function adopt(data) {
     if(data?.enabled===false){enabled=false;next=now()+600000;session=null;nearby=[];state='idle';generation++;publish();return;}
@@ -19,6 +19,8 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     }
     for(const [key,expires]of handled)if(now()+offset>=expires)handled.delete(key);
     const incoming=data?.session??null;
+    if(!incoming&&session?.self.slot>0&&(['joined','countdown'].includes(state)||state==='capture'&&!captureStarted)&&!handled.has(shotKey(session)))hostLeft=true;
+    if(incoming)hostLeft=false;
     // The server retains a shot for 60s. Its next GET must not re-arm it,
     // including after a local Leave or a new Start has cleared finished.
     session=handled.has(shotKey(incoming))?null:incoming;nearby=data?.nearby??[];
@@ -40,7 +42,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     return pollTask;
   }
   function startSolo(pose) {
-    solo=true;enabled=true;offset=0;finished=null;startLimitedUntil=0;generation++;
+    solo=true;enabled=true;offset=0;finished=null;hostLeft=false;startLimitedUntil=0;generation++;
     session={id:'solo',hostNetId:net?.social?.myNetId?.()??0,joinUntil:now(),shootAt:now()+5000,
       participants:[{netId:net?.social?.myNetId?.()??0,pose,slot:0}],self:{pose,slot:0}};
     state='countdown';publish();return true;
@@ -49,7 +51,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     if(dead||busy)return false;
     if(op==='leave'&&(state==='done'||solo)){
       const leaveId=state==='done'&&!solo&&!isSolo()&&handled.has(finished?.key)?finished.id:null;
-      session=null;finished=null;state='idle';solo=false;generation++;
+      session=null;finished=null;hostLeft=false;state='idle';solo=false;generation++;
       if(leaveId)void leaveShot(leaveId);
       publish();return true;
     }
@@ -71,7 +73,7 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
       if(op==='start'&&(r.data?.enabled===false||r.status===404||r.error==='offline'||r.status===503&&r.error==='nq_classphoto_off'))return startSolo(pose);
       if(r.ok){
         if(op==='start')lastStartAt=Number.isFinite(r.data?.now)?r.data.now:now()+offset;
-        startLimitedUntil=0;finished=null;if(op==='leave')state='idle';adopt(r.data);return true;
+        startLimitedUntil=0;finished=null;hostLeft=false;if(op==='leave')state='idle';adopt(r.data);return true;
       }
       if(op==='start'&&r.status===429&&r.error==='rate_limited'){
         // Only Start is limited. Keep the original deadline across rejections;
@@ -95,12 +97,13 @@ export function createClassPhotoSession({net,search='',now=Date.now,getPosition,
     if(state==='countdown'&&session){
       publish();
       if(now()+offset>=session.shootAt&&shotKey(session)!==finished?.key){
-        finished={id:session.id,key:shotKey(session)};state='capture';publish();const epoch=generation,id=session.id,key=finished.key,expires=session.shootAt+60000;
+        finished={id:session.id,key:shotKey(session)};captureStarted=false;state='capture';publish();const epoch=generation,id=session.id,key=finished.key,expires=session.shootAt+60000;
         // A final authoritative read can remove a kicked/blocked participant
         // after the preceding poll; never capture from a stale consent list.
         Promise.resolve().then(async()=>{
           if(!solo&&!await poll(true))return false;
           if(dead||epoch!==generation||!session||session.id!==id||locked())return false;
+          captureStarted=true;
           return onCapture(snapshot());
         }).then(ok=>{if(!dead&&epoch===generation){if(!solo)handled.set(key,expires);state=ok===false?'idle':'done';session=null;solo=false;next=now()+1000;publish();}},()=>{if(!dead&&epoch===generation){if(!solo)handled.set(key,expires);state='idle';session=null;solo=false;publish();}});
       }

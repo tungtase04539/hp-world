@@ -7,6 +7,7 @@ import {classPhotoSlots} from './slots.js';
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
   let dead=false,open=false,previewOpen=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null,moment=false;
+  let body=null,awaySince=null,awayLeaving=false;
   const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked(),onPreviewChange:value=>{previewOpen=value;if(!value)keptMoment();render();}});
   // NQA34: the class photo is the visit's one photo action. Its preview covers the
   // toast line, so the kept-moment toast follows once the preview is closed.
@@ -30,8 +31,8 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const joined=doc.createElement('span'),cancel=doc.createElement('button');cancel.type='button';cancel.addEventListener('click',onCancel);dock.append(countdown,joined,cancel);
   doc.body.append(panel,dock);
   const text=(key,vars)=>vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang());
-  function node(tag,key,vars,parent=panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
-  function button(key,run,parent=panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
+  function node(tag,key,vars,parent=body??panel){const n=doc.createElement(tag);if(key)setUiText(n,vars?uiFormat(contentText(COPY,key,lang()),vars):contentText(COPY,key,lang()));parent.append(n);return n;}
+  function button(key,run,parent=body??panel,vars){const b=node('button',key,vars,parent);b.type='button';b.addEventListener('click',run);return b;}
   async function action(op,extra={}) {
     if(dead)return false;
     if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
@@ -46,7 +47,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(countdown.hidden)lastSecond=null;
     else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
     panel.hidden=!open||previewOpen||['countdown','capture'].includes(snap.state);
-    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,snap.startWaitSeconds,pose,notice,locked(),lang()]);
+    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,snap.startWaitSeconds,snap.hostLeft,pose,notice,locked(),lang()]);
     if(!force&&key===lastKey)return;lastKey=key;
     if(snap.state==='countdown'){
       setUiText(joined,uiFormat(contentText(COPY,'labels.joined',lang()),{n:s.participants.length}));
@@ -55,10 +56,12 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     }
     if(!open)return;
     const focused=doc.activeElement?.dataset?.classphotoControl;
-    panel.replaceChildren();node('h2','labels.start');
+    panel.replaceChildren();node('h2','labels.start',undefined,panel);
+    body=node('div',undefined,undefined,panel);body.className='nq-classphoto-body';
     const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
     if(notice)node('p',notice).setAttribute('role','status');
     else if(snap.state==='idle'&&snap.startWaitSeconds>0)node('p','labels.startWait',{n:snap.startWaitSeconds}).setAttribute('role','status');
+    if(snap.hostLeft)node('p','labels.hostLeft').setAttribute('role','status');
     if(locked())node('p','labels.locked');
     if(snap.solo)node('p','labels.offline');
     if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
@@ -69,7 +72,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
         b.dataset.classphotoControl=value;b.setAttribute('aria-pressed',String(pose===value));b.disabled=snap.busy||locked()||s?.shootAt!=null;
       }
     }
-    const actions=node('div');actions.className='nq-classphoto-actions';
+    const actions=node('div',undefined,undefined,panel);actions.className='nq-classphoto-actions nq-classphoto-footer';
     if(!s){
       if(snap.nearby.length&&snap.enabled){
         for(const nearby of snap.nearby){const b=button('labels.join',()=>void action('join',{id:nearby.id}),actions);b.dataset.classphotoControl='join';b.disabled=snap.busy||locked();}
@@ -78,7 +81,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(s&&['hosting','joined','countdown'].includes(snap.state)){
       if(s.self.slot===0&&s.shootAt===null){const b=button('labels.shootNow',()=>void action('shoot'),actions);b.disabled=snap.busy||locked();}
       button(s.self.slot===0?'labels.cancel':'labels.leave',()=>void action('leave'),actions).disabled=snap.busy;
-      if(s.self.slot===0&&s.shootAt===null)for(const p of s.participants)if(p.slot!==0){const b=button('labels.remove',()=>void action('kick',{netId:p.netId}),panel,{n:p.slot+1});b.disabled=snap.busy;}
+      if(s.self.slot===0&&s.shootAt===null)for(const p of s.participants)if(p.slot!==0){const b=button('labels.remove',()=>void action('kick',{netId:p.netId}),body,{n:p.slot+1});b.disabled=snap.busy;}
     }
     if(snap.state==='done'){node('p','labels.saved');button('labels.leave',()=>void action('leave'),actions).disabled=snap.busy;}
     button('labels.close',()=>{open=false;panel.hidden=true;game.releaseKeys?.();},actions).dataset.classphotoControl='close';
@@ -95,13 +98,23 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   });
   const layout=classPhotoSlots(site),anchor=anchors.photo??site.photo,rotation=layout[0].yaw;
   const offer={x:anchor.x+Math.cos(rotation)*2.8+Math.sin(rotation)*1.8,z:anchor.z-Math.sin(rotation)*2.8+Math.cos(rotation)*1.8};
-  function show(){if(dead)return false;open=true;notice=locked()?'labels.locked':null;void session.poll();render(true);panel.querySelector?.('button')?.focus?.();return true;}
+  function show(){if(dead)return false;open=true;awaySince=null;notice=locked()?'labels.locked':null;void session.poll();render(true);panel.querySelector?.('button')?.focus?.();return true;}
   const offInteraction=hooks.addInteraction(pos=>{
     if(dead||game.interior?.active||Math.hypot(pos.x-anchor.x,pos.z-anchor.z)>4)return [];
     const d=Math.hypot(pos.x-offer.x,pos.z-offer.z);if(d>4)return [];
     return [{kind:session.snapshot().nearby.length?'nq:class_photo_join':'nq:class_photo',label:uiPlain(text('labels.open')),short:uiPlain(text('labels.openShort')),d,run:show}];
   });
-  const offFrame=hooks.on('frame',()=>{session.tick();render();});
+  function checkDistance(){
+    const snap=session.snapshot(),pos=game.pState.pos;
+    if((!open&&!snap.session)||previewOpen||['countdown','capture'].includes(snap.state)||Math.hypot(pos.x-anchor.x,pos.z-anchor.z)<=8){awaySince=null;return;}
+    awaySince??=now();if(now()-awaySince<2000)return;
+    if(open){open=false;panel.hidden=true;game.releaseKeys?.();}
+    if(snap.session&&!snap.busy&&!awayLeaving){
+      awayLeaving=true;awaySince=now();
+      void session.act('leave').finally(()=>{awayLeaving=false;});
+    }
+  }
+  const offFrame=hooks.on('frame',()=>{checkDistance();session.tick();render();});
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
   doc.addEventListener('keydown',key);
   // NQQA1: Esc for the host glue — closes the saved-photo preview first, then the panel.

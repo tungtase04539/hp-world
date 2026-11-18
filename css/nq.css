@@ -115,3 +115,13 @@ body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}
 .nq-keepsake-open{width:100%;margin-top:12px}
 .nq-keepsake :is(a,button):focus-visible,.nq-keepsake-open:focus-visible{outline:3px solid #f3d688;outline-offset:2px}
 @media (orientation:landscape) and (max-height:520px){.nq-keepsake{width:min(660px,calc(100vw - 24px));flex-direction:row;align-items:center;gap:16px;padding:12px}.nq-keepsake img{max-height:calc(100dvh - 50px);max-width:46%}.nq-keepsake-side{flex:1}}
+
+/* NQPOLISH2: keep photo actions outside the scrolling content on short phones. */
+.nq-classphoto-panel[data-nq-classphoto="panel"]{display:flex;flex-direction:column;overflow:hidden}
+.nq-classphoto-panel[data-nq-classphoto="panel"][hidden]{display:none}
+.nq-classphoto-panel .nq-classphoto-body{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 3px}
+.nq-classphoto-panel .nq-classphoto-footer{position:sticky;bottom:0;flex-shrink:0;margin:12px 0 0;padding-top:8px;background:#123543}
+.nq-classphoto-panel>h2{flex-shrink:0}
+.nq-classphoto-body>button{display:block;width:100%;margin-top:8px}
+@media(max-height:520px){.nq-classphoto-panel[data-nq-classphoto="panel"]{top:16px;max-height:calc(100dvh - 32px);width:min(560px,calc(100vw - 24px));padding:14px}}
+/* End NQPOLISH2. */
