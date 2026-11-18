@@ -1,0 +1,24 @@
+{
+  "schema": "nq.yard_acts/1",
+  "salute": {
+    "prompt": {"vi": "Đứng nghiêm chào cờ", "en": "Stand to attention for the flag"},
+    "active": {"vi": "Đang đứng nghiêm chào cờ", "en": "Standing to attention"},
+    "done": {"vi": "Bạn đã cùng cả trường chào cờ.", "en": "You saluted the flag with the whole school."}
+  },
+  "clap": {
+    "prompt": {"vi": "Vỗ tay", "en": "Applaud"}
+  },
+  "teacher": {
+    "prompt": {"vi": "Gặp cô chủ nhiệm", "en": "Greet the homeroom teacher"},
+    "greet": [
+      {"vi": "Cô rất vui được gặp em giữa sân trường trong buổi lễ hôm nay. Cảm ơn em đã về dự cùng thầy cô và các bạn.", "en": "I am so glad to see you in the schoolyard at today's ceremony. Thank you for joining your teachers and friends."},
+      {"vi": "Quầy hoa tri ân ở ngay cạnh cổng trường. Mỗi ngày em nhận được một bó để gửi lời cảm ơn tới thầy cô.", "en": "The thank-you flower stall is right by the school gate. Each day you can collect one bouquet to thank a teacher."},
+      {"vi": "Ngày 20/11 nào sân trường cũng rộn ràng như thế này. Em cứ thong thả ở lại xem hết buổi lễ nhé.", "en": "The schoolyard is this lively every 20 November. Do stay and enjoy the rest of the ceremony."}
+    ],
+    "alumni": [
+      {"vi": "Gặp lại em giữa sân trường cũ, cô mừng lắm. Đi xa đến đâu, em vẫn luôn là học trò của trường mình.", "en": "I am delighted to see you back in our old schoolyard. However far you travel, you will always be one of our students."},
+      {"vi": "Quầy hoa tri ân ở ngay cạnh cổng trường. Mỗi ngày em nhận được một bó để gửi lời cảm ơn tới thầy cô.", "en": "The thank-you flower stall is right by the school gate. Each day you can collect one bouquet to thank a teacher."},
+      {"vi": "Cảm ơn em đã trở về đúng ngày tri ân. Kể cô nghe dạo này công việc và cuộc sống của em thế nào nhé.", "en": "Thank you for coming back on this day of thanks. Do tell me how work and life have been treating you."}
+    ]
+  }
+}
