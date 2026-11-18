@@ -90,14 +90,14 @@ export function createGpuFree({ tier, onWarn = (m) => console.warn(m) } = {}) {
       if (im && typeof im === 'object') { let u = imageUsers.get(im); if (!u) imageUsers.set(im, u = new Set()); u.add(rec); }
     }
     if (rec.textures.has(t)) { if (opts.uploaded) rec.uploaded.add(t); return true; }
-    if (rec.freed) { stats.lateUploads++; warnOnce('[gpuFree] texture gắn vào nguồn ảnh đã nhả: ' + (t.name || t.uuid)); return false; }
+    if (rec.freed) { stats.lateUploads++; warnOnce('[gpuFree] texture bound to an already released image source: ' + (t.name || t.uuid)); return false; }
     rec.textures.add(t);
     if (opts.uploaded) rec.uploaded.add(t);
     stats.texMarked++;
     const prev = t.onUpdate;
     t.onUpdate = function (tex) {
       if (prev) prev.call(this, tex);
-      if (rec.freed) { stats.lateUploads++; warnOnce('[gpuFree] upload lại texture đã nhả ảnh: ' + (tex.name || tex.uuid)); return; }
+      if (rec.freed) { stats.lateUploads++; warnOnce('[gpuFree] re-upload of a texture whose image was released: ' + (tex.name || tex.uuid)); return; }
       rec.uploaded.add(tex);
       if (settled(rec)) release(rec, tex.source || source);
     };
@@ -214,7 +214,7 @@ export function installGpuFree({ tier, renderer, scene, hp, everyMs = 15000, gf 
       return t.version > 0 && !!p.__webglTexture && p.__version === t.version && s.__version === t.source.version;
     } catch (e) { return false; }
   };
-  const sweep = () => { try { return sweepScene(gf, scene, isUploaded); } catch (e) { console.warn('[gpuFree] quét lỗi', e); return null; } };
+  const sweep = () => { try { return sweepScene(gf, scene, isUploaded); } catch (e) { console.warn('[gpuFree] sweep failed', e); return null; } };
   sweep();
   const timer = setInterval(sweep, everyMs);
   // Mất ngữ cảnh WebGL: three dựng lại buffer/texture từ bản CPU — bản đã nhả không còn ⇒ cảnh đen/rỗng. Trên điện thoại

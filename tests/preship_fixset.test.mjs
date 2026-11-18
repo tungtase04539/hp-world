@@ -97,19 +97,26 @@ test('landing-page theme input wins first account hydration and is saved', async
 test('minimap palette refresh preserves cached tiles for phase/source/tier and clears on changed tokens', () => {
   const source = read('js/map2/render.js');
   const boundary = source.slice(source.indexOf('let colors, paletteKey='), source.indexOf('const DISTRICTS'));
+  // HOTFIX K (18/11, c0004a455): refreshPalette clears through clearTiles(), which first shrinks every evicted tile
+  // canvas to 0×0. Run the real two helper lines with the boundary instead of a stand-in.
+  const helpers = source.slice(source.indexOf('const freeTile = '), source.indexOf('const bounds = '));
+  assert.match(helpers, /^const freeTile = .*\nconst clearTiles = .*\n$/, 'exactly the two tile-release helpers');
   const cache = new Map(), tokens = new Map();
-  const refresh = vm.runInNewContext(boundary.replace('export ', '') + ';refreshPalette', {
+  const refresh = vm.runInNewContext(helpers + boundary.replace('export ', '') + ';refreshPalette', {
     cache, document: { documentElement: {} },
     getComputedStyle: () => ({ getPropertyValue: name => tokens.get(name) || '16px' }),
   });
   const initial = refresh();
-  cache.set('visible-tile', {});
+  const tile = { width: 512, height: 512 };
+  cache.set('visible-tile', tile);
   assert.equal(refresh(), initial);
   assert.equal(refresh(), initial);
   assert.equal(cache.size, 1, 'no-op events keep the exact cached tile');
+  assert.deepEqual(tile, { width: 512, height: 512 }, 'a kept tile keeps its canvas memory');
   tokens.set('--map-water', 'changed-theme-token');
   assert.notEqual(refresh(), initial);
   assert.equal(cache.size, 0);
+  assert.deepEqual(tile, { width: 0, height: 0 }, 'a cleared tile returns its canvas memory at once');
 });
 
 test('rollback removes forward uiTheme JSON before the previous image starts', () => {

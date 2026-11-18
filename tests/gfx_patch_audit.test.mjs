@@ -30,7 +30,7 @@ test('X0a all static shader targets exist',async()=>{
  const ground=r.targets.find(t=>t.file==='js/gfx/surfaces/ground.js'&&t.line===12);
  assert.ok(ground.provenance.producers.some(p=>p.role==='hook call'&&p.file===ground.file&&p.line===10));
  const ink=r.targets.find(t=>t.file==='js/act3d/chess-fx.js'&&t.line===21);
- assert.ok(ink.provenance.producers.some(p=>p.file==='js/main.js'&&p.line===125&&p.activation?.some(a=>a.file==='js/main.js'&&a.line===947)));
+ assert.ok(ink.provenance.producers.some(p=>p.file==='js/main.js'&&p.line===125&&p.activation?.some(a=>a.file==='js/main.js'&&a.line===958))); // 18/11 HFF (07e2d56af): updateCamera +11 dòng ⇒ initLife(gameCtx) 947 → 958; dòng 125 không đổi
 });
 test('X0a WebGL2 only, deferred owner text is explicit',()=>{
  let hunks=[];try{hunks=manifest();}catch{}
