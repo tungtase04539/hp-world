@@ -75,16 +75,18 @@ export function freeCanvas(canvas) {if(canvas){canvas.width=0;canvas.height=0;}}
 // allowed(): has this visitor earned the visit badge? The card is its keepsake.
 export function createKeepsake({doc,win=globalThis.window,lang=()=> 'vi',getPerson=()=>null,getYear,allowed=()=>true,toast=()=>{},onChange=()=>{}}) {
   let dead=false,dialog=null,url=null,pending=null,closer=null;
+  // NQMISC2: generation prevents a late locale render from resurrecting a closed card.
+  let locale=lang(),generation=0;const labels=new Map();
   const plain=key=>uiPlain(contentText(COPY,key,lang()));
-  const node=(tag,key,parent,cls)=>{const n=doc.createElement(tag);setUiText(n,contentText(COPY,key,lang()));if(cls)n.className=cls;parent.append(n);return n;};
-  async function render() {
+  const node=(tag,key,parent,cls)=>{const n=doc.createElement(tag);setUiText(n,contentText(COPY,key,lang()));if(cls)n.className=cls;if(key!=='labels.open')labels.set(n,key);parent.append(n);return n;};
+  async function render(language=lang()) {
     let canvas=null,medal=null;
     try{
       try{await Promise.all([doc.fonts?.load?.(face(700,66)),doc.fonts?.load?.(face(600,50))]);}catch{/* fallback font */}
       canvas=doc.createElement('canvas');canvas.width=KEEPSAKE_SIZE.width;canvas.height=KEEPSAKE_SIZE.height;
       const ctx=canvas.getContext('2d');if(!ctx)return null;
-      medal=badgeCanvas({document:doc,size:MEDAL,year:getYear(),lang:lang()});
-      drawKeepsakeCard(ctx,{lang:lang(),person:getPerson(),medal});
+      medal=badgeCanvas({document:doc,size:MEDAL,year:getYear(),lang:language});
+      drawKeepsakeCard(ctx,{lang:language,person:getPerson(),medal});
       freeCanvas(medal);medal=null;
       return await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
     }catch{return null;}
@@ -92,9 +94,11 @@ export function createKeepsake({doc,win=globalThis.window,lang=()=> 'vi',getPers
     finally{freeCanvas(medal);freeCanvas(canvas);}
   }
   function close() {
+    generation++;
     if(!dialog)return false;
     closer?.();closer=null;dialog.remove();dialog=null;
     if(url){win.URL.revokeObjectURL(url);url=null;}
+    labels.clear();
     onChange(false);return true;
   }
   // quiet: the caller has its own fallback, so a failed render shows no toast.
@@ -102,8 +106,10 @@ export function createKeepsake({doc,win=globalThis.window,lang=()=> 'vi',getPers
     if(dead||!allowed())return Promise.resolve(false);
     if(dialog)return Promise.resolve(true);
     pending??=(async()=>{
-      const blob=await render();
-      if(dead)return false;
+      const revision=generation;locale=lang();
+      let blob=await render(locale);
+      while(!dead&&revision===generation&&locale!==lang()){locale=lang();blob=await render(locale);}
+      if(dead||revision!==generation)return false;
       if(!blob){if(!quiet)toast(plain('labels.failed'));return false;}
       url=win.URL.createObjectURL(blob);
       // data-hud: touches inside never start the joystick, so press-and-hold works.
@@ -115,11 +121,23 @@ export function createKeepsake({doc,win=globalThis.window,lang=()=> 'vi',getPers
       const link=node('a','labels.download',side);link.href=url;link.download=KEEPSAKE_FILE;link.target='_blank';link.rel='noopener';
       node('p','labels.hold',side,'nq-keepsake-hold');node('p','labels.note',side,'nq-keepsake-note');
       const shut=node('button','labels.close',side);shut.type='button';shut.onclick=()=>{shut.onclick=null;close();};
-      const key=event=>{if(event.key==='Escape'){event.preventDefault?.();close();}};
+      const key=event=>{if(event.key==='Escape'){event.preventDefault?.();close();labels.clear();}};
       doc.addEventListener('keydown',key);closer=()=>doc.removeEventListener('keydown',key);
       doc.body.append(dialog);onChange(true);shut.focus?.();return true;
     })().finally(()=>{pending=null;});
     return pending;
+  }
+  // NQMISC2: update labels immediately and replace the PNG after it is ready.
+  async function refreshLocale() {
+    for(const [n,key] of labels){if(n.parentNode)setUiText(n,contentText(COPY,key,lang()));else labels.delete(n);}
+    if(!dialog||locale===lang())return;
+    const revision=++generation,root=dialog;locale=lang();
+    root.setAttribute('aria-label',plain('title'));
+    const img=root.querySelector('img');img.alt=plain('labels.alt');
+    const blob=await render(locale);
+    if(dead||revision!==generation||dialog!==root||!blob)return;
+    const old=url;url=win.URL.createObjectURL(blob);img.src=url;root.querySelector('a').href=url;
+    if(old)win.URL.revokeObjectURL(old);
   }
   // A button that opens the card, for an existing dialog (activities, passport).
   function offer(parent) {
@@ -129,6 +147,6 @@ export function createKeepsake({doc,win=globalThis.window,lang=()=> 'vi',getPers
   }
   const onRequest=()=>void open();
   win?.addEventListener?.(KEEPSAKE_EVENT,onRequest);
-  return {open,close,offer,isOpen:()=>!!dialog,
-    dispose(){if(dead)return;dead=true;win?.removeEventListener?.(KEEPSAKE_EVENT,onRequest);close();}};
+  return {open,close,offer,refreshLocale,isOpen:()=>!!dialog,
+    dispose(){if(dead)return;dead=true;win?.removeEventListener?.(KEEPSAKE_EVENT,onRequest);close();labels.clear();}};
 }

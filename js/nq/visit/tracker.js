@@ -36,7 +36,7 @@ function restore(storage) {
 
 // The feature owner creates this service only after its flag has been enabled.
 export function createVisitTracker({ content, events = globalThis, storage = defaultStorage(), now = Date.now,
-  titles = null, v2Enabled = () => false }) {
+  titles = null, v2Enabled = () => false, isInside = () => false }) {
   let state = restore(storage);
   let disposed = false;
   let titleSynced = false;
@@ -66,7 +66,11 @@ export function createVisitTracker({ content, events = globalThis, storage = def
     if (disposed) return;
     const detail = event?.detail;
     if (!record(detail) || typeof detail.type !== 'string') return;
-    if (!state.started && detail.type !== 'gate_enter') return;
+    // NQMISC2: spawn, any gate, teleport and room exit share the campus boundary.
+    if (!state.started && detail.type !== 'gate_enter') {
+      if (!isInside()) return;
+      enter(true);
+    }
     switch (detail.type) {
       case 'gate_enter': state.started = true; state.done.gate = true; break;
       case 'flag_visit': state.done.flag = true; break;
@@ -101,6 +105,12 @@ export function createVisitTracker({ content, events = globalThis, storage = def
     }
   }
 
+  // NQMISC2: idempotent and silent; the installation announces newly observed steps.
+  function enter(inside) {
+    if (disposed || !inside || state.started) return false;
+    state.started = true; state.done.gate = true; save(); return true;
+  }
+
   events?.addEventListener?.('hp3d:nq', onFact);
   syncTitle();
   return Object.freeze({
@@ -108,7 +118,7 @@ export function createVisitTracker({ content, events = globalThis, storage = def
       const steps = Object.freeze(STEP_IDS.map(id => Object.freeze({ id, done: state.done[id] === true })));
       return Object.freeze({ steps, count: steps.filter(step => step.done).length, total: 7, badge: state.badgeAt !== null });
     },
-    syncTitle,
+    syncTitle, enter,
     reset() {
       state = fresh();
       titleSynced = false;

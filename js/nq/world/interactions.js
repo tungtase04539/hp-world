@@ -79,7 +79,10 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     // HUD hides the prompt line itself.
     function offer(kind,key,anchor,run,title,radius=4) {
       const d=distance(pos,anchor),short=strings.short?.[key];
-      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),...(short?{short:L(short)}:{}),d,run:()=>{
+      // NQMISC2: facing a stall deliberately outranks its nearby greeter.
+      const yaw=ctx?.pState?.yaw,aim=Number.isFinite(yaw)&&d>0?(Math.sin(yaw)*(anchor.x-pos.x)+Math.cos(yaw)*(anchor.z-pos.z))/d:-1;
+      const priority=kind==='nq:stall'&&aim>=.5?-1:d;
+      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),...(short?{short:L(short)}:{}),d:priority,run:()=>{
         if (!disposed) return run();
       }});
     }

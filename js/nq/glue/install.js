@@ -1,3 +1,10 @@
+// NQMISC2: legacy NQ toast producers use a local adapter with deferred localisation.
+import keepsakeCopy from '../../../content/nq/keepsake.json' with {type:'json'};
+import drumCopy from '../../../content/nq/drum.json' with {type:'json'};
+import {createDrumUI} from '../world/drum_ui.js';
+import photoCopy from '../../../content/nq/classphoto.json' with {type:'json'};
+import yardCopy from '../../../content/nq/yard_acts.json' with {type:'json'};
+import {contentTable} from '../../shared/ui_text.js';
 import * as DefaultThree from 'three';
 import {makeHumanoid} from '../../character.js';
 import {qaAllowed} from '../../qagate.js';
@@ -59,6 +66,11 @@ export async function createInstallation(game, opts={}) {
   const lang=()=>doc.documentElement?.lang==='en'?'en':'vi', localise=pair=>L(pair,lang());
   const canFreeSay=()=>{try{return game.net?.social?.trust?.()?.caps?.freeSay===true;}catch{return false;}};
   const canReadFree=()=>{try{return game.net?.social?.trust?.()?.caps?.readFree===true;}catch{return false;}};
+  // NQMISC2: only NQ clients receive this UI adapter; the street UI is untouched.
+  const noticePairs=[contentTable(photoCopy,'content/nq/classphoto.json').labels.moment,contentTable(yardCopy,'content/nq/yard_acts.json').salute.done,tables.interior.unavailable,contentTable(keepsakeCopy,'content/nq/keepsake.json').labels.failed];
+  const drumNotices=contentTable(drumCopy,'content/nq/drum.json');
+  const nqGame=Object.create(game,{ui:{value:Object.create(game.ui??null)}});
+  Object.defineProperty(nqGame.ui,'toast',{value:text=>{const pair=noticePairs.find(p=>p&&(text===p.vi||text===p.en));notice(()=>pair?uiPlain(contentText(pair,lang())):text);}});
   const bus=createNqEmitter(win), emit=bus.emit, hooks=game.hooks ?? {on,addInteraction}, removers=[];
   const ceremony=parseCeremonyTable(tables.ceremony), overrides=parseCeremonyOverrides(search,{flagOn:true});
   let stamp=now(), previous=null, phaseKey=null, cueKey=null, dead=false, disposal=null, holding=null, crowd=null, crowdKey=null, syncResource=null;
@@ -86,7 +98,7 @@ export async function createInstallation(game, opts={}) {
   const panels=()=>feedWallPanels({entries:merged('wall'),seed:tables.wall_seed});
   const flowers=createFlowers({storage,now:effectiveNow,events:win,teacherIds:tables.teachers.teachers.map(t=>t.id)});
   const vase=createFlowerVase({win,doc,storage,now:effectiveNow,lang,tier,search,net:game.net,identity,getCell:()=>controller.cell,inSchool:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),onChange:()=>refresh(),qa:qaAllowed(win.location),ready:()=>ready});removers.push(()=>vase.dispose());
-  const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true});
+  const tracker=createVisitTracker({content:tables.visit,events:win,storage,now:effectiveNow,titles:null,v2Enabled:()=>game.v2?.getV2Enabled?.()===true,isInside:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z)});
   const photo=createPhotoSpot({...SITE.photo,events:win,emit});
   const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
     anchors:{duty_board:tables.classroom.pointsOut.find(p=>p.id==='duty_board')},getPos:()=>controller?.active?{...controller.snapshot.player,cell:controller.cell}:game.pState.pos});
@@ -97,10 +109,11 @@ export async function createInstallation(game, opts={}) {
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress());if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
   // NQA34: keepsake card of the earned visit badge (drawn and saved on this device only).
   const badgeYear=()=>new Date(effectiveNow()+7*3600000).getUTCFullYear();
-  const keepsake=createKeepsake({doc,win,lang,getYear:badgeYear,allowed:()=>tracker.progress().badge,toast:text=>game.ui?.toast?.(text),
+  const keepsake=createKeepsake({doc,win,lang,getYear:badgeYear,allowed:()=>tracker.progress().badge,toast:nqGame.ui.toast,
     getPerson(){const r=identity.get(),name=r?.name?userText(checkBoardText(r.name,{freeSay:true})):null;return name&&r.khoa?{name,khoa:r.khoa}:null;}});removers.push(()=>keepsake.dispose());
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
-  const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage});
+  const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage,
+    uiFactory:options=>({...createDrumUI(options),toast:key=>notice(()=>uiPlain(contentText(drumNotices,key,lang())))})}); // NQMISC2
   function talkTo(point, ctx) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
@@ -113,7 +126,7 @@ export async function createInstallation(game, opts={}) {
     const result=built.handleAction(point);
     if(result?.bell)sfx.play('bell');
   }]));
-  const host={...game,tier,place:(...args)=>game.place?.(...args),interior:{
+  const host={...game,ui:nqGame.ui,tier,place:(...args)=>game.place?.(...args),interior:{
     get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
     adopt(adapter){
       if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();boardUI.close();wallUI.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
@@ -135,20 +148,22 @@ export async function createInstallation(game, opts={}) {
   const boardUI=createBoardUI({doc,L:localise,templates:tables.board_templates,seed:tables.board_seed,store:boardView,canFreeSay,emit,now:effectiveNow,getRole:identity.get});
   const wallUI=createWallUI({doc,L:localise,content:tables.wall_seed,templates:tables.board_templates,store:wallView,getRole:identity.get,canFreeSay,emit,now:effectiveNow,sync});
   const chalk=createBlackboard({tier,lang:lang()});
-  const yard=createYardProps({tier,site:SITE,now:effectiveNow,ceremony,getState:()=>ceremonyState,canvas:()=>doc.createElement('canvas'),boardTexture:chalk.texture,lang:lang()});
+  // NQMISC2: rebuild seasonal lettering through its owner when the locale changes.
+  const makeYard=()=>createYardProps({tier,site:SITE,now:effectiveNow,ceremony,getState:()=>ceremonyState,canvas:()=>doc.createElement('canvas'),boardTexture:chalk.texture,lang:lang()});
+  let yard=makeYard();
   const worldRoot=new THREE.Group();worldRoot.name='nq_runtime';worldRoot.userData.dyn=true;worldRoot.add(yard.group);game.scene.add(worldRoot);
   const crowdRoot=new THREE.Group();crowdRoot.name='nq_crowd';crowdRoot.position.y=game.surfaceY?.(SITE.yard.centre.x,SITE.yard.centre.z) ?? SITE.groundY ?? 2;worldRoot.add(crowdRoot);
   const layout=yardLayout(SITE), anchors=anchorsFrom(SITE,{stalls:layout.stalls});
   const gateSpot={x:layout.stalls[0].x+Math.sin(layout.stalls[0].yaw*Math.PI/180)*1.65,y:2,z:layout.stalls[0].z+Math.cos(layout.stalls[0].yaw*Math.PI/180)*1.65,yaw:layout.stalls[0].yaw*Math.PI/180};
   const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
-  const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
+  const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,night:()=>game.dayNight?.night??0,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
   // One line for the chip and chalkboard: invalidate on minute, phase or locale only.
   let clockLine=null, clockPlain='', clockMinute=null, clockPhase=null, clockLang=null;
-  const paintChalk=()=>chalk.update(messages(),clockLine?{...vase.yardHeader(),clock:clockLine}:vase.yardHeader());
-  function syncClock() {
+  const paintChalk=()=>chalk.update(messages(),{header:contentText(tables.classroom,'header',lang()),...vase.yardHeader(),...(clockLine?{clock:clockLine}:{})}); // NQMISC2: localise the fallback header too.
+  function syncClock(force=false) {
     const line=ceremonyNoticeText(tables.integration,tables.ceremony,ceremonyNotice(effectiveNow(),ceremony,ceremonyState),lang()), plain=line?uiPlain(line):'';
-    if(plain===clockPlain)return;
+    if(plain===clockPlain&&!force)return;
     clockPlain=plain;clockLine=line;view.setClock(line);paintChalk();
   }
   const refresh=()=>{if(dead)return;rooms.refresh();paintChalk();boardUI.refresh();wallUI.refresh();};
@@ -161,31 +176,33 @@ export async function createInstallation(game, opts={}) {
   // NQA12 visit passport: progress chip, plus a toast and the bell for each finished step or role task.
   const visitDone=new Set(), SHOW_WATCH_S=20;
   let lastCell=null, showSeen=0, showKey=null;
-  // NQFIX3: count steps immediately; announce them after the input dialog closes.
-  const pendingStepToasts=[];
-  let nextStepToast=0;
-  const stepToastBlocked=()=>overlayOpen()||boardUI.isOpen()||wallUI.isOpen()||
+  // NQMISC2: one FIFO for every NQ host toast, translated when displayed.
+  const pendingNotices=[];
+  let nextNotice=0,badgePending=false;
+  const stepToastBlocked=()=>badgePending||overlayOpen()||boardUI.isOpen()||wallUI.isOpen()||
     [...doc.querySelectorAll?.('[data-nq-timeline], [data-nq-classphoto], .nq-classphoto-preview, [data-nq-reader], [data-nq-keepsake], [data-nq-teacher-id], [aria-labelledby="nq-role-title"]')??[]].some(node=>{
       for(let el=node;el;el=el.parentElement??el.parentNode)if(el.hidden||el.style?.display==='none')return false;
       return (!node.getClientRects||node.getClientRects().length>0)&&win.getComputedStyle?.(node)?.visibility!=='hidden';
     });
-  function showStepToast({index,n}) {
-    game.ui?.toast?.(uiPlain(uiFormat(contentText(tables.integration,'stepToast',lang()),{label:contentText(tables.visit,['steps',index,'label'],lang()),n})),5200);
+  function notice(render) {
+    if(dead)return;
+    pendingNotices.push(render);flushNotices();
   }
-  function flushStepToasts() {
-    if(!pendingStepToasts.length||now()<nextStepToast||stepToastBlocked())return;
-    showStepToast(pendingStepToasts.shift());nextStepToast=now()+5200;
+  function flushNotices() {
+    if(dead||!pendingNotices.length||now()<nextNotice||stepToastBlocked())return;
+    const render=pendingNotices.shift();
+    game.ui?.toast?.(render(),5200);nextNotice=now()+5200;
   }
   function syncVisit(announce) {
+    // NQMISC2: restore is silent; fresh arrival is noticed on the first live frame.
+    if(announce)tracker.enter(controller.active||inSite(game.pState.pos.x,game.pState.pos.z));
     const progress=tracker.progress(), fresh=progress.steps.filter(step=>step.done&&!visitDone.has(step.id));
     for(const step of fresh)visitDone.add(step.id);
     if(announce&&fresh.length) {
       // The seventh step is announced by the keepsake badge itself.
-      const index=progress.badge?-1:tables.visit.steps.findIndex(row=>row.id===fresh[0].id);
-      if(index>=0){
-        const notice={index,n:progress.total-progress.count};
-        if(pendingStepToasts.length||stepToastBlocked())pendingStepToasts.push(notice);
-        else showStepToast(notice);
+      for(const step of progress.badge?[]:fresh){
+        const index=tables.visit.steps.findIndex(row=>row.id===step.id),n=progress.total-progress.count;
+        if(index>=0)notice(()=>uiPlain(uiFormat(contentText(tables.integration,'stepToast',lang()),{label:contentText(tables.visit,['steps',index,'label'],lang()),n})));
       }
       sfx.play('bell');
     }
@@ -193,12 +210,12 @@ export async function createInstallation(game, opts={}) {
   }
   syncVisit(false);
   // NQQA1: the flower stall used to answer nothing; each outcome now tells the player what happened.
-  const say=key=>{if(!dead)game.ui?.toast?.(localise(tables.integration[key]));};
+  const say=key=>notice(()=>localise(tables.integration[key])); // NQMISC2
   const stallFlowers={claim(){const result=flowers.claim();say(result.ok?'flowerClaimed':result.code==='holding'?'flowerHolding':result.code==='claimed_today'?'flowerToday':'flowerLater');return result;}};
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers:stallFlowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
-  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
-  const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
-  const yardActs=createYardActs({doc,win,THREE,game,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
+  const doorSigns=createDoorSigns({anchors,lang,surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
+  const classPhoto=createClassPhoto({game:nqGame,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
+  const yardActs=createYardActs({doc,win,THREE,game:nqGame,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
@@ -223,12 +240,13 @@ export async function createInstallation(game, opts={}) {
     if(detail?.type==='board_post'||detail?.type==='role_set')refresh();
     if(detail?.type==='show_watched'){for(const row of rooms.live.values())row.manualShow=false;if(ceremonyState.phase!=='show')sfx.stopMelody();}
     if(detail?.type==='badge_earned') {
-      game.ui?.toast?.(localise(tables.integration.badge));
+      badgePending=true;notice(()=>localise(tables.integration.badge)); // NQMISC2
       // The card dialog carries the medal; the plain medal dialog remains the fallback.
-      void keepsake.open({quiet:true}).then(ok=>{if(!ok&&!dead)view.badge(badgeYear());});
+      void keepsake.open({quiet:true}).then(ok=>{if(!ok&&!dead)view.badge(badgeYear());}).finally(()=>{badgePending=false;});
     }
     if(detail?.type==='role_task'&&Object.hasOwn(ROLES.activities,detail.task)) {
-      game.ui?.toast?.(uiPlain(uiFormat(contentText(tables.integration,'taskDone',lang()),{task:contentText(ROLES,['activities',detail.task,'title'],lang())})),4200);sfx.play('bell');
+      notice(()=>uiPlain(uiFormat(contentText(tables.integration,'taskDone',lang()),{task:contentText(ROLES,['activities',detail.task,'title'],lang())}))); // NQMISC2
+      sfx.play('bell');
     }
     syncVisit(true);
   }
@@ -242,10 +260,17 @@ export async function createInstallation(game, opts={}) {
     if(handled){event.preventDefault?.();event.stopImmediatePropagation?.();}
   }
   win.addEventListener('keydown',escapePanels,true);removers.push(()=>win.removeEventListener('keydown',escapePanels,true));
+  // NQMISC2: setLang updates <html lang>; each surface reuses its own renderer.
+  let surfaceLang=lang();
   function tick(nowMs=now()) {
     if(dead||!Number.isFinite(nowMs))return;
     stamp=nowMs;const dt=previous===null?0:Math.max(0,(nowMs-previous)/1000);previous=nowMs;
     ceremonyState=clock.state();
+    if(surfaceLang!==lang()){ // NQMISC2
+      surfaceLang=lang();view.refreshLocale();talk.refreshLocale();void keepsake.refreshLocale();doorSigns.sync();
+      yard.group.removeFromParent();yard.dispose();yard=makeYard();worldRoot.add(yard.group);
+      doc.querySelector?.('[data-nq-classphoto="panel"]')?.setAttribute?.('aria-label',uiPlain(contentText(contentTable(photoCopy,'content/nq/classphoto.json'),'labels.start',lang())));
+    }
     const nextKey=JSON.stringify([ceremonyState.phase,ceremonyState.session,ceremonyState.day]);
     if(nextKey!==phaseKey) {phaseKey=nextKey;if(ceremonyState.phase)emit('ceremony_phase',{phase:ceremonyState.phase,session:ceremonyState.session,day:ceremonyState.day});}
     const pos=game.pState.pos, distance=Math.hypot(pos.x-SITE.yard.centre.x,pos.z-SITE.yard.centre.z), near=distance<=150;
@@ -256,13 +281,13 @@ export async function createInstallation(game, opts={}) {
       if(nextCue)for(const cue of [].concat(NQ_PHASE_CUES[ceremonyState.phase] ?? []))sfx.play(cue);
     }
     const minute=Math.floor(effectiveNow()/60000);
-    if((near||controller.active)&&(minute!==clockMinute||clockPhase!==nextKey||clockLang!==lang())) {clockMinute=minute;clockPhase=nextKey;clockLang=lang();syncClock();}
+    if((near||controller.active)&&(minute!==clockMinute||clockPhase!==nextKey||clockLang!==lang())) {const localeChanged=clockLang!==lang();clockMinute=minute;clockPhase=nextKey;clockLang=lang();syncClock(localeChanged);}
     if(lastCell!==(controller.cell??null)) {lastCell=controller.cell??null;if(lastCell)tasks.roomEntered();}
     // Watching the real ceremony performance (yard or hall) counts for the passport, as the hall show does.
     if(ceremonyState.phase!=='show'||showKey===nextKey)showSeen=0;
     else if(hall||!game.interior.active&&inSite(pos.x,pos.z)) {showSeen+=Math.min(1,dt);if(showSeen>=SHOW_WATCH_S){showKey=nextKey;emit('show_watched',{showId:'ceremony'});}}
     view.update(ceremonyState,audible&&(!hall||ceremonyState.phase==='show'));view.showControls(inSite(pos.x,pos.z),controller.active);
-    flushStepToasts();
+    if(tracker.enter(controller.active||inSite(pos.x,pos.z)))syncVisit(true);flushNotices(); // NQMISC2
     for(const [cell,row] of rooms.live) {
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase==='show'&&row.built.info?.showState!=='show') {controller.setShowState('show');sfx.startMelody();}
       if(!row.manualShow&&cell===CELL_IDS.HOI_TRUONG&&ceremonyState.phase!=='show'&&row.ceremonyShow)controller.setShowState('idle');
@@ -295,7 +320,7 @@ export async function createInstallation(game, opts={}) {
     return false;
   }
   function dispose() {
-    if(disposal)return disposal;dead=true;pendingPosts.clear();pendingStepToasts.length=0;
+    if(disposal)return disposal;dead=true;pendingPosts.clear();pendingNotices.length=0;
     for(const off of removers.splice(0))off?.();
     for(const resource of [drum,tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();

@@ -84,11 +84,13 @@ test('NQFIX3 L2 locale changes repaint clock and chalk once within the same minu
     const texture=h.game.scene.getObjectByName('nq_yard_messages').material.map,version=texture.version;
     h.doc.documentElement.lang='en';h.advance(16);h.frame();
     assert.equal(h.clock(),'Next tribute ceremony at 12:00 · in 40 min');
-    assert.equal(texture.version,version+1);
+    // NQMISC2 item 9: repaint once; rebuilding the translated yard atlas also
+    // rebinds the shared chalk texture's sampler (+1 version, same-frame upload).
+    assert.equal(texture.version,version+2);
     assert.ok(h.drawn.some(row=>row.text==='Next tribute ceremony at 12:00 · in 40 min'));
     for(let i=0;i<100;i++){h.advance(16);h.frame();}
-    assert.equal(texture.version,version+1,'no per-frame repaint');
-    h.doc.documentElement.lang='vi';h.frame();assert.equal(texture.version,version+2);
+    assert.equal(texture.version,version+2,'no per-frame repaint');
+    h.doc.documentElement.lang='vi';h.frame();assert.equal(texture.version,version+4);
     assert.equal(h.clock(),'Lễ tri ân tiếp theo lúc 12:00 · còn 40 phút');
   }finally{await api?.dispose();h.restore();}
 });

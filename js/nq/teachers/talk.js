@@ -20,6 +20,9 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
   let root = null, previousFocus = null, disposed = false;
   let buttons, teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
   let extras = [], custom = null;
+  // NQMISC2: retain the pair, not a translated string, for live locale changes.
+  let currentLine=null,title=null,extraLabels=[];
+  const paintLine=pair=>{currentLine=trustedPair(pair);setUiText(line,contentText(currentLine,language()));};
   function listen(target, type, handler, options) {
     target.addEventListener(type, handler, options);
     bindings.push({ target, type, handler, options });
@@ -69,8 +72,8 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     }
     if (canGive && !gift) gift = action(buttons, content.ui.give, () => {
       const result = flowers.give(teacher.id);
-      if (result.ok) { kind = 'thanks'; setUiText(line,contentText(trustedPair(selectLine(kind, true)),language())); }
-      else setUiText(line,contentText(trustedPair(teacher.noFlower),language()));
+      if (result.ok) { kind = 'thanks'; paintLine(selectLine(kind, true)); }
+      else paintLine(teacher.noFlower);
       refreshActions();
     }, true);
     if (gift) {
@@ -95,8 +98,8 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (!root) return;
     unlisten();
     root.remove(); root = null;
-    teacher = buttons = line = gift = claimButton = nextButton = closeButton = custom = null;
-    extras = [];
+    teacher = buttons = line = gift = claimButton = nextButton = closeButton = custom = currentLine = title = null;
+    extras = [];extraLabels=[];
     const focus = previousFocus; previousFocus = null;
     focus?.focus?.();
     onClose();
@@ -118,8 +121,10 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     else { unlisten(); root.remove(); }
     gift = claimButton = null;
     teacher = records.get(teacherId);
-    custom = Array.isArray(lines) && lines.length ? lines : null;
-    kind = custom ? 'custom' : role === 'alumni' ? 'alumni' : 'greet';
+    // NQMISC2: a location greeting continues into the full deck for this visitor role.
+    const deck=role==='alumni'?'alumni':role==='student'?'greet':teacher.guest?'guest':'greet';
+    custom = Array.isArray(lines) && lines.length ? [...lines,...teacher[deck]] : null;
+    kind = custom ? 'custom' : role === 'alumni' ? 'alumni' : role === 'student' ? 'greet' : teacher.guest ? 'guest' : 'greet'; // NQMISC2
     highlight = highlightGift;
     root = doc.createElement('section');
     root.className = 'u3-card';
@@ -130,21 +135,22 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     Object.assign(root.style, { position: 'fixed', zIndex: '1400', left: '50%', bottom: 'max(16px, env(safe-area-inset-bottom))',
       transform: 'translateX(-50%)', width: 'min(560px, calc(100vw - 24px))', maxHeight: '70vh', overflow: 'auto',
       padding: '16px', boxSizing: 'border-box', background: 'var(--glass-solid, #17242d)', color: 'var(--ink, #f4f0e8)', borderRadius: '16px' });
-    textElement('h2', root, contentText(trustedPair(teacher.role),language()));
-    line = textElement('p', root, contentText(trustedPair(selectLine(kind)),language()));
+    title = textElement('h2', root, contentText(trustedPair(teacher.role),language()));
+    line = element('p', root);paintLine(selectLine(kind));
     line.style.margin = '0 0 12px';
     line.setAttribute('aria-live', 'polite');
     buttons = element('div', root);
     Object.assign(buttons.style, { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' });
-    nextButton = action(buttons, content.ui.next, () => { setUiText(line,contentText(trustedPair(selectLine(kind, true)),language())); refreshActions(); });
+    nextButton = action(buttons, content.ui.next, () => { paintLine(selectLine(kind, true)); refreshActions(); });
+    extraLabels=[];
     extras = extraActions({teacherId, role}).map(item => {
       const node = action(buttons, item.label, () => { if (!node.disabled) { close(); item.run(); } });
-      node.disabled = item.disabled === true;
+      extraLabels.push(item.label);node.disabled = item.disabled === true;
       return node;
     });
     if (teacher.spot === 'gate') claimButton = action(buttons, content.ui.claim, () => {
       const result = flowers.claim();
-      setUiText(line,contentText(trustedPair(result.ok ? content.ui.claimed : teacher.noFlower),language()));
+      paintLine(result.ok ? content.ui.claimed : teacher.noFlower);
       refreshActions();
     });
     closeButton = action(buttons, content.ui.close, close);
@@ -153,6 +159,15 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     listen(doc, 'keydown', keydown, true);
     orderedButtons().find(node=>!node.disabled)?.focus();
   }
+  // NQMISC2: no cursor advance or DOM replacement on a language switch.
+  function refreshLocale() {
+    if(!root)return;
+    root.setAttribute('aria-label',uiPlain(contentText(trustedPair(content.ui.dialogLabel),language())));
+    setUiText(title,contentText(trustedPair(teacher.role),language()));paintLine(currentLine);
+    for(const [node,pair] of [[nextButton,content.ui.next],[closeButton,content.ui.close],[gift,content.ui.give],...extras.map((node,i)=>[node,extraLabels[i]])])
+      if(node)setUiText(node,contentText(trustedPair(pair),language()));
+    refreshActions();
+  }
   function dispose() {
     if (disposed) return;
     disposed = true;
@@ -160,5 +175,5 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     unlisten();
     cursors.clear();
   }
-  return Object.freeze({ show, close, dispose, get root() { return root; }, get listenerCount() { return bindings.length; } });
+  return Object.freeze({ show, close, dispose, refreshLocale, get root() { return root; }, get listenerCount() { return bindings.length; } });
 }

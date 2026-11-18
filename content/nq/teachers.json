@@ -8,7 +8,10 @@
       "look": { "shirt": 9083817, "shorts": 3554633, "hair": 3483689, "skin": 14856364 },
       "greet": [
         { "vi": "Cô mời em ngồi lại một lát. Hôm nay, mình cùng dành lời cảm ơn cho những người đã giúp em trưởng thành nhé.", "en": "Please stay for a little while. Today, let us thank the people who have helped you grow." },
-        { "vi": "Thấy em ghé thăm, cô rất vui. Một lời hỏi thăm chân thành cũng làm căn phòng này ấm hơn.", "en": "It is lovely to see you here. A thoughtful greeting brings warmth to this room." }
+        { "vi": "Thấy em ghé thăm, cô rất vui. Một lời hỏi thăm chân thành cũng làm căn phòng này ấm hơn.", "en": "It is lovely to see you here. A thoughtful greeting brings warmth to this room." },
+        {"vi": "Nếu bài học hôm nay còn khó, em cứ chia nhỏ từng việc rồi thử lại. Cô luôn quý một câu hỏi được hỏi thật lòng.", "en": "If today’s lesson feels difficult, try one small part at a time. An honest question is always welcome."},
+        {"vi": "Một người bạn biết lắng nghe có thể làm cả buổi học nhẹ nhàng hơn. Em hãy dành cho bạn bên cạnh một chút kiên nhẫn nhé.", "en": "A friend who listens can make a school day easier. Give the person beside you a little patience."},
+        {"vi": "Ngày 20/11, em có thể kể với cô một điều mình đã cố gắng. Cô muốn nghe cả những bước tiến rất nhỏ của em.", "en": "For 20/11, tell me about something you have worked on. Even a small step forward deserves to be heard."}
       ],
       "thanks": [
         { "vi": "Cô cảm ơn bó hoa của em. Mong em luôn giữ sự tử tế trong những việc nhỏ mỗi ngày.", "en": "Thank you for these flowers. May kindness stay with you in the small things you do each day." },
@@ -17,7 +20,17 @@
       ],
       "alumni": [
         { "vi": "Gặp lại em, cô thấy căn phòng như vui hơn. Em cứ thong thả kể về những điều mình đang học trong cuộc sống nhé.", "en": "Seeing you again brings joy to this room. Take your time and share what life has been teaching you." },
-        { "vi": "Cô rất vui khi em trở lại thăm thầy cô. Mong những điều giản dị từng học ở đây vẫn giúp em vững lòng.", "en": "It is a pleasure to welcome you back to your teachers. May the simple lessons from this place still give you courage." }
+        { "vi": "Cô rất vui khi em trở lại thăm thầy cô. Mong những điều giản dị từng học ở đây vẫn giúp em vững lòng.", "en": "It is a pleasure to welcome you back to your teachers. May the simple lessons from this place still give you courage." },
+        {"vi": "Khi nhớ về lớp cũ, em có thể bắt đầu từ một giờ ra chơi bình thường. Những điều nhỏ ấy cũng đáng được giữ lại.", "en": "When you remember your old class, you might start with an ordinary break between lessons. Small memories deserve a place too."},
+        {"vi": "Dù công việc bận rộn, em vẫn có thể dành một lời hỏi thăm cho người bạn lâu chưa gặp. Không cần đợi một dịp thật lớn đâu.", "en": "Even in a busy week, you can check in on a friend you have not seen for a while. It need not wait for a special occasion."},
+        {"vi": "Cô mong em biết nghỉ ngơi và tìm người chia sẻ khi mệt. Trưởng thành cũng là học cách chăm sóc chính mình.", "en": "I hope you make room for rest and ask for company when life feels tiring. Growing up includes learning to care for yourself."}
+      ],
+      "guest": [
+        {"vi": "Mời bạn ghé lại với lớp một lát. Bạn có thể bắt đầu bằng một lời chào, rồi thong thả nghe những câu chuyện quanh mình.", "en": "Please spend a moment with the class. Start with a greeting, then take your time listening to the people around you."},
+        {"vi": "Một lớp học dễ chịu cần sự quan tâm của cả người dạy và người học. Những cử chỉ nhỏ thường giúp mọi người gần nhau hơn.", "en": "A welcoming classroom grows through care from teachers and learners alike. Small gestures often help people feel closer."},
+        {"vi": "Nếu có điều chưa rõ, bạn cứ hỏi nhé. Sự tò mò là một cách rất đẹp để bước vào một nơi mới.", "en": "Please ask if something is unfamiliar. Curiosity is a lovely way to enter a new place."},
+        {"vi": "Nhân ngày 20/11, mời bạn gửi một lời cảm ơn đến người từng kiên nhẫn chỉ dẫn mình. Một câu ngắn cũng đủ ấm lòng.", "en": "For 20/11, you might thank someone who patiently guided you. A short message can carry plenty of warmth."},
+        {"vi": "Cảm ơn bạn đã dành thời gian ghé thăm. Mong chuyến đi này để lại cho bạn một cuộc trò chuyện dễ nhớ.", "en": "Thank you for taking time to visit. I hope you leave with a conversation you will enjoy remembering."}
       ],
       "noFlower": { "vi": "Cô đã nhận được lời chào của em rồi. Khi có bó hoa phù hợp, em hãy ghé lại nhé.", "en": "Your greeting is already appreciated. Please visit again when you have a bouquet to give." }
     },
@@ -28,7 +41,10 @@
       "look": { "shirt": 11189145, "shorts": 4805723, "hair": 4734518, "skin": 13934744 },
       "greet": [
         { "vi": "Mời em cùng thầy nhìn lại những câu chuyện trong phòng truyền thống. Mỗi kỷ vật đều gợi một điều đáng trân trọng.", "en": "Come and explore the stories in this heritage room with me. Every keepsake offers something worth cherishing." },
-        { "vi": "Học chuyện đã qua cũng là học cách lắng nghe. Nếu có điều gì khiến em tò mò, mình cùng tìm hiểu nhé.", "en": "Learning about the past also teaches us to listen. If something sparks your curiosity, let us explore it together." }
+        { "vi": "Học chuyện đã qua cũng là học cách lắng nghe. Nếu có điều gì khiến em tò mò, mình cùng tìm hiểu nhé.", "en": "Learning about the past also teaches us to listen. If something sparks your curiosity, let us explore it together." },
+        {"vi": "Khi đọc một câu chuyện, em thử hỏi ai đã kể và họ dựa vào điều gì. Biết đặt câu hỏi giúp mình hiểu cẩn thận hơn.", "en": "When you read a story, ask who told it and what they relied on. Questions help us understand with care."},
+        {"vi": "Em không cần nhớ hết mọi điều trong một lần ghé thăm. Hãy chọn một kỷ vật khiến em muốn tìm hiểu thêm.", "en": "You do not need to remember everything from one visit. Choose a keepsake that makes you want to learn more."},
+        {"vi": "Một lời cảm ơn ngày 20/11 có thể nhắc đến một bài học em còn nhớ. Thầy sẽ rất vui được nghe điều đó.", "en": "A message of thanks for 20/11 can mention a lesson that stayed with you. I would be glad to hear it."}
       ],
       "thanks": [
         { "vi": "Thầy cảm ơn em đã mang hoa đến. Một cử chỉ biết ơn cũng là điều đẹp để mình nhớ về sau.", "en": "Thank you for bringing these flowers. A grateful gesture can become a lovely memory." },
@@ -37,7 +53,17 @@
       ],
       "alumni": [
         { "vi": "Gặp lại em trong phòng truyền thống, thầy rất vui. Những ký ức của em cũng là một phần câu chuyện nơi này.", "en": "It is a pleasure to see you in the heritage room again. Your memories are part of this place as well." },
-        { "vi": "Em trở lại thăm thầy cô là một dịp thật quý. Mời em cùng dừng chân, ngắm lại những kỷ vật quen thuộc.", "en": "Your return to visit your teachers is a welcome occasion. Please pause here and enjoy the familiar keepsakes." }
+        { "vi": "Em trở lại thăm thầy cô là một dịp thật quý. Mời em cùng dừng chân, ngắm lại những kỷ vật quen thuộc.", "en": "Your return to visit your teachers is a welcome occasion. Please pause here and enjoy the familiar keepsakes." },
+        {"vi": "Kỷ niệm của mỗi người có thể khác nhau. Khi nghe bạn cũ kể lại, em cứ để dành chỗ cho những góc nhìn khác nhé.", "en": "People can remember the same day differently. When old friends share their stories, leave room for another point of view."},
+        {"vi": "Nếu em ghi lại chuyện lớp mình, hãy phân biệt điều đã chứng kiến với điều được nghe kể. Ký ức sẽ rõ ràng hơn nhờ sự cẩn thận ấy.", "en": "If you write about your class, distinguish what you witnessed from what you were told. That care helps memories stay clear."},
+        {"vi": "Thầy quý việc em quay lại và lắng nghe. Một cuộc gặp ngắn cũng có thể nối tiếp câu chuyện với người bạn cũ.", "en": "I appreciate your return and your willingness to listen. Even a brief visit can renew a conversation with an old friend."}
+      ],
+      "guest": [
+        {"vi": "Mời bạn xem các kỷ vật theo nhịp của mình. Nếu một chi tiết gợi tò mò, ta có thể cùng đọc phần giới thiệu.", "en": "Please explore the keepsakes at your own pace. If a detail catches your attention, we can read its introduction together."},
+        {"vi": "Đọc về một nơi cũng cần lắng nghe nhiều tiếng nói. Bạn có thể giữ lại câu hỏi để tìm hiểu tiếp sau chuyến thăm.", "en": "Learning about a place means listening to more than one voice. You can carry a question with you after this visit."},
+        {"vi": "Khi chưa có đủ thông tin, mình có thể nói rằng chưa biết. Đó cũng là một cách tôn trọng câu chuyện đang tìm hiểu.", "en": "When information is incomplete, it is fine to say we do not yet know. That is one way to respect the story we are exploring."},
+        {"vi": "Ngày 20/11 là dịp để nhớ những người đã dạy mình cách tìm hiểu. Mời bạn dành cho họ một lời cảm ơn của riêng mình.", "en": "For 20/11, think of the people who taught you how to learn. You might offer them words of thanks of your own."},
+        {"vi": "Cảm ơn bạn đã dừng lại ở phòng truyền thống. Mong bạn mang theo một điều muốn hỏi, chứ không phải vội nhớ hết mọi thứ.", "en": "Thank you for pausing in the heritage room. I hope you take away something to ask about, without rushing to remember everything."}
       ],
       "noFlower": { "vi": "Thầy cảm ơn em đã ghé thăm. Mình cứ trò chuyện trước, khi có bó hoa phù hợp em hãy tặng sau nhé.", "en": "Thank you for visiting. We can talk for now, and you can return with a bouquet when one is available." }
     },
@@ -48,7 +74,10 @@
       "look": { "shirt": 11243171, "shorts": 4342337, "hair": 2826258, "skin": 15382453 },
       "greet": [
         { "vi": "Mời em nghỉ chân ở hội trường. Đôi khi, lời cảm ơn giản dị nhất lại là lời mình nhớ lâu nhất.", "en": "Please take a moment to rest in the hall. Sometimes the simplest words of thanks stay with us the longest." },
-        { "vi": "Cô rất vui được nghe em chia sẻ. Em không cần chọn lời cầu kỳ, chỉ cần nói bằng sự chân thành.", "en": "I would be glad to hear your thoughts. There is no need for elaborate words when you speak with care." }
+        { "vi": "Cô rất vui được nghe em chia sẻ. Em không cần chọn lời cầu kỳ, chỉ cần nói bằng sự chân thành.", "en": "I would be glad to hear your thoughts. There is no need for elaborate words when you speak with care." },
+        {"vi": "Khi viết, em thử bắt đầu từ một chi tiết mình thật sự nhìn thấy. Một chiếc ghế trống hay tiếng bạn gọi cũng có thể mở đầu câu chuyện.", "en": "Try starting your writing with a detail you really noticed. An empty chair or a friend calling can begin a story."},
+        {"vi": "Nếu chưa tìm được từ vừa ý, em cứ viết nháp rồi đọc lại. Suy nghĩ của mình thường rõ hơn sau một lần sửa.", "en": "If the words do not feel right yet, make a draft and read it again. Revising often helps a thought become clearer."},
+        {"vi": "Lời cảm ơn ngày 20/11 không cần giống lời của ai. Em hãy nói về một điều cụ thể mà mình trân trọng.", "en": "Your thanks for 20/11 need not sound like anyone else’s. Speak about something particular that matters to you."}
       ],
       "thanks": [
         { "vi": "Cô cảm ơn em vì bó hoa dịu dàng này. Mong em luôn tìm được lời tử tế để trao cho người bên cạnh.", "en": "Thank you for this gentle bouquet. May you always find kind words for the people around you." },
@@ -57,7 +86,17 @@
       ],
       "alumni": [
         { "vi": "Gặp lại em, cô muốn nghe những câu chuyện mới của em. Mời em ngồi, mình cứ trò chuyện thật thong thả.", "en": "Seeing you again makes me eager to hear your new stories. Please sit down and take your time." },
-        { "vi": "Cô rất vui vì em vẫn nhớ ghé thăm thầy cô. Những lời hỏi thăm hôm nay sẽ thành một kỷ niệm ấm áp nữa.", "en": "It is lovely that you remembered to visit your teachers. Our conversation today will become another warm memory." }
+        { "vi": "Cô rất vui vì em vẫn nhớ ghé thăm thầy cô. Những lời hỏi thăm hôm nay sẽ thành một kỷ niệm ấm áp nữa.", "en": "It is lovely that you remembered to visit your teachers. Our conversation today will become another warm memory." },
+        {"vi": "Em có thể kể về lớp cũ bằng một mùi hương hay một âm thanh còn nhớ. Câu chuyện không nhất thiết phải bắt đầu từ điều lớn lao.", "en": "You might describe your old class through a scent or sound you remember. A story need not begin with a grand event."},
+        {"vi": "Khi đọc lại điều mình từng viết, em có thấy cách nghĩ đã đổi khác không? Cô mong em nhìn mình ngày trước bằng sự dịu dàng.", "en": "When you read your old writing, do you notice how your thoughts have changed? I hope you look kindly on your younger self."},
+        {"vi": "Một tin nhắn hỏi thăm cũng có thể là trang mới trong tình bạn cũ. Em cứ viết giản dị và để người nhận có thời gian trả lời.", "en": "A message to an old friend can begin a new page together. Keep it simple and give them time to answer."}
+      ],
+      "guest": [
+        {"vi": "Mời bạn nghỉ chân và trò chuyện cùng cô. Bạn có thể kể một điều nhỏ khiến hôm nay dễ chịu hơn.", "en": "Please rest for a moment and join the conversation. You could share a small thing that made today feel better."},
+        {"vi": "Khi lắng nghe một câu chuyện, mình không cần vội đưa lời khuyên. Đôi khi, sự chú ý đã là một món quà.", "en": "When listening to a story, we need not hurry to offer advice. Sometimes attention itself is a gift."},
+        {"vi": "Một lời chúc có sức nặng riêng khi được viết bằng trải nghiệm của mình. Bạn cứ chọn những từ gần gũi nhất nhé.", "en": "A good wish carries its own warmth when it comes from your experience. Choose the words that feel natural to you."},
+        {"vi": "Nhân ngày 20/11, bạn có thể nhớ đến người đã khuyến khích mình đọc hoặc viết. Mời bạn gửi họ một lời biết ơn.", "en": "For 20/11, you might remember someone who encouraged you to read or write. Consider sending them a word of gratitude."},
+        {"vi": "Cảm ơn bạn đã chia sẻ thời gian ở đây. Mong bạn tìm thấy một câu chuyện khiến mình muốn lắng nghe thêm.", "en": "Thank you for sharing your time here. I hope you find a story that makes you want to listen a little longer."}
       ],
       "noFlower": { "vi": "Cô vẫn rất vui được trò chuyện cùng em. Khi có bó hoa phù hợp, em hãy quay lại trao lời cảm ơn nhé.", "en": "I am still happy to talk with you. Please come back with your thanks when you have a bouquet to give." }
     },
@@ -69,7 +108,10 @@
       "look": { "shirt": 7505569, "shorts": 3818836, "hair": 6118227, "skin": 13342347 },
       "greet": [
         { "vi": "Chào cháu, mời cháu ghé quầy hoa bên cổng. Mỗi ngày có một bó hoa để cháu gửi lời tri ân.", "en": "Welcome to the flower stall by the gate. There is one bouquet each day for you to offer in thanks." },
-        { "vi": "Bác rất vui khi thấy cháu ghé thăm. Cháu nhận hoa rồi thong thả vào chào thầy cô nhé.", "en": "It is good to see you visiting. Collect your flowers, then take your time greeting the teachers." }
+        { "vi": "Bác rất vui khi thấy cháu ghé thăm. Cháu nhận hoa rồi thong thả vào chào thầy cô nhé.", "en": "It is good to see you visiting. Collect your flowers, then take your time greeting the teachers." },
+        {"vi": "Cháu cứ thong thả, nhường lối cho bạn đang đi qua rồi hãy nhận hoa. Mọi người cùng vui thì buổi thăm trường mới trọn vẹn.", "en": "Take your time and leave room for anyone passing before collecting flowers. A considerate visit is happier for everyone."},
+        {"vi": "Gặp người quen, cháu chào một câu cũng đủ làm họ vui. Không phải lúc nào mình cũng cần một món quà đâu.", "en": "A greeting can brighten the day of someone you know. You do not always need to bring a gift."},
+        {"vi": "Ngày 20/11, bác vui khi thấy các cháu biết quan tâm đến nhau. Cháu nhớ dành lời cảm ơn cho cả người giúp mình những việc nhỏ nhé.", "en": "For 20/11, it is lovely to see you looking after one another. Remember the people who help with small things too."}
       ],
       "thanks": [
         { "vi": "Bác cảm ơn cháu đã nghĩ đến bác. Bó hoa làm buổi đón khách hôm nay vui hơn nhiều.", "en": "Thank you for thinking of me. These flowers make welcoming visitors today even more cheerful." },
@@ -78,7 +120,17 @@
       ],
       "alumni": [
         { "vi": "Gặp lại cháu về thăm thầy cô, bác rất vui. Mời cháu vào, quầy hoa vẫn ở ngay bên cổng.", "en": "It is good to see you returning to visit your teachers. Please come in; the flower stall is right by the gate." },
-        { "vi": "Chào mừng cháu trở lại. Cháu cứ thong thả gặp thầy cô, rồi ghé đây kể bác nghe đôi điều nhé.", "en": "Welcome back. Take your time visiting your teachers, then stop here and share a little of your news." }
+        { "vi": "Chào mừng cháu trở lại. Cháu cứ thong thả gặp thầy cô, rồi ghé đây kể bác nghe đôi điều nhé.", "en": "Welcome back. Take your time visiting your teachers, then stop here and share a little of your news." },
+        {"vi": "Cháu có thể hẹn bạn cũ ở chỗ thoáng rồi cùng đi dạo. Vừa đi vừa kể chuyện cũng vui lắm.", "en": "You could meet old friends in an open spot and walk together. A stroll leaves plenty of room for stories."},
+        {"vi": "Nếu chưa gặp người mình muốn thăm, cháu cứ nghỉ chân một lát. Một ngày trở về không cần vội vàng.", "en": "If you have not found the person you came to see, take a short rest. A return visit need not be hurried."},
+        {"vi": "Bác chúc cháu mang được chút vui của buổi gặp này về với công việc thường ngày. Khi rảnh, nhớ hỏi thăm bạn bè nhé.", "en": "I hope you carry some of today’s joy into your everyday work. Keep in touch with your friends when you can."}
+      ],
+      "guest": [
+        {"vi": "Chào bạn, mời bạn ghé thăm trường. Quầy hoa ở gần đây để mọi người gửi một cử chỉ tri ân.", "en": "Welcome to the school. The nearby flower stall offers a small way to express gratitude."},
+        {"vi": "Bạn cứ đi chậm và để ý người đang qua lối nhé. Ai cũng có chỗ để dừng lại trò chuyện.", "en": "Please walk gently and be mindful of people passing. There is room for everyone to pause and talk."},
+        {"vi": "Nếu đi cùng bạn bè, mình hẹn nhau một điểm dễ nhận ra sẽ tiện hơn. Chúc các bạn có một buổi gặp vui.", "en": "If you came with friends, agreeing on an easy meeting spot can help. I hope you enjoy your time together."},
+        {"vi": "Nhân ngày 20/11, một lời cảm ơn chân thành luôn được quý trọng. Bạn có thể gửi lời ấy theo cách giản dị của mình.", "en": "For 20/11, sincere thanks are always appreciated. You can offer them in your own simple way."},
+        {"vi": "Cảm ơn bạn đã ghé lại. Mong bạn mang theo một kỷ niệm dễ chịu và giữ sự quan tâm ấy trong những ngày thường.", "en": "Thank you for stopping by. I hope you leave with a pleasant memory and carry that kindness into ordinary days."}
       ],
       "noFlower": { "vi": "Bác cảm ơn tấm lòng của cháu. Cháu xem lại bó hoa ở quầy, rồi ghé bác sau cũng được nhé.", "en": "Thank you for your thoughtfulness. You can check your bouquet at the stall and visit me again later." }
     }

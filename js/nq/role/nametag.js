@@ -8,7 +8,7 @@ import {parseKhoa,NQ_RULES} from './identity.js';
 const ROLES = contentTable(json, 'content/nq/roles.json');
 const FONT = '"Segoe UI", "Noto Sans", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif';
 
-export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hidden=()=>false, now=Date.now,
+export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, night=()=>0, hidden=()=>false, now=Date.now,
   moderate=s=>checkBoardText(s,{freeSay:true,schoolNames:boardJson.schoolNames}),makeCanvas = () => globalThis.document.createElement('canvas')} = {}) {
   let sprite = null, texture = null, material = null, canvas = null, ctx = null;
   let last = null, disposed = false, redraws = 0, disposedTextures = 0, disposedMaterials = 0;
@@ -29,6 +29,14 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
     sprite.scale.set(3.2 * k, 1.0 * k, 1);
     sprite.position.y = 1.75 + .5 * k + .04 * (1 - k);
   }
+  // NQMISC2: sprites use 1.18/exposure (post.js), bloom starts at .87/exposure.
+  // Finish the smooth fade before main enables bloom (night > .04):
+  // .70 * 1.18 = .826 stays below that threshold at every exposure.
+  function tone() {
+    const n=Number(typeof night==='function'?night():night);
+    const t=Math.max(0,Math.min(1,(Number.isFinite(n)?n:0)/.04));
+    material?.color?.setScalar(1-.30*t*t*(3-2*t));
+  }
   function update(record, inSchool, cameraDistance) {
     if (disposed) return false;
     if(hidden()){if(sprite)sprite.visible=false;return false;}
@@ -39,7 +47,7 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
     const key = record.role === 'student' ? (khoa?'nametag.studentYears':'nametag.student') : khoa ? 'nametag.alumniYears' : 'nametag.alumni';
     const label = uiFormat(contentText(ROLES, key, language), khoa ? (record.role==='student'?{khoa,grade}:{khoa}) : {});
     const signature=JSON.stringify([record.role,record.name,khoa,grade,language]);
-    if(sprite){sprite.visible=true;fitCamera(cameraDistance);}
+    if(sprite){sprite.visible=true;fitCamera(cameraDistance);tone();}
     if (signature === last) return true;
     let verdict;
     try{verdict=moderate(record.name);}catch{/* A refused name leaves the role/cohort line. */}
@@ -56,7 +64,7 @@ export function createNqNametag({THREE, parent, lang = 'vi', rules=NQ_RULES, hid
       sprite.position.set(0,2.25,0);
       sprite.scale.set(3.2,1.0,1);
       parent.add(sprite);
-      fitCamera(cameraDistance);
+      fitCamera(cameraDistance);tone();
     }
     ctx.clearRect(0,0,512,160);
     ctx.fillStyle = 'rgba(22,43,38,0.86)';
