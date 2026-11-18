@@ -11,14 +11,16 @@ test('LMSIGN1 regression: main delegates sign interaction without changing line 
   assert.match(main,/signs\.filter\(s => !s\.placeSign\)/);assert.equal(main.split('\n').length-1,1798);
 });
 
-test('a screen tap is distinct from camera drag, long press, cancel and multitouch',{skip:!api},()=>{
+test('a screen tap is distinct from camera drag, long press, cancel and multitouch',()=>{
+  assert.ok(api,'the entrance interaction API must exist');
   const start={id:1,x:40,y:90,time:100};
   assert.equal(api.isSignTap(start,{id:1,x:43,y:94,time:200}),true);
   for(const end of [{id:2,x:40,y:90,time:200},{id:1,x:48,y:90,time:200},{id:1,x:40,y:90,time:551},{id:1,x:40,y:90,time:99}])assert.equal(api.isSignTap(start,end),false);
   for(const s of [null,{...start,moved:true},{...start,multi:true}])assert.equal(api.isSignTap(s,{id:1,x:40,y:90,time:200}),false);
 });
 
-test('the reader registers a blocking modal and restores button focus without text entry',{skip:!api},async()=>{
+test('the reader registers a blocking modal and restores button focus without text entry',async()=>{
+  assert.ok(api,'the entrance interaction API must exist');
   const {createPlaceCard}=await import('../js/ui/place_card.js');
   const events=[];let modal;const doc={activeElement:{tagName:'BUTTON',focus(){events.push('restore');}},createElement(tag){return {tagName:tag.toUpperCase(),children:[],attrs:{},listeners:{},open:false,append(...nodes){this.children.push(...nodes);},replaceChildren(){this.children=[];},setAttribute(k,v){this.attrs[k]=v;},addEventListener(k,v){this.listeners[k]=v;},showModal(){this.open=true;},close(){this.open=false;},focus(){events.push('focus '+this.tagName);},remove(){}};}};doc.body=doc.createElement('body');
   const game={releaseKeys(){events.push('release');},ui:{registerModal(m){modal=m;return()=>events.push('unregister');}}};

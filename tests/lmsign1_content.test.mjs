@@ -22,7 +22,8 @@ test('LMSIGN1 regression: landmark cards have a bilingual, sourced content table
   }
 });
 
-test('reader content ships; research URLs do not enter the client manifest',{skip:!info},()=>{
+test('reader content ships; research URLs do not enter the client manifest',()=>{
+  assert.ok(info,'the bilingual place table must exist');
   const rules=compileRules(JSON.parse(read('tools/pages_manifest.json')));
   const selected=selectFiles(['content/places/info.json','content/places/info.sources.json'],rules);
   assert.deepEqual(selected.files,['content/places/info.json']);

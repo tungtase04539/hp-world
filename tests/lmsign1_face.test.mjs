@@ -9,7 +9,8 @@ test('LMSIGN1 regression: all artwork has one replaceable face function and geom
   assert.ok(face?.drawPlaceSignFace&&face.PLACE_SIGN_GEOMETRY,'legacy boards have no authored face seam');
 });
 
-test('face is deterministic, uses correct Vietnamese Unicode and contains no DOM lookup',{skip:!face},async()=>{
+test('face is deterministic, uses correct Vietnamese Unicode and contains no DOM lookup',async()=>{
+  assert.ok(face,'the authored sign face must exist');
   const {contentTable,contentText}=await import('../js/shared/ui_text.js');
   const copy=contentTable(JSON.parse(fs.readFileSync(new URL('../content/places/info.json',import.meta.url))),'content/places/info.json');
   const paint=()=>{const events=[],ctx=new Proxy({measureText:s=>({width:[...s].length*8})},{get:(o,k)=>k in o?o[k]:(...args)=>events.push([k,...args]),set:(o,k,v)=>{o[k]=v;events.push([k,v]);return true;}});face.drawPlaceSignFace(ctx,{w:256,h:128,title:contentText(copy,'places.opera.name'),subtitle:contentText(copy,'places.opera.kind'),lang:'vi',tier:3,night:false});return events;};
@@ -17,7 +18,8 @@ test('face is deterministic, uses correct Vietnamese Unicode and contains no DOM
   assert.doesNotMatch(fs.readFileSync(new URL('../js/lm/place_sign_face.js',import.meta.url),'utf8'),/document\.|querySelector|createElement|Math\.random/);
 });
 
-test('the complete content inventory fits one mesh and at most 500 kB at TIER 1',{skip:!face},async()=>{
+test('the complete content inventory fits one mesh and at most 500 kB at TIER 1',async()=>{
+  assert.ok(face,'the authored sign face must exist');
   const {buildPlaceSignMesh}=await import('../js/lm/place_signs.js');
   const copy=JSON.parse(fs.readFileSync(new URL('../content/places/info.json',import.meta.url)));
   for(const tier of [1,3]){

@@ -17,7 +17,8 @@ test('LMSIGN1 regression: opera sign belongs beside the entrance axis',async()=>
   assert.ok(lateral>=1&&lateral<=2.5,`actual lateral error ${lateral.toFixed(2)} m; expected 1–2.5 m`);
 });
 
-test('one placement rule preserves offsets, orientation and all clearance predicates for the entire registry',{skip:!api},()=>{
+test('one placement rule preserves offsets, orientation and all clearance predicates for the entire registry',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const aliases={nhahat:'opera',baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station_bldg'};
   for(const id of Object.keys(LM_MODULES)){
     const key=aliases[id]||id,center=LM_CENTROID[key]||LM[key]||[0,0];
@@ -35,25 +36,29 @@ test('one placement rule preserves offsets, orientation and all clearance predic
   }
 });
 
-test('footprint entrance uses the ray intersection, including concave shapes',{skip:!api},()=>{
+test('footprint entrance uses the ray intersection, including concave shapes',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   assert.deepEqual(api.deriveEntrance([0,0],[0,1],[[-3,-2],[3,-2],[3,5],[1,5],[1,2],[-1,2],[-1,5],[-3,5]]).point,[0,2]);
 });
 
-test('thin post pushes only the supplied player and leaves routes and elevated floors alone',{skip:!api},()=>{
+test('thin post pushes only the supplied player and leaves routes and elevated floors alone',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const rows=[{position:[0,0],y:2}],player={x:.1,z:0,y:2},vehicle={x:0,z:0};
   api.pushFromSignPosts(player,rows);assert.ok(player.x>.48&&player.x<.5);assert.deepEqual(vehicle,{x:0,z:0});
   const above={x:0,z:0,y:8};api.pushFromSignPosts(above,rows);assert.deepEqual(above,{x:0,z:0,y:8});
   const exact={x:0,z:0,y:2};api.pushFromSignPosts(exact,rows);assert.ok(Number.isFinite(exact.x)&&exact.x>0);
 });
 
-test('the baked legacy board is removed without touching triangles crossing its bounds',{skip:!api},async()=>{
+test('the baked legacy board is removed without touching triangles crossing its bounds',async()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const THREE=await import('three');const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,.5,0,0,0,.5,0, 0,0,0,2,0,0,0,2,0],3));
   assert.equal(api.trimLegacyBoard(geometry,{min:[-1,-1,-1],max:[1,1,1]}),1);
   assert.deepEqual([...geometry.index.array],[3,4,5]);geometry.dispose();
 });
 
-test('concave legacy campus entrances agree with the public edge selected by the builder',{skip:!api},()=>{
+test('concave legacy campus entrances agree with the public edge selected by the builder',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   for(const id of ['thcsnq','thcstp','viettiep']){
     const a=api.entranceOnStreetEdge(LM_POLY[id],LM_FACE[id],0);
     assert.ok(a.normal[0]*LM_FACE[id][0]+a.normal[1]*LM_FACE[id][1]>.8,id);
@@ -62,14 +67,16 @@ test('concave legacy campus entrances agree with the public edge selected by the
   }
 });
 
-test('public open gates take priority over a closed gate or a plot centroid',{skip:!api},()=>{
+test('public open gates take priority over a closed gate or a plot centroid',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const world={lmProc:{planned:{thcsnq:{info:{center:[-350,280],face:[0,-1],gate:[-340,280],gates:[{center:[-340,280],closed:true},{center:[-355,280],closed:false}]}}}}};
   const rows=api.placeAnchors(world,[]);assert.deepEqual(rows.find(r=>r.id==='thcsnq').entrance,[-355,280]);
   const u=api.placeAnchors({lmProc:{planned:{ubnd:{info:{layout:{entrance:{gate:[[170,-788],[174,-788]]}}}}}}},[]).find(r=>r.id==='ubnd');
   assert.deepEqual(u.entrance,[172,-788]);
 });
 
-test('bare grass is rejected and a real raised forecourt supplies its actual height',{skip:!api},async()=>{
+test('bare grass is rejected and a real raised forecourt supplies its actual height',async()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const THREE=await import('three');
   const world={groundHeight:()=>2,roadNet:{surfaceAt:()=>0},isFree:()=>true};
   const scene=new THREE.Scene(),a={module:'fixture',key:'fixture',forecourt:true};
@@ -80,7 +87,8 @@ test('bare grass is rejected and a real raised forecourt supplies its actual hei
   floor.geometry.dispose();floor.material.dispose();
 });
 
-test('retirement strips every triangle of both real embedded boards and preserves the rest',{skip:!api},async()=>{
+test('retirement strips every triangle of both real embedded boards and preserves the rest',async()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const THREE=await import('three'),{makeCtx,TARGETS}=await import('../js/lm/index.js'),{initKit}=await import('../js/lm/kit.js'),{groundHeightNoDeck}=await import('../js/terrain.js');
   for(const id of ['nhaken','lechan']){
     const world={lmMasses:[],facadeMats:[]};initKit(world);const {k,pend}=makeCtx(id,TARGETS[id],{world,LAND_H:2,groundHeightNoDeck},null);
@@ -94,7 +102,8 @@ test('retirement strips every triangle of both real embedded boards and preserve
   }
 });
 
-test('painted-apron exceptions cannot admit grass outside their surveyed entrance strip',{skip:!api},()=>{
+test('painted-apron exceptions cannot admit grass outside their surveyed entrance strip',()=>{
+  assert.ok(api,'the placement and retirement API must exist');
   const a={id:'thcsnq',entrance:[0,0],normal:[0,1]};
   assert.equal(api.paintedForecourtAt(2,1,a),true);
   for(const p of [[2,5],[3,1],[2,-1]])assert.equal(api.paintedForecourtAt(...p,a),false);

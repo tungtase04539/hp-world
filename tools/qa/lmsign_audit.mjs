@@ -64,9 +64,9 @@ try {
       }
       await g.cleanUI();
       await g.pg.addStyleTag({content:'#coach-overlay,#resident-coach,.dot3q-onboarding,.dot3q-guide,.u3-coach,.tutorial-tip{display:none!important}'});
-      const ids=A.has('all')?[...new Set([...survey.rows.filter(r=>r.live).map(r=>r.id),...survey.anchors.map(r=>r.id),...captures])]:captures;
+      const ids=A.has('ids')?A.get('ids').split(','):A.has('all')?[...new Set([...survey.rows.filter(r=>r.live).map(r=>r.id),...survey.anchors.map(r=>r.id),...captures])]:captures;
       for(const hour of tier===3?[12,21]:[12])for(const id of ids){
-        const view=await g.pg.evaluate(({id,hour})=>{const hp=window.__hp,d=window.__lmsignSurvey,r=hp.world.placeSigns?.audit.find(r=>r.id===id),a=d.anchors.find(r=>r.id===id),row=d.rows.find(r=>r.id===id),p=r?.position||row?.position||a?.entrance;if(!p)return false;const n=r?.normal||a?.normal||[0,1],side=r?.sideOffset||0;hp.teleport(p[0]+n[0]*10-n[1]*side,p[1]+n[1]*10+n[0]*side,Math.atan2(n[0],n[1]),.035,.1);hp.setTime(hour/24);hp.player.group.visible=false;return true;},{id,hour});
+        const view=await g.pg.evaluate(({id,hour,distance})=>{const hp=window.__hp,d=window.__lmsignSurvey,r=hp.world.placeSigns?.audit.find(r=>r.id===id),a=d.anchors.find(r=>r.id===id),row=d.rows.find(r=>r.id===id),p=r?.position||row?.position||a?.entrance;if(!p)return false;const n=r?.normal||a?.normal||[0,1],side=r?.sideOffset||0;hp.teleport(p[0]+n[0]*distance-n[1]*side,p[1]+n[1]*distance+n[0]*side,Math.atan2(n[0],n[1]),.035,.1);hp.setTime(hour/24);hp.player.group.visible=false;return true;},{id,hour,distance:Number(A.get('distance',10))});
         if(!view)continue;await g.pg.waitForTimeout(300);await g.pg.screenshot({path:path.join(out,`${phase}-t${tier}-${hour}-${id}.png`)});
       }
       // Prove the owner's original road position is empty too, not merely that
@@ -106,7 +106,7 @@ try {
       assert.ok(interaction.every(r=>r.pass),'reader interaction checks');assert.equal(row.errors.length,0,'page errors');
       // Contact sheets use the genuine GPU screenshots, never reconstructed art.
       await g.pg.goto('about:blank');
-      for(const hour of tier===3?[12,21]:[12])for(const [suffix,entries] of [['',captures],...(A.has('all')?[['-all',ids]]:[])]){
+      for(const hour of tier===3?[12,21]:[12])for(const [suffix,entries] of [['',captures.filter(id=>ids.includes(id))],...(A.has('all')?[['-all',ids]]:[])]){
         const width=400,height=tier===1?185:225;await g.pg.setViewportSize({width:width*3,height:(height+30)*Math.ceil(entries.length/3)});
         await g.pg.setContent(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#102e2b;color:#f5e9cd;font:16px system-ui;display:grid;grid-template-columns:repeat(3,${width}px)">${entries.map(id=>`<figure style="margin:0"><img style="display:block;width:${width}px;height:${height}px" src="data:image/png;base64,${fs.readFileSync(path.join(out,`${phase}-t${tier}-${hour}-${id}.png`)).toString('base64')}"><figcaption style="height:30px;padding-left:8px">${id} · ${phase} · T${tier} · ${hour}:00</figcaption></figure>`).join('')}</body></html>`);
         await g.pg.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await g.pg.screenshot({path:path.join(out,`${phase}-contact-t${tier}-${hour}${suffix}.png`)});
