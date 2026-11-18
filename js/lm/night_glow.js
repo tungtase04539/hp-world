@@ -63,7 +63,7 @@ const GLOW_FS = `#include <emissivemap_fragment>
   float placeK = mix( 1.0, uPlaceGlow.w, placeH * ( 2.0 - placeH ) );
   float placeNy = gl_FrontFacing ? vPlaceGlow.w : -vPlaceGlow.w;
   placeK *= placeNy > 0.0 ? mix( 1.0, uPlaceFace.x, placeNy ) : mix( 1.0, uPlaceFace.y, -placeNy );
-  // quầng của từng đèn pha chôn chân tường (cách ~6 m), tan dần theo cao độ — đứng yên, không nhấp nháy
+  // static ~6 m scallops of individual in-ground uplights, fading with height (no flicker)
   placeK *= 1.0 - 0.30 * ( 1.0 - placeH ) * ( 0.5 - 0.5 * cos( ( vPlaceGlow.x + vPlaceGlow.z ) * 1.05 ) );
   vec3 placeLit = diffuseColor.rgb * uPlaceWarm * ( uPlaceGlow.z * placeK * uPlaceNight );
   #ifdef HP_UNLIT_K
@@ -86,7 +86,9 @@ export function patchPlaceGlowShader(shader, uniforms) {
 // Bật đèn hắt cho MỘT material (tại chỗ, idempotent). nightU = { value } dùng chung (daynight.NIGHT_U).
 export function applyPlaceGlow(material, nightU, opt = {}) {
   if (!material || material.userData?.placeGlow) return material;
-  if (!(material.isMeshLambertMaterial || material.isMeshPhongMaterial || material.isMeshStandardMaterial)) return material;
+  // Chỉ Lambert/Standard: mỗi tổ hợp tham số được bật = 1 program mới (đo TIER 1: 17 biến thể). Phong ở địa danh chỉ là tượng
+  // đồng Lê Chân (đã có đèn pha riêng lechan_lights) và mái kẽm bảo tàng — bỏ, bớt 2 program.
+  if (!(material.isMeshLambertMaterial || material.isMeshStandardMaterial)) return material;
   const o = { ...PLACE_GLOW, ...opt };
   const uniforms = {
     uPlaceNight: nightU,
@@ -99,7 +101,12 @@ export function applyPlaceGlow(material, nightU, opt = {}) {
     priorCompile?.call(this, shader, renderer);
     patchPlaceGlowShader(shader, uniforms);
   };
-  material.customProgramCacheKey = function () { return (priorKey ? priorKey.call(this) : '') + '|' + PLACE_GLOW_KEY; };
+  // Khoá gốc mặc định của three = onBeforeCompile.toString(): tính trên hook CŨ (không phải lớp bọc) để hai material có hook cũ
+  // khác nhau không dùng nhầm chung một program.
+  material.customProgramCacheKey = function () {
+    const base = priorKey ? priorKey.call(Object.create(this, { onBeforeCompile: { value: priorCompile } })) : '';
+    return base + '|' + PLACE_GLOW_KEY;
+  };
   material.userData.placeGlow = uniforms;
   material.needsUpdate = true;
   return material;
@@ -163,9 +170,11 @@ export function installPlaceGlow({ scene, world = {}, nightU }) {
 // ---------------------------------------------------------------------------------------------------------------
 // 2. DÂY ĐÈN / VIỀN ĐÈN / QUẦNG ĐÈN ĐƯỜNG — dữ liệu thuần (test được), rồi 1 THREE.Points
 // ---------------------------------------------------------------------------------------------------------------
+// Màu là giá trị TUYẾN TÍNH (0–255 → 0–1) đã chọn đậm: lõi sprite đi qua ACES ở mức ~1,2 nên màu nhạt sẽ ra trắng lạnh
+// (đo ảnh TIER 1: (255,198,122) × 1,5 → gần trắng) — đèn phố phải ấm kiểu sodium.
 export const BULB = Object.freeze({
-  warm: Object.freeze([255, 214, 150]), gold: Object.freeze([255, 190, 70]), red: Object.freeze([255, 96, 72]),
-  lamp: Object.freeze([255, 198, 122]), lampCool: Object.freeze([236, 236, 255]), globe: Object.freeze([255, 222, 170]),
+  warm: Object.freeze([255, 184, 104]), gold: Object.freeze([255, 160, 50]), red: Object.freeze([255, 80, 56]),
+  lamp: Object.freeze([255, 158, 72]), globe: Object.freeze([255, 190, 110]),
 });
 class Bulbs {
   constructor() { this.p = []; this.c = []; this.s = []; this.counts = {}; }
@@ -263,7 +272,7 @@ function bridgeBulbs(B, ways, arch, step, R) {
       for (let u = (36 - (s % 36)) % 36; u < L; u += 36) {
         const t = u / L, sg = (k++ & 1) ? 1 : -1, l = sg * (hw - 0.2 - 1.9);
         const x = P[i][0] + dx * t + nx * l, z = P[i][1] + dz * t + nz * l, y = P[i][2] + (P[i + 1][2] - P[i][2]) * t + 9.0;
-        if (x * x + z * z <= R * R) B.add('lampBridge', x, y, z, 2.3, BULB.lamp);
+        if (x * x + z * z <= R * R) B.add('lampBridge', x, y, z, 3.1, BULB.lamp);
       }
       s += L;
     }
@@ -294,10 +303,10 @@ function outlineBulbs(B, lmMasses, ground, step) {
 // QUẦNG ĐẦU ĐÈN ĐƯỜNG: props (cobra 9,2 m vươn 2,05 · đèn trên cột 7,7 m vươn 1,7 · đèn gang cầu ~4,9 m) + đèn dựng tay
 function lampHalos(B, lists, hand, ground) {
   const yOf = (p) => (typeof p.y === 'number' ? p.y : ground(p.x, p.z));
-  for (const p of lists.cobraI || []) B.add('lampCobra', p.x + (p.rx || 0) * 2.17, yOf(p) + 9.18, p.z + (p.rz || 0) * 2.17, 2.3, BULB.lamp);
-  for (const p of lists.poleLampI || []) { const rx = p.rx ?? -(p.S?.nx ?? 0), rz = p.rz ?? -(p.S?.nz ?? 0); B.add('lampPole', p.x + rx * 1.9, yOf(p) + 7.72, p.z + rz * 1.9, 2.0, BULB.lamp); }
-  for (const p of lists.ornI || []) B.add('lampOrnate', p.x, yOf(p) + 4.85, p.z, 2.5, BULB.globe);
-  for (const p of hand || []) B.add('lampHand', p.x, p.y - 0.1, p.z, 2.1, BULB.globe);
+  for (const p of lists.cobraI || []) B.add('lampCobra', p.x + (p.rx || 0) * 2.17, yOf(p) + 9.18, p.z + (p.rz || 0) * 2.17, 3.1, BULB.lamp);
+  for (const p of lists.poleLampI || []) { const rx = p.rx ?? -(p.S?.nx ?? 0), rz = p.rz ?? -(p.S?.nz ?? 0); B.add('lampPole', p.x + rx * 1.9, yOf(p) + 7.72, p.z + rz * 1.9, 2.8, BULB.lamp); }
+  for (const p of lists.ornI || []) B.add('lampOrnate', p.x, yOf(p) + 4.85, p.z, 3.0, BULB.globe);
+  for (const p of hand || []) B.add('lampHand', p.x, p.y - 0.1, p.z, 2.7, BULB.globe);
 }
 
 // Gom toàn bộ điểm sáng. Mọi nguồn đều tuỳ chọn (thiếu ⇒ bỏ qua) — test Node gọi với dữ liệu giả.
@@ -363,24 +372,26 @@ export const BULB_VS = /* glsl */`
     float dist = max( -mv.z, 0.1 );
     float px = aSize * uPx / dist;
     float fade = exp( - uFog * uFog * dist * dist ) * ( 1.0 - smoothstep( 520.0, 700.0, dist ) );
-    // xa: giữ ≥ 2 px nhưng giảm sáng theo diện tích thật (không lấp lánh, không phình)
+    // far away: keep >= 2 px but dim by true area (no sparkle, no swelling)
     float k = clamp( px / 2.0, 0.18, 1.0 );
     vBulb = vec4( aColor, uNight * fade * k * k );
     gl_PointSize = clamp( px, 2.0, uMaxPx );
     if ( vBulb.a < 0.004 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
   }`;
+// Màu đỉnh qua tone mapping TRƯỚC, nhân hình quầng SAU: TIER ≤ 1 vẽ thẳng có "toe" của grade — nhân trước sẽ cộng một đĩa xám
+// lên nền (đo ảnh r2 TIER 1). Quầng gauss + lõi nhỏ, về 0 ở mép ⇒ không thấy viền sprite. (Chú thích trong chuỗi GLSL viết
+// ASCII: tools/check_i18n_js.mjs đếm chữ Việt trong template literal.)
 export const BULB_FS = /* glsl */`
   ${UNLIT}
   varying vec4 vBulb;
   void main() {
     float d = length( gl_PointCoord - 0.5 ) * 2.0;
     if ( d > 1.0 ) discard;
-    // màu đỉnh qua tone mapping TRƯỚC, nhân hình quầng SAU: TIER ≤ 1 vẽ thẳng có "toe" của grade — nhân trước sẽ cộng một
-    // đĩa xám lên nền (đo ảnh r2 TIER 1). Quầng gauss + lõi nhỏ, về 0 ở mép ⇒ không thấy viền sprite.
-    gl_FragColor = vec4( vBulb.rgb * 1.5 * PLACE_UNLIT_K, 1.0 );
+    // tone-map the peak colour first, apply the halo shape after (see note above BULB_FS)
+    gl_FragColor = vec4( vBulb.rgb * 1.2 * PLACE_UNLIT_K, 1.0 );
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
-    float shape = 0.62 * ( exp( - d * d * 5.0 ) - 0.0067 ) + 0.38 * exp( - d * d * 42.0 );
+    float shape = 0.62 * ( exp( - d * d * 4.0 ) - 0.0183 ) + 0.38 * exp( - d * d * 40.0 );
     gl_FragColor.rgb *= max( shape, 0.0 ) * vBulb.a;
   }`;
 
@@ -412,13 +423,14 @@ export function createPlaceLights({ scene, world = {}, nightU, tier = 3, data, f
 
 // GỘP: daynight.createDayNight gọi MỘT lần sau freezeStatic (js/daynight.js), rồi update(night) mỗi khung.
 export function installPlaceNight({ scene, world = {}, nightU, tier = 3, ground = () => 2, lists = null, bridgeWays = [], kiosk = null, radius = 1e9, fogDensity = () => 0 }) {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   const glow = installPlaceGlow({ scene, world, nightU });
   const arch = world.bridges?.stats?.arch ? { ...world.bridges.stats.arch, h: 40 } : null;   // h = world.js buildBridges({ arch: { h: 40 } })
   const data = collectPlaceBulbs({ tier, lmFit: world.lmFit || {}, lmMasses: world.lmMasses || [], ground, lists: lists || {}, handHeads: world.handLampHeads || [],
     bridgeWays, bridgeArch: arch, kiosk, built: world.lmProc?.planned || null, radius });
   const lights = typeof document === 'undefined' ? null : createPlaceLights({ scene, world, nightU, tier, data, fogDensity });
-  const api = { glow, lights, counts: data.counts, bulbs: data.n, update(night) { glow.poll(); if (lights) lights.update(night); } };
+  const api = { glow, lights, counts: data.counts, bulbs: data.n, ms: +((typeof performance !== 'undefined' ? performance.now() : 0) - t0).toFixed(1), update(night) { glow.poll(); if (lights) lights.update(night); } };
   world.placeNight = api;
-  if (typeof console !== 'undefined') console.info('[night_glow] đèn đêm địa danh:', JSON.stringify({ materials: glow.patched, cloned: glow.cloned, points: data.n, ...data.counts }));
+  if (typeof console !== 'undefined') console.info('[night_glow] place lights:', JSON.stringify({ ms: api.ms, materials: glow.patched, cloned: glow.cloned, points: data.n, ...data.counts }));
   return api;
 }

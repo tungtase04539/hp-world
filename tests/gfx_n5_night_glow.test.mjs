@@ -63,8 +63,11 @@ test('applyPlaceGlow: tại chỗ, idempotent, giữ hook cũ + thuộc tính ma
   assert.ok(m.version > before.version, 'needsUpdate ⇒ biên dịch lại 1 lần');
   const u = shader.uniforms.uPlaceGlow.value;
   assert.deepEqual([u.x, u.z, u.w], [G.PLACE_GLOW.base, G.PLACE_GLOW.strength, G.PLACE_GLOW.floor]);
-  const basic = new THREE.MeshBasicMaterial();
-  G.applyPlaceGlow(basic, night); assert.equal(basic.userData.placeGlow, undefined);
+  // khoá mặc định (hook cũ .toString()) phải phân biệt 2 hook cũ khác nhau, và trùng nhau khi không có hook riêng
+  const k = (hook) => { const x = new THREE.MeshLambertMaterial(); if (hook) x.onBeforeCompile = hook; return G.applyPlaceGlow(x, night).customProgramCacheKey(); };
+  assert.notEqual(k((sh) => { sh.a = 1; }), k((sh) => { sh.b = 2; }));
+  assert.equal(k(), k());
+  for (const other of [new THREE.MeshBasicMaterial(), new THREE.MeshPhongMaterial()]) { G.applyPlaceGlow(other, night); assert.equal(other.userData.placeGlow, undefined, other.type); }
 });
 
 test('chọn mesh: địa danh có, chân dung/băng rôn/biển/kính/cây và mesh phố không', () => {
@@ -110,7 +113,7 @@ test('điểm sáng: TIER 1 thưa hơn, quầng đèn đường đủ mỗi đè
   const t3 = sample(3), t1 = sample(1);
   for (const d of [t3, t1]) {
     assert.equal(d.position.length, d.n * 3); assert.equal(d.color.length, d.n * 3); assert.equal(d.size.length, d.n);
-    assert.ok(d.position.every(Number.isFinite)); assert.ok(d.size.every((s) => s > 0.2 && s <= 2.5));
+    assert.ok(d.position.every(Number.isFinite)); assert.ok(d.size.every((s) => s > 0.2 && s <= 3.2));
     assert.deepEqual([d.counts.lampCobra, d.counts.lampPole, d.counts.lampOrnate, d.counts.lampHand], [2, 1, 1, 1]);
     for (const k of ['opera', 'nq_gate', 'nq_yard', 'market', 'bridge', 'arch', 'lampBridge']) assert.ok(d.counts[k] > 0, k);
   }
