@@ -85,8 +85,9 @@ test('HFH door signs: one draw call of plaques, doorway leaves and floor chevron
   const texts=[];ctx.fillText=s=>texts.push(s);
   const made=signs.createDoorSigns({anchors:anchors(),surfaceY:()=>2.08,createCanvas:()=>({width:0,height:0,getContext:()=>ctx})});
   await made.ready;
-  const m=measure(made.group);assert.deepEqual(m,{calls:1,triangles:12});
-  assert.ok(texts.includes('Phòng học danh nhân · Tầng 2 dãy A2')&&texts.includes('Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách')&&texts.includes('Lớp học'));
+  // NQA34: the same mesh also carries the four wayfinding plaques (12 door + 4 x 22 triangles), still one draw call.
+  const m=measure(made.group);assert.deepEqual(m,{calls:1,triangles:100});assert.equal(made.mesh.geometry.userData.nqSignRanges.doors,36);
+  assert.ok(texts.includes('Phòng học danh nhân · Tầng 2 dãy A2')&&texts.includes('Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách')&&texts.includes('Hành lang lớp học'));
   const pos=made.mesh.geometry.attributes.position;let maxY=-Infinity,minY=Infinity;
   for(let i=0;i<4;i++){maxY=Math.max(maxY,pos.getY(i));minY=Math.min(minY,pos.getY(i));}
   assert.ok(minY>l2.y+2&&maxY<l2.y+3.2,'L2 plaque under the 3.2 m upper veranda soffit');
@@ -95,7 +96,7 @@ test('HFH door signs: one draw call of plaques, doorway leaves and floor chevron
   assert.ok(n.x*-l2.inward.x+n.z*-l2.inward.z>.99);
   made.dispose();made.dispose();assert.equal(made.group.parent,null);
   texts.length=0;const en=signs.createDoorSigns({anchors:anchors(),lang:'en',createCanvas:()=>({width:0,height:0,getContext:()=>ctx})});
-  assert.deepEqual(texts.slice(0,4),['Namesake classrooms · A2 upper floor','Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách','Classroom','CLASSROOM DEDICATED TO HOÀNG THẾ THIỆN']);en.dispose();
+  assert.deepEqual(texts.slice(0,4),['Namesake classrooms · A2 upper floor','Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách','Classroom corridor','CLASSROOM DEDICATED TO HOÀNG THẾ THIỆN']);en.dispose();
   const install=fs.readFileSync(new URL('js/nq/glue/install.js',root),'utf8');
   assert.match(install,/createDoorSigns\(\{anchors,.*?\}\);worldRoot\.add\(doorSigns\.group\);removers\.push\(\(\)=>doorSigns\.dispose\(\)\)/);
 });

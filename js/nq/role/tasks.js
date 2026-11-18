@@ -75,8 +75,6 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
       if (detail.type === 'badge_earned') complete('visit','alumni');
       if (detail.type === 'seat' && detail.cell === CELL_IDS.LOP_HOC) complete('old_class','alumni');
     } else if (record?.role === 'guest') {
-      // NQQA1: a guest's two activities used to stay open forever.
-      if (detail.type === 'exhibit_view' || detail.type === 'seat') complete('tour','guest');
       if (detail.type === 'flower_given') complete('flowers','guest');
     }
   }
@@ -123,5 +121,7 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
   function drumDone({pattern,accuracy}={}) {
     return ['vao_lop','ra_choi','ba_hoi'].includes(pattern)&&Number.isFinite(accuracy)&&accuracy>=.70&&accuracy<=1?complete('drum','student'):false;
   }
-  return {start,stop,available,progress,dutyHold,metTeacher,classroomWelcome,alumniLinesFor,drumDone};
+  // NQA12: the host reports each interior cell entry; a guest's tour is done on the first one.
+  function roomEntered() { return complete('tour','guest'); }
+  return {start,stop,available,progress,dutyHold,metTeacher,classroomWelcome,alumniLinesFor,drumDone,roomEntered};
 }

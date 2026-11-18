@@ -1,10 +1,11 @@
-import {contentText, setUiText, uiFormat, uiJoin, uiPlain} from '../../shared/ui_text.js';
+import {contentText, setUiText, uiFormat, uiPlain} from '../../shared/ui_text.js';
 import {badgeCanvas} from '../visit/badge.js';
 
-export function createNqView({doc, win = globalThis.window, content, interior, captions, lang, onRole, onUniform, onTasks}) {
+export function createNqView({doc, win = globalThis.window, content, interior, captions, lang, onRole, onUniform, onTasks, visit = null}) {
   const bindings = [];
   let overlay = null, subtitle = null, controls = null, duty = null;
   let wantControls = false, inside = false, menuOpen = false, captionKey = null;
+  let visitCount = null, visitChip = null, visitDirty = false, clockNode = null, clockSpan = null;
   const listen = (node,type,fn) => { node.addEventListener(type,fn); bindings.push(()=>node.removeEventListener(type,fn)); };
   function node(tag, parent) { const result=doc.createElement(tag); parent?.append(result); return result; }
   function label(tag, parent, text) { const result=node(tag,parent); setUiText(result,text); return result; }
@@ -51,9 +52,10 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   }
   function showControls(on, active = false) {
     wantControls=on;inside=active;
-    if (!on || active || modalVisible() || rotateHintVisible()) { controls?.remove();controls=null;menuOpen=false;return; }
+    if (!on || active || modalVisible() || rotateHintVisible()) { controls?.remove();controls=null;visitChip=null;menuOpen=false;return; }
     // NQQA1: the chips were painted once, so they stayed Vietnamese after switching the game to English.
-    if (controls && controls.dataset.lang !== lang()) { controls.remove();controls=null; }
+    // The visit chip is rebuilt with them; the clock line moves over below and keeps the host's text.
+    if (controls && controls.dataset.lang !== lang()) { controls.remove();controls=null;visitChip=null; }
     if (!controls) {
       controls=node('div',doc.body);controls.dataset.nqControls='1';controls.dataset.lang=lang();
       Object.assign(controls.style,{position:'fixed',top:'calc(80px + env(safe-area-inset-top, 0px))',right:'calc(12px + env(safe-area-inset-right, 0px))',display:'flex',gap:'8px',zIndex:'900'});
@@ -67,16 +69,35 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
         button.onclick=()=>{menuOpen=false;fn();showControls(wantControls,inside);};
       }
     }
+    // NQA12: the visit passport chip appears once the host has reported progress; it opens the activities panel.
+    if(visit&&visitCount&&(visitDirty||!visitChip)){
+      if(!visitChip){
+        visitChip=node('button',controls);visitChip.type='button';visitChip.className='nq-chip';visitChip.dataset.nqControl='visit';
+        visitChip.onclick=()=>{menuOpen=false;onTasks();showControls(wantControls,inside);};
+      }
+      setUiText(visitChip,uiFormat(contentText(visit,'ui.progress',lang()),{count:visitCount.count,total:visitCount.total}));visitDirty=false;
+    }
+    // NQA12: the read-only ceremony clock line keeps its text across rebuilt controls.
+    if(clockNode&&clockNode.parentNode!==controls)controls.append(clockNode);
     const width=win?.innerWidth,height=win?.innerHeight,touch=(win?.navigator?.maxTouchPoints??0)>0||win?.matchMedia?.('(any-pointer: coarse)')?.matches;
     const compact=Number.isFinite(width)&&width>0&&(width<=600||height>width||touch&&width<=1000);
     controls.dataset.compact=compact?'1':'0';
     controls.dataset.menuOpen=menuOpen?'1':'0';
     controls.dataset.touch=touch?'1':'0';
     for(const child of controls.children){
+      if(child===clockNode)continue;
       const menu=child.className.split(/\s+/).includes('nqControlsMenu');
       child.hidden=menu?!compact:compact&&!menuOpen;
       if(menu)child.setAttribute('aria-expanded',String(menuOpen));
     }
+  }
+  function setVisit(count, total) { visitCount={count,total};visitDirty=true;if(controls)showControls(wantControls,inside); }
+  // NQA12: a line under the chips (never hidden by the phone menu); null removes it.
+  function setClock(text) {
+    if(!text){clockNode?.remove();clockNode=clockSpan=null;return;}
+    if(!clockNode){clockNode=node('p');clockNode.dataset.nqClock='1';clockSpan=node('span',clockNode);}
+    setUiText(clockSpan,text);
+    if(controls&&clockNode.parentNode!==controls)showControls(wantControls,inside);
   }
   // NQQA1: the seat is described by where it is in the room (bench row counted
   // from the blackboard, window or door side), never by its internal id.
@@ -86,38 +107,41 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     const rows=[...new Set(classroom.seats.map(row=>row.z).filter(Number.isFinite))].sort((a,b)=>a-b);
     return {row:rows.indexOf(seat.z)+1,side:(seat.approach?.x??seat.x)<classroom.W/2?'window':'door'};
   }
-  function activities(roles, ids, progress, classroom, visit, visitProgress) {
-    const root=dialog(contentText(content,'tasks',lang()));
+  function activities(roles, ids, progress, classroom, journey) {
+    const root=dialog(contentText(content,'tasks',lang()));root.dataset.nqPanel='tasks';
     const place=seatPlace(classroom,progress.assignedSeat);
     const seatLine=()=>{const line=label('p',root,uiFormat(contentText(content,'seat',lang()),{row:place.row,side:contentText(content,'seatSide.'+place.side,lang())}));line.dataset.nqSeat=place.row+':'+place.side;line.style.margin='0 0 2px';};
+    if (visit && journey) {
+      // NQA12 visit passport: the seven journey steps, above the role tasks.
+      label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:journey.count,total:journey.total}));
+      if (journey.badge) label('p',root,contentText(visit,'ui.earned',lang()));
+      const list=node('ol',root);list.className='nqPassport';
+      for (const step of journey.steps) {
+        const index=visit.steps.findIndex(row=>row.id===step.id);
+        if (index<0) continue;
+        const row=node('li',list);row.dataset.nqStep=step.id;row.dataset.done=step.done?'1':'0';
+        label('strong',row,contentText(visit,['steps',index,'label'],lang()));
+        if (step.done) label('small',row,contentText(visit,'ui.done',lang()));
+        label('p',row,contentText(visit,['steps',index,'hint'],lang()));
+      }
+      if (ids.length) node('hr',root).className='nqPassportRule';
+    }
     for (const id of ids) {
       label('h3',root,contentText(roles,['activities',id,'title'],lang())).style.margin='14px 0 2px';
       label('p',root,contentText(roles,['activities',id,'hint'],lang())).style.margin='0 0 2px';
+      // NQQA1: today's seat stands right under the activity it belongs to.
       if (id==='seat'&&place) seatLine();
       if (progress.done.includes(id)) { const done=label('small',root,contentText(content,'done',lang()));done.dataset.nqTaskDone=id;done.style.fontWeight='600'; }
     }
     if(place&&!ids.includes('seat')) seatLine();
-    // The 7-step school visit (keepsake badge) is open to every role.
-    if(visit&&visitProgress?.steps?.length) {
-      const head=label('h3',root,uiFormat(contentText(visit,'ui.progress',lang()),{count:visitProgress.count,total:visitProgress.total}));
-      head.style.margin='18px 0 4px';head.dataset.nqVisit=visitProgress.count+'/'+visitProgress.total;
-      const list=node('ul',root);Object.assign(list.style,{margin:'0',paddingLeft:'20px'});
-      visit.steps.forEach((step,index)=>{
-        const state=visitProgress.steps.find(row=>row.id===step.id);if(!state)return;
-        const item=node('li',list);item.dataset.nqVisitStep=step.id;item.dataset.done=state.done?'1':'0';
-        const parts=[contentText(visit,['steps',index,'label'],lang())];
-        setUiText(item,uiJoin(state.done?[...parts,contentText(content,'done',lang())]:[...parts,contentText(visit,['steps',index,'hint'],lang())],' — '));
-        if(state.done)item.style.opacity='.75';
-      });
-    }
   }
   function dutyProgress(seconds) {
     if (seconds === null) { duty?.remove();duty=null;return; }
     if (!duty) { duty=node('p',doc.body);duty.dataset.nqDuty='1';Object.assign(duty.style,{position:'fixed',zIndex:'1300',bottom:'160px',left:'10%',background:'#17242d',color:'#fffdf5',padding:'12px'}); }
     setUiText(duty,uiFormat(contentText(content,'duty',lang()),{seconds:Math.min(3,Math.floor(seconds))}));
   }
-  // Stop a handled Escape: the host must not also read it as "leave the room" or "open the street menu".
+  // NQQA1: stop a handled Escape: the host must not also read it as "leave the room" or "open the street menu".
   listen(doc,'keydown',event=>{if(event.key==='Escape'&&overlay){event.preventDefault?.();event.stopPropagation?.();close();}});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {reader,badge,activities,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }

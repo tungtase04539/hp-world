@@ -78,37 +78,35 @@ test('NQQA1 Esc/E/arrows belong to an open modal dialog, not to the room', async
   assert.equal(controller.active, false, 'with no dialog Esc leaves as before');
 });
 
-test('NQQA1 a room returns the player to the door used, upper floor included', async () => {
+// Leaving returns the player to the door used: that part is NQCAM2's (`exit` pose, tests/nqcam2_exit.test.mjs).
+// What NQQA1 adds on top: the classroom door names its room, so the corridor spawns the player at "Vào lớp học".
+test('NQQA1 the classroom door spawns at the classroom door of the corridor and composes with the NQCAM2 exit pose', async () => {
   const rows = W.roomDoors(anchors()), byId = Object.fromEntries(rows.map(row => [row.id, row]));
-  assert.equal(byId.d1.entry, undefined, 'stage door keeps the default exit');
-  for (const id of ['L1', 'L2']) {
-    const {anchor, entry} = byId[id], exit = entry.exit;
-    assert.ok(Math.abs(Math.hypot(exit.x - anchor.x, exit.z - anchor.z) - W.DOOR_EXIT_OFFSET) < 1e-9, id + ' exit just outside its own door');
-    const yaw = anchor.yaw * Math.PI / 180;
-    assert.ok((exit.x - anchor.x) * Math.sin(yaw) + (exit.z - anchor.z) * Math.cos(yaw) > 0, id + ' exit on the outer side');
-    assert.ok(Math.hypot(exit.x - SITE.d1.x, exit.z - SITE.d1.z) > 20, id + ' is not the stage door');
-  }
-  assert.equal(byId.L2.entry.exit.y, anchors().namesakeClassrooms.y, 'floor-2 door keeps the deck height');
-  assert.equal(byId.L1.entry.exit.y, undefined);
-  assert.equal(byId.L1.entry.via, CELL_IDS.LOP_HOC, 'the classroom door spawns at the classroom door of the corridor');
-  // interactions hand the entry to the controller (prompt and walk-in).
+  assert.equal(byId.L1.via, CELL_IDS.LOP_HOC, 'the classroom door names the classroom');
+  assert.equal(byId.d1.via, undefined); assert.equal(byId.L2.via, undefined);
+  // interactions hand exit + via to the controller (prompt and walk-in).
   const calls = [], controller = {enter(...args) { calls.push(args); return Promise.resolve(true); }};
   const w = W.createNqInteractions({enabled: true, anchors: anchors(), strings: world, controller});
-  const l1 = anchors().classroom, item = w.provider({x: l1.x, z: l1.z, y: SITE.groundY}, {}).find(i => i.kind === 'nq:l1');
+  const l1 = anchors().classroom, at = {x: l1.x, z: l1.z, y: SITE.groundY}, item = w.provider(at, {}).find(i => i.kind === 'nq:l1');
   assert.match(item.label, /Vào hành lang lớp học/, 'the classroom door prompt names the classroom corridor');
   item.run();
-  assert.deepEqual(calls[0], [CELL_IDS.HANH_LANG, byId.L1.entry]);
+  assert.deepEqual(calls[0], [CELL_IDS.HANH_LANG, {exit: W.doorExit(byId.L1, at), via: CELL_IDS.LOP_HOC}]);
+  const l2 = anchors().namesakeClassrooms, up = {x: l2.x, z: l2.z, y: l2.y};
+  w.provider(up, {}).find(i => i.kind === 'nq:l2').run();
+  assert.deepEqual(calls[1], [byId.L2.cell, {exit: W.doorExit(byId.L2, up)}], 'other doors pass the exit pose only');
   w.dispose();
-  // controller: via + exit.
-  const exit = {...byId.L2.entry.exit};
+  // controller: via picks the spawn, exit is where leaving puts the player.
+  const exit = {x: l2.x + .4, z: l2.z + .4, y: l2.y, yaw: l2.yaw};
   const {h, controller: c} = await room(CELL_IDS.HANH_LANG, {}, {via: CELL_IDS.LOP_HOC, exit});
   const link = cells[CELL_IDS.HANH_LANG].pointsOut.find(p => p.o?.to === CELL_IDS.LOP_HOC), p = c.snapshot.player;
   assert.ok(Math.hypot(p.x - link.x, p.z - link.z) < 1.2, 'spawned at "Vào lớp học", not in the middle of the corridor');
   assert.ok(c.actions().filter(a => a.d <= 1.2).some(a => a.id === link.id));
   await c.leave();
   assert.deepEqual([h.game.pState.pos.x, h.game.pState.pos.z, h.game.pState.pos.y], [exit.x, exit.z, exit.y]);
-  // default entry still leaves at the stage door.
+  // default entry still spawns at the corridor's own door and leaves at the stage door.
   const {h: h2, controller: c2} = await room(CELL_IDS.HANH_LANG);
+  const q = c2.snapshot.player;
+  assert.ok(Math.hypot(q.x - link.x, q.z - link.z) > 1.2, 'the stage door keeps its own spawn');
   await c2.leave();
   assert.deepEqual([h2.game.pState.pos.x, h2.game.pState.pos.z], [SITE.d1.x, SITE.d1.z]);
 });
@@ -128,25 +126,35 @@ function viewHost() {
   const h = host();
   h.doc.querySelectorAll = () => [];
   const view = createNqView({doc: h.doc, win: h.win, content: contentTable(integration, 'content/nq/integration.json'),
-    interior: contentTable(interior, 'content/nq/interior.json'), captions: {ceremony: {}}, lang: () => 'vi', onRole() {}, onUniform() {}, onTasks() {}});
+    interior: contentTable(interior, 'content/nq/interior.json'), captions: {ceremony: {}}, lang: () => 'vi', onRole() {}, onUniform() {}, onTasks() {},
+    visit: contentTable(visit, 'content/nq/visit.json')});
   return {h, view};
 }
-test('NQQA1 activities card: seat by place, visit steps, Esc only when open', () => {
+// The seven visit steps are NQA12's passport (tests/nq/nqa12_passport.test.mjs); NQQA1 keeps the seat line and the Esc rule.
+test('NQQA1 activities card: seat by place under its activity, one passport list, Esc only when open', () => {
   const {h, view} = viewHost(), ROLES = contentTable(roles, 'content/nq/roles.json');
-  const classroom = contentTable(cells[CELL_IDS.LOP_HOC], 'content/nq/rooms/lop_hoc.json'), VISIT = contentTable(visit, 'content/nq/visit.json');
+  const classroom = contentTable(cells[CELL_IDS.LOP_HOC], 'content/nq/rooms/lop_hoc.json');
   const steps = visit.steps.map((step, i) => ({id: step.id, done: i < 2}));
   assert.equal(view.isOpen(), false);
-  view.activities(ROLES, ['flag', 'seat', 'duty', 'drum'], {done: ['seat'], assignedSeat: 'seat_15'}, classroom, VISIT, {steps, count: 2, total: 7});
+  view.activities(ROLES, ['flag', 'seat', 'duty', 'drum'], {done: ['seat'], assignedSeat: 'seat_15'}, classroom, {steps, count: 2, total: 7, badge: false});
   assert.equal(view.isOpen(), true);
   const shown = text(h.body);
   assert.doesNotMatch(shown, /seat_\d+/, 'no internal seat id on screen');
+  assert.doesNotMatch(shown, /\{(seat|row|side)\}/, 'no unfilled placeholder');
   assert.match(shown, /bàn thứ 2 tính từ bảng, dãy phía cửa ra vào/);
-  assert.match(shown, /Về thăm trường: 2\/7 bước/);
-  const items = descend(h.body).filter(el => el.dataset.nqVisitStep);
-  assert.deepEqual(items.map(el => el.dataset.nqVisitStep), visit.steps.map(s => s.id));
+  const items = descend(h.body).filter(el => el.dataset.nqStep);
+  assert.deepEqual(items.map(el => el.dataset.nqStep), visit.steps.map(s => s.id), 'the seven steps are listed once (NQA12 passport)');
   assert.deepEqual(items.map(el => el.dataset.done), ['1', '1', '0', '0', '0', '0', '0']);
-  assert.match(items[2].textContent, /năm kỷ vật.*—.*Khám phá/, 'open steps say what to do');
+  assert.equal(descend(h.body).filter(el => el.dataset.nqVisitStep).length, 0, 'no second visit list');
+  assert.equal(descend(h.body).filter(el => el.textContent === 'Về thăm trường: 2/7 bước').length, 1, 'one visit progress heading');
   assert.equal(descend(h.body).filter(el => el.dataset.nqTaskDone).map(el => el.dataset.nqTaskDone).join(), 'seat');
+  // the seat line stands right after the hint of "Vào chỗ trong lớp" and before its done mark
+  const panel = descend(h.body).find(el => el.dataset.nqPanel === 'tasks'), kids = [...panel.children];
+  const at = kids.findIndex(el => el.dataset.nqSeat);
+  assert.equal(kids[at].dataset.nqSeat, '2:door');
+  assert.equal(kids[at - 2].textContent, roles.activities.seat.title.vi); assert.equal(kids[at - 1].textContent, roles.activities.seat.hint.vi);
+  assert.equal(kids[at + 1].dataset.nqTaskDone, 'seat');
+  assert.equal(kids.filter(el => el.dataset.nqSeat).length, 1);
   // window side / first row
   view.activities(ROLES, ['seat'], {done: [], assignedSeat: 'seat_01'}, classroom);
   assert.match(text(h.body), /bàn thứ 1 tính từ bảng, dãy phía cửa sổ/);
@@ -169,10 +177,12 @@ test('NQQA1 a guest can finish both guest activities', () => {
   const {make, fire, done} = taskHost('guest'), tasks = make(); tasks.start();
   assert.deepEqual(tasks.available(), ['tour', 'flowers']);
   fire({type: 'gate_enter'}); assert.deepEqual(tasks.progress().done, []);
-  fire({type: 'exhibit_view', id: 'm1920_opening', cell: CELL_IDS.TRUYEN_THONG});
-  fire({type: 'exhibit_view', id: 'm1945_august', cell: CELL_IDS.TRUYEN_THONG});
-  fire({type: 'flower_given', teacherId: 'nq_t04'});
-  assert.deepEqual(tasks.progress().done, ['tour', 'flowers']); assert.deepEqual(done, ['tour', 'flowers']);
+  // NQA12 owns the triggers: the tour is done on the first room entry (the host calls roomEntered()), once.
+  fire({type: 'exhibit_view', id: 'm1920_opening', cell: CELL_IDS.TRUYEN_THONG}); fire({type: 'seat', cell: CELL_IDS.LOP_HOC, seatId: 'seat_01'});
+  assert.deepEqual(tasks.progress().done, [], 'viewing an exhibit or sitting is not a second trigger');
+  assert.equal(tasks.roomEntered(), true); assert.equal(tasks.roomEntered(), false, 'never completed twice');
+  fire({type: 'flower_given', teacherId: 'nq_t04'}); fire({type: 'flower_given', teacherId: 'nq_t04'});
+  assert.deepEqual(tasks.progress().done, ['tour', 'flowers']); assert.deepEqual(done, ['tour', 'flowers'], 'one role_task event per activity');
   tasks.stop();
   const again = make(); again.start();
   assert.deepEqual(again.progress().done, ['tour', 'flowers'], 'guest progress survives a reload the same day');
@@ -181,6 +191,7 @@ test('NQQA1 a guest can finish both guest activities', () => {
 test('NQQA1 guest events do not complete other roles', () => {
   const {make, fire} = taskHost('student'), tasks = make(); tasks.start();
   fire({type: 'exhibit_view', id: 'x', cell: CELL_IDS.TRUYEN_THONG}); fire({type: 'flower_given', teacherId: 'nq_t04'});
+  assert.equal(tasks.roomEntered(), false);
   assert.deepEqual(tasks.progress().done, []); tasks.stop();
 });
 
@@ -209,10 +220,16 @@ test('NQQA1 content: plain-Vietnamese year error, located task hints, new string
   const ceremony = read('content/nq/ceremony.json');
   assert.deepEqual(ceremony.sessions.map(s => s.start), ['07:30', '12:00', '17:30', '19:30', '21:00'], 'hint lists the real sessions');
   assert.equal(ceremony.ceremonyDay, '11-20');
-  for (const id of ['seat', 'old_class']) assert.match(roles.activities[id].hint.vi, /biển “Lớp học”/);
+  // NQA34 renamed the L1 plaque: the hints quote the plaque as it is painted (world.signs.l1).
+  for (const id of ['seat', 'old_class']) for (const lang of ['vi', 'en']) assert.ok(roles.activities[id].hint[lang].includes('“' + world.signs.l1[lang] + '”'), id + '.' + lang);
   assert.match(roles.activities.duty.hint.vi, /giữa sân/); assert.match(roles.activities.drum.hint.vi, /cầu thang/);
-  for (const key of ['seat', 'guard', 'flowerClaimed', 'flowerHolding', 'flowerToday', 'flowerLater', 'photoTaken', 'taskDone'])
+  for (const key of ['seat', 'guard', 'flowerClaimed', 'flowerHolding', 'flowerToday', 'flowerLater', 'taskDone'])
     for (const lang of ['vi', 'en']) assert.ok(integration[key][lang].trim(), key + '.' + lang);
+  // One task-completion line (NQA12's "Hoàn thành: {task}"); the standalone photo-corner prompt and its toast are gone (NQA34).
+  assert.match(integration.taskDone.vi, /\{task\}/); assert.equal(integration.photoTaken, undefined); assert.equal(world.prompt.photo, undefined);
+  assert.equal(fs.readFileSync(new URL('../../content/nq/integration.json', import.meta.url), 'utf8').split('"taskDone"').length - 1, 1, 'no duplicate key');
+  assert.match(roles.activities.visit.hint.vi, /đầu thẻ/, 'the passport list is above the role tasks');
+  assert.doesNotMatch(roles.activities.tour.hint.vi, /kỷ vật|ngồi/, 'the tour hint matches its trigger (entering a room)');
   for (const side of ['window', 'door']) for (const lang of ['vi', 'en']) assert.ok(integration.seatSide[side][lang].trim());
   for (const lang of ['vi', 'en']) { assert.ok(interior.sitMine[lang].trim()); assert.ok(world.prompt.l1[lang].trim()); }
   assert.doesNotMatch(integration.seat.vi, /\{seat\}/);

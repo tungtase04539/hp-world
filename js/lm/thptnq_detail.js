@@ -118,7 +118,7 @@ export function paintDetailAtlas(g,W) {
   }
 }
 
-export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs}) {
+export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs=[]}) {
   const paving=B.custom.get('nq_paving')?.m,lampUV=paving?.userData.nqLampUV;
   const cellUV=(key,u,v)=>{const [x,y,w,h]=DETAIL_CELLS[key];return [x+w*u,1-(y+h*(1-v))/3];};
   const tex=(P,key)=>{B.mat(key==='globe'&&lampUV?'nq_paving':'sign_thptnq').color(0xffffff);B.poly(P,key==='globe'&&lampUV?P.map(()=>lampUV):[[0,0],[1,0],[1,1],[0,1]].map(([u,v])=>cellUV(key,u,v)));};
@@ -275,6 +275,8 @@ export function buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors
     const front=basis(at(sf,0,v1),at(sf,L,v1));card(front,L/2,3.46,L,.30,'scallop',0);
     if(HI)for(const u of [.10,L-.10])for(const v of [v0+.08,v1-.08]){const p=at(sf,u,v);metal().box(p[0],1.90,p[1],.045,3.64,.045);}
   },{host:'Y5',folds:HI?20:6,minHeadroom:3.08,scalloped:true});
+  // NQCAM2: the awning is a camera ceiling for people on the Y5 platform below it (scallop edge at 3.31 m).
+  camRoofs.push({ring:rect(sf,0,Math.min(13.8,sf.L*.36),.12,3.68),y0:3.3,y1:3.9,cover:true});
   // Both sliding leaves are stowed parallel to a wall; never span a route.
   const stowed=(id,f,u,y,w)=>feature(id,'fitting',()=>card(f,u,y,w,2.35,'ironGate',.038),{open:true,host:id.includes('Y5')?'Y5':'D7',projection:.038});
   stowed('detail_Y5_sliding',sf,11.9,.08,2.2);

@@ -91,7 +91,9 @@ test('HFF floor 2 + S9: production camera stays under the D8 roof and sees the p
   assert.equal(stats.probes, PROBES.length * 32);
   assert.equal(stats.aboveRoof, 0, 'camera above the D8 roof/soffit: ' + JSON.stringify(failures));
   assert.equal(stats.hidden, 0, 'player hidden behind campus geometry: ' + JSON.stringify(failures));
-  assert.ok(stats.minBoom >= .79, 'boom never collapses into the player');
+  // NQCAM2: back against a wall the camera now stays IN FRONT of the wall (down to NEAR_MIN, player hidden below
+  // PLAYER_HIDE) instead of being pushed 0.8 m out into it — tests/nqcam2_camera.test.mjs.
+  assert.ok(stats.minBoom >= (CV.NEAR_MIN ?? .8) - 1e-9, 'boom never collapses into the player');
 });
 
 test('HFF walking up S9 to the L2 door: every frame under the roof, player visible, no vertical camera pops', () => {

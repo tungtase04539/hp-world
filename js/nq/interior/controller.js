@@ -181,17 +181,24 @@ export function createNqInterior(game, {
     return uiLabel(label, cell) ?? label;
   }
   const unavailable = () => game.ui?.toast?.(labels ? text(labels.unavailable) : '');
-  // NQQA1: a room entered through its own door returns the player to that door
-  // (upper-floor doors keep their deck height); other entries keep the stage door.
-  const teleportOut = (door) => {
-    const to = door && Number.isFinite(door.x) && Number.isFinite(door.z) ? door : exitTo;
+  // NQCAM2: a door entry carries its outdoor pose (enter(id, { exit })), so leaving puts the player back where they
+  // walked in — same floor (place() spawns at grade), camera where it was — instead of always at the stage door.
+  const exitPose = exit => {
+    if (!exit || ![exit.x, exit.z].every(Number.isFinite)) return null;
+    const pose = { x: exit.x, z: exit.z, yaw: Number.isFinite(exit.yaw) ? exit.yaw : exitTo.yaw };
+    if (Number.isFinite(exit.y)) pose.y = exit.y;
+    if (Number.isFinite(game.cam?.yaw)) pose.camYaw = game.cam.yaw;
+    return pose;
+  };
+  const teleportOut = s => {
+    const to = s?.exit ?? exitTo;
     if (typeof game.place === 'function') game.place(to.x, to.z, (to.yaw ?? 0) * DEG);
     else if (typeof game.teleport === 'function') game.teleport(to.x, to.z, to.yaw);
     else if (game.pState?.pos) { game.pState.pos.x = to.x; game.pState.pos.z = to.z; game.pState.yaw = (to.yaw ?? 0) * DEG; }
-    if (Number.isFinite(to.y) && game.pState?.pos) {
-      game.pState.pos.y = to.y; if ('vy' in game.pState) game.pState.vy = 0;
-      game.player?.group?.position?.copy?.(game.pState.pos);
-    }
+    if (to === exitTo) return;
+    const pos = game.pState?.pos;
+    if (pos && Number.isFinite(to.y)) { const y = game.surfaceY?.(to.x, to.z, to.y); pos.y = Number.isFinite(y) && Math.abs(y - to.y) <= 1.2 ? y : to.y; }
+    if (game.cam && Number.isFinite(to.camYaw)) { game.cam.yaw = to.camYaw; game.cam.snap = true; }
   };
   // Another modal dialog (exhibit reader, teacher, board…) owns the keyboard while it is open.
   // The classroom's short notes (roll call, fan/light messages) close themselves on Esc and
@@ -403,16 +410,16 @@ export function createNqInterior(game, {
     reserve(doc?.querySelector?.('[data-nq-caption]'));
     s.layoutDirty = false;
   }
-  async function enter(id, entry) {
+  async function enter(id, { exit, via } = {}) {
     if (dead || busy || session || game.interior.active) return false;
-    busy = true; const token = ++epoch; let candidate;
+    busy = true; const token = ++epoch; let candidate; const pose = exitPose(exit);
     try {
       const prepared = await roomData(id); if (!valid(token) || game.interior.active) return false;
       await game.interior.transition(async () => {
         if (!valid(token) || game.interior.active) return;
         if (game.pState?.mounted) game.dismountNow?.(); game.releaseKeys?.();
         candidate = { ...prepared, listeners: [], disposed: false, adopted: false, lastFrame: null, elapsed: 0, speed: 0, seat: null, actionSignature: null, layoutDirty: true,
-          insets: { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 }, followOptions: {} };
+          insets: { width: 0, height: 0, top: 0, bottom: 0, left: 0, right: 0 }, followOptions: {}, exit: pose };
         candidate.followOptions.insets = candidate.insets;
         candidate.built = await build(prepared);
         if (!valid(token)) { cleanup(candidate); return; }
@@ -420,8 +427,8 @@ export function createNqInterior(game, {
         if (!valid(token)) { cleanup(candidate); return; }
         if (!candidate.actor?.group?.isObject3D) throw new TypeError('nq_invalid_actor');
         candidate.actor.group.name = 'nq-player';
-        candidate.exit = entry?.exit ?? null;
-        candidate.player = entryPoint(prepared.cell, typeof entry?.via === 'string' ? entry.via : undefined); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
+        // NQQA1: a door may name the room it serves (`via`), so the player spawns at that room's corridor door.
+        candidate.player = entryPoint(prepared.cell, typeof via === 'string' ? via : undefined); if (!candidate.player) throw new TypeError('nq_unwalkable_entry');
         candidate.scene = new THREE.Scene(); candidate.scene.background = new THREE.Color('#172c32');
         candidate.lights = cellLights(prepared.cell); candidate.camera = createInteriorCamera();
         candidate.built.setShowState?.(showState);
@@ -498,7 +505,7 @@ export function createNqInterior(game, {
           stand(s, false); session = null;
           if (s.adopted) { s.adopted = false; game.interior.adopt(null); }
           try { cleanup(s); }
-          finally { game.releaseKeys?.(); teleportOut(s.exit); }
+          finally { game.releaseKeys?.(); teleportOut(s); }
         });
         return true;
       } catch (error) {

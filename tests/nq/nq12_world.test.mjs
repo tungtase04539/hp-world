@@ -63,7 +63,8 @@ test('NQ12 ride, mounted, indoor and far gates precede dependency work', () => {
   assert.deepEqual(w.provider(far(a)),[]);w.step(1,far(a));assert.equal(reads,0);w.dispose();
 });
 
-test('NQ12 D1, stall and photo prompts use the injected package APIs', () => {
+// NQA34: the standalone photo prompt is gone (the class photo owns the photo step), even when a photo API is passed.
+test('NQ12 D1 and stall prompts use the injected package APIs; no standalone photo prompt', () => {
   const a=anchors(),entered=[],claimed=[],photos=[];
   let decor=false;
   const controller={enter(id){assert.equal(this,controller);entered.push(id);}};
@@ -74,11 +75,11 @@ test('NQ12 D1, stall and photo prompts use the injected package APIs', () => {
   const door=w.provider(a.d1).find(i=>i.kind==='nq:d1');door.run();assert.deepEqual(entered,[CELL_IDS.HANH_LANG]);
   assert.deepEqual(w.provider(a.stalls[0]).filter(i=>i.kind==='nq:stall'),[]);
   decor=true;w.provider(a.stalls[0]).find(i=>i.kind==='nq:stall').run();assert.equal(claimed.length,1);
-  const p=shifted(a.photo,1);w.provider(p).find(i=>i.kind==='nq:photo').run();assert.deepEqual(photos,[p]);
+  const p=shifted(a.photo,1);assert.deepEqual(w.provider(p).filter(i=>i.kind==='nq:photo'),[]);assert.deepEqual(photos,[]);
   const dual=entrances.anchorsFrom(site,{stalls:site.SITE.stalls});
   const two=mod.createNqInteractions({enabled:true,anchors:dual,strings,L,flowers,decorOn:()=>true});
   for(const stall of dual.stalls)assert.equal(two.provider(stall).filter(i=>i.kind==='nq:stall').length,1);
-  for(const [point,kind] of [[a.d1,'nq:d1'],[a.stalls[0],'nq:stall'],[a.photo,'nq:photo']]) {
+  for(const [point,kind] of [[a.d1,'nq:d1'],[a.stalls[0],'nq:stall']]) {
     assert.equal(w.provider(shifted(point,4)).filter(i=>i.kind===kind).length,1);
     assert.equal(w.provider(shifted(point,4.01)).filter(i=>i.kind===kind).length,0);
   }
@@ -240,7 +241,8 @@ test('NQ12 crowd seed is deterministic and defaults lazily build real rigs', asy
 });
 
 test('NQ12 content is paired and world modules respect source boundaries', () => {
-  for(const key of ['gate','d1','stall','photo'])for(const lang of ['vi','en'])assert.ok(strings.prompt?.[key]?.[lang]?.trim(),key+'/'+lang);
+  for(const key of ['gate','d1','l1','stall'])for(const lang of ['vi','en'])assert.ok(strings.prompt?.[key]?.[lang]?.trim(),key+'/'+lang);
+  assert.equal(strings.prompt.photo,undefined,'NQA34: no standalone photo prompt copy');
   for(const name of ['interactions','entrances','crowd']) {
     const source=fs.readFileSync(new URL('../../js/nq/world/'+name+'.js',import.meta.url),'utf8');
     assert.doesNotMatch(source,/[À-ỹ]/u);assert.doesNotMatch(source,/setInterval|Math\.random/);

@@ -90,6 +90,14 @@ export function contextKey(act) {
   return 'ctxUse';
 }
 
+// NQA34: nhãn hành động riêng của mục tương tác (provider tự đặt `short`, vd. "Nhận hoa", "Đánh trống").
+// HUD gọn trên điện thoại ẩn dòng prompt nên nút tay hiện nhãn này thay cho chữ "Dùng" chung chung.
+// Chỉ nhận chuỗi thuần ngắn (≤ 20 ký tự, không thẻ HTML); còn lại → '' = giữ nhãn theo contextKey.
+export function contextHint(act) {
+  const value = act && typeof act === 'object' && typeof act.short === 'string' ? act.short.trim() : '';
+  return value && [...value].length <= 20 && !/[<>]/.test(value) ? value : '';
+}
+
 // Thanh ga/phanh dọc: kéo LÊN (dy âm) = ga 0..1, kéo XUỐNG = phanh 0..−1.
 // |dy| < 0,08·H → 0; tuyến tính tới ±1 ở |dy| = 0,4·H; kẹp ngoài đó.
 export function throttleFromSlider(dy, H) {

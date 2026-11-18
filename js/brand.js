@@ -176,5 +176,5 @@ if(bootRecovery.killed&&!hasIdentityCallback){
 }
 function armRecoveryTap(){
  pendingRecovery=()=>{$('brandEntryStatus').textContent='';return ENTRY_V2&&!qaBoot?cardEntry('recovery',{recovery:{...bootRecovery,tapped:true}}):launch(bootRecovery.identity);};
- $('brandEntryStatus').textContent=bootRecovery.saver?(lang==='en'?'Memory saver is on (fewer walkers, nearer view). Tap Enter the city to try again.':'Đã bật Tiết kiệm bộ nhớ (ít người đi bộ, nhìn gần hơn). Bấm Vào phố để thử lại.'):(lang==='en'?'Tap Enter the city to try again.':'Bấm Vào phố để thử lại.');
+ $('brandEntryStatus').textContent=(bootRecovery.saver?{vi:'Đã bật Tiết kiệm bộ nhớ (ít người đi bộ, nhìn gần hơn). Bấm Vào phố để thử lại.',en:'Memory saver is on (fewer walkers, nearer view). Tap Enter the city to try again.'}:{vi:'Bấm Vào phố để thử lại.',en:'Tap Enter the city to try again.'})[lang==='en'?'en':'vi'];
 }

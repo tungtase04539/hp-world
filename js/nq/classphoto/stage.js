@@ -105,7 +105,8 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     g.parent?.worldToLocal?.(point);g.position.copy(point);g.rotation.set(0,p.yaw,0);g.updateMatrixWorld(true);
     // Hide the local role tag and unrelated campus actors for this render only.
     g.traverse(node=>{if(node.isSprite){hiddenNodes.push([node,node.visible]);node.visible=false;}});
-    game.scene.traverse(node=>{if(node.name==='nq_crowd'||node.userData?.nqTeacherId){hiddenNodes.push([node,node.visible]);node.visible=false;}});
+    // NQA34: the wayfinding plaques/chevrons stay out of the keepsake picture too.
+    game.scene.traverse(node=>{if(node.name==='nq_crowd'||node.name==='nq_door_signs'||node.userData?.nqTeacherId){hiddenNodes.push([node,node.visible]);node.visible=false;}});
     if(spec&&!applyStage(spec)){clear();return;}
     const surface=game.renderer.domElement;captureCamera=cameraFor(site,CLASS_PHOTO_SIZE.aspect);
     mode={camera:cameraFor(site,surface.width/surface.height)};game.photoMode=mode;

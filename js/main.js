@@ -79,7 +79,7 @@ import { qaAllowed } from './qagate.js';
 import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js'; import { installMemdiag } from './memdiag.js';   // hotfix phone-A: chẩn đoán bộ nhớ
-import { initGfx2 } from './gfx/index.js';
+import { initGfx2 } from './gfx/index.js'; import { createSharp } from './sharp.js'; import { createBlobShadows, blobItems, blobShadowsWanted } from './gfx/blob_shadows.js'; import { kitShadowMaterial } from './models_kit.js'; import { treeSystem } from './trees.js'; import { ROAD_TOP } from './xsection.js';   // GFX-P2 độ nét điện thoại (cùng dòng: số dòng main.js bị ghim)
 import { v2Requested } from './v2/flag.js'; import { createGpuEvictor } from './gfx/gpu_evict.js';   // 1 dòng: tests/gfx_patch_audit ghim số dòng main.js
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -91,7 +91,7 @@ const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfst
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
 // màn cảm ứng từng bị coi là điện thoại: tắt bóng/AA/bloom, khoá 30 fps (kiểm toán 2026-09-05).
 const isTouchDevice = HAS_TOUCH;
-const WEAK_GPU = TIER <= 1;
+const WEAK_GPU = TIER <= 1, _sharp = createSharp({ tier: _gfx.core ? 3 : TIER, isMobile: IS_MOBILE, isIOS: IS_IOS, iosOptIn: true, dpr: window.devicePixelRatio || 1, cssW: window.innerWidth, cssH: window.innerHeight, params, battery: GRAPHICS.battery, recovery: TIER <= 1 ? bootSession().recover() : null, adaptive: !(navigator.webdriver === true || params.get('aq') === '0') });   // GFX-P2 (js/sharp.js): pixel ratio + MSAA cho điện thoại TIER 1, có lưới an toàn bộ nhớ
 const canvas = document.getElementById('scene');
 // Máy/trình duyệt không có WebGL2 (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
@@ -111,14 +111,14 @@ _probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
 const usePost = _gfx.core || GFX.post;
 const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: false,
+  canvas, antialias: _sharp.antialias,           // GFX-P2: MSAA framebuffer mặc định CHỈ cho điện thoại TIER 1 đường nét (js/sharp.js); mọi trường hợp khác false như cũ
   powerPreference: 'high-performance',            // LƯU Ý: Windows KHÔNG đổi được card bằng cờ này — xem device.js IGPU_ON_BIG_MACHINE
 });
 if (_parityWarmup) window.__xb10ObserveRenderer?.(renderer);
 // KHỞI ĐỘNG theo tier: TIER 3 (GPU rời) 1.5 rồi autoQuality nâng dần tới 2; TIER 2 (iGPU) bắt đầu 1.0 và
 // autoQuality nâng tới 1.5 nếu giữ được nhịp (đo 2026-09-05: Radeon 890M + bóng + bloom ở 1.25 = p50 52 ms).
 // Máy yếu ghim 1.0.
-renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
+renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : _sharp.pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // TONE MAPPING + GRADE DÙNG CHUNG mọi đường vẽ: CustomToneMapping = ACES của three r160 + grade nhẹ (post.js GRADE).
 // PHẢI cài trước khi bất kỳ shader nào biên dịch. Phơi sáng do daynight.js ghi mỗi khung (thích nghi ngày/đêm).
@@ -180,7 +180,7 @@ if (_parityWarmup) {
 // Không chặn mặc định → context KHÔNG BAO GIỜ phục hồi, người chơi thấy màn đen vĩnh viễn.
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();                 // BẮT BUỘC: cho phép trình duyệt phục hồi
-  _ctxLost = true;
+  _ctxLost = true; _sharp.contextLost(document.hidden);
   ui.toast(tx({ vi: '⚠️ Card đồ hoạ tạm gián đoạn — đang khôi phục…', en: '⚠️ Graphics interrupted — restoring…' }));
 }, false);
 canvas.addEventListener('webglcontextrestored', () => {
@@ -194,7 +194,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  resizePost();
+  resizePost(); _sharp.resize(window.innerWidth, window.innerHeight);
 });
 
 // ============ Màn chờ + dựng thế giới (Đợt 3 WP8) ============
@@ -507,10 +507,10 @@ function updateCamera(dt) {
   const v = pState.mounted;
   // HFF 18/11: dưới trần/mái (khuôn viên NQ nhiều tầng — js/cam_volumes.js) hạ điểm nhìn và giữ camera DƯỚI trần.
   // Ngoài trời ceilingAt = Infinity ⇒ điểm nhìn 2,2 m, pitch tự do như cũ.
-  const ci = !v && cam.occlude && cam.dist <= 40 && fp ? fp.indoor : null;
+  const ci = !v && cam.occlude && fp && (cam.dist <= 40 || (fp.ceilingAt && Number.isFinite(fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5, true)))) ? fp.indoor : null;   // NQCAM2: dưới trần NHÀ của khuôn viên thì zoom xa (> 40 m) vẫn chống che — camera không vọt lên trên mái (mái che ngoài trời: bay tự do như cũ)
   const ceil = ci ? fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5) : Infinity;
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
-  else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.targetHeight(ceil - pState.pos.y) : 2.2));
+  else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.look ? ci.look(cam, ceil - pState.pos.y, dt) : ci.targetHeight(ceil - pState.pos.y) : 2.2));
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
   if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
@@ -518,17 +518,17 @@ function updateCamera(dt) {
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
   const snapped = cam.snap;
   if (cam.snap) { _tgtS.copy(_tgt); cam.cur = cam.dist; cam.snap = false; }
-  else _tgtS.lerp(_tgt, 1 - Math.exp(-12 * dt));
+  else { const y0 = _tgtS.y; _tgtS.lerp(_tgt, 1 - Math.exp(-12 * dt)); if (ci && ci.lookY && cam.pier) _tgtS.y = ci.lookY(y0, _tgtS.y, dt); }   // NQCAM2: bậc thang/bước hụt không giật điểm nhìn
   let cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   // Trần: camera ở cam.dist không cao quá (trần − 0,4 m); hạ nhanh khi vào, nâng chậm khi ra (không giật).
   if (ci) {
-    cam.head = ci.headroomStep(cam.head, Number.isFinite(ceil) ? Math.max(0.2, ceil - ci.CEIL_GAP - _tgtS.y) : Infinity, sp * cam.dist, dt, snapped);
+    cam.head = ci.headroomStep(cam.head, ci.head ? ci.head(cam, ceil, _tgtS.x, _tgtS.y, _tgtS.z) : Number.isFinite(ceil) ? Math.max(0.2, ceil - ci.CEIL_GAP - _tgtS.y) : Infinity, sp * cam.dist, dt, snapped);
     const spc = ci.cappedSin(sp, cam.head, cam.dist);
     if (spc !== sp) { sp = spc; cp = Math.sqrt(1 - sp * sp); }
   } else cam.head = Infinity;
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
-  if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(ci ? ci.boom(cam, dt, snapped, _tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
+  if (cam.occlude && (cam.dist <= 40 || ci) && fp) allow = Math.min(ci ? ci.boom(cam, dt, snapped, _tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist) : fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);
   if (allow < cam.cur) cam.cur = allow;                               // co NGAY: không bao giờ lọt vào trong nhà
   else cam.cur += (allow - cam.cur) * (1 - Math.exp(-2.5 * dt));      // nhả ra từ từ
   _des.set(_tgtS.x + ux * cam.cur, _tgtS.y + sp * cam.cur, _tgtS.z + uz * cam.cur);
@@ -536,7 +536,7 @@ function updateCamera(dt) {
   if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
   camera.position.copy(_des);
-  camera.lookAt(_tgtS);
+  camera.lookAt(_tgtS); if (cam.hid ? !ci || cam.cur > 0.72 : ci && cam.cur < 0.6) { cam.hid = !cam.hid; if (typeof player !== 'undefined') player.group.visible = !cam.hid; }   // NQCAM2: camera sát đầu (lưng dựa tường) ⇒ ẩn nhân vật
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);
 }
@@ -992,7 +992,7 @@ function saveLastPos() {
     localStorage.setItem('hp3d.lastPos', JSON.stringify({ x, z, t: Date.now() }));
   } catch (e) { /* localStorage hỏng/đầy: bỏ qua im lặng */ }
 }
-window.addEventListener('pagehide', saveLastPos);
+window.addEventListener('pagehide', saveLastPos); window.addEventListener('pagehide', () => _sharp.visible(false)); document.addEventListener('visibilitychange', () => _sharp.visible(!document.hidden));
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
 //  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
@@ -1170,10 +1170,10 @@ function clampReducedPlayArea(pos, r) {
 if (TIER <= 1) {
   _qStep = 1;
   _bloomOK = false;
-  setPR(1);
+  _sharp.bind(setPR, performance.now());   // GFX-P2: 1,0 như cũ khi đường nét tắt; điện thoại TIER 1: pixel ratio theo js/sharp.js
   if (TIER === 0 || IS_MOBILE) enableNearView();
   else { camera.far = 2600; camera.updateProjectionMatrix(); }   // sương exp2 chung: 2600 m đã 99%
-}
+} const _blob = blobShadowsWanted({ tier: TIER, params }) ? createBlobShadows({ THREE, material: kitShadowMaterial(), scene, items: blobItems({ trees: treeSystem()?.recs, kits: treeSystem()?.kits, cars: world.props?.parkedCars, stalls: world.props?.stalls, roadY: 2 + ROAD_TOP, surfaceY: footSurfaceY }) }) : null;   // GFX-P2: bóng tiếp đất tĩnh (cây, ô tô đỗ, sạp) cho TIER 1 không shadow map — 1 lượt vẽ; roadY = LAND_H + ROAD_TOP như props.js
 // HOTFIX ĐIỆN THOẠI 18/11: TIER ≤ 1 trả VRAM của geometry/texture ở xa > 600 m và không vẽ ≥ 30 s (js/gfx/gpu_evict.js;
 // three tự upload lại khi quay lại). TIER 2/3: createGpuEvictor trả null — PC không đổi.
 const _gpuEvict = createGpuEvictor({ scene, camera, tier: TIER, paused: () => !!(window.__hp && window.__hp._aerialCam) });
@@ -1189,7 +1189,7 @@ function applyGraphicsSettings() {
   }
   traffic.setWalkDensity?.((GRAPHICS.npc === 'low' ? 0.5 : GRAPHICS.npc === 'high' ? 1.5 : 1) * (TIER <= 1 ? 0.5 : 1));   // 18/11 chủ dự án: điện thoại bớt một nửa người đi đường (NPC nền), giữ đủ người chơi thật
   weather.setVisualEffects?.(GRAPHICS.weather && !GRAPHICS.battery);
-  updateFrameCap();
+  updateFrameCap(); _sharp.setBattery(GRAPHICS.battery);
 }
 applyGraphicsSettings();
 window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHICS, event.detail); applyGraphicsSettings(); });
@@ -1358,12 +1358,12 @@ function animate(ts) {
     const dPort = Math.hypot(pState.pos.x - world.portAnchor[0], pState.pos.z - world.portAnchor[1]);
     audio.tryHorn(time, 1 - Math.min(1, Math.max(0, (dPort - 70) / 180)));
 
-    if (!_gfx.core && !_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
+    if (!_gfx.core && !_qPinned && !_sharp.on) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
     // tâm culling: người chơi — hoặc TÂM KHUNG ẢNH ở chế độ vệ tinh (trước: prop/cây quanh ảnh vệ tinh biến mất vì
     // cull bám người chơi, kiểm toán §3 #22)
     const _ae = window.__hp && window.__hp._aerialArea;
     const cullX = _ae ? _ae.cx : pState.pos.x, cullZ = _ae ? _ae.cz : pState.pos.z;
-    updateNearCull();
+    updateNearCull(); _blob?.update(cullX, cullZ);
     _gpuEvict?.tick();
     world.updateFarHide(cullX, cullZ);   // biển hiệu/đèn lẻ >350 m: ẩn (nhịp 0,5 s bên trong)
     // CULLING TỪNG INSTANCE: quét lại định kỳ (cây/model GLB nạp async sau khi world dựng),
@@ -1436,7 +1436,7 @@ function animate(ts) {
   else renderer.render(scene, rcam);
   _gfx.frameEnd();
   gamehooks.emit('rendered');
-  if (started) bootSession().frame(!document.hidden);
+  if (started) { bootSession().frame(!document.hidden); _sharp.frame(ts ?? performance.now(), assetsBusy(), document.hidden); }
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;
@@ -1489,7 +1489,7 @@ window.__hp = {
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
   perfStatic,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
-  assetFetchLog, setPR,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
+  assetFetchLog, setPR, sharp: _sharp,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
   get bloomPass() { return bloomPass; }, get dayNight() { return dayNight; },   // A/B bóng/bloom lúc đo perf
   enableNearView,    // bật tay chế độ tầm-nhìn-gần (nấc chất lượng 3) — test/máy rất yếu
   instanceCullStats, // chẩn đoán: bao nhiêu instance đang thực sự vẽ
@@ -1497,7 +1497,7 @@ window.__hp = {
   cine,
   vehicles, mount, player,   // chẩn đoán/thử nghiệm cưỡi xe
   get net() { return net ? net.qa : null; },   // MP-2 QA: status()/say()/players()/drop()… (null khi chơi một mình)
-  world, pState, traffic, npc4, footprints: fp, PLAY_RADIUS,   // Đợt 3 WP8: tool/harness đọc trực tiếp
+  world, pState, traffic, npc4, footprints: fp, PLAY_RADIUS, blob: _blob,   // Đợt 3 WP8: tool/harness đọc trực tiếp
   ...(_gpuEvict ? { gpuEvict: _gpuEvict } : {}),   // chỉ TIER ≤ 1 (hotfix điện thoại 18/11): stats()/scan()
   bootProfile: boot.durs,    // ms từng bước khởi động (code/ground/…/freeze/actors/shaders)
   camOcclusion(on) { if (on !== undefined) cam.occlude = !!on; return cam.occlude; },   // A/B cần boom chống xuyên tường

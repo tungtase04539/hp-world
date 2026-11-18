@@ -69,16 +69,46 @@
     "vi": "Quầy hoa chưa sẵn sàng. Mời bạn thử lại sau.",
     "en": "The flower stall is not ready. Please try again later."
   },
-  "photoTaken": {
-    "vi": "Đã ghi lại khoảnh khắc ở góc lưu niệm.",
-    "en": "Your moment at the keepsake corner is recorded."
-  },
-  "taskDone": {
-    "vi": "Đã hoàn thành: {title}",
-    "en": "Completed: {title}"
-  },
   "done": {
     "vi": "Đã hoàn thành",
     "en": "Completed"
+  },
+  "stepToast": {
+    "vi": "Xong một bước: {label}. Còn {n} bước nữa là nhận kỷ niệm chương.",
+    "en": "Step complete: {label}. Steps left to earn the medal: {n}."
+  },
+  "taskDone": {
+    "vi": "Hoàn thành: {task}",
+    "en": "Completed: {task}"
+  },
+  "clock": {
+    "next": {
+      "vi": "Lễ tri ân tiếp theo lúc {time} · còn {m} phút",
+      "en": "Next tribute ceremony at {time} · in {m} min"
+    },
+    "nextHours": {
+      "vi": "Lễ tri ân tiếp theo lúc {time} · còn {h} giờ {m} phút",
+      "en": "Next tribute ceremony at {time} · in {h} h {m} min"
+    },
+    "gather": {
+      "vi": "Sắp chào cờ · mời bạn ra sân trường",
+      "en": "Flag salute soon · please come to the schoolyard"
+    },
+    "live": {
+      "vi": "Lễ tri ân đang diễn ra · {phase}",
+      "en": "Tribute ceremony in progress · {phase}"
+    },
+    "closed": {
+      "vi": "Buổi lễ hôm nay đã khép lại. Trường vẫn mở cửa đón bạn.",
+      "en": "Today's ceremonies have ended. The school is still open to welcome you."
+    },
+    "upcoming": {
+      "vi": "Ngày {day} có lễ tri ân lúc {times}",
+      "en": "Tribute ceremonies on {day} at {times}"
+    },
+    "time": {
+      "vi": "{time}",
+      "en": "{time}"
+    }
   }
 }

@@ -58,7 +58,7 @@
     },
     "seat": {
       "title": {"vi": "Vào chỗ trong lớp", "en": "Take your classroom seat"},
-      "hint": {"vi": "Vào lớp học (cửa có biển “Lớp học”) và ngồi vào chỗ được chọn cho hôm nay.", "en": "Enter the classroom (the door with the “Classroom” plaque) and sit in your assigned seat for today."}
+      "hint": {"vi": "Vào lớp học (qua cửa có biển “Hành lang lớp học”) và ngồi vào chỗ được chọn cho hôm nay.", "en": "Enter the classroom (through the door with the “Classroom corridor” plaque) and sit in your assigned seat for today."}
     },
     "duty": {
       "title": {"vi": "Cùng trực nhật", "en": "Help with classroom duties"},
@@ -66,7 +66,7 @@
     },
     "visit": {
       "title": {"vi": "Về thăm trường", "en": "Visit your school"},
-      "hint": {"vi": "Hoàn thành bảy bước của hành trình thăm trường (danh sách bên dưới) để nhận kỷ niệm chương.", "en": "Finish all 7 steps of the school visit (listed below) to receive a keepsake badge."}
+      "hint": {"vi": "Hoàn thành bảy bước của hành trình thăm trường (danh sách ở đầu thẻ này) để nhận kỷ niệm chương.", "en": "Finish all 7 steps of the school visit (listed at the top of this card) to receive a keepsake badge."}
     },
     "reunion": {
       "title": {"vi": "Gặp lại thầy cô", "en": "Meet the school staff again"},
@@ -74,11 +74,11 @@
     },
     "old_class": {
       "title": {"vi": "Xem lại lớp cũ", "en": "Return to the classroom"},
-      "hint": {"vi": "Vào lớp học (cửa có biển “Lớp học”) và ngồi lại một chút.", "en": "Enter the classroom (the door with the “Classroom” plaque) and take a seat for a moment."}
+      "hint": {"vi": "Vào lớp học (qua cửa có biển “Hành lang lớp học”) và ngồi lại một chút.", "en": "Enter the classroom (through the door with the “Classroom corridor” plaque) and take a seat for a moment."}
     },
     "tour": {
       "title": {"vi": "Dạo thăm trường", "en": "Explore the school"},
-      "hint": {"vi": "Mời bạn ghé sân, lớp học và các phòng; xem một kỷ vật hoặc ngồi thử một chỗ trong lớp.", "en": "Visit the yard, the classroom and the other rooms; view an exhibit or try a seat in the classroom."}
+      "hint": {"vi": "Mời bạn ghé sân rồi bước vào lớp học hoặc một phòng bất kỳ của trường.", "en": "Visit the yard, then step into the classroom or any other room of the school."}
     },
     "flowers": {
       "title": {"vi": "Gửi một bó hoa", "en": "Offer a bouquet"},

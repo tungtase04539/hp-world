@@ -28,25 +28,21 @@ function crossingPoint(a,b) {
 // HFH (owner 18/11): room doors. Prompts reach 6 m (the stage D1 door keeps its
 // 4 m contract), each door only answers on its own floor, and the two classroom
 // doors also enter when the player walks into the doorway (once per approach).
-export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DOOR_FLOOR_TOLERANCE=1.5, DOOR_FACING=.5, DOOR_EXIT_OFFSET=.4;
+export const DOOR_PROMPT_RADIUS=6, DOOR_WALK_RADIUS=1.6, DOOR_REARM_RADIUS=4, DOOR_FLOOR_TOLERANCE=1.5, DOOR_FACING=.5;
 const GROUND_Y=Number.isFinite(SITE.groundY)?SITE.groundY:2;
 export function roomDoors(anchors) {
   const rows=[];
-  // NQQA1: `entry` travels to controller.enter(). `exit` puts the player back at the
-  // door they used (just outside it, facing out, on that door's floor) instead of
-  // always at the stage door; `via` spawns them in the corridor at that room's door.
-  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title,prompt='d1',via,returns=false}={})=>{
+  // NQQA1: `via` names the room a door serves; the corridor then spawns the player at that room's door.
+  const add=(id,kind,anchor,cell,{radius=DOOR_PROMPT_RADIUS,walk=false,title,via}={})=>{
     if(!valid(anchor))return;
     const yaw=Number.isFinite(anchor.yaw)?anchor.yaw*Math.PI/180:null;
-    const y=Number.isFinite(anchor.y)?anchor.y:null;
-    const exit=returns&&yaw!==null?{x:anchor.x+Math.sin(yaw)*DOOR_EXIT_OFFSET,z:anchor.z+Math.cos(yaw)*DOOR_EXIT_OFFSET,yaw:anchor.yaw,...(y!==null?{y}:{})}:null;
-    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,prompt,y,
-      entry:exit||via?Object.freeze({...(via?{via}:{}),...(exit?{exit:Object.freeze(exit)}:{})}):undefined,
+    rows.push({id,kind,anchor,cell,radius,walk:walk&&yaw!==null,title,...(via?{via}:{}),y:Number.isFinite(anchor.y)?anchor.y:null,
       inward:yaw===null?null:{x:-Math.sin(yaw),z:-Math.cos(yaw)}});
   };
   add('d1','nq:d1',anchors?.d1,CELL_IDS.HANH_LANG,{radius:4});
-  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,prompt:'l1',via:CELL_IDS.LOP_HOC,returns:true});
-  add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2',returns:true});
+  // NQA34: L1 opens the corridor to classroom 11; prompt and plaque both say so.
+  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,title:'l1',via:CELL_IDS.LOP_HOC});
+  add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2'});
   return rows;
 }
 // Upper-floor doors need the player on that deck; ground doors ignore positions
@@ -57,7 +53,15 @@ export function onDoorFloor(door,pos) {
   return !Number.isFinite(y) || y<GROUND_Y+2.5;
 }
 
-export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,photo,
+// NQCAM2: where leaving the room puts the player — the spot they entered from (their floor), facing out of the door.
+export function doorExit(door,pos) {
+  if(!valid(pos))return undefined;
+  return {x:pos.x,z:pos.z,...(Number.isFinite(pos.y)?{y:pos.y}:{}),...(Number.isFinite(door?.anchor?.yaw)?{yaw:door.anchor.yaw}:{})};
+}
+// What a door hands to controller.enter(): the NQCAM2 outdoor pose, plus the room it serves (NQQA1) when it names one.
+const doorEntry=(door,pos)=>({exit:doorExit(door,pos),...(door.via?{via:door.via}:{})});
+
+export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,
   decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
   let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity,wasIndoor=false;
   const doors=roomDoors(anchors),armed=new Map(doors.map(d=>[d.id,false]));
@@ -71,18 +75,21 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
   function provider(pos,ctx) {
     if (!near(pos) || ctx?.pState?.ride || ctx?.pState?.mounted || isIndoor()) return [];
     const items=[];
+    // `short` (NQA34) is the label the touch hand button shows; the lean phone
+    // HUD hides the prompt line itself.
     function offer(kind,key,anchor,run,title,radius=4) {
-      const d=distance(pos,anchor);
-      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),d,run:()=>{
+      const d=distance(pos,anchor),short=strings.short?.[key];
+      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),...(short?{short:L(short)}:{}),d,run:()=>{
         if (!disposed) return run();
       }});
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,strings.prompt[door.prompt]?door.prompt:'d1',door.anchor,()=>controller.enter(door.cell,door.entry),door.title==='a2'?a2Title():undefined,door.radius);
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos ?? pos)),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
-    if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));
+    // NQA34: no standalone photo prompt. The class photo (classphoto/ui.js) is the
+    // one photo action at this corner and emits the journey's photo_taken fact.
     return items;
   }
   // Walk-in entry: armed only after the player was seen outdoors beyond the
@@ -98,7 +105,7 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
       if(!armed.get(door.id) || d>DOOR_WALK_RADIUS || !facing)continue;
       if(facing.x*door.inward.x+facing.z*door.inward.z<DOOR_FACING)continue;
       armed.set(door.id,false);
-      try { const r=controller.enter(door.cell,door.entry); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
+      try { const r=controller.enter(door.cell,doorEntry(door,pos)); r?.catch?.(()=>{}); } catch { /* controller reports its own failure */ }
       return;
     }
   }
