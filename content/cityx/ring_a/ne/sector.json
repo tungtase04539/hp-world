@@ -402,7 +402,7 @@
       "tools/gfx/basis_node.mjs": "18dd85dee832e9d847c69ce0b4488d20c99bdea8b1c8feb77190d364f596da40",
       "tools/gfx/cityx_build.mjs": "e774b5983b9158aa0036c6a67c3e7571906728c4d3f066dd80748cd5d2a9ce11",
       "tools/gfx/cityx_schema.mjs": "a4d85d8a7fd226b90927ab400e78de1c8422f0a3d69273c3b04b72f544ab4014",
-      "tools/gfx/kit_cost.mjs": "5e902010b886a52e36df237647a6c9e9bfa5d538b4979df51393fdee044e6e39",
+      "tools/gfx/kit_cost.mjs": "e5303333fff94f4d84829af3e152abece424ce3f03254d6342f2c975359d3400",
       "tools/gfx/ktx2_pack.mjs": "7d150393bd2130e2867998da44d3eef3e6bba4070d9e4f9acb824ceb896ee1c3",
       "tools/gfx/ktx2_verify.mjs": "a4d21f38a66076749e40406e16e44a0f6ea8fb510492dc5dff44e35da52894a8",
       "tools/gfx/patch_audit.mjs": "18d3ea29fa7946a50a0c2ba2e7ab79716c0b313b81e373d2dbcc48d48706991c",

@@ -78,7 +78,9 @@ const BASE_SOURCE=gunzipSync(Buffer.from('H4sIAAAAAAAC/51bzY/bSHa/+6+oQZAV5ZZokf
 assert.equal(sha(BASE_SOURCE),'61c60fb4fe56ce47205c2585149efa6a7892b64e9e9670cd4793dba78a617760');
 // Reviewed sibling source changes: RGCLEAN3hF / THCSNQ2, also recorded by CIFIX103 f6aa429e2.
 const DISPATCH_UNCHANGED={
-  "js/lm/kit.js": "4fe5734e7ef86347da7fa0a0c3b6588c83021119b5a732848eec540cef2e50a3",
+  // HFF 07e2d56af (18/11/2026) adds terrace ceiling/camera-only walls (terraceWalls) to the shared kit. Dispatch bytes
+  // were 4fe5734e…e50a3; tests/hf1811_repin_provenance.test.mjs proves the new bytes are those plus exactly that block.
+  "js/lm/kit.js": "b3384002d7192817abce7bffbe535882075d67263118bdf05c4e8d57c1fd536b",
   // RGCLEAN3hF 2757dcba and THCSNQ2 ae657d60 intentionally replace these dispatch sources.
   "js/lm/school_kit.js": "794826a93d3c594accd74447854a6d26f0597a2a1ce2c579d0efe02478ae3ace",
   "js/lm/thcsnq.js": "6ec89ab56bce5488f1b31c79a6ed8002d739f56fc1fdffc26bd0ab6acd30ebdb",
