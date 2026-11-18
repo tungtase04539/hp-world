@@ -19,6 +19,7 @@
     "locked": {"vi": "Hãy đi bộ ngoài sân và chờ hoạt động hiện tại kết thúc để chụp ảnh.", "en": "Walk outside and wait for the current activity to finish before taking a photo."},
     "offline": {"vi": "Đang chụp một mình cùng các bạn học sinh", "en": "Taking a solo photo with student stand-ins"},
     "unavailable": {"vi": "Chưa thể vào ảnh. Bạn thử lại sau nhé.", "en": "Unable to join the photo. Please try again later."},
+    "startWait": {"vi": "Vừa chụp xong — chờ {n} giây rồi mở ảnh mới nhé.", "en": "Just finished a photo — wait {n} s before starting another."},
     "failed": {"vi": "Chưa lưu được ảnh. Bạn thử chụp lại nhé.", "en": "Unable to save the photo. Please try again."},
     "remove": {"vi": "Mời bạn ở vị trí {n} rời ảnh", "en": "Remove participant in position {n}"}
   },

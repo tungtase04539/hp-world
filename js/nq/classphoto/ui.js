@@ -33,7 +33,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(dead)return false;
     if(op!=='leave'&&locked()){notice='labels.locked';render(true);return false;}
     notice=null;const ok=await session.act(op,{pose,...extra});
-    if(!ok)notice='labels.unavailable';render(true);return ok;
+    if(!ok&&!(op==='start'&&session.snapshot().startWaitSeconds>0))notice='labels.unavailable';render(true);return ok;
   }
   function render(force=false) {
     if(dead||!session)return;
@@ -43,7 +43,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(countdown.hidden)lastSecond=null;
     else if(lastSecond!==snap.seconds||lastCountdownLang!==lang()){lastSecond=snap.seconds;lastCountdownLang=lang();setUiText(countdown,uiFormat(contentText(COPY,'labels.countdown',lastCountdownLang),{s:Math.min(5,lastSecond)}));}
     panel.hidden=!open||previewOpen||['countdown','capture'].includes(snap.state);
-    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,pose,notice,locked(),lang()]);
+    const key=JSON.stringify([snap.state,s?.id,s?.participants,s?.shootAt,snap.nearby,snap.busy,snap.enabled,snap.startWaitSeconds,pose,notice,locked(),lang()]);
     if(!force&&key===lastKey)return;lastKey=key;
     if(snap.state==='countdown'){
       setUiText(joined,uiFormat(contentText(COPY,'labels.joined',lang()),{n:s.participants.length}));
@@ -55,6 +55,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     panel.replaceChildren();node('h2','labels.start');
     const privacy=node('p','labels.privacy');privacy.className='nq-classphoto-privacy';node('p','labels.hostConsent').className='nq-classphoto-privacy';
     if(notice)node('p',notice).setAttribute('role','status');
+    else if(snap.state==='idle'&&snap.startWaitSeconds>0)node('p','labels.startWait',{n:snap.startWaitSeconds}).setAttribute('role','status');
     if(locked())node('p','labels.locked');
     if(snap.solo)node('p','labels.offline');
     if(s)node('p',s.shootAt===null?'labels.waiting':'labels.joined',{n:s.participants.length}).setAttribute('aria-live','polite');
@@ -69,7 +70,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
     if(!s){
       if(snap.nearby.length&&snap.enabled){
         for(const nearby of snap.nearby){const b=button('labels.join',()=>void action('join',{id:nearby.id}),actions);b.dataset.classphotoControl='join';b.disabled=snap.busy||locked();}
-      }else{const b=button('labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked();}
+      }else{const b=button('labels.start',()=>void action('start'),actions);b.dataset.classphotoControl='start';b.disabled=snap.busy||locked()||snap.startWaitSeconds>0;}
     }
     if(s&&['hosting','joined','countdown'].includes(snap.state)){
       if(s.self.slot===0&&s.shootAt===null){const b=button('labels.shootNow',()=>void action('shoot'),actions);b.disabled=snap.busy||locked();}
