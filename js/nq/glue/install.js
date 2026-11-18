@@ -69,7 +69,9 @@ export async function createInstallation(game, opts={}) {
   // NQMISC2: only NQ clients receive this UI adapter; the street UI is untouched.
   const noticePairs=[contentTable(photoCopy,'content/nq/classphoto.json').labels.moment,contentTable(yardCopy,'content/nq/yard_acts.json').salute.done,tables.interior.unavailable,contentTable(keepsakeCopy,'content/nq/keepsake.json').labels.failed];
   const drumNotices=contentTable(drumCopy,'content/nq/drum.json');
-  const nqGame=Object.create(game,{ui:{value:Object.create(game.ui??null)}});
+  const nqGame=Object.create(game,{ui:{value:Object.create(game.ui??null)},
+    // INT-NIGHT: class photo writes photoMode; it must reach the host (render camera, input block, nametag).
+    photoMode:{get:()=>game.photoMode,set:value=>{game.photoMode=value;}}});
   Object.defineProperty(nqGame.ui,'toast',{value:text=>{const pair=noticePairs.find(p=>p&&(text===p.vi||text===p.en));notice(()=>pair?uiPlain(contentText(pair,lang())):text);}});
   const bus=createNqEmitter(win), emit=bus.emit, hooks=game.hooks ?? {on,addInteraction}, removers=[];
   const ceremony=parseCeremonyTable(tables.ceremony), overrides=parseCeremonyOverrides(search,{flagOn:true});
