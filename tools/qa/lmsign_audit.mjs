@@ -106,7 +106,7 @@ try {
       assert.ok(interaction.every(r=>r.pass),'reader interaction checks');assert.equal(row.errors.length,0,'page errors');
       // Contact sheets use the genuine GPU screenshots, never reconstructed art.
       await g.pg.goto('about:blank');
-      for(const hour of tier===3?[12,21]:[12])for(const [suffix,entries] of [['',captures.filter(id=>ids.includes(id))],...(A.has('all')?[['-all',ids]]:[])]){
+      for(const hour of tier===3?[12,21]:[12])for(const [suffix,entries] of [['',A.has('ids')?ids:captures.filter(id=>ids.includes(id))],...(A.has('all')?[['-all',ids]]:[])]){
         const width=400,height=tier===1?185:225;await g.pg.setViewportSize({width:width*3,height:(height+30)*Math.ceil(entries.length/3)});
         await g.pg.setContent(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#102e2b;color:#f5e9cd;font:16px system-ui;display:grid;grid-template-columns:repeat(3,${width}px)">${entries.map(id=>`<figure style="margin:0"><img style="display:block;width:${width}px;height:${height}px" src="data:image/png;base64,${fs.readFileSync(path.join(out,`${phase}-t${tier}-${hour}-${id}.png`)).toString('base64')}"><figcaption style="height:30px;padding-left:8px">${id} · ${phase} · T${tier} · ${hour}:00</figcaption></figure>`).join('')}</body></html>`);
         await g.pg.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await g.pg.screenshot({path:path.join(out,`${phase}-contact-t${tier}-${hour}${suffix}.png`)});
