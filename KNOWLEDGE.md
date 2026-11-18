@@ -29863,3 +29863,8 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - `collision_merge_checks.mjs` kiểm trace đứng yên với 94 khối camera thật, bỏ metadata camera và thêm canopy camera phủ các điểm; dựng lại deck index cho từng đối chứng. Cây thật vẫn dùng collider vốn có; phần tán cây camera NQCAM3 đã ghi NOT DONE không hiện diện trong base này.
 - Thêm `--merge-proof <json>` cho audit để dùng schema 4: kiểm hash 17 seam runtime của bản gộp và bắt buộc kết quả bổ sung. Schema 3/cổng cũ giữ nguyên. `tests/nqcollide4_merge.test.mjs` có negative control đỏ trên pinned base ở cả plain/preload: chứng chỉ cũ không được duyệt schema 4 khi thiếu bằng chứng merge; receipt sai hash, trùng điểm hoặc có rescue cũng bị từ chối.
 - Khi đo exit ngoài trời với đám đông đang sống, ghi cả landing và endpoint sau 200 khung: yêu cầu hợp lệ/cùng tầng/0 rescue; không đòi XZ bất biến vì NPC có thể đẩy người hợp lệ. Báo cáo và lệnh tái hiện: `docs/NQCOLLIDE4_REPORT.md`; receipt/ảnh/log ở `jobs-out/NQCOLLIDE4`, không commit E/.
+
+
+## NQCOLLIDE5 - final integration receipt validation (19/11/2026)
+
+- The merged collision proof must contain separate L1 and L2 Node exit records, each with 200 frames and zero rescues. Two passing rows alone can accidentally certify L1 twice and omit floor 2; tests/nqcollide5_receipts.test.mjs rejects duplicate floors and incomplete observation durations. No runtime change is needed for this QA correction. Final native evidence and gate results: docs/NQCOLLIDE5_REPORT.md.

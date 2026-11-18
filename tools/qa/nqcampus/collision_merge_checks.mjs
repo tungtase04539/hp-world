@@ -101,7 +101,9 @@ export function mergedProofFailures(proof,hashes) {
   const failures=[];
   const completeIdle=idle=>idle?.pass&&idle.rows?.length===80&&new Set(idle.rows.map(q=>q.id)).size===80&&
     ['D7','D8'].every(block=>[1,2].every(floor=>idle.rows.filter(q=>q.block===block&&q.floor===floor&&q.wallDistance===.5&&q.frames===200&&q.rescues===0&&q.pass).length===20));
-  if(!proof?.node?.pass||!completeIdle(proof.node.idle)||!proof.node.camera?.pass||proof.node.exits?.length!==2||proof.node.exits.some(q=>!q.pass||q.rescues!==0))failures.push('node merge checks');
+  // NQCOLLIDE5: each floor needs its own complete legal-exit observation.
+  const completeExits=exits=>exits?.length===2&&['L1','L2'].every(id=>exits.some(q=>q.id===id&&q.frames===200&&q.pass&&q.rescues===0));
+  if(!proof?.node?.pass||!completeIdle(proof.node.idle)||!proof.node.camera?.pass||!completeExits(proof.node.exits))failures.push('node merge checks');
   const r=proof?.native;
   if(!r?.complete||r.tier!==1||!Array.isArray(r.pageErrors)||r.pageErrors.length||!Array.isArray(r.httpErrors)||r.httpErrors.length||!/Metal|Apple/.test(r.renderer??'')||/software|SwiftShader|llvmpipe/i.test(r.renderer??''))failures.push('native merge receipt');
   for(const f of MERGE_RUNTIME_FILES)if(!hashes?.[f]||proof?.runtimeSha?.[f]!==hashes[f]||r?.mergeRuntimeSha?.[f]!==hashes[f])failures.push('merge source '+f);
