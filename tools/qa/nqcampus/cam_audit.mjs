@@ -153,14 +153,14 @@ function blockIndex(b, C = 2, R = .45) {
 
 // ---- Lưới đi bộ nhiều tầng theo luật main.js: tryMove (không bước hụt > 1,2 m, bước lên ≤ 1,2 m) + resolveAll (collider
 // 2D chỉ áp khi KHÔNG đứng trên sàn cao hơn đất 2,5 m — onHighDeck) ----
-export function buildNav(ctx, { step = .25, radius = .44, street = 7, start = ctx.SITE.yard.centre, playerBlocked = () => false } = {}) {
+export function buildNav(ctx, { step = .25, radius = .44, street = 7, boundaryApron = 0, start = ctx.SITE.yard.centre, playerBlocked = () => false } = {}) {
   const { POLY, SITE, surfaceY, block, b } = ctx;
   const pb = boxOf(POLY), x0 = pb.x0 - street - 1, z0 = pb.z0 - street - 1, nx = Math.ceil((pb.x1 - x0 + street + 1) / step), nz = Math.ceil((pb.z1 - z0 + street + 1) / step);
   // Ngoài tường rào: chỉ dải phố trước cổng chính (cạnh đông) và cổng phụ (cạnh bắc) — nhà hàng xóm không có trong harness.
   const A = POLY.reduce((m, p) => p[0] - p[1] > m[0] - m[1] ? p : m), F = POLY.reduce((m, p) => p[0] + p[1] > m[0] + m[1] ? p : m), D = POLY.reduce((m, p) => -p[0] - p[1] > -m[0] - m[1] ? p : m);
   const ai = POLY.indexOf(A), di = POLY.indexOf(D), north = []; for (let i = ai; ; i = (i + 1) % POLY.length) { north.push(POLY[i]); if (i === di) break; }
   const lineGap = (L, x, z) => { let d = Infinity; for (let i = 1; i < L.length; i++) d = Math.min(d, ringGap([L[i - 1], L[i]], x, z)); return d; };
-  const allowed = (x, z) => pointIn(POLY, x, z) || lineGap([A, F], x, z) <= street || lineGap(north, x, z) <= street;
+  const allowed = (x, z) => pointIn(POLY, x, z) || (boundaryApron > 0 && lineGap([...POLY,POLY[0]],x,z) <= boundaryApron) || lineGap([A, F], x, z) <= street || lineGap(north, x, z) <= street;
   const highDeck = (x, z, y) => b.decks.yAt(x, z, y + .3) > LAND_H + 2.5;
   const nodes = new Map(), key = (i, j, y) => (i + j * nx) + ':' + Math.round(y * 100), at = (i, j) => [x0 + i * step, z0 + j * step];
   const okCache = new Map();

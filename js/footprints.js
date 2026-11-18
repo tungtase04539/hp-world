@@ -30,6 +30,7 @@ function pip(pts, x, z) {
 }
 
 export function footprintIndex(world = {}) {
+  world.landmarkCollision = playerVolumeIndex(world); // NQCOLLIDE3: live, declarative landmark foot-height solids.
   const t0 = performance.now();
   const D = world.rbData || null;
   const grid = D ? (world.rbGrid || makeFootprintGrid(D)) : null;
@@ -223,4 +224,72 @@ export function footprintIndex(world = {}) {
   idx.ms = Math.round(performance.now() - t0);
   console.info('[footprints]', D ? D.nB + ' nhà thật (world.rbData)' : 'không có world.rbData → chỉ', '+', lms.length, 'địa danh —', idx.ms, 'ms');
   return idx;
+}
+
+// NQCOLLIDE3: optional player volumes belong to a landmark's terrace plan.
+// No registered volume means no position changes, including on high bridges.
+export function playerVolumeIndex(world = {}) {
+  let terraces = null, count = -1, volumes = [], grid = new Map();
+  const cell = (x,z) => Math.floor(x/4)+','+Math.floor(z/4);
+  function refresh() {
+    const ts = world.decks?.terraces;
+    if (ts === terraces && (ts?.length ?? 0) === count) return;
+    terraces = ts; count = ts?.length ?? 0; volumes = []; grid = new Map();
+    for (const t of ts ?? []) for (const v of t.playerSolids ?? []) {
+      if (!v.ring?.length || !Number.isFinite(v.y0) || !Number.isFinite(v.y1) || v.y1 <= v.y0) continue;
+      const xs=v.ring.map(p=>p[0]),zs=v.ring.map(p=>p[1]);
+      const q={...v,scope:t.playerCollisionRing,safePoints:t.playerSafePoints??[],x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+      volumes.push(q);
+      for(let x=Math.floor((q.x0-1)/4);x<=Math.floor((q.x1+1)/4);x++)for(let z=Math.floor((q.z0-1)/4);z<=Math.floor((q.z1+1)/4);z++){
+        const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q);
+      }
+    }
+  }
+  function edge(v,p) {
+    let best={d:Infinity};
+    for(let i=0,j=v.ring.length-1;i<v.ring.length;j=i++){
+      const a=v.ring[j],b=v.ring[i],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((p.x-a[0])*dx+(p.z-a[1])*dz)/(dx*dx+dz*dz||1)));
+      const x=a[0]+t*dx,z=a[1]+t*dz,d=Math.hypot(p.x-x,p.z-z);if(d<best.d)best={x,z,d,dx,dz};
+    }return best;
+  }
+  function hits(p,r=.44) {
+    refresh();if(!Number.isFinite(p.y))return [];
+    return (grid.get(cell(p.x,p.z))??[]).filter(v=>{
+      let y0=v.y0,y1=v.y1;
+      if(v.under){const s=v.under,y=s.y+(p.x-s.x0)*s.dx+(p.z-s.z0)*s.dz;if(!s.closed)y0=Math.max(y0,y-1.9);y1=Math.min(y1,y+.16-.28);}
+      return (!v.scope||pip(v.scope,p.x,p.z))&&p.y>=y0-1e-7&&p.y<y1-1e-7&&p.x>=v.x0-r&&p.x<=v.x1+r&&p.z>=v.z0-r&&p.z<=v.z1+r&&(pip(v.ring,p.x,p.z)||edge(v,p).d<r-1e-7);
+    });
+  }
+  function pushOut(p,r=.45) {
+    let moved=false;
+    for(let pass=0;pass<4;pass++){
+      const vs=hits(p,r);if(!vs.length)break;
+      for(const v of vs){const e=edge(v,p),inside=pip(v.ring,p.x,p.z);let nx=p.x-e.x,nz=p.z-e.z;
+        if(inside){nx=-nx;nz=-nz;}if(e.d<1e-8){nx=e.dz;nz=-e.dx;}
+        const d=Math.hypot(nx,nz)||1;nx/=d;nz/=d;if(pip(v.ring,e.x+nx*.001,e.z+nz*.001)){nx=-nx;nz=-nz;}
+        p.x=e.x+nx*(r+.002);p.z=e.z+nz*(r+.002);moved=true;
+      }
+    }return moved;
+  }
+  function canStep(from,x,z,y,r=.45) { return !hits({x,z,y:from.y},r).length&&!hits({x,z,y},r).length; }
+  // NQCOLLIDE3: only table points certified on both gate graphs are targets.
+  // The same-floor pass wins even if another floor has a closer point. This
+  // finite table scan runs before the movement cap; it never searches a lattice.
+  function rescue(p,r=.45) {
+    const overlap=hits(p,r);if(!overlap.length)return false;
+    const pools=[...new Set(overlap.map(v=>v.safePoints))];
+    for(const sameFloor of [true,false]){
+      let best=null,bd=Infinity;
+      for(const pool of pools)for(const q of pool){
+        if(![q.x,q.y,q.z].every(Number.isFinite)||(sameFloor&&Math.abs(q.y-p.y)>.1))continue;
+        const d=(q.x-p.x)**2+(q.z-p.z)**2+(q.y-p.y)**2;if(d>=bd)continue;
+        if(hits(q,r).length||Math.abs(Math.max(LAND_H,world.decks?.yAt(q.x,q.z,q.y)??LAND_H)-q.y)>.1)continue;
+        if(q.y<=LAND_H+2.5){const check={...q};world.resolveCollisions?.(check,r);if(Math.hypot(check.x-q.x,check.z-q.z)>1e-6)continue;}
+        best=q;bd=d;
+      }
+      if(best){Object.assign(p,{x:best.x,y:best.y,z:best.z});return true;}
+    }
+    return false;
+  }
+  return {hits,pushOut,canStep,rescue};
 }
