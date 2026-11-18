@@ -143,6 +143,8 @@ export function placeAnchors(world, signs, radius=1600) {
 export function solveSignPlacement(anchor, probe) {
   const [nx,nz]=unit(anchor.normal),t=[nz,-nx];
   for(let along=anchor.approachClearance||.8;along<=120;along+=.4){let waterBarrier=true;for(const side of [2, -2, 2.5, -2.5, 1.5, -1.5, 1, -1]){
+    // LMSIGN2: the wider cornice must leave the entrance's walking axis open.
+    if(Math.abs(side)<G.cap.w/2+.6)continue;
     const x=anchor.entrance[0]+nx*along+t[0]*side,z=anchor.entrance[1]+nz*along+t[1]*side;
     const state=probe(x,z,anchor);
     if(!state?.water)waterBarrier=false;
@@ -176,6 +178,15 @@ export function worldProbe(world, surfaceY, scene) {
     const crossing=world.roadNet?.junctions?.some(q=>q.zebra&&Math.hypot(x-q.x,z-q.z)<q.rad+.9)||false;
     const state={surface:surf,sidewalk,road,water:world.groundHeight(x,z)<1.2,insideSolid,obstructed:!world.isFree(x,z,.9)||!clearDisc(x,z,.35,0),stairs:false,crossing,kerbDistance:nr?nr.d-nr.hw:1000,walkable:false,y:surfaceY?surfaceY(x,z,3):world.groundHeight(x,z)+surf};
     if(road||state.water||insideSolid||state.obstructed||crossing||state.kerbDistance<.6)return state;
+    // LMSIGN2: test the entire projected board/cornice/post-base envelope.
+    // Small overlapping discs cover edges, including the board's backward tilt.
+    const [nx,nz]=unit(anchor.normal||[0,1]),half=G.posts.spacing/2+G.base.w/2;
+    for(let side=-half;side<=half+.001;side+=half/8)for(const depth of [-.1,0,.1]){
+      const sx=x+nz*side+nx*depth,sz=z-nx*side+nz*depth;
+      if(onCarriageDisc(sx,sz,.09)||world.groundHeight(sx,sz)<1.2||world.landmarkHit?.(sx,sz,.09)||world.fabric?.hit(sx,sz,.09)||!world.isFree(sx,sz,.09)||!clearDisc(sx,sz,.09,0)){
+        state.obstructed=true;return state;
+      }
+    }
     const ground=groundAt(x,z,anchor);state.y=ground.y;state.paved=ground.paved;state.forecourtEdge=ground.forecourtEdge;
     state.walkable=sidewalk||(anchor.forecourt&&(ground.paved||ground.forecourtEdge)&&surf===0&&ground.y>=1.7&&ground.y<4);
     if(!state.walkable)return state;
@@ -190,7 +201,11 @@ export function isSignTap(start,end) {
 }
 
 export function pushFromSignPosts(position,rows,radius=.42) {
-  for(const r of rows){if(Math.abs((position.y??r.y)-r.y)>2)continue;const dx=position.x-r.position[0],dz=position.z-r.position[1],d=Math.hypot(dx,dz),min=radius+G.postRadius;if(d<min){position.x=r.position[0]+(d?dx/d:1)*min;position.z=r.position[1]+(d?dz/d:0)*min;}}
+  // LMSIGN2: two thin post discs, with the space below the board left open.
+  for(const r of rows){if(Math.abs((position.y??r.y)-r.y)>2)continue;const [nx,nz]=unit(r.normal||[0,1]);
+    for(const side of [-G.posts.spacing/2,G.posts.spacing/2]){const x=r.position[0]+nz*side,z=r.position[1]-nx*side,dx=position.x-x,dz=position.z-z,d=Math.hypot(dx,dz),min=radius+G.posts.radius;
+      if(d<min){position.x=x+(d?dx/d:nx)*min;position.z=z+(d?dz/d:nz)*min;}}
+  }
   return position;
 }
 
@@ -225,28 +240,63 @@ export function retireOperaDiscoveryBoard(scene, world, position) {
     {ox:x,oz:z,y0:world.groundHeight(x,z),th});
 }
 
+// LMSIGN2: request actual Vietnamese glyphs, not FontFaceSet's Latin-only default.
+export async function placeSignFontsReady(fonts=globalThis.document?.fonts) {
+  if(typeof fonts?.load==='function')await Promise.all([
+    fonts.load('800 40px "Baloo 2"','Nhà hát Hải Phòng Ngô Quyền Ễ Ờ'),
+    fonts.load('600 20px "Be Vietnam Pro"','Nhà ga đường sắt Ễ Ờ'),
+  ]);
+  if(fonts?.ready)await fonts.ready;
+}
+
 export function buildPlaceSignMesh(rows,tier) {
-  // TIER 1 caps the entire additional atlas at 500 kB, including all cells.
-  const cw=tier<=1?96:256,cols=4,rs=Math.max(1,Math.ceil(rows.length/cols)),ch=tier<=1?Math.min(42,Math.floor(500000/(4*cw*cols*rs))):128;
-  const canvas=document.createElement('canvas');canvas.width=cw*cols;canvas.height=ch*rs;const ctx=canvas.getContext('2d');
+  // LMSIGN2: one atlas, including gutters and a white swatch for vertex colours.
+  // The full 33-place inventory adds <0.5 MB at TIER 1; no mipmaps or extra map.
+  const cw=tier<=1?108:256,ch=cw/2,cols=4,rs=Math.max(1,Math.ceil(rows.length/cols)),tw=cw+4,th=ch+4;
+  const canvas=document.createElement('canvas');canvas.width=tw*cols;canvas.height=th*rs+4;const ctx=canvas.getContext('2d');
+  const tile=document.createElement('canvas');[tile.width,tile.height]=tier<=1?G.texture.low:G.texture.high;const tc=tile.getContext('2d');
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
-  const material=new THREE.MeshLambertMaterial({map:tex,emissiveMap:tex,emissive:0x99998a,emissiveIntensity:0});material.name='place_sign_enamel';
-  const parts=[new THREE.BoxGeometry(G.postRadius*2,G.postHeight,G.postRadius*2).translate(0,G.postHeight/2,0),new THREE.BoxGeometry(G.boardWidth,G.boardHeight,G.frameDepth).rotateX(G.boardTilt).translate(0,G.postHeight+G.boardHeight/2,0)];
-  // All non-front faces sample the enamel pixel in their own cell.
-  for(const part of parts){const uv=part.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.01,.01);}
-  const front=new THREE.PlaneGeometry(G.boardWidth*.98,G.boardHeight*.97).translate(0,0,G.frameDepth/2+.002).rotateX(G.boardTilt).translate(0,G.postHeight+G.boardHeight/2,0);parts.push(front);
+  // daynight writes night * .55. Its existing exposure compensation makes this
+  // night * .45 in display light; only the enamel face receives that emission.
+  const material=new THREE.MeshLambertMaterial({map:tex,emissiveMap:tex,vertexColors:true,emissive:new THREE.Color().setRGB(.45/.55,.45/.55,.45/.55),emissiveIntensity:0});material.name='place_sign_enamel';
+  const parts=[];
+  const part=(g,color,face=0)=>{const n=g.attributes.position.count,c=new THREE.Color(color),colors=new Float32Array(n*3);for(let i=0;i<n;i++)c.toArray(colors,i*3);g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setAttribute('placeFace',new THREE.Float32BufferAttribute(new Float32Array(n).fill(face),1));parts.push(g);};
+  for(const x of [-G.posts.spacing/2,G.posts.spacing/2]){
+    part(new THREE.CylinderGeometry(G.posts.radius,G.posts.radius,G.posts.height,8).translate(x,G.posts.height/2,0),G.colors.post);
+    part(new THREE.SphereGeometry(G.finial.radius,8,6).translate(x,G.finial.y,0),G.colors.post);
+    part(new THREE.BoxGeometry(G.base.w,G.base.h,G.base.d).translate(x,G.base.h/2,0),G.colors.base);
+  }
+  const board=g=>g.rotateX(G.boardTilt).translate(0,G.board.centerY,0);
+  part(board(new THREE.BoxGeometry(G.board.w,G.board.h,G.board.frameDepth)),G.colors.frame);
+  part(board(new THREE.PlaneGeometry(G.board.w-.02,G.board.h-.02).rotateY(Math.PI).translate(0,0,-G.board.frameDepth/2-.001)),G.colors.back);
+  part(new THREE.BoxGeometry(G.cap.w,G.cap.h,G.cap.d).translate(0,G.cap.y+G.cap.h/2,Math.sin(G.boardTilt)*G.board.h/2),G.colors.cap);
+  part(board(new THREE.PlaneGeometry(G.board.w-.02,G.board.h-.02).translate(0,0,G.board.frameDepth/2+.002)),0xffffff,1);
   const geometry=mergeGeometries(parts);parts.forEach(p=>p.dispose());
-  const offsets=new Float32Array(rows.length*2);rows.forEach((_,i)=>{offsets[i*2]=(i%cols)/cols;offsets[i*2+1]=1-(Math.floor(i/cols)+1)/rs;});
+  const offsets=new Float32Array(rows.length*2);rows.forEach((_,i)=>{offsets[i*2]=((i%cols)*tw+2)/canvas.width;offsets[i*2+1]=1-(Math.floor(i/cols)*th+2+ch)/canvas.height;});
   geometry.setAttribute('placeCell',new THREE.InstancedBufferAttribute(offsets,2));
-  material.onBeforeCompile=shader=>{shader.vertexShader='attribute vec2 placeCell;\n'+shader.vertexShader;shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>\n vMapUv=vMapUv*vec2(${1/cols},${1/rs})+placeCell;\n vEmissiveMapUv=vMapUv;`);};
-  material.customProgramCacheKey=()=>`lmsign1-${cols}-${rs}`;
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute vec2 placeCell;\nattribute float placeFace;\nvarying float vPlaceFace;\n'+shader.vertexShader;
+    shader.vertexShader=shader.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>\n vPlaceFace=placeFace;\n vMapUv=mix(vec2(${2/canvas.width},${2/canvas.height}),vMapUv*vec2(${cw/canvas.width},${ch/canvas.height})+placeCell,placeFace);\n vEmissiveMapUv=vMapUv;`);
+    shader.fragmentShader='varying float vPlaceFace;\n'+shader.fragmentShader;
+    shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance *= vPlaceFace;');
+  };
+  material.customProgramCacheKey=()=>`lmsign2-${cw}-${rs}`;
   const mesh=new THREE.InstancedMesh(geometry,material,rows.length);mesh.name='place_signs';mesh.userData.placeSigns=true;mesh.userData.noCull=true;mesh.frustumCulled=false;
   // instcull compresses matrices/colors but not custom UV attributes. This tiny
   // single batch must keep stable instance IDs for atlas cells AND tap picking.
   const obj=new THREE.Object3D();rows.forEach((r,i)=>{obj.position.set(r.position[0],r.y,r.position[1]);obj.rotation.set(0,Math.atan2(r.normal[0],r.normal[1]),0);obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);});
   mesh.computeBoundingSphere();
-  const paint=()=>{rows.forEach((r,i)=>{ctx.save();ctx.translate((i%cols)*cw,Math.floor(i/cols)*ch);drawPlaceSignFace(ctx,{w:cw,h:ch,title:contentText(copy,['places',r.id,'name'],lang),subtitle:contentText(copy,['places',r.id,'kind'],lang),lang,tier});ctx.restore();});tex.needsUpdate=true;};paint();
-  return {mesh,paint,budget:{calls:1,triangles:geometry.index.count/3*rows.length,textureBytes:canvas.width*canvas.height*4,atlas:[canvas.width,canvas.height]}};
+  let loaded=false,disposed=false,night=false;mesh.visible=false;
+  const paint=()=>{if(!loaded||disposed)return;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);rows.forEach((r,i)=>{
+    drawPlaceSignFace(tc,{w:tile.width,h:tile.height,title:contentText(copy,['places',r.id,'name'],lang),subtitle:contentText(copy,['places',r.id,'subtitle'],lang),kindIcon:copy.places[r.id].kindIcon,lang,night,tier});
+    const x=(i%cols)*tw,y=Math.floor(i/cols)*th;
+    ctx.fillStyle='#0A2629';ctx.fillRect(x,y,tw,th);ctx.drawImage(tile,x+2,y+2,cw,ch);
+  });tex.needsUpdate=true;};
+  const ready=placeSignFontsReady().then(()=>{if(disposed)return;loaded=true;paint();mesh.visible=true;});
+  // Font failures keep the sign hidden; do not publish a permanently wrong face.
+  ready.catch(()=>{});
+  mesh.onBeforeRender=()=>{const next=material.emissiveIntensity>.275;if(next!==night){night=next;paint();}};
+  return {mesh,paint,ready,disposePaint(){disposed=true;},budget:{calls:1,triangles:geometry.index.count/3*rows.length,textureBytes:canvas.width*canvas.height*4,atlas:[canvas.width,canvas.height]}};
 }
 
 export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=game.surfaceY}={}) {
@@ -309,6 +359,6 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
       for(const q of world.colliders||[])if(q.r===.3&&Math.hypot(q.x-wx,q.z-wz)<.001){q.x=1e7;q.z=1e7;}}
   }
   removeBaked();const offBaked=hooks.on('frame',()=>{removeBaked();if(!world.lmProc?.pending)offBaked();});
-  world.placeSigns={audit:audit.map(({old,...r})=>r),unplaced,budget:visual.budget,get retiredBakedTriangles(){return retiredBaked;},retiredOperaTriangles,legacyOperaPosition,mesh:visual.mesh,card,open:id=>{const r=audit.find(r=>r.id===id);return r?open(r):false;},dispose(){offInteraction();offFrame();offBaked();offLang?.();card.dispose();for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])events.removeEventListener(type,fn,true);scene.remove(visual.mesh);visual.mesh.geometry.dispose();visual.mesh.material.map.dispose();visual.mesh.material.dispose();}};
+  world.placeSigns={audit:audit.map(({old,...r})=>r),unplaced,budget:visual.budget,ready:visual.ready,get retiredBakedTriangles(){return retiredBaked;},retiredOperaTriangles,legacyOperaPosition,mesh:visual.mesh,card,open:id=>{const r=audit.find(r=>r.id===id);return r?open(r):false;},dispose(){offInteraction();offFrame();offBaked();offLang?.();visual.disposePaint();card.dispose();for(const [type,fn] of [['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancel]])events.removeEventListener(type,fn,true);scene.remove(visual.mesh);visual.mesh.geometry.dispose();visual.mesh.material.map.dispose();visual.mesh.material.dispose();}};
   return world.placeSigns;
 }

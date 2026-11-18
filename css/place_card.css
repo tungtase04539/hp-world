@@ -1,8 +1,22 @@
-/* LMSIGN1 — reader, UI3 theme; native dialog supplies focus containment. */
-.place-card{position:fixed;inset:0;margin:auto;box-sizing:border-box;color:var(--ink,#2a1b17);background:var(--glass-solid,#fff8ee);border:1px solid var(--line,#c7b990);border-radius:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px 20px 20px;box-shadow:0 18px 70px #0006;overflow:hidden;font-family:"Be Vietnam Pro",system-ui,sans-serif}
-.place-card::backdrop{background:#102c38a6}
-.place-card-close{display:block;margin-left:auto;min-width:44px;min-height:44px;padding:8px 15px;color:inherit;background:transparent;border:1px solid var(--line,#c7b990);border-radius:10px;font:inherit;cursor:pointer}
-.place-card-body{max-height:calc(100dvh - 120px);overflow:auto;overscroll-behavior:contain;line-height:1.65;padding:0 4px 8px;scrollbar-gutter:stable}
-.place-card h2{font-size:1.4rem;line-height:1.35;margin:8px 0 12px}.place-card h3{font-size:1rem;margin:16px 0 4px}.place-card p{margin:8px 0}.place-card li{margin:7px 0}.place-card ul{padding-left:1.35em}
-.place-card-close:focus-visible{outline:3px solid var(--accent,#397e72);outline-offset:3px}
-@media(max-height:500px){.place-card{padding:8px 16px}.place-card-body{max-height:calc(100dvh - 92px)}.place-card h2{margin-top:0;font-size:1.2rem}}
+/* LMSIGN2: scope above the legacy dialog skin in game-ui.css, including its three important colours. */
+#placeCard.place-card{position:fixed;inset:0;margin:auto;box-sizing:border-box;color:var(--ink,#2a1b17)!important;background:var(--card,#fff)!important;border:1px solid var(--line,#c7b990)!important;border-radius:24px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:32px;box-shadow:var(--shadow-2,0 14px 40px #2a1b1729);overflow:hidden;font-family:"Be Vietnam Pro",sans-serif}
+#placeCard.place-card::backdrop{background:#102c38a6}
+#placeCard .place-card-close{position:absolute;right:12px;top:12px;z-index:1;width:44px;height:44px;padding:0;box-sizing:border-box;white-space:nowrap;color:inherit;background:var(--fill-quiet,#2a1b170f);border:0;border-radius:50%;font:600 12px/16px "Be Vietnam Pro",sans-serif;cursor:pointer}
+#placeCard .place-card-close:focus-visible{outline:3px solid var(--accent,#397e72);outline-offset:3px}
+#placeCard .place-card-body{display:flex;flex-direction:column;gap:16px;max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:4px 0}
+#placeCard .place-card-header{display:flex;align-items:flex-start;gap:12px;padding-right:20px}
+.place-card-header>div{min-width:0}
+#placeCard .place-card-badge{flex:none;width:48px;height:48px;margin-top:4px}
+#placeCard.place-card h2{font:800 28px/32px "Baloo 2",sans-serif;margin:4px 0 0;overflow-wrap:anywhere}
+#placeCard.place-card .place-card-kind{font:600 13px/16px "Be Vietnam Pro",sans-serif;color:var(--accent-ink,#805018);margin:0}
+#placeCard.place-card p{margin:0}
+#placeCard .place-card-what{font-size:16px;line-height:24px}
+#placeCard .place-card-facts{display:grid;gap:16px;list-style:none;margin:0;padding:0}
+#placeCard .place-card-facts li{display:flex;align-items:flex-start;gap:10px;min-width:0;font-size:15px;line-height:20px;font-weight:600}
+#placeCard .place-card-fact-icon{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--sun-soft,#fdebc2);color:var(--sun-ink,#805018)}
+#placeCard .place-card-fact-icon::before{content:"";display:block;width:18px;height:18px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 3h13l3 3v15H4zM8 8h8M8 12h8M8 16h5'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
+#placeCard .place-card-game{padding:12px;border-radius:16px;background:var(--teal-soft,#d7edec);font-size:15px;line-height:22px}
+#placeCard .place-card-game h3{margin:0 0 4px;font:600 12px/16px "Be Vietnam Pro",sans-serif;color:var(--ink-2,#685d55)}
+@media(max-width:600px){#placeCard.place-card{padding:24px}#placeCard .place-card-body{max-height:calc(100dvh - 74px)}}
+@media(max-width:600px) and (orientation:portrait){#placeCard.place-card{inset:auto 0 0;width:100%;max-width:100vw;max-height:78dvh;margin:0;border-radius:28px 28px 0 0}#placeCard .place-card-body{max-height:calc(78dvh - 50px)}}
+@media(max-height:500px){#placeCard.place-card{padding:24px}#placeCard .place-card-body{gap:12px;max-height:calc(100dvh - 74px)}#placeCard.place-card h2{font-size:24px;line-height:28px}#placeCard .place-card-facts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}

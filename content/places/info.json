@@ -53,6 +53,11 @@
       "game": {
         "vi": "Tìm sân đá cầu ở quảng trường.",
         "en": "Find the shuttlecock court in the square."
+      },
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Nhà hát thành phố",
+        "en": "City theatre"
       }
     },
     "quanhoa": {
@@ -81,7 +86,12 @@
           "vi": "Mỗi quán có bốn cột gỗ nâng mái ngói.",
           "en": "Four wooden columns support each tiled roof."
         }
-      ]
+      ],
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Dãy quán hoa",
+        "en": "Flower pavilions"
+      }
     },
     "lechan": {
       "name": {
@@ -109,7 +119,12 @@
           "vi": "Phần tượng cao khoảng 7,5 m.",
           "en": "The statue stands about 7.5 metres tall."
         }
-      ]
+      ],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Tượng đài",
+        "en": "Monument"
+      }
     },
     "lake": {
       "name": {
@@ -137,7 +152,12 @@
           "vi": "Bờ hồ là nơi người dân đi dạo, ngắm cảnh.",
           "en": "People walk and enjoy the view along the lakeside."
         }
-      ]
+      ],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      }
     },
     "market": {
       "name": {
@@ -169,6 +189,11 @@
       "game": {
         "vi": "Trong game, khu chợ đang thi công; quầy dụng cụ ở cạnh cổng.",
         "en": "In the game, the market is under construction; the equipment stall is beside the gate."
+      },
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Khu chợ Tam Bạc",
+        "en": "Tam Bạc market site"
       }
     },
     "cathedral": {
@@ -197,7 +222,12 @@
           "vi": "Các giáo xứ quy tụ tại đây trong những dịp lễ lớn.",
           "en": "Parishes gather here for major religious celebrations."
         }
-      ]
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Nhà thờ chính tòa",
+        "en": "City cathedral"
+      }
     },
     "postoffice": {
       "name": {
@@ -225,7 +255,12 @@
           "vi": "Tòa nhà đã trải qua nhiều đợt tu sửa.",
           "en": "The building has undergone several renovations."
         }
-      ]
+      ],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bưu điện",
+        "en": "Post office"
+      }
     },
     "museum": {
       "name": {
@@ -253,7 +288,12 @@
           "vi": "Các bộ sưu tập giúp tìm hiểu nhiều giai đoạn lịch sử.",
           "en": "Its collections explore several historical periods."
         }
-      ]
+      ],
+      "kindIcon": "museum",
+      "subtitle": {
+        "vi": "Lịch sử và văn hóa",
+        "en": "History and culture"
+      }
     },
     "station": {
       "name": {
@@ -281,7 +321,12 @@
           "vi": "Nhà ga kết nối thành phố với tuyến tàu đi Hà Nội.",
           "en": "The station links the city to trains towards Hà Nội."
         }
-      ]
+      ],
+      "kindIcon": "station",
+      "subtitle": {
+        "vi": "Nhà ga đường sắt",
+        "en": "Railway station"
+      }
     },
     "bridge": {
       "name": {
@@ -309,7 +354,12 @@
           "vi": "Vòm chính dùng ống thép nhồi bê tông.",
           "en": "Its main arch uses concrete-filled steel tubes."
         }
-      ]
+      ],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      }
     },
     "binhbridge": {
       "name": {
@@ -324,7 +374,12 @@
         "vi": "Cầu Bính được thể hiện trên bản đồ game.",
         "en": "Bính Bridge as represented on the game map."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      }
     },
     "port": {
       "name": {
@@ -339,7 +394,12 @@
         "vi": "Khu cầu cảng, cần cẩu và bãi hàng trong game.",
         "en": "The quay, cranes and cargo yard in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bến cảng",
+        "en": "Port"
+      }
     },
     "doson": {
       "name": {
@@ -354,7 +414,12 @@
         "vi": "Khu bờ biển Đồ Sơn trên bản đồ game.",
         "en": "The Đồ Sơn coast on the game map."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Bờ biển",
+        "en": "Coast"
+      }
     },
     "hondau": {
       "name": {
@@ -369,7 +434,12 @@
         "vi": "Đảo Hòn Dấu trên bản đồ game.",
         "en": "Hòn Dấu Island on the game map."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Đảo",
+        "en": "Island"
+      }
     },
     "catba": {
       "name": {
@@ -384,7 +454,12 @@
         "vi": "Khu Cát Bà trên bản đồ game.",
         "en": "The Cát Bà area on the game map."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Đảo",
+        "en": "Island"
+      }
     },
     "thptnq": {
       "name": {
@@ -403,6 +478,11 @@
       "game": {
         "vi": "Vào sân trường, nhận hoa tri ân, chụp ảnh lớp hoặc thử đánh trống.",
         "en": "Enter the campus, collect tribute flowers, take a class photo or try the school drum."
+      },
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Khuôn viên trường",
+        "en": "School campus"
       }
     },
     "thcsnq": {
@@ -418,7 +498,12 @@
         "vi": "Khuôn viên THCS Ngô Quyền với cổng và sân trường trong game.",
         "en": "The Ngô Quyền secondary school campus, gate and courtyard in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Trường học",
+        "en": "School"
+      }
     },
     "thcstp": {
       "name": {
@@ -433,7 +518,12 @@
         "vi": "Khuôn viên THCS Trần Phú với cổng và sân trường trong game.",
         "en": "The Trần Phú secondary school campus, gate and courtyard in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Trường học",
+        "en": "School"
+      }
     },
     "dennghe": {
       "name": {
@@ -461,7 +551,12 @@
           "vi": "Có thể tìm hiểu nghệ thuật chạm khắc đá tại đây.",
           "en": "Stone carvings form part of the temple’s artistic heritage."
         }
-      ]
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đền",
+        "en": "Temple"
+      }
     },
     "dinhhk": {
       "name": {
@@ -489,7 +584,12 @@
           "vi": "Di tích được xếp hạng cấp quốc gia năm 1962.",
           "en": "The site received national heritage recognition in 1962."
         }
-      ]
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đình",
+        "en": "Communal house"
+      }
     },
     "chuahang": {
       "name": {
@@ -517,7 +617,12 @@
           "vi": "Trong chùa lưu giữ tượng Phật và đồ thờ cổ.",
           "en": "The temple preserves old Buddhist statues and ritual objects."
         }
-      ]
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Chùa",
+        "en": "Buddhist temple"
+      }
     },
     "dentamky": {
       "name": {
@@ -545,7 +650,12 @@
           "vi": "Đền được xếp hạng di tích lịch sử cấp thành phố năm 2020.",
           "en": "It became a city-level historic site in 2020."
         }
-      ]
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đền",
+        "en": "Temple"
+      }
     },
     "nhnn": {
       "name": {
@@ -560,7 +670,12 @@
         "vi": "Tòa Ngân hàng Nhà nước với hàng cột và cổng góc trong game.",
         "en": "The State Bank building, colonnade and corner gate in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      }
     },
     "ubnd": {
       "name": {
@@ -575,7 +690,12 @@
         "vi": "Tòa Ủy ban trên bản đồ game, có sân và các dãy nhà quanh sân.",
         "en": "The committee building on the game map, with its courtyard and surrounding wings."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      }
     },
     "rap78": {
       "name": {
@@ -590,7 +710,12 @@
         "vi": "Rạp Tháng Tám được tái hiện trên bản đồ game.",
         "en": "The Tháng Tám cinema recreated on the game map."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Rạp",
+        "en": "Cinema"
+      }
     },
     "nhaken": {
       "name": {
@@ -618,7 +743,12 @@
           "vi": "Khán giả có thể thưởng thức biểu diễn trong không gian ngoài trời.",
           "en": "Audiences can enjoy performances in an open-air setting."
         }
-      ]
+      ],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Không gian âm nhạc",
+        "en": "Music pavilion"
+      }
     },
     "bvviettiep": {
       "name": {
@@ -633,7 +763,12 @@
         "vi": "Khu bệnh viện Việt Tiệp với cổng chính, sân và các dãy nhà trong game.",
         "en": "The Việt Tiệp hospital campus, main gate, courtyard and wards in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bệnh viện",
+        "en": "Hospital"
+      }
     },
     "hoanbien": {
       "name": {
@@ -648,7 +783,12 @@
         "vi": "Hồ An Biên và không gian dạo bộ ven hồ trong game.",
         "en": "An Biên Lake and its lakeside walking space in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      }
     },
     "trienlam": {
       "name": {
@@ -663,7 +803,12 @@
         "vi": "Công trình Triển lãm và Mỹ thuật với sân lát phía trước trong game.",
         "en": "The Exhibition and Fine Arts building and its paved forecourt in the game."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Triển lãm",
+        "en": "Exhibition building"
+      }
     },
     "svd_lachtray": {
       "name": {
@@ -691,7 +836,12 @@
           "vi": "Mặt sân và các khu phụ trợ đã được cải tạo.",
           "en": "The pitch and supporting facilities have undergone renovation."
         }
-      ]
+      ],
+      "kindIcon": "sport",
+      "subtitle": {
+        "vi": "Tập luyện và thi đấu",
+        "en": "Training and competition"
+      }
     },
     "viettiep": {
       "name": {
@@ -719,7 +869,12 @@
           "vi": "Nhiếp ảnh là một trong các hoạt động của câu lạc bộ.",
           "en": "Photography is among the club activities."
         }
-      ]
+      ],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      }
     },
     "cvhkhu": {
       "name": {
@@ -734,7 +889,12 @@
         "vi": "Không gian văn hóa thanh niên trong mô hình thành phố.",
         "en": "A youth cultural venue in the game city."
       },
-      "facts": []
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      }
     },
     "gear_kiosk": {
       "name": {
@@ -753,6 +913,11 @@
       "game": {
         "vi": "Đến quầy để xem dụng cụ cho hoạt động ngoài trời.",
         "en": "Visit the counter to browse equipment for outdoor activities."
+      },
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Địa danh",
+        "en": "Place"
       }
     }
   }

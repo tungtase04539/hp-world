@@ -43,10 +43,11 @@ test('footprint entrance uses the ray intersection, including concave shapes',()
 
 test('thin post pushes only the supplied player and leaves routes and elevated floors alone',()=>{
   assert.ok(api,'the placement and retirement API must exist');
-  const rows=[{position:[0,0],y:2}],player={x:.1,z:0,y:2},vehicle={x:0,z:0};
-  api.pushFromSignPosts(player,rows);assert.ok(player.x>.48&&player.x<.5);assert.deepEqual(vehicle,{x:0,z:0});
+  // LMSIGN2 owner geometry: two posts at +/-1.01 m, each radius .035 m.
+  const rows=[{position:[0,0],y:2}],player={x:1.11,z:0,y:2},vehicle={x:0,z:0};
+  api.pushFromSignPosts(player,rows);assert.ok(player.x>1.46&&player.x<1.47);assert.deepEqual(vehicle,{x:0,z:0});
   const above={x:0,z:0,y:8};api.pushFromSignPosts(above,rows);assert.deepEqual(above,{x:0,z:0,y:8});
-  const exact={x:0,z:0,y:2};api.pushFromSignPosts(exact,rows);assert.ok(Number.isFinite(exact.x)&&exact.x>0);
+  const exact={x:1.01,z:0,y:2};api.pushFromSignPosts(exact,rows);assert.ok(Number.isFinite(exact.z)&&exact.z>0);
 });
 
 test('the baked legacy board is removed without touching triangles crossing its bounds',async()=>{
