@@ -5,6 +5,7 @@ import { waterSD, groundHeight, groundHeightNoDeck } from './terrain.js';
 import { qaAllowed } from './qagate.js';
 import { setTrafficClock } from './traffic_rules.js';
 import { createWeatherSchedule, weatherScheduleOptions, PRESETS, STATES, WEATHER_EPOCH, WEATHER_WET_U, WEATHER_SURFACE_U, weatherLabel, weatherGrip } from './weather.js';
+import { weatherLive, clearWeather } from './weather_flag.js';
 
 // One non-shadow-casting GPU batch. Static random attributes; falling/wind in GLSL.
 // Shelter sampled on a 9x9 roof mask, not per particle raycasts.
@@ -62,6 +63,9 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   const anchor=Date.now()-performance.now(); let enabled=true, disconnectLimit=null, wasLive=false;
   const qa=qaAllowed();
   const q=new URLSearchParams(location.search);
+  // Chủ dự án 18/11/2026: bỏ thời tiết (js/weather_flag.js). Lịch ENV5 vẫn chạy (đồng hồ/hold cho mạng),
+  // nhưng mẫu hiển thị/âm thanh/lối chơi luôn là trời quang; QA ?weather=on hoặc force() để xem lại.
+  const weatherOn=weatherLive(location.search,qa);
   // Keep native schedule/server time. Only explicit local frozen QA uses the
   // initial animation phase, shared by rain/splashes, wet surfaces and signals.
   const frozenVisuals=qa&&q.get('qa')==='1'&&q.get('timefreeze')==='1';
@@ -73,7 +77,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
   if(qa&&q.get('weather')==='off') enabled=false;
   const flags={ vehicleGrip:false, npcUmbrella:false, npcShelter:false };
   let visualEffects = true;
-  const api={ flags, get current(){return current;}, get rendered(){return rendered;}, get enabled(){return enabled;},
+  const api={ flags, get current(){return current;}, get rendered(){return rendered;}, get enabled(){return enabled;}, get live(){return weatherOn;},
     setXb4(hooks){
       xb4=hooks;
       if(hooks?.grid&&hooks?.wet){
@@ -125,6 +129,7 @@ export function createWeather(scene, world, dayNight, net, footprints) {
       // Solo shares the same world phase too; QA timefreeze remains authoritative.
       if (!net?.online && soloClock && dayNight.mode==='fast' && clockKey===nextKey) dayNight.syncTo(schedule.hourAt(ms)/24);
       let w=schedule.sample(Math.max(WEATHER_EPOCH,ms));
+      if(!weatherOn)w=clearWeather(w);
       if(forced || forceAt){
         const p=forced?PRESETS[forced]:[w.cloud,w.precipitation,w.humidity,w.fog,w.wind];
         const f=forceFrom;
@@ -133,10 +138,10 @@ export function createWeather(scene, world, dayNight, net, footprints) {
           const a=forceAt?Math.max(0,Math.min(1,(ms-forceAt)/duration)):1, t=a*a*(3-2*a);
           return f?f[key]+(v-f[key])*t:v;
         };
-        w={...w,state:forced||w.state,cloud:get('cloud',p[0]),precipitation:get('precipitation',p[1]),humidity:get('humidity',p[2]),fog:get('fog',p[3]),wind:get('wind',p[4]),wetness:get('wetness',forced?(forced==='drizzle'?.85:forced==='humid'?.15:p[1]):w.wetness)};
+        w={...w,riverFog:forced?undefined:w.riverFog,state:forced||w.state,cloud:get('cloud',p[0]),precipitation:get('precipitation',p[1]),humidity:get('humidity',p[2]),fog:get('fog',p[3]),wind:get('wind',p[4]),wetness:get('wetness',forced?(forced==='drizzle'?.85:forced==='humid'?.15:p[1]):w.wetness)};
         if(!forced && ms-forceAt>=300000)forceAt=0;
       }
-      if(!enabled)w={...w,state:'clear',cloud:.4,precipitation:0,fog:0,wind:0,wetness:0};
+      if(!enabled)w=clearWeather(w);
       w.synced=!!clock && live;
       w.label=weatherLabel(w.state,dayNight.hours);w.windVector={x:w.wind,z:w.wind*.3};
       current={...w};
