@@ -21,12 +21,12 @@ export function nativeRoutes(prepared){
   const west=compactRoute(pointsTo(nearest({x:-286.45,z:256},n=>Math.abs(n.y-2.08)<.01))).map(({x,y,z})=>({x,y,z}));
   return {nav,boundary:{id:'west_boundary_lane',points:west},routes:[...stairRoutes(ctx),{id:'J1_to_D6',points:jd},{id:'D6_to_J1',points:jd.slice().reverse()},{id:'bike_shed',points:[mid(.15),mid(.85)]}]};
 }
-export async function keyboardRoute(page,route,{timeoutMs=120000}={}){
+export async function keyboardRoute(page,route,{timeoutMs=120000,tolerance=.18}={}){
   const first=route.points[0],next=route.points[1];
   await page.evaluate(({first,next})=>{const h=window.__hp;h.teleport(first.x,first.z,Math.atan2(first.x-next.x,first.z-next.z),.25,4);h.pState.pos.y=first.y;h.pState.vy=0;}, {first,next});
   await page.waitForTimeout(500);
   await page.keyboard.down('KeyW');
-  try{return await page.evaluate(async({route,timeoutMs})=>{
+  try{return await page.evaluate(async({route,timeoutMs,tolerance})=>{
     const h=window.__hp,started=performance.now(),samples=[],points=route.points;let index=1,last=started,best=Infinity;
     return new Promise(resolve=>{
       function done(reason){resolve({id:route.id,start:points[0],end:{x:h.pState.pos.x,y:h.pState.pos.y,z:h.pState.pos.z},waypoints:points.length,reached:index,pass:index===points.length,reason,seconds:(performance.now()-started)/1000,frames:samples.length,samples});}
@@ -34,7 +34,7 @@ export async function keyboardRoute(page,route,{timeoutMs=120000}={}){
        try{
         const now=performance.now(),p=h.pState.pos,target=points[index],dist=Math.hypot(p.x-target.x,p.z-target.z);
         samples.push({x:p.x,y:p.y,z:p.z,input:h.input.forward});
-        if(dist<.18&&Math.abs(p.y-target.y)<.3){index++;last=now;best=Infinity;if(index===points.length)return done('complete');}
+        if(dist<tolerance&&Math.abs(p.y-target.y)<.3){index++;last=now;best=Infinity;if(index===points.length)return done('complete');}
         else if(dist<best-.04){best=dist;last=now;}
         if(now-started>timeoutMs||now-last>12000)return done('stalled');
         const q=points[index],yaw=Math.atan2(p.x-q.x,p.z-q.z),delta=Math.atan2(Math.sin(yaw-h.camYaw()),Math.cos(yaw-h.camYaw()));
@@ -48,6 +48,6 @@ export async function keyboardRoute(page,route,{timeoutMs=120000}={}){
        }catch(e){done('error: '+e.message);}
       }requestAnimationFrame(frame);
     });
-  },{route,timeoutMs});}finally{await page.keyboard.up('KeyW');}
+  },{route,timeoutMs,tolerance});}finally{await page.keyboard.up('KeyW');}
 }
 export function routeEndpoint(prepared,nav,row){return pointStatus(prepared.ctx,nav,row.end,prepared.playerBlocked);}

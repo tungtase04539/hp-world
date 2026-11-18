@@ -7,6 +7,8 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {setup, buildNav, zoneOf, pointIn} from './cam_audit.mjs';
 import {removalWitness,standableCensus} from './collision_certificate.mjs';
+import {zeroMarginStairSweep,stairSurfaces,stairGroupId,underStairGroundProof} from './collision_stairs.mjs';
+export {zeroMarginStairSweep};
 export {removalWitness,standableCensus};
 import {drumPose} from '../../../js/lm/thptnq_r1_pose.js';
 
@@ -245,7 +247,19 @@ export function safetyGate(report) {
     }
   }
   // NQCOLLIDE4: a merged-tree certificate also needs current sign/camera/act evidence.
-  if(report.schema>=4&&!report.mergeProof?.pass)fail('merged_runtime_proof_incomplete',1,report.mergeProof?.failures);
+  if((report.schema===4||report.mergeRequired)&&!report.mergeProof?.pass)fail('merged_runtime_proof_incomplete',1,report.mergeProof?.failures);
+  // NQCOLLIDE6: the old centre-line routes cannot certify the tread edges.
+  if(report.schema>=5){
+    const sweep=report.stairSweep;
+    for(const kind of ['base','branch']){
+      const q=sweep?.[kind],surfaces=new Set(q?.surfaces?.filter(s=>s.points>0).map(s=>s.id));
+      const groups=new Set(q?.random?.filter(r=>r.walks===20&&r.frames===40000&&r.outsideFrames===0).map(r=>r.id));
+      if(!q||q.spacing!==.1||q.radius!==.45||q.directions!==8||q.directionFrames!==30||q.walks!==20||q.walkFrames!==2000||!sweep.expectedSurfaces?.length||sweep.expectedSurfaces.some(id=>!surfaces.has(id))||!sweep.expectedGroups?.length||sweep.expectedGroups.some(id=>!groups.has(id)))fail('stair_sweep_incomplete',1,kind);
+      if(q){fail('stair_stuck',q.stuck?.length??1,kind);fail('stair_rescue_only',q.rescueStates?.length??1,kind);fail('stair_unexpected_rescue',q.rescuedMoves?.length??1,kind);}
+    }
+    if(!report.stairGround?.points||report.stairGround.failed?.length!==0)fail('stair_ground_guard_failed',1,report.stairGround?.failed);
+    if(!report.nativeStairProof?.pass)fail('native_stair_tour_incomplete',1,report.nativeStairProof?.failures);
+  }
   return {pass:failures.length===0,failures};
 }
 
@@ -349,7 +363,7 @@ export function wideLaneProof(p){
 }
 
 const isPublic=z=>!/^g_D[13678]$|^g_J[12]$|^D[78]_rooms2$/.test(z);
-export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof}={}) {
+export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof,captureStairs}={}) {
   const before=await prepare(baseRoot),after=await prepare(root);
   const bn=buildNav(before.ctx,{step,boundaryApron:1,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
   const an=buildNav(after.ctx,{step,boundaryApron:1,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
@@ -394,7 +408,7 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
   });
   const hashes=ctx=>Object.fromEntries([...COLLISION_RUNTIME_FILES,'js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
   const geometry=ctx=>sha(JSON.stringify([...ctx.b.buffers].map(([k,b])=>[k,b.p,b.n,b.c,b.u,b.i])));
-  const report={schema:3,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
+  const report={schema:5,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
     assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','A 1 m boundary apron preserves the authored open west lane (campus builder rear_boundary comment); clipping at the lot edge invents disconnected slivers. All stable surfaces in this domain are separately enumerated.'],
     hashes:{base:hashes(before.ctx),branch:hashes(after.ctx)},geometryUnchanged:geometry(before.ctx)===geometry(after.ctx),
     baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,baseCannotReturn:bn.list.filter(n=>!br.has(n.k)).map(pos),branchCannotReturn:an.list.filter(n=>!ar.has(n.k)).map(pos),newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,rawPublicRemoved:lost.filter(n=>isPublic(n.zone)).length,protectedRemoved:lost.filter(n=>isPublic(n.zone)&&!removalWitness(before.ctx,n)).length,
@@ -402,14 +416,32 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
     publicRemovals:lost.filter(n=>isPublic(n.zone)).map(n=>({...n,witness:removalWitness(before.ctx,n)})),
     standable:standableCensus(after.ctx,an),safePoints:safePointProof(before,after,bn,an),
     movement:{base:movementChecks(before,bn),branch:movementChecks(after,an)},removedSamples:lost.slice(0,30)};
-  if(frames)report.frameProof=await frameProof(before,after,bn,an);
+  if(frames){
+    report.frameProof=await frameProof(before,after,bn,an);
+    const expectedSurfaces=stairSurfaces(before.ctx).map(t=>t.id),expectedGroups=[...new Set(expectedSurfaces.map(stairGroupId))];
+    report.stairSweep={expectedSurfaces,expectedGroups,base:zeroMarginStairSweep(before),branch:zeroMarginStairSweep(after)};
+    report.stairGround=underStairGroundProof(after);
+  }
   if(captureBase&&captureBranch)report.nativeProof=verifyNativeProof(report,captureBase,captureBranch,before,after,bn,an);
+  if(captureStairs)report.nativeStairProof=verifyNativeStairs(report,captureStairs);
   if(mergeProof){
     const {mergeHashes,mergedProofFailures}=await import('./collision_merge_checks.mjs');
     const proof=JSON.parse(fs.readFileSync(mergeProof,'utf8')),failures=mergedProofFailures(proof,mergeHashes(root));
-    report.schema=4;report.mergeProof={file:path.resolve(mergeProof),sha256:sha(fs.readFileSync(mergeProof)),pass:failures.length===0,failures};
+    report.mergeRequired=true;report.mergeProof={file:path.resolve(mergeProof),sha256:sha(fs.readFileSync(mergeProof)),pass:failures.length===0,failures};
   }
   report.safetyGate=safetyGate(report);return report;
+}
+
+export function verifyNativeStairs(report,dir){
+  const failures=[];let receipt;
+  try{receipt=JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'));}catch{return {pass:false,failures:['missing stair receipt']};}
+  if(!receipt.complete||receipt.tier!==report.tier||!Array.isArray(receipt.pageErrors)||receipt.pageErrors.length||!Array.isArray(receipt.httpErrors)||receipt.httpErrors.length||!/Metal|Apple/.test(receipt.renderer??'')||/SwiftShader|software|llvmpipe/i.test(receipt.renderer??''))failures.push('native tier/renderer/errors/completion');
+  for(const f of COLLISION_RUNTIME_FILES)if(receipt.runtimeSha?.[f]!==report.hashes.branch[f])failures.push('stair source '+f);
+  for(const stair of ['S8','S9'])for(const line of ['inner','centre','outer'])for(const direction of ['up','down']){
+    const id=stair+'_'+line+'_'+direction,rows=receipt.stairs?.routes?.filter(r=>r.id===id)??[],q=rows[0];
+    if(rows.length!==1||!q.pass||q.reason!=='complete'||q.rescues!==0||q.reached!==q.waypoints||!q.samples?.some(s=>s.input===1)||!fs.existsSync(path.join(dir,id+'.png')))failures.push('stair route '+id);
+  }
+  return {file:path.resolve(dir,'capture.json'),sha256:sha(fs.readFileSync(path.join(dir,'capture.json'))),pass:failures.length===0,failures};
 }
 
 // NQCOLLIDE3: receipts are evidence only when their eight served source hashes
@@ -462,7 +494,7 @@ export async function barrierAblations(root=ROOT,{step=.25}={}) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const base=arg('--base-root'),out=arg('--out');if(!base||!out)throw Error('--base-root and --out are required');
-  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof')});
+  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof'),captureStairs:arg('--capture-stairs')});
   if(process.argv.includes('--ablations'))report.ablations=await barrierAblations(path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
   fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(out.replace(/\.json$/,'.md'),table(report)+'\n');
