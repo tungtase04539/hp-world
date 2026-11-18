@@ -136,8 +136,8 @@ export async function createInstallation(game, opts={}) {
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
-  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
-  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
+  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
   const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
@@ -145,7 +145,7 @@ export async function createInstallation(game, opts={}) {
     const teacherDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
     if(ceremonyState.decorOn&&teacherDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.teachers.teachers.find(t=>t.id==='nq_t04').role),d:teacherDistance,run:()=>{if(dead)return;talk.show({teacherId:'nq_t04',role:identity.get()?.role});tasks.metTeacher('nq_t04');}});
     const d=Math.hypot(pos.x-SITE.plant.x,pos.z-SITE.plant.z);
-    if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
+    if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.integration.water),short:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
     return actions;
   }));
   function onEvent(event) {

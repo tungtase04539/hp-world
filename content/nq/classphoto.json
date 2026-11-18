@@ -3,6 +3,8 @@
   "labels": {
     "start": {"vi": "Chụp ảnh lớp", "en": "Take a class photo"},
     "open": {"vi": "Mở bảng ảnh lớp", "en": "Open class photo panel"},
+    "openShort": {"vi": "Ảnh lớp", "en": "Class photo"},
+    "moment": {"vi": "Đã lưu khoảnh khắc ngày trở về.", "en": "Your homecoming moment is saved."},
     "join": {"vi": "Vào ảnh", "en": "Join photo"},
     "leave": {"vi": "Rời ảnh", "en": "Leave photo"},
     "cancel": {"vi": "Hủy", "en": "Cancel"},

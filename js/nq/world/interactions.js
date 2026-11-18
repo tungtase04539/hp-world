@@ -39,7 +39,8 @@ export function roomDoors(anchors) {
       inward:yaw===null?null:{x:-Math.sin(yaw),z:-Math.cos(yaw)}});
   };
   add('d1','nq:d1',anchors?.d1,CELL_IDS.HANH_LANG,{radius:4});
-  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true});
+  // NQA34: L1 opens the corridor to classroom 11; prompt and plaque both say so.
+  add('L1','nq:l1',anchors?.classroom,CELL_IDS.HANH_LANG,{walk:true,title:'l1'});
   add('L2','nq:l2',anchors?.namesakeClassrooms,NAMED_CORRIDOR_ID,{walk:true,title:'a2'});
   return rows;
 }
@@ -51,7 +52,7 @@ export function onDoorFloor(door,pos) {
   return !Number.isFinite(y) || y<GROUND_Y+2.5;
 }
 
-export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,photo,
+export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,
   decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
   let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity,wasIndoor=false;
   const doors=roomDoors(anchors),armed=new Map(doors.map(d=>[d.id,false]));
@@ -65,18 +66,21 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
   function provider(pos,ctx) {
     if (!near(pos) || ctx?.pState?.ride || ctx?.pState?.mounted || isIndoor()) return [];
     const items=[];
+    // `short` (NQA34) is the label the touch hand button shows; the lean phone
+    // HUD hides the prompt line itself.
     function offer(kind,key,anchor,run,title,radius=4) {
-      const d=distance(pos,anchor);
-      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),d,run:()=>{
+      const d=distance(pos,anchor),short=strings.short?.[key];
+      if (d<=radius) items.push({kind,label:(strings.prefix?L(strings.prefix):'<b>E</b> — ')+(title??L(strings.prompt[key])),...(short?{short:L(short)}:{}),d,run:()=>{
         if (!disposed) return run();
       }});
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell),door.title==='a2'?a2Title():undefined,door.radius);
+      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
-    if(typeof photo?.shoot==='function')offer('nq:photo','photo',anchors.photo,()=>photo.shoot(pos));
+    // NQA34: no standalone photo prompt. The class photo (classphoto/ui.js) is the
+    // one photo action at this corner and emits the journey's photo_taken fact.
     return items;
   }
   // Walk-in entry: armed only after the player was seen outdoors beyond the
