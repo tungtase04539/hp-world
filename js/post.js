@@ -25,7 +25,9 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 // gắt (219,213,199) với cùng dữ liệu. → nền ACES, rồi GRADE NHẸ trong không gian hiển thị tuyến tính:
 //   sat: bão hoà quanh luma (ACES vốn đã đậm, chỉ +3%); toe: nâng nhẹ vùng tối (bóng râm nhiệt đới không đen kịt);
 //   tint: cân trắng rất nhẹ (tránh ám vàng của grade cũ). curve 'agx' vẫn giữ để A/B (GRADE.curve).
-export const GRADE = { curve: 'aces', sat: 1.03, toe: 0.012, tint: [1.0, 1.0, 1.0] };
+// GFX-N1 (18/11/2026, kiểm toán mỹ thuật GFXAUDIT_1811): sat 1,03 → 1,10 và toe 0,012 → 0,004 — ảnh ngày "phẳng, sữa":
+// vùng tối bị toe nâng thành xám, màu nhạt. Đo trước/sau ở jobs-out/GFXN1 (09:00/12:00/17:30/19:30/22:00, TIER 3 + TIER 1).
+export const GRADE = { curve: 'aces', sat: 1.10, toe: 0.004, tint: [1.0, 1.0, 1.0] };
 
 function gradeGLSL(G) {
   const v3 = (a) => `vec3(${a.map((x) => (+x).toFixed(4)).join(',')})`;
@@ -38,6 +40,33 @@ function gradeGLSL(G) {
 	color = color + ${(+G.toe).toFixed(4)} * ( 1.0 - color ) * exp( - color * 24.0 );
 	return clamp( color, 0.0, 1.0 );
 }`;
+}
+
+// BẢN CPU của CustomToneMapping (ACES three r186 + GRADE) — CÙNG hằng số với GLSL ở trên/ShaderChunk của three
+// (tests/gfx_n1_look.test.mjs đối chiếu từng hệ số với lib/three.module.js). Dùng cho đường vẽ THẲNG ra màn hình (TIER ≤ 1):
+// three trộn sương SAU tone mapping (fog_fragment đứng sau tonemapping_fragment + colorspace_fragment) nên màu sương KHÔNG
+// qua phơi sáng/ACES/grade, trong khi vòm trời thì có → vạch cứng giữa phố xa chìm sương và chân trời. daynight.js gọi hàm
+// này để đặt scene.fog.color = màu chân trời ĐÃ tone map (hiển thị tuyến tính). Chỉ đường cong 'aces' (curve 'agx' là công
+// cụ A/B trên composer; đường vẽ thẳng rơi về ACES).
+export const ACES_CPU = {
+  input: [[0.59719, 0.35458, 0.04823], [0.07600, 0.90834, 0.01566], [0.02840, 0.13383, 0.83777]],     // hàng (GLSL ghi theo cột)
+  output: [[1.60475, -0.53108, -0.07367], [-0.10208, 1.10813, -0.00605], [-0.00327, -0.07276, 1.07602]],
+  fit: [0.0245786, 0.000090537, 0.983729, 0.4329510, 0.238081], exposureScale: 1 / 0.6,
+};
+export function toneMapDisplay(rgb, exposure = 1, out = [0, 0, 0], G = GRADE) {
+  const A = ACES_CPU, k = exposure * A.exposureScale, r = rgb[0] * k, g = rgb[1] * k, b = rgb[2] * k, v = [0, 0, 0], o = [0, 0, 0];
+  for (let i = 0; i < 3; i++) {
+    const x = A.input[i][0] * r + A.input[i][1] * g + A.input[i][2] * b;
+    v[i] = (x * (x + A.fit[0]) - A.fit[1]) / (x * (A.fit[2] * x + A.fit[3]) + A.fit[4]);
+  }
+  for (let i = 0; i < 3; i++) o[i] = Math.min(1, Math.max(0, A.output[i][0] * v[0] + A.output[i][1] * v[1] + A.output[i][2] * v[2]));
+  const gl = 0.2126 * o[0] + 0.7152 * o[1] + 0.0722 * o[2];
+  for (let i = 0; i < 3; i++) {
+    let c = Math.max(0, gl + G.sat * (o[i] - gl)) * G.tint[i];
+    c += G.toe * (1 - c) * Math.exp(-c * 24);
+    out[i] = Math.min(1, Math.max(0, c));
+  }
+  return out;
 }
 
 const _STUB = 'vec3 CustomToneMapping( vec3 color ) { return color; }';

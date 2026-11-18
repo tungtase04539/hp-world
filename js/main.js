@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { LM as AUDIO_LM } from './mapdata.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass } from './post.js';
+import { installToneMapping, SceneAOPass, FinalPass, AO as AO_CFG, GRADE, timePass, toneMapDisplay } from './post.js';
 import { buildWorld, groundHeight, groundHeightNoDeck, landAt, WORLD_BOUNDS, EXTRAS, BUILD_RADIUS, BUILD_RADIUS_REDUCED, texCacheStats, surfaceY, footSurfaceY, spawnY } from './world.js';
 import { IS_MOBILE, IS_IOS, HAS_TOUCH, TIER, GPU_NAME, QUALITY_PREF, GRAPHICS, setQualityPref, IGPU_ON_BIG_MACHINE, GFX, SOFTWARE_GL } from './device.js';
 import { frameDue } from './frame_cap.js';
@@ -124,7 +124,7 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 // PHẢI cài trước khi bất kỳ shader nào biên dịch. Phơi sáng do daynight.js ghi mỗi khung (thích nghi ngày/đêm).
 installToneMapping(renderer);
 renderer.toneMappingExposure = 0.92;
-attachSkyRenderer(renderer);                      // daynight.js: nướng PMREM bầu trời (thay RoomEnvironment cũ)
+attachSkyRenderer(renderer, usePost ? null : toneMapDisplay);   // daynight.js: nướng PMREM bầu trời; vẽ thẳng (TIER ≤ 1): màu sương đã tone map (GFX-N1)
 // bóng đổ thời gian thực (chỉ tắt trên máy yếu — KHÔNG theo cảm ứng)
 renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -1327,11 +1327,11 @@ function animate(ts) {
     // bloom CHỈ chạy khi trời tối (đèn phố/cửa sổ) — ban ngày tắt hẳn pass (tiết kiệm GPU; vùng sáng ban ngày đã do
     // tone mapping ACES xử lý, bloom ngày làm mặt tường nắng loé "mơ màng").
     // Ngưỡng bloom tính trên giá trị TRƯỚC phơi sáng (FinalPass nhân sau) → chia theo phơi sáng để "chỉ đèn mới loé"
-    // đúng cả khi mắt thích nghi đêm (phơi sáng tới ×4, daynight LIGHT.maxGain)
+    // đúng cả khi mắt thích nghi đêm (phơi sáng tới ×4, daynight LIGHT.maxGain). GFX-N1: ngưỡng 1,06 → 0,87, cường độ 0,6 → 0,81 (0,76: chân dung Nhà hát loá mất mặt)
     if (bloomPass) {
       bloomPass.enabled = _bloomOK && sky.night > 0.04;
-      bloomPass.strength = sky.night * 0.6;
-      bloomPass.threshold = 1.06 / renderer.toneMappingExposure;
+      bloomPass.strength = sky.night * 0.81;
+      bloomPass.threshold = 0.87 / renderer.toneMappingExposure;
     }
 
     // cánh phượng rơi dưới tán cây phượng ĐANG NỞ gần nhất (js/trees.js qua world.treeBloomNear — Đợt 3 WP4;
