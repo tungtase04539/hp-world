@@ -5,6 +5,7 @@ import { cleanOut } from '../ui/ime.js';
 import { dialogueNodeAllowed } from '../shared/quest3.js';
 import { story2Flags } from '../shared/story2.js';
 import { getCallHistory, mountPhoneCall } from './call-history.js';
+import { focusText } from '../ui/soft_focus.js';
 import { tr, add, action, iconButton, body, tabs, tabCount, heading, status, row, searchField, lifecycle } from './social-ui.js';
 
 export function storyMessages(progress, lang = 'vi') {
@@ -197,7 +198,7 @@ export function registerMessages(registerPhoneApp, game = null) {
     const profile=entry('user',tr(ctx,'Xem hồ sơ liên hệ','View contact'),()=>ctx.openApp('friends',{who:{id:fno(person),label:label(person),kind:'player',data:person}}));
     entry('bell-off',muted.has(fno(person))?tr(ctx,'Bật đọc tin nhắn mới','Announce new messages'):tr(ctx,'Tắt đọc tin nhắn mới','Silence message announcements'),()=>{const id=fno(person);if(muted.has(id))muted.delete(id);else muted.add(id);openThread(person);});
     const reporting=add(popup,'section',null,'social-report');reporting.hidden=true;
-    entry('report',tr(ctx,'Báo cáo ','Report ')+label(person),()=>{reporting.hidden=false;select.focus();});
+    entry('report',tr(ctx,'Báo cáo ','Report ')+label(person),()=>{reporting.hidden=false;focusText(select);});
     entry('block',tr(ctx,'Chặn người này','Block this person'),()=>{
       const panel=add(popup,'section',null,'social-card');status(panel,tr(ctx,'Chặn ','Block ')+label(person)+'?');const note=status(panel);
       const confirm=action(panel,tr(ctx,'Đồng ý chặn','Confirm block'),async()=>{

@@ -4,6 +4,7 @@ import {L as localize} from '../contract.js';
 import {contentTable, contentText, uiFormat, uiJoin, setUiText} from '../../shared/ui_text.js';
 import {outfitControl, lookOptions, defaultLook} from './outfit.js';
 import {NQ_RULES, parseKhoa} from './identity.js';
+import {focusText} from '../../ui/soft_focus.js';
 
 export const ROLES = contentTable(json, 'content/nq/roles.json');
 const UNIFORM = contentTable(uniformJson, 'content/nq/uniform.json');
@@ -206,7 +207,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     clear=make('button',dialog,'picker.clear');clear.type='button';clear.setAttribute('data-action','clear');
     Object.assign(clear.style,{width:'100%',minHeight:'44px',font:'inherit',border:'2px solid #1f6f5f',borderRadius:'8px',background:'#fffdf5',color:'#243531',cursor:'pointer'});
     clear.hidden=!(identity.get()?.name??identity.draft?.()?.name);
-    listen(clear,'click',()=>{identity.clear();name.value='';years.value='';shareOn=true;syncShare();updateHint();clear.hidden=true;label(error,'picker.cleared');error.hidden=false;name.focus();});
+    listen(clear,'click',()=>{identity.clear();name.value='';years.value='';shareOn=true;syncShare();updateHint();clear.hidden=true;label(error,'picker.cleared');error.hidden=false;focusText(name);});
     const actions = make('div', dialog);
     Object.assign(actions.style, {display:'flex',gap:'8px',marginTop:'8px'});
     save = make('button', actions, 'picker.save');
@@ -227,7 +228,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
         setUiText(error,uiFormat(contentText(ROLES,'errors.'+code,language('errors.'+code)),vars));
         error.hidden = false;
         const field=code.startsWith('name_')?name:years;
-        field.setAttribute('aria-invalid','true');field.focus();
+        field.setAttribute('aria-invalid','true');focusText(field);
         return;
       }
       if (ctrl && draftLook && lookOptions(selection).includes(draftLook)) {

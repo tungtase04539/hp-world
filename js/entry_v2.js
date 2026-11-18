@@ -10,6 +10,7 @@ import * as entryDevice from './device.js';
 import { emit } from './gamehooks.js';
 import { userText, setUiText, uiSlice } from './shared/ui_text.js';
 import { checkBoardText } from './shared/board_text.js';
+import { focusText } from './ui/soft_focus.js';
 
 let singleton;
 const read = (storage, key) => { try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; } };
@@ -149,7 +150,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   };
   function suggestions(values) {
     chips.replaceChildren();
-    for (const value of values) { const b = button(); safeName(b, value); b.onclick = () => { name.value = value; machine.setName(value); name.focus(); }; chips.append(b); }
+    for (const value of values) { const b = button(); safeName(b, value); b.onclick = () => { name.value = value; machine.setName(value); focusText(name); }; chips.append(b); }
   }
   function view(s) {
     root.dataset.state = s.state; root.dataset.phase = s.phase; root.dataset.pct = s.pct;
@@ -198,11 +199,11 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     yearError.textContent = s.field === 'year' ? say('Phố Cảng dành cho người từ 16 tuổi. Hẹn gặp bạn sau nhé. Năm sinh không được lưu, chỉ dùng để kiểm tuổi.', 'Phố Cảng is for ages 16+. See you later. Birth year is never saved; it only checks age.') : '';
     captchaError.textContent = s.field === 'captcha' ? say('Chưa xác minh được. Bạn thử lại nhé.', 'Verification failed. Please try again.') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : '';
     name.setAttribute('aria-invalid', String(s.field === 'name')); year.setAttribute('aria-invalid', String(s.field === 'year'));
-    if (s.error && lastFocus !== s.error) { (form.hidden ? alert : s.field === 'name' ? name : s.field === 'year' ? year : alert).focus(); lastFocus = s.error; }
+    if (s.error && lastFocus !== s.error) { focusText(form.hidden ? alert : s.field === 'name' ? name : s.field === 'year' ? year : alert); lastFocus = s.error; }
     if (!s.error) lastFocus = '';
     if (lastState !== s.state || s.field === 'name') {
       if (s.suggestions.length) suggestions(s.suggestions);
-      else { chips.replaceChildren(); for (const value of [say('An Cảng', 'An Cảng'), say('An Phượng', 'An Phượng'), say('An Hải', 'An Hải')]) { const b = button(value); b.onclick = () => { name.value = value; machine.setName(value); name.focus(); }; chips.append(b); } }
+      else { chips.replaceChildren(); for (const value of [say('An Cảng', 'An Cảng'), say('An Phượng', 'An Phượng'), say('An Hải', 'An Hải')]) { const b = button(value); b.onclick = () => { name.value = value; machine.setName(value); focusText(name); }; chips.append(b); } }
     }
     waitNote.hidden = s.phase !== 'waiting-build' || s.state !== 'pressed-waiting' || s.mode !== 'online';
     const stage = Math.min(4, Math.floor(s.pct / 25));

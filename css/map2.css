@@ -196,6 +196,8 @@ body:has(#experienceApproach:not([hidden])) :is(#resident-coach,#coach-overlay,#
 #phone #map2 #map2Attribution{position:static;display:block;margin-top:var(--space-2);padding:0;text-align:center;white-space:normal;background:transparent;color:var(--ink-2);font:var(--micro-size)/var(--micro-line) var(--font-ui)}
 #map2SearchIcon{position:absolute;z-index:1;left:16px;top:16px;color:var(--ink-2);pointer-events:none}
 #phone #map2Search{padding-left:48px}
+/* HOTFIX-M: màn cảm ứng không tự bật bàn phím; bấm Chỉ đường khi chưa có nơi đến thì ô tìm sáng viền để mời chạm. */
+:is(#map2,#phone) #map2Search.map2-need-dest:placeholder-shown{box-shadow:var(--focus-ring,0 0 0 3px #ffc679)}
 #phone #map2 .map2ExperienceFilters button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
 #phone #map2 #map2Go{flex:1.35}
 .map2-label-street,.map2-label-district,.map2-label-garden{background:transparent;box-shadow:none}

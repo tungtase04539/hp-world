@@ -11,6 +11,7 @@ import { rbData } from './rbdata.js';
 import { getV2Enabled } from './v2/registry.js';
 import { homeCell, homeMoveV2 } from './shared/home.js';
 import { gameHourFloat } from './shared/v2/clock.js';
+import { focusText } from './ui/soft_focus.js';
 const KEY='hp3d.home.solo.v1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const button=(root,text,fn)=>{const b=el('button',text,'pc-btn');b.type='button';b.onclick=async e=>{try{await fn(e);}catch(error){const status=el('p',homeError(error.message));status.setAttribute('role','alert');root.append(status);}};root.append(b);return b;};
@@ -251,7 +252,7 @@ export function initHome(game) {
         const enterButton=button(host,'',()=>enter());enterButton.append(ui3Icon('home',{size:20}),document.createTextNode(tr("Về nhà","Enter home")));enterButton.classList.add('a4-house-enter');enterButton.dataset.coach='home.enter';
         const quick=node(host,'div',null,'a4-house-quick');
         if(doors.length)button(online?caption:quick,tr("Chỉ đường","Directions"),async()=>{const p=game.pState.pos,door=doors.reduce((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)<Math.hypot(b.x-p.x,b.z-p.z)?a:b);(await import('./map2/index.js')).setDestination({...door,label:tr("Cửa căn hộ","Apartment entrance")});ctx.openApp('maps');});
-        button(quick,tr('Trang trí','Decorate'),()=>{editor.open=true;editor.querySelector('select')?.focus();});
+        button(quick,tr('Trang trí','Decorate'),()=>{editor.open=true;focusText(editor.querySelector('select'));});
         if(online){button(quick,tr("Mua nội thất","Buy furniture"),()=>ctx.openApp('wallet',{page:'furniture'})).dataset.coach='home.furniture';button(quick,tr('Mời bạn tới nhà','Invite friends'),()=>ctx.openApp('friends'));for(const invite of state.invites||[])button(host,`${tr("Ghé nhà","Visit home")} ${invite.display_name}`,()=>enter({target:invite.owner_id}));}
         if(online){const permissions=node(host,'details',null,'a4-house-editor a4-house-access');accessPanel=permissions;node(permissions,'summary',tr('Ai được ghé nhà','Who can visit'));const permissionBody=node(permissions,'div',null,'a4-group');const access=el('select',undefined,'pc-input');access.setAttribute('aria-label',tr("Quyền ghé nhà","Home access"));for(const [i,label] of [tr("Chỉ bạn bè","Friends only"),tr("Cả Hội","Guild members"),tr("Ai cũng vào","Everyone"),tr("Khoá","Locked")].entries()){const o=el('option',label);o.value=HOME_ACCESS[i];access.append(o);}access.value=state.access;
           const limit=el('input',undefined,'pc-input');limit.type='number';limit.min=0;limit.max=8;limit.value=state.guest_limit;limit.setAttribute('aria-label',tr("Số khách tối đa","Guest limit"));permissionBody.append(access,limit);

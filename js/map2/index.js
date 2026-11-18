@@ -22,6 +22,7 @@ import { TIER } from '../device.js';
 import {CITYX_BOUNDS} from '../cityx_policy.js';
 import {createRouteChip,routeUiHidden} from './route_chip.js';
 import {createRouteBeacon} from './route_beacon.js';
+import {focusText,blurText} from '../ui/soft_focus.js';
 
 const coachEvent=(event,extra)=>document.dispatchEvent(new CustomEvent('hp:coach-event',{detail:{event,...extra}}));
 const $ = (id) => document.getElementById(id);
@@ -336,9 +337,8 @@ function buildUI() {
   $('map2Go').onclick=()=>{
     // 18/11 chủ dự án (iOS): đã chọn địa điểm mà bấm Chỉ đường thì dẫn tới đó luôn; màn cảm ứng KHÔNG tự bật bàn phím.
     if(!state.destination&&state.place)setDestination({...state.place,label:state.place.name});
-    if(state.destination){makeRoute();drawLarge();document.getElementById('phoneClose')?.click();}
-    else if(!(globalThis.matchMedia?.('(pointer: coarse)')?.matches))$('map2Search').focus();
-    else $('map2Search').classList.add('map2-need-dest');
+    if(state.destination){$('map2Search').classList.remove('map2-need-dest');makeRoute();drawLarge();document.getElementById('phoneClose')?.click();}
+    else if(!focusText($('map2Search')))$('map2Search').classList.add('map2-need-dest'); // ô tìm sáng viền (css/map2.css) thay cho bàn phím tự bật
   };
   $('map2Ride').onclick=()=>callNearbyMoto(state.phoneContext||{notify});
   syncMapPalette(); window.addEventListener('hp3d:theme-change', syncMapPalette);
@@ -372,7 +372,7 @@ function buildUI() {
   $('map2Clear').onclick=clearDestination;
   $('map2RouteAction').onclick=clearDestination;
   const entries=()=>[...STREETS.map(s=>({name:s.n,x:s.x,z:s.z,kind:local('Đường','Street')})),...LANDMARKS.filter(l=>Math.hypot(l.x,l.z)<LIMIT).map(l=>({id:l.id,name:l.name[lang]||l.name.vi,x:l.x,z:l.z,kind:local('Địa danh','Landmark')})),...NPC_DATA.map(n=>{const name=n.name?.vi||'',specialty=name.match(/bánh đa cua|cà phê|phở|bún/i),food=/quán|bánh|ăn|phở|cà phê/i.test(name);return {id:n.id,imageKind:'portrait',name:lang==='en'?(n.name?.en||name):food?(specialty?`Quán ${specialty[0]}`:'Quán ăn'):name,x:n.x,z:n.z,kind:local('Điểm','Place')};})];
-  $('map2Search').addEventListener('input',()=>{const results=search($('map2Search').value,entries());if($('map2Search').value.trim())coachEvent('map:search');const box=$('map2Results');box.replaceChildren();for(const item of results){const b=document.createElement('button');b.type='button';b.dataset.coach='map.result';b.textContent=`${item.kind} · ${item.name}`;b.onclick=()=>{showPlace(item);box.replaceChildren();};box.append(b);}});
+  $('map2Search').addEventListener('input',()=>{const results=search($('map2Search').value,entries());if($('map2Search').value.trim())coachEvent('map:search');const box=$('map2Results');box.replaceChildren();for(const item of results){const b=document.createElement('button');b.type='button';b.dataset.coach='map.result';b.textContent=`${item.kind} · ${item.name}`;b.onclick=()=>{showPlace(item);box.replaceChildren();blurText($('map2Search'));};box.append(b);}});
   const cv=$('map2Canvas'); let drag=null,moved=false; const active=new Map();
   cv.addEventListener('pointerdown',(e)=>{cv.setPointerCapture(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===1){drag={x:e.clientX,y:e.clientY,cx:state.center.x,cz:state.center.z};moved=false;}});
   cv.addEventListener('pointermove',(e)=>{if(!active.has(e.pointerId))return;const old=active.get(e.pointerId);active.set(e.pointerId,{x:e.clientX,y:e.clientY});if(active.size===2){const arr=[...active.values()],d=Math.hypot(arr[0].x-arr[1].x,arr[0].y-arr[1].y);if(state._pinch){state.metres=zoomBy(state._pinch.metres,d/state._pinch.dist);drawLarge();}state._pinch={dist:d,metres:state.metres};moved=true;return;}if(!drag)return;const ppm=cv.getBoundingClientRect().width/state.metres;state.center={x:drag.cx-(e.clientX-drag.x)/ppm,z:drag.cz-(e.clientY-drag.y)/ppm};if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>5)moved=true;drawLarge();});
