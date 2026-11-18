@@ -122,6 +122,7 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
       if(at===null)return outcome('clock');
       if(enabled===false)return outcome('disabled');
       if(at<target.writeUntil)return outcome('backoff');
+      if(at<(target.deferUntil??0))return outcome('alumni_only');
       const local=entry(surface,input);
       if(!local)return outcome('invalid');
       if(pushed[surface][local.id])return {ok:true,id:pushed[surface][local.id]};
@@ -138,6 +139,15 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
           const result=await request('POST',body);
           if(disposed)return outcome('disposed');
           if(result?.error==='nq_board_off'||result?.data?.enabled===false){disabled(time()??at);return outcome('disabled');}
+          // FB-NQID: the server holds a non-alumnus identity for this account (normally the
+          // role sync has not landed yet). The note stays on the device; the wall alone
+          // waits a minute, and the outbox is never halted for it.
+          // Round 2: 1, 4 and 16 minutes, then the wall stops asking until the page reloads.
+          if(result?.error==='alumni_only'){
+            target.refusals=(target.refusals??0)+1;
+            target.deferUntil=target.refusals>3?Infinity:(time()??at)+60000*4**(target.refusals-1);
+            return outcome('alumni_only');
+          }
           // Preserve refusals so the outbox stops, rather than retrying a rejected note.
           if(result?.ok!==true&&['daily_limit','rate_limited','invalid','bad_request','text_refused','free_text_not_allowed'].includes(result?.error)) {
             const error=['daily_limit','rate_limited'].includes(result.error)?result.error:'invalid';
@@ -145,7 +155,7 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
           }
           const row=result?.ok===true&&result.data?.enabled===true?entry(surface,result.data.entry,true):null;
           if(!row){target.writeUntil=(time()??at)+300000;return outcome('network');}
-          pushed[surface][local.id]=row.id;
+          pushed[surface][local.id]=row.id;target.refusals=0;
           const ids=Object.keys(pushed[surface]);for(const id of ids.slice(0,Math.max(0,ids.length-512)))delete pushed[surface][id];
           persist();
           target.rows=ordered([row,...target.rows.filter(item=>item.id!==row.id)]).slice(0,surface==='board'?120:240);
@@ -171,6 +181,7 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
     draining=Promise.resolve().then(async()=>{
       const pending=surfaces.flatMap(surface=>{
         const rows=localEntries(surface);
+        if(at<(state[surface].deferUntil??0))return []; // FB-NQID: a deferred wall never blocks board notes.
         return (Array.isArray(rows)?rows:[]).filter(row=>idOK(row?.id)&&!row.id.startsWith('remote-')&&!pushed[surface][row.id]).map(row=>({surface,row}));
       }).sort((a,b)=>a.row.at-b.row.at||a.row.id.localeCompare(b.row.id));
       if(!pending.length)return {ok:true};

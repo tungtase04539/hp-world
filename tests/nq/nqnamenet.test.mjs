@@ -24,7 +24,8 @@ function fixture({value=STUDENT,response,online=true,search=SEARCH}={}){
   const store=storage(),events=new EventTarget(),identity=createIdentity({storage:store,now:()=>clock,emit:detail=>events.dispatchEvent(new CustomEvent(NQ_EVENT,{detail}))});
   if(value)assert.equal(identity.set(value).ok,true);
   const calls=[],rows=[],hides=[],timers=new Map(),ra={nqIds:r=>{rows.push(r);unknown=0;},nqIdUnknown:()=>unknown,nqIdHide:id=>hides.push(id)};
-  const game={net:{online,conn:online?'live':'off',ra:()=>ra,nqId:async(method,body,path='')=>{calls.push({method,body,path,at:clock});if(response)return response(method,body,path);if(method==='POST'&&!path)self=body;if(method==='DELETE')self=null;return {ok:true,data:path?{ok:true}:{enabled:true,self,ids:[]}};}}};
+  // FB-NQID 19/11: nearby identities are polled only while the viewer stands inside the campus.
+  const game={pState:{pos:{x:-230,z:285}},net:{online,conn:online?'live':'off',ra:()=>ra,nqId:async(method,body,path='')=>{calls.push({method,body,path,at:clock});if(response)return response(method,body,path);if(method==='POST'&&!path)self=body;if(method==='DELETE')self=null;return {ok:true,data:path?{ok:true}:{enabled:true,self,ids:[]}};}}};
   const sync=syncModule.createNqIdSync({game,storage:store,now:()=>clock,events,search,setTimer(fn,ms){const id={n:++serial,unref(){this.unrefed=true;}};timers.set(id,{fn,ms});return id;},clearTimer:id=>timers.delete(id)});
   return {sync,identity,store,calls,rows,hides,timers,events,game,setUnknown:n=>unknown=n,setSelf:v=>self=v,
     async at(ms){clock=NOW+ms;await sync.tick();await flush();},async ready(){await flush();}};
@@ -51,7 +52,7 @@ test('NQNAMENET wire table sends only student given, alumni share-on/off; guest 
   f.identity.set({...ALUMNI,share:false});await f.at(3200);await f.at(5200);assert.deepEqual(f.calls.filter(x=>x.method==='POST').at(-1).body,{kind:'a',khoa:ALUMNI.khoa});
   f.identity.set({role:'guest'});await f.at(5300);await f.at(7300);assert.equal(f.calls.at(-1).method,'DELETE');
   f.identity.set(STUDENT);await f.at(7400);await f.at(9400);f.identity.clear();await f.at(9500);await f.at(11500);assert.equal(f.calls.at(-1).method,'DELETE');
-  f.identity.set(STUDENT);await f.at(12000);await f.at(14000);assert.equal(f.calls.at(-1).method,'POST');f.store.setItem(STORAGE_KEYS.role,JSON.stringify({role:'student',khoa:STUDENT.khoa,at:NOW}));await f.at(15000);await f.at(17000);assert.equal(f.calls.at(-1).method,'DELETE');assert.equal(f.sync.state().kind,null);assert.deepEqual(Object.keys(f.sync.state()).sort(),['kind','mode','posted']);f.sync.dispose();
+  f.identity.set(STUDENT);await f.at(12000);await f.at(14000);assert.equal(f.calls.at(-1).method,'POST');f.store.setItem(STORAGE_KEYS.role,JSON.stringify({role:'student',khoa:STUDENT.khoa,at:NOW}));await f.at(15000);await f.at(17000);assert.equal(f.calls.at(-1).method,'DELETE');assert.equal(f.sync.state().kind,null);assert.deepEqual(Object.keys(f.sync.state()).sort(),['campus','kind','mode','pending','posted']);f.sync.dispose();
 });
 test('NQNAMENET own identity reader never writes storage or emits a name',async()=>{
   const f=fixture();await f.ready();let writes=0,emits=0;f.store.setItem=()=>writes++;f.store.removeItem=()=>writes++;f.events.addEventListener(NQ_EVENT,()=>emits++);for(let t=1000;t<6000;t+=1000)await f.at(t);assert.equal(writes,0);assert.equal(emits,0);assert.doesNotMatch(JSON.stringify(f.sync.state()),/Nhung|Đặng|given|name|khoa/);f.sync.dispose();
@@ -91,8 +92,10 @@ test('NQNAMENET index gates id and report modules by sync flag/API/null loader a
   const {installNq}=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));let loads=0,starts=0,stops=0;
   const loadIdSync=async()=>{loads++;return {createNqIdSync(){starts++;return {dispose(){stops++;}};}};},loadIdReport=async()=>({createNqIdReportUI(){starts++;return {dispose(){stops++;}};}});
   const opts={search:SEARCH+'&nq2011id=1',loadIdSync,loadIdReport,loadLookSync:null};
-  await installNq({net:{}},opts);await installNq({net:{nqId(){}}},{...opts,search:'?nq2011=1'});await installNq({net:{nqId(){}}},{...opts,loadIdSync:null});assert.equal(loads,0);
-  const installed=await installNq({net:{nqId(){}}},opts);assert.equal(loads,1);assert.equal(starts,2);installed.dispose();assert.equal(stops,2);delete globalThis.__nqnamenetInstallation;
+  await installNq({net:{}},opts);// Owner 19/11/2026: identity sync is ON by default; it is switched off by ?nq2011id=0, ?nq2011sync=0 or ?nq2011=0.
+  for(const search of ['?nq2011=1&nq2011id=0','?nq2011=1&nq2011sync=0','?nq2011=0'])await installNq({net:{nqId(){}}},{...opts,search});await installNq({net:{nqId(){}}},{...opts,loadIdSync:null});assert.equal(loads,0);
+  const installed=await installNq({net:{nqId(){}}},opts);assert.equal(loads,1);assert.equal(starts,2);installed.dispose();assert.equal(stops,2);
+  const byDefault=await installNq({net:{nqId(){}}},{...opts,search:''});assert.equal(loads,2,'no query parameter: identity sync starts');byDefault.dispose();assert.equal(stops,4);delete globalThis.__nqnamenetInstallation;
 });
 function remote(){const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(60,1,.3,500);camera.position.set(0,4,8);camera.lookAt(0,1,0);camera.updateMatrixWorld();return createRemoteAvatars({scene,camera,tier:1,world:{surfaceY:()=>2,footSurfaceY:()=>2}});}
 test('NQNAMENET remote pending/replace/bad/hide/leave/reuse and QA redaction',()=>{

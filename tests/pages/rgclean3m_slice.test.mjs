@@ -248,9 +248,10 @@ for(const mode of ['committed','release'])for(const project of ['phocang','haiph
    // Release 1995c369 flips NQ/schools only; retain the complete approved bytes
    // and build BOTH historical OFF and release ON plans from the frozen input.
    const approved=p==='js/v2/flag.js'?historical:git(['show','1995c3693357c4a0be49280f285cede645695caf:'+p]);
-   // Owner 16/11 release 2 + orchestrator 17/11 R6: board sync ON, identity separately OFF.
+   // Owner 16/11 release 2: board sync ON. Owner 19/11/2026 (FB-NQID, "players should see each other's NAME and
+   // COHORT inside the campus — make it work"): identity ON; supersedes orchestrator 17/11 R6 (identity OFF).
    const reviewed=p==='js/nq/flag.js'?approved.replace('export const NQ_SYNC_DEFAULT = false;',
-     'export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = false;')+
+     'export const NQ_SYNC_DEFAULT = true;\nexport const NQ_ID_SYNC_DEFAULT = true;')+
      "export function nqIdSyncEnabled(search) { return nqSyncEnabled(search) && value(search, 'nq2011id', NQ_ID_SYNC_DEFAULT); }\n":approved;
    assert.equal(current,reviewed);
    const changed=p==='js/nq/flag.js'?current:historical.replace(/(export const (?:NQ|SCHOOLS|V2)_DEFAULT = )false;/,'$1true;');assert.notEqual(changed,historical);put(p,changed);

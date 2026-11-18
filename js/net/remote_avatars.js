@@ -259,6 +259,9 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   let nqLookMap = new Map();
   let nqIdMap = new Map();
   const nqIdEntered = new Set(), nqIdHidden = new Set();
+  // FB-NQID 19/11: the NQ identity sync installs a place gate (campus-only names). No gate = open.
+  let nqIdGate = null;
+  const nqIdShut = new Set();
   const nqEntered = new Set();
   const names = new Map();       // netId → {name, badge}
   const friends = new Set();
@@ -355,8 +358,24 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       if(next.size>=128)break;
     }
     for(const id of nqIdMap.keys())if(!next.has(id))tags.setIdLine(id,null);
-    nqIdMap=next;nqIdEntered.clear();
-    for(const [id,row]of next)tags.setIdLine(id,hidden.has(id)||nqIdHidden.has(id)?null:row);
+    nqIdMap=next;nqIdEntered.clear();nqIdShut.clear();
+    for(const [id,row]of next){if(!nqIdOpen(id))nqIdShut.add(id);tags.setIdLine(id,hidden.has(id)||nqIdHidden.has(id)||nqIdShut.has(id)?null:row);}
+  }
+  // Closed for an avatar with no position yet, outside the gate, or when the gate throws.
+  function nqIdOpen(netId) {
+    if(!nqIdGate)return true;
+    const a=avatars.get(netId);
+    try{return !!a&&a.x===a.x&&a.z===a.z&&nqIdGate(a.x,a.z)===true;}catch{return false;}
+  }
+  // Called by the sync about once a second: re-reads every known row against the gate.
+  function nqIdRegate(fn) {
+    if(fn!==undefined)nqIdGate=typeof fn==='function'?fn:null;
+    for(const [id,row]of nqIdMap) {
+      const shut=!nqIdOpen(id);
+      if(shut===nqIdShut.has(id))continue;
+      if(shut)nqIdShut.add(id);else nqIdShut.delete(id);
+      tags.setIdLine(id,shut||hidden.has(id)||nqIdHidden.has(id)?null:row);
+    }
   }
   function nqIdHide(netId) {
     if(!Number.isInteger(netId)||netId<=0)return;
@@ -407,7 +426,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   function leave(netId) {
     try {
       nqLookMap.delete(netId | 0); nqEntered.delete(netId | 0);
-      nqIdMap.delete(netId | 0);nqIdEntered.delete(netId | 0);nqIdHidden.delete(netId | 0);tags.setIdLine(netId | 0,null);tags.forget(netId | 0);
+      nqIdMap.delete(netId | 0);nqIdEntered.delete(netId | 0);nqIdHidden.delete(netId | 0);nqIdShut.delete(netId | 0);tags.setIdLine(netId | 0,null);tags.forget(netId | 0);
       const a = avatars.get(netId | 0);
       if (!a) return;
       dropRig(a);
@@ -905,7 +924,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   }
   // chặn/bỏ chặn: ẩn hẳn người đó ở máy này (lần chọn kế tiếp, ≤ 100 ms)
   function hide(netId, on) {
-    tags.setIdLine(netId,on||nqIdHidden.has(netId)?null:nqIdMap.get(netId)??null);
+    tags.setIdLine(netId,on||nqIdHidden.has(netId)||nqIdShut.has(netId)?null:nqIdMap.get(netId)??null);
     if (on) { hidden.add(netId | 0); tags.emote(netId | 0, '', 0); const a = avatars.get(netId | 0); if (a) a.pose = 0; } else hidden.delete(netId | 0);
     TM[1] = -1e9;
   }
@@ -962,7 +981,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       tags.dispose();
       for (const a of list) dropRig(a);
       avatars.clear(); list.length = 0; drawnList.length = 0; cand.length = 0; names.clear(); hidden.clear();
-      nqLookMap.clear(); nqEntered.clear();nqIdMap.clear();nqIdEntered.clear();nqIdHidden.clear();
+      nqLookMap.clear(); nqEntered.clear();nqIdMap.clear();nqIdEntered.clear();nqIdHidden.clear();nqIdShut.clear();
     } catch (e) { }
   }
 
@@ -970,9 +989,9 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   return {
     shuttleFlight(netId,kind=0) {if(tier<1)return;const a=avatars.get(netId|0);if(!a||hidden.has(a.netId))return;const name=['inside','outside','thigh','heel','high','smash'][kind]||'inside';a.rig?.playClip?.(shuttleClip(name,tier));},
     clubLooks(looks=[]) {clubUniforms.clear();for(const l of looks)clubUniforms.set(l.netId,l.badge);for(const a of list)if(a.nqLook==='none')a.rig?.setClubUniform?.(clubUniforms.get(a.netId)||null);},
-    nqLooks, nqIds, nqIdHide, nqIdLines,
+    nqLooks, nqIds, nqIdHide, nqIdLines, nqIdGate: nqIdRegate,
     nqIdUnknown: () => nqIdEntered.size,
-    nqIdOf(netId) {const row=hidden.has(netId)?null:nqIdMap.get(netId);return row?{kind:row.kind,hasName:!!row.name,hasGiven:!!row.given,khoa:row.khoa}:null;},
+    nqIdOf(netId) {const row=hidden.has(netId)||nqIdShut.has(netId)?null:nqIdMap.get(netId);return row?{kind:row.kind,hasName:!!row.name,hasGiven:!!row.given,khoa:row.khoa}:null;},
     nqUnknown: () => nqEntered.size,
     nqOf(netId) {
       const a = avatars.get(netId), status = a?.rig?.n1Status?.();

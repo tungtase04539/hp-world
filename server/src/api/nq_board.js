@@ -60,6 +60,15 @@ export function register(app, opts={}) {
       const verdict=checkBoardText(body.text,{freeSay:true,schoolNames:templates.schoolNames});
       if (!verdict.ok || !verdict.text.trim() || [...body.text].length>140) throw httpError(422,'text_refused');
     }
+    if (body.surface!=='board') {
+      // FB-NQID: with identities on, a stored non-alumnus identity cannot sign a cohort
+      // wall. No stored identity (NQ_ID off, restart, old client) keeps the former rule,
+      // so this is a courtesy check on a self-declared role, not an access control.
+      // Looked up per request: api/nq-id registers after this module. Round 2: checked
+      // last, so every malformed or refused note keeps its own 400/403/422 answer.
+      const role=app.config.nqId?.enabled===true&&typeof app.nqIdRole==='function'?app.nqIdRole(actor.accountId):null;
+      if (role && role.kind!=='a') throw httpError(403,'alumni_only');
+    }
     return {...body,khoa};
   }
   // Authenticate before the router reads or parses a POST body as well.

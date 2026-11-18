@@ -8,8 +8,10 @@ const {uiPlain}=await import('../../js/shared/ui_text.js');
 const THREE=await import('three');
 const {makeHumanoid}=await import('../../js/character.js');
 const hooks=await import('../../js/gamehooks.js');
-test('NQTT2 release 2 defaults board sync ON, separate identity opt-in OFF',()=>{
-  assert.equal(flags.NQ_SYNC_DEFAULT,true);assert.equal(flags.nqSyncEnabled(''),true);assert.equal(flags.nqSyncEnabled('?nq2011sync=0'),false);assert.equal(flags.NQ_ID_SYNC_DEFAULT,false);assert.equal(flags.nqIdSyncEnabled(''),false);assert.equal(flags.nqIdSyncEnabled('?nq2011id=1'),true);assert.equal(flags.nqIdSyncEnabled('?nq2011sync=0&nq2011id=1'),false);
+// Owner 19/11/2026 ("players should see each other's NAME and COHORT inside the campus — make it work"):
+// identity sync is ON by default from FB-NQID; ?nq2011id=0 and ?nq2011sync=0 still switch it off.
+test('NQTT2 release 2 defaults board sync ON; identity sync ON by default since the 19/11 owner decision',()=>{
+  assert.equal(flags.NQ_SYNC_DEFAULT,true);assert.equal(flags.nqSyncEnabled(''),true);assert.equal(flags.nqSyncEnabled('?nq2011sync=0'),false);assert.equal(flags.NQ_ID_SYNC_DEFAULT,true);assert.equal(flags.nqIdSyncEnabled(''),true);assert.equal(flags.nqIdSyncEnabled('?nq2011id=1'),true);assert.equal(flags.nqIdSyncEnabled('?nq2011id=0'),false);assert.equal(flags.nqIdSyncEnabled('?nq2011=0'),false);assert.equal(flags.nqIdSyncEnabled('?nq2011sync=0&nq2011id=1'),false);
 });
 test('NQTT2 school vase module is available',async()=>{const {createFlowerVase}=await import('../../js/nq/vase/vase.js');assert.equal(typeof createFlowerVase,'function');});
 
@@ -195,7 +197,10 @@ function fullHost({tier=1, at=Date.parse('2026-11-20T07:31:00+07:00'), role='alu
   };
 }
 
-test('NQTT2 real installation with preseeded storage defers vase callbacks, default syncs board without identity UI (R6/R13)',async()=>{
+// Owner 19/11/2026 (FB-NQID): identity sync is ON by default, so the default installation asks for the identity
+// module exactly once (this fixture's loader refuses: the installation must stay whole, with no identity call and
+// no report UI). With sync switched off nothing is asked, as before (R6/R13).
+test('NQTT2 real installation with preseeded storage defers vase callbacks, default syncs board; a failed identity load leaves no identity UI',async()=>{
   const {installNq}=await import('../../js/nq/index.js'),{SITE}=await import('../../js/nq/site.js');
   for(const search of ['', '?nq2011sync=0']){
     const h=fullHost(),calls=[],scheduled=new Map();let api,serial=0,idLoads=0,releaseSync,resolveFlowers;
@@ -217,7 +222,7 @@ test('NQTT2 real installation with preseeded storage defers vase callbacks, defa
         assert.deepEqual(calls,[],'vase must await installation.ready even when the board loader is delayed');
         releaseSync();
       }
-      await api.ready;await settle();assert.equal(idLoads,0);assert.equal(calls.includes('id'),false);assert.ok(!h.nodes().some(n=>/nq.*report/i.test(n.className)));
+      await api.ready;await settle();assert.equal(idLoads,search===''?1:0);assert.equal(calls.includes('id'),false);assert.ok(!h.nodes().some(n=>/nq.*report/i.test(n.className)));
       const before=h.drawn.length;
       for(const [id,t]of [...scheduled])if(t.ms===0){scheduled.delete(id);t.fn();}await settle();
       if(search===''){assert.equal(typeof resolveFlowers,'function');resolveFlowers({ok:true,data:{enabled:true,day:DAY,total:7,khoa:{label:'1990–1993',total:3}}});await settle();assert.equal(calls.filter(c=>c==='board').length,2);assert.equal(calls.filter(c=>c==='flowers').length,1);assert.equal(h.drawn.slice(before).filter(x=>x==='Hôm nay cả trường gửi 7 bông · khóa bạn 3 bông').length,1);}

@@ -105,11 +105,13 @@ export async function createInstallation(game, opts={}) {
   const photo=createPhotoSpot({...SITE.photo,events:win,emit});
   const tasks=createRoleTasks({identity,storage,now:effectiveNow,emit,events:win,lang,seats:tables.classroom.seats,
     anchors:{duty_board:tables.classroom.pointsOut.find(p=>p.id==='duty_board')},getPos:()=>controller?.active?{...controller.snapshot.player,cell:controller.cell}:game.pState.pos});
-  const picker=createRolePicker({doc,L:localise,identity,now:effectiveNow,onDone:()=>refresh()});
+  // FB-NQID: set by the identity sync while the server holds the player's own name for review.
+  let namePending=false;const nameHeld=()=>{if(!namePending)return false;try{const r=identity.get();return !!r?.name&&(r.role==='student'||r.role==='alumni'&&r.share!==false);}catch{return false;}};
+  const picker=createRolePicker({doc,L:localise,identity,now:effectiveNow,onDone:()=>refresh(),pending:()=>namePending});
   const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
   const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
-  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress());if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress(),nameHeld());if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
   // NQA34: keepsake card of the earned visit badge (drawn and saved on this device only).
   const badgeYear=()=>new Date(effectiveNow()+7*3600000).getUTCFullYear();
   const keepsake=createKeepsake({doc,win,lang,getYear:badgeYear,allowed:()=>tracker.progress().badge,toast:nqGame.ui.toast,
@@ -355,6 +357,7 @@ export async function createInstallation(game, opts={}) {
   });
   const safeRole=()=>{const r=identity.get();return r?{role:r.role,khoa:r.khoa??null,share:r.share??null,hasName:!!r.name}:null;};
   const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false,yardActs:yardActs.state()}),
+    namePending(value){value=value===true;if(dead||value===namePending)return;namePending=value;view.refreshLocale();},
     qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum,yardAct:()=>yardActs.trigger()})});
   function exposeQa() {
     qaFrame=null;if(dead||!qaAllowed(win.location))return;

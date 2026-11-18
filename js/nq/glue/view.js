@@ -107,8 +107,10 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     const rows=[...new Set(classroom.seats.map(row=>row.z).filter(Number.isFinite))].sort((a,b)=>a-b);
     return {row:rows.indexOf(seat.z)+1,side:(seat.approach?.x??seat.x)<classroom.W/2?'window':'door'};
   }
-  function activities(roles, ids, progress, classroom, journey) {
+  function activities(roles, ids, progress, classroom, journey, namePending = false) {
     const root=dialog(contentText(content,'tasks',lang()));root.dataset.nqPanel='tasks';
+    // FB-NQID: the player's own name is held for review; one quiet line, nothing else changes.
+    if(namePending){const line=label('p',root,contentText(roles,'picker.pending',lang()));line.dataset.nqPending='1';line.style.margin='0 0 10px';}
     const place=seatPlace(classroom,progress.assignedSeat);
     const seatLine=()=>{const line=label('p',root,uiFormat(contentText(content,'seat',lang()),{row:place.row,side:contentText(content,'seatSide.'+place.side,lang())}));line.dataset.nqSeat=place.row+':'+place.side;line.style.margin='0 0 2px';};
     if (visit && journey) {

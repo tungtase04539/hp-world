@@ -15,9 +15,9 @@ const TOGGLE_FOCUS = '0 0 0 3px #e0a21b';
 export function shouldPromptOnEnter(identity) { return !identity.get(); }
 
 export function createRolePicker({doc = globalThis.document, L = localize, strings = ROLES, identity, onDone = () => {},
-  outfits = () => outfitControl(), rules=NQ_RULES, now=Date.now} = {}) {
+  outfits = () => outfitControl(), rules=NQ_RULES, now=Date.now, pending = () => false} = {}) {
   let root = null, previousFocus = null, disposed = false;
-  let selection = null, years, yearsRow, name, nameRow, share, notice, clear, liveHint, error, save;
+  let selection = null, years, yearsRow, name, nameRow, share, notice, held, clear, liveHint, error, save;
   let shareOn=true;
   let cleanups = [];
   const buttons = [];
@@ -44,6 +44,13 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     if(!parsed.ok){liveHint.hidden=true;return;}
     const end=uiFormat(contentText(ROLES,'picker.endYear',language('picker.endYear')),{end:Number(match[2])});
     setUiText(liveHint,selection==='student'&&parsed.ok?uiJoin([end,uiFormat(contentText(ROLES,'picker.grade',language('picker.grade')),{grade:parsed.grade})],''):end);liveHint.hidden=false;
+  }
+  // FB-NQID: one calm line while the server holds this very name for review (never an alert, never focused).
+  function updateHeld() {
+    if(!held)return;
+    let on=false;
+    try{const record=identity.get();on=pending()===true&&!!record?.name&&record.role===selection&&record.role!=='guest'&&(record.role!=='alumni'||shareOn)&&name.value.trim()===record.name;}catch{}
+    held.hidden=!on;held.style.display=on?'block':'none';
   }
   function make(tag, parent, key) {
     const element = doc.createElement(tag);
@@ -121,7 +128,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     share.style.display=role==='alumni'?'block':'none';
     error.hidden = true;
     years.setAttribute('aria-invalid', 'false');
-    name.setAttribute('aria-invalid','false');updateHint();
+    name.setAttribute('aria-invalid','false');updateHint();updateHeld();
     save.disabled = false;
     save.style.opacity = '1';
     ctrl = outfits();
@@ -140,7 +147,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     root = null;
     buttons.length = 0;
     selection = null;
-    years = yearsRow = name = nameRow = share = notice = clear = liveHint = error = save = null;
+    years = yearsRow = name = nameRow = share = notice = held = clear = liveHint = error = save = null;
     outfitRow = ctrl = draftLook = null;
     previousFocus?.focus?.();
     previousFocus = null;
@@ -174,6 +181,9 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     name.setAttribute('data-field','name');name.type='text';name.autocomplete='off';name.autocapitalize='words';name.spellcheck=false;name.maxLength=60;
     Object.assign(nameCaption.style,{display:'block',margin:'12px 0 4px',fontWeight:'600'});
     Object.assign(name.style,{display:'block',width:'100%',minHeight:'44px',boxSizing:'border-box',font:'inherit',padding:'0 10px',border:'2px solid #1f6f5f',borderRadius:'8px',background:'#fffdf5',color:'#243531'});
+    // FB-NQID: right under the name it speaks about, so it is seen without scrolling the sheet.
+    held=make('p',nameRow,'picker.pending');held.setAttribute('data-nq-pending','');held.hidden=true;
+    Object.assign(held.style,{display:'none',margin:'6px 0 0',padding:'8px 10px',borderRadius:'8px',background:'#eef3ea',color:'#243531'});
     yearsRow = make('div', dialog);
     const caption = make('label', yearsRow, 'picker.years');
     years = make('input', yearsRow);
@@ -193,7 +203,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     share=make('button',dialog,'picker.share');share.type='button';share.setAttribute('data-field','share');
     Object.assign(share.style,{display:'block',width:'100%',minHeight:'44px',font:'inherit',border:'2px solid #1f6f5f',borderRadius:'8px',background:'#fffdf5',color:'#243531',cursor:'pointer'});
     const syncShare=()=>{share.setAttribute('aria-pressed',shareOn?'true':'false');styleRole(share,shareOn);};
-    listen(share,'click',()=>{shareOn=!shareOn;syncShare();});
+    listen(share,'click',()=>{shareOn=!shareOn;syncShare();updateHeld();});
     notice=make('p',dialog,'picker.selfDeclared');
     error = make('p', dialog);
     error.id = 'nq-role-error';
@@ -203,11 +213,11 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     years.setAttribute('aria-describedby', hint.id + ' ' + error.id);
     name.setAttribute('aria-describedby',error.id);
     listen(years, 'input', () => { error.hidden = true; years.setAttribute('aria-invalid','false');updateHint(); });
-    listen(name,'input',()=>{error.hidden=true;name.setAttribute('aria-invalid','false');});
+    listen(name,'input',()=>{error.hidden=true;name.setAttribute('aria-invalid','false');updateHeld();});
     clear=make('button',dialog,'picker.clear');clear.type='button';clear.setAttribute('data-action','clear');
     Object.assign(clear.style,{width:'100%',minHeight:'44px',font:'inherit',border:'2px solid #1f6f5f',borderRadius:'8px',background:'#fffdf5',color:'#243531',cursor:'pointer'});
     clear.hidden=!(identity.get()?.name??identity.draft?.()?.name);
-    listen(clear,'click',()=>{identity.clear();name.value='';years.value='';shareOn=true;syncShare();updateHint();clear.hidden=true;label(error,'picker.cleared');error.hidden=false;focusText(name);});
+    listen(clear,'click',()=>{identity.clear();name.value='';years.value='';shareOn=true;syncShare();updateHint();updateHeld();clear.hidden=true;label(error,'picker.cleared');error.hidden=false;focusText(name);});
     const actions = make('div', dialog);
     Object.assign(actions.style, {display:'flex',gap:'8px',marginTop:'8px'});
     save = make('button', actions, 'picker.save');

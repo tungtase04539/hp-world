@@ -16,6 +16,7 @@ const templates=JSON.parse(fs.readFileSync(new URL('../../content/nq/board_templ
 const cases=JSON.parse(fs.readFileSync(new URL('../../tests/shared/fixtures/name_cases.json',import.meta.url)));
 const moderate=s=>checkBoardText(s,{freeSay:true,schoolNames:templates.schoolNames});
 const NOW=Date.parse('2026-11-14T12:00:00+07:00');
+const CAMPUS={x:-280,z:280};
 const S={kind:'s',given:'An',khoa:'2024–2027'},A={kind:'a',name:'Nguyễn Thị Ánh Tuyết',khoa:'1990–1993'};
 async function harness({enabled=true,band='18+',reportN=3,chat=true}={}){
   assert.ok(api,'NQNAMENET HTTP implementation required');let at=NOW;
@@ -30,7 +31,9 @@ async function harness({enabled=true,band='18+',reportN=3,chat=true}={}){
     has:k=>k in services,get:k=>services[k],bus:{on(k,fn){listeners.set(k,fn);return ()=>listeners.delete(k);}}};
   api.register(app);
   const id=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
-  const session=(i,x=0,z=0,channel=1)=>({accountId:id(i),netId:i,conn:{},state:'active',channel,entity:{x,z}});
+  // FB-NQID 19/11: identities exist only inside the campus, so the fixture stands in the yard
+  // (half-metre steps keep 135 distinct distances inside the school polygon).
+  const session=(i,x=0,z=0,channel=1)=>({accountId:id(i),netId:i,conn:{},state:'active',channel,entity:{x:CAMPUS.x+x/2,z:CAMPUS.z+z/2}});
   async function req(i,method='GET',body,path='/v1/nq/id',headers={},raw){let result;const router=path.startsWith('/admin/')?admin:http;
     const request={path:path.split('?')[0],query:path.split('?')[1]??'',method,ip:'127.0.0.1',headers:{host:'localhost',authorization:'Bearer '+id(i),'content-type':'application/json',...headers},
       body:async()=>Buffer.from(raw??(body===undefined?'':JSON.stringify(body)))};
@@ -67,7 +70,7 @@ test('NQNAMENET HTTP rejects exact schema, fixtures, givens, bad cohorts and bod
   const h=await harness();
   for(const value of [...cases.blocked,...cases.format.map(x=>x.input),'nguyễn văn an']){h.advance(6000);const r=await h.req(1,'POST',{...A,name:value});assert.equal(r.status,400);assert.deepEqual(r.body,{error:'bad_request'});}
   for(const value of cases.allowed){const p=parseName(value,{policy,moderate});h.advance(6000);assert.equal((await h.req(1,'POST',{...A,name:p.name})).status,200);}
-  for(const body of [{...S,name:'Nguyễn Văn An'},...['Admin','Đm','Thầy','Mod'].map(given=>({...S,given})),...['2024-2027','2023–2026','2027–2030','2024–2028'].map(khoa=>({...S,khoa})),...['1935–1938','1960–1962','2024–2027'].map(khoa=>({...A,khoa}))]){h.advance(6000);assert.equal((await h.req(1,'POST',body)).status,400);}
+  for(const body of [{...S,name:'Nguyễn Văn An'},...['Admin','Đm','Thầy','Mod'].map(given=>({...S,given})),...['2024-2027','2023–2026','2027–2030','2024–2028'].map(khoa=>({...S,khoa})),...['1919–1922','1960–1962','2024–2027'].map(khoa=>({...A,khoa}))]){h.advance(6000);assert.equal((await h.req(1,'POST',body)).status,400);}
   h.advance(6000);assert.equal((await h.req(1,'POST',{...S,padding:'x'.repeat(300)})).status,413);h.advance(6000);assert.equal((await h.req(1,'POST',null,undefined,{},'{')).status,400);
   h.advance(3000);assert.equal((await h.req(1,'GET',undefined,'/v1/nq/id?name=anything')).status,400);
 });
@@ -84,9 +87,9 @@ test('NQNAMENET adult full, unknown/minor given, share-off sends no name',async(
 test('NQNAMENET nearest 128 excludes self offline channel radius malformed and both block directions',async()=>{
   const h=await harness();h.join(1);for(let i=2;i<=136;i++){h.join(i,137-i);await h.req(i,'POST',S);}
   h.blocks.set(h.id(1),new Set([h.id(135)]));h.blocks.set(h.id(134),new Set([h.id(1)]));
-  for(const ss of [h.session(150,AOI.RADIUS_MAX+.01),h.session(151,0,0,2),{...h.session(152),state:'limbo'},{...h.session(153),conn:null},{...h.session(154),netId:1.5},{...h.session(155),entity:null}]){h.sessions.byAccount.set(ss.accountId,ss);await h.req(Number(ss.accountId.slice(-12)),'POST',S);}
+  for(const ss of [{...h.session(150),entity:{x:CAMPUS.x+AOI.RADIUS_MAX+.01,z:CAMPUS.z}},h.session(151,0,0,2),{...h.session(152),state:'limbo'},{...h.session(153),conn:null},{...h.session(154),netId:1.5},{...h.session(155),entity:null}]){h.sessions.byAccount.set(ss.accountId,ss);await h.req(Number(ss.accountId.slice(-12)),'POST',S);}
   const r=await h.req(1);assert.equal(r.body.ids.length,128);assert.deepEqual(r.body.ids[0],{netId:136,...S});assert.ok(!r.body.ids.some(x=>[1,134,135,150,151,152,153,154,155].includes(x.netId)));assert.deepEqual(Object.keys(r.body).sort(),['enabled','ids','self']);
-  assert.deepEqual(h.walked[0],{x:0,z:0,r:AOI.RADIUS_MAX,ch:1});for(const x of r.body.ids)assert.deepEqual(Object.keys(x).sort(),['given','khoa','kind','netId']);
+  assert.deepEqual(h.walked[0],{x:CAMPUS.x,z:CAMPUS.z,r:AOI.RADIUS_MAX,ch:1});for(const x of r.body.ids)assert.deepEqual(Object.keys(x).sort(),['given','khoa','kind','netId']);
   h.sessions.byAccount.get(h.id(1)).state='limbo';h.advance(3000);assert.deepEqual((await h.req(1)).body.ids,[]);
   const noBlocks=await harness({chat:false});noBlocks.join(1);noBlocks.join(2,3);await noBlocks.req(2,'POST',S);assert.equal((await noBlocks.req(1)).body.ids.length,1);
 });
@@ -104,7 +107,7 @@ test('NQNAMENET reports hide only for requester, distinct N holds, self unchange
 });
 test('NQNAMENET admin auth, reserved review, allow immunity, deny account/hash and no public text',async()=>{
   const h=await harness();for(let i=1;i<=5;i++)h.join(i,i);await h.req(1,'POST',{...A,name:'Nguyễn Văn Linh'});
-  assert.equal(h.stats().reports,1);assert.equal((await h.req(2)).body.ids[0].name,'Nguyễn Văn Linh');
+  assert.equal(h.stats().reports,1);assert.equal((await h.req(2)).body.ids[0].name,undefined,'FB-NQID round 2: a queued name is hidden until an admin allows it');
   assert.equal((await h.req(1,'GET',undefined,'/admin/api/nq/id/reports',{authorization:''})).status,401);
   assert.equal((await h.req(1,'POST',{hash:'a',action:'deny'},'/admin/api/nq/id/review',{authorization:''})).status,401);
   const admin={authorization:'Bearer fixture-admin'};let reports=(await h.req(1,'GET',undefined,'/admin/api/nq/id/reports',admin)).body.reports;
@@ -114,7 +117,7 @@ test('NQNAMENET admin auth, reserved review, allow immunity, deny account/hash a
   for(const i of [2,3,4])await h.req(i,'POST',{netId:1},'/v1/nq/id/report');assert.equal(h.stats().held,0);assert.ok((await h.req(5)).body.ids[0].name);
   assert.equal((await h.req(1,'POST',{hash,action:'deny'},'/admin/api/nq/id/review',admin)).status,200);h.advance(6000);
   assert.equal((await h.req(1,'POST',{...A,name:'Nguyễn Văn Linh'})).status,400);h.advance(3000);assert.equal((await h.req(5)).body.ids[0].name,undefined);
-  assert.equal((await h.req(1,'POST',{...A,name:'Lê Minh Tuấn'})).status,200);assert.deepEqual(Object.keys(h.stats()).sort(),['held','reports','rows']);assert.deepEqual(h.logs,[]);
+  assert.equal((await h.req(1,'POST',{...A,name:'Lê Minh Tuấn'})).status,200);assert.deepEqual(Object.keys(h.stats()).sort(),['held','pending','reports','rows']);assert.deepEqual(h.logs,[]);
 });
 test('NQNAMENET bounded store, disconnect never served, lazy sweep and restart empty',async()=>{
   const h=await harness();h.join(1);h.join(2,3);await h.req(2,'POST',S);assert.equal((await h.req(1)).body.ids.length,1);
@@ -126,7 +129,7 @@ test('NQNAMENET bounded store, disconnect never served, lazy sweep and restart e
 test('NQNAMENET actual HTTP/WS and admin extension are wired after look',async()=>{
   const s=await bootTestServer({INVITE_REQUIRED:'false',NQ_ID_ENABLED:'true'});let a,b;
   try{const authA=await guest(s),authB=await guest(s),headers=x=>({authorization:'Bearer '+x.accessToken});
-    await s.app.db.query('UPDATE characters SET pos_x=0,pos_z=0 WHERE account_id=$1',[authB.account.id]);await s.app.db.query('UPDATE characters SET pos_x=3,pos_z=0 WHERE account_id=$1',[authA.account.id]);
+    await s.app.db.query('UPDATE characters SET pos_x=-230,pos_z=285 WHERE account_id=$1',[authB.account.id]);await s.app.db.query('UPDATE characters SET pos_x=-227,pos_z=285 WHERE account_id=$1',[authA.account.id]);
     a=await connectPlayer(s,'Khach',{auth:authA});b=await connectPlayer(s,'Khach',{auth:authB});await a.c.op(S2C.SNAPSHOT,5000);await b.c.op(S2C.SNAPSHOT,5000);
     assert.equal((await post(s,'/v1/nq/id',S,headers(authA))).status,200);const r=await getJson(s.game+'/v1/nq/id',{headers:headers(authB)});assert.deepEqual(r.body.ids,[{netId:a.welcome.netId,...S}]);
     assert.equal((await fetch(s.admin+'/admin/api/nq/id/reports')).status,401);await a.c.close();await new Promise(r=>setTimeout(r,50));

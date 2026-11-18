@@ -109,12 +109,12 @@ for (const [slice, prefix] of [
     ]) {
       assert.throws(() => replay({[file]: read(file) + '\n'}), {code: 'ERR_ASSERTION'}, file);
     }
-    // Owner 16/11 release 2 enables NQ sync; orchestrator 17/11 R6 keeps identity off.
+    // Owner 16/11 release 2 enables NQ sync; owner 19/11/2026 (FB-NQID) enables identity (was off by orchestrator 17/11 R6).
     for (const [file, declaration, replacement] of [
       ['js/nq/flag.js', 'NQ_DEFAULT = true', 'NQ_DEFAULT = false'],
       ['js/schools/flag.js', 'SCHOOLS_DEFAULT = true', 'SCHOOLS_DEFAULT = false'],
       ['js/nq/flag.js', 'NQ_SYNC_DEFAULT = true', 'NQ_SYNC_DEFAULT = false'],
-      ['js/nq/flag.js', 'NQ_ID_SYNC_DEFAULT = false', 'NQ_ID_SYNC_DEFAULT = true'],
+      ['js/nq/flag.js', 'NQ_ID_SYNC_DEFAULT = true', 'NQ_ID_SYNC_DEFAULT = false'],
       ['js/v2/flag.js', 'V2_DEFAULT = false', 'V2_DEFAULT = true'],
     ]) {
       const changed = read(file).replace(declaration, replacement);
