@@ -13,9 +13,12 @@ const {readFileSync}=await import('node:fs');
 const vase=contentTable(JSON.parse(readFileSync(new URL('../../content/nq/vase.json',import.meta.url))),'content/nq/vase.json');
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 // Recorded on dispatch BASE aaf1e418: includes every draw/set operation, even colour.
+// INT-NIGHT repin (NQBOARD3 item 1): the only op change vs hotfix/rel2-live 57cb59fe3 is the parent signature text
+// ("Một phụ huynh"→"Một phụ huynh hoặc khách", "A parent"→"A parent or visitor") at identical x/y/maxWidth;
+// base pins were low vi 4de5aeda… en d9296cc2…, high vi 1d90e820… en 9ed5fb64….
 const PINS={
-  low:{vi:'4de5aeda42ead96118b3b0d72a7f1ff33526ce6d873f52de3d626d6301a3ac11',en:'d9296cc2bc9df5b3dd52db576d7a902820e858c135bc0077663b3e55e58e4992'},
-  high:{vi:'1d90e8207db1fe85f87b7290e4ea117c987e023ae0169023ebe82b4d28882c4d',en:'9ed5fb64fbc0c9c3f493179c25965567c076fc8443e8cefef2133fc7daa78d07'}
+  low:{vi:'cbd191fcacdf8e7cedf8dde593e6669670ab623013257e7f1f042d494c65a8b6',en:'381273272afd941a2b643fb54fbc0890a81b8aa44902ea3181061bc2e1442ec6'},
+  high:{vi:'6e5038751ddf1a41419af526ef18aa6853dee87debf8a09f2aa21acd325d4542',en:'c3aed4a2be9be7550f20208cf5d000c5561062b88513c91c5780ca591865c290'}
 };
 
 function canvas() {
