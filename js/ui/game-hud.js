@@ -129,7 +129,9 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       const unseen=touchPhone&&(id==='prompt'||id==='map2Turn');
       const active=!indoorCoach&&!unseen&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
-      const priority=safety?100:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
+      // NQQA1: on the single touch-phone lane a short-lived toast (2,6 s) goes before the standing coach hint,
+      // which returns afterwards; otherwise a newcomer with the coach open never sees any toast.
+      const priority=safety?100:touchPhone&&id==='toast'?82:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
       const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':desktop&&['resident-coach','coach-overlay'].includes(id)?'hint':'context';
       const held=blocked||activityOpen&&id!=='coach-overlay';
       if(active&&(!held||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}

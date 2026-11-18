@@ -220,9 +220,9 @@ test('NQQA1 content: plain-Vietnamese year error, located task hints, new string
 
 // On a touch phone #prompt and #map2Turn are display:none (css/lean-hud.css) yet they used to win the
 // single hint lane, so "Bạn đã nhận một bó hoa…" and every other toast stayed hidden next to a stall, door or drum.
-function hudHints({touch = false, touchPc = false, safety = false} = {}) {
+function hudHints({touch = false, touchPc = false, safety = false, coach = false} = {}) {
   const source = fs.readFileSync(new URL('../../js/ui/game-hud.js', import.meta.url), 'utf8');
-  const nodes = new Map(['toast', 'resident-coach', 'prompt', 'map2Turn'].map(id => { const classes = new Set(); return [id, {id, hidden: id === 'resident-coach', textContent: id, dataset: {hudPriority: id === 'toast' && safety ? '100' : '20'}, classList: {contains: x => classes.has(x), toggle(x, value) { value ? classes.add(x) : classes.delete(x); }}}]; }));
+  const nodes = new Map(['toast', 'resident-coach', 'prompt', 'map2Turn'].map(id => { const classes = new Set(); return [id, {id, hidden: id === 'resident-coach' && !coach, textContent: id, dataset: {hudPriority: id === 'toast' && safety ? '100' : '20'}, classList: {contains: x => classes.has(x), toggle(x, value) { value ? classes.add(x) : classes.delete(x); }}}]; }));
   const body = new Set([...(touch ? ['touch'] : []), ...(touchPc ? ['touch-pc'] : [])]);
   const context = {hintNodes: nodes, matchMedia: () => ({matches: !touch}), document: {getElementById: id => id === 'phone' ? {hidden: true} : {classList: {contains: () => true}}, querySelector: () => false, body: {classList: {contains: x => body.has(x)}}}};
   vm.createContext(context); vm.runInContext('let hintPending=false;' + source.slice(source.indexOf('  function selectHint(){'), source.indexOf('  function queueHint()')) + ';selectHint();', context);
@@ -232,4 +232,20 @@ test('NQQA1 on a touch phone the unseen prompt no longer mutes toasts', () => {
   assert.deepEqual(hudHints({touch: true}), ['toast'], 'toast shows beside an interactable on a phone');
   assert.deepEqual(hudHints({touch: true, touchPc: true}), ['prompt'], 'a touch laptop still draws the prompt, one surface');
   assert.deepEqual(hudHints(), ['map2Turn', 'prompt'], 'desktop lanes unchanged');
+});
+test('NQQA1 on a touch phone a toast goes before the standing coach hint', () => {
+  assert.deepEqual(hudHints({touch: true, coach: true}), ['toast'], 'newcomer with the coach open still sees "Đã hoàn thành…"');
+  assert.deepEqual(hudHints({touch: true, touchPc: true, coach: true}), ['resident-coach'], 'touch laptop keeps the old single-surface order');
+  assert.deepEqual(hudHints({coach: true}), ['map2Turn', 'prompt', 'resident-coach'], 'desktop lanes unchanged');
+});
+test('NQQA1 school chips hide under the portrait rotate sheet', () => {
+  const {h, view} = viewHost();
+  let rotate = {hidden: false, classList: {contains: () => false}, getClientRects: () => [1]};
+  h.doc.getElementById = id => id === 'rotateHint' ? rotate : null;
+  view.showControls(true, false);
+  assert.equal(descend(h.body).filter(el => el.dataset.nqControls).length, 0, 'no chip floats over the rotate sheet');
+  rotate = {hidden: false, classList: {contains: name => name === 'hidden'}, getClientRects: () => []};
+  view.showControls(true, false);
+  assert.equal(descend(h.body).filter(el => el.dataset.nqControls).length, 1, 'chips return once the sheet is dismissed');
+  view.dispose();
 });

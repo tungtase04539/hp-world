@@ -43,9 +43,14 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     const nodes=doc.querySelectorAll?.('[aria-modal="true"]') ?? [doc.querySelector?.('[aria-modal="true"]')];
     return [...nodes].some(el=>el&&!el.hidden&&(!el.getClientRects||el.getClientRects().length>0)&&win?.getComputedStyle?.(el)?.visibility!=='hidden');
   }
+  // NQQA1: the portrait "rotate your phone" sheet (z-index 60) must cover the school chips (z-index 900) too.
+  function rotateHintVisible() {
+    const el=doc.getElementById?.('rotateHint');
+    return !!el&&!el.hidden&&!el.classList?.contains('hidden')&&(!el.getClientRects||el.getClientRects().length>0);
+  }
   function showControls(on, active = false) {
     wantControls=on;inside=active;
-    if (!on || active || modalVisible()) { controls?.remove();controls=null;menuOpen=false;return; }
+    if (!on || active || modalVisible() || rotateHintVisible()) { controls?.remove();controls=null;menuOpen=false;return; }
     if (!controls) {
       controls=node('div',doc.body);controls.dataset.nqControls='1';
       Object.assign(controls.style,{position:'fixed',top:'calc(80px + env(safe-area-inset-top, 0px))',right:'calc(12px + env(safe-area-inset-right, 0px))',display:'flex',gap:'8px',zIndex:'900'});
