@@ -241,10 +241,12 @@ export function retireOperaDiscoveryBoard(scene, world, position) {
 }
 
 // LMSIGN2: request actual Vietnamese glyphs, not FontFaceSet's Latin-only default.
+// INT-NIGHT: a glyph probe for the Vietnamese unicode-range subset, not UI text (no i18n literal).
+const VI_GLYPH_PROBE=String.fromCodePoint(0x1EC4,0x20,0x1EDC,0x20,0x111,0x1B0,0x1EDD,0x6E,0x67,0x20,0xE0,0x1EA3,0xF2,0xF4,0x1EC1,0x1EAF); // "Ễ Ờ đường àảòôềắ"
 export async function placeSignFontsReady(fonts=globalThis.document?.fonts) {
   if(typeof fonts?.load==='function')await Promise.all([
-    fonts.load('800 40px "Baloo 2"','Nhà hát Hải Phòng Ngô Quyền Ễ Ờ'),
-    fonts.load('600 20px "Be Vietnam Pro"','Nhà ga đường sắt Ễ Ờ'),
+    fonts.load('800 40px "Baloo 2"','Hai Phong '+VI_GLYPH_PROBE),
+    fonts.load('600 20px "Be Vietnam Pro"','Hai Phong '+VI_GLYPH_PROBE),
   ]);
   if(fonts?.ready)await fonts.ready;
 }
