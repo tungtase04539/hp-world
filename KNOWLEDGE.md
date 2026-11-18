@@ -29684,6 +29684,8 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Cứu nguyên tử khác với cứu ĐÚNG component: 20 vị trí vỏ nhà riêng biệt được đo đúng MỘT frame. 19/20 tới component cổng; điểm D7 (-269,373123; 6,13; 257,845551) nhảy ngay tới (-272; 6,13; 258), hết chạm solid nhưng nằm trên J1 bị tách. Cần chứng nhận đích thuộc component chính, không chỉ chọn điểm trống gần nhất cùng tầng.
 - Giao công cụ: collision_audit.mjs thêm phép đo một frame, lái waypoint bằng updatePlayerOnFoot thật, 3 trace đối chứng ngoài khuôn viên, safetyGate fail-closed (không miễn nút hiên/tường và không che proof chưa đo), --frames/--require-safe. collision_capture.mjs thay ĐỦ tám seam runtime khi chụp A/B, kể cả main.js và controller; overlay hai file cũ sẽ đo nhầm bản lai. Chrome/Metal, hai điểm tầng 2 trước/sau prototype, 0 page/HTTP errors; đây là chẩn đoán, không phải tour nghiệm thu đầy đủ.
 - Regression `tests/nqcollide2_proof.test.mjs` tự register trước import repo; kiểm tốc độ cap, đích đảo cô lập, nhảy lên bản thang, mất nút public, bẫy một chiều mới, đủ mẫu riêng biệt và phép lái không teleport. Đỏ 8/8 trên công cụ base ghim cebe77f81901141eff417876f2d059bac93a0ebd ở cả hai chế độ; xanh trên công cụ mới. Đây là regression công cụ, KHÔNG chứng minh bản sửa gameplay đã được giao.
+
+
 ## 2026-11-18 NQMISC2 — hộ chiếu, thông báo, lời thầy cô và locale Ngô Quyền
 
 - Visit tracker có enter(inside) idempotent; glue xét inSite hoặc controller.active khi tick và trước fact đầu. Người xuất hiện/teleport/vào phòng trong trường nhận bước cổng; state đã khôi phục không phát lại toast. Không phụ thuộc duy nhất gate_enter.
