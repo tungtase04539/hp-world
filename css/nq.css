@@ -64,3 +64,16 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 .nq-id-dialog h2{font-size:18px;margin:0 0 12px}.nq-id-row{border-top:1px solid #c5d0de;padding:8px 0;display:flex;align-items:center;gap:12px;justify-content:space-between}
 .nq-id-row p{margin:0;overflow-wrap:anywhere}.nq-id-row button{flex-shrink:0}.nq-id-dialog button:focus-visible{outline:3px solid #007eaa;outline-offset:2px}
 .nq-id-confirm{border:1px solid #8799ad;padding:10px;margin-top:8px}.nq-id-confirm button{margin:4px}
+
+/* NQA12 visit passport inside the "Hoạt động của bạn" dialog. */
+[data-nq-reader] .nqPassport{display:grid;gap:8px;margin:8px 0 4px;padding-left:26px}
+[data-nq-reader] .nqPassport li{line-height:1.4}
+[data-nq-reader] .nqPassport strong{font-weight:600}
+[data-nq-reader] .nqPassport small{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#2f6b4f;color:#f1fff4;font-size:12px;white-space:nowrap}
+[data-nq-reader] .nqPassport small::before{content:'\2713\00a0'}
+[data-nq-reader] .nqPassport p{margin:2px 0 0;font-size:13px;opacity:.85}
+[data-nq-reader] .nqPassport li[data-done="1"] p{opacity:.6}
+[data-nq-reader] .nqPassportRule{border:0;border-top:1px solid #d9b45a66;margin:14px 0 4px}
+/* The chip row is transparent: only the chips themselves take pointer input. */
+[data-nq-controls]{pointer-events:none}
+[data-nq-controls] .nq-chip{pointer-events:auto}

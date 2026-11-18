@@ -42,5 +42,13 @@
   "done": {
     "vi": "Đã hoàn thành",
     "en": "Completed"
+  },
+  "stepToast": {
+    "vi": "Xong một bước: {label}. Còn {n} bước nữa là nhận kỷ niệm chương.",
+    "en": "Step complete: {label}. Steps left to earn the medal: {n}."
+  },
+  "taskDone": {
+    "vi": "Hoàn thành: {task}",
+    "en": "Completed: {task}"
   }
 }

@@ -146,6 +146,7 @@ test('NQCLASS1 every new action is exposed by the real installation and succeeds
   assert.equal(api.qa.walkTo('duty_board'),true);assert.equal(await api.qa.act('duty_board'),true);heldProp('nq-duster');
   const seat=api.state().tasks.assignedSeat;assert.ok(seat);assert.equal(api.qa.walkTo('sit:'+seat),true);assert.equal(await api.qa.act('sit:'+seat),true);
   assert.ok(h.body.textContent.includes('Nguyễn Văn An'));assert.ok(h.body.textContent.includes('2024–2027'));assert.equal(await api.qa.act('stand'),true);
-  assert.deepEqual(h.toasts,[],'no unavailable or caught handler errors');
+  // NQA12: sitting in the assigned seat now announces the finished role task; nothing else may toast.
+  assert.deepEqual(h.toasts,['Hoàn thành: Vào chỗ trong lớp'],'no unavailable or caught handler errors');
  }finally{await api?.dispose();Object.assign(globalThis,saved);}
 });
