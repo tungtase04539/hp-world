@@ -1,0 +1,723 @@
+{
+  "schema": 1,
+  "checked": "2026-11-18",
+  "places": {
+    "opera": {
+      "what": [
+        "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Nha-hat-thanh-pho---Chung-tich-lich-su-va-nghe-thuat-52517",
+        "https://www.thuvienhaiphong.org.vn/tin-tuc/nha-hat-thanh-pho-ke-chuyen-hai-phong-hon-mot-ky"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Nha-hat-thanh-pho---Chung-tich-lich-su-va-nghe-thuat-52517",
+            "https://www.thuvienhaiphong.org.vn/tin-tuc/nha-hat-thanh-pho-ke-chuyen-hai-phong-hon-mot-ky"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Nha-hat-thanh-pho---Chung-tich-lich-su-va-nghe-thuat-52517",
+            "https://www.thuvienhaiphong.org.vn/tin-tuc/nha-hat-thanh-pho-ke-chuyen-hai-phong-hon-mot-ky"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Nha-hat-thanh-pho---Chung-tich-lich-su-va-nghe-thuat-52517",
+            "https://www.thuvienhaiphong.org.vn/tin-tuc/nha-hat-thanh-pho-ke-chuyen-hai-phong-hon-mot-ky"
+          ]
+        }
+      ],
+      "game": [
+        {
+          "file": "js/shuttle/registry.js",
+          "feature": "shuttle court registry"
+        }
+      ],
+      "note": "Original wording. National heritage listing in 2015 is confirmed by both sources. Opening/construction dates omitted: the 2020 museum-based account says unconfirmed, while the independent 2026 account gives 1898/1900. Checked 2026-11-18."
+    },
+    "quanhoa": {
+      "what": [
+        "https://vietnamtourism.vn/index.php/tourism/items/2145/2",
+        "https://news.baohaiphong.vn/a-distinctive-architectural-landmark-in-the-heart-of-hai-phong-city-535496.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://vietnamtourism.vn/index.php/tourism/items/2145/2",
+            "https://news.baohaiphong.vn/a-distinctive-architectural-landmark-in-the-heart-of-hai-phong-city-535496.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://vietnamtourism.vn/index.php/tourism/items/2145/2",
+            "https://news.baohaiphong.vn/a-distinctive-architectural-landmark-in-the-heart-of-hai-phong-city-535496.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://vietnamtourism.vn/index.php/tourism/items/2145/2",
+            "https://news.baohaiphong.vn/a-distinctive-architectural-landmark-in-the-heart-of-hai-phong-city-535496.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "lechan": {
+      "what": [
+        "https://nhandan.vn/thanh-hoang-dat-cang-post561576.html",
+        "https://www.anhp.vn/ben-tuong-dai-nu-tuong-le-chan-d56420.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://nhandan.vn/thanh-hoang-dat-cang-post561576.html",
+            "https://www.anhp.vn/ben-tuong-dai-nu-tuong-le-chan-d56420.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://nhandan.vn/thanh-hoang-dat-cang-post561576.html",
+            "https://www.anhp.vn/ben-tuong-dai-nu-tuong-le-chan-d56420.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://nhandan.vn/thanh-hoang-dat-cang-post561576.html",
+            "https://www.anhp.vn/ben-tuong-dai-nu-tuong-le-chan-d56420.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; independently reported shared facts only. Checked 2026-11-18."
+    },
+    "lake": {
+      "what": [
+        "https://baohaiphong.vn/ho-tam-bac-guong-mat-cua-thoi-gian-509568.html",
+        "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Ho-Tam-Bac---ngan-mai-loi-ca-Hoa-phuong-do-15484"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://thanhphohaiphong.gov.vn/hai-phong-huy-dong-xa-hoi-hoa-xay-dung-2-cau-noi-hai-bo-ho-song-tam-bac.html",
+            "https://vneconomy.vn/hai-phong-dieu-chinh-cuc-bo-quy-hoach-de-phuc-dung-2-cay-cau-bac-qua-song-va-ho-tam-bac.htm"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://thanhphohaiphong.gov.vn/hai-phong-huy-dong-xa-hoi-hoa-xay-dung-2-cau-noi-hai-bo-ho-song-tam-bac.html",
+            "https://vneconomy.vn/hai-phong-dieu-chinh-cuc-bo-quy-hoach-de-phuc-dung-2-cay-cau-bac-qua-song-va-ho-tam-bac.htm"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://baohaiphong.vn/ho-tam-bac-guong-mat-cua-thoi-gian-509568.html",
+            "https://haiphong.gov.vn/Hai-Phong-Thanh-Pho-Toi-Yeu/Ho-Tam-Bac---ngan-mai-loi-ca-Hoa-phuong-do-15484"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; independently reported shared facts only. Checked 2026-11-18."
+    },
+    "market": {
+      "what": [
+        "https://haiphong.gov.vn/tin-tuc-su-kien/De-xuat-phuong-an-thu-tuc-de-dau-tu-Du-an-moi-tai-Khu-vuc-cho-Sat-39174",
+        "https://vnexpress.net/toa-thap-doi-42-tang-se-thay-the-cho-sat-hai-phong-4463390.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/De-xuat-phuong-an-thu-tuc-de-dau-tu-Du-an-moi-tai-Khu-vuc-cho-Sat-39174",
+            "https://vnexpress.net/toa-thap-doi-42-tang-se-thay-the-cho-sat-hai-phong-4463390.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/De-xuat-phuong-an-thu-tuc-de-dau-tu-Du-an-moi-tai-Khu-vuc-cho-Sat-39174",
+            "https://vnexpress.net/toa-thap-doi-42-tang-se-thay-the-cho-sat-hai-phong-4463390.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/De-xuat-phuong-an-thu-tuc-de-dau-tu-Du-an-moi-tai-Khu-vuc-cho-Sat-39174",
+            "https://vnexpress.net/toa-thap-doi-42-tang-se-thay-the-cho-sat-hai-phong-4463390.html"
+          ]
+        }
+      ],
+      "game": [
+        {
+          "file": "js/lm/gear_kiosk.js",
+          "feature": "built closed gate and equipment stall"
+        }
+      ],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "cathedral": {
+      "what": [
+        "https://baohaiphong.vn/giao-dan-ke-sat-chung-nha-hai-phong-tu-truoc-khi-hop-nhat-416453.html",
+        "https://gphaiphong.org/chi-tiet/truc-tuyen--chuong-trinh-ngay-khanh-nhat-truyen-giao-tai-nha-tho-chinh-toa-giao-phan"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://baohaiphong.vn/giao-dan-ke-sat-chung-nha-hai-phong-tu-truoc-khi-hop-nhat-416453.html",
+            "https://gphaiphong.org/chi-tiet/gio-le-tai-mot-so-nha-tho"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://baohaiphong.vn/giao-dan-ke-sat-chung-nha-hai-phong-tu-truoc-khi-hop-nhat-416453.html",
+            "https://gphaiphong.org/chi-tiet/truc-tuyen--chuong-trinh-ngay-khanh-nhat-truyen-giao-tai-nha-tho-chinh-toa-giao-phan"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://baohaiphong.vn/giao-dan-ke-sat-chung-nha-hai-phong-tu-truoc-khi-hop-nhat-416453.html",
+            "https://gphaiphong.org/chi-tiet/truc-tuyen--chuong-trinh-ngay-khanh-nhat-truyen-giao-tai-nha-tho-chinh-toa-giao-phan"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; two independent publishers checked on 2026-11-18. Disputed dates omitted."
+    },
+    "postoffice": {
+      "what": [
+        "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
+        "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
+            "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
+            "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://baohaiphong.vn/dau-xua-buu-dien-trung-tam-giua-nhip-song-hien-dai-cua-hai-phong-524436.html",
+            "https://www.anhp.vn/cong-trinh-tram-tuoi-tro-thanh-dia-diem-check-in-moi-cua-gioi-tre-hai-phong-d46149.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "museum": {
+      "what": [
+        "https://dsvh.gov.vn/bao-tang-hai-phong-50-nam-mot-chang-duong-277",
+        "https://baohaiphong.vn/nhung-bao-tang-ket-noi-lich-su-424085.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://dsvh.gov.vn/bao-tang-hai-phong-50-nam-mot-chang-duong-277",
+            "https://baohaiphong.vn/nhung-bao-tang-ket-noi-lich-su-424085.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://dsvh.gov.vn/bao-tang-hai-phong-50-nam-mot-chang-duong-277",
+            "https://baohaiphong.vn/nhung-bao-tang-ket-noi-lich-su-424085.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://dsvh.gov.vn/bao-tang-hai-phong-50-nam-mot-chang-duong-277",
+            "https://baohaiphong.vn/nhung-bao-tang-ket-noi-lich-su-424085.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "station": {
+      "what": [
+        "https://vr.com.vn/dam-dai-dat-nuoc/tap-2-chuyen-tau-lich-su--ga-hai-phong.html",
+        "https://vnexpress.net/nha-ga-hon-120-tuoi-o-hai-phong-4656671.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://vr.com.vn/dam-dai-dat-nuoc/tap-2-chuyen-tau-lich-su--ga-hai-phong.html",
+            "https://vnexpress.net/nha-ga-hon-120-tuoi-o-hai-phong-4656671.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://vr.com.vn/dam-dai-dat-nuoc/tap-2-chuyen-tau-lich-su--ga-hai-phong.html",
+            "https://vnexpress.net/nha-ga-hon-120-tuoi-o-hai-phong-4656671.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://vr.com.vn/dam-dai-dat-nuoc/tap-2-chuyen-tau-lich-su--ga-hai-phong.html",
+            "https://vnexpress.net/nha-ga-hon-120-tuoi-o-hai-phong-4656671.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording. Vietnam Railways historical account (2018) and independent VnExpress photographic reporting (2023) agree on the opening year, colonial origin and Hanoi connection. Their route-length figures differ, so no length is stated. Checked 2026-11-18."
+    },
+    "bridge": {
+      "what": [
+        "https://baochinhphu.vn/thu-tuong-cat-bang-thong-xe-cay-cau-vom-nhip-lon-nhat-viet-nam-102262624.htm",
+        "https://vtv.vn/chao-buoi-sang/chinh-thuc-thong-xe-cau-hoang-van-thu-o-hai-phong-20191015004316312.htm"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://baochinhphu.vn/thu-tuong-cat-bang-thong-xe-cay-cau-vom-nhip-lon-nhat-viet-nam-102262624.htm",
+            "https://vtv.vn/chao-buoi-sang/chinh-thuc-thong-xe-cau-hoang-van-thu-o-hai-phong-20191015004316312.htm"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://baochinhphu.vn/thu-tuong-cat-bang-thong-xe-cay-cau-vom-nhip-lon-nhat-viet-nam-102262624.htm",
+            "https://vtv.vn/chao-buoi-sang/chinh-thuc-thong-xe-cau-hoang-van-thu-o-hai-phong-20191015004316312.htm"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://baochinhphu.vn/thu-tuong-cat-bang-thong-xe-cay-cau-vom-nhip-lon-nhat-viet-nam-102262624.htm",
+            "https://amp.vov.vn/chinh-tri/thu-tuong-cat-bang-thong-xe-ky-thuat-cau-hoang-van-thu-967131.vov"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; independently reported shared facts only. Checked 2026-11-18."
+    },
+    "binhbridge": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "port": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "doson": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "hondau": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "catba": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "thptnq": {
+      "what": [],
+      "facts": [],
+      "game": [
+        {
+          "file": "js/nq/glue/install.js",
+          "feature": "flowers, class photo and drum interactions"
+        }
+      ],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims."
+    },
+    "thcsnq": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "thcstp": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "dennghe": {
+      "what": [
+        "https://haiphong.gov.vn/di-tich-danh-thang/den-nghe-622037",
+        "https://csdl.vietnamtourism.gov.vn/dest/?item=305"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/den-nghe-622037",
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=305"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/den-nghe-622037",
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=305"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/den-nghe-622037",
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=305"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "dinhhk": {
+      "what": [
+        "https://csdl.vietnamtourism.gov.vn/dest/?item=340",
+        "https://vnexpress.net/ngoi-dinh-cham-khac-gan-400-con-rong-o-hai-phong-3632538.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=340",
+            "https://vnexpress.net/ngoi-dinh-cham-khac-gan-400-con-rong-o-hai-phong-3632538.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=340",
+            "https://vnexpress.net/ngoi-dinh-cham-khac-gan-400-con-rong-o-hai-phong-3632538.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://csdl.vietnamtourism.gov.vn/dest/?item=340",
+            "https://vnexpress.net/ngoi-dinh-cham-khac-gan-400-con-rong-o-hai-phong-3632538.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; two independent publishers checked on 2026-11-18. Disputed dates omitted."
+    },
+    "chuahang": {
+      "what": [
+        "https://haiphong.gov.vn/di-tich-danh-thang/chua-du-hang-622038",
+        "https://vietnamtourism.vn/index.php/tourism/items/1219/3"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/chua-du-hang-622038",
+            "https://vietnamtourism.vn/index.php/tourism/items/1219/3"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/chua-du-hang-622038",
+            "https://vietnamtourism.vn/index.php/tourism/items/1219/3"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/di-tich-danh-thang/chua-du-hang-622038",
+            "https://vietnamtourism.vn/index.php/tourism/items/1219/3"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; two independent publishers checked on 2026-11-18. Disputed dates omitted."
+    },
+    "dentamky": {
+      "what": [
+        "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
+        "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
+            "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
+            "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://lichsudangbo.haiphong.gov.vn/di-tich-lsvh-quan-le-chan/den-tam-ky-2953",
+            "https://thuvienhaiphong.org.vn/tin-tuc/ngoi-den-co-tam-ky-giua-do-thi-sam-uat-hai-phong"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; independently reported shared facts only. Checked 2026-11-18."
+    },
+    "nhnn": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "ubnd": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "rap78": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "nhaken": {
+      "what": [
+        "https://haiphong.gov.vn/hai-phong-thanh-pho-toi-yeu/tiep-tuc-to-chuc-cac-hoat-dong-van-hoa-bieu-dien-nghe-thuat-tai-nha-ken-vuon-hoa-nguyen-du-664518",
+        "https://baohaiphong.vn/bieu-dien-am-nhac-duong-pho-tai-nha-ken-430473.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/hai-phong-thanh-pho-toi-yeu/tiep-tuc-to-chuc-cac-hoat-dong-van-hoa-bieu-dien-nghe-thuat-tai-nha-ken-vuon-hoa-nguyen-du-664518",
+            "https://baohaiphong.vn/bieu-dien-am-nhac-duong-pho-tai-nha-ken-430473.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/hai-phong-thanh-pho-toi-yeu/tiep-tuc-to-chuc-cac-hoat-dong-van-hoa-bieu-dien-nghe-thuat-tai-nha-ken-vuon-hoa-nguyen-du-664518",
+            "https://baohaiphong.vn/bieu-dien-am-nhac-duong-pho-tai-nha-ken-430473.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/hai-phong-thanh-pho-toi-yeu/tiep-tuc-to-chuc-cac-hoat-dong-van-hoa-bieu-dien-nghe-thuat-tai-nha-ken-vuon-hoa-nguyen-du-664518",
+            "https://baohaiphong.vn/bieu-dien-am-nhac-duong-pho-tai-nha-ken-430473.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "bvviettiep": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "hoanbien": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "trienlam": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "svd_lachtray": {
+      "what": [
+        "https://haiphong.gov.vn/tin-tuc-su-kien/Chu-tich-UBND-thanh-pho-kiem-tra-tien-do-cac-cong-trinh-phuc-vu-Sea-Games-31-va-du-an-cai-tao-sua-chua-san-van-dong-Lach-Tray-86271",
+        "https://baohaiphong.vn/them-san-van-dong-moi-nhu-cau-tu-thuc-tien-den-tam-nhin-moi-539434.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/Chu-tich-UBND-thanh-pho-kiem-tra-tien-do-cac-cong-trinh-phuc-vu-Sea-Games-31-va-du-an-cai-tao-sua-chua-san-van-dong-Lach-Tray-86271",
+            "https://baohaiphong.vn/them-san-van-dong-moi-nhu-cau-tu-thuc-tien-den-tam-nhin-moi-539434.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/Chu-tich-UBND-thanh-pho-kiem-tra-tien-do-cac-cong-trinh-phuc-vu-Sea-Games-31-va-du-an-cai-tao-sua-chua-san-van-dong-Lach-Tray-86271",
+            "https://baohaiphong.vn/them-san-van-dong-moi-nhu-cau-tu-thuc-tien-den-tam-nhin-moi-539434.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://haiphong.gov.vn/tin-tuc-su-kien/Chu-tich-UBND-thanh-pho-kiem-tra-tien-do-cac-cong-trinh-phuc-vu-Sea-Games-31-va-du-an-cai-tao-sua-chua-san-van-dong-Lach-Tray-86271",
+            "https://baohaiphong.vn/them-san-van-dong-moi-nhu-cau-tu-thuc-tien-den-tam-nhin-moi-539434.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "viettiep": {
+      "what": [
+        "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
+        "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
+      ],
+      "facts": [
+        {
+          "index": 0,
+          "urls": [
+            "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
+            "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
+          ]
+        },
+        {
+          "index": 1,
+          "urls": [
+            "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
+            "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
+          ]
+        },
+        {
+          "index": 2,
+          "urls": [
+            "https://baohaiphong.vn/vi/xa-hoi/cung-van-hoa-lao-dong-huu-nghi-viet-tiep-nang-cao-doi-song-van-hoa-tinh-than-nguoi-lao-dong-202501124716.htm",
+            "https://congdoan.haiphong.gov.vn/tin-tuc-su-kien/tin-hoat-dong-cong-doan-co-so-truc-thuoc-va-don-vi-su-nghiep/trung-bay-anh-thoi-su-nghe-thuat-cung-van-hoa-ldhn-viet-tiep-28-nam-xay-dung-va-phat-trien-1522.html"
+          ]
+        }
+      ],
+      "game": [],
+      "note": "Original wording; only shared, non-disputed claims retained. Checked 2026-11-18."
+    },
+    "cvhkhu": {
+      "what": [],
+      "facts": [],
+      "game": [],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims.",
+      "gameGeometry": [
+        "js/world.js",
+        "js/lm/registry.js"
+      ]
+    },
+    "gear_kiosk": {
+      "what": [],
+      "facts": [],
+      "game": [
+        {
+          "file": "js/shared/life2_gear.js",
+          "feature": "equipment catalog and counter"
+        }
+      ],
+      "note": "Game-map description only; fewer than two independently verified public facts. No historical claims."
+    }
+  },
+  "omitted": [
+    {
+      "place": "opera",
+      "claim": "construction/opening year",
+      "reason": "Official and library accounts disagree (1900 / 1912); omitted."
+    },
+    {
+      "place": "quanhoa",
+      "claim": "construction year",
+      "reason": "Published accounts disagree (1941 / 1944); omitted."
+    },
+    {
+      "place": "dinhhk",
+      "claim": "construction date and street number",
+      "reason": "Published dates and street numbers differ. Only street name retained."
+    },
+    "Tam Kỳ: sources describe different reconstruction/architectural phases; no founding date, roof style or festival ritual is asserted."
+  ]
+}

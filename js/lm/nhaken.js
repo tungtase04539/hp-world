@@ -260,7 +260,7 @@ export function build(k) {
     }
   });
   B.pop();
-  return { survey: 'NHAKEN2H-2026-11-15-soffit-brackets', deckY:D.deckY, roofLevels:2, plantsAdded:4, lampsAdded:2, surfaces:3, signGeometry:1,
+  return { entrance: { point: k.toWorld(0, 6), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: main pavilion approach */ survey: 'NHAKEN2H-2026-11-15-soffit-brackets', deckY:D.deckY, roofLevels:2, plantsAdded:4, lampsAdded:2, surfaces:3, signGeometry:1,
     signMove:{nhaken:k.toWorld(-6.8,9)} };
 }
 

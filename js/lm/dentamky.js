@@ -669,6 +669,6 @@ export default {
           const x = tb.p[i * 3], z = tb.p[i * 3 + 2], km = Math.min(0.5, Math.max(0, vn(x / 2.6, z / 2.6) - 0.42) * 1.4), kl = Math.max(0, vn(x / 0.7 + 17, z / 0.7 - 3) - 0.74) * 1.5;
           for (let c = 0; c < 3; c++) { const v = tb.c[i * 3 + c]; const m = v + (moss[c] - v) * km; tb.c[i * 3 + c] = m + (light[c] - m) * kl; }
         } } }
-    return { plan: 'dinh', facadeW: 2 * HW, ridge: +(roofF.yr + 0.42).toFixed(2) };
+    return { entrance: { point: k.toWorld(XM, FZ), normal: [Math.sin(k.F.th), Math.cos(k.F.th)], approachClearance: 1.15 + 2 * 0.34 + 0.8 }, /* LMSIGN1: main gate, beyond its two steps */ plan: 'dinh', facadeW: 2 * HW, ridge: +(roofF.yr + 0.42).toFixed(2) };
   },
 };

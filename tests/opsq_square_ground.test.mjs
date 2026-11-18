@@ -105,6 +105,12 @@ test('OPSQ actual T3/T1 captures pass C1–C8 and preserve the same open paving 
       assert.equal(s.split(added).length,2,'one exact NQ registry import');
       s=s.replace(added,"import { lmReplaced } from './lm/registry.js';").replace(guard,'');
     }
+    // LMSIGN1 Part B requires entrance metadata; restore this exact return-field
+    // addition only. All paving, geometry and every other source byte stay pinned.
+    if(f==='js/lm/quanhoa.js'){
+      const anchor='entrance: { point: k.toWorld(0, KZ + KIOSKS[2].D / 2), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: central kiosk frontage */ ';
+      assert.equal(s.split(anchor).length,2,'one exact metadata-only entrance addition');s=s.replace(anchor,'');
+    }
     return s;
   };
   const hash=createHash('sha256').update(['js/world.js','js/foot_surface.js','js/lm/quanhoa.js'].map(source).join('\n')).digest('hex');

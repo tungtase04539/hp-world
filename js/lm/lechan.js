@@ -529,6 +529,6 @@ export default {
     }
     for (const [x, z, r] of [[-4.4, -6.3, 0.85], [4.4, -6.3, 0.85], [-8.1, -3.3, 0.8], [8.1, -3.3, 0.8], [-8.6, 9.2, 0.75], [8.6, 9.2, 0.75], [-12.3, -11, 0.9], [12.3, -11, 0.9]]) k.collider(x, z, r);
     k.collider(-12.0, 19.6, 0.3); k.collider(-10.0, 19.6, 0.3);
-    return { statueTop: +(k.F.y0 + yS + STATUE_H).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB, circularRing:{x:0,z:ringZ,r:ringR,width:ringW,height:.7,segments:ringN} };
+    return { entrance: { point: k.toWorld(0, PZ1), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: plaza's public arrival edge, beyond statue steps */ statueTop: +(k.F.y0 + yS + STATUE_H).toFixed(2), statueBase: +(k.F.y0 + yS).toFixed(2), statueGLB: useGLB, circularRing:{x:0,z:ringZ,r:ringR,width:ringW,height:.7,segments:ringN} };
   },
 };

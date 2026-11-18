@@ -1,0 +1,924 @@
+{
+  "schema": 1,
+  "ui": {
+    "close": {
+      "vi": "Đóng",
+      "en": "Close"
+    },
+    "game": {
+      "vi": "Trong game",
+      "en": "In the game"
+    },
+    "hint": {
+      "vi": "Chạm để đọc",
+      "en": "Tap to read"
+    },
+    "read": {
+      "vi": "Đọc biển",
+      "en": "Read sign"
+    },
+    "prompt": {
+      "vi": "E — Đọc biển: {name}",
+      "en": "E — Read sign: {name}"
+    }
+  },
+  "places": {
+    "opera": {
+      "name": {
+        "vi": "Nhà hát lớn Hải Phòng",
+        "en": "Nhà hát lớn Hải Phòng"
+      },
+      "kind": {
+        "vi": "Nhà hát",
+        "en": "Theatre"
+      },
+      "what": {
+        "vi": "Nhà hát thành phố bên quảng trường trung tâm.",
+        "en": "The city theatre beside its central square."
+      },
+      "facts": [
+        {
+          "vi": "Mặt đứng mang dấu ấn kiến trúc châu Âu.",
+          "en": "The façade reflects European architectural traditions."
+        },
+        {
+          "vi": "Được xếp hạng di tích quốc gia năm 2015.",
+          "en": "It became a nationally listed heritage site in 2015."
+        },
+        {
+          "vi": "Nơi đây gắn với các hoạt động biểu diễn nghệ thuật.",
+          "en": "The theatre is associated with performing arts."
+        }
+      ],
+      "game": {
+        "vi": "Tìm sân đá cầu ở quảng trường.",
+        "en": "Find the shuttlecock court in the square."
+      },
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Nhà hát thành phố",
+        "en": "City theatre"
+      }
+    },
+    "quanhoa": {
+      "name": {
+        "vi": "Quán hoa",
+        "en": "Quán hoa"
+      },
+      "kind": {
+        "vi": "Dãy quán",
+        "en": "Pavilions"
+      },
+      "what": {
+        "vi": "Dãy quán hoa cạnh quảng trường Nhà hát.",
+        "en": "Flower pavilions beside the theatre square."
+      },
+      "facts": [
+        {
+          "vi": "Có năm quán nhỏ xếp liền nhau.",
+          "en": "Five small pavilions form the row."
+        },
+        {
+          "vi": "Dáng quán gợi kiến trúc đình làng Bắc Bộ.",
+          "en": "Their design recalls northern Vietnamese communal houses."
+        },
+        {
+          "vi": "Mỗi quán có bốn cột gỗ nâng mái ngói.",
+          "en": "Four wooden columns support each tiled roof."
+        }
+      ],
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Dãy quán hoa",
+        "en": "Flower pavilions"
+      }
+    },
+    "lechan": {
+      "name": {
+        "vi": "Tượng đài Nữ tướng Lê Chân",
+        "en": "Tượng đài Nữ tướng Lê Chân"
+      },
+      "kind": {
+        "vi": "Tượng đài",
+        "en": "Monument"
+      },
+      "what": {
+        "vi": "Tượng đài tưởng niệm Nữ tướng Lê Chân ở trung tâm Hải Phòng.",
+        "en": "A central Hải Phòng monument commemorating General Lê Chân."
+      },
+      "facts": [
+        {
+          "vi": "Công trình hoàn thành năm 2000.",
+          "en": "The monument was completed in 2000."
+        },
+        {
+          "vi": "Tượng được đúc bằng đồng.",
+          "en": "The statue is cast in bronze."
+        },
+        {
+          "vi": "Phần tượng cao khoảng 7,5 m.",
+          "en": "The statue stands about 7.5 metres tall."
+        }
+      ],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Tượng đài",
+        "en": "Monument"
+      }
+    },
+    "lake": {
+      "name": {
+        "vi": "Hồ Tam Bạc",
+        "en": "Hồ Tam Bạc"
+      },
+      "kind": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      },
+      "what": {
+        "vi": "Hồ nước thuộc dải không gian xanh trung tâm thành phố.",
+        "en": "A lake within the green spaces of the city centre."
+      },
+      "facts": [
+        {
+          "vi": "Hồ còn gắn với tên gọi sông Lấp.",
+          "en": "The lake is also associated with the name Sông Lấp."
+        },
+        {
+          "vi": "Hai phía hồ có phố Quang Trung và Nguyễn Đức Cảnh.",
+          "en": "Quang Trung and Nguyễn Đức Cảnh streets run on its two sides."
+        },
+        {
+          "vi": "Bờ hồ là nơi người dân đi dạo, ngắm cảnh.",
+          "en": "People walk and enjoy the view along the lakeside."
+        }
+      ],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      }
+    },
+    "market": {
+      "name": {
+        "vi": "Chợ Sắt",
+        "en": "Chợ Sắt"
+      },
+      "kind": {
+        "vi": "Khu chợ",
+        "en": "Market site"
+      },
+      "what": {
+        "vi": "Địa danh Chợ Sắt bên khu phố Tam Bạc.",
+        "en": "The Chợ Sắt landmark beside the Tam Bạc quarter."
+      },
+      "facts": [
+        {
+          "vi": "Khu đất chợ nằm gần sông Tam Bạc.",
+          "en": "The market site is near the Tam Bạc River."
+        },
+        {
+          "vi": "Phía đường Quang Trung là một mặt tiếp cận của khu đất.",
+          "en": "Quang Trung Street borders one approach to the site."
+        },
+        {
+          "vi": "Chợ từng là đầu mối giao thương của thành phố.",
+          "en": "The market was a trading centre for the city."
+        }
+      ],
+      "game": {
+        "vi": "Trong game, khu chợ đang thi công; quầy dụng cụ ở cạnh cổng.",
+        "en": "In the game, the market is under construction; the equipment stall is beside the gate."
+      },
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Khu chợ Tam Bạc",
+        "en": "Tam Bạc market site"
+      }
+    },
+    "cathedral": {
+      "name": {
+        "vi": "Nhà thờ chính tòa Hải Phòng",
+        "en": "Nhà thờ chính tòa Hải Phòng"
+      },
+      "kind": {
+        "vi": "Nhà thờ",
+        "en": "Cathedral"
+      },
+      "what": {
+        "vi": "Nhà thờ chính tòa của Giáo phận Hải Phòng.",
+        "en": "The cathedral of the Diocese of Hải Phòng."
+      },
+      "facts": [
+        {
+          "vi": "Địa chỉ là số 46 phố Hoàng Văn Thụ.",
+          "en": "Its address is 46 Hoàng Văn Thụ Street."
+        },
+        {
+          "vi": "Đây là nơi cử hành thánh lễ.",
+          "en": "Mass is celebrated here."
+        },
+        {
+          "vi": "Các giáo xứ quy tụ tại đây trong những dịp lễ lớn.",
+          "en": "Parishes gather here for major religious celebrations."
+        }
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Nhà thờ chính tòa",
+        "en": "City cathedral"
+      }
+    },
+    "postoffice": {
+      "name": {
+        "vi": "Bưu điện trung tâm",
+        "en": "Bưu điện trung tâm"
+      },
+      "kind": {
+        "vi": "Bưu điện",
+        "en": "Post office"
+      },
+      "what": {
+        "vi": "Tòa Bưu điện trung tâm của Hải Phòng.",
+        "en": "Hải Phòng’s central post office building."
+      },
+      "facts": [
+        {
+          "vi": "Nằm giữa phố Hoàng Văn Thụ và Nguyễn Tri Phương.",
+          "en": "It stands between Hoàng Văn Thụ and Nguyễn Tri Phương streets."
+        },
+        {
+          "vi": "Kiến trúc mang dấu ấn thời Pháp thuộc.",
+          "en": "Its architecture reflects the French colonial period."
+        },
+        {
+          "vi": "Tòa nhà đã trải qua nhiều đợt tu sửa.",
+          "en": "The building has undergone several renovations."
+        }
+      ],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bưu điện",
+        "en": "Post office"
+      }
+    },
+    "museum": {
+      "name": {
+        "vi": "Bảo tàng Hải Phòng",
+        "en": "Bảo tàng Hải Phòng"
+      },
+      "kind": {
+        "vi": "Bảo tàng",
+        "en": "Museum"
+      },
+      "what": {
+        "vi": "Bảo tàng giới thiệu lịch sử và văn hóa Hải Phòng.",
+        "en": "A museum presenting Hải Phòng history and culture."
+      },
+      "facts": [
+        {
+          "vi": "Bảo tàng mở cửa năm 1959.",
+          "en": "The museum opened in 1959."
+        },
+        {
+          "vi": "Trưng bày gồm hiện vật và tư liệu về thành phố.",
+          "en": "Displays include objects and records about the city."
+        },
+        {
+          "vi": "Các bộ sưu tập giúp tìm hiểu nhiều giai đoạn lịch sử.",
+          "en": "Its collections explore several historical periods."
+        }
+      ],
+      "kindIcon": "museum",
+      "subtitle": {
+        "vi": "Lịch sử và văn hóa",
+        "en": "History and culture"
+      }
+    },
+    "station": {
+      "name": {
+        "vi": "Ga Hải Phòng",
+        "en": "Ga Hải Phòng"
+      },
+      "kind": {
+        "vi": "Nhà ga",
+        "en": "Railway station"
+      },
+      "what": {
+        "vi": "Nhà ga trên tuyến đường sắt Hà Nội – Hải Phòng.",
+        "en": "A station on the Hà Nội–Hải Phòng railway."
+      },
+      "facts": [
+        {
+          "vi": "Ga bắt đầu hoạt động năm 1902.",
+          "en": "The station opened in 1902."
+        },
+        {
+          "vi": "Công trình được xây dựng thời Pháp thuộc.",
+          "en": "The building dates from the French colonial period."
+        },
+        {
+          "vi": "Nhà ga kết nối thành phố với tuyến tàu đi Hà Nội.",
+          "en": "The station links the city to trains towards Hà Nội."
+        }
+      ],
+      "kindIcon": "station",
+      "subtitle": {
+        "vi": "Nhà ga đường sắt",
+        "en": "Railway station"
+      }
+    },
+    "bridge": {
+      "name": {
+        "vi": "Cầu Hoàng Văn Thụ",
+        "en": "Cầu Hoàng Văn Thụ"
+      },
+      "kind": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      },
+      "what": {
+        "vi": "Cầu nối trung tâm Hải Phòng với phía bắc sông Cấm.",
+        "en": "A bridge linking central Hải Phòng with the north bank of the Cấm River."
+      },
+      "facts": [
+        {
+          "vi": "Cầu mở cho xe qua lại vào tháng 10 năm 2019.",
+          "en": "The bridge opened to traffic in October 2019."
+        },
+        {
+          "vi": "Cầu bắc qua sông Cấm.",
+          "en": "It crosses the Cấm River."
+        },
+        {
+          "vi": "Vòm chính dùng ống thép nhồi bê tông.",
+          "en": "Its main arch uses concrete-filled steel tubes."
+        }
+      ],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      }
+    },
+    "binhbridge": {
+      "name": {
+        "vi": "Cầu Bính",
+        "en": "Cầu Bính"
+      },
+      "kind": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      },
+      "what": {
+        "vi": "Cầu Bính được thể hiện trên bản đồ game.",
+        "en": "Bính Bridge as represented on the game map."
+      },
+      "facts": [],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Cầu",
+        "en": "Bridge"
+      }
+    },
+    "port": {
+      "name": {
+        "vi": "Cảng Hải Phòng",
+        "en": "Cảng Hải Phòng"
+      },
+      "kind": {
+        "vi": "Bến cảng",
+        "en": "Port"
+      },
+      "what": {
+        "vi": "Khu cầu cảng, cần cẩu và bãi hàng trong game.",
+        "en": "The quay, cranes and cargo yard in the game."
+      },
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bến cảng",
+        "en": "Port"
+      }
+    },
+    "doson": {
+      "name": {
+        "vi": "Bãi biển Đồ Sơn",
+        "en": "Bãi biển Đồ Sơn"
+      },
+      "kind": {
+        "vi": "Bờ biển",
+        "en": "Coast"
+      },
+      "what": {
+        "vi": "Khu bờ biển Đồ Sơn trên bản đồ game.",
+        "en": "The Đồ Sơn coast on the game map."
+      },
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Bờ biển",
+        "en": "Coast"
+      }
+    },
+    "hondau": {
+      "name": {
+        "vi": "Hải đăng Hòn Dấu",
+        "en": "Hải đăng Hòn Dấu"
+      },
+      "kind": {
+        "vi": "Đảo",
+        "en": "Island"
+      },
+      "what": {
+        "vi": "Đảo Hòn Dấu trên bản đồ game.",
+        "en": "Hòn Dấu Island on the game map."
+      },
+      "facts": [],
+      "kindIcon": "heritage",
+      "subtitle": {
+        "vi": "Đảo",
+        "en": "Island"
+      }
+    },
+    "catba": {
+      "name": {
+        "vi": "Cát Bà & Vịnh Lan Hạ",
+        "en": "Cát Bà & Vịnh Lan Hạ"
+      },
+      "kind": {
+        "vi": "Đảo",
+        "en": "Island"
+      },
+      "what": {
+        "vi": "Khu Cát Bà trên bản đồ game.",
+        "en": "The Cát Bà area on the game map."
+      },
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Đảo",
+        "en": "Island"
+      }
+    },
+    "thptnq": {
+      "name": {
+        "vi": "Trường THPT Ngô Quyền",
+        "en": "Trường THPT Ngô Quyền"
+      },
+      "kind": {
+        "vi": "Trường học",
+        "en": "School"
+      },
+      "what": {
+        "vi": "Khuôn viên trường được tái hiện trong game.",
+        "en": "The school campus recreated in the game."
+      },
+      "facts": [],
+      "game": {
+        "vi": "Vào sân trường, nhận hoa tri ân, chụp ảnh lớp hoặc thử đánh trống.",
+        "en": "Enter the campus, collect tribute flowers, take a class photo or try the school drum."
+      },
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Khuôn viên trường",
+        "en": "School campus"
+      }
+    },
+    "thcsnq": {
+      "name": {
+        "vi": "Trường THCS Ngô Quyền",
+        "en": "Trường THCS Ngô Quyền"
+      },
+      "kind": {
+        "vi": "Trường học",
+        "en": "School"
+      },
+      "what": {
+        "vi": "Khuôn viên THCS Ngô Quyền với cổng và sân trường trong game.",
+        "en": "The Ngô Quyền secondary school campus, gate and courtyard in the game."
+      },
+      "facts": [],
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Trường học",
+        "en": "School"
+      }
+    },
+    "thcstp": {
+      "name": {
+        "vi": "Trường THCS Trần Phú",
+        "en": "Trường THCS Trần Phú"
+      },
+      "kind": {
+        "vi": "Trường học",
+        "en": "School"
+      },
+      "what": {
+        "vi": "Khuôn viên THCS Trần Phú với cổng và sân trường trong game.",
+        "en": "The Trần Phú secondary school campus, gate and courtyard in the game."
+      },
+      "facts": [],
+      "kindIcon": "school",
+      "subtitle": {
+        "vi": "Trường học",
+        "en": "School"
+      }
+    },
+    "dennghe": {
+      "name": {
+        "vi": "Đền Nghè",
+        "en": "Đền Nghè"
+      },
+      "kind": {
+        "vi": "Đền",
+        "en": "Temple"
+      },
+      "what": {
+        "vi": "Ngôi đền thờ Nữ tướng Lê Chân.",
+        "en": "A temple dedicated to General Lê Chân."
+      },
+      "facts": [
+        {
+          "vi": "Đền gắn với sự tưởng nhớ người lập nên vùng An Biên.",
+          "en": "The temple commemorates the figure associated with founding An Biên."
+        },
+        {
+          "vi": "Khu đền có tam quan, bái đường và hậu cung.",
+          "en": "The complex includes a gateway, worship hall and rear sanctuary."
+        },
+        {
+          "vi": "Có thể tìm hiểu nghệ thuật chạm khắc đá tại đây.",
+          "en": "Stone carvings form part of the temple’s artistic heritage."
+        }
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đền",
+        "en": "Temple"
+      }
+    },
+    "dinhhk": {
+      "name": {
+        "vi": "Đình Hàng Kênh",
+        "en": "Đình Hàng Kênh"
+      },
+      "kind": {
+        "vi": "Đình",
+        "en": "Communal house"
+      },
+      "what": {
+        "vi": "Đình thờ Ngô Quyền trên phố Nguyễn Công Trứ.",
+        "en": "A communal house dedicated to Ngô Quyền on Nguyễn Công Trứ Street."
+      },
+      "facts": [
+        {
+          "vi": "Tên chữ của đình là Nhân Thọ.",
+          "en": "Its formal name is Nhân Thọ."
+        },
+        {
+          "vi": "Các mảng chạm khắc gỗ nổi bật với hình rồng.",
+          "en": "Dragon motifs feature prominently in its woodcarvings."
+        },
+        {
+          "vi": "Di tích được xếp hạng cấp quốc gia năm 1962.",
+          "en": "The site received national heritage recognition in 1962."
+        }
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đình",
+        "en": "Communal house"
+      }
+    },
+    "chuahang": {
+      "name": {
+        "vi": "Chùa Dư Hàng",
+        "en": "Chùa Dư Hàng"
+      },
+      "kind": {
+        "vi": "Chùa",
+        "en": "Buddhist temple"
+      },
+      "what": {
+        "vi": "Chùa Dư Hàng là một ngôi chùa Phật giáo ở Hải Phòng.",
+        "en": "Dư Hàng is a Buddhist temple in Hải Phòng."
+      },
+      "facts": [
+        {
+          "vi": "Chùa còn có tên Phúc Lâm tự.",
+          "en": "The temple is also called Phúc Lâm tự."
+        },
+        {
+          "vi": "Gác chuông có ba tầng mái cong.",
+          "en": "The bell tower has three tiers of curved roofs."
+        },
+        {
+          "vi": "Trong chùa lưu giữ tượng Phật và đồ thờ cổ.",
+          "en": "The temple preserves old Buddhist statues and ritual objects."
+        }
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Chùa",
+        "en": "Buddhist temple"
+      }
+    },
+    "dentamky": {
+      "name": {
+        "vi": "Đền Tam Kỳ",
+        "en": "Đền Tam Kỳ"
+      },
+      "kind": {
+        "vi": "Đền",
+        "en": "Temple"
+      },
+      "what": {
+        "vi": "Ngôi đền gắn với tín ngưỡng sông nước của Hải Phòng.",
+        "en": "A Hải Phòng temple associated with river and water worship."
+      },
+      "facts": [
+        {
+          "vi": "Đền thờ Quan Lớn Đệ Tam, vị thần sông nước.",
+          "en": "The temple honours Quan Lớn Đệ Tam, a water deity."
+        },
+        {
+          "vi": "Nơi đây còn thờ vọng Trần Hưng Đạo.",
+          "en": "Trần Hưng Đạo is also commemorated here."
+        },
+        {
+          "vi": "Đền được xếp hạng di tích lịch sử cấp thành phố năm 2020.",
+          "en": "It became a city-level historic site in 2020."
+        }
+      ],
+      "kindIcon": "worship",
+      "subtitle": {
+        "vi": "Đền",
+        "en": "Temple"
+      }
+    },
+    "nhnn": {
+      "name": {
+        "vi": "Ngân hàng Nhà nước",
+        "en": "Ngân hàng Nhà nước"
+      },
+      "kind": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      },
+      "what": {
+        "vi": "Tòa Ngân hàng Nhà nước với hàng cột và cổng góc trong game.",
+        "en": "The State Bank building, colonnade and corner gate in the game."
+      },
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      }
+    },
+    "ubnd": {
+      "name": {
+        "vi": "UBND thành phố Hải Phòng",
+        "en": "UBND thành phố Hải Phòng"
+      },
+      "kind": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      },
+      "what": {
+        "vi": "Tòa Ủy ban trên bản đồ game, có sân và các dãy nhà quanh sân.",
+        "en": "The committee building on the game map, with its courtyard and surrounding wings."
+      },
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Công trình công cộng",
+        "en": "Public building"
+      }
+    },
+    "rap78": {
+      "name": {
+        "vi": "Rạp Tháng Tám",
+        "en": "Rạp Tháng Tám"
+      },
+      "kind": {
+        "vi": "Rạp",
+        "en": "Cinema"
+      },
+      "what": {
+        "vi": "Rạp Tháng Tám được tái hiện trên bản đồ game.",
+        "en": "The Tháng Tám cinema recreated on the game map."
+      },
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Rạp",
+        "en": "Cinema"
+      }
+    },
+    "nhaken": {
+      "name": {
+        "vi": "Nhà Kèn",
+        "en": "Nhà Kèn"
+      },
+      "kind": {
+        "vi": "Không gian âm nhạc",
+        "en": "Music pavilion"
+      },
+      "what": {
+        "vi": "Nhà Kèn là nơi sinh hoạt văn hóa cộng đồng.",
+        "en": "Nhà Kèn is a venue for community cultural activities."
+      },
+      "facts": [
+        {
+          "vi": "Công trình nằm trong vườn hoa Nguyễn Du.",
+          "en": "The pavilion stands in Nguyễn Du Garden."
+        },
+        {
+          "vi": "Đây là một địa điểm biểu diễn âm nhạc của thành phố.",
+          "en": "It is one of the city’s venues for musical performances."
+        },
+        {
+          "vi": "Khán giả có thể thưởng thức biểu diễn trong không gian ngoài trời.",
+          "en": "Audiences can enjoy performances in an open-air setting."
+        }
+      ],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Không gian âm nhạc",
+        "en": "Music pavilion"
+      }
+    },
+    "bvviettiep": {
+      "name": {
+        "vi": "Bệnh viện Hữu nghị Việt Tiệp",
+        "en": "Bệnh viện Hữu nghị Việt Tiệp"
+      },
+      "kind": {
+        "vi": "Bệnh viện",
+        "en": "Hospital"
+      },
+      "what": {
+        "vi": "Khu bệnh viện Việt Tiệp với cổng chính, sân và các dãy nhà trong game.",
+        "en": "The Việt Tiệp hospital campus, main gate, courtyard and wards in the game."
+      },
+      "facts": [],
+      "kindIcon": "civic",
+      "subtitle": {
+        "vi": "Bệnh viện",
+        "en": "Hospital"
+      }
+    },
+    "hoanbien": {
+      "name": {
+        "vi": "Hồ An Biên",
+        "en": "Hồ An Biên"
+      },
+      "kind": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      },
+      "what": {
+        "vi": "Hồ An Biên và không gian dạo bộ ven hồ trong game.",
+        "en": "An Biên Lake and its lakeside walking space in the game."
+      },
+      "facts": [],
+      "kindIcon": "park",
+      "subtitle": {
+        "vi": "Hồ và đường dạo",
+        "en": "Lake promenade"
+      }
+    },
+    "trienlam": {
+      "name": {
+        "vi": "Trung tâm Triển lãm và Mỹ thuật",
+        "en": "Trung tâm Triển lãm và Mỹ thuật"
+      },
+      "kind": {
+        "vi": "Triển lãm",
+        "en": "Exhibition building"
+      },
+      "what": {
+        "vi": "Công trình Triển lãm và Mỹ thuật với sân lát phía trước trong game.",
+        "en": "The Exhibition and Fine Arts building and its paved forecourt in the game."
+      },
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Triển lãm",
+        "en": "Exhibition building"
+      }
+    },
+    "svd_lachtray": {
+      "name": {
+        "vi": "Sân vận động Lạch Tray",
+        "en": "Sân vận động Lạch Tray"
+      },
+      "kind": {
+        "vi": "Sân vận động",
+        "en": "Stadium"
+      },
+      "what": {
+        "vi": "Sân vận động phục vụ tập luyện và thi đấu thể thao.",
+        "en": "A stadium for sports training and competition."
+      },
+      "facts": [
+        {
+          "vi": "Lạch Tray là địa điểm thi đấu bóng đá tại Hải Phòng.",
+          "en": "Lạch Tray hosts football matches in Hải Phòng."
+        },
+        {
+          "vi": "Sân phục vụ hoạt động của đội bóng thành phố.",
+          "en": "The stadium serves the city’s football team."
+        },
+        {
+          "vi": "Mặt sân và các khu phụ trợ đã được cải tạo.",
+          "en": "The pitch and supporting facilities have undergone renovation."
+        }
+      ],
+      "kindIcon": "sport",
+      "subtitle": {
+        "vi": "Tập luyện và thi đấu",
+        "en": "Training and competition"
+      }
+    },
+    "viettiep": {
+      "name": {
+        "vi": "Cung Văn hóa Lao động Hữu nghị Việt Tiệp",
+        "en": "Cung Văn hóa Lao động Hữu nghị Việt Tiệp"
+      },
+      "kind": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      },
+      "what": {
+        "vi": "Không gian văn hóa phục vụ người lao động và cộng đồng.",
+        "en": "A cultural venue for workers and the community."
+      },
+      "facts": [
+        {
+          "vi": "Cung được thành lập năm 1989.",
+          "en": "The palace was established in 1989."
+        },
+        {
+          "vi": "Các câu lạc bộ tổ chức hoạt động văn nghệ tại đây.",
+          "en": "Clubs organise arts activities here."
+        },
+        {
+          "vi": "Nhiếp ảnh là một trong các hoạt động của câu lạc bộ.",
+          "en": "Photography is among the club activities."
+        }
+      ],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      }
+    },
+    "cvhkhu": {
+      "name": {
+        "vi": "Cung Văn hóa Thanh niên",
+        "en": "Cung Văn hóa Thanh niên"
+      },
+      "kind": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      },
+      "what": {
+        "vi": "Không gian văn hóa thanh niên trong mô hình thành phố.",
+        "en": "A youth cultural venue in the game city."
+      },
+      "facts": [],
+      "kindIcon": "culture",
+      "subtitle": {
+        "vi": "Cung văn hóa",
+        "en": "Cultural palace"
+      }
+    },
+    "gear_kiosk": {
+      "name": {
+        "vi": "Quầy dụng cụ",
+        "en": "Quầy dụng cụ"
+      },
+      "kind": {
+        "vi": "Địa danh",
+        "en": "Place"
+      },
+      "what": {
+        "vi": "Quầy dụng cụ phục vụ các hoạt động trong game.",
+        "en": "An equipment stall for activities in the game."
+      },
+      "facts": [],
+      "game": {
+        "vi": "Đến quầy để xem dụng cụ cho hoạt động ngoài trời.",
+        "en": "Visit the counter to browse equipment for outdoor activities."
+      },
+      "kindIcon": "market",
+      "subtitle": {
+        "vi": "Địa danh",
+        "en": "Place"
+      }
+    }
+  }
+}

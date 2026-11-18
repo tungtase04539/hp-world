@@ -20,7 +20,7 @@ import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
 import { setNpcTalkContext } from './npc_talk_runtime.js';
-import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js';
+import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js'; import { installPlaceSigns } from './lm/place_signs.js'; // LMSIGN1
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
 import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
@@ -839,7 +839,7 @@ function nearestInteraction() {
       const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
       if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
     }
-    for (const s of signs) {
+    for (const s of signs.filter(s => !s.placeSign)) { // LMSIGN1: the registry owns entrance signs
       const d = Math.hypot(pState.pos.x - s.lm.x, pState.pos.z - s.lm.z);
       if (d < 9 && (!best || d < best.d)) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
     }
@@ -921,7 +921,7 @@ const gameCtx = {
   signs, npcs, questEntries, returning: _hadProgress, quest3Content, releaseKeys, story30: true,
   place: placePlayer, audio, tier: TIER, isTouch: () => input.isTouch, callMoto: () => callMoto(true), touchVehicleAction,
 };
-initPhone({ game: gameCtx, keys: releaseKeys });
+initPhone({ game: gameCtx, keys: releaseKeys }); installPlaceSigns(gameCtx, { radius: PLAY_RADIUS, onDiscover: quests.discoverLandmark, ground: footSurfaceY }); // LMSIGN1
 initTourCamera({ cine, camera, renderer, scene, tier: TIER, releaseKeys, account: () => net?.hudIdentity().playerId || 'device' });
 installTourStamps(gameCtx);
 installPhoneApps();

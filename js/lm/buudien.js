@@ -441,6 +441,7 @@ export default {
     const wingRing = (d, n, sa0, sa1) => [at(d, n, sa0, PROUD), at(d, n, sa1, PROUD), at(d, n, sa1, PROUD + DEPTH), at(d, n, sa0, PROUD + DEPTH)];
     k.solid(wingRing(dl, nl, s0R, sEndL), Y.para);
     k.solid(wingRing(dr, nr, s0R, sEndR + NTP_EXT), Y.para);
+    inf.entrance = { point: k.toWorld(0, -zF), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }; // LMSIGN1: corner tower portal
     return inf;
   },
 };

@@ -331,6 +331,8 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
   ...execFileSync('git',['ls-tree','-r','--name-only',BASE],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:32*1024*1024}).trim().split('\n').filter(f=>/baseline/i.test(f)||f.startsWith('tests/i18n/fixtures/nx128_service/'))]; // only files present at dispatch
  // Retain every dispatch byte except the reviewed school include and the
  // exact CVHKHU2 sign-table include added by owner commit 3edab3624.
+ // LMSIGN1 Part C/WRITE_SET: exactly one reader table; source URLs remain excluded.
+ const placeInfoInclude=/    \{"glob": "content\/places\/info\.json", "why": "LMSIGN1: original bilingual landmark reader; research sources stay off the client"\},\n(?=    \{\n      "glob": "assets\/npcm\/portraits\/guide_128\.webp")/g;
  const campusInclude=/    \{\n      "glob": "content\/lm\/thptnq_signs\.json",\n      "why": "THPT Ngo Quyen campus sign copy, registered by js\/lm\/thptnq_detail\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "content\/lm\/thcsnq_signs\.json")/g; // NQCAMPUS4C exact include and position
  const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
  const culturalInclude=/    \{\n      "glob": "content\/lm\/cvhkhu2_signs\.json",\n      "why": "Viet Tiep cultural-arch sign copy, imported by js\/lm\/viettiep\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "assets\/facades\/manifest\.json")/g; // exact owner row and position, 3edab3624
@@ -344,7 +346,7 @@ test('RGCLEAN3b protection pins, defaults, immutable fixtures and SENS1 nonowned
  const shuttleInclude=/    \{\n      "glob": "content\/shuttle\/copy\.json",\n      "why": "DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder\."\n    \},\n(?=    \{\n      "glob": "content\/nq\/\*\*\/\*\.json")/g; // DACAU2A Task 6/WRITE_SET: exact copy include and position
  for(const file of new Set(protectedFiles)){
   let current=read(file);
-  if(file==='tools/pages_manifest.json')for(const include of [namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleBInclude,shuttleInclude,match4v4Include]){
+  if(file==='tools/pages_manifest.json')for(const include of [placeInfoInclude,namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleBInclude,shuttleInclude,match4v4Include]){
    assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
   }
   // ENTRY1OR owner 16/11 + orchestrator 17/11: pin only the two reviewed auth keys.

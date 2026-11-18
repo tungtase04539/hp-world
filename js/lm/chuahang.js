@@ -384,6 +384,6 @@ export default {
       }
     }
     B.clean();
-    return { face: 'west', plan: 'tam quan gác chuông + chữ Đinh', ridge: 11.4, signMove: null };
+    return { entrance: { point: k.toWorld(0, GD + 0.6), normal: [Math.sin(k.F.th), Math.cos(k.F.th)], approachClearance: 3 * 0.32 + 0.8 }, /* LMSIGN1: public bell gate and its stair flight */ face: 'west', plan: 'tam quan gác chuông + chữ Đinh', ridge: 11.4, signMove: null };
   },
 };

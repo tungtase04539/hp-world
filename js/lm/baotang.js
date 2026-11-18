@@ -456,6 +456,6 @@ export default {
     k.solid([[cX - 2.9, zSc], [cX + 2.9, zSc], [cX + 2.9, zSc + 3.3], [cX - 2.9, zSc + 3.3]], Y.plinth);
     // biển địa danh (landmarks.js, dựng SAU hook): mặc định đứng giữa lối cổng chính ĐBP → dời sang thảm cỏ tây cạnh lối đi
     const sgW = k.toWorld(cX - 4.4, zF - 2.4);
-    return { signMove: { museum: [+sgW[0].toFixed(2), +sgW[1].toFixed(2)] }, annex: { r: +aR.toFixed(2), h: AH }, domes: 2, fence: { zF: +zF.toFixed(1), xF: +xF.toFixed(1), dS: +dS.toFixed(2), dW: +dW.toFixed(2) } };
+    return { entrance: { point: k.toWorld(cX, zF), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: Dien Bien Phu gate */ signMove: { museum: [+sgW[0].toFixed(2), +sgW[1].toFixed(2)] }, annex: { r: +aR.toFixed(2), h: AH }, domes: 2, fence: { zF: +zF.toFixed(1), xF: +xF.toFixed(1), dS: +dS.toFixed(2), dW: +dW.toFixed(2) } };
   },
 };

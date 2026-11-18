@@ -288,6 +288,6 @@ export default {
       hipRoof(B, hipX0, -WZ, hipX1, WZ, Y.wingEave + 0.05, { pitch: 0.36, over: 0.8, matKey: 'tileFR', color: COL.tileRed, fascia: 0.2, fasciaColor: C.wingTrim });
       k.solid(ring, Y.wingEave + 2.4);
     }
-    return { fit: [fit.cx, fit.cz, fit.th] };
+    return { entrance: { point: k.toWorld((P0 + P1) / 2, PZ), normal: [Math.sin(k.F.th), Math.cos(k.F.th)] }, /* LMSIGN1: central hall */ fit: [fit.cx, fit.cz, fit.th] };
   },
 };

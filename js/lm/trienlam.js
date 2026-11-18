@@ -371,6 +371,6 @@ export default {
 
     // ===== VA CHẠM: cả footprint (hành lang hẹp không cho vào) =====
     k.solid([[x0, zb], [x1, zb], [x1, zf], [x0, zf]], RT);
-    return { bays: N, endBay: +E.toFixed(2), L: +L.toFixed(1), D: +D.toFixed(1), storeys:2, flags:10 };
+    return { entrance: { point: k.toWorld(bayC(ENT), zf), normal: [Math.sin(k.F.th), Math.cos(k.F.th)], approachClearance: 1.4 }, /* LMSIGN1: recessed public door bay */ bays: N, endBay: +E.toFixed(2), L: +L.toFixed(1), D: +D.toFixed(1), storeys:2, flags:10 };
   },
 };
