@@ -52,3 +52,26 @@ test('N1 phone marker requires on-foot BUSY; clients cannot forge server AWAY/em
   assert.equal(validatedN1Flags(MODE.WALK, SFLAG.HORN | SFLAG.EMOTE | SFLAG.AWAY), 0);
   assert.equal(validatedN1Flags(MODE.MOTO, SFLAG.HORN), SFLAG.HORN);
 });
+
+// FBSALUTE: the web client marks "standing at attention at the flag ceremony" as WALK + CARGO in the
+// existing state byte (js/shared/nq_attention.js). The server only has to keep relaying that bit for
+// a walker. Tightening validatedN1Flags for on-foot CARGO would silently hide the salute from others.
+test('FBSALUTE server contract: a walker keeps CARGO, it is replicated as an entity change, and vehicle/seat meanings are untouched', async () => {
+  const { Entity } = await import('../src/game/world.js');
+  const { vmodeOf, VMODE, seatFlags } = await import('../../js/shared/constants.js');
+  assert.equal(validatedN1Flags(MODE.WALK, SFLAG.CARGO), SFLAG.CARGO);
+  assert.equal(validatedN1Flags(MODE.WALK, SFLAG.CARGO | SFLAG.EMOTE | SFLAG.AWAY | SFLAG.HORN), SFLAG.CARGO, 'still no forged emote/away/horn');
+  assert.equal(validatedN1Flags(MODE.WALK, SFLAG.CARGO | SFLAG.BUSY), SFLAG.CARGO | SFLAG.BUSY);
+  const e = new Entity(7, 'a');
+  e.setPose(10, 20, 2, 1, 0, MODE.WALK, 0);
+  const still = e.moved, plain = e.state;
+  e.setPose(10, 20, 2, 1, 0, MODE.WALK, validatedN1Flags(MODE.WALK, SFLAG.CARGO));
+  assert.equal(e.moved, still + 1, 'a flags-only change of a standing player reaches the snapshot delta');
+  assert.equal(e.state, plain | SFLAG.CARGO << 3); assert.equal(vmodeOf(e.state), MODE.WALK, 'validation and the speed cap still see a walker');
+  e.setPose(10, 20, 2, 1, 0, MODE.WALK, validatedN1Flags(MODE.WALK, SFLAG.CARGO));
+  assert.equal(e.moved, still + 1, 'holding the salute changes nothing: no snapshot traffic');
+  e.setPose(10, 20, 2, 1, 0, MODE.WALK, 0);
+  assert.equal(e.moved, still + 2); assert.equal(e.state, plain);
+  assert.equal(vmodeOf(MODE.MOTO | SFLAG.CARGO << 3), VMODE.CAR); assert.equal(vmodeOf(MODE.CYCLO | SFLAG.CARGO << 3), VMODE.BIKE);
+  assert.equal(typeof seatFlags, 'function');
+});

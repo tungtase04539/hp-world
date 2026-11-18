@@ -35,6 +35,7 @@ import { emit as hookEmit } from '../gamehooks.js';
 import { PROTO_VERSION, SYS, EVENT, CHANNEL, ACTION, ACTION_RESULT, SANCTION_KIND, CLOSE, SNAP_FLAG, PLAYTIME_KIND, CHAT_MODE, CHAT_CODE, KICK_REASON, CAPS, TRUST_CAP_BIT, WEATHER, FRIEND_KIND } from '../shared/protocol.js';
 import { AGE_BANDS } from '../shared/safety.js';
 import { MODE, SFLAG, STATE_HZ_MOVING, STATE_HZ_IDLE, REJOIN_SNAP_M, REJOIN_KEEP_M, wireKindOf } from '../shared/constants.js';
+import { attentionFlag } from '../shared/nq_attention.js';
 import { qaAllowed } from '../qagate.js';
 import { packState } from '../shared/quant.js';
 import { dayTAt } from '../shared/clock.js';
@@ -1654,13 +1655,13 @@ function build(deps) {
 
   // ---------------------------------------------------------------------------------------------------------------
   // STATE (15 Hz đi / 2 Hz đứng) — ĐỒNG HỒ THẬT, không dùng dt đã kẹp
-  let nextStateAt = 0, lastT = 0, lx = NaN, lz = NaN, vx = 0, vz = 0, lastMode = -1, lastSentAt = -1e9;
+  let nextStateAt = 0, lastT = 0, lx = NaN, lz = NaN, vx = 0, vz = 0, lastMode = -1, lastSentAt = -1e9, lastSalute = false;
   // Lên / xuống xe = vị trí NHẢY (tới yên xe ≤ 5 m, chỗ xuống ≤ 8 m) + đổi chế độ: máy chủ chỉ tha +9 m cho bước CÓ đổi
   // chế độ (move.js MOUNT_SLACK_M). Nếu lên rồi xuống (hoặc xuống rồi gọi xe) lọt giữa HAI STATE 66 ms, máy chủ thấy
   // ĐI BỘ A → ĐI BỘ C cách nhau vài mét trong 66 ms = vượt tốc → 3 STATE liền → CORRECT (riders fixer 15/10/2026). Nên
   // gửi STATE NGAY sau mỗi lần lên/xuống (cách STATE trước ≥ MOUNT_STATE_GAP_MS — xô token máy chủ 25/s), và cú nhảy
   // không tính vào vận tốc ước lượng.
-  const MOUNT_STATE_GAP_MS = 30;
+  const MOUNT_STATE_GAP_MS = 30, SALUTE_STATE_GAP_MS = 100;
   function stateNowAfterMount() {
     if (mode !== 'online' || conn !== 'live' || !started || !attached || (corr && corr.pending)) return;
     const now = performance.now();
@@ -1700,7 +1701,7 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0)),
+      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0) | attentionFlag(mode, ps.nqSalute, v)),   // FBSALUTE: đứng nghiêm chào cờ = WALK + CARGO
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
@@ -2179,6 +2180,10 @@ function build(deps) {
           vx += (ix - vx) * k; vz += (iz - vz) * k;
         } else if (!Number.isFinite(lx)) { vx = 0; vz = 0; }
         lx = p.x; lz = p.z; lastT = now;
+        // FBSALUTE: bắt đầu/thôi đứng nghiêm → gửi STATE sớm ĐÚNG MỘT lần (không chờ nhịp 2 Hz); sau đó nhịp cũ, không thêm gói.
+        // Cách STATE trước ≥ 100 ms: bật/tắt liên tục cũng không vượt 10 gói/giây (dưới nhịp đang đi 15 Hz, xô máy chủ 25/s).
+        const sal = ps.nqSalute === true;
+        if (sal !== lastSalute) { lastSalute = sal; nextStateAt = Math.min(nextStateAt, lastSentAt + SALUTE_STATE_GAP_MS); }
         if (conn === 'live' && started && now >= nextStateAt) sendState(now);
       } catch (e) { console.warn('[net] preFrame lỗi:', e); }
     },
