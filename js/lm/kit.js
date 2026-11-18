@@ -73,7 +73,16 @@ export function terraceSpec(spec, frame) {
   t.frame={ox:frame.ox+f.ox*c+f.oz*s,oz:frame.oz-f.ox*s+f.oz*c,th:frame.th+f.th,y0:0};
   t.ring=t.ring.map(([x,z])=>[frame.ox+x*c+z*s,frame.oz-x*s+z*c]);
   for(const rows of [t.rows,...t.stairs.map(q=>q.rows)])for(const r of rows)r.y+=frame.y0+(f.y0||0);
+  // HFF: optional camera ceiling (underside above this floor), absolute like rows.
+  if(Number.isFinite(t.ceiling))t.ceiling+=frame.y0+(f.y0||0);
+  // HFF: optional camera-only walls {ring,y0,y1} (no player collision).
+  if(t.walls)t.walls=terraceWalls(t.walls,frame,f.y0||0);
   return t;
+}
+// Local camera-only walls -> world plan data (same mapping as terrace rings/rows).
+export function terraceWalls(walls,frame,dy=0) {
+  const c=Math.cos(frame.th),s=Math.sin(frame.th),y=frame.y0+dy;
+  return walls.map(w=>({ring:w.ring.map(([x,z])=>[frame.ox+x*c+z*s,frame.oz-x*s+z*c]),y0:w.y0+y,y1:w.y1+y}));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
