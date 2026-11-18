@@ -279,6 +279,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/lm/nhaken_materials.js",
   "js/lm/nhatho.js",
   "js/lm/nhnn.js",
+  "js/lm/night_glow.js",
   "js/lm/quanhoa.js",
   "js/lm/registry.js",
   "js/lm/story2.js",
