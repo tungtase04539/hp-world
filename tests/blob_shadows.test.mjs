@@ -100,7 +100,9 @@ test('createBlobShadows: 1 InstancedMesh, chỉ nạp lại khi đi quá STEP m,
 test('main.js nối đúng và không đổi số dòng; module không nhập gì (THREE/vật liệu tiêm vào)', () => {
   const src = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   assert.match(src, /const _blob = blobShadowsWanted\(\{ tier: TIER, params \}\) \? createBlobShadows\(\{ THREE, material: kitShadowMaterial\(\), scene, items: blobItems\(\{ trees: treeSystem\(\)\?\.recs, kits: treeSystem\(\)\?\.kits, cars: world\.props\?\.parkedCars, stalls: world\.props\?\.stalls, roadY: 2 \+ ROAD_TOP, surfaceY: footSurfaceY \}\)/);
-  assert.match(src, /_gpuEvict\?\.tick\(\); _blob\?\.update\(cullX, cullZ\);/);
+  assert.match(src, /updateNearCull\(\); _blob\?\.update\(cullX, cullZ\);/);
+  // tests/hfc_gpu_evict ghim nguyên văn mọi dòng có _gpuEvict ⇒ không nối gì vào các dòng đó
+  for (const line of src.split('\n')) if (/_gpuEvict|GpuEvictor/.test(line) && !/^\s*\/\//.test(line)) assert.doesNotMatch(line, /_blob|_sharp/);
   assert.equal(src.trimEnd().split('\n').length, 1798);
   const mod = fs.readFileSync(new URL('../js/gfx/blob_shadows.js', import.meta.url), 'utf8');
   assert.doesNotMatch(mod, /^import /m);
