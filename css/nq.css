@@ -101,3 +101,17 @@ body:has(.nqDialogClose,.nqBoardOverlay,[aria-labelledby="nq-role-title"]) :is(#
 /* Short landscape phones: the notice (toast) sits where the ceremony caption is; the notice wins while it shows. */
 @media (max-height:500px){[data-nq-yardact]{top:calc(64px + env(safe-area-inset-top,0px));min-height:44px;padding:8px 18px;font-size:15px}body:has(#toast:not(.hidden):not(.hud-hint-muted)) [data-nq-caption]{visibility:hidden}}
 body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}
+/* NQA34 keepsake card dialog: image the player can press and hold, one 48 px save link, note. */
+.nq-keepsake{position:fixed;z-index:1500;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:12px;border:1px solid #d9b45a;border-radius:18px;background:#123543;color:#fff3d7;font:16px/1.5 "Be Vietnam Pro",sans-serif;box-shadow:0 12px 42px #0006;text-align:center}
+.nq-keepsake img{display:block;align-self:center;width:auto;height:auto;max-width:100%;max-height:min(54dvh,540px);border-radius:8px;box-shadow:0 2px 12px #0005;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto}
+.nq-keepsake-side{display:flex;flex-direction:column;gap:10px;min-width:0}
+.nq-keepsake h2{margin:0;font-size:20px;line-height:1.3}
+.nq-keepsake p{margin:0;font-size:14px;line-height:1.45;color:#d1e8e4}
+.nq-keepsake-hold{display:none}
+@media (pointer:coarse){.nq-keepsake-hold{display:block}}
+.nq-keepsake :is(a,button),.nq-keepsake-open{box-sizing:border-box;min-height:48px;display:flex;align-items:center;justify-content:center;padding:10px 14px;border:1px solid #d9b45a;border-radius:12px;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.nq-keepsake a,.nq-keepsake-open{background:#ebd29d;color:#123543;font-weight:700}
+.nq-keepsake button{background:#17353a;color:#fff6dc}
+.nq-keepsake-open{width:100%;margin-top:12px}
+.nq-keepsake :is(a,button):focus-visible,.nq-keepsake-open:focus-visible{outline:3px solid #f3d688;outline-offset:2px}
+@media (orientation:landscape) and (max-height:520px){.nq-keepsake{width:min(660px,calc(100vw - 24px));flex-direction:row;align-items:center;gap:16px;padding:12px}.nq-keepsake img{max-height:calc(100dvh - 50px);max-width:46%}.nq-keepsake-side{flex:1}}

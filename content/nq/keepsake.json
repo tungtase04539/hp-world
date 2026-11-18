@@ -1,0 +1,15 @@
+{
+  "schema": "nq.keepsake/1",
+  "title": {"vi": "Thẻ kỷ niệm ngày về trường", "en": "Homecoming keepsake card"},
+  "person": {"vi": "{name} · Khóa {khoa}", "en": "{name} · Class of {khoa}"},
+  "school": {"vi": "THPT Ngô Quyền · 20/11/2026", "en": "Ngô Quyền High School · 20/11/2026"},
+  "labels": {
+    "open": {"vi": "Xem thẻ kỷ niệm", "en": "View keepsake card"},
+    "download": {"vi": "Tải thẻ về máy", "en": "Save card to device"},
+    "hold": {"vi": "Nhấn giữ ảnh để lưu", "en": "Press and hold the image to save"},
+    "note": {"vi": "Thẻ chỉ tạo trên máy của bạn.", "en": "The card is made only on your device."},
+    "alt": {"vi": "Thẻ kỷ niệm ngày về trường của bạn", "en": "Your homecoming keepsake card"},
+    "close": {"vi": "Đóng", "en": "Close"},
+    "failed": {"vi": "Chưa tạo được thẻ. Bạn thử lại nhé.", "en": "Unable to create the card. Please try again."}
+  }
+}

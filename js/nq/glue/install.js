@@ -28,6 +28,7 @@ import {createWallStore} from '../wall/wall.js';
 import {createWallUI} from '../wall/ui.js';
 import {createVisitTracker} from '../visit/tracker.js';
 import {createPhotoSpot} from '../visit/photo_spot.js';
+import {createKeepsake} from '../visit/keepsake.js';
 import {createClassPhoto} from '../classphoto/ui.js';
 import {createIdentity} from '../role/identity.js';
 import {createRolePicker, shouldPromptOnEnter, ROLES} from '../role/picker.js';
@@ -93,7 +94,11 @@ export async function createInstallation(game, opts={}) {
   const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
   const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
-  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress()),onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress());if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
+  // NQA34: keepsake card of the earned visit badge (drawn and saved on this device only).
+  const badgeYear=()=>new Date(effectiveNow()+7*3600000).getUTCFullYear();
+  const keepsake=createKeepsake({doc,win,lang,getYear:badgeYear,allowed:()=>tracker.progress().badge,toast:text=>game.ui?.toast?.(text),
+    getPerson(){const r=identity.get(),name=r?.name?userText(checkBoardText(r.name,{freeSay:true})):null;return name&&r.khoa?{name,khoa:r.khoa}:null;}});removers.push(()=>keepsake.dispose());
   const rooms=createRoomLoader({THREE,tier,tables,now:effectiveNow,emit,makeHumanoid,messages,panels,welcome:()=>tasks.classroomWelcome(),lang});
   const drum=createNqDrum({game,THREE,hooks,doc,win,parent:()=>worldRoot,sfx,tasks,getCeremony:()=>ceremonyState,lang,storage});
   function talkTo(point, ctx) {
@@ -161,8 +166,8 @@ export async function createInstallation(game, opts={}) {
     if(!announce||fresh.length)view.setVisit(progress.count,progress.total);
   }
   syncVisit(false);
-  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
-  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
+  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
   const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   const yardActs=createYardActs({doc,win,THREE,game,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
@@ -171,7 +176,7 @@ export async function createInstallation(game, opts={}) {
     const teacherDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
     if(ceremonyState.decorOn&&teacherDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.teachers.teachers.find(t=>t.id==='nq_t04').role),d:teacherDistance,run:()=>{if(dead)return;talk.show({teacherId:'nq_t04',role:identity.get()?.role});tasks.metTeacher('nq_t04');}});
     const d=Math.hypot(pos.x-SITE.plant.x,pos.z-SITE.plant.z);
-    if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
+    if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.integration.water),short:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
     return actions;
   }));
   function onEvent(event) {
@@ -189,7 +194,9 @@ export async function createInstallation(game, opts={}) {
     if(detail?.type==='board_post'||detail?.type==='role_set')refresh();
     if(detail?.type==='show_watched'){for(const row of rooms.live.values())row.manualShow=false;if(ceremonyState.phase!=='show')sfx.stopMelody();}
     if(detail?.type==='badge_earned') {
-      game.ui?.toast?.(localise(tables.integration.badge));view.badge(new Date(effectiveNow()+7*3600000).getUTCFullYear());
+      game.ui?.toast?.(localise(tables.integration.badge));
+      // The card dialog carries the medal; the plain medal dialog remains the fallback.
+      void keepsake.open({quiet:true}).then(ok=>{if(!ok&&!dead)view.badge(badgeYear());});
     }
     if(detail?.type==='role_task'&&Object.hasOwn(ROLES.activities,detail.task)) {
       game.ui?.toast?.(uiPlain(uiFormat(contentText(tables.integration,'taskDone',lang()),{task:contentText(ROLES,['activities',detail.task,'title'],lang())})),4200);sfx.play('bell');

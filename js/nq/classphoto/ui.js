@@ -6,8 +6,11 @@ import {classPhotoSlots} from './slots.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,search='',now=Date.now,emit,identity,anchors,site,colliders=()=>[],getPhase=()=>null,makeHumanoid}) {
-  let dead=false,open=false,previewOpen=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null;
-  const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked(),onPreviewChange:value=>{previewOpen=value;render();}});
+  let dead=false,open=false,previewOpen=false,pose='wave',lastKey='',lastSecond=null,lastCountdownLang='',session,notice=null,moment=false;
+  const stage=createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid,identity,lang,emit,canCapture:()=>!locked(),onPreviewChange:value=>{previewOpen=value;if(!value)keptMoment();render();}});
+  // NQA34: the class photo is the visit's one photo action. Its preview covers the
+  // toast line, so the kept-moment toast follows once the preview is closed.
+  function keptMoment(){if(dead||!moment)return;moment=false;game.ui?.toast?.(uiPlain(contentText(COPY,'labels.moment',lang())));}
   const locked=()=>['gather','flag'].includes(getPhase())||!!(game.pState.mounted||game.pState.ride||game.interior?.active||game.photoMode&&!stage.ownsPhoto());
   const style=doc.createElement('style');style.textContent=`
     .nq-classphoto-panel,.nq-classphoto-preview{position:fixed;z-index:1300;right:20px;top:72px;width:min(370px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100dvh - 96px);overflow:auto;padding:20px;border:1px solid #bca577;border-radius:18px;background:#123543f5;color:#fff3d7;font:16px/1.5 "Be Vietnam Pro",sans-serif;box-shadow:0 12px 42px #0006}
@@ -88,7 +91,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
       }else if(['idle','done'].includes(snap.state))stage.clear();
       render();
     },
-    async onCapture(snap){const ok=await stage.capture(snap.session).catch(()=>false);if(!ok)notice='labels.failed';return ok;}
+    async onCapture(snap){const ok=await stage.capture(snap.session).catch(()=>false);if(!ok)notice='labels.failed';else{moment=true;if(!previewOpen)keptMoment();}return ok;}
   });
   const layout=classPhotoSlots(site),anchor=anchors.photo??site.photo,rotation=layout[0].yaw;
   const offer={x:anchor.x+Math.cos(rotation)*2.8+Math.sin(rotation)*1.8,z:anchor.z-Math.sin(rotation)*2.8+Math.cos(rotation)*1.8};
@@ -96,7 +99,7 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const offInteraction=hooks.addInteraction(pos=>{
     if(dead||game.interior?.active||Math.hypot(pos.x-anchor.x,pos.z-anchor.z)>4)return [];
     const d=Math.hypot(pos.x-offer.x,pos.z-offer.z);if(d>4)return [];
-    return [{kind:session.snapshot().nearby.length?'nq:class_photo_join':'nq:class_photo',label:uiPlain(text('labels.open')),d,run:show}];
+    return [{kind:session.snapshot().nearby.length?'nq:class_photo_join':'nq:class_photo',label:uiPlain(text('labels.open')),short:uiPlain(text('labels.openShort')),d,run:show}];
   });
   const offFrame=hooks.on('frame',()=>{session.tick();render();});
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};

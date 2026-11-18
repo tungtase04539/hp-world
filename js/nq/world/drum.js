@@ -125,7 +125,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const visibility=()=>{if(doc.hidden)stop();};
   doc?.addEventListener?.('keydown',key,true);doc?.addEventListener?.('visibilitychange',visibility);
   removers.push(()=>doc?.removeEventListener?.('keydown',key,true),()=>doc?.removeEventListener?.('visibilitychange',visibility));
-  const provider=p=>dead||state!=='idle'||!eligible(p)?[]:[{kind:'nq:drum',label:'<b>E</b> — '+text(locked()?'locked':'prompt'),d:Math.max(0,distance(p)-.05),run:open}];
+  const provider=p=>dead||state!=='idle'||!eligible(p)?[]:[{kind:'nq:drum',label:'<b>E</b> — '+text(locked()?'locked':'prompt'),short:text('prompt'),d:Math.max(0,distance(p)-.05),run:open}];
   if(hooks?.addInteraction)removers.push(hooks.addInteraction(provider));
   if(hooks?.on)removers.push(hooks.on('frame',tick));
   function dispose(){if(dead)return;stop(null);dead=true;for(const off of removers.splice(0))off?.();ui.dispose();rest();stick?.removeFromParent();stick?.geometry.dispose();stick?.material.dispose();}

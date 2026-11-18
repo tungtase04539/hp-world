@@ -13,7 +13,7 @@ import { t, onLangChange } from '../i18n.js';
 import {
   setJoystick, setThrottle, setAutoRun, isAutoRun, pressJump, pressInteract, showTouchUI,
 } from '../input.js';
-import { TOUCH, zoneOf, joyVector, autoRunStep, contextKey, throttleFromSlider } from './touchmath.js';
+import { TOUCH, zoneOf, joyVector, autoRunStep, contextKey, contextHint, throttleFromSlider } from './touchmath.js';
 import { icon } from '../ui3/icon.js';
 import { readLeanPreferences, saveLeanPreferences, vehicleSlot } from './lean-hud-state.js';
 
@@ -34,6 +34,7 @@ let lastAction = null;
 let slot = 'call';
 let labelTimer = 0, runTimer = 0;
 let lastKey = null;          // khoá i18n đang hiện trên nút ngữ cảnh
+let lastHint = '';           // NQA34: nhãn hành động riêng của mục đang trong tầm ('' = dùng nhãn theo khoá)
 let joyId = null, joyOx = 0, joyOy = 0;
 let joySt = { since: 0, locked: false };
 let joyFwd = 0;              // trục dọc cuối; timer tự chạy vẫn nhận ngón giữ yên không phát pointermove
@@ -356,12 +357,13 @@ function setMounted(v) {
 
 // ---------- Nút ngữ cảnh + nhãn i18n ----------
 function onPrompt(act) {
-  const key = contextKey(act);
+  const key = contextKey(act), hint = contextHint(act);
   const nextSlot = vehicleSlot(mounted, nearbyVehicle || act);
   lastAction = act;
-  if (key === lastKey && nextSlot === slot) return;
+  if (key === lastKey && nextSlot === slot && hint === lastHint) return;
   slot = nextSlot;
   lastKey = key;
+  lastHint = hint;
   applyLabels();
 }
 
@@ -383,7 +385,9 @@ function applyLabels() {
   els.thr.setAttribute('aria-label', t('touchThrottle'));
   const showContext = !!lastKey && !mounted && !['mount', 'dismount'].includes(lastAction?.kind);
   els.ctx.classList.toggle('hidden', !showContext); els.ctx.disabled = !showContext;
-  label(els.ctx, lastKey ? t(lastKey) : langText('Tương tác', 'Interact'));
+  label(els.ctx, lastHint || (lastKey ? t(lastKey) : langText('Tương tác', 'Interact')));
+  // NQA34: nhãn hành động cụ thể nằm ngay trên nút tay (css/lean-hud.css) chừng nào mục đó còn trong tầm.
+  if (lastHint && showContext) els.ctx.dataset.hint = lastHint; else delete els.ctx.dataset.hint;
   els.joy.setAttribute('aria-label', mounted ? langText('Cần lái: chạm nửa trái, đẩy lên để ga, kéo xuống để phanh, kéo ngang để rẽ', 'Steer: touch the left half; push up to accelerate, down to brake, sideways to turn') : langText('Cần di chuyển: chạm nửa trái màn hình rồi kéo để đi, đẩy hết cỡ để chạy', 'Move: touch the left half and drag to walk; push fully to run'));
   if (!els.badge.classList.contains('hidden')) els.runText.textContent = t('autoRunOn');
 }

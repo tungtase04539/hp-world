@@ -98,7 +98,9 @@ test('NQ13 full visit awards the badge exactly once',async()=>{
       await action(api,api.state().actions.find(a=>a.act==='watch_show').id);
       h.render();h.advance(65000);h.render();h.render();
       await api.qa.leave();
-      await run('nq:photo',SITE.photo);await run('nq:photo',SITE.photo);h.frame();
+      // NQA34: no standalone photo prompt; the class photo reports the step (capture itself: nqtt3 + nqa34 tests).
+      h.game.place(SITE.photo.x,SITE.photo.z,0);assert.equal(hooks.interactions(SITE.photo,h.game).some(row=>row.kind==='nq:photo'),false);
+      for(let k=0;k<2;k++)h.win.dispatchEvent(new CustomEvent('hp3d:nq',{detail:{type:'photo_taken',spot:'nq_class_photo'}}));h.frame();
       assert.equal(api.progress().count,7);
     }
     assert.equal(badges.length,1,'NQ13: full visit must award the badge exactly once');
