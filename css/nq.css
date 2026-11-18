@@ -130,3 +130,9 @@ body:has([data-nq-teacher-id]) [data-nq-caption]{display:none!important}
 body:has([data-nq-timeline]:not([hidden]),[data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden]),.nqBoardOverlay,.nqDialogClose,[aria-labelledby="nq-role-title"],[data-nq-reader],[data-nq-keepsake]:not([hidden]),[data-nq-teacher-id]) #toast{visibility:hidden;pointer-events:none}
 body:has([data-nq-keepsake]:not([hidden])) :is(#coach-overlay,#resident-coach,[data-nq-caption]){display:none!important}
 /* End NQFIX3. */
+
+/* NQMISC2: landscape caption stays between the joystick and both action columns. */
+@media (min-width:700px) and (max-height:500px){
+  [data-nq-caption]{left:calc(220px + env(safe-area-inset-left,0px))!important;right:calc(180px + env(safe-area-inset-right,0px))!important;box-sizing:border-box}
+}
+/* End NQMISC2. */

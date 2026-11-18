@@ -216,28 +216,31 @@ test('NQA12 each new passport step toasts once with the bell; the chip follows; 
     api=await h.install();await api.ready;
     h.game.place(SITE.yard.centre.x,SITE.yard.centre.z,0);h.frame();
     const chip=()=>h.nodes().find(node=>node.dataset?.nqControl==='visit');
-    assert.equal(chip()?.textContent,'Về thăm trường: 0/7 bước');assert.deepEqual(h.toasts,[]);assert.equal(bells(),0);
+    // NQMISC2 items 2/3: arriving anywhere starts the passport, then notices stay 5.2 s apart.
+    assert.equal(chip()?.textContent,'Về thăm trường: 1/7 bước');assert.deepEqual(h.toasts,[stepToast(0,6)]);assert.equal(bells(),1);
     h.fire({type:'gate_enter',via:'walk',gate:'main'});
     assert.deepEqual(h.toasts,['Xong một bước: Bước qua cổng trường. Còn 6 bước nữa là nhận kỷ niệm chương.']);
     assert.equal(bells(),1);assert.equal(chip().textContent,'Về thăm trường: 1/7 bước');
     h.fire({type:'gate_enter',via:'walk',gate:'main'});h.fire({type:'seat',cell:'nq_hoi_truong',seatId:'s1'});
     assert.equal(h.toasts.length,1,'no toast unless the count rises');assert.equal(bells(),1);
-    h.fire({type:'flag_visit'});assert.equal(h.toasts.at(-1),stepToast(1,5));
+    h.advance(5200);h.frame();h.fire({type:'flag_visit'});assert.equal(h.toasts.at(-1),stepToast(1,5));
     for(const id of ['a','b','c','d'])h.fire({type:'exhibit_view',id,cell:'nq_truyen_thong'});
     assert.equal(h.toasts.length,2);
-    h.fire({type:'exhibit_view',id:'e',cell:'nq_truyen_thong'});assert.equal(h.toasts.at(-1),stepToast(2,4));
-    h.fire({type:'board_post',kind:'template'});assert.equal(h.toasts.at(-1),stepToast(3,3),'seat then note completes the fourth step');
-    h.fire({type:'show_watched',showId:'nq_hoi_truong'});assert.equal(h.toasts.at(-1),stepToast(4,2));
-    h.fire({type:'photo_taken',spot:'frame'});assert.equal(h.toasts.at(-1),stepToast(6,1));
+    h.advance(5200);h.frame();h.fire({type:'exhibit_view',id:'e',cell:'nq_truyen_thong'});assert.equal(h.toasts.at(-1),stepToast(2,4));
+    h.advance(5200);h.frame();h.fire({type:'board_post',kind:'template'});assert.equal(h.toasts.at(-1),stepToast(3,3),'seat then note completes the fourth step');
+    h.advance(5200);h.frame();h.fire({type:'show_watched',showId:'nq_hoi_truong'});assert.equal(h.toasts.at(-1),stepToast(4,2));
+    h.advance(5200);h.frame();h.fire({type:'photo_taken',spot:'frame'});assert.equal(h.toasts.at(-1),stepToast(6,1));
     assert.equal(h.toasts.length,6);assert.equal(bells(),6);assert.equal(chip().textContent,'Về thăm trường: 6/7 bước');
     for(const ctx of AudioContext.all)ctx.advance(10);   // earlier bells have rung out
     // The seventh step: guest task toast + the existing badge toast and card, no "0 steps left" line.
     h.fire({type:'flower_given',teacherId:'nq_t01',day:'2026-11-20'});
-    assert.deepEqual(h.toasts.slice(6),[TEXT.badge.vi,'Hoàn thành: Gửi một bó hoa']);
+    assert.deepEqual(h.toasts.slice(6),[],'NQMISC2: badge and task wait behind the card');
     await new Promise(resolve=>setTimeout(resolve,20));   // NQA34: thẻ kỷ niệm mở bất đồng bộ; không vẽ được (harness không có canvas) thì rơi về thẻ huy hiệu cũ
     assert.ok(h.nodes().some(node=>node.dataset?.nqReader||String(node.className||'').includes('nq-keepsake')),'badge card opened');
     assert.equal(api.progress().badge,true);assert.equal(bells(),8,'bell for the last step and for the task');
-    h.nodes().find(node=>node.className==='u3-button nqDialogClose').onclick();h.frame();
+    h.nodes().find(node=>node.className==='u3-button nqDialogClose').onclick();h.advance(5200);h.frame();
+    assert.deepEqual(h.toasts.slice(6),[TEXT.badge.vi]);h.advance(5200);h.frame();
+    assert.deepEqual(h.toasts.slice(6),[TEXT.badge.vi,'Hoàn thành: Gửi một bó hoa']);
     assert.equal(chip().textContent,'Về thăm trường: 7/7 bước');
   } finally { await api?.dispose(); h.restore(); }
 });

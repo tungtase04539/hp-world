@@ -376,7 +376,7 @@ export const BULB_VS = /* glsl */`
     float k = clamp( px / 2.0, 0.18, 1.0 );
     vBulb = vec4( aColor, uNight * fade * k * k );
     gl_PointSize = clamp( px, 2.0, uMaxPx );
-    if ( vBulb.a < 0.004 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
+    if ( vBulb.a <= 0.0 ) gl_Position = vec4( 2.0, 2.0, 2.0, 1.0 );
   }`;
 // Màu đỉnh qua tone mapping TRƯỚC, nhân hình quầng SAU: TIER ≤ 1 vẽ thẳng có "toe" của grade — nhân trước sẽ cộng một đĩa xám
 // lên nền (đo ảnh r2 TIER 1). Quầng gauss + lõi nhỏ, về 0 ở mép ⇒ không thấy viền sprite. (Chú thích trong chuỗi GLSL viết
@@ -419,7 +419,8 @@ export function createPlaceLights({ scene, world = {}, nightU, tier = 3, data, f
     mat.uniforms.uFog.value = fogDensity();
   };
   scene.add(mesh);
-  return { mesh, n: data.n, counts: data.counts, update(night) { mesh.visible = night > 0.03; } };
+  // NQMISC2: fade with the shared uniform all the way to zero, with no dusk threshold.
+  return { mesh, n: data.n, counts: data.counts, update(night) { mesh.visible = night > 0; } };
 }
 
 // GỘP: daynight.createDayNight gọi MỘT lần sau freezeStatic (js/daynight.js), rồi update(night) mỗi khung.

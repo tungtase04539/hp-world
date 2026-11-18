@@ -140,8 +140,14 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
     if (!duty) { duty=node('p',doc.body);duty.dataset.nqDuty='1';Object.assign(duty.style,{position:'fixed',zIndex:'1300',bottom:'160px',left:'10%',background:'#17242d',color:'#fffdf5',padding:'12px'}); }
     setUiText(duty,uiFormat(contentText(content,'duty',lang()),{seconds:Math.min(3,Math.floor(seconds))}));
   }
+  // NQMISC2: repaint the open activities card with fresh progress and locale.
+  function refreshLocale() {
+    if(overlay?.dataset.nqPanel!=='tasks')return;
+    const scroll=overlay.scrollTop,closeFocused=doc.activeElement?.className?.includes('nqDialogClose');
+    onTasks();if(overlay){overlay.scrollTop=scroll;if(closeFocused)overlay.querySelector?.('.nqDialogClose')?.focus?.();}
+  }
   // NQQA1: stop a handled Escape: the host must not also read it as "leave the room" or "open the street menu".
   listen(doc,'keydown',event=>{if(event.key==='Escape'&&overlay){event.preventDefault?.();event.stopPropagation?.();close();}});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  return {refreshLocale,reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }

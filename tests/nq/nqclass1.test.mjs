@@ -131,7 +131,7 @@ test('NQCLASS1 every new action is exposed by the real installation and succeeds
  const canvas=saved.document.createElement.bind(saved.document);h.doc.createElement=(original=>tag=>tag==='canvas'?canvas(tag):original(tag))(h.doc.createElement);
  h.doc.fonts=saved.document.fonts;h.win.location={hostname:'localhost',search:'?qa=1'};h.win.__hp={};
  Object.assign(globalThis,{document:h.doc,window:h.win,CustomEvent:h.win.CustomEvent});
- let api;const storage=memory(),at=Date.parse('2026-11-20T00:31:00Z');
+ let api;const storage=memory();let at=Date.parse('2026-11-20T00:31:00Z');
  storage.setItem('hp3d.nq.role.v1',JSON.stringify({role:'student',name:'Nguyễn Văn An',khoa:'2024–2027',at}));
  Object.assign(h.game,{scene:new THREE.Scene(),hooks:{on:()=>()=>{},addInteraction:()=>()=>{}}});
  try{
@@ -146,7 +146,9 @@ test('NQCLASS1 every new action is exposed by the real installation and succeeds
   assert.equal(api.qa.walkTo('duty_board'),true);assert.equal(await api.qa.act('duty_board'),true);heldProp('nq-duster');
   const seat=api.state().tasks.assignedSeat;assert.ok(seat);assert.equal(api.qa.walkTo('sit:'+seat),true);assert.equal(await api.qa.act('sit:'+seat),true);
   assert.ok(h.body.textContent.includes('Nguyễn Văn An'));assert.ok(h.body.textContent.includes('2024–2027'));assert.equal(await api.qa.act('stand'),true);
-  // NQA12: sitting in the assigned seat now announces the finished role task; nothing else may toast.
-  assert.deepEqual(h.toasts,['Hoàn thành: Vào chỗ trong lớp'],'no unavailable or caught handler errors');
+  // NQMISC2 items 2/3: the room starts the passport; the seat notice follows 5.2 s later.
+  descend(h.body).find(n=>n.className==='u3-button nqDialogClose')?.onclick();
+  at+=5200;api.tick(at);at+=5200;api.tick(at);
+  assert.deepEqual(h.toasts,['Xong một bước: Bước qua cổng trường. Còn 6 bước nữa là nhận kỷ niệm chương.','Xong một bước: Xem năm kỷ vật. Còn 5 bước nữa là nhận kỷ niệm chương.','Hoàn thành: Vào chỗ trong lớp'],'no unavailable or caught handler errors');
  }finally{await api?.dispose();Object.assign(globalThis,saved);}
 });

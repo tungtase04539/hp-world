@@ -164,9 +164,9 @@ test('NQ08 content: exactly four fictional role titles, bilingual lines and mode
   assert.equal(new Set(data.teachers.map(row => JSON.stringify(row.look))).size, 4);
   for (const row of data.teachers) {
     assert.equal('name' in row, false, 'the role is the only display name');
-    assert.ok(row.greet.length >= 2);
+    assert.ok(row.greet.length >= 5); // NQMISC2 item 4: five lines per role.
     assert.equal(row.thanks.length, 3);
-    assert.equal(row.alumni.length, 2);
+    assert.ok(row.alumni.length >= 5);assert.ok(row.guest.length >= 5); // NQMISC2 item 4
     assert.equal(new Set(row.thanks.map(line => line.vi)).size, 3);
     assert.deepEqual(Object.keys(row.look).sort(), ['hair', 'shirt', 'shorts', 'skin']);
     for (const color of Object.values(row.look)) assert.ok(Number.isInteger(color) && color >= 0 && color <= 0xffffff);
@@ -329,12 +329,12 @@ test('NQ08 talk: injected document, localized heading, deterministic lines, alum
   assert.equal(view.root.querySelector('p').textContent, data.teachers[0].greet[1].en);
   assert.equal(button(view, data.ui.give.en), undefined);
   button(view, data.ui.next.en).click();
-  assert.equal(view.root.querySelector('p').textContent, data.teachers[0].greet[0].en);
+  assert.equal(view.root.querySelector('p').textContent, data.teachers[0].greet[2].en); // NQMISC2: next advances through the expanded deck.
   view.show({ teacherId: 'nq_t02', role: 'alumni' });
   assert.equal(view.root.querySelector('p').textContent, data.teachers[1].alumni[1].en);
   for (const role of ['guest', undefined]) {
     view.show({ teacherId: 'nq_t03', role });
-    assert.equal(view.root.querySelector('p').textContent, data.teachers[2].greet[1].en);
+    assert.equal(view.root.querySelector('p').textContent, data.teachers[2].guest[1].en); // NQMISC2: guests have their own deck.
   }
   view.dispose(); view.dispose();
   assert.equal(document.listenerCount(), 0);

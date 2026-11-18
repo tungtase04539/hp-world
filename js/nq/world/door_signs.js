@@ -208,17 +208,19 @@ export function createDoorSigns({anchors,lang='vi',surfaceY,groundY=SITE.groundY
     const h=typeof surfaceY==='function'?surfaceY(x,z,groundY+1.2):NaN;
     return finite(h)?h:groundY;
   };
-  const texture=canvasTexture({width:ATLAS,height:ATLAS_H,tracker,draw:ctx=>paintAtlas(ctx,lang),...(createCanvas?{createCanvas}:{})});
+  // NQMISC2: a callable locale repaints the existing atlas only when it changes.
+  const language=()=>typeof lang==='function'?lang():lang;
+  let painted=language();
+  const texture=canvasTexture({width:ATLAS,height:ATLAS_H,tracker,draw:ctx=>paintAtlas(ctx,painted),...(createCanvas?{createCanvas}:{})});
   const material=tracker.own(new THREE.MeshBasicMaterial({map:texture,alphaTest:.5,side:THREE.FrontSide,fog:true}));
   const geometry=tracker.own(doorGeometry(specs,floorY,spots)),ranges=geometry.userData.nqSignRanges;
   const mesh=new THREE.Mesh(geometry,material);mesh.name='nq_door_signs';mesh.castShadow=false;mesh.receiveShadow=false;
   mesh.renderOrder=1;mesh.userData.nqDoorSigns=specs.map(s=>s.id);mesh.userData.nqSpotSigns=spots.map(s=>s.id);
-  let shown=null;
-  const sync=()=>{let on=true;try{on=!!seasonal();}catch{on=true;}if(on===shown)return;shown=on;geometry.setDrawRange(0,on?ranges.all:ranges.permanent);};
+  let shown=null,disposed=false;
+  const sync=()=>{if(disposed)return;const next=language();if(next!==painted){painted=next;paintAtlas(texture.image.getContext('2d'),painted);texture.needsUpdate=true;}let on=true;try{on=!!seasonal();}catch{on=true;}if(on===shown)return;shown=on;geometry.setDrawRange(0,on?ranges.all:ranges.permanent);};
   // Runs just before this mesh is drawn: the draw range is read after it.
   mesh.onBeforeRender=sync;sync();
   const group=new THREE.Group();group.name='nq_door_signs_root';group.add(mesh);
-  let disposed=false;
-  const ready=fontReady().then(()=>{if(disposed)return;paintAtlas(texture.image.getContext('2d'),lang);texture.needsUpdate=true;}).catch(()=>{});
+  const ready=fontReady().then(()=>{if(disposed)return;painted=language();paintAtlas(texture.image.getContext('2d'),painted);texture.needsUpdate=true;}).catch(()=>{});
   return {group,mesh,specs,spots,ready,sync,textureBytes:()=>texture.image.width*texture.image.height*4,dispose(){if(disposed)return;disposed=true;group.removeFromParent();tracker.dispose();}};
 }
