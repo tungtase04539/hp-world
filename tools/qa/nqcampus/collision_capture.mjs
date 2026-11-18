@@ -9,18 +9,17 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {PW_URL} from '../pw.mjs';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
-import {prepare,floorTwoSamples,COLLISION_RUNTIME_FILES,anchorRows} from './collision_audit.mjs';
-import {nativeRoutes,keyboardRoute,routeEndpoint} from './collision_tour.mjs';
+import {prepare,floorTwoSamples,COLLISION_RUNTIME_FILES} from './collision_audit.mjs';
 
 const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
-const out=path.resolve(arg('--out','E/NQCOLLIDE3')),base=arg('--base'),runtimeRoot=arg('--runtime-root'),tier=Number(arg('--tier','1')),tmpRoot=arg('--tmp-root');
+const out=path.resolve(arg('--out','E/NQCOLLIDE2')),base=arg('--base'),runtimeRoot=arg('--runtime-root'),tier=Number(arg('--tier','1')),tmpRoot=arg('--tmp-root');
 if(base&&runtimeRoot)throw Error('choose --base or --runtime-root');
 fs.mkdirSync(out,{recursive:true});
 const result={base:base??null,runtimeRoot:runtimeRoot??null,requestedTier:tier,probes:[],pageErrors:[],httpErrors:[],externalBlocked:[],complete:false,runtimeSha:{}};
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
 const baseFiles=new Map();
-for(const f of COLLISION_RUNTIME_FILES){ // NQCOLLIDE3: replace every permitted runtime seam, including main and room exit.
+for(const f of COLLISION_RUNTIME_FILES){ // NQCOLLIDE2: replace every permitted runtime seam, including main and room exit.
   const bytes=base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000,maxBuffer:16<<20}):fs.readFileSync(path.join(runtimeRoot??ROOT,f));
   result.runtimeSha[f]=createHash('sha256').update(bytes).digest('hex');
   if(base||runtimeRoot)baseFiles.set('/'+f,bytes);
@@ -39,16 +38,15 @@ const server=http.createServer((req,res)=>{
 });
 let browser,release,deadline,ownedTemp;const previousTmp=process.env.TMPDIR;
 try{
-  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
-  const tour=fullTour?nativeRoutes(prepared):null;
-  release=await acquireGpu('NQCOLLIDE3 keyboard wall probe',600000);
+  const {ctx}=await prepare(),samples=floorTwoSamples(ctx).filter(q=>q.id==='D7_7'||q.id==='D8_7');
+  release=await acquireGpu('NQCOLLIDE2 keyboard wall probe',600000);
   // Change only the browser's scratch location, AFTER acquiring the host GPU
   // lease. Never redirect the shared lock into a private temporary directory.
   if(tmpRoot){fs.mkdirSync(tmpRoot,{recursive:true});ownedTemp=fs.mkdtempSync(path.join(path.resolve(tmpRoot),'capture-'));process.env.TMPDIR=ownedTemp;}
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  deadline=setTimeout(()=>{result.deadline=true;void browser?.close();server.closeAllConnections();},1200000);
+  deadline=setTimeout(()=>{result.deadline=true;void browser?.close();server.closeAllConnections();},600000);
   const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
   await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();result.externalBlocked.push(u.origin+u.pathname);return route.abort();});
   const page=await context.newPage();page.on('pageerror',e=>{result.pageErrors.push(e.message);save();});
@@ -68,39 +66,13 @@ try{
   for(const sample of samples){
     const row={id:sample.id,start:sample.start};result.probes.push(row);
     await page.evaluate(q=>{const hp=window.__hp;hp.teleport(q.start.x,q.start.z,Math.atan2(-q.direction.x,-q.direction.z),.2,3);hp.pState.pos.y=q.start.y;hp.pState.vy=0;},sample);
-    await page.waitForTimeout(500);if(['D7_7','D8_7'].includes(sample.id))await page.screenshot({path:path.join(out,sample.id+'-before.png'),timeout:30000});
+    await page.waitForTimeout(1200);await page.screenshot({path:path.join(out,sample.id+'-before.png'),timeout:30000});
     await page.keyboard.down('KeyW');await page.waitForTimeout(3000);await page.keyboard.up('KeyW');await page.waitForTimeout(500);
     row.end=await page.evaluate(()=>({x:window.__hp.pState.pos.x,y:window.__hp.pState.pos.y,z:window.__hp.pState.pos.z,inputForward:window.__hp.input.forward,room:window.__hp.nq.state()}));
     row.signedWallDistance=(row.end.x-sample.wall.a[0])*sample.wall.n[0]+(row.end.z-sample.wall.a[1])*sample.wall.n[1];row.entered=row.signedWallDistance<-.2;
-    if(['D7_7','D8_7'].includes(sample.id))await page.screenshot({path:path.join(out,sample.id+'-after.png'),timeout:30000});save();
-  }
-  if(fullTour){
-    result.tour=[];
-    const drum=(await anchorRows(ctx)).find(q=>q.id==='drum'),{drumPose}=await import('../../../js/lm/thptnq_r1_pose.js'),pose=drumPose({elements:ctx.E});
-    tour.routes.push({id:'drum_approach',points:[{x:drum.x-pose.axis[0]*1.5,z:drum.z-pose.axis[1]*1.5,y:2.08},{x:drum.x,z:drum.z,y:2.08}]});
-    for(const route of process.argv.includes('--boundary-only')?[tour.boundary]:tour.routes){const row=await keyboardRoute(page,route);row.endpoint=routeEndpoint(prepared,tour.nav,row);result.tour.push(row);save();}
-    result.interiors=[];
-    for(const id of process.argv.includes('--boundary-only')?[]:['L1','L2']){
-      const anchor=ctx.SITE.doors[id],y=id==='L2'?6.13:2.08,r=anchor.yaw*Math.PI/180,start={x:anchor.x+Math.sin(r)*.7,z:anchor.z+Math.cos(r)*.7,y,yaw:r};
-      await page.evaluate(p=>{const h=window.__hp;h.teleport(p.x,p.z,p.yaw,.25,4);h.pState.pos.y=p.y;h.pState.vy=0;},start);
-      await page.waitForTimeout(800);await page.keyboard.press('KeyE');
-      const row={id,start};result.interiors.push(row);
-      try{await page.waitForFunction(()=>window.__hp.nq.state().indoor,null,{timeout:12000});row.entered=true;row.cell=await page.evaluate(()=>window.__hp.nq.state().cell);
-        await page.waitForTimeout(800);await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.__hp.nq.state().indoor,null,{timeout:12000});
-        row.end=await page.evaluate(()=>({x:window.__hp.pState.pos.x,y:window.__hp.pState.pos.y,z:window.__hp.pState.pos.z}));row.endpoint=routeEndpoint(prepared,tour.nav,row);row.pass=row.endpoint.reachable&&Math.abs(row.end.y-y)<.1;
-      }catch(e){row.error=e.message;row.pass=false;await page.evaluate(()=>window.__hp.nq.qa.leave());}
-      save();
-    }
-  }
-  if(process.argv.includes('--rescues-only')){
-    const starts=[{id:'J1_saved',x:-269.3731234457727,y:6.13,z:257.84555090305844},{id:'S8_pocket',x:-222.95,y:2.08,z:245.3},{id:'S9_pocket',x:-205.95,y:2.08,z:311.55},{id:'D4_closed_loggia',x:-197,y:6.58,z:304},{id:'H1_closed_shell',x:-270.6,y:2.08,z:236.395}];
-    result.rescues=[];
-    for(const start of starts){
-      const end=await page.evaluate(async p=>{const h=window.__hp;h.teleport(p.x,p.z,0,.3,4);h.pState.pos.y=p.y;h.pState.vy=0;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {x:h.pState.pos.x,y:h.pState.pos.y,z:h.pState.pos.z};},start);
-      result.rescues.push({id:start.id,start,end});await page.waitForTimeout(400);await page.screenshot({path:path.join(out,start.id+'.png'),timeout:30000});save();
-    }
+    await page.screenshot({path:path.join(out,sample.id+'-after.png'),timeout:30000});save();
   }
   result.complete=true;await context.close();
 }catch(e){result.error=e.stack;process.exitCode=1;}
 finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));release?.();if(previousTmp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=previousTmp;if(ownedTemp)fs.rmSync(ownedTemp,{recursive:true,force:true});save();}
-console.log('NQCOLLIDE3_NATIVE '+JSON.stringify({complete:result.complete,tier:result.tier,renderer:result.renderer,pageErrors:result.pageErrors,probes:result.probes.map(r=>({id:r.id,entered:r.entered,end:r.end?{x:r.end.x,y:r.end.y,z:r.end.z}:null})),error:result.error}));
+console.log('NQCOLLIDE2_NATIVE '+JSON.stringify({complete:result.complete,tier:result.tier,renderer:result.renderer,pageErrors:result.pageErrors,probes:result.probes.map(r=>({id:r.id,entered:r.entered,end:r.end?{x:r.end.x,y:r.end.y,z:r.end.z}:null})),error:result.error}));

@@ -361,7 +361,7 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
 const resolveAll = (p, r = 0.45) => {
   if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
-  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3
+  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r);
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
@@ -555,7 +555,7 @@ function tryMove(nx, nz) {
   if (nx < WORLD_BOUNDS.minX + 30 || nx > WORLD_BOUNDS.maxX - 30
     || nz < WORLD_BOUNDS.minZ + 30 || nz > WORLD_BOUNDS.maxZ - 30) return false;
   const s = surfaceY(nx, nz, pState.pos.y);
-  if (s <= 0.32 || world.landmarkCollision && !world.landmarkCollision.canStep(pState.pos, nx, nz, s)) return false; // NQCOLLIDE3: both foot heights
+  if (s <= 0.32) return false;                    // W3-F: đi được trên mặt cầu nâng qua sông
   // W3-F r4 (phản biện): không BƯỚC HỤT khỏi mép mặt cầu nâng / dốc xoắn trên đất (rơi tự do 5-15 m) — bề mặt mới thấp hơn
   // bề mặt đang đứng > 1,2 m = mép cầu (thành phố phẳng LAND_H: không có bậc thật nào cao thế) → như có lan can
   if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - 1.2) return false;
@@ -564,7 +564,7 @@ function tryMove(nx, nz) {
 }
 
 function updatePlayerOnFoot(dt, time) {
-  const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
+  const f = input.forward, r = input.right;
   const mag = Math.min(1, Math.hypot(f, r));
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
