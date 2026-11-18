@@ -15,5 +15,7 @@ export const NQ_ATTENTION = Object.freeze({nqAttention: true, loop: true, keys: 
 // Sender: the bit to OR into the state flags. Only a standing walker may carry it —
 // MOTO/CYCLO + CARGO means car/bicycle, PILLION + CARGO is a seat number.
 export const attentionFlag = (mode, saluting, mounted) => saluting === true && mode === MODE.WALK && !mounted ? SFLAG.CARGO : 0;
-// Receiver: is this replicated walker standing at attention? (AWAY is server-owned: a parked tab is not saluting.)
+// The sender (js/net/net.js) also drops the bit indoors/at home, while the phone is open and when the tab is hidden
+// (one last STATE on visibilitychange: a hidden tab keeps its socket, so the server never marks it AWAY).
+// Receiver: is this replicated walker standing at attention? (AWAY = server-owned limbo/takeover, never saluting.)
 export const attentionOf = (mode, flags) => mode === MODE.WALK && (flags & (SFLAG.CARGO | SFLAG.AWAY)) === SFLAG.CARGO;

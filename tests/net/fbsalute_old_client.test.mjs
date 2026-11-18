@@ -1,6 +1,9 @@
 // FBSALUTE — a browser still on the release-2 web build (9e86c4f06) receives WALK + SFLAG.CARGO from a
-// saluting player. Execute that build's own receive path: it must draw exactly the walker it draws for
-// plain WALK — no crash, no vehicle, no gesture, no pose.
+// saluting player. Execute that build's receive module (js/net/remote_avatars.js, read from Git): it must draw
+// exactly the walker it draws for plain WALK — no crash, no vehicle, no gesture, no pose.
+// Scope, stated exactly: ONLY remote_avatars.js (and, in the first test, constants/n1/quant) is the release-2 file.
+// Its imports resolve to today's tree (N1 rig, models...). That is sound because the modules that decide what a
+// state byte MEANS are unchanged since that release — the last test proves them byte-identical.
 await import('./register.mjs');
 const {default: test} = await import('node:test');
 const {default: assert} = await import('node:assert/strict');
@@ -98,4 +101,11 @@ test('FBSALUTE release-2 web client: WALK+CARGO is drawn exactly like plain WALK
   for (let f = 0; f < 240; f++) assert.equal(salute.trace[f], plain.trace[f], 'frame ' + f + ': identical picture with and without the salute bit');
   for (const row of salute.trace.map(JSON.parse)) for (const d of row.debug) if (d) assert.equal(d.pose ?? 0, 0, 'no gesture pose');
   for (const row of salute.trace.map(JSON.parse)) for (const p of row.pose) if (p) { assert.equal(p.vm, MODE.WALK); assert.equal(p.kind ?? null, plain.trace.map(JSON.parse)[0].pose[0].kind ?? null); }
+});
+
+test('FBSALUTE release-2 comparison is sound: the modules that interpret the state byte are byte-identical to that release', async () => {
+  const {readFileSync} = await import('node:fs');
+  const norm = s => s.replace(/\r\n/g, '\n');
+  for (const file of ['js/shared/constants.js', 'js/shared/n1.js', 'js/shared/quant.js'])
+    assert.equal(norm(readFileSync(new URL('../../' + file, import.meta.url), 'utf8')), norm(read(file)), file + ' unchanged since release 2');
 });

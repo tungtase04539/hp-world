@@ -11,6 +11,7 @@ import {setup} from './traffic_cd10_graph_fixture.mjs';
 import {site,approach,walker} from './traffic_cd12e_fixture.mjs';
 import {MODE,SFLAG,STATE_HZ_MOVING,STATE_HZ_IDLE,wireKindOf} from '../../js/shared/constants.js';
 import {packState} from '../../js/shared/quant.js';
+import {attentionFlag} from '../../js/shared/nq_attention.js'; // FBSALUTE: sendState ORs the salute bit (closure state lastSalute)
 import {Writer,encodeState,decodeC2S} from '../../js/shared/codec.js';
 
 function npcConsumer(){
@@ -86,11 +87,11 @@ test('P-y: actual outgoing STATE producer serializes only the player or mounted-
   const posted=[],wire=[],G={pState:{pos:{x:11,y:2,z:17},yaw:.4,onGround:true},vehicles:[],sharedCount:0,
     get traffic(){throw Error('local traffic was read by outgoing STATE');}};
   const context={G,MODE,SFLAG,deps:{input:{input:{run:false,forward:0,right:0}}},
-    ui:{},chat:null,packState,wireKindOf,
+    ui:{},chat:null,packState,wireKindOf,attentionFlag,
     wpost:value=>{posted.push(JSON.parse(JSON.stringify(value)));wire.push(decodeC2S(encodeState(new Writer(),value.s)));},tel:{inc(){}},
     STATE_HZ_MOVING,STATE_HZ_IDLE};
   const send=new Function(...Object.keys(context),
-    'let seq=0,vx=0,vz=0,corrEpoch=0,lastSentAt=0,lastMode=0,nextStateAt=0;\n'+code.slice(start,end)+'\nreturn sendState;')(...Object.values(context));
+    'let seq=0,vx=0,vz=0,corrEpoch=0,lastSentAt=0,lastMode=0,nextStateAt=0,lastSalute=false;\n'+code.slice(start,end)+'\nreturn sendState;')(...Object.values(context));
   send(1000);assert.deepEqual([posted[0].s.x,posted[0].s.y,posted[0].s.z],[11,2,17]);
   G.pState.mounted={type:'bike',pos:{x:23,y:3,z:29},heading:.8};
   send(1100);assert.deepEqual([posted[1].s.x,posted[1].s.y,posted[1].s.z],[23,3,29]);

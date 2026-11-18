@@ -1206,7 +1206,7 @@ function animate(ts) {
   const rawDt = Math.min(clock.getDelta(), 0.25);
   const dt = Math.min(rawDt, 0.05);
   if (gameCtx.interior?.active || gameCtx.home?.active) {
-    net?.preFrame(dt);
+    net?.preFrame(dt, true);
     net?.frame(dt, camera.position);
     cityx?.hideLabel?.();
     audio.updateAudio(dt, { position:pState.pos });

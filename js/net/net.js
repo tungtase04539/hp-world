@@ -1655,7 +1655,7 @@ function build(deps) {
 
   // ---------------------------------------------------------------------------------------------------------------
   // STATE (15 Hz đi / 2 Hz đứng) — ĐỒNG HỒ THẬT, không dùng dt đã kẹp
-  let nextStateAt = 0, lastT = 0, lx = NaN, lz = NaN, vx = 0, vz = 0, lastMode = -1, lastSentAt = -1e9, lastSalute = false;
+  let nextStateAt = 0, lastT = 0, lx = NaN, lz = NaN, vx = 0, vz = 0, lastMode = -1, lastSentAt = -1e9, lastSalute = false, saluteWant = false;
   // Lên / xuống xe = vị trí NHẢY (tới yên xe ≤ 5 m, chỗ xuống ≤ 8 m) + đổi chế độ: máy chủ chỉ tha +9 m cho bước CÓ đổi
   // chế độ (move.js MOUNT_SLACK_M). Nếu lên rồi xuống (hoặc xuống rồi gọi xe) lọt giữa HAI STATE 66 ms, máy chủ thấy
   // ĐI BỘ A → ĐI BỘ C cách nhau vài mét trong 66 ms = vượt tốc → 3 STATE liền → CORRECT (riders fixer 15/10/2026). Nên
@@ -1675,6 +1675,20 @@ function build(deps) {
     lx = p.x; lz = p.z; lastT = now;
   }
   function resetVel() { lx = NaN; vx = 0; vz = 0; }
+  // FBSALUTE: thẻ trình duyệt bị ẩn → requestAnimationFrame dừng, không còn STATE nào nữa trong khi socket vẫn sống (worker
+  // vẫn PING) ⇒ người khác sẽ thấy tượng đứng nghiêm tới khi quay lại. Gửi ĐÚNG MỘT STATE thôi nghiêm lúc ẩn; khi hiện lại
+  // preFrame tự bật lại nếu sân trường vẫn còn giữ tư thế.
+  const tabHidden = () => typeof document !== 'undefined' && document.hidden === true;
+  function saluteOffNow() {
+    saluteWant = false;
+    if (!lastSalute) return;
+    lastSalute = false;
+    if (mode !== 'online' || conn !== 'live' || !started || !attached || placing || (corr && corr.pending)) return;
+    const now = performance.now();
+    if (now - lastSentAt >= MOUNT_STATE_GAP_MS) sendState(now);
+    else setTimeout(() => { try { if (!lastSalute && mode === 'online' && conn === 'live' && started && attached && !placing && !(corr && corr.pending)) sendState(performance.now()); } catch (e) { } }, SALUTE_STATE_GAP_MS);
+  }
+  if (typeof document !== 'undefined') document.addEventListener?.('visibilitychange', () => { try { if (tabHidden()) saluteOffNow(); } catch (e) { } });
   function curMode() {
     const ps = G.pState, v = ps.mounted;
     if (v) return v.type === 'boat' ? MODE.BOAT : v.type === 'cyclo' || v.type === 'bike' ? MODE.CYCLO : MODE.MOTO;
@@ -1701,7 +1715,7 @@ function build(deps) {
       x: p.x, z: p.z, y: v ? v.pos.y : ps.pos.y,
       yaw: v ? v.heading : ps.yaw,
       vx, vz,
-      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0) | attentionFlag(mode, ps.nqSalute, v)),   // FBSALUTE: đứng nghiêm chào cờ = WALK + CARGO
+      state: packState(mode, (busy || ps.phoneOpen ? SFLAG.BUSY : 0) | (ps.phoneOpen && mode <= MODE.SIT ? SFLAG.HORN : 0) | (v && (wireKindOf(v.type) === 'car' || v.type === 'bike') ? SFLAG.CARGO : 0) | attentionFlag(mode, lastSalute, v)),   // FBSALUTE: đứng nghiêm chào cờ = WALK + CARGO (lastSalute = cờ ĐÃ qua cổng của preFrame)
       corrEpoch, vehicleRef: vehicleRef(v),
     };
     wpost({ t: 'state', s: st });
@@ -2162,7 +2176,7 @@ function build(deps) {
       } catch (e) { console.warn('[net] onStart lỗi:', e); }
     },
     // mỗi khung, sau khi nhân vật di chuyển + kẹp vùng chơi (trước camera): CORRECT mượt + STATE
-    preFrame(dt) {
+    preFrame(dt, indoors = false) {
       if (!attached || mode !== 'online') return;
       try {
         sendGender();
@@ -2182,7 +2196,11 @@ function build(deps) {
         lx = p.x; lz = p.z; lastT = now;
         // FBSALUTE: bắt đầu/thôi đứng nghiêm → gửi STATE sớm ĐÚNG MỘT lần (không chờ nhịp 2 Hz); sau đó nhịp cũ, không thêm gói.
         // Cách STATE trước ≥ 100 ms: bật/tắt liên tục cũng không vượt 10 gói/giây (dưới nhịp đang đi 15 Hz, xô máy chủ 25/s).
-        const sal = ps.nqSalute === true;
+        // Cổng người gửi: trong nhà/phòng (main.js báo `indoors` — móc 'frame' của sân trường không chạy ở đó nên cờ không tự tắt),
+        // đang mở điện thoại (tư thế điện thoại thắng) hoặc thẻ bị ẩn ⇒ KHÔNG nghiêm. Bật cần 2 khung liền: sân trường (chạy sau
+        // preFrame trong cùng khung) kịp tắt cờ cũ khi vừa ra khỏi nhà mà lễ đã qua ⇒ không nháy nghiêm 100 ms.
+        const want = ps.nqSalute === true && !indoors && !ps.phoneOpen && !tabHidden();
+        const sal = want && (lastSalute || saluteWant); saluteWant = want;
         if (sal !== lastSalute) { lastSalute = sal; nextStateAt = Math.min(nextStateAt, lastSentAt + SALUTE_STATE_GAP_MS); }
         if (conn === 'live' && started && now >= nextStateAt) sendState(now);
       } catch (e) { console.warn('[net] preFrame lỗi:', e); }

@@ -281,7 +281,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   function makeAvatar(netId, appearance) {
     const a = {
-      rig: null, n1Near: false, n1Want: false, n1On: false, n1Cap: false, rigOff: NaN, rigKey: 0, emoteId: 0, emoteUntil: 0, att: false, attRig: null, nqLook:'none', nqKey:null, nqX:null,
+      rig: null, n1Near: false, n1Want: false, n1On: false, n1Cap: false, rigOff: NaN, rigKey: 0, emoteId: 0, emoteUntil: 0, att: false, attRig: null, attPhone: false, nqLook:'none', nqKey:null, nqX:null,
       netId, tr: new Track(), app: decodeAppearance(appearance), bytes: appearance, shirt: new THREE.Color(), paint: new THREE.Color(),
       x: 0, y: 0, z: 0, yaw: 0, mode: 0, flags: 0, v: 0, px: NaN, pz: NaN, wph: (netId * 1.618) % 6.283, wamp: 0,
       lean: 0, gy: 0, gx: NaN, gz: NaN, gref: NaN, far: false, d2: 0, sel: false, score: 0, pillion: null, riding: null,
@@ -519,7 +519,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
     }
     rig.sit(mode === MODE.SIT || mode === MODE.BOAT || mode === MODE.PILLION);
     rig.ride(cycling || pillion, { type: cycling ? 'bike' : 'scooter', passenger: pillion }); // Existing state byte; no helmet field in the 8-byte appearance protocol.
-    rig.setPhone(n1Phone(mode, a.flags));
+    const phone = n1Phone(mode, a.flags);
+    if (a.attPhone && !phone) a.attRig = null; // FBSALUTE: the phone pose dissolved the ceremony layer; replay attention if the state still says so
+    a.attPhone = phone;
+    rig.setPhone(phone);
     rig.setOutfit(a.app.outfit);
     if (a.att || a.attRig) syncAttention(a, rig);
     rig.animate(dt, Math.min(1.4, a.v / 3), now * 0.001, a.v);

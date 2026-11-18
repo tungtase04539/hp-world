@@ -73,7 +73,7 @@ async function harness() {
   assert.equal(net.conn, 'live');
   const states = (mark = 0) => worker.sent.slice(mark).filter(m => m.t === 'state').map(m => m.s);
   // 60 fps frames on the fake clock; returns the STATEs sent during them.
-  const frames = (n, each) => { const mark = worker.sent.length; for (let i = 0; i < n; i++) { clock += 1000 / 60; each?.(i); net.preFrame(1 / 60); } return states(mark); };
+  const frames = (n, each, indoors) => { const mark = worker.sent.length; for (let i = 0; i < n; i++) { clock += 1000 / 60; each?.(i); indoors === undefined ? net.preFrame(1 / 60) : net.preFrame(1 / 60, indoors); } return states(mark); };
   frames(120); // settle: the first STATE and the idle cadence
   return { net, worker, pState, states, frames, modal, messages: mark => worker.sent.slice(mark) };
 }
@@ -157,4 +157,72 @@ test('FBSALUTE send: the bit is only ever sent for a standing walker — never m
   h.modal.open = true;
   sent = h.frames(60); assert.ok(sent.some(s => s.state === (MODE.WALK | (SFLAG.CARGO | SFLAG.BUSY) << 3)));
   assert.equal(validatedN1Flags(MODE.WALK, SFLAG.CARGO | SFLAG.BUSY), SFLAG.CARGO | SFLAG.BUSY);
+});
+
+// Review round: the yard's own driver (the school's 'frame' hook) does not run at home or inside a non-school interior, and
+// not at all in a hidden tab, so pState.nqSalute alone can stay true long after the flag phase. The sender gates it.
+test('FBSALUTE send: at home / in an interior the bit is dropped at once and for the whole visit, although pState.nqSalute stays set', async () => {
+  const h = await harness();
+  h.pState.nqSalute = true;
+  assert.ok(h.frames(40).some(s => s.state === SALUTE));
+  h.frames(8);
+  const first = h.frames(7, null, true); // main.js indoor branch: net.preFrame(dt, true)
+  assert.equal(first.length, 1, 'the release goes out within ~100 ms, once'); assert.equal(first[0].state, MODE.WALK);
+  const visit = h.frames(600, null, true);
+  assert.equal(h.pState.nqSalute, true, 'nothing cleared the yard flag (its driver does not run indoors)');
+  assert.ok(visit.length >= 10 * STATE_HZ_IDLE - 1 && visit.length <= 10 * STATE_HZ_IDLE, 'idle cadence only');
+  assert.ok(visit.every(s => s.state === MODE.WALK), 'no STATE of the visit says attention');
+  // Back outside with the salute still held: it returns, once.
+  const back = h.frames(8);
+  assert.equal(back.length, 1); assert.equal(back[0].state, SALUTE);
+});
+
+test('FBSALUTE send: back outside after the flag phase ended — the yard clears its flag in the same frame, so no attention blip is sent', async () => {
+  const h = await harness();
+  h.pState.nqSalute = true; h.frames(40); h.frames(120, null, true);
+  // First outdoor frame: preFrame runs BEFORE the school's frame hook, which then stops the salute (phase is over).
+  const sent = h.frames(60, i => { if (i === 1) h.pState.nqSalute = false; });
+  assert.ok(sent.length >= 1 && sent.every(s => s.state === MODE.WALK), 'never a WALK+CARGO STATE after coming back');
+});
+
+test('FBSALUTE send: the real main.js indoor branch is the one that passes the indoor gate', async () => {
+  const { readFileSync } = await import('node:fs');
+  const lines = readFileSync(new URL('../../js/main.js', import.meta.url), 'utf8').split(/\r?\n/);
+  const at = lines.findIndex(l => l.trim() === 'if (gameCtx.interior?.active || gameCtx.home?.active) {');
+  assert.ok(at > 0); assert.equal(lines[at + 1].trim(), 'net?.preFrame(dt, true);');
+  assert.equal(lines.filter(l => /\bpreFrame\(/.test(l)).length, 2, 'exactly the indoor call and the outdoor call');
+  assert.ok(lines.some(l => l.trim() === 'net.preFrame(dt);'), 'outdoors unchanged');
+  assert.equal(lines.length - (lines.at(-1) === '' ? 1 : 0), 1798);
+});
+
+test('FBSALUTE send: an open phone and the salute never share a STATE; closing the phone brings the bit back only if the yard still holds it', async () => {
+  const h = await harness();
+  h.pState.nqSalute = true; h.frames(40);
+  h.pState.phoneOpen = true;
+  const open = h.frames(60);
+  assert.ok(open.length && open.every(s => s.state === (MODE.WALK | (SFLAG.BUSY | SFLAG.HORN) << 3)), 'phone state without CARGO');
+  h.pState.nqSalute = false; h.pState.phoneOpen = false; // the yard stops the salute when the phone opens
+  assert.ok(h.frames(60).every(s => s.state === MODE.WALK));
+});
+
+test('FBSALUTE send: hiding the tab sends exactly one release STATE (no frames run while hidden); showing it resumes a held salute', async () => {
+  const h = await harness();
+  h.pState.nqSalute = true; h.frames(40); h.frames(8);
+  const mark = h.worker.sent.length;
+  globalThis.document.hidden = true; globalThis.document.dispatchEvent(new Event('visibilitychange'));
+  let sent = h.states(mark);
+  assert.equal(sent.length, 1, 'one STATE straight from the visibility event'); assert.equal(sent[0].state, MODE.WALK);
+  assert.equal(replicated(sent[0]).flags, 0);
+  globalThis.document.dispatchEvent(new Event('visibilitychange')); // repeated event: nothing more
+  assert.equal(h.states(mark).length, 1);
+  globalThis.document.hidden = false; globalThis.document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(h.states(mark).length, 1, 'becoming visible sends nothing by itself');
+  sent = h.frames(8);
+  assert.equal(sent.length, 1); assert.equal(sent[0].state, SALUTE, 'frames run again: the held salute is replicated again');
+  // A tab that was not saluting sends nothing on hide.
+  h.pState.nqSalute = false; h.frames(40);
+  const quiet = h.worker.sent.length;
+  globalThis.document.hidden = true; globalThis.document.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(h.states(quiet).length, 0);
+  globalThis.document.hidden = false;
 });

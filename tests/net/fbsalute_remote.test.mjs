@@ -104,6 +104,16 @@ test('FBSALUTE a real emote wins, attention resumes after it, and a late rig is 
   w.run(60, WALK); assert.ok(!armsDown(root) && !armsDown(late), 'both release');
 });
 
+test('FBSALUTE phone opened and closed while the state still says attention: the pose comes back (viewers agree with a late joiner)', async t => {
+  const w = await world(1, t); w.run(1); await flush(); w.run(40, SALUTE);
+  const [root] = w.roots(); assert.ok(armsDown(root));
+  w.run(90, pack(MODE.WALK, SFLAG.CARGO | SFLAG.BUSY | SFLAG.HORN)); assert.ok(!armsDown(root), 'the phone pose wins');
+  w.run(120, SALUTE); assert.ok(armsDown(root), 'attention again within 2 s of the phone closing');
+  w.run(60, WALK); assert.ok(!armsDown(root), 'and it still releases');
+  // Phone closed together with the release: no attention is replayed.
+  w.run(40, SALUTE); w.run(60, pack(MODE.WALK, SFLAG.CARGO | SFLAG.BUSY | SFLAG.HORN)); w.run(120, WALK); assert.ok(!armsDown(root));
+});
+
 test('FBSALUTE run/jump/away/busy states are never read as attention; MOTO+CARGO stays a car', async t => {
   const w = await world(1, t); w.run(1); await flush(); w.run(20, WALK);
   const [root] = w.roots();

@@ -11,13 +11,14 @@ function harness() {
   const doc = {body: el(), createElement: el, addEventListener() {}, removeEventListener() {}};
   const clips = [], sent = [];
   let phase = 'flag', emote = 0;
+  const setEmote = v => emote = v;
   const host = {pState: {pos: {x: -220, y: 2, z: 280}, yaw: 0}, interior: {active: false}, player: {group: {rotation: {y: 0}},
     playClip(c) { clips.push(c); emote = -1; return true; }, emoteId: () => emote, stopEmote() { emote = 0; }}, net: {social: {enabled: () => true, emote: id => sent.push(id)}}};
   // The school glue hands the yard a wrapper created from the host game (js/nq/glue/install.js): the flag must reach the host's pState.
   const game = Object.create(host, {ui: {value: {toast() {}}}});
   const acts = createYardActs({doc, win: new EventTarget(), game, hooks: {emit() {}}, site: SITE, table: {phases: [], sessions: []},
     getState: () => ({phase, day: '2026-11-20', session: 's0730'}), now: () => Date.UTC(2026, 10, 20, 0, 31), emit() {}});
-  return {acts, host, clips, sent, phase: v => phase = v};
+  return {acts, host, clips, sent, setEmote, phase: v => phase = v};
 }
 
 test('FBSALUTE yard: pState.nqSalute is true exactly while the salute is active, on every way out of it', t => {
@@ -39,4 +40,27 @@ test('FBSALUTE yard: pState.nqSalute is true exactly while the salute is active,
   h.host.interior.active = true; h.acts.update(.016); assert.equal(h.host.pState.nqSalute, false, 'going indoors releases');
   h.host.interior.active = false; h.acts.update(.016); h.acts.trigger(); assert.equal(h.host.pState.nqSalute, true);
   h.acts.dispose(); assert.equal(h.host.pState.nqSalute, false, 'leaving the school (dispose) releases');
+});
+
+test('FBSALUTE yard: opening the phone ends the salute (button, local pose and the replicated flag agree)', t => {
+  const h = harness(); t.after(() => h.acts.dispose());
+  h.acts.update(.016); h.acts.trigger(); assert.equal(h.host.pState.nqSalute, true);
+  h.host.pState.phoneOpen = true; h.acts.update(.016);
+  assert.equal(h.host.pState.nqSalute, false); assert.equal(h.acts.state().saluting, false);
+  h.host.pState.phoneOpen = false; for (let i = 0; i < 60; i++) h.acts.update(.016);
+  assert.equal(h.host.pState.nqSalute, false, 'closing the phone does not restart it by itself');
+  assert.equal(h.acts.trigger(), true); assert.equal(h.host.pState.nqSalute, true, 'the player salutes again with the button');
+});
+
+test('FBSALUTE yard: after a real gesture ends the local rig returns to attention, as remote viewers already see', t => {
+  const h = harness(); t.after(() => h.acts.dispose());
+  h.acts.update(.016); h.acts.trigger(); assert.equal(h.clips.length, 1);
+  for (let i = 0; i < 30; i++) h.acts.update(.016);
+  assert.equal(h.clips.length, 1, 'held: the clip is not replayed');
+  h.setEmote(2); for (let i = 0; i < 30; i++) h.acts.update(.016); // a gesture from the wheel is playing
+  assert.equal(h.clips.length, 1, 'not while the gesture plays'); assert.equal(h.host.pState.nqSalute, true, 'the salute state itself is kept');
+  h.setEmote(0); h.acts.update(.016); // it ended
+  assert.equal(h.clips.length, 2); assert.equal(h.clips[1], shared.NQ_ATTENTION);
+  for (let i = 0; i < 30; i++) h.acts.update(.016);
+  assert.equal(h.clips.length, 2, 'replayed exactly once');
 });

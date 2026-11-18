@@ -202,7 +202,10 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     else if (!wanted && roster) { roster.dispose(); roster = null; }
     roster?.update(step, time / 1000);
     const offered = onFoot() ? yardActFor(state.phase, pos, site) : null;
-    if (salute && (offered !== 'salute' || distance(pos, salute) > SALUTE_BREAK)) stopSalute();
+    // FBSALUTE: opening the phone ends the salute for everyone (the phone pose wins on every rig, the button resets).
+    if (salute && (offered !== 'salute' || distance(pos, salute) > SALUTE_BREAK || game.pState.phoneOpen)) stopSalute();
+    // FBSALUTE: after a real gesture ends the local rig returns to attention, exactly as remote viewers see it.
+    if (salute?.posed && game.player?.emoteId?.() === 0) salute.posed = game.player.playClip?.(ATTENTION) === true;
     // NQSYNC1: turning without walking must not turn the attention pose away from the flag.
     if (salute) {
       game.pState.yaw = Math.atan2(site.flagpole.x - pos.x, site.flagpole.z - pos.z);
