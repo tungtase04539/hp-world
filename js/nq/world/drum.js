@@ -4,6 +4,23 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
+import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
+
+// NQCAM3: choose the clear shoulder of the real drum/column arrangement, using the same camera volumes.
+export function drumViewPose(pose,p,fp) {
+  const pitch=.18,dist=3.4,ty=p.y+1.8,drumY=p.y+1.45,cp=Math.cos(pitch),sp=Math.sin(pitch);
+  let best=null;
+  for(const offset of [Math.PI,Math.PI*.75,-Math.PI*.75,Math.PI/2,-Math.PI/2]) {
+    const yaw=pose.yaw+offset,dx=Math.sin(yaw)*cp,dz=Math.cos(yaw)*cp;
+    const length=fp?fp.boom(p.x,ty,p.z,dx,sp,dz,dist):dist;
+    const cx=p.x+dx*length,cy=ty+sp*length,cz=p.z+dz*length;
+    const vx=cx-pose.frontHead.x,vy=cy-drumY,vz=cz-pose.frontHead.z,reach=Math.hypot(vx,vy,vz);
+    const sight=fp?fp.boom(pose.frontHead.x,drumY,pose.frontHead.z,vx/reach,vy/reach,vz/reach,reach):reach;
+    const score=Math.min(length,sight/reach*dist)-.05*Math.abs(Math.abs(offset)-Math.PI);
+    if(!best||score>best.score)best={yaw,pitch,dist,score};
+  }
+  return {yaw:best.yaw,pitch:best.pitch,dist:best.dist};
+}
 
 const COPY=contentTable(json,'content/nq/drum.json');
 export function createDrumStick(T,tier=1) {
@@ -27,6 +44,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const stick=THREE?createDrumStick(THREE,game.tier??1):null,removers=[];
   const palm=THREE?new THREE.Vector3():null,direction=THREE?new THREE.Vector3():null,up=THREE?new THREE.Vector3(0,1,0):null,parentTurn=THREE?new THREE.Quaternion():null;
   let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null;
+  let viewSaved=null,viewIndex=null; // NQCAM3: camera lease ends with the drum UI
   const text=key=>uiPlain(contentText(COPY,key,lang()));
   const toast=key=>ui.toast?.(key);
   const locked=()=>['gather','flag'].includes(getCeremony()?.phase);
@@ -65,6 +83,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(state==='idle')return false;
     const scored=state==='result',wasPlaying=state==='playing'||state==='countdown';state='idle';release();ui.close();
     pattern=null;judge=null;lastHit=null;
+    if(viewSaved&&game.cam){Object.assign(game.cam,viewSaved,{snap:true});viewSaved=null;game.cam.refresh?.(0);} // NQCAM3
     if(!scored&&wasPlaying&&reason)toast(reason);return true;
   }
   function open(){
@@ -72,7 +91,10 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(locked()){toast('locked');return false;}
     if(!take())return false;
     sfx?.prepareDrum?.();state='menu';pickup();const p=game.pState.pos,yaw=Math.atan2(pose.centre.x-p.x,pose.centre.z-p.z);
+    if(game.cam)viewSaved={yaw:game.cam.yaw,pitch:game.cam.pitch,dist:game.cam.dist}; // NQCAM3: save before place() rotates the orbit
     if(game.place)game.place(p.x,p.z,yaw);else if(Number.isFinite(game.pState.yaw))game.pState.yaw=yaw;
+    // NQCAM3: clear view on entry, including the very first frame. Closing restores the player's orbit settings.
+    if(game.cam){viewIndex??=game.world?footprintIndex(game.world):null;Object.assign(game.cam,drumViewPose(pose,game.pState.pos,viewIndex),{snap:true});game.cam.refresh?.(0);}
     ui.menu();return true;
   }
   function choose(id){

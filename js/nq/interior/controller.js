@@ -199,6 +199,8 @@ export function createNqInterior(game, {
     const pos = game.pState?.pos;
     if (pos && Number.isFinite(to.y)) { const y = game.surfaceY?.(to.x, to.z, to.y); pos.y = Number.isFinite(y) && Math.abs(y - to.y) <= 1.2 ? y : to.y; }
     if (game.cam && Number.isFinite(to.camYaw)) { game.cam.yaw = to.camYaw; game.cam.snap = true; }
+    // NQCAM3: resolve against the restored upper-floor pose before the transition reveals the world.
+    if (game.cam) { game.cam.snap = true; game.cam.refresh?.(0); }
   };
   // Another modal dialog (exhibit reader, teacher, board…) owns the keyboard while it is open.
   // The classroom's short notes (roll call, fan/light messages) close themselves on Esc and
@@ -387,7 +389,14 @@ export function createNqInterior(game, {
     s.camera.camera.aspect = size.x / Math.max(1, size.y);
     s.focus = nearestFocus(s);
     s.followOptions.portrait = size.y > size.x; s.followOptions.aspect = s.camera.camera.aspect; s.followOptions.focus = s.focus; s.followOptions.dt = frameSeconds;
-    if (s.seat) s.camera.seated(s.player); else s.camera.follow(s.player, s.cell, s.followOptions);
+    // NQCAM3: the seated eye clears the local head, including its forward lean; keep the room's view direction.
+    if (s.seat) {
+      const eye=s.seatedEye||(s.seatedEye={}),yaw=s.player.yaw*DEG;
+      eye.x=Math.max(.25,Math.min(s.cell.W-.25,s.player.x+Math.sin(yaw)*.45));
+      eye.z=Math.max(.25,Math.min(s.cell.D-.25,s.player.z+Math.cos(yaw)*.45));
+      eye.y=Math.min(s.player.y+.38,(s.cell.H??4)-1.4);eye.yaw=s.player.yaw;
+      s.camera.seated(eye);
+    } else s.camera.follow(s.player, s.cell, s.followOptions);
     s.camera.cutaway(s.built.group, s.player); s.built.tick?.(dt, s.lights); renderer.render(s.scene, s.camera.camera); paintActions();
   }
   function measureInsets(s) {

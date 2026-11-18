@@ -504,7 +504,7 @@ const _tgt = new THREE.Vector3(), _tgtS = new THREE.Vector3(), _des = new THREE.
 const _fwd = new THREE.Vector3(), _rgt = new THREE.Vector3(), _seat = new THREE.Vector3();
 const wrapPI = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 function updateCamera(dt) {
-  const v = pState.mounted;
+  const v = pState.mounted; if (!cam.refresh) Object.defineProperty(cam, 'refresh', { value: updateCamera }); // NQCAM3: synchronous valid pose before a room-exit fade reveals the world
   // HFF 18/11: dưới trần/mái (khuôn viên NQ nhiều tầng — js/cam_volumes.js) hạ điểm nhìn và giữ camera DƯỚI trần.
   // Ngoài trời ceilingAt = Infinity ⇒ điểm nhìn 2,2 m, pitch tự do như cũ.
   const ci = !v && cam.occlude && fp && (cam.dist <= 40 || (fp.ceilingAt && Number.isFinite(fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5, true)))) ? fp.indoor : null;   // NQCAM2: dưới trần NHÀ của khuôn viên thì zoom xa (> 40 m) vẫn chống che — camera không vọt lên trên mái (mái che ngoài trời: bay tự do như cũ)
@@ -535,7 +535,7 @@ function updateCamera(dt) {
   const gy = surfaceY(_des.x, _des.z, _tgtS.y - 1.5);   // W3-F: mặt cầu nâng (tham chiếu = chân người chơi)
   if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
-  camera.position.copy(_des);
+  camera.position.copy(_des); if (typeof scene !== 'undefined' && fp?.indoor?.fade) fp.indoor.fade(scene, camera, !v && cam.occlude ? pState.pos : null); // NQCAM3: campus-only pier dither
   camera.lookAt(_tgtS); if (cam.hid ? !ci || cam.cur > 0.72 : ci && cam.cur < 0.6) { cam.hid = !cam.hid; if (typeof player !== 'undefined') player.group.visible = !cam.hid; }   // NQCAM2: camera sát đầu (lưng dựa tường) ⇒ ẩn nhân vật
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);

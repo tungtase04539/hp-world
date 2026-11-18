@@ -3,7 +3,7 @@ import {buildCampusDetail} from './thptnq_detail.js';
 import {buildDrumR1,buildS9Rails,s9Layout} from './thptnq_r1.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
-import {HI,flagpole,holePoly,terraceWalls} from './kit.js';
+import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from './kit.js';
 import {TIER} from '../device.js';
 import {campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
@@ -26,6 +26,9 @@ export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
   const B=k.builder();B.custom.set('nq_paving',{m:campusPavingMaterial(k.THREE),tile:1,raw:false});B.custom.set('sign_thptnq',{m:atlas,tile:1,raw:true});B.custom.set('nq_louvres',{m:louvres,tile:.5,raw:false});
   lightCampusPaving(B.custom.get('nq_paving').m,k.THREE,NQ_PLAN);
+  // NQCAM3: private stucco keeps the existing batch, including worker/cache hydration. Other landmarks keep their material.
+  const pierStucco=campusSourceMaterial('stucco').clone();
+  B.custom.set('stucco',{m:pierStucco,tile:4,raw:false});
   // The ground renderer has a 5 cm skin. Keep ground objects seated on the
   // paving without changing the surveyed elevations of eaves or podium.
   const boundaryPoint=p=>{
@@ -749,6 +752,8 @@ export function buildCampus(k,{atlas,louvres}){
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
   buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
   finishCampusMesh(B,B.nqCampusFeatures);
+  // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
+  pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
