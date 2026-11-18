@@ -167,6 +167,7 @@ async function tierChecks() {
     assert.ok(circles.slice(0, 2).every(c => c.x === 1e7 && c.z === 1e7));
     assert.deepEqual(circles.slice(2, initialCircles.length), initialCircles.slice(2), 'flag and five old tree circles survive');
     assert.deepEqual(plants, a.pend.plants); assert.equal(circles.length, initialCircles.length + (key === 'thcsnq' ? 0 : 2) + a.pend.plants.length);
+    const site = key === 'thcsnq' ? a.k.poly : P; // THCSNQ1 authored entrance extension
     let vertices = 0, far = 0, maxOutside = 0;
     for (const B of a.pend.builders) for (const buffer of B.bufs.values()) {
       for (const arr of [buffer.p, buffer.n, buffer.c, buffer.u, buffer.i]) assert.ok(arr.every(Number.isFinite));
@@ -176,11 +177,11 @@ async function tierChecks() {
         const tri = buffer.i.slice(j, j + 3).map(i => [buffer.p[i * 3], buffer.p[i * 3 + 2]]);
         for (const weights of [[1/3, 1/3, 1/3], [.5, .5, 0], [.5, 0, .5], [0, .5, .5]]) {
           const p = [0, 1].map(axis => tri.reduce((n, v, i) => n + v[axis] * weights[i], 0));
-          assert.ok(distance(p, P) <= .5, 'triangle interior stays in the concave site');
+          assert.ok(distance(p, site) <= .5, 'triangle interior stays in the concave site');
         }
       }
       for (let i = 0; i < buffer.p.length; i += 3) {
-        vertices++; const d = distance([buffer.p[i], buffer.p[i + 2]], P); maxOutside = Math.max(maxOutside, d); if (d > 15) far++;
+        vertices++; const d = distance([buffer.p[i], buffer.p[i + 2]], site); maxOutside = Math.max(maxOutside, d); if (d > 15) far++;
         assert.ok(d <= .5 + 1e-6, key + ' true concave polygon: ' + d);
         assert.ok(Math.abs(Math.hypot(...buffer.n.slice(i, i + 3)) - 1) < .02);
       }
@@ -188,19 +189,19 @@ async function tierChecks() {
     assert.ok(far / vertices <= .02);
     for (const solid of a.pend.solids) for (let i = 0; i < solid.ring.length; i++) {
       const p = solid.ring[i], q = solid.ring[(i + 1) % solid.ring.length];
-      for (let j = 0; j <= 40; j++) assert.ok(distance(p.map((v, axis) => v + (q[axis] - v) * j / 40), P) <= .5);
+      for (let j = 0; j <= 40; j++) assert.ok(distance(p.map((v, axis) => v + (q[axis] - v) * j / 40), site) <= .5);
     }
     // A walking disc must fit from the old street gate to the retained pole and courtyard.
     for (const p of info.access) {
-      assert.equal(inside(p, P), true);
+      assert.equal(inside(p, site), true);
       assert.ok(a.pend.solids.every(s => !inside(p, s.ring) && edgeDistance(p, s.ring) >= (key === 'thcsnq' ? .8 : 1)), 'no courtyard-blocking whole-site solid');
       assert.ok(a.pend.colliders.every(([x, z, r]) => Math.hypot(x - p[0], z - p[1]) >= r + .7));
     }
     assert.equal(info.signText, key === 'thcsnq' ? 'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN' : TITLES[KEYS.indexOf(key)]);
     const sign = a.pend.builders.flatMap(B => [...B.custom]).find(([material]) => material === (key === 'thcsnq' ? 'thcsnq_atlas' : 'school_sign'))[1].m;
     assert.ok(sign.map.image.nx125Text.includes(info.signText), 'real sign canvas writes the full Vietnamese name');
-    assert.deepEqual(info.wings.map(w => w.roof), key === 'thcsnq' ? ['gable', 'gable', 'hip', 'gable'] : ['hip', 'flat', 'hip', 'flat']);
-    assert.equal(info.flagsAdded, 0);
+    assert.deepEqual(info.wings.map(w => w.roof), key === 'thcsnq' ? ['gable', 'gable', 'hip'] : ['hip', 'flat', 'hip', 'flat']);
+    assert.equal(info.flagsAdded, key === 'thcsnq' ? 4 : 0); // THCSNQ1 photo flags
     if (key === 'thcsnq') assert.equal(info.trees.count, 0, 'THCSNQ2 retains world trees without new plants');
     assert.equal(a.pend.plants.length, info.trees.count); assert.ok(info.trees.count <= 2);
     assert.deepEqual(info.trees.triangles, { 3: info.trees.count * 1056, 1: info.trees.count * 562 });

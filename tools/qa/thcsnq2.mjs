@@ -8,9 +8,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 export const PRODUCT_ROOT = path.resolve(process.env.THCSNQ2_ROOT || HERE);
-export const SURVEY = Object.freeze({ gate: [-366.88509804392237, 288.82237781498674], decorGate: [-351.70794060801586, 285.6753328255232], yaw: -2.937136,
+export const SURVEY = Object.freeze({ gate: [-347.81119213896585, 244.55921737774227], decorGate: [-351.70794060801586, 285.6753328255232], yaw: -2.9422795505484602,
   g2: -15.5, openings: [5.3, 2.6], pierXs: [-20.15, -14.15, -10.85],
-  wingFloors: [3, 2, 2, 2], wingBays: [12, 6, 6, 7], arches: 12, crown: .8,
+  wingFloors: [3, 2, 2], wingBays: [12, 6, 6], arches: 12, crown: .8,
   words: ['TRƯỜNG TRUNG HỌC CƠ SỞ', 'NGÔ QUYỀN', 'TRƯỜNG TRUNG HỌC CƠ SỞ NGÔ QUYỀN'] });
 const url = p => pathToFileURL(path.join(PRODUCT_ROOT, p)).href;
 export const source = p => fs.readFileSync(path.join(PRODUCT_ROOT, p), 'utf8');
@@ -184,7 +184,7 @@ export function assertBuffers(a) {
 
 export function assertPassage(a) {
   // Independent fixed polyline; it does not follow producer metadata.
-  const route = [[-17.5, .9], [-17.5, -19], [0, -22], [0, -37]];
+  const route = [[-17.5, .1], [-17.5, -38], [0, -43], [12, -50], [12, -65]]; // THCSNQ1 street -> yard
   let samples = 0, clearance = Infinity;
   for (let j = 1; j < route.length; j++) {
     const p = route[j - 1], q = route[j], steps = Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / .25);
@@ -199,8 +199,8 @@ export function assertPassage(a) {
       samples++;
     }
   }
-  for (const [x, z] of [[0, .025], [-2.9, 0], [2.9, 0], [6.15, .2]]) {
-    const r = a.k.toWorld(x, z); assert.ok(a.pend.solids.some(s => inside(r, s.ring)), 'closed G1/pier/wall blocks crossing');
+  for (const [x, z] of [[4.15, .025], [-2.9, 0], [2.9, 0], [5.9, 0]]) {
+    const r = a.k.toWorld(x, z); assert.ok(a.pend.solids.some(s => inside(r, s.ring)), 'closed side gate/pier/wall blocks crossing');
   }
   const over = a.k.toWorld(0, -5); assert.ok(!a.pend.solids.some(s => inside(over, s.ring)), 'overhead canopy creates no ground solid');
   return { samples, clearance };
@@ -255,7 +255,7 @@ export function assertFollowup(a) {
 export function assertArchitecture(a) {
   assertCanopy(a);
   const byKind = kind => a.info.features.filter(f => f.kind === kind);
-  assert.equal(byKind('g1-pier').length, 4); assert.equal(byKind('g1-closed-leaf').length, 4);
+  assert.equal(byKind('g1-pier').length, 4); assert.equal(byKind('g1-closed-leaf').length, 2); assert.equal(byKind('g1-open-leaf').length, 2); // THCSNQ1
   const stone = a.B.custom.get('thcsnq_stone').m;
   assert.ok(stone.roughness <= .3);
   for (const f of byKind('g1-pier')) {
@@ -298,7 +298,7 @@ export function assertArchitecture(a) {
   }
   assert.equal(a.pend.plants.length, 0, 'THCS adds no vegetation');
   assert.deepEqual(a.info.trees, { count: 0, positions: [], triangles: { 3: 0, 1: 0 } });
-  assert.equal(a.world.updaters.length, 0); assert.equal(a.info.flagsAdded, 0);
+  assert.equal(a.world.updaters.length, 0); assert.equal(a.info.flagsAdded, 4); // THCSNQ1 photo flags
   return { triangles: assertBuffers(a), passage: assertPassage(a), signs: assertSigns(a), followup: assertFollowup(a) };
 }
 

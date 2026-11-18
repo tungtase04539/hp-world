@@ -330,6 +330,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/schools/signs.js",
   "js/schools/styles.js",
   "js/schools/tex.js",
+  "js/schools/thcsnq_frontage.js", // THCSNQ1 incidental static-source registry
   "js/schools/window.js",
   "js/shared/clock.js",
   "js/shared/constants.js",

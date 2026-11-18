@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { cvh2Enabled } from '../js/lm/cvh2_flag.js';
+import { beforeThcsnq1World } from './thcsnq1_oracles.mjs'; // THCSNQ1 approved live hook
 
 // Undo only the exact CVHFLAG1 registry additions before historical byte pins.
 // An unrelated change still reaches the original hash/comparison unchanged.
@@ -44,7 +45,7 @@ export function beforePhoneIWorld(source) {
 // release-1 bodies. Hash them before restoring the original outside-CVH pin.
 // The reviewed phone-I build-radius edits are undone first (see above).
 export function beforeCvhFlagWorld(source) {
-  source = beforePhoneIWorld(source);
+  source = beforePhoneIWorld(beforeThcsnq1World(source)); // THCSNQ1: preserve the historical pin
   for (const [title, name, end, hash, prior] of [
     ['nguyên nhánh release 1, chỉ gọi khi bản dựng lại OFF.', 'VietTiep',
       '  // ===== BỆNH VIỆN HỮU NGHỊ VIỆT TIỆP',

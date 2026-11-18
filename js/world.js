@@ -31,6 +31,7 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
+import { THCSNQ_SITE, THCSNQ_STREET_ON, thcsnqTreeFitGrid } from './schools/thcsnq_frontage.js'; // THCSNQ1
 import { createLeChanLights } from './lm/lechan_lights.js';
 import { createNightParks } from './night_parks.js';
 import { lmReplaced, lmActiveList } from './lm/registry.js';   // LMPROC đợt 2: GLB Meshy bị module js/lm/ thay hẳn (LM_REPLACES) — không đặt, không va chạm           // LMPROC 22/10/2026: địa danh tự dựng (registry js/lm/)
@@ -17982,6 +17983,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     // bvviettiep = KHUÔN VIÊN thật (way amenity=hospital ∪ bãi xe, không GLB lệch) → claim ĐÚNG vòng, KHÔNG đệm 3 m: đệm giết thêm 8 nhà
     // dân ngoài khuôn viên (ô dân cư khoét tây-bắc, dãy Trần Nguyên Hãn — đo hp-world-work/viettiep/probe7.mjs)
     for (const [k, P] of Object.entries(LM_POLY)) claimPoly(k === 'bvviettiep' ? P : expandPoly(P, 3), k === 'square' ? 'plaza' : 'landmark', k);
+    if (THCSNQ_STREET_ON) claimPoly(THCSNQ_SITE, 'landmark', 'thcsnq_frontage'); // THCSNQ1: before fabric
     // (2) W2-E: mọi GLB/khối địa danh nay KHỚP LM_POLY (world.js khối địa danh, LM_FIT) → bỏ các vòng tròn bù GLB lệch/to cũ
     // (nhà hát r28, bưu điện, bảo tàng, nhà thờ, ga r30, THPT r44, đình HK, chùa Hàng, NHNN r34, đền Tam Kỳ, chợ Sắt r60) — chúng
     // giết cả nhà thật NGOÀI footprint. Chỉ giữ cho địa danh KHÔNG có đa giác (đền Nghè: GLB lùi 9 m sau cổng; Nhà Kèn) + sân nhà thờ.
@@ -21516,6 +21518,10 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
 
   // LMPROC (22/10/2026): địa danh TỰ DỰNG (js/lm/ — registry LM_MODULES) thay khối/GLB/collider cũ của key đã đăng ký (KNOWLEDGE §10)
   await buildProcLandmarks(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
+  // THCSNQ1: publish the street gates on the default live path, once, at every tier.
+  if (THCSNQ_STREET_ON && !lmActiveList().some(([name]) => name === 'thcsnq')) {
+    await (await import('./schools/thcsnq_install.js')).installStreetCampus(scene, { world, LAND_H, groundHeightNoDeck, colliders, addCollider, lmSolid, lmSolids: _lmSolids, lmOBB, lmOffStreet, veg });
+  }
   // SCHOOLS2011:begin init
   if (SCHOOLS_ON) try {
     const { initSchools } = await import('./schools/index.js');
@@ -22336,7 +22342,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // DỰNG toàn bộ cây đã xếp hàng (cells + cell_tree + phố + hồ + công viên + vườn hoa) → InstancedMesh theo loài/LOD
   // fpData (W2-B): đỉnh footprint đi cùng rbGrid → tán cây cách mặt tiền ≥ 1,5 m (ép nửa tán phía tường, thân thẳng)
   plantStory2Tree(veg);
-  const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: world.rbGrid, fpData: world.rbData,
+  const trees = veg.buildTrees(scene, { groundHeight, R: BUILD_RADIUS, lakeSD, hdTreeBelt, colliders, fpGrid: THCSNQ_STREET_ON ? thcsnqTreeFitGrid(world.rbGrid, world.rbData) : world.rbGrid, fpData: world.rbData, // THCSNQ1
     dropAt: (x, z) => underDeck(x, z) || stripDropPlant(stripPlan, x, z)
       || (![[945.35755,1052.50288],[943.05309,1062.37164],[955.30669,1064.14684],[956.70670,1071.94689]].some(p=>Math.hypot(p[0]-x,p[1]-z)<.01) && lmProcSites().some(([name,P]) => ['viettiep','cvhkhu'].includes(name) && _lmIn(x,z,P)) && ['viettiep','cvhkhu'].some(name => world.lmProc?.planned?.[name]?.info?.plantExclusions?.some(P => _lmIn(x,z,P)))) });   // W3-F: cây (dựng tay/ô/hồ…) xuyên mặt cầu nâng thấp → bỏ
   world.trees = trees;                        // stats()/setSeason(0..1) — __hp.scene… hoặc world.trees.stats()
