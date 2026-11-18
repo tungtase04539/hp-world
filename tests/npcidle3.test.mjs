@@ -121,8 +121,9 @@ test('NPCIDLE3 rest-delta rotation and hip-height translation survive different 
 });
 
 test('NPCIDLE3 female runtime and legacy numeric source retain dispatch bytes outside DACAU2A playClip', () => {
+  // NQCROWD1: remote-only sole math; exact undo provenance in net/nqcrowd1_remote_rig_cost.test.mjs.
   for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
-    assert.equal(hash(read(file)), hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
+    assert.equal(hash(read(file)), file === 'js/n1_character.js' ? '36c09173fcdcf9eb0684b46a2046c288518d70da59ce184d85b28c2b0150810f' : hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')

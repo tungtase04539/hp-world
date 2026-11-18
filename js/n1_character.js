@@ -473,6 +473,10 @@ export function makeN1Player(scheme = {}) {
   let rideRest = [], rideOptions = {}, footRest = [];
   let seatOpts = null, seatCache = null;
   const solePoint = new THREE.Vector3();
+  // Only remote avatars opt in. Keep the local/preview sole path unchanged.
+  const remoteSoleMatrices = scheme.remoteSoles ? new WeakMap() : null;
+  const soleBase = remoteSoleMatrices ? new THREE.Vector4() : null;
+  const soleWeighted = remoteSoleMatrices ? new THREE.Vector4() : null;
   function standingMaleIdle(procedural) {
     return !!maleIdlePose && clip === 'Idle' && !riding && !seated && !phone && !held && !hold && !procedural;
   }
@@ -484,10 +488,36 @@ export function makeN1Player(scheme = {}) {
       if (!o.isSkinnedMesh) return;
       if (o.userData.n2OriginalGeometry) return; // covered N1 soles are not part of the worn silhouette
       const p = o.geometry.attributes.position;
+      let matrices;
+      if (remoteSoleMatrices) {
+        // localToWorld refreshes the same ancestor chain for EVERY vertex.
+        // Refresh once, then reuse the exact matrices throughout this pose.
+        o.updateWorldMatrix(true, false);
+        matrices = remoteSoleMatrices.get(o.skeleton);
+        if (!matrices) {
+          matrices = o.skeleton.bones.map(() => new THREE.Matrix4());
+          remoteSoleMatrices.set(o.skeleton, matrices);
+        }
+        for (let j = 0; j < matrices.length; j++)
+          matrices[j].multiplyMatrices(o.skeleton.bones[j].matrixWorld, o.skeleton.boneInverses[j]);
+      }
       for (const i of soleSamples(o.geometry)) {
         solePoint.fromBufferAttribute(p, i);
-        o.applyBoneTransform(i, solePoint);
-        o.localToWorld(solePoint);
+        if (matrices) {
+          // Same four-weight skinning/order as applyBoneTransform, without
+          // recomputing boneWorld * inverseBind (or spreading a Vector3).
+          soleBase.set(solePoint.x, solePoint.y, solePoint.z, 1).applyMatrix4(o.bindMatrix);
+          solePoint.set(0, 0, 0);
+          const { skinIndex, skinWeight } = o.geometry.attributes;
+          for (let j = 0; j < 4; j++) {
+            const weight = skinWeight.getComponent(i, j);
+            if (weight !== 0) solePoint.addScaledVector(soleWeighted.copy(soleBase).applyMatrix4(matrices[skinIndex.getComponent(i, j)]), weight);
+          }
+          solePoint.applyMatrix4(o.bindMatrixInverse).applyMatrix4(o.matrixWorld);
+        } else {
+          o.applyBoneTransform(i, solePoint);
+          o.localToWorld(solePoint);
+        }
         if (solePoint.y < lowest) lowest = solePoint.y;
       }
     });
