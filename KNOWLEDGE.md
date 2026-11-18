@@ -29528,3 +29528,7 @@ PARTY has its own route/deliver using exactly ten NFC/trimmed quick.json phrases
 - Cố ý giữ `.focus()` trực tiếp: `js/ui/chat.js` (bấm nút chat/phím T là để gõ — luồng bàn phím D1-15), `js/gfx/bench.js` (textarea readOnly của trang đo), `js/nq/timeline/ui.js` (`input type=button`). Bánh cóc `tests/hfm_soft_focus.test.mjs` quét cả `js/` theo tên biến ô nhập: thêm `.focus()` mới ⇒ đỏ, phải dùng helper hoặc ghi vào `KEPT` kèm lí do; cùng test cấm thuộc tính `autofocus`.
 - `#map2Search.map2-need-dest` (HOTFIX-L gắn lớp nhưng chưa có CSS nên bấm Chỉ đường khi chưa có nơi đến trông như không phản hồi): nay sáng viền `--focus-ring` khi ô còn trống, gỡ lớp khi bắt đầu dẫn đường.
 - Kiểm trình duyệt thật (giả lập điện thoại 375×812, `(pointer: coarse)` = true): `focusText` không focus input/textarea/select, vẫn focus nút; hộp năm sinh `net/registration.js` mở ra với `activeElement` = body và `inputMode=numeric`; ở chế độ máy tính ô năm sinh vẫn được focus.
+
+## 2026-11-18 NQCAM2 — kiểm toán camera toàn khuôn viên THPT Ngô Quyền
+
+- **Rời phòng** (`controller.enter(id, { exit })`, `interactions.doorExit`): cửa truyền chỗ người chơi đang đứng + hướng ra của cửa; `leave` đặt lại đúng chỗ, đúng TẦNG (`place()` chỉ đặt ở mặt đất ⇒ gán lại `pState.pos.y`), camera yaw như lúc vào. Trước đó mọi lần rời phòng (kể cả từ cửa L2 tầng 2) đều về cửa sân khấu D1 dưới sân. Vào bằng QA (`__hp.nq.qa.enter`) không có `exit` ⇒ vẫn về D1.
