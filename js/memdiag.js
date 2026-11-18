@@ -1,5 +1,5 @@
 // ============ CHẨN ĐOÁN BỘ NHỚ TRÊN ĐIỆN THOẠI (hotfix phone-A, 18/11/2026) ============
-// iPhone/Android giết tab vì hết bộ nhớ (lúc tải và sau ~2 phút chơi). Chủ dự án đọc được TRÊN MÁY THẬT, không cáp:
+// Điện thoại (iOS và Android) giết tab vì hết bộ nhớ (lúc tải và sau ~2 phút chơi). Chủ dự án đọc được TRÊN MÁY THẬT, không cáp:
 //  - ?memdiag=1 (ghi nhớ ở localStorage 'hp3d.memdiag'; ?memdiag=0 xoá): khung nhỏ góc trên-trái, 2 s/lần.
 //  - "Vụn bánh mì" (crumb): LUÔN bật ở TIER <= 1, 5 s/lần + mỗi bước khởi động ghi 1 bản tóm tắt vào
 //    localStorage 'hp3d.memcrumb'. Lượt tải sau, nếu boot_session nói tab bị giết, brand.js thêm 1 dòng vào thông báo.
@@ -171,7 +171,7 @@ export function createGlMeter(gl) {
 
 // ---------- gắn vào game ----------
 const L = {
-  title: { vi: 'BỘ NHỚ', en: 'MEMORY' }, step: { vi: 'Bước', en: 'Step' }, tex: { vi: 'Ảnh GPU', en: 'GPU textures' },
+  title: { vi: 'Bộ nhớ', en: 'Memory' }, step: { vi: 'Bước', en: 'Step' }, tex: { vi: 'Ảnh GPU', en: 'GPU textures' },
   geo: { vi: 'Hình GPU', en: 'GPU geometry' }, draw: { vi: 'Vẽ', en: 'Draw' }, calls: { vi: 'lệnh', en: 'calls' },
   tris: { vi: 'tam giác', en: 'tris' }, mesh: { vi: 'Mesh', en: 'Meshes' }, heap: { vi: 'JS heap', en: 'JS heap' },
   prev: { vi: 'Lần trước', en: 'Last run' }, kill: { vi: 'Lần văng', en: 'Last crash' }, total: { vi: 'Tổng', en: 'Total' },

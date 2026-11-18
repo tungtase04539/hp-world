@@ -184,7 +184,7 @@ test('memdiag: ?memdiag=1 hiện khung (cả TIER 3) với nhãn tiếng Việt,
   assert.equal(el.style.pointerEvents, 'none');
   assert.match(el.style.top, /safe-area-inset-top/);
   const text = el.textContent;
-  assert.match(text, /^BỘ NHỚ · T3 FULL · 0:00/);
+  assert.match(text, /^Bộ nhớ · T3 FULL · 0:00/);
   assert.match(text, /Ảnh GPU: 0 MB · 7 tex/);
   assert.match(text, /Hình GPU: 0 MB · 11 geo/);
   assert.match(text, /Vẽ: 42 lệnh · 12k tam giác/);
@@ -192,7 +192,7 @@ test('memdiag: ?memdiag=1 hiện khung (cả TIER 3) với nhãn tiếng Việt,
   assert.match(text, /Lần trước: play @3,4 ~600 MB/);
   assert.equal(api.prev.texMB, 500);
   const en = md.overlayLines({ tier: 1, quality: 'LITE', uptime: 61000, crumb: prev, triangles: 2.5e6, meshes: 9, heapMB: 120 }, 'en');
-  assert.deepEqual(en.slice(0, 2), ['MEMORY · T1 LITE · 1:01', 'Step: play @3,4']);
+  assert.deepEqual(en.slice(0, 2), ['Memory · T1 LITE · 1:01', 'Step: play @3,4']);
   assert.ok(en.includes('Draw: 1 calls · 2.5M tris'));
   assert.ok(en.includes('Meshes: 9 · JS heap 120 MB'));
 });

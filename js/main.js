@@ -78,8 +78,7 @@ import { questNpcPublicPoints } from './quest_mapbridge.js';
 import { qaAllowed } from './qagate.js';
 import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
-import { bootSession } from './boot_session.js';
-import { installMemdiag } from './memdiag.js';
+import { bootSession } from './boot_session.js'; import { installMemdiag } from './memdiag.js';   // hotfix phone-A: chẩn đoán bộ nhớ
 import { initGfx2 } from './gfx/index.js';
 import { v2Requested } from './v2/flag.js';
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
@@ -130,10 +129,7 @@ attachSkyRenderer(renderer);                      // daynight.js: nướng PMREM
 renderer.shadowMap.enabled = !WEAK_GPU && GRAPHICS.shadows;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
-const scene = new THREE.Scene();
-// Hotfix phone-A: chẩn đoán bộ nhớ (vụn trước khi văng LUÔN ở TIER <= 1; khung ?memdiag=1). TIER >= 2 không ?memdiag → null,
-// không bọc GL/DOM/ghi gì. Cài NGAY sau renderer để đếm được mọi texture/buffer tải lên GPU.
-const _memdiag = installMemdiag({ renderer, scene, tier: TIER, quality: ['tier 0', 'LITE', 'iGPU', 'FULL'][TIER] });
+const scene = new THREE.Scene(); const _memdiag = installMemdiag({ renderer, scene, tier: TIER, quality: ['tier 0', 'LITE', 'iGPU', 'FULL'][TIER] });   // hotfix phone-A: vụn bộ nhớ LUÔN ở TIER <= 1, khung ?memdiag=1; TIER >= 2 không ?memdiag → null (không bọc GL/DOM/ghi). Ngay sau renderer: đếm mọi texture/buffer
 // far 3200 (TIER 2/3): sương exp2 (daynight.js) ở 2600 m đã 99% — xa hơn chỉ tốn cull/vẽ thừa; LITE giữ 6000 rồi tự
 // hạ 2600/1650 lúc khởi động (bên dưới). near 0.3 (cũ 0.1): độ phân giải depth ở 1-2 km tốt gấp 3 (bớt z-fight các lớp
 // mặt đất +0.012/+0.03 ở xa, kiểm toán §3.3) — camera bám người chơi gần nhất 5 m, pano đặt camera cách 0.1 m nhưng
@@ -300,8 +296,7 @@ if (net && net.social && typeof net.social.on === 'function') {
     });
   });
 }
-const boot = createBoot();
-if (_memdiag) { const _bootStep = boot.step; boot.step = (key, force) => { _memdiag.step(key); return _bootStep(key, force); }; }
+const boot = createBoot(); if (_memdiag) { const _bootStep = boot.step; boot.step = (key, force) => { _memdiag.step(key); return _bootStep(key, force); }; }
 
 boot.armStart(() => startGame(), () => audio.initAudio());   // AudioContext tạo trong CỬ CHỈ bấm (kể cả bấm sớm)
 // Nhường 1 nhịp cho worker tải GLB khởi động TRƯỚC buildWorld: worker chỉ chạy khi luồng chính tạm nhả — không
@@ -1600,8 +1595,7 @@ window.__hp = {
 };
 // D1-2/§2.9: móc QA Đợt 1 — CHỈ khi qaAllowed() (localhost, hoặc LAN có ?qa=1); trên máy chủ công khai KHÔNG
 // thêm gì. __hp.net (đã có) giữ nguyên. Playwright dùng đúng các móc này: camYaw/camDist/input/vehicle/audio/hooks.
-window.__hp.horizonCity = horizonCity;
-if (_memdiag) { _memdiag.track({ pos: () => pState.pos }); window.__hp.memdiag = _memdiag; }   // hotfix phone-A: vụn ghi kèm x/z người chơi
+window.__hp.horizonCity = horizonCity; if (_memdiag) { _memdiag.track({ pos: () => pState.pos }); window.__hp.memdiag = _memdiag; }   // hotfix phone-A: vụn ghi kèm x/z người chơi
 installGfxPerf({ renderer, scene, hooks: gamehooks, hp: window.__hp });
 _gfx.install({ renderer, scene, camera, composer, scenePass, finalPass, hp: window.__hp });
 if (qaAllowed()) {
