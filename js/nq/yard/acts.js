@@ -70,7 +70,7 @@ export function yardTeacherSpot(site, surfaceY) {
 // Two quick rings of small untextured quads around the shoulders: the applause is visible without a pose.
 function createBurst(THREE, parent) {
   const COUNT = 16, LIFE = 1.1;
-  const geometry = new THREE.PlaneGeometry(.13, .13);
+  const geometry = new THREE.PlaneGeometry(.18, .18);
   const material = new THREE.MeshBasicMaterial({side: THREE.DoubleSide, transparent: true, depthWrite: false});
   const mesh = new THREE.InstancedMesh(geometry, material, COUNT);
   mesh.name = 'nq_yard_clap'; mesh.frustumCulled = false; mesh.visible = false; mesh.count = 0;
