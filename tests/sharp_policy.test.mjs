@@ -158,9 +158,30 @@ test('main.js nối đúng: cờ antialias + pixel ratio lấy từ js/sharp.js,
   assert.match(src, /createSharp\(\{ tier: _gfx\.core \? 3 : TIER, /);
   assert.match(src, /recovery: TIER <= 1 \? bootSession\(\)\.recover\(\) : null/);
   assert.match(src, /_sharp\.bind\(setPR, performance\.now\(\)\);/);
+  assert.match(src, /resizePost\(\); _sharp\.resize\(window\.innerWidth, window\.innerHeight\);/);
   assert.match(src, /_sharp\.frame\(ts \?\? performance\.now\(\), assetsBusy\(\), document\.hidden\)/);
   assert.equal(src.trimEnd().split('\n').length, 1798);
   const sharp = fs.readFileSync(new URL('../js/sharp.js', import.meta.url), 'utf8');
   assert.doesNotMatch(sharp, /^import /m, 'module thuần');
   assert.doesNotMatch(sharp, /iPhone|iPad/, 'bản dựng dist cấm hai từ này');
+});
+
+test('đổi cỡ khung nhìn: drawing buffer luôn ≤ MAX_MP (máy gập mở ra), thu lại thì nét trở lại; khung nhìn 0×0 lúc nạp ⇒ tắt', () => {
+  const set = []; const s = createSharp({ ...android, storage: store(), session: store() }); s.bind(v => set.push(v), 0);
+  assert.equal(s.current, SHARP.ANDROID_CAP);
+  s.resize(412, 915); assert.equal(s.current, SHARP.ANDROID_CAP, 'xoay máy: cùng diện tích');
+  s.resize(1100, 900);   // mở máy gập: 0,99 MP css
+  assert.ok(s.current >= 1 && s.current <= 1.01); assert.ok(1100 * 900 * s.current ** 2 <= SHARP.MAX_MP * 1e6 * 1.03);
+  s.resize(1600, 1200); assert.equal(s.current, 1, 'không bao giờ dưới 1,0');
+  s.resize(915, 412); assert.equal(s.current, SHARP.ANDROID_CAP);
+  s.resize(0, 0); assert.equal(s.current, SHARP.ANDROID_CAP, 'cỡ rác: bỏ qua');
+  assert.deepEqual(set, [1.5, 1.01, 1, 1.5]);
+  isOff(sharpPolicy({ ...phone, cssW: 0, cssH: 0 }), 'no-viewport');
+  isOff(sharpPolicy({ ...phone, cssW: 120, cssH: 90 }), 'no-viewport');
+  // ?sharp=<số> là phép thử: giữ đúng con số kể cả khi đổi cỡ
+  const exact = createSharp({ ...android, params: q('sharp=1.5'), storage: store(), session: store() }); exact.bind(() => {}, 0);
+  exact.resize(1600, 1200); assert.equal(exact.current, 1.5);
+  // đường nét tắt: resize không làm gì
+  const off = createSharp({ ...phone, params: q('sharp=0'), storage: store(), session: store() }); let n = 0; off.bind(() => { n++; }, 0);
+  off.resize(1600, 1200); off.setBattery(true); assert.equal(n, 1); assert.equal(off.current, 1);
 });

@@ -194,7 +194,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
-  resizePost();
+  resizePost(); _sharp.resize(window.innerWidth, window.innerHeight);
 });
 
 // ============ Màn chờ + dựng thế giới (Đợt 3 WP8) ============

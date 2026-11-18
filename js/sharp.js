@@ -20,7 +20,7 @@ export const SHARP = Object.freeze({
   ANDROID_CAP: 1.5,      // trần pixel ratio trên Android
   MAX_MP: 1.0,           // trần megapixel của drawing buffer (932×430 css × 1,5² = 0,90 MP)
   AA_MAX_CSS_MP: 0.62,   // MSAA chỉ cho màn cỡ điện thoại (css ≤ 0,62 MP); máy bảng không bật
-  STEP: 0.25, WINDOW_MS: 5000, SLOW_MS: 40, GAIN: 0.93, GAP_MS: 250, SETTLE_MS: 8000, TTL_MS: 7 * 86400000,
+  MIN_CSS_PX: 4e4, STEP: 0.25, WINDOW_MS: 5000, SLOW_MS: 40, GAIN: 0.93, GAP_MS: 250, SETTLE_MS: 8000, TTL_MS: 7 * 86400000,
 });
 
 const round2 = v => Math.round(v * 100) / 100;
@@ -58,7 +58,7 @@ export function readSharpState(storage, now = Date.now()) {
  */
 export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cssW = 0, cssH = 0, params = null,
   saved = {}, killed = false, battery = false } = {}) {
-  const off = reason => ({ on: false, pixelRatio: 1, antialias: false, cap: 1, reason });
+  const off = reason => ({ on: false, pixelRatio: 1, antialias: false, cap: 1, level: 1, reason });
   if (!(tier <= 1)) return off('tier');
   const url = parseSharpParam(params);
   if (url.force === false) return off('url-off');
@@ -67,18 +67,19 @@ export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cs
   const mpCap = Math.sqrt(SHARP.MAX_MP / cssMP);
   if (url.force === true) {
     const pixelRatio = url.pixelRatio ?? Math.max(1, round2(Math.min(dpr || 1, platformCap, mpCap)));
-    return { on: true, pixelRatio, antialias: url.antialias ?? true, cap: pixelRatio, reason: 'url-on' };
+    return { on: true, pixelRatio, antialias: url.antialias ?? true, cap: pixelRatio, level: url.pixelRatio ?? Math.max(1, round2(Math.min(dpr || 1, platformCap))), reason: 'url-on' };
   }
   if (tier <= 0) return off('software');
   if (!isMobile) return off('desktop');
   if (killed || saved.off) return off('kill');
   if (battery) return off('battery');
+  if (!(cssW * cssH >= SHARP.MIN_CSS_PX)) return off('no-viewport');   // trang nạp khi chưa có khung nhìn: không đoán cỡ màn
   if (saved.cap <= 1) return off('adaptive-off');   // đã hạ hết nấc và lần nào cũng nhanh hơn ⇒ GPU yếu: về hẳn đường cũ (thử lại sau TTL)
   const cap = Math.min(platformCap, saved.cap ?? Infinity);
   const pixelRatio = Math.max(1, round2(Math.min(dpr || 1, cap, mpCap)));
   const antialias = cssMP <= SHARP.AA_MAX_CSS_MP;
   if (pixelRatio < 1.05 && !antialias) return off('large-screen');
-  return { on: true, pixelRatio, antialias, cap, reason: saved.cap ? 'adaptive-cap' : 'default' };
+  return { on: true, pixelRatio, antialias, cap, level: Math.max(1, round2(Math.min(dpr || 1, cap))), reason: saved.cap ? 'adaptive-cap' : 'default' };
 }
 
 /**
@@ -99,8 +100,9 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
   if (killed) write(storage, SHARP_KEY, JSON.stringify({ off: true, why: runKilled ? 'run-kill' : 'boot-kill', at: now() }));
   const saved = phone ? readSharpState(storage, now()) : {};
   const policy = sharpPolicy({ tier, isMobile, isIOS, dpr, cssW, cssH, params, saved, killed, battery });
-  const base = policy.pixelRatio;
-  let current = base, apply = null, marked = false, batteryOn = !!battery, locked = false, pending = null;
+  const base = policy.pixelRatio, exact = url.pixelRatio !== null;   // ?sharp=<số>: đúng con số, không kẹp megapixel
+  let level = policy.level, area = Math.max(1, cssW * cssH), current = base, apply = null, marked = false, batteryOn = !!battery, locked = false, pending = null;
+  const fitted = () => exact ? level : Math.max(1, round2(Math.min(level, Math.sqrt(SHARP.MAX_MP * 1e6 / area))));
   let winStart = null, last = null, frames = 0, holdUntil = 0, drops = 0;
   const adapt = adaptive && policy.on && url.pixelRatio === null;
   const resetWindow = () => { winStart = last = null; frames = 0; };
@@ -109,7 +111,8 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
     if (visible && (current > 1 || policy.antialias)) { if (!marked) { marked = true; write(session, SHARP_RUN_KEY, '1'); } }
     else if (marked) { marked = false; remove(session, SHARP_RUN_KEY); }
   }
-  function set(pr) {
+  function set(next) {
+    level = next; const pr = batteryOn ? 1 : fitted();
     if (pr === current) return;
     current = pr; apply?.(pr); resetWindow();
   }
@@ -129,9 +132,9 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
       // Hạ mà không nhanh hơn ⇒ nghẽn CPU: trả lại độ nét và thôi không hạ nữa.
       if (avg > pending.avg * SHARP.GAIN) { locked = true; const back = pending.from; pending = null; set(back); return current; }
       pending = null; drops++;
-      write(storage, SHARP_KEY, JSON.stringify({ cap: current, at: now() }));
+      write(storage, SHARP_KEY, JSON.stringify({ cap: level, at: now() }));
     }
-    if (avg > SHARP.SLOW_MS && current > 1 && !locked) { pending = { avg, from: current }; set(stepDown(current)); }
+    if (avg > SHARP.SLOW_MS && current > 1 && !locked) { pending = { avg, from: level }; set(stepDown(current)); }
     return current;
   }
   return {
@@ -144,10 +147,10 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
     /** Chế độ tiết kiệm pin bật lúc chạy: về 1,0 (MSAA của context giữ nguyên — không đổi được sau khi tạo). */
     setBattery(on) {
       if (!policy.on || url.force === true || batteryOn === !!on) return;
-      batteryOn = !!on; pending = null;
-      const back = Math.min(base, readSharpState(storage, now()).cap ?? Infinity);
-      set(batteryOn ? 1 : Math.max(1, back));
+      batteryOn = !!on; pending = null; set(level);
     },
+    /** Khung nhìn đổi cỡ (xoay máy, mở máy gập): giữ drawing buffer ≤ MAX_MP. MSAA của context không đổi được, nên trần megapixel là thứ chặn bộ nhớ. */
+    resize(w, h) { if (!policy.on || !(w * h > 0)) return; area = w * h; set(level); },
     /** Mất context WebGL khi tab đang hiện = GPU hết bộ nhớ: tắt hẳn cho máy này (có hiệu lực từ lượt nạp sau). */
     contextLost(hidden = false) {
       if (!policy.on || url.force === true || hidden || !phone) return false;
