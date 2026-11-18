@@ -121,9 +121,13 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     const blocked=document.getElementById('phone')?.hidden===false||document.querySelector('dialog[open]:not(#activityOverlay),#story30-breakfast,#rotateHint:not(.hidden)')||!document.getElementById('dialogue')?.classList.contains('hidden');
     const desktop=matchMedia('(min-width:901px) and (min-height:501px) and (pointer:fine)').matches;
     const winners=new Map(),priorities=new Map();
+    const touchPhone=document.body.classList.contains('touch')&&!document.body.classList.contains('touch-pc');
     for(const [id,node] of hintNodes){
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
-      const active=!indoorCoach&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
+      // NQQA1: css/lean-hud.css never draws #prompt/#map2Turn on a touch phone (the hand button stands in), so they
+      // must not win the single touch lane there either — they used to mute every toast near an interactable.
+      const unseen=touchPhone&&(id==='prompt'||id==='map2Turn');
+      const active=!indoorCoach&&!unseen&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
       const priority=safety?100:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
       const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':desktop&&['resident-coach','coach-overlay'].includes(id)?'hint':'context';

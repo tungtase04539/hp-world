@@ -287,8 +287,11 @@ test('NQ18 per-role availability, typed welcome, exact teacher titles and guest 
     }else{assert.equal(f.tasks.classroomWelcome(),false);assert.equal(f.tasks.alumniLinesFor('nq_t01'),false);}
     if(role==='guest'){
       assert.equal(f.tasks.metTeacher('nq_t01'),false);assert.equal(f.tasks.dutyHold('duty_board',10,{...anchors.duty_board,cell:'nq_lop_hoc'}),false);
-      for(const detail of [{type:'badge_earned'},{type:'seat',cell:'nq_lop_hoc',seatId:'a'},{type:'ceremony_phase',phase:'flag'}])f.events.fire(detail);
+      for(const detail of [{type:'badge_earned'},{type:'ceremony_phase',phase:'flag'},{type:'gate_enter'}])f.events.fire(detail);
       assert.deepEqual(f.emitted,[]);assert.deepEqual(f.tasks.progress().done,[]);
+      // NQQA1: the guest's own two activities can be finished; a seat never earns a student/alumni task.
+      f.events.fire({type:'seat',cell:'nq_lop_hoc',seatId:'a'});f.events.fire({type:'seat',cell:'nq_lop_hoc',seatId:'a'});
+      assert.deepEqual(f.tasks.progress().done,['tour']);assert.deepEqual(f.emitted.map(row=>row.task),['tour']);
     }f.tasks.stop();assert.equal(f.events.count(),0);
   }
 });

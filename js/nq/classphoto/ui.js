@@ -100,6 +100,14 @@ export function createClassPhoto({game,hooks,win,doc,lang=()=> 'vi',tier=0,searc
   const offFrame=hooks.on('frame',()=>{session.tick();render();});
   const key=e=>{if(open&&e.key==='Escape'){e.preventDefault?.();open=false;panel.hidden=true;game.releaseKeys?.();}};
   doc.addEventListener('keydown',key);
-  return {show,session,stage,action,
+  // NQQA1: Esc for the host glue — closes the saved-photo preview first, then the panel.
+  function closeTop(){
+    if(dead)return false;
+    const previewClose=doc.querySelector?.('.nq-classphoto-preview button');
+    if(previewClose){previewClose.click?.();return true;}
+    if(open&&!panel.hidden){open=false;panel.hidden=true;game.releaseKeys?.();return true;}
+    return false;
+  }
+  return {show,session,stage,action,closeTop,
     dispose(){if(dead)return;dead=true;offInteraction();offFrame();doc.removeEventListener('keydown',key);cancel.removeEventListener('click',onCancel);session.dispose();stage.dispose();panel.remove();dock.remove();style.remove();}};
 }

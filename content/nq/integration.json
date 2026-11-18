@@ -36,8 +36,46 @@
     "en": "Return to school"
   },
   "seat": {
-    "vi": "Chỗ ngồi hôm nay: {seat}",
-    "en": "Today’s seat: {seat}"
+    "vi": "Chỗ ngồi hôm nay: bàn thứ {row} tính từ bảng, dãy {side}. Đứng cạnh bàn đó sẽ có nút “Ngồi vào chỗ của bạn”.",
+    "en": "Today’s seat: bench {row} counting from the blackboard, {side}. Stand beside that bench for the “Take your assigned seat” button."
+  },
+  "seatSide": {
+    "window": {
+      "vi": "phía cửa sổ",
+      "en": "on the window side"
+    },
+    "door": {
+      "vi": "phía cửa ra vào",
+      "en": "on the door side"
+    }
+  },
+  "guard": {
+    "vi": "Trò chuyện với bác bảo vệ",
+    "en": "Talk to the caretaker"
+  },
+  "flowerClaimed": {
+    "vi": "Bạn đã nhận một bó hoa tri ân. Hãy trò chuyện với một thầy cô và chọn “Tặng hoa”.",
+    "en": "You collected a thank-you bouquet. Talk to a teacher and choose “Give flowers”."
+  },
+  "flowerHolding": {
+    "vi": "Bạn đang cầm bó hoa. Hãy trò chuyện với một thầy cô để tặng.",
+    "en": "You are holding a bouquet. Talk to a teacher to give it."
+  },
+  "flowerToday": {
+    "vi": "Hôm nay bạn đã nhận hoa rồi. Hẹn bạn ngày mai!",
+    "en": "You already collected today’s bouquet. See you tomorrow!"
+  },
+  "flowerLater": {
+    "vi": "Quầy hoa chưa sẵn sàng. Mời bạn thử lại sau.",
+    "en": "The flower stall is not ready. Please try again later."
+  },
+  "photoTaken": {
+    "vi": "Đã ghi lại khoảnh khắc ở góc lưu niệm.",
+    "en": "Your moment at the keepsake corner is recorded."
+  },
+  "taskDone": {
+    "vi": "Đã hoàn thành: {title}",
+    "en": "Completed: {title}"
   },
   "done": {
     "vi": "Đã hoàn thành",

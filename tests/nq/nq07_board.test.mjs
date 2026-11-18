@@ -610,3 +610,15 @@ owned('NQ07FU all visible text writes use setUiText without HTML sinks', () => {
   assert.equal([...source.matchAll(/\.textContent\s*=/g)].length, 1);
   assert.doesNotMatch(source, /\.(?:innerHTML|outerHTML|innerText)\b|insertAdjacentHTML/);
 });
+
+// NQQA1 (18/11/2026): an alumnus opening the thank-you board used to sign "Một học sinh" by default.
+owned('NQQA1 the board signature defaults to the visitor role', async () => {
+  for (const [role, want] of [['alumni', 'alumni'], ['student', 'student'], ['guest', 'student'], [undefined, 'student']]) {
+    const h = await setupUI({ getRole: () => role ? { role } : null });
+    assert.equal(h.ui.open(), true);
+    assert.equal(h.find('sig').value, want, 'role ' + role);
+    h.ui.dispose();
+  }
+  const broken = await setupUI({ getRole: () => { throw new Error('storage'); } });
+  assert.equal(broken.ui.open(), true); assert.equal(broken.find('sig').value, 'student'); broken.ui.dispose();
+});

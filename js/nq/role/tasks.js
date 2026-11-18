@@ -8,7 +8,7 @@ import {NQ18_EVENT_TYPES, dispatchRoleEvent, parseKhoa} from './identity.js';
 const ROLES = contentTable(json, 'content/nq/roles.json');
 const KEY = 'hp3d.nq.roletasks.v1';
 const byRole = Object.freeze({student:['flag','seat','duty','drum'],alumni:['visit','reunion','old_class'],guest:['tour','flowers']});
-const taskIds = new Set([...byRole.student,...byRole.alumni]);
+const taskIds = new Set([...byRole.student,...byRole.alumni,...byRole.guest]);
 const teacherIds = new Set(['nq_t01','nq_t02','nq_t03','nq_t04']);
 // NQ02 supplies the final classroom-local interaction point when wiring.
 export const DEFAULT_ROLE_ANCHORS = Object.freeze({flagpole:SITE.flagpole,plant:SITE.plant,duty_board:Object.freeze({x:4,z:0.75,cell:CELL_IDS.LOP_HOC})});
@@ -74,6 +74,10 @@ export function createRoleTasks({identity, now = Date.now, emit, storage, getPos
     } else if (record?.role === 'alumni') {
       if (detail.type === 'badge_earned') complete('visit','alumni');
       if (detail.type === 'seat' && detail.cell === CELL_IDS.LOP_HOC) complete('old_class','alumni');
+    } else if (record?.role === 'guest') {
+      // NQQA1: a guest's two activities used to stay open forever.
+      if (detail.type === 'exhibit_view' || detail.type === 'seat') complete('tour','guest');
+      if (detail.type === 'flower_given') complete('flowers','guest');
     }
   }
   function start() {

@@ -247,7 +247,7 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     listen(exit, 'blur', () => { exit.style.boxShadow = 'none'; });
     listen(exit,'click',close);
     listen(doc,'keydown',event => {
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation?.(); close(); return; }
       if (event.key !== 'Tab') return;
       const focusable = [...buttons, ...outfitButtons, ...(nameRow.hidden?[]:[name]), ...(yearsRow.hidden ? [] : [years]),...(!share.hidden?[share]:[]),...(!clear.hidden?[clear]:[]), ...(!save.disabled ? [save] : []), exit];
       const index = focusable.indexOf(doc.activeElement);
@@ -268,5 +268,5 @@ export function createRolePicker({doc = globalThis.document, L = localize, strin
     (buttons.find(button => button.getAttribute('data-role') === record?.role) ?? buttons[0]).focus();
   }
   function dispose() { close(); disposed = true; }
-  return {open, close, dispose};
+  return {open, close, dispose, isOpen: () => root !== null};
 }
