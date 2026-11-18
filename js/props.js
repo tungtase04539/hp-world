@@ -301,6 +301,9 @@ function poleCore(P) {
 function modelPole() { const P = []; poleCore(P); return mergeParts(P); }
 // cột có cần đèn cao áp (đèn trên cột điện — phố t/r) — đầu đèn sáng là InstancedMesh riêng (lampGlow)
 const POLE_LAMP_ARM = { y: 7.7, reach: 1.7 };
+// GFX N5 (18/11/2026): tỉ lệ cột điện CÓ đèn. Phố r (dân cư) không có đèn thép riêng — đo trước: 41 % chiều dài phố r cách đèn
+// gần nhất > 25 m (phố t 8 %, s 14 %, p 3 %) ⇒ gần như mọi cột phố r mang đèn (cùng cột/dây, chỉ đổi biến thể instanced).
+export const POLE_LAMP_SHARE = Object.freeze({ t: 0.65, r: 0.92 });
 function modelPoleLamp() {
   const P = []; poleCore(P);
   P.push(finish(beam([0.1, POLE_LAMP_ARM.y - 0.4, 0], [0.7, POLE_LAMP_ARM.y + 0.15, 0], 0.06, 0.06), 0x8d9297));
@@ -1143,7 +1146,7 @@ export function buildProps(ctx) {
           const hT = hash3(x, z, 15);
           let kind = 0;
           if (hT < 0.07 || (e && (e[6] & 16) && hT < 0.16)) kind = 2;      // trạm biến áp treo
-          else if ((r.c === 't' || r.c === 'r') && hash3(x, z, 16) < 0.5) kind = 1;   // đèn trên cột điện
+          else if ((r.c === 't' || r.c === 'r') && hash3(x, z, 16) < (r.c === 'r' ? POLE_LAMP_SHARE.r : POLE_LAMP_SHARE.t)) kind = 1;   // đèn trên cột điện (N5: phố r 0,5 → 0,92 — phố dân cư chỉ có đèn này)
           const P = { x, z, heading, kind, tangle, S: Sp, c: r.c, e4: e ? e[4] : -1 };
           (kind === 2 ? trafoI : kind === 1 ? poleLampI : poleI).push(P);
           if (kind === 1) glassI.push({ x, z, heading, rx: -Sp.nx, rz: -Sp.nz, reach: POLE_LAMP_ARM.reach });
@@ -2366,7 +2369,7 @@ export function buildProps(ctx) {
     if (pools) {
       const on = gI > 0.03;
       pools.visible = on && pools.count > 0;
-      pools.userData.poolMat.opacity = Math.min(1, gI) * 0.2;
+      pools.userData.poolMat.opacity = Math.min(1, gI) * (glow.userData.poolOpacity ?? 0.2);   // N5: cùng núm LIGHT.poolOpacity của daynight
     }
   };
   if (ctx.updaters) ctx.updaters.push((dt, time) => { PROP_TIME.value = time; KIT_U.uKitTime.value = time; });

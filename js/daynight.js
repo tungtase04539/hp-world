@@ -1,13 +1,16 @@
 import { vnHour } from './game_time.js';
 import * as THREE from 'three';
 import { WEATHER_SURFACE_U } from './weather.js';
-import { GFX } from './device.js';
+import { GFX, TIER } from './device.js';
 import { weatherSky, sunDirection, sunIrradiance, sunTransmittance, skyIrradiance, skyRadiance, skyK, cloudSun, skyGLSL, elevDeg } from './skymodel.js';
 import { setGlbLighting } from './assets.js';
 import { SIDEWALK_TOP } from './xsection.js';
 import { loadTimeMode, vnDayT, gameClockRequested, loadGameClock, loadedGameClock } from './game_time.js';
-import { LM } from './mapdata.js';
+import { LM, BRIDGE_WAYS } from './mapdata.js';
 import { groundHeight, waterLevelAt } from './terrain.js';
+import { installPlaceNight, placePools } from './lm/night_glow.js';   // GFX N5: đèn đêm địa danh + quầng đèn đường
+import { GEAR_KIOSK } from './shared/life2_gear.js';
+import { BUILD_RADIUS_FULL } from './build_radius.js';
 
 // ============ NGÀY ĐÊM / BẦU TRỜI / ÁNH SÁNG (Đợt 3 WP5 — viết lại) ============
 // - Mặt trời theo THIÊN VĂN (vĩ độ HP, đầu tháng 10): mọc ~5:50 phía Đông, trưa cao 64° về phía Nam, lặn ~17:40.
@@ -198,7 +201,7 @@ function smooth(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a)))
 // sáng ngay cạnh). Quét MỘT lần sau freezeStatic: mọi đỉnh của mesh dùng lampGlow (đã gộp ô — toạ độ thế giới) → gom ô
 // 1,5 m liền kề = 1 đầu đèn (cầu/chao) → vũng cộng sáng (cùng kiểu props: quad nằm trên mặt lát, falloff dạng cos³,
 // MeshBasic additive có sương) bán kính theo độ cao đèn. 1 InstancedMesh, ~100-150 quad, hiện khi đêm.
-function buildLampPools(scene, world) {
+function buildLampPools(scene, world, placeList = []) {
   const LG = world.sharedMats && world.sharedMats.lampGlow;
   if (!LG || typeof document === 'undefined') return null;
   const gh = world.groundHeight || (() => 2);
@@ -245,6 +248,9 @@ function buildLampPools(scene, world) {
     list.push({ x, z, y: g + Math.max(SIDEWALK_TOP, surf(x, z)) + 0.035, s: Math.max(8, Math.min(15, hh * 2.6)) });
     weatherHeads.push({ x, y: h.y, z });
   }
+  // GFX N5: đầu đèn DỰNG TAY (chưa trộn vũng props) cho quầng đầu đèn; vũng sáng quanh chân địa danh gộp CÙNG InstancedMesh.
+  world.handLampHeads = weatherHeads.slice();
+  for (const p of placeList) { const g = gh(p.x, p.z); if (g >= 0.5) list.push({ x: p.x, z: p.z, y: g + Math.max(SIDEWALK_TOP, surf(p.x, p.z)) + 0.035, s: p.s }); }
   // Procedural street lamps already store their ground pools as instances.
   // Pool diameter is independent of head height: approximate these mixed pole
   // types with 8 m, retaining their actual x/z instead of inventing lamp rows.
@@ -545,7 +551,11 @@ export function createDayNight(scene, world) {
   applySky();
   updateFog(0);
   bakeEnv();
-  const lampPools = buildLampPools(scene, world);   // vũng sáng đèn dựng tay (W2-F) — 1 lần, sau freezeStatic
+  const PLAY_R = BUILD_RADIUS_FULL;
+  const lampPools = buildLampPools(scene, world, placePools(world.lmMasses, { radius: PLAY_R }));   // vũng sáng đèn dựng tay (W2-F) + chân địa danh (N5) — 1 lần, sau freezeStatic
+  // GFX N5: đèn hắt mặt tiền địa danh (shader, theo NIGHT_U) + 1 Points dây đèn/quầng đèn đường (chỉ hiện ban đêm)
+  const placeNight = installPlaceNight({ scene, world, nightU: NIGHT_U, tier: TIER, ground: world.groundHeight || groundHeight,
+    lists: globalThis.window?.__hpProps?.lists, bridgeWays: BRIDGE_WAYS, kiosk: GEAR_KIOSK, radius: PLAY_R, fogDensity: () => scene.fog.density });
   if (lampPools) console.info('[daynight] vũng sáng đèn dựng tay:', lampPools.n);
 
   const api = {
@@ -677,6 +687,7 @@ export function createDayNight(scene, world) {
       const { sharedMats } = world;
       if (sharedMats) {
         sharedMats.lampGlow.emissiveIntensity = glow * 1.6;
+        sharedMats.lampGlow.userData.poolOpacity = LIGHT.poolOpacity;   // N5: vũng đèn props (props.js) theo CÙNG núm với vũng đèn dựng tay
         sharedMats.window.emissiveIntensity = glow * 1.1;
       }
       if (world.facadeMats) {
@@ -686,6 +697,7 @@ export function createDayNight(scene, world) {
       if (world.signMats) for (const m of world.signMats) m.emissiveIntensity = glow * LIGHT.signGlow;
       if (lampPools) { lampPools.mesh.visible = glow > 0.03; lampPools.mat.opacity = Math.min(1, glow) * LIGHT.poolOpacity; }
       if (world.nightParks) world.nightParks.update(glow, weather.precipitation > 0.05, camera, now);
+      placeNight.update(glow);
       xb4?.hidePools();
       if (world.lighthouseLamp) {
         world.lighthouseLamp.emissiveIntensity = 0.2 + glow * (1.2 + Math.sin(now * 0.004) * 0.8);
