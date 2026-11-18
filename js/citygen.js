@@ -442,8 +442,8 @@ function glassTexture(data, size, hgt) {
 }
 function startAtlas(size, m) {
   const gen = ++_atlasGen, hgt = (size / ATLAS_N) * ATLAS_ROWS;
-  // HOTFIX J (18/11): iPhone/iPad mặc định không phủ ảnh mặt tiền thật lên atlas (bớt ~200 MB đỉnh WebKit); ?facadeImages=on bật lại.
-  const _nav=globalThis.navigator, _IOS=!!_nav&&(/iPhone|iPad|iPod/i.test(_nav.userAgent||'')||(_nav.maxTouchPoints>1&&/Macintosh/.test(_nav.userAgent||'')));   // = device.js IS_IOS (không thêm import: test thay dòng import)
+  // HOTFIX J (18/11): iOS mặc định không phủ ảnh mặt tiền thật lên atlas (bớt ~200 MB đỉnh WebKit); ?facadeImages=on bật lại.
+  const _nav=globalThis.navigator, _IOS=!!_nav&&(/iP(?:hone|ad|od)/i.test(_nav.userAgent||'')||(_nav.maxTouchPoints>1&&/Macintosh/.test(_nav.userAgent||'')));   // = device.js IS_IOS (không thêm import: test thay dòng import)
   const _fi = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('facadeImages');
   const imagesEnabled = typeof location === 'undefined' || (_IOS ? _fi === 'on' : _fi !== 'off');
   const done = (data, ms, how) => {

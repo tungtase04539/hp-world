@@ -4,9 +4,9 @@ import { ASSET_SRC, ASSETS_SHA } from './assets.js';
 import { horizonResidentTiles, horizonLandmarkTiles, horizonAssetURL, horizonBudget, horizonSimplifyRings, qaAllowed, HORIZON_FOG_BAND } from './horizon_policy.js';
 import { mergeHorizonSilhouettes } from './horizon_silhouette.js';
 
-// HOTFIX J (18/11, đo Safari/WebKit: tắt thành phố chân trời bớt ~570 MB đỉnh lúc tải): iPhone/iPad mặc định TẮT, ?hlod=1 bật lại.
+// HOTFIX J (18/11, đo Safari/WebKit: tắt thành phố chân trời bớt ~570 MB đỉnh lúc tải): iOS mặc định TẮT, ?hlod=1 bật lại.
 const _hlod=new URLSearchParams(globalThis.location?.search||'').get('hlod');
-const _nav=globalThis.navigator, _IOS=!!_nav&&(/iPhone|iPad|iPod/i.test(_nav.userAgent||'')||(_nav.maxTouchPoints>1&&/Macintosh/.test(_nav.userAgent||'')));   // = device.js IS_IOS (không thêm import: test thay dòng import)
+const _nav=globalThis.navigator, _IOS=!!_nav&&(/iP(?:hone|ad|od)/i.test(_nav.userAgent||'')||(_nav.maxTouchPoints>1&&/Macintosh/.test(_nav.userAgent||'')));   // = device.js IS_IOS (không thêm import: test thay dòng import)
 const enabled=_IOS?_hlod==='1':_hlod!=='0';
 // One persistent terrain/impostor + <=32 merged ring-sector building meshes.
 export function createHorizonCity(scene,world) {
