@@ -153,6 +153,11 @@ export function register(app,opts={}){
     if(origin)delete req.headers.origin;
     await admin.handle(req,{get sent(){return res.sent;},get aborted(){return res.aborted;},send:(status,headers,body)=>res.send(status,{...SEC_HEADERS,...headers},body)});return true;
   });
+  // FB-NQID: role lookup for the cohort wall. Role and cohort only; never a name.
+  app.nqIdRole=accountId=>{
+    if(app.config.nqId?.enabled!==true)return null;
+    const row=ids.get(accountId)?.row;return row?{kind:row.kind,khoa:row.khoa}:null;
+  };
   // Counts only; no stored identity enters diagnostics.
   app.nqIdStats=()=>({rows:ids.size,reports:reports.size,held:[...reports.values()].filter(q=>q.held).length});
 }

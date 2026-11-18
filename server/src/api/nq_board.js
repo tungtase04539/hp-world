@@ -51,6 +51,11 @@ export function register(app, opts={}) {
     } else {
       khoa=parseKhoa(body.khoa,{nowMs:now()})?.label;
       if (!khoa) throw httpError(400,'bad_request');
+      // FB-NQID: with identities on, a stored non-alumnus identity cannot sign a cohort
+      // wall. No stored identity (NQ_ID off, restart, old client) keeps the former rule.
+      // Looked up per request: api/nq-id registers after this module.
+      const role=app.config.nqId?.enabled===true&&typeof app.nqIdRole==='function'?app.nqIdRole(actor.accountId):null;
+      if (role && role.kind!=='a') throw httpError(403,'alumni_only');
     }
     if (body.kind==='tpl') {
       if (!exact(body.tpl,['o','t','w']) || Object.values(body.tpl).some(v=>typeof v!=='string') || composeTemplate(templates,body.tpl,'vi')===null) throw httpError(400,'bad_request');

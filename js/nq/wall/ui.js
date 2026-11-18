@@ -120,7 +120,8 @@ export function createWallUI({ doc = globalThis.document, L, content, templates,
         try {
           const entry = { ...result.entry, surface: 'wall' };
           const pending = typeof sync === 'function' ? sync(entry) : sync?.post?.(entry);
-          Promise.resolve(pending).catch(() => {});
+          // FB-NQID: the server refused the cohort signature; reuse the blocked notice.
+          Promise.resolve(pending).then(sent => { if (sent?.error === 'alumni_only') setUiText(status, uiJoin([label('blocked')])); }).catch(() => {});
         } catch {}
       });
     }

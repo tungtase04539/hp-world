@@ -4,6 +4,10 @@ export const VN_SYLLABLE = Object.freeze(/^(?:ngh|ng|gh|gi|kh|ch|nh|ph|th|tr|qu|
 const fold = s => s.normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/g,'d');
 const canonical = s => s.normalize('NFC').toLowerCase().replace(/[\u2019\u02bc]/gu,"'");
 const fail = (code, reason) => ({ok:false,code,...(reason ? {reason} : {})});
+// FB-NQID: loose identity of one word. Tone and vowel marks, case, punctuation and
+// doubled letters never distinguish a protected name from its imitation.
+const key = s => fold(canonical(String(s))).replace(/[^a-z]/g,'').replace(/(.)\1+/g,'$1');
+const squash = keys => keys.join('').replace(/(.)\1+/g,'$1');
 const compiled = new WeakMap();
 
 function matchForms(input) {
@@ -57,7 +61,21 @@ export function compileNamePolicy(json) {
   if(data.ambiguousFolded.some(s=>s!==fold(canonical(s))))bad();
   const r=json.reserved;
   if(!object(r)||!object(r.leaders_current_REVIEW)||r.leaders_current_REVIEW.status!=='owner_review_required')bad();
-  const reserved=[...list(r.historical),...list(r.leaders_former_deceased),...list(r.leaders_current_REVIEW.names)].map(canonical);
+  // FB-NQID: `protected` is the provisional, conservative block list (schema-checked
+  // when present). It never replaces the owner-reviewed current-leader list above.
+  const p=json.protected,strict=[];let marks=[];
+  if(p!==undefined) {
+    if(!object(p)||p.status!=='provisional_conservative'||typeof p.note!=='string'||!object(p.people)||!Object.keys(p.people).length)bad();
+    for(const names of Object.values(p.people))strict.push(...list(names));
+    marks=list(p.marks);
+    if(marks.some(s=>/\s/u.test(s)||key(s).length<4||VN_SYLLABLE.test(key(s))))bad();
+  }
+  // FB-NQID: ambiguous words with no bare-spelled real name (e.g. "lon"): the bare
+  // spelling is refused, every accented real syllable ("Lớn", "Bưởi") still passes.
+  const bare=list(json.profanityBare??[]).map(canonical);
+  if(bare.some(s=>!data.ambiguousFolded.includes(s)))bad();
+  const reserved=[...list(r.historical),...list(r.leaders_former_deceased),...list(r.leaders_current_REVIEW.names),...strict].map(canonical);
+  if(new Set(reserved).size!==reserved.length)bad();
   const common=list(r.commonRealNames??[]).map(canonical);
   if(common.some(s=>!reserved.includes(s)))bad();
   const exceptions=list(json.moderatorSyllables??[]).map(canonical);
@@ -68,7 +86,10 @@ export function compileNamePolicy(json) {
     profanity:Object.freeze(entries('profanity').map(Object.freeze)),titles:Object.freeze(entries('titles').map(Object.freeze)),
     titlePrefix:Object.freeze(entries('titlePrefix').map(Object.freeze)),nonsense:Object.freeze(entries('nonsense').map(Object.freeze)),
     honorifics:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(Object.freeze)),
-    ambiguous:Object.freeze([...data.ambiguousFolded]),reserved:Object.freeze(reserved),common:Object.freeze(common),exceptions:Object.freeze(exceptions)
+    ambiguous:Object.freeze([...data.ambiguousFolded]),reserved:Object.freeze(reserved),common:Object.freeze(common),exceptions:Object.freeze(exceptions),
+    people:Object.freeze(reserved.map(name=>{const keys=name.split(/[\s'-]+/u).map(key).filter(Boolean);return Object.freeze({keys:Object.freeze(keys),squash:squash(keys),common:common.includes(name)});})),
+    honorificKeys:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(parts=>Object.freeze(parts.map(key)))),
+    marks:Object.freeze([...new Set(marks.map(key))]),bare:Object.freeze(bare)
   }));
   return matcher;
 }
@@ -78,12 +99,57 @@ function windowHit(groups,entry,at,form,data) {
   const marked=entry.every((word,i)=>groups[at+i].some(t=>t.marked===word));
   if(marked)return true;
   const folded=entry.map(fold);
-  return (form.evasion||!data.ambiguous.includes(folded.join(' '))) && folded.every((word,i)=>groups[at+i].some(t=>t.folded===word));
+  if(form.evasion||!data.ambiguous.includes(folded.join(' ')))return folded.every((word,i)=>groups[at+i].some(t=>t.folded===word));
+  // FB-NQID: an ambiguous multi-word entry (a rank or office whose unaccented form is
+  // also a real name) still matches when every word is the entry's own spelling with
+  // marks merely dropped: partly stripped anywhere, fully stripped when it leads the name.
+  if(entry.length<2)return false;
+  let kept=0;
+  for(let i=0;i<entry.length;i++) {
+    const exact=groups[at+i].some(t=>t.marked===entry[i]),bare=groups[at+i].some(t=>t.marked===folded[i]);
+    if(!exact&&!bare)return false;
+    if(exact&&entry[i]!==folded[i])kept++;
+  }
+  return kept>0||at===0;
+}
+// FB-NQID: protected people and marks, on loose keys. Returns 'block', 'like' or null.
+function protectedHit(groups,data) {
+  const G=groups.map(group=>[...new Set(group.map(t=>key(t.folded)))]);
+  if(!G.length)return null;
+  const first=G.map(keys=>keys[0]);
+  for(const keys of G)for(const k of keys)if(data.marks.some(mark=>k===mark||(mark.length>=5&&k.includes(mark))))return 'block';
+  for(let i=0;i<first.length;i++)for(let j=i+1,run=first[i];j<first.length;j++){run+=first[j];if(data.marks.includes(run))return 'block';}
+  const at=(keys,from)=>from+keys.length<=G.length&&keys.every((k,i)=>G[from+i].includes(k));
+  const full=from=>{
+    const hits=data.people.filter(person=>person.keys.length===G.length-from&&at(person.keys,from));
+    return hits.find(person=>!person.common)??hits[0];
+  };
+  let from=0,person=full(0);
+  while(!person) {
+    const honorific=data.honorificKeys.find(keys=>keys.length<G.length-from&&at(keys,from));
+    if(!honorific)break;from+=honorific.length;person=full(from);
+  }
+  if(person)return from>0||!person.common?'block':'like';
+  const rest=G.slice(from),restFirst=first.slice(from);
+  const permuted=(keys,used=new Set(),i=0)=>i===keys.length||rest.some((slot,n)=>!used.has(n)&&slot.includes(keys[i])&&permuted(keys,new Set(used).add(n),i+1));
+  for(const candidate of data.people) {
+    if(candidate.common)continue;
+    const n=candidate.keys.length;
+    if(n===rest.length&&permuted(candidate.keys))return 'block';
+    if(n>=3)for(let i=0;i+n<=rest.length;i++)if(at(candidate.keys,from+i))return 'block';
+    for(let i=0;i<restFirst.length;i++)for(let j=i,run='';j<restFirst.length&&run.length<candidate.squash.length+2;j++) {
+      run+=restFirst[j];
+      if(run.replace(/(.)\1+/g,'$1')!==candidate.squash)continue;
+      if(n>=3||j===i||(i===0&&j===restFirst.length-1))return 'block';
+    }
+  }
+  return null;
 }
 function scan(text,policy,prefix) {
   if(!policy)return {};
   const data=compiled.get(policy);if(!data)throw TypeError('name_policy');
   const form=matchForms(text),groups=form.groups;
+  if(groups.some(group=>group.some(t=>data.bare.includes(t.marked))))return {reason:'profanity'};
   for(const [key,reason]of [['profanity','profanity'],['titles','title'],...(prefix?[['titlePrefix','title']]:[])]) {
     for(const entry of data[key])for(let at=0;at<groups.length;at++) {
       if(key==='titlePrefix'&&at!==0)break;
@@ -93,20 +159,9 @@ function scan(text,policy,prefix) {
       if(windowHit(groups,entry,at,form,data))return {reason};
     }
   }
-  let words=canonical(text).split(/\s+/u),stripped=false;
-  const equals=(a,b)=>a===b||(form.unaccented&&fold(a)===fold(b));
-  let direct=data.reserved.find(entry=>equals(words.join(' '),entry));
-  for(;!direct;) {
-    const honorific=data.honorifics.find(parts=>parts.length<words.length&&parts.every((p,i)=>equals(words[i],p)));
-    if(!honorific)break;words=words.slice(honorific.length);stripped=true;
-    direct=data.reserved.find(entry=>equals(words.join(' '),entry));
-  }
-  const full=words.join(' '),reserved=direct??data.reserved.find(entry=>equals(full,entry));
-  let reservedLike=false;
-  if(reserved) {
-    if(stripped||!data.common.includes(reserved))return {reason:'reserved'};
-    reservedLike=true;
-  }
+  const hit=protectedHit(groups,data);
+  if(hit==='block')return {reason:'reserved'};
+  const reservedLike=hit==='like';
   const raw=canonical(text).split(/[\s'-]+/u);
   if(raw.some(word=>/(\p{L})\1{2,}/u.test(word)||/^(.{1,3})\1{2,}$/u.test(word))||(raw.length>1&&raw.every(word=>word===raw[0])))return {reason:'nonsense'};
   for(const entry of data.nonsense)for(let at=0;at<groups.length;at++)if(windowHit(groups,entry,at,form,data))return {reason:'nonsense'};
