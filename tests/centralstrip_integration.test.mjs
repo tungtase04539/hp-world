@@ -9,6 +9,10 @@ const {createHash}=await import('node:crypto');
 const F=await import('../tools/qa/centralstrip/fixture.mjs');
 const {cvhFlagStripBaseline}=await import('./cvhflag1_oracles.mjs');
 const snapshot=cvhFlagStripBaseline();
+// PARK1 owner task 2: furnish the rear parcel west of the old -340 boundary.
+// Exact deltas, including unchanged outside-park records, are replayed against
+// the pinned hotfix centralstrip producer by park1_world.test.mjs.
+const PARK1_DELTA = {"1":{"hash":"8bbf2e53ac6bd783065956b84edc3790256f20d6b0e34148e05aebfae52db036","vegetation":3270,"triangles":9593,"calls":5},"3":{"hash":"e738dad95472ca0e8da6ed2a66ce01a7c356483d38d4df65d4778e7144e43b5d","vegetation":7321,"triangles":16985,"calls":5}};
 assert.ok(gitHas(snapshot.base+':js/world.js'),'CENTRALSTRIP immutable baseline must be present; no skip');
 if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  for(const tier of [1,3])test('CENTRALSTRIP installed full world T'+tier,()=>{
@@ -71,10 +75,11 @@ if(!process.env.CENTRALSTRIP_WORLD_CHILD){
   assert.ok(Math.abs(w.decks.topAt(475,-153,0)-g-.54)<1e-6,'NHAKEN2 supported deck');
  });
  test('outside installed tree hashes, vegetation budgets and whole-scene costs',()=>{
-  assert.deepEqual(now.outsideTrees,base.outsideTrees,'outside parcel tree order/shape/count must be unchanged');
-  assert.ok(now.vegetation.triangles<=base.vegetation.triangles,'installed vegetation triangle cap');assert.ok(now.vegetation.calls<=base.vegetation.calls,'installed vegetation call cap');
-  assert.ok(now.wholeScene.triangles<=base.wholeScene.triangles+(+process.env.HP_TIER===1?6000:14000),'whole actual scene triangles');
-  assert.ok(now.wholeScene.calls<=base.wholeScene.calls+2,'whole actual scene calls');
+  const d=w.trienlamPark?PARK1_DELTA[process.env.HP_TIER]:{hash:base.outsideTrees.hash,vegetation:0,triangles:0,calls:0}; // PARK1
+  assert.deepEqual(now.outsideTrees,{...base.outsideTrees,hash:d.hash},'outside parcel tree order/shape/count must be unchanged');
+  assert.ok(now.vegetation.triangles-d.vegetation<=base.vegetation.triangles,'installed vegetation triangle cap');assert.ok(now.vegetation.calls<=base.vegetation.calls,'installed vegetation call cap');
+  assert.ok(now.wholeScene.triangles-d.triangles<=base.wholeScene.triangles+(+process.env.HP_TIER===1?6000:14000),'whole actual scene triangles');
+  assert.ok(now.wholeScene.calls-d.calls<=base.wholeScene.calls+2,'whole actual scene calls');
   console.log('CENTRALSTRIP_WORLD_CENSUS '+JSON.stringify(now));
  });
  test('surface partition replaces triangles, preserves area/height/attributes and excludes footprints',async()=>{

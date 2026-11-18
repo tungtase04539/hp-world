@@ -7,6 +7,8 @@ import { roadHW, treePitLine } from '../xsection.js';
 import { v2Requested } from '../v2/flag.js';
 import LANDMARK_CONTENT from '../../content/v2/ui/landmark_labels.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
+// PARK1: extend the existing strip lifecycle without changing pinned world hooks.
+import { trienlamParkPlan, queueTrienlamParkTrees, dropTrienlamParkPlant, parkAccessClear, buildTrienlamPark } from './trienlam_park.js';
 
 const LANDMARK_LABELS = contentTable(LANDMARK_CONTENT, 'content/v2/ui/landmark_labels.json');
 const BOUNDS = [-340, -240, 560, 260];
@@ -54,7 +56,7 @@ export function centralstripPlan() {
   // Metres in the existing exhibition OBB, from LM_POLY.trienlam. The public
   // forecourt is paved; the garden behind the row remains outside this cut.
   const court=rectangle(-29.2,5.001,29.2,33).map(([x,z])=>[-292.6+x*Math.cos(1.7743435520383202)+z*Math.sin(1.7743435520383202),175.5-x*Math.sin(1.7743435520383202)+z*Math.cos(1.7743435520383202)]);
-  return {version:1,bounds:[...BOUNDS],parcels,exclusions,trees:rows,
+  return {version:1,bounds:[...BOUNDS],parcels,exclusions,trees:rows,park:trienlamParkPlan(), // PARK1
     forecourt:court,
     fuel:{x:220,z:35.1,width:12,length:25,height:4.78,supports:12,pumps:12,driveways:[20.1,50.1],drivewayWidth:4},
     ornamental:[[-210,189],[-182,192],[-265,201],[-291,213]],
@@ -67,6 +69,7 @@ export function centralstripPlan() {
 // final installation drops replaced plants. Its normal dropped-tree path also
 // detaches that plant's collider. Exact trees are enqueued before generic slots.
 export function stripDropPlant(plan,x,z) {
+  if(plan.park&&dropTrienlamParkPlant(plan.park,x,z))return true; // PARK1
   if(!stripContains(plan,x,z))return false;
   if(shelterAccessClear(plan,x,z))return true;
   // Quán Hoa's seven deliberate shade trees remain owned by its builder.
@@ -75,6 +78,7 @@ export function stripDropPlant(plan,x,z) {
   return !plan.trees.some(t=>Math.hypot(t.x-x,t.z-z)<.08);
 }
 export function stripAccessClear(plan,x,z) {
+  if(plan.park&&parkAccessClear(plan.park,x,z))return true; // PARK1 sidewalk connections
   const f=plan.fuel;
   // The existing props avoid hook reserves the entrance before parking is
   // generated. Include a parked car's half-length, not just its centre point.
@@ -92,6 +96,7 @@ export function queueStripTrees(plan,veg,addCollider) {
     if(!stripContains(plan,t.x,t.z)||veg.trunkNear(t.x,t.z,1.8))continue;
     veg.plant(t.kind,t.x,t.z,t.o);addCollider(t.x,t.z,.55);accepted.push([t.x,t.z]);
   }
+  if(plan.park)accepted.push(...queueTrienlamParkTrees(plan.park,veg,addCollider)); // PARK1
   return accepted;
 }
 
@@ -211,14 +216,15 @@ function geometry(data,attributes) {
   g.computeBoundingSphere();return g;
 }
 export function partitionStripSurface(source,plan) {
+  const bounds=plan.bounds||BOUNDS; // PARK1: explicit bounds for the rear parcel only
   const attrs=source.attributes,names=Object.keys(attrs),inside=Object.fromEntries(names.map(k=>[k,[]])),outside=Object.fromEntries(names.map(k=>[k,[]]));
-  const regions=plan.parcels.flatMap(convexPieces),holes=[...plan.exclusions,rectangle(-1e6,-1e6,BOUNDS[0],1e6),rectangle(BOUNDS[2],-1e6,1e6,1e6),rectangle(BOUNDS[0],-1e6,BOUNDS[2],BOUNDS[1]),rectangle(BOUNDS[0],BOUNDS[3],BOUNDS[2],1e6)].flatMap(convexPieces);
+  const regions=plan.parcels.flatMap(convexPieces),holes=[...plan.exclusions,rectangle(-1e6,-1e6,bounds[0],1e6),rectangle(bounds[2],-1e6,1e6,1e6),rectangle(bounds[0],-1e6,bounds[2],bounds[1]),rectangle(bounds[0],bounds[3],bounds[2],1e6)].flatMap(convexPieces);
   const index=source.index?.array||Array.from({length:attrs.position.count},(_,i)=>i);
   let replaced=0;
   for(let i=0;i<index.length;i+=3) {
     const tri=Array.from({length:3},(_,j)=>Object.fromEntries(names.map(k=>[k,Array.from({length:attrs[k].itemSize},(_,n)=>attrs[k].array[index[i+j]*attrs[k].itemSize+n])])));
     const minX=Math.min(...tri.map(v=>v.position[0])),maxX=Math.max(...tri.map(v=>v.position[0])),minZ=Math.min(...tri.map(v=>v.position[2])),maxZ=Math.max(...tri.map(v=>v.position[2]));
-    if(maxX<BOUNDS[0]||minX>BOUNDS[2]||maxZ<BOUNDS[1]||minZ>BOUNDS[3]||tri.some(v=>v.normal&&v.normal[1]<.8)) {emit(outside,tri,names);continue;}
+    if(maxX<bounds[0]||minX>bounds[2]||maxZ<bounds[1]||minZ>bounds[3]||tri.some(v=>v.normal&&v.normal[1]<.8)) {emit(outside,tri,names);continue;}
     let remain=[tri],selected=[];
     for(const ring of regions) {
       const next=[];
@@ -237,12 +243,13 @@ export function partitionStripSurface(source,plan) {
 }
 
 export function replaceStripSurfaces(scene,plan,{match=/^sidewalk_/,name='centralstrip_paving',material=checkerMaterial()}={}) {
+  const bounds=plan.bounds||BOUNDS; // PARK1
   const P=[],N=[],U=[],sources=[];
   scene.updateMatrixWorld(true);
   const candidates=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&match.test(o.name)&&!Array.isArray(o.material))candidates.push(o);});
   for(const m of candidates) {
     m.geometry.computeBoundingBox();const box=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
-    if(box.max.x<BOUNDS[0]||box.min.x>BOUNDS[2]||box.max.z<BOUNDS[1]||box.min.z>BOUNDS[3])continue;
+    if(box.max.x<bounds[0]||box.min.x>bounds[2]||box.max.z<bounds[1]||box.min.z>bounds[3])continue;
     const world=m.geometry.clone().applyMatrix4(m.matrixWorld),r=partitionStripSurface(world,plan);world.dispose();
     if(!r.replaced){r.inside.dispose();r.outside.dispose();continue;}
     const pos=r.inside.attributes.position,normal=r.inside.attributes.normal;
@@ -357,5 +364,8 @@ export function buildCentralStrip(scene,{world,groundHeightNoDeck,addCollider,pl
   const surface=replaceStripSurfaces(scene,plan);
   const forecourt=plan.forecourt?replaceStripSurfaces(scene,{...plan,parcels:[plan.forecourt]},{match:/^ground_lake$/,name:'centralstrip_forecourt',material:courtMaterial()}):{sources:[],triangles:0};
   const report={version:plan.version,environment:{triangles:tris,calls},parts,shelter:{producer:v2?'v2':'centralstrip',...shelter},surface,forecourt,flags:installFlagLayout(scene,world),addedUpdaters:0,addedDynamicLights:0};
-  world.centralstrip=report;return report;
+  world.centralstrip=report;
+  // PARK1: before freezeStatic/daynight, after the shared vegetation installation.
+  if(plan.park)buildTrienlamPark(scene,{world,groundHeightNoDeck,addCollider,plan:plan.park,replaceSurfaces:replaceStripSurfaces});
+  return report;
 }
