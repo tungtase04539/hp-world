@@ -79,7 +79,7 @@ import { qaAllowed } from './qagate.js';
 import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js'; import { installMemdiag } from './memdiag.js';   // hotfix phone-A: chẩn đoán bộ nhớ
-import { initGfx2 } from './gfx/index.js';
+import { initGfx2 } from './gfx/index.js'; import { createSharp } from './sharp.js';   // GFX-P2 độ nét điện thoại (cùng dòng: số dòng main.js bị ghim)
 import { v2Requested } from './v2/flag.js'; import { createGpuEvictor } from './gfx/gpu_evict.js';   // 1 dòng: tests/gfx_patch_audit ghim số dòng main.js
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
@@ -91,7 +91,7 @@ const perfStatic = qaAllowed() && params.get('qa') === '1' && params.get('perfst
 // CẢM ỨNG chỉ quyết định UI (joystick/✦). Chất lượng render quyết định bằng TIER (device.js) — laptop RTX
 // màn cảm ứng từng bị coi là điện thoại: tắt bóng/AA/bloom, khoá 30 fps (kiểm toán 2026-09-05).
 const isTouchDevice = HAS_TOUCH;
-const WEAK_GPU = TIER <= 1;
+const WEAK_GPU = TIER <= 1, _sharp = createSharp({ tier: _gfx.core ? 3 : TIER, isMobile: IS_MOBILE, isIOS: IS_IOS, dpr: window.devicePixelRatio || 1, cssW: window.innerWidth, cssH: window.innerHeight, params, battery: GRAPHICS.battery, recovery: TIER <= 1 ? bootSession().recover() : null, adaptive: !(navigator.webdriver === true || params.get('aq') === '0') });   // GFX-P2 (js/sharp.js): pixel ratio + MSAA cho điện thoại TIER 1, có lưới an toàn bộ nhớ
 const canvas = document.getElementById('scene');
 // Máy/trình duyệt không có WebGL2 (máy văn phòng cũ, driver lỗi, chế độ tiết kiệm) — trước đây
 // người chơi chỉ thấy MÀN ĐEN không lời giải thích. Kiểm trên canvas TẠM: gọi getContext trên canvas game
@@ -111,14 +111,14 @@ _probeGL.getExtension('WEBGL_lose_context')?.loseContext();
 // + 2 RT composer ×4 = phí 3 lần, kiểm toán §3 #39). TIER ≤ 1 vẫn không MSAA như cũ.
 const usePost = _gfx.core || GFX.post;
 const renderer = new THREE.WebGLRenderer({
-  canvas, antialias: false,
+  canvas, antialias: _sharp.antialias,           // GFX-P2: MSAA framebuffer mặc định CHỈ cho điện thoại TIER 1 đường nét (js/sharp.js); mọi trường hợp khác false như cũ
   powerPreference: 'high-performance',            // LƯU Ý: Windows KHÔNG đổi được card bằng cờ này — xem device.js IGPU_ON_BIG_MACHINE
 });
 if (_parityWarmup) window.__xb10ObserveRenderer?.(renderer);
 // KHỞI ĐỘNG theo tier: TIER 3 (GPU rời) 1.5 rồi autoQuality nâng dần tới 2; TIER 2 (iGPU) bắt đầu 1.0 và
 // autoQuality nâng tới 1.5 nếu giữ được nhịp (đo 2026-09-05: Radeon 890M + bóng + bloom ở 1.25 = p50 52 ms).
 // Máy yếu ghim 1.0.
-renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : 1);
+renderer.setPixelRatio(_gfx.core ? _gfx.canvasPixelRatio() : TIER >= 3 ? Math.min(window.devicePixelRatio || 1, 1.5) : _sharp.pixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 // TONE MAPPING + GRADE DÙNG CHUNG mọi đường vẽ: CustomToneMapping = ACES của three r160 + grade nhẹ (post.js GRADE).
 // PHẢI cài trước khi bất kỳ shader nào biên dịch. Phơi sáng do daynight.js ghi mỗi khung (thích nghi ngày/đêm).
@@ -180,7 +180,7 @@ if (_parityWarmup) {
 // Không chặn mặc định → context KHÔNG BAO GIỜ phục hồi, người chơi thấy màn đen vĩnh viễn.
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();                 // BẮT BUỘC: cho phép trình duyệt phục hồi
-  _ctxLost = true;
+  _ctxLost = true; _sharp.contextLost(document.hidden);
   ui.toast(tx({ vi: '⚠️ Card đồ hoạ tạm gián đoạn — đang khôi phục…', en: '⚠️ Graphics interrupted — restoring…' }));
 }, false);
 canvas.addEventListener('webglcontextrestored', () => {
@@ -992,7 +992,7 @@ function saveLastPos() {
     localStorage.setItem('hp3d.lastPos', JSON.stringify({ x, z, t: Date.now() }));
   } catch (e) { /* localStorage hỏng/đầy: bỏ qua im lặng */ }
 }
-window.addEventListener('pagehide', saveLastPos);
+window.addEventListener('pagehide', saveLastPos); window.addEventListener('pagehide', () => _sharp.visible(false)); document.addEventListener('visibilitychange', () => _sharp.visible(!document.hidden));
 // AUTO-QUALITY ĐA-BƯỚC + LIÊN TỤC (sửa 2026-09-05 theo kiểm toán):
 //  - đo bằng ĐỒNG HỒ THẬT (giờ-game bị kẹp dt 0.05 → khung 300 ms từng chỉ đếm là 50 ms, fps ảo cao);
 //  - ngưỡng so với NHỊP GIỚI HẠN thay vì 24/50 cố định — dưới trần 30 fps
@@ -1170,7 +1170,7 @@ function clampReducedPlayArea(pos, r) {
 if (TIER <= 1) {
   _qStep = 1;
   _bloomOK = false;
-  setPR(1);
+  _sharp.bind(setPR, performance.now());   // GFX-P2: 1,0 như cũ khi đường nét tắt; điện thoại TIER 1: pixel ratio theo js/sharp.js
   if (TIER === 0 || IS_MOBILE) enableNearView();
   else { camera.far = 2600; camera.updateProjectionMatrix(); }   // sương exp2 chung: 2600 m đã 99%
 }
@@ -1189,7 +1189,7 @@ function applyGraphicsSettings() {
   }
   traffic.setWalkDensity?.((GRAPHICS.npc === 'low' ? 0.5 : GRAPHICS.npc === 'high' ? 1.5 : 1) * (TIER <= 1 ? 0.5 : 1));   // 18/11 chủ dự án: điện thoại bớt một nửa người đi đường (NPC nền), giữ đủ người chơi thật
   weather.setVisualEffects?.(GRAPHICS.weather && !GRAPHICS.battery);
-  updateFrameCap();
+  updateFrameCap(); _sharp.setBattery(GRAPHICS.battery);
 }
 applyGraphicsSettings();
 window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHICS, event.detail); applyGraphicsSettings(); });
@@ -1358,7 +1358,7 @@ function animate(ts) {
     const dPort = Math.hypot(pState.pos.x - world.portAnchor[0], pState.pos.z - world.portAnchor[1]);
     audio.tryHorn(time, 1 - Math.min(1, Math.max(0, (dPort - 70) / 180)));
 
-    if (!_gfx.core && !_qPinned) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
+    if (!_gfx.core && !_qPinned && !_sharp.on) autoQuality();   // __hp.pinQuality(): QA/đo A/B giữ nguyên nấc chất lượng (máy bận ≠ GPU yếu)
     // tâm culling: người chơi — hoặc TÂM KHUNG ẢNH ở chế độ vệ tinh (trước: prop/cây quanh ảnh vệ tinh biến mất vì
     // cull bám người chơi, kiểm toán §3 #22)
     const _ae = window.__hp && window.__hp._aerialArea;
@@ -1436,7 +1436,7 @@ function animate(ts) {
   else renderer.render(scene, rcam);
   _gfx.frameEnd();
   gamehooks.emit('rendered');
-  if (started) bootSession().frame(!document.hidden);
+  if (started) { bootSession().frame(!document.hidden); _sharp.frame(ts ?? performance.now(), assetsBusy(), document.hidden); }
   if (!_firstFrameAt) { _firstFrameAt = performance.now(); _T.firstRenderMs = Math.round(_firstFrameAt - _f0); }
 }
 let _warm = false, _firstFrameAt = 0;
@@ -1489,7 +1489,7 @@ window.__hp = {
   renderer, scene, camera, THREE,   // chẩn đoán hiệu năng (draw calls / triangles / frustum)
   perfStatic,
   tier: TIER, gpu: GPU_NAME,        // tier chất lượng đang chạy + adapter WebGL (ghi vào mọi phép đo!)
-  assetFetchLog, setPR,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
+  assetFetchLog, setPR, sharp: _sharp,             // chẩn đoán: mốc tải GLB trong worker; đổi pixelRatio (cả composer)
   get bloomPass() { return bloomPass; }, get dayNight() { return dayNight; },   // A/B bóng/bloom lúc đo perf
   enableNearView,    // bật tay chế độ tầm-nhìn-gần (nấc chất lượng 3) — test/máy rất yếu
   instanceCullStats, // chẩn đoán: bao nhiêu instance đang thực sự vẽ
