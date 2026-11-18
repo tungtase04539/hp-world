@@ -27,6 +27,10 @@ export function portraitLabelExclusions(large) {
 const TILE = 512, MAX_TILES = TIER <= 1 ? 12 : 36;
 let cap = MAX_TILES;   // nới khi một khung nhìn (bản đồ lớn màn rộng + bản đồ nhỏ) cần nhiều ô hơn trần, tránh vẽ lại ô mỗi 0,1 s
 const cache = new Map();
+// HOTFIX K (18/11): WebKit trên iOS giữ bộ nhớ canvas tới lúc GC và có trần tổng canvas thấp ⇒ kéo/zoom bản đồ là văng.
+// Ô bị loại khỏi cache thì thu canvas về 0×0 để trả bộ nhớ NGAY (vô hại trên máy khác).
+const freeTile = c => { try { c.width = c.height = 0; } catch (e) { } };
+const clearTiles = () => { for (const c of cache.values()) freeTile(c); cache.clear(); };
 const bounds = (pts) => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const p of pts) { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); } return [a, b, c, d]; };
 const inside = (b, box) => b[0] <= box[2] && b[2] >= box[0] && b[1] <= box[3] && b[3] >= box[1];
 const roads = ROADS_DT.filter((r) => r.pts.length > 1).map((r) => ({ ...r, box: bounds(r.pts) }));
@@ -58,7 +62,7 @@ export function refreshPalette(){
  // already-painted tiles in that case; only a real token change invalidates it.
  if(colors&&key===paletteKey)return colors;
  paletteKey=key;
- colors={...next,labelFont:`600 ${next['label-size']} ${next['font-ui']}`,labelHeight:parseFloat(next['label-line'])+8,land:next['map-land'],sea:next['map-water'],seaEdge:next['map-water-edge'],park:next['map-park'],parkSoft:next['map-park-soft'],building:next['map-building'],buildingAlt:next['map-building-alt'],rail:next['ink-2'],casing:next['map-road-casing'],major:next['map-road'],minor:next['map-road'],foot:next['map-building-alt'],route:next['map-route'],waterLabel:next['map-label-water']};cache.clear();
+ colors={...next,labelFont:`600 ${next['label-size']} ${next['font-ui']}`,labelHeight:parseFloat(next['label-line'])+8,land:next['map-land'],sea:next['map-water'],seaEdge:next['map-water-edge'],park:next['map-park'],parkSoft:next['map-park-soft'],building:next['map-building'],buildingAlt:next['map-building-alt'],rail:next['ink-2'],casing:next['map-road-casing'],major:next['map-road'],minor:next['map-road'],foot:next['map-building-alt'],route:next['map-route'],waterLabel:next['map-label-water']};clearTiles();
  return colors;
 }
 const DISTRICTS = [
@@ -116,7 +120,7 @@ function paintTile(ix, iz, ppm, style, night) {
     else for (const b of buildings) if (inside(b.box, box)) { path(o, b.p, true); o.stroke(); }
   }
   o.setTransform(1, 0, 0, 1, 0, 0);
-  cache.set(key, off); if (cache.size > cap) cache.delete(cache.keys().next().value);
+  cache.set(key, off); if (cache.size > cap) { const k0 = cache.keys().next().value; freeTile(cache.get(k0)); cache.delete(k0); }
   return off;
 }
 export function drawBase(o, w, h, cx, cz, metres, yaw, northUp, style, night) {
