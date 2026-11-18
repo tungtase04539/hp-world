@@ -170,7 +170,8 @@ if(bootRecovery.killed&&!hasIdentityCallback){
  // Resume only the already-approved boot. Net retains its age/identity/terms gates.
  // A loop only shows the loop dialog (its buttons are the gesture). Otherwise wait for a tap on Vào phố: an automatic
  // rebuild after an iOS memory kill crashes again before the player can act (hotfix phone-D).
- if(bootRecovery.loop)launch(bootRecovery.identity);else armRecoveryTap();
+ // Soát D: màn vào phố mới chưa qua thẻ (chưa nhập tuổi/tên/xác minh) thì KHÔNG được launch() thẳng — chờ chạm rồi mở thẻ.
+ if(bootRecovery.loop&&!(ENTRY_V2&&!qaBoot&&!bootRecovery.entered))launch(bootRecovery.identity);else armRecoveryTap();
 }
 function armRecoveryTap(){
  pendingRecovery=()=>{$('brandEntryStatus').textContent='';return ENTRY_V2&&!qaBoot?cardEntry('recovery',{recovery:{...bootRecovery,tapped:true}}):launch(bootRecovery.identity);};

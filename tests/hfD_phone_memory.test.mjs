@@ -41,7 +41,7 @@ test('1c brand.js: no automatic rebuild after a kill; Vào phố resumes; saver 
   assert.match(s, /if \(bootRecovery\.saver\) pickBootMemorySaver\(\);/);
   const tail = s.slice(s.indexOf("if(bootRecovery.killed&&!hasIdentityCallback){"));
   assert.doesNotMatch(tail.slice(0, tail.indexOf('function armRecoveryTap')), /cardEntry\('recovery'/, 'no automatic card build');
-  assert.match(tail, /if\(bootRecovery\.loop\)launch\(bootRecovery\.identity\);else armRecoveryTap\(\);/);
+  assert.ok(tail.includes('if(bootRecovery.loop&&!(ENTRY_V2&&!qaBoot&&!bootRecovery.entered))launch(bootRecovery.identity);else armRecoveryTap();'), 'entry2 before the card never launches directly (age/name/captcha gates)');
   const arm = tail.slice(tail.indexOf('function armRecoveryTap'));
   assert.match(arm, /pendingRecovery=\(\)=>/); assert.match(arm, /tapped:true/);
   const play = s.slice(s.indexOf('function playEntry(){'), s.indexOf('let entering=false'));
