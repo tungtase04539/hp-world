@@ -467,7 +467,7 @@ function updatePlayerShadow(dt) {
 // CẦN BOOM CHỐNG XUYÊN TƯỜNG: tia từ tâm nhìn tới camera đi qua footprint nhà THẬT (RB01) / địa danh có chiều
 // cao → rút ngắn ngay (không trễ, không lọt vào trong nhà), nhả ra từ từ khi thoáng. Chỉ áp ở tầm chơi (≤ 40 m) —
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
-const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true };
+const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true, head: Infinity };
 const CAM_MIN = 3, CAM_MAX = 640;
 const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
@@ -505,16 +505,27 @@ const _fwd = new THREE.Vector3(), _rgt = new THREE.Vector3(), _seat = new THREE.
 const wrapPI = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 function updateCamera(dt) {
   const v = pState.mounted;
+  // HFF 18/11: dưới trần/mái (khuôn viên NQ nhiều tầng — js/cam_volumes.js) hạ điểm nhìn và giữ camera DƯỚI trần.
+  // Ngoài trời ceilingAt = Infinity ⇒ điểm nhìn 2,2 m, pitch tự do như cũ.
+  const ci = !v && cam.occlude && cam.dist <= 40 && fp ? fp.indoor : null;
+  const ceil = ci ? fp.ceilingAt(pState.pos.x, pState.pos.z, pState.pos.y + 0.5) : Infinity;
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
-  else _tgt.copy(pState.pos).setY(pState.pos.y + 2.2);
+  else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.targetHeight(ceil - pState.pos.y) : 2.2));
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
   if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
   }
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
+  const snapped = cam.snap;
   if (cam.snap) { _tgtS.copy(_tgt); cam.cur = cam.dist; cam.snap = false; }
   else _tgtS.lerp(_tgt, 1 - Math.exp(-12 * dt));
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  let cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  // Trần: camera ở cam.dist không cao quá (trần − 0,4 m); hạ nhanh khi vào, nâng chậm khi ra (không giật).
+  if (ci) {
+    cam.head = ci.headroomStep(cam.head, Number.isFinite(ceil) ? Math.max(0.2, ceil - ci.CEIL_GAP - _tgtS.y) : Infinity, sp * cam.dist, dt, snapped);
+    const spc = ci.cappedSin(sp, cam.head, cam.dist);
+    if (spc !== sp) { sp = spc; cp = Math.sqrt(1 - sp * sp); }
+  } else cam.head = Infinity;
   const ux = Math.sin(cam.yaw) * cp, uz = Math.cos(cam.yaw) * cp;
   let allow = cam.dist;
   if (cam.occlude && cam.dist <= 40 && fp) allow = Math.min(fp.boom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist), !v && fp.slabBoom ? Math.max(Math.min(8, cam.dist), fp.slabBoom(_tgtS.x, _tgtS.y, _tgtS.z, ux, sp, uz, cam.dist, camera.near, camera.fov, camera.aspect)) : cam.dist);

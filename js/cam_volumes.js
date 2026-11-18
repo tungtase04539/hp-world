@@ -1,0 +1,152 @@
+// cam_volumes.js — KHỐI CAMERA cho địa danh nhiều tầng đi lên được (khuôn viên THPT Ngô Quyền). Thuần dữ liệu, không Three.
+//
+// Vì sao (HFF 18/11/2026): footprints.js tra "địa danh ĐẦU TIÊN chứa điểm". Ở khuôn viên NQ, sàn đi được (terrace —
+// sân, hiên, sàn tầng 2) cũng là lmMasses và nằm TRƯỚC tường/trụ trong danh sách ⇒ cần boom luôn đọc cao độ sàn 2,08 m,
+// không bao giờ thấy tường/trụ cao 9,55 m; mái/trần không có trong dữ liệu ⇒ lên tầng 2 camera vọt lên trên mái
+// (người chơi bị mái che hoàn toàn). Ở đây mỗi mass của địa danh có sàn "solidBelow:false" thành khối thật:
+//  - sàn (từng bậc thang riêng): tấm mỏng [y − PLATE, y] — vừa là sàn của tầng trên vừa là trần của tầng dưới;
+//  - trần/mái do builder khai báo (`ceiling` của terrace, toạ độ tuyệt đối): tấm [ceil, ceil + CEIL];
+//  - mọi solid khác của địa danh: lăng trụ đặc tới đỉnh (như cũ), xét TẤT CẢ mass chứa điểm, không chỉ mass đầu.
+// Tia camera được cắt CHÍNH XÁC theo đa giác 2D + dải cao độ (không lấy mẫu 0,45 m — tường 0,3 m không lọt).
+export const PLATE = 0.3;     // bề dày tấm sàn dưới mặt đi
+export const CEIL = 0.3;      // bề dày tấm trần trên mặt dưới
+export const MARGIN = 0.3;    // khoảng hở cao độ (mặt phẳng gần camera 0,3 m)
+
+// Terrace (kế hoạch LM, cao độ tuyệt đối) → {plates:[{ring,y}], ceil?, walls?}; null nếu không phải sàn mỏng.
+// walls: tường bao chỉ cho camera {ring, y0, y1} (vỏ cầu thang không có va chạm người chơi).
+export function terraceCam(t) {
+  if (!t || t.solidBelow !== false || t.kind !== 'straight' || !t.rows?.length) return null;
+  const plates = [];
+  if (t.rows.length === 1) plates.push({ ring: t.ring, y: t.rows[0].y });
+  else {
+    const f = t.frame, c = Math.cos(f.th), s = Math.sin(f.th), at = (u, v) => [f.ox + u * c + v * s, f.oz - u * s + v * c];
+    for (const r of t.rows) plates.push({ ring: [at(t.u0, r.d0), at(t.u1, r.d0), at(t.u1, r.d1), at(t.u0, r.d1)], y: r.y });
+  }
+  const cam = { plates };
+  if (Number.isFinite(t.ceiling)) cam.ceil = t.ceiling;
+  if (t.walls?.length) cam.walls = t.walls.map(w => ({ ring: w.ring, y0: w.y0, y1: w.y1 }));
+  return cam;
+}
+
+export function pointIn(ring, x, z) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], zi = ring[i][1], xj = ring[j][0], zj = ring[j][1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) c = !c;
+  }
+  return c;
+}
+
+// Các đoạn [s0, s1] (khoảng cách dọc tia, hx/hz = thành phần ngang của hướng đơn vị) mà tia nằm TRONG đa giác.
+// Đa giác lõm được: đếm giao cạnh theo thứ tự.
+export function insideSpans(ring, tx, tz, hx, hz, maxD) {
+  if (Math.abs(hx) + Math.abs(hz) < 1e-12) return pointIn(ring, tx, tz) ? [[0, maxD]] : [];
+  const cuts = [];
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const ax = ring[j][0], az = ring[j][1], ex = ring[i][0] - ax, ez = ring[i][1] - az;
+    const den = hx * ez - hz * ex;
+    if (Math.abs(den) < 1e-12) continue;
+    const s = ((ax - tx) * ez - (az - tz) * ex) / den, w = ((ax - tx) * hz - (az - tz) * hx) / den;
+    if (w >= 0 && w < 1 && s > 0 && s < maxD) cuts.push(s);
+  }
+  cuts.sort((a, b) => a - b);
+  const spans = [];
+  let inside = pointIn(ring, tx, tz), start = 0;
+  for (const s of cuts) { if (inside) spans.push([start, s]); else start = s; inside = !inside; }
+  if (inside) spans.push([start, maxD]);
+  return spans;
+}
+
+function vol(ring, y0, y1, kind) {
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const [x, z] of ring) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+  return { ring, y0, y1, kind, x0, z0, x1, z1 };
+}
+
+const ringKey = ring => ring.map(p => p[0] + ',' + p[1]).join(';');
+// masses: world.lmMasses; terraces: world.decks.terraces (bản JSON của kế hoạch LM — cùng vòng với mass của terrace,
+// lm/index.js installPlan đẩy cả hai). Terrace sàn mỏng (solidBelow:false) gắn `cam` vào mass cùng vòng; chỉ các key
+// có ít nhất một sàn mỏng được dựng khối. Mass cũng có thể mang sẵn `cam` (test/công cụ).
+export function campusVolumes(masses, landH = 2, terraces = []) {
+  const byRing = new Map();
+  for (const t of terraces || []) { const cam = terraceCam(t); if (cam) byRing.set(ringKey(t.ring), cam); }
+  const keys = new Set(), camOf = new Map();
+  for (const m of masses || []) {
+    const cam = m.cam ?? (byRing.size && m.ring?.length ? byRing.get(ringKey(m.ring)) : undefined);
+    if (cam) { camOf.set(m, cam); keys.add(m.key); }
+  }
+  if (!keys.size) return null;
+  const vols = [];
+  for (const m of masses) {
+    if (!keys.has(m.key)) continue;
+    const cam = camOf.get(m);
+    if (cam) {
+      // sàn sát mặt đất (sân, nền tầng 1, bậc đầu) không chắn gì: camera đã kẹp ≥ mặt đất + 1,2 m
+      for (const p of cam.plates) if (p.y > landH + 0.5) vols.push(vol(p.ring, p.y - PLATE, p.y, 'floor'));
+      if (Number.isFinite(cam.ceil)) vols.push(vol(m.ring, cam.ceil, cam.ceil + CEIL, 'ceil'));
+      for (const w of cam.walls || []) vols.push(vol(w.ring, w.y0, w.y1, 'solid'));   // tường chỉ cho camera (lanh tô, vỏ cầu thang)
+    } else vols.push(vol(m.ring, -Infinity, landH + m.h, 'solid'));
+  }
+  let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+  for (const v of vols) { x0 = Math.min(x0, v.x0); x1 = Math.max(x1, v.x1); z0 = Math.min(z0, v.z0); z1 = Math.max(z1, v.z1); }
+  return {
+    keys, vols, box: { x0, z0, x1, z1 },
+    // Đoạn tia [T, T + maxD·d] có chạm hộp bao khuôn viên không (ngoài hộp: footprints chạy NGUYÊN đường cũ).
+    touches(tx, tz, dx, dz, maxD) {
+      const ex = tx + dx * maxD, ez = tz + dz * maxD;
+      return !(Math.max(tx, ex) < x0 || Math.min(tx, ex) > x1 || Math.max(tz, ez) < z0 || Math.min(tz, ez) > z1);
+    },
+    // Khoảng cách đầu tiên dọc tia (hướng đơn vị) mà camera chạm khối; Infinity nếu thoáng. Solid chứa chính điểm
+    // nhìn được bỏ qua (như footprints: dữ liệu lệch vài cm không được làm camera co sát đầu).
+    ray(tx, ty, tz, dx, dy, dz, maxD) {
+      const ex = tx + dx * maxD, ez = tz + dz * maxD;
+      const bx0 = Math.min(tx, ex), bx1 = Math.max(tx, ex), bz0 = Math.min(tz, ez), bz1 = Math.max(tz, ez);
+      let first = Infinity;
+      for (const v of vols) {
+        if (bx1 < v.x0 || bx0 > v.x1 || bz1 < v.z0 || bz0 > v.z1) continue;
+        const lo = v.y0 - MARGIN, hi = v.y1 + MARGIN;
+        let a = 0, b = maxD;
+        if (Math.abs(dy) < 1e-12) { if (ty < lo || ty > hi) continue; }
+        else { const p = (lo - ty) / dy, q = (hi - ty) / dy; a = Math.max(0, Math.min(p, q)); b = Math.min(maxD, Math.max(p, q)); }
+        if (a > b || a >= first) continue;
+        const spans = insideSpans(v.ring, tx, tz, dx, dz, maxD);
+        if (v.kind === 'solid' && spans.length && spans[0][0] === 0) spans.shift();
+        for (const [s0, s1] of spans) {
+          const s = Math.max(s0, a);
+          if (s <= Math.min(s1, b)) { first = Math.min(first, s); break; }
+        }
+      }
+      return first;
+    },
+    // Mặt dưới trần/sàn thấp nhất phía trên cao độ y tại (x, z); Infinity = ngoài trời.
+    ceilingAt(x, z, y) {
+      let best = Infinity;
+      for (const v of vols) {
+        if (v.kind === 'solid' || v.y0 <= y || v.y0 >= best || x < v.x0 || x > v.x1 || z < v.z0 || z > v.z1) continue;
+        if (pointIn(v.ring, x, z)) best = v.y0;
+      }
+      return best;
+    },
+  };
+}
+
+// ---- Camera bám người chơi dưới trần (main.js updateCamera) ----
+export const CEIL_GAP = 0.4;          // camera cách mặt dưới trần (mặt phẳng gần 0,3 m)
+// Chiều cao điểm nhìn trên chân: 2,2 m ngoài trời; dưới trần thấp hạ dần (≥ 1,5 m) để còn khoảng nhìn xuống.
+export function targetHeight(clear) {
+  return Number.isFinite(clear) ? Math.max(1.5, Math.min(2.2, clear - 1.6)) : 2.2;
+}
+// Độ cao tối đa của camera trên điểm nhìn (head), làm mượt: hạ nhanh khi vào dưới trần, nâng chậm khi ra,
+// trả Infinity khi đã ra hẳn ngoài trời (độ cao tự do theo pitch người chơi không còn bị chặn).
+export function headroomStep(prev, want, free, dt, snap = false) {
+  if (snap || (!Number.isFinite(want) && !Number.isFinite(prev))) return want;
+  const cur = Number.isFinite(prev) ? prev : Math.max(free, 0);
+  const goal = Number.isFinite(want) ? want : Math.max(free, 0) + 0.05;
+  const next = cur + (goal - cur) * (1 - Math.exp(-(goal < cur ? 10 : 2.5) * Math.max(0, dt)));
+  return !Number.isFinite(want) && next >= free ? Infinity : next;
+}
+// sin(pitch) hiệu dụng: camera ở khoảng dist không cao quá head trên điểm nhìn (pitch người chơi giữ nguyên nếu thấp hơn).
+export function cappedSin(sp, head, dist) {
+  if (!Number.isFinite(head) || !(dist > 0) || sp * dist <= head) return sp;
+  return Math.max(-0.15, Math.min(sp, head / dist));
+}
