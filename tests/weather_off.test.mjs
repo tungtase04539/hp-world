@@ -55,9 +55,10 @@ for(const [host,search] of [['phocang.app',''],['127.0.0.1','?qa=1'],['localhost
         at(t);const w=weather.update();
         assert.equal(schedule.sample(t).state!=='clear',true,'schedule itself is not clear here');
         assert.equal(w.state,'clear');assert.equal(w.from,'clear');
-        for(const k of ['precipitation','fog','wind','wetness'])assert.equal(w[k],0,k);
+        for(const k of ['precipitation','fog','wetness'])assert.equal(w[k],0,k);
+        assert.equal(w.wind,.1,'clear-preset breeze (kites)');
         assert.equal(w.cloud,.4);assert.equal(w.temperatureBand,'mild');assert.equal(w.riverFog,false);
-        assert.deepEqual(w.windVector,{x:0,z:0});
+        assert.deepEqual(w.windVector,{x:.1,z:.03});
         assert.equal(scene.getObjectByName('weather_rain').visible,false,'no rain particles');
         assert.equal(WEATHER_WET_U.value,0,'roads stay dry');assert.equal(WEATHER_SURFACE_U.rain.value,0);
         assert.equal(seen.at(-1).state,'clear');assert.equal(seen.at(-1).precipitation,0);assert.equal(seen.at(-1).fog,0);
@@ -118,4 +119,12 @@ test('story "accelerated game time" button does not persist the fast clock',asyn
   const fs=await import('node:fs');
   const src=fs.readFileSync(new URL('../js/ui/story3.js',import.meta.url),'utf8');
   assert.doesNotMatch(src,/saveTimeMode\('fast'\)/);assert.match(src,/saveTimeMode\('fast',\{persist:false\}\)/);
+});
+
+test('weather off keeps the clear-preset breeze so kites still fly inland (review 18/11)', async () => {
+  const { clearWeather } = await import('../js/weather_flag.js');
+  const { PRESETS } = await import('../js/weather.js');
+  const w = clearWeather();
+  assert.equal(w.wind, PRESETS.clear[4]);
+  assert.ok(w.wind > 0, 'wind 0 drops kites to the calm-stall base');
 });
