@@ -67,7 +67,10 @@ export function buildCampus(k,{atlas,louvres}){
   }
   // ceiling: underside of the soffit/roof above this floor (local m) for the
   // player camera (js/cam_volumes.js); open-air surfaces leave it out.
-  const camWalls=[];
+  // NQCAM2: camera-only roofs {ring,y0,y1,cover,under} (local m). Every roof stops the boom; `cover` = people walk
+  // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to
+  // pass beneath it (main and side gate arches) instead of cutting the boom.
+  const camWalls=[],camRoofs=[];
   function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){
     P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));
     const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});
@@ -91,8 +94,10 @@ export function buildCampus(k,{atlas,louvres}){
       for(const h of ground){stripSolid(f,x,h.u0,-.18,0,H);x=h.u1;}stripSolid(f,x,f.L,-.18,0,H);
       // The player strip leaves the doorway open full height. The camera also
       // needs the wall above it (lintel, upper storey), except upper openings.
+      // NQCAM2: a plain door (≤ 2 m wide) is closed for the camera over its full height: the boom no longer shoots
+      // through each doorway into the empty shell and back. Wide stair/arch openings and passages stay open.
       for(const h of ground){
-        let spans=[[h.v1,H]];
+        let spans=[[h.u1-h.u0<=2&&!h.passage?0:h.v1,H]];
         for(const o of holes)if(o.v0>.05&&o.u0<h.u1&&o.u1>h.u0)spans=spans.flatMap(([y0,y1])=>[[y0,Math.min(y1,o.v0)],[Math.max(y0,o.v1),y1]]);
         for(const [y0,y1]of spans)if(y1-y0>.05&&h.u1-h.u0>.001)camWalls.push({ring:rect(f,h.u0,h.u1,-.18,0),y0,y1});
       }
@@ -137,6 +142,11 @@ export function buildCampus(k,{atlas,louvres}){
       }if(!bad)break;roofP=grow();
     }
     if(!reference)b=boxOf(roofP.map(p=>uv(f,p)));
+    {
+      // Canopies people walk under: both vehicle gates (the camera also dips to follow through the arch) and the bike shed.
+      const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.05:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
+      for(const ring of holes.length?difference(triangles(roofP),holes):[roofP])camRoofs.push({ring,y0:eave-under,y1:top,...(cover?{cover:true}:{}),...(gateRoof?{under:true}:{})});
+    }
     const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
       p=>(p[0]-b.u0)/((q.southGable?Math.min(du,dv):du)/2),...(!q.southGable?[p=>(b.u1-p[0])/(du/2)]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
     ]:[p=>(p[alongU?1:0]-(alongU?b.v0:b.u0))/((alongU?dv:du)/2),p=>((alongU?b.v1:b.u1)-p[alongU?1:0])/((alongU?dv:du)/2)];
@@ -312,7 +322,7 @@ export function buildCampus(k,{atlas,louvres}){
         const holes=[];
         if(id==='D7'&&uv(front,m)[1]<-4&&Math.abs(dot(unit(sub(b,a)),front.u))>.9){
           const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle-.08,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
-          holes.push({u0:us[0],u1:us[1],v0:0,v1:2.3});
+          holes.push({u0:us[0],u1:us[1],v0:0,v1:2.3,passage:true});
         }
         wallEdge(a,b,q.eave,{exterior:id,holes});
       }
@@ -352,6 +362,8 @@ export function buildCampus(k,{atlas,louvres}){
     }B.pop();
   },{footprint:d6.poly,storeys:2,bays:9,projectingBays:3,eave:d6.eave});roof(d6);
   feature('D6_stage_canopy','canopy',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);B.box(cf.L/2,d6.canopyHeight+.15,d6.projection+d6.canopyDepth/2,cf.L/3,.3,d6.canopyDepth,{skip:['nz']});B.pop();},{opening:d6.stageWidth,reveal:d6.stageReveal,front:d6.projection+d6.canopyDepth,underside:d6.canopyHeight});
+  // NQCAM2: the stage-door canopy is a camera ceiling for whoever stands at the D1 door under it.
+  camRoofs.push({ring:rect(cf,cf.L/3,2*cf.L/3,d6.projection,d6.projection+d6.canopyDepth),y0:d6.canopyHeight,y1:d6.canopyHeight+.3,cover:true});
   const clockCentre=E.C1.point,clockNormal=unit(sub(E.G1.point,clockCentre)),clockT=[clockNormal[1],-clockNormal[0]],half=E.C2.span/2,clockWall=add(clockCentre,mul(clockNormal,d6.projection-E.C1.frontOffset)),clockA=add(clockWall,mul(clockT,-half));
   feature('C2','clock',()=>{
     B.push();B.onWall(clockA,add(clockA,mul(clockT,E.C2.span)));
@@ -507,7 +519,7 @@ export function buildCampus(k,{atlas,louvres}){
   shell(E.D4,{rows:[1.2,5.7]});roof(E.D4);
   const d4ring=wallRing(E.D4.poly),d4north=d4ring.map((a,i)=>[a,d4ring[(i+1)%d4ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],d4end=basis(...d4north);
   feature('D4_north_pediment','pediment',()=>{B.push();B.onWall(...d4north);B.mat('stucco').color(C.trim);B.poly([[0,E.D4.eave,.015],[d4end.L,E.D4.eave,.015],[d4end.L/2,E.D4.ridge,.015]]);B.pop();});
-  const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));
+  const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));camRoofs.push({ring:lg,y0:E.D4.eave-.1,y1:E.D4.eave+.05});
   for(const y of [.08,4.58]){feature('D4_loggia_'+y,'corridor',()=>flat(lg,y,0xc3ac94));surface('D4_loggia_'+y,lg,y,y>1?{ceiling:E.D4.eave-.1}:{});}
   buildingInfo.D4={storeys:2,eave:9,ridge:11.66,westArcade:false,eastArcadeFloors:2};
 
@@ -704,10 +716,16 @@ export function buildCampus(k,{atlas,louvres}){
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});
   const gateRoof=rect(gf,6.1,13.1,-.3,2.4);roof({...gate,poly:gateRoof,storeys:1});
+  // NQCAM2: the wall over the 4.2 m vehicle arch (crown 3.50, haunches lower) — the camera passes under it.
+  camWalls.push({ring:rect(gf,7.5,11.7,-.4,.4),y0:gate.archCrown-.6*gate.archRise,y1:5.05,under:true});
+  // The two 1.65 m pedestrian doors are too low to follow through (lintel 2.51–2.75 m): their lintel wall stops the
+  // boom like any doorway, so the player stays in view instead of vanishing behind the wall for ~2 s.
+  for(const cu of [9.6-gate.pedestrianOffset,9.6+gate.pedestrianOffset])camWalls.push({ring:rect(gf,cu-gate.pedestrianWidth/2,cu+gate.pedestrianWidth/2,-.5,.03),y0:2.51,y1:3.25});
   for(const cu of [9.6-gate.pedestrianOffset,9.6+gate.pedestrianOffset])roof({id:'G1_side_'+cu,poly:rect(gf,cu-1.3,cu+1.3,-.6,.65),roof:2,eave:3.85,ridge:4.15,storeys:1});
   for(const id of ['G1a','G1b']){shell(E[id],{portalEdge:0,portalWidth:1.3});roof(E[id]);}
   const g2=E.G2,g2dir=[Math.cos(g2.facing_deg*Math.PI/180),Math.sin(g2.facing_deg*Math.PI/180)],g2f=basis(add(g2.point,mul(g2dir,-4.27)),add(g2.point,mul(g2dir,4.27)));
   feature('G2','gate',()=>{B.push();B.onWall(g2f.a,at(g2f,g2f.L,0));B.mat('stucco').color(C.wall);portal(8.54,g2.eave,{u0:1.47,u1:7.07,v0:0,v1:3.95,arch:'seg',rise:1.05,cap:false},.5);B.color(C.trim);panel(1.55,4.05,6.99,4.55,.02);B.pop();stripSolid(g2f,0,1.47,-.45,.45,g2.eave);stripSolid(g2f,7.07,8.54,-.45,.45,g2.eave);},{centre:g2.point,passage:5.6,archSpring:2.9,archCrown:3.95,blankBoard:true});roof({...g2,poly:rect(g2f,0,8.54,-.7,.7)});
+  camWalls.push({ring:rect(g2f,1.47,7.07,-.45,.45),y0:3.95-.6*1.05,y1:g2.eave,under:true});
   for(const q of Object.values(E).filter(q=>q.kind==='tree'&&q.include!==0)){
     k.plant(q.id==='T7'?'bang':'park',...q.point,{h:q.height_m.top_est,r:q.height_m.crown_radius,exact:1,seed:Number(q.id.slice(1))},{local:false});treeInfo.push({id:q.id,point:q.point,h:q.height_m.top_est,r:q.height_m.crown_radius});
   }
@@ -729,10 +747,11 @@ export function buildCampus(k,{atlas,louvres}){
     const t=best.t[1]>0?mul(best.t,-1):best.t;B.push();B.onWall(pole.point,add(pole.point,t));B.nqFlagCard=true;flagpole(B,0,0,pole.base,pole.top-pole.base);B.nqFlagCard=false;B.pop();
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
-  buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs});
+  buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
   finishCampusMesh(B,B.nqCampusFeatures);
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
-  if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F);
+  if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
+  if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
   k.solid=originalSolid;
   return {layout:{version:4,KV_YARD:NQ_PLAN.KV_YARD,footprints,buildings:buildingInfo,doors,gate:{point:gate.point,pedestrian:gate.pedestrian,facing_deg:gate.facing_deg},sideGate:{point:g2.point,facing_deg:g2.facing_deg},yard:E.Y1.poly,podium:E.P1.poly,flagpole:{...point(pole.point),base:pole.base,h:pole.top,r:.4},clock:{side:'W',point:E.C1.point,centre:E.C1.centre,normal:clockNormal},solids:solidCount},campus};
 }
