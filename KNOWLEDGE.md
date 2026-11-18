@@ -1,3 +1,10 @@
+## 2026-11-18 HFA memdiag — đọc bộ nhớ trên điện thoại thật, không cáp
+- `js/memdiag.js`: `?memdiag=1` (nhớ ở localStorage `hp3d.memdiag`, `?memdiag=0` xoá) hiện khung góc trên-trái 2 s/lần: MB ảnh/hình GPU, số tex/geo (`renderer.info.memory`), lệnh vẽ/tam giác, số mesh, JS heap (nếu có `performance.memory`), bước khởi động hoặc x/z, thời gian chạy, TIER. `pointer-events:none`, theo `safe-area-inset`.
+- MB đếm ở TẦNG WebGL: bọc `texImage2D/3D`, `texStorage2D/3D`, `compressedTexImage*`, `generateMipmap` (+1/3), `bufferData`, `renderbufferStorage(Multisample)` và `delete*` trên context renderer (WeakMap theo đối tượng GL) → gồm cả render target/KTX2/mipmap, không phải duyệt scene. Cài NGAY sau `new THREE.Scene()` trong `main.js` (sau renderer) — đặt muộn hơn sẽ bỏ sót texture tải sớm.
+- Vụn trước khi văng: TIER ≤ 1 LUÔN ghi `{t,step,x,z,texMB,geoMB,tex,geo,calls}` vào localStorage `hp3d.memcrumb` mỗi 5 s + mỗi `boot.step` + `hp3d:boot-ready`/`hp3d:world-started` + `pagehide`/ẩn tab. Lượt sau `brand.js` (chỉ nhánh `bootRecovery.killed`) đọc chuỗi ĐỒNG BỘ rồi `import('./memdiag.js')` động, thêm dòng "Trước khi văng: …, ~N MB (ảnh …, hình …)"; vụn cũ hơn 180 s (= `RELOAD_LOOP.WINDOW_MS`) bị bỏ; bản sao giữ ở `hp3d.memcrumb.kill` cho khung memdiag ("Lần văng").
+- Giới hạn: `boot_session` chỉ coi là "bị giết" trong lúc tải (dấu xoá sau 120 s ổn định) → văng khi đang chơi KHÔNG hiện dòng ở thông báo; bật `?memdiag=1` rồi mở lại, khung hiện "Lần trước" (vụn cuối lượt trước).
+- TIER ≥ 2 không `?memdiag`: `installMemdiag` trả `null` — không bọc GL, không DOM, không ghi, không hẹn giờ (test `tests/hfA_memdiag.test.mjs`).
+
 ## 2026-11-17 CIFIX135 — giữ sân đá cầu ngoài đồ thị NQ khi OFF
 
 - DACAU2BFOR thêm `js/ui3/shuttle-modes.js` với import `checkBoardText` từ `js/nq/board/rules.js`, làm boot OFF kéo thêm module NQ và phá hai oracle NQ14RFUF/NQNAME. Consumer ngoài NQ phải dùng `js/shared/board_text.js`; rules của NQ chỉ re-export cùng binding, nên đổi đường import giữ nguyên bộ lọc, UiText và copy của sân cầu.
