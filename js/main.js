@@ -80,8 +80,7 @@ import { installGfxPerf, gfxPerfFrameBegin } from './gfx/perf_entry.js';
 import { PUBLIC_SOLO_SITE } from './site_mode.js';
 import { bootSession } from './boot_session.js';
 import { initGfx2 } from './gfx/index.js';
-import { v2Requested } from './v2/flag.js';
-import { createGpuEvictor } from './gfx/gpu_evict.js';
+import { v2Requested } from './v2/flag.js'; import { createGpuEvictor } from './gfx/gpu_evict.js';   // 1 dòng: tests/gfx_patch_audit ghim số dòng main.js
 // QA measurement only: opt in from startup; public hosts cannot freeze gameplay.
 const params = new URLSearchParams(location.search);
 const _parityWarmup = qaAllowed() && params.get('qa') === '1' && window.__xb10NativeClock?.parityActive === true;

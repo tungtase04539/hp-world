@@ -48,7 +48,7 @@ test('main.js: evictor only created through createGpuEvictor(TIER) and used null
   const src = fs.readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
   const uses = src.split('\n').filter((l) => /_gpuEvict|gpu_evict|GpuEvictor/.test(l) && !/^\s*\/\//.test(l));
   assert.deepEqual(uses.map((l) => l.trim()), [
-    "import { createGpuEvictor } from './gfx/gpu_evict.js';",
+    "import { v2Requested } from './v2/flag.js'; import { createGpuEvictor } from './gfx/gpu_evict.js';   // 1 dòng: tests/gfx_patch_audit ghim số dòng main.js",
     "const _gpuEvict = createGpuEvictor({ scene, camera, tier: TIER, paused: () => !!(window.__hp && window.__hp._aerialCam) });",
     '_gpuEvict?.tick();',
     '...(_gpuEvict ? { gpuEvict: _gpuEvict } : {}),   // chỉ TIER ≤ 1 (hotfix điện thoại 18/11): stats()/scan()',
