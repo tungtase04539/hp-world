@@ -3,6 +3,7 @@
   "soloGuests": {"vi":"Chơi một mình · có khách NPC", "en":"Solo · NPC guests"},
   "guest": {"vi":"Bạn", "en":"Guest"},
   "room": {"vi":"Phòng {n}", "en":"Room {n}"},
+  "roomTitle": {"vi":"{name}", "en":"{name}"},
   "inside": {"vi":"Không gian bên trong", "en":"Shop interior"},
   "furniture": {"vi":"Nội thất cho nhà", "en":"Home furniture"},
   "outfit": {"vi":"Phòng thử đồ / Trang phục", "en":"Fitting room / Outfits"},

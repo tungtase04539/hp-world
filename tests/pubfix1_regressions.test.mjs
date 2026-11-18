@@ -98,13 +98,17 @@ test('PUBFIX1 M06 shop controls, goods and roster use English and moderated name
   doc.documentElement.lang='en';
   const src=read('js/interior/index.js');
   const globals=src.slice(src.includes('const LABELS=')?src.indexOf('const LABELS='):src.indexOf('const e='),src.indexOf('export function initInteriors'));
-  const body=src.slice(src.indexOf(' function refresh(){'),src.indexOf(' async function purchase'))+src.slice(src.indexOf(' function mount(){'),src.indexOf(' function render(renderer)'));
+  const body=(src.match(/ const labelButton=[^\n]+/)?.[0]||'')+src.slice(src.indexOf(' function refresh(){'),src.indexOf(' async function purchase'))+src.slice(src.indexOf(' function mount(){'),src.indexOf(' function render(renderer)'));
   const labels=JSON.parse(fs.readFileSync('content/dot3q/interior_labels.json','utf8'));
   const deps={...uiText,checkBoardText,LABELS_JSON:labels,GOODS,MALL_ZONES,ARCADE,getV2Enabled:()=>false,room:{place:{kind:'shop',type:'TẠP HOÁ',label:'TẠP HOÁ'},people:[{display_name:'Khách Phố',cell:0}],cell:0,shard:0,messages:[],items:[]},
     online:true,account:'a',pending:null,itemSignature:'',panel:null,roster:null,chat:null,game:{ui:{toast(){}}},tr:(vi,en)=>en,leave(){},move(){},openPhone(){},purchase(){},mountClubRoom(){}};
   evaluate(globals+body+'const button=(h,t,f)=>e("button",t,h);mount();',deps,'panel');
   assert.match(doc.body.textContent,/Home furniture/);assert.match(doc.body.textContent,/Stall ingredients/);assert.match(doc.body.textContent,/First aid kit/);assert.match(doc.body.textContent,/Players: Khách Phố · Room 1/);
   assert.doesNotMatch(doc.body.textContent,/Nội thất cho nhà|Nguyên liệu quán|Người chơi/);
+  const {checkContent,releaseText}=await import('../tools/build_pages.mjs');
+  const {stageRules}=await import('./pages/rgclean3_shared.mjs');
+  const rules=stageRules(p=>fs.readFileSync(p,'utf8'),new URL('../',import.meta.url));
+  assert.deepEqual(checkContent('js/interior/index.js',releaseText('js/interior/index.js',src).check,rules,src).errors,[],'translated runtime text also passes the real release provenance gate');
 }));
 test('PUBFIX1 M07 no fixed-day promise; server reason/time and linked-account condition are displayed',()=>{
   const src=read('js/i18n.js');assert.doesNotMatch(src,/Tài khoản mới dùng câu soạn sẵn trong ngày đầu|New accounts use preset phrases on their first day/);
