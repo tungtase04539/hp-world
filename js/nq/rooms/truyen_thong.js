@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import DATA from '../../../content/nq/rooms/truyen_thong.json' with {type:'json'};
-import {contentTable, contentText} from '../../shared/ui_text.js';
+import {contentTable, contentText, uiPlain} from '../../shared/ui_text.js';
 import {validateCell} from '../contract.js';
 import {buildCellGroup, checkTier, createTracker, materialFor, measure} from '../kit.js';
 import {createExhibitAtlas, exhibitEntries, panelGroups, visibleNames} from '../tex/exhibit.js';
@@ -84,6 +84,12 @@ export function buildCell({tier = 1, history, plaques, lang = 'vi'} = {}) {
       },
       entriesFor(pointId) {
         if (disposed) return [];
+        if (pointId === 'view_names') return content.names.map(text=>({text}));
+        if (pointId === 'view_sources') {
+          const domains = new Map();
+          for (const entry of content.entries) for (const domain of entry.domains ?? []) domains.set(uiPlain(domain).toLowerCase(),domain);
+          return [...domains.values()].map(text=>({text}));
+        }
         const point = CELL.pointsOut.find(point=>point.id===pointId && point.act==='view_exhibit');
         if (!point) return [];
         const index = Number(point.o.panel.slice(-2))-1;

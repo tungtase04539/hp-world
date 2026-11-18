@@ -1,4 +1,20 @@
+import teacherJson from '../../../content/nq/teachers.json' with {type:'json'};
+import {contentTable,contentText,setUiText,uiPlain} from '../../shared/ui_text.js';
+
+const COPY = contentTable(teacherJson,'content/nq/teachers.json');
+const pairs = new Map();
+function indexPairs(node) {
+  if (!node || typeof node !== 'object') return;
+  if (typeof node.vi === 'string') pairs.set(JSON.stringify([node.vi,node.en]),node);
+  else for (const value of Object.values(node)) indexPairs(value);
+}
+indexPairs(COPY);
+// Legacy callers inject raw teacher records; match them to the registered table.
+// Optional room/timeline pairs already carry their own registered provenance.
+const trustedPair = pair => pairs.get(JSON.stringify([pair?.vi,pair?.en])) ?? pair;
+
 export function createTeacherTalk({ document: doc, L, content, flowers, onClose = () => {}, index = 0, extraActions = () => [] }) {
+  const language = () => L(content.ui.close) === content.ui.close.en ? 'en' : 'vi';
   const records = new Map(content.teachers.map(row => [row.id, row]));
   const cursors = new Map(), bindings = [];
   let root = null, previousFocus = null, disposed = false;
@@ -16,14 +32,16 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
       bindings.splice(cursor, 1);
     }
   }
-  function element(tag, host, text) {
+  function element(tag, host) {
     const node = doc.createElement(tag);
-    if (text !== undefined) node.textContent = text;
     host.append(node);
     return node;
   }
+  function textElement(tag, host, text) {
+    const node = element(tag,host);setUiText(node,text);return node;
+  }
   function action(host, label, handler, primary = false) {
-    const node = element('button', host, L(label));
+    const node = textElement('button', host, contentText(trustedPair(label),language()));
     node.type = 'button';
     node.className = `u3-button u3-button-${primary ? 'primary' : 'secondary'}`;
     Object.assign(node.style, { minHeight: '48px', padding: '8px 16px', maxWidth: '100%', whiteSpace: 'normal' });
@@ -51,8 +69,8 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     }
     if (canGive && !gift) gift = action(buttons, content.ui.give, () => {
       const result = flowers.give(teacher.id);
-      if (result.ok) { kind = 'thanks'; line.textContent = L(selectLine(kind, true)); }
-      else line.textContent = L(teacher.noFlower);
+      if (result.ok) { kind = 'thanks'; setUiText(line,contentText(trustedPair(selectLine(kind, true)),language())); }
+      else setUiText(line,contentText(trustedPair(teacher.noFlower),language()));
       refreshActions();
     }, true);
     if (gift) {
@@ -61,8 +79,17 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     }
     if (claimButton) {
       claimButton.disabled = snapshot.held === 1 || snapshot.day === null || snapshot.claimDay === snapshot.day;
-      claimButton.textContent = L(claimButton.disabled ? content.ui.claimed : content.ui.claim);
+      setUiText(claimButton,contentText(trustedPair(claimButton.disabled ? content.ui.claimed : content.ui.claim),language()));
     }
+    const ordered = orderedButtons(), focused = doc.activeElement;
+    if (ordered.some((button,index)=>buttons.children[index]!==button)) {
+      for (const button of ordered) buttons.append(button);
+      if (ordered.includes(focused)) (focused.disabled ? ordered.find(node=>!node.disabled) : focused)?.focus();
+    }
+  }
+  function orderedButtons() {
+    return [gift,claimButton&&!claimButton.disabled?claimButton:null,nextButton,...extras.filter(node=>!node.disabled),
+      claimButton?.disabled?claimButton:null,...extras.filter(node=>node.disabled),closeButton].filter(Boolean);
   }
   function close() {
     if (!root) return;
@@ -78,7 +105,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (event.key === 'Escape') {
       event.preventDefault(); event.stopPropagation(); close();
     } else if (event.key === 'Tab') {
-      const buttons = [nextButton, ...extras, claimButton, gift, closeButton].filter(node => node && !node.disabled);
+      const buttons = orderedButtons().filter(node => !node.disabled);
       const current = buttons.indexOf(doc.activeElement);
       const next = (current + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length;
       event.preventDefault(); buttons[next]?.focus();
@@ -99,17 +126,17 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     root.dataset.nqTeacherId = teacher.id;
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
-    root.setAttribute('aria-label', L(content.ui.dialogLabel));
+    root.setAttribute('aria-label', uiPlain(contentText(trustedPair(content.ui.dialogLabel),language())));
     Object.assign(root.style, { position: 'fixed', zIndex: '1400', left: '50%', bottom: 'max(16px, env(safe-area-inset-bottom))',
       transform: 'translateX(-50%)', width: 'min(560px, calc(100vw - 24px))', maxHeight: '70vh', overflow: 'auto',
       padding: '16px', boxSizing: 'border-box', background: 'var(--glass-solid, #17242d)', color: 'var(--ink, #f4f0e8)', borderRadius: '16px' });
-    element('h2', root, L(teacher.role));
-    line = element('p', root, L(selectLine(kind)));
+    textElement('h2', root, contentText(trustedPair(teacher.role),language()));
+    line = textElement('p', root, contentText(trustedPair(selectLine(kind)),language()));
     line.style.margin = '0 0 12px';
     line.setAttribute('aria-live', 'polite');
     buttons = element('div', root);
     Object.assign(buttons.style, { display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px' });
-    nextButton = action(buttons, content.ui.next, () => { line.textContent = L(selectLine(kind, true)); refreshActions(); });
+    nextButton = action(buttons, content.ui.next, () => { setUiText(line,contentText(trustedPair(selectLine(kind, true)),language())); refreshActions(); });
     extras = extraActions({teacherId, role}).map(item => {
       const node = action(buttons, item.label, () => { if (!node.disabled) { close(); item.run(); } });
       node.disabled = item.disabled === true;
@@ -117,14 +144,14 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     });
     if (teacher.spot === 'gate') claimButton = action(buttons, content.ui.claim, () => {
       const result = flowers.claim();
-      line.textContent = L(result.ok ? content.ui.claimed : teacher.noFlower);
+      setUiText(line,contentText(trustedPair(result.ok ? content.ui.claimed : teacher.noFlower),language()));
       refreshActions();
     });
     closeButton = action(buttons, content.ui.close, close);
     refreshActions();
     doc.body.append(root);
     listen(doc, 'keydown', keydown, true);
-    (highlightGift && gift ? gift : nextButton).focus();
+    orderedButtons().find(node=>!node.disabled)?.focus();
   }
   function dispose() {
     if (disposed) return;
