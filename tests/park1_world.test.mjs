@@ -62,11 +62,11 @@ if(!process.env.PARK1_WORLD_CHILD){
   skip:envSkip('PARK1_BASE',{missing:gitHas('85378188b62810f8abdefee4b7b9a054b460174b:js/world.js')?[]:['pinned hotfix base'],owner:'PARK1',hint:'fetch the task base before running byte-preservation checks'})
  },async()=>{
   assert.ok(p,'PARK1 park missing');
-  const {createHash}=await import('node:crypto'),{readFileSync}=await import('node:fs');
+  const {createHash}=await import('node:crypto'),{readFileSync}=await import('node:fs');const {beforeThcsnq1World}=await import('./thcsnq1_oracles.mjs'),{beforeLmsign1}=await import('./lmsign1_oracles.mjs');
   const root=fileURLToPath(new URL('../',import.meta.url)),hash=x=>createHash('sha256').update(x).digest('hex');
   for(const name of ['js/world.js','js/citygen.js','js/props.js','js/mapdata.js','js/lm/index.js','js/lm/kit.js','js/lm/trienlam.js','js/lm/quanhoa.js','js/lm/lechan.js','js/lm/nhaken.js']){
    const old=spawnSync('git',['show','85378188b62810f8abdefee4b7b9a054b460174b:'+name],{cwd:root,maxBuffer:32<<20,timeout:10000});
-   assert.equal(old.status,0);assert.equal(hash(readFileSync(new URL('../'+name,import.meta.url))),hash(old.stdout),name+' outside PARK1 stays byte-identical');
+   assert.equal(old.status,0);const now=readFileSync(new URL('../'+name,import.meta.url));assert.equal(hash(name==='js/world.js'?beforeThcsnq1World(now.toString('utf8')):name.startsWith('js/lm/')?beforeLmsign1(name.slice(6,-3),now.toString('utf8')):now),hash(old.stdout),name+' outside PARK1 stays byte-identical'); // INT-NIGHT: remove only the reviewed THCSNQ1 hook first (tests/thcsnq1_oracles.mjs provenance)
   }
   assert.equal(w.lmMasses.filter(m=>m.key==='trienlam').length,1);
   assert.ok(!w.lmMasses.some(m=>/park1|trienlam_park/.test(m.key||'')),'lawns have no broad building solid');
