@@ -45,8 +45,8 @@
     "js/shared/v2/jobs/port/welder.js": "1eaa0d94e07b6e82523a1025df1e3ffcaf2a2f005e88f91ac772bb24b95e1a04",
     "js/anchorwalls.js": "2ce7cca99ce4fdec6b29d811e686c28604eb6894fc5afa81b079138bb6bcdacd",
     "js/citygen.js": "cf3df0351cb7ea174db97d9226884f404a2ff9635fd0e1ce51c0a9aacd1beea5",
-    "js/props.js": "7af88882bd1250e1f57d2ac2dd9954e3c3025416a1feb367c6263c755d3903e7",
-    "js/streetlife.js": "fcc01247529874c7ce87a98795aabe98ad59f161b066d74180da3361669f5270"
+    "js/props.js": "20609c57b1beb6baa71a61e4253e2daa44dd6bb130732e128936a61a26c22b01",
+    "js/streetlife.js": "7ecdd4df4b1886f8647dad0bb3591ad3079616df969a901a3f3693a8d49ea78c"
   },
   "world": [
     {
