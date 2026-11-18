@@ -1936,18 +1936,42 @@ export function buildProps(ctx) {
     // Final emission contract: validate the actual selected model's support footprint.
     // This also covers late offsets, variants and generated market placements.
     if (solidGround.test(name) || supportDependents.test(name)) {
+      const solid = solidGround.test(name), fresh = [];
       list = list.filter(it => {
         const key = supportKey(it);
-        const bad = rejectedSupports.has(key) || (solidGround.test(name) && !propFitsCarriageway(propFootprint(geo,it.v||0,it.g,1.6/(it.sc?.[1]||1)),it));
+        const bad = rejectedSupports.has(key) || (solid && !propFitsCarriageway(propFootprint(geo,it.v||0,it.g,1.6/(it.sc?.[1]||1)),it));
         if (!bad) return true;
         if (!rejectedSupports.has(key)) {
           rejectedSupports.add(key);placementRejects.push({type:name,x:it.x,z:it.z,variant:it.v||0});
-          // Detach only the collider belonging to this rejected support; the index
-          // may already exist, so follow clearance's established detached sentinel.
-          for (const col of ctx.colliders || []) if(Math.abs(col.x-it.x)<.01 && Math.abs(col.z-it.z)<.01 && col.r<=2.2) col.x=1e7;
+          fresh.push(it);
         }
         return false;
       });
+      // Detach only the collider belonging to each rejected support; the index
+      // may already exist, so follow clearance's established detached sentinel.
+      // GFX-N3: the old code rescanned every collider once per rejected support
+      // (rejects x colliders). The filter above never reads colliders and a
+      // detached collider (x = 1e7) can no longer match, so one pass after the
+      // filter with the rejects bucketed per metre applies the SAME exact test
+      // to every (collider, reject) pair that can pass it: a match needs
+      // |dx| < .01 and |dz| < .01, hence the reject's cell is one of the (at most
+      // four) cells of col +/- .011.
+      if (fresh.length && ctx.colliders) {
+        const cellsOf = new Map(), cellKey = (i, j) => i * 2097152 + j;
+        for (const it of fresh) { const k = cellKey(Math.floor(it.x), Math.floor(it.z)); const a = cellsOf.get(k); if (a) a.push(it); else cellsOf.set(k, [it]); }
+        for (const col of ctx.colliders) {
+          if (!(col.r <= 2.2)) continue;
+          const i0 = Math.floor(col.x - .011), i1 = Math.floor(col.x + .011), j0 = Math.floor(col.z - .011), j1 = Math.floor(col.z + .011);
+          scan: for (let p = 0; p < 2; p++) {
+            if (p && i1 === i0) break;
+            for (let q = 0; q < 2; q++) {
+              if (q && j1 === j0) break;
+              const a = cellsOf.get(cellKey(p ? i1 : i0, q ? j1 : j0)); if (!a) continue;
+              for (const it of a) if (Math.abs(col.x - it.x) < .01 && Math.abs(col.z - it.z) < .01) { col.x = 1e7; break scan; }
+            }
+          }
+        }
+      }
     }
     if (!list.length) return null;
     const m = new THREE.InstancedMesh(geo, material, list.length);
