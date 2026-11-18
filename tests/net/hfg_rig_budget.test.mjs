@@ -36,20 +36,20 @@ function wave({ tier, ios = false, seconds = 240 }) {
 test('TIER 1: other players far away for > 6 s release their N1 rig — rigs do not pile up', () => {
   const r = wave({ tier: 1 });
   assert.equal(r.live.length, 51);
-  assert.ok(r.rigs <= 10, `rigs at end ${r.rigs}`);
-  assert.ok(r.maxRigs <= 12, `max live rigs ${r.maxRigs}`);
+  assert.ok(r.rigs <= 32, `rigs at end ${r.rigs}`);
+  assert.ok(r.maxRigs <= 34, `max live rigs ${r.maxRigs}`);
   const near = r.ra.positions().filter(p => p.n1).map(p => p.netId).sort();
   assert.deepEqual(near, r.live.filter(a => a.near).map(a => a.id).sort(), 'the current near wave still gets full rigs');
   r.ra.dispose(); assert.equal(rigCount(r.scene), 0);
 });
 
 test('TIER 1: at most 10 full rigs (nearest first), the rest keep the cheap marker; iOS 8', () => {
-  for (const [ios, max, inR, outR] of [[false, 10, 19, 22], [true, 8, 19, 22]]) {
+  for (const [ios, max, inR, outR] of [[false, 32, 19, 22], [true, 24, 19, 22]]) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.3, 500);
     camera.position.set(0, 4, 0); camera.updateMatrixWorld();
     const ra = createRemoteAvatars({ scene, camera, tier: 1, ios });
     const m = withN1Gender(null, 'male');
-    for (let i = 0; i < max + 3; i++) ra.enter(10 + i, rec(2 + i, 0), m, 1000);   // 2..14 m
+    for (let i = 0; i < max + 3; i++) ra.enter(10 + i, rec(2 + i * 0.4, 0), m, 1000);   // 2..16 m
     ra.enter(50, rec(inR, 0), m, 1000); ra.enter(51, rec(outR, 0), m, 1000);
     for (let k = 0; k < 5; k++) ra.frame(1 / 30, 1120 + k * 33, camera.position);
     const n1 = ra.positions().filter(p => p.n1).map(p => p.netId).sort((a, b) => a - b);

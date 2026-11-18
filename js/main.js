@@ -1150,7 +1150,7 @@ function applyGraphicsSettings() {
     camera.updateProjectionMatrix();
     if (_nearTiles) { for (const tile of _nearTiles) tile[0].visible = true; _nearTiles = null; }
   }
-  traffic.setWalkDensity?.(GRAPHICS.npc === 'low' ? 0.5 : GRAPHICS.npc === 'high' ? 1.5 : 1);
+  traffic.setWalkDensity?.((GRAPHICS.npc === 'low' ? 0.5 : GRAPHICS.npc === 'high' ? 1.5 : 1) * (TIER <= 1 ? 0.5 : 1));   // 18/11 chủ dự án: điện thoại bớt một nửa người đi đường (NPC nền), giữ đủ người chơi thật
   weather.setVisualEffects?.(GRAPHICS.weather && !GRAPHICS.battery);
   updateFrameCap();
 }

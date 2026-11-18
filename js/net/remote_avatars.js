@@ -145,7 +145,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   // RIG_IDLE_MS mà người đó ngoài RIG_DROP (hoặc đang vượt trần) → disposeN1() (đường giải phóng công khai của
   // n1_character.js: trả áo/khung/xương), người đó về dấu tròn dưới chân như người ở xa. iOS chặt hơn (4 người, 18 m;
   // bán kính hiện 14 + trễ 4 m để không tạo/huỷ qua lại ở mép). TIER 2/3 (PC) giữ nguyên hành vi cũ.
-  const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 8 : 10, RIG_DROP = ios ? 24 : 28, RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
+  const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 24 : 32, RIG_DROP = ios ? 24 : 28,   /* chủ dự án 18/11: phải thấy đủ người để kết bạn ⇒ trần rất rộng; vẫn giải phóng khung khi người đó đi xa > 6 s */ RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
   const RIG_SHOW = Math.min(20, RIG_DROP - 4), RIG_DROP2 = RIG_DROP * RIG_DROP, RIG_KEEP_BONUS = 3;
   const rigRank = [];
   let nRigs = 0, rigDrops = 0, nCap = 0;
