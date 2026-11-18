@@ -80,7 +80,7 @@ export function placeAnchors(world, signs, radius=1600) {
   for(const id of ids){
     if(!copy.places[id])continue;
     const module=Object.keys(ALIAS).find(k=>ALIAS[k]===id)||id,key=KEYS[id]||id;
-    const plan=world.lmProc?.planned[module],info=plan?.info||{},old=signs.find(s=>s.lm.id===id);
+    const plan=world.lmProc?.planned[module],info=plan?.info||(module==='thcsnq'&&world.thcsnqStreet)||{},old=signs.find(s=>s.lm.id===id); // INT-NIGHT: THCSNQ1 publishes the live street gates on world.thcsnqStreet
     let center=LM_CENTROID[key]||LM[key]||info.center||(id==='cvhkhu'&&youthClaim?[youthClaim.cx,youthClaim.cz]:null)||(plan?.frame?[plan.frame.ox,plan.frame.oz]:old?[old.lm.x,old.lm.z]:null);
     if(!center)continue;
     let normal=LM_FACE[key]||[0,1],anchor=info.entrance;
