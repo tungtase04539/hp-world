@@ -148,7 +148,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const RIG_LIMIT = tier <= 1, RIG_MAX = ios ? 4 : 5, RIG_DROP = ios ? 18 : 28, RIG_IDLE_MS = 6000, RIG_HARD = RIG_MAX + 2;
   const RIG_SHOW = Math.min(20, RIG_DROP - 4), RIG_DROP2 = RIG_DROP * RIG_DROP, RIG_KEEP_BONUS = 3;
   const rigRank = [];
-  let nRigs = 0, rigDrops = 0;
+  let nRigs = 0, rigDrops = 0, nCap = 0;
   const v2 = vehicleTiersEnabled(), STRIDE = v2 ? 32 : 28; // +16 bytes/instance/buffer; three rotating buffers.
   const tierColours = v2 ? TIERS.map(row => new THREE.Color(row.color)) : [];
   const tierEmissions = v2 ? TIERS.map(row => new THREE.Color(row.emissive)) : [];
@@ -526,6 +526,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
       rigRank[j] = a;
     }
     for (let i = 0; i < nw; i++) { rigRank[i].n1Cap = i < RIG_MAX; rigRank[i] = null; }
+    nCap = Math.min(nw, RIG_MAX);
     for (const a of list) {
       if (!a.rig) continue;
       if (a.n1On) { a.rigOff = NaN; continue; }
@@ -740,7 +741,10 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
         const savedStage=stageSaved.get(a.netId);
         const meshyAppearance = staging ? savedStage?.meshy : g.walk && (a.nqLook !== 'none' || !a.app.outfit || a.app.outfit >= 32) && !a.app.prop && !(a.pose && a.emoteId !== 1);
         let useN1 = staging ? savedStage?.near : meshyAppearance && a.d2 < (nearLimit + (a.n1Near ? 4 : 0)) ** 2;
-        if (RIG_LIMIT && !staging) { a.n1Want = !!useN1; if (useN1 && !a.n1Cap) useN1 = false; }   // HOTFIX G: trần theo hạng khung trước
+        if (RIG_LIMIT && !staging) {   // HOTFIX G: trần theo hạng của khung hình trước; còn chỗ thì cấp ngay (không trễ 1 khung)
+          a.n1Want = !!useN1;
+          if (useN1 && !a.n1Cap) { if (nCap < RIG_MAX) { a.n1Cap = true; nCap++; } else useN1 = false; }
+        }
         a.n1Near = useN1; a.n1On = !!useN1;
         if (useN1) {
           if (!a.rig && !staging && (!RIG_LIMIT || nRigs < RIG_HARD || evictIdleRig(now, a))) makeNearRig(a, now);
