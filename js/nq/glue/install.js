@@ -11,6 +11,7 @@ import {createCeremonyClock, parseCeremonyOverrides, parseCeremonyTable} from '.
 import {createNqInterior} from '../interior/controller.js';
 import {installNqWorld} from '../world/interactions.js';
 import {anchorsFrom} from '../world/entrances.js';
+import {createDoorSigns} from '../world/door_signs.js';
 import {createNqCrowd} from '../world/crowd.js';
 import {createYardProps} from '../yard/props.js';
 import {yardLayout} from '../yard/decor.js';
@@ -136,6 +137,7 @@ export async function createInstallation(game, opts={}) {
   const refresh=()=>{if(dead)return;rooms.refresh();chalk.update(messages(),vase.yardHeader());};
   removers.push(acquireNqStyle(doc));tasks.start();refresh();
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers,photo,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
+  const doorSigns=createDoorSigns({anchors,lang:lang(),surfaceY:game.surfaceY});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
   const classPhoto=createClassPhoto({game,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
