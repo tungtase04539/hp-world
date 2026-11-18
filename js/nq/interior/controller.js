@@ -516,7 +516,7 @@ export function createNqInterior(game, {
           stand(s, false); session = null;
           if (s.adopted) { s.adopted = false; game.interior.adopt(null); }
           try { cleanup(s); }
-          finally { game.releaseKeys?.(); teleportOut(s); }
+          finally { game.releaseKeys?.(); teleportOut(s); if (game.pState?.pos) game.world?.landmarkCollision?.rescue(game.pState.pos); } // NQCOLLIDE3: atomic outdoor recovery after restoring the exit floor.
         });
         return true;
       } catch (error) {
