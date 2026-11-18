@@ -142,6 +142,7 @@ test('Points: 1 mesh, chỉ hiện ban đêm, cộng sáng không ghi depth, kh�
   assert.match(G.BULB_VS, /vBulb = vec4\( aColor, uNight \* fade \* k \* k \);/);
   assert.doesNotMatch(G.BULB_VS + G.BULB_FS, /uTime|sin\(/, 'không nhấp nháy');
   assert.ok(m.uniforms.uMaxPx.value < G.createPlaceLights({ scene: new THREE.Scene(), nightU: night, tier: 3, data: sample(3) }).mesh.material.uniforms.uMaxPx.value);
+  assert.ok(m.uniforms.uSmall.value > 1, 'TIER 1: bóng dây đèn to hơn, không thêm điểm');
   assert.equal(G.createPlaceLights({ scene, nightU: night, data: { n: 0 } }), null);
 });
 

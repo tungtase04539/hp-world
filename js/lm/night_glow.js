@@ -364,13 +364,13 @@ uniform float toneMappingExposure;
 export const BULB_VS = /* glsl */`
   attribute vec3 aColor;
   attribute float aSize;
-  uniform float uPx, uNight, uMaxPx, uFog;
+  uniform float uPx, uNight, uMaxPx, uFog, uSmall;
   varying vec4 vBulb;
   void main() {
     vec4 mv = modelViewMatrix * vec4( position, 1.0 );
     gl_Position = projectionMatrix * mv;
     float dist = max( -mv.z, 0.1 );
-    float px = aSize * uPx / dist;
+    float px = ( aSize < 1.0 ? aSize * uSmall : aSize ) * uPx / dist;
     float fade = exp( - uFog * uFog * dist * dist ) * ( 1.0 - smoothstep( 520.0, 700.0, dist ) );
     // far away: keep >= 2 px but dim by true area (no sparkle, no swelling)
     float k = clamp( px / 2.0, 0.18, 1.0 );
@@ -404,7 +404,8 @@ export function createPlaceLights({ scene, world = {}, nightU, tier = 3, data, f
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1e5);
   const mat = new THREE.ShaderMaterial({
     name: 'night_place_bulbs', vertexShader: BULB_VS, fragmentShader: BULB_FS,
-    uniforms: { uPx: { value: 900 }, uNight: nightU, uMaxPx: { value: tier <= 1 ? 56 : 110 }, uFog: { value: 0 } },
+    uniforms: { uPx: { value: 900 }, uNight: nightU, uMaxPx: { value: tier <= 1 ? 56 : 110 }, uFog: { value: 0 },
+      uSmall: { value: tier <= 1 ? 1.7 : 1.0 } },   // màn hình điện thoại ít điểm ảnh: bóng dây đèn (< 1 m) to hơn để còn đọc được
     transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, fog: false,
   });
   const mesh = new THREE.Points(geo, mat);
