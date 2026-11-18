@@ -140,7 +140,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
   const fY = (world && world.footSurfaceY) || worldFootSurfaceY;
   const CAP = CAP_BY_TIER(tier);
   // HOTFIX G (bộ nhớ điện thoại, đo IOSMEM/growth.json): mỗi người chơi khác trong 20 m giữ 1 bộ khung N1 ĐẦY ĐỦ (lưới
-  // da + áo + ảnh) tới tận leave() (ngoài AOI 168 m) — 3 người mới mỗi 15 s = +550 MB trên iPhone. TIER ≤ 1: tối đa
+  // da + áo + ảnh) tới tận leave() (ngoài AOI 168 m) — 3 người mới mỗi 15 s = +550 MB trên iOS. TIER ≤ 1: tối đa
   // RIG_MAX bộ khung (gần nhất trước, ưu tiên 3 m cho người đang có khung — không đổi qua lại); khung KHÔNG hiện quá
   // RIG_IDLE_MS mà người đó ngoài RIG_DROP (hoặc đang vượt trần) → disposeN1() (đường giải phóng công khai của
   // n1_character.js: trả áo/khung/xương), người đó về dấu tròn dưới chân như người ở xa. iOS chặt hơn (4 người, 18 m;
