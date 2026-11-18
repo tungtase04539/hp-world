@@ -234,7 +234,8 @@ test('NQA12 each new passport step toasts once with the bell; the chip follows; 
     // The seventh step: guest task toast + the existing badge toast and card, no "0 steps left" line.
     h.fire({type:'flower_given',teacherId:'nq_t01',day:'2026-11-20'});
     assert.deepEqual(h.toasts.slice(6),[TEXT.badge.vi,'Hoàn thành: Gửi một bó hoa']);
-    assert.ok(h.nodes().some(node=>node.dataset?.nqReader),'badge card opened');
+    await new Promise(resolve=>setTimeout(resolve,20));   // NQA34: thẻ kỷ niệm mở bất đồng bộ; không vẽ được (harness không có canvas) thì rơi về thẻ huy hiệu cũ
+    assert.ok(h.nodes().some(node=>node.dataset?.nqReader||String(node.className||'').includes('nq-keepsake')),'badge card opened');
     assert.equal(api.progress().badge,true);assert.equal(bells(),8,'bell for the last step and for the task');
     h.nodes().find(node=>node.className==='u3-button nqDialogClose').onclick();h.frame();
     assert.equal(chip().textContent,'Về thăm trường: 7/7 bước');
