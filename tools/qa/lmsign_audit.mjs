@@ -20,7 +20,7 @@ const server=http.createServer((req,res)=>{
   const evidence=rel.startsWith('/__evidence__/'),base=evidence?out:root,file=path.resolve(base,'.'+(evidence?rel.slice(13):rel));
   if(!file.startsWith(base+path.sep)){res.writeHead(403);res.end();return;}
   if(old.has(rel)){res.setHeader('content-type',mime[path.extname(file)]);res.end(old.get(rel));return;}
-  fs.readFile(file,(error,data)=>{res.writeHead(error?404:200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(error?'':data);});
+  fs.readFile(file,(error,data)=>{if(error)console.error('LMSIGN1_MISSING '+rel);res.writeHead(error?404:200,{'content-type':mime[path.extname(file)]||'application/octet-stream','cache-control':'no-store'});res.end(error?'':data);});
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const port=server.address().port;
@@ -99,10 +99,10 @@ try {
       assert.ok(interaction.every(r=>r.pass),'reader interaction checks');assert.equal(row.errors.length,0,'page errors');
       // Contact sheets use the genuine GPU screenshots, never reconstructed art.
       await g.pg.goto('about:blank');
-      for(const hour of tier===3?[12,21]:[12]){
-        const width=400,height=tier===1?185:225;await g.pg.setViewportSize({width:width*3,height:(height+30)*4});
-        await g.pg.setContent(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#102e2b;color:#f5e9cd;font:16px system-ui;display:grid;grid-template-columns:repeat(3,${width}px)">${captures.map(id=>`<figure style="margin:0"><img style="display:block;width:${width}px;height:${height}px" src="data:image/png;base64,${fs.readFileSync(path.join(out,`${phase}-t${tier}-${hour}-${id}.png`)).toString('base64')}"><figcaption style="height:30px;padding-left:8px">${id} · ${phase} · T${tier} · ${hour}:00</figcaption></figure>`).join('')}</body></html>`);
-        await g.pg.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await g.pg.screenshot({path:path.join(out,`${phase}-contact-t${tier}-${hour}.png`)});
+      for(const hour of tier===3?[12,21]:[12])for(const [suffix,entries] of [['',captures],...(A.has('all')?[['-all',ids]]:[])]){
+        const width=400,height=tier===1?185:225;await g.pg.setViewportSize({width:width*3,height:(height+30)*Math.ceil(entries.length/3)});
+        await g.pg.setContent(`<html><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:#102e2b;color:#f5e9cd;font:16px system-ui;display:grid;grid-template-columns:repeat(3,${width}px)">${entries.map(id=>`<figure style="margin:0"><img style="display:block;width:${width}px;height:${height}px" src="data:image/png;base64,${fs.readFileSync(path.join(out,`${phase}-t${tier}-${hour}-${id}.png`)).toString('base64')}"><figcaption style="height:30px;padding-left:8px">${id} · ${phase} · T${tier} · ${hour}:00</figcaption></figure>`).join('')}</body></html>`);
+        await g.pg.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth>0));await g.pg.screenshot({path:path.join(out,`${phase}-contact-t${tier}-${hour}${suffix}.png`)});
       }
     }finally{await g.close();}
   }

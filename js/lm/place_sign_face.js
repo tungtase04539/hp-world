@@ -14,14 +14,20 @@ export function drawPlaceSignFace(ctx, { w, h, title, subtitle, kindIcon = 'plac
   ctx.fillStyle = '#efdfb9'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   // Original compass/leaf mark, no external logo or letter glyph.
   const cy=h*.19,r=h*.043; ctx.beginPath();ctx.moveTo(w*.5,cy-r);ctx.lineTo(w*.5+r,cy);ctx.lineTo(w*.5,cy+r);ctx.lineTo(w*.5-r,cy);ctx.closePath();ctx.stroke();
-  let size=h*.19; ctx.font=`600 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
-  while(ctx.measureText(uiPlain(title)).width>w*.85 && size>h*.09) {size-=.5;ctx.font=`600 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;}
-  drawUiText(ctx,uiSlice(title,0,uiPlain(title).length),w*.5,h*.43,w*.85);
+  const text=uiPlain(title);let size=h*.19;ctx.font=`600 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;
+  const spaces=[...text.matchAll(/ /g)].map(m=>m.index),cut=spaces.sort((a,b)=>Math.abs(a-text.length/2)-Math.abs(b-text.length/2))[0];
+  const twoLines=ctx.measureText(text).width>w*.85&&cut>0;
+  const lines=twoLines?[[0,cut],[cut+1,text.length]]:[[0,text.length]];if(twoLines)size=h*.145;
+  const font=()=>{ctx.font=`600 ${size}px "Be Vietnam Pro", system-ui, sans-serif`;};font();
+  while(lines.some(([a,b])=>ctx.measureText(text.slice(a,b)).width>w*.85)&&size>h*.095){size-=.5;font();}
+  lines.forEach(([a,b],i)=>drawUiText(ctx,uiSlice(title,a,b),w*.5,h*(twoLines?.36+i*.17:.43),w*.85));
   ctx.font=`600 ${h*.085}px "Be Vietnam Pro", system-ui, sans-serif`;
   drawUiText(ctx,uiSlice(subtitle,0,uiPlain(subtitle).length),w*.5,h*.65,w*.83);
   ctx.beginPath();ctx.moveTo(w*.24,h*.76);ctx.lineTo(w*.76,h*.76);ctx.stroke();
   ctx.font=`600 ${h*.066}px "Be Vietnam Pro", system-ui, sans-serif`;
-  drawUiText(ctx,contentText(copy,'ui.hint',lang),w*.5,h*.85,w*.8);
+  // Original tap mark: a fingertip target with a short approach stroke.
+  const hx=w*.34,hy=h*.85;ctx.lineWidth=Math.max(.6,h*.006);ctx.beginPath();ctx.arc(hx,hy,h*.023,0,Math.PI*2);ctx.moveTo(hx,hy);ctx.lineTo(hx+h*.035,hy+h*.035);ctx.stroke();
+  drawUiText(ctx,contentText(copy,'ui.hint',lang),w*.52,h*.85,w*.68);
   ctx.restore();
   void kindIcon; void tier;
 }

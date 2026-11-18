@@ -200,11 +200,11 @@ export function buildPlaceSignMesh(rows,tier) {
   const cw=tier<=1?96:256,cols=4,rs=Math.max(1,Math.ceil(rows.length/cols)),ch=tier<=1?Math.min(42,Math.floor(500000/(4*cw*cols*rs))):128;
   const canvas=document.createElement('canvas');canvas.width=cw*cols;canvas.height=ch*rs;const ctx=canvas.getContext('2d');
   const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.generateMipmaps=false;tex.minFilter=THREE.LinearFilter;
-  const material=new THREE.MeshLambertMaterial({map:tex,emissiveMap:tex,emissive:0x444039,emissiveIntensity:0});material.name='place_sign_enamel';
-  const parts=[new THREE.BoxGeometry(G.postRadius*2,G.postHeight,G.postRadius*2).translate(0,G.postHeight/2,0),new THREE.BoxGeometry(G.boardWidth,G.boardHeight,G.frameDepth).translate(0,G.postHeight+G.boardHeight/2,0)];
+  const material=new THREE.MeshLambertMaterial({map:tex,emissiveMap:tex,emissive:0x99998a,emissiveIntensity:0});material.name='place_sign_enamel';
+  const parts=[new THREE.BoxGeometry(G.postRadius*2,G.postHeight,G.postRadius*2).translate(0,G.postHeight/2,0),new THREE.BoxGeometry(G.boardWidth,G.boardHeight,G.frameDepth).rotateX(G.boardTilt).translate(0,G.postHeight+G.boardHeight/2,0)];
   // All non-front faces sample the enamel pixel in their own cell.
   for(const part of parts){const uv=part.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.01,.01);}
-  const front=new THREE.PlaneGeometry(G.boardWidth*.98,G.boardHeight*.97).translate(0,G.postHeight+G.boardHeight/2,G.frameDepth/2+.002);parts.push(front);
+  const front=new THREE.PlaneGeometry(G.boardWidth*.98,G.boardHeight*.97).translate(0,0,G.frameDepth/2+.002).rotateX(G.boardTilt).translate(0,G.postHeight+G.boardHeight/2,0);parts.push(front);
   const geometry=mergeGeometries(parts);parts.forEach(p=>p.dispose());
   const offsets=new Float32Array(rows.length*2);rows.forEach((_,i)=>{offsets[i*2]=(i%cols)/cols;offsets[i*2+1]=1-(Math.floor(i/cols)+1)/rs;});
   geometry.setAttribute('placeCell',new THREE.InstancedBufferAttribute(offsets,2));
@@ -213,7 +213,7 @@ export function buildPlaceSignMesh(rows,tier) {
   const mesh=new THREE.InstancedMesh(geometry,material,rows.length);mesh.name='place_signs';mesh.userData.placeSigns=true;mesh.userData.noCull=true;mesh.frustumCulled=false;
   // instcull compresses matrices/colors but not custom UV attributes. This tiny
   // single batch must keep stable instance IDs for atlas cells AND tap picking.
-  const obj=new THREE.Object3D();rows.forEach((r,i)=>{obj.position.set(r.position[0],r.y,r.position[1]);obj.rotation.set(G.boardTilt,Math.atan2(r.normal[0],r.normal[1]),0);obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);});
+  const obj=new THREE.Object3D();rows.forEach((r,i)=>{obj.position.set(r.position[0],r.y,r.position[1]);obj.rotation.set(0,Math.atan2(r.normal[0],r.normal[1]),0);obj.updateMatrix();mesh.setMatrixAt(i,obj.matrix);});
   mesh.computeBoundingSphere();
   const paint=()=>{rows.forEach((r,i)=>{ctx.save();ctx.translate((i%cols)*cw,Math.floor(i/cols)*ch);drawPlaceSignFace(ctx,{w:cw,h:ch,title:contentText(copy,['places',r.id,'name'],lang),subtitle:contentText(copy,['places',r.id,'kind'],lang),lang,tier});ctx.restore();});tex.needsUpdate=true;};paint();
   return {mesh,paint,budget:{calls:1,triangles:geometry.index.count/3*rows.length,textureBytes:canvas.width*canvas.height*4,atlas:[canvas.width,canvas.height]}};
