@@ -30142,3 +30142,9 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Mục tiêu gợi ý thận trọng: T0/T1 hoặc FPS30/tiết kiệm pin = 30; T2/T3 = 60. Không thay trần render. Mẫu reset khi ẩn tab/hội thoại/hoạt động; thẻ region không chặn chơi, ẩn khi có modal/ảnh/cinematic. Điện thoại/tablet/touch-only không dò hoặc hiện thẻ.
 - `hp3d.gpuHelp.seen`/`recheck` trong sessionStorage, `quiet` trong localStorage đều try/catch; kiểm tra lại là yêu cầu rõ ràng tải lại trang. Link Nhẹ chỉ xuất hiện sau kiểm tra thất bại và chỉ đổi URL khi người chơi bấm. Các sự kiện phân lớp/hiện/đóng ghi `recordDiagnostic`, không gửi mạng mới, không ghi renderer hoặc dữ liệu cá nhân.
 - Nội dung JS i18n dùng chung với `cam-nang/#tang-toc-do-hoa`; chrome/edge/about là địa chỉ chọn được + Clipboard API, không mở link nội bộ trình duyệt. Windows dùng `ms-settings:display-advancedgraphics` kèm đường dẫn thủ công luôn có. Manifest đã có `js/**/*.js`, không thêm pin. Regression: `tests/gpuhelp1_*.test.mjs` (plain và register).
+
+
+## INTEG2 / NQFINAL Stage 1 (19/11/2026)
+
+- Merge d5c6fe756: long hip ridges, roof-owned full ceilings, upper-wall strips, supported gables, inward shutter backs and ceiling/eave seam closure. Preserve the live NQLINK1 junction floors, inward parapets, steps and camera envelopes.
+- Keep the live-line WALLGAME revert: stairwell walls/camera are a separate owner job. Remove the now-duplicate stair ceiling only, since roof() emits its complete ceiling. Shared geometry pins are deferred to the final combined census.

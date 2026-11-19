@@ -76,7 +76,8 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
       assert.equal(hydrated.emissive.getHex(),source.emissive.getHex());
       copy.dispose();hydrated.dispose();
     }
-    assert.equal(shutter.side,built.k.THREE.FrontSide,'inward shutter backs remain culled after hydration');
+    // NQFINAL Stage 1(a): a closed card must also stop inward views (N057).
+    assert.equal(shutter.side,built.k.THREE.DoubleSide,'closed shutter backs remain visible after hydration');
   });
   test('A1 duplicate emitted pole and removed planter mutations are rejected',()=>{
     assert.ok(built.info.campus,'missing clock/drum/campus mutations target');

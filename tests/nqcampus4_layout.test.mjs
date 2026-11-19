@@ -105,7 +105,8 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     const count=active=>{const planted=[];new Function('lmActiveList','lmOBB','lmAt','_lmHash','P','world','veg','addCollider',loop)(()=>active?[['thptnq']]:[],()=>({hu:10,hv:10}),()=>[0,0],()=>.5,[],{landmarkHit:()=>false},{plant:(...p)=>planted.push(p)},()=>{});return planted.length;};
     assert.equal(count(true),0,'six legacy trees absent for procedural NQ');assert.equal(count(false),6,'lmproc=off retains six legacy trees');console.log('NQCAMPUS4_RAY '+JSON.stringify({tier:b.k.tier,eyes,target,tests:ray.tested,installedTrees:sys.recs.length}));
   });
-  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?8900:30000));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
+  // NQFINAL Stage 1(a): WALLGAME and roof/junction closures use the unchanged registry cap.
+  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?9000:30000));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
   test('A4 ground union, seated bases and fixed rear clearances',()=>{
     const audit=integrityAudit(b,ref.E,DATA.lot);assert.ok(audit.groundErrorShare<=.01,'ground union differs from lot minus independent footprints');
     assert.ok(audit.D4lane.north>=2.4);assert.ok(audit.D4lane.min>=2);assert.ok(audit.D8_N1_strip>=4);
