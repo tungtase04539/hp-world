@@ -81,6 +81,17 @@ test('orbit: bán kính/độ cao nội suy, góc theo quy ước (sin, cos), nh
   assert.deepEqual(a.look, [10, 3, 20]);
 });
 
+test('look timing can settle on a landmark while the camera keeps approaching', () => {
+  const spec = { move: 'fly', y: 'abs', path: [[0, 10, 0], [60, 10, 0]], ease: 'linear',
+    look: { path: [[0, 0, 30], [60, 0, 30]], timing: [[0, 0], [2, 1], [6, 1]] } };
+  const cam = createCamera(spec, { duration: 6 });
+  assert.deepEqual(cam.at(3).pos, [30, 10, 0]);
+  assert.deepEqual(cam.at(3).look, [60, 0, 30]);
+  assert.deepEqual(cam.at(6).look, cam.at(3).look);
+  assert.ok(dist(cam.at(2 - 1e-4).look, cam.at(2 + 1e-4).look) < .001);
+  assert.ok(validateCameraSpec({ ...spec, look: { ...spec.look, timing: [[1, 0], [0, 1]] } }).some((e) => e.startsWith('camera.look.')));
+});
+
 test('look {ahead, side}: nhìn dọc tiếp tuyến, side dương = bên PHẢI hướng đi', () => {
   // đi về Tây (−x): bên phải là Bắc (−z)
   const cam = createCamera({ move: 'track', path: [[0, 1, 0], [-40, 1, 0]], look: { ahead: 20, side: 5, height: 1.5 }, ease: 'linear' }, { duration: 4, ground: () => 2 });

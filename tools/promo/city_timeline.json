@@ -1,0 +1,22 @@
+{
+  "revision": "Owner 19/11 14:00 + director 14:10, 51 seconds",
+  "fps": 60,
+  "frames": 3060,
+  "beats": {
+    "music": [0, 5, 20, 23, 27.5, 32, 36, 42, 46, 47],
+    "voice": [[3, 9.5], [10.5, 18.5], [24, 35.5], [45.6, 49.9]],
+    "gateFrame": 300,
+    "riseFrame": 1200,
+    "endCardFrame": 2820
+  },
+  "segments": [
+    {"frames": [1200, 1380], "shots": ["f07_vuon_len"]},
+    {"frames": [1380, 1650], "group": "activities", "shots": ["p07a_cau_ca", "p07b_tha_dieu", "p07c_co_tuong"]},
+    {"frames": [1650, 1920], "group": "tri1", "shots": ["p08a_thcs", "p08b_nha_hat", "p10c_nha_ken"]},
+    {"frames": [1920, 2160], "group": "tri2", "shots": ["p08c_le_chan", "p09a_cong_vien", "p09c_ho_tam_bac"]},
+    {"frames": [2160, 2520], "shots": ["f09_buu_dien_cau"]},
+    {"frames": [2520, 2760], "shots": ["f09_san_lach_tray"]},
+    {"frames": [2760, 3060], "shots": ["f10_ket"]}
+  ],
+  "endCard": {"staggerFrames": 9, "fadeFrames": 18, "risePixelsAtMaster": 24}
+}

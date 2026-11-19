@@ -13,7 +13,7 @@ export const SHOT_SECONDS = Object.freeze([3, 7]);
 export const DRAFT_SECONDS = 3;
 // phải KHỚP danh sách ACTIONS của tools/promo/runtime.mjs (tests/promo1_runtime.test.mjs so 2 danh sách)
 export const ACTIONS = Object.freeze(['wait', 'teleport', 'time', 'outfit', 'input', 'key', 'click', 'traffic', 'mountMoto', 'placeCard', 'placeCardClose',
-  'phone', 'phoneClose', 'interact', 'chessSit', 'kite', 'nqReady', 'nqEnter', 'nqLeave', 'nqAct', 'nqWalkTo', 'nqYardAct', 'nqDrum', 'crowd', 'crowdEmote']);
+  'phone', 'phoneClose', 'interact', 'chessSit', 'chessPlay', 'landmarkProbe', 'kite', 'nqReady', 'nqEnter', 'nqLeave', 'nqAct', 'nqWalkTo', 'nqYardAct', 'nqDrum', 'crowd', 'crowdEmote']);
 export const DEPS = Object.freeze(['solo', 'server', 'bots', 'crowd-local', 'nq-flags', 'nq-interior', 'activity', 'ui', 'vehicle', 'night']);
 // tham số URL được phép đặt riêng cho từng cảnh (đều là cờ QA sẵn có của game)
 export const FLAGS = Object.freeze(['nq2011', 'nq2011date', 'nq2011ceremony', 'nq2011sync', 'schools2011', 'cityx', 'lang', 'npc4', 'labels', 'gearstall', 'dynres']);

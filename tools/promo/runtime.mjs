@@ -18,7 +18,7 @@ export function createPromoRuntime(win, deps = {}) {
   const C = () => win.__promoClock;
   const S = { shot: null, opts: null, cam: null, rail: null, game: null, active: false, t: 0, simDt: 0, hookFrames: 0, hookRenders: 0,
     lost: false, log: [], offs: [], events: [], fired: 0, labels: [], labelScan: -1, anchor: null, crowd: null, timerPatched: false,
-    restore: null, lastPose: null, style: null, frameIndex: 0 };
+    restore: null, lastPose: null, style: null, frameIndex: 0, stadium: null, chessHero: null, chessElder: null };
   const note = (m) => { S.log.push(String(m).slice(0, 300)); if (S.log.length > 200) S.log.shift(); };
   const sleep = (ms) => new Promise((r) => (C()?.nativeSetTimeout || win.setTimeout)(r, ms));
   const withTimeout = (p, ms, what) => Promise.race([Promise.resolve(p), sleep(ms).then(() => { throw new Error(`${what}: quá ${ms} ms`); })]);
@@ -90,6 +90,7 @@ export function createPromoRuntime(win, deps = {}) {
     const pose = S.cam.at(t, S.shot.subject ? subjectState() : null, dt);
     if (!pose) return;
     c.position.set(pose.pos[0], pose.pos[1], pose.pos[2]);
+    if (c.view?.enabled) c.clearViewOffset();
     c.up.set(0, 1, 0);
     c.lookAt(pose.look[0], pose.look[1], pose.look[2]);
     if (pose.roll) c.rotateZ(pose.roll);
@@ -99,17 +100,34 @@ export function createPromoRuntime(win, deps = {}) {
   }
   function scanLabels() {
     S.labels = [];
-    try { H().scene.traverse((o) => { if (o.isSprite && typeof o.dispose === 'function') S.labels.push(o); }); } catch (e) { note('labels: ' + e.message); }
+    try { H().scene.traverse((o) => { if (o.isSprite && typeof o.dispose === 'function' || o.name === 'mp_nametags') S.labels.push(o); }); } catch (e) { note('labels: ' + e.message); }
   }
   function onFrame(dt, time, game) {
     S.game = game; S.hookFrames++;
     if (!S.active) return;
     const hp = H(), shot = S.shot;
     applyCamera(S.t, S.simDt);
+    if (S.chessHero) { S.chessHero.tickN1(S.simDt, 0); if (S.chessElder) S.chessElder.visible = false; }
+    if (shot.render?.bloomScale != null && hp.bloomPass) {
+      const value = shot.render.bloomScale;
+      const scale = Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value;
+      hp.bloomPass.strength *= clamp(scale, 0, 1);
+    }
+    if (shot.render?.fogDensity != null && hp.scene.fog) {
+      const value = shot.render.fogDensity;
+      hp.scene.fog.density = clamp(Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value, 0, .003);
+    }
+    if (shot.render?.exposureScale != null) {
+      const value = shot.render.exposureScale;
+      hp.renderer.toneMappingExposure *= clamp(Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value, .5, 3);
+    }
     const showPlayer = !!shot.subject && shot.subject.visible !== false;
     if (hp.player) {
       if (!showPlayer && hp.player.group) hp.player.group.visible = false;
       if (!showPlayer && hp.player.blob) hp.player.blob.visible = false;
+      if (showPlayer && shot.render?.gripWeight != null) hp.player.group?.traverse((o) => {
+        if (o.morphTargetInfluences && o.userData.rideGripMorph !== undefined) o.morphTargetInfluences[o.userData.rideGripMorph] = shot.render.gripWeight;
+      });
     }
     if (shot.labels !== true) {
       if (S.labelScan < 0 || S.frameIndex - S.labelScan >= 45) { scanLabels(); S.labelScan = S.frameIndex; }
@@ -195,14 +213,24 @@ export function createPromoRuntime(win, deps = {}) {
     async phone(a) { (await mod('/js/phone/registry.js')).openPhone(a.app || undefined); return true; },
     async phoneClose() { (await mod('/js/phone/registry.js')).closePhone(); return true; },
     interact(a) { const hp = H(), it = hp.hooks.interactions(hp.pState.pos, S.game).find((i) => i.kind === a.kind); if (!it) throw new Error('không có tương tác ' + a.kind + ' trong tầm'); it.run(S.game); return true; },
-    async chessSit(a) { const b = H().board3d; if (!b) throw new Error('__hp.board3d không có'); return !!(await b.sit(a.table, { game: a.game || 'xiangqi', seat: a.seat })); },
+    async chessSit(a) {
+      const hp = H(), b = hp.board3d; if (!b) throw new Error('__hp.board3d không có');
+      const state = await b.sit(a.table, { game: a.game || 'xiangqi', seat: a.seat });
+      if (!state || state.state === 'idle') throw new Error('chess seat unavailable');
+      // The interactive close-up hides the local body on layer 1; the film views the table from outside.
+      hp.player.group.traverse((o) => { if (o.isMesh) o.layers.enable(0); });
+      return state;
+    },
+    async chessPlay(a) { return H().board3d?.play(a.from, a.to); },
+    landmarkProbe(a) { const entry = H().world.lmProc?.planned?.[a.id]; return entry?.info || null; },
     async kite(a) {
       const hp = H(), { KITE_SPOTS } = await mod('/js/shared/kite_spots.js');
       const spot = (KITE_SPOTS || []).find((s) => s.id === a.spot);
       if (!spot) throw new Error('không có bãi diều ' + a.spot);
       if (!hp.kite) { const m = await mod('/js/hobby/kite_world.js'); if (!S.game) throw new Error('chưa có gameCtx (móc frame)'); await m.createKiteWorld(S.game, { linked: true }); }
       if (!hp.kite) throw new Error('__hp.kite không được tạo');
-      const r = hp.kite.start(spot, a.kite || 'life2_kite_giay');
+      const r = await hp.kite.start(spot, a.kite || 'life2_kite_giay');
+      if (r === false) throw new Error('kite launch refused');
       if (a.wind !== undefined) hp.kite.setWind?.(a.wind);
       return r !== false;
     },
@@ -296,7 +324,30 @@ export function createPromoRuntime(win, deps = {}) {
       }
       for (const a of shot.setup || []) setup.push(await runAction(a));
       if (shot.crowd) setup.push(await runAction({ do: 'crowd', ...shot.crowd }));
+      if (shot.chessHero) {
+        const table = hp.scene.getObjectByName('life_chess-lake');
+        const elder = table?.children.find((o) => o.isGroup && Math.abs(o.position.z + 1) < .01);
+        if (!table || !elder) throw new Error('Native chess opponent not found');
+        const { makeN1Player } = await mod('/js/n1_character.js');
+        const hero = makeN1Player({ gender: 'male', costumeOverride: 'nq_cn' });
+        await hero.ready;
+        if (!hero.n1Ready || hero.n1Fallback) throw new Error('Dressed chess opponent failed to load');
+        hero.group.name = 'promo_chess_opponent';
+        hero.group.position.set(table.position.x, table.position.y - .44, table.position.z - 1);
+        hero.sit(true, { seatTop: .4 }); hp.scene.add(hero.group);
+        S.chessHero = hero; S.chessElder = elder; elder.visible = false;
+        setup.push({ do: 'chessHero', ok: true, costume: 'nq_cn', nativeRig: true });
+      }
+      if (shot.stadiumPitch) {
+        // Use the shipped penalty-mode furniture: regulation lines, nets and goals.
+        S.stadium?.dispose();
+        const { createPitchGoals } = await mod('/js/match4v4/pitch_goals.js');
+        S.stadium = createPitchGoals({ scene: hp.scene, tier: hp.tier, penalty: true });
+        if (!S.stadium) throw new Error('Stadium pitch furniture unavailable');
+        setup.push({ do: 'stadiumPitch', ok: true });
+      }
       // máy quay
+      S.offs[0](); S.offs[0] = hp.hooks.on('frame', onFrame);
       const el = hp.renderer.domElement, aspect = el.width / el.height;
       const surf = surface();
       S.restore = { fov: hp.camera.fov };
@@ -374,8 +425,14 @@ export function createPromoRuntime(win, deps = {}) {
         if (hp.input) { hp.input.forward = 0; hp.input.right = 0; hp.input.run = false; }
         if (hp.player?.group) hp.player.group.visible = true;
         disposeCrowd();
+        if (S.chessHero) { S.chessHero.group.removeFromParent(); S.chessHero.disposeN1(); S.chessHero = null; }
+        if (S.chessElder) { S.chessElder.visible = true; S.chessElder = null; }
+        S.stadium?.dispose(); S.stadium = null;
       } catch (e) { note('end: ' + e.message); }
-      return { log: S.log.slice(), clockErrors: C() ? C().errors.slice(0, 20) : [] };
+      const kite = hp.kite?.session?.state;
+      const chess = hp.board3d?.state?.();
+      return { log: S.log.slice(), clockErrors: C() ? C().errors.slice(0, 20) : [],
+        activity: { kite: kite ? { x: kite.x, y: kite.y, z: kite.z, mode: kite.mode, length: kite.L } : null, fish: doc.querySelector('#hobbyHud')?.dataset?.phase || null, chess: chess?.state || null, chessMoveNo: chess?.snapshot?.moveNo ?? null, chessLastMove: chess?.snapshot?.last ?? null } };
     },
   };
   return api;

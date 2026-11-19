@@ -196,6 +196,7 @@ export function validateCameraSpec(spec) {
     } catch (e) { errs.push('camera.' + e.message); }
   }
   if (spec.timing !== undefined) { try { makeTiming(spec.timing); } catch (e) { errs.push('camera.' + e.message); } }
+  if (L?.timing !== undefined) { try { makeTiming(L.timing); } catch (e) { errs.push('camera.look.' + e.message); } }
   if (spec.handheld !== undefined) {
     const h = spec.handheld;
     if (!h || typeof h !== 'object' || [h.pos, h.rot, h.freq].some((v) => v !== undefined && !(Number.isFinite(v) && v >= 0))) errs.push('camera.handheld: {pos m, rot độ, freq Hz} ≥ 0');
@@ -220,6 +221,7 @@ export function createCamera(spec, env = {}) {
   const rollPair = pair(spec.roll ?? 0, 'roll');
   const hh = spec.handheld || null;
   const timing = spec.timing ? makeTiming(spec.timing) : null;       // có timing ⇒ thay cho ease
+  const lookTiming = L?.timing ? makeTiming(L.timing) : null;
   let st = null;                                                    // trạng thái làm mượt của follow
   const center = spec.move === 'orbit' ? W(spec.center) : null;
   const [r0, r1] = spec.move === 'orbit' ? pair(spec.radius ?? 20, 'radius') : [0, 0];
@@ -231,7 +233,7 @@ export function createCamera(spec, env = {}) {
     if (spec.move === 'orbit') {
       const a = ((spec.startDeg || 0) + (spec.sweepDeg || 0) * e) * DEG, r = lerp(r0, r1, e), x = center[0] + Math.sin(a) * r, z = center[2] + Math.cos(a) * r;
       pos = [x, (abs ? 0 : ground(x, z)) + lerp(h0, h1, e), z];
-      look = lookSpline ? lookSpline.at(e) : center.slice();
+      look = lookSpline ? lookSpline.at(lookTiming ? lookTiming(t) : e) : center.slice();
     } else if (spec.move === 'follow') {
       if (!subject) throw new Error('camera follow cần chủ thể (subject)');
       const f = [Math.sin(subject.yaw), Math.cos(subject.yaw)], rt = [-f[1], f[0]];   // phải = (−dz, dx) (z hướng Nam)
@@ -244,7 +246,7 @@ export function createCamera(spec, env = {}) {
       pos = st.pos.slice(); look = st.look.slice();
     } else {
       pos = posSpline.at(e);
-      if (lookSpline) look = lookSpline.at(e);
+      if (lookSpline) look = lookSpline.at(lookTiming ? lookTiming(t) : e);
       else if (L === 'subject' || (L && L.subject)) {
         if (!subject) throw new Error('camera.look "subject" cần chủ thể');
         const f = [Math.sin(subject.yaw), Math.cos(subject.yaw)], lead = (L && L.lead) || 0;
