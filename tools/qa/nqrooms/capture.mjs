@@ -1,3 +1,4 @@
+await import('../../../tests/net/register.mjs');
 // Packaged local game only. Invoke through gpulock; one browser, ephemeral ports.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -6,8 +7,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {PW_URL} from '../pw.mjs';
 import {gpuChromeArgs} from '../gpulock.mjs';
-import {deriveRooms,roomPoint} from '../../../js/lm/thptnq_rooms_plan.js';
-import {NQ_PLAN} from '../../../js/lm/thptnq_plan.js';
+const {deriveRooms,roomPoint}=await import('../../../js/lm/thptnq_rooms_plan.js');
 
 const ROOT=path.resolve(new URL('../../../',import.meta.url).pathname),out=path.resolve(process.argv[2]||'E/rooms-capture');
 const shared='/Users/macstudio/hp-world-work/jobs-out/ROOMS_SHARED';

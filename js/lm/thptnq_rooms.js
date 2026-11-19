@@ -40,22 +40,31 @@ export function registerCampusRooms(k,campus,yardSurface) {
   campus.rooms={module:'thptnq_rooms',stage:layout.stage,open:layout.open,
     furnished:layout.rooms.filter(r=>r.status==='furnished').map(r=>r.number),
     closed:layout.closures.map(d=>d.id),deferred:layout.deferred};
-  // Append only. The old colliders, stair guards, safe points and E-key room stay byte-identical.
-  yardSurface.playerSolids.push(...roomVolumes(layout));
+  // Runtime installation owns its terrace too: the pinned campus packet,
+  // including the collision digest used by FLAGGAME, stays byte-identical.
 }
 
-export function buildRoomContents({tier=3,night={value:0},plan=NQ_PLAN}={}) {
+export function roomTerrace(layout,yard) {
+  const r=layout.rooms[0],f=r.frame,ring=[[0,0],[r.width,0],[r.width,r.depth],[0,r.depth]].map(([x,z])=>{const p=roomPoint(r,x,z);return [p[0],p[2]];});
+  return {id:'NQROOMS1_contents',kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring,u0:r.u0,u1:r.u0+r.width,
+    rows:[{d0:r.front-r.depth,d1:r.front,y:r.floor}],stairs:[],solidBelow:false,
+    playerCollisionRing:NQ_PLAN.lot,playerSafePoints:yard.playerSafePoints,playerSolids:roomVolumes(layout)};
+}
+
+export function buildRoomContents({tier=3,night={value:0},plan=NQ_PLAN,tribute=false}={}) {
   const layout=roomContents(plan),K=createRoomBatch(tier,night);
-  for(const r of layout.rooms)if(r.status==='furnished')furnishClassroom(K,r);
+  for(const r of layout.rooms)if(r.status==='furnished')furnishClassroom(K,r,{tribute});
   furnishLobby(K,layout.lobby);K.floor(layout.corridor);K.floor(layout.corridor,true);
   for(const d of layout.closures)closedLeaves(K,d);
-  const built=K.finish();return {...built,layout,summary:{...built.summary,stage:layout.stage,open:layout.open,furnished:4,closed:layout.closures.length}};
+  const built=K.finish();return {...built,layout,summary:{...built.summary,stage:layout.stage,open:layout.open,tribute,furnished:4,closed:layout.closures.length}};
 }
 
 export async function installRoomContents(hp) {
   if(!hp?.scene||!hp.world?.lmProc?.planned?.thptnq?.info?.campus?.rooms||hp.world.nqRooms)return null;
   const {NIGHT_U}=await import('../daynight.js');
-  const built=buildRoomContents({tier:hp.tier,night:NIGHT_U});
+  const built=buildRoomContents({tier:hp.tier,night:NIGHT_U,tribute:!!hp.nq?.state().decorOn});
+  const yard=hp.world.decks.terraces.find(t=>t.playerCollisionRing);
+  hp.world.decks.addTerrace(roomTerrace(built.layout,yard));
   hp.scene.add(built.group);hp.world.nqRooms=built;
   hp.world.lmProc.built.thptnq_rooms={...built.summary,gpu:hp.gpu};
   return built;

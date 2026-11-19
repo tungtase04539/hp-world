@@ -9,7 +9,7 @@ const {compileRules,checkContent,releaseText}=await import('../tools/build_pages
 
 test('both tier budgets count actual geometry and share exactly one atlas with no shadow passes',()=>{
   for(const tier of [0,1,2,3]){
-    const b=buildRoomContents({tier}),meshes=b.group.children;
+    const b=buildRoomContents({tier,tribute:true}),meshes=b.group.children;
     const triangles=meshes.reduce((n,m)=>n+m.geometry.getAttribute('position').count/3,0);
     assert.equal(triangles,b.summary.triangles);assert.ok(triangles<=(tier<=1?6000:22000));
     assert.ok(meshes.length<=3);assert.equal(new Set(meshes.map(m=>m.material)).size,1);
@@ -36,10 +36,10 @@ test('the room-light shader is tied to the existing night uniform and leaves day
   assert.equal(shader.uniforms.nqRoomNight,night);assert.match(shader.fragmentShader,/vNqRoomLight \* nqRoomNight/);assert.match(shader.fragmentShader,/HP_UNLIT_K/);
   const lighting=b.group.children.flatMap(m=>[...m.geometry.attributes.nqRoomLight.array]);assert.ok(Math.max(...lighting)>.7);assert.ok(Math.min(...lighting)<.06);b.dispose();
 });
-test('registration only appends owned colliders and never puts geometry in the campus builder',()=>{
+test('registration leaves the campus collision packet intact and never uses its builder',()=>{
   const original={id:'D6_shell_ground',ring:[[0,0],[1,0],[0,1]],y0:2,y1:6},yard={playerSolids:[original]},campus={};
   registerCampusRooms({builder(){throw Error('must be separate');}},campus,yard);
-  assert.equal(yard.playerSolids[0],original);assert.ok(yard.playerSolids.slice(1).every(v=>v.id.startsWith('NQROOMS1_')));
+  assert.equal(yard.playerSolids[0],original);assert.equal(yard.playerSolids.length,1);
   assert.equal(campus.rooms.module,'thptnq_rooms');assert.equal(campus.rooms.furnished.length,4);
 });
 test('new shipped files pass the actual dist text classifier without gate changes',()=>{

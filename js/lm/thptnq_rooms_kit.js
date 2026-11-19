@@ -67,7 +67,7 @@ export function createRoomBatch(tier=3,night={value:0}) {
   return {quad,box,face,floor,parts,finish,tier};
 }
 
-export function furnishClassroom(K,r) {
+export function furnishClassroom(K,r,{tribute=false}={}) {
   const W=r.width,D=r.depth,H=r.height,P=CLASSROOM.palette;
   K.floor(r);K.floor(r,true);
   // Complete inward plaster, white upper band, door reveal and real partitions.
@@ -89,6 +89,13 @@ export function furnishClassroom(K,r) {
   K.face(r,W/2,2.05,D-.23,3.5,1.34,'chalk');
   K.box(r,[W/2,1.28,D-.3],[3.7,.075,.22],{colour:P.wood_light});
   K.parts(r,'teacher_desk',W/2-.55,D-1.65,{shiftY:.14});
+  if(tribute){
+    K.box(r,[W/2+.32,1.17,D-1.34],[.12,.22,.12],{colour:P.teal});
+    for(const x of [-.08,0,.08]){
+      K.box(r,[W/2+.32+x,1.37,D-1.34],[.018,.26,.018],{colour:P.leaf});
+      K.box(r,[W/2+.32+x,1.51,D-1.34],[.10,.065,.10],{colour:x===0?'#ecd29b':'#cc8e93',angle:x*8});
+    }
+  }
   K.box(r,[W/2,.58,D-.70],[.45,.09,.42],{colour:P.wood});
   K.box(r,[W/2,.86,D-.50],[.45,.48,.06],{colour:P.wood});
   for(const x of [-.18,.18])K.box(r,[W/2+x,.32,D-.7],[.06,.5,.34],{colour:P.wood_shade});
