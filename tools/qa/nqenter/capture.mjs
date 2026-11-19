@@ -98,3 +98,6 @@ try{
 }catch(error){result.failures.push(error.stack);save();process.exitCode=1;}
 finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));release?.();save();}
 console.log('NQENTER1_GPU '+JSON.stringify({tag,pageErrors:result.pageErrors.length,failures:result.failures.length}));
+// All owned browser, HTTP and lease handles are closed above. Imported build/QA
+// helpers can retain background handles; do not leave this finished job alive.
+process.exit(process.exitCode??(result.failures.length?1:0));
