@@ -88,6 +88,7 @@ export function shotPositions(id, count = 64, t = 0) {
   }
   if (id === 'f05_tang_hoa') {
     for (let i = 0; i < 8; i++) rows[i] = {x: -213.2 - Math.floor(i / 4) * 1.8, z: 269.8 + (i % 4) * 1.5, y: 2.04, yaw: 1.65, spd: 0, state: 0};
+    for(const [i,[x,z]] of [[-208.6,272.4],[-211.4,271.5],[-210.5,272],[-209.5,271.7]].entries())rows[i]={x,z,y:2.04,yaw:Math.atan2(-209.6-x,269.2-z),spd:0,state:0};
     if(count>64)for(let j=0;j<4;j++) rows[64+j]={x:-205.5-j*.85,z:273.6+j*1.1+t*.6,y:2.04,yaw:0,spd:.6,state:0};
   }
   if (id === 'f06_anh_lop') {

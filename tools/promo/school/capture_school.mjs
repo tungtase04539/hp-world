@@ -16,6 +16,7 @@ import {loadRise,warmRise,captureRise} from './rise.mjs';
 import {schoolRoster,captureAvatarSource,captureCharacterSource} from './crowd.mjs';
 import {gateStills} from './gate_stills.mjs';
 import {finalSchoolShot} from './v3.mjs';
+import {clapTiming} from '../../../js/nq/shared/gesture_clap.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
@@ -25,6 +26,7 @@ const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) 
 const size = arg('--size', '810x1080').split('x').map(Number);
 const out = path.resolve(arg('--out', 'E/owner/v1-shots'));
 const buildRoot = path.resolve(arg('--build', 'E/dist'));
+const teacherFile=arg('--teacher',null);
 const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/promo/film_tri_an_30s.json'), 'utf8'));
 const valid = validateFilm(doc);
 if (!valid.ok) throw new Error(valid.errors.join('\n'));
@@ -51,9 +53,14 @@ function serve() {
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
   const schoolAvatars=captureAvatarSource(fs.readFileSync(path.join(buildRoot,'js/net/remote_avatars.js'),'utf8'));
   const schoolCharacter=captureCharacterSource(fs.readFileSync(path.join(buildRoot,'js/n1_character.js'),'utf8'));
+  const flowersPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/shared/gesture_flowers.js'),'utf8');
+  const flowerLeft=/centre\[0\]\s*\+\s*\.035/g,flowerRight=/centre\[0\]\s*-\s*\.035/g;
+  if(!flowerLeft.test(flowersPackaged)||!flowerRight.test(flowersPackaged))throw Error('Packaged flower grip hook changed');
+  const flowersSource=flowersPackaged.replace(flowerLeft,'centre[0]+.11').replace(flowerRight,'centre[0]-.11');
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
-    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board|gestures|teacher)\.mjs$/.exec(url.pathname);
+    if(url.pathname==='/__promo/teacher.glb'&&teacherFile){res.writeHead(200,{'content-type':'model/gltf-binary','cache-control':'no-store'});fs.createReadStream(teacherFile).on('error',()=>res.destroy()).pipe(res);return;}
+    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board|gestures|grip|teacher|flowers)\.mjs$/.exec(url.pathname);
     const file = special ? path.join(HERE, special[1] + '.mjs') : resolveRequest(buildRoot, path.resolve(HERE, '..'), url.pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {res.writeHead(404);res.end();return;}
     res.writeHead(200, {'content-type': mimeOf(file), 'cache-control': 'no-store'});
@@ -62,6 +69,7 @@ function serve() {
       res.end(schoolMain);
     } else if(url.pathname==='/js/net/remote_avatars.js') res.end(schoolAvatars);
     else if(url.pathname==='/js/n1_character.js')res.end(schoolCharacter);
+    else if(url.pathname==='/js/nq/shared/gesture_flowers.js')res.end(flowersSource);
     else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({origin: 'http://127.0.0.1:' + server.address().port,
@@ -69,6 +77,7 @@ function serve() {
 }
 
 async function captureShot(shot) {
+  if(shot.id==='f05_tang_hoa'&&teacherFile)shot.teacherUrl='/__promo/teacher.glb';
   const sidePath = path.join(out, shot.id + '.json'), file = path.join(out, shot.id + '.mp4');
   const side = {id: shot.id, version, status: 'failed', file: path.basename(file), size, canvas: size, fps: 60,
     filmFrames: shot.frames, expectedFrames: shot.frames[1] - shot.frames[0], recorded: 0, build,
@@ -186,6 +195,10 @@ async function captureShot(shot) {
     for(let i=0;i<90;i++)await frame('warm',i);
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
+    if(shot.id==='f05_tang_hoa'){
+      const {rate,phase}=clapTiming('film-classmate-2'),contact=(Math.ceil(1.5*rate+phase)-phase)/rate;
+      sampleFrames.add(Math.round(contact*60));sampleFrames.add(Math.round((contact+.5/rate)*60));
+    }
     if(shot.id==='f03_trong')for(const i of [0,20,30,60,69,120,129,143,149])sampleFrames.add(i);
     if(!probeOnly&&!samplesOnly) encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf:Number(arg('--crf',size[0]>=1620?'12':'16')),preset:'fast',out:file}),{bin:ffmpeg});
     const recordAt=Date.now();let capturedMs=0,captured=0;
@@ -207,6 +220,7 @@ async function captureShot(shot) {
       if(sampleFrames.has(i)) {
         const name=shot.id+'.'+String(i).padStart(5,'0')+'.png';fs.writeFileSync(path.join(out,name),png);side.samples.push(name);
         if(r.school?.gesture)(side.gestures??=[]).push(r.school.gesture);
+        if(r.school?.claps?.length)(side.clapSamples??=[]).push({frame:i,actors:r.school.claps});
       }
       if(encoder){await encoder.write(png);side.recorded++;}
       if(i%60===0)console.log('SCHOOL_FRAME',shot.id,i+'/'+total,Math.round((Date.now()-recordAt)/(i+1))+'ms');
@@ -224,11 +238,11 @@ async function captureShot(shot) {
     if(shot.id==='f06b_san_hoang_hon') {
       const handover=await page.evaluate(()=>({camera:{position:window.__hp.camera.position.toArray(),lookAt:window.__hp.camera.getWorldDirection(new window.__hp.THREE.Vector3()).multiplyScalar(20).add(window.__hp.camera.position).toArray(),fov:window.__hp.camera.fov},clock:{dayFraction:window.__hp.dayNight.t,night:window.__hp.dayNight.night},crowd:window.__school.poses()}));
       const shared='/Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED',old=JSON.parse(fs.readFileSync(path.join(shared,'handover.json')));
-      fs.writeFileSync(path.join(shared,'handover.json'),JSON.stringify({rev:old.rev+1,status:'rendered frame 1199',owner:'PROMOD',frame:1199,fps:60,...handover},null,2)+'\n');
+      fs.writeFileSync(path.join(out,'handover.json'),JSON.stringify({rev:old.rev+1,status:'rendered frame 1199',owner:'PROMOE',frame:1199,fps:60,...handover},null,2)+'\n');
       const actors=local.bots.map((b,index)=>({netId:b.netId,appearance:Array.from(b.appearance),look:b.dress.look,outfit:b.dress.outfit,
         identity:identities.find(row=>row.netId===b.netId),pose:handover.crowd[index],
         motion:schoolShots(doc).at(-1).id===shot.id?{emote:index%3===0?3:0,emoteStartedFrame:index%3===0?1075:null,phaseSeconds:index%3===0?124/60:0}:null}));
-      fs.writeFileSync(path.join(shared,'school_crowd.json'),JSON.stringify({roster,identities,poses:handover.crowd,actors},null,2)+'\n');
+      fs.writeFileSync(path.join(out,'school_crowd.json'),JSON.stringify({roster,identities,poses:handover.crowd,actors},null,2)+'\n');
     }
     progress(`${version} ${shot.id}: ${side.status}, ${side.recorded || side.samples.length} ${side.recorded?'frames':'samples'}, ${side.captureMsPerFrame.toFixed(1)} ms/captured frame`);
     if(rise&&shot.id==='f06b_san_hoang_hon'&&!probeOnly)await captureRise({page,rise,school:shot,size,out,ffmpeg,

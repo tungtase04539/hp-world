@@ -7,13 +7,21 @@ const {pathToFileURL}=await import('node:url');
 const T=await import('three');
 const base=process.env.PROMOE_BASE_REF;
 const read=file=>base?execFileSync('git',['show',base+':'+file],{encoding:'utf8',timeout:10000}):fs.readFileSync(file,'utf8');
-const load=async source=>import('data:text/javascript;base64,'+Buffer.from(source.replaceAll("'/js/", "'"+pathToFileURL(process.cwd()+'/js/').href)).toString('base64'));
+const load=async source=>import('data:text/javascript;base64,'+Buffer.from(source.replaceAll("'/js/", "'"+pathToFileURL(process.cwd()+'/js/').href).replaceAll("'./grip.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/school/grip.mjs').href))).toString('base64'));
 const {SITE}=await import('../js/nq/site.js');
 const {yardLayout}=await import('../js/nq/yard/decor.js');
 const {createYardWrite,createFilmDrum}=base?{}:await load(read('tools/promo/school/gestures.mjs'));
 const {createBoardReach}=base?await load(read('tools/promo/school/props.mjs')):{};
 const finalSchoolShot=base?s=>structuredClone(s):(await import('../tools/promo/school/v3.mjs')).finalSchoolShot;
 const doc=JSON.parse(read('tools/promo/film_tri_an_30s.json'));
+const captureCharacterSource=base?s=>s:(await import('../tools/promo/school/crowd.mjs')).captureCharacterSource;
+
+test('capture grip uses normalized skin weights instead of expanding integer weights 255 times',()=>{
+  const source='(function(si,sw){let weight=0;const i=0,index=1;for(let k=0;k<4;k++)if(si.array[i*4+k]===index)weight+=sw.array[i*4+k];return weight;})';
+  const sum=new Function('return '+captureCharacterSource(source))();
+  const si=new T.Uint16BufferAttribute([1,1,0,0],4);
+  for(const sw of [new T.Uint8BufferAttribute([64,191,0,0],4,true),new T.Uint16BufferAttribute([16384,49151,0,0],4,true)])assert.ok(Math.abs(sum(si,sw)-1)<1e-6,'grip delta weight stays 1');
+});
 
 test('yard chalk touches the rotated dark board through strokes and line changes',()=>{
   const group=new T.Group(),palm=new T.Vector3(),scene=new T.Scene();scene.add(group);

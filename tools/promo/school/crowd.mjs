@@ -35,6 +35,7 @@ export function captureAvatarSource(source) {
 // Hold gestures otherwise switch male avatars back to the original lunging Idle.
 export function captureCharacterSource(source) {
   source=source.replace(/weight\s*\+=\s*sw\.array\[i\s*\*\s*4\s*\+\s*k\]/g,'weight += sw.getComponent(i,k)');
+  source=source.replace(/curled\.z\s*\+=\s*\.023\s*\*\s*\(1\s*-\s*Math\.cos\(angle\)\)\s*\/\s*scale/g,"curled.x += (name === 'RightHand' ? -1 : 1) * .023 * (1 - Math.cos(angle)) / scale");
   for(const prefix of ['!!maleIdlePose', "next === 'Idle'", 'next === "Idle"']) {
     const escaped=prefix.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replaceAll(' ', '\\s*');
     const re=new RegExp('('+escaped+'[^;?]+?)\\s*&&\\s*!hold\\s*&&');

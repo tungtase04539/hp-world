@@ -1,7 +1,7 @@
 import {loadContentTable,contentText,uiPlain,uiWrap,drawUiText} from '/js/shared/ui_text.js';
 import {feedBoardLines} from '/js/nq/glue/feeds.js';
 
-// Film-only layout of the six messages accepted by the local production API.
+// Five accepted messages leave the sixth card clear for the live chalk gesture.
 export async function createReadableBoard(hp,entries) {
   const templates=await loadContentTable('content/nq/board_templates.json');
   const room=await loadContentTable('content/nq/rooms/lop_hoc.json');
@@ -14,7 +14,7 @@ export async function createReadableBoard(hp,entries) {
   ctx.textBaseline='top';ctx.textAlign='left';ctx.font='600 68px "Be Vietnam Pro"';ctx.fillStyle='#ffe3a3';
   drawUiText(ctx,contentText(room,'header','vi'),margin,36);
   ctx.fillStyle='#8eaf9b';ctx.fillRect(margin,126,canvas.width-margin*2,3);
-  cards.forEach((card,i)=>{
+  cards.slice(0,5).forEach((card,i)=>{
     const x=margin+(i%2)*colWidth,y=166+Math.floor(i/2)*rowHeight;
     ctx.font='400 48px "Be Vietnam Pro"';ctx.fillStyle='#f4f4e5';
     const lines=uiWrap(card.text,colWidth-88,t=>ctx.measureText(t).width);
@@ -27,5 +27,5 @@ export async function createReadableBoard(hp,entries) {
   if(!board)throw new Error('Missing in-world tribute board');
   const texture=new hp.THREE.CanvasTexture(canvas);texture.colorSpace=hp.THREE.SRGBColorSpace;
   texture.anisotropy=4;board.material.map=texture;board.material.emissiveMap=texture;board.material.needsUpdate=true;
-  return {messages:cards.length,columns:2,rows:3,texture:[canvas.width,canvas.height],source:'accepted local API templates'};
+  return {messages:5,acceptedMessages:cards.length,columns:2,rows:3,writingSpace:'lower-right card',texture:[canvas.width,canvas.height],source:'accepted local API templates'};
 }

@@ -29952,3 +29952,13 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Keep C1 in the same browser immediately after f06b, using cityB_rise_provisional.json. The128 rigs remain present at the final high view; seam1199/1200 advances exactly1/60s. Independent f02 frame60 captures still differ slightly (PSNR58.383dB), so split at shot cuts only.
 - V2 gatesign values remain day0.42/night0.30 after native day/night main+side views. f01/f02/f05/f06b/C1 reshot; f03 drum pending, f04 board/f06 class sources preserved. replace_school accepts --only/--version and verifies both decoded frame hashes and compressed packet hashes for retained shots. V2 publication uses separate names, not its older --publish option.
 - Native timing under gpulock:35 f02 frames with128 rigs,187.1ms/frame including PNG (not game FPS). Delivery school1200+C1 180 frames at2160x2880/60fps/CRF12; docs/PROMOD_REPORT.md and jobs-out/PROMOD hold commands/evidence.
+
+
+## PROMOE (19/11/2026) - phim tri an V3 va cu chi capture
+
+- School V3 giu native f01/f02 va roster128; reshoot f03/f04/f05/f06, f06b/C1 theo note owner16:40. C1 cung browser/rig/clock voi frame1199; grade troi va fill vang phai fade ve anh sang city goc truoc frame1380. Kiem pixel that: HDR sun con lai co the lam mot phep blend troi van bac trang.
+- N1 khong co finger bones. Full-model grip doc skinWeight bang getComponent (normalized Uint8/Uint16), khong doc raw array; palm normals N1 la +/-X, fingers +Y. Capture-only sua curl theo truc doi xung va dat co tay/diem nam duoi that qua solver. Khong sua js/n1_character.js hay js/main.js tren disk.
+- Co giao GLB ngoai game duoc nap qua loopback, height1.60m, Meshopt + bone adapter cung hai-bone IK; khoa chan va hips khi nhan hoa. Hai actor can shared contact target trong tam tay, khoang nam phai nam NGOAI giay boc; do sai so hai diem nam tai frame810. Source response chi mo rong gripwidth cho bo hoa film1.3x.
+- Board dung khung xoay cua yardLayout; chalkTip/palmFor co lift2cm va xuong dong. O duoi ben phai de trong, trail canvas di theo tip tren mat bang; nam loi tri an van qua UI text helpers va local API.
+- Chia capture theo NGUYEN CANH: overlap hai Chrome doc lap chi PSNR50.13dB, khong pixel-identical. Native2160x2880/60, TIER3/MSAA4/Metal, gpulock39frame f03 =212.23ms/frame (render+PNG, khong phai FPS game). Chi offline capture duoc owner mien lease, toi da2 Chrome.
+- compose_final.mjs stream-copy school/C1/city intermediate, kiem3060frame/51s. CityV2 khong co IDR tai23s: them mot lan H264CRF10 roi copy vao master; audio mux copy video, ban1080CRF16 va web810<=14MB them mot lan encode. Xem docs/PROMOE_REPORT.md.
