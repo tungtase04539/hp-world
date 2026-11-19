@@ -15,7 +15,7 @@ for (const wi of [0, 1, 16, 17]) test(`RIVERBANK1 ${T.WATER_ALL[wi].n} #${wi}: n
       const a = bank.pts[i], b = bank.pts[(i + 1) % bank.pts.length], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
       for (let s = 0.25; s < len; s += 2) for (const depth of [-4, -2, -1.21, 1.21, 2, 4]) {
         const x = a[0] + dx * s / len - dz * depth / len, z = a[1] + dz * s / len + dx * depth / len;
-        if (Math.hypot(x, z) >= T.R_POLY || LB.hardBankSD(bank, x, z) > -1.2) continue;
+        if (Math.hypot(x, z) >= (wi === 16 || wi === 17 ? T.R_POLY_END : T.R_POLY) || LB.hardBankSD(bank, x, z) > -1.2) continue;
         samples++;
         if (!cut(x, 2.012, z)) remaining++;
       }
@@ -31,7 +31,7 @@ test('RIVERBANK1 indexed Float32 segments preserve dry land, holes and cell boun
   for (const bank of LB.RIVER_BANKS) {
     const index = LB.makeRiverBankIndex([bank]);
     const check = (x, z) => {
-      if (Math.hypot(x, z) > T.R_POLY - 0.01) return;
+      if (Math.hypot(x, z) > bank.radius - 0.01) return;
       const exact = Math.max(-LB.RB_MARGIN, Math.min(LB.RB_MARGIN, LB.hardBankSD(bank, x, z)));
       assert.ok(Math.abs(LB.riverBankDistance(index, x, z) - exact) < 0.002, `${bank.name}: distance at ${x},${z}`);
       if (exact >= -0.9) assert.equal(LB.riverBankCuts(index, x, 2, z), false, 'design slope/dry land survives');
@@ -58,6 +58,10 @@ test('RIVERBANK1 indexed Float32 segments preserve dry land, holes and cell boun
   assert.equal(T.waterLevelAt(-447.1, -73.9), 1.1);
   assert.equal(LB.riverBankCuts(hb.rivers, -447.1, 1.05, -73.9), false, 'raised Tam Bac submerged ground survives');
   assert.equal(LB.riverBankCuts(hb.rivers, -447.1, 1.2, -73.9), true, 'above the raised waterline is cut');
+  for (const [x, z] of [[-1142.09, -1420.21], [-1229.4, -1255.77]]) {
+    assert.ok(T.groundHeightNoDeck(x, z) < 0, 'north Ha Ly already has underwater navigation terrain');
+    assert.equal(LB.riverBankCuts(hb.rivers, x, 2.012, z), true, 'whole Ha Ly river survives the core radius boundary');
+  }
 });
 
 test('RIVERBANK1 lake atlas stays byte-identical; one extra bounded WebGL2 sampler and no geometry', () => {

@@ -1,7 +1,7 @@
 // js/lakebank.js — LAKEBANK1 (19/11/2026). Mô-đun thuần (chỉ three + terrain) để test node nạp được; water.js gắn vào
 // coverLakeGround (mọi lưới đất).
 import * as THREE from 'three';
-import { LAKE_POLY, WATER, WATER_ALL, WATER_MP, WATER_LAKE_IDX, R_POLY, TB_POLY, TB_LEVEL, tbRamp } from './terrain.js';
+import { LAKE_POLY, WATER, WATER_ALL, WATER_MP, WATER_LAKE_IDX, R_POLY, R_POLY_END, TB_POLY, TB_LEVEL, tbRamp } from './terrain.js';
 
 // ---------- LAKEBANK1: bờ kè cứng — không lộ đất giữa mặt nước và mép kè ----------
 // Luật (19/11/2026, chủ dự án thấy "vệt đất" ở góc bờ hồ Tam Bạc trong cảnh trailer): ở mọi bờ có dải lát/kè cứng, phía nước
@@ -102,28 +102,30 @@ export function hardBankGLSL(hb) {
 }
 
 // RIVERBANK1: exact bank segments per cell, not a river-sized distance image.
-// Only the polygon terrain domain is authoritative; the outer regional terrain
-// uses a different coastline. Keep its natural banks and the lake atlas intact.
-export const RB_CELL = 64, RB_RADIUS = R_POLY, RB_MARGIN = 2;
+// Complete city rivers remain covered through the terrain blend. Long regional
+// polygons retain the core limit because their outer coastline model differs.
+export const RB_CELL = 64, RB_RADIUS = R_POLY_END, RB_MARGIN = 2;
 export const RIVERBANK_OFF = LAKEBANK_OFF || /[?&]riverbank=off/.test(globalThis.location?.search || '');
 const coveredPolys = new Set(HARD_BANKS.map(b => b.pts));
 export const RIVER_BANKS = RIVERBANK_OFF ? [] : WATER_ALL.flatMap((w, i) => {
   if (fullLakeIdx.has(i) || coveredPolys.has(w.pts)) return [];
   const xs = w.pts.map(p => p[0]), zs = w.pts.map(p => p[1]);
   const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-  if (box[0] > RB_RADIUS || box[1] > RB_RADIUS || box[2] < -RB_RADIUS || box[3] < -RB_RADIUS) return [];
-  return [{ name: (w.n || 'water') + '#' + i, pts: w.pts, holes: w.holes, box }];
+  const radius = w.pts.every(([x, z]) => Math.hypot(x, z) < R_POLY_END) ? R_POLY_END : R_POLY;
+  if (box[0] > radius || box[1] > radius || box[2] < -radius || box[3] < -radius) return [];
+  return [{ name: (w.n || 'water') + '#' + i, pts: w.pts, holes: w.holes, box, radius }];
 });
 
 export function makeRiverBankIndex(banks = RIVER_BANKS) {
   const t0 = performance.now(), records = [], fields = [];
   for (const bank of banks) {
+    const radius = bank.radius ?? R_POLY;
     const box = bank.box || [Math.min(...bank.pts.map(p => p[0])), Math.min(...bank.pts.map(p => p[1])),
       Math.max(...bank.pts.map(p => p[0])), Math.max(...bank.pts.map(p => p[1]))];
-    const x0 = Math.floor(Math.max(-RB_RADIUS, box[0] - RB_MARGIN) / RB_CELL) * RB_CELL;
-    const z0 = Math.floor(Math.max(-RB_RADIUS, box[1] - RB_MARGIN) / RB_CELL) * RB_CELL;
-    const nx = Math.ceil((Math.min(RB_RADIUS, box[2] + RB_MARGIN) - x0) / RB_CELL);
-    const nz = Math.ceil((Math.min(RB_RADIUS, box[3] + RB_MARGIN) - z0) / RB_CELL);
+    const x0 = Math.floor(Math.max(-radius, box[0] - RB_MARGIN) / RB_CELL) * RB_CELL;
+    const z0 = Math.floor(Math.max(-radius, box[1] - RB_MARGIN) / RB_CELL) * RB_CELL;
+    const nx = Math.ceil((Math.min(radius, box[2] + RB_MARGIN) - x0) / RB_CELL);
+    const nz = Math.ceil((Math.min(radius, box[3] + RB_MARGIN) - z0) / RB_CELL);
     if (nx <= 0 || nz <= 0) continue;
     const edges = [];
     for (const ring of [bank.pts, ...(bank.holes || [])]) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++)
@@ -159,7 +161,7 @@ export function makeRiverBankIndex(banks = RIVER_BANKS) {
       // Local coordinates keep the half-open crossing test precise on mobile.
       for (const [ax, az, bx, bz] of cells[k]) records.push(ax - mx, az - mz, bx - mx, bz - mz);
     }
-    fields.push({ name: bank.name, x0, z0, nx, nz, start, maxEdges, raised: bank.pts === TB_POLY });
+    fields.push({ name: bank.name, x0, z0, nx, nz, start, maxEdges, radius, raised: bank.pts === TB_POLY });
   }
   const W = 1024, H = Math.max(1, Math.ceil(records.length / 4 / W));
   const data = new Float32Array(W * H * 4); data.set(records);
@@ -176,6 +178,7 @@ export function riverBankDistance(index, x, z, groundY = Infinity) {
   const data = index.tex.image.data;
   let sd = RB_MARGIN;
   for (const f of index.fields) {
+    if (x * x + z * z > f.radius * f.radius) continue;
     if (groundY <= (f.raised ? TB_LEVEL * tbRamp(x, z) : 0)) continue;
     const i = Math.floor((x - f.x0) / RB_CELL), j = Math.floor((z - f.z0) / RB_CELL);
     if (i < 0 || j < 0 || i >= f.nx || j >= f.nz) continue;
@@ -204,7 +207,7 @@ void riverBankCut(vec3 w) {
   if (w.y <= 0.0 || dot(w.xz, w.xz) > ${(RB_RADIUS * RB_RADIUS).toFixed(1)}) return;
   ${index.fields.map(f => `{
     ivec2 cell = ivec2(floor((w.xz - vec2(${f.x0}.0, ${f.z0}.0)) / ${RB_CELL}.0));
-    if (all(greaterThanEqual(cell, ivec2(0))) && all(lessThan(cell, ivec2(${f.nx}, ${f.nz})))) {
+    if (dot(w.xz, w.xz) <= ${(f.radius * f.radius).toFixed(1)} && all(greaterThanEqual(cell, ivec2(0))) && all(lessThan(cell, ivec2(${f.nx}, ${f.nz})))) {
       vec2 p = w.xz - vec2(${f.x0}.0, ${f.z0}.0) - (vec2(cell) + 0.5) * ${RB_CELL}.0;
       vec4 h = riverBankRecord(${f.start} + cell.y * ${f.nx} + cell.x);
       bool inside = h.z > 0.5; float d2 = ${(RB_MARGIN * RB_MARGIN).toFixed(1)};

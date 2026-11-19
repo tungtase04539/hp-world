@@ -457,7 +457,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v2|riverbank1-v1'; // RIVERBANK1
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v2|riverbank1-v2'; // RIVERBANK1
     material.needsUpdate = true;
   }
 }
