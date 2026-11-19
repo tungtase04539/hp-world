@@ -66,9 +66,11 @@ try{
       await page.waitForTimeout(650);
       // Real keyboard approach, then E; touch uses the live context action button.
       if(!phone){await page.keyboard.down('KeyW');await page.waitForTimeout(60);await page.keyboard.up('KeyW');}
-      const state=()=>page.evaluate(()=>{const p=document.getElementById('prompt'),b=document.getElementById('ctxBtn'),n=window.__hp.nq.state(),visible=e=>!!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;return {prompt:p?.textContent?.trim(),promptVisible:visible(p),touchLabel:b?.dataset.label??b?.title,touchVisible:visible(b),pos:{...window.__hp.pState.pos},indoor:n.indoor,cell:n.cell,entryId:n.room?.entryId,actions:n.actions,room:n.room};});
+      const state=()=>page.evaluate(async()=>{const h=window.__hp,p=document.getElementById('prompt'),b=document.getElementById('ctxBtn'),n=h.nq.state(),{nearestCampusDoor}=await import('/js/nq/world/interactions.js'),visible=e=>!!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;return {prompt:p?.textContent?.trim(),promptVisible:visible(p),touchLabel:b?.dataset.label??b?.title,touchVisible:visible(b),pos:{...h.pState.pos},nearestEntryId:nearestCampusDoor?.(h.pState.pos,h.pState.yaw)?.id,indoor:n.indoor,cell:n.cell,entryId:n.room?.entryId,actions:n.actions,room:n.room};});
       row.prompt=await state();row.thumbnail=`${tag}_t${tier}_${entry.id}_prompt.png`;
-      const hinted=p=>p.promptVisible&&p.prompt?.includes(entry.label.vi)||p.touchVisible&&(p.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&p.touchLabel?.includes(entry.number));
+      // D1 halls share a generic label. Check the actual nearest entry as well,
+      // otherwise physics can move the approach into the neighbouring hall.
+      const hinted=p=>(base||p.nearestEntryId===entry.id)&&(p.promptVisible&&p.prompt?.includes(entry.label.vi)||p.touchVisible&&(p.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&p.touchLabel?.includes(entry.number)));
       if(argv.includes('--approaches')){
         row.approaches=[{attempt:row.attempt,prompt:row.prompt}];
         for(const side of [-1.2,1.2,-.65,.65]){

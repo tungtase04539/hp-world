@@ -8,7 +8,7 @@ const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replac
 const cell=(entry,tier)=>{
   const row=proof.runs.find(r=>r.tier===tier)?.entries.find(r=>r.id===entry.id);
   if(!row)return '<td>NOT CAPTURED</td>';
-  const visible=row.prompt.promptVisible&&row.prompt.prompt?.includes(entry.label.vi)||row.prompt.touchVisible&&(row.prompt.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&row.prompt.touchLabel?.includes(entry.number));
+  const visible=(row.prompt.nearestEntryId===undefined||row.prompt.nearestEntryId===entry.id)&&(row.prompt.promptVisible&&row.prompt.prompt?.includes(entry.label.vi)||row.prompt.touchVisible&&(row.prompt.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&row.prompt.touchLabel?.includes(entry.number)));
   const entered=row.inside?row.inside.indoor&&row.inside.entryId===entry.id&&!row.back.indoor:null;
   return '<td><a href="'+esc(row.thumbnail)+'"><img loading="lazy" src="'+esc(row.thumbnail)+'" width="250"></a><p>'+(visible?'Prompt visible':'PROMPT MISSING')+' · '+(entered===null?'entry not sampled':entered?'enter / leave passed':'ENTRY FAILED')+'</p></td>';
 };
