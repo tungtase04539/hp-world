@@ -33,8 +33,8 @@ try {
   for(let cycle=0;cycle<10;cycle++) {
    if(extended&&(cycle===2||cycle===3)) {
     await p.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');const g=SITE.gateWalkways[0];__hp.teleport(g.inner.x,g.inner.z);await __hp.nq.ready;});
-    if(tier===1)await p.getByRole('button',{name:'Thêm',exact:true}).click();
-    await p.getByRole('button',{name:'Bật/tắt đồng phục',exact:true}).click();await p.waitForTimeout(1000);await p.evaluate(()=>__hp.player.ready);
+    if(tier===1)await p.locator('.nqControlsMenu').click();
+    await p.locator('[data-nq-control="uniform"]').click();await p.waitForTimeout(1000);await p.evaluate(()=>__hp.player.ready);
     (row.transitions??=[]).push({cycle,event:'uniform toggle',state:await p.evaluate(()=>({uniform:__hp.nq.state().uniform,n1:__hp.player.n1Status()}))});
    }
    if(extended&&cycle===4) {

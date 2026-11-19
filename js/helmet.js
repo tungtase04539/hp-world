@@ -54,8 +54,32 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       if (weight < .5) continue;
       p.fromBufferAttribute(a.position, i).applyMatrix4(into); bounds.expandByPoint(p); indices.push(i);
     }
-    rows.push({ mesh: m, into, indices });
+    rows.push({ mesh: m, into, indices, headIndex: index });
   });
+  // HELMET1: P1's exported head is blended mostly with its neck (Head never
+  // reaches .5, even at the crown). Fit its upper head surface, not an empty
+  // weight selection. Restrict this fallback above the head joint and to the
+  // top 12 cm so a weak neck/torso influence cannot enlarge the helmet.
+  if (bounds.isEmpty()) {
+    const floor = head.getWorldPosition(new THREE.Vector3()).applyMatrix4(actorInverse).y;
+    let crown = -Infinity;
+    for (const row of rows) {
+      const a = row.mesh.geometry.attributes; row.candidates = [];
+      for (let i = 0; i < a.position.count; i++) {
+        let weight = 0;
+        for (let j = 0; j < 4; j++) if (a.skinIndex.getComponent(i, j) === row.headIndex) weight += a.skinWeight.getComponent(i, j);
+        if (weight < .01) continue;
+        p.fromBufferAttribute(a.position, i).applyMatrix4(row.into);
+        if (p.y < floor) continue;
+        crown = Math.max(crown, p.y); row.candidates.push(i);
+      }
+    }
+    for (const row of rows) for (const i of row.candidates) {
+      p.fromBufferAttribute(row.mesh.geometry.attributes.position, i).applyMatrix4(row.into);
+      if (p.y < crown - .12) continue;
+      bounds.expandByPoint(p); row.indices.push(i);
+    }
+  }
   if (bounds.isEmpty()) return null;
   const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
   // The rim is about 10 cm below the crown. Preserve face and hair below it.
