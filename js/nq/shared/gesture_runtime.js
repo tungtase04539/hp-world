@@ -14,6 +14,7 @@ const vnDayNumber = ms => Math.floor((Number(ms) + 7 * 3600000) / 86400000) || 0
 export function createCampusGestures({THREE, game, now, inCampus, getPhase, makeHumanoid, canvas, tier}) {
   const claps = new Map(), waves = new Map(), bodies = new Set(), known = new Set(), ids = new WeakMap();
   let serial = 0, writing = null, exchange = null, lastFailure = null, gifts = 0;
+  const releases = new Set(); // FLOWERGAME: cancelled gifts release the arms without retaining the button/flower.
   const worldPosition = new THREE.Vector3();
   function idFor(rig) {
     if (!ids.has(rig)) {
@@ -32,7 +33,8 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
     known.add(rig);
     rig.group.getWorldPosition(worldPosition);
     const allowed = inCampus(worldPosition.x, worldPosition.z) && rig.group.visible &&
-      rig !== writing?.rig && rig !== exchange?.giver && rig !== exchange?.receiver;
+      rig !== writing?.rig && rig !== exchange?.giver && rig !== exchange?.receiver &&
+      ![...releases].some(e => e.giver === rig || e.receiver === rig);
     const crowd = rig.group.parent?.name === 'nq_crowd';
     const active = allowed && (rig.emoteId?.() === 3 || crowd && ['show', 'flowers', 'confetti'].includes(getPhase()));
     const waving = allowed && rig.emoteId?.() === 1;
@@ -70,6 +72,7 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
   function startWriting({origin, yaw, isOpen, place}) {
     if (exchange || writing || !game.player?.setHold) return false;
     const rig = game.player, gesture = createYardWriter({THREE, rig, scene: game.scene, origin, yaw});
+    for (const e of releases) if (e.giver === rig || e.receiver === rig) {e.gesture.dispose(); releases.delete(e);}
     place(gesture.spot); rig.group.position.set(gesture.spot.x, gesture.spot.y, gesture.spot.z); rig.group.rotation.y = gesture.spot.yaw;
     rig.stopEmote?.(); claps.get(rig)?.dispose(); claps.delete(rig);
     writing = {rig, gesture, start: now(), isOpen, spot: gesture.spot}; return true;
@@ -77,6 +80,7 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
   function give({receiver, scene, commit, place, alive = () => true, onCancel = () => {}, restTarget, receiverGesture = () => null}) {
     const giver = player(scene);
     if (exchange || writing || !giver?.setHold || !receiver?.setHold) { lastFailure = giver ? 'gesture_busy' : 'missing_actor'; return false; }
+    for (const e of releases) if ([e.giver, e.receiver].some(r => r === giver || r === receiver)) {e.gesture.dispose(); releases.delete(e);}
     // Stand on the teacher's front axis, close enough for both arms to reach.
     const yaw = receiver.group.rotation.y, pos = receiver.group.position;
     let spot = null;
@@ -116,17 +120,30 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
       if (!gesture.update((now() - start) / 1000, active)) writing = null;
     }
     if (exchange?.giver.group.parent === game.scene) updateExchange();
+    updateReleases(game.scene);
+  }
+  function updateReleases(scene) {
+    for (const e of releases) {
+      if (!e.giver.group.parent) {e.gesture.dispose(); releases.delete(e); continue;}
+      if (e.giver.group.parent !== scene) continue;
+      e.gesture.update((now() - e.start) / 1000);
+      if (!e.gesture.releasing()) releases.delete(e);
+    }
   }
   function updateExchange() {
     if (exchange) {
       const e = exchange, p = e.giver.group.position;
-      if (!e.alive() || !e.receiver.group.parent || Math.hypot(p.x - e.spot.x, p.z - e.spot.z) > .25) { e.gesture.dispose(); exchange = null; e.onCancel(); }
-      else if (!e.gesture.update((now() - e.start) / 1000)) exchange = null;
+      if (!e.alive() || !e.receiver.group.parent || Math.hypot(p.x - e.spot.x, p.z - e.spot.z) > .25) {
+        e.gesture.cancel((now() - e.start) / 1000); releases.add(e); exchange = null; e.onCancel();
+      } else if (!e.gesture.update((now() - e.start) / 1000)) {
+        if (e.gesture.releasing()) {releases.add(e); e.onCancel();}
+        exchange = null;
+      }
     }
   }
-  function dispose() { offN1(); stopWriting(); exchange?.gesture.dispose(); exchange = null; for (const pose of [...claps.values(), ...waves.values()]) pose.dispose(); claps.clear(); waves.clear(); bodies.clear(); known.clear(); }
+  function dispose() { offN1(); stopWriting(); exchange?.gesture.dispose(); exchange = null; for (const e of releases) e.gesture.dispose(); releases.clear(); for (const pose of [...claps.values(), ...waves.values()]) pose.dispose(); claps.clear(); waves.clear(); bodies.clear(); known.clear(); }
   return {makeBody, makeIndoorBody, player, give, startWriting, tick, dispose,
-    beforeRender(scene) { if (exchange?.giver.group.parent === scene) updateExchange(); },
+    beforeRender(scene) { if (exchange?.giver.group.parent === scene) updateExchange(); updateReleases(scene); },
     state: () => ({claps: claps.size, waves: waves.size, wavePose: waves.get(game.player)?.state() ?? null, writing: writing?.gesture.state() ?? null, flowers: exchange?.gesture.state() ?? null, lastFailure, gifts}),
     writing: () => !!writing, busy: () => !!writing || !!exchange};
 }
