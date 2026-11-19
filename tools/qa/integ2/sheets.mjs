@@ -1,10 +1,19 @@
 // INTEG2: contact sheets assembled only from real packaged captures.
 import fs from 'node:fs';import path from 'node:path';import {PW_URL} from '../pw.mjs';
 const out='/Users/macstudio/hp-world-work/jobs-out/INTEG2_SHARED';const {chromium}=await import(PW_URL);
+const actions=JSON.parse(fs.readFileSync(path.join(out,'actions.json')));
 const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,args:['--disable-gpu']});const files=[];
 try{const page=await browser.newPage();for(const tier of [1,3]){
  const names=['before','after'].map(phase=>path.join(out,`${phase}-T${tier}.json`));if(names.some(p=>!fs.existsSync(p)))continue;
  const [before,after]=names.map(p=>JSON.parse(fs.readFileSync(p)));if(!before.complete||!after.complete)throw Error('unfinished capture T'+tier);
+ for(const [i,phase] of ['before','after'].entries()){
+  const runs=actions.filter(r=>r.phase===phase&&r.tier===tier);
+  if(runs.length!==4||runs.some(r=>!r.ok||r.errors.length))throw Error('unfinished day/night action proof '+phase+' T'+tier);
+  for(const time of ['day','night'])if(runs.filter(r=>(r.time??'day')===time).length!==2)throw Error('missing action time '+time);
+  const capture=[before,after][i];
+  // Dedicated real-input action runs supersede the initial QA phase setup.
+  capture.shots=[...capture.shots.filter(s=>s.item!==5),...runs.flatMap(r=>r.shots)];
+ }
  for(const item of [1,2,3,4,5])for(const time of ['day','night']){
   const selected=after.shots.filter(s=>s.item===item&&s.time===time);
   for(let start=0;start<selected.length;start+=4){const rows=selected.slice(start,start+4).map(s=>({id:s.id,images:[before.shots.find(p=>p.id===s.id&&p.time===time),s].map(p=>p?'data:image/jpeg;base64,'+fs.readFileSync(path.join(out,p.file)).toString('base64'):null)}));

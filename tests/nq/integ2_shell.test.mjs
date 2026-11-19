@@ -22,6 +22,7 @@ test('INTEG2 numeric census retains every ordered attribute and detects real mut
   assert.notEqual(digest(canonical(changed)),hash,'position/normal/colour/UV stays protected: '+field);
  }
  const changed=structuredClone(rows);changed[0][0]+=':mutation';assert.notEqual(digest(canonical(changed)),hash);
+ const reordered=structuredClone(rows);const other=reordered.findIndex(r=>JSON.stringify(r)!==JSON.stringify(reordered[0]));[reordered[0],reordered[other]]=[reordered[other],reordered[0]];assert.notEqual(digest(canonical(reordered)),hash,'vertex order stays protected');
  assert.notEqual(digest(canonical(rows.slice(1))),hash,'lost vertex changes census');
  assert.notEqual(digest(canonical([...rows,rows[0]])),hash,'duplicate vertex changes census');
 });

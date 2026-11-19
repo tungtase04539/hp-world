@@ -14,6 +14,18 @@ const arg=(k,d)=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1
 const root=path.resolve(arg('--root','E/dist-base')),out=path.resolve(arg('--out','/Users/macstudio/hp-world-work/jobs-out/INTEG2_SHARED')),phase=arg('--phase','before'),tier=+arg('--tier','1');
 fs.mkdirSync(out,{recursive:true});const version=JSON.parse(fs.readFileSync(path.join(root,'version.json'))),report={phase,tier,version,pageErrors:[],consoleErrors:[],shots:[],routes:[],complete:false};
 const save=()=>fs.writeFileSync(path.join(out,`${phase}-T${tier}.json`),JSON.stringify(report,null,2)+'\n');
+const resume=arg('--resume','');
+if(resume){
+ Object.assign(report,JSON.parse(fs.readFileSync(path.join(out,`${phase}-T${tier}.json`))));
+ assert.equal(report.version.sha,version.sha,'resume the same immutable package');
+ if(report.error){report.previousError=report.error;delete report.error;}
+ if(resume==='routes'){
+  report.previousRoutes=report.routes.filter(r=>r.id!=='yard-performance');
+  report.routes=report.routes.filter(r=>r.id==='yard-performance');
+  report.shots=report.shots.filter(s=>s.item!==4);
+ }
+ report.complete=false;
+}
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg'};
 const server=http.createServer((req,res)=>{try{const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';if(rel==='favicon.ico'){res.writeHead(204).end();return;}const f=path.resolve(root,rel);if(!f.startsWith(root+'/')||rel.split('/').some(v=>v.startsWith('.')))throw Error('path');res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');fs.createReadStream(f).on('error',()=>res.writeHead(404).end()).pipe(res);}catch{res.writeHead(404).end();}});
 const centre=R=>R.reduce((s,p)=>s.map((v,i)=>v+p[i]/R.length),[0,0]),yard=centre(P.elements.Y1.poly),poses=[];
@@ -41,12 +53,15 @@ try{
  await page.waitForFunction(()=>__hp.world.lmProc.complete,null,{timeout:240000});await page.evaluate(()=>__hp.nq?.ready);await page.evaluate(()=>{document.getElementById('rotateDismiss')?.click();});await page.waitForTimeout(3000);
  Object.assign(report,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})));assert.equal(report.tier,tier);assert.match(report.gpu,/Apple|Metal/);assert.doesNotMatch(report.gpu,/SwiftShader|software|llvmpipe/i);save();
  // Real yard input while collecting RAF frame time and CPU/GPU main-scene render cost.
+ if(!resume){
  await page.evaluate(()=>{const h=__hp,r=h.renderer,g=r.getContext(),ext=g.getExtension('EXT_disjoint_timer_query_webgl2'),render=r.render;window.__i2perf={frames:[],cpu:[],gpu:[],pending:[],hidden:0,running:true};const s=__i2perf;let last=0;function frame(t){if(!s.running)return;if(last)s.frames.push(t-last);last=t;if(!h.player.group.visible)s.hidden++;for(const q of [...s.pending])if(g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE)){if(!g.getParameter(ext.GPU_DISJOINT_EXT))s.gpu.push(g.getQueryParameter(q,g.QUERY_RESULT)/1e6);g.deleteQuery(q);s.pending.splice(s.pending.indexOf(q),1);}requestAnimationFrame(frame);}requestAnimationFrame(frame);r.render=function(scene,camera){if(scene!==h.scene)return render.call(this,scene,camera);const q=ext&&!g.getQuery(ext.TIME_ELAPSED_EXT,g.CURRENT_QUERY)?g.createQuery():null;if(q)g.beginQuery(ext.TIME_ELAPSED_EXT,q);const start=performance.now();try{return render.call(this,scene,camera);}finally{s.cpu.push(performance.now()-start);if(q){g.endQuery(ext.TIME_ELAPSED_EXT);s.pending.push(q);}}};s.stop=()=>{s.running=false;r.render=render;};});
  const yardRoute={id:'yard-performance',points:[{x:yard[0]+4,y:2.08,z:yard[1]-6},{x:yard[0]+4,y:2.08,z:yard[1]+6},{x:yard[0]+4,y:2.08,z:yard[1]-6}]};
  report.routes.push(await keyboardRoute(page,yardRoute,{timeoutMs:45000,tolerance:.2}));await page.waitForTimeout(300);
  report.perf=await page.evaluate(()=>{const s=__i2perf;s.stop();const stats=a=>{a=a.slice(30).sort((a,b)=>a-b);return {n:a.length,median:a[Math.floor(a.length/2)],p95:a[Math.floor(a.length*.95)]};};return {frame:stats(s.frames),cpu:stats(s.cpu),gpu:stats(s.gpu),hiddenFrames:s.hidden,render:{...__hp.renderer.info.render}};});save();
+ }
  if(arg('--perf-only','0')==='1'){report.complete=true;save();}
  else {
+  if(resume!=='shots'){
   // Keep the production camera and avatar for all movement proof.
   const {prepare}=await import('../nqcampus/collision_audit.mjs');
   const {ctx:walkCtx}=await prepare();const ctx={E:P.elements};
@@ -66,10 +81,11 @@ try{
    const {walkPerimeter}=await import('../nqfence/walk-live.mjs'),plan=JSON.parse(fs.readFileSync('E/integ2-perimeter.json'));
    report.perimeter=await walkPerimeter(page,plan.route,P.lot);save();
   }
+  }
   // Action strips are recorded by actions.mjs under the appropriate ceremony phase.
   for(const time of ['day','night']){
    await page.evaluate(time=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.setTime(time==='day'?10.5/24:22/24);const c=__hp.renderer.domElement;c.dataset.integ2='1';let s=document.getElementById('integ2-capture-style');if(!s){s=document.createElement('style');s.id='integ2-capture-style';s.textContent='body *{visibility:hidden!important}canvas[data-integ2]{visibility:visible!important}';document.head.append(s);}},time);
-   for(const pose of poses){await page.evaluate(async pose=>{const T=await import('/lib/three.module.js'),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.06,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;},pose);await page.waitForTimeout(180);await shot(pose.id,pose.item,time);}
+   for(const pose of poses){if(report.shots.some(s=>s.id===pose.id&&s.time===time))continue;await page.evaluate(async pose=>{const T=await import('/lib/three.module.js'),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.06,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;},pose);await page.waitForTimeout(180);await shot(pose.id,pose.item,time);}
   }
   report.complete=true;save();
  }
