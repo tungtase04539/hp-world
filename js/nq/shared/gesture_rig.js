@@ -118,6 +118,13 @@ export function createPalmDriver({THREE, rig}) {
     }
     return actual;
   }
-  function release() { if (owned) rig.setHold(null); owned = false; delete rest.left; delete rest.right; }
+  function release() {
+    // setHold(null) restores bind arms. Keep the solved rest for this frame;
+    // the animation mixer can resume on the following character update.
+    const settled = flowerBones.map(bone => bone.quaternion.clone());
+    if (owned) rig.setHold(null);
+    flowerBones.forEach((bone, i) => bone.quaternion.copy(settled[i]));
+    owned = false; delete rest.left; delete rest.right;
+  }
   return {apply, release};
 }

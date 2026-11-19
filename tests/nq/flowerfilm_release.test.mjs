@@ -96,6 +96,7 @@ test('FLOWERFILM cancellation withdraws both actors before cleanup and never com
   assert.equal(exchange.bouquet.mesh.parent, null);
   for (let frame = 25; frame < 66; frame++) { assert.equal(exchange.update(frame / 60), true); for (const rig of [giver, receiver]) for (const side of ['L', 'R']) assert.ok(rig.group.worldToLocal(rig.palmWorld(side, new T.Vector3())).z > 0); }
   assert.equal(exchange.update(1.11), false); assert.equal(commits, 0);
+  for (const rig of [giver, receiver]) for (const side of ['L', 'R']) assert.ok(rig.group.worldToLocal(rig.palmWorld(side, new T.Vector3())).z > .03, 'cleanup must not flash the bind pose');
 });
 
 test('FLOWERFILM keeps the custom ao dai receiver pose identical to the approved base', async t => {
