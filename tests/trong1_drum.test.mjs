@@ -56,9 +56,9 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
   test('actual finished triangles, material keys, routes and independent stairs stay within the caps',()=>{
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
-    assert.equal(a.calls,6);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?8900:25000));
-    if(tier===1)assert.ok(a.triangles-8502<=350);
+    assert.equal(a.calls,7);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']); // NQFENCE1 item 2: private inward-face material.
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9449:25000));
+    if(tier===1)assert.ok(a.triangles-8502<=899); // NQFENCE1 items 2/4: exact +549; original drum/rail budgets and headroom retained.
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
     const hashes={S2_lower:'40147b35405558227276a5a18c3d9ad2ef38c07ac54ed9671fd1a49120456dca',S2_upper:'ee7a9f1d59a072e030e720d9a062813a1bb21f5e826162115685e02662596696',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'4cebe27172295f83f927448cbea8b5ec277607fd8621b302edccc02af3d23266':'f3567804e6e8612a198b7cad8d88373afd4311d4674be08ec9aecf58edb97744',S8_lower:'d1266070ee6bd98685ebcb7ec0eabe5d383830c46db2e76b63973ba555d61ed1',S8_upper:'c708db31bfb68095e5af9c2bdbac8b0d27ea7e9324c4c618f537bf74d86f95f0',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:'60e4797977479c5aa6798ea9294694e12e42dc81aba7b0424fa8db4687963b30'};
     for(const [id,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(JSON.stringify(probe.tris(b,get(id)))).digest('hex'),hash,id+' equals pinned BASE triangle bytes');
