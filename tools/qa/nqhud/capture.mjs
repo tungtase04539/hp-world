@@ -21,7 +21,7 @@ export function inventory(){
   const rect=el=>{const r=el.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),areaPct:+(r.width*r.height/innerWidth/innerHeight*100).toFixed(2)};};
   const interactive=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],canvas#minimap')].filter(visible).map(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {selector:selector(el),owner:owner(el),text:(el.innerText||el.getAttribute('aria-label')||el.title||'').trim(),actionable:!el.disabled&&!el.closest('[inert]')&&getComputedStyle(el).pointerEvents!=='none',hit:el===hit||el.contains(hit),...rect(el)};});
   const text=[...document.querySelectorAll('body *')].filter(el=>!['SCRIPT','STYLE','OPTION','SVG','PATH'].includes(el.tagName)&&visible(el)&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!el.closest('button,a,input,select,textarea,[role="button"]')).map(el=>({selector:selector(el),owner:owner(el),text:[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),...rect(el)}));
-  const surfaces=[...document.querySelectorAll('#hud>.hud-group,#hud-objective,#prompt,#toast,#banner,#resident-coach,#coach-overlay,#experienceHelp,[data-nq-controls],[data-nq-caption],[data-nq-yardact],[data-nq-hub-button],[data-nq-hub]')].filter(visible).map(el=>({selector:selector(el),owner:owner(el),...rect(el)}));
+  const surfaces=[...document.querySelectorAll('#hud>.hud-group,#hud-objective,#prompt,#toast,#banner,#resident-coach,#coach-overlay,#experienceHelp,[data-nq-controls],[data-nq-caption],[data-nq-yardact],[data-nq-hub-button],[data-nq-info],[data-nq-context],[data-nq-hub-coach],[data-nq-hub]')].filter(visible).map(el=>({selector:selector(el),owner:owner(el),...rect(el)}));
   const targets=interactive.filter(r=>r.actionable),central={x:innerWidth*.3,y:innerHeight*.25,w:innerWidth*.4,h:innerHeight*.5};
   const centralHits=targets.filter(r=>!r.selector.includes('nq-context')&&r.x<central.x+central.w&&r.x+r.w>central.x&&r.y<central.y+central.h&&r.y+r.h>central.y);
   return {interactive,text,surfaces,targets:interactive.length,actionableTargets:targets.length,textBlocks:text.length,centralHits,smallTargets:targets.filter(r=>r.w<44||r.h<44),body:document.body.className};
@@ -83,6 +83,7 @@ try{
       await page.screenshot({path:path.join(out,file),type:'jpeg',quality:75,timeout:30000});
       console.log('NQHUD1 '+variant+' '+situation+' targets='+counts.targets+' text='+counts.textBlocks);
     }
+    if(arg('flows','')){const {flows}=await import('./flows.mjs');run.flows=await flows(page,{touch,variant,out,inventory,mode:arg('flows','core'),safe:async()=>{if(touch&&arg('safe','0')==='1')await page.evaluate(emulateSafeArea,{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0});}});save();}
     await context.close();
   }
 }catch(e){result.errors.push(e.stack);save();throw e;}

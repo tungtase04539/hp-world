@@ -228,3 +228,16 @@ body.nq-calm.hud-pc [data-nq-context]{right:auto;left:50%;transform:translateX(-
 body.nq-calm.hud-pc [data-nq-joystick]{display:none!important}
 body.nq-calm.hud-pc [data-nq-hub-coach]{bottom:calc(var(--nq-edge-bottom) + 64px)}
 /* /NQHUD1 */
+/* NQHUD1: first-visit coach yields to the notice lane on PC (five groups total). */
+body.nq-calm.hud-pc:has(:is(#toast,#banner):not(.hidden):not(.hud-hint-muted)) [data-nq-hub-coach]{visibility:hidden}
+/* /NQHUD1 */
+/* NQHUD1: borrowed objective stays one line; its decorative ring cannot escape the sheet. */
+body.nq-calm [data-nq-hub]{scroll-padding-block:80px 16px}
+[data-nq-hub] button{scroll-margin-block:80px}
+body.nq-calm [data-nq-hub] #hud-objective :is(.lean-guide-ring,.lean-guide-distance,.hud-objective-fold){display:none!important}
+body.nq-calm [data-nq-hub] #hud-objective .hud-objective-open{display:block!important;position:static!important;min-height:48px;height:auto!important;width:100%!important;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.nq-calm [data-nq-hub] #hud-objective .hud-objective-open>:not(.lean-guide){display:none!important}
+body.nq-calm [data-nq-hub] #hud-objective :is(.lean-guide,.lean-guide-copy){display:block!important;position:static!important;width:100%;max-width:100%;height:auto!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.nq-calm [data-nq-hub] #phoneLauncher{position:static!important;inset:auto!important;width:48px!important;min-width:48px;height:48px!important;margin:4px 8px 4px 0;transform:none!important}
+body.nq-calm [data-nq-hub] #hud-top>.hud-toggle{display:none!important}
+/* /NQHUD1 */

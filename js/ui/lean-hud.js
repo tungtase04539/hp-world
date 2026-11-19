@@ -129,7 +129,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
       guidance();
     });
     document.addEventListener('pointerdown', wake, {capture:true, passive:true});
-    document.addEventListener('pointermove', e => { if (e.buttons||activeLayout.kind==='pc'&&e.target.closest?.('#hud-top,#hud-map,#hud-objective,#hud-bottom')) wake(); }, {capture:true, passive:true});
+    document.addEventListener('pointermove', e => { if (e.buttons||document.body.classList.contains('nq-calm')||activeLayout.kind==='pc'&&e.target.closest?.('#hud-top,#hud-map,#hud-objective,#hud-bottom')) wake(); }, {capture:true, passive:true}); // NQHUD1: camera/look input wakes the existing campus HUD too.
     document.addEventListener('hp:hud-wake', wake);
     document.addEventListener('keydown',()=>{if(document.body.classList.contains('nq-calm'))wake();}); // NQHUD1
     document.addEventListener('hp:hud-motion',e=>{

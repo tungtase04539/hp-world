@@ -19,8 +19,9 @@ export function chooseContext(rows,{blocked=false}={}){
 // Each id corresponds to one real DOM surface; movement/look are excluded.
 export function walkingSurfaces({phone=true,context=false,notice=false,first=false,blocked=false}={}){
   if(blocked)return {targets:[],groups:[],text:[]};
-  return {targets:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(first?['coach-dismiss']:[])],
-    groups:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[])],text:[...(notice?['notice']:[]),...(first?['coach']:[])]};
+  const coach=first&&(phone||!notice);
+  return {targets:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(coach?['coach-dismiss']:[])],
+    groups:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(notice?['notice']:[]),...(coach?['coach']:[])],text:[...(notice?['notice']:[]),...(coach?['coach']:[])]};
 }
 export function createNoticeQueue({now=Date.now,limit=16}={}){
   const items=[];let next=0;

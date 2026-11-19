@@ -1,9 +1,12 @@
 // NQHUD1: campus-only hub. Owners retain actions, state and activity lifetimes.
 import copy from '../../../content/nq/calm_hud.json' with {type:'json'};
+import names from '../../../content/nq/namesakes.json' with {type:'json'};
 import {contentTable,contentText,setUiText,uiPlain,uiJoin,uiFormat} from '../../shared/ui_text.js';
 import {ACTIONS,HUB_KEY,firstVisit,markVisited,chooseContext} from './calm-state.js';
 const COPY=contentTable(copy,'content/nq/calm_hud.json');
+const NAMES=contentTable(names,'content/nq/namesakes.json');
 export const campusText=(key,lang='vi')=>contentText(COPY,key,lang);
+export const campusRoomNames=lang=>NAMES.namesakes.map((row,index)=>({id:row.id,label:contentText(NAMES,['namesakes',index,'name'],lang),door:index===0?'L1':'L2'}));
 const visible=n=>!!n&&!n.hidden&&!n.classList?.contains('hidden')&&(!n.getClientRects||n.getClientRects().length>0);
 export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows,infoLabel}){
   // Minimal legacy test hosts have no live HUD; leave their owner APIs untouched.

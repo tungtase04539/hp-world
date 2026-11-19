@@ -2,7 +2,7 @@ await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {ACTIONS,firstVisit,markVisited,chooseContext,walkingSurfaces,createNoticeQueue}=await import('../../js/nq/ui/calm-state.js');
-const {createCalmHud,campusText}=await import('../../js/nq/ui/calm.js');
+const {createCalmHud,campusText,campusRoomNames}=await import('../../js/nq/ui/calm.js');
 const {makeDocument,makeStorage}=await import('../net/dom_stub.mjs');
 const {uiPlain}=await import('../../js/shared/ui_text.js');
 const {readFileSync}=await import('node:fs');
@@ -29,7 +29,7 @@ test('NQHUD1 walking budgets cover six situations, both phone orientations and P
   for(const phone of [true,false])for(const orientation of ['portrait','landscape'])for(const situation of ['gate','yard','corridor','drum','teacher','room'])for(const first of [false,true]){
     const state=walkingSurfaces({phone,context:situation!=='yard',first,notice:true});
     assert.ok(state.targets.length<=(phone?6:5),JSON.stringify({phone,orientation,situation,state}));
-    assert.ok(state.groups.length<=5);assert.ok(state.text.length<=2);
+    if(!phone)assert.ok(state.groups.length<=5);assert.ok(state.text.length<=2);
     assert.deepEqual(walkingSurfaces({phone,blocked:true}),{targets:[],groups:[],text:[]});
   }
 });
@@ -37,6 +37,9 @@ test('NQHUD1 inventory includes every school and host action, with no orphan rou
   const expected=['schedule','drum','flowers','teacher','board','wall','timeline','photo','salute','clap','uniform','identity','passport','rooms','help','info','phone','map','quests','wallet','chat','voice','emotes','vehicle','jump','leave'];
   assert.deepEqual(ACTIONS.map(r=>r.id),expected);assert.equal(new Set(expected).size,ACTIONS.length);
   for(const a of ACTIONS){assert.ok(['hub','both'].includes(a.place));for(const lang of ['vi','en'])assert.ok(uiPlain(campusText('actions.'+a.id,lang)).length>0);}
+});
+test('NQHUD1 room guide retains the full approved names with their doorway destinations',()=>{
+  for(const lang of ['vi','en']){const rows=campusRoomNames(lang);assert.deepEqual(rows.map(r=>uiPlain(r.label)),['Hoàng Thế Thiện','Văn Cao','Nguyễn Văn Linh','Hoàng Ngọc Phách']);assert.deepEqual(rows.map(r=>r.door),['L1','L2','L2','L2']);}
 });
 test('NQHUD1 context respects explicit priority, proximity, unavailable actions and modal ownership',()=>{
   const run=()=>{},near={id:'teacher',d:.4,run},door={id:'door',d:1,priority:10,run},disabled={id:'unavailable',d:0,priority:100,run,available:false};

@@ -1,5 +1,5 @@
 // NQHUD1: UI wiring only. No activity, movement or world geometry rules live here.
-import {createCalmHud,campusText} from './calm.js';
+import {createCalmHud,campusText,campusRoomNames} from './calm.js';
 import {SITE,inSite} from '../site.js';
 import {interactions} from '../../gamehooks.js';
 import {contentText,uiFormat,isUiText} from '../../shared/ui_text.js';
@@ -47,7 +47,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
       ...(controller.active?{leave:{run:()=>controller.leave()}}:{})
     };
   }
-  const roomRows=()=>Object.entries({corridor:SITE.d1,classroom:SITE.doors.L1,history:SITE.d1,hall:SITE.d1,namesakes:SITE.doors.L2}).map(([id,point])=>({id:'room-'+id,label:t('rooms.'+id),run:()=>directions(point)}));
+  const roomRows=()=>[...Object.entries({corridor:SITE.doors.L1,classroom:SITE.doors.L1,history:SITE.d1,hall:SITE.d1,namesakes:SITE.doors.L2}).map(([id,point])=>({id:'room-'+id,label:t('rooms.'+id),run:()=>directions(point)})),...campusRoomNames(lang()).map(r=>({id:'room-'+r.id,label:r.label,run:()=>directions(SITE.doors[r.door])}))];
   const details=section=>{
     if(section!=='schedule')return [t('actions.info'),t('actions.quests')];
     const state=ceremonyState(),lines=tables.captions.ceremony[state.phase]??[];
