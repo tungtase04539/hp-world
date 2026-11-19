@@ -283,6 +283,33 @@ function readTier(tier) {
   const n = Number(tier ?? globalThis.__hp?.tier);
   return Number.isFinite(n) ? n : 2;
 }
+// Static display (the flower stall): several bouquets baked into one mesh that uses the shared atlas.
+// Always the light meshes; items = [{design, position: [x, y, z], yaw = 0, scale = 1}] in the parent's space.
+export function createBouquetDisplay({THREE, canvas = () => document.createElement('canvas'), tier, items = []} = {}) {
+  const level = readTier(tier), atlas = sharedAtlas(THREE, canvas, bouquetAtlasSize(level));
+  const parts = items.map(item => buildBouquetGeometry(item.design, 1)), triangles = parts.reduce((n, d) => n + d.triangles, 0);
+  const positions = new Float32Array(triangles * 9), uvs = new Float32Array(triangles * 6), normals = new Float32Array(triangles * 9);
+  let at = 0;
+  items.forEach((item, k) => {
+    const d = parts[k], c = Math.cos(item.yaw ?? 0), s = Math.sin(item.yaw ?? 0), size = item.scale ?? 1, [px, py, pz] = item.position;
+    for (let i = 0; i < d.positions.length; i += 3) {
+      const x = d.positions[i] * size, y = d.positions[i + 1] * size, z = d.positions[i + 2] * size, nx = d.normals[i], nz = d.normals[i + 2], o = at * 9 + i;
+      positions[o] = px + x * c + z * s; positions[o + 1] = py + y; positions[o + 2] = pz - x * s + z * c;
+      normals[o] = nx * c + nz * s; normals[o + 1] = d.normals[i + 1]; normals[o + 2] = -nx * s + nz * c;
+    }
+    uvs.set(d.uvs, at * 6); at += d.triangles;
+  });
+  const material = new THREE.MeshStandardMaterial({map: atlas.texture, roughness: .85, metalness: 0, side: THREE.DoubleSide});
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  geometry.computeBoundingBox(); geometry.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geometry, material); mesh.name = 'nq_bouquet_display'; mesh.castShadow = false; mesh.receiveShadow = false;
+  let live = true;
+  return {mesh, triangles, atlasSize: bouquetAtlasSize(level),
+    dispose() { if (!live) return; live = false; mesh.removeFromParent(); geometry.dispose(); material.dispose(); atlas.release(); }};
+}
 // createBouquet({THREE, canvas}) still works as in GESTURE1; `design` (0-5 or key) and `tier` are optional.
 export function createBouquet({THREE, canvas = () => document.createElement('canvas'), design = 0, tier} = {}) {
   const level = readTier(tier), data = buildBouquetGeometry(design, level), atlas = sharedAtlas(THREE, canvas, bouquetAtlasSize(level));

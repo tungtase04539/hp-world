@@ -5,7 +5,7 @@
 // FLOWER1 — xem nhanh sáu bó hoa bằng WebGL thật (three.js + MeshStandardMaterial như trong game), không mở game.
 // ?tier=2|1 &yaw=-30 &save=<tên tệp> (gửi JPG về capture.mjs). window.__v = {ready, calls, triangles, textures}
 import * as THREE from 'three';
-import {BOUQUET_DESIGNS, createBouquet} from '../../../js/nq/world/bouquet.js';
+import {BOUQUET_DESIGNS, createBouquet, createBouquetDisplay} from '../../../js/nq/world/bouquet.js';
 const q = new URLSearchParams(location.search), tier = Number(q.get('tier') ?? 2), W = 2200, H = 1000;
 const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
 renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -18,7 +18,18 @@ const far = q.get('far') === '1';
 const camera = far ? new THREE.PerspectiveCamera(50, W / H, .1, 50) : new THREE.PerspectiveCamera(16, W / H, .1, 50);
 if (far) { camera.position.set(0, .35, 4); camera.lookAt(0, .1, 0); } else { camera.position.set(0, .5, 3.35); camera.lookAt(0, .09, 0); }
 const yaw = Number(q.get('yaw') ?? -30) * Math.PI / 180, made = [];
-BOUQUET_DESIGNS.forEach((d, i) => {
+// stall=1: quầy hoa như js/nq/yard/decor.js dựng ở TIER >= 2 (mặt quầy, sáu xô, một lưới gộp sáu bó bản nhẹ).
+if (q.get('stall') === '1') {
+  const counter = new THREE.Mesh(new THREE.BoxGeometry(2.4, .13, 1.25), new THREE.MeshStandardMaterial({color: 0xb07a54, roughness: .9})); counter.position.y = -.22; scene.add(counter);
+  const items = [];
+  for (let b = 0; b < 6; b++) {
+    const bx = (b - 2.5) * .37, bz = b % 2 ? -.14 : .1;
+    const bucket = new THREE.Mesh(new THREE.CylinderGeometry(.085, .085, .2, 10), new THREE.MeshStandardMaterial({color: BOUQUET_DESIGNS[b].paper, roughness: .9})); bucket.position.set(bx, -.05, bz); scene.add(bucket);
+    items.push({design: b, scale: 1.15, yaw: b % 2 ? .25 : -.2, position: [bx, 0, bz]});
+  }
+  const display = createBouquetDisplay({THREE, tier, items}); made.push(display); scene.add(display.mesh);
+  camera.fov = 30; camera.position.set(1.6, 1.0, 3.6); camera.lookAt(0, .08, 0); camera.updateProjectionMatrix();
+} else BOUQUET_DESIGNS.forEach((d, i) => {
   const b = createBouquet({THREE, design: i, tier}); made.push(b);
   b.mesh.position.set((i - 2.5) * (far ? .5 : .325), 0, 0); b.mesh.rotation.y = yaw; scene.add(b.mesh);
 });
