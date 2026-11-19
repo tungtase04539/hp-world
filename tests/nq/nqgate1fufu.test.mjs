@@ -56,7 +56,7 @@ if(!process.env.NQGATE1FUFU_CHILD){
         const value=t[key];return typeof value==='function'?value.bind(t):value;
       },set(t,key,value){t[key]=value;return true;}});
       paintGateName(g,W,W/4);
-      const name=calls.filter(c=>c.ink==='#7a3a4c');
+      const name=calls.filter(c=>c.ink==='#7a1a2a'); // GATESIGN1: was #7a3a4c
       assert.equal(name.map(c=>c.text).join(''),'NGÔ QUYỀN');
       assert.ok(name.every(c=>/^700 [\d.]+px "Be Vietnam Pro",/.test(c.font)),'precomposed U+1EC0 must use the already-loaded Vietnamese face');
     }
