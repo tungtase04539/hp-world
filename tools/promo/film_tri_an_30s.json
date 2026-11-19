@@ -15,7 +15,7 @@
       "place": "Phố Mê Linh → cổng chính G1 (−198, 275) → mép sân",
       "feel": "Trở về trường cũ: băng rôn chàm \"Chào mừng 20/11\", bước qua cổng là cả một sân người.",
       "move": "Một đường máy thấp qua tâm cổng, nâng dần và mở rộng góc nhìn; sân trường xuất hiện ở phách 5 giây.",
-      "notes": "Continuous five-second street-to-yard reveal. Camera crosses the open centre of G1 at about 3.4 seconds; crowd and backdrop open into view at frame 300.",
+      "notes": "Continuous G1 rail with fifteen welcoming foreground actors flanking the clear path, visible immediately inside the gate.",
       "duration": 5,
       "time": [
         10.6,
@@ -93,12 +93,12 @@
           ],
           [
             -207,
-            2.1,
+            1.75,
             275.58
           ],
           [
             -220,
-            2.3,
+            1.85,
             276.6
           ]
         ],
@@ -110,7 +110,7 @@
           ],
           "to": [
             -246,
-            1.3,
+            1.25,
             284
           ]
         },
@@ -448,7 +448,7 @@
       "titleEn": "The tribute board",
       "place": "Bảng phấn sân trường (−208, 263)",
       "feel": "Biết ơn: dòng phấn gửi thầy cô.",
-      "move": "Đẩy thẳng 10 → 4,5 m vào bảng, cao 1,6 m; 35 → 60 mm",
+      "move": "Tight elevated over-shoulder hold; board messages stay readable for the entire 150 frames.",
       "notes": "Chỉ cảnh thế giới (không HUD): chữ trên bảng 3D. Một học sinh đứng trước bảng. Cắt khớp: mặt trống tròn → khung bảng chữ nhật, cùng tâm khung.",
       "duration": 2.5,
       "time": 15.6,
@@ -480,8 +480,8 @@
       "subject": {
         "kind": "stand",
         "at": [
-          -209.6,
-          263.9
+          -208.35,
+          264.1
         ],
         "yawDeg": 101,
         "outfit": "nq_hs"
@@ -505,25 +505,22 @@
       "camera": {
         "move": "push",
         "from": [
-          -216,
-          1.85,
-          265.5
+          -211.65,
+          3.4,
+          264.1
         ],
         "to": [
-          -212.5,
-          1.85,
-          264.3
+          -211.48,
+          3.35,
+          264.22
         ],
         "look": [
           -207.762,
-          1.5,
+          1.3,
           263.486
         ],
         "lens": {
-          "mm": [
-            38,
-            44
-          ]
+          "mm": 41
         },
         "ease": "soft"
       },
@@ -674,16 +671,12 @@
       "titleEn": "Class photo at the tribute backdrop",
       "place": "Trên sân khấu, trước phông (−261, 287)",
       "feel": "Bồi hồi: cả lớp bên nhau, chữ \"Tri ân thầy cô\" phía trên.",
-      "move": "Tiến chéo nhẹ trước sân khấu, 12 người vỗ tay lệch nhịp; chớp đèn máy ảnh tại 1,8 giây.",
-      "notes": "12 phiên thật tham gia API ảnh lớp; tái dựng vị trí trên sân khấu và nhịp chụp bằng đồng hồ offline. Thẻ nhỏ giữ khuôn mặt và phông thoáng.",
+      "move": "Chest-height slow push; two tight staggered rows; flash and collective applause at frame 90.",
+      "notes": "Front row labels fade in after frame 60, below faces. Front-lit golden sun; 80-90 percent group width.",
       "duration": 2.5,
       "time": [
-        17.1,
-        17.46
-      ],
-      "timeRel": [
-        -0.5,
-        -0.35
+        7.6,
+        7.65
       ],
       "expect": {
         "night": [
@@ -698,11 +691,11 @@
         ]
       },
       "light": {
-        "lamps": "bật dần ở cuối cảnh",
-        "glow": "bật dần",
-        "stringLights": "bắt đầu sáng ở giây cuối",
-        "bannerEmissive": "bắt đầu",
-        "note": "Hoàng hôn; phông quay mặt đông nên đã vào bóng — đèn hắt + chữ phát sáng nhẹ giữ phông đọc được."
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "daylight",
+        "note": "Warm eastern morning sun lights faces directly; capture exposure 1.3. Last yard clock is unchanged."
       },
       "weather": "clear",
       "tier": 3,
@@ -711,8 +704,8 @@
         "tribute-dressing"
       ],
       "anchor": [
-        -246,
-        290
+        -255,
+        286
       ],
       "flags": {
         "nq2011ceremony": "show",
@@ -732,24 +725,25 @@
       },
       "events": [],
       "camera": {
-        "move": "track",
+        "move": "push",
+        "y": "abs",
         "from": [
-          -251.75,
-          3,
-          285.28
+          -254.55,
+          4.3,
+          285.83
         ],
         "to": [
-          -252.3,
-          3,
-          285.38
+          -255.15,
+          4.3,
+          285.95
         ],
         "look": [
-          -260.4,
-          2.15,
-          287
+          -260.1,
+          4.38,
+          286.93
         ],
         "lens": {
-          "mm": 30
+          "mm": 29
         },
         "ease": "soft"
       },
@@ -775,6 +769,9 @@
       "warm": 3,
       "traffic": {
         "enabled": false
+      },
+      "render": {
+        "exposureScale": 1.3
       }
     },
     {

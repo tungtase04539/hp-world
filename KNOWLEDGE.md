@@ -29936,3 +29936,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Director A1-A5: cum20 tien canh + hang xa, reveal17 silhouette1.65m cao>=12% khung; chi12 nhan gan, cohort11px tai1080h, vung headline backdrop duoc bao ve theo projected Box3. Anh lop an nhan trong mot beat, nhom~67% chieu ngang; flash frame108. Drum swing90ms duoc kich5frame som de cuc dai roi dung0/30/60/90/120.
 
 - PROMOA chot theo owner13:24: phim chung50s/3000frame, school van1200frame/20s; C1 vang180frame duoc quay lien tuc trong cung browser sau school. Master school2160x2880 CRF12 va C1 da ban giao PROMOB; file JSON city cu duoc giu nguyen de PROMOB so huu timeline/compositor.
+
+## PROMOA2 (19/11/2026) - reshoot ba canh truong
+
+- tools/promo/school: anh lop ngang nguc (1.5 m tren san), hai hang sat nhau; nang artwork canvas tren khung capture-only, nang exposure1.3 va dung nang vang phia dong de mat khong nam trong bong toa nha. Flash/clap frame90; chi6 nhan hang truoc, duoi mat, fade tu frame60.
+- Bang tri an: may gan chuc xuong loai bien pho khoi khung. board.mjs ve6 template da duoc API chap nhan qua feedBoardLines/UiText, hai cot ba hang co le; IK voi phan giu chan yen. Khong doi texture/layout release hay sinh net chu moi.
+- replace_school.mjs tach master cu tai cac IDR cua7 canh, thay dung3 clip, stream-copy va so hash anh giai ma600 frame giu lai. Backup schoolA_master.prev.mp4; --publish tu choi neu master shared da doi so voi source. Khong doi handover/C1.
+- Overlap hai phien anh lop van khac pixel (38.699 dB), chi chia nguyen canh. Timing native2160x2880 voi gpulock/35-36frame: cong172.7, bang173.3, anh lop189.4ms/captured frame. Xem docs/PROMOA2_REPORT.md va jobs-out/PROMOA2.

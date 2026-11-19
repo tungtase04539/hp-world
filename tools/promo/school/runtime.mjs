@@ -1,6 +1,6 @@
 import {shotPositions, SEED} from './scene.mjs';
 import {createFilmTags} from './tags.mjs';
-import {createBouquet,createPhotoFlash} from './props.mjs';
+import {createBouquet,createPhotoFlash,raisePhotoBackdrop,createBoardReach} from './props.mjs';
 
 export async function installSchool(shot, roster, identities, poses, looks, selfIdentity) {
   const hp = window.__hp, ra = hp.net.avatars();
@@ -20,11 +20,13 @@ export async function installSchool(shot, roster, identities, poses, looks, self
   ra.update = () => {}; ra.enter = () => {}; ra.leave = () => {}; ra.frame = () => {};
   hp.net.preFrame = () => {}; hp.net.frame = () => {};
   hp.dayNight.setMode('fast');
+  if(shot.id==='f06_anh_lop')raisePhotoBackdrop(hp);
   const tags = await createFilmTags(hp, selfIdentity?[...identities,{...selfIdentity,self:true}]:identities);
   if (shot.subject?.outfit) {hp.player.setCostumeOverride(shot.subject.outfit);await hp.player.ready;}
   let time = 0, serial = 0, record = false, gifts = null, continuation = 0;
   const bouquet=shot.id==='f05_tang_hoa'?createBouquet(hp):null;
   const flash=shot.id==='f06_anh_lop'?createPhotoFlash(hp):null;
+  const boardReach=shot.id==='f04_bang_tri_an'?createBoardReach(hp):null;
   const events = [];
   const originalFrame = window.__promo.frame.bind(window.__promo);
   const phaseBase = 2000000000000;
@@ -40,6 +42,7 @@ export async function installSchool(shot, roster, identities, poses, looks, self
     ra.tags.mesh.visible = false;
     if (shot.subject && hp.player?.group) hp.player.group.visible = true;
     bouquet?.update(record?time:0);flash?.update(record?time:0);
+    boardReach?.update(record?time:0);
     // The built-in real drum interaction owns its stick swing. Its session is opened after pre-roll.
   };
   hp.hooks.on('frame', update);
@@ -74,17 +77,20 @@ export async function installSchool(shot, roster, identities, poses, looks, self
       if(record&&shot.id==='f03_trong'&&[25,55,85,115].includes(i)) {
         hp.nq.qa.drum.strike(i%60===25?'tang':'mat');events.push({action:'drum-strike',inputFrame:i,impactFrame:i+5});
       }
-      if (record && shot.id === 'f06_anh_lop' && i >= 12 && i < 48 && i % 3 === 0) {ra.emote(ids[(i-12)/3],3);events.push({frame:i,action:'class-applause',count:1});}
-      if (record && shot.id === 'f04_bang_tri_an' && i === 20) {hp.player.playEmote(1);events.push({frame:i,action:'read-board-wave'});}
+      if (record && shot.id === 'f06_anh_lop' && i === 90) {for(const id of ids.slice(0,12))ra.emote(id,3);events.push({frame:i,action:'class-applause',count:12});}
+      if (record && shot.id === 'f04_bang_tri_an' && i === 20) events.push({frame:i,action:'board-reach-ik'});
       if (record && shot.id === 'f05_tang_hoa' && i === 36) {const gift=gifts.give('nq_t04');hp.player.playEmote(3);events.push({frame:i,action:'flower-given',...gift});}
       if (record && shot.id === 'f06b_san_hoang_hon' && i === 25) {for(const id of ids.filter((_,j)=>j%3===0))ra.emote(id,3);events.push({frame:i,action:'applause'});}
       if(record&&((shot.id==='f01_cong_mo'&&i===210)||(shot.id==='f06b_san_hoang_hon'&&i===10))) {
         for(const j of [1,6,12,13])ra.emote(ids[j],1);
         events.push({frame:i,action:'foreground-greetings',actors:[1,6,12,13]});
       }
+      if(record&&shot.id==='f01_cong_mo'&&i===180)for(const j of [40,42,45,47,49,52,54])ra.emote(ids[j],1);
       const result = originalFrame(kind, i, null, tOverride);
       if (capture && result.rendered && !result.lost) result.png = tags.composite(ra, {shotId: shot.id,
-        show:shot.id!=='f06_anh_lop'&&(shot.id!=='f01_cong_mo'||time>=3.5),opacity:shot.id==='f01_cong_mo'?Math.max(0,Math.min(1,(time-3.5)/.4)):1});
+        onlyIds:shot.id==='f06_anh_lop'?[0,1,2,9,4,5].map(j=>ids[j]):null,
+        show:(shot.id!=='f06_anh_lop'||time>=1)&&(shot.id!=='f01_cong_mo'||time>=3),
+        opacity:shot.id==='f01_cong_mo'?Math.max(0,Math.min(1,(time-3)/.4)):shot.id==='f06_anh_lop'?Math.max(0,Math.min(1,(time-1)/.3)):1});
       if(capture)result.tags=tags.stats();
       if (i % 30 === 0) result.school = window.__school.stats();
       return result;

@@ -15,7 +15,7 @@ export async function createFilmTags(hp, identities) {
     yearText: uiFormat(suffix, {khoa: row.khoa})}));
   if (rows.some(r => !r.nameText)) throw new Error('Film identity failed the game text moderator');
   let last = {};
-  function composite(avatars, {show = true, shotId, opacity=1} = {}) {
+  function composite(avatars, {show = true, shotId, opacity=1, onlyIds=null} = {}) {
     const source = hp.renderer.domElement, width = source.width, height = source.height;
     if (canvas.width !== width || canvas.height !== height) {canvas.width = width; canvas.height = height;}
     ctx.drawImage(source, 0, 0);
@@ -29,9 +29,10 @@ export async function createFilmTags(hp, identities) {
       if(points.length){const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);headline={x:Math.min(...xs)-4*scale,y:Math.min(...ys)-4*scale,w:Math.max(...xs)-Math.min(...xs)+8*scale,h:Math.max(...ys)-Math.min(...ys)+8*scale};}
     }
     for (const row of rows) {
+      if(onlyIds&&!onlyIds.includes(row.netId))continue;
       const a = row.self ? {sel:hp.player.group.visible,x:hp.pState.pos.x,y:hp.pState.pos.y,z:hp.pState.pos.z} : avatars.debug(row.netId);
       if (!show || !a?.sel || !Number.isFinite(a.x)) continue;
-      vector.set(a.x, a.y + (shotId==='f06_anh_lop'?1.5:1.84), a.z);
+      vector.set(a.x, a.y + (shotId==='f06_anh_lop'||shotId==='f04_bang_tri_an'?.45:1.84), a.z);
       eye.copy(vector).applyMatrix4(hp.camera.matrixWorldInverse);
       const depth = -eye.z;
       vector.project(hp.camera);
@@ -60,9 +61,9 @@ export async function createFilmTags(hp, identities) {
       x = Math.max(3 * scale, Math.min(width - w - 3 * scale, x));
       const overlaps = yy => [...placed,...(headline?[headline]:[])].some(p => x < p.x + p.w + 3 * scale && x + w + 3 * scale > p.x && yy < p.y + p.h + 3 * scale && yy + h + 3 * scale > p.y);
       const originY = y;
-      const lifts=compact?0:large?7:0;
+      const lifts=compact?0:shotId==='f01_cong_mo'?2:large?7:0;
       for (let attempt = 0; attempt < lifts && overlaps(y); attempt++) y -= h + 3 * scale;
-      if(!compact&&overlaps(y)){decluttered++;continue;}
+      if(overlaps(y)){decluttered++;continue;}
       if (y < height * .12) {clipped++;continue;}
       if (y + h > height * .88) {y = height * .88 - h; clipped++;}
       placed.push({x, y, w, h});

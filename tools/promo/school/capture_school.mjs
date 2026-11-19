@@ -16,7 +16,7 @@ import {loadRise,warmRise,captureRise} from './rise.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
-process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOA';
+process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOA2';
 fs.mkdirSync(process.env.TMPDIR,{recursive:true});
 const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) ? argv[argv.indexOf(key) + 1] : fallback;
 const size = arg('--size', '810x1080').split('x').map(Number);
@@ -48,7 +48,7 @@ function serve() {
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
-    const special = /^\/__promo\/school\/(scene|runtime|tags|props)\.mjs$/.exec(url.pathname);
+    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board)\.mjs$/.exec(url.pathname);
     const file = special ? path.join(HERE, special[1] + '.mjs') : resolveRequest(buildRoot, path.resolve(HERE, '..'), url.pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {res.writeHead(404);res.end();return;}
     res.writeHead(200, {'content-type': mimeOf(file), 'cache-control': 'no-store'});
@@ -128,6 +128,9 @@ async function captureShot(shot) {
       hp.net.avatars().nqLooks(looks);
       return (await import('/__promo/school/runtime.mjs')).installSchool(shot, roster, identities, poses, looks, selfIdentity);
     }, {shot, roster, identities, poses, looks, selfIdentity});
+    if(shot.id==='f04_bang_tri_an')side.boardLayout=await page.evaluate(async entries=>
+      (await import('/__promo/school/board.mjs')).createReadableBoard(window.__hp,entries),
+      local.evidence.board.map((r,i)=>({kind:'tpl',tpl:r.tpl,sig:i%2?'alumni':'student',at:i})));
     console.log('SCHOOL_BOOT',shot.id,'school installed');
     clearInterval(bootWatch);
     side.begin = await page.evaluate(() => window.__schoolBegin);
@@ -170,7 +173,7 @@ async function captureShot(shot) {
     await page.evaluate(()=>window.__school.reset());
     for(let i=0;i<90;i++)await frame('warm',i);
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
-    if(shot.id==='f06_anh_lop')sampleFrames.add(108);
+    if(shot.id==='f06_anh_lop')sampleFrames.add(90);
     if(!probeOnly&&!samplesOnly) encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf:Number(arg('--crf',size[0]>=1620?'12':'16')),preset:'fast',out:file}),{bin:ffmpeg});
     const recordAt=Date.now();let capturedMs=0,captured=0;
     for(let i=0;i<total;i++) {
@@ -229,7 +232,7 @@ async function captureShot(shot) {
 
 const results=[];
 try {
-  local=await startSchoolServer(roster);
+  local=await startSchoolServer(roster,{tempRoot:process.env.TMPDIR});
   fs.writeFileSync(path.join(out,'multiplayer.json'),JSON.stringify(local.evidence,null,2)+'\n');
   host=await serve();
   if(argv.includes('--measure')){const {acquireGpu}=await import('../../qa/gpulock.mjs');release=await acquireGpu('PROMOA master 30-frame timing');}

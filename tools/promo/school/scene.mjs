@@ -55,8 +55,18 @@ export function shotPositions(id, count = 64, t = 0) {
   if (id === 'f03_trong') {
     for (let i = 0; i < 10; i++) rows[i] = {x: -217.5 - Math.floor(i / 5) * 2, z: 300.2 + (i % 5) * 1.6, y: 2.08, yaw: 1.45, spd: 0, state: 0};
   }
+  if (id === 'f01_cong_mo') {
+    // Welcome pairs flank the clear gate rail, before the distant ceremony rows.
+    for (let i = 40; i < 56 && i < count; i++) {
+      if (i === 55) continue;
+      const j = i - 40, row = Math.floor(j / 4), col = j % 4;
+      const x = -212.2 - row * 2.45, z = 275.9 + row * .25 + [-3.7,-2.3,2.4,3.8][col];
+      rows[i] = {x,z,y:2.04,yaw:Math.atan2(-203-x,275-z),spd:0,state:0};
+    }
+  }
   if (id === 'f04_bang_tri_an') {
-    for (let i = 0; i < 8; i++) rows[i] = {x: -211.1 - Math.floor(i / 4) * 2.2, z: 260.3 + (i % 4) * 1.7, y: 2.04, yaw: 1.76, spd: 0, state: 0};
+    for (let i = 0; i < 8; i++) rows[i] = {x: -212.8 - Math.floor(i / 4) * 2.2, z: 259.5 + (i % 4) * 2.2, y: 2.04, yaw: 1.76, spd: 0, state: 0};
+    rows[2]={x:-209.7,z:262.75,y:2.04,yaw:1.5,spd:0,state:0};
   }
   if (id === 'f05_tang_hoa') {
     for (let i = 0; i < 8; i++) rows[i] = {x: -213.2 - Math.floor(i / 4) * 1.8, z: 269.8 + (i % 4) * 1.5, y: 2.04, yaw: 1.65, spd: 0, state: 0};
@@ -64,8 +74,9 @@ export function shotPositions(id, count = 64, t = 0) {
   if (id === 'f06_anh_lop') {
     // The real stage faces east. Two rows stay below the tribute headline.
     for (let i = 0; i < 12; i++) {
-      const col = i % 6, row = Math.floor(i / 6), u = (col - 2.5) * .85 + row*.425;
-      rows[i] = {x: -260.75 - .1934 * u + row * .85, z: 287.05 - .9811 * u - row * .167,
+      const slot=i===3?9:i===9?3:i;
+      const col = slot % 6, row = Math.floor(slot / 6), u = (col - 2.5) * .63 + row*.315;
+      rows[i] = {x: -259.7 - .1934 * u - row * .8, z: 286.85 - .9811 * u + row * .158,
         y: 2.8, yaw: 101.147 * Math.PI / 180, spd: 0, state: 0};
     }
   }

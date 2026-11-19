@@ -46,8 +46,8 @@ film JSON remain untouched for that merge.
 
 The director's foreground check uses a conservative 1.65 m projected silhouette:
 17 people exceed 12% of frame height at the reveal. Twelve near plates are
-non-overlapping and avoid the backdrop headline. The class photo hides plates
-for that single beat, as permitted in director note A3. Drum entries in the JSON
+non-overlapping and avoid the backdrop headline. The class photo fades in six
+front-row plates below faces after one second. Drum entries in the JSON
 are impact beats; capture starts the game's 90 ms stick swing five frames early
 so its sampled maximum lands on frames 0/30/60/90/120.
 
@@ -56,3 +56,30 @@ lighting checks, authenticated actor counts, activity receipts, clearance,
 settling and errors. The finisher checks 1200 frames, 20 seconds and 60 fps with
 ffprobe, decodes the whole file and makes a 12-frame contact sheet. It publishes
 the corresponding segment into the task's shared handover directory.
+
+## PROMOA2 targeted reshoot
+
+The three revised shots are `f01_cong_mo`, `f04_bang_tri_an`, and
+`f06_anh_lop`. The class group uses two tight staggered rows, morning golden
+light facing the stage, 1.3 exposure, a chest-height push, and a flash followed
+by collective applause on local frame 90. A capture-only frame raises the
+existing canvas backdrop artwork; no product geometry or text changes. The
+board holds six API-accepted messages in a two-column canvas layout, using the
+game's UiText/moderation path, with an IK reaching gesture and stationary feet.
+Fifteen welcoming actors flank the unchanged gate opening.
+
+Save the previous shared master as `E/base-schoolA_master.mp4`, then render
+only those three IDs with `--only`, `--size 2160x2880 --crf 12`. Use separate
+output folders for parallel processes. Put their three MP4/JSON pairs together
+in `E/master-reshoot`, then run:
+
+```sh
+timeout 1800 node tools/promo/school/replace_school.mjs \
+  --source E/base-schoolA_master.mp4 --input E/master-reshoot --publish
+```
+
+The replacement tool verifies every clip, remuxes the approved shots without
+encoding them again, checks all 1,200 frames and compares decoded hashes for
+the 600 unchanged frames. Publication preserves `schoolA_master.prev.mp4` and
+refuses to overwrite a shared master that has changed since the source copy.
+The last yard shot, handover and C1 are unchanged.
