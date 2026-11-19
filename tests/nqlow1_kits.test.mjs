@@ -1,3 +1,6 @@
+import { gitHas } from './helpers/env_gate.mjs';
+// SHIP 19/11 (tests/e10_hermetic_census): tệp này đọc đối tượng Git ghim; thiếu đối tượng thì báo ENV rõ ràng thay vì lỗi khó hiểu.
+for (const spec of [process.env.NQTAIL1_BASE, process.env.NQLOW1_BASE, 'ad62ae94255d295e187ccbab5164aedc54665a65'].filter(Boolean)) if (!gitHas(spec + '^{commit}')) throw new Error('ENV: thiếu đối tượng Git ' + spec);
 await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
