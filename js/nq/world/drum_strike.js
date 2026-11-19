@@ -8,7 +8,7 @@ import {R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 export const GRIP_TO_TIP=.60;          // createDrumStick: grip at origin, striking end at -0.60
 export const TIP_RADIUS=.019;          // knob radius; its centre stops this far off the surface
 export const SHOULDER_R=Object.freeze([-.182,1.40,-.015]); // models_kit SK, right = -X (actor faces +Z)
-const APPROACH=Math.PI/4,REACH=1.02,STANCE_SIDE=.182;
+const APPROACH=Math.PI/4,REACH=.94,STANCE_SIDE=.182;
 export const STRIKE_TIMING=Object.freeze({contact:.04,rebound:.16,settle:.45,windup:.30,top:.12,miss:.11});
 const READY=.35,PRE=.08;
 const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -89,10 +89,15 @@ export function strikePose(contact,shoulder,k,options={}){
   const flex=70+20*motion.arm,armReach=reach(flex);
   // Ear-height hand, upper arm out/back, stick behind vertical; never a flag pose.
   const curl=clamp((motion.arm-.35)/.65);
-  let handRay=norm(add(add(forward.map(v=>v*(1-1.5*curl)),side,.6),up,.15+.70*curl));
+  let handRay=norm(add(add(forward.map(v=>v*(.6-1.1*curl)),side,1.2-.6*curl),up,.15+.70*curl));
   const pitch=(45+85*clamp((motion.wrist-.35)/.65))*Math.PI/180;
   const raised=norm(add(forward.map(v=>v*Math.cos(pitch)),up,Math.sin(pitch)));
-  const wristBlend=clamp(motion.wrist/.35),dir=norm(add(d,sub(raised,d),wristBlend));
+  const wristBlend=clamp(motion.wrist/.35);let dir=norm(add(d,sub(raised,d),wristBlend));
+  if(motion.phase==='rebound'||motion.phase==='recovery'){
+    const lift=20*Math.PI/180*(motion.bounce??1)*power,perp=norm(add(up,d,-dot(up,d)));
+    const bounced=norm(add(d.map(v=>v*Math.cos(lift)),perp,Math.sin(lift)));
+    const rest=norm(add(forward,up,1));dir=norm(add(bounced,sub(rest,bounced),motion.settle??0));
+  }
   const maxY=((options.headTop??shoulder[1]+.30)-.05-offset(dir)[1]-shoulder[1])/armReach;
   if(handRay[1]>maxY){const y=Math.max(-.8,Math.min(.8,maxY)),r=Math.sqrt((1-y*y)/(handRay[0]**2+handRay[2]**2));handRay=[handRay[0]*r,y,handRay[2]*r];}
   const ready=add(add(shoulder,handRay,armReach),offset(dir));
@@ -106,10 +111,10 @@ export function strikePose(contact,shoulder,k,options={}){
 export function strikeMotion(dt,tau,{interval=.5,index=0,surface='mat',shellMix=surface==='tang'?1:0,reduced=false}={}){
   const power=(1-.58*shellMix)*(interval<.4?.55:1)*(1+.05*Math.sin(index*2.399963));
   const scale=reduced?.4:1,wind=Math.min(.33,interval*.66),down=Math.min(.115,wind*.45);
-  let arm=.35,wrist=.35,coil=0,phase='ready';
+  let arm=.35,wrist=.35,coil=0,bounce=0,settle=0,phase='ready';
   if(dt>=0&&dt<.20){
     phase=dt<.075?'rebound':'recovery';
-    const bounce=1-(1-clamp(dt/.075))**3,settle=smooth((dt-.075)/.125);
+    bounce=1-(1-clamp(dt/.075))**3;settle=smooth((dt-.075)/.125);
     wrist=(.60*bounce)* (1-settle)+.35*settle;
     arm=.48*smooth(dt/.11)*(1-settle)+.35*settle;
     if(dt===0){phase='contact';arm=wrist=0;}
@@ -118,7 +123,7 @@ export function strikeMotion(dt,tau,{interval=.5,index=0,surface='mat',shellMix=
     if(tau>down){phase='windup';coil=smooth((wind-tau)/(wind-down));arm=.35+.65*coil;wrist=arm;}
     else {phase='strike';const t=1-tau/down;coil=1-smooth(t/.72);arm=1-t*t;wrist=1-t**4;}
   }
-  return {phase,arm:arm*power*scale,wrist:wrist*power*scale,coil:coil*power*scale,power,
+  return {phase,arm:arm*power*scale,wrist:wrist*power*scale,coil:coil*power*scale,power,bounce,settle,
     lean:(7+2*(1-coil))*Math.PI/180,twist:12*coil*Math.PI/180,
     dip:.006+.003*Math.exp(-Math.max(0,dt)*35),recoil:.025*Math.sin(Math.PI*clamp(dt/.18))};
 }

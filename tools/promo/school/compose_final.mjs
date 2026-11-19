@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 const args=process.argv.slice(2),arg=(k,d)=>args.includes(k)?args[args.indexOf(k)+1]:d;
 const shared='/Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED',original='/Users/macstudio/hp-world-work/jobs-out/PROMOD/native';
 const input=path.resolve(arg('--input','E/master-final')),out=path.resolve(arg('--out','E/owner')),name=arg('--name','film_v3');
+const owner=arg('--owner','PROMOE');if(!/^[A-Z0-9_]+$/.test(owner))throw Error('Invalid owner');
 const draft=args.includes('--draft'),ffmpeg=shared+'/bin/ffmpeg',ffprobe=shared+'/bin/ffprobe';
 fs.mkdirSync(out,{recursive:true});
 const run=(bin,a,timeout=1800000)=>execFileSync(bin,a,{timeout,encoding:'utf8',maxBuffer:64*1024*1024});
@@ -56,9 +57,9 @@ const meta={name,draft,frames:3060,duration:51,fps:60,parts,fallback,products:re
 fs.writeFileSync(path.join(out,name+'.json'),JSON.stringify(meta,null,2)+'\n');
 if(args.includes('--publish')){
   for(const file of [...products,contact,jpg,poster,path.join(out,name+'.json')]){
-    const dest=path.join(shared,path.basename(file)),temp=dest+'.PROMOE.tmp';fs.copyFileSync(file,temp);fs.renameSync(temp,dest);
+    const dest=path.join(shared,path.basename(file)),temp=dest+'.'+owner+'.tmp';fs.copyFileSync(file,temp);fs.renameSync(temp,dest);
   }
 }
 const stamp=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Ho_Chi_Minh'});
 const note=`${stamp} +07 | ${name} ${draft?'ROUGH':'FILM FILES'}: 3060 frames / 51s; fallback=${fallback.join(',')||'none'}; ${args.includes('--publish')?'shared':'E/owner'}\n`;
-fs.appendFileSync(shared+'/PROMOE_NOTE.txt',note);fs.appendFileSync('E/PROGRESS.txt',note);console.log(note);
+fs.appendFileSync(shared+'/'+owner+'_NOTE.txt',note);fs.appendFileSync('E/PROGRESS.txt',note);console.log(note);
