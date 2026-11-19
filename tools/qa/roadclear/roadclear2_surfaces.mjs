@@ -28,13 +28,16 @@ function triangles(T,mesh,cb){
     cb(t,ids,i/3);
   }
 }
-function owner(name){
+function owner(name,landmarks=[]){
   if(/^sidewalk_|^roads_/.test(name))return 'js/roadnet.js';
   if(/lake_promenade|lake_street_corner/.test(name))return 'js/paving.js';
-  if(/river.*pav|river.*walk|rb_.*pav/.test(name))return 'js/riverbank.js';
-  if(/^lmp_/.test(name))return 'js/lm/'+name.slice(4).split(':')[0]+'.js (material batch; source attribution pending)';
+  if(/^riverbank_|river.*pav|river.*walk|rb_.*pav/.test(name))return 'js/riverbank.js';
+  if(/^general_/.test(name))return 'js/lm/general_compound.js';
+  if(/^lmp_/.test(name)){const id=landmarks.find(k=>name.startsWith('lmp_'+k+'_'));return id?'js/lm/'+id+'.js':'landmark material batch (attribution pending)';}
   if(/^centralstrip_/.test(name))return 'js/lm/centralstrip.js';
-  return 'js/world.js or authored producer (attribution pending)';
+  if(/^(garden_lawn|median_block|lqd_median_curb|rails)$/.test(name))return 'js/world.js';
+  if(/^fab_main_/.test(name))return 'js/citygen.js';
+  return 'authored producer (attribution pending)';
 }
 function raster(poly,cells){
   const [x0,z0,x1,z1]=bounds(poly);
@@ -61,9 +64,10 @@ function components(cells,mesh,source){
   }
   return out;
 }
-export function auditSurfaces({T,scene}, {groundHeight=()=>2}={}){
+export function auditSurfaces({T,scene,world}, {groundHeight=()=>2}={}){
   scene.updateMatrixWorld(true);
   const grid=new Map(),roadTriangles=[],inventory=[],offenders=[];
+  const landmarks=Object.keys(world?.lmProc?.built||{}).sort((a,b)=>b.length-a.length);
   scene.traverse(mesh=>{
     if(!mesh.isMesh||!/^roads_/.test(mesh.name)||!mesh.geometry?.attributes.position)return;
     triangles(T,mesh,(t,ids)=>{
@@ -79,7 +83,7 @@ export function auditSurfaces({T,scene}, {groundHeight=()=>2}={}){
   });
   scene.traverse(mesh=>{
     if(!mesh.isMesh||mesh.isInstancedMesh||!mesh.geometry?.attributes.position||/^roads_|^terrain|^ground|^water|^sea|^sky|^night_|^tree|^props_|^grass|^mark|^bridge/.test(mesh.name))return;
-    const cells=new Set();let tested=0,intersections=0,groundTriangles=0;
+    const cells=new Set();let tested=0,intersections=0,groundTriangles=0,maxIntersectionArea=0;
     triangles(T,mesh,(t,ids,triangle)=>{
       const x=t.reduce((s,p)=>s+p[0],0)/3,z=t.reduce((s,p)=>s+p[2],0)/3,y=t.reduce((s,p)=>s+p[1],0)/3;
       const h=Math.max(2,groundHeight(x,z));
@@ -90,12 +94,12 @@ export function auditSurfaces({T,scene}, {groundHeight=()=>2}={}){
       for(const id of near){
         const r=roadTriangles[id];if(r.b[0]>=b[2]||r.b[2]<=b[0]||r.b[1]>=b[3]||r.b[3]<=b[1])continue;
         if(y<Math.min(...r.t.map(p=>p[1]))-.002)continue; // Buried faces do not make visible patches.
-        tested++;const p=intersection(t,r.t);if(p.length<3||area(p)<.00001)continue;
+        tested++;const p=intersection(t,r.t),a=p.length<3?0:area(p);maxIntersectionArea=Math.max(maxIntersectionArea,a);if(a<.00001)continue;
         intersections++;raster(p,cells);
       }
     });
-    if(groundTriangles)inventory.push({mesh:mesh.name,owner:owner(mesh.name),groundTriangles,tested,intersections,overlapArea:cells.size*STEP*STEP,materials:(Array.isArray(mesh.material)?mesh.material:[mesh.material]).map(m=>({name:m.name,type:m.type,color:m.color?.getHexString(),transparent:m.transparent}))});
-    offenders.push(...components(cells,mesh.name,owner(mesh.name)));
+    if(groundTriangles)inventory.push({mesh:mesh.name,owner:owner(mesh.name,landmarks),groundTriangles,tested,intersections,maxIntersectionArea,overlapArea:cells.size*STEP*STEP,materials:(Array.isArray(mesh.material)?mesh.material:[mesh.material]).map(m=>({name:m.name,type:m.type,color:m.color?.getHexString(),transparent:m.transparent}))});
+    offenders.push(...components(cells,mesh.name,owner(mesh.name,landmarks)));
   });
   offenders.sort((a,b)=>b.area-a.area);
   return {step:STEP,scope:'all emitted upward ground mesh faces; unclassified faces are candidates, not certified paving; no invisible/instance surfaces',roadTriangles:roadTriangles.length,inventory,offenders,totalArea:offenders.reduce((s,r)=>s+r.area,0)};

@@ -11,6 +11,7 @@ const groups=[['roadnet and strip sidewalks',/^(sidewalk_|centralstrip_paving)/]
 for(const [name,pattern]of groups)test('ROADCLEAR2: zero rendered carriageway overlap for '+name+' at 0.15 m',()=>{
  const checked=result.inventory.filter(r=>pattern.test(r.mesh)),bad=result.offenders.filter(r=>pattern.test(r.mesh));
  assert.ok(checked.length,'the real producer emitted surfaces');
+ assert.ok(checked.every(r=>r.maxIntersectionArea<=.05),'no thin intersection larger than 0.05 m² can hide between raster centres');
  log('ROADCLEAR2_PAVING '+JSON.stringify({tier:+(process.env.HP_TIER||3),name,meshes:checked.length,offenders:bad.length,area:bad.reduce((s,r)=>s+r.area,0),first:bad.slice(0,4)}));
  assert.deepEqual(bad,[]);
 });
