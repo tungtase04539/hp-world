@@ -4,6 +4,7 @@ import { toWorld } from '../site.js';
 import { NQ_TRIBUTE_GEOMETRY } from '../tex/tribute_faces.js';
 import { mergeParts, canvasTexture, createTracker, checkTier } from '../kit.js';
 import { ATLAS_SIZE, YARD_SLOTS, YARD_CELLS, paintYardAtlas, YARD, createTributeFace } from '../tex/banner.js';
+import { BOUQUET_DESIGNS, createBouquetDisplay } from '../world/bouquet.js'; // FLOWER1
 
 const DEG = Math.PI / 180;
 const PALETTE = ['#e66f79', '#f2cc65', '#6cbca6', '#7eafe0', '#eee0bd'];
@@ -38,7 +39,7 @@ function footprint(kind, spot, w, d, h, offsetZ = 0) {
 export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
   checkTier(tier);
   const tracker = createTracker(), group = new THREE.Group(), parts = [], cards = [];
-  const tribute = [];
+  const tribute = [], stallBouquets = [];
   const layout = yardLayout(site), baseY = (site.groundY ?? 2) + .04;
   const add = (spot, p, size, colour, shape = 'box', extra = {}) => {
     const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
@@ -96,7 +97,15 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
       }
       add(spot,[0,2.64,0],[2.5,.1,1.8],k?'#508a78':'#c26468');
       card('flower_title',spot,0,2.39,.94,2.25,.5);
-      const bouquets = tier < 2 ? 2 : 4, flowers = tier < 2 ? 3 : 4;
+      // FLOWER1: on TIER >= 2 the counter shows the six gift bouquets, each standing in a bucket of its paper colour.
+      // TIER <= 1 keeps the cheap pots: no extra draw call or texture on phones.
+      if (tier >= 2) for (let b = 0; b < 6; b++) {
+        const design = (b + k * 3) % 6, bx = (b - 2.5) * .37, bz = b % 2 ? -.14 : .1, a = spot.yaw * DEG;
+        add(spot,[bx,.95,bz],[.17,.2,.17],BOUQUET_DESIGNS[design].paper,'cyl');
+        stallBouquets.push({design, scale: 1.15, yaw: a + (b % 2 ? .25 : -.2),
+          position: [spot.x + bx*Math.cos(a) + bz*Math.sin(a), baseY + 1, spot.z - bx*Math.sin(a) + bz*Math.cos(a)]});
+      }
+      const bouquets = tier < 2 ? 2 : 0, flowers = 3;
       for (let b = 0; b < bouquets; b++) {
         const bx = (b - (bouquets-1)/2) * .5;
         add(spot,[bx,.98,0],[.25,.28,.25],'#ddc9a1','cyl');
@@ -169,6 +178,11 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
         1-(cell.y+(1-uv.getY(j))*cell.height)/ATLAS_SIZE.height);
     });
     uv.needsUpdate=true;group.add(lettering);
+    let stallFlowers;
+    if(stallBouquets.length){
+      stallFlowers=tracker.own(createBouquetDisplay({THREE,canvas,tier,items:stallBouquets}));
+      stallFlowers.mesh.name='nq_yard_bouquets';group.add(stallFlowers.mesh);
+    }
     let injected;
     if(boardTexture){
       const a=display.yaw*DEG;
@@ -201,7 +215,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     let seasonal=false;
     return {group,update(decorOn){seasonal=decorOn;
       for(const face of tribute){face.mesh.visible=decorOn;face.setState(lang);}solids.geometry.setDrawRange(0,decorOn?Infinity:permanentVertices);
-      lettering.geometry.setDrawRange(0,decorOn?Infinity:36);if(injected)injected.visible=decorOn;},
+      lettering.geometry.setDrawRange(0,decorOn?Infinity:36);if(injected)injected.visible=decorOn;if(stallFlowers)stallFlowers.mesh.visible=decorOn;},
       colliders:()=>footprints.filter(p=>seasonal||p.kind==='photo_frame').map(p=>({...p,ring:p.ring.map(v=>v.slice())})),
       dispose(){for(const face of tribute)face.dispose();group.clear();tracker.dispose();}};
   }catch(error){for(const face of tribute)face.dispose();group.clear();tracker.dispose();throw error;}

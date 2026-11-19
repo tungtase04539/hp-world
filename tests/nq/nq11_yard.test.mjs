@@ -109,7 +109,8 @@ for (const tier of [0,1,2,3]) {
       const s = api.stats();
       assert.ok(s.props.calls <= calls); assert.ok(s.props.triangles <= tris);
       // NQTRIBUTE1 owner design: replace four old boxes (48 tris) by 42 cloth/rod tris.
-      assert.equal(s.props.triangles, [1532,1796,6068,6956][tier] - (mode === 'off-window' ? 48 : 6));
+      // FLOWER1: on TIER >= 2 the stall pots (4,800 / 5,376 tris) became 12 buckets + 12 light gift bouquets (3,418 tris, hidden off-season).
+      assert.equal(s.props.triangles, [1532,1796,1748,2156][tier] + (tier >= 2 && mode !== 'off-window' ? 3418 : 0) - (mode === 'off-window' ? 48 : 6));
       t.diagnostic('NQ11_BUDGET ' + JSON.stringify({variant:'placeholder',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
       if (mode === 'confetti') {
@@ -243,8 +244,8 @@ test('NQ11 injected board texture stays borrowed; every owned resource is freed 
     for(const [mode,time] of [['decor',DECOR],['off-window',OFF],['confetti',CLOSE]]){
       api.update(SITE.flagpole,time);
       const s=api.stats(),calls=tier<2?6:8,tris=tier<2?3500:10000;
-      assert.equal(s.props.calls,mode==='off-window'?3:6); // NQTRIBUTE1: two new atlases.
-      assert.equal(s.props.triangles,[1532,1796,6068,6956][tier]-(mode==='off-window'?60:6));
+      assert.equal(s.props.calls,mode==='off-window'?3:tier<2?6:7); // NQTRIBUTE1: two new atlases. FLOWER1: one bouquet mesh on TIER >= 2.
+      assert.equal(s.props.triangles,[1532,1796,1748,2156][tier]+(tier>=2&&mode!=='off-window'?3418:0)-(mode==='off-window'?60:6));
       assert.ok(s.props.calls<=calls);assert.ok(s.props.triangles<=tris);
       t.diagnostic('NQ11_BUDGET '+JSON.stringify({variant:'injected',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
