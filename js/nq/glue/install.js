@@ -161,7 +161,9 @@ export async function createInstallation(game, opts={}) {
       },leave:()=>adapter.leave()});
     }
   }};
-  const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,outfitControl:()=>outfitControl(),
+  // NQENTER1: only pressing a campus door loads the parametrised interior kit.
+  const loadEntry=(id,entry)=>entry?import('../rooms/campus.js').then(m=>m.loadCampusRoom(entry,{rooms,tier,lang,night:()=>game.dayNight?.night??0,now:effectiveNow})):rooms.loadRoom(id);
+  const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:loadEntry,outfitControl:()=>outfitControl(),
     ...(!game.player?.n1Status?{makeActor:()=>gestures.makeIndoorBody()}:{}), // GESTURE1: same fallback body, registered for post-animation gestures.
     preferredSeat:()=>controller?.cell===CELL_IDS.LOP_HOC?tasks.progress().assignedSeat:null,
     handlers:{
@@ -245,8 +247,8 @@ export async function createInstallation(game, opts={}) {
   // NQQA1: the flower stall used to answer nothing; each outcome now tells the player what happened.
   const say=key=>notice(()=>localise(tables.integration[key])); // NQMISC2
   const stallFlowers={claim(){const result=flowers.claim();say(result.ok?'flowerClaimed':result.code==='holding'?'flowerHolding':result.code==='claimed_today'?'flowerToday':'flowerLater');return result;}};
-  const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers:stallFlowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
-  const doorSigns=createDoorSigns({anchors,lang,surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
+  const worldDispose=installNqWorld({...game,hooks},{enabled:true,allRooms:true,anchors,strings:tables.world,L:localise,controller,flowers:stallFlowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow}); // NQENTER1
+  const doorSigns=createDoorSigns({anchors,allRooms:true,lang,surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose()); // NQENTER1
   const classPhoto=createClassPhoto({game:nqGame,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid:gestures.makeBody});removers.push(()=>classPhoto.dispose()); // GESTURE1
   const yardActs=createYardActs({doc,win,THREE,game:nqGame,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{

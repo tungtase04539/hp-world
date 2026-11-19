@@ -22,12 +22,43 @@ const frameOf=q=>{let P=q.yard_face??[q.poly[0],q.poly[1]],f=basis(...P);if(q.ya
 const boxOf=P=>({u0:Math.min(...P.map(p=>p[0])),u1:Math.max(...P.map(p=>p[0])),v0:Math.min(...P.map(p=>p[1])),v1:Math.max(...P.map(p=>p[1]))});
 const point=p=>({x:p[0],z:p[1]});
 
+// NQFENCE1: complete lot boundary, derived from the surveyed polygon. Street
+// panels and both gate assemblies keep their existing planes and openings.
+export function campusBoundaryPlan(){
+  const ring=wallRing(LOT),segments=[],joins=[];
+  for(let edge=0;edge<ring.length;edge++){
+    const a=ring[edge],b=ring[(edge+1)%ring.length],f=basis(a,b),cuts=[];
+    for(const id of ['W1','W2','W3','G1','G2']){
+      const q=E[id],P=q.line??q.poly,vs=P.map(p=>uv(f,p));
+      if(Math.max(...vs.map(p=>Math.abs(p[1])))>2)continue;
+      const lo=Math.max(0,Math.min(...vs.map(p=>p[0]))),hi=Math.min(f.L,Math.max(...vs.map(p=>p[0])));
+      if(hi<=lo)continue;
+      cuts.push({lo,hi,id,kind:q.kind==='gate'?'gate':'retained-fence'});
+      for(const u of [lo,hi]){
+        // A panel crossing a lot vertex is continuous there, not an end.
+        if(u===0&&Math.min(...vs.map(p=>p[0]))<-.01||u===f.L&&Math.max(...vs.map(p=>p[0]))>f.L+.01)continue;
+        const nearest=P.reduce((best,p)=>Math.abs(uv(f,p)[0]-u)<Math.abs(uv(f,best)[0]-u)?p:best,P[0]);
+        if(Math.abs(uv(f,nearest)[1])>.28)joins.push({id:id+'_'+edge+'_'+u,a:at(f,u,-.34),b:nearest});
+      }
+    }
+    cuts.sort((a,b)=>a.lo-b.lo);let u=0;
+    for(const c of cuts){if(c.lo>u+.001)segments.push({edge,f,lo:u,hi:c.lo,kind:'boundary-wall'});segments.push({edge,f,...c});u=Math.max(u,c.hi);}
+    if(u<f.L-.001)segments.push({edge,f,lo:u,hi:f.L,kind:'boundary-wall'});
+  }
+  return {height:2.6,thickness:.24,inset:.34,segments,joins};
+}
+
 export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
+  // NQFINAL: closed window cards also close views from inside the shell.
+  louvres=louvres.clone();louvres.side=k.THREE.DoubleSide;
   const B=k.builder();B.custom.set('nq_paving',{m:campusPavingMaterial(k.THREE),tile:1,raw:false});B.custom.set('sign_thptnq',{m:atlas,tile:1,raw:true});B.custom.set('nq_louvres',{m:louvres,tile:.5,raw:false});
   lightCampusPaving(B.custom.get('nq_paving').m,k.THREE,NQ_PLAN);
   // NQCAM3: private stucco keeps the existing batch, including worker/cache hydration. Other landmarks keep their material.
   const pierStucco=campusSourceMaterial('stucco').clone();
+  // NQFINAL: the same closed masonry shell is visible through its doors from
+  // both sides. This is campus-local and survives worker material hydration.
+  pierStucco.side=k.THREE.DoubleSide;
   B.custom.set('stucco',{m:pierStucco,tile:4,raw:false});
   // The ground renderer has a 5 cm skin. Keep ground objects seated on the
   // paving without changing the surveyed elevations of eaves or podium.
@@ -77,6 +108,8 @@ export function buildCampus(k,{atlas,louvres}){
   // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to
   // pass beneath it (main and side gate arches) instead of cutting the boom.
   const camWalls=[],camRoofs=[];
+  const stairCameras=[]; // STAIRCAM1: enclosed halls, including the open approach. Camera data only.
+  const stairCameraWalls=[]; // STAIRCAM1: INTEG1's six side returns, appended after the original camera records.
   function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){
     P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));
     const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});
@@ -87,12 +120,23 @@ export function buildCampus(k,{atlas,louvres}){
     for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];B.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]);}
     if(top)flat(P,y1,colour);
   }
-  function wallEdge(a,b,H,{holes=[],colour=C.wall,collision=true,exterior=null}={}){
+  function wallEdge(a,b,H,{holes=[],colour=C.wall,collision=true,exterior=null,joinOnly=false}={}){
     if(exterior){
       const v=sub(b,a),L=Math.hypot(...v),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],ts=[0,1],others=['D6','D7','D8','J1','J2'].filter(id=>id!==exterior).map(id=>E[id].poly);
       for(const P of others)for(let i=0;i<P.length;i++){const c=P[i],w=sub(P[(i+1)%P.length],c),den=cross(v,w);if(Math.abs(den)<1e-8)continue;const t=cross(sub(c,a),w)/den,u=cross(sub(c,a),v)/den;if(t>0&&t<1&&u>=-.001&&u<=1.001)ts.push(t);}
       const near=(p,P)=>P.some((a,i)=>{const b=P[(i+1)%P.length],w=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),w)/dot(w,w)));return Math.hypot(...sub(p,add(a,mul(w,t))))<.03;});
-      ts.sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const t0=ts[i-1],t1=ts[i];if((t1-t0)*L<.01)continue;const m=add(a,mul(v,(t0+t1)/2));if(others.some(P=>inside(m,P)||near(m,P)))continue;wallEdge(add(a,mul(v,t0)),add(a,mul(v,t1)),H,{holes:holes.map(h=>({...h,u0:Math.max(0,h.u0-t0*L),u1:Math.min((t1-t0)*L,h.u1-t0*L)})).filter(h=>h.u1>h.u0),colour,collision});}return basis(a,b);
+      ts.sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){
+        const t0=ts[i-1],t1=ts[i];if((t1-t0)*L<.01)continue;const m=add(a,mul(v,(t0+t1)/2));
+        const adjoining=['D6','D7','D8','J1','J2'].filter(id=>id!==exterior&&(inside(m,E[id].poly)||near(m,E[id].poly)));
+        if(adjoining.length){
+          // NQFINAL: a lower neighbouring wing hides only the lower wall.
+          const low=Math.max(...adjoining.map(id=>E[id].eave)),aa=add(a,mul(v,t0)),bb=add(a,mul(v,t1));
+          if(low<H-.001)B.mat('stucco').color(colour).quad([aa[0],low-.22,aa[1]],[bb[0],low-.22,bb[1]],[bb[0],H,bb[1]],[aa[0],H,aa[1]]);
+          continue;
+        }
+        if(joinOnly)continue;
+        wallEdge(add(a,mul(v,t0)),add(a,mul(v,t1)),H,{holes:holes.map(h=>({...h,u0:Math.max(0,h.u0-t0*L),u1:Math.min((t1-t0)*L,h.u1-t0*L)})).filter(h=>h.u1>h.u0),colour,collision});
+      }return basis(a,b);
     }
     const f=basis(a,b);B.push();B.onWall(a,b);B.mat('stucco').color(colour);
     B.wall(f.L,0,H,holes.map(h=>({...h,depth:HI?.18:0,cap:false})),{depth:HI?.18:0,revealColor:C.trim});
@@ -126,8 +170,53 @@ export function buildCampus(k,{atlas,louvres}){
     }),{footprint:q.poly,storeys:q.storeys,eave:height});
     footprints[q.id]=q.poly;buildingInfo[q.id]={storeys:q.storeys,eave:height,ridge:q.ridge,roof:q.roof};
   }
+  // NQROOF1: clip a convex roof once, avoiding artificial diagonal seams.
+  const roofParts=P=>{
+    const turns=P.map((p,i)=>{const a=sub(p,P[(i+P.length-1)%P.length]),b=sub(P[(i+1)%P.length],p);return a[0]*b[1]-a[1]*b[0];});
+    return turns.every(v=>v>=-1e-8)||turns.every(v=>v<=1e-8)?[P]:triangles(P);
+  };
+  // NQROOF1: cancel internal clipping edges before triangulating a plane.
+  // Split T-junctions first; preserve genuine roof openings as inner rings.
+  function roofFaces(parts){
+    const key=p=>p.map(v=>Math.round(v*1e6)).join(','),points=new Map(),edges=new Map();
+    for(const P of parts)for(const p of P)points.set(key(p),p);
+    for(let P of parts){
+      if(signedArea(P)<0)P=P.slice().reverse();
+      for(let i=0;i<P.length;i++){
+        const a=P[i],b=P[(i+1)%P.length],v=sub(b,a),l=dot(v,v);if(l<1e-14)continue;
+        const split=[...points.values()].map(p=>({p,t:dot(sub(p,a),v)/l})).filter(({p,t})=>t>=-1e-7&&t<=1+1e-7&&Math.abs(v[0]*(p[1]-a[1])-v[1]*(p[0]-a[0]))<1e-6).sort((a,b)=>a.t-b.t);
+        for(let j=1;j<split.length;j++){
+          const x=key(split[j-1].p),y=key(split[j].p);if(x===y)continue;
+          if(edges.has(y+'|'+x))edges.delete(y+'|'+x);else edges.set(x+'|'+y,[x,y]);
+        }
+      }
+    }
+    const rings=[];
+    while(edges.size){
+      const first=edges.values().next().value,ring=[first[0]];let next=first;
+      while(next){edges.delete(next.join('|'));if(next[1]===ring[0])break;ring.push(next[1]);next=[...edges.values()].find(e=>e[0]===ring.at(-1));}
+      let P=ring.map(k=>points.get(k));
+      for(let i=0;i<P.length&&P.length>3;){
+        const a=sub(P[i],P[(i+P.length-1)%P.length]),b=sub(P[(i+1)%P.length],P[i]);
+        if(Math.abs(a[0]*b[1]-a[1]*b[0])<1e-7){P.splice(i,1);i=0;}else i++;
+      }
+      if(P.length>=3&&Math.abs(signedArea(P))>1e-8)rings.push(P);
+    }
+    const result=[];
+    for(const outer of rings.filter(P=>signedArea(P)>0)){
+      const holes=rings.filter(P=>signedArea(P)<0&&inside(P[0],outer)),all=[outer,...holes].flat();
+      const vector=P=>P.map(p=>new k.THREE.Vector2(...p));
+      for(const ids of k.THREE.ShapeUtils.triangulateShape(vector(outer),holes.map(vector)))result.push(ids.map(i=>all[i]));
+    }
+    return result;
+  }
   let pedimentJoin;
   function roof(q,{P=q.poly,eave=q.eave,ridge=q.ridge,kind=q.roof,f=frameOf(q),id=q.id+'_roof',holes=[],reference=null,overhang=q.overhang??.5}={}){
+    // NQFINAL: a tiled roof is not the interior ceiling. Keep the plan's
+    // light wells/terraces open and cover only the surveyed building shell.
+    if(id===q.id+'_roof'&&['D1','D2','D3','D4','D6','D7','D8','J1','J2','G1a','G1b'].includes(q.id)){
+      feature(id+'_ceiling','interior-ceiling',()=>{B.mat('stucco').color(C.trim);B.flatPoly(q.poly,q.eave-.22,{up:false,holes});},{footprint:q.poly,height:q.eave-.22,openings:holes});
+    }
     const wallP=wallRing(P),lp=P.map(p=>uv(f,p));let b=reference??boxOf(lp);
     const amounts=wallP.map((a,i)=>{
       const c=wallP[(i+1)%wallP.length],edge=basis(a,c),m=centre([a,c]);
@@ -147,17 +236,39 @@ export function buildCampus(k,{atlas,louvres}){
         amounts[i]*=.5;amounts[(i+amounts.length-1)%amounts.length]*=.5;bad=true;
       }if(!bad)break;roofP=grow();
     }
+    // NQROOF1: use the emitted lot-edge polygon for planes and camera bounds.
+    roofP=roofP.map(boundaryPoint);
     if(!reference)b=boxOf(roofP.map(p=>uv(f,p)));
     {
       // Canopies people walk under: both vehicle gates (the camera also dips to follow through the arch) and the bike shed.
-      const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.05:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
+      // NQROOF1: keep the shed's conservative camera clearance when lifting
+      // its low sheet above the posts; the camera never enters that thin skin.
+      const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.2:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
       for(const ring of holes.length?difference(triangles(roofP),holes):[roofP])camRoofs.push({ring,y0:eave-under,y1:top,...(cover?{cover:true}:{}),...(gateRoof?{under:true}:{})});
     }
-    const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
-      p=>(p[0]-b.u0)/((q.southGable?Math.min(du,dv):du)/2),...(!q.southGable?[p=>(b.u1-p[0])/(du/2)]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
+    // NQFINAL: long school hips share the short-span pitch. Gate canopies
+    // retain their approved pyramid; roofY also drives the valley and caps.
+    const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,hipRun=(q.southGable||['D6','D4','D2','J2'].includes(q.id)?Math.min(du,dv):du)/2;
+    const planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
+      ...(!q.northGable?[p=>(p[0]-b.u0)/hipRun]:[]),...(!q.southGable?[p=>(b.u1-p[0])/hipRun]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
     ]:[p=>(p[alongU?1:0]-(alongU?b.v0:b.u0))/((alongU?dv:du)/2),p=>((alongU?b.v1:b.u1)-p[alongU?1:0])/((alongU?dv:du)/2)];
     if(q.eastEnd===2&&kind===1)planes.push(p=>(b.u1-p[0])/(dv/2));
-    const roofY=p=>eave+(ridge-eave)*Math.min(...planes.map(g=>g(uv(f,p))));
+    // NQROOF1: a return wing is the upper envelope of joined roofs, never
+    // an extrapolated slope below its walls. Preserve J1's D7 ridge at the join.
+    const planeSets=[planes];
+    if(q.id==='J1'){
+      const r=boxOf(roofP.map(p=>uv(f,p))),run=Math.min(r.u1-r.u0,r.v1-r.v0)/2;
+      planeSets.push([p=>(p[0]-r.u0)/run,p=>(r.u1-p[0])/run,p=>(p[1]-r.v0)/run,p=>(r.v1-p[1])/run]);
+    }
+    const roofY=p=>eave+(ridge-eave)*Math.max(...planeSets.map(set=>Math.min(...set.map(g=>g(uv(f,p))))));
+    let streetGable=null;
+    if(q.id==='D1'){
+      const mid=b.u0+du*(1-q.crossGableFraction),half=q.crossGableWidth/2,front=b.v1,back=(b.v0+b.v1)/2;
+      const slopes=[p=>eave+(ridge-eave)*(1-(uv(f,p)[0]-mid)/half),p=>eave+(ridge-eave)*(1+(uv(f,p)[0]-mid)/half)];
+      let join=rect(f,mid-half,mid+half,back,front);
+      for(const slope of slopes)join=clip(join,p=>slope(p)-roofY(p));
+      holes=[...holes,join];streetGable={join,mid,half,front,slopes};
+    }
     if(q.id==='D6'){
       // Union of the two roof envelopes: the cross-gable replaces the main
       // front slope only up to their actual valley, rather than leaving the
@@ -170,24 +281,75 @@ export function buildCampus(k,{atlas,louvres}){
     }
 
     feature(id,q.id==='D6'?'clock-roof':'roof',()=>{
-      if(kind===0){flat(P,eave,0xc6c4b7);return;}
-      const mid=alongU?(b.v0+b.v1)/2:(b.u0+b.u1)/2;
+      if(kind===0){flat(P,eave,0xc6c4b7);B.mat('stucco').color(C.trim).flatPoly(P,eave-.1,{up:false});return;} // NQROOF1: closed flat-roof underside.
       // Difference emits convex pieces. Clip those before triangulating so
       // each valley does not subdivide every pre-existing triangle again.
-      for(const world of difference(triangles(roofP),holes))for(let i=0;i<planes.length;i++){
-        let part=world.map(p=>uv(f,p));for(let j=0;j<planes.length;j++)if(i!==j)part=clip(part,p=>planes[j](p)-planes[i](p));
+      const surfacePieces=new Map();
+      for(const world of difference(roofParts(roofP),holes))for(const set of planeSets)for(let i=0;i<set.length;i++){
+        let part=world.map(p=>uv(f,p));for(let j=0;j<set.length;j++)if(i!==j)part=clip(part,p=>set[j](p)-set[i](p));
         if(part.length<3||Math.abs(signedArea(part))<1e-8)continue;
-        // NQCOLLIDE3: keep the base J1/A3 lane; low roof clearance is cosmetic (owner decision 18/11).
-        const points=part.map(p=>{const w=at(f,...p);return [w[0],eave+(ridge-eave)*planes[i](p),w[1]];});
-        B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(part)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
+        let pieces=[part];
+        for(const other of planeSets)if(other!==set){
+          let higher=part;for(const plane of other)higher=clip(higher,p=>plane(p)-set[i](p));
+          if(higher.length>=3&&Math.abs(signedArea(higher))>1e-8)pieces=difference(pieces,[higher]);
+        }
+        if(!surfacePieces.has(set[i]))surfacePieces.set(set[i],[]);
+        surfacePieces.get(set[i]).push(...pieces);
       }
-      if(kind===1){B.mat('stucco').color(C.wall);
-        for(const end of (q.eastEnd===2?[alongU?b.u0:b.v0]:[alongU?b.u0:b.v0,alongU?b.u1:b.v1])){
-          const v0=alongU?[end,b.v0]:[b.u0,end],v1=alongU?[end,b.v1]:[b.u1,end],vm=alongU?[end,mid]:[mid,end];
-          const a=at(f,...v0),c=at(f,...v1),m=at(f,...vm);B.poly([[a[0],eave,a[1]],[m[0],ridge,m[1]],[c[0],eave,c[1]]]);
+      for(const [plane,pieces]of surfacePieces)for(const piece of roofFaces(pieces)){
+          const points=piece.map(p=>{const w=at(f,...p);return [w[0],eave+(ridge-eave)*plane(p),w[1]];});
+          B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(piece)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
+      }
+      if(kind===3){ // NQROOF1: the thin sheet has closed edges as well as two faces.
+        B.mat('flat').color(0x71372d);for(let i=0;i<roofP.length;i++){
+          const a=roofP[i],c=roofP[(i+1)%roofP.length],y0=roofY(a),y1=roofY(c);
+          B.quad([a[0],y0-.04,a[1]],[c[0],y1-.04,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);
         }
       }
+      if(kind===1||q.northGable){const drawGable=()=>{B.mat('stucco').color(C.wall);
+        // NQFINAL: close the actual skewed boundary, not the bounding box.
+        // Plane crossings preserve the ridge while shared roof references
+        // (J1/D7) cannot emit an end cap outside this roof's footprint.
+        for(let edge=0;edge<roofP.length;edge++){
+          const a=roofP[edge],c=roofP[(edge+1)%roofP.length],v=sub(c,a),L=Math.hypot(...v),ts=[0,1],A=uv(f,a),Z=uv(f,c);
+          for(let i=0,all=planeSets.flat();i<all.length;i++)for(let j=i+1;j<all.length;j++){
+            const d0=all[i](A)-all[j](A),d1=all[i](Z)-all[j](Z),t=d0/(d0-d1);
+            if(t>1e-7&&t<1-1e-7)ts.push(t);
+          }
+          const profile=ts.sort((a,b)=>a-b).map(t=>[t*L,roofY(add(a,mul(v,t)))]);
+          const outline=clip([[0,eave],[L,eave],...profile.reverse()],p=>p[1]-eave),y0=roofY(a),y1=roofY(c),fascia=p=>y0+(y1-y0)*p[0]/L-p[1];
+          // Cut the complete fascia strip before triangulation; cutting its
+          // two triangles later would fragment the thin skew-edge closures.
+          for(let face of [clip(outline,fascia,false),clip(outline,p=>fascia(p)-(q.fascia??.35))]){
+            face=face.filter((p,i)=>Math.hypot(...sub(p,face[(i+1)%face.length]))>1e-7);
+            for(let i=0;i<face.length&&face.length>2;){
+              const u=sub(face[i],face[(i+face.length-1)%face.length]),w=sub(face[(i+1)%face.length],face[i]);
+              if(Math.abs(u[0]*w[1]-u[1]*w[0])<1e-7){face.splice(i,1);i=0;}else i++;
+            }
+            if(face.length>=3)B.poly(face.map(([d,y])=>{const p=add(a,mul(v,d/L));return [p[0],y,p[1]];}));
+          }
+        }
+        };if(q.northGable)feature(q.id+'_north_pediment','pediment',drawGable);else drawGable();
+      }
     },{eave,ridge,storeys:q.storeys,roofKind:kind,slopes:kind===2?(q.southGable?3:4):kind===0?0:2,hipEnds:kind===2?(q.southGable?1:2):0,wallPolygon:wallP,eavePolygon:roofP,overhangs:amounts});
+    // NQROOF1: street gable shares the exact main-roof valleys and ridge.
+    // Only its street edge has masonry/verge; no fascia crosses a valley.
+    if(streetGable){
+      const {join,mid,half,front,slopes}=streetGable;
+      feature('D1_street_cross_gable','pediment-roof',()=>{
+        for(const side of [-1,1]){
+          const P=clip(join,p=>side*(uv(f,p)[0]-mid));
+          const points=P.map(p=>[p[0],Math.min(...slopes.map(s=>s(p))),p[1]]);
+          B.mat('tileFR').color(C.roof).poly(signedArea(P)>0?points.reverse():points);
+        }
+        const a=at(f,mid-half,front),c=at(f,mid+half,front),m=at(f,mid,front);
+        B.mat('stucco').color(C.wall).poly([[a[0],eave,a[1]],[c[0],eave,c[1]],[m[0],ridge,m[1]]]);
+        colour('iron');for(const [a,c]of [[at(f,mid-half,front),m],[m,at(f,mid+half,front)]]){
+          const y0=Math.min(...slopes.map(s=>s(a))),y1=Math.min(...slopes.map(s=>s(c)));
+          B.quad([a[0],y0-.12,a[1]],[c[0],y1-.12,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);
+        }
+      },{eave,ridge,eavePolygon:join,valley:join});
+    }
     if(kind!==0&&kind!==3){
       feature(id+'_fascia','roof-fascia',()=>{
         colour('iron');for(let i=0;i<roofP.length;i++){const a=roofP[i],c=roofP[(i+1)%roofP.length],y0=roofY(a),y1=roofY(c),h=q.fascia??.35;B.quad([a[0],y0-h,a[1]],[c[0],y1-h,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);}
@@ -200,7 +362,7 @@ export function buildCampus(k,{atlas,louvres}){
         // Gate roofs are canopies: their interior is visible from below too.
         if(q.id==='G1'||q.id==='G2'||q.id.startsWith('G1_side_'))B.flatPoly(P,eave-(q.fascia??.35),{up:false});
       },{edges:amounts.map((overhang,i)=>({wall:[wallP[i],wallP[(i+1)%wallP.length]],edge:[roofP[i],roofP[(i+1)%roofP.length]],overhang}))});
-      if(HI||['D6','D7','D8'].includes(q.id))feature(id+'_caps','roof-caps',()=>{
+      if((HI||['D6','D7','D8'].includes(q.id))&&q.id!=='J1')feature(id+'_caps','roof-caps',()=>{
         const u0=alongU?b.u0+Math.min(du,dv)/2:(b.u0+b.u1)/2,u1=alongU?b.u1-Math.min(du,dv)/2:u0,v0=alongU?(b.v0+b.v1)/2:b.v0+Math.min(du,dv)/2,v1=alongU?v0:b.v1-Math.min(du,dv)/2;
         const a0=at(f,Math.min(u0,u1),Math.min(v0,v1)),c0=at(f,Math.max(u0,u1),Math.max(v0,v1));
         // RIDGE1: a cap belongs only where the tiles really reach ridge height; a pyramid hip (gate canopy) meets in a point and gets none.
@@ -274,7 +436,9 @@ export function buildCampus(k,{atlas,louvres}){
           const ring=rect(f,0,L,-depth,-.03);feature(id+'_floor_'+row,'corridor',()=>flat(ring,y+.08,0xbfae95));surface(id+'_veranda_'+row,ring,y+.08,{ceiling:(row?eave:upper)-.22});
         }
       }
-      for(const y of [upper-.22,eave-.22]){
+      // NQFINAL: roof() owns the complete upper ceiling, including its
+      // veranda. The separate D4 loggia still needs its own upper soffit.
+      for(const y of id==='D4_east'?[upper-.22,eave-.22]:[upper-.22]){
         const soffit=rect(f,0,L,-depth,-.18);colour('soffit');B.flatPoly(soffit,y,{up:false});
       }
     },{footprint:P,face:[a,b],floors:2,bays,span:bw-pier,pierWidth:pier,pierDepth,archRise:((bw-pier)*(q.archRiseSpan??.15)),riseSpan:q.archRiseSpan??.15,verandaWidth:depth-.03,doorWidth:1.4,top:eave});return f;
@@ -310,25 +474,72 @@ export function buildCampus(k,{atlas,louvres}){
       ({a,c,landing,half,steps}=s9Layout(host,q));
     }
     const ceiling=host.eave-.22;
+    // STAIRCAM1: a camera may remain in the hall or its open veranda apron.
+    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+.95),transition:rect(f,b.u0-2,b.u1+2,b.v1-.1,b.v1+2.5),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+4),y0:0,y1:ceiling});
     flight(q.id+'_lower',a,.08,half,{steps,ceiling});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps,ceiling});
     // The shell's back wall below the soffit has no player collider; give the
     // camera the same slab (S2: only above its 2.3 m passage) so it stops there.
     camWalls.push({ring:rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),y0:q.id==='S2'?2.3:0,y1:ceiling});
+    // STAIRCAM1: veranda booms must also stop at the restored side walls.
+    for(const side of [-1,1]){const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;stairCameraWalls.push({ring:rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),y0:0,y1:ceiling});}
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half,{ceiling});
     if(q.id==='S8'||q.id==='S9')playerSolid(q.id+'_landing_pocket',landing,0,half-.3); // NQCOLLIDE3: fill the two low-headroom pockets, preserving the landing top.
     if(q.id==='S9')playerSolid('S9_landing_pocket_inner',clip(c,p=>uv(f,p)[1]+3,false),0,.5); // NQCOLLIDE3: enclosed extension behind the drum; retain its public front approach.
     feature(q.id+'_shell','stair-shell',()=>{
       for(const [P,y0,y1]of [[a,.08,half],[c,half,host.upperFloor+.08]]){
         const ff=basis(P[0],P[1]),bb=boxOf(P.map(p=>uv(ff,p))),L=bb.v1-bb.v0,verts=P.map(p=>[p[0],y0+(y1-y0)*(uv(ff,p)[1]-bb.v0)/L-.16,p[1]]);
-        B.mat('stucco').color(C.trim);B.poly(verts.slice().reverse());
-        for(const side of [[0,3],[1,2]]){const [i,j]=side;B.quad(verts[i],verts[j],[verts[j][0],verts[j][1]+.16,verts[j][2]],[verts[i][0],verts[i][1]+.16,verts[i][2]]);}
+        // WALLGAME: all flight soffits face the occupied space below them.
+        B.mat('stucco').color(C.trim);B.poly(verts);
+        // WALLGAME: close the stepped sides as well as the sloping underside.
+        // T0/T1 use a continuous stringer over the step profile (at most one
+        // riser proud); T2/T3 follow every tread. Walking faces are untouched.
+        for(const u of [bb.u0,bb.u1]){
+          if(HI)for(let i=0;i<steps;i++){
+            const d0=bb.v0+L*i/steps,d1=bb.v0+L*(i+1)/steps,p0=at(ff,u,d0),p1=at(ff,u,d1),h0=y0+(y1-y0)*i/steps,h1=y0+(y1-y0)*(i+1)/steps;
+            const face=[[p0[0],h0-.16,p0[1]],[p1[0],h1-.16,p1[1]],[p1[0],h1,p1[1]],[p0[0],h1,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }else{
+            const p0=at(ff,u,bb.v0),p1=at(ff,u,bb.v1),last=at(ff,u,bb.v1-L/steps);
+            const face=[[p0[0],y0-.16,p0[1]],[p1[0],y1-.16,p1[1]],[p1[0],y1,p1[1]],[last[0],y1,last[1]],[p0[0],y0+(y1-y0)/steps,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }
+        }
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
       if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
       else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
-      colour('soffit');B.flatPoly(q.poly,host.eave-.22,{up:false});
+      // NQFINAL: roof() owns this ceiling, continuous across room and stair.
+      // INTEG2: STAIRCAM1 restores the WALLGAME walls below; the duplicate hall soffit stays removed.
+      // WALLGAME: continue the plinth/storey/cornice bands across the back.
+      // Keep S2's existing ground passage clear beneath its 2.3 m lintel.
+      for(const [y0,y1]of [[0,.45],[host.upperFloor-.14,host.upperFloor+.08],[ceiling-.14,ceiling]]){
+        const spans=q.id==='S2'&&y0<2.3?[[b.u0+.02,upperLeft],[b.u1-.12,b.u1-.02]]:[[b.u0+.02,b.u1-.02]];
+        for(const [left,right]of spans){
+          const a=at(f,left,b.v0+.006),c=at(f,right,b.v0+.006);
+          B.mat('stucco').color(C.trim).quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]);
+        }
+      }
+      // WALLGAME: full-height masonry side returns close each stair hall at
+      // the host shell. The surveyed rear passage and every collision record
+      // remain unchanged. Bands are separate coplanar-free wall faces.
+      for(const side of [-1,1]){
+        const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;
+        const face=(u,reverse,y0,y1,colour)=>{
+          const a=at(f,u,b.v0-.16),c=at(f,u,b.v1);
+          const P=[[a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]];
+          B.mat('stucco').color(colour).poly(reverse?P.slice().reverse():P);
+        };
+        for(const [lo,hi,colour]of [[0,.45,C.trim],[.45,host.upperFloor-.14,C.wall],
+          [host.upperFloor-.14,host.upperFloor+.08,C.trim],[host.upperFloor+.08,ceiling-.14,C.wall],[ceiling-.14,ceiling,C.trim]])
+          face(inner,side<0,lo,hi,colour);
+        face(outer,side>0,0,ceiling,C.wall);
+        for(const v of [b.v0-.16,b.v1]){
+          const a=at(f,inner,v),c=at(f,outer,v),P=[[a[0],0,a[1]],[c[0],0,c[1]],[c[0],ceiling,c[1]],[a[0],ceiling,a[1]]];
+          B.mat('stucco').color(C.wall).poly((v===b.v1)===(side<0)?P.slice().reverse():P);
+        }
+      }
     },{footprint:q.poly});
   }
 
@@ -471,7 +682,22 @@ export function buildCampus(k,{atlas,louvres}){
 
   for(const id of ['J1','J2']){
     const q=E[id],R=wallRing(q.poly),ff=frameOf(q);
-    feature(id,'building',()=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];if(Math.abs(uv(ff,centre([a,b]))[1])<.5)continue;wallEdge(a,b,q.eave,{exterior:id});}},{footprint:q.poly,storeys:2,eave:q.eave});
+    feature(id,'building',()=>{for(let i=0;i<R.length;i++){
+      const a=R[i],b=R[(i+1)%R.length];
+      if(Math.abs(uv(ff,centre([a,b]))[1])<.5){
+        // NQFINAL: only the real arcade span replaces the facade. A collinear
+        // wing extension still needs its shell above a lower neighbour.
+        const ua=uv(ff,a)[0],ub=uv(ff,b)[0],ts=[0,1];
+        for(const end of [0,ff.L]){const t=(end-ua)/(ub-ua);if(t>0&&t<1)ts.push(t);}
+        ts.sort((a,b)=>a-b);
+        for(let j=1;j<ts.length;j++){
+          const lo=ts[j-1],hi=ts[j],u=ua+(ub-ua)*(lo+hi)/2;
+          if(u<-.001||u>ff.L+.001)wallEdge(add(a,mul(sub(b,a),lo)),add(a,mul(sub(b,a),hi)),q.eave,{exterior:id,joinOnly:true});
+        }
+        continue;
+      }
+      wallEdge(a,b,q.eave,{exterior:id});
+    }},{footprint:q.poly,storeys:2,eave:q.eave});
     arcade(q,{face:q.yard_face,bays:2,depth:2.2,backWall:false});
     const well=id==='J1'?rect(ff,.7,Math.min(ff.L-.5,3.7),-10.2,-2.2):[],terrace=id==='J2'?rect(cf,...q.terraceBox):[];
     for(const [i,P]of difference(triangles(q.poly),well.length?[well]:[]).entries()){feature(id+'_deck_'+i,'corridor',()=>flat(P,q.upperFloor+.08,C.red));surface(id+'_deck_'+i,P,q.upperFloor+.08,terrace.length&&(inside(centre(P),terrace)||terrace.some(p=>inside(p,P))||P.some(p=>inside(p,terrace)))?{}:{ceiling:q.eave-.22});}
@@ -495,9 +721,7 @@ export function buildCampus(k,{atlas,louvres}){
     if(recess)for(const y of [.8,3.5,6.75,9.65])for(let j=0;j<bays;j++){const bw=f.L/bays,w=Math.min(1.65,bw*.58),x=bw*(j+.5);holes.push({u0:x-w/2,u1:x+w/2,v0:y,v1:Math.min(y+1.9,d1.eave-.3),cap:false,depth:recess});}
     wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],bays,{openBays:south&&f.L>25?[2,3,4,5,6]:[],openRows:2,recess});
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
-  const d1f=frameOf(d1),d1b=boxOf(d1.poly.map(p=>uv(d1f,p))),crossU=d1b.u0+(d1b.u1-d1b.u0)*(1-d1.crossGableFraction),crossP=rect(d1f,crossU-4.5,crossU+4.5,d1b.v1-4.5,d1b.v1);
-  roof(d1,{P:crossP,eave:d1.eave,ridge:d1.ridge+.12,kind:1,id:'D1_street_cross_gable',f:basis(crossP[0],crossP[3])});
-  if(HI)feature('D1_street_moulding','recessed-rake',()=>{B.push();B.onWall(d1f.a,at(d1f,d1f.L,0));B.mat('stucco').color(C.trim);const mid=crossU;for(const [a,b]of [[[mid-4.5,d1.eave],[mid,d1.ridge+.12]],[[mid,d1.ridge+.12],[mid+4.5,d1.eave]]])B.quad([a[0],a[1]-.3,-.05],[b[0],b[1]-.3,-.05],[b[0],b[1]-.08,-.05],[a[0],a[1]-.08,-.05]);B.pop();});
+  // NQROOF1: the street cross gable is emitted by roof(d1)'s union above.
   buildingInfo.D1={storeys:3,windowRows:4,groundFloor:6.1,eave:d1.eave,ridge:d1.ridge,crossGables:1,crossGableFraction:.49};
   const d2=E.D2,d2ring=wallRing(d2.poly),north2=d2ring.map((a,i)=>[a,d2ring[(i+1)%d2ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],nf2=basis(...north2);
   feature('D2','building',()=>{
@@ -532,12 +756,29 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D2_upper_returns','upper-wall',()=>{
     B.mat('stucco').color(C.wall);for(const u of [0,nf2.L]){const a=at(nf2,u,0),b=at(nf2,u,d2.slabDepth);B.quad([a[0],d2.slabHeight,a[1]],[b[0],d2.slabHeight,b[1]],[b[0],d2.eave,b[1]],[a[0],d2.eave,a[1]]);}
   });
-  const roofFrame=basis(d2.poly[0],d2.poly[1]),roofBox=boxOf(d2.poly.map(p=>uv(roofFrame,p))),roofInner=rect(roofFrame,roofBox.u0+d2.roofInset,roofBox.u1-d2.roofInset,roofBox.v0+d2.roofInset,roofBox.v1-d2.roofInset),roofShort=Math.min(roofBox.u1-roofBox.u0,roofBox.v1-roofBox.v0)-2*d2.roofInset,tileEave=d2.ridge-roofShort/2*Math.tan(d2.tilePitch*Math.PI/180);
+  const roofFrame=basis(d2.poly[0],d2.poly[1]),roofBox=boxOf(d2.poly.map(p=>uv(roofFrame,p))),roofInner=rect(roofFrame,roofBox.u0+d2.roofInset,roofBox.u1-d2.roofInset,roofBox.v0+d2.roofInset,roofBox.v1-d2.roofInset),roofShort=Math.min(roofBox.u1-roofBox.u0,roofBox.v1-roofBox.v0)-2*d2.roofInset,tileEave=d2.eave+.08;
   roof(d2,{P:roofInner,eave:tileEave,ridge:d2.ridge,overhang:0});
+  // NQROOF1: photos N140/N141 show an inset roof behind a solid parapet.
+  // Its finished deck includes the enclosed street extension; the tiles sit
+  // above the ceiling and the coping has an inner face down to that deck.
+  // Keep both old corners: moving them alone cuts a wedge off the skewed
+  // east wall. This boundary is the union of the shell and its extension.
+  const d2deck=d2ring.flatMap(p=>p===north2[0]?[p,add(p,mul(nf2.n,d2.slabDepth))]:p===north2[1]?[add(p,mul(nf2.n,d2.slabDepth)),p]:[p]),deckY=d2.eave+.015;
+  feature('D2_roof_deck','roof',()=>flat(d2deck,deckY,0xc8b69b),{finished:true,roofKind:0,eavePolygon:d2deck});
+  feature('D2_roof_gutter','roof-gutter',()=>{
+    const r=d2.roofInset-.08,P=rect(roofFrame,roofBox.u0+r,roofBox.u1-r,roofBox.v0+r,roofBox.v1-r);
+    B.mat('stucco').color(0x6b6658).flatPoly(P,deckY+.003,{holes:[roofInner]});
+  },{width:.08});
   feature('D2_parapet','parapet',()=>{
-    const P=d2.poly,inner=centre(P),inset=P.map(p=>add(inner,mul(sub(p,inner),.96)));B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
-    const R=wallRing(P);for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];B.quad([a[0],d2.eave,a[1]],[b[0],d2.eave,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]);}
+    const P=d2deck,inner=centre(P),inset=P.map(p=>add(inner,mul(sub(p,inner),.96)));
+    B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
+    for(const [P,reverse]of [[wallRing(d2deck),false],[wallRing(inset),true]])for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[(i+1)%P.length],street=Math.abs(uv(nf2,centre([a,b]))[1]-d2.slabDepth)<.01;
+      const low=reverse?deckY:street?7.82:d2.eave,points=[[a[0],low,a[1]],[b[0],low,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]];
+      B.mat('stucco').color(reverse?0xc8b69b:C.wall).poly(reverse?points.reverse():points);
+    }
   });
+  camRoofs.push({ring:d2deck,y0:d2.eave-.22,y1:d2.ridge+.05});
   feature('D2_west_south_relief','blind-arch-ladder',()=>{
     const south=d2ring.map((a,i)=>[a,d2ring[(i+1)%d2ring.length]]).sort((a,b)=>centre(b)[1]-centre(a)[1])[0],f=basis(...south);B.push();B.onWall(...south);B.mat('stucco').color(C.trim);
     const count=Math.max(2,Math.round(f.L/3));for(let i=0;i<count;i++){const lo=i*f.L/count+.2,hi=(i+1)*f.L/count-.2;for(let j=0;j<4;j++){const x0=lo+(hi-lo)*j/4,x1=lo+(hi-lo)*(j+1)/4,y0=3.4+.38*Math.sin(j*Math.PI/4),y1=3.4+.38*Math.sin((j+1)*Math.PI/4);B.quad([x0,y0-.1,.04],[x1,y1-.1,.04],[x1,y1,.04],[x0,y0,.04]);}}
@@ -545,7 +786,7 @@ export function buildCampus(k,{atlas,louvres}){
     for(let y=.4;y<8.4;y+=HI?.4:.8)B.quad([x-.25,y,.172],[x+.25,y,.172],[x+.25,y+.04,.172],[x-.25,y+.04,.172]);B.pop();
   });
   feature('D2_corner_planter','corner-planter',()=>{const q=E.T24,f=basis(q.point,add(q.point,E.W1.basis.u)),w=q.planterWidth/2,P=rect(f,-w,w,-w,w);prism(P,0,q.planterHeight,C.wall);flat(P,q.planterHeight+.002,0x69754a);});
-  buildingInfo.D2={storeys:2,eave:d2.eave,ridge:d2.ridge,roof:2,tileEave,tilePitch:d2.tilePitch,closedGroundFloor:true};
+  buildingInfo.D2={storeys:2,eave:d2.eave,ridge:d2.ridge,roof:2,tileEave,tilePitch:Math.atan((d2.ridge-tileEave)/(roofShort/2))*180/Math.PI,closedGroundFloor:true};
   const d3=E.D3,d3f=frameOf(d3),d3ring=wallRing(d3.poly),south=d3ring.map((a,i)=>[a,d3ring[(i+1)%d3ring.length]]).sort((a,b)=>centre(b)[1]-centre(a)[1])[0],sface=basis(...south),doorWidth=2.8;
   feature('D3','building',()=>{
     for(let i=0;i<d3ring.length;i++){
@@ -574,10 +815,12 @@ export function buildCampus(k,{atlas,louvres}){
   // Actual step support permits the original Y4 -> south-door route.
   {const P=rect(sface,(sface.L-doorWidth)/2-.35,(sface.L+doorWidth)/2+.35,1.05,0);flight('D3_south_steps',[P[1],P[0],P[3],P[2]],.08,.48,{steps:3});}
   doors.D3=point(centre(south));buildingInfo.D3={storeys:2,eave:d3.eave,ridge:d3.ridge,windowRows:2,southGable:true};
-  shell(E.D4,{rows:[1.2,5.7]});roof(E.D4);
-  const d4ring=wallRing(E.D4.poly),d4north=d4ring.map((a,i)=>[a,d4ring[(i+1)%d4ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],d4end=basis(...d4north);
-  feature('D4_north_pediment','pediment',()=>{B.push();B.onWall(...d4north);B.mat('stucco').color(C.trim);B.poly([[0,E.D4.eave,.015],[d4end.L,E.D4.eave,.015],[d4end.L/2,E.D4.ridge,.015]]);B.pop();});
-  const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));camRoofs.push({ring:lg,y0:E.D4.eave-.1,y1:E.D4.eave+.05});
+  shell(E.D4,{rows:[1.2,5.7]});
+  // NQROOF1: N076/N077, one tiled roof reaches beyond the street pier line.
+  const lg=E.D4.loggia,d4Roof=[lg[3],lg[2],E.D4.poly[2],E.D4.poly[3]];
+  roof({...E.D4,northGable:true},{P:d4Roof});
+  arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});
+  feature('D4_loggia_roof','interior-ceiling',()=>{B.mat('stucco').color(C.trim).flatPoly(lg,E.D4.eave-.1,{up:false});});
   for(const y of [.08,4.58]){feature('D4_loggia_'+y,'corridor',()=>flat(lg,y,0xc3ac94));surface('D4_loggia_'+y,lg,y,y>1?{ceiling:E.D4.eave-.1}:{});}
   buildingInfo.D4={storeys:2,eave:9,ridge:11.66,westArcade:false,eastArcadeFloors:2};
 
@@ -630,7 +873,7 @@ export function buildCampus(k,{atlas,louvres}){
   for(const id of ['Q1','Q2','Q3']){const q=E[id];feature(id,'lamp',()=>{B.mat('flat').color(C.iron);B.cyl(...q.point,.04,q.height_m.top_est,.065,.04,HI?8:4);B.color(0xf8edcf);B.cyl(...q.point,4.15,4.5,.24,.18,HI?8:4);});}
   for(const q of Object.values(E).filter(q=>q.kind==='manhole'))feature(q.id,'manhole',()=>flat(rect(basis(q.point,add(q.point,[1,0])),-.3,.3,-.3,.3),.083,0x737873));
   buildDrumR1(B,E,{k,feature,surfaces});buildS9Rails(B,E,{k,feature,surfaces});
-  feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.5,ridge:2.83},{kind:3});
+  feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.65,ridge:2.83},{kind:3}); // NQROOF1: low sheet covers the 2.60 m posts.
   for(const id of ['H1','H2','H3','H4']){const q={...E[id],eave:E[id].height_m.top,ridge:E[id].height_m.top+.6};shell(q);roof(q);}
   for(const id of ['W1','W2','W3'])feature(id,'fence',()=>{
     const q=E[id],P=q.line,f=basis(...P),count=Math.round(f.L/2.6),thickness=Math.max(...q.poly.map(p=>Math.abs(uv(f,p)[1])))*2;
@@ -650,10 +893,88 @@ export function buildCampus(k,{atlas,louvres}){
       const x=(lo+hi)/2;B.box(x,2.1,z,.12,.2,.05,{skip:['bottom','top']});
     }
     B.pop();k.solid(q.poly,2.6,{local:false});
+    // NQFENCE1: the height-aware campus collision path must retain low fences.
+    playerSolid(id+'_boundary',q.poly,-.1,2.6);camWalls.push({ring:q.poly,y0:0,y1:3.2});
   },{panelPitch:2.6,planeUnchanged:true,relief:E[id].relief});
-  // The plan specifies W1–W3. Keep only the south rear wall supporting N1;
-  // an invented west wall would cross the fixed lane inside the lot outline.
-  const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320)wallEdge(a,b,2.4,{colour:C.wall});}});
+  // NQFENCE1: real thickness and independently lit inward faces, including N1's
+  // back wall. The former single outward face was culled from inside the yard.
+  // NQFENCE1: inset the wall inside the surveyed line. At the west curb,
+  // follow its existing exclusion so the service lane retains its width.
+  const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
+  innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
+  B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
+  function boundaryWall(id,a,b,corner=null){
+    const f=basis(a,b);if(f.L<.001)return;
+    // Closed ends overlap at corners; clipping keeps every vertex inside LOT.
+    // The north edge is slightly concave: intersecting every half-plane would
+    // incorrectly erase it. Seat only the short end overhangs at the lot line.
+    const seat=p=>{
+      if(inside(p,LOT))return p;
+      let best={d:Infinity};
+      for(let i=0;i<LOT.length;i++){
+        const a=LOT[i],d=sub(LOT[(i+1)%LOT.length],a),t=Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d))),q=add(a,mul(d,t)),gap=Math.hypot(...sub(p,q));
+        if(gap<best.d)best={d:gap,q};
+      }
+      return add(best.q,mul(unit(sub(centre(LOT),best.q)),.001));
+    };
+    const R=(corner??rect(f,-.025,f.L+.025,-.12,.12)).map(seat);
+    if(R.length<3)return;
+    feature(id,'boundary-wall',()=>{
+      const ring=wallRing(R);
+      for(let i=0;i<ring.length;i++){
+        const A=ring[i],Z=ring[(i+1)%ring.length],n=basis(A,Z).n,inward=dot(n,f.n)<-.5;
+        B.mat(inward?'nq_boundary_inner':'stucco').color(C.wall);
+        B.quad([A[0],0,A[1]],[Z[0],0,Z[1]],[Z[0],2.6,Z[1]],[A[0],2.6,A[1]]);
+        // Trim shares the face plane but occupies disjoint height bands.
+      }
+      B.mat('stucco').color(C.trim).flatPoly(R,2.6);
+      B.push();B.onWall(a,b);B.mat('nq_boundary_inner').color(C.trim);
+      for(const [y0,y1]of corner?[]:[[.04,.22],[2.45,2.6]])B.quad([f.L,y0,-.121],[0,y0,-.121],[0,y1,-.121],[f.L,y1,-.121]);
+      // Boom aims 0.6 m above the visible head: reserve that margin so a
+      // steep camera cannot clear the coping while the player stays hidden.
+      B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
+    },{footprint:R,height:2.6,thickness:.24,insideMaterial:'nq_boundary_inner'});
+  }
+  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall'){
+    // Follow the existing curb exclusion only where it reaches this edge.
+    // A uniform maximum setback pinches the service lane behind D6/J2.
+    const curb=(NQ_PLAN.publicSurfaceExclusions??[]).flat().map(p=>uv(s.f,p)).filter(([u,v])=>u>s.lo&&u<s.hi&&v<=.01&&v>-.5);
+    let points=[[s.lo,boundary.inset],[s.hi,boundary.inset]];
+    if(curb.length){
+      const lo=Math.min(...curb.map(p=>p[0])),hi=Math.max(...curb.map(p=>p[0]));
+      points=[[s.lo,.14],[Math.max(s.lo,lo-.5),.14],[Math.min(s.hi,hi+.5),Math.max(...curb.map(p=>-p[1]))+.15],[Math.min(s.hi,hi+2),.14],[s.hi,.14]];
+    }
+    for(let j=1;j<points.length;j++)boundaryWall('boundary_'+i+'_'+j,at(s.f,points[j-1][0],-points[j-1][1]),at(s.f,points[j][0],-points[j][1]));
+  }
+  for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
+  // Seal convex lot tips with a small masonry return. A setback rectangle
+  // alone leaves a triangular wedge visible along the first boundary pixel.
+  for(let i=0;i<LOT.length;i++){
+    const v=LOT[i],prev=LOT[(i+LOT.length-1)%LOT.length],next=LOT[(i+1)%LOT.length],u=sub(v,prev),w=sub(next,v);
+    if(u[0]*w[1]-u[1]*w[0]>=0)continue;
+    const a=add(v,mul(unit(sub(prev,v)),.65)),b=add(v,mul(unit(sub(next,v)),.65));
+    boundaryWall('boundary_corner_'+i,v,b,[v,a,b]);
+  }
+
+  // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
+  // additional light sources, textures or draw calls for the edge dressing.
+  const boundaryPots=[];
+  feature('boundary_dressing','boundary-dressing',()=>{
+    const f=basis(E.N1.poly[0],E.N1.poly[1]);
+    // Match positions/collisions at every tier; only the radial detail varies.
+    for(const t of [.16,.39,.62,.85]){
+      const p=at(f,f.L*t,.8),sides=HI?8:4;
+      B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
+      B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
+      boundaryPots.push(p);
+    }
+    for(const t of [.2,.5,.8]){
+      const p=at(f,f.L*t,.5);B.push();B.onWall(p,add(p,f.u));
+      B.mat('flat').color(C.iron).box(0,2.12,0,.14,.25,.12);
+      B.mat('nq_paving').color(C.trim);const lamp=B.custom.get('nq_paving').m.userData.nqLampUV;
+      B.quad([-.05,2.02,.061],[.05,2.02,.061],[.05,2.22,.061],[-.05,2.22,.061],Array(4).fill(lamp));B.pop();
+    }
+  },{pots:4,lamps:3});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
   function gateLeaf(id,kind,u,dir){
@@ -774,7 +1095,9 @@ export function buildCampus(k,{atlas,louvres}){
       }
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});
-  const gateRoof=rect(gf,6.1,13.1,-.3,2.4);roof({...gate,poly:gateRoof,storeys:1});
+  // NQROOF1: cover the street coping (top 5.10 m) without moving its walls
+  // or pushing tiles across the lot line. roof() updates the camera volume.
+  const gateRoof=rect(gf,6.1,13.1,-.4,2.4);roof({...gate,poly:gateRoof,storeys:1},{eave:gate.eave+.06});
   // NQCAM2: the wall over the 4.2 m vehicle arch (crown 3.50, haunches lower) — the camera passes under it.
   camWalls.push({ring:rect(gf,7.5,11.7,-.4,.4),y0:gate.archCrown-.6*gate.archRise,y1:5.05,under:true});
   // The two 1.65 m pedestrian doors are too low to follow through (lintel 2.51–2.75 m): their lintel wall stops the
@@ -808,11 +1131,37 @@ export function buildCampus(k,{atlas,louvres}){
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
   buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
+  // NQFENCE1: append pots after existing colliders; preserve the pole's index.
+  for(const p of boundaryPots)k.collider(...p,.29,{local:false});
+  // NQROOF1: the folded Y5 cover starts 12 cm away from D1. A matching
+  // folded flashing closes that wall junction at both detail tiers.
+  {
+    const R=wallRing(d1.poly),f=R.map((p,i)=>basis(p,R[(i+1)%R.length])).sort((a,b)=>b.n[1]-a.n[1])[0],L=Math.min(13.8,f.L*.36),folds=HI?20:6;
+    feature('detail_Y5_canopy_flashing','roof-flashing',()=>{
+      colour('iron');for(let i=0;i<folds;i++){
+        const a=at(f,L*i/folds,0),b=at(f,L*(i+1)/folds,0),c=at(f,L*(i+1)/folds,.12),d=at(f,L*i/folds,.12),y0=3.75+(i%2)*.12,y1=3.75+((i+1)%2)*.12;
+        B.quad([a[0],y0,a[1]],[b[0],y1,b[1]],[c[0],y1,c[1]],[d[0],y0,d[1]]);
+      }
+    },{wallGap:.12,folds});
+    camRoofs.push({ring:rect(f,0,L,0,.12),y0:3.3,y1:3.9,cover:true});
+  }
   finishCampusMesh(B,B.nqCampusFeatures);
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
+  // STAIRCAM1: the camera uses the emitted faces, including soffits/rails;
+  // this does not add render geometry or alter any walking/collision record.
+  yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
+    const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
+    const xs=[...allowed,...transition].map(p=>p[0]),zs=[...allowed,...transition].map(p=>p[1]),x0=Math.min(...xs)-.5,x1=Math.max(...xs)+.5,z0=Math.min(...zs)-.5,z1=Math.max(...zs)+.5,faces=[];
+    for(const buf of B.bufs.values())for(let n=0;n<buf.i.length;n+=3){
+      const p=buf.i.slice(n,n+3).flatMap(j=>buf.p.slice(j*3,j*3+3));
+      if(Math.max(p[0],p[3],p[6])>=x0&&Math.min(p[0],p[3],p[6])<=x1&&Math.max(p[2],p[5],p[8])>=z0&&Math.min(p[2],p[5],p[8])<=z1)faces.push(p);
+    }
+    return {...h,id:q.id,allowed,transition,faces};
+  });
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
+  yardSurface.walls.push(...terraceWalls(stairCameraWalls,k.F).map(w=>({...w,stairHall:true}))); // STAIRCAM1: camera only; preserve the original prefix.
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
   // NQCOLLIDE3: close empty shells while retaining the verandas, stair wells
   // and the S2 ground passage to the rear yard. Door interactions run outside.
@@ -832,7 +1181,18 @@ export function buildCampus(k,{atlas,louvres}){
   // upper loggia. The existing west boundary walking lane stays open.
   for(const id of ['H1','H2','H3','H4','D4'])playerSolid(id+'_closed_shell',E[id].poly,-.1,E[id].eave??8);
   playerSolid('D4_closed_upper_loggia',E.D4.loggia,4.3,E.D4.eave);
-  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})); // NQCOLLIDE3: audited world-space targets.
+  // NQFENCE1: keep the baked recovery table intact, but retire its old poses
+  // now occupied by the perimeter. Never recover a saved player into a wall.
+  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  const boundaryClear=p=>{
+    const q=[p.x,p.z];
+    const wall=boundaryVolumes.some(s=>p.y>=NQ_PLAN.Y0+s.y0&&p.y<NQ_PLAN.Y0+s.y1&&(inside(q,s.ring)||s.ring.some((a,i)=>{
+      const d=sub(s.ring[(i+1)%s.ring.length],a),t=Math.max(0,Math.min(1,dot(sub(q,a),d)/dot(d,d)));
+      return Math.hypot(...sub(q,add(a,mul(d,t))))<.45;
+    })));
+    return !wall&&boundaryPots.every(c=>Math.hypot(p.x-c[0],p.z-c[1])>=.74);
+  };
+  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(boundaryClear); // NQCOLLIDE3: audited world-space targets.
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;

@@ -172,18 +172,21 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
     base.group.traverse(o=>{if(o.isMesh&&o.material.userData.nqMaterialClass==='floor'){o.material.map=tiles;o.material.needsUpdate=true;
       const {position,normal,uv}=o.geometry.attributes;
       for(let i=0;i<position.count;i++){uv.setXY(i,(Math.abs(normal.getX(i))>.9?position.getZ(i):position.getX(i))/CELL.W,(Math.abs(normal.getY(i))>.9?position.getZ(i):position.getY(i))/CELL.D);}}if(o.material?.userData.nqMaterialClass==='emissive')tubeMaterials.push(o.material);});
-    writing=chalk??createChalk({tier,lang});group.add(chalkFace(writing.texture,{tier,tracker}));
-    atlas=createClassroomAtlas({tier,tracker,lang,now,isDisposed:()=>disposed,room:{card:cfg.card.node,cardDecor:cfg.card.decor,number:cfg.number,stencil:cfg.stencil}});
+    // NQENTER1: ordinary rooms share the same furniture/actions with generic ink.
+    writing=chalk??(cfg.createChalk??createChalk)({tier,lang});group.add(chalkFace(writing.texture,{tier,tracker}));
+    atlas=(cfg.createAtlas??createClassroomAtlas)({tier,tracker,lang,now,isDisposed:()=>disposed,room:{card:cfg.card?.node,cardDecor:cfg.card?.decor,number:cfg.number,stencil:cfg.stencil}});
     const ink=atlasFaces(inkFaces(),atlas.texture,{tier,tracker,keys:CLASSROOM_ATLAS_KEYS,regions:CLASSROOM_ATLAS_REGIONS});
     ink.onBeforeRender=(_renderer,_scene,camera)=>{renderCamera=camera;};group.add(ink);
+    if(cfg.namesake){ // NQENTER1: no invented namesake for an ordinary classroom.
     panel=createNamesakePanel({tier,tracker,namesake:cfg.namesake,lang,isDisposed:()=>disposed});
     const panelInk=atlasFaces([{key:'panel',p:[.034,1.75,3.45],s:[1.40,1.20,.004],ry:90}],panel.texture,{tier,tracker,keys:['panel'],columns:1,rows:1});
     panelInk.userData.nqAtlas=false;panelInk.userData.nqNamesakePanel=true;group.add(panelInk);
+    }
     cup=mergeParts(partsAt('cup',tier),CELL.palette,{tier,tracker});duster=mergeParts(partsAt('duster',tier),CELL.palette,{tier,tracker});cup.name='nq-cup';duster.name='nq-duster';cup.visible=duster.visible=false;group.add(cup,duster);
     audio=createClassroomAudio({doc,win});win?.addEventListener?.('keydown',keydown,true);
-    const ready=Promise.all([writing.ready,atlas.ready,panel.ready]);group.updateMatrixWorld(true);
-    return {group,cell:CELL,ready,info:{portraitSource:CELL.portraitSource,atlasCount:1,panelCount:1,panelLayout:panel.layout,schoolPhotos:atlas.photoStatus},
-      entriesFor(id){return id==='view_namesake'?panel.entries():id==='gallery_w'?atlas.entries.slice(0,Math.ceil(atlas.entries.length/2)):id==='gallery_e'?atlas.entries.slice(Math.ceil(atlas.entries.length/2)):[];},
+    const ready=Promise.all([writing.ready,atlas.ready,panel?.ready]);group.updateMatrixWorld(true);
+    return {group,cell:CELL,ready,info:{portraitSource:CELL.portraitSource,atlasCount:1,panelCount:panel?1:0,panelLayout:panel?.layout,schoolPhotos:atlas.photoStatus},
+      entriesFor(id){return id==='view_namesake'?(panel?.entries()??[]):id==='gallery_w'?atlas.entries.slice(0,Math.ceil(atlas.entries.length/2)):id==='gallery_e'?atlas.entries.slice(Math.ceil(atlas.entries.length/2)):[];},
       handleAction,showText,handlesEscape,beginWipe(){writing.wipe?.(0);handProp('duster',3);},stopWipe(){wiping=0;propSeconds=0;duster.visible=false;},
       state(){return {...state,windows:[...state.windows],doorAngle,fanAngle,windowAngles:[...windowAngles]};},
       setMessages(messages,opts){if(disposed)throw new Error('nq_cell_disposed');writing.update(messages,opts);},
@@ -209,7 +212,7 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
         if(propSeconds>0){propSeconds-=seconds;if(wiping>0){wiping-=seconds;duster.rotation.z=Math.sin(elapsed*8)*.35;writing.wipe?.(1-wiping/3);}else if(cup.visible)cup.rotation.z=-.25*Math.sin(Math.max(0,2.4-propSeconds)*Math.PI/2.4);if(propSeconds<=0){cup.visible=duster.visible=false;wiping=0;}}
         atlas.update(now());
       },stats:()=>measure(group),dispose(){
-        if(disposed)return;disposed=true;win?.removeEventListener?.('keydown',keydown,true);closeDialog();audio.dispose();atlas.dispose();panel.dispose();cup.removeFromParent();duster.removeFromParent();group.clear();base.dispose();tracker.dispose();if(chalk===undefined)writing.dispose();
+        if(disposed)return;disposed=true;win?.removeEventListener?.('keydown',keydown,true);closeDialog();audio.dispose();atlas.dispose();panel?.dispose();cup.removeFromParent();duster.removeFromParent();group.clear();base.dispose();tracker.dispose();if(chalk===undefined)writing.dispose();
       }};
   }catch(error){disposed=true;win?.removeEventListener?.('keydown',keydown,true);closeDialog();group.clear();base?.dispose();tracker.dispose();atlas?.dispose();panel?.dispose();audio?.dispose();if(chalk===undefined)writing?.dispose();throw error;}
 }

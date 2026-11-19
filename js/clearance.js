@@ -17,6 +17,7 @@ import { ROAD_HW, SIDEWALK_W, roadHW, sidewalkW } from './xsection.js';
 import { gateClearanceAt } from './gate_clearance.js'; // HVT1
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
 import { roadBoxFits } from './road_clearance.js'; // ROADCLEAR1
+import { lotClearanceAt } from './lot_clearance.js'; // NQFENCE1
 
 export const CLEAR = {
   PANO_R: 3.0,        // bán kính trống quanh camera pano (m, ngang) ở tầm thân người
@@ -205,7 +206,7 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 // bản rẻ cho đồ đặt trên ô vỉa hè đã kiểm: chỉ TÂM không trên lòng + mép đĩa ≥ PANO_R camera (1 lần surfaceAt có đệm)
 export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !bridgeClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
-  return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
+  return !lotClearanceAt(x,z,r) && !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r); // NQFENCE1
 }
 
 // ROADCLEAR1: decoration is emitted while the production road query is live.
@@ -561,6 +562,9 @@ export function corrCount(S, dx, dz) { let k = 0; const B = S.base; for (let i =
 // S.softAlley: ngõ h/w không tính (công trình danh tính); S.occ(dx,dz) → true = dời vào lô đã có nhà ô GIỮ khác (chỉ xét khi
 // dời ≠ 0, sau luật đường/camera); S.thin: tấm mỏng — thêm luật lấp khung ≤ FILL_MAX trong FILL_D (prismFill).
 export function evalShift(S, dx, dz, mode, quick = false) {
+  // NQFENCE1: street assemblies may not occupy the landmark lot. This runs
+  // before the street/pano early-out and never handles the procedural campus.
+  for(let i=0;i<S.base.length;i+=2)if(lotClearanceAt(S.base[i]+dx,S.base[i+1]+dz))return {bad:true,n:1,pen:0,pano:0,fill:0,push:null};
   let n = 0, best = 0, push = null, pen = 0, pano = 0, fill = 0;
   const soft = !!S.softAlley;
   const rad0 = S.x0 !== undefined ? Math.hypot(S.x1 - S.x0, S.z1 - S.z0) / 2 : 0;

@@ -113,6 +113,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/claims.js",
   "js/clearance.js",
   "js/gate_clearance.js", // HVT1: gate exclusion is a static bake input.
+  "js/lot_clearance.js", // NQFENCE1: lot exclusion is a static bake input.
   "js/bridge_clearance.js", // HVT1: elevated ribbons exclude ground props.
   "js/road_clearance.js", // ROADCLEAR1: decorative footprints and ramp paving are bake inputs.
   "js/hvt_turnaround.js", // HVT1: authored bridge-end geometry and traffic.
@@ -126,6 +127,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/facade_image.js",
   "js/flowerbeds.js",
   "js/foot_surface.js",
+  "js/cam_stairs.js", // STAIRCAM1: imported by js/footprints.js, so it is a static bake-world input.
   "js/footprints.js",
   "js/game_time.js",
   "js/gamehooks.js",

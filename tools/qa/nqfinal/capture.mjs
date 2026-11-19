@@ -1,0 +1,100 @@
+// NQFINAL: local packaged city, fixed reference cameras, native GPU only.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import assert from 'node:assert/strict';
+import {openGame} from '../launch.mjs';
+import {NQ_PLAN} from '../../../js/lm/thptnq_plan.js';
+const centre=P=>[0,1].map(i=>P.reduce((s,p)=>s+p[i],0)/P.length);
+const basis=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L];return {a,L,u,n:[-u[1],u[0]]};};
+const at=(f,u,v)=>f.a.map((p,i)=>p+f.u[i]*u+f.n[i]*v);
+const uv=(f,p)=>[f.u,f.n].map(d=>d[0]*(p[0]-f.a[0])+d[1]*(p[1]-f.a[1]));
+
+const arg=(key,fallback)=>{const i=process.argv.indexOf('--'+key);return i<0?fallback:process.argv[i+1];};
+const root=path.resolve(arg('build','E/dist-base'));
+const out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/NQFINAL_SHARED'));
+const attach=arg('attach',process.env.MAC_ATTACH_DIR);
+const label=arg('label','before');
+const overlay=arg('overlay','');
+assert.ok(attach,'--attach or MAC_ATTACH_DIR is required');
+fs.mkdirSync(out,{recursive:true});
+const cameras=[];
+for(const [set,file]of [['AF','NQCAMPUS4AF/mac/evidence/cameras.json'],['B','NQCAMPUS4B/mac/evidence/cameras_b3.json'],['C','NQCAMPUS4C/mac/evidence/cameras_4c.json']]){
+  for(const c of JSON.parse(fs.readFileSync(path.join(attach,'jobs-out',file))).rows){
+    const yaw=c.dir*Math.PI/180,pitch=(c.pitch||0)*Math.PI/180;
+    const eye=[c.camera[0],2+(c.eyeHeight??1.6),c.camera[1]];
+    cameras.push({id:set+'_'+c.id,photo:c.id,eye,target:[eye[0]+Math.sin(yaw)*10,eye[1]+Math.tan(pitch)*10,eye[2]-Math.cos(yaw)*10],hFOV:c.hFOV,roll:c.roll||0});
+  }
+}
+const E=NQ_PLAN.elements;
+const frame=q=>{let f=basis(...q.yard_face);return uv(f,centre(q.poly))[1]>0?basis(q.yard_face[1],q.yard_face[0]):f;};
+for(const id of ['D7','D8','J1','J2'])for(const row of [0,1]){
+  const q=E[id],f=frame(q),p=at(f,Math.min(2,f.L*.2),-1.1),t=at(f,f.L-.6,-1.2),y=2.08+row*q.upperFloor+1.6;
+  cameras.push({id:id+'_veranda_'+row,eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:90});
+}
+for(const id of ['S2','S8','S9']){
+  const q=E[id],host=E[id==='S9'?'D8':'D7'],f=frame(host),box=q.poly.map(p=>uv(f,p)),u=(Math.min(...box.map(p=>p[0]))+Math.max(...box.map(p=>p[0])))/2;
+  const p=at(f,u,-.8),t=centre(q.poly);
+  cameras.push({id:id+'_hall',eye:[p[0],3.65,p[1]],target:[t[0],4.5,t[1]],hFOV:90});
+}
+for(const c of JSON.parse(fs.readFileSync(path.join(attach,'jobs-out/NQCAMPUS4AF/mac/evidence/framing.json'))))cameras.push({id:c.id,eye:c.camera,target:c.target,hFOV:c.hFOV});
+const yard=centre(E.Y1.poly);
+for(const [id,d]of [['north',[0,-1]],['east',[1,0]],['south',[0,1]],['west',[-1,0]]])cameras.push({id:'yard_'+id,eye:[yard[0],3.68,yard[1]],target:[yard[0]+d[0]*25,6,yard[1]+d[1]*25],hFOV:90});
+for(const [id,eye,d]of [
+  ['junction_D6_north',[-269.278,8.555,269.924],[-1.126,.6,-.472]],
+  ['junction_D6_south',[-261.421,9.695,306.052],[-.828,.6,.897]],
+  ['junction_J2',[-259.765,9.67,313.693],[.977,0,-.213]],
+])cameras.push({id,eye,target:eye.map((v,i)=>v+d[i]*10),hFOV:90});
+const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
+const report={label,overlay:overlay||null,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
+const expected=arg('expect-commit',report.version.sha);
+assert.equal(report.version.sha,expected,'packaged commit must match before opening the browser');
+const save=()=>fs.writeFileSync(path.join(out,'capture_'+label+'.json'),JSON.stringify(report,null,2)+'\n');
+const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ogg':'audio/ogg'};
+const server=http.createServer((req,res)=>{
+  try{
+    const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
+    const source=overlay&&/^(js\/lm\/(thptnq_[a-z_]+|night_glow)|js\/nq\/world\/drum_strike)\.js$/.test(rel)?path.resolve(overlay):root,file=path.resolve(source,rel);
+    if(!file.startsWith(source+path.sep)||!fs.statSync(file).isFile())throw Error('missing');
+    res.setHeader('Content-Type',mime[path.extname(file)]??'application/octet-stream');res.setHeader('Cache-Control','no-store');fs.createReadStream(file).pipe(res);
+  }catch{res.writeHead(404);res.end('missing');}
+});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let game;
+try{
+  for(const tier of arg('tiers','3,1').split(',').map(Number))for(const time of arg('times','day,night').split(',')){
+    const run={tier,time,pageErrors:[],shots:[]};report.runs.push(run);save();
+    try{
+      game=await openGame({port:server.address().port,quality:tier===3?'full':'lite',viewport:tier===3?{width:1280,height:960}:{width:390,height:844},mobile:tier===1,deviceScaleFactor:1,blockServiceWorkers:true,seed:321,
+        chromeArgs:['--use-angle=metal'],extra:'&server=off&assetsrc=pages&nq2011=1&time='+ (time==='day'?10.5:21)+'&timefreeze=1&qaTier='+tier,
+        beforeNavigate:pg=>{pg.on('pageerror',e=>run.pageErrors.push(e.message));return pg.route('**/*',r=>{const u=new URL(r.request().url());return ['127.0.0.1','localhost'].includes(u.hostname)||['data:','blob:'].includes(u.protocol)?r.continue():r.abort();});}});
+      assert.ok(game.hpReadyMs,'boots to city');assert.equal(game.tier,tier);assert.match(game.gpu,/Apple|Metal/i);assert.doesNotMatch(game.gpu,/SwiftShader|software|llvmpipe/i);
+      run.gpu=game.gpu;run.bootMs=game.hpReadyMs;
+      const pg=game.pg;await pg.evaluate(async()=>{await __hp.nq?.ready;for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);});
+      await pg.waitForTimeout(10000);
+      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{if(o.material?.userData?.nqFinalInstances)rows.push({name:o.name,instances:o.isInstancedMesh,count:o.count,installed:o.userData.nqFinalInstalled,noCull:o.userData.noCull,turns:o.geometry.getAttribute('nqOpeningTurn')?.count});});return rows;});
+      await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
+      await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
+      for(const c of selected){
+        await pg.evaluate(c=>{const hp=__hp,cam=hp.camera;cam.position.set(...c.eye);cam.up.set(0,1,0);cam.fov=2*Math.atan(Math.tan(c.hFOV*Math.PI/360)/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix();cam.lookAt(...c.target);if(c.roll)cam.rotateZ(c.roll*Math.PI/180);cam.updateMatrixWorld();hp._aerialCam=cam;},c);
+        await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
+        run.shots.push({camera:c.id,file:name});
+        if(c.id==='yard_west')run.perf=await pg.evaluate(async()=>{
+          const samples=[];let last=performance.now();for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}samples.sort((a,b)=>a-b);
+          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],render:{...__hp.renderer.info.render}};
+        });save();
+      }
+      assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;
+    }catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
+    finally{
+      const closing=game;
+      try{await closing?.close();}catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
+      run.errors=closing?.errors??[];run.http=closing?.failedResponses??[];
+      if(run.pageErrors.length||run.errors.length||run.http.length){run.ok=false;process.exitCode=1;}
+      if(JSON.parse(fs.readFileSync(path.join(root,'version.json'))).sha!==expected){run.ok=false;run.failure='Packaged commit changed during capture';process.exitCode=1;}
+      game=null;save();
+    }
+    console.log('NQFINAL_GPU',JSON.stringify({label,tier,time,ok:run.ok,shots:run.shots.length,gpu:run.gpu,failure:run.failure}));
+  }
+}finally{await game?.close();server.closeAllConnections();await new Promise(r=>server.close(r));save();}

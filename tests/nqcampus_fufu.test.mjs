@@ -37,7 +37,11 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
       assert.ok(walls.length>=2,f.id+' emitted ochre rear wall');
       assert.ok(walls.every(t=>Math.abs(t.normal[1])<.01),f.id+' ochre belongs on a vertical wall');
       assert.ok(fs.some(t=>isColour(t,'soffit')&&t.normal[1]<-.9),f.id+' cream ceiling');
-      const ceiling=fs.filter(t=>isColour(t,'soffit')&&t.normal[1]<-.999);
+      // NQFINAL Stage 1(a): upper cream ceilings now belong to the roof shell.
+      const roof=built.info.campus.features.find(r=>r.id===f.id.replace('_arcade','_roof_ceiling'));
+      const ceiling=faces(roof).filter(t=>t.key==='stucco|core'&&t.normal[1]<-.999);
+      const colour=new T.Color(0xf3edda).toArray().map(v=>v*.8),buf=built.buffers.get('stucco|core');
+      for(const r of roof.ranges)for(const i of new Set(buf.i.slice(r.start,r.start+r.count)))assert.ok(buf.c.slice(i*3,i*3+3).every((v,k)=>Math.abs(v-colour[k])<1e-6),f.id+' cream underside colour retained');
       assert.ok(ceiling.some(t=>t.points.every(p=>Math.abs(p[1]-built.k.F.y0-(f.top-.22))<.001)),f.id+' cream ceiling is below the retained roof underside');
       assert.ok(!fs.some(t=>isColour(t,'soffit')&&Math.abs(t.normal[1])<.01),f.id+' no grey cream back wall');
       if(built.k.tier>1)assert.ok(fs.filter(t=>isColour(t,'soffit')&&t.normal[1]<-.5&&t.normal[1]>-.999).length>=f.bays*8,f.id+' real cream arch returns on both floors');
@@ -53,10 +57,10 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
     assert.equal(probe.featureOf(built,'stair').length,12);assert.equal(probe.featureOf(built,'drum').length,1);
   });
 
-  test('closure retains supported routes, all fifteen installed trees, six calls and the whole-school cap',async()=>{
+  test('closure retains supported routes, all fifteen installed trees, seven calls and the whole-school cap',async()=>{
     probe.geometryGate(built);probe.accessGate(built);await probe.supportGate(built);
     const installed=await probe.installedInventory(built);
-    assert.equal(installed.rows.length,15);assert.equal(probe.summary(built).calls,6); // Owner B3 N139/N027 corner tree.
+    assert.equal(installed.rows.length,15);assert.equal(probe.summary(built).calls,7); // NQFENCE1 item 2: +1 private inward-face material. // Owner B3 N139/N027 corner tree.
     console.log('NQCAMPUS3FUFU_INSTALLED '+JSON.stringify(installed));
   });
 }
