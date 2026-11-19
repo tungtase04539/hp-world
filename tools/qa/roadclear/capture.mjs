@@ -40,7 +40,7 @@ try{
   frames.push({name,camera:c,target:t,time:tod,file,frameMs:{median:frameTimes[Math.floor(frameTimes.length*.5)],p95:frameTimes[Math.floor(frameTimes.length*.95)]}});
  }
  const receipt=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):null,render:hp.renderer.info.render};});
- const report={...receipt,errors:g.errors,frames,hpReadyMs:g.hpReadyMs};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(report,null,2));
+ const report={...receipt,package:root,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')),errors:g.errors,frames,hpReadyMs:g.hpReadyMs};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(report,null,2));
  console.log('ROADCLEAR1_GPU '+JSON.stringify({...receipt,errors:g.errors,frames:frames.length,out}));
  if(g.errors.some(e=>e.startsWith('pageerror:')))process.exitCode=1;
 }finally{if(g)await g.close();await new Promise(r=>server.close(r));}
