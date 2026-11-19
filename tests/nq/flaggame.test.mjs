@@ -26,8 +26,10 @@ async function census(){
   const positions=buf.i.slice(r.start,r.start+r.count).map(i=>buf.p.slice(i*3,i*3+3));
   const rest=[];
   for(const [key,b]of built.buffers)for(let i=0;i<b.i.length;i++)if(key!==r.key||i<r.start||i>=r.start+r.count){const v=b.i[i];rest.push([key,...b.p.slice(v*3,v*3+3),...b.n.slice(v*3,v*3+3),...b.c.slice(v*3,v*3+3),...b.u.slice(v*2,v*2+2)]);}
+  // STAIRCAM1 task §1–3: new camera-only payload; retain every original walking/collision byte.
+  const physical=structuredClone(built.pend.terraces);for(const t of physical)delete t.stairCameras;
   return {summary:summary(built),feature,positions,rest:digest(rest),colliders:built.pend.colliders,
-    collision:digest([built.pend.colliders,built.pend.solids,built.pend.terraces]),trees:built.info.campus.treeInfo};
+    collision:digest([built.pend.colliders,built.pend.solids,physical]),trees:built.info.campus.treeInfo};
 }
 
 if(process.argv.includes('--census'))console.log('FLAGGAME_CENSUS '+JSON.stringify(await census()));
@@ -78,7 +80,8 @@ else {
     // Collision 1edfbef0...->83cece31...: exactly the report's stated records - D7 west-end wall solid split around the passage
     // (solids 186->187, playerSolids 203->204 with NQLINK1_D7_end_jamb), two NQLINK1_D7_J1_floor terraces (87->89), J1/J2 A3 flights
     // turned onto D6's real edge, one rescue point raised 6.13->7.08, eight camera walls; the 8 circle colliders are byte-identical.
-    assert.equal(row.rest,tier===1?'8d72a2074dc3792af5c6fef2e0a00f6a51643ea29d8fca904c07511968d3b815':'2f601c0b832540a3ca3f1367d64e9e11f5fa9d5b54dbdb3bb3ef514339b42c25');
+    // STAIRCAM1 §1 restores WALLGAME; exact source undo is in staircam1_provenance, physical/position digests in nqwall1. Pinned-base Mac T3 was 8add59ca… after NQLINK1 (the older 2f601c0b… pin already failed). Shared triangle totals above are deliberately unchanged.
+    assert.equal(row.rest,tier===1?'538389cb804b2c13de7a8cfa046d917127d2c1090f63ec0c9c6a5f2647def793':'d1fb63cad8d78d17736115e5e673273a4e0b73ed36079fa3b3fddf78cb6efcf1');
     assert.equal(row.collision,'83cece31129ac55ddb66531dfb1dd0e420aad71293802133e2666d21ad58e149');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
