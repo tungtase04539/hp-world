@@ -126,8 +126,14 @@ for(const body of BODIES)for(const surface of ['mat','tang'])test(`DRUMFIX1 ${bo
     const along=(upper*upper-fore*fore+reach*reach)/(2*reach),cone=Math.acos(Math.max(-1,Math.min(1,(reach-along)/fore)))*180/Math.PI;
     const bearing=angle(wrist.clone().sub(hit.sh),axis),minimum=Math.abs(bearing-cone),maximum=Math.min(180,bearing+cone);
     const cock=angle(wrist.sub(el),axis),best=Math.max(minimum,Math.min(maximum,25));
-    // DRUM2GAME: owner-approved 28-degree elbow / 60-degree skin contact constrains the wrist; retain GRIP1's nearest feasible 25-degree balance.
-    assert.ok(Math.abs(cock-best)<=1,'wrist chooses the best feasible cock: '+cock+' vs '+best);
+    // DRUM3GAME: the owner-mandated scapular plane constrains elbow swivel as well
+    // as reach. GRIP1's unconstrained wrist optimum can put the elbow behind the back.
+    const upperDirection=rig.group.worldToLocal(el.clone()).sub(rig.group.worldToLocal(hit.sh.clone())).normalize();
+    const elevation=angle(upperDirection,new THREE.Vector3(0,-1,0));
+    const extension=Math.atan2(-upperDirection.z,Math.abs(upperDirection.x))*180/Math.PI;
+    assert.ok(elevation<=100,'contact humerus elevation stays within 100 degrees: '+elevation);
+    assert.ok(extension<=10,'contact elbow stays side-front: '+extension);
+    assert.ok(cock>=best-1,'wrist remains in the reachable contact cone: '+cock+' vs '+best);
     assert.ok(cock<=70,'balanced contact wrist stays within 70 degrees: '+cock);
   }
   if(surface==='mat'){

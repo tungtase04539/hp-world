@@ -76,7 +76,7 @@ export function strikePose(contact,shoulder,k,options={}){
   for(let angle=20;angle<=35;angle++){
     const a=angle*Math.PI/180,at=phi=>norm(add(add(h.map(v=>-v*Math.cos(a)),side,-Math.sin(a)*Math.cos(phi)),up,Math.sin(a)*Math.sin(phi)));
     let lo=0,hi=Math.PI*.49;
-    for(let n=0;n<16;n++){
+    for(let n=0;n<32;n++){
       const mid=(lo+hi)/2,dir=at(mid),wrist=sub(add(contact,dir,-GRIP_TO_TIP),offset(dir));
       if(len(sub(wrist,shoulder))<reach(28))lo=mid;else hi=mid;
     }
@@ -87,24 +87,31 @@ export function strikePose(contact,shoulder,k,options={}){
   if(tang)d=norm(add(d,sub(tang,d),shell));
   const hit=add(contact,d,-GRIP_TO_TIP),power=motion.power??1;
   const flex=70+20*motion.arm,armReach=reach(flex);
-  // Ear-height hand, upper arm out/back, stick behind vertical; never a flag pose.
-  const curl=clamp((motion.arm-.35)/.65);
-  let handRay=norm(add(add(forward.map(v=>v*(1-1.5*curl)),side,.6),up,.15+.70*curl));
-  const pitch=(45+85*clamp((motion.wrist-.35)/.65))*Math.PI/180;
+  // Lift in front of the shoulder; the wrist, not the humerus, cocks the stick back.
+  const curl=smooth((motion.arm-.35)/.65);
+  const outward=[-forward[2],0,forward[0]];
+  let handRay=norm(add(add(forward.map(v=>v*1.15),outward,.40+.45*curl),up,.05+1.10*curl));
+  const pitch=(45+85*smooth((motion.wrist-.35)/.65))*Math.PI/180;
   const raised=norm(add(forward.map(v=>v*Math.cos(pitch)),up,Math.sin(pitch)));
-  const wristBlend=clamp(motion.wrist/.35);let dir=norm(add(d,sub(raised,d),wristBlend));
-  if(motion.phase==='rebound'||motion.phase==='recovery'){
+  const wristBlend=smooth(motion.wrist/.35);let dir=norm(add(d,sub(raised,d),wristBlend));
+  if(motion.bounce>0||motion.phase==='rebound'||motion.phase==='recovery'){
     const lift=20*Math.PI/180*(motion.bounce??1)*power,perp=norm(add(up,d,-dot(up,d)));
     const bounced=norm(add(d.map(v=>v*Math.cos(lift)),perp,Math.sin(lift)));
-    const rest=norm(add(forward,up,1));dir=norm(add(bounced,sub(rest,bounced),motion.settle??0));
+    dir=norm(add(bounced,sub(dir,bounced),motion.settle??0));
   }
   const maxY=((options.headTop??shoulder[1]+.30)-.05-offset(dir)[1]-shoulder[1])/armReach;
   if(handRay[1]>maxY){const y=Math.max(-.8,Math.min(.8,maxY)),r=Math.sqrt((1-y*y)/(handRay[0]**2+handRay[2]**2));handRay=[handRay[0]*r,y,handRay[2]*r];}
   const ready=add(add(shoulder,handRay,armReach),offset(dir));
-  const armBlend=clamp(motion.arm/.35),palm=add(hit,sub(ready,hit),armBlend);
+  const armBlend=smooth(motion.arm/.35),palm=add(hit,sub(ready,hit),armBlend);
   const retreat=.10*(motion.bounce??0)*(1-(motion.settle??0));
   for(let i=0;i<3;i++)palm[i]+=h[i]*retreat;
   for(let i=0;i<3;i++)palm[i]+=h[i]*shell*.12*clamp(motion.wrist/.15);
+  if(shell===0){
+    // A smooth surface barrier avoids the controller's discrete 3 mm rim correction.
+    const depth=dot(sub(add(palm,dir,GRIP_TO_TIP),contact),h),soft=.004*smooth(motion.arm/.35)+1e-8;
+    const clearance=(Math.hypot(depth,soft)-depth)/2;
+    for(let i=0;i<3;i++)palm[i]+=h[i]*clearance;
+  }
   return {palm,dir,tip:add(palm,dir,GRIP_TO_TIP),d,phase:motion.phase,power};
 }
 
@@ -116,27 +123,42 @@ export function strikeMotion(dt,tau,{interval=.5,index=0,surface='mat',shellMix=
   let arm=.35,wrist=.35,coil=0,bounce=0,settle=0,phase='ready';
   if(dt>=0&&dt<.20){
     phase=dt<.075?'rebound':'recovery';
-    bounce=1-(1-clamp(dt/.075))**3;settle=smooth((dt-.075)/.125);
+    bounce=1-(1-smooth(dt/.075))**3;settle=smooth((dt-.075)/.125);
     wrist=(.60*bounce)* (1-settle)+.35*settle;
     arm=.48*smooth(dt/.11)*(1-settle)+.35*settle;
     if(dt===0){phase='contact';arm=wrist=0;}
   }
   if(Number.isFinite(tau)&&tau>0&&tau<=wind&&dt>=.12){
-    if(tau>down){phase='windup';coil=smooth((wind-tau)/(wind-down));arm=.35+.65*coil;wrist=arm;}
-    else {phase='strike';const t=1-tau/down;coil=1-smooth(t/.72);arm=1-t*t;wrist=1-t**4;}
+    if(tau>down){phase='windup';coil=smooth((wind-tau)/(wind-down));arm+=(1-arm)*coil;wrist+=(1-wrist)*coil;}
+    else {phase='strike';const t=1-tau/down,s=smooth(t);coil=1-smooth(t/.72);arm=1-s;wrist=1-s*s;}
   }
   return {phase,arm:arm*power*scale,wrist:wrist*power*scale,coil:coil*power*scale,power:power*scale,bounce,settle,
     lean:(7+2*(1-coil)*power*scale)*Math.PI/180,twist:12*coil*power*scale*Math.PI/180,
-    dip:.006+.003*power*scale*Math.exp(-Math.max(0,dt)*35),recoil:.025*power*scale*Math.sin(Math.PI*clamp(dt/.18))};
+    dip:.006+.003*power*scale*(1-smooth(Math.min(Math.max(0,dt),Number.isFinite(tau)&&tau>=0?tau:Infinity)/.09)),recoil:.025*power*scale*Math.sin(Math.PI*smooth(dt/.18))};
 }
 
 export function createStrikeBody(T,rig){
-  let owner=null,rows=[],legs=[],parts={};
+  // DRUM3GAME: DRUM3 shoulder sharing, retaining DRUM2GAME's scaled/root stance.
+  let owner=null,rows=[],legs=[],parts={},motionNow=null,armRest=null,foreRest=null,shadowRows=[];
   const v=new T.Vector3(),q=new T.Quaternion(),parent=new T.Quaternion();
   const find=(name,fallback)=>rig.group.getObjectByName(name)??rig[fallback];
+  const originalHold=rig.setHold;
+  function setHold(spec){
+    if(!spec){motionNow=null;rig.setHold=originalHold;restore();for(const r of shadowRows)r.mesh.receiveShadow=r.receive;shadowRows=[];return originalHold?.call(rig,spec);}
+    const arm=find('RightArm','armR'),fore=find('RightForeArm','foreR'),hand=find('RightHand','none');
+    if(!motionNow||!arm||!fore||!hand||!shadowRows.some(r=>r.mesh.skeleton?.bones.includes(arm)))return originalHold?.call(rig,spec);
+    // Start each solve from the same rest frame: shortest swing has zero axial twist.
+    arm.quaternion.copy(armRest);fore.quaternion.copy(foreRest);rig.group.updateMatrixWorld(true);
+    const contact=1-smooth(motionNow.arm/.35);
+    const elevation=(18+72*contact+62*clamp(motionNow.coil))*Math.PI/180,plane=(35-35*contact)*Math.PI/180;
+    const desired=new T.Vector3(-Math.sin(elevation)*Math.cos(plane),-Math.cos(elevation),Math.sin(elevation)*Math.sin(plane));
+    const result=originalHold.call(rig,{...spec,bend:[-desired.x,desired.y,desired.z]});
+    return result;
+  }
   function init(){
     const arm=find('RightArm','armR');if(owner===arm)return;owner=arm;
-    parts={hips:find('Hips','hips'),spine:find('Spine01','torso')??find('Spine','torso'),head:find('Head','head'),left:find('LeftArm','armL'),fore:find('LeftForeArm','foreL')};
+    parts={hips:find('Hips','hips'),spine:find('Spine01','torso')??find('Spine','torso'),head:find('Head','head'),left:find('LeftArm','armL'),fore:find('LeftForeArm','foreL'),clavicle:find('RightShoulder','none')};
+    armRest=arm?.quaternion.clone();foreRest=find('RightForeArm','foreR')?.quaternion.clone();
     legs=['Left','Right'].map((side,i)=>{
       const upper=find(side+'UpLeg',i?'legR':'legL'),lower=find(side+'Leg',i?'shinR':'shinL');
       const foot=find(side+'Foot','none')??lower?.children.find(c=>!c.isBone);
@@ -156,10 +178,23 @@ export function createStrikeBody(T,rig){
   }
   function restore(){for(const r of rows){r.b.position.copy(r.p);r.b.quaternion.copy(r.q);}rig.group.updateMatrixWorld(true);}
   return {apply(motion){
-    init();restore();const {hips,spine,head,left,fore}=parts;
+    init();restore();motionNow=motion;if(originalHold)rig.setHold=setHold;const {hips,spine,head,left,fore,clavicle}=parts;
+    // The raised sleeve otherwise casts a dark self-shadow across its own shirt.
+    // Only this active rig opts out of receiving; its ground shadow is preserved.
+    rig.group.traverse(mesh=>{if(mesh.isSkinnedMesh&&mesh.skeleton?.bones.includes(owner)){
+      if(!shadowRows.some(r=>r.mesh===mesh))shadowRows.push({mesh,receive:mesh.receiveShadow});mesh.receiveShadow=false;
+    }});
     // DRUM2GAME: shipped GLBs have centimetre bones beneath a .01-scaled armature.
     if(hips){hips.position.y-=motion.dip/hips.parent.getWorldScale(v).y;hips.rotation.y+=motion.twist*.20;}
-    if(spine){spine.rotation.x+=motion.lean-motion.recoil;spine.rotation.y+=motion.twist;}
+    if(spine){spine.rotation.x+=motion.lean-motion.recoil;spine.rotation.y+=motion.twist;spine.rotation.z+=4*motion.coil*Math.PI/180;}
+    if(clavicle){
+      const lift=(12+8*clamp(motion.coil))*Math.PI/180,protract=6*clamp(motion.coil)*Math.PI/180;
+      rig.group.getWorldQuaternion(parent);
+      const rotation=new T.Quaternion().setFromEuler(new T.Euler(0,protract,-lift));
+      const world=parent.clone().multiply(rotation).multiply(parent.clone().invert());
+      clavicle.parent.getWorldQuaternion(parent);
+      clavicle.quaternion.premultiply(parent.clone().invert().multiply(world).multiply(parent));
+    }
     if(head){head.rotation.x-=.055;head.rotation.y-=motion.twist*.6;}
     if(left){left.rotation.x-=.20+.15*motion.coil;left.rotation.z+=.12;}
     if(fore)fore.rotation.x-=.35+.16*motion.coil;
