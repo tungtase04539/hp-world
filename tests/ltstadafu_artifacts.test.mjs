@@ -11,8 +11,7 @@ const {beforeHvt1Bridges}=await import('./hvt1_oracles.mjs'); // HVT1: reviewed 
 test('LTSTADaFU CITYX refresh pins actual sources without changing any traffic payload',async()=>{
   const data=JSON.parse(gunzipSync(read('content/cityx/traffic.json.gz')));
   const {provenance,...payload}=data;
-  // HVT1 owner-mandated return: only its two spans/three authored roads change; hvt1_bridge_provenance proves the rest.
-  assert.equal(sha(JSON.stringify(payload)),'cc335e8c6e7d2d98c9dc81c81b4928e137f28775fef726268da864e1b0edc3de');
+  assert.equal(sha(JSON.stringify(payload)),'eb9a01e1003330cb5e117aa8185313143555a8e52ddde420a5fe417033f50a5c');
   assert.ok(provenance.sources.some(row=>row.file==='js/bridges.js'));
   for(const row of provenance.sources)assert.equal(row.sha256,sha(read(row.file).toString().replace(/\r\n?/g,'\n')),row.file);
   const {validateCityxTraffic}=await import('../tools/gen_cityx_traffic.mjs');

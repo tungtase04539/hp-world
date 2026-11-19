@@ -2,7 +2,6 @@
 // and lateral edges follow the two existing surveyed span profiles.
 export const HVT_END = Object.freeze({ south: -1536, north: -1575, barrier: -1573, turn: -1556, crossing: -1568 });
 const EAST = 738297304, WEST = 930885732;
-export const HVT_TURN_ID = '738297304:turnaround'; // Authored extension of the span, not a surveyed OSM way.
 
 export function hvtTurnaround(ways) {
   const east = ways.find(w => w.id === EAST && w.kind === 'span');
@@ -75,39 +74,4 @@ export function hvtRailRuns(frames, plan) {
   }
   if (run.length > 1) out.push(run);
   return out;
-}
-
-export function hvtTrafficRoads(roads, plan) {
-  if (!plan) return roads;
-  const at = plan.section(plan.turn), radius = (at.east - at.west) / 2, cx = (at.east + at.west) / 2;
-  const connector = [];
-  for (let i = 0; i <= 24; i++) {
-    const a = Math.PI * i / 24, z = plan.turn - radius * Math.sin(a);
-    connector.push([cx + radius * Math.cos(a), z, plan.section(z).y]);
-  }
-  const pockets = [];
-  const result = roads.map(r => {
-    if (![EAST, WEST].includes(r.id) || r.kind !== 'span') return r;
-    // Join at an existing surveyed vertex: a sub-1.5 m interpolated stub is
-    // collapsed by graph quantisation and leaves a lane-transition discontinuity.
-    const mergeZ = r.pts.reduce((best,p)=>Math.abs(p[1]+1525)<Math.abs(best[1]+1525)?p:best)[1];
-    const pts = [], pocket = [];
-    for (let i = 0; i < r.pts.length; i++) {
-      const p = r.pts[i]; if (p[1] >= mergeZ) pts.push(p);
-      if (p[1] <= mergeZ && p[1] >= plan.turn) pocket.push(p);
-      const q = r.pts[i + 1];
-      for (const z of [mergeZ, plan.turn]) if (q && (p[1] - z) * (q[1] - z) < 0) {
-        const t = (z - p[1]) / (q[1] - p[1]), at = [p[0] + (q[0] - p[0]) * t, z, p[2] + (q[2] - p[2]) * t];
-        if (z === mergeZ) pts.push(at);
-        pocket.push(at);
-      }
-    }
-    // Merge on a straight ~31 m pocket before the tight curve, using the existing
-    // lane-reduction admission controller instead of converging inside the turn.
-    pockets.push({ ...r, id: r.id + ':pocket', pts: pocket, hw: 1.6, traffic: { ...r.traffic, lanes: 1, forward: 1, backward: 0 } });
-    return { ...r, pts };
-  });
-  // Append so every surveyed road keeps its original ri/signalling identity.
-  result.push(...pockets, { id: HVT_TURN_ID, c: 'r', kind: 'turnaround', hw: 1.6, sw: 0, pts: connector, traffic: { oneway: 1, lanes: 1 } });
-  return result;
 }

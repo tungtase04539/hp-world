@@ -17,14 +17,9 @@ test('HVT1 bridge hooks recover the entire pinned hotfix-base source',()=>{
   }
   assert.notEqual(sha(beforeHvt1Bridges(source+'\n// unrelated edit\n')),base);
 });
-test('HVT1 traffic regeneration changes only the two HVT spans and three authored return roads',()=>{
+test('HVT1 minimum turnaround retains the entire existing NPC traffic payload',()=>{
   const pinned=execFileSync('git',['show','2ad7c1c94708a2f899273c500fe476edf90c0589:content/cityx/traffic.json.gz'],{maxBuffer:4<<20});
   const base=JSON.parse(gunzipSync(pinned)),data=JSON.parse(gunzipSync(readFileSync(new URL('../content/cityx/traffic.json.gz',import.meta.url))));
-  const outside=g=>g.edges.filter(e=>![738297304,930885732].includes(e.osmId)).map(({id,a,b,...e})=>JSON.stringify(e)).sort();
-  for(const [a,b] of [[base.core.graph,data.core.graph],[base.graph,data.graph]]){
-    assert.equal(b.edges.length,a.edges.length+3);
-    assert.deepEqual(outside(b),outside(a),'every field of every other road edge stays exact, apart from renumbered graph/node IDs');
-    assert.equal(b.edges.filter(e=>e.osmPart==='turnaround').length,1);
-    assert.equal(b.edges.filter(e=>e.osmPart==='pocket').length,2);
-  }
+  const {provenance:oldProvenance,...oldPayload}=base,{provenance:newProvenance,...newPayload}=data;
+  assert.deepEqual(newPayload,oldPayload,'only source provenance refreshes; routes and controllers stay unchanged');
 });
