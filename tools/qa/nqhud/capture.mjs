@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
 export function inventory(){
   const visible=el=>{if(!el||!el.getClientRects().length)return false;for(let n=el;n&&n!==document;n=n.parentElement){const s=getComputedStyle(n);if(n.hidden||s.display==='none'||s.visibility==='hidden'||Number(s.opacity)===0)return false;}const r=el.getBoundingClientRect();return r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight;};
   const selector=el=>{if(el.id)return '#'+el.id;for(const name of ['data-nq-control','data-nq-context','data-nq-info','data-nq-hub-button','data-nq-hub','data-nq-joystick','data-nq-hub-coach'])if(el.hasAttribute(name))return '['+name+(el.getAttribute(name)?'="'+el.getAttribute(name)+'"':'')+']';return el.tagName.toLowerCase()+'.'+[...el.classList].join('.');};
-  const owner=el=>el.closest('[data-nq-controls],[data-nq-caption],[data-nq-reader]')?'js/nq/glue/view.js':el.closest('[data-nq-yardact]')?'js/nq/yard/acts.js':el.closest('[data-nq-hub],[data-nq-hub-button]')?'js/nq/ui/calm.js':el.closest('#touchControls')?'js/ui/touch.js':el.closest('#phoneLauncher,#phone')?'js/phone/registry.js':el.closest('#hud-objective')?'js/ui/game-hud.js':el.closest('#resident-coach,#coach-overlay')?'js/ui/resident-coach.js':el.closest('#hud')?'js/ui/game-hud.js + lean-hud.js':el.closest('[data-nq-clock]')?'js/nq/glue/clock.js':'host / '+selector(el.closest('[id]')??el);
+  const owner=el=>el.closest('[data-nq-controls],[data-nq-caption],[data-nq-reader]')?'js/nq/glue/view.js':el.closest('[data-nq-yardact]')?'js/nq/yard/acts.js':el.closest('[data-nq-hub],[data-nq-hub-button],[data-nq-info],[data-nq-context],[data-nq-hub-coach],[data-nq-joystick]')?'js/nq/ui/calm.js':el.closest('#toast,#banner')?'js/ui.js + js/ui/game-hud.js':el.closest('.nqInteriorPanel')?'js/nq/interior/panel.js':el.closest('#touchControls')?'js/ui/touch.js':el.closest('#phoneLauncher,#phone')?'js/phone/registry.js':el.closest('#hud-objective')?'js/ui/game-hud.js':el.closest('#resident-coach,#coach-overlay')?'js/ui/resident-coach.js':el.closest('#hud')?'js/ui/game-hud.js + lean-hud.js':el.closest('[data-nq-clock]')?'js/nq/glue/clock.js':'host / '+selector(el.closest('[id]')??el);
   const rect=el=>{const r=el.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),areaPct:+(r.width*r.height/innerWidth/innerHeight*100).toFixed(2)};};
   const interactive=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],canvas#minimap')].filter(visible).map(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {selector:selector(el),owner:owner(el),text:(el.innerText||el.getAttribute('aria-label')||el.title||'').trim(),actionable:!el.disabled&&!el.closest('[inert]')&&getComputedStyle(el).pointerEvents!=='none',hit:el===hit||el.contains(hit),...rect(el)};});
   const text=[...document.querySelectorAll('body *')].filter(el=>!['SCRIPT','STYLE','OPTION','SVG','PATH'].includes(el.tagName)&&visible(el)&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!el.closest('button,a,input,select,textarea,[role="button"]')).map(el=>({selector:selector(el),owner:owner(el),text:[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),...rect(el)}));
@@ -60,6 +60,7 @@ try{
     await page.waitForTimeout(1000);await click('#rotateDismiss');
     if(arg('theme',''))await page.evaluate(theme=>window.hp3dTheme?.setMode(theme),arg('theme',''));
     Object.assign(run,await page.evaluate(()=>{const h=window.__hp;h.pinQuality?.(true);const g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {actualTier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)};}));
+    if(run.actualTier!==run.tier)throw Error('Requested tier '+run.tier+' but observed '+run.actualTier);
     if(/SwiftShader|llvmpipe|software/i.test(run.renderer))throw Error('Hardware renderer required');
     // Viewport-safe-area emulation is explicit and shared by before/after.
     if(touch){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setSafeAreaInsets',{insets:{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0}}).catch(e=>run.safeAreaUnsupported=e.message);}
@@ -85,7 +86,11 @@ try{
       console.log('NQHUD1 '+variant+' '+situation+' targets='+counts.targets+' text='+counts.textBlocks);
     }
     if(arg('flows','')){const {flows}=await import('./flows.mjs');run.flows=await flows(page,{touch,variant,out,inventory,mode:arg('flows','core'),safe:async()=>{if(touch&&arg('safe','0')==='1')await page.evaluate(emulateSafeArea,{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0});}});save();}
+    if(run.flows?.some(row=>row.ok===false))process.exitCode=1;
     await context.close();
   }
 }catch(e){result.errors.push(e.stack);save();throw e;}
-finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));save();}
+finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));save();if(result.errors.length)process.exitCode=1;}
+// This standalone QA child owns no service after cleanup. Some host touch/CDP
+// adapters retain timers after browser.close(); do not hold the shared GPU lease.
+process.exit(process.exitCode??0);
