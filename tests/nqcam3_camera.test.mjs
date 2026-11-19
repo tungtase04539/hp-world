@@ -28,7 +28,7 @@ test('NQCAM3 dither is restricted to pier vertices of the private campus materia
  assert.ok(privateMat&&privateMat!==shared,'campus stucco must own a separate material');
  assert.equal(privateMat.map,shared.map,'texture is shared, never duplicated');
  // INTEG2: 6 -> 7 is NQFENCE1's private inward boundary material (nq_boundary_inner|core); NQCAM3 itself still adds no batch.
- assert.equal(b.buffers.size,7,'six campus batches plus the NQFENCE1 inward boundary batch');assert.ok(b.buffers.has('nq_boundary_inner|core'));
+ assert.equal(b.buffers.size,8,'six campus batches plus the NQFENCE1 inward boundary batch and the NQWIN2 opening atlas batch');assert.ok(b.buffers.has('nq_opening_frames|core'));assert.ok(b.buffers.has('nq_boundary_inner|core'));
  const scene=new T.Scene(),other=new T.Mesh(new T.BoxGeometry(1,1,1),shared);scene.add(other);
  const camera=new T.PerspectiveCamera(),feet=new T.Vector3(-230,2.08,310);camera.position.set(-230,5,297);
  const beforeKey=shared.customProgramCacheKey(),beforeHook=shared.onBeforeCompile,result=B.flush(scene,'lmp_thptnq');

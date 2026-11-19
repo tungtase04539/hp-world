@@ -89,7 +89,7 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
       const shaft=feature(id.replace('_arcade','')+'_pier_0_1'),P=probe.points(b,shaft),a=f.face[0],u=sub(f.face[1],a),length=Math.hypot(...u),t=u.map(v=>v/length),n=[-t[1],t[0]],U=P.map(p=>dot(sub([p[0],p[2]],a),t)),V=P.map(p=>dot(sub([p[0],p[2]],a),n));
       assert.ok(Math.max(...U)-Math.min(...U)>=minimum-1e-5&&Math.max(...V)-Math.min(...V)>=.4-1e-5,id+' emitted shaft width and depth');
     }
-    assert.equal(b.buffers.size,7,'guard: registered material/call budget'); // NQFENCE1 item 2: one private inward-face material.
+    assert.equal(b.buffers.size,8,'guard: registered material/call budget'); // INTEG2: +1 NQWIN2 opening atlas; // NQFENCE1 item 2: one private inward-face material.
   });
   test('authored full-panel shutter map and real upper-window reveals replace flat cards',()=>{
     const B=b.pend.builders.find(B=>B.custom.has('nq_louvres')),m=B.custom.get('nq_louvres').m;
@@ -98,8 +98,12 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
     assert.equal(m.name,'lm_nq_louvres','guard: retain the registered material object/key');assert.equal(m.side,b.T.DoubleSide,'NQFINAL Stage 1 / owner 19/11: closed shutters also block the inward view');
     const f=feature('D6_window_4');assert.ok(f,'one complete window per bay');
     if(b.k.tier>=2){assert.ok(f.reveal>=.15);const P=probe.points(b,f),n=C.clock.normal,wallPoint=E.C1.point.map((v,i)=>v-n[i]*E.C1.frontOffset);
-      const shutter=f.ranges.filter(r=>r.key.startsWith('nq_louvres')).flatMap(r=>{const bb=b.buffers.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>[bb.p[i*3],bb.p[i*3+2]]);});
-      assert.ok(shutter.length>=6&&Math.max(...shutter.map(p=>dot(sub(p,wallPoint),n)))<=E.D6.projection-.15,'actual shutter plane behind upper wall');assert.ok(P.length>6);
+      // owner 19/11: windows per photos (NQWIN1 survey row "D6 | yard | 9 bays | 2 rows | tall arched upper glazing", N037 N041 N042 N062; before: opaque rectangular cards).
+      // The recessed plane is now the glazing of the surveyed opening in this bay, not a louvre card; the same >= 0.15 m set-back behind the upper wall is required of it.
+      const opening=C.openings.find(o=>o.host==='D6'&&o.facade==='yard'&&o.row===1&&o.bay===4);assert.ok(opening&&opening.type==='tall-arch','surveyed tall arch in the D6_window_4 bay');
+      const shutter=['glass','backing'].flatMap(part=>feature(opening.id+'_'+part).ranges.flatMap(r=>{const bb=b.buffers.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>[bb.p[i*3],bb.p[i*3+2]]);}));
+      assert.ok(shutter.length>=6&&Math.max(...shutter.map(p=>dot(sub(p,wallPoint),n)))<=E.D6.projection-.15,'actual glazing plane behind upper wall');assert.ok(P.length>6);
+      assert.equal(f.ranges.filter(r=>r.key.startsWith('nq_louvres')).length,0,'no old shutter card remains in the bay');
     }
     assert.ok(points('D6_stage_canopy').length);assert.ok(feature('D6_stage_canopy').front<=1.05||feature('D6_stage_canopy').underside>=3.9,'guard: event backdrop clearance');
   });

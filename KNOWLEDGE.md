@@ -30287,3 +30287,47 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Môi trường Mac khi chạy test bằng tay qua ssh: phải đặt đủ biến như job (`PATH` có `mac-kit/shim`, `NODE_OPTIONS=--import=…/mac-kit/mac_compat.mjs`, `NODE_PATH`, `PW_PATH`, `CHROME_PATH`, `TMPDIR=~/hp-world-work/tmp/`). Thiếu `TMPDIR` thì các test dựng Pages (`nq/nqclass2`…) đỏ giả với "Pages publication: escaped parent /var".
 - Quan sát đêm 20/11: worktree `macq/wt/INTEG2` (kèm `E/` và `jobs/INTEG2/incoming`) biến mất lúc 01:43–01:44, đúng 60 phút sau khi job gốc kết thúc (00:43:51), trong khi vẫn có người làm tiếp trong đó; nhánh và commit không mất. Khi làm tiếp một job đã kết thúc: dùng bản clone riêng (`git clone --shared`) trong thư mục tạm, commit ở đó rồi `git fetch` fast-forward vào nhánh của repo chính; commit sớm, đừng để sửa đổi chưa commit trong worktree của hàng đợi.
 - `tests/nqcampus_access`: `terrace.stairCameras` (STAIRCAM1) dựng từ mặt render của ô thang nên khác nhau theo tier; băm đồng nhất giữa các tier bỏ riêng trường đó, mọi trường va chạm/đi lại khác vẫn phải giống nhau ở T0–T3.
+
+## NQWIN1 (2026-11-19): photographed classroom opening types
+
+- The owner photos distinguish wide segmental glazed screens on D7/D8 verandas from rectangular shutters on rear/service facades. N047 room 11 is a glazed, panelled double door with side lights; opaque door skins from the detail pass must not cover the new aperture. Their public plate IDs alias the mapped plate geometry.
+- NQ_OPENINGS adds numeric bay/room rules without changing plan coordinates. Glazed openings use 22.5 cm reveals on every tier, inward hinged leaves, transparent Standard glass and closed shallow room backing. One shared cutout timber/room atlas plus one glass material adds two calls. Worker hydration preserves ordinary material properties; no custom shader callback is required.
+- The original collision holes remain the authority for player and camera geometry, independently of visual glazing. The d5c6fe7 collision/terrace/stair SHA256 is 55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787. Entry prompts keep their old positions; a visible door does not assert a newly traversable shell.
+- Initial veranda increment: 46 screens, 552 directed backing/glass probes per tier with removal negative controls, plain/preload green and base red. Fine muntins use the cutout atlas at both tiers; structural timber has depth at T3. Warm room selection is stable and follows the existing night material intensity. Timed 22:00 shutdown and night leaf closure are not implemented by that shared material lifecycle.
+
+- NQWIN1 bước 2 (19/11/2026): D6 có 9 cửa vòm cao tầng trên với khóa vòm trắng, 6 ô kính tầng trệt giữ nguyên sân khấu giữa; dải chỉ vòm hành lang dùng đúng đường cong hiện có. Kiểm thử `nqwin1_clock` chạy plain/preload ở T1/T3. Chưa xác nhận phát hành: cần kiểm thử tích hợp và ảnh dist cuối.
+
+- NQWIN1 bước 3 (19/11/2026): bổ sung 254 ô kính/cửa chớp mặt sau, D1–D4, J1/J2 và nhà bảo vệ, tổng 315 ô có reveal và lớp phòng phía sau. 40/47 neo NQENTER khớp dưới 2 mm; 7 neo gym/A2/D6 tầng trên chưa hoàn thiện. Bộ dựng giữ nguyên toàn bộ collision SHA-256 `55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787`. Cảnh thật vẫn có card HFH ngoài phạm vi che P11/L2; không được coi ray-audit của riêng builder là chứng nhận toàn game. Chi phí tăng lớn hơn mục tiêu: giữ nguyên các shared total pins, báo integrator.
+
+- NQWIN1 kiểm tra hình học bổ sung: viền cửa phía phố D1 nằm trong reveal để không bị bộ ép biên lô đất ép trùng mặt tường; bậc ngưỡng các cửa D1 đặt từ cao độ +0,08 m. Audit coplanar của toàn campus phải rỗng ở cả T1 và T3, không chỉ kiểm tra tam giác trùng hệt.
+
+- NQWIN1 oracle NQFINAL: mutation xoá trần phải xoá cả trần phòng mới (giữ ngưỡng >1000 tia hở); kiểm tra lưng cửa cũ còn 212 tia và thêm đủ 3.780 tia cho 315 ô kính. Thay culling của tường vỏ không còn làm hở phòng có lớp back wall hướng vào trong, nên negative control mới tháo backing thực. Không thay assertion mái, va chạm hay shared campus totals.
+
+- NQWIN1 đối chiếu N047: mỗi cánh cửa là 1 cột × 4 ô kính phía trên và 2 ô gỗ xếp dọc phía dưới; cửa sổ N124 giữ lưới 2 × 4. Layout được tách thành dữ liệu và kiểm bằng ảnh gốc, không dùng lưới cửa sổ cho cánh cửa đi.
+
+## NQWIN2 (2026-11-20): atlas openings within the phone budget
+
+- Replace NQWIN1 per-member glazing and 315 backing cells with one opaque alpha-tested room/frame/glass atlas quad per opening, plus at most one hinged group toward the veranda (so the opaque room term cannot occlude it). The existing scene sky PMREM supplies Standard-material Fresnel reflections; a roughness/metalness map separates painted green wood from glass. The same material carries stable warm-room masks through the existing facadeMats lifecycle and worker codec.
+- T0/1 retain real cut arches and 22.5 cm reveals on veranda/clock facades; rectangular secondary bays bake their recess into the tile. T2/3 retain all real reveals plus structural jamb returns. Collision and NQENTER positions remain unchanged. Number plates are part of the primary tile; backing/frame/plate audit ranges intentionally alias it. No per-room box or transparent pass remains.
+- L1/P11 and L2's old cream doorway pictures and over-door plaques are replaced by the new surveyed screen/number plate. Floor chevrons and other wayfinding stay in their original batch.
+
+- NQWIN2 refinement: the final material is dielectric (`metalness=0`), with one shared roughness map (glass 0.22, paint 0.58), diffuse map and warm emission map. This removes the redundant metallic-map texture/sampler after worker hydration. Only the arched screens keep T2/3 timber jamb depth; every T2/3 wall reveal remains real. Hinged leaves stop at the same transom height painted in the atlas; faint room silhouettes sit beneath the live sky reflection. Final emitted counts T0/T1/T2/T3: 11685/11739/27767/31255, seven campus batches. Night emission follows the stable atlas room selection; night leaf closure is not implemented in this write set.
+
+<!-- NQWIN2 -->
+NQWIN2 street visibility correction: 36 D1 lot-edge shutters use real cutouts on low tiers, with aligned wall strips to avoid excess triangulation. The opaque plane sits 1 mm inside the wall, so boundary clamping cannot hide it. Two direct exterior visibility rays per shutter now join the 3,780 opening probes. Final T0/T1/T2/T3 campus totals: 11,804 / 11,858 / 27,767 / 31,255 triangles, seven calls; deltas versus d5c6fe756 are +2,864 / +2,864 / +7,259 / +7,259 and +1 call.
+
+<!-- NQWIN2 -->
+NQWIN2 photo correction: N039 explicitly shows green louvred shutters on the left D4 north block; N083 shows the west D4 wall with shutters. Twelve existing D4 openings (edge0 + edge3) now select the shutter atlas, preserving positions, silhouettes and counts. The executable survey records this task-B correction to part 1; the original private survey remains archived unchanged.
+
+<!-- NQWIN2 -->
+NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier meet the +0.5 ms gate (T3 +0.083 ms day / +0.150 ms night; T1 +0.021 / +0.020 ms). Seven campus calls (+1), 315 opaque room-atlas openings, 3,780 passing rays per tier. P11/L2 cream plaques/leaves are removed by door_signs; floor chevrons remain. Stable warm room masks survive the material codec. Automatic night leaf closure/event-room exceptions remain NOT DONE; no runtime callback was added. Proof uses win2_accept_* in WIN_SHARED.
+
+## 2026-11-20 INTEG2WIN — ghép cửa sổ NQWIN2 lên bản tích hợp trường THPT Ngô Quyền
+
+- Tổng có cửa sổ: T0/T1/T2/T3 12505/12559/28750/32238, 8 draw call = bản không cửa sổ 9511/9565/21223/24711 + NQWIN2 2864/2864/7259/7259 − 105 (tường phố D2 dừng ở chân lan can mái 7,82 m) + 239/239/377/377 (trả tường ochre N124) − 4 (biển phòng 23). Trần T1 12709, T3 32738 (owner 19/11: windows per photos).
+- Mỗi mặt phẳng một chủ: hai nhánh cùng dựng mặt trùng phẳng (tường nhịp D2 của NQWIN2 và mặt lan can mái của NQROOF1) thì `finishCampusMesh` lặng lẽ bỏ phần đến trước và phép cộng tam giác lệch. Tìm bằng cách so tam giác THEO TỪNG FEATURE giữa (bản ghép − bản cha) và (nhánh − base của nhánh); sửa bằng một hằng số chung cho mép tiếp giáp.
+- `js/lm/thptnq_plan.js` là tệp SINH TỰ ĐỘNG (test "generated plan is byte reproducible"): luật viết tay như `NQ_OPENINGS` phải nằm ở mô-đun viết tay (`thptnq_campus_materials.js`).
+- Cánh cửa chỉ là hình (không collider) mà đứng 90° thò ra lối đi thì camera áp tường cắt mặt phẳng gần qua nó (NQCAM2 "veranda walks", `clipF`). Cửa vòm hiên có ô bên gập phẳng 180° trong má tường; cửa hẹp không có ô bên giữ 90°.
+- Tấm "cánh cửa sáng" của NQENTER1 chỉ vẽ ở lối vào chưa có cửa thật (`CARD_ONLY_ENTRIES` trong `js/nq/world/door_signs.js`, khoá bằng `tests/nq/integ2_door_cards.test.mjs` theo hình học đã dựng).
+- Màu ochre bóng râm N124 của tường sau hiên tầng trên là hợp đồng riêng (FUFU), không thuộc thiết kế cửa: khi thay ô cửa phải vẽ lại nó quanh ô (trụ, dải bệ, phần trên vòm theo `holePoly`).
+- Khi một nhánh báo "base đỏ" cho test hợp đồng, phải so TỪNG subtest với base: năm tệp `nqcampus4*` bị NQWIN2 xếp là base đỏ trong khi chúng xanh trên bản cha tích hợp.

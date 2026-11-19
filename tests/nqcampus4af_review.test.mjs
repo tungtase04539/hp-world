@@ -18,7 +18,8 @@ if(process.env.NQCAMPUS4AF_CHILD!=='1'){
     assert.equal(L.buildings.D3.storeys,2,'F1 owner overrides PC03');
     assert.ok(Math.abs(top('D3')-8.6)<.01);assert.ok(Math.abs(top('D3_roof')-10.77)<.01);
     assert.ok(!feature('D3_high')&&!feature('D3_low'));assert.equal(feature('D3_roof').hipEnds,1);
-    assert.equal(feature('D3_south_facade').doorLeaves,4);assert.equal(feature('D3_south_steps').treads,3);
+    // owner 19/11: windows per photos (NQWIN1 survey row "D3 | south gable | paired glazed/panelled central door, two rectangular windows, upper arch", N075 N076; before: four opaque leaves).
+    assert.equal(feature('D3_south_facade').doorLeaves,2);{const south=C.openings.filter(o=>o.host==='D3'&&o.facade==='south');assert.deepEqual(south.map(o=>o.type).sort(),['rect-door','rect-glass','rect-glass','tall-arch'],'one paired door, two windows, one upper arch');assert.equal(south.filter(o=>o.door).length,1);}assert.equal(feature('D3_south_steps').treads,3);
     assert.equal(feature('D3_south_facade').upperArchedWindows,1);
     const south=points('D3_south_pediment');assert.ok(Math.abs(Math.max(...south.map(p=>p[2]))-Math.max(...C.footprints.D3.map(p=>p[1])))<.05);
   });

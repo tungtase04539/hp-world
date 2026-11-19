@@ -29,7 +29,7 @@
     },
     {
       "file": "js/lm/thptnq_campus.js",
-      "baseSha256": "45d79e573d385e4f1201821e91cd1002ef10bb93ca749e5ebe480e1576d94fb6",
+      "baseSha256": "7517f5aa168f046ba834ddb959278b73222d3b22475f3ab5603dc06aa7ed7124",
       "blocks": [
         {
           "before": "  // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to\n  // pass beneath it (main and side gate arches) instead of cutting the boom.\n  const camWalls=[],camRoofs=[];\n  function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){\n    P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));\n    const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});\n",
@@ -46,7 +46,7 @@
       ],
       "originalBaseSha256": "b412eb9af7d37b9daf5226e02e24a9a53168092997cd60bdedfbc5799e9ef09e",
       "integrationParent": "5ee1c77d76fffaaff3ba0dd9b48bc453aa9ce66a",
-      "provenance": "INTEG2: this file also carries NQFINAL, NQFENCE1 and NQROOF1, so the reviewed STAIRCAM1 blocks reconstruct the integration parent 5ee1c77d7 (A+B+NQROOF1) instead of 74882c498. The blocks are STAIRCAM1 5c6e475e5 as merged; the only difference from its own blocks is the hall soffit line that NQFINAL moved into the roof-owned ceiling."
+      "provenance": "INTEG2 with NQWIN2: this file also carries NQFINAL, NQFENCE1, NQROOF1 and NQWIN2, so the reviewed STAIRCAM1 blocks reconstruct the stair-free replay of the final module (git diff 5ee1c77d7 9f8de9a4b -- js/lm/thptnq_campus.js reverse-applied; that replay measures final - 120/372 triangles and the pre-STAIRCAM1 collision 02467107…). Before NQWIN2 the same blocks reconstructed the integration parent 5ee1c77d7 (sha256 45d79e57…)."
     },
     {
       "file": "js/lm/thptnq_r1.js",

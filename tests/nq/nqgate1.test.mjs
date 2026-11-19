@@ -150,7 +150,7 @@ if(!process.env.NQGATE1_CHILD){
     }
   });
   test('campus budget and all three gate routes retain capsule clearance',()=>{
-    const s=summary(b);assert.ok(s.triangles<=(tier<2?9715:25000),JSON.stringify(s));assert.equal(s.calls,7); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: cap = final measured T1 9565 + 150 (owner 19/11: campus shell integrity fixes).
+    const s=summary(b);assert.ok(s.triangles<=(tier<2?12709:32738),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).
     const {routes}=buildRoutes(b),audit=routeAudit(b,Object.fromEntries(['G1_0','G1_1','G1_central'].map(id=>[id,routes[id]])));
     assert.ok(audit.every(r=>r.clearance>=.45));console.log('NQGATE1_BUDGET '+JSON.stringify({...s,leaves:leafs.map(f=>({id:f.id,tris:triangleCount(f)})),routes:audit}));
   });

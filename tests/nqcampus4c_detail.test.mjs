@@ -1,5 +1,5 @@
 await import('./net/register.mjs');
-// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (no windows, mac/INTEG2 04668286d); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 (D2 street bay walls stop at NQROOF1's parapet face at 7.82 m, one owner per plane) + 239/239/377/377 (N124 shaded-ochre upper veranda wall restored around the new D7/D8 screens) - 4 (room 23 plate aliased to its own D7 door, old J1 door card removed) = 12505/12559/28750/32238; 8 calls. owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst; T1 cap 12559 + 150 = 12709, T3 cap 32238 + 500 = 32738.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
@@ -27,11 +27,21 @@ if(!process.env.NQCAMPUS4C_CHILD){
     for(let i=1;i<ground.length;i++)assert.ok(ground[i].position[0]>ground[i-1].position[0],'numbers increase east');
     assert.deepEqual(get('detail_room22').position,get('detail_room11').position);
     assert.deepEqual(get('detail_room19').position,get('detail_room14').position);
-    assert.equal(get('detail_room21').bay,E.S2.bay+1,'first bay east of S2');
+    // owner 19/11: windows per photos (NQWIN1 survey rows "D7,veranda,1,3,21 wide-arch" and "D7,veranda,1,4,21 arch-door" in OPENING_BY_BAY.csv; room map = content/nq/entries.json P21).
+    // Room 21 spans the two bays east of S2 and its door is the second one, so the plate moved from the old shutter bay (S2.bay+1) to the door bay (S2.bay+2).
+    assert.equal(get('detail_room21').bay,E.S2.bay+2,'door bay of room 21, second bay east of S2');
+    {const entries=JSON.parse(fs.readFileSync(new URL('../content/nq/entries.json',import.meta.url),'utf8')).rooms;
+      for(const f of rooms){const room=entries.find(r=>r.id==='P'+f.key.slice(4));assert.ok(room,f.key+' is in the room map');
+        assert.ok(Math.hypot(f.position[0]-room.door.x,f.position[1]-room.door.z)<.35,f.key+' plate sits on its own room door (NQENTER1 anchor)');
+        const o=C.openings.find(o=>o.door&&o.host===room.host&&o.row===f.row&&Math.hypot(o.frame.a[0]+o.frame.u[0]*(o.u0+o.u1)/2-room.door.x,o.frame.a[1]+o.frame.u[1]*(o.u0+o.u1)/2-room.door.z)<.01);
+        assert.ok(o,f.key+' plate belongs to a surveyed door opening');assert.equal(o.room,Number(f.key.slice(4)),f.key+' opening carries the same room number');}}
     for(const f of rooms){
-      assert.ok(f.plateGap>=.003);assert.ok(f.ranges.length&&probe.points(b,f).length>=12);
+      // owner 19/11: windows per photos — the door itself is now the surveyed arch-door screen (checked above), so a plate is the number quad alone (6 indices) instead of an opaque door skin plus number (12).
+      assert.ok(f.plateGap>=.003);assert.ok(f.ranges.length&&probe.points(b,f).length>=6);
       const floor=C.surfaces.filter(s=>s.id.startsWith(f.host==='D7'?f.veranda:'J1_deck')&&Math.abs(s.y-(f.row*E[f.host].upperFloor+.08))<.02);
-      assert.ok(floor.some(s=>probe.ringDist(f.position,s.poly)<.03),f.key+' faces an actual supported corridor');
+      // owner 19/11: windows per photos (survey "D7 | veranda | wide arch / door screen", N124 N047): the plate is on the door screen, which is set back
+      // by the 0.225 m wall reveal behind the veranda's rear edge; it must still face that veranda floor (reveal + the old 0.03 m).
+      assert.ok(floor.some(s=>probe.ringDist(f.position,s.poly)<.225+.03),f.key+' faces an actual supported corridor');
       for(const r of f.ranges)assert.equal(b.buffers.get(r.key).bk,'core','plates share the always-visible inherited atlas');
     }
     assert.equal(get('detail_A2').bayFromEast,2);assert.ok(!get('detail_room27'));
@@ -117,7 +127,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,7);assert.ok(a.triangles<=(b.k.tier===1?9715:25000));assert.equal(a.triangles,b.k.tier===1?9565:24711);assert.equal(delta,b.k.tier===1?1550:9436,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.
+    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?12709:32738));assert.equal(a.triangles,b.k.tier===1?12559:32238);assert.equal(delta,b.k.tier===1?4544:16963,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{

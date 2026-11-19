@@ -15,9 +15,9 @@ export function beforeCvhFlagRegistry(source) {
       '  viettiep: { 3: 9000, 1: 3500, calls: 6 },\n  cvhkhu: { 3: 18000, 1: 6500, calls: 6 },'],
     ["  if (LM_DUMMY_AT && !LM_OPT_IN.includes(LM_DUMMY_AT)\n    && (CVH2_ON || !['viettiep', 'cvhkhu'].includes(LM_DUMMY_AT)))", "  if (LM_DUMMY_AT && !LM_OPT_IN.includes(LM_DUMMY_AT))"],
     // INTEG2 (owner 19/11: campus shell integrity fixes): the one reviewed thptnq budget row,
-    // 9000/6 -> 9715/7 (final T1 9565 + 150; NQFENCE1's private inward boundary material).
+    // 25000/9000/6 -> 32738/12709/8 (final T1 12559 + 150, T3 32238 + 500; NQFENCE1 inward boundary material + NQWIN2 opening atlas).
     // Undoing exactly this row restores the historical bytes; any other registry edit still fails the pins.
-    ["  // INTEG2: owner 19/11 campus shell integrity fixes; final T1 9565 + 150 phone headroom, 6 -> 7 calls (private inward boundary material).\n  thptnq: { 3: 25000, 1: 9715, calls: 7 },", "  thptnq: { 3: 25000, 1: 9000, calls: 6 },"],
+    ["  // INTEG2: owner 19/11 windows per photos (NQWIN2 timing +0.15 ms worst) on top of the campus shell fixes; T1 12559 + 150, T3 32238 + 500, 6 -> 8 calls (inward boundary material, opening atlas).\n  thptnq: { 3: 32738, 1: 12709, calls: 8 },", "  thptnq: { 3: 25000, 1: 9000, calls: 6 },"],
   ]) {
     assert.equal(source.split(added).length, 2, 'one reviewed CVHFLAG1 addition');
     source = source.replace(added, prior);
