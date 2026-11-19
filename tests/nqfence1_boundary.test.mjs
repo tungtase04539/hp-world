@@ -26,6 +26,11 @@ if(!process.env.NQFENCE_CHILD){
    assert.ok(stops>0,'missing collider '+JSON.stringify({edge:edge.edge,t,x,z}));n++;
   }assert.ok(n>1700);
  });
+ test('NQFENCE1 emitted boundary clears the unchanged street triangles',async()=>{
+  const {streetAudit}=await import('../tools/qa/nqcampus/integrity.mjs');
+  const {fixedStreetTriangles}=await import('../tools/nq/fixed_streets.mjs');
+  assert.deepEqual(streetAudit(b,fixedStreetTriangles(C.lot)).hits,[]);
+ });
  test('NQFENCE1 recovery positions never intersect the new boundary or pots',()=>{
   assert.ok(terrace.playerSafePoints.length>50);
   const walls=terrace.playerSolids.filter(s=>s.id.startsWith('boundary_'));

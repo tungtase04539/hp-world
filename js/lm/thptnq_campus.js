@@ -38,14 +38,14 @@ export function campusBoundaryPlan(){
         // A panel crossing a lot vertex is continuous there, not an end.
         if(u===0&&Math.min(...vs.map(p=>p[0]))<-.01||u===f.L&&Math.max(...vs.map(p=>p[0]))>f.L+.01)continue;
         const nearest=P.reduce((best,p)=>Math.abs(uv(f,p)[0]-u)<Math.abs(uv(f,best)[0]-u)?p:best,P[0]);
-        if(Math.abs(uv(f,nearest)[1])>.28)joins.push({id:id+'_'+edge+'_'+u,a:at(f,u,-.14),b:nearest});
+        if(Math.abs(uv(f,nearest)[1])>.28)joins.push({id:id+'_'+edge+'_'+u,a:at(f,u,-.34),b:nearest});
       }
     }
     cuts.sort((a,b)=>a.lo-b.lo);let u=0;
     for(const c of cuts){if(c.lo>u+.001)segments.push({edge,f,lo:u,hi:c.lo,kind:'boundary-wall'});segments.push({edge,f,...c});u=Math.max(u,c.hi);}
     if(u<f.L-.001)segments.push({edge,f,lo:u,hi:f.L,kind:'boundary-wall'});
   }
-  return {height:2.6,thickness:.24,segments,joins};
+  return {height:2.6,thickness:.24,inset:.34,segments,joins};
 }
 
 export function buildCampus(k,{atlas,louvres}){
@@ -645,6 +645,8 @@ export function buildCampus(k,{atlas,louvres}){
   },{panelPitch:2.6,planeUnchanged:true,relief:E[id].relief});
   // NQFENCE1: real thickness and independently lit inward faces, including N1's
   // back wall. The former single outward face was culled from inside the yard.
+  // NQFENCE1: seat the outer face 0.22 m inside the surveyed line. The existing
+  // west curb reaches 0.18 m into that line; retain its geometry and clear it.
   const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
   innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
   B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
@@ -653,7 +655,16 @@ export function buildCampus(k,{atlas,louvres}){
     // Closed ends overlap at corners; clipping keeps every vertex inside LOT.
     // The north edge is slightly concave: intersecting every half-plane would
     // incorrectly erase it. Seat only the short end overhangs at the lot line.
-    const R=rect(f,-.025,f.L+.025,-.12,.12).map(boundaryPoint);
+    const seat=p=>{
+      if(inside(p,LOT))return p;
+      let best={d:Infinity};
+      for(let i=0;i<LOT.length;i++){
+        const a=LOT[i],d=sub(LOT[(i+1)%LOT.length],a),t=Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d))),q=add(a,mul(d,t)),gap=Math.hypot(...sub(p,q));
+        if(gap<best.d)best={d:gap,q};
+      }
+      return add(best.q,mul(unit(sub(centre(LOT),best.q)),.001));
+    };
+    const R=rect(f,-.025,f.L+.025,-.12,.12).map(seat);
     if(R.length<3)return;
     feature(id,'boundary-wall',()=>{
       const ring=wallRing(R);
@@ -671,7 +682,7 @@ export function buildCampus(k,{atlas,louvres}){
       B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
     },{footprint:R,height:2.6,thickness:.24,insideMaterial:'nq_boundary_inner'});
   }
-  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall')boundaryWall('boundary_'+i,at(s.f,s.lo,-.14),at(s.f,s.hi,-.14));
+  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall')boundaryWall('boundary_'+i,at(s.f,s.lo,-boundary.inset),at(s.f,s.hi,-boundary.inset));
   for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
   // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
   // additional light sources, textures or draw calls for the edge dressing.

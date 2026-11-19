@@ -5,8 +5,8 @@ const ring=NQ_PLAN.lot,zone=Object.freeze({id:'thptnq-lot'});
 const bounds=[Math.min(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[0])),Math.min(...ring.map(p=>p[1])),Math.max(...ring.map(p=>p[1]))];
 const authoredTrees=Object.values(NQ_PLAN.elements).filter(q=>q.kind==='tree'&&q.include!==0).map(q=>q.point);
 export function lotClearanceAt(x,z,radius=0,tree=false){
- // The inner face is 0.26 m inside the lot. A 0.30 m support setback extends
- // only 0.04 m into the street; neighbouring houses above the wall remain.
+ // Reserve the lot and a 4 cm support tolerance at its surveyed corners.
+ // The new main inner face is 0.46 m inside; the street panels stay in place.
  const r=Math.max(0,radius)+.04;
  if(x<bounds[0]-r||x>bounds[1]+r||z<bounds[2]-r||z>bounds[3]+r)return null;
  const mode=new URLSearchParams(globalThis.location?.search||'').get('lmproc');
