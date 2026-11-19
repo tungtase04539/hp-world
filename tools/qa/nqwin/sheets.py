@@ -12,7 +12,7 @@ for run in report['runs']:
  for shot in run['shots']:
   id=shot['camera']
   if id not in ['N124','N039','N037','N047']: continue
-  prior='before-close' if id in ['N124','N047'] else 'before'
+  prior='before-match' if id=='N047' and label=='candidate' else 'before-close' if id in ['N124','N047'] else 'before'
   br=json.loads((out/f'capture_{prior}.json').read_text())
   row=next(r for r in br['runs'] if r['tier']==run['tier'] and r['time']==run['time'])
   if not row.get('ok'): raise RuntimeError('unclean baseline')

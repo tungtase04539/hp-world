@@ -13,7 +13,7 @@ for(const file of files)for(const mode of ['plain','preload']){
   const args=[...(mode==='preload'?['--import','./tests/net/register.mjs']:[]),'--test',file];
   const fd=fs.openSync(path.join(out,log),'w'),start=Date.now();
   const r=spawnSync(process.execPath,args,{cwd:arg('cwd',process.cwd()),env,stdio:['ignore',fd,fd],timeout:Number(arg('timeout-ms','480000'))});fs.closeSync(fd);
-  const row={file,mode,target:target||'branch',code:r.status,signal:r.signal,error:r.error?.message,ms:Date.now()-start,log};rows.push(row);
+  const row={file,mode,cwd:path.resolve(arg('cwd',process.cwd())),target:target||arg('cwd','branch'),code:r.status,signal:r.signal,error:r.error?.message,ms:Date.now()-start,log};rows.push(row);
   fs.writeFileSync(path.join(out,label+'.json'),JSON.stringify(rows,null,2)+'\n');
   console.log(file,mode,r.status??r.error?.message);
 }

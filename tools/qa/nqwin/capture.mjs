@@ -30,7 +30,7 @@ const frame=q=>{let f=basis(...q.yard_face);return uv(f,centre(q.poly))[1]>0?bas
 // NQWIN1: photo_links used an earlier room grid. Anchor close views to the
 // approved current door catalogue, then use identical cameras in both packages.
 {const f=frame(E.D7),bw=f.L/13;
- for(const [id,u,v,tu,tv,y,ty]of [['N124',6.6*bw,7,8.6*bw,-2.2,3.65,7],['N047',1.5*bw,-1.1,1.5*bw,-2.3,3.65,3.8]]){
+ for(const [id,u,v,tu,tv,y,ty]of [['N124',6.6*bw,7,8.6*bw,-2.2,3.65,7],['N047',1.3*bw,1.0,1.5*bw,-2.3,3.65,3.8]]){
   const c=cameras.find(c=>c.id===id),p=at(f,u,v),t=at(f,tu,tv);Object.assign(c,{eye:[p[0],y,p[1]],target:[t[0],ty,t[1]],hFOV:id==='N047'?80:90});
  }
 }
