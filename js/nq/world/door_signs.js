@@ -49,6 +49,7 @@ function faceFrame(host,plan) {
 }
 // Pure placement: door anchor yaw points out of the door (exit facing), so the
 // way in is its opposite. The wall is the host veranda's back wall (D7/D8).
+export const CARD_ONLY_ENTRIES=new Set(['gym','P24','P25','P26','P27','A2-1','A2-2']); // INTEG2: entries with no surveyed door opening (same list as tests/nqwin1_facades).
 export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   const rows=[];
   // NQENTER1: retain the existing two plaque textures at their actual room doors.
@@ -67,7 +68,10 @@ export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   // Numbers/names are in the single nearest HUD prompt, with no per-door texture.
   if(allRooms){
     for(const s of rows){s.leaf=false;s.mat=false;}
-    for(const room of ENTRIES.rooms){const a=room.door,r=a.yaw*DEG;rows.push({id:room.id,host:room.host,x:a.x,y:a.y,z:a.z,inward:{x:-Math.sin(r),z:-Math.cos(r)},wall:0,sign:null,leaf:true,mat:true});}
+    // INTEG2 (NQWIN2 merge): 40 of the 47 entries now stand at a surveyed glazed door of the campus shell, so the lit
+    // doorway card would cover that door's glazing; only the seven entries without a built door keep the card.
+    // The floor chevrons, the E/tap prompt and the entry itself are unchanged (tests/nq/integ2_door_cards.test.mjs).
+    for(const room of ENTRIES.rooms){const a=room.door,r=a.yaw*DEG;rows.push({id:room.id,host:room.host,x:a.x,y:a.y,z:a.z,inward:{x:-Math.sin(r),z:-Math.cos(r)},wall:0,sign:null,leaf:CARD_ONLY_ENTRIES.has(room.id),mat:true});}
   }
   return rows;
 }
@@ -175,8 +179,12 @@ export function doorGeometry(specs,floorY,spots=[]) {
   for(const s of specs) {
     const y=floorY(s,s.x,s.z),i=s.inward,right={x:-i.z,y:0,z:i.x},flat={x:i.x,y:0,z:i.z};
     const at=(d,h)=>({x:s.x+i.x*d,y:y+h,z:s.z+i.z*d});
-    if(s.sign)quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
-    if(s.leaf)quad(at(s.wall-.035,LEAF_H/2),right,up,LEAF_W/2,LEAF_H/2,'leaf');
+    // NQWIN2: L1/P11 and L2 now have surveyed glazed screens and atlas
+    // number plates. Drop both old over-door plaques and cream leaf pictures;
+    // retain floor chevrons and all unrelated yard wayfinding.
+    const replaced=s.id==='L1'||s.id==='L2';
+    if(s.sign&&!replaced)quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
+    if(s.leaf&&!replaced)quad(at(s.wall-.035,LEAF_H/2),right,up,LEAF_W/2,LEAF_H/2,'leaf');
     if(s.mat) {
       // NQA34: the whole mat lies outside the wall plane (the L1 anchor is in its
       // bay opening, so half the chevrons were behind the doorway leaf) and rests

@@ -60,8 +60,8 @@ export const LM_BUDGETS = Object.freeze({
   nhaken: { 3: 6000, 1: 2200, calls: 6 },
   svd_lachtray: { 3: 15535, 1: 3647, calls: 5 },
   nhnn: { 3: 45000, 1: 16000, calls: 5 },
-  // INTEG2: owner 19/11 campus shell integrity fixes; final T1 9565 + 150 phone headroom, 6 -> 7 calls (private inward boundary material).
-  thptnq: { 3: 25000, 1: 9715, calls: 7 },
+  // INTEG2: owner 19/11 windows per photos (NQWIN2 timing +0.15 ms worst) on top of the campus shell fixes; T1 12559 + 150, T3 32238 + 500, 6 -> 8 calls (inward boundary material, opening atlas).
+  thptnq: { 3: 32738, 1: 12709, calls: 8 },
   quanhoa: { 3: 10000, 1: 4000, calls: 6 },
   nhahat: { 3: 24000, 1: 9000, calls: 9 },
   ga: { 3: 24000, 1: 13000, calls: 6 },

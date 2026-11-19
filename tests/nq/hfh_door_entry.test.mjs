@@ -85,15 +85,15 @@ test('HFH door signs: one draw call of plaques, doorway leaves and floor chevron
   const texts=[];ctx.fillText=s=>texts.push(s);
   const made=signs.createDoorSigns({anchors:anchors(),surfaceY:()=>2.08,createCanvas:()=>({width:0,height:0,getContext:()=>ctx})});
   await made.ready;
-  // NQA34: the same mesh also carries the four wayfinding plaques (12 door + 4 x 22 triangles), still one draw call.
-  const m=measure(made.group);assert.deepEqual(m,{calls:1,triangles:100});assert.equal(made.mesh.geometry.userData.nqSignRanges.doors,36);
+  // NQWIN2 task C: numbered opening tiles replace 8 overlay triangles; 4 chevron + 4 x 22 wayfinding triangles remain.
+  const m=measure(made.group);assert.deepEqual(m,{calls:1,triangles:92});assert.equal(made.mesh.geometry.userData.nqSignRanges.doors,12);
   assert.ok(texts.includes('Phòng học danh nhân · Tầng 2 dãy A2')&&texts.includes('Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách')&&texts.includes('Hành lang lớp học'));
   const pos=made.mesh.geometry.attributes.position;let maxY=-Infinity,minY=Infinity;
   for(let i=0;i<4;i++){maxY=Math.max(maxY,pos.getY(i));minY=Math.min(minY,pos.getY(i));}
-  assert.ok(minY>l2.y+2&&maxY<l2.y+3.2,'L2 plaque under the 3.2 m upper veranda soffit');
-  // Plaque faces out of the door: triangle normal = -inward.
+  assert.ok(Math.abs(minY-l2.y-.05)<1e-5&&Math.abs(maxY-minY)<1e-5,'NQWIN2 task C: only the floor chevron remains at L2');
+  // The retained chevron faces upward; no over-door picture remains.
   const v=i=>new THREE.Vector3(pos.getX(i),pos.getY(i),pos.getZ(i)),n=new THREE.Vector3().crossVectors(v(1).sub(v(0)),v(2).sub(v(0))).normalize();
-  assert.ok(n.x*-l2.inward.x+n.z*-l2.inward.z>.99);
+  assert.ok(n.y>.99);
   made.dispose();made.dispose();assert.equal(made.group.parent,null);
   texts.length=0;const en=signs.createDoorSigns({anchors:anchors(),lang:'en',createCanvas:()=>({width:0,height:0,getContext:()=>ctx})});
   assert.deepEqual(texts.slice(0,4),['Namesake classrooms · A2 upper floor','Văn Cao · Nguyễn Văn Linh · Hoàng Ngọc Phách','Classroom corridor','CLASSROOM DEDICATED TO HOÀNG THẾ THIỆN']);en.dispose();
