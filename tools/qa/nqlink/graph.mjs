@@ -52,6 +52,16 @@ export function walkGraph(prepared){
       addEdge(landing,b.id,[...points.slice(2),b],floor?'A3 steps':'yard frontage');routes.push(route);
     }
   }
+  // Public ground-floor bypass through the arcade and yard. Keep these
+  // separate from the direct corridor edges: the old upper break could be
+  // bypassed only by going downstairs, across the yard, and up another stair.
+  for(const wing of ['D7','D8']){
+    const f=frame(E[wing]),cf=frame(E.D6),bay=wing==='D7'?0:12,d6Bay=wing==='D7'?8:0;
+    const a=nodes.find(n=>n.id===`${wing}_L1_bay${bay}`),b=nodes.find(n=>n.id===`D6_L1_bay${d6Bay}`);
+    const outside=pose(at(f,(bay+.5)*f.L/13,1.3),2.08);
+    const corner=pose(at(cf,wing==='D7'?cf.L+2:-2,1.3),2.08);
+    addEdge(a.id,b.id,[a,outside,corner,b],'courtyard bypass');
+  }
   for(const route of stairRoutes(ctx).filter(r=>r.id.endsWith('_up'))){
     const stair=route.id.slice(0,-3),wing=stair==='S9'?'D8':'D7',points=route.points,ids=[];
     for(let i=0;i<points.length;i++)ids.push(addNode(`${stair}_pose${i}`,points[i],i===0?0:i===points.length-1?1:'stair'));
@@ -70,8 +80,8 @@ export function walkGraph(prepared){
       blockers.push(...prepared.volume.hits({x,z,y:end.y},.45).map(v=>v.id));if(ctx.surfaceY(x,z,end.y)<end.y-1.2)blockers.push('missing floor / drop guard');}
     e.runs.push({direction,pass:r.pass&&rescues===before,rescues:rescues-before,frames:r.frames,end:r.end,blockers});
   }e.pass=e.runs.every(r=>r.pass);}}finally{lc.rescue=old;}
-  const components=selected=>{const pending=new Set(selected.map(n=>n.id)),groups=[];while(pending.size){const todo=[pending.values().next().value],group=[];pending.delete(todo[0]);while(todo.length){const n=todo.pop();group.push(n);for(const e of edges)if(e.pass){const other=e.a===n?e.b:e.b===n?e.a:null;if(pending.delete(other))todo.push(other);}}groups.push(group);}return groups;};
-  return {tier:ctx.b.k.tier,sourceSha:host.sourceSha,nodes,edges,components:{ground:components(nodes.filter(n=>n.floor===0)),upper:components(nodes.filter(n=>n.floor===1)),all:components(nodes)},rescues,routes,excluded:[{id:'D1',reason:'No upper veranda emitted; closed hall shell.'},{id:'D4',reason:'Street loggia closed by prior owner-directed collision policy; no authored connecting stair. Requires a separate access decision.'}]};
+  const components=(selected,includeYard=true)=>{const pending=new Set(selected.map(n=>n.id)),groups=[];while(pending.size){const todo=[pending.values().next().value],group=[];pending.delete(todo[0]);while(todo.length){const n=todo.pop();group.push(n);for(const e of edges)if(e.pass&&(includeYard||e.kind!=='courtyard bypass')){const other=e.a===n?e.b:e.b===n?e.a:null;if(pending.delete(other))todo.push(other);}}groups.push(group);}return groups;};
+  return {tier:ctx.b.k.tier,sourceSha:host.sourceSha,nodes,edges,components:{ground:components(nodes.filter(n=>n.floor===0)),upper:components(nodes.filter(n=>n.floor===1)),all:components(nodes)},directCorridorComponents:{ground:components(nodes.filter(n=>n.floor===0),false),upper:components(nodes.filter(n=>n.floor===1),false)},rescues,routes,excluded:[{id:'D1',reason:'No upper veranda emitted; closed hall shell.'},{id:'D4',reason:'Street loggia closed by prior owner-directed collision policy; no authored connecting stair. Requires a separate access decision.'}]};
 }
 export async function audit(root=process.env.TEST_TARGET_ROOT||ROOT){return walkGraph(await prepare(root));}
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){const r=await audit();const out=process.argv[2];if(out)fs.writeFileSync(out,JSON.stringify(r,null,2)+'\n');console.log('NQLINK1_GRAPH '+JSON.stringify({tier:r.tier,components:Object.fromEntries(Object.entries(r.components).map(([k,v])=>[k,v.length])),nodes:r.nodes.length,edges:r.edges.length,failed:r.edges.filter(e=>!e.pass).map(e=>({a:e.a,b:e.b,runs:e.runs})),rescues:r.rescues}));}

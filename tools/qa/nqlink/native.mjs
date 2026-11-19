@@ -66,7 +66,7 @@ try{
    const stairs=stairRoutes(ctx),by=id=>stairs.find(r=>r.id===id).points;
    for(const floor of [0,1]){
      const [right,left]=junctionRoutes(ctx,floor),s9=by('S9_up'),s8=by('S8_down');
-     const points=floor?[...s9,...left.points,...right.points.slice().reverse(),...s8]:[...left.points,...right.points.slice().reverse()];
+     const points=floor?[...s9,...left.points,...right.points.slice().reverse(),...s8]:[s9[0],...left.points,...right.points.slice().reverse(),s8.at(-1)];
      for(const reverse of [false,true]){const route={id:`loop_L${floor+1}_${reverse?'reverse':'forward'}`,points:reverse?points.slice().reverse():points};const before=await page.evaluate(()=>window.__nqlinkRescues),r=await keyboardRoute(page,route,{timeoutMs:300000,tolerance:.1});r.rescues=(await page.evaluate(()=>window.__nqlinkRescues))-before;report.routes.push(r);save();}
    }
    for(const hour of [10,22])for(const route of junctionRoutes(ctx,1))for(const view of ['yard','corridor']){
