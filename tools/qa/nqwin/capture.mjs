@@ -20,7 +20,7 @@ assert.ok(attach,'--attach or MAC_ATTACH_DIR is required');
 fs.mkdirSync(out,{recursive:true});
 const cameras=[];
 const photos=JSON.parse(fs.readFileSync(path.join(attach,'jobs-out/NQMAP/photos/photo_links.json'))).photos;
-for(const id of ['N124','N039','N037','N047','N085','N130','N146','N187']){
+for(const id of ['N124','N039','N037','N047','N083','N085','N130','N146','N187']){
   const c=photos.find(p=>p.id===id),yaw=c.dir_deg*Math.PI/180,eye=[c.cam[0],3.65,c.cam[1]];
   const pitch=id==='N124'?.20:id==='N037'?.08:0;
   cameras.push({id,photo:id,eye,target:[eye[0]+Math.sin(yaw)*10,eye[1]+pitch*10,eye[2]-Math.cos(yaw)*10],hFOV:id==='N047'?80:90,roll:0});

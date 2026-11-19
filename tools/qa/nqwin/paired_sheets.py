@@ -12,6 +12,8 @@ for run in r['runs']:
         if cam in ('N124','N039','N037','N047'):continue
         before=sys.argv[2] if len(sys.argv)>2 else 'before-extra' if cam.startswith('D4_veranda_') else 'before'
         src=[root/f'{before}_T{run["tier"]}_{run["time"]}_{cam}.jpg',root/shot['file']]
+        if not src[0].exists():
+            print('PAIR_SOURCE_MISSING',cam,run['tier'],run['time']);continue
         canvas=Image.new('RGB',(1600,750),'#17212b');d=ImageDraw.Draw(canvas)
         d.text((20,16),f'NQWIN2 | {cam} | T{run["tier"]} | {run["time"]} | same fixed camera | Apple Metal | 0 page errors',fill='white')
         for i,p in enumerate(src):
