@@ -21,8 +21,13 @@ export function createFilmDrum(hp) {
         const pose=drum.snapshot().strike;
         const bone=name=>rig.group.getObjectByName(name),point=name=>bone(name)?.getWorldPosition(new T.Vector3());
         const shoulder=point('RightArm'),elbow=point('RightForeArm'),wrist=point('RightHand'),head=point('Head');
+        const local=name=>rig.group.worldToLocal(point(name));
+        const upper=shoulder&&elbow?local('RightForeArm').sub(local('RightArm')).normalize():null;
         const measured=shoulder&&elbow&&wrist?{
-          elbowFlex:180-shoulder.sub(elbow).angleTo(wrist.clone().sub(elbow))*180/Math.PI,
+          elbowFlex:180-shoulder.clone().sub(elbow).angleTo(wrist.clone().sub(elbow))*180/Math.PI,
+          upper:upper.toArray(),elevation:upper.angleTo(new T.Vector3(0,-1,0))*180/Math.PI,
+          extension:Math.atan2(-upper.z,Math.abs(upper.x))*180/Math.PI,
+          bones:['RightShoulder','RightArm','RightForeArm','RightHand','Spine','Spine01','Head'].map(name=>({name,position:local(name).toArray(),quaternion:bone(name).quaternion.toArray()})),
           stickSkinAngle:Math.asin(Math.abs(new T.Vector3(...pose.tip).sub(new T.Vector3(...pose.palm)).normalize().dot(new T.Vector3(-drum.pose.axis[0],0,-drum.pose.axis[1]))))*180/Math.PI,
           wristY:wrist.y,headTop:head?head.y+.14:null,feet:['LeftFoot','RightFoot'].map(name=>point(name)?.toArray())}:null;
         state={...pose,frame,measured,error:new T.Vector3(...pose.tip).distanceTo(v.fromArray(pose.target))};return;

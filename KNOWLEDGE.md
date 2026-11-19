@@ -29980,3 +29980,9 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - DRUM2 capture uses its own TMPDIR, preserves the 150-frame f03 slot and 30-frame beat grid, and adds --stroke-strip samples. Native v3b sources are immutable: use a new output directory and replace only f03 when composing film_v3c.
 - DRUM2 final: the ready hand must stay in front of the chest (test handForward), not move sideways behind the actor. Rebound rotates the wrist ~20 degrees and retreats before settling; short bodies get near-rim clearance without changing note-frame targets. Tang/fast strokes scale the torso as well as the arm.
 - DRUM2 v3c: packaged f46f9dff5; master150 frames at2160x2880 with gpulock averaged187.63ms/frame including PNG. Only f03 replaced;2910 other compressed video packets and2392 AAC packets/timestamps match3b. Film published18:40:52, READY18:42:33. Final commands and limitations: docs/DRUM2_REPORT.md.
+
+## DRUM3 (19/11/2026) - shoulder-safe drum pose
+
+- RightShoulder exists on both full/lite N1 rigs. Drum overlay shares lift between clavicle (12-20 degrees) and arm, keeps the wind-up elbow in the forward scapular plane, and resets the arm solve to its captured rest frame to prevent accumulated axial roll. The scoped setHold adapter also covers the GRIP1 wrist solve; it is removed when drumming stops.
+- Ready targets abduct the elbow about 26 degrees and raise the forearm about 42 degrees. Tests cover all 150 alternating mat/tang film frames, exact arm/torso capsule distance, swivel continuity, C1 phase joins and restoration. Contact retains the DRUM2 two-bone reach and stick cone.
+- Increase contact-cone bisection precision to avoid integer-angle winner jitter; use a smooth skin barrier before the controller rim correction to avoid a 3 mm contact pop. Active drummer skin stops receiving its sleeve self-shadow and restores this flag on stop; ground shadows still cast.
