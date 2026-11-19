@@ -30081,3 +30081,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Theo chủ dự án: F1 `top_model` 11 → 17 m; `top` và `SITE.flagpole.h` 11,4 → 17,4 m, giữ quan hệ 0,4 m, chân 0,8 m và collider bán kính 0,4 m. Cờ tĩnh/cờ nghi lễ cùng 2,4 × 1,6 m; thân cột tăng bán kính 1,25 lần, không thêm tam giác. Kit nhận `shaftScale`/`clothHeight` tùy chọn, mặc định giữ nguyên mọi địa danh khác; ghim kit có replay nguồn gốc trong `hf1811_repin_provenance.test.mjs`.
 - Cờ động lấy đáy cao nhất từ `h - FLAG_TOP_GAP - FLAG_HEIGHT` = 15,65 m; lúc tập trung vẫn 2 m, kéo trong 240 giây như cũ. Hai mặt vải, sao và vật liệu tự sáng giữ nguyên; biên độ sóng 0,085 → 0,119 m. Bộ ẩn cờ tĩnh phải dò cả chiều rộng 2,4 m và dải cao theo `h`, nếu không bốn tam giác đỏ bị lọt khi mở lớp nghi lễ.
 - `tests/nq/flaggame.test.mjs` đo T1/T3, băm toàn bộ đỉnh ngoài F1 và dữ liệu va chạm so với base 0e29e30; tam giác trường vẫn 8847/23585, 6 draw calls. Kiểm tra toàn hành trình không chạm dây cờ trang trí/tán cây; động tác chào cờ chỉ dùng x/z nên không có ghim pitch cần đổi.
+
+
+## 2026-11-19 NQFENCE1 — complete lot perimeter
+
+- The old rear_boundary emitted one outward wall face only on edges whose midpoint z > 320. Its inside was back-face culled; other lot edges had no fence. Derive infill and gate/panel end returns from NQ_PLAN.lot, W1–W3 and G1/G2; the north edge is slightly concave, so intersecting all its half-planes incorrectly removes the north boundary.
+- Closed 0.24 m masonry uses independent front-sided inner stucco, 2.6 m coping, continuous player solids and camera volumes. The camera aims 0.6 m above the head, so the camera-only wall top includes that margin; the physical wall/player height stays 2.6 m. N1 back-wall pots and lamps cost 74 triangles at T0/1 and 170 at T2/3.
+- lot_clearance.js reserves generic city supports through the existing gate and clearance consumers, preserves surveyed campus trees, and honours lmproc=off. No shared source hashes or campus/global totals are repinned.
+- Regressions: tests/nqfence1_*.test.mjs (plain/preload); CPU triangle rasterisation is independently checked by packaged Metal framebuffer readback in tools/qa/nqfence/. Gate openings are explicit exceptions, never reported as sealed masonry. See docs/NQFENCE1_REPORT.md for measured deltas and remaining limitations.

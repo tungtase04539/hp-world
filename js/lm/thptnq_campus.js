@@ -22,6 +22,32 @@ const frameOf=q=>{let P=q.yard_face??[q.poly[0],q.poly[1]],f=basis(...P);if(q.ya
 const boxOf=P=>({u0:Math.min(...P.map(p=>p[0])),u1:Math.max(...P.map(p=>p[0])),v0:Math.min(...P.map(p=>p[1])),v1:Math.max(...P.map(p=>p[1]))});
 const point=p=>({x:p[0],z:p[1]});
 
+// NQFENCE1: complete lot boundary, derived from the surveyed polygon. Street
+// panels and both gate assemblies keep their existing planes and openings.
+export function campusBoundaryPlan(){
+  const ring=wallRing(LOT),segments=[],joins=[];
+  for(let edge=0;edge<ring.length;edge++){
+    const a=ring[edge],b=ring[(edge+1)%ring.length],f=basis(a,b),cuts=[];
+    for(const id of ['W1','W2','W3','G1','G2']){
+      const q=E[id],P=q.line??q.poly,vs=P.map(p=>uv(f,p));
+      if(Math.max(...vs.map(p=>Math.abs(p[1])))>2)continue;
+      const lo=Math.max(0,Math.min(...vs.map(p=>p[0]))),hi=Math.min(f.L,Math.max(...vs.map(p=>p[0])));
+      if(hi<=lo)continue;
+      cuts.push({lo,hi,id,kind:q.kind==='gate'?'gate':'retained-fence'});
+      for(const u of [lo,hi]){
+        // A panel crossing a lot vertex is continuous there, not an end.
+        if(u===0&&Math.min(...vs.map(p=>p[0]))<-.01||u===f.L&&Math.max(...vs.map(p=>p[0]))>f.L+.01)continue;
+        const nearest=P.reduce((best,p)=>Math.abs(uv(f,p)[0]-u)<Math.abs(uv(f,best)[0]-u)?p:best,P[0]);
+        if(Math.abs(uv(f,nearest)[1])>.28)joins.push({id:id+'_'+edge+'_'+u,a:at(f,u,-.14),b:nearest});
+      }
+    }
+    cuts.sort((a,b)=>a.lo-b.lo);let u=0;
+    for(const c of cuts){if(c.lo>u+.001)segments.push({edge,f,lo:u,hi:c.lo,kind:'boundary-wall'});segments.push({edge,f,...c});u=Math.max(u,c.hi);}
+    if(u<f.L-.001)segments.push({edge,f,lo:u,hi:f.L,kind:'boundary-wall'});
+  }
+  return {height:2.6,thickness:.24,segments,joins};
+}
+
 export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
   const B=k.builder();B.custom.set('nq_paving',{m:campusPavingMaterial(k.THREE),tile:1,raw:false});B.custom.set('sign_thptnq',{m:atlas,tile:1,raw:true});B.custom.set('nq_louvres',{m:louvres,tile:.5,raw:false});
@@ -614,10 +640,55 @@ export function buildCampus(k,{atlas,louvres}){
       const x=(lo+hi)/2;B.box(x,2.1,z,.12,.2,.05,{skip:['bottom','top']});
     }
     B.pop();k.solid(q.poly,2.6,{local:false});
+    // NQFENCE1: the height-aware campus collision path must retain low fences.
+    playerSolid(id+'_boundary',q.poly,-.1,2.6);camWalls.push({ring:q.poly,y0:0,y1:3.2});
   },{panelPitch:2.6,planeUnchanged:true,relief:E[id].relief});
-  // The plan specifies W1–W3. Keep only the south rear wall supporting N1;
-  // an invented west wall would cross the fixed lane inside the lot outline.
-  const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320)wallEdge(a,b,2.4,{colour:C.wall});}});
+  // NQFENCE1: real thickness and independently lit inward faces, including N1's
+  // back wall. The former single outward face was culled from inside the yard.
+  const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
+  innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
+  B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
+  function boundaryWall(id,a,b){
+    const f=basis(a,b);if(f.L<.001)return;
+    // Closed ends overlap at corners; clipping keeps every vertex inside LOT.
+    // The north edge is slightly concave: intersecting every half-plane would
+    // incorrectly erase it. Seat only the short end overhangs at the lot line.
+    const R=rect(f,-.025,f.L+.025,-.12,.12).map(boundaryPoint);
+    if(R.length<3)return;
+    feature(id,'boundary-wall',()=>{
+      const ring=wallRing(R);
+      for(let i=0;i<ring.length;i++){
+        const A=ring[i],Z=ring[(i+1)%ring.length],n=basis(A,Z).n,inward=dot(n,f.n)<-.5;
+        B.mat(inward?'nq_boundary_inner':'stucco').color(C.wall);
+        B.quad([A[0],0,A[1]],[Z[0],0,Z[1]],[Z[0],2.6,Z[1]],[A[0],2.6,A[1]]);
+        // Trim shares the face plane but occupies disjoint height bands.
+      }
+      B.mat('stucco').color(C.trim).flatPoly(R,2.6);
+      B.push();B.onWall(a,b);B.mat('nq_boundary_inner').color(C.trim);
+      for(const [y0,y1]of [[.04,.22],[2.45,2.6]])B.quad([f.L,y0,-.121],[0,y0,-.121],[0,y1,-.121],[f.L,y1,-.121]);
+      // Boom aims 0.6 m above the visible head: reserve that margin so a
+      // steep camera cannot clear the coping while the player stays hidden.
+      B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
+    },{footprint:R,height:2.6,thickness:.24,insideMaterial:'nq_boundary_inner'});
+  }
+  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall')boundaryWall('boundary_'+i,at(s.f,s.lo,-.14),at(s.f,s.hi,-.14));
+  for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
+  // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
+  // additional light sources, textures or draw calls for the edge dressing.
+  feature('boundary_dressing','boundary-dressing',()=>{
+    const f=basis(E.N1.poly[0],E.N1.poly[1]);
+    for(const t of HI?[.16,.39,.62,.85]:[.28,.73]){
+      const p=at(f,f.L*t,.4),sides=HI?8:4;
+      B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
+      B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
+    }
+    for(const t of [.2,.5,.8]){
+      const p=at(f,f.L*t,.28);B.push();B.onWall(p,add(p,f.u));
+      B.mat('flat').color(C.iron).box(0,2.12,0,.14,.25,.12);
+      B.mat('nq_paving').color(C.trim);const lamp=B.custom.get('nq_paving').m.userData.nqLampUV;
+      B.quad([-.05,2.02,.061],[.05,2.02,.061],[.05,2.22,.061],[-.05,2.22,.061],Array(4).fill(lamp));B.pop();
+    }
+  },{pots:HI?4:2,lamps:3});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
   function gateLeaf(id,kind,u,dir){

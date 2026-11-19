@@ -43,7 +43,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.ok(undersides.length>=6,'three ceiling fan blades remain visible from below');
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
-    assert.ok(installed.schoolTriangles<=(built.k.tier<=1?8900:30000),JSON.stringify(installed));
+    assert.ok(installed.schoolTriangles<=(built.k.tier<=1?9399:30000),JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{
     const braces=probe.featureOf(built,'eave-braces');assert.equal(braces.length,1);assert.ok(probe.bounds(built,braces[0]).max[1]<=10.4);
@@ -91,3 +91,6 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     probe.geometryGate(built);
   });
 }
+
+// NQFENCE1 item 5: retain the 49-triangle T1 headroom; boundary delta is exactly +499.
+// Shared campus/global exact totals are deliberately left for the integrator.
