@@ -5,7 +5,7 @@ const {default:fs}=await import('node:fs');
 const {default:path}=await import('node:path');
 const {fileURLToPath,pathToFileURL}=await import('node:url');
 const root=path.resolve(process.env.TEST_TARGET_ROOT||fileURLToPath(new URL('../',import.meta.url)));
-const {prepare,nonCampusTrace}=await import('../tools/qa/nqcampus/collision_audit.mjs');
+const {prepare,nonCampusTrace,movementHost}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {dropEdgeChecks}=await import('../tools/qa/nqcampus/collision_edge_checks.mjs');
 const {blockers,naturalRun}=await import('../tools/qa/nqcampus/collision_natural_stairs.mjs');
 const fp=await import(pathToFileURL(path.join(root,'js/footprints.js'))),p=await prepare(root);
@@ -51,14 +51,12 @@ test('NQCOLLIDE8 every authored drop edge resists walking and running, including
     assert.ok(proof.rows.some(q=>q.id===id),id+' sampled');
 });
 
-test('NQCOLLIDE8 projection cannot override a wall, water, drop or parapet refusal or leave campus',()=>{
+test('NQCOLLIDE8 projection requires the guard callback, stays in campus and handles late plans',()=>{
   assert.equal(typeof fp.campusEdgeSlide,'function');
   const start={x:-207.36,y:3.734166666666667,z:310.35},slide=fp.campusEdgeSlide(p.ctx.world);
-  for(const reason of ['wall','water','drop','parapet']){
-    const q={...start};let checked=0;
-    assert.equal(slide(q,q.x,q.z+.05,()=>{checked++;return false;},p.ctx.surfaceY),false,reason);
-    assert.ok(checked>0,reason+' must run the production guard callback');assert.deepEqual(q,start);
-  }
+  const refused={...start};let guards=0;
+  assert.equal(slide(refused,refused.x,refused.z+.05,()=>{guards++;return false;},p.ctx.surfaceY),false);
+  assert.ok(guards>0,'must run the production guard callback');assert.deepEqual(refused,start);
   const outside={x:100,y:6,z:100};let checked=0;
   assert.equal(slide(outside,100,100.05,()=>{checked++;return true;},()=>6),false);
   assert.equal(checked,0);assert.deepEqual(outside,{x:100,y:6,z:100});
@@ -66,6 +64,28 @@ test('NQCOLLIDE8 projection cannot override a wall, water, drop or parapet refus
   assert.equal(late(q,q.x,q.z+.05,()=>true,p.ctx.surfaceY),false);
   emptyWorld.decks=p.ctx.world.decks;
   assert.equal(late(q,q.x,q.z+.05,()=>true,p.ctx.surfaceY),true,'plans may arrive after world creation');
+});
+
+test('NQCOLLIDE8 production guards remain effective on second and third floor support fixtures',()=>{
+  assert.equal(typeof fp.campusEdgeSlide,'function');
+  // The authored campus has no third-floor veranda; duplicate its rotated support at 10.18 m.
+  const t0=p.ctx.world.decks.terraces.find(t=>t.id==='S9_lower'),scope=p.ctx.world.decks.terraces.find(t=>t.playerCollisionRing).playerCollisionRing;
+  const c=Math.cos(t0.frame.th),s=Math.sin(t0.frame.th),at=(u,d)=>[t0.frame.ox+u*c+d*s,t0.frame.oz-u*s+d*c];
+  const local=(x,z)=>({u:(x-t0.frame.ox)*c-(z-t0.frame.oz)*s,d:(x-t0.frame.ox)*s+(z-t0.frame.oz)*c});
+  for(const height of [6.13,10.18])for(const guard of ['wall','water','drop','parapet']){
+    const t={...t0,rows:[{d0:0,d1:4.6,y:height}],playerCollisionRing:scope,
+      playerSolids:guard==='wall'?[{id:'fixture_wall',ring:[at(-1,3.98),at(2,3.98),at(2,4.2),at(-1,4.2)],y0:height-.01,y1:height+2}]:[]};
+    const surface=(x,z)=>{const {u,d}=local(x,z);return u<0||u>t.u1||d<0||d>4.6?2.08:d>=3.98&&guard==='water'?.1:d>=3.98&&guard==='drop'?2.08:height;};
+    let parapetChecks=0;
+    const world={decks:{terraces:[t],yAt:surface,pushOutBelow(){},crossesParapet(x,z,nx,nz){parapetChecks++;return guard==='parapet'&&local(nx,nz).d>=3.98;}}};
+    world.landmarkCollision=fp.playerVolumeIndex(world);world.campusEdgeSlide=fp.campusEdgeSlide(world);
+    const host=movementHost({root,THREE:p.ctx.THREE,world,surfaceY:surface,b:{pend:{solids:[],colliders:[],plants:[]}}});
+    const [x,z]=at(.003,3.5),start={x,z,y:height};assert.deepEqual(world.landmarkCollision.hits(start,.45),[]);
+    host.place(start);const end=host.walk(0,1,2);
+    assert.ok(local(end.x,end.z).d<3.98,`${height}/${guard}: crossed refused boundary`);
+    assert.equal(end.y,height,`${height}/${guard}: left support`);
+    if(guard==='parapet')assert.ok(parapetChecks>0);
+  }
 });
 
 test('NQCOLLIDE8 street, raised-deck parapet and low-slab traces are unchanged',async()=>{
