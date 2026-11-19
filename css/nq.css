@@ -245,3 +245,6 @@ body.nq-calm [data-nq-hub] #hud-top>.hud-toggle{display:none!important}
 body.nq-calm [data-nq-hub] #phoneLauncher{position:relative!important}
 body.nq-calm [data-nq-hub] :is(.u3-pc-weather,.u3-pc-location){display:flex!important;position:static!important;inset:auto!important;width:auto;max-width:100%;min-height:32px;align-items:center;gap:8px;opacity:1!important;visibility:visible!important;transform:none!important}
 /* /NQHUD1 */
+/* NQHUD1: movement and map controls stay visible when the existing HUD idles. */
+body.nq-calm :is(#joystick,#hud-map){opacity:1!important}
+/* /NQHUD1 */
