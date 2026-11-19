@@ -6,7 +6,8 @@ import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {PW_URL} from '../pw.mjs';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
-import {ROOT,junctionRoutes} from './graph.mjs';
+import {ROOT,junctionRoutes,frame} from './graph.mjs';
+const {at}=await import('../../../js/lm/thptnq_geometry.js');
 import {prepare,stairRoutes} from '../nqcampus/collision_audit.mjs';
 import {keyboardRoute} from '../nqcampus/collision_tour.mjs';
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
@@ -15,6 +16,12 @@ const out=path.resolve(arg('--out','E/native')),serve=path.resolve(dist||ROOT);
 fs.mkdirSync(out,{recursive:true});
 const report={base:base||null,dist:dist||null,tierRequested:tier,pageErrors:[],httpErrors:[],routes:[],stills:[],complete:false};
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(report,null,2)+'\n');
+if(dist){
+ const {packagedManifest}=await import('../nqcampus/collision_package.mjs');
+ const {MERGE_RUNTIME_FILES}=await import('../nqcampus/collision_manifest.mjs');
+ const hashes=Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
+ report.packaged=packagedManifest(ROOT,serve,hashes);if(!report.packaged.pass)throw Error('packaged/source manifest mismatch');
+}
 const campusFile='js/lm/thptnq_campus.js',campus=base?execFileSync('git',['show',base+':'+campusFile],{cwd:ROOT,timeout:30000}):fs.readFileSync(path.join(ROOT,campusFile));
 report.campusSha=createHash('sha256').update(campus).digest('hex');
 const assetSha=/ASSETS_SHA = '([0-9a-f]{40})'/.exec(fs.readFileSync(path.join(ROOT,'js/assets.js'),'utf8'))[1];
@@ -63,8 +70,8 @@ try{
      for(const reverse of [false,true]){const route={id:`loop_L${floor+1}_${reverse?'reverse':'forward'}`,points:reverse?points.slice().reverse():points};const before=await page.evaluate(()=>window.__nqlinkRescues),r=await keyboardRoute(page,route,{timeoutMs:300000,tolerance:.1});r.rescues=(await page.evaluate(()=>window.__nqlinkRescues))-before;report.routes.push(r);save();}
    }
    for(const hour of [10,22])for(const route of junctionRoutes(ctx,1))for(const view of ['yard','corridor']){
-     const target=route.points[1],near=route.points[0];
-     await page.evaluate(({target,near,view,hour})=>{const h=window.__hp;h.setTime?.(hour/24);const x=view==='yard'?target.x+8:near.x,z=view==='yard'?target.z:near.z;h.teleport(x,z,Math.atan2(x-target.x,z-target.z),view==='yard'?.3:.15,view==='yard'?12:4);h.pState.pos.y=view==='yard'?2.08:6.13;h.pState.vy=0;}, {target,near,view,hour});
+     const target=route.points[1],near=route.points[0],jf=frame(ctx.E[route.junction]),yard=at(jf,jf.L/2,9);
+     await page.evaluate(({target,near,view,hour,yard})=>{const h=window.__hp;h.setTime?.(hour/24);const x=view==='yard'?yard[0]:near.x,z=view==='yard'?yard[1]:near.z;h.teleport(x,z,Math.atan2(x-target.x,z-target.z),view==='yard'?.3:.15,view==='yard'?12:4);h.pState.pos.y=view==='yard'?2.08:6.13;h.pState.vy=0;}, {target,near,view,hour,yard});
      await page.waitForTimeout(700);const file=`${route.wing}-${view}-${hour}.png`;await page.screenshot({path:path.join(out,file),timeout:30000});report.stills.push(file);save();
    }
  }
