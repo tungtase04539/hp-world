@@ -109,16 +109,57 @@ export function naturalAB(prepared,{seeds=200,stairs=NATURAL_STAIRS,cameras=['fi
   return {seeds,maxSeconds,rows:naturalSummary(runs),runs};
 }
 
-export function naturalProofFailures(report,hashes) {
+// NQCOLLIDE8 option (b): paired completion outcomes, not an aggregate ON/OFF score.
+// Noise is bounded to at most 2 net losses / 200 seeds AND no one-sided sign-test
+// evidence of regression at alpha=.05. This does not establish zero regressions.
+export function signTail(wins,losses) {
+  const n=wins+losses;if(!n)return 1;
+  let probability=2**-n,tail=0;
+  for(let k=0;k<=n;k++){if(k>=losses)tail+=probability;probability*= (n-k)/(k+1);}
+  return Math.min(1,tail);
+}
+
+export function pairedSeedAnalysis(before,after) {
+  const rows=[];
+  for(const stair of NATURAL_STAIRS)for(const dir of ['up','down'])for(const camera of ['fixed','follow']){
+    const cell=r=>r.stair===stair&&r.dir===dir&&r.camera===camera&&r.collision===true;
+    const base=before.filter(cell),head=after.filter(cell),bySeed=new Map(base.map(r=>[r.seed,r]));
+    let wins=0,losses=0,tiedComplete=0,tiedIncomplete=0;
+    for(const r of head){const b=bySeed.get(r.seed);if(!b)continue;
+      if(r.reached&&!b.reached)wins++;else if(!r.reached&&b.reached)losses++;else if(r.reached)tiedComplete++;else tiedIncomplete++;
+    }
+    const regressionP=signTail(wins,losses),improvementP=signTail(losses,wins),net=wins-losses;
+    rows.push({stair,dir,camera,seeds:head.length,baseCompleted:base.filter(r=>r.reached).length,completed:head.filter(r=>r.reached).length,
+      wins,losses,tiedComplete,tiedIncomplete,net,regressionP,improvementP,twoSidedP:Math.min(1,2*Math.min(regressionP,improvementP)),
+      pass:head.length===200&&base.length===200&&net>=-2&&(net>=0||regressionP>=.05)});
+  }
+  return rows;
+}
+
+export function naturalProofFailures(report,hashes,baseHashes) {
   const failures=[];
   for(const file of COLLISION_RUNTIME_FILES)if(report?.runtimeSha?.[file]!==hashes[file])failures.push('natural source '+file);
   if(report?.seeds!==200||report.maxSeconds!==30||report.runs?.length!==4800)return [...failures,'natural matrix incomplete'];
+  if(report.runs.some(r=>typeof r.reached!=='boolean'||!Number.isFinite(r.seconds)||r.seconds<0||r.seconds>30))failures.push('natural outcome or deadline invalid');
   for(const stair of NATURAL_STAIRS)for(const dir of ['up','down'])for(const camera of ['fixed','follow']){
     const cell=on=>report.runs.filter(r=>r.stair===stair&&r.dir===dir&&r.camera===camera&&r.collision===on);
     const on=cell(true),off=cell(false),id=[stair,dir,camera].join('/');
     if([on,off].some(rows=>rows.length!==200||new Set(rows.map(r=>r.seed)).size!==200||rows.some(r=>!Number.isInteger(r.seed)||r.seed<1||r.seed>200)))failures.push(id+' incomplete seeds');
     if(on.some(r=>r.rescues!==0))failures.push(id+' rescue');
-    if(on.filter(r=>r.reached).length<off.filter(r=>r.reached).length)failures.push(id+' collision ON completes fewer runs than OFF');
+    if(report.acceptance!=='NQCOLLIDE8_fallback'&&on.filter(r=>r.reached).length<off.filter(r=>r.reached).length)failures.push(id+' collision ON completes fewer runs than OFF');
+  }
+  if(report.acceptance==='NQCOLLIDE8_fallback'){
+    const base=report.baseline;
+    for(const file of COLLISION_RUNTIME_FILES)if(!baseHashes?.[file]||base?.runtimeSha?.[file]!==baseHashes[file])failures.push('paired baseline source '+file);
+    if(base?.seeds!==200||base.maxSeconds!==30||base.runs?.length!==4800)return [...failures,'paired baseline matrix incomplete'];
+    if(base.runs.some(r=>typeof r.reached!=='boolean'||!Number.isFinite(r.seconds)||r.seconds<0||r.seconds>30))failures.push('baseline outcome or deadline invalid');
+    for(const stair of NATURAL_STAIRS)for(const dir of ['up','down'])for(const camera of ['fixed','follow'])for(const collision of [true,false]){
+      const rows=base.runs.filter(r=>r.stair===stair&&r.dir===dir&&r.camera===camera&&r.collision===collision);
+      if(rows.length!==200||new Set(rows.map(r=>r.seed)).size!==200||rows.some(r=>!Number.isInteger(r.seed)||r.seed<1||r.seed>200))failures.push([stair,dir,camera,collision,'baseline seeds'].join('/'));
+    }
+    const paired=pairedSeedAnalysis(base.runs,report.runs);
+    for(const r of paired)if(!r.pass)failures.push([r.stair,r.dir,r.camera,'paired regression'].join('/'));
+    if(!paired.some(r=>r.dir==='up'&&r.net>=20&&r.improvementP<.05))failures.push('no measured climb improvement');
   }
   return failures;
 }
@@ -128,6 +169,9 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const {prepare}=await import('./collision_audit.mjs'),p=await prepare(arg('--root')),t0=Date.now();
   const report=naturalAB(p,{seeds:Number(arg('--seeds','200')),maxSeconds:Number(arg('--max-seconds','30'))});
   report.runtimeSha=Object.fromEntries(COLLISION_RUNTIME_FILES.map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(p.ctx.root,file))).digest('hex')]));
+  // NQCOLLIDE8: the audit independently binds baseline hashes to --base-root.
+  const baselineFile=arg('--base-proof');
+  if(baselineFile){report.acceptance='NQCOLLIDE8_fallback';report.baseline=JSON.parse(fs.readFileSync(baselineFile,'utf8'));report.paired=pairedSeedAnalysis(report.baseline.runs,report.runs);}
   const clusters={};
   for(const r of report.runs)for(const s of r.stalls){
     const k=[r.stair,r.collision?'on':'off',stallKind(s),Math.round(s.pos.x*2)/2,Math.round(s.pos.y*2)/2,Math.round(s.pos.z*2)/2].join(' ');
@@ -140,5 +184,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   console.log('NQCOLLIDE7_NATURAL '+JSON.stringify({seeds:report.seeds,ms:report.ms}));
   // Collision may not complete fewer runs than the same inputs without the player solids.
   const worse=report.rows.filter(r=>r.collision==='on').filter(r=>{const off=report.rows.find(q=>q.collision==='off'&&q.stair===r.stair&&q.dir===r.dir&&q.camera===r.camera);return r.completed<off.completed||r.rescues;});
-  if(process.argv.includes('--require-safe')&&worse.length){console.log('NQCOLLIDE7_WORSE '+JSON.stringify(worse));process.exitCode=2;}
+  if(baselineFile){const failures=naturalProofFailures(report,report.runtimeSha,report.baseline.runtimeSha);console.log('NQCOLLIDE8_PAIRED '+JSON.stringify({rows:report.paired,failures}));if(process.argv.includes('--require-safe')&&failures.length)process.exitCode=2;}
+  else if(process.argv.includes('--require-safe')&&worse.length){console.log('NQCOLLIDE7_WORSE '+JSON.stringify(worse));process.exitCode=2;}
 }

@@ -197,6 +197,7 @@ export async function nonCampusTrace(root=ROOT) {
     const decks={terraces:[],yAt:(x)=>q.id==='low_slab'&&x>q.x+1?2.6:q.y,crossesParapet:(x,z,nx)=>nx>q.x+3,pushOutBelow(){}};
     const world={decks},ctx={root,THREE,world,surfaceY:(x,z)=>decks.yAt(x,z),b:{pend:{solids:[{ring:[[q.x+2,q.z-1],[q.x+2.2,q.z-1],[q.x+2.2,q.z+1],[q.x+2,q.z+1]]}],colliders:[],plants:[]}}};
     if(fp.playerVolumeIndex)world.landmarkCollision=fp.playerVolumeIndex(world);
+    if(fp.campusEdgeSlide)world.campusEdgeSlide=fp.campusEdgeSlide(world); // NQCOLLIDE8: exercise the installed helper outside its scope too.
     const h=movementHost(ctx);h.place(q);const trace=[];
     for(const [dx,dz,frames]of [[1,0,90],[0,1,60],[-1,0,90],[0,-1,60],[0,0,20]]){
       h.cam.yaw=Math.atan2(-dx,-dz);h.input.forward=dx||dz?1:0;
@@ -435,7 +436,7 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
   if(captureStairs)report.nativeStairProof=verifyNativeStairs(report,captureStairs);
   if(naturalProof){
     const {naturalProofFailures}=await import('./collision_natural_stairs.mjs');
-    const proof=JSON.parse(fs.readFileSync(naturalProof,'utf8')),failures=naturalProofFailures(proof,report.hashes.branch);
+    const proof=JSON.parse(fs.readFileSync(naturalProof,'utf8')),failures=naturalProofFailures(proof,report.hashes.branch,report.hashes.base); // NQCOLLIDE8: independently bind paired base.
     report.naturalProof={file:path.resolve(naturalProof),sha256:sha(fs.readFileSync(naturalProof)),pass:failures.length===0,failures};
   }
   if(mergeProof){

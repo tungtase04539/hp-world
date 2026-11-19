@@ -77,6 +77,7 @@ try{
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
   const {observeRescues}=await import('./collision_natural_native.mjs');await observeRescues(page); // NQCOLLIDE7: include walls, tours and doors in the counter.
   if(process.argv.includes('--repros')){const {captureRepros}=await import('./collision_natural_native.mjs');result.repros=await captureRepros(page,{out});save();}
+  if(process.argv.includes('--edge-repros')){const {captureEdgeRepros}=await import('./collision_natural_native.mjs');result.edgeRepros=await captureEdgeRepros(page,{ctx,out});save();} // NQCOLLIDE8
   if(process.argv.includes('--parapets')){const {captureParapets}=await import('./collision_natural_native.mjs');result.parapets=await captureParapets(page,{samples:floorTwoSamples(ctx).filter(q=>['D7_7','D8_7'].includes(q.id)),out});save();}
   if(naturalOnly){const {captureNatural}=await import('./collision_natural_native.mjs');result.natural=await captureNatural(page,{ctx,out,phone,seeds:Number(arg('--natural-seeds','10')),save:natural=>{result.natural=natural;save();}});save();}
   if(mergeOnly){

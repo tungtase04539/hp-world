@@ -579,8 +579,8 @@ function updatePlayerOnFoot(dt, time) {
       const nx = pState.pos.x + dir.x * speed * sdt;
       const nz = pState.pos.z + dir.z * speed * sdt;
       if (tryMove(nx, nz)) { pState.pos.x = nx; pState.pos.z = nz; }
-      else if (tryMove(nx, pState.pos.z)) pState.pos.x = nx;
-      else if (tryMove(pState.pos.x, nz)) pState.pos.z = nz;
+      else if (nx !== pState.pos.x && tryMove(nx, pState.pos.z)) pState.pos.x = nx;
+      else if (nz !== pState.pos.z && tryMove(pState.pos.x, nz)) pState.pos.z = nz; else world.campusEdgeSlide?.(pState.pos, nx, nz, tryMove, surfaceY); // NQCOLLIDE8: skewed drop edge
       resolveAll(pState.pos, 0.45);
     }
     pState.yaw += wrapPI(Math.atan2(dir.x, dir.z) - pState.yaw) * (1 - Math.exp(-10 * dt));
