@@ -124,6 +124,7 @@ export function createDecorLayer({tier, table, lang = 'vi', capacity = 64, creat
     for (const row of list) {
       if (!row || typeof row.id !== 'string') throw TypeError('schools.decor:id');
       if (row.id === 'thptnq') continue;
+      if (row.id === 'thcsnq') continue; // NQTRIBUTE1: both gates have their own tribute atlas.
       const value = {x: finite(row.x), y: finite(row.y ?? 0), z: finite(row.z), th: finite(row.th),
         w: finite(row.w), h: finite(row.h ?? 3.2)};
       if (value.w <= 0 || value.h <= 0) throw TypeError('schools.decor:dimensions');

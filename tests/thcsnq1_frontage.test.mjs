@@ -105,7 +105,7 @@ if (!process.argv.includes('--probe')) {
   for(const mesh of scene.children.filter(o=>o.name.startsWith('lm_thcsnq_street')))assert.deepEqual(placeGlowOptions(mesh.name),{strength:.5,floor:.4});
   const signMesh=scene.children.find(o=>o.material?.map && !o.material.alphaTest);
   assert.equal(wantsPlaceGlow(signMesh),false,'self-lit sign atlas must not receive a second night wash');
-  assert.deepEqual(installed.gates,a.info.gates);assert.equal(world.updaters.length,0);
+  assert.deepEqual(installed.gates,a.info.gates);assert.equal(world.updaters.length,1); // NQTRIBUTE1: one event-calendar/locale updater; permanent geometry unchanged.
   });
   test.after(()=>console.log('THCSNQ1 '+JSON.stringify({...summary,gatePositions:a.info.gates.map(g=>g.center),setbacks:a.info.gates.map(g=>setback(g.center))})));
 }

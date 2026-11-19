@@ -29,6 +29,8 @@ function fakeCanvas(emWidth) {
   const ctx = new Proxy({}, {
     get(target, key) {
       if (key in target) return target[key];
+      // NQTRIBUTE1: the supplied canvas artwork uses real gradient objects.
+      if (key === 'createLinearGradient' || key === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (key === 'measureText') return s => ({width: [...s].length * (emWidth ? Number(/([\d.]+)px/.exec(target.font)[1]) * emWidth : 14), actualBoundingBoxAscent: 26, actualBoundingBoxDescent: 7});
       return (...args) => { commands.push([key, ...args]); };
     },
@@ -101,12 +103,13 @@ test('NQ11 real recurring ceremony table drives every hoist sample', () => {
 for (const tier of [0,1,2,3]) {
   test(`NQ11 T${tier} exact budgets, deterministic confetti and 8 second life`, t => {
     const {api} = open(tier);
-    const calls = tier < 2 ? 4 : 8, tris = tier < 2 ? 3500 : 10000;
+    const calls = tier < 2 ? 6 : 8, tris = tier < 2 ? 3500 : 10000;
     for (const [mode, time] of [['decor',DECOR],['off-window',OFF],['confetti',CLOSE]]) {
       api.update(SITE.flagpole, time);
       const s = api.stats();
       assert.ok(s.props.calls <= calls); assert.ok(s.props.triangles <= tris);
-      assert.equal(s.props.triangles, [1532,1796,6068,6956][tier]);
+      // NQTRIBUTE1 owner design: replace four old boxes (48 tris) by 42 cloth/rod tris.
+      assert.equal(s.props.triangles, [1532,1796,6068,6956][tier] - (mode === 'off-window' ? 48 : 6));
       t.diagnostic('NQ11_BUDGET ' + JSON.stringify({variant:'placeholder',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
       if (mode === 'confetti') {
@@ -209,7 +212,7 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
 
 test('NQ11 text atlas is deterministic, NFC, bilingual, brand-clean and rejects raw strings', async t => {
   assert.ok(yardModule);
-  const {paintYardAtlas,YARD}=await import('../../js/nq/tex/banner.js');
+  const {paintYardAtlas,YARD,YARD_SLOTS}=await import('../../js/nq/tex/banner.js');
   const raw=JSON.parse(source('content/nq/yard.json'));
   const leaves=Object.values(raw);for(const leaf of leaves)for(const lang of ['vi','en']){assert.equal(typeof leaf[lang],'string');assert.ok(leaf[lang].trim());assert.equal(leaf[lang],leaf[lang].normalize('NFC'));}
   for(const lang of ['vi','en']){
@@ -218,7 +221,7 @@ test('NQ11 text atlas is deterministic, NFC, bilingual, brand-clean and rejects 
     assert.equal(hash(a.commands),hash(b.commands));
     t.diagnostic('NQ11_ATLAS_HASH '+lang+' '+hash(a.commands));
     const texts=a.commands.filter(c=>c[0]==='fillText').map(c=>c[1]);
-    assert.deepEqual(texts.slice().sort(),leaves.map(v=>v[lang]).sort());
+    assert.deepEqual(texts.slice().sort(),YARD_SLOTS.map(k=>raw[k][lang]).sort());
     assert.deepEqual(scanBrandText('content/nq/yard.json',source('content/nq/yard.json')).hits,[]);
   }
   assert.throws(()=>paintYardAtlas(fakeCanvas().getContext('2d'),'raw'),TypeError);
@@ -239,9 +242,9 @@ test('NQ11 injected board texture stays borrowed; every owned resource is freed 
     const {api}=open(tier,CLOSE,{boardTexture:borrowed});
     for(const [mode,time] of [['decor',DECOR],['off-window',OFF],['confetti',CLOSE]]){
       api.update(SITE.flagpole,time);
-      const s=api.stats(),calls=tier<2?4:8,tris=tier<2?3500:10000;
-      assert.equal(s.props.calls,mode==='off-window'?3:4);
-      assert.equal(s.props.triangles,[1532,1796,6068,6956][tier]-(mode==='off-window'?12:0));
+      const s=api.stats(),calls=tier<2?6:8,tris=tier<2?3500:10000;
+      assert.equal(s.props.calls,mode==='off-window'?3:6); // NQTRIBUTE1: two new atlases.
+      assert.equal(s.props.triangles,[1532,1796,6068,6956][tier]-(mode==='off-window'?60:6));
       assert.ok(s.props.calls<=calls);assert.ok(s.props.triangles<=tris);
       t.diagnostic('NQ11_BUDGET '+JSON.stringify({variant:'injected',tier,mode,...s.props,callLimit:calls,triangleLimit:tris,
         callHeadroom:calls-s.props.calls,triangleHeadroom:tris-s.props.triangles,confetti:s.confetti}));
@@ -309,53 +312,31 @@ test('NQ11FUFU lettering shares its colour atlas with the emissive map at every 
   }
 });
 
-test('NQ11FUFU stage cards balance the backdrop with a smaller empty lower panel', () => {
-  const { api } = open();
+// NQTRIBUTE1: owner chose one 6 x 3 m designed face with a photo-safe lower area,
+// replacing the two old text cards. Keep geometry, full bilingual copy and contrast checks.
+test('NQ11FUFU designed stage face fills the backdrop above the existing deck', () => {
+  const {api}=open();
   try {
-    const p = api.group.getObjectByName('nq_yard_atlas').geometry.attributes.position;
-    const bounds = index => {
-      const ys = Array.from({ length: 36 }, (_, j) => p.getY(index * 36 + j) - (SITE.groundY ?? 2));
-      return { bottom: Math.min(...ys), top: Math.max(...ys) };
-    };
-    const headline = bounds(1), school = bounds(2);
-    assert.ok(school.bottom - SITE.stage.y <= .65, 'no more than 0.65 m of blank panel above the deck');
-    assert.ok(school.bottom > SITE.stage.y, 'school card clears the stage deck');
-    assert.ok(headline.bottom - school.top >= .2, 'cards retain separate borders');
-    assert.ok(3.62+(SITE.stage.y-.65) - headline.top >= .2 && 3.62+(SITE.stage.y-.65) - headline.top <= .45, 'headline balances the top margin');
-  } finally { api.dispose(); }
+    const mesh=api.group.getObjectByName('nq_tribute_stage'),p=mesh.geometry.attributes.position;
+    const ys=Array.from({length:p.count},(_,i)=>p.getY(i)-(SITE.groundY??2));
+    assert.ok(Math.abs(Math.max(...ys)-Math.min(...ys)-3)<.001);
+    assert.ok(Math.abs(Math.min(...ys)-SITE.stage.y)<.05);
+    assert.equal(p.count,6,'one full face, two triangles');
+    assert.equal(mesh.material.map.image.width/mesh.material.map.image.height,2);
+  } finally {api.dispose();}
 });
 
-test('NQ11FU school name stays complete on one legible cream-on-teal line in both languages', async t => {
-  const { paintYardAtlas, YARD } = await import('../../js/nq/tex/banner.js');
-  const raw = JSON.parse(source('content/nq/yard.json'));
-  let rect;
-  for (const lang of ['vi', 'en']) {
-    // Unlike the tiny default Node metric, this exercises wrapping at 80 px.
-    const cv = fakeCanvas(.65); paintYardAtlas(cv.getContext('2d'), YARD, lang);
-    const labels = paintedLabels(cv), school = labels.filter(row => row.background.rect[0] === 1024 && row.background.rect[1] === 0);
-    assert.equal(school.length, 1, lang + ' school name must use one line');
-    assert.equal(school[0].text, raw.school_name[lang], 'no dropped word or truncation');
-    assert.equal(school[0].colour, '#fff1cd'); assert.equal(school[0].background.colour, '#174c4c');
-    assert.ok(contrast(school[0].colour, school[0].background.colour) >= 4.5);
-    const font = Number(/([\d.]+)px/.exec(school[0].font)[1]);
-    assert.ok([...school[0].text].length * font * .65 <= school[0].maxWidth);
-    rect = school[0].background.rect;
-    t.diagnostic('NQ11FU_CONTRAST school_name ' + lang + ' ' + contrast(school[0].colour, school[0].background.colour));
+test('NQ11FU school name stays complete on one legible line in both designed stage languages', async () => {
+  const {paintStageFace}=await import('../../js/nq/tex/banner.js');
+  const raw=JSON.parse(source('content/nq/yard.json'));
+  for(const lang of ['vi','en']) {
+    const cv=fakeCanvas(.65);paintStageFace(cv.getContext('2d'),1536,768,lang,false,3);
+    const school=paintedLabels(cv).filter(row=>row.text===raw.school_name[lang].toLocaleUpperCase(lang));
+    assert.equal(school.length,1,'complete school name, no truncation or dropped word');
+    assert.equal(school[0].colour,'#DADFF6');assert.ok(contrast(school[0].colour,'#1C2557')>=4.5);
+    const font=Number(/([\d.]+)px/.exec(school[0].font)[1]);
+    assert.ok([...school[0].text].length*font*.65<=school[0].maxWidth);
   }
-  const { api } = open();
-  try {
-    const height = cardHeight(api, 2);
-    assert.ok(height >= .69, 'school name card is about 0.7 m tall');
-    assert.ok(Math.abs((rect[2] / rect[3]) / (4.8 / height) - 1) < .05, 'cell preserves lettering proportions');
-    const atlas = api.group.getObjectByName('nq_yard_atlas'), uv = atlas.geometry.attributes.uv, image = atlas.material.map.image;
-    const xs = [], ys = [];
-    for (let j = 72; j < 108; j++) { xs.push(uv.getX(j) * image.width); ys.push((1 - uv.getY(j)) * image.height); }
-    for (const [actual, expected] of [[Math.min(...xs), rect[0]], [Math.max(...xs), rect[0] + rect[2]],
-      [Math.min(...ys), rect[1]], [Math.max(...ys), rect[1] + rect[3]]]) {
-      assert.ok(Math.abs(actual - expected) < .001, 'school card samples exactly its painted atlas cell');
-    }
-  }
-  finally { api.dispose(); }
 });
 
 test('NQ11FU flower titles have a taller cream card with readable contrast', async t => {
@@ -363,14 +344,14 @@ test('NQ11FU flower titles have a taller cream card with readable contrast', asy
   const raw = JSON.parse(source('content/nq/yard.json'));
   for (const lang of ['vi', 'en']) {
     const cv = fakeCanvas(.65); paintYardAtlas(cv.getContext('2d'), YARD, lang);
-    const flower = paintedLabels(cv).filter(row => row.background.rect[0] === 0 && row.background.rect[1] === 512);
+    const flower = paintedLabels(cv).filter(row => row.background.rect[0] === 0 && row.background.rect[1] === 256);
     assert.equal(flower.length, 1); assert.equal(flower[0].text, raw.flower_title[lang]);
     assert.equal(flower[0].background.colour, '#fff1cd', 'cream awning label fill');
     assert.ok(contrast(flower[0].colour, flower[0].background.colour) >= 4.5);
     t.diagnostic('NQ11FU_CONTRAST flower_title ' + lang + ' ' + contrast(flower[0].colour, flower[0].background.colour));
   }
   const { api } = open();
-  try { for (const index of [6, 7]) assert.ok(cardHeight(api, index) >= .48, 'both awning cards are taller'); }
+  try { for (const index of [1, 2]) assert.ok(cardHeight(api, index) >= .48, 'both awning cards are taller'); }
   finally { api.dispose(); }
 });
 

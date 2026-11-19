@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { toWorld } from '../site.js';
-import { contentText, uiPlain, uiSlice, drawUiText } from '../../shared/ui_text.js';
+// NQTRIBUTE1: the existing day/night clock repaints the supplied cloth faces.
+import { NQ_TRIBUTE_GEOMETRY } from '../tex/tribute_faces.js';
 import { mergeParts, canvasTexture, createTracker, checkTier } from '../kit.js';
-import { ATLAS_SIZE, YARD_SLOTS, YARD_CELLS, paintYardAtlas, YARD } from '../tex/banner.js';
+import { ATLAS_SIZE, YARD_SLOTS, YARD_CELLS, paintYardAtlas, YARD, createTributeFace } from '../tex/banner.js';
 
 const DEG = Math.PI / 180;
 const PALETTE = ['#e66f79', '#f2cc65', '#6cbca6', '#7eafe0', '#eee0bd'];
@@ -37,6 +38,7 @@ function footprint(kind, spot, w, d, h, offsetZ = 0) {
 export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
   checkTier(tier);
   const tracker = createTracker(), group = new THREE.Group(), parts = [], cards = [];
+  const tribute = [];
   const layout = yardLayout(site), baseY = (site.groundY ?? 2) + .04;
   const add = (spot, p, size, colour, shape = 'box', extra = {}) => {
     const a = spot.yaw * DEG, c = Math.cos(a), s = Math.sin(a);
@@ -66,17 +68,23 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     }
     const stageBase=(st.y??0)-(st.existingPodium?.65:0);
     const backdrop={...st,x:st.x-Math.sin(st.yaw*DEG)*2.3,z:st.z-Math.cos(st.yaw*DEG)*2.3};
-    add(backdrop,[0,2.12+stageBase,-1.42],[6,3,.1],'#234f50');
-    for (const x of [-2.92,2.92]) add(backdrop,[x,2.13+stageBase,-1.38],[.12,3.05,.16],'#e2c58d');
-    add(backdrop,[0,3.6+stageBase,-1.38],[6,.14,.16],'#e2c58d');
-    // Balance the top margin and lower panel space without adding a draw call.
-    card('headline',backdrop,0,2.75+stageBase,-1.35,5.4,.94);
-    card('school_name',backdrop,0,1.6+stageBase,-1.35,4.8,.7);
+    add(backdrop,[0,2.12+stageBase,-1.42],[6,3,.1],'#1C2557');
+    for (const x of [-3.06,3.06]) add(backdrop,[x,2.13+stageBase,-1.38],[.12,3.05,.16],'#e2c58d');
+    add(backdrop,[0,3.69+stageBase,-1.38],[6.24,.14,.16],'#e2c58d');
+    // NQTRIBUTE1: full 6 x 3 m artwork, with the gold frame outside its edges.
+    tribute.push(createTributeFace({name:'nq_tribute_stage',tier,lang,createCanvas:canvas,
+      panels:[{spot:{...backdrop,y:baseY},centre:[0,2.12+stageBase,-1.36],size:[6,3]}]}));
     if(!st.existingPodium)card('stage_title',st,0,.34,1.515,2.5,.32);
 
-    // F2: the event cloth belongs on the two pier fronts, clear of the arch.
-    const street = { ...site.gate, yaw: site.gate.yaw + 180 };
-    for (const [i,x] of [[0,-2.35],[1,2.35]]) card('headline',street,x,1.8,.62,.44,2.6,{x:1024+i*24,y:150,width:24,height:106});
+    // NQTRIBUTE1: the captured anchors face inward; cloth faces the street.
+    const street = { ...site.gate, y:site.groundY??2, yaw: site.gate.yaw + 180 };
+    const gatePanels = ['main-left','main-right','main-top'].map(variant => ({variant,spot:street,
+      centre:NQ_TRIBUTE_GEOMETRY.pieces[variant].centre,size:NQ_TRIBUTE_GEOMETRY.pieces[variant].size}));
+    if(site.sideGate)for(const centre of NQ_TRIBUTE_GEOMETRY.pieces.side.centre)gatePanels.push({variant:'side',
+      // NQTRIBUTE1: portal face is 0.50 m out; the 0.45 m collision bound is narrower.
+      spot:{...site.sideGate,y:site.groundY??2,yaw:site.sideGate.yaw+180},centre:[centre[0],centre[1],.53],size:NQ_TRIBUTE_GEOMETRY.pieces.side.size});
+    tribute.push(createTributeFace({name:'nq_tribute_gates',atlasKey:'thpt_gates',panels:gatePanels,tier,lang,createCanvas:canvas}));
+    for(const face of tribute)group.add(face.mesh);
 
     for (let k = 0; k < layout.stalls.length; k++) {
       const spot = layout.stalls[k];
@@ -144,14 +152,7 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     positions.needsUpdate=true;solids.geometry.computeBoundingBox();solids.geometry.computeBoundingSphere();group.add(solids);
 
     const atlas=canvasTexture({width:ATLAS_SIZE.width,height:ATLAS_SIZE.height,createCanvas:canvas,capHero:true,
-      draw:ctx=>{
-        paintYardAtlas(ctx,YARD,lang);
-        const headline=contentText(YARD,'headline',lang),plain=uiPlain(headline),split=plain.indexOf('20/11');
-        for(let i=0;i<2;i++){
-          const x=1024+i*24;ctx.fillStyle='#922e37';ctx.fillRect(x,150,24,106);ctx.save();ctx.translate(x+12,203);ctx.rotate(-Math.PI/2);
-          ctx.fillStyle='#fff1cd';ctx.font='600 15px "Be Vietnam Pro", sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';drawUiText(ctx,uiSlice(headline,i?split:0,i?plain.length:split),0,0,98);ctx.restore();
-        }
-      },tracker});
+      draw:ctx=>paintYardAtlas(ctx,YARD,lang),tracker});
     const cardParts=cards.map(c=>{
       const a=c.spot.yaw*DEG,cos=Math.cos(a),sin=Math.sin(a);
       return {t:'box',p:[c.spot.x+c.x*cos+c.z*sin,baseY+c.y,c.spot.z-c.x*sin+c.z*cos],s:[c.w,c.h,.012],m:'matte',c:'#ffffff',ry:c.spot.yaw};
@@ -198,9 +199,10 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     const footprints=[footprint('photo_frame',p,2.1,2.1,2.72),...(st.existingPodium?[]:[footprint('stage',st,6,3.82,3.7,.41)]),
       ...layout.stalls.map((s,i)=>footprint(i?'stall_b':'stall_a',s,2.5,2,2.81)),footprint('board',display,2.4,.5,2.4)];
     let seasonal=false;
-    return {group,update(decorOn){seasonal=decorOn;solids.geometry.setDrawRange(0,decorOn?Infinity:permanentVertices);
+    return {group,update(decorOn){seasonal=decorOn;
+      for(const face of tribute){face.mesh.visible=decorOn;face.setState(lang);}solids.geometry.setDrawRange(0,decorOn?Infinity:permanentVertices);
       lettering.geometry.setDrawRange(0,decorOn?Infinity:36);if(injected)injected.visible=decorOn;},
       colliders:()=>footprints.filter(p=>seasonal||p.kind==='photo_frame').map(p=>({...p,ring:p.ring.map(v=>v.slice())})),
-      dispose(){group.clear();tracker.dispose();}};
-  }catch(error){group.clear();tracker.dispose();throw error;}
+      dispose(){for(const face of tribute)face.dispose();group.clear();tracker.dispose();}};
+  }catch(error){for(const face of tribute)face.dispose();group.clear();tracker.dispose();throw error;}
 }
