@@ -180,3 +180,23 @@ body.touch #phoneLauncher > .u3-icon { width: 22px; height: 22px; }
 @media (max-height: 500px) and (orientation: landscape) {
   body.touch :is(#prompt, #toast, #banner, #experienceHelp) { bottom: max(80px, calc(env(safe-area-inset-bottom) + 68px)) !important; max-height: 96px; overflow-y: auto; }
 }
+
+/* TOAST-TOP (19/11): on phones a notice is a slim strip at the top edge — never over the middle of the view where the character is. */
+@media (max-width: 600px) and (orientation: portrait), (max-height: 500px) and (orientation: landscape) {
+  html body.touch #toast, html body.touch #banner, html body.touch #hud #banner {
+    top: calc(env(safe-area-inset-top, 0px) + 6px) !important; bottom: auto !important;
+    left: 50% !important; right: auto !important; transform: translateX(-50%) !important;
+    display: flex; align-items: center; gap: 8px; box-sizing: border-box;
+    width: max-content; max-width: calc(100vw - 20px) !important; min-width: 0 !important;
+    min-height: 34px; max-height: 60px !important; overflow: hidden !important;
+    padding: 5px 14px 5px 6px !important; border-radius: 999px !important;
+    font-size: 13px !important; line-height: 17px !important; font-weight: 500; text-align: left;
+    box-shadow: var(--shadow-1); animation: none; pointer-events: none;
+  }
+  html body.touch :is(#toast, #banner).hidden { display: none !important; }
+  html body.touch :is(#toast, #banner) .u3-notice-icon { width: 24px; height: 24px; }
+  html body.touch :is(#toast, #banner) .u3-notice-icon svg { width: 15px; height: 15px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  html body.touch #toast, html body.touch #banner, html body.touch #hud #banner { max-width: min(440px, calc(100vw - 380px)) !important; max-height: 44px !important; }
+}
