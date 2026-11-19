@@ -38,10 +38,17 @@ export function auditStairEnclosures(built,plan){
       if(u>doorMid-doorHalf&&u<doorMid+doorHalf&&(y<3||y>=host.upperFloor&&y<host.upperFloor+2.8))continue;
       targets.push({face:'front-return',p:world(u,y,-host.verandaDepth+.03)});
     }
-    const ray=new T.Ray(),hit=new T.Vector3(),misses=[],counts={};let rays=0;
+    const ray=new T.Ray(),hit=new T.Vector3(),misses=[],counts={};let rays=0,doorExits=0;
     for(const eye of eyes)for(const target of targets){
       if(eye.p.y>=ceiling+Y-.01)continue;
       if(target.face==='front-return'&&uv(f,[eye.p.x,eye.p.z])[1]>=-host.verandaDepth-.2)continue;
+      if(target.face==='front-return'){
+        // Classify the actual facade crossing, not the endpoint 3 cm beyond
+        // it: a steep ray can leave through the door then rise above its lintel.
+        const a=uv(f,[eye.p.x,eye.p.z]),z=uv(f,[target.p.x,target.p.z]),t=(-host.verandaDepth-a[1])/(z[1]-a[1]);
+        const u=a[0]+(z[0]-a[0])*t,y=eye.p.y-Y+(target.p.y-eye.p.y)*t;
+        if(u>doorMid-doorHalf&&u<doorMid+doorHalf&&(y>=0&&y<3||y>=host.upperFloor&&y<host.upperFloor+2.8)){doorExits++;continue;}
+      }
       ray.origin.copy(eye.p);ray.direction.subVectors(target.p,eye.p).normalize();const distance=eye.p.distanceTo(target.p);rays++;
       const blocked=tris.some(({t,cull})=>ray.intersectTriangle(...t,cull,hit)&&hit.distanceTo(eye.p)>.001&&hit.distanceTo(eye.p)<=distance+.001);
       const c=counts[target.face]??={rays:0,misses:0};c.rays++;
@@ -59,7 +66,7 @@ export function auditStairEnclosures(built,plan){
         }
       }
     }
-    results.push({id:q.id,rays,eyes:eyes.length,counts,misses});
+    results.push({id:q.id,rays,eyes:eyes.length,doorExits,counts,misses});
   }
   return {tier:built.k.tier,rays:results.reduce((n,r)=>n+r.rays,0),misses:results.reduce((n,r)=>n+r.misses.length,0),results};
 }

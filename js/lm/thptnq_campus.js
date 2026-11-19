@@ -355,7 +355,7 @@ export function buildCampus(k,{atlas,louvres}){
     // The existing veranda wall supplies the outside and doorway reveals.
     // Close its inward face at reveal depth, leaving both real doors open.
     const bay=f.L/host.bays,doorMid=bay*(q.id==='S9'?.5:q.id==='S2'?2.5:12.5),doorHalf=bay/2-.18;
-    masonry('front-return',Math.max(0,b.u0),Math.min(f.L,b.u1),-host.verandaDepth-.18,-host.verandaDepth,
+    masonry('front-return',Math.max(0,b.u0),Math.min(f.L,b.u1),-host.verandaDepth-(HI?.18:0),-host.verandaDepth,
       [0,host.upperFloor].map(y=>({u0:doorMid-doorHalf,u1:doorMid+doorHalf,v0:y,v1:y+(y?2.8:3)})),true);
     feature(q.id+'_ceiling','stair-enclosure',()=>{
       colour('soffit');B.flatPoly(rect(f,b.u0,b.u1,b.v0,front),ceiling,{up:false});
