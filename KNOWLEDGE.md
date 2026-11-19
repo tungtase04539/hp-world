@@ -30245,3 +30245,13 @@ NQWIN2 photo correction: N039 explicitly shows green louvred shutters on the lef
 
 <!-- NQWIN2 -->
 NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier meet the +0.5 ms gate (T3 +0.083 ms day / +0.150 ms night; T1 +0.021 / +0.020 ms). Seven campus calls (+1), 315 opaque room-atlas openings, 3,780 passing rays per tier. P11/L2 cream plaques/leaves are removed by door_signs; floor chevrons remain. Stable warm room masks survive the material codec. Automatic night leaf closure/event-room exceptions remain NOT DONE; no runtime callback was added. Proof uses win2_accept_* in WIN_SHARED.
+
+## 2026-11-20 INTEG2WIN — ghép cửa sổ NQWIN2 lên bản tích hợp trường THPT Ngô Quyền
+
+- Tổng có cửa sổ: T0/T1/T2/T3 12505/12559/28750/32238, 8 draw call = bản không cửa sổ 9511/9565/21223/24711 + NQWIN2 2864/2864/7259/7259 − 105 (tường phố D2 dừng ở chân lan can mái 7,82 m) + 239/239/377/377 (trả tường ochre N124) − 4 (biển phòng 23). Trần T1 12709, T3 32738 (owner 19/11: windows per photos).
+- Mỗi mặt phẳng một chủ: hai nhánh cùng dựng mặt trùng phẳng (tường nhịp D2 của NQWIN2 và mặt lan can mái của NQROOF1) thì `finishCampusMesh` lặng lẽ bỏ phần đến trước và phép cộng tam giác lệch. Tìm bằng cách so tam giác THEO TỪNG FEATURE giữa (bản ghép − bản cha) và (nhánh − base của nhánh); sửa bằng một hằng số chung cho mép tiếp giáp.
+- `js/lm/thptnq_plan.js` là tệp SINH TỰ ĐỘNG (test "generated plan is byte reproducible"): luật viết tay như `NQ_OPENINGS` phải nằm ở mô-đun viết tay (`thptnq_campus_materials.js`).
+- Cánh cửa chỉ là hình (không collider) mà đứng 90° thò ra lối đi thì camera áp tường cắt mặt phẳng gần qua nó (NQCAM2 "veranda walks", `clipF`). Cửa vòm hiên có ô bên gập phẳng 180° trong má tường; cửa hẹp không có ô bên giữ 90°.
+- Tấm "cánh cửa sáng" của NQENTER1 chỉ vẽ ở lối vào chưa có cửa thật (`CARD_ONLY_ENTRIES` trong `js/nq/world/door_signs.js`, khoá bằng `tests/nq/integ2_door_cards.test.mjs` theo hình học đã dựng).
+- Màu ochre bóng râm N124 của tường sau hiên tầng trên là hợp đồng riêng (FUFU), không thuộc thiết kế cửa: khi thay ô cửa phải vẽ lại nó quanh ô (trụ, dải bệ, phần trên vòm theo `holePoly`).
+- Khi một nhánh báo "base đỏ" cho test hợp đồng, phải so TỪNG subtest với base: năm tệp `nqcampus4*` bị NQWIN2 xếp là base đỏ trong khi chúng xanh trên bản cha tích hợp.
