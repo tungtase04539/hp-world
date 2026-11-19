@@ -23,12 +23,15 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
   function strip(kind, corners) {
     const g = new THREE.BufferGeometry(), indices = corners.length===3?[0,2,1]:[0, 2, 1, 0, 3, 2];
     g.setAttribute('position', new THREE.Float32BufferAttribute(indices.flatMap(i => corners[i]), 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute([0,0,1,1,1,0,0,0,0,1,1,1].slice(0,indices.length*2), 2));g.computeVertexNormals();add(kind, g);
+    // HVTTURN2: sample unmarked asphalt, rather than shrinking two white edge lines into the slab.
+    const uv=[0,0,1,1,1,0,0,0,0,1,1,1].slice(0,indices.length*2);
+    if(kind==='road')for(let i=0;i<uv.length;i+=2){uv[i]=.1+uv[i]*.25;uv[i+1]=(corners[indices[i/2]][2]-plan.north)/12;}
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));g.computeVertexNormals();add(kind, g);
   }
   for (let z = plan.north; z < plan.south; z++) {
     const a = plan.section(z), b = plan.section(z + 1);
-    strip('road', [[a.gapLeft,a.gapLeftY,z],[a.gapRight,a.gapRightY,z],[b.gapRight,b.gapRightY,z+1],[b.gapLeft,b.gapLeftY,z+1]]);
-    box('concrete', (a.gapLeft+a.gapRight)/2, a.y-.45, z+.5, a.gapRight-a.gapLeft, .85, 1.02);
+    strip('road', [[a.slabLeft,a.slabLeftY,z],[a.slabRight,a.slabRightY,z],[b.slabRight,b.slabRightY,z+1],[b.slabLeft,b.slabLeftY,z+1]]);
+    box('concrete', (a.slabLeft+a.slabRight)/2, a.y-.45, z+.5, a.slabRight-a.slabLeft, .85, 1.02);
   }
   // A transverse crossing joins both outer pedestrian margins before the barrier.
   const walk = plan.section(plan.crossing);
@@ -135,14 +138,16 @@ export function hvtCollisionPlan(plan){
     return {x:a[0]+(b[0]-a[0])*t,y:a[2]+(b[2]-a[2])*t+.02};
   };
   // HVTTURN2: exact edges of the rendered ribbons; no overlapping asphalt.
-  const edge=(way,side)=>({pts:hvtFrames(way).map(f=>[f.x+f.nx*side*way.w/2,f.z+f.nz*side*way.w/2,f.y])});
+  const edge=(way,side,inset=0)=>({pts:hvtFrames(way).map(f=>[f.x+f.nx*side*(way.w/2-inset),f.z+f.nz*side*(way.w/2-inset),f.y])});
   const el=edge(east,-1),er=edge(east,1),wl=edge(west,1),wr=edge(west,-1);
+  const asphaltLeft=edge(west,-1,.42),asphaltRight=edge(east,-1,.42); // removed kerb footprint belongs to the new slab
   const section = z => {
     const e = at(east, z), w = at(west, z);
     if (!e || !w) return null; // HVTTURN2: guard endpoints outside the surveyed span.
-    const l=at(wl,z),r=at(er,z),gl=at(wr,z),gr=at(el,z);
+    const l=at(wl,z),r=at(er,z),gl=at(wr,z),gr=at(el,z),sl=at(asphaltLeft,z),sr=at(asphaltRight,z);
     return { east:e.x,west:w.x,y:(e.y+w.y)/2,left:l?.x??w.x-west.w/2,right:r?.x??e.x+east.w/2,
-      gapLeft:gl?.x??w.x+west.w/2,gapRight:gr?.x??e.x-east.w/2,gapLeftY:gl?.y??w.y,gapRightY:gr?.y??e.y };
+      gapLeft:gl?.x??w.x+west.w/2,gapRight:gr?.x??e.x-east.w/2,gapLeftY:gl?.y??w.y,gapRightY:gr?.y??e.y,
+      slabLeft:sl?.x??w.x+west.w/2-.42,slabRight:sr?.x??e.x-east.w/2+.42,slabLeftY:sl?.y??w.y,slabRightY:sr?.y??e.y };
   };
   plan.section=section;hvtWalls(plan);return plan;
 }

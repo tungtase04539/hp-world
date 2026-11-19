@@ -11,12 +11,24 @@ const {mergeGeometries}=await import('three/addons/utils/BufferGeometryUtils.js'
 const {emit}=await production('js/gamehooks.js');
 test('HVTTURN2: slab joins exact visible edges without overlapping either ribbon; car turning room',async()=>{
  const f=await prepare(),{plan}=f;
- for(let z=plan.north;z<=plan.south;z+=.2){const s=plan.section(z);assert.ok(s.gapLeft>=s.west+plan.west.w/2-.02&&s.gapRight<=s.east-plan.east.w/2+.02,'no old half-metre overlap');for(let x=s.gapLeft;x<s.gapRight;x+=.1)assert.ok(Math.abs(f.world.decks.yAt(x,z,s.y)-s.y)<.02,'same supported slab through both seams');}
+ for(let z=plan.north;z<=plan.south;z+=.2){const s=plan.section(z);assert.ok(s.slabLeft>=s.west+plan.west.w/2-.44&&s.slabRight<=s.east-plan.east.w/2+.44,'replace exactly the removed 42 cm kerbs, without the old extra overlap');for(let x=s.slabLeft;x<s.slabRight;x+=.1)assert.ok(Math.abs(f.world.decks.yAt(x,z,s.y)-s.y)<.02,'same supported slab through both seams');}
  const s=plan.section(plan.turn),minRadius=2.6/Math.tan(.41);assert.ok((s.right-s.left)/2-2.35-.42>minRadius+1);
  const scene=new f.T.Scene(),result=buildHvtTurnaround(scene,plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
  const road=scene.getObjectByName('hvt1_turnaround_road').geometry.attributes.position;
- for(let i=0;i<road.count;i++){const s=plan.section(road.getZ(i));assert.ok(road.getX(i)>=s.gapLeft-1e-5&&road.getX(i)<=s.gapRight+1e-5,'no doubled asphalt');}
+ for(let i=0;i<road.count;i++){const s=plan.section(road.getZ(i));assert.ok(road.getX(i)>=s.slabLeft-1e-5&&road.getX(i)<=s.slabRight+1e-5,'no doubled asphalt');}
  assert.ok(result.triangles<2200);
+});
+test('HVTTURN2: actual rendered triangles cover each former kerb footprint exactly once',async()=>{
+ const f=await prepare(),{buildBridges}=await production('js/bridges.js'),terrain=await production('js/terrain.js'),{BRIDGE_WAYS}=await production('js/mapdata.js');
+ const scene=new f.T.Scene();buildBridges(scene,{ways:BRIDGE_WAYS,groundHeightNoDeck:terrain.groundHeightNoDeck,isWater:terrain.isWater,hw:()=>5.5,LAND_H:2});
+ // Raycast emitted triangles, independently of the height/collision section helper.
+ const surfaces=['bridge_group_deck','hvt1_turnaround_road'].map(name=>scene.getObjectByName(name));scene.updateMatrixWorld(true);
+ const ray=new f.T.Raycaster(),down=new f.T.Vector3(0,-1,0);let samples=0;
+ for(let z=f.plan.north+.371;z<f.plan.south-.2;z+=1.337){const s=f.plan.section(z);for(const centre of [s.west+f.plan.west.w/2,s.east-f.plan.east.w/2])for(const dx of [-.61,-.31,-.13,.17,.33,.59]){
+  ray.set(new f.T.Vector3(centre+dx,s.y+3,z),down);const hits=ray.intersectObjects(surfaces,false).filter(h=>Math.abs(h.point.y-s.y)<.04);
+  assert.equal(hits.length,1,'one flush asphalt surface at '+[centre+dx,z]);samples++;
+ }}
+ assert.ok(samples>300);console.log('HVTTURN2_ASPHALT_SEAMS '+samples);
 });
 test('HVTTURN2: 80 m advance sign and two parapet lamps switch on only at night',async()=>{
  const f=await prepare(),scene=new f.T.Scene();buildHvtTurnaround(scene,f.plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
