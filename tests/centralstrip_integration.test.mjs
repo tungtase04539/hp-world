@@ -12,7 +12,8 @@ const snapshot=cvhFlagStripBaseline();
 // PARK1 owner task 2: furnish the rear parcel west of the old -340 boundary.
 // Exact deltas, including unchanged outside-park records, are replayed against
 // the pinned hotfix centralstrip producer by park1_world.test.mjs.
-const PARK1_DELTA = {"1":{"hash":"8bbf2e53ac6bd783065956b84edc3790256f20d6b0e34148e05aebfae52db036","vegetation":3270,"triangles":9593,"calls":5},"3":{"hash":"e738dad95472ca0e8da6ed2a66ce01a7c356483d38d4df65d4778e7144e43b5d","vegetation":7321,"triangles":16985,"calls":5}};
+// HVT1 owner gate clearance: fourteen removed records, independently restored by hvt1_tree_provenance.test.mjs.
+const PARK1_DELTA = {"1":{"hash":"7b4a30828c3c96132b4879e5b4238a146de7f785b061b04adbc5a96c24cf4004","vegetation":3270,"triangles":9593,"calls":5},"3":{"hash":"6353f1d3e40f38733f715304d6836c3e6cc8eacf6d5e0486b9e5e4f414497663","vegetation":7321,"triangles":16985,"calls":5}};
 assert.ok(gitHas(snapshot.base+':js/world.js'),'CENTRALSTRIP immutable baseline must be present; no skip');
 if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  for(const tier of [1,3])test('CENTRALSTRIP installed full world T'+tier,()=>{

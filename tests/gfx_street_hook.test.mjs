@@ -1,3 +1,4 @@
+import {beforeHvt1Props} from './hvt1_oracles.mjs';
 import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,12 +45,7 @@ test('only the pinned GS-guarded hook changes legacy props',()=>{
  let reconstructed=source;
  // HVT1 owner gate-clearance rule: undo only its reviewed additions before the legacy pin.
  // The complete hotfix-base SHA and negative controls are checked by hvt1_props_provenance.test.mjs.
- for(const [after,before] of [
-  ["    // HVT1: authored parking lots share the rule; detach their two prebuilt body colliders.\n    if (gateClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95))) {\n      for (const d of [-1.3, 1.3]) {\n        const x = c.x + Math.sin(c.heading) * d, z = c.z + Math.cos(c.heading) * d;\n        const hit = ctx.colliders?.find(q => q.r === .85 && Math.hypot(q.x - x, q.z - z) < .01);\n        if (hit) hit.x = hit.z = 1e7;\n      }\n      continue;\n    }\n", ''],
-  ["import { gateClearanceAt } from './gate_clearance.js'; // HVT1\n",''],
-  ['  const avoid = (x, z) => !!gateClearanceAt(x, z, .35) || !!ctx.avoid?.(x, z); // HVT1\n','  const avoid = ctx.avoid || (() => false);\n'],
-  ['    if (gateClearanceAt(x, z, Math.hypot(len / 2, mi === 6 ? 1.26 : .95))) continue; // HVT1: whole parked body\n',''],
- ]){assert.equal(reconstructed.split(after).length,2);reconstructed=reconstructed.replace(after,before);}
+ reconstructed=beforeHvt1Props(reconstructed);
  for(const [before,after]of n5Lamps){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
  for(const [before,after]of replacements){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
  assert.equal(createHash('sha256').update(reconstructed).digest('hex'),'7a8323ce6f7a71b8a8ddbf2177c4eab394934cf14783281a1164ce32421bae76');
