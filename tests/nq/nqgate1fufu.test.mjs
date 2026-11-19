@@ -106,7 +106,8 @@ if(!process.env.NQGATE1FUFU_CHILD){
     // WALLGAME owner enclosure: measured live base 0e29e30 is [8793,8847,20097,23585] after RIDGE1 (-4/-4/-36/-36 from the old pin); complete stair halls add [120,120,372,372]. Gate shape/UV oracles and six material calls remain unchanged.
     // NQFINAL owner 19/11: long hips and shared ceilings add [17,17,29,29]
     // after WALLGAME; gate geometry and UV checks above remain unchanged.
-    const s=summary(b);assert.equal(s.triangles,[8930,8984,20498,23986][tier]);assert.equal(s.calls,6);
+    // NQFINAL Stage 1(a): three upper-wall junctions add six triangles at every tier.
+    const s=summary(b);assert.equal(s.triangles,[8936,8990,20504,23992][tier]);assert.equal(s.calls,6);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }

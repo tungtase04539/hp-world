@@ -15,6 +15,7 @@ const root=path.resolve(arg('build','E/dist-base'));
 const out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/NQFINAL_SHARED'));
 const attach=arg('attach',process.env.MAC_ATTACH_DIR);
 const label=arg('label','before');
+const overlay=arg('overlay','');
 assert.ok(attach,'--attach or MAC_ATTACH_DIR is required');
 fs.mkdirSync(out,{recursive:true});
 const cameras=[];
@@ -39,14 +40,20 @@ for(const id of ['S2','S8','S9']){
 for(const c of JSON.parse(fs.readFileSync(path.join(attach,'jobs-out/NQCAMPUS4AF/mac/evidence/framing.json'))))cameras.push({id:c.id,eye:c.camera,target:c.target,hFOV:c.hFOV});
 const yard=centre(E.Y1.poly);
 for(const [id,d]of [['north',[0,-1]],['east',[1,0]],['south',[0,1]],['west',[-1,0]]])cameras.push({id:'yard_'+id,eye:[yard[0],3.68,yard[1]],target:[yard[0]+d[0]*25,6,yard[1]+d[1]*25],hFOV:90});
+for(const [id,eye,d]of [
+  ['junction_D6_north',[-269.278,8.555,269.924],[-1.126,.6,-.472]],
+  ['junction_D6_south',[-261.421,9.695,306.052],[-.828,.6,.897]],
+  ['junction_J2',[-259.765,9.67,313.693],[.977,0,-.213]],
+])cameras.push({id,eye,target:eye.map((v,i)=>v+d[i]*10),hFOV:90});
 const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
-const report={label,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
+const report={label,overlay:overlay||null,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
 const save=()=>fs.writeFileSync(path.join(out,'capture_'+label+'.json'),JSON.stringify(report,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ogg':'audio/ogg'};
 const server=http.createServer((req,res)=>{
   try{
-    const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html',file=path.resolve(root,rel);
-    if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error('missing');
+    const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
+    const source=overlay&&/^(js\/lm\/(thptnq_[a-z_]+|night_glow)|js\/nq\/world\/drum_strike)\.js$/.test(rel)?path.resolve(overlay):root,file=path.resolve(source,rel);
+    if(!file.startsWith(source+path.sep)||!fs.statSync(file).isFile())throw Error('missing');
     res.setHeader('Content-Type',mime[path.extname(file)]??'application/octet-stream');res.setHeader('Cache-Control','no-store');fs.createReadStream(file).pipe(res);
   }catch{res.writeHead(404);res.end('missing');}
 });
@@ -63,6 +70,7 @@ try{
       run.gpu=game.gpu;run.bootMs=game.hpReadyMs;
       const pg=game.pg;await pg.evaluate(async()=>{await __hp.nq?.ready;for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);});
       await pg.waitForTimeout(10000);
+      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{if(o.material?.userData?.nqFinalInstances)rows.push({name:o.name,instances:o.isInstancedMesh,count:o.count,installed:o.userData.nqFinalInstalled,noCull:o.userData.noCull,turns:o.geometry.getAttribute('nqOpeningTurn')?.count});});return rows;});
       await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
       await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
       for(const c of selected){
@@ -77,7 +85,13 @@ try{
       }
       assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;
     }catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
-    finally{run.errors=game?.errors??[];run.http=game?.failedResponses??[];await game?.close();game=null;save();}
+    finally{
+      const closing=game;
+      try{await closing?.close();}catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
+      run.errors=closing?.errors??[];run.http=closing?.failedResponses??[];
+      if(run.pageErrors.length||run.errors.length||run.http.length){run.ok=false;process.exitCode=1;}
+      game=null;save();
+    }
     console.log('NQFINAL_GPU',JSON.stringify({label,tier,time,ok:run.ok,shots:run.shots.length,gpu:run.gpu,failure:run.failure}));
   }
 }finally{await game?.close();server.closeAllConnections();await new Promise(r=>server.close(r));save();}

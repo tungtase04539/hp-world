@@ -90,12 +90,23 @@ export function buildCampus(k,{atlas,louvres}){
     for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];B.quad([a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]);}
     if(top)flat(P,y1,colour);
   }
-  function wallEdge(a,b,H,{holes=[],colour=C.wall,collision=true,exterior=null}={}){
+  function wallEdge(a,b,H,{holes=[],colour=C.wall,collision=true,exterior=null,joinOnly=false}={}){
     if(exterior){
       const v=sub(b,a),L=Math.hypot(...v),cross=(a,b)=>a[0]*b[1]-a[1]*b[0],ts=[0,1],others=['D6','D7','D8','J1','J2'].filter(id=>id!==exterior).map(id=>E[id].poly);
       for(const P of others)for(let i=0;i<P.length;i++){const c=P[i],w=sub(P[(i+1)%P.length],c),den=cross(v,w);if(Math.abs(den)<1e-8)continue;const t=cross(sub(c,a),w)/den,u=cross(sub(c,a),v)/den;if(t>0&&t<1&&u>=-.001&&u<=1.001)ts.push(t);}
       const near=(p,P)=>P.some((a,i)=>{const b=P[(i+1)%P.length],w=sub(b,a),t=Math.max(0,Math.min(1,dot(sub(p,a),w)/dot(w,w)));return Math.hypot(...sub(p,add(a,mul(w,t))))<.03;});
-      ts.sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){const t0=ts[i-1],t1=ts[i];if((t1-t0)*L<.01)continue;const m=add(a,mul(v,(t0+t1)/2));if(others.some(P=>inside(m,P)||near(m,P)))continue;wallEdge(add(a,mul(v,t0)),add(a,mul(v,t1)),H,{holes:holes.map(h=>({...h,u0:Math.max(0,h.u0-t0*L),u1:Math.min((t1-t0)*L,h.u1-t0*L)})).filter(h=>h.u1>h.u0),colour,collision});}return basis(a,b);
+      ts.sort((a,b)=>a-b);for(let i=1;i<ts.length;i++){
+        const t0=ts[i-1],t1=ts[i];if((t1-t0)*L<.01)continue;const m=add(a,mul(v,(t0+t1)/2));
+        const adjoining=['D6','D7','D8','J1','J2'].filter(id=>id!==exterior&&(inside(m,E[id].poly)||near(m,E[id].poly)));
+        if(adjoining.length){
+          // NQFINAL: a lower neighbouring wing hides only the lower wall.
+          const low=Math.max(...adjoining.map(id=>E[id].eave)),aa=add(a,mul(v,t0)),bb=add(a,mul(v,t1));
+          if(low<H-.001)B.mat('stucco').color(colour).quad([aa[0],low,aa[1]],[bb[0],low,bb[1]],[bb[0],H,bb[1]],[aa[0],H,aa[1]]);
+          continue;
+        }
+        if(joinOnly)continue;
+        wallEdge(add(a,mul(v,t0)),add(a,mul(v,t1)),H,{holes:holes.map(h=>({...h,u0:Math.max(0,h.u0-t0*L),u1:Math.min((t1-t0)*L,h.u1-t0*L)})).filter(h=>h.u1>h.u0),colour,collision});
+      }return basis(a,b);
     }
     const f=basis(a,b);B.push();B.onWall(a,b);B.mat('stucco').color(colour);
     B.wall(f.L,0,H,holes.map(h=>({...h,depth:HI?.18:0,cap:false})),{depth:HI?.18:0,revealColor:C.trim});
@@ -494,7 +505,22 @@ export function buildCampus(k,{atlas,louvres}){
 
   for(const id of ['J1','J2']){
     const q=E[id],R=wallRing(q.poly),ff=frameOf(q);
-    feature(id,'building',()=>{for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];if(Math.abs(uv(ff,centre([a,b]))[1])<.5)continue;wallEdge(a,b,q.eave,{exterior:id});}},{footprint:q.poly,storeys:2,eave:q.eave});
+    feature(id,'building',()=>{for(let i=0;i<R.length;i++){
+      const a=R[i],b=R[(i+1)%R.length];
+      if(Math.abs(uv(ff,centre([a,b]))[1])<.5){
+        // NQFINAL: only the real arcade span replaces the facade. A collinear
+        // wing extension still needs its shell above a lower neighbour.
+        const ua=uv(ff,a)[0],ub=uv(ff,b)[0],ts=[0,1];
+        for(const end of [0,ff.L]){const t=(end-ua)/(ub-ua);if(t>0&&t<1)ts.push(t);}
+        ts.sort((a,b)=>a-b);
+        for(let j=1;j<ts.length;j++){
+          const lo=ts[j-1],hi=ts[j],u=ua+(ub-ua)*(lo+hi)/2;
+          if(u<-.001||u>ff.L+.001)wallEdge(add(a,mul(sub(b,a),lo)),add(a,mul(sub(b,a),hi)),q.eave,{exterior:id,joinOnly:true});
+        }
+        continue;
+      }
+      wallEdge(a,b,q.eave,{exterior:id});
+    }},{footprint:q.poly,storeys:2,eave:q.eave});
     arcade(q,{face:q.yard_face,bays:2,depth:2.2,backWall:false});
     const well=id==='J1'?rect(ff,.7,Math.min(ff.L-.5,3.7),-10.2,-2.2):[],terrace=id==='J2'?rect(cf,...q.terraceBox):[];
     for(const [i,P]of difference(triangles(q.poly),well.length?[well]:[]).entries()){feature(id+'_deck_'+i,'corridor',()=>flat(P,q.upperFloor+.08,C.red));surface(id+'_deck_'+i,P,q.upperFloor+.08,terrace.length&&(inside(centre(P),terrace)||terrace.some(p=>inside(p,P))||P.some(p=>inside(p,terrace)))?{}:{ceiling:q.eave-.22});}
