@@ -30081,3 +30081,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Theo chủ dự án: F1 `top_model` 11 → 17 m; `top` và `SITE.flagpole.h` 11,4 → 17,4 m, giữ quan hệ 0,4 m, chân 0,8 m và collider bán kính 0,4 m. Cờ tĩnh/cờ nghi lễ cùng 2,4 × 1,6 m; thân cột tăng bán kính 1,25 lần, không thêm tam giác. Kit nhận `shaftScale`/`clothHeight` tùy chọn, mặc định giữ nguyên mọi địa danh khác; ghim kit có replay nguồn gốc trong `hf1811_repin_provenance.test.mjs`.
 - Cờ động lấy đáy cao nhất từ `h - FLAG_TOP_GAP - FLAG_HEIGHT` = 15,65 m; lúc tập trung vẫn 2 m, kéo trong 240 giây như cũ. Hai mặt vải, sao và vật liệu tự sáng giữ nguyên; biên độ sóng 0,085 → 0,119 m. Bộ ẩn cờ tĩnh phải dò cả chiều rộng 2,4 m và dải cao theo `h`, nếu không bốn tam giác đỏ bị lọt khi mở lớp nghi lễ.
 - `tests/nq/flaggame.test.mjs` đo T1/T3, băm toàn bộ đỉnh ngoài F1 và dữ liệu va chạm so với base 0e29e30; tam giác trường vẫn 8847/23585, 6 draw calls. Kiểm tra toàn hành trình không chạm dây cờ trang trí/tán cây; động tác chào cờ chỉ dùng x/z nên không có ghim pitch cần đổi.
+
+
+## NQLINK1 — nối hành lang D7/J1 với toà đồng hồ (19/11/2026)
+
+- Nhìn từ sân về D6: trái = D8/J2 (nam), phải = D7/J1 (bắc). Tường cuối tây D7 không trùng biên J1 nên lọt qua exterior cull; còn khe sàn ~0,12–0,16 m bị drop guard chặn ở tầng 2. Mở vòm đúng bề rộng hiên 1,60 m trên hai tầng và chỉ lát phần sàn chưa có giữa các đa giác; không nới luật di chuyển.
+- PC22/N098–N112: hai đợt sáu bậc A3 nay hướng từ J1/J2 vào mép D6, cao đúng 6,13→7,08 m. Đợt cũ nằm ngang dưới sàn D6 nên người đi bỏ qua toàn bộ bậc. J1 thêm dữ liệu camera theo bao hình học soffit thật; không đổi mái hay hàm camera.
+- `tools/qa/nqlink/graph.mjs`: 102 nút/103 cạnh hai chiều, các bay D7/D8/D6, J1/J2 và S2/S8/S9, chạy nguyên hàm movement production. D6 trệt là vỏ phòng kín, đường công cộng ở mặt sân; D1 không có hiên trên, loggia phố D4 vẫn kín theo NQCOLLIDE3. Không suy khả năng đi qua phòng từ đồ thị hành lang.
+- Hồi quy `tests/nqlink1_walk_graph.test.mjs` tự register, hai tier 1/3, hai chế độ plain/preload; còn kiểm mọi bậc A3 và mặt sàn hình học độc lập. HFF thêm 256 pose hai góc tầng 2. Ngân sách tăng T0/T1 +43, T2/T3 +115 tam giác, 0 draw call; không repin tổng dùng chung. Phần trần/vỏ nhà còn lại thuộc NQFINAL.

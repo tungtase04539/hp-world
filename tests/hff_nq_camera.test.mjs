@@ -352,3 +352,16 @@ test('HFF outdoor boom and updateCamera are bitwise identical to BASE away from 
     }
   }
 });
+
+// NQLINK1: both upper junctions, including the opened D7 end arch and floor seam.
+const {junctionRoutes}=await import('../tools/qa/nqlink/graph.mjs');
+test('NQLINK1 both upper junctions keep the player visible through the production camera',()=>{
+  const {pState,camera,cam,update}=cameraHost(mainBody,fp),failures=[];let poses=0;
+  for(const route of junctionRoutes({E},1))for(const [step,p] of route.points.entries())for(const pitch of [-.15,.34,.8,1.25])for(let i=0;i<8;i++){
+    pState.pos.set(p.x,p.y,p.z);Object.assign(cam,{yaw:i*Math.PI/4,pitch,dist:13,cur:13,snap:true});update(1/60);update(1/60);poses++;
+    const chest=new THREE.Vector3(p.x,p.y+1.2,p.z),head=new THREE.Vector3(p.x,p.y+1.7,p.z);
+    if(blocker(camera.position,chest)!==null&&blocker(camera.position,head)!==null)failures.push({junction:route.junction,step,pitch,yaw:i,camera:camera.position.toArray()});
+  }
+  console.log('NQLINK1_CAMERA '+JSON.stringify({poses,hidden:failures.length,failures:failures.slice(0,8)}));
+  assert.deepEqual(failures,[]);
+});
