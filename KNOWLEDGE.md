@@ -30121,3 +30121,16 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Packaged local QA can use `?qa=1&updateNoticePollMs=1000` on a dev host only. This shortens the poll without changing production timing. Node regression: `tests/update1_notice.test.mjs`, plain and with the net register. `js/main.js` stays unchanged at 1798 lines; the existing `js/**/*.js` and CSS manifest globs already include the additions.
 - The explicit Reload button calls the existing `markBootNavigation()` before navigation so an intentional update is not counted as an interrupted boot by the memory/reload guard. Failure-path QA waits for the existing boot health window to finish; during that window the original blocking failure dialog retains priority.
 - Busy detection also covers the legacy portrait-orientation prompt (`#rotateHint`) and disconnect gates (`#mpOver`, `#mpGone`), which do not all expose dialog semantics. Phone proof dismisses the orientation prompt through its real button before capturing the world.
+
+
+## NQLINK1 — nối hành lang D7/J1 với toà đồng hồ (19/11/2026)
+
+- Nhìn từ sân về D6: trái = D8/J2 (nam), phải = D7/J1 (bắc). Tường cuối tây D7 không trùng biên J1 nên lọt qua exterior cull; còn khe sàn ~0,12–0,16 m bị drop guard chặn ở tầng 2. Mở vòm đúng bề rộng hiên 1,60 m trên hai tầng và chỉ lát phần sàn chưa có giữa các đa giác; không nới luật di chuyển.
+- PC22/N098–N112: hai đợt sáu bậc A3 nay hướng từ J1/J2 vào mép D6, cao đúng 6,13→7,08 m. Đợt cũ nằm ngang dưới sàn D6 nên người đi bỏ qua toàn bộ bậc. J1 thêm dữ liệu camera theo bao hình học soffit thật; không đổi mái hay hàm camera.
+- `tools/qa/nqlink/graph.mjs`: 102 nút/103 cạnh hai chiều, các bay D7/D8/D6, J1/J2 và S2/S8/S9, chạy nguyên hàm movement production. D6 trệt là vỏ phòng kín, đường công cộng ở mặt sân; D1 không có hiên trên, loggia phố D4 vẫn kín theo NQCOLLIDE3. Không suy khả năng đi qua phòng từ đồ thị hành lang.
+- Hồi quy `tests/nqlink1_walk_graph.test.mjs` tự register, hai tier 1/3, hai chế độ plain/preload; còn kiểm mọi bậc A3 và mặt sàn hình học độc lập. HFF thêm 256 pose hai góc tầng 2. Ngân sách tăng T0/T1 +43, T2/T3 +115 tam giác, 0 draw call; không repin tổng dùng chung. Phần trần/vỏ nhà còn lại thuộc NQFINAL.
+- Tái lấy cao độ bằng production `surfaceY` cho đúng một safe point nằm trên đợt A3 mới: (-270,45; 268,55), y 6,13→7,08; giữ nguyên XZ và 597 điểm. Toàn bộ điểm vẫn qua cổng NQCOLLIDE3, không sửa luật rescue.
+- Bổ sung hai cạnh đi qua vòm ra sân vào audit: tổng 105 cạnh, tách kết quả hành lang trực tiếp khỏi đường vòng qua sân. Base: hành lang trực tiếp 2 cụm mỗi tầng, tầng trệt qua sân 1 cụm, tầng trên 2; bản sửa: tất cả 1 cụm, không rescue.
+- Chân jamb ngoài 0,6 m của cửa cuối D7 nhỏ hơn ngưỡng lọc tường dài; thêm đúng collider jamb trên hai tầng để phần tường giữ lại không xuyên được. Mặt sàn/bậc và tổng tam giác không đổi.
+
+- NQLINK1 kiểm ảnh từ hành lang: parapet J1/J2 dùng vật liệu FrontSide nên mặt trong biến mất. Bổ sung đúng bốn mặt quay vào hiên ở hai connector (không đổi façade), test ray có backface culling đỏ base/xanh branch. Tổng cuối T0/T1 +51, T2/T3 +123 tam giác, vẫn 6 draw calls; T1 = 8898.
