@@ -4,6 +4,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
+const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs');
 const {prepare}=await import('../tools/qa/hvtturn/audit.mjs');
 const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
 const {buildHvtTurnaround}=await production('js/lm/cau_hoang_van_thu_turnaround.js');
@@ -41,7 +42,11 @@ test('HVTTURN2: 80 m advance sign and two parapet lamps switch on only at night'
 });
 test('HVTTURN2: generic bridge renderer/height resolver, NPC graph, vehicle physics and main remain pinned',()=>{
  for(const file of ['js/hvt_turnaround.js','js/bridges.js','js/main.js','js/vehicles.js','js/mapdata.js','content/cityx/traffic.json.gz']){
- const base=execFileSync('git',['show','32ef7417e4f04e4e05337fb98557b674cb937056:'+file],{timeout:30000,maxBuffer:32<<20});assert.deepEqual(readFileSync(new URL('../'+file,import.meta.url)),base,file);
+ const base=execFileSync('git',['show','32ef7417e4f04e4e05337fb98557b674cb937056:'+file],{timeout:30000,maxBuffer:32<<20});
+ // lô 3 (20/11): js/bridges.js also carries HVTLAMP1R's lamp plan (deck/ramp/parapet geometry untouched: tests/hvtlamp1_provenance).
+ // Strip exactly those recorded hunks and require the pinned base bytes underneath.
+ if(file==='js/bridges.js'){assert.equal(beforeHvtlamp(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file),base.toString('utf8'),file);continue;}
+ assert.deepEqual(readFileSync(new URL('../'+file,import.meta.url)),base,file);
  }
  assert.equal(readFileSync(new URL('../js/main.js',import.meta.url),'utf8').trimEnd().split('\n').length,1798);
 });
