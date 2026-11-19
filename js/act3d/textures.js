@@ -132,13 +132,18 @@ export function drawEffectWord(t, style, scale = 1) {
 }
 
 const textures = new Map(), redraws = new Set();
-let fontsReady = null;
+let fontsReady = null, fontsWarned = false;
+// FONT2 19/11: font failure must degrade, not reject (NQVERIFY4 H1): warn once, paint with the fallback,
+// and let the next seat ask again.
 export function loadBoardFonts() {
   if (!fontsReady) fontsReady = Promise.all([
     document.fonts.load('900 64px "Noto Serif TC Chess"', '帥將仕士相象俥車炮砲傌馬兵卒'),
     document.fonts.load('800 32px "Be Vietnam Pro"'), document.fonts.load('700 32px "Saira Condensed"'),
     document.fonts.load('800 64px "Baloo 2"'),
-  ]).then(() => { document.fonts.addEventListener('loadingdone', () => { for (const draw of redraws) draw(); }); });
+  ]).then(() => { document.fonts.addEventListener('loadingdone', () => { for (const draw of redraws) draw(); }); }, error => {
+    fontsReady = null;
+    if (!fontsWarned) { fontsWarned = true; console.warn('[font] board: fallback font in use', error?.message ?? error); }
+  });
   return fontsReady;
 }
 export function canvasTexture(key, width, height, paint) {
