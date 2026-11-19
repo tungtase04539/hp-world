@@ -7,7 +7,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {setup, buildNav, zoneOf, pointIn} from './cam_audit.mjs';
 import {removalWitness,standableCensus} from './collision_certificate.mjs';
-import {zeroMarginStairSweep,stairSurfaces,stairGroupId,underStairGroundProof} from './collision_stairs.mjs';
+import {zeroMarginStairSweep,stairSurfaces,stairGroupId,underStairGroundProof,stairShellBands} from './collision_stairs.mjs';
 export {zeroMarginStairSweep};
 export {removalWitness,standableCensus};
 import {drumPose} from '../../../js/lm/thptnq_r1_pose.js';
@@ -19,7 +19,7 @@ const pos = p => ({x:p.x, y:p.y, z:p.z});
 
 // NQCOLLIDE2: A/B capture must replace the movement and exit hooks as well as
 // the collision data. Serving only campus/footprints would measure a hybrid.
-import {COLLISION_RUNTIME_FILES} from './collision_manifest.mjs';
+import {COLLISION_RUNTIME_FILES,COLLISION_SCHEMA,packagedReceiptMatches} from './collision_manifest.mjs';
 export {COLLISION_RUNTIME_FILES};
 
 // Execute the unchanged production functions, including substeps, slide, idle
@@ -260,6 +260,13 @@ export function safetyGate(report) {
     if(!report.stairGround?.points||report.stairGround.failed?.length!==0)fail('stair_ground_guard_failed',1,report.stairGround?.failed);
     if(!report.nativeStairProof?.pass)fail('native_stair_tour_incomplete',1,report.nativeStairProof?.failures);
   }
+  // NQCOLLIDE7: a sideways escape cannot certify progress between treads.
+  if(report.schema>=6){
+    fail('stair_tread_locked',report.stairSweep?.branch?.treadLocked?.length??1);
+    const bands=report.stairShellBands,ids=new Set(bands?.rows?.filter(r=>r.columns>0).map(r=>r.id));
+    if(!report.stairSweep?.expectedSurfaces?.every(id=>ids.has(id)))fail('stair_shell_bands_incomplete',1);
+    fail('stair_shell_band_gap',bands?.failed?.length??1);
+  }
   return {pass:failures.length===0,failures};
 }
 
@@ -408,7 +415,7 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
   });
   const hashes=ctx=>Object.fromEntries([...COLLISION_RUNTIME_FILES,'js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
   const geometry=ctx=>sha(JSON.stringify([...ctx.b.buffers].map(([k,b])=>[k,b.p,b.n,b.c,b.u,b.i])));
-  const report={schema:5,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
+  const report={schema:COLLISION_SCHEMA,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
     assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','A 1 m boundary apron preserves the authored open west lane (campus builder rear_boundary comment); clipping at the lot edge invents disconnected slivers. All stable surfaces in this domain are separately enumerated.'],
     hashes:{base:hashes(before.ctx),branch:hashes(after.ctx)},geometryUnchanged:geometry(before.ctx)===geometry(after.ctx),
     baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,baseCannotReturn:bn.list.filter(n=>!br.has(n.k)).map(pos),branchCannotReturn:an.list.filter(n=>!ar.has(n.k)).map(pos),newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,rawPublicRemoved:lost.filter(n=>isPublic(n.zone)).length,protectedRemoved:lost.filter(n=>isPublic(n.zone)&&!removalWitness(before.ctx,n)).length,
@@ -421,6 +428,7 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
     const expectedSurfaces=stairSurfaces(before.ctx).map(t=>t.id),expectedGroups=[...new Set(expectedSurfaces.map(stairGroupId))];
     report.stairSweep={expectedSurfaces,expectedGroups,base:zeroMarginStairSweep(before),branch:zeroMarginStairSweep(after)};
     report.stairGround=underStairGroundProof(after);
+    report.stairShellBands=stairShellBands(after);
   }
   if(captureBase&&captureBranch)report.nativeProof=verifyNativeProof(report,captureBase,captureBranch,before,after,bn,an);
   if(captureStairs)report.nativeStairProof=verifyNativeStairs(report,captureStairs);
@@ -437,6 +445,7 @@ export function verifyNativeStairs(report,dir){
   try{receipt=JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'));}catch{return {pass:false,failures:['missing stair receipt']};}
   if(!receipt.complete||receipt.tier!==report.tier||!Array.isArray(receipt.pageErrors)||receipt.pageErrors.length||!Array.isArray(receipt.httpErrors)||receipt.httpErrors.length||!/Metal|Apple/.test(receipt.renderer??'')||/SwiftShader|software|llvmpipe/i.test(receipt.renderer??''))failures.push('native tier/renderer/errors/completion');
   for(const f of COLLISION_RUNTIME_FILES)if(receipt.runtimeSha?.[f]!==report.hashes.branch[f])failures.push('stair source '+f);
+  if(report.schema>=6&&!packagedReceiptMatches(receipt,report.hashes.branch))failures.push('packaged stair source');
   for(const stair of ['S8','S9'])for(const line of ['inner','centre','outer'])for(const direction of ['up','down']){
     const id=stair+'_'+line+'_'+direction,rows=receipt.stairs?.routes?.filter(r=>r.id===id)??[],q=rows[0];
     if(rows.length!==1||!q.pass||q.reason!=='complete'||q.rescues!==0||q.reached!==q.waypoints||!q.samples?.some(s=>s.input===1)||!fs.existsSync(path.join(dir,id+'.png')))failures.push('stair route '+id);
@@ -453,7 +462,9 @@ export function verifyNativeProof(report,baseDir,branchDir,before,after,bn,an){
     receipts[kind]={directory:path.resolve(dir),tier:receipt.tier,renderer:receipt.renderer,complete:receipt.complete,pageErrors:receipt.pageErrors,httpErrors:receipt.httpErrors};
     if(!receipt.complete||receipt.tier!==report.tier||receipt.pageErrors?.length||receipt.httpErrors?.length||!/Metal|Apple/.test(receipt.renderer??'')||/SwiftShader|software|llvmpipe/i.test(receipt.renderer??''))failures.push(kind+': native tier/renderer/errors/completion');
     for(const f of COLLISION_RUNTIME_FILES)if(receipt.runtimeSha?.[f]!==report.hashes[kind][f])failures.push(kind+': source '+f);
-    if(new Set(receipt.probes?.map(q=>q.id)).size!==12||receipt.probes.some(q=>q.entered!==(kind==='base')))failures.push(kind+': twelve wall probes');
+    if(report.schema>=6&&!packagedReceiptMatches(receipt,report.hashes[kind]))failures.push(kind+': packaged source');
+    const wallExpected=q=>report.schema>=6?report.movement[kind].floorTwo.find(p=>p.id===q.id)?.entered:kind==='base';
+    if(new Set(receipt.probes?.map(q=>q.id)).size!==12||receipt.probes.some(q=>q.entered!==wallExpected(q)))failures.push(kind+': twelve wall probes');
     for(const id of required){const q=receipt.tour?.find(q=>q.id===id);if(!q?.pass||!q.samples?.some(p=>p.input===1)||!q.end||!pointStatus(p.ctx,nav,q.end,p.playerBlocked).reachable)failures.push(kind+': route '+id);}
     for(const id of ['L1','L2']){const q=receipt.interiors?.find(q=>q.id===id);if(!q?.entered||!q.pass||!q.end||!pointStatus(p.ctx,nav,q.end,p.playerBlocked).reachable)failures.push(kind+': interior '+id);}
     // NQCOLLIDE3: the apron models an authored, physically open walking lane.
@@ -464,6 +475,7 @@ export function verifyNativeProof(report,baseDir,branchDir,before,after,bn,an){
         const route=boundary.tour?.find(q=>q.id==='west_boundary_lane');
         if(!boundary.complete||boundary.tier!==report.tier||boundary.pageErrors?.length||boundary.httpErrors?.length||!/Metal|Apple/.test(boundary.renderer??'')||/SwiftShader|software|llvmpipe/i.test(boundary.renderer??'')||!route?.pass||!route.samples?.some(q=>q.input===1)||!route.end||!pointStatus(p.ctx,nav,route.end,p.playerBlocked).reachable)failures.push(kind+': boundary lane');
         for(const f of COLLISION_RUNTIME_FILES)if(boundary.runtimeSha?.[f]!==report.hashes[kind][f])failures.push(kind+': boundary source '+f);
+        if(report.schema>=6&&!packagedReceiptMatches(boundary,report.hashes[kind]))failures.push(kind+': packaged boundary source');
         receipts[kind].boundary={file:path.join(dir,'boundary','capture.json'),renderer:boundary.renderer,complete:boundary.complete,pageErrors:boundary.pageErrors,httpErrors:boundary.httpErrors,start:route?.start,end:route?.end,pass:route?.pass};
       }
     }

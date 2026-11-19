@@ -15,8 +15,10 @@ import {nativeRoutes,keyboardRoute,routeEndpoint} from './collision_tour.mjs';
 const ROOT=path.resolve(fileURLToPath(new URL('../../../',import.meta.url)));
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
 const out=path.resolve(arg('--out','E/NQCOLLIDE3')),base=arg('--base'),runtimeRoot=arg('--runtime-root'),tier=Number(arg('--tier','1')),tmpRoot=arg('--tmp-root');
+const dist=arg('--dist'),serveRoot=dist?path.resolve(dist):ROOT; // NQCOLLIDE7: packaged assets only when requested.
 const mergeOnly=process.argv.includes('--merge-only'); // NQCOLLIDE4: native checks on the merged runtime.
 const stairsOnly=process.argv.includes('--stairs-only'); // NQCOLLIDE6: edge-hugging keyboard receipts.
+const naturalOnly=process.argv.includes('--natural-only'),phone=process.argv.includes('--phone');
 if(base&&runtimeRoot)throw Error('choose --base or --runtime-root');
 if(mergeOnly&&(base||runtimeRoot))throw Error('--merge-only requires the current merged tree');
 fs.mkdirSync(out,{recursive:true});
@@ -27,23 +29,24 @@ const baseFiles=new Map();
 for(const f of COLLISION_RUNTIME_FILES){ // NQCOLLIDE3: replace every permitted runtime seam, including main and room exit.
   const bytes=base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000,maxBuffer:16<<20}):fs.readFileSync(path.join(runtimeRoot??ROOT,f));
   result.runtimeSha[f]=createHash('sha256').update(bytes).digest('hex');
-  if(base||runtimeRoot)baseFiles.set('/'+f,bytes);
+  if(!dist&&(base||runtimeRoot))baseFiles.set('/'+f,bytes);
 }
+if(dist){const {packagedManifest}=await import('./collision_package.mjs');result.packaged=packagedManifest(ROOT,serveRoot,result.runtimeSha);if(!result.packaged.pass)throw Error('packaged runtime differs from its committed sources');}
 const assetSha=/ASSETS_SHA = '([0-9a-f]{40})'/.exec(fs.readFileSync(path.join(ROOT,'js/assets.js'),'utf8'))[1];
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
 const server=http.createServer((req,res)=>{
-  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(ROOT,'.'+(name==='/'?'/index.html':name));
-  if(!file.startsWith(ROOT+path.sep)||name.split('/').some(p=>p.startsWith('.'))){res.writeHead(403).end();return;}
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(serveRoot,'.'+(name==='/'?'/index.html':name));
+  if(!file.startsWith(serveRoot+path.sep)||name.split('/').some(p=>p.startsWith('.'))){res.writeHead(403).end();return;}
   res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');
   if(name==='/favicon.ico'){res.writeHead(204).end();return;}
   if(baseFiles.has(name)){res.end(baseFiles.get(name));return;}
   if(fs.existsSync(file)&&fs.statSync(file).isFile()){fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);return;}
-  if(/^\/assets(_lite)?\//.test(name))try{res.end(execFileSync('git',['show',assetSha+':'+name.slice(1)],{cwd:ROOT,timeout:60000,maxBuffer:256<<20,stdio:['ignore','pipe','ignore']}));return;}catch{}
+  if(!dist&&/^\/assets(_lite)?\//.test(name))try{res.end(execFileSync('git',['show',assetSha+':'+name.slice(1)],{cwd:ROOT,timeout:60000,maxBuffer:256<<20,stdio:['ignore','pipe','ignore']}));return;}catch{}
   res.writeHead(404).end();
 });
 let browser,release,deadline,ownedTemp;const previousTmp=process.env.TMPDIR;
 try{
-  const prepared=await prepare(),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=stairsOnly||mergeOnly||process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
+  const prepared=await prepare(runtimeRoot??ROOT),{ctx}=prepared,fullTour=process.argv.includes('--tour')||process.argv.includes('--boundary-only'),samples=naturalOnly||stairsOnly||mergeOnly||process.argv.includes('--rescues-only')||process.argv.includes('--boundary-only')?[]:floorTwoSamples(ctx).filter(q=>fullTour||q.id==='D7_7'||q.id==='D8_7');
   const tour=fullTour?nativeRoutes(prepared):null;
   release=await acquireGpu('NQCOLLIDE3 keyboard wall probe',600000);
   // Change only the browser's scratch location, AFTER acquiring the host GPU
@@ -52,8 +55,8 @@ try{
   await new Promise(r=>server.listen(0,'127.0.0.1',r));
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  deadline=setTimeout(()=>{result.deadline=true;void browser?.close();server.closeAllConnections();},1200000);
-  const context=await browser.newContext({viewport:{width:1280,height:720},deviceScaleFactor:1,serviceWorkers:'block'});
+  deadline=setTimeout(()=>{result.deadline=true;void browser?.close();server.closeAllConnections();},naturalOnly?3600000:1200000);
+  const context=await browser.newContext({viewport:phone?{width:932,height:430}:{width:1280,height:720},deviceScaleFactor:phone?3:1,hasTouch:phone,isMobile:phone,serviceWorkers:'block'});
   // NQCOLLIDE4: deterministic ceremony calendar; the game's real frame loop and
   // keyboard listeners still drive poses. Only the clock advances between phases.
   if(mergeOnly)await context.addInitScript(()=>{const origin=Date.now();window.__nqCollisionClock=0;Date.now=()=>origin+window.__nqCollisionClock;});
@@ -72,6 +75,8 @@ try{
   await page.waitForTimeout(6000);
   Object.assign(result,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),playerSolidPlans:h.world.decks.terraces.filter(t=>t.playerSolids).map(t=>({id:t.id,volumes:t.playerSolids.length}))};}));
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
+  if(process.argv.includes('--repros')){const {captureRepros}=await import('./collision_natural_native.mjs');result.repros=await captureRepros(page,{out});save();}
+  if(naturalOnly){const {captureNatural}=await import('./collision_natural_native.mjs');result.natural=await captureNatural(page,{ctx,out,phone,seeds:Number(arg('--natural-seeds','10')),save:natural=>{result.natural=natural;save();}});save();}
   if(mergeOnly){
     const {verandaSamples,yardWallSample}=await import('./collision_merge_checks.mjs'),{captureMergeChecks}=await import('./collision_merge_native.mjs');
     result.merge=await captureMergeChecks(page,{samples:verandaSamples(prepared),actPoint:await yardWallSample(prepared),out,save:merge=>{result.merge=merge;save();}});save();
@@ -115,7 +120,7 @@ try{
       result.rescues.push({id:start.id,start,end});await page.waitForTimeout(400);await page.screenshot({path:path.join(out,start.id+'.png'),timeout:30000});save();
     }
   }
-  result.complete=true;await context.close();
+  result.complete=true;if(process.argv.includes('--require-safe')&&naturalOnly&&!result.natural?.pass)process.exitCode=2;await context.close();
 }catch(e){result.error=e.stack;process.exitCode=1;}
 finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));release?.();if(previousTmp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=previousTmp;if(ownedTemp)fs.rmSync(ownedTemp,{recursive:true,force:true});save();}
 console.log('NQCOLLIDE3_NATIVE '+JSON.stringify({complete:result.complete,tier:result.tier,renderer:result.renderer,pageErrors:result.pageErrors,probes:result.probes.map(r=>({id:r.id,entered:r.entered,end:r.end?{x:r.end.x,y:r.end.y,z:r.end.z}:null})),error:result.error}));

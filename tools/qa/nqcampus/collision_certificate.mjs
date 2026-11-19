@@ -24,7 +24,8 @@ export function removalWitness(ctx,p,radius=.44) {
   // Empty shells exclude the veranda itself. Contact means the player's body
   // intersects the shell, not that every point bearing its zone name is solid.
   for(const id of shells){
-    const q=ctx.E[id];if(p.y>=2+(q.upperFloor?q.upperFloor-1.25:q.eave)&&!(['D7','D8'].includes(id)&&p.y>=2+q.upperFloor-.15&&p.y<2+q.eave))continue;
+    // NQCOLLIDE7: D7/D8 stairwell room footprints exclude bodies at every tread height.
+    const q=ctx.E[id];if(p.y>=2+(q.upperFloor&&!['D7','D8'].includes(id)?q.upperFloor-1.25:q.eave))continue;
     let ring=q.poly;
     if(['D7','D8','J1','J2'].includes(id)){
       let f=basis(...(q.yard_face??q.poly.slice(0,2)));if(uv(f,centre(q.poly))[1]>0)f=basis(q.yard_face[1],q.yard_face[0]);

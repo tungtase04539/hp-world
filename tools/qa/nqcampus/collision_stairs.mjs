@@ -17,6 +17,20 @@ export function stairSurfaces(ctx) {
 }
 export const stairGroupId = id => id.replace(/_(lower|upper|landing|step|platform)$/,'');
 
+export function stairShellBands(prepared) {
+  const rows=[],failed=[];
+  for(const t of stairSurfaces(prepared.ctx)){
+    const row={id:t.id,columns:0,gaps:0};
+    for(const r of t.rows)for(const u of [t.u0+.01,(t.u0+t.u1)/2,t.u1-.01]){
+      const q=at(t,u,(r.d0+r.d1)/2,r.y),blocked=t.rows.map(r=>prepared.volume.hits({...q,y:r.y},.45).some(v=>/_shell_/.test(v.id)));
+      const first=blocked.indexOf(true),last=blocked.lastIndexOf(true);row.columns++;
+      if(first>=0&&!blocked.slice(first,last+1).every(Boolean)){row.gaps++;failed.push({id:t.id,point:q,blocked});}
+    }
+    rows.push(row);
+  }
+  return {rows,failed,pass:failed.length===0};
+}
+
 export function stairEdgeRoutes(ctx) {
   const routes=[];
   for(const id of ['S2','S8','S9'])for(const line of ['inner','centre','outer']){
@@ -37,7 +51,9 @@ export function stairLattice(prepared,{spacing=.1}={}) {
   const structural={...ctx,b:{...ctx.b,pend:{...ctx.b.pend,terraces:ctx.b.pend.terraces.filter(t=>!/^S\d+_(lower|upper|landing)$/.test(t.id)&&t.id!=='D9')}}};
   for(const t of stairSurfaces(ctx)){
     const seen=new Set(),points=[],exclusions={};let excluded=0;
-    for(const r of t.rows)for(const u of [...axis(t.u0,t.u1,spacing),t.u0+.45,t.u1-.45])for(const d of axis(r.d0,r.d1,spacing)){
+    // NQCOLLIDE7: radius-offset samples must remain on narrow steps (Y5 is only .30 m wide).
+    const widths=[...axis(t.u0,t.u1,spacing),...[t.u0+.45,t.u1-.45].filter(u=>u>=t.u0&&u<=t.u1)];
+    for(const r of t.rows)for(const u of widths)for(const d of axis(r.d0,r.d1,spacing)){
       const p=at(t,u,d,r.y),key=[p.x,p.y,p.z].map(n=>n.toFixed(7)).join(',');if(seen.has(key))continue;seen.add(key);
       // Eligibility uses only the pre-existing floors and physical walls, never
       // the new player volumes: a collider regression cannot hide its own seed.
@@ -73,22 +89,25 @@ export function zeroMarginStairSweep(prepared,{spacing=.1,directionFrames=30,wal
   const originalRescue=collision?.rescue;let rescues=0,state=seed>>>0;
   const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
   if(collision)collision.rescue=(...args)=>{const rescued=originalRescue(...args);if(rescued)rescues++;return rescued;};
-  const report={spacing,radius:.45,directions:8,directionFrames,walks,walkFrames,seed,surfaces:[],random:[],stuck:[],rescueStates:[],rescuedMoves:[],frames:0};
+  const report={spacing,radius:.45,directions:8,directionFrames,walks,walkFrames,seed,surfaces:[],random:[],stuck:[],treadLocked:[],rescueStates:[],rescuedMoves:[],frames:0};
   const step=(v,frame)=>{host.input.forward=1;host.input.right=0;host.input.run=false;host.cam.yaw=Math.atan2(-v.x,-v.z);host.update(1/60,frame/60);report.frames++;};
   const examine=(start,frames)=>{
     const attempts=[];
-    for(const v of directions){host.place(start);const r0=rescues;let distance=0;
-      for(let i=0;i<frames;i++){step(v,i);distance=Math.max(distance,Math.hypot(host.pState.pos.x-start.x,host.pState.pos.z-start.z));}
-      attempts.push({direction:v,end:pose(host.pState.pos),distance,rescues:rescues-r0});
+    for(const v of directions){host.place(start);const r0=rescues;let distance=0,treadChanged=false;
+      for(let i=0;i<frames;i++){step(v,i);distance=Math.max(distance,Math.hypot(host.pState.pos.x-start.x,host.pState.pos.z-start.z));treadChanged ||= Math.abs(ctx.surfaceY(host.pState.pos.x,host.pState.pos.z,host.pState.pos.y)-start.y)>1e-5;}
+      attempts.push({direction:v,end:pose(host.pState.pos),distance,treadChanged,rescues:rescues-r0});
     }
     return attempts;
   };
   try{
     for(const s of surfaces){
-      const row={id:s.id,points:s.points.length,excluded:s.excluded,exclusions:s.exclusions,stuck:0,rescueStates:0};
+      const row={id:s.id,points:s.points.length,excluded:s.excluded,exclusions:s.exclusions,stuck:0,treadLocked:0,rescueStates:0};
       for(const start of s.points){
         const attempts=examine(start,directionFrames),free=attempts.some(a=>!a.rescues&&a.distance>.025);
         for(const attempt of attempts)if(attempt.rescues)report.rescuedMoves.push({surface:s.id,start,...attempt});
+        // NQCOLLIDE7: sideways motion alone must not certify a tread-height wedge.
+        // Overlapping landing/deck support (e.g. the J/A3 top) is flat walking room, not a tread.
+        if(s.t.rows.length>1&&s.t.rows.some(r=>Math.abs(r.y-start.y)<1e-5)&&!attempts.some(a=>!a.rescues&&a.treadChanged)){row.treadLocked++;report.treadLocked.push({surface:s.id,start,attempts});}
         if(!free){const item={surface:s.id,start,attempts,hits:collision?.hits(start,.45).map(v=>v.id)??[]};
           if(attempts.some(a=>a.rescues)){row.rescueStates++;report.rescueStates.push(item);}else{row.stuck++;report.stuck.push(item);}}
       }
@@ -133,6 +152,6 @@ export function zeroMarginStairSweep(prepared,{spacing=.1,directionFrames=30,wal
     }
   }finally{if(collision)collision.rescue=originalRescue;host.input.forward=0;}
   report.points=report.surfaces.reduce((n,s)=>n+s.points,0);
-  report.pass=report.stuck.length===0&&report.rescueStates.length===0&&report.rescuedMoves.length===0&&report.random.every(r=>r.outsideFrames===0);
+  report.pass=report.stuck.length===0&&report.treadLocked.length===0&&report.rescueStates.length===0&&report.rescuedMoves.length===0&&report.random.every(r=>r.outsideFrames===0);
   return report;
 }
