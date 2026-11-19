@@ -96,7 +96,8 @@ function gripMorph(scene, skipEmpty = false) {
       const bone = m.skeleton.bones[index], scale = bone.getWorldScale(new THREE.Vector3()).y;
       const into = m.skeleton.boneInverses[index].clone().multiply(m.bindMatrix), out = into.clone().invert();
       for (let i = 0; i < p.count; i++) {
-        let weight = 0; for (let k = 0; k < 4; k++) if (si.array[i * 4 + k] === index) weight += sw.array[i * 4 + k];
+        // GRIP1: quantized shared bodies store normalized bytes, not float weights.
+        let weight = 0; for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === index) weight += sw.getComponent(i, k);
         if (weight < .5) continue;
         v.fromBufferAttribute(p, i).applyMatrix4(into); const length = v.y * scale;
         if (length <= .075) continue;

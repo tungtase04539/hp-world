@@ -64,7 +64,7 @@ test('NPCIDLE4 keeps source motion, arm alignment and seam blend with owner defa
 test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch bytes outside DACAU2A playClip', () => {
   // NQCROWD1: remote-only sole math; exact undo provenance in net/nqcrowd1_remote_rig_cost.test.mjs.
   for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
-    assert.equal(hash(source(file)), file === 'js/n1_character.js' ? '34d24f33afff79dd135d07c53beebd5e33e5b67306360f99738e4e1ef1a25b1c' : hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
+    assert.equal(hash(source(file)), file === 'js/n1_character.js' ? '7fcb0e5cea068dc721b9b55caf8df3784ec22ff71980d53d0ce155c64ad3e485' : hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')

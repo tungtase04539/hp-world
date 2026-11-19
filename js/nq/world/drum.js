@@ -6,6 +6,7 @@ import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
 import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose} from './drum_strike.js';
 import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
+import {createGripDriver} from '../shared/grip.js'; // GRIP1
 
 // NQCAM3: choose the clear shoulder of the real drum/column arrangement, using the same camera volumes.
 export function drumViewPose(pose,p,fp) {
@@ -43,6 +44,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   now=()=>performance.now(),claim=game.input?.claimContextActions,plan=NQ_PLAN,uiFactory=createDrumUI}={}) {
   const pose=drumPose(plan),groundY=(plan.Y0??NQ_PLAN.Y0)+pose.floorY;
   const stick=THREE?createDrumStick(THREE,game.tier??1):null,removers=[];
+  const grip=THREE&&game.player?.group?createGripDriver(game.player):null; // GRIP1
   const palm=THREE?new THREE.Vector3():null,direction=THREE?new THREE.Vector3():null,up=THREE?new THREE.Vector3(0,1,0):null,parentTurn=THREE?new THREE.Quaternion():null;
   let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null;
   let viewSaved=null,viewIndex=null; // NQCAM3: camera lease ends with the drum UI
@@ -55,6 +57,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function facing(p){const yaw=game.pState.yaw??game.player?.group?.rotation?.y;if(!Number.isFinite(yaw))return false;const angle=Math.atan2(pose.centre.x-p.x,pose.centre.z-p.z)-yaw;return Math.cos(angle)>=.5-1e-9;}
   function eligible(p=game.pState.pos){return outside()&&onFloor(p)&&distance(p)<=1.2+1e-9&&facing(p);}
   function rest(){
+    grip?.release(); // GRIP1
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
     if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;lastTick=NaN;
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
@@ -89,6 +92,8 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     const P=strikePose(c,shoulder,k);
     if(rig.group&&rig.setHold){holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
     if(!rig.palmWorld('R',palm))return;
+    // GRIP1: keep the handle through the finger curl as the wrist snaps/rebounds.
+    direction.fromArray(P.tip).sub(palm).normalize();grip?.apply(palm.clone(),direction);rig.palmWorld('R',palm);
     tipAt.fromArray(P.tip);direction.copy(palm).sub(tipAt).normalize(); // +Y of the stick points back from the tip
     stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
     stick.quaternion.setFromUnitVectors(up,direction);stick.parent.getWorldQuaternion(parentTurn);stick.quaternion.premultiply(parentTurn.invert());

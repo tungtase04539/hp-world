@@ -69,6 +69,5 @@ export function penetration(pose,surface,tip,y0=0){
   const rel=sub(tip,F.centre),along=dot(rel,F.ax),radial=len(add(rel,F.ax,-along));
   return drumRadiusAt(-R1_SURVEY.length/2+Math.max(0,along))+TIP_RADIUS-radial;
 }
-// The N1 'full' LOD grip morph (n1_character gripMorph on quantized full geometry) throws the hand
-// vertices metres away (seen 19/11 as a plank from the fist to the floor); lite curls correctly.
-export const fullGripSafe=rig=>rig?.n1Status?.()?.lod==='full'?0:1;
+// GRIP1: normalized weights are decoded at load; both LODs can safely curl.
+export const fullGripSafe=()=>1;

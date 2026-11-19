@@ -21,8 +21,10 @@ const reviewed = [
     "    if (ceremonyKind === -1 && ceremonyWeight && !useProcedural) { root.position.y = rootBaseY; alignSoles(); }\n"
   ]
 ];
+const {undoGrip1}=await import('../nq/grip1_repin.test.mjs');
 const sha=s=>createHash('sha256').update(s).digest('hex');
 export function undoFbSalute(source) {
+  source = undoGrip1(source); // GRIP1: reviewed normalized-weight correction.
   // GESTURE1: undo the reviewed opt-in layer without registering nested asynchronous tests.
   for(const block of ["// GESTURE1: opt-in post-animation layers; no campus import in the city rig.\nconst postAnimationLayers = new Set();\nexport function addN1PostAnimation(layer) { postAnimationLayers.add(layer); return () => postAnimationLayers.delete(layer); }\n\n", "    for (const layer of postAnimationLayers) layer(rig, dt); // GESTURE1\n"]){assert.equal(source.split(block).length,2,'reviewed GESTURE1 block occurs exactly once');source=source.replace(block,'');}
   assert.equal(sha(source),'dd020455f8a494212cb31ff09c0cbdf339463ec86a9fb2c0462660cf3a549045','GESTURE1 recovers the exact prior hotfix pin');
