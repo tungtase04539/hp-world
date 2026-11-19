@@ -58,6 +58,7 @@ try{
     const click=async sel=>{const l=page.locator(sel).first();if(await l.isVisible().catch(()=>false))await (touch?l.tap():l.click());};
     await click('#rotateDismiss');await click('#appearanceChoice [data-gender="male"]');await click('#mpSolo');await click('#startBtn');
     await page.waitForTimeout(1000);await click('#rotateDismiss');
+    if(arg('theme',''))await page.evaluate(theme=>window.hp3dTheme?.setMode(theme),arg('theme',''));
     Object.assign(run,await page.evaluate(()=>{const h=window.__hp;h.pinQuality?.(true);const g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {actualTier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)};}));
     if(/SwiftShader|llvmpipe|software/i.test(run.renderer))throw Error('Hardware renderer required');
     // Viewport-safe-area emulation is explicit and shared by before/after.

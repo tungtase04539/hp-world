@@ -90,7 +90,8 @@ test('NQHUD1 PC hub key and Escape keep the room owner intact; PC context has it
   assert.equal(f.one('nqHubButton').textContent,'U · Trường');assert.equal(f.one('nqContext').textContent,'E · Đánh trống');
   f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'u',code:'KeyU'}));assert.equal(f.hud.isOpen(),true);
   f.hud.tick();assert.equal(f.one('nqContext').hidden,true);assert.equal(f.one('nqHubButton').hidden,true);
-  f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));assert.equal(f.hud.isOpen(),false);assert.equal(f.one('nqHubButton').hidden,false);assert.deepEqual(f.ran,[]);f.hud.dispose();
+  f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));assert.equal(f.hud.isOpen(),false);assert.equal(f.one('nqHubButton').hidden,false);assert.deepEqual(f.ran,[]);
+  f.hud.tick();f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'e',code:'KeyE'}));assert.deepEqual(f.ran,['context'],'outdoor E runs the displayed owner, including yard and extension actions');f.hud.dispose();
 });
 test('NQHUD1 a generic activity dialog hides walking controls and keeps its own keyboard handler',()=>{
   const f=fixture(),modal=f.doc.createElement('section');f.doc.body.append(modal);

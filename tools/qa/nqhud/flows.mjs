@@ -6,8 +6,9 @@ export async function flows(page,{touch,variant,out,inventory,safe,mode='core'})
   const shot=async name=>{await safe();const file=variant+'-flow-'+name+'.jpg';await page.screenshot({path:path.join(out,file),type:'jpeg',quality:70});return {file,...await page.evaluate(inventory)};};
   async function close(){
     for(let i=0;i<4;i++){
+      if(page.isClosed())break;
       const button=page.locator('[data-nq-hub-close],.nqDrumFoot button:last-child,.nqBoardClose,.nqDialogClose,[data-timeline-action="close"],[data-classphoto-control="close"],[aria-labelledby="nq-role-title"] [data-action="close"]').filter({visible:true}).first();
-      if(await button.isVisible().catch(()=>false))await click(button);else await page.keyboard.press('Escape');
+      if(await button.isVisible().catch(()=>false))await click(button);else if(await page.locator('[role="dialog"][aria-modal="true"],#phone:not([hidden]),#map2:not([hidden]),#helpModal:not(.hidden),#chatBox.open,.nq-classphoto-preview').filter({visible:true}).count())await page.keyboard.press('Escape');else break;
       await page.waitForTimeout(160);
     }
   }
@@ -17,7 +18,7 @@ export async function flows(page,{touch,variant,out,inventory,safe,mode='core'})
       const h=window.__hp,{SITE}=await import('/js/nq/site.js'),{yardLayout}=await import('/js/nq/yard/decor.js'),layout=yardLayout(SITE);
       if(h.nq.state().indoor)await h.nq.qa.leave();
       const room={wall:'nq_hanh_lang',timeline:'nq_truyen_thong',room:'nq_lop_hoc',corridor:'nq_hanh_lang'}[kind];
-      if(room){await h.nq.qa.enter(room);if(kind==='wall'||kind==='timeline'){const act=h.nq.state().actions.find(a=>a.act===(kind==='wall'?'wall':'talk_teacher'));if(act)h.nq.qa.walkTo(act.id);}return;}
+      if(room){await h.nq.qa.enter(room);if(kind==='wall'||kind==='timeline'){const act=h.nq.state().actions.find(a=>a.act===(kind==='wall'?'wall':'teacher'));if(act)h.nq.qa.walkTo(act.id);}return;}
       let p=SITE.yard.centre,y=2,yaw=1.7;
       if(kind==='drum'){const drum=h.nq.qa.drum,d=drum.pose;p=d.standPoint;y=drum.y0+d.floorY;yaw=Math.atan2(d.centre.x-p.x,d.centre.z-p.z);}
       if(kind==='flowers'||kind==='teacher'){const a=layout.stalls[0],r=a.yaw*Math.PI/180,d=kind==='teacher'?2.7:.7;p={x:a.x+Math.sin(r)*d,z:a.z+Math.cos(r)*d};yaw=kind==='teacher'?r:r+Math.PI;}
@@ -27,8 +28,26 @@ export async function flows(page,{touch,variant,out,inventory,safe,mode='core'})
     },kind);await page.waitForTimeout(800);
   }
   async function hub(id){await click('[data-nq-hub-button]');await page.waitForTimeout(150);if(id)await click('[data-nq-hub-action="'+id+'"]');await page.waitForTimeout(300);}
-  async function start(id,route){if(route==='hub')await hub(id);else await click('[data-nq-context]');await page.waitForTimeout(300);}
-  async function check(name,fn){try{await fn();results.push({name,ok:true});console.log('NQHUD1_FLOW '+variant+' '+name+' PASS');}catch(e){results.push({name,ok:false,error:e.message,...await shot(name+'-failure').catch(()=>({}))});console.log('NQHUD1_FLOW '+variant+' '+name+' FAIL '+e.message.slice(0,180));}finally{fs.writeFileSync(path.join(out,variant+'-flows.json'),JSON.stringify(results,null,2)+'\n');await close();}}
+  async function start(id,route){if(route==='hub')await hub(id);else if(touch)await click('[data-nq-context]');else await page.keyboard.press('e');await page.waitForTimeout(300);}
+  async function check(name,fn){if(!['core','flag','walk'].includes(mode)&&!mode.split(',').includes(name))return;try{await fn();results.push({name,ok:true});console.log('NQHUD1_FLOW '+variant+' '+name+' PASS');}catch(e){results.push({name,ok:false,error:e.message,...await shot(name+'-failure').catch(()=>({}))});console.log('NQHUD1_FLOW '+variant+' '+name+' FAIL '+e.message.slice(0,180));}finally{fs.writeFileSync(path.join(out,variant+'-flows.json'),JSON.stringify(results,null,2)+'\n');await close();}}
+  if(mode==='walk'){
+    const cdp=touch?await page.context().newCDPSession(page):null;
+    await check('walk-60-seconds',async()=>{
+      for(const zone of ['yard','corridor']){await place(zone);const coach=page.locator('[data-nq-hub-coach] button');if(await coach.isVisible())await click(coach);await safe();
+        const started=Date.now();
+        for(let i=0;i<6;i++){
+          const before=await page.evaluate(()=>window.__hp.nq.state().room?.player??{...window.__hp.pState.pos});
+          if(touch){const b=await page.locator(zone==='yard'?'#joystick':'[data-nq-joystick]').boundingBox();if(!b)throw Error('joystick missing');const x=b.x+b.width/2,y=b.y+b.height/2;await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+(i%2?-30:30),y:y-12}]});}
+          else await page.keyboard.down(i%2?'ArrowLeft':'ArrowRight');
+          await page.waitForTimeout(1800);const frame=await shot('walk-'+zone+'-'+i),after=await page.evaluate(()=>window.__hp.nq.state().room?.player??{...window.__hp.pState.pos});
+          if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up(i%2?'ArrowLeft':'ArrowRight');
+          results.push({name:'walk-'+zone+'-'+i,elapsedMs:Date.now()-started,before,after,...frame});
+          await page.waitForTimeout(Math.max(0,(i+1)*5000-(Date.now()-started)));
+        }
+      }
+      const frames=results.filter(r=>r.name.startsWith('walk-')&&r.before);if(frames.some(r=>r.centralHits.length))throw Error('walking HUD crossed the central zone');if(!frames.some(r=>Math.hypot(r.before.x-r.after.x,r.before.z-r.after.z)>.1))throw Error('real input did not move the player');
+    });return results;
+  }
   if(mode==='flag'){
     for(const route of ['hub','context'])await check('salute-'+route,async()=>{await place('yard');await start('salute',route);await page.waitForFunction(()=>window.__hp.nq.state().yardActs.saluting);results.push({name:'salute-'+route+'-shown',...await shot('salute-'+route)});});
     return results;

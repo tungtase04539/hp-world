@@ -82,7 +82,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     if(activity()){if(['KeyE','Enter'].includes(e.code)&&!e.target?.closest?.('button,[role="button"]')){e.preventDefault();e.stopImmediatePropagation();}return;}
     if(external())return;
     if(e.code===HUB_KEY){e.preventDefault();e.stopImmediatePropagation();open();}
-    else if(e.code==='KeyE'&&indoor()&&active){e.preventDefault();e.stopImmediatePropagation();runContext();}
+    else if(e.code==='KeyE'&&active){e.preventDefault();e.stopImmediatePropagation();runContext();}
   },true);
   function tick(){
     if(dead)return;

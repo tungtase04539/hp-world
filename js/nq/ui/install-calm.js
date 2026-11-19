@@ -19,7 +19,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
   function contexts(all=false){
     if(controller.active)return controller.actions().filter(r=>all||r.d<=1.2).map(r=>({id:r.id,d:r.d,label:r.uiText,available:r.d<=1.2,priority:r.act==='exit'||r.act==='leave'?-1:0,run:()=>controller.act(r.id)}));
     const rows=[];
-    if(current){const key=actionKey(current.kind);rows.push({...current,id:current.kind,label:key?t('actions.'+key):['nq:d1','nq:l1','nq:l2'].includes(current.kind)?t('enter'):t('context'),run:()=>current?.run?current.run(game):game.input?.pressInteract?.()});}
+    if(current){const action=current,key=actionKey(action.kind),label=key?t('actions.'+key):action.kind==='nq:gate'?contentText(tables.world,'short.gate',lang()):action.kind==='nq:duty-water'?contentText(tables.integration,'water',lang()):['nq:d1','nq:l1','nq:l2'].includes(action.kind)?t('enter'):t('context');rows.push({...action,id:action.kind,label,run:()=>action.run?action.run(game):game.input?.pressInteract?.()});}
     const yard=yardActs.state();
     if(yard.act)rows.push({id:yard.act,d:100,label:t('actions.'+yard.act),run:()=>yardActs.trigger()});
     for(const row of extras.values())rows.push(row);
