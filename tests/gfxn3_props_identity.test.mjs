@@ -28,7 +28,8 @@ registerHooks({ load(url, ctx, next) {
   const once = (from, to) => { assert.equal(source.split(from).length, 2, 'expected exactly once: ' + from.slice(0, 60)); source = source.replace(from, () => to); };
   // 1) footprint / disc / fit come from the verbatim old implementations
   once('import { onCarriage, onCarriageFast, onCarriageDisc, safeLightRuns, propFootprint, propFitsCarriageway, clearPt, clearDisc, nearPano } from \'./clearance.js\';',
-    'import { onCarriage, onCarriageFast, safeLightRuns, clearPt, clearDisc, nearPano } from \'./clearance.js\';import { onCarriageDisc, propFootprint, propFitsCarriageway } from ' + JSON.stringify(oldPaths) + ';');
+    // HVT1: compare both optimisation paths under the same owner-required gate exclusion.
+    'import { onCarriage, onCarriageFast, safeLightRuns, clearPt, clearDisc, nearPano } from \'./clearance.js\';import { onCarriageDisc, propFootprint, propFitsCarriageway as oldFit } from ' + JSON.stringify(oldPaths) + ';const propFitsCarriageway=(foot,item)=>oldFit(foot,item,(x,z,r)=>gateClearanceAt(x,z,r)||onCarriageDisc(x,z,r));');
   // 2) the support filter + collider detach of inst() goes back to the old per-reject scan
   const start = '      const solid = solidGround.test(name), fresh = [];\n', end = '    }\n    if (!list.length) return null;';
   const a = source.indexOf(start), b = source.indexOf(end, a);

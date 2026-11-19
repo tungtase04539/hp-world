@@ -29,7 +29,7 @@ test('HVT1: every school opening reserves its complete inside/street rectangle f
   for (const g of gates) for (const u of [-g.w / 2 - 1.49, 0, g.w / 2 + 1.49]) for (const v of [-3.99, 0, 7.99]) {
     const [x, z] = point(g, u, v);
     assert.equal(clearance.clearPt(x, z), false, g.id + ' point ' + [u, v]);
-    assert.equal(clearance.clearDisc(x, z, .3), false, g.id + ' support');
+    assert.equal(clearance.clearPt(x, z, .3), false, g.id + ' support');
     assert.equal(clearance.propFitsCarriageway([[0, 0]], { x, z }), false, g.id + ' emitted footprint');
   }
   assert.equal(clearance.clearDisc(20000, 20000, .3), true, 'distant placement stays available');

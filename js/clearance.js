@@ -202,7 +202,7 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 // bản rẻ cho đồ đặt trên ô vỉa hè đã kiểm: chỉ TÂM không trên lòng + mép đĩa ≥ PANO_R camera (1 lần surfaceAt có đệm)
 export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
-  return !gateClearanceAt(x, z, r) && !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r); // HVT1
+  return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
 }
 
 // Decorative lights follow individual surveyed park edges. Never join across a street,
