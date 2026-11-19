@@ -331,4 +331,4 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 .update1-notice .u3-toast-act{flex:none;min-width:44px;min-height:44px;height:auto;margin:0;padding:10px 12px}
 .update1-notice [data-update-reload]{background:var(--accent);color:var(--on-accent)}
 .update1-notice button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media(max-width:600px){.update1-notice{flex-wrap:wrap;width:calc(100vw - 24px);font-size:14px;line-height:20px}.update1-notice>span{flex:1 0 100%;max-width:none}.update1-notice [data-update-close]{margin-left:auto}}
+@media(max-width:600px){.update1-notice{top:calc(228px + env(safe-area-inset-top,0px));flex-wrap:wrap;width:calc(100vw - 24px);font-size:14px;line-height:20px}.update1-notice>span{flex:1 0 100%;max-width:none}.update1-notice [data-update-close]{margin-left:auto}}
