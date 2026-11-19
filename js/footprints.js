@@ -11,7 +11,9 @@
 import { makeFootprintGrid, heightOf, PARAPET_H } from './buildings_data.js';
 import { LM_POLY } from './landmark_polys.js';
 import { hvtRescue, hvtBoundaryHit } from './hvt_turnaround.js'; // HVT1
-import { hvtPushOut, hvtSweep, hvtRemember, hvtGuardDecks } from './lm/cau_hoang_van_thu_turnaround.js'; // HVTTURN2
+import { hvtPushOut, hvtSweep, hvtRemember, hvtGuardDecks, hvtSceneFrame } from './lm/cau_hoang_van_thu_turnaround.js'; // HVTTURN2
+import { on } from './gamehooks.js'; // HVTTURN2: register the client-only rescue/lamp hook here.
+on('frame', hvtSceneFrame);
 import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep, headWant, UNDER_MAX, SIDE, nearBoom, lookStep, lookY, createPierFade } from './cam_volumes.js';
 
 const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây

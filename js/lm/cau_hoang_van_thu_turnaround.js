@@ -1,11 +1,13 @@
 import COPY from '../../content/traffic/hvt_turnaround.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, setUiText } from '../shared/ui_text.js';
 
-import { on } from '../gamehooks.js'; // HVTTURN2: rescue/lamps use the existing frame hook.
 import { hvtRailRuns } from '../hvt_turnaround.js';
 import { BRIDGE_WAYS } from '../mapdata.js'; // HVTTURN2: read-only surveyed endpoints of the two span/ramp joins.
 
 const copy = contentTable(COPY, 'content/traffic/hvt_turnaround.json');
+// HVTTURN2: bridges also load on the server; only the client adapter registers hooks.
+const sceneFrames = new WeakMap();
+export function hvtSceneFrame(dt, time, ctx) { sceneFrames.get(ctx?.scene)?.(dt, time, ctx); }
 
 // Keep the deck index importable through the server's existing bridge aliases.
 export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeometries }) {
@@ -98,7 +100,7 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
   const advanceMat=new THREE.MeshLambertMaterial({map:advanceTex,emissiveMap:advanceTex,emissive:0xffffff,emissiveIntensity:.15,side:THREE.DoubleSide});
   const advanceSign=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.2),advanceMat),az=plan.south+80,as=plan.section(az);
   advanceSign.name='hvtturn2_advance_sign';advanceSign.position.set(as.right-.1,as.y+3,az);scene.add(advanceSign);box('steel',as.right-.1,as.y+1.8,az,.1,3.6,.1);
-  on('frame',(_dt,_time,ctx)=>{
+  sceneFrames.set(scene,(_dt,_time,ctx)=>{
     if(ctx.scene!==scene)return;
     const h=ctx.dayNight?.hours??12,night=h<6||h>=18;
     const near=!ctx.pState||Math.hypot(ctx.pState.pos.x-cx,ctx.pState.pos.z-plan.turn)<100;
