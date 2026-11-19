@@ -14,7 +14,7 @@ export function corridorMarker({tier,tracker,lang,isDisposed}) {
   }
   const faces=[{key:'marker',p:[4.10,2.50,.135],s:[1.50,1.125,.004]},{key:'fire',p:[3.79,.80,.329],s:[.40,.20,.004]}];
   const mesh=atlasFaces(faces,texture,{tier,tracker,keys:['marker','fire'],columns:2,rows:1});mesh.material.alphaTest=.5;mesh.userData.nqRoom11Marker=true;
-  paint();return {mesh,texture,ready:fontReady().then(paint)};
+  paint();return {mesh,texture,ready:fontReady(paint).then(paint)};
 }
 
 // Same original book contours, extended owner scope corridor_plaque_named_rooms_a2.

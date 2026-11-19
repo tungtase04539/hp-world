@@ -4,6 +4,7 @@ import {emit as emitGame} from '../../gamehooks.js';
 import copyJson from '../../../content/nq/classphoto.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,uiPlain,drawUiText,setUiText} from '../../shared/ui_text.js';
 import {classPhotoSlots,classPhotoCamera,CLASS_PHOTO_POSE} from './slots.js';
+import {recoverFaces} from '../../shared/font_guard.js';
 
 const COPY=contentTable(copyJson,'content/nq/classphoto.json');
 export const CLASS_PHOTO_SIZE=Object.freeze({width:1600,height:900,aspect:16/9});
@@ -54,7 +55,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(dead)return;
     const key=session.participants.map(p=>p.netId+':'+p.slot).join(',');
     if(current?.id===session.id&&layoutKey===key){current=session;return;}
-    clear();current=session;layoutKey=key;fontReady=Promise.resolve(font()).catch(error=>console.warn('[font] class photo: fallback font in use',error?.message??error)); // FONT2 19/11
+    clear();current=session;layoutKey=key;fontReady=Promise.resolve(font()).catch(error=>new Promise(resolve=>recoverFaces({set:doc.fonts,tag:'class photo',faces:[['Be Vietnam Pro',600]],failed:error,onFail:resolve,onReady:resolve}))); // FONT2 19/11; NQV5FIX: one warning, shared retry — the next capture uses the reloaded face
     const occupied=new Set(session.participants.map(p=>p.slot));
     for(let i=0;i<slots.length&&rigs.length<Math.min(classPhotoNpcLimit(tier),12-session.participants.length);i++)if(!occupied.has(i)){
       const rig=makeHumanoid({...COPY.npcLook,shortsLong:true,hat:null,backpack:null}),p=slots[i];

@@ -29929,3 +29929,7 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Trailer 3:4: một hằng `TRI_AN_TRAILER_SRC` đầu `js/landing_tri_an.js` + một dòng include trong `tools/pages_manifest.json` (video không nằm trong glob nào); test chặn nếu quên manifest.
 - O1 (bỏ tải tranh thành phố trong mùa) KHÔNG làm: `#titleScreen` tự gán cùng URL `hero-*.webp` lúc phân tích HTML nên dù bỏ preload tranh vẫn tải — chỉ đổi độ ưu tiên, không bớt byte.
 - Kiểm: `tests/landing_tri_an.test.mjs` (mép cửa sổ mùa, tham số, chuỗi dải giờ, cặp vi/en, chạy lại trên bản `releaseText` đã nén). Ảnh: `out/trang_chu_tri_an/` (bản nén trùng từng byte với nguồn).
+## NQV5FIX (19/11/2026): chữ canvas khi .woff2 lỗi + nút lễ trên màn dọc
+- Face CSS đã lỗi thì `FontFaceSet.load()` KHÔNG bao giờ tải lại ⇒ consumer chỉ `catch` sẽ trống (bảng đen) hoặc kẹt font dự phòng mãi. Dùng `recoverFaces({set,tag,faces,failed,onFail,onReady})` (js/shared/font_guard.js): vẽ dự phòng ngay, MỘT cảnh báo + MỘT vòng thử lại cho mỗi (FontFaceSet, tag) dù nhiều instance, mỗi family/weight chỉ tải lại một lần, `onReady` vẽ lại. NQ rooms: `fontReady(paint).then(paint)`.
+- Tải lại trang ở tầng 2/cầu thang (NQVERIFY5 M2) CHƯA sửa: WELCOME (`encodeWelcome`) chỉ mang x,z,yaw — y không tới client; cần đổi giao thức cùng máy chủ.
+- Nút đứng nghiêm/vỗ tay trên cảm ứng dọc ≤600 px: top 336 px (dưới #hud-objective, phụ đề NQTAIL1, cột NQ); ẩn khi menu NQ mở.

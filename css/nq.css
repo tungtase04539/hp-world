@@ -162,3 +162,12 @@ body:has(.nqDrum[role="dialog"]) [data-nq-caption]{display:none!important}
 /* All vase effects and the nonmodal campus HUD yield to existing phone/modal state. */
 body:has(:is(#phone,#map2,dialog[open],[aria-modal="true"]):not([hidden],.hidden,dialog:not([open]),[hidden] *,.hidden *,dialog:not([open]) *)) :is([data-nq-vase],[data-nq-controls],[data-nq-duty]){visibility:hidden!important}
 /* End NQLOW1. */
+
+/* NQV5FIX: phone portrait (touch) — the salute/applause action sat on #hud-objective (112–156 px at 430×932). It now docks
+   below every top band: clock bar, objective strip, the NQTAIL1 caption (160 px +) and the NQ controls column with its clock
+   line (224 px +), and above the avatar; it yields while the NQ menu is open (the open menu grid reaches that height). */
+@media (max-width:600px) and (orientation:portrait) {
+  body.touch [data-nq-yardact]{top:calc(336px + env(safe-area-inset-top,0px))}
+  body.touch:has([data-nq-controls][data-menu-open="1"]) [data-nq-yardact]{visibility:hidden}
+}
+/* End NQV5FIX. */

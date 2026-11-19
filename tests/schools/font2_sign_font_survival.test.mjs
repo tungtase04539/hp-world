@@ -251,10 +251,11 @@ test('FONT2 NQ blackboard ready resolves when its face fails', async () => {
 // (whitespace removed from both, so the same pattern reads the minified build).
 test('FONT2 remaining font waits on boot/feature paths cannot reject (source and release text)', () => {
   const cases = [
-    ['js/life.js', /\.then\(redrawFaces,\(\)=>\{\}\)/],
-    ['js/v2/transit.js', /\]\)\.catch\(error=>console\.warn\(["']\[font\]transit:/],
-    ['js/interior/special/index.js', /doc\.fonts\.load\(face\)\)\)\.catch\(error=>console\.warn\(["']\[font\]specialinterior:/],
-    ['js/nq/classphoto/stage.js', /fontReady=Promise\.resolve\(font\(\)\)\.catch\(error=>console\.warn\(/],
+    // NQV5FIX 19/11 (NQVERIFY5 M1): the catch now hands the failure to the shared recoverFaces retry (one warning per tag).
+    ['js/life.js', /\.then\(redrawFaces,error=>\{redrawFaces\(\);recoverFaces\(\{/],
+    ['js/v2/transit.js', /\]\)\.catch\(error=>recoverFaces\(\{set:doc\.fonts,tag:["']transit["']/],
+    ['js/interior/special/index.js', /doc\.fonts\.load\(face\)\)\)\.catch\(error=>recoverFaces\(\{set:doc\.fonts,tag:["']specialinterior["']/],
+    ['js/nq/classphoto/stage.js', /fontReady=Promise\.resolve\(font\(\)\)\.catch\(error=>newPromise\(resolve=>recoverFaces\(/],
     ['js/nq/rooms/corridor.js', /uiPlain\(titles\[0\]\)\)\?\.catch\(\(\)=>\{\}\)/],
   ];
   for (const [file, pattern] of cases) {

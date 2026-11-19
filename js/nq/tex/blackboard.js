@@ -1,6 +1,7 @@
 import LOP_IMPORT from '../../../content/nq/rooms/lop_hoc.json' with {type:'json'};
 import {contentTable,contentText,uiWrap,uiPlain,drawUiText} from '../../shared/ui_text.js';
 import {canvasTexture,checkTier,createTracker} from '../kit.js';
+import {recoverFaces} from '../../shared/font_guard.js';
 
 const LOP = contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const FONT = '"Be Vietnam Pro", sans-serif';
@@ -19,7 +20,7 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     ctx.fillStyle = LOP.palette.chalk; ctx.fillRect(0,0,width,height);
   }});
   const ctx = canvas.getContext('2d');
-  let disposed = false, loaded = typeof document.fonts?.load !== 'function';
+  let disposed = false, loaded = typeof document.fonts?.load !== 'function', fallbackFont = false, recovery = null;
   let cards = [], heading = fallback, notice = null, wiped=0;
   const setFont = size => { ctx.font = '400 '+size+'px '+FONT; };
   const linesFor = (t,maxWidth) => wrapText(t,maxWidth,s=>ctx.measureText(s).width);
@@ -30,7 +31,7 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     // Deterministic chalk dust, with no external raster assets.
     ctx.fillStyle = 'rgba(232,241,221,.035)';
     for (let i=0;i<90;i++) ctx.fillRect((i*173)%width,(i*89)%height,3*scale,scale);
-    if (!loaded) { texture.needsUpdate = true; return; }
+    if (!loaded && !fallbackFont) { texture.needsUpdate = true; return; }
     ctx.textBaseline = 'top'; ctx.textAlign = 'left';
     const margin = 12*scale, headerHeight = 34;
     let size = tier<2?27:32, lines;
@@ -87,13 +88,19 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     cards = messages.slice(-12).map(card=>({text:card.text,sig:card.sig}));
     heading = header; notice = clock; wiped=0;paint();
   }
-  const ready = loaded ? Promise.resolve() : Promise.resolve(document.fonts.load('400 18px "Be Vietnam Pro"',uiPlain(contentText(LOP,'header','vi')))).then(()=>{loaded=true;paint();},error=>console.warn('[font] nq blackboard: fallback font in use',error?.message??error)); // FONT2 19/11: degrade, never reject
+  // FONT2 19/11: degrade, never reject. NQV5FIX (NQVERIFY5 M1): a failed face paints the fallback stack at once
+  // (one warning per tag, however many boards) and repaints with the real face when the shared retry reloads it.
+  const fonts = document.fonts;
+  const ready = loaded ? Promise.resolve() : Promise.resolve(fonts.load('400 18px "Be Vietnam Pro"',uiPlain(contentText(LOP,'header','vi')))).then(()=>{loaded=true;paint();},error=>new Promise(resolve=>{
+    recovery = recoverFaces({set:fonts,tag:'nq blackboard',faces:[['Be Vietnam Pro',400]],failed:error,
+      onFail:()=>{fallbackFont=true;paint();resolve();},onReady:()=>{loaded=true;fallbackFont=false;paint();resolve();}});
+  }));
   paint();
   return {texture,canvas,ready,update,wipe(progress){
     if(disposed)return;const amount=Math.max(0,Math.min(1,progress));
     if(amount<wiped)wiped=0;ctx.fillStyle=LOP.palette.chalk;ctx.fillRect(width*wiped,48,width*(amount-wiped),height-48);wiped=amount;texture.needsUpdate=true;
   },dispose(){
     if (disposed) return;
-    disposed = true; cards = []; tracker.dispose(); canvas.width = canvas.height = 1;
+    disposed = true; recovery?.stop(); cards = []; tracker.dispose(); canvas.width = canvas.height = 1;
   }};
 }

@@ -8,6 +8,7 @@ import { qaAllowed } from '../qagate.js';
 import { lang } from '../i18n.js';
 import transitCopy from '../../content/v2/transit.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText, uiJoin, uiPlain } from '../shared/ui_text.js';
+import { recoverFaces } from '../shared/font_guard.js';
 
 const T = contentTable(transitCopy, 'content/v2/transit.json');
 import { createTransitMeshes } from './transit_meshes.js';
@@ -202,7 +203,8 @@ async function boot(ctx, record) {
     if (doc?.fonts?.load) await Promise.all([
       doc.fonts.load('700 48px "Saira Condensed"', '03'),
       doc.fonts.load('600 28px "Be Vietnam Pro"', 'Sân Lạch Tray'),
-    ]).catch(error => console.warn('[font] transit: fallback font in use', error?.message ?? error));
+    ]).catch(error => recoverFaces({ set: doc.fonts, tag: 'transit', failed: error, faces: [['Saira Condensed', 700], ['Be Vietnam Pro', 600]] }));
+    // NQV5FIX: the map layer redraws its labels every map frame, so the reloaded faces show without a repaint hook.
     meshes = createTransitMeshes({ scene: ctx.scene, camera: ctx.camera, tier: ctx.tier,
       profile: ctx.profile, buses: selected, tables, doc,
       onError: error => { ctx.notify?.({ kind: 'transit_asset_error', code: error.code || 'bow_eye_load' }); },

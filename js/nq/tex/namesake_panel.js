@@ -55,7 +55,7 @@ export function createNamesakePanel({tier,tracker,namesake,lang='vi',isDisposed=
   }
   function detach(){if(pending){pending.onload=null;pending.onerror=null;pending.removeAttribute?.('src');}photo=null;}
   tracker.own({dispose:detach});
-  paint();const ready=fontReady().then(paint);
+  paint();const ready=fontReady(paint).then(paint);
   if(namesake.photo.src&&typeof Image==='function') {
     pending=new Image();pending.onload=()=>{if(disposed||isDisposed())return;photo=pending;paint();};pending.onerror=()=>{};pending.src=new URL('../../../'+namesake.photo.src,import.meta.url).href;
   }

@@ -106,7 +106,7 @@ function buildCell({tier=1,lang='vi'}={}) {
       group.add(face);
     }
     const marker=cfg.named?createNamesakeCorridor({tier,tracker,lang,cell:CELL,isDisposed:()=>disposed}):corridorMarker({tier,tracker,lang,isDisposed:()=>disposed});group.add(marker.mesh);
-    const ready=Promise.all([marker.ready,fontReady(),titles.length?document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))?.catch(()=>{}):undefined]).then(()=>{for(const paint of painters)paint();});
+    const ready=Promise.all([marker.ready,fontReady(()=>{for(const paint of painters)paint();}),titles.length?document.fonts?.load?.('400 18px "Be Vietnam Pro"',uiPlain(titles[0]))?.catch(()=>{}):undefined]).then(()=>{for(const paint of painters)paint();});
     group.updateMatrixWorld(true);
     return {group,cell:CELL,ready,entriesFor(id){return cfg.named&&id==='view_named_intro'?introEntries(lang):[];},setLightSet(name){
       if(disposed)throw new Error('nq_cell_disposed');
