@@ -142,6 +142,46 @@ export function buildCampus(k,{atlas,louvres}){
     }),{footprint:q.poly,storeys:q.storeys,eave:height});
     footprints[q.id]=q.poly;buildingInfo[q.id]={storeys:q.storeys,eave:height,ridge:q.ridge,roof:q.roof};
   }
+  // NQROOF1: clip a convex roof once, avoiding artificial diagonal seams.
+  const roofParts=P=>{
+    const turns=P.map((p,i)=>{const a=sub(p,P[(i+P.length-1)%P.length]),b=sub(P[(i+1)%P.length],p);return a[0]*b[1]-a[1]*b[0];});
+    return turns.every(v=>v>=-1e-8)||turns.every(v=>v<=1e-8)?[P]:triangles(P);
+  };
+  // NQROOF1: cancel internal clipping edges before triangulating a plane.
+  // Split T-junctions first; preserve genuine roof openings as inner rings.
+  function roofFaces(parts){
+    const key=p=>p.map(v=>Math.round(v*1e6)).join(','),points=new Map(),edges=new Map();
+    for(const P of parts)for(const p of P)points.set(key(p),p);
+    for(let P of parts){
+      if(signedArea(P)<0)P=P.slice().reverse();
+      for(let i=0;i<P.length;i++){
+        const a=P[i],b=P[(i+1)%P.length],v=sub(b,a),l=dot(v,v);if(l<1e-14)continue;
+        const split=[...points.values()].map(p=>({p,t:dot(sub(p,a),v)/l})).filter(({p,t})=>t>=-1e-7&&t<=1+1e-7&&Math.abs(v[0]*(p[1]-a[1])-v[1]*(p[0]-a[0]))<1e-6).sort((a,b)=>a.t-b.t);
+        for(let j=1;j<split.length;j++){
+          const x=key(split[j-1].p),y=key(split[j].p);if(x===y)continue;
+          if(edges.has(y+'|'+x))edges.delete(y+'|'+x);else edges.set(x+'|'+y,[x,y]);
+        }
+      }
+    }
+    const rings=[];
+    while(edges.size){
+      const first=edges.values().next().value,ring=[first[0]];let next=first;
+      while(next){edges.delete(next.join('|'));if(next[1]===ring[0])break;ring.push(next[1]);next=[...edges.values()].find(e=>e[0]===ring.at(-1));}
+      let P=ring.map(k=>points.get(k));
+      for(let i=0;i<P.length&&P.length>3;){
+        const a=sub(P[i],P[(i+P.length-1)%P.length]),b=sub(P[(i+1)%P.length],P[i]);
+        if(Math.abs(a[0]*b[1]-a[1]*b[0])<1e-7){P.splice(i,1);i=0;}else i++;
+      }
+      if(P.length>=3&&Math.abs(signedArea(P))>1e-8)rings.push(P);
+    }
+    const result=[];
+    for(const outer of rings.filter(P=>signedArea(P)>0)){
+      const holes=rings.filter(P=>signedArea(P)<0&&inside(P[0],outer)),all=[outer,...holes].flat();
+      const vector=P=>P.map(p=>new k.THREE.Vector2(...p));
+      for(const ids of k.THREE.ShapeUtils.triangulateShape(vector(outer),holes.map(vector)))result.push(ids.map(i=>all[i]));
+    }
+    return result;
+  }
   let pedimentJoin;
   function roof(q,{P=q.poly,eave=q.eave,ridge=q.ridge,kind=q.roof,f=frameOf(q),id=q.id+'_roof',holes=[],reference=null,overhang=q.overhang??.5}={}){
     // NQFINAL: a tiled roof is not the interior ceiling. Keep the plan's
@@ -168,6 +208,8 @@ export function buildCampus(k,{atlas,louvres}){
         amounts[i]*=.5;amounts[(i+amounts.length-1)%amounts.length]*=.5;bad=true;
       }if(!bad)break;roofP=grow();
     }
+    // NQROOF1: use the emitted lot-edge polygon for planes and camera bounds.
+    roofP=roofP.map(boundaryPoint);
     if(!reference)b=boxOf(roofP.map(p=>uv(f,p)));
     {
       // Canopies people walk under: both vehicle gates (the camera also dips to follow through the arch) and the bike shed.
@@ -178,10 +220,25 @@ export function buildCampus(k,{atlas,louvres}){
     // retain their approved pyramid; roofY also drives the valley and caps.
     const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,hipRun=(q.southGable||['D6','D4','D2','J2'].includes(q.id)?Math.min(du,dv):du)/2;
     const planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
-      p=>(p[0]-b.u0)/hipRun,...(!q.southGable?[p=>(b.u1-p[0])/hipRun]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
+      ...(!q.northGable?[p=>(p[0]-b.u0)/hipRun]:[]),...(!q.southGable?[p=>(b.u1-p[0])/hipRun]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
     ]:[p=>(p[alongU?1:0]-(alongU?b.v0:b.u0))/((alongU?dv:du)/2),p=>((alongU?b.v1:b.u1)-p[alongU?1:0])/((alongU?dv:du)/2)];
     if(q.eastEnd===2&&kind===1)planes.push(p=>(b.u1-p[0])/(dv/2));
-    const roofY=p=>eave+(ridge-eave)*Math.min(...planes.map(g=>g(uv(f,p))));
+    // NQROOF1: a return wing is the upper envelope of joined roofs, never
+    // an extrapolated slope below its walls. Preserve J1's D7 ridge at the join.
+    const planeSets=[planes];
+    if(q.id==='J1'){
+      const r=boxOf(roofP.map(p=>uv(f,p))),run=Math.min(r.u1-r.u0,r.v1-r.v0)/2;
+      planeSets.push([p=>(p[0]-r.u0)/run,p=>(r.u1-p[0])/run,p=>(p[1]-r.v0)/run,p=>(r.v1-p[1])/run]);
+    }
+    const roofY=p=>eave+(ridge-eave)*Math.max(...planeSets.map(set=>Math.min(...set.map(g=>g(uv(f,p))))));
+    let streetGable=null;
+    if(q.id==='D1'){
+      const mid=b.u0+du*(1-q.crossGableFraction),half=q.crossGableWidth/2,front=b.v1,back=(b.v0+b.v1)/2;
+      const slopes=[p=>eave+(ridge-eave)*(1-(uv(f,p)[0]-mid)/half),p=>eave+(ridge-eave)*(1+(uv(f,p)[0]-mid)/half)];
+      let join=rect(f,mid-half,mid+half,back,front);
+      for(const slope of slopes)join=clip(join,p=>slope(p)-roofY(p));
+      holes=[...holes,join];streetGable={join,mid,half,front,slopes};
+    }
     if(q.id==='D6'){
       // Union of the two roof envelopes: the cross-gable replaces the main
       // front slope only up to their actual valley, rather than leaving the
@@ -197,21 +254,30 @@ export function buildCampus(k,{atlas,louvres}){
       if(kind===0){flat(P,eave,0xc6c4b7);return;}
       // Difference emits convex pieces. Clip those before triangulating so
       // each valley does not subdivide every pre-existing triangle again.
-      for(const world of difference(triangles(roofP),holes))for(let i=0;i<planes.length;i++){
-        let part=world.map(p=>uv(f,p));for(let j=0;j<planes.length;j++)if(i!==j)part=clip(part,p=>planes[j](p)-planes[i](p));
+      const surfacePieces=new Map();
+      for(const world of difference(roofParts(roofP),holes))for(const set of planeSets)for(let i=0;i<set.length;i++){
+        let part=world.map(p=>uv(f,p));for(let j=0;j<set.length;j++)if(i!==j)part=clip(part,p=>set[j](p)-set[i](p));
         if(part.length<3||Math.abs(signedArea(part))<1e-8)continue;
-        // NQCOLLIDE3: keep the base J1/A3 lane; low roof clearance is cosmetic (owner decision 18/11).
-        const points=part.map(p=>{const w=at(f,...p);return [w[0],eave+(ridge-eave)*planes[i](p),w[1]];});
-        B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(part)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
+        let pieces=[part];
+        for(const other of planeSets)if(other!==set){
+          let higher=part;for(const plane of other)higher=clip(higher,p=>plane(p)-set[i](p));
+          if(higher.length>=3&&Math.abs(signedArea(higher))>1e-8)pieces=difference(pieces,[higher]);
+        }
+        if(!surfacePieces.has(set[i]))surfacePieces.set(set[i],[]);
+        surfacePieces.get(set[i]).push(...pieces);
       }
-      if(kind===1){B.mat('stucco').color(C.wall);
+      for(const [plane,pieces]of surfacePieces)for(const piece of roofFaces(pieces)){
+          const points=piece.map(p=>{const w=at(f,...p);return [w[0],eave+(ridge-eave)*plane(p),w[1]];});
+          B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(piece)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
+      }
+      if(kind===1||q.northGable){B.mat('stucco').color(C.wall);
         // NQFINAL: close the actual skewed boundary, not the bounding box.
         // Plane crossings preserve the ridge while shared roof references
         // (J1/D7) cannot emit an end cap outside this roof's footprint.
         for(let edge=0;edge<roofP.length;edge++){
           const a=roofP[edge],c=roofP[(edge+1)%roofP.length],v=sub(c,a),L=Math.hypot(...v),ts=[0,1],A=uv(f,a),Z=uv(f,c);
-          for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++){
-            const d0=planes[i](A)-planes[j](A),d1=planes[i](Z)-planes[j](Z),t=d0/(d0-d1);
+          for(let i=0,all=planeSets.flat();i<all.length;i++)for(let j=i+1;j<all.length;j++){
+            const d0=all[i](A)-all[j](A),d1=all[i](Z)-all[j](Z),t=d0/(d0-d1);
             if(t>1e-7&&t<1-1e-7)ts.push(t);
           }
           const profile=ts.sort((a,b)=>a-b).map(t=>[t*L,roofY(add(a,mul(v,t)))]);
@@ -229,6 +295,24 @@ export function buildCampus(k,{atlas,louvres}){
         }
       }
     },{eave,ridge,storeys:q.storeys,roofKind:kind,slopes:kind===2?(q.southGable?3:4):kind===0?0:2,hipEnds:kind===2?(q.southGable?1:2):0,wallPolygon:wallP,eavePolygon:roofP,overhangs:amounts});
+    // NQROOF1: street gable shares the exact main-roof valleys and ridge.
+    // Only its street edge has masonry/verge; no fascia crosses a valley.
+    if(streetGable){
+      const {join,mid,half,front,slopes}=streetGable;
+      feature('D1_street_cross_gable','pediment-roof',()=>{
+        for(const side of [-1,1]){
+          const P=clip(join,p=>side*(uv(f,p)[0]-mid));
+          const points=P.map(p=>[p[0],Math.min(...slopes.map(s=>s(p))),p[1]]);
+          B.mat('tileFR').color(C.roof).poly(signedArea(P)>0?points.reverse():points);
+        }
+        const a=at(f,mid-half,front),c=at(f,mid+half,front),m=at(f,mid,front);
+        B.mat('stucco').color(C.wall).poly([[a[0],eave,a[1]],[c[0],eave,c[1]],[m[0],ridge,m[1]]]);
+        colour('iron');for(const [a,c]of [[at(f,mid-half,front),m],[m,at(f,mid+half,front)]]){
+          const y0=Math.min(...slopes.map(s=>s(a))),y1=Math.min(...slopes.map(s=>s(c)));
+          B.quad([a[0],y0-.12,a[1]],[c[0],y1-.12,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);
+        }
+      },{eave,ridge,eavePolygon:join,valley:join});
+    }
     if(kind!==0&&kind!==3){
       feature(id+'_fascia','roof-fascia',()=>{
         colour('iron');for(let i=0;i<roofP.length;i++){const a=roofP[i],c=roofP[(i+1)%roofP.length],y0=roofY(a),y1=roofY(c),h=q.fascia??.35;B.quad([a[0],y0-h,a[1]],[c[0],y1-h,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);}
@@ -238,7 +322,7 @@ export function buildCampus(k,{atlas,louvres}){
         // Gate roofs are canopies: their interior is visible from below too.
         if(q.id==='G1'||q.id==='G2'||q.id.startsWith('G1_side_'))B.flatPoly(P,eave-(q.fascia??.35),{up:false});
       },{edges:amounts.map((overhang,i)=>({wall:[wallP[i],wallP[(i+1)%wallP.length]],edge:[roofP[i],roofP[(i+1)%roofP.length]],overhang}))});
-      if(HI||['D6','D7','D8'].includes(q.id))feature(id+'_caps','roof-caps',()=>{
+      if((HI||['D6','D7','D8'].includes(q.id))&&q.id!=='J1')feature(id+'_caps','roof-caps',()=>{
         const u0=alongU?b.u0+Math.min(du,dv)/2:(b.u0+b.u1)/2,u1=alongU?b.u1-Math.min(du,dv)/2:u0,v0=alongU?(b.v0+b.v1)/2:b.v0+Math.min(du,dv)/2,v1=alongU?v0:b.v1-Math.min(du,dv)/2;
         const a0=at(f,Math.min(u0,u1),Math.min(v0,v1)),c0=at(f,Math.max(u0,u1),Math.max(v0,v1));
         // RIDGE1: a cap belongs only where the tiles really reach ridge height; a pyramid hip (gate canopy) meets in a point and gets none.
@@ -559,9 +643,7 @@ export function buildCampus(k,{atlas,louvres}){
     if(recess)for(const y of [.8,3.5,6.75,9.65])for(let j=0;j<bays;j++){const bw=f.L/bays,w=Math.min(1.65,bw*.58),x=bw*(j+.5);holes.push({u0:x-w/2,u1:x+w/2,v0:y,v1:Math.min(y+1.9,d1.eave-.3),cap:false,depth:recess});}
     wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],bays,{openBays:south&&f.L>25?[2,3,4,5,6]:[],openRows:2,recess});
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
-  const d1f=frameOf(d1),d1b=boxOf(d1.poly.map(p=>uv(d1f,p))),crossU=d1b.u0+(d1b.u1-d1b.u0)*(1-d1.crossGableFraction),crossP=rect(d1f,crossU-4.5,crossU+4.5,d1b.v1-4.5,d1b.v1);
-  roof(d1,{P:crossP,eave:d1.eave,ridge:d1.ridge+.12,kind:1,id:'D1_street_cross_gable',f:basis(crossP[0],crossP[3])});
-  if(HI)feature('D1_street_moulding','recessed-rake',()=>{B.push();B.onWall(d1f.a,at(d1f,d1f.L,0));B.mat('stucco').color(C.trim);const mid=crossU;for(const [a,b]of [[[mid-4.5,d1.eave],[mid,d1.ridge+.12]],[[mid,d1.ridge+.12],[mid+4.5,d1.eave]]])B.quad([a[0],a[1]-.3,-.05],[b[0],b[1]-.3,-.05],[b[0],b[1]-.08,-.05],[a[0],a[1]-.08,-.05]);B.pop();});
+  // NQROOF1: the street cross gable is emitted by roof(d1)'s union above.
   buildingInfo.D1={storeys:3,windowRows:4,groundFloor:6.1,eave:d1.eave,ridge:d1.ridge,crossGables:1,crossGableFraction:.49};
   const d2=E.D2,d2ring=wallRing(d2.poly),north2=d2ring.map((a,i)=>[a,d2ring[(i+1)%d2ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],nf2=basis(...north2);
   feature('D2','building',()=>{
@@ -596,12 +678,23 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D2_upper_returns','upper-wall',()=>{
     B.mat('stucco').color(C.wall);for(const u of [0,nf2.L]){const a=at(nf2,u,0),b=at(nf2,u,d2.slabDepth);B.quad([a[0],d2.slabHeight,a[1]],[b[0],d2.slabHeight,b[1]],[b[0],d2.eave,b[1]],[a[0],d2.eave,a[1]]);}
   });
-  const roofFrame=basis(d2.poly[0],d2.poly[1]),roofBox=boxOf(d2.poly.map(p=>uv(roofFrame,p))),roofInner=rect(roofFrame,roofBox.u0+d2.roofInset,roofBox.u1-d2.roofInset,roofBox.v0+d2.roofInset,roofBox.v1-d2.roofInset),roofShort=Math.min(roofBox.u1-roofBox.u0,roofBox.v1-roofBox.v0)-2*d2.roofInset,tileEave=d2.ridge-roofShort/2*Math.tan(d2.tilePitch*Math.PI/180);
+  const roofFrame=basis(d2.poly[0],d2.poly[1]),roofBox=boxOf(d2.poly.map(p=>uv(roofFrame,p))),roofInner=rect(roofFrame,roofBox.u0+d2.roofInset,roofBox.u1-d2.roofInset,roofBox.v0+d2.roofInset,roofBox.v1-d2.roofInset),roofShort=Math.min(roofBox.u1-roofBox.u0,roofBox.v1-roofBox.v0)-2*d2.roofInset,tileEave=d2.eave+.08;
   roof(d2,{P:roofInner,eave:tileEave,ridge:d2.ridge,overhang:0});
+  // NQROOF1: photos N140/N141 show an inset roof behind a solid parapet.
+  // Its finished deck includes the enclosed street extension; the tiles sit
+  // above the ceiling and the coping has an inner face down to that deck.
+  const d2deck=d2.poly.map(p=>north2.includes(p)?add(p,mul(nf2.n,d2.slabDepth)):p),deckY=d2.eave+.015;
+  feature('D2_roof_deck','roof',()=>flat(d2deck,deckY,0xc8b69b),{finished:true,roofKind:0,eavePolygon:d2deck});
   feature('D2_parapet','parapet',()=>{
-    const P=d2.poly,inner=centre(P),inset=P.map(p=>add(inner,mul(sub(p,inner),.96)));B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
-    const R=wallRing(P);for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length];B.quad([a[0],d2.eave,a[1]],[b[0],d2.eave,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]);}
+    const P=d2deck,inner=centre(P),inset=P.map(p=>add(inner,mul(sub(p,inner),.96)));
+    B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
+    for(const [P,reverse]of [[wallRing(d2deck),false],[wallRing(inset),true]])for(let i=0;i<P.length;i++){
+      const a=P[i],b=P[(i+1)%P.length],street=Math.abs(uv(nf2,centre([a,b]))[1]-d2.slabDepth)<.01;
+      const low=reverse?deckY:street?7.82:d2.eave,points=[[a[0],low,a[1]],[b[0],low,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]];
+      B.mat('stucco').color(reverse?0xc8b69b:C.wall).poly(reverse?points.reverse():points);
+    }
   });
+  camRoofs.push({ring:d2deck,y0:d2.eave-.22,y1:d2.ridge+.05});
   feature('D2_west_south_relief','blind-arch-ladder',()=>{
     const south=d2ring.map((a,i)=>[a,d2ring[(i+1)%d2ring.length]]).sort((a,b)=>centre(b)[1]-centre(a)[1])[0],f=basis(...south);B.push();B.onWall(...south);B.mat('stucco').color(C.trim);
     const count=Math.max(2,Math.round(f.L/3));for(let i=0;i<count;i++){const lo=i*f.L/count+.2,hi=(i+1)*f.L/count-.2;for(let j=0;j<4;j++){const x0=lo+(hi-lo)*j/4,x1=lo+(hi-lo)*(j+1)/4,y0=3.4+.38*Math.sin(j*Math.PI/4),y1=3.4+.38*Math.sin((j+1)*Math.PI/4);B.quad([x0,y0-.1,.04],[x1,y1-.1,.04],[x1,y1,.04],[x0,y0,.04]);}}
@@ -609,7 +702,7 @@ export function buildCampus(k,{atlas,louvres}){
     for(let y=.4;y<8.4;y+=HI?.4:.8)B.quad([x-.25,y,.172],[x+.25,y,.172],[x+.25,y+.04,.172],[x-.25,y+.04,.172]);B.pop();
   });
   feature('D2_corner_planter','corner-planter',()=>{const q=E.T24,f=basis(q.point,add(q.point,E.W1.basis.u)),w=q.planterWidth/2,P=rect(f,-w,w,-w,w);prism(P,0,q.planterHeight,C.wall);flat(P,q.planterHeight+.002,0x69754a);});
-  buildingInfo.D2={storeys:2,eave:d2.eave,ridge:d2.ridge,roof:2,tileEave,tilePitch:d2.tilePitch,closedGroundFloor:true};
+  buildingInfo.D2={storeys:2,eave:d2.eave,ridge:d2.ridge,roof:2,tileEave,tilePitch:Math.atan((d2.ridge-tileEave)/(roofShort/2))*180/Math.PI,closedGroundFloor:true};
   const d3=E.D3,d3f=frameOf(d3),d3ring=wallRing(d3.poly),south=d3ring.map((a,i)=>[a,d3ring[(i+1)%d3ring.length]]).sort((a,b)=>centre(b)[1]-centre(a)[1])[0],sface=basis(...south),doorWidth=2.8;
   feature('D3','building',()=>{
     for(let i=0;i<d3ring.length;i++){
@@ -638,10 +731,12 @@ export function buildCampus(k,{atlas,louvres}){
   // Actual step support permits the original Y4 -> south-door route.
   {const P=rect(sface,(sface.L-doorWidth)/2-.35,(sface.L+doorWidth)/2+.35,1.05,0);flight('D3_south_steps',[P[1],P[0],P[3],P[2]],.08,.48,{steps:3});}
   doors.D3=point(centre(south));buildingInfo.D3={storeys:2,eave:d3.eave,ridge:d3.ridge,windowRows:2,southGable:true};
-  shell(E.D4,{rows:[1.2,5.7]});roof(E.D4);
-  const d4ring=wallRing(E.D4.poly),d4north=d4ring.map((a,i)=>[a,d4ring[(i+1)%d4ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],d4end=basis(...d4north);
-  feature('D4_north_pediment','pediment',()=>{B.push();B.onWall(...d4north);B.mat('stucco').color(C.trim);B.poly([[0,E.D4.eave,.015],[d4end.L,E.D4.eave,.015],[d4end.L/2,E.D4.ridge,.015]]);B.pop();});
-  const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));camRoofs.push({ring:lg,y0:E.D4.eave-.1,y1:E.D4.eave+.05});
+  shell(E.D4,{rows:[1.2,5.7]});
+  // NQROOF1: N076/N077, one tiled roof reaches beyond the street pier line.
+  const lg=E.D4.loggia,d4Roof=[lg[3],lg[2],E.D4.poly[2],E.D4.poly[3]];
+  roof({...E.D4,northGable:true},{P:d4Roof});
+  arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});
+  feature('D4_loggia_roof','interior-ceiling',()=>{B.mat('stucco').color(C.trim).flatPoly(lg,E.D4.eave-.1,{up:false});});
   for(const y of [.08,4.58]){feature('D4_loggia_'+y,'corridor',()=>flat(lg,y,0xc3ac94));surface('D4_loggia_'+y,lg,y,y>1?{ceiling:E.D4.eave-.1}:{});}
   buildingInfo.D4={storeys:2,eave:9,ridge:11.66,westArcade:false,eastArcadeFloors:2};
 
@@ -694,7 +789,7 @@ export function buildCampus(k,{atlas,louvres}){
   for(const id of ['Q1','Q2','Q3']){const q=E[id];feature(id,'lamp',()=>{B.mat('flat').color(C.iron);B.cyl(...q.point,.04,q.height_m.top_est,.065,.04,HI?8:4);B.color(0xf8edcf);B.cyl(...q.point,4.15,4.5,.24,.18,HI?8:4);});}
   for(const q of Object.values(E).filter(q=>q.kind==='manhole'))feature(q.id,'manhole',()=>flat(rect(basis(q.point,add(q.point,[1,0])),-.3,.3,-.3,.3),.083,0x737873));
   buildDrumR1(B,E,{k,feature,surfaces});buildS9Rails(B,E,{k,feature,surfaces});
-  feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.5,ridge:2.83},{kind:3});
+  feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.65,ridge:2.83},{kind:3}); // NQROOF1: low sheet covers the 2.60 m posts.
   for(const id of ['H1','H2','H3','H4']){const q={...E[id],eave:E[id].height_m.top,ridge:E[id].height_m.top+.6};shell(q);roof(q);}
   for(const id of ['W1','W2','W3'])feature(id,'fence',()=>{
     const q=E[id],P=q.line,f=basis(...P),count=Math.round(f.L/2.6),thickness=Math.max(...q.poly.map(p=>Math.abs(uv(f,p)[1])))*2;
