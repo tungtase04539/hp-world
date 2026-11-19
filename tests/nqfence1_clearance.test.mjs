@@ -21,3 +21,10 @@ test('NQFENCE1 reserve is local and procedural-off leaves distant placements unc
  const old=globalThis.location.search;try{globalThis.location.search='?lmproc=off';assert.equal(clear.clearDisc(-240,290,.1),true);assert.equal(gateClearanceAt(-240,290,.1),null);}finally{globalThis.location.search=old;}
  for(const [x,z]of [[10000,10000],[-10000,-10000]])assert.equal(clear.clearDisc(x,z,.3),true);
 });
+test('NQFENCE1 long outside footprints respect the 0.30 m inner-face clearance',async()=>{
+ const {lotFootprintBlocked}=await production('js/lot_clearance.js');
+ const a=P.lot[3],b=P.lot[4],L=Math.hypot(b[0]-a[0],b[1]-a[1]),u=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[u[1],-u[0]];
+ const at=(t,d)=>a.map((v,k)=>v+u[k]*t-n[k]*d),outside=d=>[at(-10,d),at(L+10,d),at(L+10,4),at(-10,4)];
+ assert.equal(lotFootprintBlocked(outside(.03)),true);
+ assert.equal(lotFootprintBlocked(outside(.05)),false);
+});

@@ -6,7 +6,7 @@ const bounds=[Math.min(...ring.map(p=>p[0])),Math.max(...ring.map(p=>p[0])),Math
 const authoredTrees=Object.values(NQ_PLAN.elements).filter(q=>q.kind==='tree'&&q.include!==0).map(q=>q.point);
 export function lotClearanceAt(x,z,radius=0,tree=false){
  // Reserve the lot and a 4 cm support tolerance at its surveyed corners.
- // The new main inner face is 0.46 m inside; the street panels stay in place.
+ // Even the narrowest inner face is 0.26 m inside: 0.26 + 0.04 = 0.30 m.
  const r=Math.max(0,radius)+.04;
  if(x<bounds[0]-r||x>bounds[1]+r||z<bounds[2]-r||z>bounds[3]+r)return null;
  const mode=new URLSearchParams(globalThis.location?.search||'').get('lmproc');
@@ -33,6 +33,11 @@ export function lotFootprintBlocked(P){
  for(let i=0;i<P.length;i++)for(let j=0;j<ring.length;j++){
   const a=P[i],b=P[(i+1)%P.length],c=ring[j],d=ring[(j+1)%ring.length];
   if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)return true;
+  // A long outside edge can approach the lot while both of its vertices
+  // remain far away. Vertex-only tests miss that support clearance.
+  const dx=b[0]-a[0],dz=b[1]-a[1],l2=dx*dx+dz*dz;
+  const t=l2?Math.max(0,Math.min(1,((c[0]-a[0])*dx+(c[1]-a[1])*dz)/l2)):0;
+  if(Math.hypot(c[0]-a[0]-dx*t,c[1]-a[1]-dz*t)<.04)return true;
  }
  let contains=false;const [x,z]=ring[0];
  for(let i=0,j=P.length-1;i<P.length;j=i++){
