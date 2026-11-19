@@ -14,6 +14,8 @@ const CENSUS_RULES = [
 ];
 const CENSUS_ALLOW = {
   'tests/nq/flowerfix1_release.test.mjs': 'FLOWERGAME uses the current ASSETS_SHA full/lite GLB bones and optional FLOWERGAME_BASE source control; bounded offline Git reads fail if absent, never skip.',
+  'tests/helmet1_npc_assets.test.mjs': 'HELMET1 requires the published ASSETS_SHA P1 full/lite GLBs; bounded 30 s offline Git reads fail if absent, never skip.',
+  'tests/net/helmet_relb_fixture.mjs': 'HELMET1 adds a direct NPC-builder importer of this existing published ASSETS_SHA N1 geometry fixture; offline Git reads fail if absent, never skip.',
   'tests/hvt1_bridge_provenance.test.mjs': 'HVT1 requires owner-pinned hotfix 2ad7c1c94708a2f899273c500fe476edf90c0589 for exact NPC payload preservation; bounded 30 s offline Git reads fail if absent, never skip.',
   'tests/net/nqsync1_old_client.test.mjs': 'NQSYNC1 requires release-2 client 9e86c4f06 as the owner-named compatibility fixture; 30 s bounded Git reads fail if absent, never skip.',
   'tests/net/fbsalute_old_client.test.mjs': 'FBSALUTE requires release-2 client 9e86c4f06 as the compatibility fixture for the salute state bit; 30 s bounded Git reads fail if absent, never skip.',

@@ -480,7 +480,7 @@ export function createRemoteAvatars({ scene, world = null, camera, tier = DEVICE
 
   // ---------- mỗi khung ----------
   function makeNearRig(a, now) {
-    a.rig = makeN1Player({ gender: a.app.gender, costumeOverride: nqCostumeKey(a.nqLook, a.app.gender), remoteSoles: true });
+    a.rig = makeN1Player({ gender: a.app.gender, costumeOverride: nqCostumeKey(a.nqLook, a.app.gender), remoteSoles: true, helmetSeed: a.netId }); // HELMET1: stable across rig retirement/re-entry, existing identity only.
     nRigs++; a.rigOff = NaN;
     a.rig.group.visible = false;
     // Select N2 before the base template can become the first visible body.
