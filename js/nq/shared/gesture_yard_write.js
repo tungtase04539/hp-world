@@ -11,7 +11,7 @@ export function writeOnYardBoard({THREE, rig, scene, origin, yaw, width = 2.22, 
   const distance = arm && fore && hand ? Math.min(.47, .95 * (arm.getWorldPosition(a).distanceTo(fore.getWorldPosition(e)) + e.distanceTo(hand.getWorldPosition(p)))) : .47;
   const spot = writingSpot(board, {x}, distance);
   const shoulder = rig.group.getObjectByName('RightArm') ?? rig.armR;
-  const proxy = {group: {
+  const proxy = {gripRig: rig, gripFrame: frame, group: { // GRIP1: curl in the actual wrist's world frame.
     scale: rig.group.scale,
     updateMatrixWorld: () => rig.group.updateMatrixWorld(true),
     worldToLocal(v) { frame.localToWorld(v); return rig.group.worldToLocal(v); }

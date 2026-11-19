@@ -34,9 +34,10 @@ export const receiveFlowers = options => roleGesture({...options, role: 'receive
 // Caller places actors within reach and calls after both character updates. No wall clock or game globals.
 // TEACHER1R: receiverGesture ({update(time, target) -> {centre, palms, weight}, dispose}) replaces the two-bone
 // receiver pose for a figure with its own skeleton and clip (the ao dai teacher); the giver side is unchanged.
-export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onHandover = () => true, restTarget, receiverGesture = null}) {
+// FLOWER1: `design` (0-5 or key) picks one of the six bouquets; `tier` picks the full or the light mesh.
+export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onHandover = () => true, restTarget, receiverGesture = null, design = 0, tier}) {
   const g = giveFlowers({THREE, rig: giver}), r = receiverGesture ?? receiveFlowers({THREE, rig: receiver});
-  const bouquet = createBouquet({THREE, canvas}); scene.add(bouquet.mesh);
+  const bouquet = createBouquet({THREE, canvas, design, tier}); scene.add(bouquet.mesh);
   const p = new THREE.Vector3(), receiverYaw = receiver.group.rotation.y, giverYaw = giver.group.rotation.y;
   receiver.group.rotation.y = Math.atan2(giver.group.position.x - receiver.group.position.x, giver.group.position.z - receiver.group.position.z);
   giver.group.rotation.y = Math.atan2(receiver.group.position.x - giver.group.position.x, receiver.group.position.z - giver.group.position.z);
@@ -61,7 +62,7 @@ export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onH
       if (restTarget) bouquet.mesh.position.lerp(p.fromArray(restTarget), w);
       bouquet.mesh.material.opacity = 1 - w;
     }
-    state = {time, owner: transferred ? 'receiver' : 'giver', target, giver: gs, receiver: rs, bouquet: bouquet.mesh.position.toArray()};
+    state = {time, owner: transferred ? 'receiver' : 'giver', target, giver: gs, receiver: rs, bouquet: bouquet.mesh.position.toArray(), design: bouquet.design.key};
     return true;
   }
   function transfer() { if (onHandover() === false) { dispose(); return false; } transferred = true; return true; }

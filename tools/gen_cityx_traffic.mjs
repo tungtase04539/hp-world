@@ -25,6 +25,7 @@ const SOURCE_FILES = Object.freeze([
   'tools/gen_cityx.mjs', 'tools/cityx_node_loader.mjs', 'tools/data/cityx_osm.mjs',
   'js/mapdata.js', 'js/terrain.js', 'js/bridges.js', 'js/sidewalks.js',
   'js/roadgraph.js', 'js/xsection.js', 'js/roadnet.js', 'js/roadmarks.js',
+  'js/hvt_turnaround.js', // HVT1: bridge-end support is part of source provenance.
   'js/signal_plan.js', 'js/signal_corridors.js', 'js/traffic_boxes.js',
   'js/signal_display.js', 'js/traffic_control.js', 'js/traffic_rules.js',
   'js/traffic_movements.js', 'js/traffic_lanes.js', 'js/traffic_path.js',
