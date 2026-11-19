@@ -103,7 +103,7 @@ export function buildCampus(k,{atlas,louvres}){
         if(adjoining.length){
           // NQFINAL: a lower neighbouring wing hides only the lower wall.
           const low=Math.max(...adjoining.map(id=>E[id].eave)),aa=add(a,mul(v,t0)),bb=add(a,mul(v,t1));
-          if(low<H-.001)B.mat('stucco').color(colour).quad([aa[0],low,aa[1]],[bb[0],low,bb[1]],[bb[0],H,bb[1]],[aa[0],H,aa[1]]);
+          if(low<H-.001)B.mat('stucco').color(colour).quad([aa[0],low-.22,aa[1]],[bb[0],low-.22,bb[1]],[bb[0],H,bb[1]],[aa[0],H,aa[1]]);
           continue;
         }
         if(joinOnly)continue;

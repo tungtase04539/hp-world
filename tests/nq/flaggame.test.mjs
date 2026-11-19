@@ -72,8 +72,9 @@ else {
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // NQFINAL integration: owner Stage 1(a,c) mandates long hips, ceilings and
     // junctions and supported gables; merged WALLGAME also closes stair shells. Re-measured
-    // non-F1 census after those changes; flag and collision checks stay exact.
-    assert.equal(row.rest,tier===1?'be3257ef768b4afb7e4afc909fc502d55aba3d2868259f7237409b53cd54054f':'6bb0359308c38d69965799ad11e32f0b8e7ce0f3c22c84dfdfc779b26a673f4f');
+    // non-F1 census includes the 22 cm junction-to-ceiling seam closure;
+    // triangle counts, flag and collision checks stay exact.
+    assert.equal(row.rest,tier===1?'bf1ed7256db8f2ce7ef4cf9a0362e7c752b8929fbc3e0871f716751bf290789f':'6022f9bd390690bef3e4ab31e2ea595319b99d131c157be7073e9488e8e4eee9');
     assert.equal(row.collision,'1edfbef000c50f4e300c26052c1f830946a1cd7e3334ae73a01a4f566dd32222');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });

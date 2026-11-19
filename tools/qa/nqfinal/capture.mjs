@@ -47,6 +47,8 @@ for(const [id,eye,d]of [
 ])cameras.push({id,eye,target:eye.map((v,i)=>v+d[i]*10),hFOV:90});
 const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
 const report={label,overlay:overlay||null,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
+const expected=arg('expect-commit',report.version.sha);
+assert.equal(report.version.sha,expected,'packaged commit must match before opening the browser');
 const save=()=>fs.writeFileSync(path.join(out,'capture_'+label+'.json'),JSON.stringify(report,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.ogg':'audio/ogg'};
 const server=http.createServer((req,res)=>{
@@ -90,6 +92,7 @@ try{
       try{await closing?.close();}catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
       run.errors=closing?.errors??[];run.http=closing?.failedResponses??[];
       if(run.pageErrors.length||run.errors.length||run.http.length){run.ok=false;process.exitCode=1;}
+      if(JSON.parse(fs.readFileSync(path.join(root,'version.json'))).sha!==expected){run.ok=false;run.failure='Packaged commit changed during capture';process.exitCode=1;}
       game=null;save();
     }
     console.log('NQFINAL_GPU',JSON.stringify({label,tier,time,ok:run.ok,shots:run.shots.length,gpu:run.gpu,failure:run.failure}));

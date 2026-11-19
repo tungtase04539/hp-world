@@ -14,7 +14,7 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
 }else{
   const b=await buildTarget(),a=junctionAudit(b);
   test('height steps have an actual wall above each lower neighbour',()=>{
-    assert.ok(a.tested>100);assert.equal(a.failures.length,0,JSON.stringify(a.failures.slice(0,4)));
+    assert.ok(a.tested>2000);assert.equal(a.failures.length,0,JSON.stringify(a.failures.slice(0,4)));
     assert.equal(new Set(a.rows.map(row=>row.id+':'+row.edge)).size,3);
   });
   test('removing an emitted junction triangle reopens the independently sampled gap',()=>{

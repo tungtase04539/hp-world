@@ -16,7 +16,9 @@ export function junctionAudit(built){
         const p=a.map((v,i)=>v+u[i]*along),neighbours=ids.filter(other=>other!==id&&ringDist(p,E[other].poly)<.025);
         if(!neighbours.length)continue;
         const low=Math.max(...neighbours.map(other=>E[other].eave));
-        for(let y=low+.12;y<q.eave-.25;y+=.30)for(const yaw of [-.2,0,.2]){
+        if(low>=q.eave-.001)continue;
+        // Include the strip between the lower ceiling and its eave.
+        for(let y=low-.20;y<q.eave-.25;y+=.20)for(const yaw of [-.2,0,.2]){
           const eye=[p[0]-n[0]*.30,2+y,p[1]-n[1]*.30],direction=[n[0]+u[0]*yaw,0,n[1]+u[1]*yaw];
           const hit=ray(eye,direction,.6);rows.push({id,edge,neighbours,eye,direction,hit});
         }
