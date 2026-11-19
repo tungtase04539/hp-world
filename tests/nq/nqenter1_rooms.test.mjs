@@ -22,6 +22,9 @@ test('NQENTER1 every classroom P1-P32 and all public service entries have one lo
   for(const block of ['D6','D7','D8'])for(const floor of [0,1])assert.ok(classes.some(e=>e.block===block&&e.floor===floor));
   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i].door,b=all[j].door;assert.ok(Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z)>=1.2,all[i].id+'/'+all[j].id);}
   assert.deepEqual(all.filter(e=>e.type==='namesake classroom').map(e=>[e.number,e.block,e.floor]),[['32','D8',1],['31','D8',1],['30','D8',1]]);
+  // Independent shell oracle: arcade() cuts room doors at i % 3 === 1;
+  // D7 bays 2/12 and D8 bay 0 are stair passages, not classroom doors.
+  for(const block of ['D7','D8'])for(const bay of [1,4,7,10])assert.equal(all.filter(e=>e.block===block&&e.floor===0&&e.bay===bay&&e.placement==='existing-opening').length,1,block+' door bay '+bay);
 });
 test('NQENTER1 production provider offers precisely the facing door in 2.15 m, right floor, and passes its exit pose',async()=>{
   const calls=[],controller={enter:(...args)=>calls.push(args)};

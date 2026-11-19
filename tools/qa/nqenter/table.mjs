@@ -23,7 +23,7 @@ function add(block,floor,bay,bays,number,type='classroom',label,options={}){
 }
 // Arcades use the builder's outward frame (D8 runs east to west).
 for(const floor of [0,1]){
-  [2,4,7,10,11].forEach((bay,i)=>add('D8',floor,bay,13,floor?32-i:1+i,'classroom',null,{opening:!floor&&bay%3===1}));
+  [1,4,7,10,11].forEach((bay,i)=>add('D8',floor,bay,13,floor?32-i:1+i,'classroom',null,{opening:!floor&&bay%3===1}));
   [0,1,4,6,7,9,10].forEach((bay,i)=>add('D7',floor,bay,13,floor?23-i:10+i,'classroom',null,{opening:!floor&&bay%3===1}));
   // D6 frame runs south to north; numbering runs from the D8 end to D7.
   // Floor 2 has no external balcony: its standing strip must remain ON the deck.

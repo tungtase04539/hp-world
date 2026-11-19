@@ -820,7 +820,7 @@
       "block": "D8",
       "host": "D8",
       "floor": 0,
-      "bay": 2,
+      "bay": 1,
       "bays": 13,
       "number": "1",
       "type": "classroom",
@@ -830,13 +830,13 @@
       },
       "cell": "nq_lop_hoc",
       "door": {
-        "x": -216.332,
+        "x": -212.234,
         "y": 2.08,
-        "z": 308.222,
+        "z": 307.507,
         "yaw": -170.097
       },
       "windowFacing": 9.903,
-      "placement": "bay-fallback"
+      "placement": "existing-opening"
     },
     {
       "id": "P2",
@@ -935,7 +935,7 @@
       "block": "D8",
       "host": "D8",
       "floor": 1,
-      "bay": 2,
+      "bay": 1,
       "bays": 13,
       "number": "32",
       "type": "namesake classroom",
@@ -945,9 +945,9 @@
       },
       "cell": "nq_lop_van_cao",
       "door": {
-        "x": -216.332,
+        "x": -212.234,
         "y": 6.13,
-        "z": 308.222,
+        "z": 307.507,
         "yaw": -170.097
       },
       "windowFacing": 9.903,

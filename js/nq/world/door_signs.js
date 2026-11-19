@@ -51,6 +51,8 @@ function faceFrame(host,plan) {
 // way in is its opposite. The wall is the host veranda's back wall (D7/D8).
 export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   const rows=[];
+  // NQENTER1: retain the existing two plaque textures at their actual room doors.
+  if(allRooms)anchors={...anchors,namesakeClassrooms:{...ENTRIES.rooms.find(r=>r.id==='P32').door,host:'D8'},classroom:ENTRIES.rooms.find(r=>r.id==='P11').door};
   const add=(id,anchor,host,sign,{leaf=false,mat=true,signY=2.62}={})=>{
     if(!anchor||!finite(anchor.x)||!finite(anchor.z)||!finite(anchor.yaw))return;
     const r=anchor.yaw*Math.PI/180,inward={x:-Math.sin(r),z:-Math.cos(r)},f=faceFrame(host,plan);

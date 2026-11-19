@@ -227,7 +227,7 @@ export function createNqInterior(game, {
     } catch (error) { built?.dispose?.(); throw error; }
   }
   function snapshot() {
-    return session ? Object.freeze({ cell: session.cell.id, entryId:session.entryId??null, player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState,
+    return session ? Object.freeze({ cell: session.cell.id, ...(session.entryId?{entryId:session.entryId}:{}), player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState,
       gesture: session.gesture ? Object.freeze({ kind: session.gesture.kind, ...session.gesture.live.state() }) : null }) : null;
   }
   // BOARDWRITE1: chalk writing while the board form is open (ctx.gesture('write', isOpen) from the act handler).
