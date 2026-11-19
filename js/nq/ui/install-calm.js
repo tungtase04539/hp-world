@@ -10,6 +10,10 @@ export function afterYardHubClose(win,yardActs,act){
   const frame=win.requestAnimationFrame?.bind(win)??(fn=>win.setTimeout(fn,16));
   return new Promise(resolve=>frame(()=>frame(()=>resolve(yardActs.state().act===act?yardActs.trigger():false))));
 }
+export function openCampusChat(game,soloWheel){
+  const chat=game.net?.chat?.();
+  return typeof chat?.open==='function'?chat.open():soloWheel();
+}
 export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState,identity}){
   const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
   const inside=()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z);
@@ -48,7 +52,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
       uniform:{run:()=>uniform?.setPreference(!uniform.preference()),state:uniform?.preference()?'on':'off'},
       identity:{run:()=>picker.open('panel')},passport:{run:()=>view.openTasks()},
       help:{run:()=>doc.getElementById('btnHelp')?.click()},phone:{run:()=>phone()},map:{run:()=>phone('maps')},quests:{run:()=>phone('quests')},wallet:{run:()=>phone('wallet')},
-      chat:{run:()=>doc.getElementById('btnChat')?.click()},voice:{run:()=>phone('settings')},
+      chat:{run:()=>openCampusChat(game,async()=>(await import('../../ui/wheel.js')).openWheel(0,0,true))},voice:{run:()=>phone('settings')},
       emotes:{run:async()=>(await import('../../ui/wheel.js')).openWheel()},vehicle:{run:()=>game.callMoto?.()},jump:{run:()=>game.input?.pressJump?.()},
       ...(controller.active?{leave:{run:()=>controller.leave()}}:{})
     };

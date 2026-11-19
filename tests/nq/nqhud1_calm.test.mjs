@@ -8,7 +8,13 @@ const {uiPlain}=await import('../../js/shared/ui_text.js');
 const {readFileSync}=await import('node:fs');
 const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
 const {installNoticeBridge,renderCampusNotice}=await import('../../js/nq/ui/notices.js');
-const {afterYardHubClose}=await import('../../js/nq/ui/install-calm.js');
+const {afterYardHubClose,openCampusChat}=await import('../../js/nq/ui/install-calm.js');
+
+test('NQHUD1 chat opens its online owner and retains the solo emote fallback without clicking a hidden control',()=>{
+  let calls=0,solo=0;const chat={open(){assert.equal(this,chat);calls++;return true;}};
+  assert.equal(openCampusChat({net:{chat:()=>chat}},()=>++solo),true);assert.equal(calls,1);assert.equal(solo,0);
+  assert.equal(openCampusChat({net:{chat:()=>null}},()=>++solo),1);assert.equal(calls,1);
+});
 
 test('NQHUD1 hub yard actions wait for modal eligibility to return and never trigger a changed phase',async()=>{
   let act=null,calls=0;const frames=[],win={requestAnimationFrame:fn=>frames.push(fn)},yard={state:()=>({act}),trigger:()=>++calls};
