@@ -125,10 +125,9 @@ export function paintS9Granite(g,W,w,h){
 
 export function buildS9Rails(B,E,{k,feature,surfaces=[]}) {
   const pose=drumPose({elements:E,surfaces}),L=s9Layout(E.D8,E.S9,{floorY:pose.floorY}),f=L.frame;
-  // The existing risers face into the flight and its soffits face upward.
-  // Turn these exposed S9 faces out without adding triangles or touching S2/S8.
+  // Turn the existing inward risers out without changing their walk geometry.
   const reverseFaces=(id,selected)=>{for(const r of B.nqCampusFeatures.find(q=>q.id===id).ranges){const b=B.bufs.get(r.key),flipped=new Set();for(let j=r.start;j<r.start+r.count;j+=3){const ids=b.i.slice(j,j+3);if(ids.every(i=>selected(b.n.slice(i*3,i*3+3)))){[b.i[j+1],b.i[j+2]]=[b.i[j+2],b.i[j+1]];for(const i of ids)flipped.add(i);}}for(const i of flipped)for(let c=0;c<3;c++)b.n[i*3+c]*=-1;}};
-  reverseFaces('S9_shell',n=>n[1]>.5);
+  // All stair-shell soffits now face down in the common enclosure builder.
   for(const id of ['S9_lower','S9_upper'])reverseFaces(id,n=>Math.abs(n[1])<.01);
   const pt=(u,y,n)=>{const p=r1At(f,u,n);return [p[0],pose.floorY+y,p[1]];};
   feature('S9_rail','stair-rail',()=>{

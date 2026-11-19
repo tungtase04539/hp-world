@@ -22,7 +22,8 @@ for(const tier of [3,1])test(`NHAKEN2G T${tier}: checker cap admits the complete
   assert.ok(report.modules.nhaken,'pavilion is included in the real inventory');
   assert.equal(report.total,Object.values(report.modules).reduce((n,m)=>n+m.tris,0),'all opt-in modules counted without removal credit');
   assert.ok(report.hvt.tris>0);assert.equal(report.hvt.countedInLandmarks,false);
-  assert.equal(total,tier===3?314140:134018,'RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');
+  // WALLGAME: full S2/S8/S9 enclosure, +370 T3 / +118 T1 measured against 0e29e30 (314140/134018 -> 314510/134136); checker/global caps unchanged.
+  assert.equal(total,tier===3?314510:134136,'RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');
   assert.ok(total<=report.limit,`T${tier} LM + queued flames ${total} exceeds checker cap ${report.limit}`);
   assert.equal(report.limit,tier===3?340000:142000,'owner option A cap reaches the checker');
   console.log('NHAKEN2G_LEDGER '+JSON.stringify({tier,modules:report.total,flames,total,limit:report.limit,hvt:report.hvt.tris}));
