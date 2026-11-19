@@ -41,7 +41,8 @@ function manager(scene) {
         row.mesh.onBeforeRender(); // preserve reduced-motion/settle behaviour
         matrix.copy(inverse).multiply(row.mesh.matrixWorld);
         batch.mesh.setMatrixAt(count, matrix);
-        batch.mesh.instanceColor.array.set(row.mesh.instanceColor.array.subarray(0, 3), count * 3);
+        const color = row.mesh.instanceColor.array, colors = batch.mesh.instanceColor.array, offset = count * 3;
+        colors[offset] = color[0]; colors[offset + 1] = color[1]; colors[offset + 2] = color[2];
         count++;
       }
       batch.mesh.count = count; batch.mesh.visible = count > 0;

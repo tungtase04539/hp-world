@@ -92,6 +92,13 @@ test('HELMET1 stows hats attached before or after mount and restores their origi
   h.set({mounted:true,type:'motorbike'});h.dispose();assert.equal(hat.visible,true);assert.equal(hidden.visible,false);
 });
 
+test('HELMET1 a session actor keeps its hashed colour across head replacement and repeated mount',()=>{
+  const rig=makeHumanoid();rig.group.uuid='helmet1-session';
+  const a=attachHelmet(rig.group,rig.head),color=a.mesh.instanceColor.array.slice();a.dispose();
+  const b=attachHelmet(rig.group,rig.head);for(let i=0;i<10;i++){b.set({mounted:true,type:'scooter'});assert.deepEqual(b.mesh.instanceColor.array,color);b.set({mounted:false});}b.dispose();
+  const colors=new Set();for(let i=0;i<40;i++){rig.group.uuid='helmet1-session-'+i;const h=attachHelmet(rig.group,rig.head);colors.add([...h.mesh.instanceColor.array].join(','));h.dispose();}assert.equal(colors.size,4);
+});
+
 test('HELMET1 async N1 load, outfit/gender/LOD rebuilds and remount retain visible gear without touching N1',async t=>{
   const prior=GLTFLoader.prototype.loadAsync;GLTFLoader.prototype.loadAsync=async()=>actor();t.after(()=>{GLTFLoader.prototype.loadAsync=prior;});
   configureN1Assets({male:'helmet1-male',female:'helmet1-female'},s=>s+'/full',s=>s+'/lite');

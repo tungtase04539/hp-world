@@ -35,6 +35,11 @@ const covered = new WeakMap();
 // including baked hair. N1 bone units are centimetres; NPC/kit differ.
 export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeometry = false } = {}) {
   if (!head) return null;
+  // HELMET1: the actor root survives head/outfit rebuilds for this session.
+  if (!Number.isFinite(seed)) {
+    seed = 2166136261;
+    for (const char of actor.uuid) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+  }
   actor.updateMatrixWorld(true);
   const actorInverse = actor.matrixWorld.clone().invert(), rows = [], bounds = new THREE.Box3(), p = new THREE.Vector3();
   actor.traverse(m => {
@@ -86,7 +91,7 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       for (const i of indices) {
         p.fromBufferAttribute(a, i).applyMatrix4(into);
         if (p.y < center.y - .006) continue;
-        // The 10x4 low-tier dome is faceted inside its ideal ellipsoid.
+        // The 8x3 low-tier dome is faceted inside its ideal ellipsoid.
         // Leave enough inset for those chords too, rather than exposing hair
         // through triangular gaps near the front of the simple shell.
         const inset = .84;

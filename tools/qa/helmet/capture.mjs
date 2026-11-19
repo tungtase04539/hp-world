@@ -76,6 +76,24 @@ try {
    row.cycles.at(-1).dismount=await p.evaluate(()=>__hp.player.helmetStatus());save();
   }
   row.npc=await p.evaluate(()=>{const h=__hp;const rows=[];h.scene.traverse(o=>{if(o.name==='traffic-helmet'){let a=o;while(a&&!a.name.startsWith('rider:'))a=a.parent;if(a)rows.push({actor:a.name,visible:o.visible,socket:o.parent.visible});}});return {stats:h.npc4.stats(),helmets:rows};});
+  if(extended){
+   row.street=await p.evaluate(()=>{const h=__hp,bikes=h.traffic.agents.filter(a=>a.type==='bike');let best=null;
+    for(const a of bikes){const close=bikes.filter(b=>Math.hypot(a.x-b.x,a.z-b.z)<12),count=close.reduce((n,b)=>n+1+((b.opt|0)&1),0);if(!best||count>best.count)best={x:a.x,z:a.z,count};}
+    h._aerialCam=null;h.teleport(best.x,best.z);return best;});
+   await p.waitForTimeout(6500);
+   const street=await p.evaluate(()=>{const h=__hp,T=h.THREE,rows=[];h.scene.traverse(o=>{if(o.name!=='traffic-helmet'||!o.parent.visible)return;let a=o;while(a&&!a.name.startsWith('rider:'))a=a.parent;if(!a||!a.visible)return;const pos=o.getWorldPosition(new T.Vector3());rows.push({o,a,pos,d:pos.distanceTo(h.pState.pos)});});rows.sort((a,b)=>a.d-b.d);const chosen=rows.slice(0,8);if(chosen.length<8)return{found:chosen.length};
+    window.helmetTrafficUpdate=h.traffic.update;h.traffic.update=()=>{};
+    const center=chosen.reduce((sum,r)=>sum.add(r.pos),new T.Vector3()).multiplyScalar(1/chosen.length),radius=Math.max(...chosen.map(r=>r.pos.distanceTo(center)),5);
+    h._aerialCam=h.camera;h.camera.position.copy(center).add(new T.Vector3(radius*1.4,radius*.9,radius*1.7));h.camera.lookAt(center);h.camera.updateMatrixWorld();window.helmetStreetChosen=chosen;
+    return{found:chosen.length,actors:chosen.map(r=>({id:r.a.name,position:r.pos.toArray(),visible:r.o.visible,count:r.o.count,screen:r.pos.clone().project(h.camera).toArray()})),camera:h.camera.position.toArray()};});
+   Object.assign(row.street,street);save();
+   for(const night of [false,true]){await p.evaluate(n=>__hp.setTime(n?22/24:.5),night);await p.waitForTimeout(250);await p.screenshot({path:`${out}/tier${tier}-npc-eight-${night?'night':'day'}.png`,scale:'css'});}
+   if(street.found===8)for(const view of ['front','side','chase']){
+    await p.evaluate(view=>{const h=__hp,T=h.THREE,r=helmetStreetChosen[0],at=r.o.getWorldPosition(new T.Vector3()),offset=view==='front'?new T.Vector3(0,.03,.75):view==='side'?new T.Vector3(.8,.03,0):new T.Vector3(0,.3,-2.4);h.camera.position.copy(at).add(offset.applyQuaternion(r.a.quaternion));h.camera.lookAt(at);},view);
+    await p.waitForTimeout(100);await p.screenshot({path:`${out}/tier${tier}-npc-${view}.png`,scale:'css'});
+   }
+   await p.evaluate(()=>{if(window.helmetTrafficUpdate)__hp.traffic.update=helmetTrafficUpdate;__hp._aerialCam=null;});
+  }
   row.errors=game.errors;row.failedResponses=game.failedResponses;save();await game.close();game=null;
  }
 } catch(e){report.failure=e.stack;report.errors=game?.errors;report.failedResponses=game?.failedResponses;await game?.pg.screenshot({path:`${out}/failure.png`}).catch(()=>{});process.exitCode=1;}
