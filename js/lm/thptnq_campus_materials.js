@@ -326,6 +326,8 @@ export const openingColourUV = i => [(i+.5)/8, .375];
 export function openingCellUV(cell){const x=cell/4;return [[x+.004,.504],[x+.246,.504],[x+.246,.996],[x+.004,.996]];}
 export function openingPlateUV(room,door=false){const i=room-1+(door?32:0),x=i%16/16,y=.75+Math.floor(i/16)/16;return [[x+.002,1-y-.0605],[x+.0605,1-y-.0605],[x+.0605,1-y-.002],[x+.002,1-y-.002]];}
 let winMaterials;
+// NQWIN1: N047 has four panes stacked per door leaf and two lower timber panels.
+export const OPENING_LEAF_LAYOUT=Object.freeze({window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
 export function campusOpeningMaterials(THREE){
   if(winMaterials)return winMaterials;
   const W=HI?1024:512,H=W/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;
@@ -337,15 +339,15 @@ export function campusOpeningMaterials(THREE){
       g.fillStyle='#193e33';g.fillRect(0,0,w,h);g.fillStyle='#3a6553';
       for(let j=0;j<20;j++)g.fillRect(w*.08,h*(.04+j*.046),w*.84,h*.014);
     }else if(cell===2){
-      g.fillStyle=WIN_PALETTE[0];for(let j=1;j<8;j++)g.fillRect(w*j/8-w*.008,0,w*.016,h);
+      g.fillStyle=WIN_PALETTE[0];for(let j=1;j<=OPENING_LEAF_LAYOUT.fanlightBars;j++)g.fillRect(w*j/8-w*.008,0,w*.016,h);
     }else{
       const glassBottom=cell===1?.64:.97;
-      g.fillStyle=WIN_PALETTE[0];g.fillRect(w*.49,0,w*.025,h*glassBottom);
-      for(let j=1;j<4;j++)g.fillRect(0,h*glassBottom*j/4-h*.007,w,h*.014);
+      const [cols,rows]=OPENING_LEAF_LAYOUT[cell===1?'door':'window'];
+      g.fillStyle=WIN_PALETTE[0];for(let j=1;j<cols;j++)g.fillRect(w*j/cols-w*.0125,0,w*.025,h*glassBottom);
+      for(let j=1;j<rows;j++)g.fillRect(0,h*glassBottom*j/rows-h*.007,w,h*.014);
       if(cell===1){
         g.fillRect(0,h*.64,w,h*.36);g.strokeStyle='#428a7c';g.lineWidth=w*.013;
-        g.strokeRect(w*.10,h*.68,w*.8,h*.10);
-        for(const u of [.10,.54])g.strokeRect(w*u,h*.82,w*.36,h*.14);
+        for(let j=0;j<OPENING_LEAF_LAYOUT.doorPanels;j++)g.strokeRect(w*.10,h*(.70+j*.14),w*.8,h*.10);
       }
     }
     g.restore();

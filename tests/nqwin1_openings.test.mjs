@@ -35,6 +35,10 @@ if(!process.env.NQWIN1_CHILD){
     }
     assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787','pinned d5c6fe7: every solid, terrace, stair, camera band and collider stays byte-identical');
   });
+  test('N047 door leaf has four stacked panes and two timber panels; N124 window has a two-by-four grid',async()=>{
+    const {pathToFileURL}=await import('node:url'),m=await import(pathToFileURL(b.root+'/js/lm/thptnq_campus_materials.js'));
+    assert.deepEqual(m.OPENING_LEAF_LAYOUT,{window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
+  });
   test('one shared transparent glass plus timber atlas survive worker material hydration',()=>{
     const B=b.pend.builders[0],frame=B.custom.get('nq_opening_frames')?.m,glass=B.custom.get('nq_opening_glass')?.m;
     assert.ok(frame&&glass,'new opening materials exist');assert.equal(glass.transparent,true);assert.ok(glass.opacity>.1&&glass.opacity<.4);assert.ok(glass.roughness<.3);assert.equal(glass.depthWrite,false);assert.equal(glass.side,b.T.DoubleSide);assert.equal(glass.forceSinglePass,true);

@@ -30139,3 +30139,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - NQWIN1 kiểm tra hình học bổ sung: viền cửa phía phố D1 nằm trong reveal để không bị bộ ép biên lô đất ép trùng mặt tường; bậc ngưỡng các cửa D1 đặt từ cao độ +0,08 m. Audit coplanar của toàn campus phải rỗng ở cả T1 và T3, không chỉ kiểm tra tam giác trùng hệt.
 
 - NQWIN1 oracle NQFINAL: mutation xoá trần phải xoá cả trần phòng mới (giữ ngưỡng >1000 tia hở); kiểm tra lưng cửa cũ còn 212 tia và thêm đủ 3.780 tia cho 315 ô kính. Thay culling của tường vỏ không còn làm hở phòng có lớp back wall hướng vào trong, nên negative control mới tháo backing thực. Không thay assertion mái, va chạm hay shared campus totals.
+
+- NQWIN1 đối chiếu N047: mỗi cánh cửa là 1 cột × 4 ô kính phía trên và 2 ô gỗ xếp dọc phía dưới; cửa sổ N124 giữ lưới 2 × 4. Layout được tách thành dữ liệu và kiểm bằng ảnh gốc, không dùng lưới cửa sổ cho cánh cửa đi.
