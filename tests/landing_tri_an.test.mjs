@@ -134,8 +134,8 @@ test('schedule mirrors content/nq/ceremony.json', () => {
   assert.deepEqual(table.sessions.map(s => s.start), [...TRI_AN_SCHEDULE.sessions]);
   assert.equal(table.gatherLeadMin, TRI_AN_SCHEDULE.gatherLeadMin); assert.equal(table.durationMin, TRI_AN_SCHEDULE.durationMin);
   assert.deepEqual(table.phases.filter(p => p.fromMin >= 0).map(p => [p.id, p.fromMin, p.toMin]), TRI_AN_SCHEDULE.phases.map(p => [...p]));
-  for (const t of html.matchAll(/<time datetime="2026-11-20T(\d\d:\d\d)\+07:00">(\d\d:\d\d)<\/time>/g)) assert.equal(t[1], t[2]);
-  assert.deepEqual([...html.matchAll(/<time datetime="2026-11-20T(\d\d:\d\d)\+07:00">/g)].map(m => m[1]), [...TRI_AN_SCHEDULE.sessions]);
+  for (const t of html.matchAll(/<time datetime="2026-11-20T([0-9]{2}:[0-9]{2})\+07:00">([0-9]{2}:[0-9]{2})<\/time>/g)) assert.equal(t[1], t[2]);
+  assert.deepEqual([...html.matchAll(/<time datetime="2026-11-20T([0-9]{2}:[0-9]{2})\+07:00">/g)].map(m => m[1]), [...TRI_AN_SCHEDULE.sessions]);
 });
 test('ceremony strip follows the day (pure state)', () => {
   const kind = t => triAnEventState(at(t)).kind;
