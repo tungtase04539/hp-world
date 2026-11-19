@@ -25,6 +25,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
   function render() {
     if (!active) return;
     const state = leanState(prefs, {idle, nearTurn});
+    if(document.querySelector?.('[data-nq-hub][data-section="info"]'))state.statusCollapsed=false; // NQHUD1: an explicit information request expands its existing owner.
     setClass(hud,'lean-idle', idle);
     setClass(hud,'lean-no-fade', prefs.noFade);
     setClass(groups.top,'lean-collapsed', state.statusCollapsed);

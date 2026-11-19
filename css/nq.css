@@ -210,3 +210,11 @@ body.nq-calm [data-nq-hub] #hud-objective{white-space:nowrap;overflow:hidden}
 body.nq-calm [data-nq-hub] #hud-objective :is(.hud-objective-fold,.lean-guide-distance){display:none!important}
 body.nq-calm #hud :is(#hud-top,#hud-map){top:var(--nq-edge-top)!important}
 /* /NQHUD1 */
+/* NQHUD1: preserve the status owner's parent while borrowing it for the sheet. */
+body.nq-calm [data-nq-hub] #hud-top{position:static!important;display:flex!important;flex-wrap:wrap;width:100%!important;max-width:100%!important;inset:auto!important;opacity:1!important;visibility:visible!important}
+body.nq-calm [data-nq-hub] #hud-top-body{display:flex!important;visibility:visible!important;opacity:1!important;position:static!important}
+/* /NQHUD1 */
+/* NQHUD1: chat is owned by the bottom HUD container even when expanded. */
+body.nq-calm:has(#chatBox.open) #hud,body.nq-calm:has(#chatBox.open) #hud-bottom{display:block!important}
+body.nq-calm:has(#chatBox.open) #hud :is(#hud-map,#hud-top){display:none!important}
+/* /NQHUD1 */

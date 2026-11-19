@@ -57,6 +57,7 @@ import {acquireNqStyle} from './style.js';
 import {createCampusGestures} from '../shared/gesture_runtime.js'; // GESTURE1
 import {installCalmHud} from '../ui/install-calm.js'; // NQHUD1
 import {createNoticeQueue} from '../ui/calm-state.js'; // NQHUD1
+import {installNoticeBridge,renderCampusNotice} from '../ui/notices.js'; // NQHUD1
 
 
 // TEACHER1: the literature teacher receives flowers beside the tribute stall; the guard stands to its gate side.
@@ -209,7 +210,8 @@ export async function createInstallation(game, opts={}) {
   let lastCell=null, showSeen=0, showKey=null;
   // NQMISC2: one FIFO for every NQ host toast, translated when displayed.
   const pendingNotices=createNoticeQueue({now}); // NQHUD1: bounded FIFO shared with typed extension notices.
-  let nextNotice=0,badgePending=false;
+  let badgePending=false;
+  removers.push(installNoticeBridge({win,queue:pendingNotices,inside:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),flush:flushNotices})); // NQHUD1
   const stepToastBlocked=()=>calm?.isOpen()||calm?.activity?.()||badgePending||overlayOpen()||boardUI.isOpen()||wallUI.isOpen()|| // NQHUD1
     [...doc.querySelectorAll?.('[data-nq-timeline], [data-nq-classphoto], .nq-classphoto-preview, [data-nq-reader], [data-nq-keepsake], [data-nq-teacher-id], [aria-labelledby="nq-role-title"]')??[]].some(node=>{
       for(let el=node;el;el=el.parentElement??el.parentNode)if(el.hidden||el.style?.display==='none')return false;
@@ -220,9 +222,9 @@ export async function createInstallation(game, opts={}) {
     pendingNotices.push({render,ms:5200});flushNotices(); // NQHUD1
   }
   function flushNotices() {
-    if(dead||now()<nextNotice)return; // NQHUD1
+    if(dead)return; // NQHUD1
     const item=pendingNotices.take({blocked:stepToastBlocked()});if(!item)return;
-    game.ui?.toast?.(item.render(),5200);nextNotice=now()+5200;
+    game.ui?.toast?.(renderCampusNotice(item,lang()),item.ms??4000,item.critical?{priority:'safety'}:undefined); // NQHUD1
   }
   function syncVisit(announce) {
     // NQMISC2: restore is silent; fresh arrival is noticed on the first live frame.
@@ -272,7 +274,7 @@ export async function createInstallation(game, opts={}) {
       const record=identity.get(),verdict=record?.name?checkBoardText(record.name,{freeSay:true}):null;
       if(verdict?.ok)rooms.live.get(detail.cell)?.built.showText?.(uiFormat(contentText(tables.classroom,'strings.rollcall',lang()),{name:userText(checkBoardText(record.name,{freeSay:true})),khoa:record.khoa}));
     }
-    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(!doc.body?.classList?.contains('nq-calm')&&shouldPromptOnEnter(identity))picker.open();} // NQHUD1: identity remains in the hub; first visit gets one coach mark.
+    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(!calm?.supports?.()&&shouldPromptOnEnter(identity))picker.open();} // NQHUD1: identity remains in the hub; first visit gets one coach mark.
     if(detail?.type==='gate_enter'){schoolEntered=true;void sync.pull('board');void sync.pull('wall');}
     if(detail?.type==='board_post'){
       const surface=detail.surface==='wall'?'wall':'board', newest=(surface==='wall'?wallStore:boardStore).list()[0];

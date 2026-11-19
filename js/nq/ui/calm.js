@@ -30,12 +30,12 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     const name=element('span',b);setUiText(name,uiJoin([label]));const small=element('small',b);setUiText(small,contentText(COPY,state,lang()));return b;
   }
   function paint(section='all'){
-    if(!panel)return;restore();panel.replaceChildren();
+    if(!panel)return;restore();panel.replaceChildren();panel.dataset.section=section;
     const header=element('header',panel);element('h2',header,'hub').id='nq-hub-title';button(header,'close',()=>close()).dataset.nqHubClose='';
     if(section==='info'||section==='schedule'||section==='rooms'){
       if(section==='rooms')for(const r of roomRows())row(panel,r.id,r.label,r.run,r.state??'guide');
       else for(const text of details(section))if(text){const line=element('p',panel);setUiText(line,text);}
-      if(section==='info')for(const id of ['hud-top-body','hud-objective']){const n=doc.getElementById(id);if(n?.parentNode){borrowed.push([n,n.parentNode,n.nextSibling]);panel.append(n);}}
+      if(section==='info')for(const id of ['hud-top','hud-objective']){const n=doc.getElementById(id);if(n?.parentNode){borrowed.push([n,n.parentNode,n.nextSibling]);panel.append(n);}}
     }
     const list=element('div',panel);list.className='nqHubList';
     const available=rows();
@@ -76,7 +76,8 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
       else if(e.key==='Tab'){const items=[...panel.querySelectorAll('button:not([disabled]),[tabindex="0"]')];const first=items[0],last=items.at(-1);if(e.shiftKey&&doc.activeElement===first||!e.shiftKey&&doc.activeElement===last){e.preventDefault();(e.shiftKey?last:first)?.focus();}}
       return;
     }
-    if(activity()||external())return;
+    if(activity()){if(['KeyE','Enter'].includes(e.code)&&!e.target?.closest?.('button,[role="button"]')){e.preventDefault();e.stopImmediatePropagation();}return;}
+    if(external())return;
     if(e.code===HUB_KEY){e.preventDefault();e.stopImmediatePropagation();open();}
     else if(e.code==='KeyE'&&indoor()&&active){e.preventDefault();e.stopImmediatePropagation();runContext();}
   },true);
@@ -97,6 +98,6 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     if(lastLang!==lang()){lastLang=lang();for(const [n,key] of texts)if(n.isConnected)setUiText(n,contentText(COPY,key,lang()));if(panel)paint();}
     const hubText=contentText(COPY,doc.body.dataset.hudLayout==='pc'?'hubKey':'hub',lang());if(launch.textContent!==uiPlain(hubText))setUiText(launch,hubText);
   }
-  return {tick,open,close,isOpen:()=>!!panel,activity,
+  return {tick,open,close,isOpen:()=>!!panel,activity,supports:()=>doc.body.dataset.hudLayout==='phone',
     dispose(){if(dead)return;dead=true;release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open');}};
 }

@@ -7,10 +7,22 @@ const {makeDocument,makeStorage}=await import('../net/dom_stub.mjs');
 const {uiPlain}=await import('../../js/shared/ui_text.js');
 const {readFileSync}=await import('node:fs');
 const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
+const {installNoticeBridge,renderCampusNotice}=await import('../../js/nq/ui/notices.js');
 
 test('NQHUD1 shipped labels pass the real release UiText gate',()=>{
   const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8'),rules=compileRules(JSON.parse(read('tools/pages_manifest.json')));
-  for(const p of ['js/nq/ui/calm.js','js/nq/ui/install-calm.js','js/nq/ui/calm-state.js','content/nq/calm_hud.json']){const s=read(p);assert.deepEqual(checkContent(p,releaseText(p,s).check,rules,s).errors,[],p);}
+  for(const p of ['js/nq/ui/calm.js','js/nq/ui/install-calm.js','js/nq/ui/calm-state.js','js/nq/ui/notices.js','content/nq/calm_hud.json']){const s=read(p);assert.deepEqual(checkContent(p,releaseText(p,s).check,rules,s).errors,[],p);}
+});
+test('NQHUD1 live extension bridge validates typed text and merges reward notices in both languages',()=>{
+  let now=0,inside=true,flushes=0;const win=new EventTarget(),queue=createNoticeQueue({now:()=>now});
+  const dispose=installNoticeBridge({win,queue,inside:()=>inside,flush:()=>flushes++});
+  const emit=detail=>win.dispatchEvent(new CustomEvent('hp:nq-notice',{detail}));
+  emit({text:'raw string'});assert.equal(queue.size(),0);
+  emit({reward:{coins:-1}});assert.equal(queue.size(),0);
+  emit({reward:{coins:50}});now=100;emit({reward:{xp:20}});now=500;
+  const merged=queue.take();assert.equal(renderCampusNotice(merged,'vi'),'+50 xu · +20 XP');assert.equal(renderCampusNotice(merged,'en'),'+50 coins · +20 XP');
+  emit({text:campusText('hub','en'),critical:true});assert.equal(renderCampusNotice(queue.take({blocked:true}),'en'),'School');
+  inside=false;emit({reward:{coins:4}});assert.equal(queue.size(),0);dispose();inside=true;emit({reward:{coins:4}});assert.equal(queue.size(),0);assert.ok(flushes>=3);
 });
 
 test('NQHUD1 walking budgets cover six situations, both phone orientations and PC',()=>{

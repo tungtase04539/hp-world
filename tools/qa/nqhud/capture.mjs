@@ -19,10 +19,21 @@ export function inventory(){
   const selector=el=>el.id?'#'+el.id:el.dataset.nqControl?'[data-nq-control="'+el.dataset.nqControl+'"]':el.tagName.toLowerCase()+'.'+[...el.classList].join('.');
   const owner=el=>el.closest('[data-nq-controls],[data-nq-caption],[data-nq-reader]')?'js/nq/glue/view.js':el.closest('[data-nq-yardact]')?'js/nq/yard/acts.js':el.closest('[data-nq-hub],[data-nq-hub-button]')?'js/nq/ui/calm.js':el.closest('#touchControls')?'js/ui/touch.js':el.closest('#phoneLauncher,#phone')?'js/phone/registry.js':el.closest('#hud-objective')?'js/ui/game-hud.js':el.closest('#resident-coach,#coach-overlay')?'js/ui/resident-coach.js':el.closest('#hud')?'js/ui/game-hud.js + lean-hud.js':el.closest('[data-nq-clock]')?'js/nq/glue/clock.js':'host / '+selector(el.closest('[id]')??el);
   const rect=el=>{const r=el.getBoundingClientRect();return {x:Math.round(r.x),y:Math.round(r.y),w:Math.round(r.width),h:Math.round(r.height),areaPct:+(r.width*r.height/innerWidth/innerHeight*100).toFixed(2)};};
-  const interactive=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],canvas#minimap')].filter(visible).map(el=>({selector:selector(el),owner:owner(el),text:(el.innerText||el.getAttribute('aria-label')||el.title||'').trim(),actionable:!el.disabled&&!el.closest('[inert]'),...rect(el)}));
+  const interactive=[...document.querySelectorAll('button,a[href],input,select,textarea,[role="button"],canvas#minimap')].filter(visible).map(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {selector:selector(el),owner:owner(el),text:(el.innerText||el.getAttribute('aria-label')||el.title||'').trim(),actionable:!el.disabled&&!el.closest('[inert]')&&getComputedStyle(el).pointerEvents!=='none',hit:el===hit||el.contains(hit),...rect(el)};});
   const text=[...document.querySelectorAll('body *')].filter(el=>!['SCRIPT','STYLE','OPTION','SVG','PATH'].includes(el.tagName)&&visible(el)&&[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&!el.closest('button,a,input,select,textarea,[role="button"]')).map(el=>({selector:selector(el),owner:owner(el),text:[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim(),...rect(el)}));
   const surfaces=[...document.querySelectorAll('#hud>.hud-group,#hud-objective,#prompt,#toast,#banner,#resident-coach,#coach-overlay,#experienceHelp,[data-nq-controls],[data-nq-caption],[data-nq-yardact],[data-nq-hub-button],[data-nq-hub]')].filter(visible).map(el=>({selector:selector(el),owner:owner(el),...rect(el)}));
-  return {interactive,text,surfaces,targets:interactive.length,textBlocks:text.length,body:document.body.className};
+  const targets=interactive.filter(r=>r.actionable),central={x:innerWidth*.3,y:innerHeight*.25,w:innerWidth*.4,h:innerHeight*.5};
+  const centralHits=targets.filter(r=>!r.selector.includes('nq-context')&&r.x<central.x+central.w&&r.x+r.w>central.x&&r.y<central.y+central.h&&r.y+r.h>central.y);
+  return {interactive,text,surfaces,targets:interactive.length,actionableTargets:targets.length,textBlocks:text.length,centralHits,smallTargets:targets.filter(r=>r.w<44||r.h<44),body:document.body.className};
+}
+// CDP in the installed browser predates safeAreaInsets. This explicit CSSOM
+// fallback replaces only env(safe-area-inset-*), preserving every other rule.
+export function emulateSafeArea(insets){
+  const replace=s=>s.replace(/env\(safe-area-inset-(top|bottom|left|right)(?:\s*,[^)]*)?\)/g,(_,edge)=>insets[edge]+'px');
+  for(const sheet of document.styleSheets){if(sheet.ownerNode?.dataset.nqSafeArea!==undefined)continue;let rules;try{rules=[...sheet.cssRules];}catch{continue;}
+    for(let i=0;i<rules.length;i++){const old=rules[i].cssText,next=replace(old);if(old!==next){try{sheet.deleteRule(i);sheet.insertRule(next,i);}catch{}}}
+  }
+  for(const el of document.querySelectorAll('[style]')){const old=el.getAttribute('style'),next=replace(old);if(old!==next)el.setAttribute('style',next);}
 }
 const result={at:new Date().toISOString(),dist:root,runs:[],errors:[]};
 const save=()=>fs.writeFileSync(path.join(out,'inventory.json'),JSON.stringify(result,null,2)+'\n');
@@ -40,7 +51,7 @@ try{
     await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort());
     const run={variant,viewport,tier:touch?1:3,shots:[]};result.runs.push(run);save();
     console.log('NQHUD1 loading '+variant);
-    await page.goto(`http://127.0.0.1:${server.address().port}/index.html?qa=1&qaTier=${run.tier}&server=off&nq2011=1&nq2011sync=0&nq2011date=2026-11-20T08:00&time=10:00&timefreeze=1&weather=clear`,{waitUntil:'domcontentloaded',timeout:120000});
+    await page.goto(`http://127.0.0.1:${server.address().port}/index.html?qa=1&qaTier=${run.tier}&server=off&nq2011=1&nq2011sync=0&nq2011date=2026-11-20T08:00&time=${arg('time','10:00')}&timefreeze=1&weather=clear${arg('phase','')?'&nq2011ceremony='+arg('phase',''):''}`,{waitUntil:'domcontentloaded',timeout:120000});
     await page.waitForFunction(()=>window.__hp?.nq&&window.__hp?.teleport,null,{timeout:180000});
     await page.evaluate(()=>window.__hp.nq.ready);
     await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:180000});
@@ -51,7 +62,7 @@ try{
     if(/SwiftShader|llvmpipe|software/i.test(run.renderer))throw Error('Hardware renderer required');
     // Viewport-safe-area emulation is explicit and shared by before/after.
     if(touch){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setSafeAreaInsets',{insets:{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0}}).catch(e=>run.safeAreaUnsupported=e.message);}
-    for(const situation of ['gate','yard','corridor','drum','teacher','room']){
+    for(const situation of arg('situations','gate,yard,corridor,drum,teacher,room').split(',')){
       if(await page.locator('dialog[open],[aria-modal="true"]').first().isVisible().catch(()=>false))await page.keyboard.press('Escape');
       await page.evaluate(async situation=>{
         const h=window.__hp,{SITE}=await import('/js/nq/site.js');
@@ -66,6 +77,7 @@ try{
       if(await page.locator('dialog[open],[aria-modal="true"]').first().isVisible().catch(()=>false))await page.keyboard.press('Escape');
       if(touch)await page.touchscreen.tap(viewport.width*.55,viewport.height*.2);else await page.mouse.move(viewport.width*.55,viewport.height*.2);
       await page.waitForTimeout(300);
+      if(touch&&arg('safe','0')==='1'){const insets={top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0};await page.evaluate(emulateSafeArea,insets);run.safeArea={method:'CSSOM env replacement',insets};}
       const counts=await page.evaluate(inventory),file=variant+'-'+situation+'.jpg';
       run.shots.push({situation,file,...counts});save();
       await page.screenshot({path:path.join(out,file),type:'jpeg',quality:75,timeout:30000});

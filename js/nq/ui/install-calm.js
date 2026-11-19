@@ -5,7 +5,7 @@ import {interactions} from '../../gamehooks.js';
 import {contentText} from '../../shared/ui_text.js';
 
 export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState}){
-  const removers=[],extras=new Map();let current=null,calm;
+  const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
   const inside=()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z);
   const t=key=>campusText(key,lang());
   const phone=async id=>(await import('../../phone/registry.js')).openPhone(id);
@@ -19,7 +19,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
   function contexts(all=false){
     if(controller.active)return controller.actions().filter(r=>all||r.d<=1.2).map(r=>({id:r.id,d:r.d,label:r.uiText,available:r.d<=1.2,priority:r.act==='exit'||r.act==='leave'?-1:0,run:()=>controller.act(r.id)}));
     const rows=[];
-    if(current){const key=actionKey(current.kind);rows.push({...current,id:current.kind,label:key?t('actions.'+key):current.kind?.startsWith('nq:')?t('enter'):t('context'),run:()=>current?.run?current.run(game):game.input?.pressInteract?.()});}
+    if(current){const key=actionKey(current.kind);rows.push({...current,id:current.kind,label:key?t('actions.'+key):['nq:d1','nq:l1','nq:l2'].includes(current.kind)?t('enter'):t('context'),run:()=>current?.run?current.run(game):game.input?.pressInteract?.()});}
     const yard=yardActs.state();
     if(yard.act)rows.push({id:yard.act,d:100,label:t('actions.'+yard.act),run:()=>yardActs.trigger()});
     for(const row of extras.values())rows.push(row);
@@ -58,5 +58,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
   // Sibling room prompts can register a typed label/run without depending on this UI.
   const register=e=>{const r=e.detail;if(!r?.id)return;if(r.remove)extras.delete(r.id);else if(r.label&&typeof r.run==='function')extras.set(r.id,r);};
   win.addEventListener?.('hp:nq-context',register);removers.push(()=>win.removeEventListener?.('hp:nq-context',register));
-  return {...calm,dispose(){for(const off of removers)off?.();extras.clear();calm.dispose();}};
+  const deferFact=e=>{if(calm.supports?.()&&inside()&&!e.detail?.requested){if(e.detail?.id)facts.set(e.detail.id,e.detail);e.stopImmediatePropagation?.();}};
+  win.addEventListener?.('hp3d:fact-card',deferFact,true);removers.push(()=>win.removeEventListener?.('hp3d:fact-card',deferFact,true));
+  return {...calm,tick(){calm.tick();if(!inside()&&facts.size){const queued=[...facts.values()];facts.clear();for(const detail of queued)win.dispatchEvent(new win.CustomEvent('hp3d:fact-card',{detail}));}},dispose(){for(const off of removers)off?.();extras.clear();facts.clear();calm.dispose();}};
 }
