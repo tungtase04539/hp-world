@@ -14,6 +14,7 @@
 // TIER ≤ 1 (điện thoại): cùng đường đi, dây đèn thưa gấp đôi, sprite nhỏ hơn; không thêm gì ngoài 1 Points.
 import * as THREE from 'three';
 import { NQ_PLAN } from './thptnq_plan.js';
+import { bridgeLampPlan } from '../bridges.js'; // HVTLAMP1R: HVT lanterns share the pole placement.
 
 // ---------------------------------------------------------------------------------------------------------------
 // 1. ĐÈN HẮT MẶT TIỀN
@@ -322,8 +323,15 @@ function bridgeBulbs(B, ways, arch, step, R) {
       acc -= L;
     }
   }
-  // đầu đèn đường trên cầu (js/bridges.js: cột 9 m mỗi 36 m, so le 2 mép, cần vươn vào 1,9 m) — hình học có sẵn nhưng không sáng
+  // HVTLAMP1R: move the existing HVT halos with the real lanterns, including
+  // lower ramps; the ornamental rail and red arch lighting above/below stays.
+  for (const p of bridgeLampPlan(ways || [])) {
+    const x = p.x - p.nx * p.side * 1.9, z = p.z - p.nz * p.side * 1.9;
+    if (x * x + z * z <= R * R) B.add('lampBridge', x, p.y + p.height - .1, z, 3.1, BULB.lamp);
+  }
+  // Other bridge rows retain their existing lighting.
   for (const b of ways || []) {
+    if (b.kind === 'span' || b.kind === 'ramp') continue; // HVTLAMP1R
     const P = b.pts, hw = (b.w || 8) / 2;
     let s = 0, k = 0;
     for (let i = 0; i + 1 < P.length; i++) {
