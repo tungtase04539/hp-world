@@ -198,10 +198,11 @@ async function boot(ctx, record) {
   try {
     const unregister = ctx.map.unregisterLayer || (await import('../map2/index.js')).unregisterLayer;
     if (typeof unregister !== 'function') throw new TypeError('Existing unregisterLayer required');
+    // FONT2 19/11: a failed face must not disable buses/ferries (NQVERIFY4 H1); canvas text falls back.
     if (doc?.fonts?.load) await Promise.all([
       doc.fonts.load('700 48px "Saira Condensed"', '03'),
       doc.fonts.load('600 28px "Be Vietnam Pro"', 'Sân Lạch Tray'),
-    ]);
+    ]).catch(error => console.warn('[font] transit: fallback font in use', error?.message ?? error));
     meshes = createTransitMeshes({ scene: ctx.scene, camera: ctx.camera, tier: ctx.tier,
       profile: ctx.profile, buses: selected, tables, doc,
       onError: error => { ctx.notify?.({ kind: 'transit_asset_error', code: error.code || 'bow_eye_load' }); },

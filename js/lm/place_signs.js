@@ -15,6 +15,7 @@ import COPY from '../../content/places/info.json' with { type: 'json' };
 import { contentTable, contentText, uiFormat, uiPlain } from '../shared/ui_text.js';
 import { createPlaceCard } from '../ui/place_card.js';
 import { drawPlaceSignFace, PLACE_SIGN_GEOMETRY as G } from './place_sign_face.js';
+import { reloadFontFaces, retryFontLoad } from '../shared/font_guard.js';
 
 const copy=contentTable(COPY,'content/places/info.json');
 const ALIAS={nhahat:'opera',baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station'};
@@ -244,11 +245,18 @@ export function retireOperaDiscoveryBoard(scene, world, position) {
 // INT-NIGHT: a glyph probe for the Vietnamese unicode-range subset, not UI text (no i18n literal).
 const VI_GLYPH_PROBE=String.fromCodePoint(0x1EC4,0x20,0x1EDC,0x20,0x111,0x1B0,0x1EDD,0x6E,0x67,0x20,0xE0,0x1EA3,0xF2,0xF4,0x1EC1,0x1EAF); // "Ễ Ờ đường àảòôềắ"
 export async function placeSignFontsReady(fonts=globalThis.document?.fonts) {
-  if(typeof fonts?.load==='function')await Promise.all([
+  const found=typeof fonts?.load==='function'?await Promise.all([
     fonts.load('800 40px "Baloo 2"','Hai Phong '+VI_GLYPH_PROBE),
     fonts.load('600 20px "Be Vietnam Pro"','Hai Phong '+VI_GLYPH_PROBE),
-  ]);
+  ]):null;
   if(fonts?.ready)await fonts.ready;
+  return found;
+}
+// FONT2 19/11: a face that failed stays failed in FontFaceSet; retries load fresh faces from the shipped CSS.
+// An empty load result means no face was declared (broken fonts.css): treat it as a failure to retry.
+export function placeSignFontAttempt({ready=placeSignFontsReady,reload=()=>Promise.all([reloadFontFaces({family:'Baloo 2',weight:800}),reloadFontFaces({family:'Be Vietnam Pro',weight:600})])}={}) {
+  return new Promise(resolve=>resolve(ready())).then(found=>{if(found?.some(r=>Array.isArray(r)&&!r.length))throw new Error('place sign fonts not declared');})
+    .catch(()=>reload());
 }
 
 export function buildPlaceSignMesh(rows,tier) {
@@ -294,11 +302,13 @@ export function buildPlaceSignMesh(rows,tier) {
     const x=(i%cols)*tw,y=Math.floor(i/cols)*th;
     ctx.fillStyle='#0A2629';ctx.fillRect(x,y,tw,th);ctx.drawImage(tile,x+2,y+2,cw,ch);
   });tex.needsUpdate=true;};
-  const ready=placeSignFontsReady().then(()=>{if(disposed)return;loaded=true;paint();mesh.visible=true;});
-  // Font failures keep the sign hidden; do not publish a permanently wrong face.
-  ready.catch(()=>{});
+  // FONT2 19/11: font failure must degrade, not throw or hide the signs forever (NQVERIFY4 H1). Warn once,
+  // show the face in place_sign_face's system-ui fallback, keep retrying and repaint once the real faces load.
+  let shown;const ready=new Promise(resolve=>{shown=resolve;});
+  const show=()=>{if(!disposed){loaded=true;paint();mesh.visible=true;}shown();};
+  const fontRetry=retryFontLoad({tag:'place signs',attempt:()=>placeSignFontAttempt(),onFail:show,onReady:show});
   mesh.onBeforeRender=()=>{const next=material.emissiveIntensity>.275;if(next!==night){night=next;paint();}};
-  return {mesh,paint,ready,disposePaint(){disposed=true;},budget:{calls:1,triangles:geometry.index.count/3*rows.length,textureBytes:canvas.width*canvas.height*4,atlas:[canvas.width,canvas.height]}};
+  return {mesh,paint,ready,disposePaint(){disposed=true;fontRetry.stop();shown();},budget:{calls:1,triangles:geometry.index.count/3*rows.length,textureBytes:canvas.width*canvas.height*4,atlas:[canvas.width,canvas.height]}};
 }
 
 export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=game.surfaceY}={}) {

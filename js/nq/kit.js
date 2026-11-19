@@ -140,12 +140,17 @@ export function canvasTexture({width,height,draw,tracker,capHero=false,createCan
   const texture=new THREE.CanvasTexture((capHero&&globalThis.__hpTexCap?.image(canvas,true,createCanvas))||canvas);texture.colorSpace=THREE.SRGBColorSpace;texture.minFilter=THREE.LinearFilter;texture.generateMipmaps=false;
   return tracker?tracker.own(texture):texture;
 }
+// FONT2 19/11: font failure must degrade, not reject (NQVERIFY4 H1) — rooms await this; painters keep the
+// fallback face. Warn once; every room build asks again.
+let fontWarned=false;
 export async function fontReady() {
   const fonts=globalThis.document?.fonts;
-  if(typeof fonts?.load==='function')await Promise.all([
-    fonts.load('400 16px "Be Vietnam Pro"'),fonts.load('600 16px "Saira Condensed"'),fonts.load('700 16px "Baloo 2"')
-  ]);
-  if(fonts?.ready)await fonts.ready;
+  try{
+    if(typeof fonts?.load==='function')await Promise.all([
+      fonts.load('400 16px "Be Vietnam Pro"'),fonts.load('600 16px "Saira Condensed"'),fonts.load('700 16px "Baloo 2"')
+    ]);
+    if(fonts?.ready)await fonts.ready;
+  }catch(error){if(!fontWarned){fontWarned=true;console.warn('[font] nq: fallback font in use',error?.message??error);}}
 }
 export function measure(obj) {
   let calls=0,triangles=0;

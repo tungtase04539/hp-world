@@ -2,10 +2,14 @@ import * as THREE from 'three';
 import { isBrand, brandWatchHit } from '../brands.js';
 import { TIER } from '../device.js';
 import { contentText, drawUiText, uiPlain, uiSlice } from '../shared/ui_text.js';
+import { reloadFontFaces, retryFontLoad } from '../shared/font_guard.js';
 
 export const SIGN_SLOTS = 8;
 const FONT = '700 64px "Be Vietnam Pro"';
 const fontAt = px => `700 ${px}px "Be Vietnam Pro"`;
+// FONT2 19/11: until the real face arrives, signs use the browser's sans-serif (canvas text, not SVG text).
+export const SIGN_FALLBACK_STACK = 'system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+const fallbackAt = px => `700 ${px}px ${SIGN_FALLBACK_STACK}`;
 const atlasStates = new WeakMap();
 const finite = value => typeof value === 'number' && Number.isFinite(value);
 
@@ -86,6 +90,10 @@ export async function schoolSignFontReady(fontSet = globalThis.document?.fonts) 
   await fontSet.load(FONT, probe);
   // The probe selects the accent subset; the default space also loads the base letters.
   await fontSet.load(FONT);
+  return loadedSchoolSignFace(fontSet);
+}
+
+function loadedSchoolSignFace(fontSet) {
   for (const face of fontSet) {
     if (String(face.family).replaceAll(/["']/g, '').trim().toLowerCase() === 'be vietnam pro' && String(face.weight).trim() === '700' && face.status === 'loaded' && coversVietnamese(face.unicodeRange)) return face;
   }
@@ -99,7 +107,8 @@ function signColor(value, fallback) {
   throw new TypeError('Invalid school sign palette color');
 }
 
-export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLOTS, createCanvas = () => document.createElement('canvas'), createTexture = canvas => new THREE.CanvasTexture(canvas), fontSet = globalThis.document?.fonts, brandCheck } = {}) {
+export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLOTS, createCanvas = () => document.createElement('canvas'), createTexture = canvas => new THREE.CanvasTexture(canvas), fontSet = globalThis.document?.fonts, brandCheck,
+  reloadFonts = set => reloadFontFaces({ family: 'Be Vietnam Pro', weight: 700, set }), retry = {} } = {}) {
   const profile = signProfile(tier), { page, slotW, slotH } = profile;
   if (!Number.isInteger(slotCount) || slotCount < 1 || slotCount > SIGN_SLOTS) throw new TypeError('Invalid school sign slot count');
   const pageHeight = slotH * slotCount, texMiB = slotW * pageHeight * 4 / 2 ** 20;
@@ -113,8 +122,26 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
   texture.minFilter = THREE.LinearFilter; texture.magFilter = THREE.LinearFilter;
   texture.flipY = true;
   const entries = new Map(), slots = Array(slotCount).fill(null), pending = new Set(), subscribers = new Set();
-  let disposed = false, ready = false, fontError, tick = 0, serial = 0, evictions = 0, overflow = 0;
-  schoolSignFontReady(fontSet).then(() => { if (!disposed) ready = true; }, error => { if (!disposed) fontError = error; });
+  let disposed = false, ready = false, fallback = false, tick = 0, serial = 0, evictions = 0, overflow = 0;
+  // FONT2 19/11: a font failure must degrade, never throw into the frame loop (NQVERIFY4 H1).
+  // Warn once, paint with the fallback stack, retry in the background, then repaint every entry once.
+  // The first load keeps its original timing; only a failure starts the background retry.
+  let fontRetry = null;
+  schoolSignFontReady(fontSet).then(() => { if (!disposed) ready = true; }, failed => {
+    if (disposed) return;
+    fontRetry = retryFontLoad({ ...retry, tag: 'school signs', failed,
+      attempt: () => schoolSignFontReady(fontSet).catch(error => {
+        if (typeof reloadFonts !== 'function') throw error;
+        // FontFaceSet.load() keeps rejecting a CSS face that already failed: verify the reloaded faces directly.
+        return Promise.resolve().then(() => reloadFonts(fontSet)).then(() => loadedSchoolSignFace(fontSet));
+      }),
+      onFail: () => { fallback = true; notify(); },
+      onReady: () => {
+        if (disposed) return;
+        ready = true; fallback = false;
+        for (const entry of entries.values()) if (entry.fallback || entry.painted) { entry.fallback = false; markPending(entry); }
+      } });
+  });
   const notify = () => { for (const subscriber of subscribers) subscriber(); };
   const markPending = entry => { entry.painted = false; pending.add(entry); notify(); };
   const dropSlot = entry => {
@@ -164,8 +191,8 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
     if (!entry) return false;
     entry.used = ++tick; return true;
   }
-  function paint(entry) {
-    const layout = layoutSignText(uiPlain(entry.text), { width: slotW, height: slotH, measure: (text, px) => { ctx.font = fontAt(px); return ctx.measureText(text).width; } });
+  function paint(entry, face = fontAt) {
+    const layout = layoutSignText(uiPlain(entry.text), { width: slotW, height: slotH, measure: (text, px) => { ctx.font = face(px); return ctx.measureText(text).width; } });
     let offset = 0;
     const lines = layout.lines.map(line => {
       const start = offset, end = start + line.text.length;
@@ -177,7 +204,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
     let px = layout.px, metrics, inkHeight, scaleX;
     // Accent ink can exceed one em. Fit the actual ink inside the vertical margins.
     for (;;) {
-      ctx.font = fontAt(px);
+      ctx.font = face(px);
       metrics = lines.map(line => {
         const measured = ctx.measureText(line.text);
         const ascent = finite(measured.actualBoundingBoxAscent) ? measured.actualBoundingBoxAscent : px * .8;
@@ -200,7 +227,7 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
     let top = (slotH - inkHeight) / 2;
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i], metric = metrics[i];
-      ctx.font = fontAt(px);
+      ctx.font = face(px);
       ctx.save();
       ctx.scale(scaleX, 1);
       drawUiText(ctx, uiSlice(entry.text, line.start, line.end), line.x / scaleX, y + top + metric.ascent);
@@ -212,14 +239,21 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
   function paintPending(budgetMs = 4, clock = () => performance.now()) {
     if (disposed) return 0;
     if (!finite(budgetMs) || budgetMs < 0 || typeof clock !== 'function') throw new TypeError('Invalid school sign paint budget');
-    if (fontError) throw fontError;
-    if (!ready || !pending.size || budgetMs === 0) return 0;
+    if (!(ready || fallback) || !pending.size || budgetMs === 0) return 0;
     const start = clock();
     let painted = 0;
     try {
       for (const entry of pending) {
         if (clock() - start >= budgetMs) break;
-        paint(entry); painted++;
+        if (ready) { paint(entry); painted++; continue; }
+        // Fallback metrics may miss the real face's fit limits: leave that slot blank until the face arrives.
+        entry.fallback = true;
+        try { paint(entry, fallbackAt); } catch {
+          const y = entry.slot * slotH;
+          ctx.clearRect(0, y, slotW, slotH); ctx.fillStyle = entry.pal.bg; ctx.fillRect(0, y, slotW, slotH);
+          entry.painted = false; pending.delete(entry);
+        }
+        painted++;
       }
     } finally {
       if (painted) { texture.needsUpdate = true; notify(); }
@@ -231,11 +265,12 @@ export function createSchoolSignAtlas({ tier = TIER, names, slotCount = SIGN_SLO
   }
   function dispose() {
     if (disposed) return;
-    disposed = true; entries.clear(); pending.clear(); slots.fill(null);
+    disposed = true; fontRetry?.stop(); entries.clear(); pending.clear(); slots.fill(null);
     notify(); subscribers.clear();
     texture.dispose(); canvas.width = 0; canvas.height = 0;
   }
-  const atlas = { acquire, release, touch, paintPending, stats, texture, uvRect, dispose };
+  const fontState = () => ({ ready, fallback, failures: fontRetry?.failures ?? 0 });
+  const atlas = { acquire, release, touch, paintPending, stats, fontState, texture, uvRect, dispose };
   atlasStates.set(atlas, { slots, subscribers, isDisposed: () => disposed });
   return atlas;
 }

@@ -54,7 +54,7 @@ export function createClassPhotoStage({game,hooks,doc,win,site,tier,makeHumanoid
     if(dead)return;
     const key=session.participants.map(p=>p.netId+':'+p.slot).join(',');
     if(current?.id===session.id&&layoutKey===key){current=session;return;}
-    clear();current=session;layoutKey=key;fontReady=Promise.resolve(font());
+    clear();current=session;layoutKey=key;fontReady=Promise.resolve(font()).catch(error=>console.warn('[font] class photo: fallback font in use',error?.message??error)); // FONT2 19/11
     const occupied=new Set(session.participants.map(p=>p.slot));
     for(let i=0;i<slots.length&&rigs.length<Math.min(classPhotoNpcLimit(tier),12-session.participants.length);i++)if(!occupied.has(i)){
       const rig=makeHumanoid({...COPY.npcLook,shortsLong:true,hat:null,backpack:null}),p=slots[i];

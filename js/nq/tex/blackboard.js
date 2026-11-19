@@ -87,7 +87,7 @@ export function createBlackboard({tier=1,lang='vi'}={}) {
     cards = messages.slice(-12).map(card=>({text:card.text,sig:card.sig}));
     heading = header; notice = clock; wiped=0;paint();
   }
-  const ready = loaded ? Promise.resolve() : Promise.resolve(document.fonts.load('400 18px "Be Vietnam Pro"',uiPlain(contentText(LOP,'header','vi')))).then(()=>{loaded=true;paint();});
+  const ready = loaded ? Promise.resolve() : Promise.resolve(document.fonts.load('400 18px "Be Vietnam Pro"',uiPlain(contentText(LOP,'header','vi')))).then(()=>{loaded=true;paint();},error=>console.warn('[font] nq blackboard: fallback font in use',error?.message??error)); // FONT2 19/11: degrade, never reject
   paint();
   return {texture,canvas,ready,update,wipe(progress){
     if(disposed)return;const amount=Math.max(0,Math.min(1,progress));

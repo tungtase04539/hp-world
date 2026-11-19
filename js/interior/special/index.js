@@ -46,7 +46,8 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
       loadedShops??=(await import('../../../content/v2/shops.json',{with:{type:'json'}})).default;
       lotMap=layout.stallLotMap(loadedShops);
       // Canvas plates must use the same self-hosted faces as the HTML controls.
-      if(doc?.fonts?.load)await Promise.all(['600 20px "Baloo 2"','600 20px "Saira Condensed"','500 20px "Be Vietnam Pro"'].map(face=>doc.fonts.load(face)));
+      // FONT2 19/11: a failed face must not keep the interior closed (NQVERIFY4 H1); plates fall back.
+      if(doc?.fonts?.load)await Promise.all(['600 20px "Baloo 2"','600 20px "Saira Condensed"','500 20px "Be Vietnam Pro"'].map(face=>doc.fonts.load(face))).catch(error=>console.warn('[font] special interior: fallback font in use',error?.message??error));
     })().catch(error=>{resourcesPromise=null;throw error;});
     await resourcesPromise;
     if(target.module==='chosat')marketModule??=await import('./chosat.js?d3=20261105-g23-r2');
