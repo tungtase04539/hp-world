@@ -16,6 +16,7 @@ import {createKiteTreeObstacles} from './kite_trees.js';
 import {createKiteSession,kiteHand} from './kite_session.js';
 import {createKiteMesh,kiteGeometry,kiteMaterial,animateKiteTail,createKiteString,updateKiteString,styleKiteString,kiteLanternScale,kitePaperScale} from './kite_mesh.js';
 import {createKiteSpool} from './kite_spool.js';
+import {createGripDriver,fitKiteReelHandle} from '../nq/shared/grip.js'; // GRIP1
 import {createKiteHud,kiteNotice,clearKiteNotice} from './kite_hud.js';
 import {kiteCameraYaw,kiteCameraSide,kiteCameraFov,createKiteFraming} from './kite_camera.js';
 import {createHobbySfx,isFluteKite} from '../audio/hobby_sfx.js';
@@ -29,6 +30,8 @@ export async function createKiteWorld(game,options={}){
   const sfx=createHobbySfx();
   const tier=game.tier??0,footprints=footprintIndex(game.world),cache=new Map(),group=new THREE.Group();group.name='hobby_kite';
   const spool=createKiteSpool(tier),spoolHand=new THREE.Vector3(),string=createKiteString(34),hand=new THREE.Vector3(),look=new THREE.Vector3(),head=new THREE.Vector3(),projected=new THREE.Vector3(),foot=new THREE.Vector3(),restoreLook=new THREE.Quaternion(),restoreTarget=new THREE.Quaternion();
+  const grip=createGripDriver(game.player,'R',{radius:.023,otherRadius:.003,otherPinch:true}),gripAxis=new THREE.Vector3(),lineAxis=new THREE.Vector3(); // GRIP1
+  const placeReel=fitKiteReelHandle(spool); // GRIP1: a full fist fits outside the winding/rims.
   const pad={steer:0,pay:0,reel:0},reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const framing=createKiteFraming(THREE);
   let kite=null,hud=null,table=null,trees=null,unpose=null,destroyed=false,starting=false,qaWind=null,qaFrozen=false;
@@ -44,8 +47,8 @@ export async function createKiteWorld(game,options={}){
     handVector:hand,
     hand:getHand,ground:groundHeightNoDeck,obstacle,
     show(id){group.clear();group.add(kite.mesh,string.line,spool.mesh);group.visible=true;game.scene.add(group);cameraAge=0;modelTime=0;baseFov=game.camera.fov;kiteFov=Math.min(68,baseFov);cameraSide=1;fitBoom=9;restoreBlend=1;restorePending=false;framing.reset(game.camera);},
-    hide(){group.visible=false;group.removeFromParent();},
-    ended(reason){sfx.stopLoops();spool.mesh.visible=false;if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
+    hide(){grip.release();group.visible=false;group.removeFromParent();},
+    ended(reason){grip.release();sfx.stopLoops();spool.mesh.visible=false;if(['destroy','teleport','mount','interior','photo','phone','activity'].includes(reason))restorePending=false;if(!options.linked)setRemote([]);},
     restoreCamera(t){if(t===0){restoreLook.copy(game.camera.quaternion);restoreFov=game.camera.fov;restorePending=true;}restoreBlend=t;game.camera.fov=restoreFov+(baseFov-restoreFov)*t;game.camera.updateProjectionMatrix();},
     cancelCamera(){restorePending=false;},
     reducedMotion:()=>reduced.matches,
@@ -79,6 +82,8 @@ export async function createKiteWorld(game,options={}){
   // @frame
   function draw(s,w,palm,time,scale){
     if(!kite)return;
+    // GRIP1: preserve the kite's body/launch layer; props follow the posed palms.
+    if(session.active()&&game.player.palmWorld){game.player.palmWorld('R',spoolHand);gripAxis.set(1,0,0).applyQuaternion(game.player.group.quaternion);lineAxis.set(s.x,s.y,s.z).sub(palm).normalize();grip.apply(spoolHand,gripAxis,{preserveHold:true,other:{palm,direction:lineAxis}});game.player.palmWorld('L',palm);}
     kite.mesh.position.set(s.x,s.y,s.z);kite.mesh.lookAt(palm);
     kite.mesh.rotateZ(Math.sin(modelTime*1.4)*.045*(reduced.matches?.3:1));
     kite.mesh.scale.setScalar(reduced.matches&&session.returning()?1:Math.max(.03,scale));kite.night.value=NIGHT_U.value;
@@ -93,7 +98,7 @@ export async function createKiteWorld(game,options={}){
     spool.mesh.visible=session.active();
     if(spool.mesh.visible){
       if(game.player.palmWorld)game.player.palmWorld('R',spoolHand);else spoolHand.copy(palm);
-      spool.place(spoolHand,game.player.group.quaternion,session.hold.spoolAngle);spoolHand.copy(spool.mesh.position);
+      placeReel(spoolHand,game.player.group.quaternion,session.hold.spoolAngle);spoolHand.copy(spool.mesh.position);
     }else spoolHand.copy(palm);
     string.points[0]=spoolHand.x;string.points[1]=spoolHand.y;string.points[2]=spoolHand.z;
     string.points[3]=palm.x;string.points[4]=palm.y;string.points[5]=palm.z;

@@ -27,9 +27,9 @@ export function drumViewPose(pose,p,fp) {
 const COPY=contentTable(json,'content/nq/drum.json');
 export function createDrumStick(T,tier=1) {
   const p=[],c=[],colour=new T.Color(),put=(P,hex)=>{colour.setHex(hex);for(const a of P){p.push(...a);c.push(colour.r,colour.g,colour.b);}};
-  if(tier===0){const a=.015,y0=-.60,y1=.15,V=[[-a,y0,-a],[a,y0,-a],[a,y1,-a],[-a,y1,-a],[-a,y0,a],[a,y0,a],[a,y1,a],[-a,y1,a]];for(const q of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]){put(q.slice(0,3).map(i=>V[i]),0xc9a586);put([q[0],q[2],q[3]].map(i=>V[i]),0xc9a586);}}
+  if(tier===0){const a=.015,y0=-.60,y1=.18,V=[[-a,y0,-a],[a,y0,-a],[a,y1,-a],[-a,y1,-a],[-a,y0,a],[a,y0,a],[a,y1,a],[-a,y1,a]];for(const q of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]){put(q.slice(0,3).map(i=>V[i]),0xc9a586);put([q[0],q[2],q[3]].map(i=>V[i]),0xc9a586);}}
   else{
-    const n=tier>=2?5:3,profile=[[.020,0],[.015,.035],[.015,.73],[.019,.75]],v=(r,y,a)=>[Math.cos(a)*r,y-.60,Math.sin(a)*r];
+    const n=tier>=2?5:3,profile=[[.020,0],[.015,.035],[.015,.76],[.019,.78]],v=(r,y,a)=>[Math.cos(a)*r,y-.60,Math.sin(a)*r];
     for(let k=0;k<3;k++)for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n,[r,y]=profile[k],[s,z]=profile[k+1],hex=k===0?0x775b46:0xc9a586;put([v(r,y,a),v(r,y,b),v(s,z,b)],hex);put([v(r,y,a),v(s,z,b),v(s,z,a)],hex);}
     for(const [r,y]of [profile[0],profile[3]])for(let i=0;i<n;i++)put([[0,y-.60,0],v(r,y,i*Math.PI*2/n),v(r,y,(i+1)*Math.PI*2/n)],y===0?0x775b46:0xc9a586);
   }
@@ -89,6 +89,8 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     const m=contacts.mat,g=contacts.tang,c=[m[0]+(g[0]-m[0])*blend,m[1]+(g[1]-m[1])*blend,m[2]+(g[2]-m[2])*blend];
     let shoulder=[spot.x+SHOULDER_R[0],y0+pose.floorY+SHOULDER_R[1],spot.z];
     if(rig.group){rig.group.updateMatrixWorld(true);local.fromArray(SHOULDER_R);rig.group.localToWorld(local);shoulder=local.toArray();}
+    const liveShoulder=rig.n1Status?.()?.loaded&&rig.group.getObjectByName('RightArm'); // GRIP1: short full/lite bodies share the same tip target.
+    if(liveShoulder)shoulder=liveShoulder.getWorldPosition(local).toArray();
     const P=strikePose(c,shoulder,k);
     if(rig.group&&rig.setHold){holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
     if(!rig.palmWorld('R',palm))return;
@@ -117,6 +119,10 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(dead||state!=='idle'||!eligible())return false;
     if(locked()){toast('locked');return false;}
     if(!take())return false;
+    // GRIP1: shorter N1 arms stand a few centimetres closer, keeping the same tip contact.
+    Object.assign(spot,drummerSpot(pose,y0));
+    const rig=game.player,A=rig?.group?.getObjectByName?.('RightArm'),F=rig?.group?.getObjectByName?.('RightForeArm'),H=rig?.group?.getObjectByName?.('RightHand');
+    if(rig?.n1Status?.()?.loaded&&A&&F&&H){rig.group.updateMatrixWorld(true);const a=A.getWorldPosition(new THREE.Vector3()),f=F.getWorldPosition(new THREE.Vector3()),h=H.getWorldPosition(new THREE.Vector3()),step=Math.max(0,Math.min(.12,.53-a.distanceTo(f)-f.distanceTo(h)));spot.x+=Math.sin(spot.yaw)*step;spot.z+=Math.cos(spot.yaw)*step;}
     sfx?.prepareDrum?.();state='menu';const p=game.pState.pos; // DRUMFIX1: drummer spot beside the head, facing its centre
     if(game.cam)viewSaved={yaw:game.cam.yaw,pitch:game.cam.pitch,dist:game.cam.dist}; // NQCAM3: save before place() rotates the orbit
     if(game.place)game.place(spot.x,spot.z,spot.yaw);else{p.x=spot.x;p.z=spot.z;if(Number.isFinite(game.pState.yaw))game.pState.yaw=spot.yaw;}

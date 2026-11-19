@@ -4,7 +4,7 @@ import {createKiteState,launchKite,stepKite,kitePosition,resolveKite} from './ki
 import {createKitePose,updateKitePose} from './kite_pose.js';
 export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0,lastKite:null},featObserver=null}={}){
   const hold=createKitePose(),state=createKiteState(),wind={ms:0,dx:1,dz:.3},hand=io.handVector||{x:0,y:0,z:0};
-  const applyHold=()=>{hold.grip=game.player.n1Status?.()?.lod==='full'?0:.9;game.player.setHold?.(hold);}; // GESTURE1: same full-body fist-morph workaround as drum/chalk.
+  const applyHold=()=>{hold.grip=.9;game.player.setHold?.(hold);}; // GRIP1: normalized full/lite morph weights are safe.
   const anchor={x:0,y:0,z:0,yaw:0,sit:false},camera={yaw:0,pitch:0,dist:0};
   const returnFrom={x:0,y:0,z:0},restoreFrom={yaw:0,pitch:0,dist:0};
   const lastPosition={x:0,z:0};
