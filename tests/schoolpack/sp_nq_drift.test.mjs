@@ -37,7 +37,9 @@ test('captured site polygon, gate, flagpole and map centre equal live NQ', () =>
   const p = nqPack();
   assert.deepEqual(p.legacy.site.poly, POLY); assert.equal(POLY.length, 6);
   assert.deepEqual(p.legacy.site.gate, SITE.gate);
-  assert.deepEqual(p.legacy.site.flagpole, SITE.flagpole);
+  // FLAGGAME (owner 19/11): preserve the captured 11.4 m survey; live F1 is now 17.4 m.
+  assert.equal(p.legacy.site.flagpole.h, 11.4);
+  assert.deepEqual({...p.legacy.site.flagpole, h: 17.4}, SITE.flagpole);
   assert.deepEqual(p.legacy.site.centre, SITE.yard.centre);
   assert.deepEqual(p.map.center, SITE.yard.centre);
 });

@@ -74,7 +74,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
       }
     }
   });
-  test('one round clock and one 11 m pole stand in front of west block, pole slightly left of gable',()=>{
+  test('one round clock and one 17 m pole stand in front of west block, pole slightly left of gable',()=>{
     assert.equal(probe.featureOf(built,'round-clock').length,1);
     assert.equal(probe.featureOf(built,'pole').length,1);
     const poles=built.pend.colliders.filter(p=>Math.abs(p[2]-.4)<1e-9);assert.equal(poles.length,1);
@@ -83,7 +83,7 @@ if(process.env.NQCLOCK_TEST_CHILD!=='1'){
     const front=offset.dot(normal),left=offset.dot(new T.Vector3(-normal.z,0,normal.x));
     assert.ok(front>2&&front<12,'pole lies in front of clock wall');
     assert.ok(left>.5&&left<=6,'pole is slightly left when looking toward clock');
-    assert.equal(SITE.flagpole.h,11.4);assert.equal(SITE.flagpole.r,.4);
+    /* FLAGGAME: owner 19/11, raised model top 17 m + existing 0.4 m offset. */ assert.equal(SITE.flagpole.h,17.4);assert.equal(SITE.flagpole.r,.4);
     assert.equal(probe.featureOf(built,'front-planter').length,2);
     assert.equal(SITE.mainWing.side,'W');
     assert.ok(Math.abs(SITE.d1.yaw-Math.atan2(normal.x,normal.z)*180/Math.PI)<.01,'D1 faces from clock block into yard');
