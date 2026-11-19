@@ -32,7 +32,7 @@ function shape(rig, specs) {
     const original = mesh.geometry, p = original.attributes.position;
     const si = original.attributes.skinIndex, sw = original.attributes.skinWeight;
     if (!si || !sw) return;
-    const delta = new Float32Array(p.count * 3), v = new THREE.Vector3(); let count = 0;
+    const delta = new Float32Array(p.count * 3), v = new THREE.Vector3(); let count = 0, rear = 0;
     for (const {side, radius, pinch} of specs) {
       const index = mesh.skeleton.bones.findIndex(b => b.name === (side === 'L' ? 'Left' : 'Right') + 'Hand');
       if (index < 0) continue;
@@ -43,7 +43,9 @@ function shape(rig, specs) {
         for (let k = 0; k < 4; k++) if (si.getComponent(i, k) === index) weight += sw.getComponent(i, k);
         if (weight < .5) continue;
         v.fromBufferAttribute(p, i).applyMatrix4(into).multiply(scale);
-        const curled = gripVertex(v, side, radius, pinch).divide(scale).applyMatrix4(out);
+        const curled = gripVertex(v, side, radius, pinch);
+        if (side === specs[0].side) rear = Math.max(rear, .025 - curled.z);
+        curled.divide(scale).applyMatrix4(out);
         curled.sub(v.fromBufferAttribute(p, i));
         curled.toArray(delta, i * 3); count++;
       }
@@ -70,7 +72,7 @@ function shape(rig, specs) {
     }
     mesh.geometry = geometry; mesh.updateMorphTargets();
     mesh.morphTargetInfluences.fill(0); mesh.morphTargetInfluences[slot] = 1;
-    meshes.push({mesh, original, geometry, slot});
+    meshes.push({mesh, original, geometry, slot, rear});
   });
   return meshes;
 }
@@ -110,9 +112,14 @@ export function createGripDriver(rig, side = 'R', {radius = .015, pinch = false,
     if (arm && alignForearm) {
       arm.getWorldPosition(shoulder); targetBone.parent.getWorldPosition(elbow);
       const length = elbow.distanceTo(targetBone.getWorldPosition(actual));
-      // Choose the elbow's bend plane so the forearm continues toward the stick.
+      // Choose a 25-degree wrist cock from the two-bone elbow circle, for either arm length.
+      const upper = shoulder.distanceTo(elbow), reach = wrist.distanceTo(shoulder);
+      const along = (upper * upper - length * length + reach * reach) / (2 * Math.max(reach, 1e-6));
+      const cosine = actual.copy(wrist).sub(shoulder).normalize().dot(z);
+      const span = Math.sqrt(Math.max(0, upper * upper - along * along) * Math.max(0, 1 - cosine * cosine));
+      const turn = span > 1e-6 ? Math.acos(Math.max(-1, Math.min(1, (length * Math.cos(25 * Math.PI / 180) - (reach - along) * cosine) / span))) : .40;
       pole.copy(wrist).addScaledVector(z, -length).sub(shoulder);
-      pole.applyAxisAngle(actual.copy(wrist).sub(shoulder).normalize(), .40);
+      pole.applyAxisAngle(actual.copy(wrist).sub(shoulder).normalize(), turn);
       rig.group.getWorldQuaternion(parent); pole.applyQuaternion(parent.invert());
       hold.bend = [pole.x * (hand === 'L' ? 1 : -1), pole.y, pole.z];
     }
@@ -138,7 +145,7 @@ export function createGripDriver(rig, side = 'R', {radius = .015, pinch = false,
     for (const row of meshes) {row.mesh.morphTargetInfluences.fill(0); row.mesh.morphTargetInfluences[row.slot] = 1;}
     return true;
   }
-  return {apply, release};
+  return {apply, release, rearExtent: () => Math.max(0, ...meshes.map(row => row.rear))};
 }
 
 // GRIP1: the stock reel exposes only 5.8 cm of axle, shorter than an N1 fist.

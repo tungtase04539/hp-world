@@ -54,10 +54,19 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const distance=p=>Math.hypot(p.x-pose.standPoint.x,p.z-pose.standPoint.z);
   const outside=()=>!game.interior?.active&&!game.pState.mounted&&!game.pState.ride&&!doc?.hidden;
   const onFloor=p=>Number.isFinite(p?.y)&&Math.abs(p.y-groundY)<=.6;
+  // GRIP1: leave 7 cm behind the little finger on either hand size; the tip stays fixed.
+  let butt=.18;
+  function fitButt(length){
+    if(!stick||Math.abs(length-butt)<1e-6)return;
+    const p=stick.geometry.attributes.position;
+    for(let i=0;i<p.count;i++)if(p.getY(i)>0)p.setY(i,p.getY(i)*length/butt);
+    p.needsUpdate=true;butt=length;stick.geometry.computeVertexNormals();stick.geometry.computeBoundingBox();stick.geometry.computeBoundingSphere();
+  }
   function facing(p){const yaw=game.pState.yaw??game.player?.group?.rotation?.y;if(!Number.isFinite(yaw))return false;const angle=Math.atan2(pose.centre.x-p.x,pose.centre.z-p.z)-yaw;return Math.cos(angle)>=.5-1e-9;}
   function eligible(p=game.pState.pos){return outside()&&onFloor(p)&&distance(p)<=1.2+1e-9&&facing(p);}
   function rest(){
     grip?.release(); // GRIP1
+    fitButt(.18);
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
     if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;lastTick=NaN;
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
@@ -95,7 +104,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(rig.group&&rig.setHold){holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
     if(!rig.palmWorld('R',palm))return;
     // GRIP1: keep the handle through the finger curl as the wrist snaps/rebounds.
-    direction.fromArray(P.tip).sub(palm).normalize();grip?.apply(palm.clone(),direction);rig.palmWorld('R',palm);
+    direction.fromArray(P.tip).sub(palm).normalize();if(grip?.apply(palm.clone(),direction))fitButt(grip.rearExtent()+.07);rig.palmWorld('R',palm);
     tipAt.fromArray(P.tip);direction.copy(palm).sub(tipAt).normalize(); // +Y of the stick points back from the tip
     stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
     stick.quaternion.setFromUnitVectors(up,direction);stick.parent.getWorldQuaternion(parentTurn);stick.quaternion.premultiply(parentTurn.invert());
