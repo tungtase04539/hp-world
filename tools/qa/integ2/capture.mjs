@@ -37,6 +37,12 @@ const f6=frame(P.elements.D6);
 for(const floor of [0,1])for(const fraction of [.06,.5,.94])for(let direction=0;direction<4;direction++){
  const p=at(f6,f6.L*fraction,-1.2),y=2.08+floor*P.elements.D6.upperFloor+1.6,a=direction*Math.PI/2;poses.push({item:2,id:`D6-L${floor+1}-${fraction}-${direction}`,eye:[p[0],y,p[1]],target:[p[0]+Math.sin(a)*10,y+.2,p[1]+Math.cos(a)*10]});
 }
+// INTEG2 with NQWIN2 (--windows 1): veranda interiors of the arcaded wings and yard panoramas of the facades.
+if(arg('--windows','0')==='1'){
+ for(const id of ['D7','D8']){const f=frame(P.elements[id]);for(const floor of [0,1])for(const fraction of [.2,.5,.8])for(let direction=0;direction<4;direction++){
+  const p=at(f,f.L*fraction,-1.2),y=2.08+floor*P.elements[id].upperFloor+1.6,a=direction*Math.PI/2;poses.push({item:6,id:`${id}-L${floor+1}-${fraction}-${direction}`,eye:[p[0],y,p[1]],target:[p[0]+Math.sin(a)*10,y+.2,p[1]+Math.cos(a)*10]});}}
+ for(const h of [1.7,6.5])for(let d=0;d<8;d++){const a=d*Math.PI/4;poses.push({item:7,id:`yard-${h}-${d}`,eye:[yard[0],2.08+h,yard[1]],target:[yard[0]+Math.sin(a)*20,2.08+h+1.5,yard[1]+Math.cos(a)*20]});}
+}
 for(const side of [-1,1])poses.push({item:3,id:'roofs-'+side,eye:[yard[0]+side*75,82,yard[1]+side*68],target:[yard[0],5,yard[1]]});
 let browser,context,page;
 async function shot(id,item,time){const file=`${phase}-T${tier}-${time}-${id}.jpg`;await page.screenshot({path:path.join(out,file),type:'jpeg',quality:80,timeout:30000});report.shots.push({id,item,time,file});save();}

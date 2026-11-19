@@ -1,6 +1,6 @@
 # INTEG2 — tích hợp các bản sửa trường THPT Ngô Quyền đêm 19/11 (bản cuối 20/11)
 
-Base cố định: `74882c498dbdc5005706526fb12bd30f651561e1` (hotfix/rel2-live + lô 2), nhánh `mac/INTEG2`. Không push/deploy/release, không chạm production. Phiên GPT ban đầu hết hạn mức lúc 00:48 khi mới ghép A+B; phần còn lại (hoàn tất A+B, ghép thêm ba nhánh, chốt ghim, nghiệm thu đóng gói) được làm tiếp từ 01:06 ngày 20/11. Phần "Phụ lục" cuối tệp giữ nguyên bản nháp A+B của phiên đầu để tra số liệu trung gian.
+Base cố định: `74882c498dbdc5005706526fb12bd30f651561e1` (hotfix/rel2-live + lô 2), nhánh `mac/INTEG2`. Không push/deploy/release, không chạm production. Phiên GPT ban đầu hết hạn mức lúc 00:48 khi mới ghép A+B; phần còn lại (hoàn tất A+B, ghép thêm ba nhánh, chốt ghim, nghiệm thu đóng gói) được làm tiếp từ 01:06 ngày 20/11. Phần "Phụ lục" cuối tệp giữ nguyên bản nháp A+B của phiên đầu để tra số liệu trung gian. Mục 8 ghi lại lần thử ghép thêm `mac/NQWIN2` (cửa sổ): chưa đạt, không nằm trong nhánh phát hành.
 
 ## 1. Trong nhánh có gì
 
@@ -160,6 +160,38 @@ RAF bị giới hạn 60 Hz; CPU/GPU dao động giữa các lượt cỡ ±0,2 
 
 Mốc lùi nếu cần bỏ NQENTER1: `9f8de9a4b` (A+B+C1+C2 với đủ ghim tổng) + áp thêm `798dfee51` (chỉ test/công cụ). Ma trận test chưa được chạy lại riêng cho mốc đó.
 
+## 8. Bước C4 — thử ghép `mac/NQWIN2` (cửa sổ/cửa đi dựng lại theo ảnh) — KHÔNG đưa vào nhánh phát hành
+
+Điều phối yêu cầu thêm lúc ~02:56: ghép `mac/NQWIN2` fe6ec1825 (runtime 94ced948d) sau khi bản không cửa sổ đã xanh và đã commit. Kết quả: ghép được, đo và chụp được, nhưng **còn 10 tệp test đỏ không phải base/env và một xung đột hiển thị với NQENTER1**, không sửa đúng đắn được trong ~20 phút ⇒ theo đúng chỉ thị, **giữ `a688606f4` (không cửa sổ) làm kết quả phát hành**; bản có cửa sổ nằm ở nhánh riêng `mac/INTEG2WIN` (ghép tại `9318df769`; sha đầu nhánh ghi ở `INTEG2_NOTE.txt`) để làm tiếp.
+
+**Ghép và xung đột** (commit `9318df769`): khối D4 lấy tường `facadeScreens` của NQWIN2 + mái/đầu hồi/trần hiên của NQROOF1; cuối `buildCampus` giữ `openingDetail` của NQWIN2 rồi tới chậu rào NQFENCE1 và máng Y5; `js/nq/world/door_signs.js` gộp biển tuỳ chọn của NQENTER1 với việc bỏ biển L1/L2 của NQWIN2; KNOWLEDGE nối thêm. `js/main.js` vẫn 1798 dòng.
+
+**Tổng đo có cửa sổ:** T0/T1/T2/T3 **12270/12324/28377/31865**, **8 draw call** = 9511/9565/21223/24711 + NQWIN2 2864/2864/7259/7259 **− 105 ở mọi tier**. Phần −105 đã được truy tới đúng một feature: `D2_NDC_facade` (trên nhánh NQWIN2 130 → 332; trong bản ghép 127 → 224). Tường phố D2 dựng lại của NQWIN2 nằm cùng mặt phẳng với mặt lan can mái mà NQROOF1 kéo xuống 7,82 m; `finishCampusMesh` giữ mặt đến sau và loại 17,03 m² mặt bị trùng (258,21 m² so với 275,25 m²). Mọi feature khác cộng đúng. Trần theo quy tắc bước 3: T1 12324 + 150 = **12474**; T3 vượt 25000 nên 31865 + 500 = **32365**; registry `thptnq {3:32365, 1:12474, calls:8}`. Dữ liệu va chạm/đi lại không đổi khi thêm cửa sổ (collision 93f09f4b…, junction affcb963…, walking 3546748a… giữ nguyên). Băm census chuẩn hoá mới `rest` T1 `0358012fa32b931d…`, T3 `1e84de8a0124b9ed…` đo giống nhau trên macOS ARM và Windows x64. Phát lại "không rào" và "không tường thang" trên mô-đun cuối có cửa sổ cho đúng −549/−613 và −120/−372 (`final-windows/preserved-replay-windows.txt`).
+
+**Test trên bản có cửa sổ** (94 tệp vùng trường + sổ cái, hai chế độ): ngoài 5 tệp đỏ sẵn từ base (`a11_lm_budget` plain, `centralstrip_integration`, `cvhflag1_runtime`, `lm/m2l2_baodai`, `nqcam2_camera`), còn **10 tệp đỏ mới, cả hai chế độ**:
+
+| Tệp | Thông điệp | Nhận định |
+|---|---|---|
+| `nqcampus4_layout` | "four emitted D1 window rows": 0 ≠ 4 | Oracle đọc hàng cửa D1 qua đỉnh cửa chớp cũ; NQWIN2 thay cách dựng. Cần người làm NQWIN quyết định oracle mới. |
+| `nqcampus4af_review` | `D3_south_facade.doorLeaves` 2 ≠ 4 | Thay đổi thiết kế thật (số cánh cửa D3) so với vòng duyệt F1. |
+| `nqcampus4b_depth` | "actual shutter plane behind upper wall" | Cửa D6 nay là mặt atlas; oracle độ lùi cửa chớp B3 không còn khớp. |
+| `nqcampus4c_detail` | biển phòng 21: bay 5 ≠ 4 ("first bay east of S2") | Biển phòng lệch một nhịp so với vòng 4C — có thể là lỗi lệch chỉ số trong `openingDetail` (`bay:o.bay+1`) hoặc cửa đã dời theo ảnh; chưa xác định. |
+| `nqcampus4m_integration` | tia từ phố ở D1 gặp `nq_opening_frames` trước `nq_louvres` | Yêu cầu 4M "cửa chớp D1 phải lộ trước mọi tường đặc" không còn đúng với khung atlas mới. |
+| `nqcampus_fufu` | "D7_arcade emitted ochre rear wall" | Tường sau hiên D7 nay là màn cửa; oracle N124 cũ. |
+| `nqfinal_window_backs` | số tam giác được kiểm 228 ≠ 212 (0 lỗi tia) | Ghim số lượng theo nhánh NQWIN2; cần đổi mốc có chứng minh. |
+| `nqwin1_clock`, `nqwin1_openings`, `nqwin2_budget` | băm va chạm so với `d5c6fe756` (55f68fe2…) và tổng so với 8940 | Ghim theo base riêng của NQWIN2; phải đổi mốc sang bản cha tích hợp (đã chứng minh va chạm không đổi). 3.780 tia cửa: 0 lỗi. |
+
+Báo cáo NQWIN2 xếp năm tệp `nqcampus4*` là "base đỏ"; trên bản ghép không cửa sổ `a688606f4` cả năm đều xanh, nên đây là đỏ do NQWIN2 mang tới. Sáu tệp đầu là hợp đồng thiết kế của các vòng chủ dự án đã duyệt (B3, 4C, 4M, F1, N124); đổi oracle cho chúng là quyết định thiết kế, không ghim lại mù trong lượt tích hợp này.
+
+**Chụp GPU bản có cửa sổ** (`E/dist-win` tại 9318df769; `~/hp-world-work/jobs-out/INTEG2_SHARED/final-windows/`, 42 bảng, lớn nhất 1,32 MB; 0 lỗi trang ở mọi lượt; `diag` full/lite mã 0). Đã xem trực tiếp: mặt đứng quanh sân T3 và T1, bên trong hiên D7 hai tầng T3.
+- Mặt đứng sân của hai dãy có hiên và toà đồng hồ hiện cửa vòm lắp kính khung xanh ở **cả T3 và qaTier=1**.
+- Từ trong hiên D7 (3 điểm × 4 hướng × 2 tầng): không ô cửa nào lộ trời/khoảng rỗng; ô cửa là tấm kính atlas đặc.
+- **Xung đột với NQENTER1:** tấm "cánh cửa" màu kem và thảm mũi tên của NQENTER1 (bật cho mọi phòng) nay đứng **chồng trước màn cửa kính mới** ở từng cửa phòng (thấy rõ ở ảnh hiên D7 hướng 180°); NQWIN2 chỉ bỏ tấm này cho L1/L2. Lời nhắc vẫn nằm ở nhịp có cửa trong các ảnh đã xem, nhưng hình ảnh cửa bị nhân đôi. Thử vào phòng: P6, P11, P28, A2-1, D4-1 đạt ở hai tier; D4-4 không hiện lời nhắc như trước.
+- Cầu thang: 0 khung ẩn trên 3.772 khung (T3 1.631, T1 2.141). Hành lang tầng 2 vẫn 18–46 khung ẩn. Trống/cờ/hoa đạt ở cả hai tier.
+- Chi phí sân (median): T1 GPU 0,778 ms, CPU 1,6 ms; T3 GPU 2,489 ms, CPU 2,7 ms (không cửa sổ: 0,770/1,7 và 2,505/2,8) — không thấy tăng đo được ở tuyến sân.
+
+**Việc còn lại để bản có cửa sổ đạt GO:** (1) quyết định và viết lại sáu oracle thiết kế ở bảng trên (hoặc sửa hình học nếu đó là lỗi, nhất là biển phòng 21 và cửa chớp phố D1); (2) đổi mốc bốn ghim tham chiếu của `nqwin*`/`nqfinal_window_backs`; (3) tắt tấm cánh cửa kem của NQENTER1 ở những cửa NQWIN2 đã dựng thật; (4) chạy lại toàn bộ ma trận 354 tệp (lượt này mới chạy 94 tệp vùng trường).
+
 ## Phụ lục — bản nháp A+B của phiên đầu (trước 00:50 ngày 20/11; số liệu trung gian, kết luận đã được mục 1–7 thay thế)
 
 Các số 9496/24382, trần 9646 và băm 7272821a…/d8804fec…/3584b56c… dưới đây là trạng thái A+B, không còn là ghim hiện hành. Hai "điều kiện chặn" của bản nháp (hàng registry, camera cầu thang) đã được xử lý ở mục 2 và mục 5.
@@ -305,4 +337,4 @@ Các thay đổi incidental từ merge: một hàng `tests/e10_hermetic_census.t
 
 Không có commit mới nào được chứng nhận đáp ứng **toàn bộ** cổng của task. `fc46766c9` là A-only, `4d85c5288` là A+B runtime cuối, nhưng không gắn nhãn “fully good” cho chúng vì camera/ledger chưa đạt. Fallback đã tồn tại là live base `74882c498dbdc5005706526fb12bd30f651561e1`; chính base cũng tái hiện avatar hiding, nên đây chỉ là mốc giữ nguyên live, không phải bằng chứng đạt tiêu chí mới. C không có trong nhánh. Windows census confirmation còn thuộc orchestrator.
 
-STATUS: GO
+STATUS: NO-GO: nhánh có cửa sổ NQWIN2 còn 10 tệp test đỏ không phải base (6 oracle thiết kế, 4 ghim tham chiếu) và tấm cửa NQENTER1 chồng lên cửa kính mới; bản phát hành là a688606f4 trên mac/INTEG2
