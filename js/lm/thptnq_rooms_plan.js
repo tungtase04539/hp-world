@@ -61,7 +61,8 @@ export function deriveRooms(plan=NQ_PLAN) {
   for(let level=0;level<2;level++)for(let i=0;i<4;i++){
     const [lo,hi]=spans[i],u0=lo+.09,width=hi-lo-.18,front=-2.2;
     const depth=front-Math.max(backAt(q,f,u0),backAt(q,f,u0+width))-.28;
-    rooms.push({id:'D6_'+level+'_'+i,block:'D6',number:level?24+i:9-i,level,
+    // Follow the room-map chain from D8/P5 (south) toward J1/D7/P10 (north).
+    rooms.push({id:'D6_'+level+'_'+i,block:'D6',number:level?27-i:6+i,level,
       status:level?'deferred':'furnished',frame:f,u0,width,depth,front,
       floor:plan.Y0+level*q.upperFloor+.085,height:(level?q.eave-q.upperFloor:q.upperFloor)-.28,
       door:{x:width/2,width:1.6,height:2.95},inUse:i%2===0,rows:5,aisle:ROOM_LIMITS.aisle});

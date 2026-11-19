@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+import {gitHas} from './helpers/env_gate.mjs';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
@@ -9,6 +10,8 @@ const {inside}=await import('../js/lm/thptnq_geometry.js');
 const {roomContents,roomVolumes,D6_OPEN}=await import('../js/lm/thptnq_rooms.js');
 
 test('production registers an independent room module after the last shell feature (fails on pinned base)',()=>{
+  // Optional, owner-named negative control: missing Git input is an error, never a skip.
+  if(process.env.NQROOMS_BASE)assert.ok(gitHas(process.env.NQROOMS_BASE+':js/lm/thptnq_campus.js'),'NQROOMS_BASE must exist');
   const source=process.env.NQROOMS_BASE?execFileSync('git',['show',process.env.NQROOMS_BASE+':js/lm/thptnq_campus.js'],{encoding:'utf8',timeout:15000}):readFileSync(new URL('../js/lm/thptnq_campus.js',import.meta.url),'utf8');
   assert.match(source,/registerCampusRooms\(k,campus,yardSurface\); \/\/ NQROOMS1/);
   assert.ok(source.indexOf('registerCampusRooms(k,campus,yardSurface)')>source.indexOf('k.solid=originalSolid;'));
@@ -16,6 +19,8 @@ test('production registers an independent room module after the last shell featu
 test('D6 has P6–P9 and P24–P27, distinct enclosed floor areas and internal doors',()=>{
   const {rooms,lobby,corridor}=deriveRooms();
   assert.equal(rooms.length,8);
+  assert.deepEqual(rooms.filter(r=>!r.level).map(r=>r.number),[6,7,8,9]);
+  assert.deepEqual(rooms.filter(r=>r.level).map(r=>r.number),[27,26,25,24]);
   assert.deepEqual(rooms.filter(r=>!r.level).map(r=>r.number).sort((a,b)=>a-b),[6,7,8,9]);
   assert.deepEqual(rooms.filter(r=>r.level).map(r=>r.number).sort((a,b)=>a-b),[24,25,26,27]);
   for(const r of rooms){

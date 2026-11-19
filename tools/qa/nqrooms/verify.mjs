@@ -9,7 +9,7 @@ const run=(file,mode,base=false)=>{
   const cwd=base?path.join(root,'E/base'):root,args=[...(mode==='preload'?['--import','./tests/net/register.mjs']:[]),'--test',file];
   const r=spawnSync(process.execPath,args,{cwd,encoding:'utf8',timeout:600000,maxBuffer:16<<20});
   const log=(r.stdout||'')+(r.stderr||''),name=file.replaceAll('/','_')+'.'+mode+(base?'.base':'')+'.log';fs.writeFileSync(path.join(out,name),log);
-  return {code:r.status,signal:r.signal,error:r.error?.message,log:name,failures:log.split('\n').filter(s=>/^[✖]|not ok/.test(s))};
+  return {code:r.status,signal:r.signal,error:r.error?.message,log:name,failures:log.split('\n').filter(s=>/^[✖]|not ok/.test(s)).map(s=>s.replace(/ \([\d.]+ms\)/g,''))};
 };
 for(const file of files)for(const mode of ['plain','preload']){
   const branch=run(file,mode),row={file,mode,branch};
