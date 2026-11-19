@@ -30093,3 +30093,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - WALLGAME kiểm ảnh: mặt cổ bậc S2/S8 cũ quay vào trong nên nhìn từ sân thấy các lát bậc rời. Dùng cùng phép đảo winding cổ bậc của S9 cho mọi ô thang; 0 tam giác thêm, mọi vị trí tam giác và mọi normal mặt đi ngang vẫn bằng base. Oracle TRONG1 chỉ ghim lại bốn nhánh đứng và hai shell theo yêu cầu kín toàn bộ ô thang; paint-atlas cũ không đổi. Hai assertion cap 8900 trong tools/qa/nqcampus/probe.mjs dùng cap registry 9000 theo ngoại lệ oracle của điều phối.
 
 - WALLGAME số đo cuối: nối nốt chân chỉ trắng ở trụ phải lối S2 (+2 tam giác mỗi tier), T1 **8967 (+120)**, T3 **23957 (+372)**; thay số đo tạm +118/+370 ở các ghi chú trên. Mọi cap registry vẫn giữ nguyên.
+
+- WALLGAME kiểm chứng cuối: 456.054 ray/portal mỗi tier T1/T3, đỏ trên base và xanh plain/preload; 120 ảnh trước + 120 ảnh sau từ dist trên Apple Metal, 0 page errors; 12/12 tuyến đi thang mỗi tier, trống mở bằng E và đánh bằng J phát âm. NQGATE1FUFU còn ghim số trước RIDGE1: đo base [8793,8847,20097,23585] rồi cộng [120,120,372,372], chỉ cập nhật census theo ngoại lệ oracle; mọi kiểm hình cổng/UV/chữ/màu giữ nguyên.
