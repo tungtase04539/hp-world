@@ -207,4 +207,10 @@ try{
     }
     console.log('DRUM3GAME_GPU',JSON.stringify({build,case:c.id,ok:run.ok,failure:run.failure?.slice(0,400),pageErrors:run.pageErrors}));
   }
-}finally{save();await game?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+}finally{
+  save();await game?.close();
+  await new Promise(resolve=>{server.close(resolve);server.closeAllConnections();});
+  report.closed=true;save();
+}
+// Browser leases and the local server are closed; do not retain QA helper handles.
+process.exit(process.exitCode??0);
