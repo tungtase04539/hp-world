@@ -1,8 +1,38 @@
-const finiteSpot = spot => spot && ['x', 'y', 'z', 'yaw'].every(key => Number.isFinite(spot[key]));
+import { loadAodaiActor } from './aodai.js';
 
-export function createTeacherRoster({ makeHumanoid, teachers, spots, parent }) {
-  const built = [], missing = [], idle = [];
-  let disposed = false, elapsed = 0;
+const finiteSpot = spot => spot && ['x', 'y', 'z', 'yaw'].every(key => Number.isFinite(spot[key]));
+const talkOpenDefault = id => typeof document !== 'undefined' && !!document.querySelector?.(`[data-nq-teacher-id="${id}"]`);
+
+// TEACHER1: `focus()` = the player in the roster's own coordinates (optional: the áo dài teachers turn and nod);
+// `actorFor(id, yaw)` resolves to an animated model or null. The procedural figure is always built first and is only
+// hidden once the model is ready, so a failed or slow download leaves the old teacher standing.
+export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, focus = null, actorFor = loadAodaiActor, talkOpen = talkOpenDefault }) {
+  const built = [], missing = [], idle = [], actors = new Map();
+  let disposed = false, elapsed = 0, talkClock = 0, talking = new Set();
+  function dropActor(id) {
+    const entry = actors.get(id);
+    if (!entry) return;
+    actors.delete(id);
+    try { entry.actor.dispose(); } catch { /* the fallback figure matters more than a clean release */ }
+    entry.row.rig.mesh.visible = true;
+  }
+  function attach(row, yaw) {
+    let pending;
+    try { pending = actorFor?.(row.id, yaw); } catch { return; }
+    if (!pending || typeof pending.then !== 'function') return;
+    pending.then(actor => {
+      if (!actor) return;
+      if (disposed) { actor.dispose(); return; }
+      row.rig.group.add(actor.group);
+      row.rig.mesh.visible = false;
+      actors.set(row.id, { actor, row });
+    }).catch(error => { try { console.warn('[nq] teacher model unavailable, keeping the simple figure:', error?.message ?? error); } catch { /* no console */ } });
+  }
+  const onNq = event => {
+    const detail = event?.detail;
+    if (detail?.type === 'flower_given') { try { actors.get(detail.teacherId)?.actor.play('Receive'); } catch { dropActor(detail.teacherId); } }
+  };
+  try { globalThis.addEventListener?.('hp3d:nq', onNq); } catch { /* headless */ }
   for (const teacher of teachers) {
     const spot = spots?.[teacher.id];
     if (!finiteSpot(spot)) { missing.push(teacher.id); continue; }
@@ -16,6 +46,7 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent }) {
     rig.group.rotation.y = spot.yaw;
     parent.add(rig.group);
     built.push(Object.freeze({ id: teacher.id, cell: teacher.cell, rig }));
+    attach(built[built.length - 1], spot.yaw);
     idle.push({ bone: rig.torso, rotation: rig.torso?.rotation.x ?? 0, scale: rig.torso?.scale.y ?? 1 });
   }
   function nearest(pos, radius) {
@@ -38,18 +69,35 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent }) {
       pose.bone.rotation.x = pose.rotation + breath * .007;
       pose.bone.scale.y = pose.scale * (1 + breath * .004);
     }
+    if (!actors.size) return;
+    const step = Number.isFinite(dt) ? Math.max(0, Math.min(.1, dt)) : 0;
+    talkClock -= step;
+    if (talkClock <= 0) { talkClock = .25; talking = new Set(); for (const id of actors.keys()) { try { if (talkOpen(id)) talking.add(id); } catch { /* no DOM */ } } }
+    let player = null;
+    try { player = focus?.() ?? null; } catch { player = null; }
+    for (const [id, { actor, row }] of [...actors]) {
+      const group = row.rig.group;
+      let local = null;
+      if (player && Number.isFinite(player.x) && Number.isFinite(player.z)) {
+        const dx = player.x - group.position.x, dz = player.z - group.position.z, c = Math.cos(group.rotation.y), s = Math.sin(group.rotation.y);
+        local = { x: dx * c - dz * s, z: dx * s + dz * c };
+      }
+      try { actor.update(step, local, talking.has(id)); } catch { dropActor(id); }
+    }
   }
   function stats() {
     let meshes = 0, tris = 0;
-    if (!disposed) for (const { rig } of built) {
+    if (!disposed) for (const { id, rig } of built) {
       rig.group.traverse(node => { if (node.isMesh) meshes++; });
-      tris += rig.tris;
+      tris += actors.get(id)?.actor.tris ?? rig.tris;
     }
     return { meshes, tris };
   }
   function dispose() {
     if (disposed) return;
     disposed = true;
+    try { globalThis.removeEventListener?.('hp3d:nq', onNq); } catch { /* headless */ }
+    for (const id of [...actors.keys()]) dropActor(id);
     for (const { rig } of built) {
       rig.group.parent?.remove(rig.group);
       rig.mesh.geometry.dispose();
@@ -59,5 +107,6 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent }) {
       // Body and depth materials belong to the humanoid module's shared caches.
     }
   }
-  return Object.freeze({ teachers: Object.freeze(built), missing: Object.freeze(missing), nearest, update, stats, dispose });
+  return Object.freeze({ teachers: Object.freeze(built), missing: Object.freeze(missing), nearest, update, stats, dispose,
+    actor: id => actors.get(id)?.actor ?? null });
 }
