@@ -1,8 +1,10 @@
-// tools/qa/lakebank_sweep.mjs — LAKEBANK1: quét số mọi mặt nước trong vùng chơi tìm "đất lộ thò vào nước" trên lưới đất ĐANG
-// DỰNG (không phải công thức): mẫu dọc bờ mỗi 2 m, đi vào lòng nước 0,6 → 4 m (bước 0,2); điểm lộ = có mặt lưới đất (tên
-// ^ground / cityx_ground / horizon_ground, theo luật sở hữu WLAKE 13 m và luật cắt HARD_BANKS) cao hơn mặt nước + 3 cm.
-// Độ sâu lộ của mẫu = −sd lớn nhất của điểm còn lộ (WLAKE trừ 0,46 vì taluy thiết kế 3 m cắt nước ở 1,32 m). Taluy thiết kế (polygon OSM: lerp(−3,1,7) qua 2 m ⇒ cắt mặt nước ở 0,86 m)
-// nên "vệt" = mẫu có độ sâu ≥ 1,0 m; cụm = các mẫu vệt liên tiếp. Chạy dưới khoá GPU (server tĩnh ở gốc worktree):
+// RIVERBANK1 / LAKEBANK1: sample the rendered ground meshes every 2 m of bank,
+// then 0.6..12 m into the water in 0.2 m steps. Respect visibility, alpha masks,
+// HLOD crossfade, WLAKE ownership and both bank cuts. Defect = ground > water
+// + 3 cm more than 1.2 m inside the bank; consecutive samples form a cluster.
+// WLAKE depths subtract 0.46 m for its wider, intentionally sloping bank.
+// All 31 bodies are listed; zero samples explicitly means outside the city's
+// authoritative polygon terrain domain. Run under gpulock on a packaged dist:
 //   node tools/qa/gpulock.mjs run -- node tools/qa/lakebank_sweep.mjs --port 8191 [--off] [--json out.json]
 import fs from 'fs';
 import { openGame, args } from './launch.mjs';
@@ -76,10 +78,8 @@ try {
     };
     const out = [];
     T.WATER_ALL.forEach((w, wi) => {
-      const xs = w.pts.map(p => p[0]), zs = w.pts.map(p => p[1]);
-      // A long river's bbox center can be kilometers outside the city while
-      // its banks pass through it (notably Cam). Test overlap, not the center.
-      if (Math.min(...xs) > radius || Math.max(...xs) < -radius || Math.min(...zs) > radius || Math.max(...zs) < -radius) return;
+      // RIVERBANK1: visit every body. A long river's bbox center can be
+      // kilometers outside the city while its banks pass through it (Cam).
       const rings = [w.pts, ...(w.holes || [])], samples = [];
       for (const ring of rings) for (let e = 0; e < ring.length; e++) {
         const [ax, az] = ring[e], [bx, bz] = ring[(e + 1) % ring.length], L = Math.hypot(bx - ax, bz - az);
@@ -106,14 +106,14 @@ try {
         if (s[2] > 1.2) { if (!cur) spots.push(cur = { x: s[0], z: s[1], n: 0, worst: 0 }); cur.n++; if (s[2] > cur.worst) { cur.worst = s[2]; cur.x = s[0]; cur.z = s[1]; } }
         else cur = null;
       }
-      out.push({ i: wi, name: w.n || '-', samples: samples.length, spots: spots.length, worst: Math.max(0, ...spots.map(s => s.worst)), slopeWorst: Math.max(0, ...samples.map(s => s[2])), top: spots.sort((a, b) => b.worst - a.worst).slice(0, 20) });
+      out.push({ i: wi, name: w.n || '-', samples: samples.length, coverage: samples.length ? 'measured' : 'outside polygon terrain domain', spots: spots.length, worst: Math.max(0, ...spots.map(s => s.worst)), slopeWorst: Math.max(0, ...samples.map(s => s[2])), top: spots.sort((a, b) => b.worst - a.worst).slice(0, 20) });
     });
     return { radius, maxDepth, grounds: grounds.map(m => m.name), out, tier: hp.tier, gpu: hp.gpu,
       rivers: hb.rivers && { bytes: hb.rivers.bytes, buildMs: hb.rivers.buildMs, fields: hb.rivers.fields } };
   }, { radius: +A.get('radius', '1750'), maxDepth: +A.get('depth', '12') });
   console.log(off ? 'BEFORE (lakebank=off)' : 'AFTER', 'tier', res.tier, res.gpu);
   console.log('ground meshes:', res.grounds.join(' '));
-  for (const r of res.out) console.log(`${String(r.i).padStart(3)} ${r.name.padEnd(18)} samples ${String(r.samples).padStart(5)} spots ${String(r.spots).padStart(3)} worst ${r.worst.toFixed(1)} m  ${r.top.map(s => `(${s.x},${s.z}) ${s.worst}m×${s.n}`).join(' ')}`);
+  for (const r of res.out) console.log(`${String(r.i).padStart(3)} ${r.name.padEnd(18)} samples ${String(r.samples).padStart(5)} ${r.samples ? `spots ${String(r.spots).padStart(3)} worst ${r.worst.toFixed(1)} m  ${r.top.map(s => `(${s.x},${s.z}) ${s.worst}m×${s.n}`).join(' ')}` : 'NOT SURVEYED: ' + r.coverage}`);
   if (A.get('json')) fs.writeFileSync(A.get('json'), JSON.stringify(res, null, 1));
   console.log(g.errors.length ? 'PAGE ERRORS:\n' + g.errors.join('\n') : 'NO PAGE ERRORS');
   if (g.errors.length) process.exitCode = 1;

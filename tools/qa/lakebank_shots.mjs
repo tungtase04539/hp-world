@@ -25,7 +25,7 @@ const VIEWS = [
 const SPOTS = [
   ['ho_sen', 17.6, 852.8], ['ho_ban_nguyet', 216.5, 1238], ['ho_tien_nga', 1590.9, -89.4], ['be_boi_viet_tiep', 1127.4, 990.7],
   ['kenh_2', 1484.9, 237.6], ['kenh_3', 1599.8, 4.8], ['ho_tien_dung', -1603.8, -175.8], ['ao_19', 1524.5, 277],
-  ['song_tam_bac_NOTFIXED', -523.1, -99.9], ['song_dao_ha_ly_NOTFIXED', -1239.4, -83.1],
+  ['song_tam_bac', -523.1, -99.9], ['song_dao_ha_ly', -1239.4, -83.1],
 ];
 // RIVERBANK1: owner coordinates, eight distinct sweep defects, every authored
 // bridge endpoint, both transit piers and the five core river fishing anchors.
@@ -107,6 +107,8 @@ for (const m of modes) {
         lakeBytes:hb.bytes,riverBytes:hb.rivers?.bytes,riverBuildMs:hb.rivers?.buildMs,totalBankBuildMs:hb.buildMs,rebuildMs,programs };
     });
     fs.writeFileSync(path.join(OUT,`${m}_receipt.json`),JSON.stringify({ ...info,budget,errors:g.errors,frames },null,2));
+    if (!budget.webgl2 || !budget.programs.length || budget.programs.some(p => !p.linked || p.count > 16)) throw new Error('Ground shader / minimum WebGL2 sampler budget failed');
+    if (river && m === 'after' && (!(budget.riverBytes > 0) || budget.riverBytes > 2 * 1024 * 1024 || budget.totalBankBuildMs > 300)) throw new Error('River bank memory / cold build budget failed');
   } finally { await g.close(); }
 }
 process.exit(errors ? 1 : 0);

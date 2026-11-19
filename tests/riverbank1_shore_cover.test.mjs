@@ -2,21 +2,13 @@ await import('./net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 const T = await import('../js/terrain.js');
-// RIVERBANK1_SOURCE_REF replays this same regression against the pinned source.
-let LB;
-if (process.env.RIVERBANK1_SOURCE_REF) {
-  const source = execFileSync('git', ['show', process.env.RIVERBANK1_SOURCE_REF + ':js/lakebank.js'], { encoding: 'utf8', timeout: 10000 })
-    .replace("'./terrain.js'", JSON.stringify(new URL('../js/terrain.js', import.meta.url).href));
-  LB = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
-} else LB = await import('../js/lakebank.js');
+const LB = await import('../js/lakebank.js');
 const hb = LB.hardBankTextures();
 const cut = (x, y, z) => LB.hardBankCuts(hb.banks, x, y, z) || !!(hb.rivers && LB.riverBankCuts(hb.rivers, x, y, z));
 
-test('RIVERBANK1 both rivers: no above-water slab beyond the 1.2 m designed bank slope', () => {
-  for (const wi of [16, 17]) {
+for (const wi of [0, 1, 16, 17]) test(`RIVERBANK1 ${T.WATER_ALL[wi].n} #${wi}: no slab beyond the 1.2 m bank slope`, t => {
     const bank = T.WATER_ALL[wi];
     let samples = 0, remaining = 0;
     for (let i = 0; i < bank.pts.length; i++) {
@@ -28,9 +20,9 @@ test('RIVERBANK1 both rivers: no above-water slab beyond the 1.2 m designed bank
         if (!cut(x, 2.012, z)) remaining++;
       }
     }
-    assert.ok(samples > 2000, bank.n + ': full shoreline sampled');
+    t.diagnostic(JSON.stringify({ water: wi, samples, remaining }));
+    assert.ok(samples > 1000, bank.n + ': full shoreline sampled');
     assert.equal(remaining, 0, bank.n + ': exposed slab samples');
-  }
 });
 
 test('RIVERBANK1 indexed Float32 segments preserve dry land, holes and cell boundaries', () => {
@@ -63,6 +55,9 @@ test('RIVERBANK1 indexed Float32 segments preserve dry land, holes and cell boun
   const index = LB.makeRiverBankIndex([island]);
   assert.equal(LB.riverBankCuts(index, 0, 2, 0), false, 'island remains dry');
   assert.equal(LB.riverBankCuts(index, 30, 2, 0), true, 'water around island is uncovered');
+  assert.equal(T.waterLevelAt(-447.1, -73.9), 1.1);
+  assert.equal(LB.riverBankCuts(hb.rivers, -447.1, 1.05, -73.9), false, 'raised Tam Bac submerged ground survives');
+  assert.equal(LB.riverBankCuts(hb.rivers, -447.1, 1.2, -73.9), true, 'above the raised waterline is cut');
 });
 
 test('RIVERBANK1 lake atlas stays byte-identical; one extra bounded WebGL2 sampler and no geometry', () => {
@@ -74,8 +69,6 @@ test('RIVERBANK1 lake atlas stays byte-identical; one extra bounded WebGL2 sampl
   assert.equal((glsl.match(/uniform(?: highp)? sampler2D/g) || []).length, 2, 'lake plus river');
   assert.match(glsl, /texelFetch\(tRiverBank/);
   assert.match(glsl, /riverBankCut\(w\);/);
-  const water = process.env.RIVERBANK1_SOURCE_REF
-    ? execFileSync('git', ['show', process.env.RIVERBANK1_SOURCE_REF + ':js/water.js'], { encoding: 'utf8', timeout: 10000 })
-    : readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
+  const water = readFileSync(new URL('../js/water.js', import.meta.url), 'utf8');
   assert.match(water, /shader\.uniforms\.tRiverBank = \{ value: hb\.rivers\.tex \}/, 'every ground material gets the lookup');
 });
