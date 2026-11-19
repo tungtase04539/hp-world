@@ -708,7 +708,8 @@ export function buildCampus(k,{atlas,louvres}){
   const boundaryPots=[];
   feature('boundary_dressing','boundary-dressing',()=>{
     const f=basis(E.N1.poly[0],E.N1.poly[1]);
-    for(const t of HI?[.16,.39,.62,.85]:[.28,.73]){
+    // Match positions/collisions at every tier; only the radial detail varies.
+    for(const t of [.16,.39,.62,.85]){
       const p=at(f,f.L*t,.8),sides=HI?8:4;
       B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
       B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
@@ -720,7 +721,7 @@ export function buildCampus(k,{atlas,louvres}){
       B.mat('nq_paving').color(C.trim);const lamp=B.custom.get('nq_paving').m.userData.nqLampUV;
       B.quad([-.05,2.02,.061],[.05,2.02,.061],[.05,2.22,.061],[-.05,2.22,.061],Array(4).fill(lamp));B.pop();
     }
-  },{pots:HI?4:2,lamps:3});
+  },{pots:4,lamps:3});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
   function gateLeaf(id,kind,u,dir){
