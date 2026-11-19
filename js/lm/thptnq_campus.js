@@ -5,7 +5,7 @@ import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN,NQ_OPENINGS} from './thptnq_plan.js';
 import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from './kit.js';
 import {TIER} from '../device.js';
-import {campusOpeningMaterials,openingColourUV,openingAtlasUV,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
+import {campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
@@ -133,7 +133,7 @@ export function buildCampus(k,{atlas,louvres}){
       }
     }B.pop();return f;
   }
-  // NQWIN1: all opening parts are merged into two campus-wide material batches.
+  // NQWIN2: all opening parts share one campus-wide opaque atlas batch.
   const openingRecords=[];
   const winPaint=i=>{B.mat('nq_opening_frames').color(0xffffff);B.campusUV=openingColourUV(i);return B;};
   // NQWIN2: a sealed atlas quad replaces each cell/leaf collection. Ranges for
@@ -155,7 +155,7 @@ export function buildCampus(k,{atlas,louvres}){
       // NQENTER anchors/clear-width records remain the original authority.
       const turn=o.flushSurround?0:o.door?90:((o.room||o.bay)+o.row)%3===0?40:0;
       if(turn){
-        const x0=o.door?(o.u0+o.u1-(o.clearDoor??NQ_OPENINGS.clearDoor))/2:o.u0+.05,x1=x0+(o.door?(o.clearDoor??NQ_OPENINGS.clearDoor)/2:w/4),y0=o.v0+.04,y1=spring-.12;
+        const x0=o.door?(o.u0+o.u1-(o.clearDoor??NQ_OPENINGS.clearDoor))/2:o.u0+.05,x1=x0+(o.door?(o.clearDoor??NQ_OPENINGS.clearDoor)/2:w/4),y0=o.v0+.04,y1=openingTransomY(o)-.025;
         const l={x0,x1,y0,y1,pivot:x0,turn,side:-1,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
         feature(o.id+'_leaf','opening-leaf',()=>{
           B.push().translate(x0,0,z+.012).rotateY(-turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
@@ -163,7 +163,7 @@ export function buildCampus(k,{atlas,louvres}){
         });
       }
       // True 5 cm structural returns only at T2/3; fine bars stay in the map.
-      if(HI)feature(o.id+'_depth','opening-depth',()=>{
+      if(HI&&o.arch)feature(o.id+'_depth','opening-depth',()=>{
         winPaint(0);for(const x of [o.u0+.035,o.u1-.035])B.quad([x,o.v0,z+.05],[x,o.v0,z],[x,spring,z],[x,spring,z+.05]);
       });
       const surround=feature(o.id+'_surround','opening-surround',()=>{
@@ -176,7 +176,7 @@ export function buildCampus(k,{atlas,louvres}){
         }else if(HI)B.quad([o.u0,o.v0-.035,.018],[o.u1,o.v0-.035,.018],[o.u1,o.v0,z],[o.u0,o.v0,z]);
       });
       if(!surround.ranges.length){surround.ranges=base.ranges;surround.atlas=true;}
-    },{...o,leaves,clearWidth:o.door?(o.clearDoor??NQ_OPENINGS.clearDoor):0,glass:true,backing:true,interior:'opaque-atlas',frameDepth:HI?.05:0,leafQuads:leaves.length});
+    },{...o,leaves,clearWidth:o.door?(o.clearDoor??NQ_OPENINGS.clearDoor):0,glass:true,backing:true,interior:'opaque-atlas',frameDepth:HI&&o.arch?.05:0});
     openingRecords.push(f);return f;
   }
   function wideArchedScreen(o){return glazedOpening({...o,type:'wide-arch',arch:'seg',door:false});}

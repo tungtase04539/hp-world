@@ -325,6 +325,7 @@ export function campusPavingMaterial(THREE){
 export const OPENING_PAINT=Object.freeze({frame:'#245b43',shade:'#153d2d',edge:'#39765a',bead:'#36b9ad',glass:'#829b93'});
 export const OPENING_LEAF_LAYOUT=Object.freeze({window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
 const WIN_COLS=8,WIN_ROWS=16;
+export const openingTransomY=o=>o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-(o.rise||0))*.17);
 let winMaterials;
 const winUV=(cell,x=0,y=0)=>[(cell%WIN_COLS+(2+x*252)/256)/WIN_COLS,1-(Math.floor(cell/WIN_COLS)+(2+y*124)/128)/WIN_ROWS];
 export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
@@ -356,14 +357,15 @@ function paintOpeningCell(m,cell,o,kind){
   const grad=g.createLinearGradient(0,0,w*.25,h);grad.addColorStop(0,'#a7bbb4');grad.addColorStop(.28,'#708d83');grad.addColorStop(.68,'#62766a');grad.addColorStop(1,'#a19b7e');g.fillStyle=grad;g.fillRect(0,0,w,h);
   // Authored room perspective, blackboard and desk silhouettes. No text, no
   // actual furniture replacement and no additional meshes behind the panes.
-  g.fillStyle='#4b6251';g.fillRect(w*.25,h*.26,w*.50,h*.42);g.fillStyle='#304c3b';g.fillRect(w*.31,h*.34,w*.38,h*.19);
+  g.globalAlpha=.38;g.fillStyle='#4b6251';g.fillRect(w*.25,h*.26,w*.50,h*.42);g.fillStyle='#304c3b';g.fillRect(w*.31,h*.34,w*.38,h*.19);
   g.strokeStyle='#a7aa8c';g.lineWidth=1;g.beginPath();g.moveTo(0,h);g.lineTo(w*.25,h*.68);g.lineTo(w*.75,h*.68);g.lineTo(w,h);g.stroke();
   g.fillStyle='#6b6950';for(const y of [.72,.84])for(const x of [.24,.56]){g.fillRect(w*x,h*y,w*.18,h*.04);g.fillRect(w*(x+.02),h*(y+.04),w*.012,h*.06);}
+  g.globalAlpha=1;
   // A subdued wall/sky reflection is baked beneath the live sky reflection.
   g.fillStyle='rgba(225,208,150,.19)';g.beginPath();g.moveTo(w*.08,0);g.lineTo(w*.28,0);g.lineTo(w*.66,h);g.lineTo(w*.48,h);g.closePath();g.fill();
   e.fillStyle=o.lit?'#b68a4d':'#020403';e.fillRect(0,0,w,h);
-  // G = roughness, B = metallic reflection weight. Painted wood stays matte
-  // enough to read green; glass receives the existing sky's Fresnel response.
+  // G = roughness. Both glass and painted timber are dielectrics: use
+  // Standard Fresnel with the existing sky, saving a metallic-map sampler.
   p.fillStyle='#00384d';p.fillRect(0,0,w,h);
   const timber=(x,y,ww,hh)=>{g.fillStyle=OPENING_PAINT.frame;g.fillRect(x,y,ww,hh);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
   const pane=(x0,x1,y0,y1,isDoor)=>{
@@ -378,7 +380,7 @@ function paintOpeningCell(m,cell,o,kind){
   if(!interior){
     if(leaf)pane(0,w,0,h,door);
     else{
-      const sy=spring+Math.max(9,(h-spring)*.17),count=kind==='tall-arch'?2:4;
+      const sy=(o.v1-openingTransomY(o))/(o.v1-o.v0)*h,count=kind==='tall-arch'?2:4;
       if(door){
         // Match the surveyed clear width, including the wider hall portals.
         const half=Math.min(.5,(o.clearDoor??1.4)/(o.u1-o.u0)/2),left=w*(.5-half),right=w*(.5+half);
@@ -406,7 +408,7 @@ export function campusOpeningMaterials(THREE){
   const textures=[cv,em,properties].map((c,i)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=i<2?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=HI?4:2;return t;});
   const [map,emissiveMap,surfaceMap]=textures;
   map.name='nqwin2_opening_atlas';emissiveMap.name='nqwin2_stable_room_lights';
-  const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:1,metalnessMap:surfaceMap,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
+  const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
   frame.name='lm_nq_opening_glass_atlas';frame.userData.nqwin2={interior:'opaque-atlas',reflection:'scene-environment',version:2};
   const palette=[OPENING_PAINT.frame,'#eee8d6'];
   palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});

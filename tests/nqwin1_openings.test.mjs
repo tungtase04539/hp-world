@@ -42,7 +42,7 @@ if(!process.env.NQWIN1_CHILD){
   test('NQWIN2 opaque room atlas and sky reflections survive worker material hydration',()=>{
     const B=b.pend.builders[0],frame=B.custom.get('nq_opening_frames')?.m;
     assert.ok(frame);assert.equal(frame.transparent,false);assert.equal(frame.depthWrite,true);assert.equal(frame.side,b.T.DoubleSide);
-    assert.ok(frame.alphaTest>.4);assert.ok(frame.isMeshStandardMaterial);assert.ok(frame.roughnessMap&&frame.metalnessMap);assert.ok(b.k.world.facadeMats.includes(frame));assert.equal(frame.emissiveIntensity,0);
+    assert.ok(frame.alphaTest>.4);assert.ok(frame.isMeshStandardMaterial);assert.ok(frame.roughnessMap);assert.equal(frame.metalness,0);assert.ok(b.k.world.facadeMats.includes(frame));assert.equal(frame.emissiveIntensity,0);
     const c=frame.clone();c.map=c.emissiveMap=c.roughnessMap=c.metalnessMap=null;const h=new b.T.MaterialLoader().parse(c.toJSON());
     for(const k of ['side','transparent','opacity','depthWrite','alphaTest','envMapIntensity'])assert.equal(h[k],c[k]);assert.deepEqual(h.userData.nqwin2,c.userData.nqwin2);c.dispose();h.dispose();
     const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6);

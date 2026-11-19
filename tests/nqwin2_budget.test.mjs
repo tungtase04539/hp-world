@@ -23,13 +23,20 @@ if(!process.env.NQWIN2_CHILD){
     assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
     assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787');
   });
+  test('hinged leaves stop below the fixed transom and remain visible in front of the room plane',()=>{
+    for(const o of O)for(const l of o.leaves){
+      const transom=o.v1-o.rise-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-o.rise)*.17);
+      assert.ok(l.y1<transom&&transom-l.y1<.03,o.id+' leaf does not overlap the fanlight');
+      assert.equal(l.side,-1);assert.ok(l.turn>0&&l.turn<=90);
+    }
+  });
   test('3780 actual-plane probes reject missing/transparent backing',()=>{
     const a=openingAudit(b);assert.equal(a.rays,3780);assert.deepEqual(a.failures,[]);
     assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2520);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1260);
     const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,3780);}finally{m.transparent=false;}
   });
   test('green paint, turquoise beading, louvres and reflection maps are present in the emitted atlas',()=>{
-    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;assert.equal(m.userData.nqwin2.reflection,'scene-environment');assert.ok(m.envMapIntensity>0);assert.ok(m.roughnessMap&&m.metalnessMap);
+    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;assert.equal(m.userData.nqwin2.reflection,'scene-environment');assert.ok(m.envMapIntensity>0);assert.ok(m.roughnessMap);assert.equal(m.metalness,0);
     const ops=m.map.image.nqPaintOps;for(const color of ['#245b43','#153d2d','#39765a'])assert.ok(ops.some(o=>o.fillStyle===color),color);
     assert.ok(ops.some(o=>o.strokeStyle==='#36b9ad'));assert.ok(ops.some(o=>o.method==='createLinearGradient'));
   });

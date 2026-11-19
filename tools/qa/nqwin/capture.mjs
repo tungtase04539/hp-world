@@ -79,7 +79,7 @@ try{
       run.gpu=game.gpu;run.bootMs=game.hpReadyMs;run.traffic='off';
       const pg=game.pg;await pg.evaluate(async()=>{await __hp.nq?.ready;for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);__hp.traffic.setEnabled(false);});
       await pg.waitForTimeout(10000);
-      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],surfaceMaps:!!(m.roughnessMap&&m.metalnessMap),skyEnvironment:!!__hp.scene.environment});});return rows;});
+      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],roughnessMap:!!m.roughnessMap,dielectric:m.metalness===0,skyEnvironment:!!__hp.scene.environment});});return rows;});
       await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
       await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
       for(const c of selected){
