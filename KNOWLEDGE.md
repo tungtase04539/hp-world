@@ -30135,3 +30135,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - NQWIN1 bước 2 (19/11/2026): D6 có 9 cửa vòm cao tầng trên với khóa vòm trắng, 6 ô kính tầng trệt giữ nguyên sân khấu giữa; dải chỉ vòm hành lang dùng đúng đường cong hiện có. Kiểm thử `nqwin1_clock` chạy plain/preload ở T1/T3. Chưa xác nhận phát hành: cần kiểm thử tích hợp và ảnh dist cuối.
 
 - NQWIN1 bước 3 (19/11/2026): bổ sung 254 ô kính/cửa chớp mặt sau, D1–D4, J1/J2 và nhà bảo vệ, tổng 315 ô có reveal và lớp phòng phía sau. 40/47 neo NQENTER khớp dưới 2 mm; 7 neo gym/A2/D6 tầng trên chưa hoàn thiện. Bộ dựng giữ nguyên toàn bộ collision SHA-256 `55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787`. Cảnh thật vẫn có card HFH ngoài phạm vi che P11/L2; không được coi ray-audit của riêng builder là chứng nhận toàn game. Chi phí tăng lớn hơn mục tiêu: giữ nguyên các shared total pins, báo integrator.
+
+- NQWIN1 kiểm tra hình học bổ sung: viền cửa phía phố D1 nằm trong reveal để không bị bộ ép biên lô đất ép trùng mặt tường; bậc ngưỡng các cửa D1 đặt từ cao độ +0,08 m. Audit coplanar của toàn campus phải rỗng ở cả T1 và T3, không chỉ kiểm tra tam giác trùng hệt.

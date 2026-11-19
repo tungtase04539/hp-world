@@ -38,6 +38,7 @@ for(const id of ['D7','D8','J1','J2'])for(const row of [0,1]){
   const q=E[id],f=frame(q),p=at(f,Math.min(2,f.L*.2),-1.1),t=at(f,f.L-.6,-1.2),y=2.08+row*q.upperFloor+1.6;
   cameras.push({id:id+'_veranda_'+row,eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:90});
 }
+{const P=E.D4.loggia,f=basis(P[3],P[2]);for(const row of [0,1]){const p=at(f,1.3,-1.1),t=at(f,f.L-1,-1.15),y=3.68+row*4.5;cameras.push({id:'D4_veranda_'+row,eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:90});}}
 for(const id of ['S2','S8','S9']){
   const q=E[id],host=E[id==='S9'?'D8':'D7'],f=frame(host),box=q.poly.map(p=>uv(f,p)),u=(Math.min(...box.map(p=>p[0]))+Math.max(...box.map(p=>p[0])))/2;
   const p=at(f,u,-.8),t=centre(q.poly);
@@ -87,14 +88,15 @@ try{
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
         if(c.id==='yard_west')run.perf=await pg.evaluate(async()=>{
-          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[];
+          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[];let frame=0;
           renderer.render=function(...args){const t=performance.now(),q=ext&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)?gl.createQuery():null;if(q)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
-            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push(q);}cpu.push(performance.now()-t);}};
-          let last=performance.now();try{for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}}finally{renderer.render=old;}
-          for(let i=0;i<120&&queries.some(q=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
-          const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(q=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(q=>gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);for(const q of queries)gl.deleteQuery(q);
+            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push({q,frame});}cpu.push({frame,ms:performance.now()-t});}};
+          let last=performance.now();try{for(let i=0;i<180;i++){frame=i;await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}}finally{renderer.render=old;}
+          for(let i=0;i<120&&queries.some(({q})=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
+          const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(({q})=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(({q,frame})=>({frame,ms:gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6}));for(const {q} of queries)gl.deleteQuery(q);
+          const perFrame=rows=>{const sums=new Map();for(const r of rows)sums.set(r.frame,(sums.get(r.frame)||0)+r.ms);return [...sums.values()];};
           const stats=a=>{a=a.slice(30).sort((a,b)=>a-b);return a.length?{n:a.length,medianMs:a[Math.floor(a.length/2)],p95Ms:a[Math.floor(a.length*.95)]}:null;};samples.sort((a,b)=>a-b);
-          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(cpu),renderGpu:stats(gpu),render:{...renderer.info.render}};
+          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(perFrame(cpu)),renderGpu:stats(perFrame(gpu)),render:{...renderer.info.render}};
         });save();
       }
       assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;

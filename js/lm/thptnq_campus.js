@@ -193,9 +193,9 @@ export function buildCampus(k,{atlas,louvres}){
         }
       });
       feature(o.id+'_surround','opening-surround',()=>{
-        winPaint(1);const trim=o.type==='tall-arch'?.16:.07;
-        for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1],.015],[b[0],b[1],.015],[b[0],b[1]+trim,.015],[a[0],a[1]+trim,.015]);}
-        for(const x of [o.u0-trim,o.u1])panel(x,o.v0,x+trim,spring,.015);
+        winPaint(1);const trim=o.type==='tall-arch'?.16:.07,faceZ=o.flushSurround?-.012:.015,headLo=o.flushSurround?-trim:0,headHi=o.flushSurround?0:trim;
+        for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1]+headLo,faceZ],[b[0],b[1]+headLo,faceZ],[b[0],b[1]+headHi,faceZ],[a[0],a[1]+headHi,faceZ]);}
+        for(const x of o.flushSurround?[o.u0,o.u1-trim]:[o.u0-trim,o.u1])panel(x,o.v0,x+trim,spring,faceZ);
         B.quad([o.u0-.06,o.v0-.045,o.sillProjection??.07],[o.u1+.06,o.v0-.045,o.sillProjection??.07],[o.u1+.06,o.v0,-o.depth],[o.u0-.06,o.v0,-o.depth]);
         if(o.type==='tall-arch')B.box((o.u0+o.u1)/2,o.v1+.07,.045,.20,.28,.07,{skip:['bottom']});
       });
@@ -231,7 +231,7 @@ export function buildCampus(k,{atlas,louvres}){
       // Ray into the surveyed polygon bounds the backing depth of narrow lodges/offices.
       const P=q.poly.map(p=>uv(f,p)),depths=[];
       for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length];if((a[0]<=x&&b[0]>=x)||(b[0]<=x&&a[0]>=x)){const t=(x-a[0])/(b[0]-a[0]);if(Number.isFinite(t)){const v=a[1]+t*(b[1]-a[1]);if(v<-.3)depths.push(-v);}}}
-      specs.push({id:q.id+'_'+facade+'_'+row+'_'+bay,host:q.id,facade,row,bay,frame:f,room:0,door,floor,ceiling,u0:x-w/2,u1:x+w/2,v0:door?floor+.08:rows[row],v1:Math.min(ceiling-.25,rows[row]+1.9),depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,sillProjection:q.id==='D1'&&f.n[1]<-.5?.001:.07,roomDepth:Math.max(.6,Math.min(4.7,...depths.map(d=>d-.25)))});
+      specs.push({id:q.id+'_'+facade+'_'+row+'_'+bay,host:q.id,facade,row,bay,frame:f,room:0,door,floor,ceiling,u0:x-w/2,u1:x+w/2,v0:door?floor+.08:rows[row],v1:Math.min(ceiling-.25,rows[row]+1.9),depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,flushSurround:q.id==='D1'&&f.n[1]<-.5,sillProjection:q.id==='D1'&&f.n[1]<-.5?.001:.07,roomDepth:Math.max(.6,Math.min(4.7,...depths.map(d=>d-.25)))});
     }
     wallEdge(f.a,at(f,f.L,0),q.eave,{holes:[...legacyHoles,...specs],collisionHoles:legacyHoles,exterior});
     B.push();B.onWall(f.a,at(f,f.L,0));for(const o of specs)(shutters?rectangularShutter:rectangularGlazing)(o);B.pop();return specs;
@@ -662,7 +662,7 @@ export function buildCampus(k,{atlas,louvres}){
     const bays=Math.max(3,Math.round(f.L/4.3)),north=f.n[1]<-.5,open=south&&f.L>25?[2,3,4,5,6]:[];
     facadeScreens(d1,f,{facade:'edge'+i,bays,rows:[.8,3.5,6.75,9.65],floors:[0,3.2,6.1,9.2],ceilingStep:3.2,shutters:north||f.n[0]<-.5,skip:[open,open],legacyHoles:holes});
     // The hall/library portals stay their full original width and open height.
-    B.push();B.onWall(a,b);for(const [j,h]of holes.entries())rectangularGlazing({...h,id:'D1_entry_'+j,host:'D1',facade:'yard-entry',row:0,bay:j+2,frame:f,floor:0,ceiling:6.1,door:true,room:0,clearDoor:h.u1-h.u0,depth:.225});B.pop();
+    B.push();B.onWall(a,b);for(const [j,h]of holes.entries())rectangularGlazing({...h,v0:.08,id:'D1_entry_'+j,host:'D1',facade:'yard-entry',row:0,bay:j+2,frame:f,floor:0,ceiling:6.1,door:true,room:0,clearDoor:h.u1-h.u0,depth:.225});B.pop();
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
   const d1f=frameOf(d1),d1b=boxOf(d1.poly.map(p=>uv(d1f,p))),crossU=d1b.u0+(d1b.u1-d1b.u0)*(1-d1.crossGableFraction),crossP=rect(d1f,crossU-4.5,crossU+4.5,d1b.v1-4.5,d1b.v1);
   roof(d1,{P:crossP,eave:d1.eave,ridge:d1.ridge+.12,kind:1,id:'D1_street_cross_gable',f:basis(crossP[0],crossP[3])});

@@ -6,6 +6,7 @@ const {fileURLToPath}=await import('node:url');
 const {buildTarget,summary}=await import('../tools/qa/nqcampus/probe.mjs');
 const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');
 const {geometryAudit}=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 if(!process.env.NQWIN1_CHILD){
   for(const tier of [1,3])test('NQWIN1 photographed veranda openings T'+tier,()=>{
     const env={...process.env,HP_TIER:String(tier),NQWIN1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -51,6 +52,6 @@ if(!process.env.NQWIN1_CHILD){
     console.log('NQWIN1_RAYS '+JSON.stringify({tier:b.k.tier,rays:a.rays,failures:a.failures.length}));
   });
   test('emitted geometry remains finite, nondegenerate and inside the lot',()=>{
-    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.equal(s.calls,8);console.log('NQWIN1_BUDGET '+JSON.stringify(s));
+    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.deepEqual(overlapAudit(b),[]);assert.equal(s.calls,8);console.log('NQWIN1_BUDGET '+JSON.stringify(s));
   });
 }
