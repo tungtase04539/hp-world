@@ -55,9 +55,11 @@ export async function sweep({dense=false}={}){
  return {summary,failures:rows,plan:{south:plan.south,north:plan.north,barrier:plan.barrier,sections:zs.map(z=>({z,...plan.section(z)}))}};
 }
 export function sketch(result){
- const sx=x=>60+(x+105)*8,sz=z=>40+(z+1590)*1.1;
- const points=result.plan.sections.map(s=>({z:s.z,left:s.left,right:s.right}));
- const poly=[...points.map(s=>`${sx(s.left)},${sz(s.z)}`),...points.slice().reverse().map(s=>`${sx(s.right)},${sz(s.z)}`)].join(' ');
- return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"><rect width="900" height="900" fill="#eef3f5"/><text x="24" y="25" font-family="sans-serif" font-size="18">HVTTURN2 — production movement escape map</text><polygon points="${poly}" fill="#b5bec6" stroke="#26384c"/><line x1="40" x2="850" y1="${sz(result.plan.barrier)}" y2="${sz(result.plan.barrier)}" stroke="#ab301d"/><text x="28" y="870" font-family="sans-serif" font-size="15">${JSON.stringify(result.summary)}</text>${result.failures.map(r=>`<circle cx="${sx(r.end.x)}" cy="${sz(r.end.z)}" r="2" fill="#e72427" opacity=".5"/>`).join('')}</svg>`;
+ const sx=x=>60+(x+105)*8,sz=z=>50+(z+1590)*1.08;
+ const points=result.plan.sections,poly=[...points.map(s=>`${sx(s.left)},${sz(s.z)}`),...points.slice().reverse().map(s=>`${sx(s.right)},${sz(s.z)}`)].join(' ');
+ const median=points.filter(s=>s.z>result.plan.south),medianPoly=[...median.map(s=>`${sx(s.gapLeft)},${sz(s.z)}`),...median.slice().reverse().map(s=>`${sx(s.gapRight)},${sz(s.z)}`)].join(' ');
+ const n=result.summary;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"><rect width="900" height="900" fill="#eef3f5"/><g font-family="sans-serif" fill="#26384c"><text x="24" y="28" font-size="20">HVTTURN2 — escape map / bản đồ điểm mất mặt cầu</text><polygon points="${poly}" fill="#b5bec6" stroke="#26384c"/><polygon points="${medianPoly}" fill="#697783"/><line x1="370" x2="590" y1="${sz(result.plan.barrier)}" y2="${sz(result.plan.barrier)}" stroke="#ab301d" stroke-width="5"/><text x="600" y="${sz(result.plan.barrier)+5}">End barrier · z=${result.plan.barrier}</text><text x="600" y="${sz(result.plan.south)}">Median cap · z=${result.plan.south}</text><text x="600" y="${sz(-1236)}">300 m approach</text><text x="30" y="800">Red = first unsafe pose; full trajectories and headings are in the accompanying JSON.</text><text x="30" y="830">${n.trajectories} trajectories · ${n.steps} steps · ${n.retreats??0} reverse/retreat checks</text><text x="30" y="858">Exits: ${n.exits} · Below deck: ${n.below} · Median: ${n.median} · Stuck: ${n.stuck}</text></g>${result.failures.map(r=>`<circle cx="${sx(r.end.x)}" cy="${sz(r.end.z)}" r="2" fill="#e72427" opacity=".5"/>`).join('')}</svg>`;
 }
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){const result=await sweep({dense:process.argv.includes('--dense')}),out=process.argv[process.argv.indexOf('--out')+1];fs.writeFileSync(out+'.json',JSON.stringify(result,null,2));fs.writeFileSync(out+'.svg',sketch(result));console.log('HVTTURN2_SWEEP '+JSON.stringify(result.summary));process.exit(0);}

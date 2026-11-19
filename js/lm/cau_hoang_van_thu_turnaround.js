@@ -81,7 +81,7 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
   // Original chevrons, on the outer parapets and across the far edge of the curve.
   for(const x of [boundary.left+.6,(boundary.left+boundary.right)/2,boundary.right-.6]){
     box('steel',x,boundary.y+2.3,plan.barrier,.08,1.5,.08);box('amber',x,boundary.y+2.55,plan.barrier+.1,1.1,.65,.08);
-    for(const sign of [-1,1]){const g=new THREE.BoxGeometry(.1,.42,.02);g.rotateZ(sign*Math.PI/4);g.translate(x,boundary.y+2.55+sign*.14,plan.barrier+.16);add('steel',g);}
+    for(const sign of [-1,1]){const g=new THREE.BoxGeometry(.1,.42,.02);g.rotateZ(-sign*Math.PI/4);g.translate(x,boundary.y+2.55+sign*.14,plan.barrier+.16);add('steel',g);}
   }
   const advance=document.createElement('canvas');advance.width=768;advance.height=256;
   const ac=advance.getContext('2d');ac.fillStyle='#183c4b';ac.fillRect(0,0,768,256);ac.fillStyle='#f7eed4';ac.textAlign='center';ac.textBaseline='middle';
