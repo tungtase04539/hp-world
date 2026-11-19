@@ -6,6 +6,7 @@ const {fileURLToPath}=await import('node:url');
 const {buildTarget,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
 const {roofAudit,attachmentAudit}=await import('../tools/qa/nqroof/audit.mjs');
 const {basis,at,uv}=await import('../js/lm/thptnq_geometry.js');
+const {rayScene}=await import('../tools/qa/nqfinal/audit.mjs');
 
 if(process.env.NQROOF1_CHILD!=='1'){
   for(const tier of [1,3])test('NQROOF1 emitted roof envelope T'+tier,()=>{
@@ -45,6 +46,20 @@ if(process.env.NQROOF1_CHILD!=='1'){
   });
   test('N1 low sheet covers every 2.60 m post',()=>{
     const roof=feature('N1_roof');assert.ok(roof.eave>=2.64);assert.equal(roof.ridge,2.83);
+  });
+  test('flat roofs and the thin bike-shed sheet close their undersides and edges',()=>{
+    for(const id of ['H1','H2','H3','H4']){
+      const ts=triangles(built,feature(id+'_roof')),ys=ts.flat().map(p=>p[1]);
+      assert.ok(Math.max(...ys)-Math.min(...ys)>=.099,id+' needs an underside below its top');
+    }
+    const ts=triangles(built,feature('N1_roof'));
+    assert.ok(ts.some(t=>Math.abs((t[1][2]-t[0][2])*(t[2][0]-t[0][0])-(t[1][0]-t[0][0])*(t[2][2]-t[0][2]))<1e-8),'vertical sheet edges close the four-centimetre skin');
+  });
+  test('G1 main roof covers the street edges of both tall pier copings',()=>{
+    const q=E.G1,t=[Math.cos(q.facing_deg*Math.PI/180),Math.sin(q.facing_deg*Math.PI/180)],f=basis(q.point.map((v,i)=>v-t[i]*9.6),q.point.map((v,i)=>v+t[i]*9.6)),ray=rayScene(built);
+    for(const u of [7.1,12.1])for(const v of [-.46,-.44]){
+      const p=at(f,u,v),hit=ray([p[0],30,p[1]],[0,-1,0]);assert.ok(hit?.key.startsWith('tileFR|'),'tall pier coping must not protrude through the lower side canopy');
+    }
   });
   test('every roof-layer connected component touches masonry, piers or a ceiling',()=>{
     const a=attachmentAudit(built);assert.deepEqual(a.unattached,[],JSON.stringify(a));

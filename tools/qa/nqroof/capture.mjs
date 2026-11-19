@@ -24,8 +24,19 @@ const E=NQ_PLAN.elements, cameras=[
  {id:'ground_street_north',eye:[-216,3.68,210],target:[-240,13,232],hFOV:90},
  {id:'ground_street_D4',eye:[-185,3.68,311],target:[-201,10,305],hFOV:85},
 ];
-for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','S2','S8','S9','G1','G2','G1a','G1b','N1','H1','H2','H3','H4','D9']){
- const q=E[id],P=[...q.poly,...(q.loggia||[])],p=centre(P),height=q.ridge??q.height_m?.top??9;
+// Extra roofs are framed independently of the larger campus blocks.
+const subjects={...E};
+const roofFrame=q=>{let f=basis(...(q.yard_face||q.poly));return q.yard_face&&uv(f,centre(q.poly))[1]>0?basis(q.yard_face[1],q.yard_face[0]):f;};
+const rectangle=(f,u0,u1,v0,v1)=>[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(p=>at(f,...p));
+const cf=roofFrame(E.D6);
+subjects.D6_stage_canopy={poly:rectangle(cf,cf.L/3,2*cf.L/3,E.D6.projection,E.D6.projection+E.D6.canopyDepth),ridge:E.D6.canopyHeight+.3};
+const area=P=>P.reduce((s,p,i)=>s+p[0]*P[(i+1)%P.length][1]-p[1]*P[(i+1)%P.length][0],0)/2;
+const R=area(E.D1.poly)<0?E.D1.poly:E.D1.poly.slice().reverse(),sf=R.map((p,i)=>basis(p,R[(i+1)%R.length])).sort((a,b)=>b.n[1]-a.n[1])[0];
+subjects.detail_Y5_canopy={poly:rectangle(sf,0,Math.min(13.8,sf.L*.36),0,3.68),ridge:3.9};
+const g=E.G1,gt=[Math.cos(g.facing_deg*Math.PI/180),Math.sin(g.facing_deg*Math.PI/180)],gf=basis(g.point.map((v,i)=>v-gt[i]*9.6),g.point.map((v,i)=>v+gt[i]*9.6));
+for(const cu of [5.875,13.325])subjects['G1_side_'+cu]={poly:rectangle(gf,cu-1.3,cu+1.3,-.6,.65),ridge:4.15};
+for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','S2','S8','S9','G1','G2','G1a','G1b','N1','H1','H2','H3','H4','D9','D6_stage_canopy','detail_Y5_canopy','G1_side_5.875','G1_side_13.325']){
+ const q=subjects[id],P=[...q.poly,...(q.loggia||[])],p=centre(P),height=q.ridge??q.height_m?.top??9;
  const size=Math.max(...[0,1].map(i=>Math.max(...P.map(p=>p[i]))-Math.min(...P.map(p=>p[i]))))+4;
  cameras.push({id:id+'_top',eye:[p[0],height+80,p[1]],target:[p[0],height,p[1]],hFOV:70,ortho:size*1.18});
  for(const [dir,dx,dz] of [['NE',1,-1],['SE',1,1],['SW',-1,1],['NW',-1,-1]]){

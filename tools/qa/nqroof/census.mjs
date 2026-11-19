@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const out=process.argv[2]||'/Users/macstudio/hp-world-work/jobs-out/NQROOF1',base=process.argv[3];
+const rows=[];
+for(const tier of [0,1,2,3])for(const version of ['base','after']){
+  const env={...process.env,HP_TIER:String(tier)};delete env.NODE_TEST_CONTEXT;
+  if(version==='base')env.TEST_TARGET_ROOT=base;else delete env.TEST_TARGET_ROOT;
+  const code="const p=await import('./tools/qa/nqcampus/probe.mjs');const b=await p.buildTarget();console.log(JSON.stringify(p.summary(b)));";
+  const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs','--input-type=module','-e',code],{env,encoding:'utf8',timeout:120000});
+  if(r.status!==0)throw Error(r.stdout+r.stderr);rows.push({version,...JSON.parse(r.stdout.trim().split('\n').at(-1))});
+}
+fs.writeFileSync(out+'/census.json',JSON.stringify(rows,null,2)+'\n');console.log(JSON.stringify(rows));

@@ -213,7 +213,9 @@ export function buildCampus(k,{atlas,louvres}){
     if(!reference)b=boxOf(roofP.map(p=>uv(f,p)));
     {
       // Canopies people walk under: both vehicle gates (the camera also dips to follow through the arch) and the bike shed.
-      const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.05:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
+      // NQROOF1: keep the shed's conservative camera clearance when lifting
+      // its low sheet above the posts; the camera never enters that thin skin.
+      const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.2:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
       for(const ring of holes.length?difference(triangles(roofP),holes):[roofP])camRoofs.push({ring,y0:eave-under,y1:top,...(cover?{cover:true}:{}),...(gateRoof?{under:true}:{})});
     }
     // NQFINAL: long school hips share the short-span pitch. Gate canopies
@@ -251,7 +253,7 @@ export function buildCampus(k,{atlas,louvres}){
     }
 
     feature(id,q.id==='D6'?'clock-roof':'roof',()=>{
-      if(kind===0){flat(P,eave,0xc6c4b7);return;}
+      if(kind===0){flat(P,eave,0xc6c4b7);B.mat('stucco').color(C.trim).flatPoly(P,eave-.1,{up:false});return;} // NQROOF1: closed flat-roof underside.
       // Difference emits convex pieces. Clip those before triangulating so
       // each valley does not subdivide every pre-existing triangle again.
       const surfacePieces=new Map();
@@ -270,7 +272,13 @@ export function buildCampus(k,{atlas,louvres}){
           const points=piece.map(p=>{const w=at(f,...p);return [w[0],eave+(ridge-eave)*plane(p),w[1]];});
           B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(piece)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
       }
-      if(kind===1||q.northGable){B.mat('stucco').color(C.wall);
+      if(kind===3){ // NQROOF1: the thin sheet has closed edges as well as two faces.
+        B.mat('flat').color(0x71372d);for(let i=0;i<roofP.length;i++){
+          const a=roofP[i],c=roofP[(i+1)%roofP.length],y0=roofY(a),y1=roofY(c);
+          B.quad([a[0],y0-.04,a[1]],[c[0],y1-.04,c[1]],[c[0],y1,c[1]],[a[0],y0,a[1]]);
+        }
+      }
+      if(kind===1||q.northGable){const drawGable=()=>{B.mat('stucco').color(C.wall);
         // NQFINAL: close the actual skewed boundary, not the bounding box.
         // Plane crossings preserve the ridge while shared roof references
         // (J1/D7) cannot emit an end cap outside this roof's footprint.
@@ -293,6 +301,7 @@ export function buildCampus(k,{atlas,louvres}){
             if(face.length>=3)B.poly(face.map(([d,y])=>{const p=add(a,mul(v,d/L));return [p[0],y,p[1]];}));
           }
         }
+        };if(q.northGable)feature(q.id+'_north_pediment','pediment',drawGable);else drawGable();
       }
     },{eave,ridge,storeys:q.storeys,roofKind:kind,slopes:kind===2?(q.southGable?3:4):kind===0?0:2,hipEnds:kind===2?(q.southGable?1:2):0,wallPolygon:wallP,eavePolygon:roofP,overhangs:amounts});
     // NQROOF1: street gable shares the exact main-roof valleys and ridge.
@@ -685,6 +694,10 @@ export function buildCampus(k,{atlas,louvres}){
   // above the ceiling and the coping has an inner face down to that deck.
   const d2deck=d2.poly.map(p=>north2.includes(p)?add(p,mul(nf2.n,d2.slabDepth)):p),deckY=d2.eave+.015;
   feature('D2_roof_deck','roof',()=>flat(d2deck,deckY,0xc8b69b),{finished:true,roofKind:0,eavePolygon:d2deck});
+  feature('D2_roof_gutter','roof-gutter',()=>{
+    const r=d2.roofInset-.08,P=rect(roofFrame,roofBox.u0+r,roofBox.u1-r,roofBox.v0+r,roofBox.v1-r);
+    B.mat('stucco').color(0x6b6658).flatPoly(P,deckY+.003,{holes:[roofInner]});
+  },{width:.08});
   feature('D2_parapet','parapet',()=>{
     const P=d2deck,inner=centre(P),inset=P.map(p=>add(inner,mul(sub(p,inner),.96)));
     B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
@@ -933,7 +946,8 @@ export function buildCampus(k,{atlas,louvres}){
       }
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});
-  const gateRoof=rect(gf,6.1,13.1,-.3,2.4);roof({...gate,poly:gateRoof,storeys:1});
+  // NQROOF1: cover the 0.47 m pier coping, including its street-side edge.
+  const gateRoof=rect(gf,6.1,13.1,-.4,2.4);roof({...gate,poly:gateRoof,storeys:1});
   // NQCAM2: the wall over the 4.2 m vehicle arch (crown 3.50, haunches lower) — the camera passes under it.
   camWalls.push({ring:rect(gf,7.5,11.7,-.4,.4),y0:gate.archCrown-.6*gate.archRise,y1:5.05,under:true});
   // The two 1.65 m pedestrian doors are too low to follow through (lintel 2.51–2.75 m): their lintel wall stops the
@@ -967,6 +981,18 @@ export function buildCampus(k,{atlas,louvres}){
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
   buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
+  // NQROOF1: the folded Y5 cover starts 12 cm away from D1. A matching
+  // folded flashing closes that wall junction at both detail tiers.
+  {
+    const R=wallRing(d1.poly),f=R.map((p,i)=>basis(p,R[(i+1)%R.length])).sort((a,b)=>b.n[1]-a.n[1])[0],L=Math.min(13.8,f.L*.36),folds=HI?20:6;
+    feature('detail_Y5_canopy_flashing','roof-flashing',()=>{
+      colour('iron');for(let i=0;i<folds;i++){
+        const a=at(f,L*i/folds,0),b=at(f,L*(i+1)/folds,0),c=at(f,L*(i+1)/folds,.12),d=at(f,L*i/folds,.12),y0=3.75+(i%2)*.12,y1=3.75+((i+1)%2)*.12;
+        B.quad([a[0],y0,a[1]],[b[0],y1,b[1]],[c[0],y1,c[1]],[d[0],y0,d[1]]);
+      }
+    },{wallGap:.12,folds});
+    camRoofs.push({ring:rect(f,0,L,0,.12),y0:3.3,y1:3.9,cover:true});
+  }
   finishCampusMesh(B,B.nqCampusFeatures);
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));

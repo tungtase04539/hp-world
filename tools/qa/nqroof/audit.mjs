@@ -1,9 +1,9 @@
 // NQROOF1: independent probes of the emitted surfaces, in world metres.
 import {triangles,summary} from '../nqcampus/probe.mjs';
 import {rayScene} from '../nqfinal/audit.mjs';
-import {inside,basis,at,uv,rect,centre} from '../../../js/lm/thptnq_geometry.js';
+import {inside,basis,at,uv,rect,centre,signedArea} from '../../../js/lm/thptnq_geometry.js';
 
-export const IDS=['D1','D2','D4','D3','D6','D7','D8','J1','J2','S2','S8','S9','G1','G2','G1a','G1b','N1','H1','H2','H3','H4','D9','D6_stage_canopy'];
+export const IDS=['D1','D2','D4','D3','D6','D7','D8','J1','J2','S2','S8','S9','G1','G1_side_5.875','G1_side_13.325','G2','G1a','G1b','N1','H1','H2','H3','H4','D9','D6_stage_canopy','detail_Y5_canopy'];
 const frame=q=>{let f=basis(...(q.yard_face||q.poly));return q.yard_face&&uv(f,centre(q.poly))[1]>0?basis(q.yard_face[1],q.yard_face[0]):f;};
 export function auditRegions(built){
   const C=built.info.campus,E=C.elements,F=C.features,regions=[];
@@ -21,6 +21,10 @@ export function auditRegions(built){
     if(id==='J1'){const ff=frame(q);holes=[rect(ff,.7,Math.min(ff.L-.5,3.7),-10.2,-2.2)];}
     if(id==='J2')holes=[rect(frame(E.D6),...q.terraceBox)];
     if(id==='D6_stage_canopy'){const ff=frame(E.D6);polygons=[rect(ff,ff.L/3,2*ff.L/3,E.D6.projection,E.D6.projection+E.D6.canopyDepth)];}
+    if(id==='detail_Y5_canopy'){
+      const R=signedArea(E.D1.poly)<0?E.D1.poly:E.D1.poly.slice().reverse(),ff=R.map((p,i)=>basis(p,R[(i+1)%R.length])).sort((a,b)=>b.n[1]-a.n[1])[0];
+      polygons=[rect(ff,0,Math.min(13.8,ff.L*.36),0,3.68)];
+    }
     regions.push({id,polygons,holes,pitched:!/^H[1-4]$|^D9$|^D6_stage_canopy$|^N1$/.test(id)});
   }
   return regions;
@@ -44,7 +48,7 @@ export function roofAudit(built,{step=.25}={}){
         const own=r=>(owners.get(r.key+':'+r.j/3)||[]).some(f=>
           f.id===host||f.id.startsWith(host+'_')||host==='D6'&&f.id==='C2_tile_planes'||host==='D9'&&f.id==='ground_D9');
         const hit=ray([x,45,z],[0,-1,0],300,{filter:own}),fs=hit?owners.get(hit.key+':'+hit.triangle)||[]:[];
-        const roof=hit&&(hit.key.startsWith('tileFR|')||fs.some(f=>/roof|parapet|canopy|pediment|rake/.test(f.kind)||id==='D9'&&/^(ground_)?D9$/.test(f.id)));
+        const roof=hit&&(hit.key.startsWith('tileFR|')||fs.some(f=>/roof|parapet|canopy|pediment|rake/.test(f.kind)||f.id==='detail_Y5_canopy'||id==='D9'&&/^(ground_)?D9$/.test(f.id)));
         // A permitted flat surface must actually be a finished roof, not a
         // grey veranda slab or the back of an interior ceiling.
         const slab=roof&&region.pitched&&!hit.key.startsWith('tileFR|')&&fs.some(f=>f.kind==='roof'&&f.roofKind!==0&&!f.finished);
@@ -61,7 +65,7 @@ export function roofAudit(built,{step=.25}={}){
 // lie in a face or on an edge; exact shared vertex indices are not required.
 export function attachmentAudit(built){
   const T=built.T,F=built.info.campus.features,V=p=>new T.Vector3(...p),records=[];
-  for(const f of F.filter(f=>/roof|parapet|pediment|rake/.test(f.kind)))for(const r of f.ranges){
+  for(const f of F.filter(f=>/roof|parapet|pediment|rake/.test(f.kind)||f.id==='detail_Y5_canopy'))for(const r of f.ranges){
     const b=built.buffers.get(r.key);
     for(let j=r.start;j<r.start+r.count;j+=3){const ps=b.i.slice(j,j+3).map(i=>b.p.slice(i*3,i*3+3));
       if(records.some(t=>t.key===r.key&&t.j===j))continue;
