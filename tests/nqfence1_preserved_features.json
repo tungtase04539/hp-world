@@ -1,0 +1,10 @@
+{
+  "base": "fc46766c99f585796ccd9004bdf6264fad440177",
+  "tiers": {
+    "0": "e6ecebdf3436909cb45e0356042ed21ce7a90c1beafbc8fceb77d926dc1413e4",
+    "1": "0e8a2bdc680d667524645e63fe2328d7594b864f17ed6ef5702c432c18383970",
+    "2": "95bb4bbe62b3dcc71662af8c3a7c8b5783fac47cee7e499c39fa9cfef0d90169",
+    "3": "2ca6f1d8fa3420fee0235a4733e15b42b232f4bff4eeaa3ad076601ca0b0d07e"
+  },
+  "provenance": "INTEG2: NQLINK1 + NQFINAL Stage 1 measured before fence merge; every preserved-feature hash equals the pre-fence fc46766c9 census at all tiers. Boundary-only changes remain excluded by the original helper."
+}

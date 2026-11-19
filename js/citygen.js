@@ -1,3 +1,4 @@
+import { lotFootprintBlocked } from './lot_clearance.js'; // NQFENCE1: exact lot exclusion.
 // citygen.js — DỰNG PHỐ TỪ FOOTPRINT THẬT (js/buildings_real.js, RB01) — Đợt 3 WP2 "FABRIC".
 // Thay 4 bộ sinh nhà giả (OSM BUILDINGS đùn khối, house(), shophouse_infill, block_infill — world.js) khi FABRIC='real'.
 //
@@ -1558,6 +1559,7 @@ export function buildRealFabric(scene, ctx) {
     const skipK = PKEEP.length && parkKeep(cx, cz) ? OPEN_KINDS : null;
     if (claimAt(cx, cz, null, skipK)) { D.dead[b] = 1; st.deadClaim++; continue; }
     pts.length = n; for (let i = 0; i < n; i++) pts[i] = [D.x[s + i], D.z[s + i]];
+    if (lotFootprintBlocked(pts)) { D.dead[b] = 1; st.deadClaim++; continue; } // NQFENCE1: even a narrow intrusion blocks N1.
     if (claimOverlapFrac(pts, null, skipK) > 0.2) { D.dead[b] = 1; st.deadClaim++; continue; }
     if (skipK) st.parkKeep = (st.parkKeep || 0) + 1;
     if (gh(cx, cz) < LAND_H - 1.2) { D.dead[b] = 1; st.deadWater++; continue; }

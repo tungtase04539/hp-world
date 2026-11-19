@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, conditional on packaged phone proof; T3 cap stays 25000.
 const {default:test}=await import('node:test'),{default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs'),path=await import('node:path'),{fileURLToPath,pathToFileURL}=await import('node:url');
 const {spawnSync}=await import('node:child_process'),{createHash}=await import('node:crypto');
@@ -56,12 +57,12 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
   test('actual finished triangles, material keys, routes and independent stairs stay within the caps',()=>{
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
-    assert.equal(a.calls,6);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?8900:25000));
+    assert.equal(a.calls,7);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9646:25000));
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the D7-J1-D6 corridor link adds +51 T1 outside R1/S9. As WALLGAME ab9278616 did with its own share, it is charged separately so the original R1 share stays measured against base 8502 with the same 350 cap (8898-51-8502=345, unchanged).
-    if(tier===1)assert.ok(a.triangles-51-8502<=350);
+    if(tier===1)assert.ok(a.triangles-51-598-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
-    const hashes={S2_lower:'40147b35405558227276a5a18c3d9ad2ef38c07ac54ed9671fd1a49120456dca',S2_upper:'ee7a9f1d59a072e030e720d9a062813a1bb21f5e826162115685e02662596696',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'4cebe27172295f83f927448cbea8b5ec277607fd8621b302edccc02af3d23266':'f3567804e6e8612a198b7cad8d88373afd4311d4674be08ec9aecf58edb97744',S8_lower:'d1266070ee6bd98685ebcb7ec0eabe5d383830c46db2e76b63973ba555d61ed1',S8_upper:'c708db31bfb68095e5af9c2bdbac8b0d27ea7e9324c4c618f537bf74d86f95f0',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:'60e4797977479c5aa6798ea9294694e12e42dc81aba7b0424fa8db4687963b30'};
+    const hashes={S2_lower:'40147b35405558227276a5a18c3d9ad2ef38c07ac54ed9671fd1a49120456dca',S2_upper:'ee7a9f1d59a072e030e720d9a062813a1bb21f5e826162115685e02662596696',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'d31ab02cde753cae007b44f2806fc92bf6b75175a86b78b6cd6f6dd9eba218ea':'e43af6de66b199d586817ba1083d84fac7693e91a44d80ffa4c6e0593f8d4422',S8_lower:'d1266070ee6bd98685ebcb7ec0eabe5d383830c46db2e76b63973ba555d61ed1',S8_upper:'c708db31bfb68095e5af9c2bdbac8b0d27ea7e9324c4c618f537bf74d86f95f0',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:'1be132ac25937b8b5bf7399fc078afdb2e7e991ba180e415fad2348e51b61857'};
     for(const [id,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(JSON.stringify(probe.tris(b,get(id)))).digest('hex'),hash,id+' equals pinned BASE triangle bytes');
     console.log('TRONG1_BUDGET '+JSON.stringify({...a,R1:r,S9_rail:rails}));
   });

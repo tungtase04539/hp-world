@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, conditional on packaged phone proof; T3 cap stays 25000.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
@@ -14,6 +15,10 @@ const {parseCeremonyTable,ceremonyStateAt}=await import('../../js/nq/shared/cere
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const table=parseCeremonyTable(JSON.parse(readFileSync(new URL('../../content/nq/ceremony.json',import.meta.url))));
 const near=(a,b,epsilon=1e-5)=>assert.ok(Math.abs(a-b)<epsilon,`${a} != ${b}`);
+// INTEG2: canonicalise every numeric position, normal, colour, UV and collision field
+// to the nearest 1e-5 (metres for spatial values). Keep all vertex/material order,
+// counts, keys and topology. libm last-bit noise is below rendering precision.
+const {canonical}=await import('../../tools/qa/integ2/census.mjs');
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 function canvas(){
   const star=[],ctx=new Proxy({moveTo:(x,y)=>star.push([x,y]),lineTo:(x,y)=>star.push([x,y])},{get:(o,k)=>k in o?o[k]:k==='measureText'?s=>({width:String(s).length*14}):/Gradient$/.test(k)?()=>({addColorStop(){}}):()=>{},set:(o,k,v)=>(o[k]=v,true)});
@@ -26,8 +31,8 @@ async function census(){
   const positions=buf.i.slice(r.start,r.start+r.count).map(i=>buf.p.slice(i*3,i*3+3));
   const rest=[];
   for(const [key,b]of built.buffers)for(let i=0;i<b.i.length;i++)if(key!==r.key||i<r.start||i>=r.start+r.count){const v=b.i[i];rest.push([key,...b.p.slice(v*3,v*3+3),...b.n.slice(v*3,v*3+3),...b.c.slice(v*3,v*3+3),...b.u.slice(v*2,v*2+2)]);}
-  return {summary:summary(built),feature,positions,rest:digest(rest),colliders:built.pend.colliders,
-    collision:digest([built.pend.colliders,built.pend.solids,built.pend.terraces]),trees:built.info.campus.treeInfo};
+  return {summary:summary(built),feature,positions,rest:digest(canonical(rest)),colliders:built.pend.colliders,
+    collision:digest(canonical([built.pend.colliders,built.pend.solids,built.pend.terraces])),trees:built.info.campus.treeInfo};
 }
 
 if(process.argv.includes('--census'))console.log('FLAGGAME_CENSUS '+JSON.stringify(await census()));
@@ -62,7 +67,7 @@ else {
   for(const tier of [1,3])test(`FLAGGAME T${tier}: static geometry, collision and non-F1 campus preserved`,()=>{
     const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/nq/flaggame.test.mjs','--census'],{cwd:root,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
     assert.equal(child.status,0,child.stderr);const row=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('FLAGGAME_CENSUS ')).slice(15));
-    assert.equal(row.summary.triangles,tier===1?8898:23708);assert.equal(row.summary.calls,6);assert.equal(row.positions.length,108);
+    assert.equal(row.summary.triangles,tier===1?9496:24382);assert.equal(row.summary.calls,7);assert.equal(row.positions.length,108);
     const shaft=row.positions.slice(0,36),cloth=row.positions.slice(36,48),star=row.positions.slice(48);
     near(Math.max(...shaft.map(p=>p[1]))-SITE.groundY,17.4);near(Math.min(...shaft.map(p=>p[1]))-SITE.groundY,.8);
     const radius=p=>Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z);
@@ -70,16 +75,9 @@ else {
     near(Math.min(...cloth.map(p=>p[1])),17.65);near(Math.max(...cloth.map(p=>p[1])),19.25);
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
-    // FLAGGAME: base 0e29e30 census; every non-F1 vertex and all collision data stay byte-identical.
-    // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): triangles +51 T1 / +123 T3 (8847->8898, 23585->23708), calls stay 6.
-    // Non-F1 census: T1 b094a933...->8d72a207... (measured on the Windows laptop, where the T1 pin was green before the merge).
-    // T3 is platform dependent and the macOS/ARM build machine is authoritative: 2f601c0b... is the PRE-NQLINK1 Mac value and is
-    // deliberately left until the Mac re-measures it (Windows: f675c9a8... before, f1893736... after NQLINK1).
-    // Collision 1edfbef0...->83cece31...: exactly the report's stated records - D7 west-end wall solid split around the passage
-    // (solids 186->187, playerSolids 203->204 with NQLINK1_D7_end_jamb), two NQLINK1_D7_J1_floor terraces (87->89), J1/J2 A3 flights
-    // turned onto D6's real edge, one rescue point raised 6.13->7.08, eight camera walls; the 8 circle colliders are byte-identical.
-    assert.equal(row.rest,tier===1?'8d72a2074dc3792af5c6fef2e0a00f6a51643ea29d8fca904c07511968d3b815':'2f601c0b832540a3ca3f1367d64e9e11f5fa9d5b54dbdb3bb3ef514339b42c25');
-    assert.equal(row.collision,'83cece31129ac55ddb66531dfb1dd0e420aad71293802133e2666d21ad58e149');
+    // INTEG2: full final geometry census, all non-flag attributes retained.
+    assert.equal(row.rest,tier===1?'897bf29a8cd5ee09061b8004ee9fdee8faa2faea21b00ebe56470f5c4e126a31':'9850f7b3539f6b850ef5ae125e7e0cc8c12dfceba8da43d1c034c547ce80addd');
+    assert.equal(row.collision,'3584b56c0e792c721982fd50a40d5a94ea58ffc83c6b73d05a0c8abe8b8d1f77');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
 

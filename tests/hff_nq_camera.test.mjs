@@ -365,3 +365,26 @@ test('NQLINK1 both upper junctions keep clear camera sightlines to the player',(
   console.log('NQLINK1_CAMERA '+JSON.stringify({poses,hidden:failures.length,failures:failures.slice(0,8)}));
   assert.deepEqual(failures,[]);
 });
+
+// NQFENCE1: boundary additions must not blind the production camera at N1,
+// the corners or the narrow walking lane behind the west classroom block.
+test('NQFENCE1 boundary camera sweep: the new inner faces never obscure the player', () => {
+  const walls=b.info.campus.features.filter(f=>f.kind==='boundary-wall');
+  assert.ok(walls.length>=6,'complete boundary required');
+  const own=walls.flatMap(f=>probe.tris(b,f)),lot=b.info.campus.lot;
+  const H=cameraHost(mainBody,fp),failures=[];let probes=0;
+  for(let i=0;i<lot.length;i++){
+    const a=lot[i],z=lot[(i+1)%lot.length],dx=z[0]-a[0],dz=z[1]-a[1],L=Math.hypot(dx,dz),n=[-dz/L,dx/L];
+    for(let t=.8;t<L;t+=4)for(const inset of [.93,1.5]){const x=a[0]+dx*t/L-n[0]*inset,z0=a[1]+dz*t/L-n[1]*inset;
+      if(b.pend.solids.some(s=>probe.ringDist([x,z0],s.ring)<.46))continue;
+      for(const pitch of [-.1,.34,.8])for(let yaw=0;yaw<8;yaw++){
+        H.pState.pos.set(x,2.08,z0);Object.assign(H.cam,{yaw:yaw*Math.PI/4,pitch,dist:13,cur:13,snap:true});H.update(1/60);H.update(1/60);probes++;
+        const camera=H.camera.position,target=new THREE.Vector3(x,3.68,z0),dir=target.clone().sub(camera),len=dir.length(),ray=new THREE.Ray(camera,dir.normalize());
+        const hidden=own.some(P=>{const hit=ray.intersectTriangle(...P.map(p=>new THREE.Vector3(...p)),false,new THREE.Vector3());return hit&&hit.distanceTo(camera)>.3&&hit.distanceTo(camera)<len-.1;});
+        if(hidden&&!H.cam.hid)failures.push({edge:i,t,pitch,yaw,camera:camera.toArray()});
+        assert.ok(H.cam.cur>=CV.NEAR_MIN-1e-6);
+      }
+    }
+  }
+  console.log('NQFENCE_CAMERA '+JSON.stringify({probes,failures:failures.slice(0,5)}));assert.ok(probes>500);assert.equal(failures.length,0);
+});

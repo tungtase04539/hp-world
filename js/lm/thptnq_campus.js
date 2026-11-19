@@ -22,6 +22,32 @@ const frameOf=q=>{let P=q.yard_face??[q.poly[0],q.poly[1]],f=basis(...P);if(q.ya
 const boxOf=P=>({u0:Math.min(...P.map(p=>p[0])),u1:Math.max(...P.map(p=>p[0])),v0:Math.min(...P.map(p=>p[1])),v1:Math.max(...P.map(p=>p[1]))});
 const point=p=>({x:p[0],z:p[1]});
 
+// NQFENCE1: complete lot boundary, derived from the surveyed polygon. Street
+// panels and both gate assemblies keep their existing planes and openings.
+export function campusBoundaryPlan(){
+  const ring=wallRing(LOT),segments=[],joins=[];
+  for(let edge=0;edge<ring.length;edge++){
+    const a=ring[edge],b=ring[(edge+1)%ring.length],f=basis(a,b),cuts=[];
+    for(const id of ['W1','W2','W3','G1','G2']){
+      const q=E[id],P=q.line??q.poly,vs=P.map(p=>uv(f,p));
+      if(Math.max(...vs.map(p=>Math.abs(p[1])))>2)continue;
+      const lo=Math.max(0,Math.min(...vs.map(p=>p[0]))),hi=Math.min(f.L,Math.max(...vs.map(p=>p[0])));
+      if(hi<=lo)continue;
+      cuts.push({lo,hi,id,kind:q.kind==='gate'?'gate':'retained-fence'});
+      for(const u of [lo,hi]){
+        // A panel crossing a lot vertex is continuous there, not an end.
+        if(u===0&&Math.min(...vs.map(p=>p[0]))<-.01||u===f.L&&Math.max(...vs.map(p=>p[0]))>f.L+.01)continue;
+        const nearest=P.reduce((best,p)=>Math.abs(uv(f,p)[0]-u)<Math.abs(uv(f,best)[0]-u)?p:best,P[0]);
+        if(Math.abs(uv(f,nearest)[1])>.28)joins.push({id:id+'_'+edge+'_'+u,a:at(f,u,-.34),b:nearest});
+      }
+    }
+    cuts.sort((a,b)=>a.lo-b.lo);let u=0;
+    for(const c of cuts){if(c.lo>u+.001)segments.push({edge,f,lo:u,hi:c.lo,kind:'boundary-wall'});segments.push({edge,f,...c});u=Math.max(u,c.hi);}
+    if(u<f.L-.001)segments.push({edge,f,lo:u,hi:f.L,kind:'boundary-wall'});
+  }
+  return {height:2.6,thickness:.24,inset:.34,segments,joins};
+}
+
 export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
   // NQFINAL: closed window cards also close views from inside the shell.
@@ -709,10 +735,88 @@ export function buildCampus(k,{atlas,louvres}){
       const x=(lo+hi)/2;B.box(x,2.1,z,.12,.2,.05,{skip:['bottom','top']});
     }
     B.pop();k.solid(q.poly,2.6,{local:false});
+    // NQFENCE1: the height-aware campus collision path must retain low fences.
+    playerSolid(id+'_boundary',q.poly,-.1,2.6);camWalls.push({ring:q.poly,y0:0,y1:3.2});
   },{panelPitch:2.6,planeUnchanged:true,relief:E[id].relief});
-  // The plan specifies W1–W3. Keep only the south rear wall supporting N1;
-  // an invented west wall would cross the fixed lane inside the lot outline.
-  const lot=wallRing(LOT);feature('rear_boundary','rear-wall',()=>{for(let i=0;i<lot.length;i++){const a=lot[i],b=lot[(i+1)%lot.length];if(centre([a,b])[1]>320)wallEdge(a,b,2.4,{colour:C.wall});}});
+  // NQFENCE1: real thickness and independently lit inward faces, including N1's
+  // back wall. The former single outward face was culled from inside the yard.
+  // NQFENCE1: inset the wall inside the surveyed line. At the west curb,
+  // follow its existing exclusion so the service lane retains its width.
+  const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
+  innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
+  B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
+  function boundaryWall(id,a,b,corner=null){
+    const f=basis(a,b);if(f.L<.001)return;
+    // Closed ends overlap at corners; clipping keeps every vertex inside LOT.
+    // The north edge is slightly concave: intersecting every half-plane would
+    // incorrectly erase it. Seat only the short end overhangs at the lot line.
+    const seat=p=>{
+      if(inside(p,LOT))return p;
+      let best={d:Infinity};
+      for(let i=0;i<LOT.length;i++){
+        const a=LOT[i],d=sub(LOT[(i+1)%LOT.length],a),t=Math.max(0,Math.min(1,dot(sub(p,a),d)/dot(d,d))),q=add(a,mul(d,t)),gap=Math.hypot(...sub(p,q));
+        if(gap<best.d)best={d:gap,q};
+      }
+      return add(best.q,mul(unit(sub(centre(LOT),best.q)),.001));
+    };
+    const R=(corner??rect(f,-.025,f.L+.025,-.12,.12)).map(seat);
+    if(R.length<3)return;
+    feature(id,'boundary-wall',()=>{
+      const ring=wallRing(R);
+      for(let i=0;i<ring.length;i++){
+        const A=ring[i],Z=ring[(i+1)%ring.length],n=basis(A,Z).n,inward=dot(n,f.n)<-.5;
+        B.mat(inward?'nq_boundary_inner':'stucco').color(C.wall);
+        B.quad([A[0],0,A[1]],[Z[0],0,Z[1]],[Z[0],2.6,Z[1]],[A[0],2.6,A[1]]);
+        // Trim shares the face plane but occupies disjoint height bands.
+      }
+      B.mat('stucco').color(C.trim).flatPoly(R,2.6);
+      B.push();B.onWall(a,b);B.mat('nq_boundary_inner').color(C.trim);
+      for(const [y0,y1]of corner?[]:[[.04,.22],[2.45,2.6]])B.quad([f.L,y0,-.121],[0,y0,-.121],[0,y1,-.121],[f.L,y1,-.121]);
+      // Boom aims 0.6 m above the visible head: reserve that margin so a
+      // steep camera cannot clear the coping while the player stays hidden.
+      B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
+    },{footprint:R,height:2.6,thickness:.24,insideMaterial:'nq_boundary_inner'});
+  }
+  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall'){
+    // Follow the existing curb exclusion only where it reaches this edge.
+    // A uniform maximum setback pinches the service lane behind D6/J2.
+    const curb=(NQ_PLAN.publicSurfaceExclusions??[]).flat().map(p=>uv(s.f,p)).filter(([u,v])=>u>s.lo&&u<s.hi&&v<=.01&&v>-.5);
+    let points=[[s.lo,boundary.inset],[s.hi,boundary.inset]];
+    if(curb.length){
+      const lo=Math.min(...curb.map(p=>p[0])),hi=Math.max(...curb.map(p=>p[0]));
+      points=[[s.lo,.14],[Math.max(s.lo,lo-.5),.14],[Math.min(s.hi,hi+.5),Math.max(...curb.map(p=>-p[1]))+.15],[Math.min(s.hi,hi+2),.14],[s.hi,.14]];
+    }
+    for(let j=1;j<points.length;j++)boundaryWall('boundary_'+i+'_'+j,at(s.f,points[j-1][0],-points[j-1][1]),at(s.f,points[j][0],-points[j][1]));
+  }
+  for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
+  // Seal convex lot tips with a small masonry return. A setback rectangle
+  // alone leaves a triangular wedge visible along the first boundary pixel.
+  for(let i=0;i<LOT.length;i++){
+    const v=LOT[i],prev=LOT[(i+LOT.length-1)%LOT.length],next=LOT[(i+1)%LOT.length],u=sub(v,prev),w=sub(next,v);
+    if(u[0]*w[1]-u[1]*w[0]>=0)continue;
+    const a=add(v,mul(unit(sub(prev,v)),.65)),b=add(v,mul(unit(sub(next,v)),.65));
+    boundaryWall('boundary_corner_'+i,v,b,[v,a,b]);
+  }
+
+  // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
+  // additional light sources, textures or draw calls for the edge dressing.
+  const boundaryPots=[];
+  feature('boundary_dressing','boundary-dressing',()=>{
+    const f=basis(E.N1.poly[0],E.N1.poly[1]);
+    // Match positions/collisions at every tier; only the radial detail varies.
+    for(const t of [.16,.39,.62,.85]){
+      const p=at(f,f.L*t,.8),sides=HI?8:4;
+      B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
+      B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
+      boundaryPots.push(p);
+    }
+    for(const t of [.2,.5,.8]){
+      const p=at(f,f.L*t,.5);B.push();B.onWall(p,add(p,f.u));
+      B.mat('flat').color(C.iron).box(0,2.12,0,.14,.25,.12);
+      B.mat('nq_paving').color(C.trim);const lamp=B.custom.get('nq_paving').m.userData.nqLampUV;
+      B.quad([-.05,2.02,.061],[.05,2.02,.061],[.05,2.22,.061],[-.05,2.22,.061],Array(4).fill(lamp));B.pop();
+    }
+  },{pots:4,lamps:3});
 
   const gate=E.G1,gt=[Math.cos(gate.facing_deg*Math.PI/180),Math.sin(gate.facing_deg*Math.PI/180)],gf=basis(add(gate.point,mul(gt,-9.6)),add(gate.point,mul(gt,9.6)));
   function gateLeaf(id,kind,u,dir){
@@ -867,6 +971,8 @@ export function buildCampus(k,{atlas,louvres}){
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
   buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
+  // NQFENCE1: append pots after existing colliders; preserve the pole's index.
+  for(const p of boundaryPots)k.collider(...p,.29,{local:false});
   finishCampusMesh(B,B.nqCampusFeatures);
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
@@ -891,7 +997,18 @@ export function buildCampus(k,{atlas,louvres}){
   // upper loggia. The existing west boundary walking lane stays open.
   for(const id of ['H1','H2','H3','H4','D4'])playerSolid(id+'_closed_shell',E[id].poly,-.1,E[id].eave??8);
   playerSolid('D4_closed_upper_loggia',E.D4.loggia,4.3,E.D4.eave);
-  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})); // NQCOLLIDE3: audited world-space targets.
+  // NQFENCE1: keep the baked recovery table intact, but retire its old poses
+  // now occupied by the perimeter. Never recover a saved player into a wall.
+  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  const boundaryClear=p=>{
+    const q=[p.x,p.z];
+    const wall=boundaryVolumes.some(s=>p.y>=NQ_PLAN.Y0+s.y0&&p.y<NQ_PLAN.Y0+s.y1&&(inside(q,s.ring)||s.ring.some((a,i)=>{
+      const d=sub(s.ring[(i+1)%s.ring.length],a),t=Math.max(0,Math.min(1,dot(sub(q,a),d)/dot(d,d)));
+      return Math.hypot(...sub(q,add(a,mul(d,t))))<.45;
+    })));
+    return !wall&&boundaryPots.every(c=>Math.hypot(p.x-c[0],p.z-c[1])>=.74);
+  };
+  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(boundaryClear); // NQCOLLIDE3: audited world-space targets.
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;

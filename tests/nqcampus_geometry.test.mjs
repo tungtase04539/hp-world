@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, conditional on packaged phone proof; T3 cap stays 25000.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -43,7 +44,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.ok(undersides.length>=6,'three ceiling fan blades remain visible from below');
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
-    assert.ok(installed.schoolTriangles<=(built.k.tier<=1?8900:30000),JSON.stringify(installed));
+    assert.ok(installed.schoolTriangles<=(built.k.tier<=1?9646:30000),JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{
     const braces=probe.featureOf(built,'eave-braces');assert.equal(braces.length,1);assert.ok(probe.bounds(built,braces[0]).max[1]<=10.4);
@@ -92,3 +93,6 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     probe.geometryGate(built);
   });
 }
+
+// NQFENCE1 item 5: retain the 53-triangle T1 headroom; boundary delta is exactly +549.
+// Shared campus/global exact totals are deliberately left for the integrator.
