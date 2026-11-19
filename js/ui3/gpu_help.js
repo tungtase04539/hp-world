@@ -40,7 +40,7 @@ export function probeGpu(doc, activeGl, fallback = '') {
   try {
     const canvas = doc.createElement('canvas');
     const options = { failIfMajorPerformanceCaveat: true, powerPreference: 'high-performance' };
-    strict = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
+    strict = canvas.getContext('webgl2', options); // WebGL2 only (tests/gfx_patch_audit X0a): the app itself needs WebGL2, so no WebGL1 fallback probe
     caveat = !strict;
   } catch { caveat = true; }
   finally { try { strict?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} }
