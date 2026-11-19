@@ -830,29 +830,29 @@ function clearPose() {
 
 // ============ Tương tác ============
 function nearestInteraction() {
-  let best = null;
+  let best = null; const nearby = gameCtx ? gamehooks.interactions(pState.pos, gameCtx) : [], facing = nearby.some(it => it.kind === 'place-sign'), prefer = it => facing ? gamehooks.preferFacingInteraction(best, it, pState.pos, gameCtx) : !best || it.d < best.d; // NQTAIL1
   if (pState.mounted) {
     best = { kind: 'dismount', label: `<b>E</b> — ${t('dismount')} ${t('v' + cap(pState.mounted.type))}` };
   } else {
     for (const n of npcs) {
       if (!n.rig.group.visible || n.data.active === false) continue;
       const d = Math.hypot(pState.pos.x - n.data.x, pState.pos.z - n.data.z);
-      if (d < 4 && (!best || d < best.d)) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
+      if (d < 4 && prefer({npc:n,d})) best = { kind: 'npc', npc: n, d, label: `<b>E</b> — ${t('talkTo')} ${tx(n.data.name).split('—')[0].trim()}` };
     }
     for (const s of signs.filter(s => !s.placeSign)) { // LMSIGN1: the registry owns entrance signs
       const d = Math.hypot(pState.pos.x - s.lm.x, pState.pos.z - s.lm.z);
-      if (d < 9 && (!best || d < best.d)) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
+      if (d < 9 && prefer({lm:s.lm,d})) best = { kind: 'info', lm: s.lm, d, label: `<b>E</b> — ${t('read')}: ${tx(s.lm.name)}` };
     }
     for (const v of vehicles) {
       const d = Math.hypot(pState.pos.x - v.pos.x, pState.pos.z - v.pos.z);
-      if (d < (input.isTouch ? 12 : 5) && (!best || d < best.d)) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
+      if (d < (input.isTouch ? 12 : 5) && prefer({v,d})) best = { kind: 'mount', v, d, label: `<b>E</b> — ${t('mount')} ${t('v' + cap(v.type))}` };
     }
   }
   // D1-2/§2.9: gộp mục từ provider Đợt 1 (ghế đá, …). d nhỏ nhất thắng; HOÀ thì mục sẵn có của main thắng
   // (so bằng `<`, không `<=`). Mục đang cưỡi xe không có `d` → provider không thể "cướp" nút Xuống.
   if (gameCtx) {
-    for (const it of gamehooks.interactions(pState.pos, gameCtx)) {
-      if (!best || it.d < best.d) best = it;
+    for (const it of nearby) { // NQTAIL1: use the same candidates for prompt and activation.
+      if (prefer(it)) best = it;
     }
   }
   return best;

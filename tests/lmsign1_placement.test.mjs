@@ -28,7 +28,8 @@ test('one placement rule preserves offsets, orientation and all clearance predic
     assert.ok(row,id);assert.ok(probes>8,'obstacles cannot be ignored');
     const dx=row.position[0]-spec.entrance[0],dz=row.position[1]-spec.entrance[1];
     const side=dx*anchor.normal[1]-dz*anchor.normal[0],along=dx*anchor.normal[0]+dz*anchor.normal[1];
-    assert.ok(Math.abs(side)>=1-1e-8&&Math.abs(side)<=2.5+1e-8,id);
+    // NQTAIL1 item 4: the two-post NQ board needs 2.65 m at its centre to clear 1.6 m at the inner post.
+    assert.ok(Math.abs(side)>=1-1e-8&&Math.abs(side)<=(id==='thptnq'?2.65:2.5)+1e-8,id);
     assert.ok(along>0,id);assert.equal(row.insideSolid,false);assert.equal(row.y,2.25);assert.equal(row.onSidewalk,true);
     assert.ok(row.normal[0]*anchor.normal[0]+row.normal[1]*anchor.normal[1]>.866,id);
     for(const flag of ['road','water','insideSolid','obstructed','stairs','crossing'])assert.equal(api.solveSignPlacement(spec,()=>({...safe,[flag]:true})),null,`${id} / ${flag}`);

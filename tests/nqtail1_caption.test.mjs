@@ -1,0 +1,45 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {execFileSync}=await import('node:child_process');
+const fs=await import('node:fs');
+const path=await import('node:path');
+const {fileURLToPath}=await import('node:url');
+const {staticServer}=await import('../tools/qa/gfx/perf_gate_lib.mjs');
+const {PW_URL}=await import('../tools/qa/pw.mjs');
+const {chromium}=await import(PW_URL);
+let browser,server,tmp;
+test.before(async()=>{
+ const parent=process.env.HPW_TEST_TMP_ROOT||(process.platform==='darwin'?'/Users/macstudio/hp-world-work/tmp':(await import('node:os')).tmpdir());
+ tmp=fs.mkdtempSync(path.join(parent,'nqtail1-caption-'));server=await staticServer(fileURLToPath(new URL('../',import.meta.url)));
+ browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:30000,args:['--disable-gpu'],env:{...process.env,TMPDIR:tmp}});
+});
+test.after(async()=>{await browser?.close();await server?.close();if(tmp)fs.rmSync(tmp,{recursive:true,force:true});});
+const separated=(a,b)=>a.right+8<=b.x||a.x>=b.right+8||a.bottom+8<=b.y||a.y>=b.bottom+8;
+for(const [width,height,touch] of [[932,430,true],[430,932,true],[1280,720,false],[932,430,false]])test(`NQTAIL1 captions clear projected avatar and touch controls at ${width}x${height}, touch=${touch}`,{timeout:60000},async()=>{
+ const context=await browser.newContext({viewport:{width,height},isMobile:touch,hasTouch:touch,deviceScaleFactor:1});const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ try{
+  if(process.env.NQTAIL1_BASE)await page.route('**/css/nq.css',r=>r.fulfill({contentType:'text/css',body:execFileSync('git',['show',process.env.NQTAIL1_BASE+':css/nq.css'],{encoding:'utf8',timeout:10000})}));
+  await page.route('**/fixture',r=>r.fulfill({contentType:'text/html',body:`<html lang="vi"><head><meta name="viewport" content="width=device-width,initial-scale=1"><script type="importmap">{"imports":{"three":"/lib/three.module.js","three/addons/":"/lib/jsm/"}}</script>${['style','ui3/fonts','game-ui','touch','interior','lean-hud','nq'].map(n=>'<link rel="stylesheet" href="/css/'+n+'.css">').join('')}</head><body class="${touch?'touch':''}"><div id="toast" class="hidden"></div><div id="touchControls"><div id="joystick" class="idle"></div><div id="touchButtons"><button class="u3-touch-action" id="ctxBtn"></button><button class="u3-touch-action" id="btnJumpT"></button></div></div></body></html>`}));
+  await page.goto(`http://127.0.0.1:${server.port}/fixture`);
+  const rows=await page.evaluate(async({touch})=>{
+   const {createNqView}=await import('/js/nq/glue/view.js'),tables=await import('/js/nq/glue/content.js'),T=await import('three');
+   const view=createNqView({doc:document,win:window,content:tables.integration,interior:tables.interior,captions:tables.captions,lang:()=>document.documentElement.lang});
+   const camera=new T.PerspectiveCamera(60,innerWidth/innerHeight,.3,3200),out=[];
+   const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom};};
+   for(const language of ['vi','en'])for(const [phase,captions]of Object.entries(tables.captions.ceremony))for(let i=0;i<captions.length;i++){
+    document.documentElement.lang=language;view.update({phase,tPhase:i/captions.length},true);const caption=rect(document.querySelector('[data-nq-caption]'));
+    for(const distance of [7,13]){
+     camera.position.set(0,Math.sin(.3)*distance+2.2,Math.cos(.3)*distance);camera.lookAt(0,2.2,0);camera.updateMatrixWorld();
+     const project=y=>{const p=new T.Vector3(0,y,0).project(camera);return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2};},head=project(1.85),feet=project(0);
+     out.push({language,phase,i,distance,caption,avatar:{x:head.x-25,right:head.x+25,y:Math.min(head.y,feet.y),bottom:Math.max(head.y,feet.y)},controls:touch?['joystick','ctxBtn','btnJumpT'].map(id=>rect(document.getElementById(id))):[]});
+    }
+   }view.dispose();return out;
+  },{touch});
+  for(const row of rows){
+   if(touch){assert.ok(separated(row.caption,row.avatar),JSON.stringify(row));for(const c of row.controls)assert.ok(separated(row.caption,c),JSON.stringify(row));}
+   else assert.equal(row.caption.bottom,height-100,'PC bottom dock remains unchanged');
+   assert.ok(row.caption.x>=0&&row.caption.right<=width&&row.caption.y>=0&&row.caption.bottom<=height);
+  }assert.deepEqual(errors,[]);
+ }finally{await context.close();}
+});

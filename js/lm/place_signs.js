@@ -142,7 +142,9 @@ export function placeAnchors(world, signs, radius=1600) {
 // Prefer the nearest valid point, then the right-hand side of the approach.
 export function solveSignPlacement(anchor, probe) {
   const [nx,nz]=unit(anchor.normal),t=[nz,-nx];
-  for(let along=anchor.approachClearance||.8;along<=120;along+=.4){let waterBarrier=true;for(const side of [2, -2, 2.5, -2.5, 1.5, -1.5, 1, -1]){
+  // NQTAIL1: NQ's nearest post, not the board centre, must clear the gate by 1.6 m.
+  const sides=anchor.id==='thptnq'?[2.65,-2.65]:[2,-2,2.5,-2.5,1.5,-1.5,1,-1];
+  for(let along=anchor.approachClearance||.8;along<=120;along+=.4){let waterBarrier=true;for(const side of sides){
     // LMSIGN2: the wider cornice must leave the entrance's walking axis open.
     if(Math.abs(side)<G.cap.w/2+.6)continue;
     const x=anchor.entrance[0]+nx*along+t[0]*side,z=anchor.entrance[1]+nz*along+t[1]*side;
@@ -325,7 +327,7 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
   const open=r=>{if(game.ui.isAnyModalOpen()||game.pState.mounted||game.interior?.active||game.home?.active)return false;const ok=card.open(r.id);if(ok&&r.old){onDiscover(r.old.lm);hooks.emit('questBoard',r.old.lm);}return ok;};
   const offInteraction=hooks.addInteraction(pos=>{
     if(game.ui.isAnyModalOpen()||game.pState.mounted||game.interior?.active||game.home?.active)return [];
-    return audit.flatMap(r=>{const d=Math.hypot(pos.x-r.position[0],pos.z-r.position[1]);if(d>6||Math.abs(pos.y-r.y)>3)return [];return [{kind:'place-sign',d,label:uiPlain(uiFormat(contentText(copy,'ui.prompt',lang),{name:contentText(copy,['places',r.id,'name'],lang)})),short:uiPlain(contentText(copy,'ui.read',lang)),run:()=>open(r)}];});
+    return audit.flatMap(r=>{const d=Math.hypot(pos.x-r.position[0],pos.z-r.position[1]);if(d>6||Math.abs(pos.y-r.y)>3)return [];return [{kind:'place-sign',d,point:{x:r.position[0],z:r.position[1]},label:uiPlain(uiFormat(contentText(copy,'ui.prompt',lang),{name:contentText(copy,['places',r.id,'name'],lang)})),short:uiPlain(contentText(copy,'ui.read',lang)),run:()=>open(r)}];}); // NQTAIL1: publish the target for facing arbitration.
   });
   const offFrame=hooks.on('frame',()=>{if(game.pState.mounted||game.interior?.active||game.home?.active)return;const p=game.pState.pos,x=p.x,z=p.z;pushFromSignPosts(p,audit);if(p.x!==x||p.z!==z)game.player.group.position.copy(p);});
   const canvas=game.renderer.domElement,events=canvas.ownerDocument||document,ray=new THREE.Raycaster();let start=null;
