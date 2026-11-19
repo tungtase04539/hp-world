@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <!-- UI3 foundation: opt-in styles; theme before first paint. -->
 <script src="js/ui3/theme.js"></script>
+<!-- LANDING1: seasonal class before first paint (Tri ân 20/11). -->
+<script src="js/ui3/tri_an_season.js"></script>
 <link rel="stylesheet" href="css/ui3/tokens.css">
 <link rel="stylesheet" href="css/ui3/components.css">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -84,6 +86,7 @@
 <link rel="preload" href="assets/fonts/be-vietnam-pro-latin-400-normal.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/be-vietnam-pro-vietnamese-400-normal.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/ui3/outgame.css">
+<link rel="stylesheet" href="css/ui3/landing_tri_an.css">
 <!-- LMSIGN1: landmark reader -->
 <link rel="stylesheet" href="css/place_card.css">
 </head>
@@ -96,16 +99,45 @@
  <button id="brandMenu" class="u3-button u3-button-secondary u3-button-icon" type="button" aria-label="Mở danh mục" aria-controls="brandNavLinks" aria-expanded="false"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-menu"></use></svg></button>
  <button class="brand-nav-play u3-button u3-button-primary" data-enter type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-play-entry"></use></svg><span data-brand="play">Vào phố</span></button></nav></header>
  <section class="brand-hero" aria-labelledby="brandTitle">
+  <div class="ta-art ta-only" aria-hidden="true"><canvas id="triAnArt"></canvas><i class="ta-petal"></i><i class="ta-petal"></i><i class="ta-petal"></i><i class="ta-petal"></i><i class="ta-petal"></i></div>
   <div class="brand-copy">
    <span class="out-chip brand-status"><span class="out-dot" aria-hidden="true"></span><span data-brand="status"></span></span>
-   <h1 id="brandTitle" data-brand="tagline">Ghé Hải Phòng, dạo một vòng phố</h1><p data-brand="intro"></p>
-   <div class="brand-actions"><button class="u3-button u3-button-primary u3-button-hero brand-play" id="brandPlay" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-play-entry"></use></svg><span id="brandPlayLabel" data-brand="play">Vào phố</span></button></div>
-   <p id="brandEntryStatus" class="brand-entry-status" role="status" aria-live="polite"></p>
+   <p class="ta-kicker ta-only" data-brand="taKicker">Chào mừng Ngày Nhà giáo Việt Nam 20/11</p><h1 class="ta-title ta-only" id="triAnTitle" data-brand="taTitle">Tri ân thầy cô</h1><span class="ta-rule ta-only" aria-hidden="true"><i></i></span><p class="ta-lead ta-only" data-brand="taLead">Ngày 20/11, sân Trường THPT Ngô Quyền trong Phố Cảng mở lễ tri ân thầy cô.</p><h1 id="brandTitle" data-brand="tagline">Ghé Hải Phòng, dạo một vòng phố</h1><p data-brand="intro"></p>
+   <div class="brand-actions"><button class="u3-button u3-button-primary u3-button-hero brand-play" id="brandPlay" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-play-entry"></use></svg><span id="brandPlayLabel" data-brand="play">Vào phố</span><span class="ta-only" data-brand="taPlay">Về thăm trường</span></button></div>
+   <button class="ta-stroll ta-only" type="button" data-enter><span data-brand="taStroll">Dạo phố Hải Phòng</span></button><p id="brandEntryStatus" class="brand-entry-status" role="status" aria-live="polite"></p>
    <small class="brand-note"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-devices"></use></svg><span data-brand="note"></span></small>
    <ul class="brand-stats"><li><strong data-brand="tourTime">30 phút</strong><span data-brand="tour">Chuyến làm quen</span></li><li><strong data-brand="stamps">7 tem</strong><span data-brand="landmarks">Địa danh thật</span></li><li><strong data-brand="socialTitle">Nhóm · Hội</strong><span data-brand="socialDetail">Chơi cùng bạn</span></li></ul>
   </div>
   <figure class="brand-visual"><picture class="brand-art"><img width="1440" height="960" alt="Tranh giới thiệu phố Hải Phòng" fetchpriority="high" data-out-hero></picture><script>{const picture=document.currentScript.previousElementSibling,theme=window.hp3dTheme.getTheme()==="night"?"night":"day",base="assets/brand/ui3-out/hero-";const image=picture.querySelector("[data-out-hero]");image.srcset=base+theme+".webp";image.src=base+theme+".webp";}</script><figcaption class="brand-location u3-glass"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-pin-landing"></use></svg></span><span><small data-brand="firstPlace">Điểm đầu tiên</small><strong>Nhà hát lớn Hải Phòng</strong></span></figcaption></figure>
  </section>
+ <section class="ta-event ta-only" id="triAnEvent" aria-labelledby="triAnEventTitle">
+ <div class="ta-event-card">
+  <p class="ta-ribbon" data-brand="taRibbon">Hải Phòng · 20/11/2026</p>
+  <h2 id="triAnEventTitle" data-brand="taEventTitle">Lễ tri ân ngày 20/11</h2>
+  <p class="ta-state" id="triAnState"><span class="ta-state-dot" aria-hidden="true"></span><span id="triAnStateText"></span></p>
+  <span class="ta-sr" id="triAnStateLive" role="status"></span>
+  <ol class="ta-times" id="triAnTimes" aria-label="Giờ bắt đầu các lượt lễ"><li><time datetime="2026-11-20T07:30+07:00">07:30</time><span class="ta-sr"></span></li><li><time datetime="2026-11-20T12:00+07:00">12:00</time><span class="ta-sr"></span></li><li><time datetime="2026-11-20T17:30+07:00">17:30</time><span class="ta-sr"></span></li><li><time datetime="2026-11-20T19:30+07:00">19:30</time><span class="ta-sr"></span></li><li><time datetime="2026-11-20T21:00+07:00">21:00</time><span class="ta-sr"></span></li></ol>
+  <p class="ta-event-place" data-brand="taEventPlace">Sân Trường THPT Ngô Quyền · giờ Việt Nam</p>
+  <p class="ta-event-note" data-brand="taEventNote">Năm lượt trong ngày, mỗi lượt khoảng 20 phút: chào cờ, lời tri ân, văn nghệ và tặng hoa.</p>
+ </div>
+</section>
+ <section class="ta-campus ta-only" aria-labelledby="triAnCampusTitle">
+ <header><h2 id="triAnCampusTitle" data-brand="taCampusTitle">Trong trường có gì?</h2><p data-brand="taCampusIntro">Mỗi góc sân trường có một việc nhỏ dành cho bạn.</p></header>
+ <ul class="ta-cards">
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="flag" width="108" height="108"></canvas></span><div><h3 data-brand="taFlag">Dự lễ chào cờ</h3><p data-brand="taFlagText">Đứng nghiêm cùng cả sân trường khi buổi lễ bắt đầu.</p></div></li>
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="drum" width="108" height="108"></canvas></span><div><h3 data-brand="taDrum">Đánh trống trường</h3><p data-brand="taDrumText">Thử một hồi Vào lớp, Ra chơi hay Ba hồi chín tiếng.</p></div></li>
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="board" width="108" height="108"></canvas></span><div><h3 data-brand="taBoard">Viết lời tri ân</h3><p data-brand="taBoardText">Để lại lời nhắn gửi thầy cô trên bảng tri ân.</p></div></li>
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="flower" width="108" height="108"></canvas></span><div><h3 data-brand="taFlower">Tặng hoa thầy cô</h3><p data-brand="taFlowerText">Nhận một bó hoa ở quầy cạnh cổng rồi trao tận tay thầy cô.</p></div></li>
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="photo" width="108" height="108"></canvas></span><div><h3 data-brand="taPhoto">Chụp ảnh lớp</h3><p data-brand="taPhotoText">Vào Góc chụp ảnh lớp, chọn dáng và lưu ảnh về máy.</p></div></li>
+  <li><span class="ta-icon" aria-hidden="true"><canvas data-ta-icon="name" width="108" height="108"></canvas></span><div><h3 data-brand="taName">Ghi tên và niên khóa</h3><p data-brand="taNameText">Về trường với vai học sinh, cựu học sinh hay khách, kèm họ tên và niên khóa của bạn.</p></div></li>
+ </ul>
+ <div class="ta-medal"><p data-brand="taMedal">Đi đủ 7 bước của chuyến về thăm trường để nhận kỷ niệm chương 20/11.</p><button class="u3-button u3-button-secondary" type="button" data-enter><span data-brand="taPlay">Về thăm trường</span></button></div>
+</section>
+ <section class="ta-trailer ta-only" id="triAnTrailer" aria-labelledby="triAnTrailerTitle" hidden>
+ <div class="ta-trailer-frame"><canvas id="triAnPoster" aria-hidden="true"></canvas><div class="ta-poster-copy" aria-hidden="true"><span data-brand="taRibbon">Hải Phòng · 20/11/2026</span><strong data-brand="taTitle">Tri ân thầy cô</strong></div><button class="ta-trailer-play" id="triAnTrailerPlay" type="button"><span class="ta-play-glyph" aria-hidden="true"></span><span data-brand="taTrailerPlay">Xem trailer</span></button></div>
+ <div class="ta-trailer-copy"><h2 id="triAnTrailerTitle" data-brand="taTrailerTitle">30 giây ở sân trường</h2><p data-brand="taTrailerText">Xem trước không khí ngày tri ân trong Phố Cảng.</p><small data-brand="taTrailerNote">Video dọc 30 giây, có tiếng.</small></div>
+</section>
+ <section class="ta-city ta-only" aria-labelledby="triAnCityTitle"><p class="ta-city-kicker" data-brand="taCityKicker">Ngoài cổng trường là cả một Hải Phòng</p><h2 id="triAnCityTitle" data-brand="tagline">Ghé Hải Phòng, dạo một vòng phố</h2><p data-brand="intro"></p></section>
  <section class="brand-features" id="brandFeatures"><h2 data-brand="features">Một ngày ở phố Cảng có gì?</h2><div class="brand-grid"><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-flag"></use></svg></span><h3 data-brand="tour">Chuyến làm quen</h3><p data-brand="tourText"></p></article><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-home"></use></svg></span><h3 data-brand="life">Sống ở phố Cảng</h3><p data-brand="lifeText"></p></article><article class="out-card"><span class="out-well"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-friends"></use></svg></span><h3 data-brand="friends">Chơi cùng bạn</h3><p data-brand="friendsText"></p></article></div></section>
  <section class="brand-daynight"><div class="out-card"><div class="brand-theme-copy"><span class="out-chip"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-clock"></use></svg><span data-brand="themeClock"></span></span><h2 data-brand="daynight"></h2><p data-brand="daynightText"></p><div class="brand-theme-picks" role="group" aria-label="Giao diện / Theme"><button class="u3-button u3-button-secondary" data-out-theme="auto" type="button">Tự động</button><button class="u3-button u3-button-secondary" data-out-theme="day" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-sun"></use></svg><span data-brand="day">Ngày</span></button><button class="u3-button u3-button-secondary" data-out-theme="night" type="button"><svg aria-hidden="true" width="22" height="22"><use href="assets/ui3/icons.svg#u3-moon"></use></svg><span data-brand="night">Đêm</span></button></div></div><div class="brand-theme-previews"><figure><picture><img data-preview-src="assets/brand/ui3-out/hero-day.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban ngày"></picture><figcaption><span data-brand="day">Ngày</span> · Phượng Hạ</figcaption></figure><figure><picture><img data-preview-src="assets/brand/ui3-out/hero-night.webp" loading="lazy" width="1536" height="1024" alt="Tranh phố Hải Phòng ban đêm"></picture><figcaption><span data-brand="night">Đêm</span> · Cảng Đêm</figcaption></figure></div></div></section>
  <script>
