@@ -44,5 +44,6 @@ test('CIFIX102 real school build keeps serializable metadata equal to its painte
   const painted = snapshot.canvases.flatMap(canvas => canvas.operations)
     .filter(operation => operation.op === 'fillText').map(operation => operation.args[0]);
   assert.ok(painted.includes(fullName), 'metadata names the full label actually painted by the school atlas');
-  assert.deepEqual([...new Set(painted)].sort(), Object.keys(labels).map(key => uiPlain(contentText(labels, key))).sort());
+  // NQTRIBUTE1: tribute_* rows belong to the separate event atlas, not the permanent signs.
+  assert.deepEqual([...new Set(painted)].sort(), ['upper','name','full'].map(key => uiPlain(contentText(labels, key))).sort());
 });

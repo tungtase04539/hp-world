@@ -25,6 +25,8 @@ function canvas() {
   const ops=[],ctx=new Proxy({}, {
     get(target,key){
       if(key in target)return target[key];
+      // NQTRIBUTE1: gradient-capable canvas fixture for the new stage artwork.
+      if(key==='createLinearGradient'||key==='createRadialGradient')return()=>({addColorStop(){}});
       if(key==='measureText')return text=>({width:[...text].length*Number(/([\d.]+)px/.exec(target.font)?.[1]??18)*.52});
       return (...args)=>ops.push([key,...args]);
     },
