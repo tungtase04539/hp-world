@@ -7,6 +7,7 @@ const {roomTerrace,roomContents}=await import('../js/lm/thptnq_rooms.js');
 
 test('contents preserve the actual campus geometry ledger and all existing rescue targets',async()=>{
   const b=await buildTarget(),s=summary(b);
+  assert.ok(b.info.campus.rooms,'the production campus build must register its separately furnished rooms');
   assert.equal(s.triangles,b.k.tier<=1?8847:23585);assert.equal(s.calls,6);
   const yard=b.pend.terraces.find(t=>t.playerSolids),before=yard.playerSolids.filter(v=>!v.id.startsWith('NQROOMS1_'));
   assert.ok(before.some(v=>v.id==='D6_shell_ground'),'never silently remove the old blanket blockers');

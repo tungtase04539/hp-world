@@ -43,6 +43,13 @@ export function createRoomBatch(tier=3,night={value:0}) {
       quad(room,ceiling?P.reverse():P,{cell:ceiling?'ceiling':'tile',batch:ceiling?2:0});
     }
   }
+  function wall(room,p,s) {
+    const band=room.height*.72,lo=p[1]-s[1]/2,hi=p[1]+s[1]/2;
+    // A fixed elevation, including the door lintel: stretching a plaster
+    // texture over shorter wall pieces would raise the white band over doors.
+    for(const [a,b,colour]of [[lo,Math.min(hi,band),'#edcf8c'],[Math.max(lo,band),hi,CLASSROOM.palette.trim]])
+      if(b>a)box(room,[p[0],(a+b)/2,p[2]],[s[0],b-a,s[2]],{colour,batch:0,bottom:true});
+  }
   function parts(room,key,x,z,{scaleX=1,shiftY=0,angle=0,limit=Infinity}={}) {
     const selected=CLASSROOM.parts[key]?.filter(p=>p.t==='box'&&tier>=(p.minTier??0))??[];
     for(const part of selected.slice(0,limit)){
@@ -64,18 +71,18 @@ export function createRoomBatch(tier=3,night={value:0}) {
     if(summary.triangles>(tier<=1?ROOM_LIMITS.low:ROOM_LIMITS.high))throw Error('NQROOMS1 triangle budget');
     return {group,summary,dispose(){for(const mesh of group.children)mesh.geometry.dispose();group.clear();material.dispose();texture.dispose();}};
   }
-  return {quad,box,face,floor,parts,finish,tier};
+  return {quad,box,face,floor,wall,parts,finish,tier};
 }
 
 export function furnishClassroom(K,r,{tribute=false}={}) {
   const W=r.width,D=r.depth,H=r.height,P=CLASSROOM.palette;
   K.floor(r);K.floor(r,true);
   // Complete inward plaster, white upper band, door reveal and real partitions.
-  for(const x of [0,W])K.box(r,[x,H/2,D/2],[.16,H,D],{cell:'plaster',batch:0,bottom:true});
-  K.box(r,[W/2,H/2,D],[W,H,.16],{cell:'plaster',batch:0,bottom:true});
+  for(const x of [0,W])K.wall(r,[x,H/2,D/2],[.16,H,D]);
+  K.wall(r,[W/2,H/2,D],[W,H,.16]);
   const dw=r.door.width,side=(W-dw)/2;
-  for(const x of [side/2,W-side/2])K.box(r,[x,H/2,0],[side,H,.16],{cell:'plaster',batch:0,bottom:true});
-  K.box(r,[W/2,(H+r.door.height)/2,0],[dw,H-r.door.height,.16],{cell:'plaster',batch:0,bottom:true});
+  for(const x of [side/2,W-side/2])K.wall(r,[x,H/2,0],[side,H,.16]);
+  K.wall(r,[W/2,(H+r.door.height)/2,0],[dw,H-r.door.height,.16]);
   if(r.level===0)K.face(r,W/2,3.2,-.091,.30,.23,'room'+r.number,{batch:0});
   for(const z of [D*.28,D*.68])K.box(r,[W/2,H-.13,z],[W,.22,.20],{colour:P.trim,batch:2});
   for(const x of [W*.18,W*.82]){
@@ -133,7 +140,7 @@ export function closedLeaves(K,d) {
 export function furnishLobby(K,r) {
   const W=r.width,D=r.depth,P=CLASSROOM.palette;
   K.floor(r);K.floor(r,true);
-  K.box(r,[W/2,r.height/2,D],[W,r.height,.16],{cell:'plaster',batch:0});
+  K.wall(r,[W/2,r.height/2,D],[W,r.height,.16]);
   K.box(r,[W/2,.47,D-.7],[2.4,.12,.5],{colour:P.wood});
   for(const x of [W/2-.9,W/2+.9])K.box(r,[x,.23,D-.7],[.12,.46,.4],{colour:P.wood_shade});
   K.box(r,[W/2,.8,D-.5],[2.4,.55,.07],{colour:P.wood});

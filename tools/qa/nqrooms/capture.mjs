@@ -30,7 +30,9 @@ const cameras=[
   {id:'inside-along',eye:roomPoint(l,l.width/2,1.2,1.65),target:roomPoint(l,-9,1.2,1.65)},
   {id:'inside-out',eye:roomPoint(l,l.width/2,4.2,1.65),target:roomPoint(l,l.width/2,-8,1.65)},
   {id:'veranda',eye:roomPoint(l,l.width/2,-5,2.1),target:roomPoint(l,l.width/2,6,1.7)},
-  {id:'cutaway',eye:roomPoint(l,l.width/2,4,35),target:roomPoint(l,l.width/2,4,0),cutaway:true}
+  {id:'cutaway',eye:roomPoint(l,l.width/2,4,35),target:roomPoint(l,l.width/2,4,0),cutaway:true},
+  {id:'classroom-board',eye:roomPoint(r,r.width/2,.8,1.65),target:roomPoint(r,r.width/2,r.depth-1,1.7)},
+  {id:'classroom-door',eye:roomPoint(r,r.width-.9,r.depth-2,1.65),target:roomPoint(r,r.width/2,.3,1.5)}
 ];
 receipt.cameras=cameras;
 let browser;const servers=[];
@@ -40,7 +42,8 @@ try{
   for(const version of ['base','candidate']){
     const root=path.join(ROOT,'E',version==='base'?'dist-base':'dist'),server=await serve(root);servers.push(server);
     for(const tier of [3,1]){
-      const row={version,tier,errors:[],http:[],consoleErrors:[],sheets:[],timings:[]};receipt.runs.push(row);save();
+      const row={version,tier,errors:[],http:[],consoleErrors:[],sheets:[],timings:[],packageVersion:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'))};
+      row.servedHashes=Object.fromEntries(['js/lm/thptnq_campus.js','js/lm/thptnq_rooms.js','js/lm/thptnq_rooms_plan.js','js/lm/thptnq_rooms_atlas.js','js/lm/thptnq_rooms_kit.js'].filter(f=>fs.existsSync(path.join(root,f))).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(root,f))).digest('hex')]));receipt.runs.push(row);save();
       const context=await browser.newContext({viewport:tier===3?{width:1280,height:800}:{width:932,height:430},deviceScaleFactor:1,serviceWorkers:'block',isMobile:tier===1,hasTouch:tier===1});
       await context.addInitScript(()=>{let seed=20112026;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};});
       await context.route('**/*',route=>{const u=new URL(route.request().url());return u.hostname==='127.0.0.1'?route.continue():route.abort();});
@@ -67,7 +70,7 @@ try{
         await page.evaluate(hour=>__hp.setTime(hour/24),hour);await page.waitForTimeout(1200);
         const pictures=[];
         for(const view of cameras){await camera(view);const bytes=await page.screenshot({type:'jpeg',quality:80,timeout:30000});const name=`NQROOMS1_${version}_T${tier}_${label}_${view.id}.jpg`;fs.writeFileSync(path.join(out,name),bytes);pictures.push(bytes.toString('base64'));}
-        const sheet=await page.evaluate(async pictures=>{const images=await Promise.all(pictures.map(async s=>createImageBitmap(await(await fetch('data:image/jpeg;base64,'+s)).blob())));const c=document.createElement('canvas');c.width=images[0].width*2;c.height=images[0].height*2;const g=c.getContext('2d');images.forEach((im,i)=>g.drawImage(im,(i%2)*im.width,Math.floor(i/2)*im.height));return c.toDataURL('image/jpeg',.78).split(',')[1];},pictures);
+        const sheet=await page.evaluate(async pictures=>{const images=await Promise.all(pictures.map(async s=>createImageBitmap(await(await fetch('data:image/jpeg;base64,'+s)).blob())));const c=document.createElement('canvas');c.width=images[0].width*3;c.height=images[0].height*2;const g=c.getContext('2d');images.forEach((im,i)=>g.drawImage(im,(i%3)*im.width,Math.floor(i/3)*im.height));return c.toDataURL('image/jpeg',.78).split(',')[1];},pictures);
         const bytes=Buffer.from(sheet,'base64'),name=`NQROOMS1_${version}_T${tier}_${label}.jpg`;assert.ok(bytes.length<=2*1024*1024);fs.writeFileSync(path.join(shared,name),bytes);row.sheets.push({name,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')});save();
       }
       await page.evaluate(()=>__hp.setTime(10/24));
