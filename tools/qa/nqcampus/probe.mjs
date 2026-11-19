@@ -221,7 +221,9 @@ export async function supportGate(built) {
 
 // WALLGAME owner allowance: +120 T1 on live base 0e29e30. Both census gates use the unchanged registry cap 9000; every geometry/mutation assertion stays intact.
 function geometryGateV4(built){
-  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=(s.tier<=1?9000:30000));assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
+  // NQWIN2 task A authorizes +3000 T0/1 and +12000 T2/3 over d5c6fe756.
+  // This geometric oracle follows that cap; registry/shared total pins stay unchanged.
+  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[11940,11994,32508,35996][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
   for(const B of built.pend.builders)assert.equal(B.tris,[...B.bufs.values()].reduce((n,b)=>n+b.i.length/3,0));
   const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length);
@@ -243,5 +245,5 @@ async function installedInventoryV4(built){
   for(const q of expected)assert.ok(rows.some(r=>Math.hypot(r.x-q.point[0],r.z-q.point[1])<.01),q.id+' rooted at plan anchor');
   assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
   const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
-  assert.ok(schoolTriangles<=(built.k.tier<=1?9000:30000));return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles};
+  assert.ok(schoolTriangles<=[11940,11994,32508,35996][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // NQWIN2 task A, same measured campus cap as geometryGateV4.
 }
