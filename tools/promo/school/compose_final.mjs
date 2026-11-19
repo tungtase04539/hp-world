@@ -12,7 +12,7 @@ const probe=file=>JSON.parse(run(ffprobe,['-v','error','-show_streams','-show_fo
 const ids=['f01_cong_mo','f02_chao_co','f03_trong','f04_bang_tri_an','f05_tang_hoa','f06_anh_lop','f06b_san_hoang_hon','f07_vuon_len'];
 const counts=[300,150,150,150,150,150,150,180],fallback=[];
 const parts=ids.map((id,i)=>{
-  let file=path.join(i<2?original:input,id+'.mp4');
+  let file=path.join(i<2&&!args.includes('--refresh-opening')?original:input,id+'.mp4');
   if(!fs.existsSync(file)){
     if(!draft&&!args.includes('--allow-fallback'))throw Error('Missing required native source: '+id);
     file=id==='f06_anh_lop'?'/Users/macstudio/hp-world-work/macq/wt/PROMOD/E/owner/base-05.mp4':path.join(original,id+'.mp4');

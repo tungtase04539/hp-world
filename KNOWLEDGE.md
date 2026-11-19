@@ -29965,3 +29965,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 
 - PROMOE v3b: GRIP1 thay grip thu nghiem bang shape gioi han 11,9 cm, dong ngon cai, morph normals va skinWeight.getComponent. Capture chia se chinh driver cua createNqDrum qua response-only filmGrip; hai driver doc lap se tranh geometry. Khong dung lai hack curl truc X cu.
 - Teacher animation: AnimationMixer cache track khong doi, nen setTime lai khong tu ghi de IK. filmPosePlayer luu/hoan tra pose animation sach truoc moi update, sau do moi IK; regression quay lai cung moc va time0 bat loi tay con dua ra o dau canh.
+
+- PROMOE v3b owner17:50: ridge.patch bo xa ngoi noi tren mai chop cong, D6/D4/D2. Khi quay lai cong/chao co, compose_final --refresh-opening dung native input moi thay vi PROMOD/native. Khong doi duong may hay cut.

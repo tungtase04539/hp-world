@@ -199,8 +199,11 @@ export function buildCampus(k,{atlas,louvres}){
       },{edges:amounts.map((overhang,i)=>({wall:[wallP[i],wallP[(i+1)%wallP.length]],edge:[roofP[i],roofP[(i+1)%roofP.length]],overhang}))});
       if(HI||['D6','D7','D8'].includes(q.id))feature(id+'_caps','roof-caps',()=>{
         const u0=alongU?b.u0+Math.min(du,dv)/2:(b.u0+b.u1)/2,u1=alongU?b.u1-Math.min(du,dv)/2:u0,v0=alongU?(b.v0+b.v1)/2:b.v0+Math.min(du,dv)/2,v1=alongU?v0:b.v1-Math.min(du,dv)/2;
-        const a=at(f,Math.min(u0,u1),Math.min(v0,v1)),c=at(f,Math.max(u0,u1),Math.max(v0,v1));
-        if(Math.hypot(...sub(c,a))>.1){const cap=basis(a,c),top=ridge+(q.id==='D2'?0:.025);B.mat('tileFR').color(0xc98b75);const left=at(cap,0,-.08),right=at(cap,0,.08),le=at(cap,cap.L,-.08),re=at(cap,cap.L,.08);B.quad([left[0],ridge-.015,left[1]],[le[0],ridge-.015,le[1]],[c[0],top,c[1]],[a[0],top,a[1]]);B.quad([a[0],top,a[1]],[c[0],top,c[1]],[re[0],ridge-.015,re[1]],[right[0],ridge-.015,right[1]]);}
+        const a0=at(f,Math.min(u0,u1),Math.min(v0,v1)),c0=at(f,Math.max(u0,u1),Math.max(v0,v1));
+        // RIDGE1: a cap belongs only where the tiles really reach ridge height; a pyramid hip (gate canopy) meets in a point and gets none.
+        let s0=-1,s1=-1;for(let i=0;i<=96;i++){const t=i/96;if(roofY([a0[0]+(c0[0]-a0[0])*t,a0[1]+(c0[1]-a0[1])*t])>=ridge-.005){if(s0<0)s0=t;s1=t;}}
+        const a=[a0[0]+(c0[0]-a0[0])*Math.max(s0,0),a0[1]+(c0[1]-a0[1])*Math.max(s0,0)],c=[a0[0]+(c0[0]-a0[0])*Math.max(s1,0),a0[1]+(c0[1]-a0[1])*Math.max(s1,0)];
+        if(s0>=0&&Math.hypot(...sub(c,a))>.3){const cap=basis(a,c),top=ridge+(q.id==='D2'?0:.025);B.mat('tileFR').color(0xc98b75);const left=at(cap,0,-.08),right=at(cap,0,.08),le=at(cap,cap.L,-.08),re=at(cap,cap.L,.08);B.quad([left[0],ridge-.015,left[1]],[le[0],ridge-.015,le[1]],[c[0],top,c[1]],[a[0],top,a[1]]);B.quad([a[0],top,a[1]],[c[0],top,c[1]],[re[0],ridge-.015,re[1]],[right[0],ridge-.015,right[1]]);}
       });
       if(HI){
         // A hip is the active diagonal intersection of two roof planes.
