@@ -152,5 +152,5 @@ body:has(.nqDrum[role="dialog"]) [data-nq-caption]{display:none!important}
 .nqBoardOverlay[data-nq-compact="1"] .nqBoardBody{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .nqBoardOverlay[data-nq-compact="1"] .nqBoardSubmit{position:static;z-index:auto;scroll-margin-block:16px}
 /* All vase effects and the nonmodal campus HUD yield to existing phone/modal state. */
-body:has(#phone:not([hidden]),#map2:not([hidden]),dialog[open],[aria-modal="true"]:not([hidden],.hidden)) :is([data-nq-vase],[data-nq-controls],[data-nq-duty]){visibility:hidden!important}
+body:has(:is(#phone,#map2,dialog[open],[aria-modal="true"]):not([hidden],.hidden,dialog:not([open]),[hidden] *,.hidden *,dialog:not([open]) *)) :is([data-nq-vase],[data-nq-controls],[data-nq-duty]){visibility:hidden!important}
 /* End NQLOW1. */

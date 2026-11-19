@@ -65,8 +65,16 @@ test('L3 vase effects, controls and duty yield to phone, map and modal; drum reg
     });
     const visible=()=>page.evaluate(()=>[...document.querySelectorAll('[data-nq-vase],[data-nq-controls],[data-nq-duty]')].filter(e=>getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none').length);
     assert.equal(await visible(),3);
+    await page.evaluate(()=>{const parent=document.createElement('div'),child=document.createElement('section');parent.hidden=true;child.setAttribute('aria-modal','true');parent.append(child);document.body.append(parent);window.hiddenParent=parent;});
+    assert.equal(await visible(),3,'a hidden modal ancestor does not suppress HUD');
+    await page.evaluate(()=>{hiddenParent.hidden=false;hiddenParent.className='hidden';});assert.equal(await visible(),3,'the existing hidden class also releases HUD');
+    await page.evaluate(()=>{hiddenParent.className='';});assert.equal(await visible(),0);await page.evaluate(()=>hiddenParent.remove());
     for(const kind of ['phone','map2','modal','native']){
-      await page.evaluate(kind=>{const el=document.createElement(kind==='native'?'dialog':'section');el.id=kind==='modal'||kind==='native'?'blocker':kind;if(kind==='modal')el.setAttribute('aria-modal','true');document.body.append(el);if(kind==='native')el.showModal();window.blocker=el;},kind);
+      await page.evaluate(kind=>{const el=document.createElement(kind==='native'?'dialog':'section');el.id=kind==='modal'||kind==='native'?'blocker':kind;if(kind==='modal'||kind==='native')el.setAttribute('aria-modal','true');document.body.append(el);if(kind==='native')el.showModal();window.blocker=el;},kind);
+      if(kind==='native'){
+        await page.evaluate(()=>blocker.close());assert.equal(await visible(),3,'a closed native aria-modal dialog is not blocking');
+        await page.evaluate(()=>blocker.showModal());
+      }
       assert.equal(await visible(),0,kind+' hides all fixed campus HUD');await page.evaluate(()=>blocker.remove());assert.equal(await visible(),3,kind+' restores HUD');
     }
     for(const phase of ['menu','session','result']){
