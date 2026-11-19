@@ -72,8 +72,8 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const holdSpec={right:[0,0,0]},local=THREE?new THREE.Vector3():null,tipAt=THREE?new THREE.Vector3():null;
   let holding=false,blend=0,lastTick=NaN,strikeNow=null;
   function nextNote(t){
-    if(!pattern||!judge)return null;const J=judge.judgements();
-    for(let i=0;i<pattern.notes.length;i++)if(!J[i]&&pattern.notes[i].t-t>=-STRIKE_TIMING.miss)return pattern.notes[i];
+    if(!pattern||!judge)return null;const J=judge.judgements(),struck=(hitAt-origin)/1000; // a note the last input already answered is not anticipated again
+    for(let i=0;i<pattern.notes.length;i++){const n=pattern.notes[i];if(!J[i]&&n.t-t>=-STRIKE_TIMING.miss&&!(Math.abs(n.t-struck)<=STRIKE_TIMING.miss))return n;}
     return null;
   }
   function placeStick(){
