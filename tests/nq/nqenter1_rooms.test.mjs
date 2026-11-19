@@ -25,6 +25,9 @@ test('NQENTER1 every classroom P1-P32 and all public service entries have one lo
   // Independent shell oracle: arcade() cuts room doors at i % 3 === 1;
   // D7 bays 2/12 and D8 bay 0 are stair passages, not classroom doors.
   for(const block of ['D7','D8'])for(const bay of [1,4,7,10])assert.equal(all.filter(e=>e.block===block&&e.floor===0&&e.bay===bay&&e.placement==='existing-opening').length,1,block+' door bay '+bay);
+  // D1's south wall independently cuts five openings at j=2..6 in nine bays.
+  assert.deepEqual(all.filter(e=>e.block==='D1').map(e=>[e.floor,e.bay,e.bays,e.placement]),[2,3,4,5,6].map(bay=>[0,bay,9,'existing-opening']));
+  assert.equal(all.filter(e=>e.placement==='existing-opening').length,13,'only the thirteen existing shell openings are certified');
 });
 test('NQENTER1 production provider offers precisely the facing door in 2.15 m, right floor, and passes its exit pose',async()=>{
   const calls=[],controller={enter:(...args)=>calls.push(args)};
