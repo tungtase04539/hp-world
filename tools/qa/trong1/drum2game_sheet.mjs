@@ -14,7 +14,7 @@ for(const id of ['pc_school','pc_casual','phone_school']){
     for(const [label,run]of [['Before / a0114b9',before],['After / DRUM2GAME',after]]){
       const s=run?.strips.find(s=>s.pattern===pattern&&s.surface===surface),hit=s?.frames.find(f=>f.offset===0);
       body+=`<section><h4>${label}</h4>${figure(s?.strip,'12 frames, left to right, top to bottom')}${figure(s?.closeup,'Native contact grip')}`;
-      if(hit)body+=`<p>Elbow ${hit.elbowFlex.toFixed(2)} deg; skin ${hit.skinAngle.toFixed(2)} deg; wrist ${hit.wristCock.toFixed(2)} deg. Tip error ${(s.hand.tipError*1000).toFixed(3)} mm; exposed butt ${(s.hand.buttVisible*100).toFixed(2)} cm.</p>`;
+      if(hit)body+=`<p>Elbow ${hit.elbowFlex.toFixed(2)} deg; skin ${hit.skinAngle.toFixed(2)} deg; wrist ${hit.wristCock.toFixed(2)} deg${Number.isFinite(hit.wristBest)?` (nearest feasible 25-deg target: ${hit.wristBest.toFixed(2)} deg)`:''}. Tip error ${(s.hand.tipError*1000).toFixed(3)} mm; exposed butt ${(s.hand.buttVisible*100).toFixed(2)} cm.</p>`;
       body+='</section>';
     }
     body+='</div>';

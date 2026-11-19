@@ -62,13 +62,13 @@ async function strip(pg,files,dest){
 let game;
 try{
   for(build of builds)for(const c of cases){
-    const prefix=build+'_'+c.id,run={build,sha:report.versions[build].sha,case:c.id,tier:c.tier,school:c.school,pageErrors:[],live:[],strips:[]};report.runs.push(run);save();
+    const prefix=build+'_'+c.id,run={build,sha:report.versions[build].sha,case:c.id,tier:c.tier,school:c.school,pageErrors:[],pageErrorDetails:[],live:[],strips:[]};report.runs.push(run);save();
     try{
       game=await openGame({port,quality:c.tier===3?'full':'lite',viewport:c.tier===3?{width:1280,height:900}:{width:390,height:844},
         mobile:c.tier===1,deviceScaleFactor:1,blockServiceWorkers:true,chromeArgs:['--use-angle=metal'],
         extra:'&server=off&assetsrc=pages&nq2011=1&time=10.5&timefreeze=1&qaTier='+c.tier,
         initialStorage:{'hp3d.nq.role.v1':JSON.stringify({role:'student',name:'Minh An',khoa:'2026\u20132029',at:Date.now()}),'hp3d.nq.uniform.v1':JSON.stringify({on:c.school,look:'hs'})},
-        beforeNavigate:pg=>{pg.on('pageerror',e=>run.pageErrors.push(e.message));return pg.route('**/*',r=>{
+        beforeNavigate:pg=>{pg.on('pageerror',e=>{run.pageErrors.push(e.message);run.pageErrorDetails.push(e.stack);});return pg.route('**/*',r=>{
           const u=new URL(r.request().url());return u.hostname==='127.0.0.1'||u.protocol==='data:'||u.protocol==='blob:'?r.continue():r.abort();
         });}});
       const pg=game.pg;
@@ -108,6 +108,11 @@ try{
       // exercises the controller's existing invalid-stamp fallback for native key events.
       // The real-clock scores above are the timing proof; these strips are pose proof.
       await pg.evaluate(()=>{
+        const hp=__hp,render=hp.renderer.render;hp.renderer.domElement.dataset.drum2Proof='';
+        hp.renderer.render=function(...args){for(const child of hp.player.group.children)if(child.isSprite)child.visible=false;return render.apply(this,args);};
+      });
+      await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-drum2-proof]{visibility:visible!important}'});
+      await pg.evaluate(()=>{
         const real=performance.now.bind(performance);window.__drum2Clock={real,value:real()+120000};performance.now=()=>__drum2Clock.value;
         window.__drum2Trusted=0;
         window.addEventListener('keydown',e=>{if(e.isTrusted&&['KeyJ','KeyF'].includes(e.code))window.__drum2Trusted++;},true);
@@ -131,7 +136,12 @@ try{
             const hp=__hp,d=hp.nq.qa.drum,s=d.snapshot(),V=hp.camera.position.constructor,Q=hp.camera.quaternion.constructor;
             const pos=name=>hp.player.group.getObjectByName(name).getWorldPosition(new V());
             const hand=hp.player.group.getObjectByName('RightHand'),palm=new V(...s.strike.palm),axis=new V(...s.strike.tip).sub(palm).normalize(),wrist=pos('RightHand'),elbow=pos('RightForeArm');
-            return {...s,elbowFlex:180-pos('RightArm').sub(elbow).angleTo(wrist.clone().sub(elbow))*180/Math.PI,
+            const shoulder=pos('RightArm'),reach=wrist.distanceTo(shoulder),upper=elbow.distanceTo(shoulder),fore=wrist.distanceTo(elbow);
+            const along=(upper*upper-fore*fore+reach*reach)/(2*reach),cone=Math.acos(Math.max(-1,Math.min(1,(reach-along)/fore)))*180/Math.PI;
+            const bearing=wrist.clone().sub(shoulder).angleTo(axis)*180/Math.PI;
+            return {...s,shoulder:shoulder.toArray(),elbow:elbow.toArray(),wrist:wrist.toArray(),
+              elbowFlex:180-shoulder.sub(elbow).angleTo(wrist.clone().sub(elbow))*180/Math.PI,
+              wristBest:Math.max(Math.abs(bearing-cone),Math.min(180,bearing+cone,25)),
               wristCock:wrist.sub(elbow).angleTo(axis)*180/Math.PI,curlDot:Math.abs(new V(0,0,1).applyQuaternion(hand.getWorldQuaternion(new Q())).dot(axis)),
               skinAngle:Math.asin(Math.abs(axis.dot(new V(-d.pose.axis[0],0,-d.pose.axis[1]))))*180/Math.PI,
               feet:['LeftFoot','RightFoot'].map(n=>pos(n).toArray())};
@@ -152,7 +162,11 @@ try{
               const p=d.stick.geometry.attributes.position;let butt=0;for(let i=0;i<p.count;i++)butt=Math.max(butt,p.getY(i));
               return {maxHand,vertices,buttVisible:butt-rear,tipError:new V(...s.tip).distanceTo(new V(...s.contact))};
             });
-            assert.ok(entry.hand.vertices>0);assert.ok(entry.hand.maxHand<=.1205);assert.ok(entry.hand.buttVisible>=.06&&entry.hand.buttVisible<=.08);assert.ok(entry.hand.tipError<=.04);
+            assert.ok(entry.hand.vertices>0);assert.ok(entry.hand.maxHand<=.1205);assert.ok(entry.hand.buttVisible>=.06&&entry.hand.buttVisible<=.08);
+            if(build==='after'){
+              assert.ok(entry.hand.tipError<=.04,'final contact reaches the target');
+              assert.ok(Math.abs(receipt.wristCock-receipt.wristBest)<=1,'live wrist chooses the nearest feasible 25-degree balance');
+            }
           }
         }
         entry.maxFootDrift=Math.max(...entry.frames.flatMap(f=>f.feet.map((foot,i)=>Math.hypot(...foot.map((v,k)=>v-entry.frames[0].feet[i][k])))));
@@ -164,10 +178,22 @@ try{
       }
       run.trustedCaptureKeys=await pg.evaluate(()=>__drum2Trusted);
       assert.ok(run.trustedCaptureKeys>0,'capture uses trusted browser key input');
-      await pg.evaluate(()=>{__hp.nq.qa.drum.stop(null);performance.now=__drum2Clock.real;});
+      await pg.evaluate(()=>{
+        __hp.nq.qa.drum.stop(null);
+        // Resume real-time cadence without rewinding the monotonic clock seen by physics.
+        const {real,value}=__drum2Clock,at=real();performance.now=()=>value+real()-at;
+      });
+      await frames(pg);
       run.errors=game.errors;run.http=game.failedResponses;assert.deepEqual(run.pageErrors,[]);run.ok=true;
-    }catch(e){run.failure=e.stack;process.exitCode=1;}
-    finally{if(game){run.errors=game.errors;run.http=game.failedResponses;}save();await game?.close();game=null;}
+    }catch(e){run.ok=false;run.failure=e.stack;process.exitCode=1;}
+    finally{
+      if(game){run.errors=game.errors;run.http=game.failedResponses;}await game?.close();game=null;
+      // Browser errors can arrive during close; include them before declaring a clean run.
+      if(run.ok&&(run.pageErrors.length||run.errors.length||run.http.length)){
+        run.ok=false;run.failure='Browser or HTTP errors; inspect pageErrorDetails/errors/http';process.exitCode=1;
+      }
+      save();
+    }
     console.log('DRUM2GAME_GPU',JSON.stringify({build,case:c.id,ok:run.ok,failure:run.failure?.slice(0,400),pageErrors:run.pageErrors}));
   }
 }finally{save();await game?.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
