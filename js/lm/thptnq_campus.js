@@ -645,8 +645,8 @@ export function buildCampus(k,{atlas,louvres}){
   },{panelPitch:2.6,planeUnchanged:true,relief:E[id].relief});
   // NQFENCE1: real thickness and independently lit inward faces, including N1's
   // back wall. The former single outward face was culled from inside the yard.
-  // NQFENCE1: seat the outer face 0.22 m inside the surveyed line. The existing
-  // west curb reaches 0.18 m into that line; retain its geometry and clear it.
+  // NQFENCE1: inset the wall inside the surveyed line. At the west curb,
+  // follow its existing exclusion so the service lane retains its width.
   const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
   innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
   B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
@@ -682,7 +682,17 @@ export function buildCampus(k,{atlas,louvres}){
       B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
     },{footprint:R,height:2.6,thickness:.24,insideMaterial:'nq_boundary_inner'});
   }
-  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall')boundaryWall('boundary_'+i,at(s.f,s.lo,-boundary.inset),at(s.f,s.hi,-boundary.inset));
+  for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall'){
+    // Follow the existing curb exclusion only where it reaches this edge.
+    // A uniform maximum setback pinches the service lane behind D6/J2.
+    const curb=(NQ_PLAN.publicSurfaceExclusions??[]).flat().map(p=>uv(s.f,p)).filter(([u,v])=>u>s.lo&&u<s.hi&&v<=.01&&v>-.5);
+    let points=[[s.lo,boundary.inset],[s.hi,boundary.inset]];
+    if(curb.length){
+      const lo=Math.min(...curb.map(p=>p[0])),hi=Math.max(...curb.map(p=>p[0]));
+      points=[[s.lo,.14],[Math.max(s.lo,lo-.5),.14],[Math.min(s.hi,hi+.5),Math.max(...curb.map(p=>-p[1]))+.15],[Math.min(s.hi,hi+2),.14],[s.hi,.14]];
+    }
+    for(let j=1;j<points.length;j++)boundaryWall('boundary_'+i+'_'+j,at(s.f,points[j-1][0],-points[j-1][1]),at(s.f,points[j][0],-points[j][1]));
+  }
   for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
   // Seal convex lot tips with a small masonry return. A setback rectangle
   // alone leaves a triangular wedge visible along the first boundary pixel.
