@@ -7,6 +7,7 @@ import { SITE } from '../site.js';
 import { createWalkGrid, entryPoint, seatApproach } from './layout.js';
 import { createInteriorCamera } from './camera.js';
 import { mountPanel } from './panel.js';
+import { boardRect, createWriteGesture, writingSpot } from './write_gesture.js';
 import INTERIOR from '../../../content/nq/interior.json' with { type: 'json' };
 import HALL from '../../../content/nq/rooms/hanh_lang.json' with { type: 'json' };
 import CLASSROOM from '../../../content/nq/rooms/lop_hoc.json' with { type: 'json' };
@@ -226,7 +227,21 @@ export function createNqInterior(game, {
     } catch (error) { built?.dispose?.(); throw error; }
   }
   function snapshot() {
-    return session ? Object.freeze({ cell: session.cell.id, player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState }) : null;
+    return session ? Object.freeze({ cell: session.cell.id, player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState,
+      gesture: session.gesture ? Object.freeze({ kind: session.gesture.kind, ...session.gesture.live.state() }) : null }) : null;
+  }
+  // BOARDWRITE1: chalk writing while the board form is open (ctx.gesture('write', isOpen) from the act handler).
+  function startGesture(s, kind, active) {
+    const board = kind === 'write' ? boardRect(s.cell) : null;
+    if (!board || s.seat || !s.actor?.rig?.setHold || s.gesture) return false;
+    const spot = writingSpot(board, s.player), y = s.grid.heightAt(spot);
+    s.player = { ...s.player, x: spot.x, z: spot.z, y, yaw: spot.yaw / DEG }; s.restingRoot = null;
+    s.gesture = { kind, active, live: createWriteGesture({ THREE, rig: s.actor.rig, board, spot, floorY: y, scene: s.scene }) };
+    return true;
+  }
+  function writeTick(s, dt) {
+    const g = s.gesture; if (!g) return;
+    if (!g.live.tick(dt, !s.seat && !(s.speed > 0) && g.active())) s.gesture = null;
   }
   function updateActor(s, dt = 0) {
     const actor = s.actor, seated = !!s.seat;
@@ -241,6 +256,7 @@ export function createNqInterior(game, {
       actor.animate(dt, seated ? 0 : s.speed / SPEED, s.elapsed, seated ? 0 : s.speed);
       actor.tick(dt);
       if (seated) actor.placeSeated(s.seat, s.grid.heightAt(s.seat), seatYaw(s.seat));
+      writeTick(s, dt);
       if (s.releasing && actor.approachStanding(s.player.x, s.player.y, s.player.z, s.player.yaw * DEG, dt)) s.releasing = false;
       if (s.rising) {
         actor.placeRising(s.rising.seat, s.rising.floor, s.rising.yaw);
@@ -282,6 +298,7 @@ export function createNqInterior(game, {
     attempt(() => stand(s, false));
     for (const off of s.listeners.splice(0)) attempt(off);
     attempt(() => s.panel?.dispose()); attempt(() => s.camera?.dispose());
+    attempt(() => s.gesture?.live.dispose()); s.gesture = null; // BOARDWRITE1
     attempt(() => s.built?.dispose()); attempt(() => disposeActor(s.actor));
     for (const light of s.lights ?? []) attempt(() => light.dispose?.());
     s.scene?.clear(); if (failure) throw failure;
@@ -346,7 +363,7 @@ export function createNqInterior(game, {
     }
     s.acting = true;
     try {
-      await handlers[action.act](action.point, Object.freeze({ game, cell: s.cell.id, player: { ...s.player }, snapshot: snapshot(), changeCell, leave, setShowState }));
+      await handlers[action.act](action.point, Object.freeze({ game, cell: s.cell.id, player: { ...s.player }, snapshot: snapshot(), changeCell, leave, setShowState, gesture: (kind, active) => startGesture(s, kind, active) }));
       return true;
     } catch (error) { if (session === s) unavailable(); return false; }
     finally { s.acting = false; }
