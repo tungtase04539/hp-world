@@ -81,7 +81,12 @@ test('PWA icons have correct dimensions, rounded any corners, opaque masks and a
 test('all entry pages use F3 favicons, Apple icon, manifest and accessible OG metadata', () => {
   for (const file of ['index.html', 'terms.html', 'privacy.html', 'download.html', 'cam-nang/index.html']) {
     const html = read(file), prefix = file.includes('/') ? '../' : '';
-    assert.ok(html.includes(brandHead(prefix)), file);
+    // OG1 owner decision: only the landing share card is seasonal; retain every other head assertion.
+    const expectedHead = file === 'index.html' ? brandHead(prefix)
+      .replaceAll('assets/brand/og.jpg', 'assets/brand/og-tri-an.jpg')
+      .replace('<meta property="og:image:height" content="630">', '<meta property="og:image:height" content="630">\n<meta property="og:image:type" content="image/jpeg">')
+      .replace('Phố Cảng — Ghé Hải Phòng, dạo một vòng phố', 'Tri ân thầy cô — chào mừng Ngày Nhà giáo Việt Nam 20/11. Về thăm Trường THPT Ngô Quyền, dạo phố Hải Phòng 3D.') : brandHead(prefix);
+    assert.ok(html.includes(expectedHead), file);
     assert.match(html, /u3-brand-lockup/); assert.doesNotMatch(html, /logo-1-light-760\.png/);
     assert.match(html, /Phố <span>Cảng<\/span>/);
     assert.doesNotMatch(html, /Ph\? C\?ng/);
