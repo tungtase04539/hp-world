@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { POLY } from '../site.js';
 import { canvasTexture, checkTier, createTracker, mergeParts } from '../kit.js';
 
+// FLAGGAME: shared metric envelope for the animated cloth and static-card lookup.
+export const FLAG_WIDTH = 2.4, FLAG_HEIGHT = 1.6, FLAG_TOP_GAP = .15;
+
 // The landmark uses the long axis of the minimum-area OBB. Derive its direction
 // from NQ00's polygon, without importing the landmark or its worker closure.
 function clothDirection(poly) {
@@ -39,14 +42,14 @@ function twinGeometry(tier) {
     for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) for (let i = 0; i < p.count; i++) {
       if (Math.abs(n.getZ(i)) < .5) continue;
       const u = (x + p.getX(i) + .5) / nx, v = (y + p.getY(i) + .5) / ny;
-      positions.push((u-.5)*1.62, (v-.5)*1.08, p.getZ(i));
+      positions.push((u-.5)*FLAG_WIDTH, (v-.5)*FLAG_HEIGHT, p.getZ(i));
       normals.push(0,0,n.getZ(i)); uv.push(u,v); sides.push(n.getZ(i));
     }
     const geo = new THREE.BufferGeometry();
     for (const [key, data, size] of [['position',positions,3],['normal',normals,3],['uv',uv,2],['nqSide',sides,1]])
       geo.setAttribute(key, new THREE.Float32BufferAttribute(data,size));
     geo.userData.sheets = 2;
-    geo.computeBoundingBox(); geo.computeBoundingSphere(); geo.boundingSphere.radius += .1;
+    geo.computeBoundingBox(); geo.computeBoundingSphere(); geo.boundingSphere.radius += .14;
     return geo;
   } finally { temporary.dispose(); }
 }
@@ -61,21 +64,21 @@ export function createYardFlag({ tier, site, canvas }) {
     material.onBeforeCompile = shader => {
       shader.uniforms.nqTime = time;
       shader.vertexShader = 'uniform float nqTime;\nattribute float nqSide;\n' + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-        transformed.z += nqSide * 0.085 * uv.x * (0.5 + 0.5 * sin(nqTime * 2.1 + uv.x * 6.283185 + uv.y * 3.141593));`);
+        transformed.z += nqSide * 0.119 * uv.x * (0.5 + 0.5 * sin(nqTime * 2.1 + uv.x * 6.283185 + uv.y * 3.141593));`);
     };
-    material.customProgramCacheKey = () => 'nq_yard_cloth_v1';
+    material.customProgramCacheKey = () => 'nq_yard_cloth_v2';
     const mesh = new THREE.Mesh(tracker.own(twinGeometry(tier)), material);
     mesh.name = 'nq_yard_flag'; mesh.castShadow = false; mesh.receiveShadow = false;
     const [tx, tz] = clothDirection(site.poly ?? POLY);
     mesh.rotation.y = Math.atan2(-tz, tx);
-    mesh.position.x = site.flagpole.x + tx * .75;
-    mesh.position.z = site.flagpole.z + tz * .75;
-    const top = site.flagpole.h - .15 - .99 - .045;
+    mesh.position.x = site.flagpole.x + tx * FLAG_WIDTH / 2;
+    mesh.position.z = site.flagpole.z + tz * FLAG_WIDTH / 2;
+    const top = site.flagpole.h - FLAG_TOP_GAP - FLAG_HEIGHT;
     let bottom = top;
     return { mesh, update(state, nowMs) {
       const base=(site.flagpole.base??0)+1.2;
       bottom = state.phase === 'gather' ? base : state.phase === 'flag' ? base + (top - base) * state.tPhase : top;
-      mesh.position.y = (site.groundY ?? 2) + bottom + .54;
+      mesh.position.y = (site.groundY ?? 2) + bottom + FLAG_HEIGHT / 2;
       time.value = ((nowMs % 60000) + 60000) % 60000 / 1000;
       mesh.updateMatrix();
     }, flagY: () => bottom, dispose: () => tracker.dispose() };

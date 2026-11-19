@@ -23,7 +23,7 @@ function census(tier){
     let calls=0,tris=0;const buffers=[];
     for(const B of pend.builders)for(const [key,b]of B.bufs){
       if(!b.i.length)continue;calls++;tris+=b.i.length/3;
-      const vertex=j=>Math.hypot(b.p[j*3]-SITE.flagpole.x,b.p[j*3+2]-SITE.flagpole.z)<=2&&b.p[j*3+1]>=(SITE.groundY??2)+9&&
+      const vertex=j=>Math.hypot(b.p[j*3]-SITE.flagpole.x,b.p[j*3+2]-SITE.flagpole.z)<=2.5&&b.p[j*3+1]>=(SITE.groundY??2)+15.6&&
         ((b.c[j*3]>.5&&b.c[j*3+1]<.08&&b.c[j*3+2]<.08)||(b.c[j*3]>.7&&b.c[j*3+1]>.5&&b.c[j*3+2]<.1));
       const cloth=[];
       for(let i=0;i<b.i.length;i+=3)if([0,1,2].every(v=>vertex(b.i[i+v])))cloth.push(i);
@@ -53,7 +53,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8851:23621); // NQGATE1 decisions 1/4: +111 T1 / +4231 T3; cloth assertions unchanged.
+  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8847:23585); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged.
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 
@@ -61,7 +61,8 @@ function fakeCanvas(){
   const ctx=new Proxy({},{get(t,k){if(k in t)return t[k];if(k==='measureText')return s=>({width:String(s).length*14,actualBoundingBoxAscent:26,actualBoundingBoxDescent:7});return ()=>{};},set(t,k,v){t[k]=v;return true;}});
   return {width:0,height:0,getContext:()=>ctx};
 }
-function landmark({middle=false,count=24,colour=[.63,.023,.016],height=12,radius=.5}={}){
+// FLAGGAME (owner 19/11): the static card now spans y=17.65..19.25, width 2.4 m.
+function landmark({middle=false,count=24,colour=[.63,.023,.016],height=18,radius=.5}={}){
   const p=[],c=[],indices=[];
   function tri(points,rgb){for(const point of points){indices.push(p.length/3);p.push(...point);c.push(...rgb);}}
   const filler=()=>tri([[0,0,0],[1,0,0],[0,1,0]],[.3,.3,.3]);
@@ -99,7 +100,7 @@ test('NQFLAGFIX drawRange hides one cloth in every phase and restores across lif
     for(const phase of NQ_PHASES){
       h.setState({phase,tPhase:.5});h.api.update(near,100);
       assert.equal(cloths(h),1,phase);assert.equal(h.api.stats().landmarkCloth,'hidden');
-      const height=phase==='gather'?2:phase==='flag'?(2+10.215)/2:10.215;assert.ok(Math.abs(h.api.flagY()-height)<1e-10,phase+' hoist height');
+      const height=phase==='gather'?2:phase==='flag'?(2+15.65)/2:15.65;assert.ok(Math.abs(h.api.flagY()-height)<1e-10,phase+' hoist height');
     }
     h.api.update(far,1000);assert.deepEqual(g.drawRange,original);assert.equal(cloths(h),1);assert.equal(h.api.stats().landmarkCloth,'shown');
     h.api.update(near,1100);assert.equal(cloths(h),1);

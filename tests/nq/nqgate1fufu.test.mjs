@@ -103,7 +103,8 @@ if(!process.env.NQGATE1FUFU_CHILD){
       }
       assert.ok(edges>0);
     }
-    const s=summary(b);assert.equal(s.triangles,[8797,8851,20133,23621][tier]);assert.equal(s.calls,6);
+    // INTEG1: RIDGE1 c4d70d683 removes 4/4/36/36 floating-cap triangles; all gate geometry assertions stay exact.
+    const s=summary(b);assert.equal(s.triangles,[8793,8847,20097,23585][tier]);assert.equal(s.calls,6);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }

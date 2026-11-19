@@ -188,11 +188,11 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
   const red=new THREE.Color(0xd02a22),points=[];
   const seen=new Set();
   for(const B of pend.builders)for(const b of B.bufs.values())for(const vertex of b.i){const i=vertex*3,p=b.p.slice(i,i+3),key=p.map(v=>v.toFixed(6)).join(',');
-    if(!seen.has(key)&&Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z)<2&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5)){seen.add(key);points.push(p);}}
+    if(!seen.has(key)&&Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z)<2.5&&[red.r,red.g,red.b].every((c,j)=>Math.abs(c-b.c[i+j])<1e-5)){seen.add(key);points.push(p);}}
   assert.equal(points.length,8,'eight unique emitted corners on the two separated cloth faces');
   const [tx,tz]=pend.colliders.find(([, ,radius])=>Math.abs(radius-.4)<1e-9);
-  // Keep the independently pinned cloth rectangle relative to the live pole.
-  const pinned=[[tx,12.26,tz],[tx-.27643280257527,12.26,tz-1.47430828040146],[tx-.27643280257527,13.25,tz-1.47430828040146],[tx,13.25,tz]];
+  // FLAGGAME (owner 19/11): 17.4 m pole, 2.4 x 1.6 m cloth; same eight corners.
+  const pinned=[[tx,17.65,tz],[tx-.44229248412043,17.65,tz-2.35889324864234],[tx-.44229248412043,19.25,tz-2.35889324864234],[tx,19.25,tz]];
   for(const p of pinned)assert.ok(points.some(q=>p.every((v,i)=>Math.abs(v-q[i])<.003)));
   const {api}=open(3,OFF);api.group.updateMatrixWorld(true);
   const cloth=api.group.getObjectByName('nq_yard_flag');
@@ -200,9 +200,9 @@ test('NQ11 rest sheets enclose the pinned real static flag rectangle and ripple 
   const pos=cloth.geometry.attributes.position;
   const xs=[],ys=[],zs=[];for(let i=0;i<pos.count;i++){xs.push(pos.getX(i));ys.push(pos.getY(i));zs.push(pos.getZ(i));}
   const width=Math.max(...xs)-Math.min(...xs),height=Math.max(...ys)-Math.min(...ys);
-  assert.ok(width>=1.5*1.04);assert.ok(height>=.99*1.04);
+  assert.ok(Math.abs(width-2.4)<1e-6);assert.ok(Math.abs(height-1.6)<1e-6);
   assert.ok(Math.min(...zs)<=-.03&&Math.max(...zs)>=.03);
-  for(const p of pinned){const q=new THREE.Vector3(...p).applyMatrix4(inv);assert.ok(q.x>=Math.min(...xs)&&q.x<=Math.max(...xs));assert.ok(q.y>=Math.min(...ys)&&q.y<=Math.max(...ys));assert.ok(Math.abs(q.z)<.01);}
+  for(const p of pinned){const q=new THREE.Vector3(...p).applyMatrix4(inv);assert.ok(q.x>=Math.min(...xs)-1e-6&&q.x<=Math.max(...xs)+1e-6);assert.ok(q.y>=Math.min(...ys)-1e-6&&q.y<=Math.max(...ys)+1e-6);assert.ok(Math.abs(q.z)<.01);}
   assert.equal(cloth.geometry.userData.sheets,2);
   const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader};
   cloth.material.onBeforeCompile(shader);

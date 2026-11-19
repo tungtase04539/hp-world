@@ -120,7 +120,22 @@ for(const body of BODIES)for(const surface of ['mat','tang'])test(`DRUMFIX1 ${bo
   assert.ok(hit.pen<=.02,lab+' tip does not pass through the surface by more than 2 cm: '+hit.pen);
   assert.ok(hit.elbow>=60&&hit.elbow<=178,lab+' elbow '+hit.elbow);
   assert.ok(hit.wrist<=70,lab+' wrist deviation '+hit.wrist);
-  if(body.bones?.grip){const wrist=rig.group.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()),el=arm()[1].getWorldPosition(new THREE.Vector3()),cock=angle(wrist.sub(el),hit.tip.clone().sub(hit.palm));assert.ok(cock>=20&&cock<=30,'20-30 degree wrist cock: '+cock);}
+  if(body.bones?.grip){
+    const wrist=rig.group.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()),el=arm()[1].getWorldPosition(new THREE.Vector3());
+    const axis=hit.tip.clone().sub(hit.palm).normalize(),reach=wrist.distanceTo(hit.sh),upper=el.distanceTo(hit.sh),fore=wrist.distanceTo(el);
+    const along=(upper*upper-fore*fore+reach*reach)/(2*reach),cone=Math.acos(Math.max(-1,Math.min(1,(reach-along)/fore)))*180/Math.PI;
+    const bearing=angle(wrist.clone().sub(hit.sh),axis),minimum=Math.abs(bearing-cone),maximum=Math.min(180,bearing+cone);
+    const cock=angle(wrist.sub(el),axis),best=Math.max(minimum,Math.min(maximum,25));
+    // DRUM3GAME: the owner-mandated scapular plane constrains elbow swivel as well
+    // as reach. GRIP1's unconstrained wrist optimum can put the elbow behind the back.
+    const upperDirection=rig.group.worldToLocal(el.clone()).sub(rig.group.worldToLocal(hit.sh.clone())).normalize();
+    const elevation=angle(upperDirection,new THREE.Vector3(0,-1,0));
+    const extension=Math.atan2(-upperDirection.z,Math.abs(upperDirection.x))*180/Math.PI;
+    assert.ok(elevation<=100,'contact humerus elevation stays within 100 degrees: '+elevation);
+    assert.ok(extension<=10,'contact elbow stays side-front: '+extension);
+    assert.ok(cock>=best-1,'wrist remains in the reachable contact cone: '+cock+' vs '+best);
+    assert.ok(cock<=70,'balanced contact wrist stays within 70 degrees: '+cock);
+  }
   if(surface==='mat'){
     const F=S.headFrame(drum.pose,drum.y0),d=hit.tip.clone().sub(V(F.centre));d.addScaledVector(V(F.h),-d.dot(V(F.h)));
     assert.ok(d.length()<=.04,'projected onto the head plane, tip within 4 cm of the head centre: '+d.length());
