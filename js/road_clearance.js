@@ -200,7 +200,7 @@ export function clipRoadnetPaving(net) {
 // Explicit producer registration for an authored apron. All vertex attributes
 // and the object's local transform survive; no dependency on Three is needed.
 export function clipPavingMesh(mesh,clip) {
-  if(!clip||!mesh.geometry?.attributes.position)return;
+  if(!clip||!mesh?.geometry?.attributes.position)return;
   mesh.updateMatrixWorld(true);
   const original=mesh.geometry,world=original.clone().applyMatrix4(mesh.matrixWorld);
   const schema=Object.entries(world.attributes).map(([name,a])=>[name,a.itemSize]);

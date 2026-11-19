@@ -1410,6 +1410,7 @@ export async function buildWorld(scene, prog = () => {}) {
     paveMat: world.roadNet && world.roadNet.material,   // 21/10/2026: dải dạo lát bằng material vỉa hè roadnet (lớp 3 CARO) — 1 màu với hè hồ/phố
   });
   console.log('[world] W3-F bờ kè sông:', JSON.stringify(world.riverbank.stats));
+  clipPavingMesh(scene.getObjectByName('riverbank_cap'), world.roadNet?.surfaceAt.clipPaving); // ROADCLEAR2: the quay coping stops at the kerb of every street that crosses the bank.
   // W3-F: claim 'bridge' dưới mặt cầu nâng (hộp ~12 m dọc way, rộng w + 2 m) → citygen giết footprint "nhà" Overture/OSM vốn là
   // CHÍNH dốc cầu (tấm đen dẹt trên nền đất pano_304/349). Cây/prop KHÔNG tra claim 'bridge' (CLAIM_KINDS/BLOCK không có) —
   // việc đó do underDeck() (DECKS.topAt) ở khối cây/prop phía sau
@@ -18778,6 +18779,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     addMerged(grass, new THREE.MeshLambertMaterial({ color: LAWN_OLIVE }), 'parterre_r4_grass');   // W3-D (bản cũ 0x5a8f43)
     addMerged(path, new THREE.MeshLambertMaterial({ color: 0xccbf9c }), 'parterre_r4_path');
     if (dotG.length) addMerged(dotG, new THREE.MeshLambertMaterial({ vertexColors: true }), 'parterre_r4_flowers');
+    clipPavingMesh(scene.getObjectByName('parterre_r4_flowers'), world.roadNet?.surfaceAt.clipPaving); // ROADCLEAR2: flower dots were coplanar with the asphalt where the street crosses the parterre.
   }
 
   const proceduralBeds = [];   // A5: footprint cũ, kit chung hoa + bồn cây

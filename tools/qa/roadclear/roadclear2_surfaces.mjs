@@ -1,5 +1,32 @@
 // ROADCLEAR2: independent audit of rendered ground triangles. No GPU required.
 export const STEP = .15;
+// Classification of every emitted ground surface that can lie on a carriageway (kerb to kerb).
+// ZERO: paving/sidewalk/plaza/apron/quay producers that are clipped at the kerb — must be 0.
+export const ZERO_GROUPS = [
+  ['roadnet and strip sidewalks', /^(sidewalk_|centralstrip_paving)/],
+  ['stone park plazas', /^garden_lawn$/],
+  ['lake promenade', /^lake_promenade$/],
+  ['registered authored aprons', /^general_.*_(yard|joint|patch|drive)$/],
+  ['quay coping', /^riverbank_cap$/],
+  ['parterre flower dots', /^parterre_r4_/],
+];
+// LEGIT: real street equipment that belongs between the kerbs (not paving).
+export const LEGIT_GROUPS = [
+  ['railway rails (level crossings and the street-running port line)', /^rails$/],
+  ['median blocks from the MEDIANS map data', /^median_block$/],
+  ['designed dual-carriageway median (kerb + hedge)', /^lqd_median_(curb|hedge)$/],
+  ['spiral-junction island hedge', /^hvt_island_hedge$/],
+];
+// OPEN: known, counted, NOT fixed here; [name, pattern, max patches, max m²] may only shrink.
+export const OPEN_GROUPS = [
+  ['landmark aprons built by the async landmark worker (item A remainder)', /^lmp_(svd_lachtray|hoanbien)_/, 8, 20.1],
+  ['building bases and objects standing on a carriageway (item B: footprint/collider trimming)', /^general_.*_(plinth|bed)$|^fab_main_|^centralstrip_stucco$|^riverbank_plinth$/, 15, 65.5],
+];
+export function classify(name) {
+  for (const [kind, groups] of [['zero', ZERO_GROUPS], ['legit', LEGIT_GROUPS], ['open', OPEN_GROUPS]])
+    for (const g of groups) if (g[1].test(name)) return { kind, group: g[0] };
+  return { kind: 'unclassified', group: 'unclassified' };
+}
 const CELL = 16;
 const key = (x, z) => `${x},${z}`;
 const cross = (a, b, p) => (b[0]-a[0])*(p[2]-a[2])-(b[2]-a[2])*(p[0]-a[0]);
@@ -35,7 +62,7 @@ function owner(name,landmarks=[]){
   if(/^general_/.test(name))return 'js/lm/general_compound.js';
   if(/^lmp_/.test(name)){const id=landmarks.find(k=>name.startsWith('lmp_'+k+'_'));return id?'js/lm/'+id+'.js':'landmark material batch (attribution pending)';}
   if(/^centralstrip_/.test(name))return 'js/lm/centralstrip.js';
-  if(/^(garden_lawn|median_block|lqd_median_curb|rails)$/.test(name))return 'js/world.js';
+  if(/^(garden_lawn|median_block|lqd_median_curb|lqd_median_hedge|hvt_island_hedge|rails)$|^parterre_r4_/.test(name))return 'js/world.js';
   if(/^fab_main_/.test(name))return 'js/citygen.js';
   return 'authored producer (attribution pending)';
 }
