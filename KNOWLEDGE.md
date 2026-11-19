@@ -30001,3 +30001,6 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - F01SMOOTH da merge voi DRUM3. CaptureFlagSource chi o response loopback giu vai tren dinh cot (film); game gather/flag van keo du hanh trinh. Neu giu forced phase cu, tang cot khong du vi gather van giu vai o thap. --ceremony-flag dung de tai hien nhap V1.
 - C1 craneEaseFrames36 remap camera time C2, trung duong may cu tu frame36 va giu nguyen clock/grade/hand-over1379/1380. F06b/C1 quay cung browser. Hai phien overlap f02/75 PSNR50.790dB, nen chi chia theo nguyen canh.
 - compose_flagfilm.mjs lay v3e, thay780frame f01/f02/f06b/C1; IDR stream-copy2280packet f03-f06 va city, audio mix_female_v2.wav. Kiem tat ca packet/PTS i/60 truoc xuat cac co; khong dung lai composer audio cu.
+
+- FLAGFILM final review: city triptych1380-1409 still used an old frozen C1 background. Refresh exposed bands from new C1 frame1379 (18frame slide,6frame stagger), reencode through next IDR1630;2030 packets remain exact. Explicit concat duration=frames/60 avoids MP4 millisecond rounding at250frame boundaries.
+- H264 auto_convert=0 needs exact SPS/PPS, not just profile/level/pixel format. Transition encoder must match source CRF12 and setsar=0; CRF10 changes pic_init_qp_minus26 and corrupts a raw concat. Compare extradata_hash and fully decode with -xerror before publication.

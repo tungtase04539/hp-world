@@ -47,4 +47,3 @@ export function captureFlagSource(source) {
   if(!hook.test(source))throw Error('Packaged flag update hook changed');
   return source.replace(hook,'update(state,nowMs){if(globalThis.__filmRaisedFlag===true)state={...state,phase:"show",tPhase:1};');
 }
-
