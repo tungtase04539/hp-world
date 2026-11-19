@@ -105,3 +105,40 @@ test('LAKEBANK1 wiring: every ground mesh gets the cut; world.js ribbon dIn matc
   const plans = readFileSync(new URL('../js/gfx/street_qa/plans.js', import.meta.url), 'utf8');
   assert.match(plans, /"js\/lakebank\.js"/);
 });
+
+// Đợt 2 (chủ dự án 19/11 14:27 "kiểm cùng lỗi ở các hồ khác"): quét tools/qa/lakebank_sweep.mjs trên lưới đang dựng tìm thấy nêm
+// đất 2,5–4 m trong lòng hồ Sen, Bán Nguyệt, Tiên Nga, Tiên Dung, bể bơi Việt Tiệp, 2 kênh và ao #19. Luật cho mọi mặt nước
+// polygon nhỏ không phải WLAKE/sông: cắt đất trên mặt nước khi sd < −0,95 (ngoài đường mặt nước thiết kế −0,86).
+test('LAKEBANK1 small water bodies: every non-WLAKE, non-river polygon in the city is a hard bank cut just beyond its design waterline', () => {
+  assert.ok(LB, 'js/lakebank.js missing');
+  const names = LB.HARD_BANKS.map(b => b.name);
+  for (const n of ['Hồ Tam Bạc', 'Hồ Sen#4', 'Hồ Bán Nguyệt#7', 'Hồ Tiên Nga#11', 'bể bơi Việt Tiệp#12', 'Kênh#2', 'Kênh#3'])
+    assert.ok(names.includes(n), n + ' covered; got ' + names.join(', '));
+  assert.ok(!names.some(n => /^Sông|An Biên|Quần Ngựa|Lâm Tường|Ông Báo/i.test(n)), 'rivers and WLAKE lakes keep their own banks');
+  // design OSM taluy reaches the water plane at sd −0.86: the cut must start beyond it, never on the dry/design bank
+  const HB_CLAMP = LB.HB_RANGE - 0.1;
+  const hDesign = sd => -3 + 4.7 * (t => t * t * (3 - 2 * t))(Math.max(0, Math.min(1, (sd + 2) / 2)));
+  for (const b of LB.HARD_BANKS.filter(b => b.name !== 'Hồ Tam Bạc')) {
+    assert.ok(b.dIn < -0.86 && hDesign(b.dIn) < 0, b.name + ' cut beyond the design waterline');
+    assert.equal(b.level, 0, b.name);
+  }
+  // one R8 atlas texture (one sampler), small enough for phones
+  const hb = LB.hardBankTextures();
+  assert.ok(hb.W <= 2048 && hb.H <= 2048 && hb.bytes < 1.5e6, `atlas ${hb.W}×${hb.H} ${hb.bytes}`);
+  for (const { bank, field } of hb.banks) {
+    for (let k = 0; k < 300; k++) {
+      const p = bank.pts[k % bank.pts.length], q = bank.pts[(k + 1) % bank.pts.length], t = (k * 0.618) % 1;
+      const x = p[0] + (q[0] - p[0]) * t, z = p[1] + (q[1] - p[1]) * t;
+      for (const [dx, dz] of [[0.7, 0], [-0.7, 0], [0, 0.7], [0, -0.7], [1.6, 1.6], [-1.6, -1.6]]) {
+        // bilinear 1 m field: exact on straight shores, ≤ ~0.5 m off at sharp OSM tips — check both directions with that margin
+        const ex = LB.hardBankSD(bank, x + dx, z + dz), tol = field.step * 0.5 + 0.05, cut = LB.hardBankCuts([{ bank, field }], x + dx, 1.5, z + dz);
+        if (ex > bank.dIn + tol) assert.equal(cut, false, `${bank.name} cut inside design bank at ${x + dx},${z + dz} (sd ${ex.toFixed(2)})`);
+        if (ex < bank.dIn - tol && ex > -HB_CLAMP) assert.equal(cut, true, `${bank.name} wedge kept at ${x + dx},${z + dz} (sd ${ex.toFixed(2)})`);
+      }
+    }
+  }
+  // atlas texel == per-field texel (packing does not shift or bleed)
+  const d = hb.tex.image.data;
+  for (const { field: f, row, col } of hb.banks) for (const [i, j] of [[0, 0], [f.nx - 1, f.nz - 1], [f.nx >> 1, f.nz >> 1]])
+    assert.equal(d[(row + j) * hb.W + col + i], f.data[j * f.nx + i]);
+});

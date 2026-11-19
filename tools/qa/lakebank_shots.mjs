@@ -19,6 +19,13 @@ const VIEWS = [
   ['west_south_corner', [-1190, 5.5, 287], [-1178, 1.3, 299], 0.42],
   ['north_bank_far', [-560, 6, 272], [-600, 0.5, 262], 0.42],
 ];
+// --set spots: một chỗ lộ đất nặng nhất (quét lakebank_sweep, trước sửa) mỗi mặt nước; camera đặt phía đất theo ∇waterSD.
+const SPOTS = [
+  ['ho_sen', 17.6, 852.8], ['ho_ban_nguyet', 216.5, 1238], ['ho_tien_nga', 1590.9, -89.4], ['be_boi_viet_tiep', 1127.4, 990.7],
+  ['kenh_2', 1484.9, 237.6], ['kenh_3', 1599.8, 4.8], ['ho_tien_dung', -1603.8, -175.8], ['ao_19', 1524.5, 277],
+  ['song_tam_bac_NOTFIXED', -523.1, -99.9], ['song_dao_ha_ly_NOTFIXED', -1239.4, -83.1],
+];
+const LIST = A.get('set', 'tambac') === 'spots' ? SPOTS.map(([n, x, z]) => [n, x, z, 0.42]) : VIEWS;
 const modes = mode === 'both' ? ['before', 'after'] : [mode];
 let errors = 0;
 for (const m of modes) {
@@ -26,7 +33,17 @@ for (const m of modes) {
   try {
     const info = await g.pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu }));
     console.log(m, 'tier', info.tier, 'gpu', info.gpu);
-    for (const [name, c, t, tod] of VIEWS) {
+    for (const row of LIST) {
+      let [name, c, t, tod] = row;
+      if (typeof c === 'number') {   // spot: [name, x, z, tod]
+        const [, x, z] = row; tod = row[3];
+        [c, t] = await g.pg.evaluate(async ({ x, z }) => {
+          const T = await import('./js/terrain.js'), e = 1;
+          let gx = T.waterSD(x + e, z) - T.waterSD(x - e, z), gz = T.waterSD(x, z + e) - T.waterSD(x, z - e); const L = Math.hypot(gx, gz) || 1; gx /= L; gz /= L;
+          const lv = T.waterLevelAt ? T.waterLevelAt(x - gx * 2, z - gz * 2) : 0;
+          return [[x + gx * 9 - gz * 3, lv + 6, z + gz * 9 + gx * 3], [x - gx * 2, lv + 0.5, z - gz * 2]];
+        }, { x, z });
+      }
       await g.pg.evaluate(({ c, t, tod }) => {
         const hp = window.__hp; hp._aerialCam = null; hp.setTime(tod);
         hp.teleport(c[0], c[2], 0, 0.2, 6); hp.player.group.visible = false;

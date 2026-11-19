@@ -430,14 +430,14 @@ export function coverLakeGround(mesh, texture, patch = false) {
       shader.uniforms.uWlakeNeighbourTexel = band.neighbourTexel;
       // LAKEBANK1: world y for the hard-bank cut (hardBankCut, below).
       // Bộ đo nạp mã thuần (A15/CIFIX83/WLAKER) bỏ dòng import ⇒ không có luật cắt, giữ shader cũ cộng hàm rỗng.
-      const hb = typeof hardBankTextures === 'function' ? hardBankTextures() : [];
-      hb.forEach(({ tex }, k) => { shader.uniforms['tHardBank' + k] = { value: tex }; });
+      const hb = typeof hardBankTextures === 'function' ? hardBankTextures() : null;
+      if (hb) shader.uniforms.tHardBank = { value: hb.tex };
       shader.vertexShader = 'varying vec2 vWlakeXZ;\nvarying float vHardBankY;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
         '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;\nvHardBankY = (modelMatrix * vec4(transformed, 1.0)).y;');
       // Exact complementary ownership; HLOD's old coarse alpha is repaired
       // only on dry ground, using a bilinear 2 m SDF and a two-texel edge.
       shader.fragmentShader = 'varying vec2 vWlakeXZ;\nvarying float vHardBankY;\nuniform sampler2D tWlakeNeighbour, tWlakeCover;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\nuniform vec2 uWlakeNeighbourTexel;\n'
-        + (typeof hardBankGLSL === 'function' ? hardBankGLSL(hb) : 'void hardBankCut(vec3 w) {}\n') + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
+        + (hb && typeof hardBankGLSL === 'function' ? hardBankGLSL(hb) : 'void hardBankCut(vec3 w) {}\n') + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
         hardBankCut(vec3(vWlakeXZ.x, vHardBankY, vWlakeXZ.y));
         float wlakeD = wlakeSD(vWlakeXZ);
@@ -456,7 +456,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v1';
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v2';
     material.needsUpdate = true;
   }
 }
