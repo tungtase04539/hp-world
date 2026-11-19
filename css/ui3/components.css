@@ -325,7 +325,7 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 [data-motion="reduced"] .u3-theme-surface { transition:none; }
 
 /* UPDATE1: fixed notice uses the toast palette without moving the HUD. */
-.update1-notice{position:fixed;z-index:80;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:var(--radius-lg,16px);gap:10px;font-family:var(--font-ui);transition:none}
+.update1-notice{position:fixed;z-index:80;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:var(--radius-icon);gap:10px;font-family:var(--font-ui);transition:none}
 .update1-notice[hidden]{display:none}
 .update1-notice>span{max-width:330px}
 .update1-notice .u3-toast-act{flex:none;min-width:44px;min-height:44px;height:auto;margin:0;padding:10px 12px}
