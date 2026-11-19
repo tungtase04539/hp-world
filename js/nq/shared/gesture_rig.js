@@ -18,6 +18,7 @@ export function createPalmDriver({THREE, rig}) {
   const rest = {}, actual = {}, wanted = {left: new THREE.Vector3(), right: new THREE.Vector3()};
   const flowerRest = new Map(), previous = new Map(), flowerBones = [];
   const twist = new THREE.Quaternion(), delta = new THREE.Quaternion(), twistAxis = new THREE.Vector3();
+  const rollAxis = new THREE.Vector3(), roll = new THREE.Quaternion();
   const neutral = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
   let owned = false;
   function limitTwist(bone, axis) {
@@ -52,8 +53,7 @@ export function createPalmDriver({THREE, rig}) {
       v.fromArray(targets[key]).lerpVectors(rest[key], v, weight);
       wanted[key].copy(v);
       if (oriented) {
-        // Fingers up and slightly forward; opposing palm normals face each other.
-        // N1's mirrored palm normals are local +/-X, not local Z.
+        // N1's mirrored palm normals are local +/-X; fingers follow local +Y.
         if (flowers) {
           q.setFromEuler(new THREE.Euler(Math.PI / 2, (i ? -1 : 1) * 70 * Math.PI / 180, 0, 'XYZ'));
           q.slerp(neutral, ease(palms.release ?? 0));
@@ -80,7 +80,26 @@ export function createPalmDriver({THREE, rig}) {
         if (!targets[i ? 'right' : 'left']) continue;
         hands[i].parent.getWorldQuaternion(parent);
         hands[i].quaternion.copy(parent.invert().multiply(orientations[i])); hands[i].updateMatrixWorld(true);
-        if (flowers) limitTwist(hands[i], twistAxis.set(0, 1, 0));
+        if (flowers) {
+          const hand = hands[i], fore = hand.parent, base = flowerRest.get(hand);
+          delta.copy(base).invert().multiply(hand.quaternion);
+          const angle = Math.atan2(Math.sin(2 * Math.atan2(delta.y, delta.w)), Math.cos(2 * Math.atan2(delta.y, delta.w)));
+          if (Math.abs(angle) > 75 * Math.PI / 180) {
+            // Share pronation with the forearm while preserving the world palm
+            // frame. Clamping only the wrist can move a short rig out of reach.
+            twistAxis.copy(hand.position).normalize();
+            rollAxis.copy(twistAxis).applyQuaternion(roll.copy(base).invert());
+            const t = Math.tan(Math.sign(angle) * 75 * Math.PI / 360);
+            const a = rollAxis.y * delta.w + rollAxis.z * delta.x - rollAxis.x * delta.z;
+            const b = rollAxis.x * delta.x + rollAxis.y * delta.y + rollAxis.z * delta.z;
+            const correction = 2 * Math.atan2(delta.y - t * delta.w, a + t * b);
+            fore.quaternion.multiply(roll.setFromAxisAngle(twistAxis, correction));
+            limitTwist(fore, twistAxis);
+            fore.getWorldQuaternion(parent);
+            hand.quaternion.copy(parent.invert().multiply(orientations[i])); hand.updateMatrixWorld(true);
+          }
+          limitTwist(hand, twistAxis.set(0, 1, 0));
+        }
       }
       let error = 0;
       for (let i = 0; i < 2; i++) {

@@ -18,9 +18,9 @@ function roleGesture({THREE, rig, role}) {
   function update(time, target) {
     const releaseAt = stoppedAt ?? (role === 'giver' ? FLOWER_TIMING.handover : FLOWER_TIMING.end - FLOWER_TIMING.release);
     const withdrawing = !customReceiver || stoppedAt !== null;
-    const release = withdrawing ? Math.max(0, Math.min(1, (time - releaseAt - .15) / .55)) : 0;
-    const bowTime = time - releaseAt - .7;
-    const bow = role === 'giver' && bowTime > 0 ? 12 * Math.PI / 180 * (bowTime < .4 ? ease(bowTime / .4) : 1 - ease((bowTime - .7) / .4)) : 0;
+    const release = withdrawing ? Math.max(0, Math.min(1, (time - releaseAt - FLOWER_TIMING.support) / (FLOWER_TIMING.release - FLOWER_TIMING.support))) : 0;
+    const bowTime = time - releaseAt - FLOWER_TIMING.release;
+    const bow = role === 'giver' && bowTime > 0 ? 12 * Math.PI / 180 * (bowTime < FLOWER_TIMING.bowDown ? ease(bowTime / FLOWER_TIMING.bowDown) : 1 - ease((bowTime - FLOWER_TIMING.bowDown - FLOWER_TIMING.bowHold) / FLOWER_TIMING.bowUp)) : 0;
     if (original) {
       const movement = role === 'giver' ? bow : .065 * Math.sin(Math.PI * Math.max(0, Math.min(1, (time - .65) / .65)));
       bone.quaternion.copy(original).multiply(turn.setFromAxisAngle(axis, movement));
@@ -35,8 +35,8 @@ function roleGesture({THREE, rig, role}) {
       centre[2] += .045 * Math.sin(Math.PI * u);
     }
     const w = ease(time / .2) * (customReceiver ? 1 - ease((time - 2.3) / .3) : 1);
-    const gap = .035 + .025 * ease(release);
-    const palms = hands.apply({left: [centre[0] + .035 + gap - .035, centre[1] + .012, centre[2]], right: [centre[0] - .035 - gap + .035, centre[1] - .012, centre[2]]}, w, customReceiver ? false : {kind: 'flowers', release});
+    const extraGap = .025 * ease(release);
+    const palms = hands.apply({left: [centre[0] + .035 + extraGap, centre[1] + .012, centre[2]], right: [centre[0] - .035 - extraGap, centre[1] - .012, centre[2]]}, w, customReceiver ? false : {kind: 'flowers', release});
     state = {palms, weight: w, release, bow, localCentre: centre, centre: palms.L.map((n, i) => (n + palms.R[i]) / 2)};
     return state;
   }
@@ -70,7 +70,7 @@ export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onH
     if (cancelledAt !== null) {
       const gs = g.update(time, target), rs = r.update(time, target);
       state = {time, owner: 'cancelled', target, giver: gs, receiver: rs};
-      if (time >= cancelledAt + .7) { dispose(); return false; }
+      if (time >= cancelledAt + FLOWER_TIMING.release) { dispose(); return false; }
       return true;
     }
     if (time >= FLOWER_TIMING.end) { if (!transferred) transfer(); dispose(); return false; }

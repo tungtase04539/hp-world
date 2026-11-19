@@ -42,7 +42,7 @@ async function actor(gender, lite, t) {
   return rig;
 }
 for (const gender of ['male', 'female']) for (const lite of [false, true]) {
-  for (const role of ['giver', 'receiver']) test(`FLOWERFILM ${gender} ${lite ? 'lite' : 'full'} ${role}: every release frame`, async t => {
+  for (const role of ['giver', 'receiver']) for (const cancelled of [false, true]) test(`FLOWERFILM ${gender} ${lite ? 'lite' : 'full'} ${role} ${cancelled ? 'cancelled' : 'normal'}: every release frame`, async t => {
     const rig = await actor(gender, lite, t), bones = [], base = new Map(), previous = new Map();
     for (const side of ['Left', 'Right']) for (const part of ['Arm', 'ForeArm', 'Hand']) {
       const b = rig.group.getObjectByName(side + part); assert.ok(b); bones.push(b); base.set(b, b.quaternion.clone());
@@ -51,13 +51,17 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
     const shoulder = rig.group.worldToLocal(bones[0].getWorldPosition(new T.Vector3())).y;
     const target = rig.group.localToWorld(new T.Vector3(0, shoulder - .24, .4)).toArray();
     const gesture = (role === 'giver' ? giveFlowers : receiveFlowers)({THREE: T, rig});
-    let minForward = Infinity, maxTwist = 0, maxWrist = 0, minDot = 1, bow = 0, held;
+    let minForward = Infinity, maxTwist = 0, maxWrist = 0, minDot = 1, bow = 0, held, headBefore, headBowed;
     for (let frame = 0; frame < 156; frame++) {
-      const time = frame / 60; rig.tickN1(1 / 60); gesture.update(time, target);
+      const time = frame / 60; rig.tickN1(1 / 60);
+      if (cancelled && frame === 36) gesture.cancel(time);
+      gesture.update(time, target);
       const state = gesture.state(); bow = Math.max(bow, state.bow ?? 0);
       if (frame === 48) held = state.centre.slice();
-      if (role === 'giver' && frame >= 48 && frame <= 57) assert.ok(new T.Vector3(...state.centre).distanceTo(new T.Vector3(...held)) < .001, 'support weight for 0.15 s');
-      if (frame < 48) continue;
+      if (role === 'giver' && !cancelled && frame >= 48 && frame <= 57) assert.ok(new T.Vector3(...state.centre).distanceTo(new T.Vector3(...held)) < .001, 'support weight for 0.15 s');
+      if (frame === 36) headBefore = rig.group.worldToLocal(rig.group.getObjectByName('Head').getWorldPosition(new T.Vector3()));
+      if (frame === (cancelled ? 102 : 114)) headBowed = rig.group.worldToLocal(rig.group.getObjectByName('Head').getWorldPosition(new T.Vector3()));
+      if (frame < (cancelled ? 36 : 48)) continue;
       for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
         const hand = rig.group.getObjectByName(side + 'Hand'), fore = hand.parent;
         const normal = new T.Vector3(sign, 0, 0).applyQuaternion(hand.getWorldQuaternion(new T.Quaternion())).applyQuaternion(rig.group.getWorldQuaternion(new T.Quaternion()).invert());
@@ -78,8 +82,8 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
         previous.set(b, b.quaternion.clone());
       }
     }
-    if (role === 'giver') { assert.ok(bow >= 10 * Math.PI / 180 && bow <= 15 * Math.PI / 180, 'respectful upper-body bow'); assert.equal(gesture.state().release, 1); }
-    console.log('FLOWERFILM_METRICS', JSON.stringify({gender, lite, role, minForward, maxTwist, maxWrist, minDot, bowDeg: bow * 180 / Math.PI}));
+    if (role === 'giver') { assert.ok(bow >= 10 * Math.PI / 180 && bow <= 15 * Math.PI / 180, 'respectful upper-body bow'); assert.ok(headBowed.z > headBefore.z + .04 && headBowed.y < headBefore.y, 'head moves forward/down with the upper body'); assert.equal(gesture.state().release, 1); }
+    console.log('FLOWERFILM_METRICS', JSON.stringify({gender, lite, role, cancelled, minForward, maxTwist, maxWrist, minDot, bowDeg: bow * 180 / Math.PI}));
     gesture.dispose();
   });
 }
@@ -91,4 +95,22 @@ test('FLOWERFILM cancellation withdraws both actors before cleanup and never com
   assert.equal(exchange.bouquet.mesh.parent, null);
   for (let frame = 25; frame < 66; frame++) { assert.equal(exchange.update(frame / 60), true); for (const rig of [giver, receiver]) for (const side of ['L', 'R']) assert.ok(rig.group.worldToLocal(rig.palmWorld(side, new T.Vector3())).z > 0); }
   assert.equal(exchange.update(1.11), false); assert.equal(commits, 0);
+});
+
+test('FLOWERFILM keeps the custom ao dai receiver pose identical to the approved base', async t => {
+  const {pathToFileURL} = await import('node:url');
+  let source = execFileSync('git', ['show', '9d135adb5322d47ea0ebef9660dc52c97fddb9de:js/nq/shared/gesture_flowers.js'], {encoding: 'utf8', timeout: 10000});
+  source = source.replace("'./gesture_rig.js'", JSON.stringify(pathToFileURL(process.cwd() + '/js/nq/shared/gesture_rig.js').href)).replace("'../world/bouquet.js'", JSON.stringify(pathToFileURL(process.cwd() + '/js/nq/world/bouquet.js').href));
+  const old = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
+  const a = await actor('female', false, t), b = await actor('female', false, t);
+  for (const rig of [a, b]) rig.n1Status = () => ({loaded: true, lod: 'film'});
+  const before = old.receiveFlowers({THREE: T, rig: a}), after = receiveFlowers({THREE: T, rig: b});
+  for (let frame = 0; frame < 156; frame++) {
+    before.update(frame / 60, [0, 1.1, .4]); after.update(frame / 60, [0, 1.1, .4]);
+    for (const side of ['Left', 'Right']) for (const part of ['Arm', 'ForeArm', 'Hand']) {
+      const qa = a.group.getObjectByName(side + part).quaternion.toArray(), qb = b.group.getObjectByName(side + part).quaternion.toArray();
+      assert.ok(qa.every((n, i) => Math.abs(n - qb[i]) < 1e-10), 'custom receiver changed at ' + frame);
+    }
+  }
+  before.dispose(); after.dispose();
 });
