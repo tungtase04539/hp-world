@@ -6,8 +6,8 @@ const {roofAudit,ceilingAudit}=await import('../../tools/qa/nqfinal/audit.mjs');
 const {canonical,digest,nonFlag}=await import('../../tools/qa/integ2/census.mjs');
 const b=await buildTarget();
 test('INTEG2 preserves both shell increments and the live NQLINK1 passage',()=>{
- const t=b.k.tier,s=summary(b),base=[8844,8898,20220,23708],roof=[49,49,61,61],fence=[549,549,613,613];
- assert.equal(s.triangles,base[t]+roof[t]+fence[t]);assert.equal(s.calls,7);
+ const t=b.k.tier,s=summary(b),base=[8844,8898,20220,23708],roof=[49,49,61,61],fence=[549,549,613,613],roof1=[-51,-51,-43,-43],stair=[120,120,372,372];
+ assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]);assert.equal(s.triangles,[9511,9565,21223,24711][t]);assert.equal(s.calls,7);
  assert.ok(b.info.campus.features.some(f=>f.id.startsWith('NQLINK1_D7_J1_floor')));
  assert.ok(b.info.campus.features.filter(f=>f.kind==='boundary-wall').length>=6);
  assert.equal(ceilingAudit(b).failures,0);

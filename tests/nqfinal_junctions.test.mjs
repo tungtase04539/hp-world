@@ -25,7 +25,8 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     try{assert.ok(junctionAudit(b).failures.length>0);}finally{indices.splice(start,3,...old);}
   });
   test('junction closure leaves all walking and collision data byte-identical',()=>{
-    const collision={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:b.info.campus.stairs};
+    // INTEG2: STAIRCAM1's stairCameras carry tier-dependent render faces for the camera only; they are not walking data.
+    const collision={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces.map(({stairCameras,...t})=>t),stairs:b.info.campus.stairs};
     // NQROOF1 task 2 requires camRoofs to follow changed roof envelopes.
     // INTEG2 (A+B+NQROOF1): walking data = everything except the camera volumes
     // (terrace roofs/walls). It is byte-identical before and after the NQROOF1 merge
@@ -33,11 +34,13 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     // only the six NQLINK1 J1 soffit camera strips moved, because they are derived
     // from roofY and NQROOF1 corrected the J1 roof at the D7 join. `collision`
     // 82f743e4… -> 02467107…: the same six strips plus NQROOF1's camRoofs.
+    // STAIRCAM1 then appends six stairHall camera walls: physical 6dc43943… -> 56b0401e…,
+    // collision 02467107… -> affcb963…; walking stays 3546748a….
     const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
     const walking={...collision,terraces:collision.terraces.map(({roofs,walls,...t})=>t)};
     assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'3546748a5e394f468bc4fbf5c4ce54f45f03529dc8cc2cacdb5e55b1bbea7700');
-    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'6dc4394369b2348c861f19ebcd40f30c80a5cedbe537cc6a7f279910e89c22b7');
-    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'02467107928ffd84d1bd08f70aaf32aff039ddff80aa255ec8284b3d41e34921');
+    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'56b0401e6b3e151829786874fbf6d325180ff848cc5a1a3b5f7cf1812eeaae61');
+    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'affcb963fecaca3ed110a3880e189cb3526b55f7f7e4ef7fe752f9f47e17e664');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }

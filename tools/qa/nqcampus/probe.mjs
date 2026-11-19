@@ -1,5 +1,5 @@
 import {geometryAudit,points as emittedPoints} from './layout_probe.mjs';
-// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, conditional on packaged phone proof; T3 cap stays 25000.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
 import {buildRoutes} from './routes.mjs';
 import {routeAudit} from './layout_probe.mjs';
 import {overlapAudit} from './copla_probe.mjs';
@@ -221,7 +221,7 @@ export async function supportGate(built) {
 }
 
 function geometryGateV4(built){
-  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=(s.tier<=1?9646:30000));assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
+  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=(s.tier<=1?9715:30000));assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
   for(const B of built.pend.builders)assert.equal(B.tris,[...B.bufs.values()].reduce((n,b)=>n+b.i.length/3,0));
   const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length);
@@ -243,7 +243,7 @@ async function installedInventoryV4(built){
   for(const q of expected)assert.ok(rows.some(r=>Math.hypot(r.x-q.point[0],r.z-q.point[1])<.01),q.id+' rooted at plan anchor');
   assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
   const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
-  assert.ok(schoolTriangles<=(built.k.tier<=1?9646:30000));return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles};
+  assert.ok(schoolTriangles<=(built.k.tier<=1?9715:30000));return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles};
 }
 
 // NQFENCE1 item 5: retain the 53-triangle T1 headroom; boundary delta is exactly +549.

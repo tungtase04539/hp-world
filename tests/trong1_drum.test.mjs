@@ -1,5 +1,5 @@
 await import('./net/register.mjs');
-// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, packaged phone median 16.70 -> 16.70 ms; T3 cap stays 25000.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
 const {default:test}=await import('node:test'),{default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs'),path=await import('node:path'),{fileURLToPath,pathToFileURL}=await import('node:url');
 const {spawnSync}=await import('node:child_process'),{createHash}=await import('node:crypto');
@@ -58,11 +58,14 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.equal(a.calls,7);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9646:25000));
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9715:25000));
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the D7-J1-D6 corridor link adds +51 T1 outside R1/S9. As WALLGAME ab9278616 did with its own share, it is charged separately so the original R1 share stays measured against base 8502 with the same 350 cap (8898-51-8502=345, unchanged).
-    if(tier===1)assert.ok(a.triangles-51-598-8502<=350);
+    if(tier===1)assert.ok(a.triangles-51-667-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
-    const hashes={S2_lower:'40147b35405558227276a5a18c3d9ad2ef38c07ac54ed9671fd1a49120456dca',S2_upper:'ee7a9f1d59a072e030e720d9a062813a1bb21f5e826162115685e02662596696',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'d31ab02cde753cae007b44f2806fc92bf6b75175a86b78b6cd6f6dd9eba218ea':'e43af6de66b199d586817ba1083d84fac7693e91a44d80ffa4c6e0593f8d4422',S8_lower:'d1266070ee6bd98685ebcb7ec0eabe5d383830c46db2e76b63973ba555d61ed1',S8_upper:'c708db31bfb68095e5af9c2bdbac8b0d27ea7e9324c4c618f537bf74d86f95f0',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:'1be132ac25937b8b5bf7399fc078afdb2e7e991ba180e415fad2348e51b61857'};
+    // INTEG2: 598 -> 667 = NQFINAL 49 + NQFENCE1 549 + NQROOF1 -51 + STAIRCAM1 120 (9565-51-667-8502=345, the original R1 share, unchanged). S2/S8 shell pins = STAIRCAM1 shells minus the hall soffit that NQFINAL moved into the roof-owned ceiling.
+    // STAIRCAM1 task §1 restores WALLGAME: outward risers and sealed soffits/shells.
+    // Source provenance: tests/staircam1_provenance; unchanged walking vertices/collision: nqwall1. Shared totals above stay pinned for the integrator.
+    const hashes={S2_lower:'04eba4e76aace4b5f6c368d618ad78cfbecd89faaf56bd350337408cbb14366a',S2_upper:'c48594742ea1c2482cc5290c0c2b4a262f7998ceed31bec591dcebd2d6bfa83d',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'6656d0d0b9b8ec1ce590a4defbcf1d778b56c41a3fee67786f9e8f6563e325e1':'ace619d60e9a1a6c76e68070e574f62a77da94eb7c64f1274cfedfd78c1d8d33',S8_lower:'3fdea467dd77d30c075405fbb3dc399536428ce6996ff615e9e5f73a019fdee9',S8_upper:'20cac177db281ae3188e68ef15a3ee32ebf34473aa96eb7735ff12c1d5fb86fc',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:tier<=1?'4bc76b70f8f92c221c4259119fbc7cc764b2894b88126f55bde0975088e850af':'024ee9db2a9c920437f2bbcecd99aab07c209fc4c74fd202ab6978b5df693774'};
     for(const [id,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(JSON.stringify(probe.tris(b,get(id)))).digest('hex'),hash,id+' equals pinned BASE triangle bytes');
     console.log('TRONG1_BUDGET '+JSON.stringify({...a,R1:r,S9_rail:rails}));
   });

@@ -54,6 +54,10 @@ if(!process.env.NQFENCE_CHILD){
   const pins=JSON.parse(fs.readFileSync(new URL('./nqfence1_preserved_features.json',import.meta.url)));
   assert.equal(pins.base,'fc46766c99f585796ccd9004bdf6264fad440177');
   assert.deepEqual(b.pend.colliders[0],[...C.elements.F1.point,C.elements.F1.radius],'preserve the flagpole collider index');
-  assert.equal(createHash('sha256').update(JSON.stringify(preservedCampus(b))).digest('hex'),pins.tiers[b.k.tier]);
+  // INTEG2: same platform rule as tests/nq/flaggame — every number is quantised to 1e-5 by
+  // tools/qa/integ2/census.mjs before hashing (the raw T3 hash differs between macOS ARM and
+  // Windows x64 in the last bit); order, counts, keys and materials stay in the digest.
+  const {canonical}=await import('../tools/qa/integ2/census.mjs');
+  assert.equal(createHash('sha256').update(JSON.stringify(canonical(preservedCampus(b)))).digest('hex'),pins.tiers[b.k.tier]);
  });
 }

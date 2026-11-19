@@ -1,5 +1,5 @@
 import test from 'node:test';
-// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, packaged phone median 16.70 -> 16.70 ms; T3 cap stays 25000.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +18,8 @@ const THCS_BASE = {3:108,1:108}, THCS_DELTA = {3:950,1:646}; // THCSNQ1: 1058/75
 // Hospital 5146 supersedes the producer's 5029 ceiling: NX142's unchanged-base
 // pre-freeze inventory includes its 117-triangle far copy (gpu/base-T*-cold.json).
 const REMOVED = {ubnd:{tris:5500,meshes:53},rap78:{tris:60,meshes:5},thcsnq:{tris:188,meshes:7},thcstp:{tris:188,meshes:7},bvviettiep:{tris:5146,meshes:11}};
-const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9000,calls:6},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};
+// INTEG2: the thptnq hard row 9000/6 -> 9715/7 is the owner 19/11 decision (campus shell integrity fixes: final T1 9565 + 150, one private inward boundary material); T3 row unchanged. Every other row is byte-identical.
+const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:25000,1:9715,calls:7},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};
 const OLD_COUNTS = {3:{svd_lachtray:[14795,4],baotang:[37393,5],dennghe:[15386,4],dentamky:[12002,6],dinhhk:[22799,6],lechan:[23412,5],trienlam:[21390,6],nhatho:[33509,7],buudien:[13870,6],chuahang:[33119,6]},1:{svd_lachtray:[3473,3],baotang:[11689,6],dennghe:[8298,4],dentamky:[6195,6],dinhhk:[8725,6],lechan:[5760,6],trienlam:[7404,6],nhatho:[13577,7],buudien:[7029,6],chuahang:[11759,6]}};
 // HOANBIEN published index counts, independently captured before this oracle
 // update. Includes every merged plant and both road-paint meshes; no removal.
@@ -118,7 +119,7 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:9416,1:1708}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged.
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:9745,1:1777}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged.
   const LTOVAL1_DELTA={3:-184,1:-168};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   const cvh=(modules.viettiep?.tris||0)+(modules.cvhkhu?.tris||0), cvhMeasured=modules.viettiep?Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0):0;

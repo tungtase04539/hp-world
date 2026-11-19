@@ -1,5 +1,5 @@
 await import('../net/register.mjs');
-// INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, packaged phone median 16.70 -> 16.70 ms; T3 cap stays 25000.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
@@ -32,8 +32,10 @@ async function census(){
   const positions=buf.i.slice(r.start,r.start+r.count).map(i=>buf.p.slice(i*3,i*3+3));
   const rest=[];
   for(const [key,b]of built.buffers)for(let i=0;i<b.i.length;i++)if(key!==r.key||i<r.start||i>=r.start+r.count){const v=b.i[i];rest.push([key,...b.p.slice(v*3,v*3+3),...b.n.slice(v*3,v*3+3),...b.c.slice(v*3,v*3+3),...b.u.slice(v*2,v*2+2)]);}
+  // STAIRCAM1 task §1–3: new camera-only payload; retain every original walking/collision byte.
+  const physical=structuredClone(built.pend.terraces);for(const t of physical){delete t.stairCameras;if(t.walls)t.walls=t.walls.filter(w=>!w.stairHall);}
   return {summary:summary(built),feature,positions,rest:digest(canonical(rest)),colliders:built.pend.colliders,
-    collision:digest(canonical([built.pend.colliders,built.pend.solids,built.pend.terraces])),trees:built.info.campus.treeInfo};
+    collision:digest(canonical([built.pend.colliders,built.pend.solids,physical])),trees:built.info.campus.treeInfo};
 }
 
 if(process.argv.includes('--census'))console.log('FLAGGAME_CENSUS '+JSON.stringify(await census()));
@@ -68,7 +70,7 @@ else {
   for(const tier of [1,3])test(`FLAGGAME T${tier}: static geometry, collision and non-F1 campus preserved`,()=>{
     const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/nq/flaggame.test.mjs','--census'],{cwd:root,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
     assert.equal(child.status,0,child.stderr);const row=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('FLAGGAME_CENSUS ')).slice(15));
-    assert.equal(row.summary.triangles,tier===1?9496:24382);assert.equal(row.summary.calls,7);assert.equal(row.positions.length,108);
+    assert.equal(row.summary.triangles,tier===1?9565:24711);assert.equal(row.summary.calls,7);assert.equal(row.positions.length,108);
     const shaft=row.positions.slice(0,36),cloth=row.positions.slice(36,48),star=row.positions.slice(48);
     near(Math.max(...shaft.map(p=>p[1]))-SITE.groundY,17.4);near(Math.min(...shaft.map(p=>p[1]))-SITE.groundY,.8);
     const radius=p=>Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z);
@@ -77,8 +79,8 @@ else {
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
-    assert.equal(row.rest,tier===1?'7272821abae9e175b7fb798d8af94cd07a83cdb152df4e112fe11fce94353cb3':'d8804fec39b5b2d5aed0e23c30d87621ec0fc418323907268e9876f03f19a59e');
-    assert.equal(row.collision,'3584b56c0e792c721982fd50a40d5a94ea58ffc83c6b73d05a0c8abe8b8d1f77');
+    assert.equal(row.rest,tier===1?'a6370ce29f7d79d5f90ead28af5a3b6d7daac7b2d3aa69efdc2fa8ec9d10a128':'0d842e46483963a88855a3800e6bc944c984c256ecc42a9c25d7da863605403f');
+    assert.equal(row.collision,'93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
 

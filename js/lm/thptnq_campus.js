@@ -108,6 +108,8 @@ export function buildCampus(k,{atlas,louvres}){
   // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to
   // pass beneath it (main and side gate arches) instead of cutting the boom.
   const camWalls=[],camRoofs=[];
+  const stairCameras=[]; // STAIRCAM1: enclosed halls, including the open approach. Camera data only.
+  const stairCameraWalls=[]; // STAIRCAM1: INTEG1's six side returns, appended after the original camera records.
   function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){
     P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));
     const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});
@@ -472,26 +474,72 @@ export function buildCampus(k,{atlas,louvres}){
       ({a,c,landing,half,steps}=s9Layout(host,q));
     }
     const ceiling=host.eave-.22;
+    // STAIRCAM1: a camera may remain in the hall or its open veranda apron.
+    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+.95),transition:rect(f,b.u0-2,b.u1+2,b.v1-.1,b.v1+2.5),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+4),y0:0,y1:ceiling});
     flight(q.id+'_lower',a,.08,half,{steps,ceiling});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps,ceiling});
     // The shell's back wall below the soffit has no player collider; give the
     // camera the same slab (S2: only above its 2.3 m passage) so it stops there.
     camWalls.push({ring:rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),y0:q.id==='S2'?2.3:0,y1:ceiling});
+    // STAIRCAM1: veranda booms must also stop at the restored side walls.
+    for(const side of [-1,1]){const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;stairCameraWalls.push({ring:rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),y0:0,y1:ceiling});}
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half,{ceiling});
     if(q.id==='S8'||q.id==='S9')playerSolid(q.id+'_landing_pocket',landing,0,half-.3); // NQCOLLIDE3: fill the two low-headroom pockets, preserving the landing top.
     if(q.id==='S9')playerSolid('S9_landing_pocket_inner',clip(c,p=>uv(f,p)[1]+3,false),0,.5); // NQCOLLIDE3: enclosed extension behind the drum; retain its public front approach.
     feature(q.id+'_shell','stair-shell',()=>{
       for(const [P,y0,y1]of [[a,.08,half],[c,half,host.upperFloor+.08]]){
         const ff=basis(P[0],P[1]),bb=boxOf(P.map(p=>uv(ff,p))),L=bb.v1-bb.v0,verts=P.map(p=>[p[0],y0+(y1-y0)*(uv(ff,p)[1]-bb.v0)/L-.16,p[1]]);
-        B.mat('stucco').color(C.trim);B.poly(verts.slice().reverse());
-        for(const side of [[0,3],[1,2]]){const [i,j]=side;B.quad(verts[i],verts[j],[verts[j][0],verts[j][1]+.16,verts[j][2]],[verts[i][0],verts[i][1]+.16,verts[i][2]]);}
+        // WALLGAME: all flight soffits face the occupied space below them.
+        B.mat('stucco').color(C.trim);B.poly(verts);
+        // WALLGAME: close the stepped sides as well as the sloping underside.
+        // T0/T1 use a continuous stringer over the step profile (at most one
+        // riser proud); T2/T3 follow every tread. Walking faces are untouched.
+        for(const u of [bb.u0,bb.u1]){
+          if(HI)for(let i=0;i<steps;i++){
+            const d0=bb.v0+L*i/steps,d1=bb.v0+L*(i+1)/steps,p0=at(ff,u,d0),p1=at(ff,u,d1),h0=y0+(y1-y0)*i/steps,h1=y0+(y1-y0)*(i+1)/steps;
+            const face=[[p0[0],h0-.16,p0[1]],[p1[0],h1-.16,p1[1]],[p1[0],h1,p1[1]],[p0[0],h1,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }else{
+            const p0=at(ff,u,bb.v0),p1=at(ff,u,bb.v1),last=at(ff,u,bb.v1-L/steps);
+            const face=[[p0[0],y0-.16,p0[1]],[p1[0],y1-.16,p1[1]],[p1[0],y1,p1[1]],[last[0],y1,last[1]],[p0[0],y0+(y1-y0)/steps,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }
+        }
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
       if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
       else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
       // NQFINAL: roof() owns this ceiling, continuous across room and stair.
-      // INTEG2: retain the live-line WALLGAME revert; its walls are a separate job.
+      // INTEG2: STAIRCAM1 restores the WALLGAME walls below; the duplicate hall soffit stays removed.
+      // WALLGAME: continue the plinth/storey/cornice bands across the back.
+      // Keep S2's existing ground passage clear beneath its 2.3 m lintel.
+      for(const [y0,y1]of [[0,.45],[host.upperFloor-.14,host.upperFloor+.08],[ceiling-.14,ceiling]]){
+        const spans=q.id==='S2'&&y0<2.3?[[b.u0+.02,upperLeft],[b.u1-.12,b.u1-.02]]:[[b.u0+.02,b.u1-.02]];
+        for(const [left,right]of spans){
+          const a=at(f,left,b.v0+.006),c=at(f,right,b.v0+.006);
+          B.mat('stucco').color(C.trim).quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]);
+        }
+      }
+      // WALLGAME: full-height masonry side returns close each stair hall at
+      // the host shell. The surveyed rear passage and every collision record
+      // remain unchanged. Bands are separate coplanar-free wall faces.
+      for(const side of [-1,1]){
+        const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;
+        const face=(u,reverse,y0,y1,colour)=>{
+          const a=at(f,u,b.v0-.16),c=at(f,u,b.v1);
+          const P=[[a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]];
+          B.mat('stucco').color(colour).poly(reverse?P.slice().reverse():P);
+        };
+        for(const [lo,hi,colour]of [[0,.45,C.trim],[.45,host.upperFloor-.14,C.wall],
+          [host.upperFloor-.14,host.upperFloor+.08,C.trim],[host.upperFloor+.08,ceiling-.14,C.wall],[ceiling-.14,ceiling,C.trim]])
+          face(inner,side<0,lo,hi,colour);
+        face(outer,side>0,0,ceiling,C.wall);
+        for(const v of [b.v0-.16,b.v1]){
+          const a=at(f,inner,v),c=at(f,outer,v),P=[[a[0],0,a[1]],[c[0],0,c[1]],[c[0],ceiling,c[1]],[a[0],ceiling,a[1]]];
+          B.mat('stucco').color(C.wall).poly((v===b.v1)===(side<0)?P.slice().reverse():P);
+        }
+      }
     },{footprint:q.poly});
   }
 
@@ -1101,7 +1149,19 @@ export function buildCampus(k,{atlas,louvres}){
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
+  // STAIRCAM1: the camera uses the emitted faces, including soffits/rails;
+  // this does not add render geometry or alter any walking/collision record.
+  yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
+    const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
+    const xs=[...allowed,...transition].map(p=>p[0]),zs=[...allowed,...transition].map(p=>p[1]),x0=Math.min(...xs)-.5,x1=Math.max(...xs)+.5,z0=Math.min(...zs)-.5,z1=Math.max(...zs)+.5,faces=[];
+    for(const buf of B.bufs.values())for(let n=0;n<buf.i.length;n+=3){
+      const p=buf.i.slice(n,n+3).flatMap(j=>buf.p.slice(j*3,j*3+3));
+      if(Math.max(p[0],p[3],p[6])>=x0&&Math.min(p[0],p[3],p[6])<=x1&&Math.max(p[2],p[5],p[8])>=z0&&Math.min(p[2],p[5],p[8])<=z1)faces.push(p);
+    }
+    return {...h,id:q.id,allowed,transition,faces};
+  });
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
+  yardSurface.walls.push(...terraceWalls(stairCameraWalls,k.F).map(w=>({...w,stairHall:true}))); // STAIRCAM1: camera only; preserve the original prefix.
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
   // NQCOLLIDE3: close empty shells while retaining the verandas, stair wells
   // and the S2 ground passage to the rear yard. Door interactions run outside.
