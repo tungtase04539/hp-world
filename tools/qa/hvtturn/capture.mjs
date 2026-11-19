@@ -47,11 +47,12 @@ try{
    if(kind==='motorbike'&&id==='outer-east'){p.x=-53.9;p.z=-1560;}
  }
  await page.evaluate(async q=>{const h=__hp;h.teleport(q.x,q.z,q.heading-Math.PI,.42,10);const y=h.world.decks.topAt(q.x,q.z);h.pState.pos.y=y;h.pState.onGround=true;h.pState.vy=0;if(q.kind!=='foot'){const v=h.vehicles.find(v=>v.type===q.kind);if(!v)throw Error('missing '+q.kind);v.pos.set(q.x,y,q.z);v.heading=q.heading;v.vel=q.turning?3:q.reverse?-v.rev:v.speed;v.feel=(await import('/js/vehfeel.js')).createFeel(q.kind==='motorbike'?'moto':'car');h.mount(v);}window.__turnRefY=y;window.__turnFrames=[];window.__turnRecording=true;},p);
- const frames=[];await page.keyboard.down(p.reverse?'KeyS':'KeyW');if(kind==='foot')await page.keyboard.down('ShiftLeft');if(p.turning)await page.keyboard.down('KeyA');
+ let turnComplete=false;const frames=[];await page.keyboard.down(p.reverse?'KeyS':'KeyW');if(kind==='foot')await page.keyboard.down('ShiftLeft');if(p.turning)await page.keyboard.down('KeyA');
  for(let i=0;i<12;i++){
    if(p.turning&&kind!=='foot')for(let k=0;k<10;k++){
      const v=await page.evaluate(()=>({speed:__hp.pState.mounted.vel,heading:__hp.pState.mounted.heading,x:__hp.pState.mounted.pos.x,z:__hp.pState.mounted.pos.z}));
-     const dx=v.x+53.9,dz=v.z+1548,angle=Math.atan2(-dz,dx),turnDone=angle>Math.PI-.12||v.heading>Math.PI*2-.12;
+     // Latch completion before atan2 wraps at the exit; never steer back into the turn.
+     const dx=v.x+53.9,dz=v.z+1548,angle=Math.atan2(-dz,dx),turnDone=turnComplete=turnComplete||angle>Math.PI-.12||v.heading>Math.PI*2-.12;
      const target=turnDone?Math.PI*2:Math.PI+Math.max(0,angle)+Math.max(-.4,Math.min(.4,(Math.hypot(dx,dz)-p.turnRadius)*.15))+.10;
      const error=Math.atan2(Math.sin(target-v.heading),Math.cos(target-v.heading));
      if(error>.025){await page.keyboard.up('KeyD');await page.keyboard.down('KeyA');}
