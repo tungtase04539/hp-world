@@ -1,13 +1,20 @@
 await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
-const {bridgeScene,BRIDGE_WAYS,hits,nearest}=await import('../tools/qa/hvtlamp/audit.mjs');
+const {bridgeScene,survey,BRIDGE_WAYS,hits,nearest}=await import('../tools/qa/hvtlamp/audit.mjs');
 const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
 const fixture=await bridgeScene(),ways=BRIDGE_WAYS.filter(w=>['span','ramp'].includes(w.kind));
 const owner=p=>ways.map(w=>({w,h:nearest(p,w)})).sort((a,b)=>Math.hypot(a.h.d,5*(a.h.y+.95-p.y))-Math.hypot(b.h.d,5*(b.h.y+.95-p.y)))[0];
 test('HVTLAMP1: rendered pole bodies clear every stacked lane including radius and 0.3 m margin',()=>{
  const bad=fixture.lamps.flatMap(p=>hits(p,.43).map(h=>({id:p.id,x:p.x,z:p.z,y:p.y,way:h.way,edge:h.edge})));
  assert.deepEqual(bad,[],'lower parapet poles must not pierce the upper roadway');
+});
+test('HVTLAMP1: actual road, utility, signal and landmark posts clear every city bridge lane',async()=>{
+ const log=console.log;let inventory;
+ try{console.log=()=>{};inventory=await survey(true);}finally{console.log=log;}
+ assert.equal(inventory.ways.length,12,'all six HVT sections and six other city bridges');
+ assert.ok(inventory.rows.length>=382,'includes the 150 m approach inventory, with no bulk deletion');
+ assert.deepEqual(inventory.violations.map(p=>({id:p.id,system:p.system,hits:p.hits})),[]);
 });
 test('HVTLAMP1: every ribbon retains lamps, regular spacing and the specified shaft height',()=>{
  const rows=ways.map(w=>({w,lamps:fixture.lamps.filter(p=>owner(p).w.id===w.id)}));
