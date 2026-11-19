@@ -23,6 +23,21 @@ if(!process.env.NQWIN2_CHILD){
     assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
     assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787');
   });
+  test('phone street shutters stay in cutouts, inside the lot and in front of the room',()=>{
+    const faces=[...b.buffers].filter(([key])=>!key.startsWith('nq_opening_frames|')).flatMap(([,buf])=>{
+      const out=[];for(let i=0;i<buf.i.length;i+=3)out.push(buf.i.slice(i,i+3).map(j=>new b.T.Vector3(...buf.p.slice(j*3,j*3+3))));return out;
+    });
+    for(const o of O.filter(o=>o.flushSurround)){
+      assert.ok(o.planeZ<0);assert.equal(o.leaves.length,0);assert.equal(o.revealMode,'cut');
+      for(const fraction of [.25,.75]){
+        const x=o.u0+(o.u1-o.u0)*fraction,y=(o.v0+o.v1)/2+b.k.F.y0;
+        const eye=new b.T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*.04,y,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*.04);
+        const ray=new b.T.Ray(eye,new b.T.Vector3(-o.frame.n[0],0,-o.frame.n[1])),hit=new b.T.Vector3();
+        assert.ok(!faces.some(t=>ray.intersectTriangle(...t,false,hit)&&hit.distanceTo(eye)<.04-o.planeZ-1e-5),o.id+' street wall must not hide its shutter');
+      }
+    }
+    assert.equal(O.filter(o=>o.flushSurround).length,36);
+  });
   test('hinged leaves stop below the fixed transom and remain visible in front of the room plane',()=>{
     for(const o of O)for(const l of o.leaves){
       const transom=o.v1-o.rise-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-o.rise)*.17);

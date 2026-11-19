@@ -118,8 +118,19 @@ export function buildCampus(k,{atlas,louvres}){
     // NQWIN2: phone rectangular service/rear bays bake the recess into the
     // opaque shutter/glass tile. The surveyed veranda/clock arches keep real
     // cutouts and 22.5 cm reveals on every tier. Collision holes are unchanged.
-    const visibleHoles=HI?holes:holes.filter(h=>!h.nqwin1||h.arch);
-    B.wall(f.L,0,H,visibleHoles.map(h=>({...h,depth:h.nqwin1?h.depth:(HI?.18:0),cap:false})),{depth:HI?.18:0,revealColor:C.trim});
+    const visibleHoles=HI?holes:holes.filter(h=>!h.nqwin1||h.arch||h.flushSurround);
+    if(!HI&&visibleHoles.length&&visibleHoles.every(h=>h.flushSurround&&!h.arch)){
+      // NQWIN2: aligned street shutters need only horizontal wall bands and
+      // the piers between them, avoiding long triangulation bridges per hole.
+      const ys=[...new Set([0,H,...visibleHoles.flatMap(h=>[h.v0,h.v1])])].sort((a,b)=>a-b);
+      for(let j=1;j<ys.length;j++){
+        const y0=ys[j-1],y1=ys[j],mid=(y0+y1)/2;let x=0;
+        for(const h of visibleHoles.filter(h=>h.v0<mid&&h.v1>mid).sort((a,b)=>a.u0-b.u0)){
+          if(h.u0>x)panel(x,y0,h.u0,y1);x=Math.max(x,h.u1);
+        }
+        if(x<f.L)panel(x,y0,f.L,y1);
+      }
+    }else B.wall(f.L,0,H,visibleHoles.map(h=>({...h,depth:h.nqwin1?h.depth:(HI?.18:0),cap:false})),{depth:HI?.18:0,revealColor:C.trim});
     if(collision){const ground=collisionHoles.filter(h=>h.v0<=.05).sort((a,b)=>a.u0-b.u0);let x=0;
       for(const h of ground){stripSolid(f,x,h.u0,-.18,0,H);x=h.u1;}stripSolid(f,x,f.L,-.18,0,H);
       // The player strip leaves the doorway open full height. The camera also
@@ -141,8 +152,10 @@ export function buildCampus(k,{atlas,louvres}){
   function glazedOpening(o){
     o={depth:NQ_OPENINGS.reveal,roomDepth:4.7,lit:((o.room||o.bay)+o.row)%2===0,furnished:false,...o};
     o.rise=o.arch?o.rise??(o.u1-o.u0)*NQ_OPENINGS.archRatio:0;
-    const spring=o.v1-o.rise,z=!HI&&!o.arch?.009:-o.depth,w=o.u1-o.u0,leaves=[];
-    o.planeZ=z;o.revealMode=!HI&&!o.arch?'atlas':'cut';
+    const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
+    o.planeZ=z;o.revealMode=!HI&&!o.arch&&!o.flushSurround?'atlas':'cut';
+    // Lot-edge tiles sit 1 mm inside a real cutout; an outward overlay would
+    // be clamped behind the street wall and disappear on phone tiers.
     const f=feature(o.id,'glazed-opening',()=>{
       const base=feature(o.id+'_glass','opening-glass',()=>{
         B.mat('nq_opening_frames').color(0xffffff);

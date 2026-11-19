@@ -88,15 +88,15 @@ try{
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
         if(c.id==='yard_west')run.perf=await pg.evaluate(async()=>{
-          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[];let frame=0;
+          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[],counts=[];let frame=0;
           renderer.render=function(...args){const t=performance.now(),q=ext&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)?gl.createQuery():null;if(q)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
-            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push({q,frame});}cpu.push({frame,ms:performance.now()-t});}};
+            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push({q,frame});}cpu.push({frame,ms:performance.now()-t});counts.push({frame,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});}};
           let last=performance.now();try{for(let i=0;i<180;i++){frame=i;await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}}finally{renderer.render=old;}
           for(let i=0;i<120&&queries.some(({q})=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
           const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(({q})=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(({q,frame})=>({frame,ms:gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6}));for(const {q} of queries)gl.deleteQuery(q);
-          const perFrame=rows=>{const sums=new Map();for(const r of rows)sums.set(r.frame,(sums.get(r.frame)||0)+r.ms);return [...sums.values()];};
+          const perFrame=(rows,key='ms')=>{const sums=new Map();for(const r of rows)sums.set(r.frame,(sums.get(r.frame)||0)+r[key]);return [...sums.values()];};
           const stats=a=>{a=a.slice(30).sort((a,b)=>a-b);return a.length?{n:a.length,medianMs:a[Math.floor(a.length/2)],p95Ms:a[Math.floor(a.length*.95)]}:null;};samples.sort((a,b)=>a-b);
-          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(perFrame(cpu)),renderGpu:stats(perFrame(gpu)),render:{...renderer.info.render}};
+          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(perFrame(cpu)),renderGpu:stats(perFrame(gpu)),frameCalls:stats(perFrame(counts,'calls'))?.medianMs,frameTriangles:stats(perFrame(counts,'triangles'))?.medianMs,render:{...renderer.info.render}};
         });save();
       }
       assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;
