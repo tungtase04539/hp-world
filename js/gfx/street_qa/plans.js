@@ -245,6 +245,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/i18n_dot2.js",
   "js/i18n_voice.js",
   "js/i18n_weather.js",
+  "js/lakebank.js",
   "js/landmark_polys.js",
   "js/landmarks.js",
   "js/landuse.js",

@@ -1,3 +1,9 @@
+## 2026-11-19 LAKEBANK1 — "vệt đất" ở góc bờ hồ Tam Bạc (cảnh trailer)
+
+- Nguyên nhân: lưới `ground_lake` 5 m (world.js) nắn đỉnh về mép `LAKE_POLY`/chân kè 2,1 m; ở mũi lồi của mặt nước có tam giác cả 3 đỉnh nằm trên bờ (y 1,75–2,05) ⇒ nêm đất phẳng thò tới 3,4 m vào hồ (góc đông (−383,8; 218,5), cả 4 góc 2 đầu hồ); ngoài ra taluy 2 m (`sd<0 → lerp(−3,1,7)`) nhô khỏi mặt nước y 0 tới sd −0,86, rộng hơn mép trong dải lát (dIn −0,6), mặt đứng dải lát chỉ xuống LAND_H − 0,05.
+- Luật (không vá tay): phía nước của mặt đứng kè (sd < dIn) không được có mặt đất cao hơn mặt nước. `js/lakebank.js` `HARD_BANKS` (Tam Bạc: LAKE_POLY, dIn −0,6, mặt nước 0) + trường khoảng cách R8 0,5 m; `water.js coverLakeGround` (đã gắn MỌI lưới đất, kể cả HLOD/CITYX đến muộn) discard fragment đất y > mặt nước và sd < dIn − 0,02 ⇒ lộ mặt nước có sẵn. `paving.js` `LAKE_WALL_FOOT` −0,3: mặt đứng phía nước của dải lát hồ kéo xuống dưới mặt nước = tường kè (0 tam giác thêm). Không đổi địa hình/isWater/va chạm/câu cá. `?lakebank=off` = ảnh "trước". Bộ đo nạp water.js dạng mã thuần (bỏ dòng import) ⇒ water.js dùng `typeof hardBankTextures === 'function'`.
+- Test `tests/lakebank1_shore_cover.test.mjs` (bản sao lưới ground_lake, đếm điểm đất lộ); ảnh `tools/qa/lakebank_shots.mjs` → `out/bo_ho_tam_bac/`.
+
 ## 2026-11-18 NQPHOTO2 — báo thời gian chờ khi mở ảnh lớp liên tiếp
 
 - Start nhận đúng 429/rate_limited giữ idle, không retry/fallback SOLO; snapshot có `startWaitSeconds`, tính theo lần Start thành công và đồng hồ now/offset. Không có lịch sử (tải lại client) thì báo chờ tối đa 60 giây, giữ nguyên khoảng chờ khi đồng bộ offset lần đầu; lỗi lặp không kéo dài hạn đang chờ. Máy chủ và giới hạn một Start/phút giữ nguyên.

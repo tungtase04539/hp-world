@@ -3,6 +3,7 @@ import { gfx2On, applyWater2 } from './gfx/water/water2.js';
 import { WATER, WATER_MP, WATER_LAKE_IDX, waterSD, LAKE_POLY, fullLakeSD, groundHeightNoDeck, WLAKE_BANK_WIDTH, WLAKE_OWNER_BAND } from './terrain.js';
 import { NIGHT_U } from './daynight.js';
 import { TIER } from './device.js';
+import { hardBankTextures, hardBankGLSL } from './lakebank.js';
 
 // ============ MẶT NƯỚC (Đợt 3 WP5) — vật liệu + bản đồ bờ/hồ ============
 // Một plane khổng lồ duy nhất (world.js) dùng vật liệu này. MỘT NGUỒN MÀU: chính file này (daynight KHÔNG ghi đè màu
@@ -427,13 +428,18 @@ export function coverLakeGround(mesh, texture, patch = false) {
       shader.uniforms.uWlakeNeighbourOn = band.neighbourOn;
       shader.uniforms.uWlakeNeighbourUV = band.neighbourUV;
       shader.uniforms.uWlakeNeighbourTexel = band.neighbourTexel;
-      shader.vertexShader = 'varying vec2 vWlakeXZ;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
-        '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+      // LAKEBANK1: world y for the hard-bank cut (hardBankCut, below).
+      // Bộ đo nạp mã thuần (A15/CIFIX83/WLAKER) bỏ dòng import ⇒ không có luật cắt, giữ shader cũ cộng hàm rỗng.
+      const hb = typeof hardBankTextures === 'function' ? hardBankTextures() : [];
+      hb.forEach(({ tex }, k) => { shader.uniforms['tHardBank' + k] = { value: tex }; });
+      shader.vertexShader = 'varying vec2 vWlakeXZ;\nvarying float vHardBankY;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;\nvHardBankY = (modelMatrix * vec4(transformed, 1.0)).y;');
       // Exact complementary ownership; HLOD's old coarse alpha is repaired
       // only on dry ground, using a bilinear 2 m SDF and a two-texel edge.
-      shader.fragmentShader = 'varying vec2 vWlakeXZ;\nuniform sampler2D tWlakeNeighbour, tWlakeCover;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\nuniform vec2 uWlakeNeighbourTexel;\n'
-        + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
+      shader.fragmentShader = 'varying vec2 vWlakeXZ;\nvarying float vHardBankY;\nuniform sampler2D tWlakeNeighbour, tWlakeCover;\nuniform float uWlakeNeighbourOn;\nuniform vec4 uWlakeNeighbourUV;\nuniform vec2 uWlakeNeighbourTexel;\n'
+        + (typeof hardBankGLSL === 'function' ? hardBankGLSL(hb) : 'void hardBankCut(vec3 w) {}\n') + lakeDistanceGLSL(texture) + LAKE_GROUND_COLOUR + shader.fragmentShader
           .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        hardBankCut(vec3(vWlakeXZ.x, vHardBankY, vWlakeXZ.y));
         float wlakeD = wlakeSD(vWlakeXZ);
         if (wlakeD ${patch ? '>=' : '<'} ${WLAKE_COVER_LIMIT.toFixed(1)}) discard;`)
           .replace('#include <alphamap_fragment>', `
@@ -450,7 +456,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other');
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v1';
     material.needsUpdate = true;
   }
 }
