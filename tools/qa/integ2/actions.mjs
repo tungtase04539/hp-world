@@ -1,12 +1,14 @@
 // INTEG2: real E/J keys and real gift/salute buttons on each immutable package.
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import assert from 'node:assert/strict';
 import {openGame} from '../launch.mjs';
-const out='/Users/macstudio/hp-world-work/jobs-out/INTEG2_SHARED',roots={before:path.resolve('E/dist-base'),after:path.resolve('E/dist')};let root=roots.before;
+// INTEG2 final acceptance: --out/--after-root/--phases/--tiers select one immutable package without touching earlier evidence.
+const arg=(k,d)=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:d;
+const out=path.resolve(arg('--out','/Users/macstudio/hp-world-work/jobs-out/INTEG2_SHARED')),roots={before:path.resolve('E/dist-base'),after:path.resolve(arg('--after-root','E/dist'))};let root=roots.before;fs.mkdirSync(out,{recursive:true});
 const time=process.argv.includes('--night')?'night':'day';
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.wasm':'application/wasm','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.glb':'model/gltf-binary','.ogg':'audio/ogg'};
 const server=http.createServer((req,res)=>{const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';const f=path.resolve(root,rel);if(!f.startsWith(root+'/')||rel.split('/').some(v=>v.startsWith('.'))){res.writeHead(403).end();return;}if(rel==='favicon.ico'){res.writeHead(204).end();return;}res.setHeader('Content-Type',mime[path.extname(f)]||'application/octet-stream');fs.createReadStream(f).on('error',()=>res.writeHead(404).end()).pipe(res);});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const runs=process.argv.includes('--resume')?JSON.parse(fs.readFileSync(path.join(out,'actions.json'))):[];let g;
-try{for(const tier of [1,3])for(const phase of ['before','after'])for(const ceremony of ['flowers','flag']){
+try{for(const tier of arg('--tiers','1,3').split(',').map(Number))for(const phase of arg('--phases','before,after').split(','))for(const ceremony of ['flowers','flag']){
  if(runs.some(r=>r.phase===phase&&r.tier===tier&&r.ceremony===ceremony&&(r.time??'day')===time&&r.ok))continue;
  for(let i=runs.length-1;i>=0;i--)if(runs[i].phase===phase&&runs[i].tier===tier&&runs[i].ceremony===ceremony&&(runs[i].time??'day')===time)runs.splice(i,1);
  root=roots[phase];const run={phase,tier,ceremony,time,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),shots:[],ok:false};runs.push(run);const save=()=>fs.writeFileSync(path.join(out,'actions.json'),JSON.stringify(runs,null,2)+'\n');save();
