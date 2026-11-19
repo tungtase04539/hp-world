@@ -1,8 +1,8 @@
 await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
-const fs=await import('node:fs'),{createHash}=await import('node:crypto');
-const root=process.env.TEST_TARGET_ROOT||new URL('../',import.meta.url).pathname;
+const fs=await import('node:fs'),{createHash}=await import('node:crypto'),{fileURLToPath}=await import('node:url');
+const root=process.env.TEST_TARGET_ROOT||fileURLToPath(new URL('../',import.meta.url)); // Windows: a URL pathname is not a file path.
 const sha=s=>createHash('sha256').update(s).digest('hex');
 test('NQFENCE1 city generator changes only its two reviewed lot-exclusion lines',()=>{
  let s=fs.readFileSync(root+'/js/citygen.js','utf8');

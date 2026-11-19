@@ -5,6 +5,7 @@ const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
 const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs');
+const {beforeStaircam1}=await import('./staircam1_oracles.mjs');
 const {prepare}=await import('../tools/qa/hvtturn/audit.mjs');
 const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
 const {buildHvtTurnaround}=await production('js/lm/cau_hoang_van_thu_turnaround.js');
@@ -46,6 +47,9 @@ test('HVTTURN2: generic bridge renderer/height resolver, NPC graph, vehicle phys
  // lô 3 (20/11): js/bridges.js also carries HVTLAMP1R's lamp plan (deck/ramp/parapet geometry untouched: tests/hvtlamp1_provenance).
  // Strip exactly those recorded hunks and require the pinned base bytes underneath.
  if(file==='js/bridges.js'){assert.equal(beforeHvtlamp(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file),base.toString('utf8'),file);continue;}
+ // lô 4 (20/11): js/main.js also carries STAIRCAM1's one in-place camera line (tools/qa/staircam/provenance.json,
+ // tests/staircam1_provenance). Undo exactly that reviewed block and require the pinned base bytes underneath.
+ if(file==='js/main.js'){assert.equal(beforeStaircam1(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file),base.toString('utf8'),file);continue;}
  assert.deepEqual(readFileSync(new URL('../'+file,import.meta.url)),base,file);
  }
  assert.equal(readFileSync(new URL('../js/main.js',import.meta.url),'utf8').trimEnd().split('\n').length,1798);
