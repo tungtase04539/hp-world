@@ -2,9 +2,9 @@
 import {createCalmHud,campusText} from './calm.js';
 import {SITE,inSite} from '../site.js';
 import {interactions} from '../../gamehooks.js';
-import {contentText} from '../../shared/ui_text.js';
+import {contentText,uiFormat} from '../../shared/ui_text.js';
 
-export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState}){
+export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState,identity}){
   const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
   const inside=()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z);
   const t=key=>campusText(key,lang());
@@ -53,7 +53,8 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
     const state=ceremonyState(),lines=tables.captions.ceremony[state.phase]??[];
     return [clockLine(),...lines.map((_,i)=>contentText(tables.captions,['ceremony',state.phase,i],lang()))];
   };
-  calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,rows,context:contexts,closePeers,details,roomRows});
+  const infoLabel=()=>{const hours=game.dayNight?.hours;if(!Number.isFinite(hours))return t('actions.info');const time=String(Math.floor(hours)%24).padStart(2,'0')+':'+String(Math.floor(hours*60)%60).padStart(2,'0'),role=identity?.get()?.role;return uiFormat(t('identityClock'),{time,role:t('roles.'+(['student','alumni'].includes(role)?role:'guest'))});};
+  calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,rows,context:contexts,closePeers,details,roomRows,infoLabel});
   removers.push(hooks.on('prompt',action=>{current=action;}));
   // Sibling room prompts can register a typed label/run without depending on this UI.
   const register=e=>{const r=e.detail;if(!r?.id)return;if(r.remove)extras.delete(r.id);else if(r.label&&typeof r.run==='function')extras.set(r.id,r);};

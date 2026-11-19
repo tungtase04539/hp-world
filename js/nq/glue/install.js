@@ -267,7 +267,7 @@ export async function createInstallation(game, opts={}) {
     return actions;
   }));
   // NQHUD1: all school UI owners keep their existing action/state entry points.
-  calm=installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine:()=>clockLine,ceremonyState:()=>ceremonyState});removers.push(()=>calm.dispose());
+  calm=installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,identity,clockLine:()=>clockLine,ceremonyState:()=>ceremonyState});removers.push(()=>calm.dispose());
   function onEvent(event) {
     const detail=event.detail;
     if(detail?.type==='seat'&&detail.cell===CELL_IDS.LOP_HOC&&detail.seatId===tasks.progress().assignedSeat){

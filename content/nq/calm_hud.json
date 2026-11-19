@@ -15,6 +15,9 @@
   "move":{"vi":"Kéo để đi · phím mũi tên để di chuyển","en":"Drag to walk · arrow keys to move"},
   "reward":{"vi":"+{coins} xu · +{xp} XP","en":"+{coins} coins · +{xp} XP"},
   "context":{"vi":"Tương tác","en":"Interact"},
+  "contextKey":{"vi":"E · {action}","en":"E · {action}"},
+  "identityClock":{"vi":"{role} · {time}","en":"{role} · {time}"},
+  "roles":{"student":{"vi":"Học sinh","en":"Student"},"alumni":{"vi":"Cựu học sinh","en":"Alumni"},"guest":{"vi":"Khách","en":"Guest"}},
   "enter":{"vi":"Vào phòng","en":"Enter room"},
   "actions":{
     "schedule":{"vi":"Lịch lễ và lời dẫn","en":"Schedule and ceremony captions"},

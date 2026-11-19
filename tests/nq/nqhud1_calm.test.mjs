@@ -82,3 +82,10 @@ test('NQHUD1 live DOM renders hub rows, runs owners, dismisses coach once and re
   f.inside=false;f.hud.tick();assert.equal(f.doc.body.classList.contains('nq-calm'),false);assert.equal(f.one('nqHubButton').hidden,true);assert.equal(f.one('nqJoystick').hidden,true);
   f.inside=true;f.hud.tick();assert.equal(f.one('nqHubCoach'),undefined);f.hud.dispose();assert.equal(f.one('nqHubButton'),undefined);
 });
+test('NQHUD1 PC hub key and Escape keep the room owner intact; PC context has its key hint',()=>{
+  const f=fixture();f.doc.body.dataset.hudLayout='pc';f.hud.tick();
+  assert.equal(f.one('nqHubButton').textContent,'U · Trường');assert.equal(f.one('nqContext').textContent,'E · Đánh trống');
+  f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'u',code:'KeyU'}));assert.equal(f.hud.isOpen(),true);
+  f.hud.tick();assert.equal(f.one('nqContext').hidden,true);assert.equal(f.one('nqHubButton').hidden,true);
+  f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));assert.equal(f.hud.isOpen(),false);assert.equal(f.one('nqHubButton').hidden,false);assert.deepEqual(f.ran,[]);f.hud.dispose();
+});

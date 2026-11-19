@@ -218,3 +218,13 @@ body.nq-calm [data-nq-hub] #hud-top-body{display:flex!important;visibility:visib
 body.nq-calm:has(#chatBox.open) #hud,body.nq-calm:has(#chatBox.open) #hud-bottom{display:block!important}
 body.nq-calm:has(#chatBox.open) #hud :is(#hud-map,#hud-top){display:none!important}
 /* /NQHUD1 */
+/* NQHUD1: PC perimeter; city and mounted HUD retain their original rules. */
+body.nq-calm.hud-pc #hud>#hud-top{display:none!important}
+body.nq-calm.hud-pc [data-nq-info]{left:var(--nq-edge-left);top:calc(env(safe-area-inset-top,0px) + 16px);max-width:320px}
+body.nq-calm.hud-pc #hud #hud-map{top:calc(env(safe-area-inset-top,0px) + 16px)!important;width:96px!important;height:96px!important;opacity:1}
+body.nq-calm.hud-pc #hud #hud-map .hud-body,body.nq-calm.hud-pc #hud #minimap{width:96px!important;height:96px!important;display:block!important;opacity:1!important;visibility:visible!important}
+body.nq-calm.hud-pc #hud #hud-map>.hud-toggle{display:none!important}
+body.nq-calm.hud-pc [data-nq-context]{right:auto;left:50%;transform:translateX(-50%);bottom:var(--nq-edge-bottom);max-width:420px;min-height:48px}
+body.nq-calm.hud-pc [data-nq-joystick]{display:none!important}
+body.nq-calm.hud-pc [data-nq-hub-coach]{bottom:calc(var(--nq-edge-bottom) + 64px)}
+/* /NQHUD1 */

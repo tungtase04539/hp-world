@@ -1,11 +1,11 @@
 // NQHUD1: campus-only hub. Owners retain actions, state and activity lifetimes.
 import copy from '../../../content/nq/calm_hud.json' with {type:'json'};
-import {contentTable,contentText,setUiText,uiPlain,uiJoin} from '../../shared/ui_text.js';
+import {contentTable,contentText,setUiText,uiPlain,uiJoin,uiFormat} from '../../shared/ui_text.js';
 import {ACTIONS,HUB_KEY,firstVisit,markVisited,chooseContext} from './calm-state.js';
 const COPY=contentTable(copy,'content/nq/calm_hud.json');
 export const campusText=(key,lang='vi')=>contentText(COPY,key,lang);
 const visible=n=>!!n&&!n.hidden&&!n.classList?.contains('hidden')&&(!n.getClientRects||n.getClientRects().length>0);
-export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows}){
+export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows,infoLabel}){
   // Minimal legacy test hosts have no live HUD; leave their owner APIs untouched.
   if(!doc.body?.classList||!doc.getElementById)return {tick(){},dispose(){},isOpen:()=>false};
   let enabled=false,panel=null,coach=null,oldFocus=null,lastLang=lang(),active=null,dead=false,joy=null,held=new Set(),pointer=null,coachPending=firstVisit(storage);
@@ -23,7 +23,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   const wake=()=>doc.dispatchEvent(new win.CustomEvent('hp:hud-wake'));
   function dismiss(){coach?.remove();coach=null;markVisited(storage);}
   function restore(){for(const [node,parent,next] of borrowed.splice(0))if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(node,next);else parent.append(node);}}
-  function close({focus=true}={}){restore();panel?.remove();panel=null;for(let i=texts.length-1;i>=0;i--)if(texts[i][0].isConnected===false)texts.splice(i,1);launch.setAttribute('aria-expanded','false');doc.body.classList.remove('nq-hub-open');if(focus&&visible(oldFocus))oldFocus.focus?.();oldFocus=null;game.releaseKeys?.();wake();}
+  function close({focus=true}={}){restore();panel?.remove();panel=null;for(let i=texts.length-1;i>=0;i--)if(texts[i][0].isConnected===false)texts.splice(i,1);launch.setAttribute('aria-expanded','false');doc.body.classList.remove('nq-hub-open');if(enabled&&!activity()&&!external())launch.hidden=info.hidden=false;if(focus&&visible(oldFocus))oldFocus.focus?.();oldFocus=null;game.releaseKeys?.();wake();}
   function execute(fn){close({focus:false});closePeers();const result=fn?.();Promise.resolve(result).catch(()=>{});wake();}
   function row(parent,id,label,run,state='now'){
     const b=button(parent,null,()=>execute(run));b.dataset.nqHubAction=id;
@@ -83,12 +83,12 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   },true);
   function tick(){
     if(dead)return;
-    const next=doc.body.dataset.hudLayout==='phone'&&inside()&&!game.pState.mounted&&!game.pState.ride; // NQHUD1: phone milestone; PC follows separately.
+    const next=inside()&&!game.pState.mounted&&!game.pState.ride; // NQHUD1: shared phone, tablet and PC rules.
     if(next!==enabled){enabled=next;doc.body.classList.toggle('nq-calm',enabled);if(!enabled){close({focus:false});coach?.remove();coach=null;release();}}
     const blocked=!!panel||activity()||external();doc.body.classList.toggle('nq-activity-open',enabled&&blocked);
     launch.hidden=info.hidden=!enabled||blocked;
     active=enabled?chooseContext(context(),{blocked}):null;action.hidden=!enabled||!active;
-    if(active?.label&&action.textContent!==uiPlain(active.label))setUiText(action,uiJoin([active.label]));
+    if(active?.label){const label=doc.body.dataset.hudLayout==='pc'?uiFormat(contentText(COPY,'contextKey',lang()),{action:active.label}):uiJoin([active.label]);if(action.textContent!==uiPlain(label))setUiText(action,label);}
     if(enabled&&indoor())joystick();if(joy)joy.hidden=!enabled||!indoor()||blocked;
     if(blocked&&held.size)release();
     if(enabled&&!blocked&&!coach&&coachPending){
@@ -97,7 +97,8 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     if(coach)coach.hidden=blocked;
     if(lastLang!==lang()){lastLang=lang();for(const [n,key] of texts)if(n.isConnected)setUiText(n,contentText(COPY,key,lang()));if(panel)paint();}
     const hubText=contentText(COPY,doc.body.dataset.hudLayout==='pc'?'hubKey':'hub',lang());if(launch.textContent!==uiPlain(hubText))setUiText(launch,hubText);
+    const status=doc.body.dataset.hudLayout==='pc'?infoLabel?.():null;if(status&&info.textContent!==uiPlain(status))setUiText(info,uiJoin([status]));
   }
-  return {tick,open,close,isOpen:()=>!!panel,activity,supports:()=>doc.body.dataset.hudLayout==='phone',
+  return {tick,open,close,isOpen:()=>!!panel,activity,supports:()=>true,
     dispose(){if(dead)return;dead=true;release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open');}};
 }
