@@ -20,6 +20,18 @@ export function createPalmDriver({THREE, rig}) {
   const twist = new THREE.Quaternion(), delta = new THREE.Quaternion(), twistAxis = new THREE.Vector3();
   const neutral = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
   let owned = false;
+  function limitTwist(bone, axis) {
+    const base = flowerRest.get(bone);
+    if (!base) return;
+    delta.copy(base).invert().multiply(bone.quaternion);
+    const projection = delta.x * axis.x + delta.y * axis.y + delta.z * axis.z;
+    twist.set(axis.x * projection, axis.y * projection, axis.z * projection, delta.w).normalize();
+    let angle = 2 * Math.atan2(projection, delta.w);
+    angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+    delta.multiply(twist.clone().invert());
+    twist.setFromAxisAngle(axis, Math.max(-80, Math.min(80, angle * 180 / Math.PI)) * Math.PI / 180);
+    bone.quaternion.copy(base).multiply(delta).multiply(twist); bone.updateMatrixWorld(true);
+  }
   function apply(targets, weight = 1, palms = false) {
     const flowers = palms && typeof palms === 'object' && palms.kind === 'flowers';
     if (flowers && !flowerBones.length) for (const side of ['Left', 'Right']) {
@@ -61,22 +73,14 @@ export function createPalmDriver({THREE, rig}) {
       rig.setHold(hold); owned = true;
       if (flowers) for (const hand of hands) {
         if (!hand) continue;
-        const fore = hand.parent, base = flowerRest.get(fore);
-        if (!base) continue;
         twistAxis.copy(hand.position).normalize();
-        delta.copy(base).invert().multiply(fore.quaternion);
-        const projection = delta.x * twistAxis.x + delta.y * twistAxis.y + delta.z * twistAxis.z;
-        twist.set(twistAxis.x * projection, twistAxis.y * projection, twistAxis.z * projection, delta.w).normalize();
-        let angle = 2 * Math.atan2(projection, delta.w);
-        angle = Math.atan2(Math.sin(angle), Math.cos(angle));
-        delta.multiply(twist.clone().invert());
-        twist.setFromAxisAngle(twistAxis, Math.max(-80, Math.min(80, angle * 180 / Math.PI)) * Math.PI / 180);
-        fore.quaternion.copy(base).multiply(delta).multiply(twist); fore.updateMatrixWorld(true);
+        limitTwist(hand.parent, twistAxis);
       }
       if (oriented) for (let i = 0; i < 2; i++) {
         if (!targets[i ? 'right' : 'left']) continue;
         hands[i].parent.getWorldQuaternion(parent);
         hands[i].quaternion.copy(parent.invert().multiply(orientations[i])); hands[i].updateMatrixWorld(true);
+        if (flowers) limitTwist(hands[i], twistAxis.set(0, 1, 0));
       }
       let error = 0;
       for (let i = 0; i < 2; i++) {

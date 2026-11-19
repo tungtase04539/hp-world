@@ -16,8 +16,8 @@ function roleGesture({THREE, rig, role}) {
   const customReceiver = role === 'receiver' && rig.n1Status?.().lod === 'film';
   function cancel(time) { stoppedAt ??= time; releaseFrom = state?.localCentre?.slice() ?? rest.slice(); }
   function update(time, target) {
-    const releaseAt = stoppedAt ?? FLOWER_TIMING.handover;
-    const withdrawing = role === 'giver' || stoppedAt !== null;
+    const releaseAt = stoppedAt ?? (role === 'giver' ? FLOWER_TIMING.handover : FLOWER_TIMING.end - FLOWER_TIMING.release);
+    const withdrawing = !customReceiver || stoppedAt !== null;
     const release = withdrawing ? Math.max(0, Math.min(1, (time - releaseAt - .15) / .55)) : 0;
     const bowTime = time - releaseAt - .7;
     const bow = role === 'giver' && bowTime > 0 ? 12 * Math.PI / 180 * (bowTime < .4 ? ease(bowTime / .4) : 1 - ease((bowTime - .7) / .4)) : 0;
@@ -30,7 +30,7 @@ function roleGesture({THREE, rig, role}) {
     const reaching = role === 'giver' ? ease(time / .8) : 1 - ease((time - .8) / .28);
     const centre = rest.map((n, i) => n + (local[i] - n) * reaching);
     if (withdrawing && time > releaseAt) {
-      const from = releaseFrom ?? local, u = ease(release), end = [0, h - .46, .23];
+      const from = releaseFrom ?? (role === 'giver' ? local : rest), u = ease(release), end = [0, h - .46, .23];
       for (let i = 0; i < 3; i++) centre[i] = from[i] + (end[i] - from[i]) * u;
       centre[2] += .045 * Math.sin(Math.PI * u);
     }

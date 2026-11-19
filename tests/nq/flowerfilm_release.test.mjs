@@ -51,7 +51,7 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
     const shoulder = rig.group.worldToLocal(bones[0].getWorldPosition(new T.Vector3())).y;
     const target = rig.group.localToWorld(new T.Vector3(0, shoulder - .24, .4)).toArray();
     const gesture = (role === 'giver' ? giveFlowers : receiveFlowers)({THREE: T, rig});
-    let minForward = Infinity, maxTwist = 0, minDot = 1, bow = 0, held;
+    let minForward = Infinity, maxTwist = 0, maxWrist = 0, minDot = 1, bow = 0, held;
     for (let frame = 0; frame < 156; frame++) {
       const time = frame / 60; rig.tickN1(1 / 60); gesture.update(time, target);
       const state = gesture.state(); bow = Math.max(bow, state.bow ?? 0);
@@ -68,6 +68,10 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
         let twist = 2 * Math.atan2(new T.Vector3(q.x, q.y, q.z).dot(axis), q.w);
         twist = Math.abs(Math.atan2(Math.sin(twist), Math.cos(twist))) * 180 / Math.PI;
         maxTwist = Math.max(maxTwist, twist); assert.ok(twist <= 80.00001, 'forearm twist ' + twist);
+        const wrist = base.get(hand).clone().invert().multiply(hand.quaternion);
+        const angle = 2 * Math.atan2(wrist.y, wrist.w);
+        const wristTwist = Math.abs(Math.atan2(Math.sin(angle), Math.cos(angle))) * 180 / Math.PI;
+        maxWrist = Math.max(maxWrist, wristTwist); assert.ok(wristTwist <= 80.00001, 'wrist twist ' + wristTwist);
       }
       for (const b of bones) {
         const prev = previous.get(b); if (prev) { const dot = prev.dot(b.quaternion); minDot = Math.min(minDot, dot); assert.ok(dot >= 0, 'quaternion hemisphere'); assert.ok(dot > .98, 'continuous rotations'); }
@@ -75,7 +79,7 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
       }
     }
     if (role === 'giver') { assert.ok(bow >= 10 * Math.PI / 180 && bow <= 15 * Math.PI / 180, 'respectful upper-body bow'); assert.equal(gesture.state().release, 1); }
-    console.log('FLOWERFILM_METRICS', JSON.stringify({gender, lite, role, minForward, maxTwist, minDot, bowDeg: bow * 180 / Math.PI}));
+    console.log('FLOWERFILM_METRICS', JSON.stringify({gender, lite, role, minForward, maxTwist, maxWrist, minDot, bowDeg: bow * 180 / Math.PI}));
     gesture.dispose();
   });
 }
