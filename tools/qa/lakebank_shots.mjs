@@ -5,7 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { openGame, args } from './launch.mjs';
-import { BRIDGE_WAYS } from '../../js/terrain.js';
+import { BRIDGE_WAYS, BRIDGES } from '../../js/terrain.js';
 
 const A = args();
 const port = +A.get('port', '8191'), OUT = A.get('out', 'out/bo_ho_tam_bac'), mode = A.get('mode', 'both');
@@ -33,7 +33,7 @@ const riverSpots = [
   ['haly_rail', -1239.4, -83.1], ['haly_south', -808.6, -1081.5], ['haly_bend', -837.9, -1088],
   ['tambac_clean_control', -523.1, -99.9], ['tambac_north', -598.7, -1026.4], ['tambac_wedge', -569.1, -857.9], ['tambac_join', -638.3, -1048.9],
 ];
-if (river) {
+if (river && !A.get('points')) {
   const sweep = A.get('sweep');
   if (!sweep) throw new Error('--set rivers requires --sweep <baseline.json>');
   const rows = JSON.parse(fs.readFileSync(sweep, 'utf8')).out;
@@ -52,12 +52,21 @@ if (river) {
       riverSpots.push([`bridge_${i}_${side}`, [p[0]-ux*16-uz*10, p[2]+8, p[1]-uz*16+ux*10], [p[0]+ux*18, p[2]+1, p[1]+uz*18]]);
     }
   });
+  // Binh is still an analytic arch; Hoang Van Thu uses BRIDGE_WAYS above.
+  BRIDGES.slice(1).forEach((b, i) => {
+    for (const side of [-1, 1]) {
+      const x = b.x + side*b.half*b.sin, z = b.zc + side*b.half*b.cos, ux = -side*b.sin, uz = -side*b.cos;
+      riverSpots.push([`bridge_arch_${i+1}_${side<0?'a':'b'}`, [x-ux*16-uz*10, 10, z-uz*16+ux*10], [x+ux*18, 3, z+uz*18]]);
+    }
+  });
   const transit = JSON.parse(fs.readFileSync(new URL('../../content/v2/transit_geo.json', import.meta.url), 'utf8'));
   for (const side of ['south', 'north']) riverSpots.push([`pier_${side}`, ...transit.ferry[side].bank]);
   const { FISHING_SPOTS } = await import('../../js/shared/fish_spots.js');
   for (const p of FISHING_SPOTS.filter(p => p.kind === 'river' && p.zone === 'core').slice(0, 5)) riverSpots.push([`fish_${p.id}`, p.x, p.z]);
 }
-const LIST = (river ? riverSpots.flatMap(([n,x,z]) => [[n+'_day',x,z,0.42],[n+'_night',x,z,0.90]])
+// RIVERBANK1: optional explicit coordinates for inspecting survey leftovers.
+const customSpots = A.get('points') ? JSON.parse(fs.readFileSync(A.get('points'), 'utf8')) : null;
+const LIST = (customSpots || river ? (customSpots || riverSpots).flatMap(([n,x,z]) => [[n+'_day',x,z,0.42],[n+'_night',x,z,0.90]])
   : A.get('set', 'tambac') === 'spots' ? SPOTS.map(([n, x, z]) => [n, x, z, 0.42]) : VIEWS
 ).filter(row => !A.get('only') || row[0].startsWith(A.get('only') === 'piers' ? 'pier_' : 'bridge_'));
 const modes = mode === 'both' ? ['before', 'after'] : [mode];
@@ -70,7 +79,13 @@ for (const m of modes) {
     const info = await g.pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu }));
     console.log(m, 'tier', info.tier, 'gpu', info.gpu);
     if (!g.hpReadyMs || info.tier !== tier || /swiftshader|llvmpipe|software/i.test(info.gpu)) throw new Error('Native GPU / requested tier not proven');
-    if (A.has('transit')) await g.pg.waitForFunction(() => !!window.__hp?.v2transit, null, { timeout: 60000 });
+    let transit = null;
+    if (A.has('transit')) {
+      await g.pg.waitForFunction(() => !!window.__hp?.v2transit, null, { timeout: 60000 });
+      transit = await g.pg.evaluate(() => ({ ferries: window.__hp.v2transit.ferry(), buses: window.__hp.v2transit.buses().length }));
+      // The solo origin picker is a DOM overlay, not part of the bank scene.
+      await g.pg.addStyleTag({ content: '.v2-origin-layer,.v2-needs,[data-street-help]{visibility:hidden!important}' });
+    }
     if (tier <= 1) await g.pg.evaluate(() => document.getElementById('rotateDismiss')?.click());
     await g.cleanUI();
     const frames = [];
@@ -114,7 +129,7 @@ for (const m of modes) {
       return { tier:hp.tier,gpu:hp.gpu,webgl2:gl instanceof WebGL2RenderingContext, maxSamplers:gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
         lakeBytes:hb.bytes,riverBytes:hb.rivers?.bytes,riverBuildMs:hb.rivers?.buildMs,totalBankBuildMs:hb.buildMs,rebuildMs,programs };
     });
-    fs.writeFileSync(path.join(OUT,`${m}_receipt.json`),JSON.stringify({ ...info,budget,errors:g.errors,frames },null,2));
+    fs.writeFileSync(path.join(OUT,`${m}_receipt.json`),JSON.stringify({ ...info,budget,transit,errors:g.errors,frames },null,2));
     if (!budget.webgl2 || !budget.programs.length || budget.programs.some(p => !p.linked || p.count > 16)) throw new Error('Ground shader / minimum WebGL2 sampler budget failed');
     if (river && m === 'after' && (!(budget.riverBytes > 0) || budget.riverBytes > 2 * 1024 * 1024 || budget.totalBankBuildMs > 300)) throw new Error('River bank memory / cold build budget failed');
   } finally { await g.close(); }

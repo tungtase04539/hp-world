@@ -63,6 +63,17 @@ test('RIVERBANK1 indexed Float32 segments preserve dry land, holes and cell boun
 test('RIVERBANK1 lake atlas stays byte-identical; one extra bounded WebGL2 sampler and no geometry', () => {
   assert.equal(createHash('sha256').update(hb.tex.image.data).digest('hex'), '7c09fe3c99a7c35e51ce581843d182c879fd04479467e5e2383c3a108a0f6279', 'LAKEBANK1 pinned base 0b2e05d atlas');
   assert.ok(hb.rivers, 'river bank index missing');
+  let preserved = 0;
+  for (const bank of LB.HARD_BANKS) for (let e = 0; e < bank.pts.length; e++) {
+    const a = bank.pts[e], b = bank.pts[(e + 1) % bank.pts.length], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
+    for (let s = 0.25; s < len; s += 2) for (const depth of [-4, -1.2, -0.6, 0, 0.6, 1.2, 4]) {
+      const x = a[0] + dx * s / len - dz * depth / len, z = a[1] + dz * s / len + dx * depth / len;
+      const prior = LB.hardBankCuts(hb.banks, x, 2.012, z);
+      assert.equal(cut(x, 2.012, z), prior, `${bank.name}: existing lake shore result`);
+      preserved++;
+    }
+  }
+  assert.equal(preserved, 19663, 'every existing lake bank and both sides of its edge');
   assert.ok(hb.rivers.bytes <= 2 * 1024 * 1024, 'phone added memory limit');
   assert.ok(hb.rivers.fields.every(f => f.maxEdges <= 16), 'bounded per-fragment work');
   const glsl = LB.hardBankGLSL(hb);
