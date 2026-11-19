@@ -47,12 +47,12 @@ test('NQENTER1 touch action names survive the host 20-character limit in both la
     world.dispose();
   }
 });
-test('NQENTER1 stable variation keeps all seats and board reachable, same geometry in both tiers',async()=>{
+test('NQENTER1 stable variation keeps all seats and board reachable, reachable layouts on tiers 0, 1 and 3',async()=>{
   const {roomVariation}=await import('../../js/nq/rooms/variation.js'),{loadCampusRoom}=await import('../../js/nq/rooms/campus.js');
   const columns=new Set();
   for(const e of entries()){
     assert.deepEqual(roomVariation(e.id),roomVariation(e.id));columns.add(roomVariation(e.id).columns);
-    for(const tier of [1,3]){
+    for(const tier of [0,1,3]){
       const m=await loadCampusRoom(e,{rooms:loader(),tier}),cell=m.cellData(),g=createWalkGrid(cell),start=entryPoint(cell);assert.ok(start,e.id);
       for(const seat of cell.seats)assert.ok(g.reachable(start,seatApproach(seat)),e.id+'/'+seat.id);
       const board=cell.pointsOut.find(p=>p.act==='write_board');if(/^P/.test(e.id)){assert.ok(board,e.id);assert.ok(g.reachable(start,board));}
@@ -63,7 +63,7 @@ test('NQENTER1 stable variation keeps all seats and board reachable, same geomet
 });
 test('NQENTER1 real controller enters/leaves all doors, releases geometry/textures, and rejects overlapping entry',async()=>{
   const {loadCampusRoom}=await import('../../js/nq/rooms/campus.js');
-  for(const tier of [1,3])for(const e of entries()){
+  for(const tier of [0,1,3])for(const e of entries()){
     const h=host(),rooms=loader(),resources=new Map();h.game.tier=tier;h.game.pState.mounted=false;
     h.game.place=(x,z,yaw)=>{Object.assign(h.game.pState.pos,{x,y:2,z});h.game.pState.yaw=yaw;};
     const c=createNqInterior(h.game,{...h.options,loadRoom:async(id,room)=>{

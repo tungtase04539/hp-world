@@ -10,7 +10,7 @@ export function genericAtlas(entry,variant,{tier=1,tracker,lang='vi'}={}){
       const [x,y,w,h]=r.map(n=>n*size);ctx.save();ctx.translate(x,y);
       ctx.fillStyle=key==='number'?'#194d48':'#efeadb';ctx.fillRect(2,2,w-4,h-4);
       ctx.strokeStyle=['#527d73','#a47749','#637994'][variant.wallItem];ctx.lineWidth=3;
-      if(key==='number'){
+      if(key==='number'&&/^\d+$/.test(entry.number)){
         ctx.fillStyle='#fff8db';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='700 '+Math.round(h*.4)+'px "Be Vietnam Pro",sans-serif';drawUiText(ctx,contentText(entry,'number',lang),w/2,h/2,w*.9);
       }else if(key.includes('clock')){
         ctx.beginPath();ctx.arc(w/2,h/2,Math.min(w,h)*.35,0,Math.PI*2);ctx.moveTo(w/2,h*.23);ctx.lineTo(w/2,h/2);ctx.lineTo(w*.68,h*.54);ctx.stroke();
