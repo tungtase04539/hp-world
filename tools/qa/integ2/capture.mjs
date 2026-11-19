@@ -66,21 +66,7 @@ try{
    const {walkPerimeter}=await import('../nqfence/walk-live.mjs'),plan=JSON.parse(fs.readFileSync('E/integ2-perimeter.json'));
    report.perimeter=await walkPerimeter(page,plan.route,P.lot);save();
   }
-  // Actual drum keys, flag-action button and flower-gift button.
-  report.actions={};
-  try{
-   await page.evaluate(()=>{__hp._aerialCam=null;const d=__hp.nq.qa.drum;__hp.teleport(d.pose.standPoint.x,d.pose.standPoint.z,d.pose.yaw,.3,3);__hp.pState.pos.y=d.y0+d.pose.floorY;});await page.waitForTimeout(600);await page.keyboard.press('e');
-   await shot('drum-open',5,'day');await page.evaluate(()=>{const d=__hp.nq.qa.drum;d.open();d.choose('chao_co');});await page.keyboard.press('j');await shot('drum-hit',5,'day');report.actions.drum=await page.evaluate(()=>__hp.nq.qa.drum.snapshot());await page.keyboard.press('Escape');
-  }catch(e){report.actions.drumError=e.message;}
-  try{
-   await page.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');__hp.teleport(SITE.flagpole.x+4,SITE.flagpole.z,Math.PI/2,.2,8);});await page.waitForTimeout(600);await shot('flag-before',5,'day');
-   const button=page.locator('[data-nq-act="salute"], [data-action="salute"]');if(await button.count())await button.first().click();else await page.keyboard.press('e');await page.waitForTimeout(400);await shot('flag-after',5,'day');report.actions.flag=await page.evaluate(()=>__hp.nq.state());
-  }catch(e){report.actions.flagError=e.message;}
-  try{
-   await page.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();const {SITE}=await import('/js/nq/site.js'),{yardLayout}=await import('/js/nq/yard/decor.js'),s=yardLayout(SITE).stalls[0],yaw=s.yaw*Math.PI/180;__hp.teleport(s.x+Math.sin(yaw)*3.05,s.z+Math.cos(yaw)*3.05,yaw+Math.PI,.3,3);});await page.waitForTimeout(1000);await page.keyboard.press('e');
-   const gift=page.locator('[data-nq-teacher-id="nq_t03"] button[data-highlight-gift]');await gift.first().click({timeout:5000});await shot('flower-give',5,'day');await page.waitForTimeout(900);await shot('flower-receive',5,'day');report.actions.flowers=await page.evaluate(()=>!!__hp.nq.qa.gestures().flowers);
-  }catch(e){report.actions.flowerError=e.message;}
-  save();
+  // Action strips are recorded by actions.mjs under the appropriate ceremony phase.
   for(const time of ['day','night']){
    await page.evaluate(time=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.setTime(time==='day'?10.5/24:22/24);const c=__hp.renderer.domElement;c.dataset.integ2='1';let s=document.getElementById('integ2-capture-style');if(!s){s=document.createElement('style');s.id='integ2-capture-style';s.textContent='body *{visibility:hidden!important}canvas[data-integ2]{visibility:visible!important}';document.head.append(s);}},time);
    for(const pose of poses){await page.evaluate(async pose=>{const T=await import('/lib/three.module.js'),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.06,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;},pose);await page.waitForTimeout(180);await shot(pose.id,pose.item,time);}

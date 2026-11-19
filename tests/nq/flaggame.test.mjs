@@ -16,7 +16,8 @@ const root=fileURLToPath(new URL('../../',import.meta.url));
 const table=parseCeremonyTable(JSON.parse(readFileSync(new URL('../../content/nq/ceremony.json',import.meta.url))));
 const near=(a,b,epsilon=1e-5)=>assert.ok(Math.abs(a-b)<epsilon,`${a} != ${b}`);
 // INTEG2: canonicalise every numeric position, normal, colour, UV and collision field
-// to the nearest 1e-5 (metres for spatial values). Keep all vertex/material order,
+// to the nearest 1e-5 (metres for spatial values), stabilising half-grid ties
+// within 1e-12 m before rounding. Keep all vertex/material order,
 // counts, keys and topology. libm last-bit noise is below rendering precision.
 const {canonical}=await import('../../tools/qa/integ2/census.mjs');
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -76,7 +77,7 @@ else {
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
-    assert.equal(row.rest,tier===1?'897bf29a8cd5ee09061b8004ee9fdee8faa2faea21b00ebe56470f5c4e126a31':'9850f7b3539f6b850ef5ae125e7e0cc8c12dfceba8da43d1c034c547ce80addd');
+    assert.equal(row.rest,tier===1?'7272821abae9e175b7fb798d8af94cd07a83cdb152df4e112fe11fce94353cb3':'d8804fec39b5b2d5aed0e23c30d87621ec0fc418323907268e9876f03f19a59e');
     assert.equal(row.collision,'3584b56c0e792c721982fd50a40d5a94ea58ffc83c6b73d05a0c8abe8b8d1f77');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
