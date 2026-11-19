@@ -33,8 +33,9 @@ export function appendHelpSteps(root, plan, lang, doc = document) {
   return list;
 }
 export function mountGpuHelp({ result, state, record, onClose, doc = document, reload = () => location.reload() }) {
-  const lang = pageLanguage(), plan = helpPlan(result.kind, result.environment);
+  const lang = doc.documentElement?.lang || pageLanguage(), plan = helpPlan(result.kind, result.environment);
   const card = doc.createElement('aside'); card.id = 'gpuHelp'; card.className = 'u3-gpu-help';
+  card.lang = lang;
   card.setAttribute('role', 'region'); card.setAttribute('aria-labelledby', 'gpuHelpTitle');
   const make = (tag, key, parent = card) => {
     const el = doc.createElement(tag); if (key) el.textContent = helpText(key, lang); parent.append(el); return el;

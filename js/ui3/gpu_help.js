@@ -95,7 +95,7 @@ export async function startGpuHelp() {
     dialog: [...document.querySelectorAll('dialog[open], [aria-modal="true"]')].some(el => !el.hidden && el.getClientRects().length > 0) });
   const record = action => recordDiagnostic('gpu_help ' + action);
   // No renderer name or platform fingerprint is added to diagnostics.
-  let result;
+  let result, mountCard;
   const detach = on('frame', (_dt, _time, ctx) => {
     context = ctx;
     const busy = blocked();
@@ -108,14 +108,20 @@ export async function startGpuHelp() {
       record('detected=' + kind);
       if (!state.shouldShow(kind, true)) { detach(); return; }
     }
-    if (card) { card.hidden = busy; return; }
+    if (card) {
+      if (!busy && card.lang !== document.documentElement.lang) {
+        card.remove(); card = mountCard();
+      }
+      card.hidden = busy; return;
+    }
     if (busy || loading) return;
     loading = true;
     import('./gpu_help_card.js').then(({ mountGpuHelp }) => {
       // A dialog may have opened while the lazy module was in flight.
       loading = false;
       if (blocked()) return;
-      card = mountGpuHelp({ result, state, record, onClose: detach });
+      mountCard = () => mountGpuHelp({ result, state, record, onClose: detach });
+      card = mountCard();
       state.shown(); record('shown=' + result.kind);
     }).catch(() => { detach(); });
   });

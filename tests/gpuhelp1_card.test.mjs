@@ -52,6 +52,13 @@ test('successful recheck shows the short adapter once and does not show irreleva
   assert.ok(card.all().some(x => x.textContent === ' Apple M2'));
   assert.equal(card.all().filter(x => x.tag === 'li').length, 0);
 });
+test('card follows the current in-city language even when the landing preference differs', () => {
+  const d = doc(); d.documentElement = { lang: 'en' };
+  const card = mountGpuHelp({ result: result(), state: reminderState(), doc: d, record() {}, onClose() {} });
+  assert.equal(card.lang, 'en');
+  assert.ok(card.all().some(x => x.textContent === 'Your computer is rendering graphics in software'));
+  assert.ok(card.all().some(x => x.textContent === 'Copy address'));
+});
 test('guide is static, bilingual, has all three cases and the same browser steps', () => {
   const previous = globalThis.document, d = doc(); globalThis.document = d;
   try {
