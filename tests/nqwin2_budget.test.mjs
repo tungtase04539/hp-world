@@ -1,0 +1,39 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath}=await import('node:url');
+const {buildTarget,summary,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
+const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');
+const {geometryAudit}=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
+if(!process.env.NQWIN2_CHILD){
+  for(const tier of [0,1,2,3])test('NQWIN2 affordable sealed openings T'+tier,()=>{
+    const env={...process.env,HP_TIER:String(tier),NQWIN2_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
+    const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:180000,maxBuffer:4<<20});assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);
+  });
+}else{
+  const b=await buildTarget(),O=b.info.campus.openings,F=b.info.campus.features,s=summary(b),base=[8940,8994,20508,23996][b.k.tier];
+  test('hard triangle and draw-call delta versus NQFINAL d5c6fe756',()=>{
+    assert.ok(s.triangles-base<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
+  });
+  test('315 surveyed openings use one opaque room quad and at most one hinged group',()=>{
+    assert.equal(O.length,315);
+    for(const o of O){assert.equal(o.interior,'opaque-atlas');assert.equal(triangles(b,F.find(f=>f.id===o.id+'_glass')).length,2);assert.ok(o.leaves.length<=1);assert.ok(F.find(f=>f.id===o.id+'_backing').closed);}
+    assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
+    assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787');
+  });
+  test('3780 actual-plane probes reject missing/transparent backing',()=>{
+    const a=openingAudit(b);assert.equal(a.rays,3780);assert.deepEqual(a.failures,[]);
+    assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2520);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1260);
+    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,3780);}finally{m.transparent=false;}
+  });
+  test('green paint, turquoise beading, louvres and reflection maps are present in the emitted atlas',()=>{
+    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;assert.equal(m.userData.nqwin2.reflection,'scene-environment');assert.ok(m.envMapIntensity>0);assert.ok(m.roughnessMap&&m.metalnessMap);
+    const ops=m.map.image.nqPaintOps;for(const color of ['#245b43','#153d2d','#39765a'])assert.ok(ops.some(o=>o.fillStyle===color),color);
+    assert.ok(ops.some(o=>o.strokeStyle==='#36b9ad'));assert.ok(ops.some(o=>o.method==='createLinearGradient'));
+  });
+  test('finite non-overlapping geometry stays inside the lot',()=>{
+    const a=geometryAudit(b);for(const key of ['invalid','badNormals','degenerate','duplicates','outside'])assert.equal(a[key],0,key);assert.deepEqual(overlapAudit(b),[]);
+  });
+}

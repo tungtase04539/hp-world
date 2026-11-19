@@ -30,8 +30,8 @@ if(!process.env.NQWIN1_CHILD){
     const o=openings.find(o=>o.host==='D7'&&o.facade==='veranda'&&o.row===0&&o.bay===1);assert.ok(o,'P11 door must exist');assert.equal(o.room,11);assert.equal(o.type,'arch-door');
     const x=(o.u0+o.u1)/2,p=[o.frame.a[0]+o.frame.u[0]*x,o.frame.a[1]+o.frame.u[1]*x];assert.ok(Math.hypot(p[0]+264.963,p[1]-259.225)<.002);
     for(const d of openings.filter(o=>o.door&&o.facade==='veranda')){
-      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,2);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully into rooms');
-      assert.ok(leaves[1].pivot-leaves[0].pivot>=1.46,'physical leaf thickness leaves original clear width');
+      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully into rooms');
+      assert.equal(d.clearWidth,1.4,'NQWIN2 one visual leaf never changes the surveyed clear width');
     }
     assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787','pinned d5c6fe7: every solid, terrace, stair, camera band and collider stays byte-identical');
   });
@@ -39,15 +39,16 @@ if(!process.env.NQWIN1_CHILD){
     const {pathToFileURL}=await import('node:url'),m=await import(pathToFileURL(b.root+'/js/lm/thptnq_campus_materials.js'));
     assert.deepEqual(m.OPENING_LEAF_LAYOUT,{window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
   });
-  test('one shared transparent glass plus timber atlas survive worker material hydration',()=>{
-    const B=b.pend.builders[0],frame=B.custom.get('nq_opening_frames')?.m,glass=B.custom.get('nq_opening_glass')?.m;
-    assert.ok(frame&&glass,'new opening materials exist');assert.equal(glass.transparent,true);assert.ok(glass.opacity>.1&&glass.opacity<.4);assert.ok(glass.roughness<.3);assert.equal(glass.depthWrite,false);assert.equal(glass.side,b.T.DoubleSide);assert.equal(glass.forceSinglePass,true);
-    assert.ok(frame.alphaTest>.4);assert.ok(b.k.world.facadeMats.includes(frame));assert.equal(frame.emissiveIntensity,0);
-    for(const m of [glass,frame]){const c=m.clone();c.map=c.emissiveMap=null;const h=new b.T.MaterialLoader().parse(c.toJSON());for(const k of ['side','transparent','opacity','depthWrite','alphaTest','forceSinglePass'])assert.equal(h[k],c[k]);c.dispose();h.dispose();}
-    const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6,'stable half-room warm mask');
-    const leaves=openings.filter(o=>!o.door).flatMap(o=>o.leaves),ajar=leaves.filter(l=>l.turn);assert.ok(ajar.length/leaves.length>=.25&&ajar.length/leaves.length<=.40);
-    assert.ok(ajar.every(l=>l.turn>=25&&l.turn<=70));
-    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(-o.depth-(x-l.pivot)*Math.sin(a)<=-o.depth+.00001,'no leaf projects into veranda walking line');}
+  test('NQWIN2 opaque room atlas and sky reflections survive worker material hydration',()=>{
+    const B=b.pend.builders[0],frame=B.custom.get('nq_opening_frames')?.m;
+    assert.ok(frame);assert.equal(frame.transparent,false);assert.equal(frame.depthWrite,true);assert.equal(frame.side,b.T.DoubleSide);
+    assert.ok(frame.alphaTest>.4);assert.ok(frame.isMeshStandardMaterial);assert.ok(frame.roughnessMap&&frame.metalnessMap);assert.ok(b.k.world.facadeMats.includes(frame));assert.equal(frame.emissiveIntensity,0);
+    const c=frame.clone();c.map=c.emissiveMap=c.roughnessMap=c.metalnessMap=null;const h=new b.T.MaterialLoader().parse(c.toJSON());
+    for(const k of ['side','transparent','opacity','depthWrite','alphaTest','envMapIntensity'])assert.equal(h[k],c[k]);assert.deepEqual(h.userData.nqwin2,c.userData.nqwin2);c.dispose();h.dispose();
+    const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6);
+    const windows=openings.filter(o=>!o.door),ajar=windows.filter(o=>o.leaves.length);assert.ok(ajar.length/windows.length>=.25&&ajar.length/windows.length<=.40);
+    assert.ok(openings.every(o=>o.leaves.length<=1),'at most one rotated quad per opening');
+    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)<=o.planeZ+.00001);}
   });
   test('eight exterior and four interior actual-geometry rays per screen, with removal controls',()=>{
     assert.ok(openings.length>=46,'not a vacuous audit on the opaque-card base');const a=openingAudit(b);assert.equal(a.rays,openings.length*12);assert.deepEqual(a.failures,[]);
@@ -56,6 +57,6 @@ if(!process.env.NQWIN1_CHILD){
     console.log('NQWIN1_RAYS '+JSON.stringify({tier:b.k.tier,rays:a.rays,failures:a.failures.length}));
   });
   test('emitted geometry remains finite, nondegenerate and inside the lot',()=>{
-    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.deepEqual(overlapAudit(b),[]);assert.equal(s.calls,8);console.log('NQWIN1_BUDGET '+JSON.stringify(s));
+    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.deepEqual(overlapAudit(b),[]);assert.equal(s.calls,7);console.log('NQWIN1_BUDGET '+JSON.stringify(s));
   });
 }

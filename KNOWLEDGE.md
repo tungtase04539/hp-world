@@ -30141,3 +30141,9 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - NQWIN1 oracle NQFINAL: mutation xoá trần phải xoá cả trần phòng mới (giữ ngưỡng >1000 tia hở); kiểm tra lưng cửa cũ còn 212 tia và thêm đủ 3.780 tia cho 315 ô kính. Thay culling của tường vỏ không còn làm hở phòng có lớp back wall hướng vào trong, nên negative control mới tháo backing thực. Không thay assertion mái, va chạm hay shared campus totals.
 
 - NQWIN1 đối chiếu N047: mỗi cánh cửa là 1 cột × 4 ô kính phía trên và 2 ô gỗ xếp dọc phía dưới; cửa sổ N124 giữ lưới 2 × 4. Layout được tách thành dữ liệu và kiểm bằng ảnh gốc, không dùng lưới cửa sổ cho cánh cửa đi.
+
+## NQWIN2 (2026-11-20): atlas openings within the phone budget
+
+- Replace NQWIN1 per-member glazing and 315 backing cells with one opaque alpha-tested room/frame/glass atlas quad per opening, plus at most one inward hinged group. The existing scene sky PMREM supplies Standard-material Fresnel reflections; a roughness/metalness map separates painted green wood from glass. The same material carries stable warm-room masks through the existing facadeMats lifecycle and worker codec.
+- T0/1 retain real cut arches and 22.5 cm reveals on veranda/clock facades; rectangular secondary bays bake their recess into the tile. T2/3 retain all real reveals plus structural jamb returns. Collision and NQENTER positions remain unchanged. Number plates are part of the primary tile; backing/frame/plate audit ranges intentionally alias it. No per-room box or transparent pass remains.
+- L1/P11 and L2's old cream doorway pictures and over-door plaques are replaced by the new surveyed screen/number plate. Floor chevrons and other wayfinding stay in their original batch.

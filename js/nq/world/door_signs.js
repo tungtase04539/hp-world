@@ -165,8 +165,12 @@ export function doorGeometry(specs,floorY,spots=[]) {
   for(const s of specs) {
     const y=floorY(s,s.x,s.z),i=s.inward,right={x:-i.z,y:0,z:i.x},flat={x:i.x,y:0,z:i.z};
     const at=(d,h)=>({x:s.x+i.x*d,y:y+h,z:s.z+i.z*d});
-    quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
-    if(s.leaf)quad(at(s.wall-.035,LEAF_H/2),right,up,LEAF_W/2,LEAF_H/2,'leaf');
+    // NQWIN2: L1/P11 and L2 now have surveyed glazed screens and atlas
+    // number plates. Drop both old over-door plaques and cream leaf pictures;
+    // retain floor chevrons and all unrelated yard wayfinding.
+    const replaced=s.id==='L1'||s.id==='L2';
+    if(!replaced)quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
+    if(s.leaf&&!replaced)quad(at(s.wall-.035,LEAF_H/2),right,up,LEAF_W/2,LEAF_H/2,'leaf');
     if(s.mat) {
       // NQA34: the whole mat lies outside the wall plane (the L1 anchor is in its
       // bay opening, so half the chevrons were behind the doorway leaf) and rests

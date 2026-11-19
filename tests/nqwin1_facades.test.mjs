@@ -20,7 +20,7 @@ if(!process.env.NQWIN1_FACADE_CHILD){
   for(const a of anchors){if(pending.includes(a.id))continue;
    const matches=actual.filter(o=>o.door&&o.host===a.block&&o.row===Number(a.floor)-1).filter(o=>{const u=(o.u0+o.u1)/2;return Math.hypot(o.frame.a[0]+o.frame.u[0]*u-Number(a.x),o.frame.a[1]+o.frame.u[1]*u-Number(a.z))<.002;});
    assert.equal(matches.length,1,a.id+' unchanged anchor');const o=matches[0];assert.ok(Math.abs(o.floor+2.08-Number(a.y))<.002,a.id+' original floor');
-   const door=o.leaves.filter(l=>l.turn===90);assert.equal(door.length,2);assert.ok(door[1].pivot-door[0].pivot>=o.clearWidth+.069);n++;
+   const door=o.leaves.filter(l=>l.turn===90);assert.equal(door.length,1);assert.ok(o.clearWidth>=1.3,'NQWIN2 visual leaf keeps the existing collision throat');n++;
   }assert.equal(n,40);console.log('NQWIN1_ENTRY_ANCHORS matched=40 pending='+pending.join(','));
  });
 }
