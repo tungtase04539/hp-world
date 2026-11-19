@@ -101,6 +101,10 @@ export function compileNamePolicy(json) {
   if(stems.some(s=>s.length<4||VN_SYLLABLE.test(s)))bad();
   const numbers=list(json.numberSyllables??[]).map(canonical);
   if(numbers.some(s=>!syllables.includes(s)))bad();
+  // NQV3M: phrases of valid name syllables that read as vulgar/anatomical side by side
+  // ("hạ bộ"). Held for review, never refused; the syllables alone stay valid.
+  const hold=list(json.holdPhrases??[]).map(s=>canonical(s).split(/\s+/u));
+  if(hold.some(words=>words.length<2))bad();
   const strictTone=list(p?.toneStrict??[]).map(canonical);
   if(strictTone.some(s=>!reserved.includes(s)))bad();
   // Round 3: protected two-word names matched by their own spelling only (see protectedHit).
@@ -119,7 +123,8 @@ export function compileNamePolicy(json) {
     plain:syllables.length?new Set(syllables):null,plainKeys:new Set(syllables.map(key)),familyKeys:new Set(family.map(key)),
     numbers:new Set(numbers),stems:Object.freeze(stems),roleWords:Object.freeze(roleWords),
     honorificKeys:Object.freeze(entries('honorifics').sort((a,b)=>b.length-a.length).map(parts=>Object.freeze(parts.map(key)))),
-    marks:Object.freeze([...new Set(marks.map(key))]),bare:Object.freeze(bare)
+    marks:Object.freeze([...new Set(marks.map(key))]),bare:Object.freeze(bare),
+    hold:Object.freeze(hold.map(Object.freeze))
   }));
   return matcher;
 }
@@ -282,6 +287,8 @@ function scan(text,policy,prefix) {
     }
     if(data.plain){const reason=scanLoose(text,groups,data);if(reason)return {reason};}
   }
+  // NQV3M: a hold phrase in its own spelling, or typed without marks, in that order.
+  if(data.hold.some(entry=>{for(let at=0;at+entry.length<=groups.length;at++)if(entry.every((word,i)=>groups[at+i].some(t=>t.marked===word||(t.marked===t.folded&&t.folded===fold(word)))))return true;return false;}))review=true;
   const hit=protectedHit(groups,data,words);
   if(hit==='block')return {reason:'reserved'};
   const reservedLike=hit==='like';

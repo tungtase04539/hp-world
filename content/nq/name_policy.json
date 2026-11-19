@@ -1,7 +1,7 @@
 {
   "schema": "nq-name-policy/1",
-  "version": "2026-11-19.3",
-  "note": "Sửa các danh sách theo từ hoặc cụm từ đầy đủ, giữ NFC và không trùng; tăng phiên bản sau mỗi lần duyệt. commonRealNames thực hiện quyết định D1; moderatorSyllables chỉ áp dụng trong tên theo D2. Danh sách chức vụ hiện tại cần chủ sở hữu duyệt trước phát hành. FB-NQID vòng 2 (19/11/2026): nameSyllables là danh sách âm tiết tên người thông dụng (đúng dấu); tên chỉ gồm các âm tiết này mới hiện ngay, mọi tên khác được nhận nhưng CHỜ quản trị duyệt rồi mới hiện cho người khác. familyNames là các họ phổ biến (tập con của nameSyllables). obsceneStems là gốc từ tục tiếng nước ngoài, so theo đầu từ/chuỗi con. protected.toneStrict là các tên vẫn bị chặn cả khi chỉ trùng sau khi bỏ dấu.",
+  "version": "2026-11-19.4",
+  "note": "Sửa các danh sách theo từ hoặc cụm từ đầy đủ, giữ NFC và không trùng; tăng phiên bản sau mỗi lần duyệt. commonRealNames thực hiện quyết định D1; moderatorSyllables chỉ áp dụng trong tên theo D2. Danh sách chức vụ hiện tại cần chủ sở hữu duyệt trước phát hành. FB-NQID vòng 2 (19/11/2026): nameSyllables là danh sách âm tiết tên người thông dụng (đúng dấu); tên chỉ gồm các âm tiết này mới hiện ngay, mọi tên khác được nhận nhưng CHỜ quản trị duyệt rồi mới hiện cho người khác. familyNames là các họ phổ biến (tập con của nameSyllables). obsceneStems là gốc từ tục tiếng nước ngoài, so theo đầu từ/chuỗi con. protected.toneStrict là các tên vẫn bị chặn cả khi chỉ trùng sau khi bỏ dấu. NQV3M (19/11/2026): holdPhrases là cụm từ ghép toàn âm tiết tên hợp lệ nhưng thô tục/nhạy cảm khi đứng liền nhau đúng thứ tự (hạ bộ); tên chứa cụm (đúng dấu, hoặc từ không dấu) được nhận nhưng CHỜ quản trị duyệt, không bị từ chối, các âm tiết riêng lẻ vẫn hợp lệ.",
   "profanity": [
     "địt",
     "đụ",
@@ -1586,5 +1586,33 @@
     "không tên",
     "aaaa",
     "bbbb"
+  ],
+  "holdPhrases": [
+    "hạ bộ",
+    "hạ thể",
+    "hạ đẳng",
+    "hạ lưu",
+    "cường dương",
+    "tiểu nhân",
+    "sinh lý",
+    "thất tiết",
+    "thất đức",
+    "thất học",
+    "trinh tiết",
+    "trinh nữ",
+    "thanh lâu",
+    "lầu xanh",
+    "sở khanh",
+    "lỗ hậu",
+    "ân ái",
+    "giao hợp",
+    "giao phối",
+    "nguyệt san",
+    "hiếu sắc",
+    "hảo sắc",
+    "thi thể",
+    "di hài",
+    "đồng tính",
+    "ngụy quyền"
   ]
 }
