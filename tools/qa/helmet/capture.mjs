@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {openGame} from '../launch.mjs';
 const stage = process.argv[2] || 'before', tiers = (process.argv[3] || '3,1').split(',').map(Number);
-const root = path.resolve('E/dist'), out = `/Users/macstudio/hp-world-work/jobs-out/HELMET_SHARED/${stage}`;
+const root = path.resolve(process.env.HELMET_DIST || 'E/dist'), out = `/Users/macstudio/hp-world-work/jobs-out/HELMET_SHARED/${stage}`;
+const extended = process.argv.includes('--extended');
 fs.mkdirSync(out, {recursive:true});
 const mime = {'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.wasm':'application/wasm','.woff2':'font/woff2'};
 const server = http.createServer((req,res) => {
@@ -24,11 +25,30 @@ try {
   game = await openGame({port:server.address().port,quality:'full',mobile:tier===1,
    viewport:tier===1?{width:430,height:932}:{width:1280,height:720},seed:314159,
    extra:`&server=off&qaTier=${tier}&time=12&timefreeze=1&assetsrc=pages`,blockServiceWorkers:true,
+   initialStorage:extended?{'hp3d.nq.role.v1':JSON.stringify({role:'alumni',name:'Người Thử Mũ',khoa:'2000–2003',share:false,at:Date.now()}),'hp3d.nq.uniform.v1':JSON.stringify({on:false,look:'hs'})}:null,
    beforeNavigate: async p=>p.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort())});
   const p=game.pg,row={tier:game.tier,gpu:game.gpu,cycles:[]};report.runs.push(row);save();
   if(!game.hpReadyMs)throw Error('game not ready: '+game.errors.join(';'));
   await p.evaluate(async()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('rotateDismiss')?.click();for(const id of ['titleScreen','demoToolbar']){const e=document.getElementById(id);if(e)e.style.display='none';}await __hp.player.ready;});
   for(let cycle=0;cycle<10;cycle++) {
+   if(extended&&(cycle===2||cycle===3)) {
+    await p.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');const g=SITE.gateWalkways[0];__hp.teleport(g.inner.x,g.inner.z);await __hp.nq.ready;});
+    if(tier===1)await p.getByRole('button',{name:'Thêm',exact:true}).click();
+    await p.getByRole('button',{name:'Bật/tắt đồng phục',exact:true}).click();await p.waitForTimeout(1000);await p.evaluate(()=>__hp.player.ready);
+    (row.transitions??=[]).push({cycle,event:'uniform toggle',state:await p.evaluate(()=>({uniform:__hp.nq.state().uniform,n1:__hp.player.n1Status()}))});
+   }
+   if(extended&&cycle===4) {
+    await p.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');__hp.teleport(SITE.d1.x,SITE.d1.z,SITE.d1.yaw*Math.PI/180);});
+    await p.waitForTimeout(600);await p.keyboard.press('e');await p.waitForFunction(()=>__hp.nq.state().indoor,null,{timeout:15000});
+    (row.transitions??=[]).push({cycle,event:'school interior',state:await p.evaluate(()=>__hp.nq.state().cell)});await p.keyboard.press('Escape');await p.waitForFunction(()=>!__hp.interior.active);
+   }
+   if(extended&&cycle===5) {
+    const place=await p.evaluate(()=>{const p=__hp.interior.places.find(p=>p.kind==='shop');__hp.teleport(p.x,p.z);return {id:p.id,x:p.x,z:p.z};});
+    await p.waitForTimeout(600);await p.keyboard.press('e');await p.waitForFunction(()=>__hp.interior.active,null,{timeout:15000});
+    (row.transitions??=[]).push({cycle,event:'shop interior',place});await p.keyboard.press('Escape');await p.waitForFunction(()=>!__hp.interior.active);
+   }
+   if(extended&&cycle===7){await p.evaluate(async()=>{__hp.player.setGender('female');await __hp.player.ready;});}
+   await p.evaluate(night=>__hp.setTime(night?22/24:.5),extended&&cycle>=5);
    await p.evaluate(cycle=>{const h=__hp;h._aerialCam=null;h.cine.stop();
     const [x,z]=cycle<2?[0,60]:cycle<6?[-165,482]:[-1202,310];h.teleport(x,z,0,.1,3);
    },cycle);
@@ -42,9 +62,15 @@ try {
     const at=head.getWorldPosition(new T.Vector3());at.y+=.08;
     h._aerialCam=h.camera;h.camera.position.copy(at).add(new T.Vector3(.55,.12,.65).applyQuaternion(h.player.group.quaternion));h.camera.lookAt(at);
     const meshes=[];h.player.group.traverse(o=>{if(o.name==='traffic-helmet')meshes.push({count:o.count,visible:o.visible,socketVisible:o.parent.visible,position:o.getWorldPosition(new T.Vector3()).toArray(),scale:o.getWorldScale(new T.Vector3()).toArray()});});
-    return {mounted:h.pState.mounted?.type,helmet:h.player.helmetStatus(),n1:h.player.n1Status(),meshes,head:at.toArray()};
+    return {mounted:h.pState.mounted?.type,helmet:h.player.helmetStatus(),n1:h.player.n1Status(),meshes,head:at.toArray(),batches:h.scene.children.filter(o=>o.name==='rider-gear-batch').map(o=>({count:o.count,visible:o.visible,triangles:o.geometry.index.count/3}))};
    });row.cycles.push({cycle,...state});save();
    await p.waitForTimeout(100);await p.screenshot({path:`${out}/tier${tier}-mount-${cycle}.png`,scale:'css'});
+   if(extended&&[0,7].includes(cycle))for(const view of ['front','side','chase']){
+    await p.evaluate(view=>{const h=__hp,T=h.THREE,head=h.player.group.getObjectByName('N1_'+h.player.gender)?.getObjectByName('Head')||h.player.head,at=head.getWorldPosition(new T.Vector3());at.y+=.06;
+     const offset=view==='front'?new T.Vector3(0,.03,.7):view==='side'?new T.Vector3(.8,.03,0):new T.Vector3(0,.2,-2.4);h.camera.position.copy(at).add(offset.applyQuaternion(h.player.group.quaternion));h.camera.lookAt(at);
+    },view);await p.waitForTimeout(120);await p.screenshot({path:`${out}/tier${tier}-${cycle===0?'male-day':'female-night'}-${view}.png`,scale:'css'});
+   }
+   if(extended&&cycle===8)row.performance=await p.evaluate(async()=>{const h=__hp,frames=[],rider=[];let prev=performance.now();for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const now=performance.now();frames.push(now-prev);prev=now;rider.push(h.npc4.stats().riderCpuMs);}const stats=a=>{a.sort((x,y)=>x-y);return{p50:a[90],p95:a[171]};};return{frames:stats(frames),riderCpuMs:stats(rider),tier:h.tier,gpu:h.gpu,npc:h.npc4.stats()};});
    await p.evaluate(()=>{__hp._aerialCam=null;__hp.cine.stop();});await p.keyboard.press('e');
    await p.waitForFunction(()=>!__hp.pState.mounted,null,{timeout:5000});
    row.cycles.at(-1).dismount=await p.evaluate(()=>__hp.player.helmetStatus());save();

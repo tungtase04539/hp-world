@@ -120,6 +120,17 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
     else g.deleteAttribute('tangent');
   }
   let on = false, started = 0, disposed = false, currentColor = helmetColor(profile, seed);
+  // HELMET1: wardrobe extras can attach after the async head/helmet rebuild.
+  // Baked hair uses the reversible position cover; separate hats are stowed.
+  const headwear = new Map();
+  const coverHeadwear = child => {
+    if (!on || child === socket || !(child.userData?.headwear || /^(?:nq-cap-socket|hat|cap)$/.test(child.name))) return;
+    if (!headwear.has(child)) headwear.set(child, child.visible);
+    child.visible = false;
+  };
+  const addedHeadwear = event => coverHeadwear(event.child);
+  const restoreHeadwear = () => { for (const [child, visible] of headwear) child.visible = visible; headwear.clear(); };
+  head.addEventListener('childadded', addedHeadwear);
   const paint = new THREE.Color();
   // A subtle 6% settle within 120ms; never shrinks inside the covered hair.
   mesh.onBeforeRender = () => {
@@ -138,6 +149,7 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       if (color !== currentColor) { currentColor = color; mesh.setColorAt(0, paint.setHex(color)); mesh.instanceColor.needsUpdate = true; }
       if (next === on) return;
       on = next; socket.visible = on;
+      if (on) for (const child of head.children) coverHeadwear(child); else restoreHeadwear();
       if (on) {
         const reduced = globalThis.document?.documentElement?.dataset?.pcMotion === 'reduce' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         started = performance.now() - (reduced ? 120 : 0); mesh.scale.setScalar(reduced ? 1 : 1.06);
@@ -154,7 +166,7 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       }
     },
     dispose() {
-      if (disposed) return; disposed = true; gearBatch.dispose(); socket.removeFromParent(); mesh.dispose();
+      if (disposed) return; disposed = true; head.removeEventListener('childadded', addedHeadwear); restoreHeadwear(); gearBatch.dispose(); socket.removeFromParent(); mesh.dispose();
       for (const s of swaps) { swap(s, false);
         if (--s.entry.refs === 0 && !ownedGeometry) { s.entry.geometry.dispose(); covered.delete(s.original); } }
     },

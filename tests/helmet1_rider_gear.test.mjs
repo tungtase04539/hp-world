@@ -84,6 +84,14 @@ test('HELMET1 head fit reads normalized skin weights instead of counting a tiny 
   assert.ok(ha.fit.radius.distanceTo(hb.fit.radius)<1e-7,'quantized/full weights give the same head fit');ha.dispose();hb.dispose();
 });
 
+test('HELMET1 stows hats attached before or after mount and restores their original visibility',()=>{
+  const rig=makeHumanoid(),hat=new THREE.Group(),hidden=new THREE.Group();hat.name='nq-cap-socket';hidden.name='hat';hidden.visible=false;rig.head.add(hat,hidden);
+  const h=attachHelmet(rig.group,rig.head);h.set({mounted:true,type:'motorbike'});assert.equal(hat.visible,false);
+  const late=new THREE.Group();late.name='cap';rig.head.add(late);assert.equal(late.visible,false);
+  h.set({mounted:false});assert.equal(hat.visible,true);assert.equal(late.visible,true);assert.equal(hidden.visible,false);
+  h.set({mounted:true,type:'motorbike'});h.dispose();assert.equal(hat.visible,true);assert.equal(hidden.visible,false);
+});
+
 test('HELMET1 async N1 load, outfit/gender/LOD rebuilds and remount retain visible gear without touching N1',async t=>{
   const prior=GLTFLoader.prototype.loadAsync;GLTFLoader.prototype.loadAsync=async()=>actor();t.after(()=>{GLTFLoader.prototype.loadAsync=prior;});
   configureN1Assets({male:'helmet1-male',female:'helmet1-female'},s=>s+'/full',s=>s+'/lite');
