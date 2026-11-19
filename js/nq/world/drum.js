@@ -4,7 +4,7 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
-import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose} from './drum_strike.js';
+import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose,strikeMotion,createStrikeBody,headFrame,penetration} from './drum_strike.js';
 import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
 import {createGripDriver} from '../shared/grip.js'; // GRIP1
 
@@ -45,6 +45,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const pose=drumPose(plan),groundY=(plan.Y0??NQ_PLAN.Y0)+pose.floorY;
   const stick=THREE?createDrumStick(THREE,game.tier??1):null,removers=[];
   const grip=THREE&&game.player?.group?createGripDriver(game.player):null; // GRIP1
+  const body=THREE&&game.player?.group?createStrikeBody(THREE,game.player):null;
   const palm=THREE?new THREE.Vector3():null,direction=THREE?new THREE.Vector3():null,up=THREE?new THREE.Vector3(0,1,0):null,parentTurn=THREE?new THREE.Quaternion():null;
   let state='idle',dead=false,lease=null,pattern=null,judge=null,origin=0,hitAt=-Infinity,savedProp=null,attached=false,lastHit=null;
   let viewSaved=null,viewIndex=null; // NQCAM3: camera lease ends with the drum UI
@@ -66,9 +67,10 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function eligible(p=game.pState.pos){return outside()&&onFloor(p)&&distance(p)<=1.2+1e-9&&facing(p);}
   function rest(){
     grip?.release(); // GRIP1
+    body?.restore();
     fitButt(.18);
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
-    if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;lastTick=NaN;
+    if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
   }
   function pickup(){
@@ -82,34 +84,57 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const y0=plan.Y0??NQ_PLAN.Y0,spot=drummerSpot(pose,y0),contacts={mat:contactPoint(pose,'mat',y0,spot.side),tang:contactPoint(pose,'tang',y0,spot.side)};
   const playDistance=p=>Math.hypot(p.x-spot.x,p.z-spot.z); // playing radius is measured from the drummer spot
   const holdSpec={right:[0,0,0]},local=THREE?new THREE.Vector3():null,tipAt=THREE?new THREE.Vector3():null;
-  let holding=false,blend=0,lastTick=NaN,strikeNow=null;
+  let holding=false,strikeNow=null;
   function nextNote(t){
     if(!pattern||!judge)return null;const J=judge.judgements(),struck=(hitAt-origin)/1000; // a note the last input already answered is not anticipated again
     for(let i=0;i<pattern.notes.length;i++){const n=pattern.notes[i];if(!J[i]&&n.t-t>=-STRIKE_TIMING.miss&&!(Math.abs(n.t-struck)<=STRIKE_TIMING.miss))return n;}
     return null;
   }
-  function placeStick(){
+  function placeStick(authored=null){
     const rig=game.player;if(!stick?.parent||!rig?.palmWorld)return;
-    const at=now(),dt=(at-hitAt)/1000,t=(at-origin)/1000,note=state==='countdown'||state==='playing'?nextNote(t):null,tau=note?note.t-t:NaN;
+    const at=now(),dt=authored?.dt??(at-hitAt)/1000,t=(at-origin)/1000,note=state==='countdown'||state==='playing'?nextNote(t):null,tau=authored?.tau??(note?note.t-t:NaN);
     const reduced=!!win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,k=strikeLift(dt,tau,reduced);
-    const anticipating=note&&tau<=STRIKE_TIMING.windup&&dt>=STRIKE_TIMING.contact,want=(anticipating?note.surface:lastHit?.surface??'mat')==='tang'?1:0;
-    const step=Number.isFinite(lastTick)?Math.max(0,at-lastTick)/120:1;lastTick=at;
-    blend=dt<STRIKE_TIMING.contact?want:blend+Math.max(-step,Math.min(step,want-blend));
+    const previous=authored?.surface??lastHit?.surface??'mat',next=authored?.next??note?.surface??previous;
+    const transition=Math.max(0,Math.min(1,(dt-.20)/.10));
+    const blend=(previous==='tang'?1:0)*(1-transition)+(next==='tang'?1:0)*transition;
+    const surface=blend>.5?'tang':'mat',index=authored?.index??Math.max(0,pattern?.notes.indexOf(note)??0);
+    const interval=authored?.interval??(note&&index>0?note.t-pattern.notes[index-1].t:.5);
+    const motion=strikeMotion(dt,tau,{surface,shellMix:blend,interval,index,reduced});body?.apply(motion);
     const m=contacts.mat,g=contacts.tang,c=[m[0]+(g[0]-m[0])*blend,m[1]+(g[1]-m[1])*blend,m[2]+(g[2]-m[2])*blend];
     let shoulder=[spot.x+SHOULDER_R[0],y0+pose.floorY+SHOULDER_R[1],spot.z];
-    if(rig.group){rig.group.updateMatrixWorld(true);local.fromArray(SHOULDER_R);rig.group.localToWorld(local);shoulder=local.toArray();}
-    const liveShoulder=rig.n1Status?.()?.loaded&&rig.group.getObjectByName('RightArm'); // GRIP1: short full/lite bodies share the same tip target.
-    if(liveShoulder)shoulder=liveShoulder.getWorldPosition(local).toArray();
-    const P=strikePose(c,shoulder,k);
-    if(rig.group&&rig.setHold){holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
+    const arm=rig.group?.getObjectByName('RightArm')??rig.armR,fore=rig.group?.getObjectByName('RightForeArm')??rig.foreR,hand=rig.group?.getObjectByName('RightHand');
+    if(rig.group){rig.group.updateMatrixWorld(true);if(arm)arm.getWorldPosition(local);else rig.group.localToWorld(local.fromArray(SHOULDER_R));shoulder=local.toArray();}
+    const upper=arm&&fore?arm.getWorldPosition(local).distanceTo(fore.getWorldPosition(tipAt)):.29;
+    const foreLength=fore&&hand?fore.getWorldPosition(local).distanceTo(hand.getWorldPosition(tipAt)):fore&&rig.palmWorld('R',palm)?fore.getWorldPosition(local).distanceTo(palm):.30;
+    let shaped=false;rig.group?.traverse(o=>{if(o.visible&&o.isSkinnedMesh&&o.skeleton?.bones.includes(hand))shaped=true;});
+    const offset=dir=>{
+      if(!shaped)return [0,0,0];
+      const z=new THREE.Vector3(...dir),x=new THREE.Vector3(0,1,0).addScaledVector(z,-z.y).normalize();
+      return new THREE.Vector3().crossVectors(z,x).multiplyScalar(.065).addScaledVector(z,.025).toArray();
+    };
+    const head=rig.group?.getObjectByName('Head')??rig.head,headTop=head?head.getWorldPosition(local).y+.14*rig.group.scale.y:shoulder[1]+.30;
+    const P=strikePose(c,shoulder,k,{motion,normal:headFrame(pose,y0).h,surface,shellMix:blend,upper,fore:foreLength,offset,headTop});
+    // Short bodies clear the near rim during recovery without moving the hit target.
+    if(motion.phase!=='contact'&&Math.min(penetration(pose,'mat',P.tip,y0),penetration(pose,'tang',P.tip,y0))>0){
+      const h=headFrame(pose,y0).h,clearance=penetration(pose,'mat',P.tip,y0)+.003;
+      for(let i=0;i<3;i++){P.palm[i]+=h[i]*clearance;P.tip[i]+=h[i]*clearance;}
+    }
+    if(rig.group&&rig.setHold){
+      holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);
+      for(let attempt=0;attempt<3;attempt++){
+        rig.setHold(holdSpec);if(shaped||!rig.palmWorld('R',palm))break;
+        rig.group.worldToLocal(palm);for(let i=0;i<3;i++)holdSpec.right[i]+=local.getComponent(i)-palm.getComponent(i);
+      }
+      holding=true;
+    }
     if(!rig.palmWorld('R',palm))return;
     // GRIP1: keep the handle through the finger curl as the wrist snaps/rebounds.
-    direction.fromArray(P.tip).sub(palm).normalize();if(grip?.apply(palm.clone(),direction))fitButt(grip.rearExtent()+.07);rig.palmWorld('R',palm);
+    direction.fromArray(P.dir);if(grip?.apply(local.fromArray(P.palm),direction))fitButt(grip.rearExtent()+.07);rig.palmWorld('R',palm);
     tipAt.fromArray(P.tip);direction.copy(palm).sub(tipAt).normalize(); // +Y of the stick points back from the tip
     stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
     stick.quaternion.setFromUnitVectors(up,direction);stick.parent.getWorldQuaternion(parentTurn);stick.quaternion.premultiply(parentTurn.invert());
     const tip=palm.clone().addScaledVector(direction,-GRIP_TO_TIP);
-    strikeNow={k,surface:blend>.5?'tang':'mat',dt,tau,palm:palm.toArray(),tip:tip.toArray(),target:P.tip,contact:c};
+    strikeNow={k,surface,dt,tau,motion,palm:palm.toArray(),tip:tip.toArray(),target:P.tip,contact:c};
   }
   function release(){const off=lease;lease=null;try{off?.();}finally{rest();}}
   function take(){
@@ -195,6 +220,6 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   if(hooks?.addInteraction)removers.push(hooks.addInteraction(provider));
   if(hooks?.on)removers.push(hooks.on('frame',tick));
   function dispose(){if(dead)return;stop(null);dead=true;for(const off of removers.splice(0))off?.();ui.dispose();rest();stick?.removeFromParent();stick?.geometry.dispose();stick?.material.dispose();}
-  return Object.freeze({open,choose,strike,tick,stop,dispose,provider,pose,stick,
+  return Object.freeze({open,choose,strike,tick,stop,dispose,provider,pose,stick,poseStroke:placeStick,
     spot,contacts,y0,snapshot:()=>({state,pattern:pattern?.id??null,t:(now()-origin)/1000,result:judge?.result()??null,leased:!!lease,lastHit,strike:strikeNow})});
 }
