@@ -4,9 +4,10 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
-const {audit,junctionRoutes}=await import('../tools/qa/nqlink/graph.mjs');
+const {audit,junctionRoutes,frame}=await import('../tools/qa/nqlink/graph.mjs');
 const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {ringDist}=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const {at}=await import('../js/lm/thptnq_geometry.js');
 if(!process.env.NQLINK1_CHILD){
  for(const tier of [1,3])test('NQLINK1 production walk graph, tier '+tier,()=>{
   const env={...process.env,HP_TIER:String(tier),NQLINK1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -27,6 +28,10 @@ if(!process.env.NQLINK1_CHILD){
    const r=followMovementRoute(p.host,reverse?route.points.slice().reverse():route.points,{tolerance:.05});
    assert.ok(r.pass,JSON.stringify({id:route.id,inset,reverse,end:r.end,legs:r.legs}));
   }
+ });
+ test('The retained end-wall jamb stays solid on both floors, with collision matching the visible opening',()=>{
+  const f=frame(p.ctx.E.D7),[x,z]=at(f,-.02,-.3);
+  for(const y of [2.08,6.13])assert.ok(p.volume.hits({x,z,y},.45).length,'end jamb '+y);
  });
  test('Both clock approaches use all six treads without a hidden 0.95 m height jump',()=>{
   for(const route of junctionRoutes(p.ctx,1)){

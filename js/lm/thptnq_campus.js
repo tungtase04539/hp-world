@@ -354,6 +354,8 @@ export function buildCampus(k,{atlas,louvres}){
             return t*edge.L;
           }).sort((a,b)=>a-b);
           for(const y of [0,q.upperFloor])holes.push({u0:us[0],u1:us[1],v0:y,v1:y+3,arch:'seg',rise:.2,passage:true});
+          // The retained 0.6 m jamb is below the generic long-wall filter.
+          playerSolid('NQLINK1_D7_end_jamb',rect(edge,us[1],edge.L,-.18,0),0,q.eave);
         }
         if(id==='D7'&&uv(front,m)[1]<-4&&Math.abs(dot(unit(sub(b,a)),front.u))>.9){
           const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle-.08,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
