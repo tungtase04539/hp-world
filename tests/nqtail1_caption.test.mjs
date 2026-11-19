@@ -34,7 +34,8 @@ for(const [width,height,touch] of [[932,430,true],[430,932,true],[1280,720,false
     for(const distance of [7,13]){
      camera.position.set(0,Math.sin(.3)*distance+2.2,Math.cos(.3)*distance);camera.lookAt(0,2.2,0);camera.updateMatrixWorld();
      const project=y=>{const p=new T.Vector3(0,y,0).project(camera);return {x:(p.x+1)*innerWidth/2,y:(1-p.y)*innerHeight/2};},head=project(1.85),feet=project(0);
-     out.push({language,phase,i,distance,caption,avatar:{x:head.x-25,right:head.x+25,y:Math.min(head.y,feet.y),bottom:Math.max(head.y,feet.y)},controls:touch?[...['joystick','ctxBtn','btnJumpT'].map(id=>document.getElementById(id)),...document.querySelectorAll('[data-nq-controls] button:not([hidden]),[data-nq-yardact]')].map(rect):[]});
+     const yardAction=document.querySelector('[data-nq-yardact]');
+     out.push({language,phase,i,distance,caption,avatar:{x:head.x-25,right:head.x+25,y:Math.min(head.y,feet.y),bottom:Math.max(head.y,feet.y)},yardAction:yardAction?rect(yardAction):null,controls:touch?[...['joystick','ctxBtn','btnJumpT'].map(id=>document.getElementById(id)),...document.querySelectorAll('[data-nq-controls] button:not([hidden])')].map(rect):[]});
     }
    }acts.dispose();view.dispose();return out;
   },{touch});
@@ -42,6 +43,7 @@ for(const [width,height,touch] of [[932,430,true],[430,932,true],[1280,720,false
    if(touch){assert.ok(separated(row.caption,row.avatar),JSON.stringify(row));for(const c of row.controls)assert.ok(separated(row.caption,c),JSON.stringify(row));}
    else assert.equal(row.caption.bottom,height-100,'PC bottom dock remains unchanged');
    assert.ok(row.caption.x>=0&&row.caption.right<=width&&row.caption.y>=0&&row.caption.bottom<=height);
+   if(touch&&row.yardAction){const a=row.caption,b=row.yardAction;assert.ok(a.right<=b.x||a.x>=b.right||a.bottom<=b.y||a.y>=b.bottom,JSON.stringify(row));}
   }assert.deepEqual(errors,[]);
  }finally{await context.close();}
 });
