@@ -40,6 +40,12 @@ function modal(title) {
   document.body.append(d); d.showModal(); return d;
 }
 function paragraphs(body, parent) { body.forEach(s => el('p', s, parent)); }
+// Online legal pages carry headed sections; the solo copy stays a plain paragraph list.
+function legalText(c, kind, parent) {
+  const list = c[kind + 'Sections'];
+  if (!list) { paragraphs(c[kind + 'Body'], parent); return; }
+  for (const section of list) { el('h2', section.h, parent); paragraphs(section.p, parent); }
+}
 function community(parent) {
   for (const [key, label] of [['zalo', 'Zalo'], ['discord', 'Discord']]) {
     if (COMMUNITY[key]) {
@@ -81,7 +87,7 @@ export function requestDemoConsent() {
   if (pending) return pending;
   pending = new Promise(resolve => {
     const c = copy(), d = modal(c.consent);
-    el('p', c.draft, d);
+    el('p', PUBLIC_SOLO ? c.draft : c.updated, d);
     const checks = [];
     for (const key of ['terms', 'privacy']) {
       const section = el('details', '', d); el('summary', c[key], section);
@@ -140,12 +146,14 @@ export function initDemo() {
 
 export function renderDemoPage(kind) {
   const root = document.querySelector('main');
-  const retention = root.querySelector('details')?.cloneNode(true);
+  // privacy.html ships one retention summary per language (<details lang="…">).
+  const summaries = Object.fromEntries([...root.querySelectorAll('details')].map(node => [node.lang || 'vi', node.cloneNode(true)]));
   const render = () => {
+    const retention = summaries[lang] || summaries.vi;
     rememberLanguage(lang); const c = copy(); root.replaceChildren(); document.title = `${c[kind]} — ${c.brand}`;
     button(lang === 'vi' ? 'English' : 'Tiếng Việt', root, () => setLang(lang === 'vi' ? 'en' : 'vi'));
     el('h1', c[kind], root); el('p', c.brand, root);
-    if (kind === 'terms' || kind === 'privacy') { if (!PUBLIC_SOLO) el('p', c.draft, root); paragraphs(c[kind + 'Body'], root); }
+    if (kind === 'terms' || kind === 'privacy') { if (!PUBLIC_SOLO) el('p', c.updated, root).className = 'demo-updated'; legalText(c, kind, root); }
     else { el('p', c.installBody, root); if (PUBLIC_SOLO) paragraphs(c.privacyBody, root); }
     for (const k of ['terms', 'privacy', 'download']) { const a = el('a', c[k], root); a.href = `${k}.html?lang=${lang}`; }
     if (!PUBLIC_SOLO && retention && kind === 'privacy') root.append(retention);

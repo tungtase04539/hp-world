@@ -276,8 +276,9 @@ test('SC04 painted accent ink stays within vertical margins with a clear gap at 
 
 test('SC04 atlas rejects font failure and invalid palettes without consuming a slot', async t => {
   const { atlas } = makeAtlas(t, { fontSet: fonts([face({ unicodeRange: 'U+0000-00FF' })]) });
-  atlas.acquire('A'); await settled();
-  assert.throws(() => atlas.paintPending(), /font|face/i);
+  atlas.acquire('A'); await settled(); await new Promise(resolve => setImmediate(resolve));
+  // FONT2 19/11: font failure must degrade, not throw — NQVERIFY4 H1
+  assert.doesNotThrow(() => atlas.paintPending()); assert.equal(atlas.fontState().ready, false);
   const good = makeAtlas(t);
   for (const pal of [{ bg: -1 }, { fg: 0x1000000 }, { bg: '#fff' }, { fg: 'red' }]) assert.throws(() => good.atlas.acquire('B', pal), TypeError);
   assert.equal(good.atlas.stats().resident, 0);
@@ -357,7 +358,8 @@ test('SC04 source uses only allowed imports and has no inline names, unsafe draw
   for (const token of BRAND_WATCH) assert.equal(brandHits(source).some(hit => hit.text.toUpperCase() === token.toUpperCase()), false, token);
   assert.deepEqual(brandHits(source), []);
   const imports = [...source.matchAll(/\bfrom\s+['"]([^'"]+)['"]/g)].map(match => match[1]);
-  assert.ok(imports.every(specifier => ['three', '../brands.js', '../device.js', '../shared/ui_text.js'].includes(specifier)));
+  // FONT2 19/11: font failure must degrade, not throw — NQVERIFY4 H1 (shared warn-once/retry guard)
+  assert.ok(imports.every(specifier => ['three', '../brands.js', '../device.js', '../shared/ui_text.js', '../shared/font_guard.js'].includes(specifier)));
   assert.doesNotMatch(source, /\bimport\s*\(/);
 });
 

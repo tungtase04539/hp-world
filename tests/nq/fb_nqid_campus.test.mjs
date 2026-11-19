@@ -181,8 +181,9 @@ function dom(){
 const heldLine=d=>d.nodes().find(node=>node.attributes?.['data-nq-pending']!==undefined||node.dataset?.nqPending!==undefined);
 test('FB-NQID content: the pending line exists in vi and en, in calm words',()=>{
   const {vi,en}=TEXT.picker.pending;
-  assert.equal(vi,'Tên của bạn đang chờ duyệt nên bạn khác chưa nhìn thấy. Vai và niên khóa vẫn hiện.');
-  assert.equal(en,'Your name is waiting for review, so other players cannot see it yet. Your role and cohort still show.');
+  // LEGAL1 19/11/2026 (owner): names are no longer held for pre-review, so the line no longer says "review".
+  assert.equal(vi,'Tên của bạn tạm thời chưa hiện với bạn khác. Vai và niên khóa vẫn hiện.');
+  assert.equal(en,'Your name is not shown to other players for now. Your role and cohort still show.');
   for(const text of [vi,en])assert.doesNotMatch(text,/!|lỗi|cấm|vi phạm|từ chối|error|denied|banned|violation|rejected/i);
 });
 test('FB-NQID role picker shows one quiet pending line for the held name only, without an alert and without focusing a text field',()=>{
