@@ -21,7 +21,7 @@ import {filmGripVertex} from './grip.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
-process.env.TMPDIR=process.env.TMPDIR||'/Users/macstudio/hp-world-work/tmp/DRUM2';
+process.env.TMPDIR=process.env.TMPDIR||path.join('/Users/macstudio/hp-world-work/tmp',path.basename(ROOT));
 fs.mkdirSync(process.env.TMPDIR,{recursive:true});
 const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) ? argv[argv.indexOf(key) + 1] : fallback;
 const size = arg('--size', '810x1080').split('x').map(Number);
@@ -302,7 +302,7 @@ try {
   local=await startSchoolServer(roster,{tempRoot:process.env.TMPDIR});
   fs.writeFileSync(path.join(out,'multiplayer.json'),JSON.stringify(local.evidence,null,2)+'\n');
   host=await serve();
-  if(argv.includes('--measure')){const {acquireGpu}=await import('../../qa/gpulock.mjs');release=await acquireGpu('PROMOD master 30-frame timing');}
+  if(argv.includes('--measure')){const {acquireGpu}=await import('../../qa/gpulock.mjs');release=await acquireGpu(version+' master render+PNG timing');}
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({channel:'chrome',headless:true,timeout:180000,args:chromeArgs(process.platform,{width:size[0],height:size[1]})});
   for(const shot of shots){if(stopped)break;results.push(await captureShot(shot));}

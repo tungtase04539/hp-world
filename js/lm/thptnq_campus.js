@@ -278,7 +278,7 @@ export function buildCampus(k,{atlas,louvres}){
       for(let i=0;i<steps;i++){
         const d0=b.v0+len*i/steps,d1=b.v0+len*(i+1)/steps,h=y0+(y1-y0)*(i+1)/steps;
         flat(rect(f,b.u0,b.u1,d0,d1),h,C.red);
-        const a=at(f,b.u0,d0),c=at(f,b.u1,d0),prev=y0+(y1-y0)*i/steps;B.mat('stucco').color(C.red);B.quad([a[0],prev,a[1]],[c[0],prev,c[1]],[c[0],h,c[1]],[a[0],h,a[1]]);
+        const a=at(f,b.u0,d0),c=at(f,b.u1,d0),prev=y0+(y1-y0)*i/steps;B.mat('stucco').color(C.red);B.quad([c[0],prev,c[1]],[a[0],prev,a[1]],[a[0],h,a[1]],[c[0],h,c[1]]);
         rows.push({d0,d1,y:h});
       }
     },{footprint:P,treads:steps,width:b.u1-b.u0,rise:(y1-y0)/steps,motifs:2});surface(id,P,y1,{frame:f,rows,solidBelow,ceiling});stairs.push({id,poly:P,y0,y1,steps});
@@ -329,7 +329,7 @@ export function buildCampus(k,{atlas,louvres}){
     // WALLFILM: visual masonry only. The movement/camera contracts above stay
     // byte-identical. A closed box has both inward and outward faces; the old
     // back slab alone left both sides open, exposing the city beside S9.
-    const masonry=(id,u0,u1,v0,v1,holes=[])=>feature(q.id+'_'+id,'stair-enclosure',()=>{
+    const masonry=(id,u0,u1,v0,v1,holes=[],innerOnly=false)=>feature(q.id+'_'+id,'stair-enclosure',()=>{
       B.push();B.onWall(f.a,at(f,f.L,0));
       const bands=[0,.42,host.upperFloor-.14,host.upperFloor+.08,ceiling-.14,ceiling];
       for(let j=1;j<bands.length;j++){
@@ -339,7 +339,10 @@ export function buildCampus(k,{atlas,louvres}){
           return [[a,Math.max(a,h.u0),c,d],[Math.min(z,h.u1),z,c,d],[Math.max(a,h.u0),Math.min(z,h.u1),c,Math.max(c,h.v0)],[Math.max(a,h.u0),Math.min(z,h.u1),Math.min(d,h.v1),d]].filter(([a,z,c,d])=>z-a>1e-6&&d-c>1e-6);
         });
         B.mat('stucco').color(j===1||j===3||j===5?C.trim:C.wall);
-        for(const [a,z,c,d]of spans)B.box((a+z)/2,(c+d)/2,(v0+v1)/2,z-a,d-c,v1-v0);
+        for(const [a,z,c,d]of spans){
+          if(innerOnly)B.quad([z,c,v0],[a,c,v0],[a,d,v0],[z,d,v0]);
+          else B.box((a+z)/2,(c+d)/2,(v0+v1)/2,z-a,d-c,v1-v0);
+        }
       }B.pop();
     },{footprint:rect(f,u0,u1,v0,v1),host:host.id,face:id});
     masonry('back',b.u0-.16,b.u1+.16,b.v0-.18,b.v0,q.id==='S2'?[{u0:upperLeft,u1:b.u1-.12,v0:0,v1:2.3}]:[]);
@@ -349,6 +352,11 @@ export function buildCampus(k,{atlas,louvres}){
     const front=Math.max(b.v1,-host.verandaDepth)+.01;
     masonry('left',b.u0-.16,b.u0,b.v0,front);
     masonry('right',b.u1,b.u1+.16,b.v0,front);
+    // The existing veranda wall supplies the outside and doorway reveals.
+    // Close its inward face at reveal depth, leaving both real doors open.
+    const bay=f.L/host.bays,doorMid=bay*(q.id==='S9'?.5:q.id==='S2'?2.5:12.5),doorHalf=bay/2-.18;
+    masonry('front-return',Math.max(0,b.u0),Math.min(f.L,b.u1),-host.verandaDepth-.18,-host.verandaDepth,
+      [0,host.upperFloor].map(y=>({u0:doorMid-doorHalf,u1:doorMid+doorHalf,v0:y,v1:y+(y?2.8:3)})),true);
     feature(q.id+'_ceiling','stair-enclosure',()=>{
       colour('soffit');B.flatPoly(rect(f,b.u0,b.u1,b.v0,front),ceiling,{up:false});
     },{host:host.id,face:'ceiling',footprint:q.poly});

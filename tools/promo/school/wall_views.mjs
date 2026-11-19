@@ -13,7 +13,7 @@ export async function captureWallViews(page,frame,out,side){
     const presets=[
       ['yard',xyz(mid,1.8,front+4),xyz(mid,3.6,back+2),62],
       ['top',xyz(id==='S9'?lo+.8:hi-.8,h.upperFloor+1.6,front-.3),xyz(mid,3.8,front+4),65],
-      ['veranda',xyz(hi+1.3,h.upperFloor+1.5,front+1),xyz(mid,4.7,back+2),65],
+      ['veranda',xyz(mid+.4,h.upperFloor+1.5,front+.75),xyz(mid,4.7,back+2),65],
       ['back',xyz(mid,3.7,front-.4),xyz(mid,4.4,back),70],
       ['left',xyz(mid,2.5,front-.5),xyz(lo,2.6,back+3),70],
       ['right',xyz(mid,2.5,front-.5),xyz(hi,2.6,back+3),70],
