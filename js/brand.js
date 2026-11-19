@@ -161,6 +161,7 @@ mountGraphicsSettings();
 window.addEventListener('hp-graphics-change',motion);
 
 window.addEventListener('hp3d:world-started',()=>{
+ import('./ui3/gpu_help.js').then(m=>m.startGpuHelp()).catch(()=>{}); // GPUHELP1: desktop advisory, after city reveal.
  releaseEntryArt($('titleScreen'));
  window.removeEventListener('hp3d:theme-change',paintTheme);
 },{once:true});

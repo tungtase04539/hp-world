@@ -30134,3 +30134,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Chân jamb ngoài 0,6 m của cửa cuối D7 nhỏ hơn ngưỡng lọc tường dài; thêm đúng collider jamb trên hai tầng để phần tường giữ lại không xuyên được. Mặt sàn/bậc và tổng tam giác không đổi.
 
 - NQLINK1 kiểm ảnh từ hành lang: parapet J1/J2 dùng vật liệu FrontSide nên mặt trong biến mất. Bổ sung đúng bốn mặt quay vào hiên ở hai connector (không đổi façade), test ray có backface culling đỏ base/xanh branch. Tổng cuối T0/T1 +51, T2/T3 +123 tam giác, vẫn 6 draw calls; T1 = 8898.
+
+## 2026-11-19 GPUHELP1 — trợ giúp tăng tốc đồ hoạ trên máy tính
+
+- `brand.js` chỉ nạp `ui3/gpu_help.js` sau `hp3d:world-started`; thẻ + bảng chữ VI/EN nạp lười khi cần. Không sửa `main.js` (1798 dòng), chất lượng hoặc renderer: `main.js:115` đã có `powerPreference: 'high-performance'`.
+- Dò renderer thực + probe canvas tạm `failIfMajorPerformanceCaveat` (nhả context ngay). SwiftShader/llvmpipe/softpipe/Basic Render/WARP ⇒ software; chỉ Windows Intel UHD/Iris/HD hoặc Radeon Graphics/xxxM/Vega chậm hơn mục tiêu 20% trong 2 giây frame thật mới gợi ý integrated. Không suy ra máy có GPU thứ hai. Apple/Arc/NVIDIA/Radeon RX/Pro/VII không bị gợi ý integrated. Probe thất bại một mình không buộc tội driver có tên rõ.
+- Mục tiêu gợi ý thận trọng: T0/T1 hoặc FPS30/tiết kiệm pin = 30; T2/T3 = 60. Không thay trần render. Mẫu reset khi ẩn tab/hội thoại/hoạt động; thẻ region không chặn chơi, ẩn khi có modal/ảnh/cinematic. Điện thoại/tablet/touch-only không dò hoặc hiện thẻ.
+- `hp3d.gpuHelp.seen`/`recheck` trong sessionStorage, `quiet` trong localStorage đều try/catch; kiểm tra lại là yêu cầu rõ ràng tải lại trang. Link Nhẹ chỉ xuất hiện sau kiểm tra thất bại và chỉ đổi URL khi người chơi bấm. Các sự kiện phân lớp/hiện/đóng ghi `recordDiagnostic`, không gửi mạng mới, không ghi renderer hoặc dữ liệu cá nhân.
+- Nội dung JS i18n dùng chung với `cam-nang/#tang-toc-do-hoa`; chrome/edge/about là địa chỉ chọn được + Clipboard API, không mở link nội bộ trình duyệt. Windows dùng `ms-settings:display-advancedgraphics` kèm đường dẫn thủ công luôn có. Manifest đã có `js/**/*.js`, không thêm pin. Regression: `tests/gpuhelp1_*.test.mjs` (plain và register).

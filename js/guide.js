@@ -1,4 +1,5 @@
 import {pageLanguage,rememberLanguage} from './ui3/outgame.js';
+import {mountGpuGuide} from './ui3/gpu_help_guide.js'; // GPUHELP1
 // Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.
 const $ = id => document.getElementById(id);
 const en = pageLanguage() === 'en';
@@ -117,6 +118,7 @@ create('p',t('Còi xe được tổng hợp bằng WebAudio. Giọng NPC là gi�
 // Published and in-game lists share the same reviewed catalogue.
 fetch('../content/discover/spots.json').then(r=>{if(!r.ok)throw Error('catalog');return r.json();}).then(spots=>{if(!Array.isArray(spots))return;const card=create('section',null,root);card.className='section';card.id='experience';create('h2',t('Trải nghiệm trong phố','Experiences in the city'),card);create('p',t('Chọn một nơi trên bản đồ, tự đi tới và thử khi bạn muốn. Nghề cần máy chủ sẽ có nhãn trực tuyến.','Choose a place on Map, travel there and try it when you like. Jobs that need a server are marked online.'),card);const list=create('ul',null,card);for(const s of spots){const li=create('li',null,list);create('strong',(en?s.name.en:s.name.vi)+' · '+s.minutes+' '+t('phút','min')+' — ',li);li.append(document.createTextNode((en?s.description.en:s.description.vi)+' '+(en?s.receives.en:s.receives.vi)+(s.online?' · '+online:'')));}const a=create('a',t('Trải nghiệm','Experiences'),toc);a.href='#experience';search();if(location.hash==='#experience')card.scrollIntoView();}).catch(e=>console.warn('[guide experiences]',e));
 const fold=s=>s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+mountGpuGuide(root,toc,lang); // GPUHELP1: shared copy, searchable and directly linkable.
 function search(){const term=fold($('search').value.trim());let shown=0;for(const card of root.children){const hit=!term||fold(card.textContent).includes(term);card.hidden=!hit;toc.querySelector(`a[href="#${card.id}"]`).hidden=!hit;if(hit)shown++;}$('empty').hidden=shown>0;}
 $('search').addEventListener('input',search);
 if(location.hash){try{const target=document.getElementById(decodeURIComponent(location.hash.slice(1)));target?.scrollIntoView();}catch{/* Ignore malformed external fragment; the guide is still readable. */}}
