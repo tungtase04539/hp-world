@@ -709,13 +709,13 @@ export function buildCampus(k,{atlas,louvres}){
   feature('boundary_dressing','boundary-dressing',()=>{
     const f=basis(E.N1.poly[0],E.N1.poly[1]);
     for(const t of HI?[.16,.39,.62,.85]:[.28,.73]){
-      const p=at(f,f.L*t,.4),sides=HI?8:4;
+      const p=at(f,f.L*t,.8),sides=HI?8:4;
       B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
       B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
       k.collider(...p,.29,{local:false});boundaryPots.push(p);
     }
     for(const t of [.2,.5,.8]){
-      const p=at(f,f.L*t,.28);B.push();B.onWall(p,add(p,f.u));
+      const p=at(f,f.L*t,.5);B.push();B.onWall(p,add(p,f.u));
       B.mat('flat').color(C.iron).box(0,2.12,0,.14,.25,.12);
       B.mat('nq_paving').color(C.trim);const lamp=B.custom.get('nq_paving').m.userData.nqLampUV;
       B.quad([-.05,2.02,.061],[.05,2.02,.061],[.05,2.22,.061],[-.05,2.22,.061],Array(4).fill(lamp));B.pop();

@@ -41,4 +41,11 @@ if(!process.env.NQFENCE_CHILD){
   }
  });
  test('NQFENCE1 edge dressing stays under its independent tier budget',()=>{const f=C.features.find(f=>f.id==='boundary_dressing');assert.ok(f);const tris=f.ranges.reduce((n,r)=>n+r.count/3,0);assert.ok(tris<=(b.k.tier<=1?300:1200));assert.ok(f.pots>=2&&f.lamps===3);console.log('NQFENCE_BUDGET '+JSON.stringify({...geometryAudit(b),dressing:tris}));});
+ test('NQFENCE1 pots and lamp faces sit in front of the inward masonry',()=>{
+  const walls=terrace.playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  for(const [x,z,r]of b.pend.colliders.filter(c=>c[2]===.29))assert.ok(walls.every(s=>ringDist([x,z],s.ring)>r),'pot inside wall');
+  const f=C.features.find(f=>f.id==='boundary_dressing');let vertices=0;
+  for(const r of f.ranges.filter(r=>r.key.startsWith('nq_paving'))){const buf=b.buffers.get(r.key);for(const i of buf.i.slice(r.start,r.start+r.count)){const p=[buf.p[i*3],buf.p[i*3+2]];assert.ok(walls.every(s=>ringDist(p,s.ring)>.02),'buried lamp face');vertices++;}}
+  assert.equal(vertices,18,'three visible lamp quads');
+ });
 }
