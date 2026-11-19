@@ -29962,3 +29962,6 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Board dung khung xoay cua yardLayout; chalkTip/palmFor co lift2cm va xuong dong. O duoi ben phai de trong, trail canvas di theo tip tren mat bang; nam loi tri an van qua UI text helpers va local API.
 - Chia capture theo NGUYEN CANH: overlap hai Chrome doc lap chi PSNR50.13dB, khong pixel-identical. Native2160x2880/60, TIER3/MSAA4/Metal, gpulock39frame f03 =212.23ms/frame (render+PNG, khong phai FPS game). Chi offline capture duoc owner mien lease, toi da2 Chrome.
 - compose_final.mjs stream-copy school/C1/city intermediate, kiem3060frame/51s. CityV2 khong co IDR tai23s: them mot lan H264CRF10 roi copy vao master; audio mux copy video, ban1080CRF16 va web810<=14MB them mot lan encode. Xem docs/PROMOE_REPORT.md.
+
+- PROMOE v3b: GRIP1 thay grip thu nghiem bang shape gioi han 11,9 cm, dong ngon cai, morph normals va skinWeight.getComponent. Capture chia se chinh driver cua createNqDrum qua response-only filmGrip; hai driver doc lap se tranh geometry. Khong dung lai hack curl truc X cu.
+- Teacher animation: AnimationMixer cache track khong doi, nen setTime lai khong tu ghi de IK. filmPosePlayer luu/hoan tra pose animation sach truoc moi update, sau do moi IK; regression quay lai cung moc va time0 bat loi tay con dua ra o dau canh.

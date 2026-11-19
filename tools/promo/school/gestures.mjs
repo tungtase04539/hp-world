@@ -23,7 +23,7 @@ export function createFilmDrum(hp) {
       const shoulder=arm?arm.getWorldPosition(v).toArray():rig.group.localToWorld(v.fromArray(SHOULDER_R)).toArray(),pose=strikePose(contact,shoulder,k);
       const target=rig.group.worldToLocal(v.fromArray(pose.palm)).toArray();
       rig.setHold({right:target,grip:1});
-      if(!drumGrip(T,rig,pose.palm,pose.tip,palm))return;
+      if(!drumGrip(T,rig,pose.palm,pose.tip,palm,drum.filmGrip))return;
       dir.fromArray(pose.tip).sub(palm).normalize().negate();
       const stick=drum.stick;stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
       stick.quaternion.setFromUnitVectors(up,dir);stick.parent.getWorldQuaternion(q);stick.quaternion.premultiply(q.invert());stick.updateMatrixWorld(true);

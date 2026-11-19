@@ -14,7 +14,7 @@ export function finalSchoolShot(input) {
     s.render={...s.render,exposureScale:1.4,fogDensity:.00004};
   }
   if(s.id==='f05_tang_hoa') {
-    s.camera={move:'push',y:'abs',from:[-208.3,3.55,265.1],to:[-207.9,3.55,265.25],look:[-209.5,3.1,269.2],lens:{mm:46},ease:'soft'};
+    s.camera={move:'push',y:'abs',from:[-210.5,3.55,265.3],to:[-210.8,3.55,265.4],look:[-209.5,3.1,269.2],lens:{mm:46},ease:'soft'};
     s.render={...s.render,exposureScale:1.2};s.time=15.8;delete s.timeRel;
   }
   return s;

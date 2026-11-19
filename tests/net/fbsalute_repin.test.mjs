@@ -22,7 +22,9 @@ const reviewed = [
   ]
 ];
 const sha=s=>createHash('sha256').update(s).digest('hex');
+const {undoGrip1}=await import('../nq/grip1_repin.test.mjs');
 export function undoFbSalute(source) {
+  source=undoGrip1(source);
   for(const [added,prior] of reviewed){assert.equal(source.split(added).length,2,'reviewed FBSALUTE block occurs exactly once');source=source.replace(added,()=>prior);}
   assert.equal(sha(source),'370d5c0e26e19b1ee87c0c9018095a4312e3d04127c305ccb0f85bcf0cf55542','all other approved N1 bytes, including alignSoles and the NQSYNC1 layer, stay exact');
   return source;

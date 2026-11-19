@@ -1,6 +1,17 @@
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
+export function filmPosePlayer(T,model,clip) {
+  const mixer=new T.AnimationMixer(model);if(clip){mixer.clipAction(clip).play();mixer.update(0);}
+  const pose=[];model.traverse(o=>{if(o.isBone)pose.push([o,o.position.clone(),o.quaternion.clone()]);});
+  return time=>{
+    // Mixer caches constant tracks; restore its last clean pose before procedural IK.
+    for(const [bone,p,q] of pose){bone.position.copy(p);bone.quaternion.copy(q);}
+    if(clip)mixer.setTime(time);
+    for(const [bone,p,q] of pose){p.copy(bone.position);q.copy(bone.quaternion);}
+  };
+}
+
 // Same two-bone construction as N1 setHold, adapted to an external film rig.
 export function teacherRig(T,group) {
   const bones=[];group.traverse(o=>{if(o.isBone)bones.push(o);});
@@ -29,7 +40,11 @@ export function teacherRig(T,group) {
         wanted.copy(origin).addScaledVector(axis,along).addScaledVector(bend,high);aim(arm,fore,wanted);aim(fore,palm,target);
         group.getWorldQuaternion(q);q.multiply(holdQ);palm.parent.getWorldQuaternion(parent);palm.quaternion.copy(parent.invert().multiply(q));palm.updateMatrixWorld(true);
       }
-    },palmWorld(side,out){const bone=arms[side==='L'?0:1][2];bone.getWorldScale(scale);return bone.localToWorld(out.set(0,.065/scale.y,.025/scale.z));},bones:()=>bones.map(b=>b.name)};
+    },palmWorld(side,out){const bone=arms[side==='L'?0:1][2];bone.getWorldScale(scale);return bone.localToWorld(out.set(0,.065/scale.y,.025/scale.z));},
+    armPose(){return arms.map(([arm,fore,palm,side])=>{
+      const a=arm.getWorldPosition(new T.Vector3()),e=fore.getWorldPosition(new T.Vector3()),p=palm.getWorldPosition(new T.Vector3());
+      return {side:side>0?'L':'R',elbowBendDeg:180-a.clone().sub(e).angleTo(p.clone().sub(e))*180/Math.PI,shoulder:a.toArray(),elbow:e.toArray(),wrist:p.toArray()};
+    });},bones:()=>bones.map(b=>b.name)};
 }
 
 export async function loadFilmTeacher(hp,url) {
@@ -39,11 +54,10 @@ export async function loadFilmTeacher(hp,url) {
   if(!(height>0))throw Error('Empty teacher model');
   const s=1.6/height;model.scale.multiplyScalar(s);model.position.y-=box.min.y*s;
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;}});
-  const mixer=new T.AnimationMixer(model),idle=gltf.animations.find(c=>/idle|rest/i.test(c.name));
-  if(idle){mixer.clipAction(idle).play();mixer.update(0);}
+  const idle=gltf.animations.find(c=>/idle|rest/i.test(c.name)),animate=filmPosePlayer(T,model,idle);
   group.updateMatrixWorld(true);
   const rig=teacherRig(T,group),planted=[];
   model.traverse(o=>{if(o.isBone&&/Hips|Pelvis|UpLeg|Leg|Foot|Toe/i.test(o.name))planted.push([o,o.position.clone(),o.quaternion.clone()]);});
   return {rig,info:{height:1.6,sourceHeight:height,scale:s,clips:gltf.animations.map(c=>c.name),bones:rig.bones()},
-    update(time){if(idle)mixer.setTime(time);for(const [b,p,q] of planted){b.position.copy(p);b.quaternion.copy(q);}group.updateMatrixWorld(true);}};
+    update(time){animate(time);for(const [b,p,q] of planted){b.position.copy(p);b.quaternion.copy(q);}group.updateMatrixWorld(true);}};
 }

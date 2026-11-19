@@ -53,6 +53,9 @@ function serve() {
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
   const schoolAvatars=captureAvatarSource(fs.readFileSync(path.join(buildRoot,'js/net/remote_avatars.js'),'utf8'));
   const schoolCharacter=captureCharacterSource(fs.readFileSync(path.join(buildRoot,'js/n1_character.js'),'utf8'));
+  const drumPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/world/drum.js'),'utf8'),drumHook=/return\s+Object\.freeze\(\{\s*open\s*,/;
+  if(!drumHook.test(drumPackaged)||!drumPackaged.includes('createGripDriver'))throw Error('Packaged GRIP1 drum hook changed');
+  const drumSource=drumPackaged.replace(drumHook,'return Object.freeze({filmGrip:grip,open,');
   const flowersPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/shared/gesture_flowers.js'),'utf8');
   const flowerLeft=/centre\[0\]\s*\+\s*\.035/g,flowerRight=/centre\[0\]\s*-\s*\.035/g;
   if(!flowerLeft.test(flowersPackaged)||!flowerRight.test(flowersPackaged))throw Error('Packaged flower grip hook changed');
@@ -70,6 +73,7 @@ function serve() {
     } else if(url.pathname==='/js/net/remote_avatars.js') res.end(schoolAvatars);
     else if(url.pathname==='/js/n1_character.js')res.end(schoolCharacter);
     else if(url.pathname==='/js/nq/shared/gesture_flowers.js')res.end(flowersSource);
+    else if(url.pathname==='/js/nq/world/drum.js')res.end(drumSource);
     else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({origin: 'http://127.0.0.1:' + server.address().port,
@@ -193,6 +197,14 @@ async function captureShot(shot) {
     await page.evaluate(mark=>window.__promo.rebase({perfMs:mark},20261120),nextMark(st.perf,3600000));
     await page.evaluate(()=>window.__school.reset());
     for(let i=0;i<90;i++)await frame('warm',i);
+    if(argv.includes('--grip-closeups')&&shot.id==='f03_trong') {
+      side.detail='right-hand grip: same pose clock, close camera';
+      await page.evaluate(()=>{
+        const hp=window.__hp,T=hp.THREE,hand=hp.player.group.getObjectByName('RightHand'),centre=new T.Vector3();
+        const offset=hp.camera.position.clone().sub(hand.getWorldPosition(centre)).normalize().multiplyScalar(.6);
+        hp.hooks.on('frame',()=>{hand.getWorldPosition(centre);hp.camera.position.copy(centre).add(offset);hp.camera.lookAt(centre);hp.camera.fov=32;hp.camera.near=.02;hp.camera.updateProjectionMatrix();hp.camera.updateMatrixWorld(true);});
+      });
+    }
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
     if(shot.id==='f05_tang_hoa'){
@@ -200,6 +212,7 @@ async function captureShot(shot) {
       sampleFrames.add(Math.round(contact*60));sampleFrames.add(Math.round((contact+.5/rate)*60));
     }
     if(shot.id==='f03_trong')for(const i of [0,20,30,60,69,120,129,143,149])sampleFrames.add(i);
+    if(shot.id==='f03_trong'&&argv.includes('--grip-closeups'))for(const i of [9,39])sampleFrames.add(i);
     if(!probeOnly&&!samplesOnly) encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf:Number(arg('--crf',size[0]>=1620?'12':'16')),preset:'fast',out:file}),{bin:ffmpeg});
     const recordAt=Date.now();let capturedMs=0,captured=0;
     for(let i=0;i<total;i++) {
