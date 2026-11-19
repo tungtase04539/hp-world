@@ -24,7 +24,7 @@ test('HVTTURN2: actual rendered triangles cover each former kerb footprint exact
  // Raycast emitted triangles, independently of the height/collision section helper.
  const surfaces=['bridge_group_deck','hvt1_turnaround_road'].map(name=>scene.getObjectByName(name));scene.updateMatrixWorld(true);
  const ray=new f.T.Raycaster(),down=new f.T.Vector3(0,-1,0);let samples=0;
- for(let z=f.plan.north+.371;z<f.plan.south-.2;z+=1.337){const s=f.plan.section(z);for(const centre of [s.west+f.plan.west.w/2,s.east-f.plan.east.w/2])for(const dx of [-.61,-.31,-.13,.17,.33,.59]){
+ for(let z=f.plan.north+.371;z<f.plan.south-.2;z+=1.337){const s=f.plan.section(z);for(const centre of [s.west+f.plan.west.w/2,s.east-f.plan.east.w/2])for(const dx of [-.61,-.46,-.31,-.13,.17,.33,.46,.59]){
   ray.set(new f.T.Vector3(centre+dx,s.y+3,z),down);const hits=ray.intersectObjects(surfaces,false).filter(h=>Math.abs(h.point.y-s.y)<.04);
   assert.equal(hits.length,1,'one flush asphalt surface at '+[centre+dx,z]);samples++;
  }}
