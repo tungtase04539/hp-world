@@ -16,6 +16,9 @@ test('HVT1 tree repin restores the original 8490-record hash with only the autho
  assert.equal(kept.length,8474);assert.equal(removed[tier].length,16);
  const restored=[...kept];for(const [i,r]of removed[tier])restored.splice(i,0,r);
  assert.equal(outsideTreeHash(restored),pins[tier]);
+ const outside=r=>r.x< -340||r.x>560||r.z< -240||r.z>260;
+ assert.equal(removed[tier].filter(([,r])=>outside(r)).length,15);
+ assert.equal(f.world.trees.recs.filter(outside).length+15,7350,'recover the original central-strip outside-tree count');
  const mutated=restored.map(r=>({...r}));mutated[0].H+=.1;
  assert.notEqual(outsideTreeHash(mutated),pins[tier]);
 });
