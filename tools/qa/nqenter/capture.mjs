@@ -6,6 +6,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {PW_URL} from '../pw.mjs';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
+import {releaseText} from '../../build_pages.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url)),argv=process.argv.slice(2);
 const arg=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
 const dist=path.resolve(arg('dist',path.join(ROOT,'E/dist'))),out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/ENTER_SHARED/NQENTER1'));
@@ -15,7 +16,7 @@ const tag=arg('tag',base?'before':'after'),wanted=arg('rooms','').split(',').fil
 const result={tag,base,dist,runs:[],pageErrors:[],consoleErrors:[],failures:[]},overrides=new Map();
 fs.mkdirSync(out,{recursive:true});
 if(base)for(const name of execFileSync('git',['diff','--name-only',base,'HEAD','--','js/nq','content/nq'],{cwd:ROOT,encoding:'utf8',timeout:30000}).trim().split('\n').filter(Boolean)){
-  try{overrides.set('/'+name,execFileSync('git',['show',base+':'+name],{cwd:ROOT,timeout:30000,stdio:['ignore','pipe','ignore']}));}catch{overrides.set('/'+name,null);}
+  try{const source=execFileSync('git',['show',base+':'+name],{cwd:ROOT,timeout:30000,stdio:['ignore','pipe','ignore']});overrides.set('/'+name,Buffer.from(releaseText(name,source.toString('utf8')).out));}catch{overrides.set('/'+name,null);}
 }
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2','.glb':'model/gltf-binary'};
 const server=http.createServer((req,res)=>{
@@ -35,6 +36,8 @@ try{
   deadline=setTimeout(()=>{result.failures.push('deadline');void browser?.close();},1200000);
   for(const tier of tiers){
     const phone=tier===1,context=await browser.newContext({viewport:phone?{width:430,height:932}:{width:1280,height:720},hasTouch:phone,isMobile:phone,deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage();
+    // The default 250-entry buffer drops the later NQ requests; measure the full boot.
+    await page.addInitScript(()=>performance.setResourceTimingBufferSize(12000));
     page.setDefaultTimeout(60000);page.on('pageerror',e=>result.pageErrors.push({tier,message:e.message}));page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push({tier,message:m.text().slice(0,240)});});
     await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
     const run={tier,phone,entries:[],transfer:{}};result.runs.push(run);
@@ -45,7 +48,7 @@ try{
     await page.waitForTimeout(1800);
     if(await page.locator('#rotateDismiss').isVisible().catch(()=>false))await page.locator('#rotateDismiss').click();
     await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
-    const transfer=()=>page.evaluate(()=>{const r=performance.getEntriesByType('resource');return {bytes:r.reduce((s,r)=>s+r.transferSize,0),encoded:r.reduce((s,r)=>s+r.encodedBodySize,0),requests:r.length,roomModules:r.filter(r=>/\/nq\/rooms\/.*\.js/.test(r.name)).map(r=>new URL(r.name).pathname)};});
+    const transfer=()=>page.evaluate(()=>{const r=performance.getEntriesByType('resource'),nq=r.filter(r=>/\/(?:js|content)\/nq\//.test(r.name));return {bytes:r.reduce((s,r)=>s+r.transferSize,0),encoded:r.reduce((s,r)=>s+r.encodedBodySize,0),requests:r.length,nqEncoded:nq.reduce((s,r)=>s+r.encodedBodySize,0),nqFiles:nq.map(r=>({path:new URL(r.name).pathname,bytes:r.encodedBodySize})),roomModules:r.map(r=>new URL(r.name).pathname).filter(p=>p.startsWith('/js/nq/rooms/')&&p.endsWith('.js'))};});
     run.transfer.firstPage=await transfer();
     await page.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');window.__hp.teleport(SITE.yard.centre.x,SITE.yard.centre.z,0,.3,8);});await page.waitForTimeout(8000);
     run.transfer.school=await transfer();
@@ -65,6 +68,17 @@ try{
       if(!phone){await page.keyboard.down('KeyW');await page.waitForTimeout(60);await page.keyboard.up('KeyW');}
       const state=()=>page.evaluate(()=>{const p=document.getElementById('prompt'),b=document.getElementById('ctxBtn'),n=window.__hp.nq.state(),visible=e=>!!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;return {prompt:p?.textContent?.trim(),promptVisible:visible(p),touchLabel:b?.dataset.label??b?.title,touchVisible:visible(b),pos:{...window.__hp.pState.pos},indoor:n.indoor,cell:n.cell,entryId:n.room?.entryId,actions:n.actions,room:n.room};});
       row.prompt=await state();row.thumbnail=`${tag}_t${tier}_${entry.id}_prompt.png`;
+      const hinted=p=>p.promptVisible&&p.prompt?.includes(entry.label.vi)||p.touchVisible&&(p.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&p.touchLabel?.includes(entry.number));
+      if(argv.includes('--approaches')){
+        row.approaches=[{attempt:row.attempt,prompt:row.prompt}];
+        for(const side of [-1.2,1.2,-.65,.65]){
+          if(hinted(row.prompt))break;
+          const attempt=await page.evaluate(async({e,side})=>{
+            const h=window.__hp,{surfaceY}=await import('/js/world.js'),a=e.door,r=a.yaw*Math.PI/180,x=a.x+Math.sin(r)*.75+Math.cos(r)*side,z=a.z+Math.cos(r)*.75-Math.sin(r)*side;
+            h.teleport(x,z,r,.12,2.6);h.pState.pos.y=surfaceY(x,z,a.y);h.pState.vy=0;h.pState.yaw=Math.atan2(a.x-x,a.z-z);return {x,y:h.pState.pos.y,z,expectedY:a.y};
+          },{e:entry,side});await page.waitForTimeout(900);row.prompt=await state();row.approaches.push({attempt,prompt:row.prompt});
+        }
+      }
       await page.screenshot({path:path.join(out,row.thumbnail),timeout:30000});
       const full=selected.includes(entry.id)||base||wanted.length;
       if(full){
@@ -76,7 +90,7 @@ try{
         await page.screenshot({path:path.join(out,`${tag}_t${tier}_${entry.id}_back.png`),timeout:30000});
         if(!base&&(!row.inside.indoor||row.inside.entryId!==entry.id||row.back.indoor))result.failures.push(`t${tier} ${entry.id}: entry/exit failed`);
       }
-      if(!base&&!(row.prompt.promptVisible&&row.prompt.prompt?.includes(entry.label.vi))&&!(row.prompt.touchVisible&&row.prompt.touchLabel?.includes(entry.label.vi)))result.failures.push(`t${tier} ${entry.id}: prompt missing`);
+      if(!base&&!hinted(row.prompt))result.failures.push(`t${tier} ${entry.id}: prompt missing`);
       save();console.log(tag+' t'+tier+' '+entry.id+' '+(row.inside?JSON.stringify({indoor:row.inside.indoor,id:row.inside.entryId}):'prompt'));
     }
     run.memoryEnd=await memory();run.transfer.end=await transfer();save();await context.close();

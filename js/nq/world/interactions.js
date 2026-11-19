@@ -109,7 +109,9 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
         const door=nearestCampusDoor(pos,ctx?.pState?.yaw,doors);
         if(door){
           const lang=L(ENTRIES.touch)===ENTRIES.touch.en?'en':'vi',room=contentText(door.room,'label',lang);
-          items.push({kind:door.kind,label:uiPlain(uiFormat(contentText(ENTRIES,'enter',lang),{room})),short:uiPlain(uiFormat(contentText(ENTRIES,'touch',lang),{room})),d:distance(pos,door.anchor),run:()=>!disposed&&controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos??pos))});
+          // The existing touch HUD accepts at most 20 characters; named rooms use their number.
+          const short=door.room.type==='namesake classroom'?uiFormat(contentText(ENTRIES,'numberTouch',lang),{number:contentText(door.room,'number',lang)}):uiFormat(contentText(ENTRIES,'touch',lang),{room});
+          items.push({kind:door.kind,label:uiPlain(uiFormat(contentText(ENTRIES,'enter',lang),{room})),short:uiPlain(short),d:distance(pos,door.anchor),run:()=>!disposed&&controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos??pos))});
         }else { // Preserve the existing courtyard tour entrance and its four-room visit.
           const legacy=roomDoors(anchors).find(row=>row.id==='d1');
           if(legacy&&onDoorFloor(legacy,pos))offer(legacy.kind,'d1',legacy.anchor,()=>controller.enter(legacy.cell,doorEntry(legacy,ctx?.pState?.pos??pos)),undefined,legacy.radius);

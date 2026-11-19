@@ -31,13 +31,21 @@ test('NQENTER1 production provider offers precisely the facing door in 2.15 m, r
   const world=interactions.createNqInteractions({enabled:true,allRooms:true,anchors:anchorsFrom(),strings,controller});
   for(const e of entries()){
     const p=pose(e),ctx={pState:{pos:p,yaw:p.yaw}},offered=world.provider(p,ctx).filter(a=>a.kind==='nq:room');
-    assert.equal(offered.length,1,e.id);assert.ok(offered[0].label.includes(e.label.vi),e.id);assert.ok(offered[0].short.includes(e.label.vi));
+    assert.equal(offered.length,1,e.id);assert.ok(offered[0].label.includes(e.label.vi),e.id);assert.ok(offered[0].short.includes(e.type==='namesake classroom'?e.number:e.label.vi));
     offered[0].run();const [id,options]=calls.at(-1);assert.equal(id,e.cell);assert.equal(options.room.id,e.id);assert.deepEqual(options.exit,{x:p.x,z:p.z,y:p.y,yaw:e.door.yaw});
     assert.equal(world.provider(p,{pState:{pos:p,yaw:p.yaw+Math.PI}}).filter(a=>a.kind==='nq:room').length,0,e.id+' behind');
     assert.equal(world.provider({...p,y:p.y+2},{pState:{yaw:p.yaw}}).filter(a=>a.kind==='nq:room').length,0,e.id+' wrong floor');
     assert.equal(world.provider(p,{pState:{...ctx.pState,mounted:true}}).length,0);
   }
   world.dispose();assert.deepEqual(world.provider(pose(entries()[0]),{}),[]);
+});
+test('NQENTER1 touch action names survive the host 20-character limit in both languages',async()=>{
+  const {contextHint}=await import('../../js/ui/touchmath.js');
+  for(const lang of ['vi','en']){
+    const world=interactions.createNqInteractions({enabled:true,allRooms:true,anchors:anchorsFrom(),strings,L:pair=>pair[lang],controller:{enter(){}}});
+    for(const e of entries()){const p=pose(e),action=world.provider(p,{pState:{pos:p,yaw:p.yaw}}).find(a=>a.kind==='nq:room');assert.equal(contextHint(action),action.short,e.id+'/'+lang);assert.ok(action.short.length<=20);}
+    world.dispose();
+  }
 });
 test('NQENTER1 stable variation keeps all seats and board reachable, same geometry in both tiers',async()=>{
   const {roomVariation}=await import('../../js/nq/rooms/variation.js'),{loadCampusRoom}=await import('../../js/nq/rooms/campus.js');

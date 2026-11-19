@@ -37,6 +37,7 @@ add('D2',0,0,1,'gym','gym',{vi:'Nhà thi đấu',en:'Gym'},{face:[E.D2.poly[1],E
 for(let bay=2;bay<7;bay++)add('D1',0,bay,9,'D1-'+(bay-1),bay<4?'library':'hall',bay<4?{vi:'Thư viện',en:'Library'}:{vi:'Hội trường',en:'Hall'},{face:[E.D1.poly[2],E.D1.poly[3]],opening:true});
 rows.sort((a,b)=>a.block.localeCompare(b.block)||a.floor-b.floor||a.bay-b.bay);
 const table={version:1,source:'NQENTER1: owner room map + thptnq_plan bay centres; bay-fallback requires the sibling shell door',
-  enter:{vi:'E — Vào {room}',en:'E — Enter {room}'},touch:{vi:'Vào {room}',en:'Enter {room}'},rooms:rows};
+  enter:{vi:'E — Vào {room}',en:'E — Enter {room}'},touch:{vi:'Vào {room}',en:'Enter {room}'},
+  numberTouch:{vi:'Vào phòng {number}',en:'Enter room {number}'},rooms:rows};
 fs.writeFileSync(new URL('../../../content/nq/entries.json',import.meta.url),JSON.stringify(table,null,2)+'\n');
 console.log('NQENTER1 entries='+rows.length);

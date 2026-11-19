@@ -9,6 +9,10 @@
     "vi": "Vào {room}",
     "en": "Enter {room}"
   },
+  "numberTouch": {
+    "vi": "Vào phòng {number}",
+    "en": "Enter room {number}"
+  },
   "rooms": [
     {
       "id": "D1-1",
