@@ -318,3 +318,58 @@ export function campusPavingMaterial(THREE){
   const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
   paving=new THREE.MeshLambertMaterial({map,vertexColors:true});paving.name='lm_nq_paving';return paving;
 }
+
+// NQWIN1 — one shared cutout timber/room atlas and one true transparent glass.
+// Procedural numeral stencils consume numeric room-map values, never photo pixels.
+const WIN_PALETTE = ['#193e33','#eee8d6','#393b32','#393b32','#50483b','#777366','#48382b','#204739'];
+export const openingColourUV = i => [(i+.5)/8, .375];
+export function openingCellUV(cell){const x=cell/4;return [[x+.004,.504],[x+.246,.504],[x+.246,.996],[x+.004,.996]];}
+export function openingPlateUV(room,door=false){const i=room-1+(door?32:0),x=i%16/16,y=.75+Math.floor(i/16)/16;return [[x+.002,1-y-.0605],[x+.0605,1-y-.0605],[x+.0605,1-y-.002],[x+.002,1-y-.002]];}
+let winMaterials;
+export function campusOpeningMaterials(THREE){
+  if(winMaterials)return winMaterials;
+  const W=HI?1024:512,H=W/2,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d');g.clearRect(0,0,W,H);
+  for(let cell=0;cell<4;cell++){
+    const x=cell*W/4,w=W/4,h=H/2;g.save();g.translate(x,0);
+    g.strokeStyle=WIN_PALETTE[0];g.lineWidth=w*.045;g.strokeRect(w*.025,h*.025,w*.95,h*.95);
+    if(cell===3){
+      g.fillStyle='#193e33';g.fillRect(0,0,w,h);g.fillStyle='#3a6553';
+      for(let j=0;j<20;j++)g.fillRect(w*.08,h*(.04+j*.046),w*.84,h*.014);
+    }else if(cell===2){
+      g.fillStyle=WIN_PALETTE[0];for(let j=1;j<8;j++)g.fillRect(w*j/8-w*.008,0,w*.016,h);
+    }else{
+      const glassBottom=cell===1?.64:.97;
+      g.fillStyle=WIN_PALETTE[0];g.fillRect(w*.49,0,w*.025,h*glassBottom);
+      for(let j=1;j<4;j++)g.fillRect(0,h*glassBottom*j/4-h*.007,w,h*.014);
+      if(cell===1){
+        g.fillRect(0,h*.64,w,h*.36);g.strokeStyle='#428a7c';g.lineWidth=w*.013;
+        g.strokeRect(w*.10,h*.68,w*.8,h*.10);
+        for(const u of [.10,.54])g.strokeRect(w*u,h*.82,w*.36,h*.14);
+      }
+    }
+    g.restore();
+  }
+  WIN_PALETTE.forEach((colour,i)=>{g.fillStyle=colour;g.fillRect(i*W/8,H*.5,W/8,H*.25);});
+  const masks=[63,6,91,79,102,109,125,7,127,111];
+  const segments=[[1,0,6,1],[7,1,1,6],[7,8,1,6],[1,14,6,1],[0,8,1,6],[0,1,1,6],[1,7,6,1]];
+  for(let i=0;i<64;i++){
+    const x=i%16*W/16,y=H*(.75+Math.floor(i/16)/16),w=W/16,h=H/16,room=i%32+1;
+    g.fillStyle=i<32?'#172721':'#183b73';g.fillRect(x,y,w,h);
+    g.strokeStyle='#d5dfd5';g.lineWidth=H/512;g.strokeRect(x+2,y+2,w-4,h-4);
+    const digits=room<10?[room]:[Math.floor(room/10),room%10],sy=h*.72/15,sx=w*.24/8;
+    g.fillStyle='#f2f0df';digits.forEach((d,j)=>segments.forEach(([a,b,c,e],bit)=>{
+      if(masks[d]&(1<<bit))g.fillRect(x+w*(digits.length===1?.38:.20)+j*w*.33+a*sx,y+h*.14+b*sy,Math.max(sx*c,1),Math.max(sy*e,1));
+    }));
+  }
+  const em=document.createElement('canvas');em.width=W;em.height=H;const eg=em.getContext('2d');eg.fillStyle='#000000';eg.fillRect(0,0,W,H);
+  eg.fillStyle='#ffd494';eg.fillRect(W*3/8,H*.5,W/8,H*.25);
+  const map=new THREE.CanvasTexture(cv),emissiveMap=new THREE.CanvasTexture(em);
+  map.name='nqwin1_timber_room_atlas';emissiveMap.name='nqwin1_room_light_mask';
+  for(const t of [map,emissiveMap]){t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;}
+  const frame=new THREE.MeshLambertMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
+  frame.name='lm_nq_opening_frames';
+  const glass=new THREE.MeshStandardMaterial({color:0x9dafaa,roughness:.16,metalness:.15,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true});
+  glass.name='lm_nq_opening_glass';glass.userData.nqwin1Glass=true;
+  return winMaterials={frame,glass};
+}
