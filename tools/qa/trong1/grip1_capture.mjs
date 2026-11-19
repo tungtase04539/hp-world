@@ -67,21 +67,23 @@ try {
       assert.equal(run.info.n1.loaded,true);assert.equal(run.info.n1.lod,tier===3?'full':'lite');assert.ok(run.info.opened&&run.info.chosen);
       assert.match(run.info.gpu,/Apple|Metal/i);assert.doesNotMatch(run.info.gpu,/SwiftShader|llvmpipe/i);
       for (const [phase,time] of [['windup',2880],['contact',3000],['rebound',3090]]) {
-        const measure = await pg.evaluate(({phase,time}) => {
+        const measure = await pg.evaluate(({phase,time,build}) => {
           const {T,rig,scene,renderer,camera,drum,setNow}=capture;setNow(time);rig.tickN1(.016);drum.tick();if(phase==='contact')drum.strike('mat');
           const s=drum.snapshot().strike,palm=new T.Vector3(...s.palm),dir=new T.Vector3(...s.tip).sub(palm).normalize();
           const offset=new T.Vector3(.45,.32,.83).normalize();camera.position.copy(palm).add(offset);camera.lookAt(palm);camera.updateMatrixWorld();
-          rig.group.updateMatrixWorld(true);let maxHand=0,vertices=0;const v=new T.Vector3(),w=new T.Vector3();
+          rig.group.updateMatrixWorld(true);let maxHand=0,vertices=0,minAlong=0;const v=new T.Vector3(),w=new T.Vector3();
           rig.group.traverse(m=>{if(!m.isSkinnedMesh||!m.visible)return;const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;if(!si||!sw)return;
             const i=m.skeleton.bones.findIndex(b=>b.name==='RightHand');if(i<0)return;m.skeleton.bones[i].getWorldPosition(w);
-            for(let n=0;n<si.count;n++){let weight=0;for(let k=0;k<4;k++)if(si.getComponent(n,k)===i)weight+=sw.getComponent(n,k);if(weight<.5)continue;m.getVertexPosition(n,v);m.localToWorld(v);maxHand=Math.max(maxHand,v.distanceTo(w));vertices++;}});
+            for(let n=0;n<si.count;n++){let weight=0;for(let k=0;k<4;k++)if(si.getComponent(n,k)===i)weight+=sw.getComponent(n,k);if(weight<.5)continue;m.getVertexPosition(n,v);m.localToWorld(v);maxHand=Math.max(maxHand,v.distanceTo(w));minAlong=Math.min(minAlong,v.sub(palm).dot(dir));vertices++;}});
           const root=rig.group.getObjectByName('N1_'+capture.gender),bounds=new T.Box3().setFromObject(root,true).getSize(new T.Vector3()).toArray();
           const hand=rig.group.getObjectByName('RightHand'),axis=new T.Vector3(0,0,1).applyQuaternion(hand.getWorldQuaternion(new T.Quaternion()));
           const fore=rig.group.getObjectByName('RightForeArm').getWorldPosition(new T.Vector3()),wrist=hand.getWorldPosition(new T.Vector3());
-          renderer.render(scene,camera);return {...s,maxHand,vertices,bounds,cameraDistance:camera.position.distanceTo(palm),wristDegrees:wrist.sub(fore).angleTo(dir)*180/Math.PI,axisDot:Math.abs(axis.dot(dir)),tipError:new T.Vector3(...s.tip).distanceTo(new T.Vector3(...s.contact))};
-        },{phase,time});
+          const off=drum.stick.getWorldPosition(new T.Vector3()).sub(palm);off.addScaledVector(dir,-off.dot(dir));
+          const positions=drum.stick.geometry.attributes.position;let butt=0;for(let i=0;i<positions.count;i++)butt=Math.max(butt,positions.getY(i));
+          renderer.render(scene,camera);return {...s,maxHand,vertices,bounds,axisDistance:off.length(),buttVisible:butt+minAlong,cameraDistance:camera.position.distanceTo(palm),wristDegrees:wrist.sub(fore).angleTo(dir)*180/Math.PI,axisDot:Math.abs(axis.dot(dir)),tipError:new T.Vector3(...s.tip).distanceTo(new T.Vector3(...s.contact))};
+        },{phase,time,build});
         const name=`${prefix}_drum_${phase}.png`;await pg.screenshot({path:path.join(OUT,name)});run.shots.push({name,phase,...measure});
-        if(build==='after'){assert.ok(measure.maxHand<=.1205,'hand within 12 cm: '+measure.maxHand);assert.ok(measure.axisDot>.999,'stick inside curl axis');if(phase==='contact')assert.ok(measure.tipError<=.04);}
+        if(build==='after'){assert.ok(measure.maxHand<=.1205,'hand within 12 cm: '+measure.maxHand);assert.ok(measure.axisDot>.999,'stick inside curl axis');assert.ok(measure.axisDistance<=.012);assert.ok(measure.buttVisible>=.06&&measure.buttVisible<=.08,'6-8 cm visible butt: '+measure.buttVisible);if(phase==='contact')assert.ok(measure.tipError<=.04);}
       }
       if (process.env.GRIP1_OBJECTS === '1') {
         await pg.evaluate(() => {
@@ -131,6 +133,13 @@ try {
           await pg.evaluate(()=>{capture.cleanup();capture.cleanup=null;});
         }
       }
+      run.rawMorph=await pg.evaluate(()=>{
+        const {T,rig,drum}=capture;drum.stop();rig.setHold(null);rig.group.rotation.set(0,0,0);rig.tickN1(.1);
+        rig.setHold({right:[-.2,1.2,.3],grip:1});rig.group.updateMatrixWorld(true);
+        const bounds=new T.Box3().setFromObject(rig.group.getObjectByName('N1_'+capture.gender),true).getSize(new T.Vector3()).toArray();
+        rig.setHold(null);return {forcedLegacyGrip:1,bounds};
+      });
+      if(build==='after')assert.ok(run.rawMorph.bounds.every(v=>v<2.5),'load-time grip never makes a plank');
       assert.equal(run.errors.length,0);
       console.log('GRIP1_CAPTURE',build,tier,run.info.gpu,JSON.stringify(run.shots.map(s=>({phase:s.phase,maxHand:s.maxHand,axisDot:s.axisDot,tipError:s.tipError}))));
     } catch(e) {run.fatal=String(e.stack??e);console.error(run.fatal);}

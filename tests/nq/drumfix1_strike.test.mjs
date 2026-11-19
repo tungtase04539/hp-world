@@ -17,7 +17,7 @@ const {photoHost}=await import('./nqfix1f_host.mjs');
 
 const V=a=>new THREE.Vector3(...a);
 const angle=(a,b)=>a.angleTo(b)*180/Math.PI;
-function n1Scene({shoulderY,upper,fore,grip}) {
+function n1Scene({shoulderY,upper,fore,grip,handScale=1}) {
   const scene=new THREE.Group(),hips=new THREE.Bone();hips.name='Hips';scene.add(hips);
   for(const side of ['Left','Right']){
     const arm=new THREE.Bone(),fore_=new THREE.Bone(),hand=new THREE.Bone();arm.name=side+'Arm';fore_.name=side+'ForeArm';hand.name=side+'Hand';
@@ -28,7 +28,7 @@ function n1Scene({shoulderY,upper,fore,grip}) {
     scene.updateMatrixWorld(true);const bones=[];scene.traverse(b=>{if(b.isBone)bones.push(b);});
     const hand=scene.getObjectByName('RightHand'),index=bones.indexOf(hand),p=[],si=[],sw=[];
     for(const z of [-.065,-.045,-.025,-.005])for(const y of [.04,.07,.10,.14,.18])for(const x of [.012,.028]){
-      p.push(...hand.localToWorld(new THREE.Vector3(x,y,z)).toArray());si.push(index,0,0,0);sw.push(grip==='full'?255:1,0,0,0);
+      p.push(...hand.localToWorld(new THREE.Vector3(x,y,z).multiplyScalar(handScale)).toArray());si.push(index,0,0,0);sw.push(grip==='full'?255:1,0,0,0);
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('skinIndex',new THREE.Uint8BufferAttribute(si,4));
     g.setAttribute('skinWeight',grip==='full'?new THREE.Uint8BufferAttribute(sw,4,true):new THREE.Float32BufferAttribute(sw,4));
@@ -42,7 +42,10 @@ const BODIES=[
   {id:'n1_nu',kind:'n1',bones:{shoulderY:1.33,upper:.27,fore:.24},scale:1},
   {id:'n1_nu_094',kind:'n1',bones:{shoulderY:1.33,upper:.27,fore:.24},scale:.94},
   {id:'n1_nam_cao_106',kind:'n1',bones:{shoulderY:1.48,upper:.31,fore:.27},scale:1.06},
-  ...['full','lite'].map(grip=>({id:'grip1_'+grip,kind:'n1',bones:{shoulderY:1.42,upper:.29,fore:.26,grip},scale:1})),
+  ...['full','lite'].flatMap(grip=>[
+    {id:'grip1_'+grip,kind:'n1',bones:{shoulderY:1.42,upper:.29,fore:.26,grip},scale:1},
+    {id:'grip1_'+grip+'_small',kind:'n1',bones:{shoulderY:1.33,upper:.27,fore:.24,grip,handScale:.82},scale:1},
+  ]),
 ];
 async function rigFor(body,h,t) {
   if(body.kind==='proc')return {rig:h.game.player,arm:()=>[h.game.player.armR,h.game.player.foreR]};
@@ -66,6 +69,10 @@ function measure(drum,rig,arm,surface) {
     const hand=mesh.skeleton.bones.find(b=>b.name==='RightHand');if(!hand)return;
     const curl=new THREE.Vector3(0,0,1).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()));
     assert.ok(Math.abs(curl.dot(axis))>.999,'stick is inside the finger curl on full/lite');
+    let rear=0;const v=new THREE.Vector3(),si=mesh.geometry.attributes.skinIndex;
+    for(let i=0;i<si.count;i++)if(mesh.skeleton.bones[si.getX(i)]===hand){mesh.getVertexPosition(i,v);mesh.localToWorld(v);rear=Math.max(rear,-v.sub(palm).dot(axis));}
+    const p=drum.stick.geometry.attributes.position;let butt=0;for(let i=0;i<p.count;i++)butt=Math.max(butt,p.getY(i));
+    assert.ok(butt-rear>=.06&&butt-rear<=.08,'6-8 cm of butt behind the little finger: '+(butt-rear));
   });
   return {k:s.k,tipErr:tip.distanceTo(contact),elbow:angle(sh.clone().sub(el),palm.clone().sub(el)),
     wrist:angle(palm.clone().sub(el),tip.clone().sub(palm)),pen:S.penetration(drum.pose,surface,s.tip,drum.y0),tip,palm,sh};
@@ -113,6 +120,7 @@ for(const body of BODIES)for(const surface of ['mat','tang'])test(`DRUMFIX1 ${bo
   assert.ok(hit.pen<=.02,lab+' tip does not pass through the surface by more than 2 cm: '+hit.pen);
   assert.ok(hit.elbow>=60&&hit.elbow<=178,lab+' elbow '+hit.elbow);
   assert.ok(hit.wrist<=70,lab+' wrist deviation '+hit.wrist);
+  if(body.bones?.grip){const wrist=rig.group.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()),el=arm()[1].getWorldPosition(new THREE.Vector3()),cock=angle(wrist.sub(el),hit.tip.clone().sub(hit.palm));assert.ok(cock>=20&&cock<=30,'20-30 degree wrist cock: '+cock);}
   if(surface==='mat'){
     const F=S.headFrame(drum.pose,drum.y0),d=hit.tip.clone().sub(V(F.centre));d.addScaledVector(V(F.h),-d.dot(V(F.h)));
     assert.ok(d.length()<=.04,'projected onto the head plane, tip within 4 cm of the head centre: '+d.length());
