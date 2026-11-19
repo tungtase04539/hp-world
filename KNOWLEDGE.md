@@ -30188,3 +30188,14 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Tường WALLGAME thêm +120 tam giác T0/T1, +372 T2/T3; vẫn sáu batch, walking/collision digest không đổi. Không tự ghim shared campus totals: chuyển delta cho integrator theo STAIRCAM1_REPORT. `main.js` giữ đúng 1.798 dòng.
 
 - STAIRCAM1 bổ sung: sáu side-return camera wall của INTEG1 được nối sau prefix cũ, đánh dấu `stairHall`; phải chặn cả boom từ hiên chiếu vào vách mới. Tách chúng khỏi census va chạm người đi, nhưng giữ nguyên toàn bộ prefix camera cũ. Điểm nhìn khi vào/ra hall cũng giới hạn 4 m/s; chừa apron nhìn ra sân 4 m để giữ shoulder view 3,4 m đã an toàn của tương tác trống khi refresh đồng bộ (`dt=0`). Bộ quét liên tục bao phủ cả zoom 3 và 13 m.
+
+
+
+## 2026-11-19 NQENTER1 — vào phòng theo từng cửa
+
+- `content/nq/entries.json` giữ 47 lối vào (32 lớp P1–P32, 6 văn phòng, y tế, nhà thi đấu, 7 lối hội trường/thư viện). `tools/qa/nqenter/table.mjs` sinh từ plan và sơ đồ chủ dự án; `placement: bay-fallback` là vị trí theo nhịp bay, chưa phải lỗ cửa được xác nhận của vỏ nhà. Base đóng nhiều tường và hiên trên D4; phải kiểm lại sau khi gộp các job vỏ nhà.
+- `world/interactions.js` bật `allRooms` từ installer: chỉ một cửa gần nhất trong 2,15 m, đúng tầng và nhìn về cửa; E và nút cảm ứng dùng chung hành động. Cửa sân khấu cũ vẫn giữ tuyến tham quan. Không tự động hút người đi ngang vào phòng.
+- `rooms/campus.js` chỉ nạp khi E; số phòng là ngữ cảnh cục bộ, dùng các cell id hiện có. Phòng thường dùng makeClassroom và atlas hình học riêng, FNV-1a chọn 2/3 cột bàn, đồ trang trí và nét phấn. Mỗi phiên sở hữu nội thất, atlas và điểm thoát; rời phòng dọn tài nguyên và trả đúng cao độ/hướng cửa. Giữ gesture/camera hiện có.
+
+- NQENTER1 kiểm chứng cuối: packaged code f78d46d80, ANGLE Metal Apple M5 Ultra; 44/47 entry vào/ra bằng E hoặc tap ở cả T3 và T1, 0 page/console error trong các lượt hoàn tất. D4-4/5/6 bị D4_closed_upper_loggia (base thptnq_campus.js:798) đẩy từ y=6,58 xuống 2,08: NO-GO cho toàn bộ yêu cầu, không sửa collider ngoài phạm vi. D1-4/5 cần tiếp cận lệch bên; QA phải đối chiếu nearestEntryId vì các hội trường cùng nhãn.
+- Nút context chỉ nhận nhãn ≤20 ký tự: lớp danh nhân dùng số 30/31/32 trên cảm ứng, giữ tên đầy đủ ở prompt PC. Atlas dịch vụ không in mã nội bộ. Test mới 9/9 plain/preload, đỏ trên base; disposal/exit của đủ 47 entry được kiểm ở tier 0/1/3. NQ eager tăng 24.609 byte encoded (bảng 21.997, logic 2.612), không builder nội thất nào nạp trước E. Evidence: jobs-out/ENTER_SHARED/NQENTER1/final/index.html; báo cáo docs/NQENTER1_REPORT.md ghi các vị trí bay-fallback và hạn chế network/window mapping.
