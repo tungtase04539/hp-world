@@ -1111,11 +1111,12 @@ export function dome(B, x, z, y, r, { h = r * 1.1, drumH = 0.6, ribs = HI ? 8 : 
   return B;
 }
 // CỘT CỜ (cờ đỏ sao vàng vẽ tay đơn giản — phẳng, 2 mặt)
-export function flagpole(B, x, z, y0, h, { flag = true, w = 1.5 } = {}) {
+// FLAGGAME: opt-in dimensions; all other landmarks retain their original pole/cloth.
+export function flagpole(B, x, z, y0, h, { flag = true, w = 1.5, clothHeight = w * 0.66, shaftScale = 1 } = {}) {
   const keep = B.mk;
-  B.mat('flat').color(0xd8d8d4); B.cyl(x, z, y0, y0 + h, 0.06, 0.045, 6);
+  B.mat('flat').color(0xd8d8d4); B.cyl(x, z, y0, y0 + h, 0.06 * shaftScale, 0.045 * shaftScale, 6);
   if (flag) {
-    B.color(0xd02a22); const y1 = y0 + h - 0.15, y2 = y1 - w * 0.66;
+    B.color(0xd02a22); const y1 = y0 + h - 0.15, y2 = y1 - clothHeight;
     B.quad([x, y2, z], [x + w, y2, z], [x + w, y1, z], [x, y1, z]); B.quad([x + w, y2, z], [x, y2, z], [x, y1, z], [x + w, y1, z]);
     B.color(0xf2d640); const sx = x + w / 2, sy = (y1 + y2) / 2, R = w * 0.14, st = [];
     for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.4 : R; st.push([sx + Math.cos(a) * rr, sy + Math.sin(a) * rr]); }

@@ -95,7 +95,7 @@ test('NQ00 side transforms round-trip and use the raw landmark polygon',()=>{
 
 test('NQ00 v2b live rings, doorway, podium and event anchors have geometric clearance',()=>{
   assert.equal(live.rings.length,live.layout.solids);const s=site.SITE;
-  assert.ok(Object.isFrozen(s));assert.equal(s.flagpole.r,.4);assert.equal(s.flagpole.h,11.4);assert.equal(s.flagpole.base,.8);
+  assert.ok(Object.isFrozen(s));assert.equal(s.flagpole.r,.4);/* FLAGGAME: owner 19/11 height. */ assert.equal(s.flagpole.h,17.4);assert.equal(s.flagpole.base,.8);
   assert.equal(s.mainWing.side,'W');assert.equal(s.mainWing.h,10.4);assert.deepEqual(s.mainWing.ring,live.layout.footprints.D6);
   const rounded=v=>Array.isArray(v)?v.map(rounded):+v.toFixed(3);
   assert.deepEqual(s.yard.poly,rounded(live.layout.yard));assert.equal(site.inYard(s.flagpole.x,s.flagpole.z),true);

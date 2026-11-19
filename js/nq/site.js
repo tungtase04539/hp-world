@@ -63,7 +63,7 @@ export const SITE = deepFreeze({
     "x": -255.3,
     "z": 291.47,
     "base": 0.8,
-    "h": 11.4,
+    "h": 17.4, // FLAGGAME: 17 m model top, preserving the surveyed 0.4 m offset.
     "r": 0.4
   },
   "mainWing": {
