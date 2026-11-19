@@ -84,7 +84,12 @@ test('NQENTER1 generic atlas/chalk emit only registered room number; chalk also 
     drawn.length=0;const tracker=createTracker(),v=roomVariation(e.id),a=genericAtlas(e,v,{tracker}),b=genericChalk(e,v);await Promise.all([a.ready,b.ready]);
     assert.ok(drawn.length>0);assert.ok(drawn.every(s=>s===e.number),e.id+JSON.stringify(drawn));
     const raw='Cảm ơn thầy cô';b.update([userText(checkBoardText(raw,{freeSay:true}))]);assert.ok(drawn.some(s=>s.includes(raw)));a.dispose();b.dispose();tracker.dispose();
-  }}finally{document.createElement=create;}
+  }
+    for(const e of entries().filter(e=>!/^P\d+$/.test(e.id))){
+      drawn.length=0;const tracker=createTracker(),a=genericAtlas(e,roomVariation(e.id),{tracker});await a.ready;
+      assert.deepEqual(drawn,[],e.id+' must not paint internal service identifiers');a.dispose();tracker.dispose();
+    }
+  }finally{document.createElement=create;}
 });
 test('NQENTER1 lazy entry disposes after leave without eagerly building rooms',async()=>{
   const h=host();let loads=0;const {loadCampusRoom}=await import('../../js/nq/rooms/campus.js'),rooms=loader(),e=entries().find(e=>e.id==='P12');

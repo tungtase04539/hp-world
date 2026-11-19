@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const out=path.resolve(process.argv[2]??'/Users/macstudio/hp-world-work/jobs-out/ENTER_SHARED/NQENTER1/final');
 const entries=JSON.parse(fs.readFileSync(new URL('../../../content/nq/entries.json',import.meta.url))).rooms;
-const proof=JSON.parse(fs.readFileSync(path.join(out,'after.json')));
+const proof=JSON.parse(fs.readFileSync(path.join(out,(process.argv[3]??'after')+'.json')));
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const cell=(entry,tier)=>{
   const row=proof.runs.find(r=>r.tier===tier)?.entries.find(r=>r.id===entry.id);
