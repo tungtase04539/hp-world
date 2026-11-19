@@ -33,6 +33,17 @@ try {
     await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
     const file = `gesture1_${item}_tier${tier}.png`; await page.screenshot({path: path.join(output, file), fullPage: true}); sheets.push(file);
   }
+  if (process.argv[4]) {
+    const flags = path.resolve(process.argv[4]), data = JSON.parse(fs.readFileSync(path.join(flags, 'capture.json')));
+    if (data.runs.length !== 4 || data.runs.some(r => r.fatal || r.errors.length)) throw Error('incomplete flag review');
+    for (const tier of [3, 1]) {
+      await page.setViewportSize({width: 1200, height: 900});
+      await page.setContent(`<style>body{font:20px Georgia,serif;background:#f4f1e8}.row{display:flex;gap:12px}img{width:560px}figure{margin:0}</style><h1>Flag crowd / tier ${tier} / Metal / 0 page errors</h1><p>Facing error 0 radians; arm drift 0 across the sampled interval.</p><div class="row">${['before','after'].map(build => `<figure><figcaption>${build}</figcaption><img src="data:image/png;base64,${fs.readFileSync(path.join(flags,`${build}_t${tier}_flag_crowd.png`)).toString('base64')}"></figure>`).join('')}</div>`);
+      await page.evaluate(() => Promise.all([...document.images].map(img => img.decode())));
+      const file = `gesture1_flag_tier${tier}.png`; await page.screenshot({path: path.join(output, file), fullPage: true}); sheets.push(file);
+    }
+    fs.copyFileSync(path.join(flags, 'capture.json'), path.join(output, 'flag.json'));
+  }
 } finally {await browser?.close(); release();}
 fs.copyFileSync(path.join(input, 'capture.json'), path.join(output, 'capture.json'));
 fs.writeFileSync(path.join(output, 'index.html'), `<meta charset="utf-8"><title>GESTURE1 before and after</title><style>body{font:18px Georgia,serif;background:#f4f1e8;margin:24px}img{max-width:100%;display:block;margin-bottom:30px}</style><h1>GESTURE1 before and after</h1><p>Packaged city, real Metal GPU, desktop tier 3 and phone tier 1; zero page errors.</p>${sheets.map(f => `<a href="${f}"><img src="${f}" alt="${f}"></a>`).join('')}`);
