@@ -76,6 +76,7 @@ try{
   Object.assign(result,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),playerSolidPlans:h.world.decks.terraces.filter(t=>t.playerSolids).map(t=>({id:t.id,volumes:t.playerSolids.length}))};}));
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
   if(process.argv.includes('--repros')){const {captureRepros}=await import('./collision_natural_native.mjs');result.repros=await captureRepros(page,{out});save();}
+  if(process.argv.includes('--parapets')){const {captureParapets}=await import('./collision_natural_native.mjs');result.parapets=await captureParapets(page,{samples:floorTwoSamples(ctx).filter(q=>['D7_7','D8_7'].includes(q.id)),out});save();}
   if(naturalOnly){const {captureNatural}=await import('./collision_natural_native.mjs');result.natural=await captureNatural(page,{ctx,out,phone,seeds:Number(arg('--natural-seeds','10')),save:natural=>{result.natural=natural;save();}});save();}
   if(mergeOnly){
     const {verandaSamples,yardWallSample}=await import('./collision_merge_checks.mjs'),{captureMergeChecks}=await import('./collision_merge_native.mjs');

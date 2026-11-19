@@ -48,6 +48,13 @@ test('NQCOLLIDE7 schema 6 rejects missing or sideways-only tread progress',()=>{
   assert.ok(codes().includes('stair_tread_locked'));
 });
 
+test('NQCOLLIDE7 schema 6 cannot certify an absent or regressed natural-controller matrix',()=>{
+  const r={schema:6};
+  const rejected=()=>target.safetyGate(r).failures.some(q=>q.code==='natural_controller_regression');
+  assert.ok(rejected());r.naturalProof={pass:false,failures:['S8/down/fixed completes fewer runs']};assert.ok(rejected());
+  r.naturalProof={pass:true,failures:[]};assert.equal(rejected(),false);
+});
+
 test('NQCOLLIDE7 a wall-hugging descent of each upper flight is not wedged on the 4.75 m tread',()=>{
   for(const id of NATURAL_STAIRS){
     const t=p.ctx.b.pend.terraces.find(q=>q.id===id+'_upper'),row=t.rows[6],start=at(t,t.u1-.02,(row.d0+row.d1)/2),down=at(t,t.u1-.02,t.rows[0].d0-.4);

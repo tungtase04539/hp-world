@@ -7,6 +7,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {COLLISION_RUNTIME_FILES} from './collision_manifest.mjs';
 import {stairEdgeRoutes} from './collision_stairs.mjs';
 
 export const NATURAL_STAIRS=['S9','S8','S2'];
@@ -107,10 +109,25 @@ export function naturalAB(prepared,{seeds=200,stairs=NATURAL_STAIRS,cameras=['fi
   return {seeds,maxSeconds,rows:naturalSummary(runs),runs};
 }
 
+export function naturalProofFailures(report,hashes) {
+  const failures=[];
+  for(const file of COLLISION_RUNTIME_FILES)if(report?.runtimeSha?.[file]!==hashes[file])failures.push('natural source '+file);
+  if(report?.seeds!==200||report.maxSeconds!==30||report.runs?.length!==4800)return [...failures,'natural matrix incomplete'];
+  for(const stair of NATURAL_STAIRS)for(const dir of ['up','down'])for(const camera of ['fixed','follow']){
+    const cell=on=>report.runs.filter(r=>r.stair===stair&&r.dir===dir&&r.camera===camera&&r.collision===on);
+    const on=cell(true),off=cell(false),id=[stair,dir,camera].join('/');
+    if([on,off].some(rows=>rows.length!==200||new Set(rows.map(r=>r.seed)).size!==200||rows.some(r=>!Number.isInteger(r.seed)||r.seed<1||r.seed>200)))failures.push(id+' incomplete seeds');
+    if(on.some(r=>r.rescues!==0))failures.push(id+' rescue');
+    if(on.filter(r=>r.reached).length<off.filter(r=>r.reached).length)failures.push(id+' collision ON completes fewer runs than OFF');
+  }
+  return failures;
+}
+
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const {prepare}=await import('./collision_audit.mjs'),p=await prepare(arg('--root')),t0=Date.now();
   const report=naturalAB(p,{seeds:Number(arg('--seeds','200')),maxSeconds:Number(arg('--max-seconds','30'))});
+  report.runtimeSha=Object.fromEntries(COLLISION_RUNTIME_FILES.map(file=>[file,createHash('sha256').update(fs.readFileSync(path.join(p.ctx.root,file))).digest('hex')]));
   const clusters={};
   for(const r of report.runs)for(const s of r.stalls){
     const k=[r.stair,r.collision?'on':'off',stallKind(s),Math.round(s.pos.x*2)/2,Math.round(s.pos.y*2)/2,Math.round(s.pos.z*2)/2].join(' ');

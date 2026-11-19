@@ -266,6 +266,7 @@ export function safetyGate(report) {
     const bands=report.stairShellBands,ids=new Set(bands?.rows?.filter(r=>r.columns>0).map(r=>r.id));
     if(!report.stairSweep?.expectedSurfaces?.every(id=>ids.has(id)))fail('stair_shell_bands_incomplete',1);
     fail('stair_shell_band_gap',bands?.failed?.length??1);
+    if(!report.naturalProof?.pass)fail('natural_controller_regression',1,report.naturalProof?.failures??['missing paired natural-controller proof']);
   }
   return {pass:failures.length===0,failures};
 }
@@ -370,7 +371,7 @@ export function wideLaneProof(p){
 }
 
 const isPublic=z=>!/^g_D[13678]$|^g_J[12]$|^D[78]_rooms2$/.test(z);
-export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof,captureStairs}={}) {
+export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof,captureStairs,naturalProof}={}) {
   const before=await prepare(baseRoot),after=await prepare(root);
   const bn=buildNav(before.ctx,{step,boundaryApron:1,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
   const an=buildNav(after.ctx,{step,boundaryApron:1,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
@@ -432,6 +433,11 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
   }
   if(captureBase&&captureBranch)report.nativeProof=verifyNativeProof(report,captureBase,captureBranch,before,after,bn,an);
   if(captureStairs)report.nativeStairProof=verifyNativeStairs(report,captureStairs);
+  if(naturalProof){
+    const {naturalProofFailures}=await import('./collision_natural_stairs.mjs');
+    const proof=JSON.parse(fs.readFileSync(naturalProof,'utf8')),failures=naturalProofFailures(proof,report.hashes.branch);
+    report.naturalProof={file:path.resolve(naturalProof),sha256:sha(fs.readFileSync(naturalProof)),pass:failures.length===0,failures};
+  }
   if(mergeProof){
     const {mergeHashes,mergedProofFailures}=await import('./collision_merge_checks.mjs');
     const proof=JSON.parse(fs.readFileSync(mergeProof,'utf8')),failures=mergedProofFailures(proof,mergeHashes(root));
@@ -506,7 +512,7 @@ export async function barrierAblations(root=ROOT,{step=.25}={}) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const base=arg('--base-root'),out=arg('--out');if(!base||!out)throw Error('--base-root and --out are required');
-  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof'),captureStairs:arg('--capture-stairs')});
+  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof'),captureStairs:arg('--capture-stairs'),naturalProof:arg('--natural-proof')});
   if(process.argv.includes('--ablations'))report.ablations=await barrierAblations(path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
   fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(out.replace(/\.json$/,'.md'),table(report)+'\n');

@@ -17,8 +17,9 @@ export async function observeRescues(page) {
 export async function captureRepros(page,{out}) {
   await observeRescues(page);const rows=[];
   for(const [id,x,y,z,keys] of [
-    ['S9_shell',-209.36,4.93,310.12,['KeyS','KeyD']],
-    ['S2_shell',-259.99,4.94,254.67,['KeyW','KeyA']],
+    // Full-precision attached poses: rounding by a centimetre can put the body inside a neighbouring solid.
+    ['S9_shell',-209.36137590782698,4.925416666666667,310.1150033081538,['KeyS','KeyD']],
+    ['S2_shell',-259.9881139890591,4.943333333333333,254.66948774624694,['KeyW','KeyA']],
     ['S9_edge',-207.36,3.73,310.35,['KeyS']],
   ]){
     const before=await page.evaluate(pose);
@@ -33,6 +34,19 @@ export async function captureRepros(page,{out}) {
     rows.push({id,placed:{x,y,z},start,end,keys,seconds:2,placementRescues:start.rescues-before.rescues,walkingRescues:end.rescues-start.rescues,distance:Math.hypot(end.x-start.x,end.z-start.z),heightChange:end.y-start.y});
   }
   return rows;
+}
+
+export async function captureParapets(page,{samples,out}) {
+  await observeRescues(page);const rows=[];
+  for(const q of samples){
+    await page.evaluate(q=>{const h=window.__hp;h.teleport(q.start.x,q.start.z,Math.atan2(q.direction.x,q.direction.z),.25,4);h.pState.pos.y=q.start.y;h.pState.vy=0;},q);
+    await page.waitForTimeout(250);const start=await page.evaluate(pose);
+    await page.keyboard.down('KeyW');await page.waitForTimeout(3000);await page.keyboard.up('KeyW');
+    const end=await page.evaluate(pose),outward=(end.x-start.x)*q.wall.n[0]+(end.z-start.z)*q.wall.n[1];
+    const row={id:q.id,start,end,seconds:3,outward,rescues:end.rescues-start.rescues,pass:outward<1.6&&Math.abs(end.y-start.y)<.1&&end.rescues===start.rescues};
+    rows.push(row);await page.screenshot({path:path.join(out,'parapet-'+q.id+'.png')});
+  }
+  return {rows,pass:rows.length===2&&rows.every(r=>r.pass)};
 }
 
 function smallStairPath(ctx,id,dir) {
