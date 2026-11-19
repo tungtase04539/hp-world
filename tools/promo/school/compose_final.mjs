@@ -29,7 +29,9 @@ for(const p of parts){
 }
 const list=path.join(out,name+'-concat.txt');fs.writeFileSync(list,parts.map(p=>`file '${p.file.replaceAll("'","'\\''")}'`).join('\n')+'\n');
 const master=path.join(out,name+'_master_2160x2880.mp4');
-ff(['-f','concat','-safe','0','-i',list,'-map','0:v:0','-c:v','copy','-an','-movflags','+faststart',master]);
+// Already compatible AVC sources can retain their original packet bytes, including IDRs.
+const copyMode=args.includes('--preserve-packets')?['-auto_convert','0']:[];
+ff(['-f','concat','-safe','0',...copyMode,'-i',list,'-map','0:v:0','-c:v','copy','-an','-movflags','+faststart',master]);
 const audio=shared+'/audio/mix_female.wav',products=[master];
 const colour=['-color_primaries','bt709','-color_trc','bt709','-colorspace','bt709','-color_range','tv'];
 if(draft){
