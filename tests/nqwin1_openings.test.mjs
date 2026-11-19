@@ -30,7 +30,7 @@ if(!process.env.NQWIN1_CHILD){
     const o=openings.find(o=>o.host==='D7'&&o.facade==='veranda'&&o.row===0&&o.bay===1);assert.ok(o,'P11 door must exist');assert.equal(o.room,11);assert.equal(o.type,'arch-door');
     const x=(o.u0+o.u1)/2,p=[o.frame.a[0]+o.frame.u[0]*x,o.frame.a[1]+o.frame.u[1]*x];assert.ok(Math.hypot(p[0]+264.963,p[1]-259.225)<.002);
     for(const d of openings.filter(o=>o.door&&o.facade==='veranda')){
-      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully into rooms');
+      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully clear of the doorway');
       assert.equal(d.clearWidth,1.4,'NQWIN2 one visual leaf never changes the surveyed clear width');
     }
     assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787','pinned d5c6fe7: every solid, terrace, stair, camera band and collider stays byte-identical');
@@ -48,7 +48,7 @@ if(!process.env.NQWIN1_CHILD){
     const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6);
     const windows=openings.filter(o=>!o.door),ajar=windows.filter(o=>o.leaves.length);assert.ok(ajar.length/windows.length>=.25&&ajar.length/windows.length<=.40);
     assert.ok(openings.every(o=>o.leaves.length<=1),'at most one rotated quad per opening');
-    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)<=o.planeZ+.00001);}
+    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)>=o.planeZ-.00001,'NQWIN2 leaf remains visible in front of the opaque room term');}
   });
   test('eight exterior and four interior actual-geometry rays per screen, with removal controls',()=>{
     assert.ok(openings.length>=46,'not a vacuous audit on the opaque-card base');const a=openingAudit(b);assert.equal(a.rays,openings.length*12);assert.deepEqual(a.failures,[]);

@@ -150,14 +150,15 @@ export function buildCampus(k,{atlas,louvres}){
       },{interior:'opaque-atlas',sealed:true});
       for(const [suffix,kind]of [['frame','opening-frame'],['backing','opening-backing']])B.nqCampusFeatures.push({id:o.id+'_'+suffix,kind,ranges:base.ranges,interior:'opaque-atlas',closed:true,lit:o.lit});
       if(o.room)B.nqCampusFeatures.push({id:o.id+'_plate',kind:'opening-plate',ranges:base.ranges,room:o.room,door:o.door,atlas:true});
-      // At most one ajar group per opening, also on T1. Inward turn never
-      // changes a collider or any of the NQENTER anchors/clear-width records.
-      const turn=o.door?90:((o.room||o.bay)+o.row)%3===0?40:0;
+      // At most one ajar group per opening, also on T1. It opens toward the
+      // veranda so the opaque room term cannot hide it. Entry collision and
+      // NQENTER anchors/clear-width records remain the original authority.
+      const turn=o.flushSurround?0:o.door?90:((o.room||o.bay)+o.row)%3===0?40:0;
       if(turn){
         const x0=o.door?(o.u0+o.u1-(o.clearDoor??NQ_OPENINGS.clearDoor))/2:o.u0+.05,x1=x0+(o.door?(o.clearDoor??NQ_OPENINGS.clearDoor)/2:w/4),y0=o.v0+.04,y1=spring-.12;
-        const l={x0,x1,y0,y1,pivot:x0,turn,side:1,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
+        const l={x0,x1,y0,y1,pivot:x0,turn,side:-1,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
         feature(o.id+'_leaf','opening-leaf',()=>{
-          B.push().translate(x0,0,z+.012).rotateY(turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
+          B.push().translate(x0,0,z+.012).rotateY(-turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
           B.quad([0,y0,0],[x1-x0,y0,0],[x1-x0,y1,0],[0,y1,0],openingAtlasUV(o,{leaf:true}));B.pop();
         });
       }

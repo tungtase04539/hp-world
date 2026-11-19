@@ -330,7 +330,8 @@ const winUV=(cell,x=0,y=0)=>[(cell%WIN_COLS+(2+x*252)/256)/WIN_COLS,1-(Math.floo
 export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
 export function openingAtlasUV(o,{leaf=false,interior=false}={}){
   const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
-  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0);
+  const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
+  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape;
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
     cell=winMaterials.cells.size;if(cell>=127)throw Error('NQWIN2 atlas capacity');
@@ -377,13 +378,12 @@ function paintOpeningCell(m,cell,o,kind){
   if(!interior){
     if(leaf)pane(0,w,0,h,door);
     else{
-      const sy=spring+Math.max(9,(h-spring)*.17),count=door?4:kind==='tall-arch'?2:4;
-      for(let j=0;j<count;j++){
-        // The open door's central throat is the same dim room term, not a
-        // cream card. One real hinged leaf supplies the depth cue on phones.
-        if(door&&(j===1||j===2))continue;
-        pane(j*w/count,(j+1)*w/count,sy,h,door);
-      }
+      const sy=spring+Math.max(9,(h-spring)*.17),count=kind==='tall-arch'?2:4;
+      if(door){
+        // Match the surveyed clear width, including the wider hall portals.
+        const half=Math.min(.5,(o.clearDoor??1.4)/(o.u1-o.u0)/2),left=w*(.5-half),right=w*(.5+half);
+        if(left>3)pane(0,left,sy,h,true);if(w-right>3)pane(right,w,sy,h,true);
+      }else for(let j=0;j<count;j++)pane(j*w/count,(j+1)*w/count,sy,h,false);
       timber(0,sy-2,w,4);for(let j=1;j<=7;j++)timber(w*j/8-1,0,2,sy);
       for(const x of [0,w-4])timber(x,spring,4,h-spring);timber(0,h-3,w,3);
       g.strokeStyle=OPENING_PAINT.frame;g.lineWidth=6;g.beginPath();g.moveTo(0,spring);
