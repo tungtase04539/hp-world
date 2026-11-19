@@ -1,0 +1,57 @@
+{
+  "asset": "Cô giáo áo dài THPT Ngô Quyền (TEACHER1, 19/11/2026)",
+  "design": "Thiết kế gốc của dự án: không người thật, không logo, không chữ trên trang phục.",
+  "files": {
+    "assets/nq/teacher/co_giao_aodai.glb.bin": {
+      "sha256": "368f0c7d7b5b5e2de268cca245cf996b55e17990ad97d2eabc1891cb4a285679",
+      "triangles": 29550,
+      "textures": "base colour + normal 2048 JPEG"
+    },
+    "assets_lite/nq/teacher/co_giao_aodai.glb.bin": {
+      "sha256": "cff173ab843fd3a1bb0420738bd488a1b2d19dea45d8c8518bc682fc364473e8",
+      "triangles": 14775,
+      "textures": "base colour + normal 1024 JPEG"
+    }
+  },
+  "concept": {
+    "tool": "tools/char/teacher1/img.mjs",
+    "model": "gpt-image-2.5-sunburst",
+    "size": "1024x1536",
+    "inputs": "text prompt only; back/left/right and the sleek-hair front are edits of the project's own front image",
+    "prompts": {
+      "front": "Full-body character design reference sheet image of one original fictional Vietnamese high-school teacher, a woman about 35 years old, with a warm gentle closed-lip smile, natural light make-up, a kind and dignified expression, dark brown eyes. She wears a traditional Vietnamese ao dai: a long fitted tunic with a high mandarin collar and long narrow sleeves, with two long straight panels (front and back) that reach the ankles and side slits starting at the waist, worn over wide loose silk trousers that reach the floor; low-heeled closed-toe shoes. Colour: the ao dai is a solid deep plum-purple silk with a soft sheen and no pattern, the trousers are ivory. Hair: black, neatly tied in a low bun at the nape with a centre-side parting. Shoes: ivory. She stands straight in a neutral A-pose facing the camera exactly front-on, symmetrical: both arms straight and held about 35 degrees away from the body with a clear gap between arms and torso, hands open and relaxed with fingers slightly apart, feet slightly apart. The tunic panels hang straight down and completely still, no wind, no motion. Semi-realistic stylised 3D game character look: realistic adult proportions about seven and a half heads tall, a clean smooth softly stylised face with natural features, simple soft shading, matte fabric. Not anime, not a cartoon, not photorealistic, not glamour. Modest and appropriate for a school. Flat even frontal studio lighting, no cast shadows, no shadow on the ground, plain uniform light-grey background. The entire figure is visible from the top of the hair to the soles of the shoes, centred, with empty margin above and below. Single figure only, no text, no logo, no badge, no name tag, no props, no jewellery except small pearl stud earrings.",
+      "back_left_right_template": "The attached image is the character reference. Draw exactly the same woman as a turnaround view for 3D modelling: the back view, camera directly behind her, showing the back of the head with the neat low bun, the back of the collar, the back panel of the tunic and the heels. Keep everything identical to the reference: the same face and age, the same black hair tied in a low bun at the nape, the same solid deep plum-purple ao dai with high collar, long narrow sleeves and two long straight panels with side slits from the waist showing the ivory wide trousers, the same ivory low-heeled shoes, the same body proportions, the same height in the frame and the same neutral A-pose with both arms straight and held about 35 degrees away from the body, hands open with fingers slightly apart, feet slightly apart. The tunic panels hang straight and still, no wind. Same semi-realistic stylised 3D game character rendering, same flat even studio lighting with no cast shadows and no ground shadow, same plain uniform light-grey background. The entire figure visible from the top of the hair to the soles of the shoes, centred. Single figure only, no text, no logo, no props.",
+      "front_sleek_hair_edit": "Edit only the hair and ears of this character reference; keep everything else exactly identical (same face, same expression, same deep plum-purple ao dai, same ivory trousers and shoes, same A-pose, same framing, same flat lighting, same plain light-grey background). Make the black hair perfectly sleek and smooth, combed tightly back into the low bun, as one clean solid shape with a clean hairline and a soft side parting: no loose strands, no flyaway hairs, no wisps or tendrils hanging beside the face or ears. Remove the earrings completely; both ears are plain. Do not add anything."
+    }
+  },
+  "model": {
+    "service": "Meshy",
+    "pipeline": "multi-image-to-3d meshy-7.1 (4 views) -> remesh 30000 -> rigging 1.6 m -> text-to-motion + animations",
+    "tasks": {
+      "gen": "01a1f324-1ec6-7516-927b-e8fa988ddd4d",
+      "remesh": "01a1f327-c321-7672-ab6b-d4ccc7f9bbf4",
+      "rig": "01a1f329-c46a-760f-a72b-420a88e714c0",
+      "motion_idle": "01a1f328-d42a-74d3-b4e2-670c1e688128",
+      "motion_nod": "01a1f329-0ce9-7382-bea1-44828feaf721",
+      "motion_talk": "01a1f329-6bea-7106-89ce-12dd933c0340",
+      "motion_receive": "01a1f31f-bb2b-74c5-aab9-055532f7b046",
+      "motion_clap": "01a1f329-e505-73d8-ac41-fe6d93e17218",
+      "retarget_idle": "01a1f32a-c7e3-72be-8bbf-3d5325c22cf9",
+      "retarget_nod": "01a1f32b-2e07-73ae-b2b1-4cc98ef75592",
+      "retarget_talk": "01a1f32b-974d-7431-aa5f-05dda230df15",
+      "retarget_clap": "01a1f32b-fb8a-778c-9a5b-09fceca77207",
+      "retarget_receive": "01a1f32c-d081-750a-90da-cfc6ae65c444",
+      "wave_library_290": "01a1f32c-6170-7386-9542-b51695f2ba43"
+    },
+    "motion_prompts": {
+      "Idle": "A woman stands upright and calm with both hands held together in front of her waist, feet in place. She breathes gently, shifts her weight very slightly, and makes small slow head movements while smiling. Very subtle, relaxed, graceful standing idle with no steps and no arm swings.",
+      "Nod": "A woman stands upright with both hands held together in front of her waist, feet in place. She gives two gentle polite nods of the head with a slight forward lean of the shoulders, then returns to standing still. Calm and graceful.",
+      "Talk": "A woman stands upright, feet in place, hands together in front of her waist. She talks kindly: a small gentle open-palm gesture with the right hand at chest height, a slight head tilt and nod, then brings her hands back together in front of her waist. Calm, graceful, small movements.",
+      "Receive": "A woman stands upright, feet in place. She gently reaches both hands forward at chest height, palms up, to receive a bouquet, slowly draws both hands back to hold it close to her chest, gives a small polite nod with a slight bow, then stands relaxed with both hands together in front of her waist. Slow, graceful, gentle.",
+      "Clap": "A woman stands upright, feet in place, and claps her hands gently in front of her chest several times with a warm smile, then lowers both hands together in front of her waist. Calm and graceful."
+    }
+  },
+  "packaging": "tools/char/teacher1/build_asset.mjs --head-pitch -12 (gltf-transform, meshopt, JPEG q90)",
+  "approval": "Chủ dự án 19/11/2026: yêu cầu cô giáo áo dài từ GPT Image sang Meshy; điều phối duyệt phát hành 19/11/2026 (TEACHER1R).",
+  "record": "KNOWLEDGE.md mục TEACHER1; tệp gốc ngoài Git ở hp-world-work/char/teacher1/"
+}

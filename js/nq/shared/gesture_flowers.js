@@ -32,8 +32,10 @@ function roleGesture({THREE, rig, role}) {
 export const giveFlowers = options => roleGesture({...options, role: 'giver'});
 export const receiveFlowers = options => roleGesture({...options, role: 'receiver'});
 // Caller places actors within reach and calls after both character updates. No wall clock or game globals.
-export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onHandover = () => true, restTarget}) {
-  const g = giveFlowers({THREE, rig: giver}), r = receiveFlowers({THREE, rig: receiver});
+// TEACHER1R: receiverGesture ({update(time, target) -> {centre, palms, weight}, dispose}) replaces the two-bone
+// receiver pose for a figure with its own skeleton and clip (the ao dai teacher); the giver side is unchanged.
+export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onHandover = () => true, restTarget, receiverGesture = null}) {
+  const g = giveFlowers({THREE, rig: giver}), r = receiverGesture ?? receiveFlowers({THREE, rig: receiver});
   const bouquet = createBouquet({THREE, canvas}); scene.add(bouquet.mesh);
   const p = new THREE.Vector3(), receiverYaw = receiver.group.rotation.y, giverYaw = giver.group.rotation.y;
   receiver.group.rotation.y = Math.atan2(giver.group.position.x - receiver.group.position.x, giver.group.position.z - receiver.group.position.z);

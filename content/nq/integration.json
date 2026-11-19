@@ -53,6 +53,10 @@
     "vi": "Trò chuyện với bác bảo vệ",
     "en": "Talk to the caretaker"
   },
+  "stallTeacher": {
+    "vi": "Trò chuyện với cô giáo",
+    "en": "Talk to the teacher"
+  },
   "flowerClaimed": {
     "vi": "Bạn đã nhận một bó hoa tri ân. Hãy trò chuyện với một thầy hoặc cô và chọn “Tặng hoa”.",
     "en": "You collected a thank-you bouquet. Talk to a teacher and choose “Give flowers”."

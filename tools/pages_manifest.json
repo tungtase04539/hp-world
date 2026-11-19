@@ -451,6 +451,14 @@
       "why": "NQDANHNHAN1 public-domain 1933 portrait, owner approved 16/11/2026; provenance assets/nq/namesakes/PROVENANCE.json."
     },
     {
+      "glob": "assets/nq/teacher/co_giao_aodai.glb.bin",
+      "why": "TEACHER1 19/11/2026: original ao dai teacher model (own GPT Image concept -> Meshy); assets/nq/teacher/PROVENANCE.json provenance"
+    },
+    {
+      "glob": "assets_lite/nq/teacher/co_giao_aodai.glb.bin",
+      "why": "TEACHER1 19/11/2026: original ao dai teacher model (own GPT Image concept -> Meshy); assets/nq/teacher/PROVENANCE.json provenance; lite tier copy"
+    },
+    {
       "glob": "assets/nhahat_portrait.jpg",
       "why": "LMPROC đợt 2 (23/10/2026): chân dung Chủ tịch Hồ Chí Minh bản màu trên mặt tiền Nhà hát lớn tự dựng (js/lm/nhahat.js) — thu nhỏ đều từ assets/img_bacho.jpg = ảnh đã dập vào nhahat.glb (KNOWLEDGE §5.6), chủ dự án chấp nhận rủi ro"
     },
