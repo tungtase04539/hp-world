@@ -1,7 +1,7 @@
 # NQLOW1 - Sua bon loi LOW cua goi phat hanh
 
 Base ghim: `ad62ae94255d295e187ccbab5164aedc54665a65` (LIVE HOTFIX LINE). Nhanh: `mac/NQLOW1`.
-Commit san pham: `8bba0150a39d25590d52dfc0d1159c8ade0875c1`; bo sung hoi quy cuon/ban phim: `d431c91cf`.
+Commits san pham: `8bba0150a39d25590d52dfc0d1159c8ade0875c1` va `555da63e3` (guard dialog dong); bo sung hoi quy cuon/ban phim: `d431c91cf`.
 SHA HEAD dong goi cuoi cung va doi chieu bytes nam trong `E/final_head.json`, `E/dist_after/version.json`.
 Bao cao nay giong ban `E/NQLOW1_REPORT.md` va `/Users/macstudio/hp-world-work/jobs-out/NQLOW1/NQLOW1_REPORT.md`.
 
@@ -72,6 +72,8 @@ Day la mo phong visualViewport tren Safari Mac that, khong phai chung nhan ban p
 
 `js/nq/world/drum_ui.js:17` dang ky `aria-modal=true` trong ca menu, playing va result. Guard modal co san cua controls nhan duoc drum, va block CSS moi an vase/controls/duty ngay ca truoc tick ke tiep. Close dialog khoi phuc HUD; dong phone khoi phuc dem hoa.
 
+Vong city that phat hien `#placeCard` la native dialog co `aria-modal=true` nhung khong open; selector pilot coi no la blocking va an hoa thuong truc. Commit `555da63e3` loai dialog dong va cac modal nam trong ancestor hidden/dialog dong. Hoi quy nay do tren `8bba0150a` o ca hai mode, xanh tren ban cuoi; city kiem ca `idle.flowerVisible=true` va `restored.flowerVisible=true`, khong chi kiem an khi map mo. Pilot duoc giu trong `E/release_early_safari/`.
+
 Tai 932x430, giao lich/drum base la 116x44.375; sau la 0x0. Tai 844x390 va 667x375, base lan luot 160x44.375 va 248.5x44.375; sau 0x0. Portrait base da khong giao theo chieu doc; sau controls an theo modal. Dem hoa base hien tren phone/map, sau visibility hidden. Cac ca deu 0 page errors.
 
 Audit `E/campus_overlay_audit.txt`: them ca `[data-nq-duty]` z-index 1300 va tat ca vase effects (`yard`, notice/thanks/caption, flower flying, confetti) vao cung quy tac. Yard action da co modal guard; reader, teacher, role, timeline, classroom, wall, keepsake va classphoto co vong doi dialog rieng. Caption/E-prompt thuoc NQTAIL1 khong sua. Rule caption NQV3M cu giu nguyen byte. Khong sua `js/nq/glue/view.js` hay `js/nq/vase/overlay.js` de giam xung dot sibling.
@@ -92,7 +94,7 @@ Lenh build chi dry-run:
 HPW_NO_DEPLOY=1 HPW_WRANGLER=/usr/bin/false timeout 1200 node tools/deploy_pages.mjs --project phocang --commit HEAD --dry-run --out E/dist_after
 ```
 
-Dist base `E/dist` va dist HEAD `E/dist_after`: 4605 file, 1368.9 MiB. CLI tra 2 o buoc whoami cua `/usr/bin/false` sau khi build hoan tat; day khong phai deploy. `E/build_before.log`, `E/build_final.log`, `E/final_head.json` giu receipt. Host chi doc dist, khong fallback source. Ban build HEAD cuoi duoc doi chieu hash code voi ban da nghiem thu; khac biet revision/metadata duoc ghi rieng.
+Dist base `E/dist` va dist HEAD `E/dist_after`: 4605 file, 1368.9 MiB. `/usr/bin/false whoami` khong dang nhap; dry-run van build va ket thuc ma 2, khong deploy. `E/build_before.log`, `E/build_final.log`, `E/final_head.json` giu receipt. Host chi doc dist, khong fallback source. JS cua ban HEAD cuoi giu nguyen so voi ban dau 8bba0150a; CSS co them guard dialog dong va duoc chay lai du phep do. Capture cuoi bat buoc version.sha khop HEAD truoc khi mo browser.
 
 Chrome dung ANGLE Metal; Safari la `/usr/bin/safaridriver` va WebKit he thong, renderer `Apple GPU`. Moi lan deu qua `node tools/qa/gpulock.mjs run --timeout-sec 1700 -- node E/proof.mjs ...`, ngoai co timeout 1800 s. GPU queue timeout o cac pilot duoc giu trong log; khong xoa lock hay signal process khac.
 
@@ -109,9 +111,9 @@ Safari iOS-like override maxTouchPoints=5, DPR=3. Viewport iframe cung origin co
 
 `tests/nqlow1_kits.test.mjs`, `tests/nqlow1_layout.test.mjs`, `tests/nqlow1_life2.test.mjs` tu register ngay statement dau va import module dong. `tests/nqlow1_card_provenance.test.mjs` chi dung Node built-ins. `NQLOW1_BASE=<base>` nap byte dung commit bang git show; provenance va cac hoi quy cu dung hook `E/base_overlay.mjs`/`E/base_files.json` de thay dung bytes base ma khong doi checkout. Nhung input khong doi duoc dung chung.
 
-Receipt: `E/new_tests.json`, `E/layout_final_results.json`, `E/rechecks.json`, `E/provenance_base_results.json`. Check cu phap ESM tung file JS/MJS thay doi bang `node --input-type=module --check < file`; `git diff --check` dat.
+Receipt: `E/new_tests.json`, `E/layout_final_results.json`, `E/layout_guard_prior_results.json`, `E/rechecks.json`, `E/provenance_base_results.json`. Check cu phap ESM tung file JS/MJS thay doi bang `node --input-type=module --check < file`; `git diff --check` dat. Repo hygiene plain/preload xanh.
 
-Da chay tung file test tham chieu truc tiep cac file sua, plain/preload: 74 file cu x 2 = 148 luot; ket qua sau recheck **136 xanh, 12 base/env**. Danh sach va log chinh xac: `E/direct_tests.txt`, `E/direct_final_results.json`. New tests/provenance chay rieng nhu tren. Cac test browser co san duoc chay headless; khong coi yeu cau Node-only la ly do bo qua selector.
+Da chay tung file test tham chieu truc tiep cac file sua, plain/preload: 74 file cu x 2 = 148 luot; ket qua sau recheck **136 xanh, 12 base/env**. Danh sach va log chinh xac: `E/direct_tests.txt`, `E/direct_final_results.json`. Tat ca test tham chieu CSS duoc chay lai sau guard dialog dong (`E/css_final_results.json`). New tests/provenance chay rieng nhu tren. Cac test browser co san duoc chay headless; khong coi yeu cau Node-only la ly do bo qua selector.
 
 ## TEST_SELECT
 
