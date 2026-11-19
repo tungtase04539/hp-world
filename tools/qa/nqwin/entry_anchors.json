@@ -1,0 +1,425 @@
+[
+  {
+    "id": "D1-1",
+    "block": "D1",
+    "floor": "1",
+    "x": "-255.948",
+    "y": "2.08",
+    "z": "243.706",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "D1-2",
+    "block": "D1",
+    "floor": "1",
+    "x": "-251.792",
+    "y": "2.08",
+    "z": "242.848",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "D1-3",
+    "block": "D1",
+    "floor": "1",
+    "x": "-247.635",
+    "y": "2.08",
+    "z": "241.99",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "D1-4",
+    "block": "D1",
+    "floor": "1",
+    "x": "-243.478",
+    "y": "2.08",
+    "z": "241.132",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "D1-5",
+    "block": "D1",
+    "floor": "1",
+    "x": "-239.322",
+    "y": "2.08",
+    "z": "240.274",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "gym",
+    "block": "D2",
+    "floor": "1",
+    "x": "-221.95",
+    "y": "2.08",
+    "z": "229.735",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-1",
+    "block": "D4",
+    "floor": "1",
+    "x": "-197.799",
+    "y": "2.08",
+    "z": "311.341",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-2",
+    "block": "D4",
+    "floor": "1",
+    "x": "-198.366",
+    "y": "2.08",
+    "z": "306.285",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-3",
+    "block": "D4",
+    "floor": "1",
+    "x": "-199.218",
+    "y": "2.08",
+    "z": "298.702",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-4",
+    "block": "D4",
+    "floor": "2",
+    "x": "-197.799",
+    "y": "6.58",
+    "z": "311.341",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-5",
+    "block": "D4",
+    "floor": "2",
+    "x": "-198.366",
+    "y": "6.58",
+    "z": "306.285",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "D4-6",
+    "block": "D4",
+    "floor": "2",
+    "x": "-199.218",
+    "y": "6.58",
+    "z": "298.702",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P6",
+    "block": "D6",
+    "floor": "1",
+    "x": "-262.213",
+    "y": "2.08",
+    "z": "301.015",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P7",
+    "block": "D6",
+    "floor": "1",
+    "x": "-263.162",
+    "y": "2.08",
+    "z": "296.652",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P8",
+    "block": "D6",
+    "floor": "1",
+    "x": "-266.958",
+    "y": "2.08",
+    "z": "279.198",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P9",
+    "block": "D6",
+    "floor": "1",
+    "x": "-267.907",
+    "y": "2.08",
+    "z": "274.835",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P27",
+    "block": "D6",
+    "floor": "2",
+    "x": "-264.363",
+    "y": "7.08",
+    "z": "301.483",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P26",
+    "block": "D6",
+    "floor": "2",
+    "x": "-265.312",
+    "y": "7.08",
+    "z": "297.119",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P25",
+    "block": "D6",
+    "floor": "2",
+    "x": "-269.108",
+    "y": "7.08",
+    "z": "279.666",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P24",
+    "block": "D6",
+    "floor": "2",
+    "x": "-270.056",
+    "y": "7.08",
+    "z": "275.303",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P10",
+    "block": "D7",
+    "floor": "1",
+    "x": "-268.914",
+    "y": "2.08",
+    "z": "260.048",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P11",
+    "block": "D7",
+    "floor": "1",
+    "x": "-264.963",
+    "y": "2.08",
+    "z": "259.225",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P12",
+    "block": "D7",
+    "floor": "1",
+    "x": "-253.107",
+    "y": "2.08",
+    "z": "256.757",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P13",
+    "block": "D7",
+    "floor": "1",
+    "x": "-245.204",
+    "y": "2.08",
+    "z": "255.111",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P14",
+    "block": "D7",
+    "floor": "1",
+    "x": "-241.252",
+    "y": "2.08",
+    "z": "254.288",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P15",
+    "block": "D7",
+    "floor": "1",
+    "x": "-233.349",
+    "y": "2.08",
+    "z": "252.642",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P16",
+    "block": "D7",
+    "floor": "1",
+    "x": "-229.397",
+    "y": "2.08",
+    "z": "251.82",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "health",
+    "block": "D7",
+    "floor": "1",
+    "x": "-225.445",
+    "y": "2.08",
+    "z": "250.997",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P23",
+    "block": "D7",
+    "floor": "2",
+    "x": "-268.914",
+    "y": "6.13",
+    "z": "260.048",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P22",
+    "block": "D7",
+    "floor": "2",
+    "x": "-264.963",
+    "y": "6.13",
+    "z": "259.225",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P21",
+    "block": "D7",
+    "floor": "2",
+    "x": "-253.107",
+    "y": "6.13",
+    "z": "256.757",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P20",
+    "block": "D7",
+    "floor": "2",
+    "x": "-245.204",
+    "y": "6.13",
+    "z": "255.111",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P19",
+    "block": "D7",
+    "floor": "2",
+    "x": "-241.252",
+    "y": "6.13",
+    "z": "254.288",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P18",
+    "block": "D7",
+    "floor": "2",
+    "x": "-233.349",
+    "y": "6.13",
+    "z": "252.642",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P17",
+    "block": "D7",
+    "floor": "2",
+    "x": "-229.397",
+    "y": "6.13",
+    "z": "251.82",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P1",
+    "block": "D8",
+    "floor": "1",
+    "x": "-212.234",
+    "y": "2.08",
+    "z": "307.507",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P2",
+    "block": "D8",
+    "floor": "1",
+    "x": "-224.527",
+    "y": "2.08",
+    "z": "309.653",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P3",
+    "block": "D8",
+    "floor": "1",
+    "x": "-236.821",
+    "y": "2.08",
+    "z": "311.799",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P4",
+    "block": "D8",
+    "floor": "1",
+    "x": "-249.114",
+    "y": "2.08",
+    "z": "313.945",
+    "placement": "existing-opening"
+  },
+  {
+    "id": "P5",
+    "block": "D8",
+    "floor": "1",
+    "x": "-253.211",
+    "y": "2.08",
+    "z": "314.661",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P32",
+    "block": "D8",
+    "floor": "2",
+    "x": "-212.234",
+    "y": "6.13",
+    "z": "307.507",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P31",
+    "block": "D8",
+    "floor": "2",
+    "x": "-224.527",
+    "y": "6.13",
+    "z": "309.653",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P30",
+    "block": "D8",
+    "floor": "2",
+    "x": "-236.821",
+    "y": "6.13",
+    "z": "311.799",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P29",
+    "block": "D8",
+    "floor": "2",
+    "x": "-249.114",
+    "y": "6.13",
+    "z": "313.945",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "P28",
+    "block": "D8",
+    "floor": "2",
+    "x": "-253.211",
+    "y": "6.13",
+    "z": "314.661",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "A2-1",
+    "block": "J2",
+    "floor": "1",
+    "x": "-262.616",
+    "y": "2.08",
+    "z": "309.517",
+    "placement": "bay-fallback"
+  },
+  {
+    "id": "A2-2",
+    "block": "J2",
+    "floor": "2",
+    "x": "-262.616",
+    "y": "6.13",
+    "z": "309.517",
+    "placement": "bay-fallback"
+  }
+]

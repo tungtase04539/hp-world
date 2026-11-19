@@ -91,10 +91,10 @@ test('NQA34 one draw call and one atlas no larger than the door-sign atlas; stal
   await made.ready;
   assert.equal(kit.made.length,1,'one canvas');assert.deepEqual([kit.made[0].width,kit.made[0].height],[512,408]);
   assert.equal(made.textureBytes(),before,'texture bytes unchanged');assert.equal(made.mesh.material.map.generateMipmaps,false);
-  assert.deepEqual(measure(made.group),{calls:1,triangles:100});
+  assert.deepEqual(measure(made.group),{calls:1,triangles:92});
   for(const text of ['Quầy hoa tri ân','Góc chụp ảnh lớp','Trống trường','Hành lang lớp học'])assert.ok(kit.texts.includes(text),text);
   const ranges=made.mesh.geometry.userData.nqSignRanges,g=made.mesh.geometry;
-  assert.deepEqual(ranges,{doors:36,permanent:36+2*66,all:36+4*66});
+  assert.deepEqual(ranges,{doors:12,permanent:12+2*66,all:12+4*66});
   assert.equal(g.drawRange.count,ranges.all);
   decor=false;made.mesh.onBeforeRender();assert.equal(g.drawRange.count,ranges.permanent,'stalls packed away: their plaques are not drawn');
   decor=true;made.mesh.onBeforeRender();assert.equal(g.drawRange.count,ranges.all);
@@ -119,9 +119,9 @@ test('NQA34 the L1 plaque and prompt name the corridor it opens, and its chevron
   assert.equal(w.provider({x:a.d1.x+1,z:a.d1.z},{}).find(i=>i.kind==='nq:d1').label,'<b>E</b> — Vào hành lang');w.dispose();
   const specs=signs.doorSpecs(a),l1=specs.find(s=>s.id==='L1'),index=specs.indexOf(l1);
   const g=signs.doorGeometry(specs,()=>2.08),pos=g.attributes.position;
-  // Per door: plaque, leaf, mat = quads 0..2 of that door.
-  let first=0;for(let i=0;i<index;i++)first+=1+(specs[i].leaf?1:0)+(specs[i].mat?1:0);
-  const mat=(first+2)*4;
+  // NQWIN2 task C: the atlas numbered screen replaces the plaque/leaf; one mat quad per door.
+  let first=0;for(let i=0;i<index;i++)first+=specs[i].mat?1:0;
+  const mat=first*4;
   for(let i=mat;i<mat+4;i++){
     const d=(pos.getX(i)-l1.x)*l1.inward.x+(pos.getZ(i)-l1.z)*l1.inward.z;
     assert.ok(d<l1.wall-.1,'mat vertex '+(i-mat)+' is '+d.toFixed(2)+' m past the anchor: behind the doorway leaf');

@@ -55,6 +55,6 @@ if(!process.env.NQCAMPUS4M_CHILD){
     }
     const copy=m.clone();copy.map=copy.emissiveMap=null;const hydrated=new b.T.MaterialLoader().parse(copy.toJSON());
     assert.equal(hydrated.emissive.getHex(),m.emissive.getHex());assert.deepEqual(hydrated.userData,m.userData);assert.equal(hydrated.emissiveIntensity,0);
-    assert.equal(b.buffers.size,7,'reuse the paving draw call'); // NQFENCE1 item 2: +1 inward-face material; paving stays shared.
+    assert.equal(b.buffers.size,8,'reuse the paving draw call'); // INTEG2: +1 NQWIN2 opening atlas; // NQFENCE1 item 2: +1 inward-face material; paving stays shared.
   });
 }

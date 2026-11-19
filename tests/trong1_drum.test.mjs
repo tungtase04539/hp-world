@@ -1,5 +1,5 @@
 await import('./net/register.mjs');
-// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (commit a688606f4, no windows); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 at every tier (finishCampusMesh removes the D2 street-wall faces that lie in the plane of NQROOF1's parapet face above 7.82 m; D2_NDC_facade is the only feature whose delta differs) = 12270/12324/28377/31865; 8 calls. owner 19/11: campus shell integrity fixes; T1 cap 12324 + 150 = 12474; T3 exceeded 25000, cap 31865 + 500 = 32365.
 const {default:test}=await import('node:test'),{default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs'),path=await import('node:path'),{fileURLToPath,pathToFileURL}=await import('node:url');
 const {spawnSync}=await import('node:child_process'),{createHash}=await import('node:crypto');
@@ -57,11 +57,12 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
   test('actual finished triangles, material keys, routes and independent stairs stay within the caps',()=>{
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
-    assert.equal(a.calls,7);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9715:25000));
+    assert.equal(a.calls,8);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_opening_frames|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?12474:32365));
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the D7-J1-D6 corridor link adds +51 T1 outside R1/S9. As WALLGAME ab9278616 did with its own share, it is charged separately so the original R1 share stays measured against base 8502 with the same 350 cap (8898-51-8502=345, unchanged).
-    if(tier===1)assert.ok(a.triangles-51-667-8502<=350);
+    if(tier===1)assert.ok(a.triangles-51-3426-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
+    // INTEG2 with NQWIN2: 667 -> 3426 (+2864 - 105; 12324-51-3426-8502=345, the original R1 share, unchanged).
     // INTEG2: 598 -> 667 = NQFINAL 49 + NQFENCE1 549 + NQROOF1 -51 + STAIRCAM1 120 (9565-51-667-8502=345, the original R1 share, unchanged). S2/S8 shell pins = STAIRCAM1 shells minus the hall soffit that NQFINAL moved into the roof-owned ceiling.
     // STAIRCAM1 task §1 restores WALLGAME: outward risers and sealed soffits/shells.
     // Source provenance: tests/staircam1_provenance; unchanged walking vertices/collision: nqwall1. Shared totals above stay pinned for the integrator.

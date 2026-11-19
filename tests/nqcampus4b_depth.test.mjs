@@ -89,7 +89,7 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
       const shaft=feature(id.replace('_arcade','')+'_pier_0_1'),P=probe.points(b,shaft),a=f.face[0],u=sub(f.face[1],a),length=Math.hypot(...u),t=u.map(v=>v/length),n=[-t[1],t[0]],U=P.map(p=>dot(sub([p[0],p[2]],a),t)),V=P.map(p=>dot(sub([p[0],p[2]],a),n));
       assert.ok(Math.max(...U)-Math.min(...U)>=minimum-1e-5&&Math.max(...V)-Math.min(...V)>=.4-1e-5,id+' emitted shaft width and depth');
     }
-    assert.equal(b.buffers.size,7,'guard: registered material/call budget'); // NQFENCE1 item 2: one private inward-face material.
+    assert.equal(b.buffers.size,8,'guard: registered material/call budget'); // INTEG2: +1 NQWIN2 opening atlas; // NQFENCE1 item 2: one private inward-face material.
   });
   test('authored full-panel shutter map and real upper-window reveals replace flat cards',()=>{
     const B=b.pend.builders.find(B=>B.custom.has('nq_louvres')),m=B.custom.get('nq_louvres').m;

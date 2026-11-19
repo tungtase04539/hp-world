@@ -60,7 +60,7 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
   test('closure retains supported routes, all fifteen installed trees, seven calls and the whole-school cap',async()=>{
     probe.geometryGate(built);probe.accessGate(built);await probe.supportGate(built);
     const installed=await probe.installedInventory(built);
-    assert.equal(installed.rows.length,15);assert.equal(probe.summary(built).calls,7); // NQFENCE1 item 2: +1 private inward-face material. // Owner B3 N139/N027 corner tree.
+    assert.equal(installed.rows.length,15);assert.equal(probe.summary(built).calls,8); // INTEG2: +1 NQWIN2 opening atlas; // NQFENCE1 item 2: +1 private inward-face material. // Owner B3 N139/N027 corner tree.
     console.log('NQCAMPUS3FUFU_INSTALLED '+JSON.stringify(installed));
   });
 }

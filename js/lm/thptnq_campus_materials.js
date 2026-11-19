@@ -318,3 +318,99 @@ export function campusPavingMaterial(THREE){
   const map=new THREE.CanvasTexture(cv);map.colorSpace=THREE.SRGBColorSpace;map.wrapS=map.wrapT=THREE.RepeatWrapping;
   paving=new THREE.MeshLambertMaterial({map,vertexColors:true});paving.name='lm_nq_paving';return paving;
 }
+
+// NQWIN2: opaque room/glass artwork and painted members share ONE batch. The
+// scene's existing sky PMREM supplies view-dependent Fresnel reflection; no
+// cube capture, transparent pass, callback or per-room backing is introduced.
+export const OPENING_PAINT=Object.freeze({frame:'#245b43',shade:'#153d2d',edge:'#39765a',bead:'#36b9ad',glass:'#829b93'});
+export const OPENING_LEAF_LAYOUT=Object.freeze({window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
+const WIN_COLS=8,WIN_ROWS=16;
+export const openingTransomY=o=>o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-(o.rise||0))*.17);
+let winMaterials;
+const winUV=(cell,x=0,y=0)=>[(cell%WIN_COLS+(2+x*252)/256)/WIN_COLS,1-(Math.floor(cell/WIN_COLS)+(2+y*124)/128)/WIN_ROWS];
+export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
+export function openingAtlasUV(o,{leaf=false,interior=false}={}){
+  const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
+  const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
+  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape;
+  let cell=winMaterials.cells.get(key);
+  if(cell===undefined){
+    cell=winMaterials.cells.size;if(cell>=127)throw Error('NQWIN2 atlas capacity');
+    winMaterials.cells.set(key,cell);paintOpeningCell(winMaterials,cell,o,kind);
+    for(const t of winMaterials.textures)t.needsUpdate=true;
+  }
+  return [winUV(cell,0,1),winUV(cell,1,1),winUV(cell,1,0),winUV(cell,0,0)];
+}
+function paintOpeningCell(m,cell,o,kind){
+  const scale=m.size/2048,xx=cell%8*256,yy=Math.floor(cell/8)*128;
+  const contexts=[m.g,m.e,m.p];
+  for(const c of contexts){c.save();c.scale(scale,scale);c.translate(xx+2,yy+2);c.beginPath();c.rect(0,0,252,124);c.clip();}
+  const [g,e,p]=contexts,w=252,h=124,leaf=kind.startsWith('leaf'),interior=kind==='interior',shutter=kind.includes('shutter'),door=kind.includes('door');
+  const arch=!leaf&&!interior&&!!o.arch,ratio=arch?o.rise/(o.v1-o.v0):0,spring=h*ratio;
+  // Glass is opaque, with the room suggested in its diffuse map. The alpha
+  // outside the arched outline is the only discarded region.
+  for(const c of contexts){c.beginPath();c.moveTo(0,h);c.lineTo(w,h);c.lineTo(w,spring);
+    if(arch){const rw=o.u1-o.u0,R=(rw*rw/4+o.rise*o.rise)/(2*o.rise),a=Math.asin(rw/2/R);
+      for(let j=0;j<=32;j++){const t=Math.PI/2-a+2*a*j/32;c.lineTo((rw/2+R*Math.cos(t))/rw*w,(R-R*Math.sin(t))/(o.v1-o.v0)*h);}}
+    else c.lineTo(w,0);
+    c.lineTo(0,spring);c.closePath();c.clip();}
+  const grad=g.createLinearGradient(0,0,w*.25,h);grad.addColorStop(0,'#a7bbb4');grad.addColorStop(.28,'#708d83');grad.addColorStop(.68,'#62766a');grad.addColorStop(1,'#a19b7e');g.fillStyle=grad;g.fillRect(0,0,w,h);
+  // Authored room perspective, blackboard and desk silhouettes. No text, no
+  // actual furniture replacement and no additional meshes behind the panes.
+  g.globalAlpha=.38;g.fillStyle='#4b6251';g.fillRect(w*.25,h*.26,w*.50,h*.42);g.fillStyle='#304c3b';g.fillRect(w*.31,h*.34,w*.38,h*.19);
+  g.strokeStyle='#a7aa8c';g.lineWidth=1;g.beginPath();g.moveTo(0,h);g.lineTo(w*.25,h*.68);g.lineTo(w*.75,h*.68);g.lineTo(w,h);g.stroke();
+  g.fillStyle='#6b6950';for(const y of [.72,.84])for(const x of [.24,.56]){g.fillRect(w*x,h*y,w*.18,h*.04);g.fillRect(w*(x+.02),h*(y+.04),w*.012,h*.06);}
+  g.globalAlpha=1;
+  // A subdued wall/sky reflection is baked beneath the live sky reflection.
+  g.fillStyle='rgba(225,208,150,.19)';g.beginPath();g.moveTo(w*.08,0);g.lineTo(w*.28,0);g.lineTo(w*.66,h);g.lineTo(w*.48,h);g.closePath();g.fill();
+  e.fillStyle=o.lit?'#b68a4d':'#020403';e.fillRect(0,0,w,h);
+  // G = roughness. Both glass and painted timber are dielectrics: use
+  // Standard Fresnel with the existing sky, saving a metallic-map sampler.
+  p.fillStyle='#00384d';p.fillRect(0,0,w,h);
+  const timber=(x,y,ww,hh)=>{g.fillStyle=OPENING_PAINT.frame;g.fillRect(x,y,ww,hh);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
+  const pane=(x0,x1,y0,y1,isDoor)=>{
+    timber(x0,y0,3,y1-y0);timber(x1-3,y0,3,y1-y0);timber(x0,y0,x1-x0,2.5);timber(x0,y1-3,x1-x0,3);
+    if(shutter){timber(x0,y0,x1-x0,y1-y0);for(let y=y0+5;y<y1-3;y+=5){g.fillStyle=OPENING_PAINT.shade;g.fillRect(x0+4,y,x1-x0-8,2);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x0+4,y-1,x1-x0-8,1);}return;}
+    const bottom=isDoor?y0+(y1-y0)*.64:y1;
+    if(!isDoor)timber((x0+x1)/2-1,y0,2,bottom-y0);
+    for(let j=1;j<4;j++)timber(x0,y0+(bottom-y0)*j/4-1,x1-x0,2);
+    if(isDoor){timber(x0,bottom,x1-x0,y1-bottom);g.strokeStyle=OPENING_PAINT.bead;g.lineWidth=1.2;
+      for(let j=0;j<2;j++)g.strokeRect(x0+5,bottom+4+j*(y1-bottom)*.45,x1-x0-10,(y1-bottom)*.34);}
+  };
+  if(!interior){
+    if(leaf)pane(0,w,0,h,door);
+    else{
+      const sy=(o.v1-openingTransomY(o))/(o.v1-o.v0)*h,count=kind==='tall-arch'?2:4;
+      if(door){
+        // Match the surveyed clear width, including the wider hall portals.
+        const half=Math.min(.5,(o.clearDoor??1.4)/(o.u1-o.u0)/2),left=w*(.5-half),right=w*(.5+half);
+        if(left>3)pane(0,left,sy,h,true);if(w-right>3)pane(right,w,sy,h,true);
+      }else for(let j=0;j<count;j++)pane(j*w/count,(j+1)*w/count,sy,h,false);
+      timber(0,sy-2,w,4);for(let j=1;j<=7;j++)timber(w*j/8-1,0,2,sy);
+      for(const x of [0,w-4])timber(x,spring,4,h-spring);timber(0,h-3,w,3);
+      g.strokeStyle=OPENING_PAINT.frame;g.lineWidth=6;g.beginPath();g.moveTo(0,spring);
+      if(arch)g.quadraticCurveTo(w/2,-spring,w,spring);else g.lineTo(w,0);g.stroke();
+      if(o.room){
+        const pw=24,ph=11,px=w/2-pw/2,py=sy-11;g.fillStyle=door?'#183b73':'#15372b';g.fillRect(px,py,pw,ph);g.strokeStyle='#e5ead9';g.lineWidth=.6;g.strokeRect(px+1,py+1,pw-2,ph-2);
+        // Numeric plan fields, original seven-segment stencils (not content).
+        const masks=[63,6,91,79,102,109,125,7,127,111],segments=[[1,0,6,1],[7,1,1,6],[7,8,1,6],[1,14,6,1],[0,8,1,6],[0,1,1,6],[1,7,6,1]],digits=String(o.room).split('').map(Number);
+        g.fillStyle='#f2efdc';digits.forEach((d,j)=>segments.forEach(([x,y,a,b],bit)=>{if(masks[d]&(1<<bit))g.fillRect(px+(digits.length===1?9:5)+j*8+x*.65,py+1+y*.55,Math.max(.65,a*.65),Math.max(.55,b*.55));}));
+        e.fillStyle='#000000';e.fillRect(px,py,pw,ph);p.fillStyle='#009408';p.fillRect(px,py,pw,ph);
+      }
+    }
+  }
+  for(const c of contexts)c.restore();
+}
+export function campusOpeningMaterials(THREE){
+  if(winMaterials)return winMaterials;
+  const size=HI?2048:1024,canvas=()=>{const c=document.createElement('canvas');c.width=c.height=size;return c;};
+  const cv=canvas(),em=canvas(),properties=canvas(),g=cv.getContext('2d'),e=em.getContext('2d'),p=properties.getContext('2d');
+  const textures=[cv,em,properties].map((c,i)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=i<2?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=HI?4:2;return t;});
+  const [map,emissiveMap,surfaceMap]=textures;
+  map.name='nqwin2_opening_atlas';emissiveMap.name='nqwin2_stable_room_lights';
+  const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
+  frame.name='lm_nq_opening_glass_atlas';frame.userData.nqwin2={interior:'opaque-atlas',reflection:'scene-environment',version:2};
+  const palette=[OPENING_PAINT.frame,'#eee8d6'];
+  palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});
+  return winMaterials={frame,g,e,p,size,textures,cells:new Map()};
+}
