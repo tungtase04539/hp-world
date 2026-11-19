@@ -221,6 +221,6 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     doc?.removeEventListener?.('keydown', onKey); removeProvider?.();
     roster?.dispose(); roster = null; burst?.dispose(); burst = null;
   }
-  return Object.freeze({update, trigger, dispose,
+  return Object.freeze({update, trigger, dispose, teacherRig: () => roster?.teachers[0]?.rig ?? null, // GESTURE1
     state: () => Object.freeze({act, saluting: !!salute, claps, teacher: !!roster, spot: {...spot}})});
 }

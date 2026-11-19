@@ -54,6 +54,7 @@ import {ceremonyNotice, ceremonyNoticeText} from './clock.js';
 import {createRoomLoader} from './rooms.js';
 import {colliderCircles, pushOut} from './collision.js';
 import {acquireNqStyle} from './style.js';
+import {createCampusGestures} from '../shared/gesture_runtime.js'; // GESTURE1
 
 
 export async function createInstallation(game, opts={}) {
@@ -79,6 +80,8 @@ export async function createInstallation(game, opts={}) {
   const clock=createCeremonyClock({now:()=>stamp,table:ceremony,overrides});
   let ceremonyState=clock.state();
   const effectiveNow=()=>clock.nowMs(), identity=createIdentity({storage,now:effectiveNow,emit});
+  // GESTURE1: all campus post-animation ownership is disposed with this installer.
+  const gestures=createCampusGestures({THREE,game,now:effectiveNow,inCampus:inSite,getPhase:()=>ceremonyState.phase,makeHumanoid,canvas:()=>doc.createElement('canvas')});removers.push(()=>gestures.dispose());
   const boardStore=createBoardStore({storage,now:effectiveNow}), wallStore=createWallStore({storage,now:effectiveNow});
   let boardEntries=[],wallEntries=[], schoolEntered=false;
   let mergeEntries=(local,remote)=>[...local,...remote];
@@ -109,7 +112,7 @@ export async function createInstallation(game, opts={}) {
   let namePending=false;const nameHeld=()=>{if(!namePending)return false;try{const r=identity.get();return !!r?.name&&(r.role==='student'||r.role==='alumni'&&r.share!==false);}catch{return false;}};
   const picker=createRolePicker({doc,L:localise,identity,now:effectiveNow,onDone:()=>refresh(),pending:()=>namePending});
   const timeline=createNqTimeline({doc,win,lang,emit,now:effectiveNow,storage,history:tables.history,plaques:tables.plaques,getPhase:()=>ceremonyState.phase,getCell:()=>controller.cell,cellData:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.cell,openPanel:id=>controller.cell===CELL_IDS.TRUYEN_THONG&&walkTo(id)?controller.act(id):false,teacherRig:()=>rooms.live.get(CELL_IDS.TRUYEN_THONG)?.roster?.teachers?.[0]?.rig});removers.push(()=>timeline.dispose());
-  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor});
+  const talk=createTeacherTalk({document:doc,L:localise,content:tables.teachers,flowers,extraActions:timeline.actionsFor,onGive:giveToTeacher}); // GESTURE1
   const sfx=createNqSfx({doc,AudioContext:opts.AudioContext ?? (Object.hasOwn(opts,'AudioContext')?null:win.AudioContext ?? win.webkitAudioContext)});
   const view=createNqView({doc,win,content:tables.integration,interior:tables.interior,captions:tables.captions,lang,onRole:()=>picker.open('panel'),visit:tables.visit,onTasks:()=>{view.activities(ROLES,tasks.available(),tasks.progress(),tables.classroom,tracker.progress(),nameHeld());if(tracker.progress().badge)keepsake.offer(doc.querySelector?.('[data-nq-reader]'))?.addEventListener?.('click',()=>view.close());},onUniform:()=>uniform?.setPreference(!uniform.preference())});
   // NQA34: keepsake card of the earned visit badge (drawn and saved on this device only).
@@ -123,6 +126,15 @@ export async function createInstallation(game, opts={}) {
     const teacherId=point.o?.teacherId ?? rooms.teacherId(ctx.cell);
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
   }
+  // GESTURE1: the existing flower state/event (including 2D feedback) commits at contact.
+  function giveToTeacher(id,commit,cancel) {
+    const row=controller.active?rooms.live.get(controller.cell):null,scene=row?.built.group.parent??game.scene;
+    const receiver=(row?.roster?.teachers??gateRoster.teachers).find(t=>t.id===id)?.rig??yardActs.teacherRig();
+    if(!receiver)return false;const panel=talk.root;
+    return gestures.give({receiver,scene,onCancel:cancel,commit:()=>{const result=commit();if(result.ok)sfx.play('bell');return result;},
+      alive:()=>talk.root===panel&&(controller.active?rooms.live.get(controller.cell)===row:!row),
+      place:spot=>controller.active?controller.setPosition({...spot,yaw:spot.yaw*180/Math.PI}):(game.place?.(spot.x,spot.z,spot.yaw),true)});
+  }
   const classroomActs=['class_step','class_switch','class_window','class_door','class_tv','class_clock','class_mic','class_drink','class_shelf'];
   const furnitureHandlers=Object.fromEntries(classroomActs.map(act=>[act,(point,ctx)=>{
     const built=rooms.live.get(ctx.cell)?.built;
@@ -135,10 +147,15 @@ export async function createInstallation(game, opts={}) {
     get active(){return game.interior.active;},transition:fn=>game.interior.transition(fn),
     adopt(adapter){
       if (!adapter) {holding=null;view.dutyProgress(null);talk.close();view.close();boardUI.close();wallUI.close();sfx.stopAll();cueKey=null;return game.interior.adopt(null);}
-      return game.interior.adopt({render(renderer){tick(now());adapter.render(renderer);},leave:()=>adapter.leave()});
+      return game.interior.adopt({render(renderer){
+        tick(now());const render=renderer.render; // GESTURE1: indoor actor updates happen inside the adapter.
+        renderer.render=function(scene,camera){gestures.beforeRender(scene);return render.call(this,scene,camera);};
+        try{adapter.render(renderer);}finally{renderer.render=render;}
+      },leave:()=>adapter.leave()});
     }
   }};
   const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,outfitControl:()=>outfitControl(),
+    ...(!game.player?.n1Status?{makeActor:()=>gestures.makeIndoorBody()}:{}), // GESTURE1: same fallback body, registered for post-animation gestures.
     preferredSeat:()=>controller?.cell===CELL_IDS.LOP_HOC?tasks.progress().assignedSeat:null,
     handlers:{
       ...furnitureHandlers,
@@ -219,11 +236,17 @@ export async function createInstallation(game, opts={}) {
   const stallFlowers={claim(){const result=flowers.claim();say(result.ok?'flowerClaimed':result.code==='holding'?'flowerHolding':result.code==='claimed_today'?'flowerToday':'flowerLater');return result;}};
   const worldDispose=installNqWorld({...game,hooks},{enabled:true,anchors,strings:tables.world,L:localise,controller,flowers:stallFlowers,decorOn:()=>ceremonyState.decorOn,isIndoor:()=>game.interior.active,emit:(type,detail)=>emit(type,type==='flag_visit'?{...detail,phase:ceremonyState.phase}:detail),now:effectiveNow});
   const doorSigns=createDoorSigns({anchors,lang,surfaceY:game.surfaceY,seasonal:()=>ceremonyState.decorOn});worldRoot.add(doorSigns.group);removers.push(()=>doorSigns.dispose());
-  const classPhoto=createClassPhoto({game:nqGame,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid});removers.push(()=>classPhoto.dispose());
+  const classPhoto=createClassPhoto({game:nqGame,hooks,win,doc,lang,tier,search,now:effectiveNow,emit,identity,anchors,site:SITE,colliders:()=>yard.colliders(),getPhase:()=>ceremonyState.phase,makeHumanoid:gestures.makeBody});removers.push(()=>classPhoto.dispose()); // GESTURE1
   const yardActs=createYardActs({doc,win,THREE,game:nqGame,hooks,site:SITE,table:ceremony,getState:()=>ceremonyState,now:effectiveNow,emit,sfx,lang,makeHumanoid,teachers:tables.teachers.teachers,talk,tasks,getRole:()=>identity.get()?.role,parent:worldRoot,prefix:localise(tables.world.prefix),surfaceY:game.surfaceY});removers.push(()=>yardActs.dispose());
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
+    // GESTURE1: the yard's visible tribute board opens the existing bilingual form.
+    const bd=Math.hypot(pos.x-layout.display.x,pos.z-layout.display.z);
+    if(ceremonyState.decorOn&&bd<=2.5)actions.push({kind:'nq:board',label:uiPlain(contentText(tables.board_templates,'ui.title',lang())),d:bd,run:()=>{
+      if(dead||gestures.busy())return;const yaw=layout.display.yaw*Math.PI/180;
+      if(gestures.startWriting({origin:[layout.display.x+.071*Math.sin(yaw),(SITE.groundY??2)+.04,layout.display.z+.071*Math.cos(yaw)],yaw,isOpen:()=>boardUI.isOpen(),place:s=>game.place?.(s.x,s.z,s.yaw)})){void sync.pull('board');boardUI.open();}
+    }});
     const teacherDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
     if(ceremonyState.decorOn&&teacherDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.world.prefix)+localise(tables.integration.guard),d:teacherDistance,run:()=>{if(dead)return;talk.show({teacherId:'nq_t04',role:identity.get()?.role});tasks.metTeacher('nq_t04');}});
     const d=Math.hypot(pos.x-SITE.plant.x,pos.z-SITE.plant.z);
@@ -302,10 +325,10 @@ export async function createInstallation(game, opts={}) {
     }
     worldRoot.visible=near&&!game.interior.active;
     yard.update(pos,effectiveNow());
-    if(!game.interior.active&&!game.pState.mounted&&!game.pState.ride)pushOut(pos,yard.colliders());
+    if(!game.interior.active&&!game.pState.mounted&&!game.pState.ride)pushOut(pos,yard.colliders().filter(c=>c.kind!=='board'||!gestures.writing())); // GESTURE1: the writing spot clears the real board; its padded footprint otherwise pushes the hand out of reach.
     gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);yardActs.update(dt);
     const key=near&&!game.interior.active&&ceremonyState.session?JSON.stringify([ceremonyState.day,ceremonyState.session,yard.visibleKinds()]):null;
-    if(key!==crowdKey) {crowd?.dispose();crowd=null;crowdKey=key;if(key)crowd=createNqCrowd({tier,anchors,parent:crowdRoot,makeBody:makeHumanoid,avoid:colliderCircles(yard.colliders())});}
+    if(key!==crowdKey) {crowd?.dispose();crowd=null;crowdKey=key;if(key)crowd=createNqCrowd({tier,anchors,parent:crowdRoot,makeBody:gestures.makeBody,avoid:colliderCircles(yard.colliders())});} // GESTURE1
     if(key)crowd.update(Math.min(.1,dt),pos,ceremonyState);
     const inSchool=controller.active||inSite(pos.x,pos.z);nametag?.update(identity.get(),inSchool,game.camera?.position&&game.player?.group?.position?game.camera.position.distanceTo(game.player.group.position):undefined);uniform?.tick(dt);
     if(holding) {
@@ -315,6 +338,7 @@ export async function createInstallation(game, opts={}) {
       else {holding.seconds+=Math.min(.1,dt);tasks.dutyHold(holding.stepId,Math.min(.1,dt),position);if(holding.seconds>=3)holding=null;}
     }
     view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);
+    gestures.tick(); // GESTURE1: after crowd/teacher updates and before rendering.
     if(qaAllowed(win.location)&&win.__hp)win.__hp.nq=api;
   }
   function walkTo(target) {
@@ -358,7 +382,7 @@ export async function createInstallation(game, opts={}) {
   const safeRole=()=>{const r=identity.get();return r?{role:r.role,khoa:r.khoa??null,share:r.share??null,hasName:!!r.name}:null;};
   const api=Object.freeze({ready,tick,progress:tracker.progress,dispose,state:()=>Object.freeze({disposed:dead,...ceremonyState,indoor:controller.active,cell:controller.cell,room:controller.snapshot,actions:controller.actions(),rooms:[...rooms.live].map(([cell,row])=>({cell,...row.built.stats()})),yard:yard.visibleKinds(),crowd:crowd?{...crowd.stats(),positions:crowd.positions()}:null,colliders:yard.colliders(),role:safeRole(),tasks:tasks.progress(),uniform:uniform?.isWorn()??false,yardActs:yardActs.state()}),
     namePending(value){value=value===true;if(dead||value===namePending)return;namePending=value;view.refreshLocale();},
-    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum,yardAct:()=>yardActs.trigger()})});
+    qa:Object.freeze({enter:id=>controller.enter(id),leave:()=>controller.leave(),act:id=>controller.act(id),walkTo,drum,yardAct:()=>yardActs.trigger(),gestures:()=>gestures.state()})}); // GESTURE1
   function exposeQa() {
     qaFrame=null;if(dead||!qaAllowed(win.location))return;
     if(win.__hp){win.__hp.nq=api;return;}

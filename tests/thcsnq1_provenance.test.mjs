@@ -1,3 +1,4 @@
+import {beforeHvt1World} from './hvt1_oracles.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -27,7 +28,7 @@ test('THCSNQ1 school re-pin is exactly the reviewed gate/frontage delta from the
   assert.throws(()=>undo(source+'\n// unrelated mutation\n'),{code:'ERR_ASSERTION'});
 });
 test('THCSNQ1 live world equals pinned 57cb59fe plus exactly the seven reviewed hook changes',()=>{
-  let source=read('js/world.js');
+  let source=beforeHvt1World(read('js/world.js')); // HVT1: exact two-addition proof in hvt1_world_provenance.test.mjs.
   assert.equal(sha(source),'12ff0eb4f64c78f1fb5b6e203e24fc5facc223d000451d77ff76d30852f03eea');
   for (const added of THCSNQ1_WORLD_ADDITIONS) assert.throws(()=>beforeThcsnq1World(source.replace(added,added+' '+added)),{code:'ERR_ASSERTION'});
   source=beforeThcsnq1World(source);

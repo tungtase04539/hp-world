@@ -29,6 +29,7 @@ import { claimAt } from './claims.js';
 import { motorbikeGeometry, motorbikeFarGeometry, carGeometry, carFarGeometry, carFar2Geometry, CAR_FAR_SCALE, pedestrianGeometry, pedestrianFarGeometry, kitMaterial, shared, KIT_U, OPT, optWord } from './models_kit.js';
 import { onCarriage, onCarriageFast, onCarriageDisc, safeLightRuns, propFootprint, propFitsCarriageway, clearPt, clearDisc, nearPano } from './clearance.js';   // Đợt 3 W2-A: lòng đường thật (biết khe đường đôi/nút giao) + 3 m quanh camera pano
 import { gateClearanceAt } from './gate_clearance.js'; // HVT1
+import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
 import { PROPS_MARKETS } from './props_evidence.js';
 import { HAS_VIEW_EV, evDensity, evLife, EV_BIKE, EV_CAR } from './viewev.js';   // Đợt 6 W6-D: đời sống phố theo TỪNG VIEW ảnh thật
 import { trunkInSq } from './trees.js';   // Đ3-W5-C (phản biện): thân cây xuyên tán ô vuông hiên quán
@@ -958,7 +959,7 @@ export function buildProps(ctx) {
     for (const d of [0, 2, 6, 10, 14, 18]) { const ox = px + nx * (d0 + d), oz = pz + nz * (d0 + d); if (d && inBuilding(ox, oz)) return false; if (openReal(ox, oz)) return true; }
     return false;
   };
-  const avoid = (x, z) => !!gateClearanceAt(x, z, .35) || !!ctx.avoid?.(x, z); // HVT1
+  const avoid = (x, z) => !!gateClearanceAt(x, z, .35) || !!bridgeClearanceAt(x, z, .35) || !!ctx.avoid?.(x, z); // HVT1
   // vùng giữ trống cho đồ vỉa hè + ô tô (điểm hồi sinh người chơi: khung hình đầu tiên không bị xe đỗ che) — [[x,z,r],…]
   const keepClear = ctx.keepClear || [];
   const clearAt = (x, z) => { for (const c of keepClear) if ((x - c[0]) ** 2 + (z - c[1]) ** 2 < c[2] * c[2]) return true; return false; };
@@ -1919,7 +1920,7 @@ export function buildProps(ctx) {
   for (const C of carCand) {
     const { S, x, z, mi, len, roll } = C;
     if (keepCar < 1 && hash3(x, z, 108) >= keepCar) continue;
-    if (gateClearanceAt(x, z, Math.hypot(len / 2, mi === 6 ? 1.26 : .95))) continue; // HVT1: whole parked body
+    if (gateClearanceAt(x, z, Math.hypot(len / 2, mi === 6 ? 1.26 : .95)) || bridgeClearanceAt(x, z, Math.hypot(len / 2, mi === 6 ? 1.26 : .95))) continue; // HVT1: whole parked body
     // giao thông bên PHẢI: bên side>0 (pháp tuyến (uz,−ux)) là bên TRÁI khi nhìn theo u → xe đỗ đó quay ngược u
     const dirSign = S.side > 0 ? -1 : 1;
     const heading = headZ(S.ux * dirSign, S.uz * dirSign) + (hash3(x, z, 105) - 0.5) * 0.04;
@@ -1954,7 +1955,7 @@ export function buildProps(ctx) {
   for (const c of (ctx.lotCars || [])) {
     const mi = c.mi >= 0 && c.mi < 6 ? c.mi : 0;
     // HVT1: authored parking lots share the rule; detach their two prebuilt body colliders.
-    if (gateClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95))) {
+    if (gateClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95)) || bridgeClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95))) {
       for (const d of [-1.3, 1.3]) {
         const x = c.x + Math.sin(c.heading) * d, z = c.z + Math.cos(c.heading) * d;
         const hit = ctx.colliders?.find(q => q.r === .85 && Math.hypot(q.x - x, q.z - z) < .01);

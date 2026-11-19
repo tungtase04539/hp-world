@@ -4,6 +4,7 @@ import {createKiteState,launchKite,stepKite,kitePosition,resolveKite} from './ki
 import {createKitePose,updateKitePose} from './kite_pose.js';
 export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0,lastKite:null},featObserver=null}={}){
   const hold=createKitePose(),state=createKiteState(),wind={ms:0,dx:1,dz:.3},hand=io.handVector||{x:0,y:0,z:0};
+  const applyHold=()=>{hold.grip=game.player.n1Status?.()?.lod==='full'?0:.9;game.player.setHold?.(hold);}; // GESTURE1: same full-body fist-morph workaround as drum/chalk.
   const anchor={x:0,y:0,z:0,yaw:0,sit:false},camera={yaw:0,pitch:0,dist:0};
   const returnFrom={x:0,y:0,z:0},restoreFrom={yaw:0,pitch:0,dist:0};
   const lastPosition={x:0,z:0};
@@ -96,7 +97,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     camera.yaw=game.cam.yaw;camera.pitch=game.cam.pitch;camera.dist=game.cam.dist;
     kiteWind(now(),game.weather?.current,game.dayNight?.hours??12,spot.kind==='riverbank'||spot.kind==='beach',wind);io.adjustWind?.(wind);
     anchor.yaw=game.pState.yaw??game.player.group?.rotation.y??0;game.releaseKeys?.();
-    launchKite(state);launchBack=0;hold.time=0;hold.spoolAngle=0;game.player.setHold?.(hold);io.hand(hand);kitePosition(state,wind,hand);
+    launchKite(state);launchBack=0;hold.time=0;hold.spoolAngle=0;applyHold();io.hand(hand);kitePosition(state,wind,hand);
     flying=true;epoch++;leaseSent=false;stopSent=false;awarded=false;io.show(id);io.addPose?.(pose);io.showHud(spot,id);
     state.altitude=state.y-io.ground(state.x,state.z);state.best=state.altitude;io.draw(state,wind,hand,0,1);io.updateHud(state,wind,1,0,0);
     if(game.net?.online){void poll();timer=setInterval(poll,3500);timer.unref?.();}
@@ -146,7 +147,7 @@ export function createKiteSession(game,io,{linked=false,memory={best:0,flights:0
     }
     // main.tickN1/idle has already run. Contacts must win on every rendered frame.
     if(game.player.group){game.player.group.position.x=anchor.x;game.player.group.position.z=anchor.z;game.player.group.rotation.y=anchor.yaw;game.player.group.updateMatrixWorld(true);}
-    game.player.setHold?.(hold);io.hand(hand);kitePosition(state,wind,hand);
+    applyHold();io.hand(hand);kitePosition(state,wind,hand);
     io.draw(state,wind,hand,time,1);io.updateHud(state,wind,dt,steer,lineInput);
     if(state.experience&&!awarded)award();
     if(state.mode==='landed'||state.mode==='tangled'){io.message(state.mode);endFlight(state.mode);}

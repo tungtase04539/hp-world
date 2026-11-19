@@ -30,6 +30,7 @@ import {
   BRIDGE_WAYS, ELEVATED_RI, waterSD, WATER, R_POLY, TB_POLY, TB_BOX, TB_LEVEL, tbRamp, waterLevelAt,
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
+import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
 import { THCSNQ_SITE, THCSNQ_STREET_ON, thcsnqTreeFitGrid } from './schools/thcsnq_frontage.js'; // THCSNQ1
 import { createLeChanLights } from './lm/lechan_lights.js';
@@ -20528,6 +20529,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const fr3 = (v) => v - Math.floor(v), hh3 = (x, z, k) => fr3(Math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453);
     const paved = (x, z) => !!surf && surf(x, z) > 0;
     const okCell = (x, z) => {
+      if (bridgeClearanceAt(x, z, 1.5)) return false; // HVT1: whole planted cell, every ramp level
       if (Math.abs(groundHeightNoDeck(x, z) - LAND_H) > 0.35 || isWater(x, z)) return false;
       for (const [dx, dz] of [[0, 0], [1.2, 0], [-1.2, 0], [0, 1.2], [0, -1.2]]) if (paved(x + dx, z + dz)) return false;
       if (deck) { const t = deck.topAt(x, z, 1.5); if (t > -1e9 && t < LAND_H + 5) return false; }
