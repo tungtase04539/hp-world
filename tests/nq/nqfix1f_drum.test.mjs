@@ -34,10 +34,11 @@ test('NQFIX1F real N1 keeps the drumstick outside its hidden procedural rig and 
   assert.ok(drum.stick.parent===h.game.scene,'the world owns the stick, not a hidden bone');
   assert.ok(drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(palm)<1e-8);
   for(let node=drum.stick;node;node=node.parent)assert.equal(node.visible,true,'every ancestor must remain visible');
-  const rest=drum.stick.quaternion.clone();drum.strike('mat');advance(90);assert.ok(rest.angleTo(drum.stick.quaternion)>.1,'the hit swings in world space');
-  assert.ok(drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(palm)<1e-8);
+  // DRUMFIX1: the arm now moves with the strike (hold solver), so the palm is re-read after every step.
+  drum.strike('mat');const hit=drum.stick.quaternion.clone();advance(90);assert.ok(hit.angleTo(drum.stick.quaternion)>.1,'the hit swings in world space');
+  h.game.player.palmWorld('R',palm);assert.ok(drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(palm)<1e-8);
   h.game.player.group.position.x+=.2;advance(30);h.game.player.palmWorld('R',palm);assert.ok(drum.stick.getWorldPosition(new THREE.Vector3()).distanceTo(palm)<1e-8);
-  advance(200);assert.ok(rest.angleTo(drum.stick.quaternion)<1e-7);drum.stop();
+  h.game.player.group.position.x-=.2;advance(360);assert.ok(drum.snapshot().strike.k>.7,'winds up before the next note');drum.stop();
 });
 
 test('NQFIX1F Enter and Space choose the focused drum menu button once; playing Space still hits once',()=>{

@@ -145,7 +145,7 @@ export async function createInstallation(game, opts={}) {
       view_exhibit(point,ctx){const entries=rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? [];view.reader(entries);for(const entry of entries)emit('exhibit_view',{id:entry.id,cell:ctx.cell});},
       view_names(point,ctx){view.reader(rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? []);},view_sources(point,ctx){view.reader(rooms.live.get(ctx.cell)?.built.entriesFor(point.id) ?? []);},
       teacher:talkTo,talk:talkTo,
-      write_board(){void sync.pull('board');boardUI.open();},wall(){void sync.pull('wall');wallUI.open();},
+      write_board(point,ctx){void sync.pull('board');boardUI.open();ctx.gesture?.('write',()=>boardUI.isOpen());},wall(){void sync.pull('wall');wallUI.open();},
       watch_show(point,ctx){const row=rooms.live.get(ctx.cell);if(row){row.manualShow=true;row.built.startShow?.(effectiveNow());sfx.startMelody();}},
       duty(point,ctx){rooms.live.get(ctx.cell)?.built.beginWipe?.();holding={stepId:point.o?.task ?? point.id,cell:ctx.cell,seconds:0};}
     }
