@@ -1,3 +1,4 @@
+import { installUpdateNotice } from './ui3/update_notice.js'; // UPDATE1
 // Install before world construction. Player chat/voice and arbitrary console objects are excluded.
 export function cleanDiagnostic(v) {
   return String(v??'').slice(0,1000).replace(/Bearer\s+\S+|(?:token|password|secret)\s*[:=]\s*\S+/gi,'[redacted]')
@@ -10,6 +11,7 @@ export function recordDiagnostic(text) {
 let installed=false,sending=false;
 export function installDemoDiagnostics(send) {
   if(installed)return;installed=true;
+  installUpdateNotice({onBaseline:sha=>{diagnosticState.version=sha;}}); // UPDATE1: first version fetch, before world construction.
   async function flush() {
     const message=diagnosticState.errors[0];if(sending || !message || typeof send!=='function')return;
     const occurrences=diagnosticState.errorCounts.get(message)||1;

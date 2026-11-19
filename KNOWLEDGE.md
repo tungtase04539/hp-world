@@ -30093,3 +30093,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - WALLGAME kiểm ảnh: mặt cổ bậc S2/S8 cũ quay vào trong nên nhìn từ sân thấy các lát bậc rời. Dùng cùng phép đảo winding cổ bậc của S9 cho mọi ô thang; 0 tam giác thêm, mọi vị trí tam giác và mọi normal mặt đi ngang vẫn bằng base. Oracle TRONG1 chỉ ghim lại bốn nhánh đứng và hai shell theo yêu cầu kín toàn bộ ô thang; paint-atlas cũ không đổi. Hai assertion cap 8900 trong tools/qa/nqcampus/probe.mjs dùng cap registry 9000 theo ngoại lệ oracle của điều phối.
 
 - WALLGAME số đo cuối: nối nốt chân chỉ trắng ở trụ phải lối S2 (+2 tam giác mỗi tier), T1 **8967 (+120)**, T3 **23957 (+372)**; thay số đo tạm +118/+370 ở các ghi chú trên. Mọi cap registry vẫn giữ nguyên.
+
+
+## 2026-11-19 UPDATE1 - Running-client update notice
+
+- A running browser keeps its original ES module graph. Revalidation only affects later requests; a lazy import after a deployment can mix old dependencies with new modules and fail until the player reloads. This notice cannot retrofit clients that loaded before UPDATE1 was published.
+- `js/demo_diagnostics.js` installs `js/ui3/update_notice.js` before world construction and before the old startup version fetch. The first valid `version.json` SHA stays fixed for the page session; one no-store GET follows every 3 minutes, on returning after at least 60 seconds hidden, and on a recognized unhandled module-load rejection. Five consecutive failures extend polling to 10 minutes; offline cancels polling. Requests, including JSON reads, have a 10-second abort deadline.
+- The bilingual toast uses the existing i18n tx/onLangChange tables and UI3 toast tokens. It appears only after `hp3d:world-started`, queues behind dialogs/minigames/chat/editable focus, and stays dismissed for 15 minutes. Reload is only a button click; unhandled errors retain the existing reporting. Local/dev hosts skip it, and an initial missing version file disables it.
+- Packaged local QA can use `?qa=1&updateNoticePollMs=1000` on a dev host only. This shortens the poll without changing production timing. Node regression: `tests/update1_notice.test.mjs`, plain and with the net register. `js/main.js` stays unchanged at 1798 lines; the existing `js/**/*.js` and CSS manifest globs already include the additions.
