@@ -1,6 +1,6 @@
 // NQCOLLIDE7: natural steering through trusted browser key/touch/mouse events.
 import path from 'node:path';
-import {centrePath,NATURAL_STAIRS} from './collision_natural_stairs.mjs';
+import {centrePath,NATURAL_STAIRS,blockers} from './collision_natural_stairs.mjs';
 
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 const randomOf=seed=>{let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};};
@@ -32,6 +32,28 @@ export async function captureRepros(page,{out}) {
     const end=await page.evaluate(pose);
     await page.screenshot({path:path.join(out,id+'-after.png')});
     rows.push({id,placed:{x,y,z},start,end,keys,seconds:2,placementRescues:start.rescues-before.rescues,walkingRescues:end.rescues-start.rescues,distance:Math.hypot(end.x-start.x,end.z-start.z),heightChange:end.y-start.y});
+  }
+  return rows;
+}
+
+// NQCOLLIDE8: legal starting poses and real held keys, with the refused guard at each sample.
+export async function captureEdgeRepros(page,{ctx,out}) {
+  await observeRescues(page);const rows=[];
+  for(const [id,start,keys,dir] of [
+    ['S9_edge',{x:-207.36,y:3.734166666666667,z:310.35},['KeyS'],{x:0,z:1}],
+    ['S9_turn',{x:-207.45180451232704,y:4.237083333333333,z:311.2485642437256},['KeyD'],{x:1,z:0}],
+    ['S8_turn',{x:-222.28829541595962,y:4.237083333333333,z:245.7482726088679},['KeyA'],{x:-1,z:0}],
+  ]){
+    const pre=await page.evaluate(pose);
+    await page.evaluate(p=>{const h=window.__hp;h.teleport(p.x,p.z,0,.25,4);h.pState.pos.y=p.y;h.pState.vy=0;},start);
+    await page.waitForTimeout(200);const initial=await page.evaluate(pose),samples=[];
+    await page.screenshot({path:path.join(out,id+'-before.png')});
+    for(const key of keys)await page.keyboard.down(key);
+    try{for(let i=0;i<40;i++){
+      const q=await page.evaluate(pose);samples.push({...q,blockers:blockers(ctx,ctx.world.landmarkCollision,q,dir)});await page.waitForTimeout(50);
+    }}finally{for(const key of keys)await page.keyboard.up(key);}
+    const end=await page.evaluate(pose);await page.screenshot({path:path.join(out,id+'-after.png')});
+    rows.push({id,start:initial,end,keys,dir,samples,placementRescues:initial.rescues-pre.rescues,rescues:end.rescues-initial.rescues,distance:Math.hypot(end.x-initial.x,end.z-initial.z)});
   }
   return rows;
 }
