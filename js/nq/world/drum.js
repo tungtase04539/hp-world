@@ -4,6 +4,7 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
+import {GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose} from './drum_strike.js';
 import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
 
 // NQCAM3: choose the clear shoulder of the real drum/column arrangement, using the same camera volumes.
@@ -55,6 +56,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function eligible(p=game.pState.pos){return outside()&&onFloor(p)&&distance(p)<=1.2+1e-9&&facing(p);}
   function rest(){
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
+    if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;lastTick=NaN;
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
   }
   function pickup(){
@@ -62,16 +64,36 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(savedProp===null&&typeof rig?.propId==='function'){savedProp=rig.propId();if(savedProp)rig.setProp?.(0);}
     if(stick){const root=typeof parent==='function'?parent():parent;root?.add?.(stick);placeStick();}
   }
+  // DRUMFIX1: the right palm is driven by the rig's hold solver onto a strike pose aimed at the
+  // drum (skin centre for 'mat', upper shell band for 'tang'); the stick is aimed from the live
+  // palm at the tip target, so the tip lands on the surface on the hit frame for any body.
+  const y0=plan.Y0??NQ_PLAN.Y0,spot=drummerSpot(pose,y0),contacts={mat:contactPoint(pose,'mat',y0,spot.side),tang:contactPoint(pose,'tang',y0,spot.side)};
+  const playDistance=p=>Math.hypot(p.x-spot.x,p.z-spot.z); // playing radius is measured from the drummer spot
+  const holdSpec={right:[0,0,0]},local=THREE?new THREE.Vector3():null,tipAt=THREE?new THREE.Vector3():null;
+  let holding=false,blend=0,lastTick=NaN,strikeNow=null;
+  function nextNote(t){
+    if(!pattern||!judge)return null;const J=judge.judgements();
+    for(let i=0;i<pattern.notes.length;i++)if(!J[i]&&pattern.notes[i].t-t>=-STRIKE_TIMING.miss)return pattern.notes[i];
+    return null;
+  }
   function placeStick(){
-    if(!stick?.parent||!game.player?.palmWorld?.('R',palm))return;
-    const yaw=game.pState.yaw??game.player.group.rotation.y,dt=now()-hitAt;
-    const amount=win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?.valueOf()? .16:.65;
-    const swing=dt<0||dt>=250?0:amount*(dt<=90?dt/90:1-(dt-90)/160),lift=.65-swing;
-    // The striking end is -Y in stick geometry; keep its grip at the live
-    // N1/procedural palm and apply the swing independently of hidden bones.
-    direction.set(-Math.sin(yaw)*Math.cos(lift),-Math.sin(lift),-Math.cos(yaw)*Math.cos(lift));
+    const rig=game.player;if(!stick?.parent||!rig?.palmWorld)return;
+    const at=now(),dt=(at-hitAt)/1000,t=(at-origin)/1000,note=state==='countdown'||state==='playing'?nextNote(t):null,tau=note?note.t-t:NaN;
+    const reduced=!!win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,k=strikeLift(dt,tau,reduced);
+    const anticipating=note&&tau<=STRIKE_TIMING.windup&&dt>=STRIKE_TIMING.contact,want=(anticipating?note.surface:lastHit?.surface??'mat')==='tang'?1:0;
+    const step=Number.isFinite(lastTick)?Math.max(0,at-lastTick)/120:1;lastTick=at;
+    blend=dt<STRIKE_TIMING.contact?want:blend+Math.max(-step,Math.min(step,want-blend));
+    const m=contacts.mat,g=contacts.tang,c=[m[0]+(g[0]-m[0])*blend,m[1]+(g[1]-m[1])*blend,m[2]+(g[2]-m[2])*blend];
+    let shoulder=[spot.x+SHOULDER_R[0],y0+pose.floorY+SHOULDER_R[1],spot.z];
+    if(rig.group){rig.group.updateMatrixWorld(true);local.fromArray(SHOULDER_R);rig.group.localToWorld(local);shoulder=local.toArray();}
+    const P=strikePose(c,shoulder,k);
+    if(rig.group&&rig.setHold){local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
+    if(!rig.palmWorld('R',palm))return;
+    tipAt.fromArray(P.tip);direction.copy(palm).sub(tipAt).normalize(); // +Y of the stick points back from the tip
     stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
     stick.quaternion.setFromUnitVectors(up,direction);stick.parent.getWorldQuaternion(parentTurn);stick.quaternion.premultiply(parentTurn.invert());
+    const tip=palm.clone().addScaledVector(direction,-GRIP_TO_TIP);
+    strikeNow={k,surface:blend>.5?'tang':'mat',dt,tau,palm:palm.toArray(),tip:tip.toArray(),target:P.tip,contact:c};
   }
   function release(){const off=lease;lease=null;try{off?.();}finally{rest();}}
   function take(){
@@ -90,9 +112,11 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(dead||state!=='idle'||!eligible())return false;
     if(locked()){toast('locked');return false;}
     if(!take())return false;
-    sfx?.prepareDrum?.();state='menu';pickup();const p=game.pState.pos,yaw=Math.atan2(pose.centre.x-p.x,pose.centre.z-p.z);
+    sfx?.prepareDrum?.();state='menu';const p=game.pState.pos; // DRUMFIX1: drummer spot beside the head, facing its centre
     if(game.cam)viewSaved={yaw:game.cam.yaw,pitch:game.cam.pitch,dist:game.cam.dist}; // NQCAM3: save before place() rotates the orbit
-    if(game.place)game.place(p.x,p.z,yaw);else if(Number.isFinite(game.pState.yaw))game.pState.yaw=yaw;
+    if(game.place)game.place(spot.x,spot.z,spot.yaw);else{p.x=spot.x;p.z=spot.z;if(Number.isFinite(game.pState.yaw))game.pState.yaw=spot.yaw;}
+    if(game.player?.group){game.player.group.position.x=spot.x;game.player.group.position.z=spot.z;game.player.group.rotation.y=spot.yaw;}
+    pickup();
     // NQCAM3: clear view on entry, including the very first frame. Closing restores the player's orbit settings.
     if(game.cam){viewIndex??=game.world?footprintIndex(game.world):null;Object.assign(game.cam,drumViewPose(pose,game.pState.pos,viewIndex),{snap:true});game.cam.refresh?.(0);}
     ui.menu();return true;
@@ -100,19 +124,19 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   function choose(id){
     if(dead||!['menu','result'].includes(state)||!DRUM_PATTERNS[id])return false;
     if(state==='result'){
-      if(!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5){stop(null);toast('aborted');return false;}
+      if(!outside()||!onFloor(game.pState.pos)||playDistance(game.pState.pos)>2.5){stop(null);toast('aborted');return false;}
     }else if(!eligible())return false;
     if(locked()){stop('ceremonyAbort');return false;}
     if(!take())return false;
     pickup();pattern=DRUM_PATTERNS[id];judge=createRhythmJudge(pattern);origin=now()+3000;hitAt=-Infinity;state='countdown';ui.session(pattern);tick();return true;
   }
   function strike(surface,stamp){
-    if(dead||!['countdown','playing'].includes(state)||!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5||locked())return false;
+    if(dead||!['countdown','playing'].includes(state)||!outside()||!onFloor(game.pState.pos)||playDistance(game.pState.pos)>2.5||locked())return false;
     const at=now(),inputAt=Number.isFinite(stamp)&&Math.abs(stamp-at)<60000?stamp:at;
     // Sound starts on the input edge, independently of the judge or lane.
-    const sounded=sfx?.play?.(surface==='mat'?'drum_tung':'drum_cac',{vel:1})??false;hitAt=at;
+    const sounded=sfx?.play?.(surface==='mat'?'drum_tung':'drum_cac',{vel:1})??false;hitAt=at;lastHit={surface};placeStick(); // DRUMFIX1: contact pose on the input frame
     const row=state==='playing'?judge.hit({surface,t:(inputAt-origin)/1000}):null;
-    lastHit={surface,inputAt,requestedAt:at,sounded,audio:sfx?.lastDrumHit?.()??null,judgement:row};ui.hit(row);return row??true;
+    lastHit={surface,inputAt,requestedAt:at,sounded,audio:sfx?.lastDrumHit?.()??null,judgement:row,contact:strikeNow?{tip:strikeNow.tip,target:strikeNow.contact}:null};ui.hit(row);return row??true;
   }
   const ui=uiFactory({doc,lang,storage,onChoose:choose,onClose:()=>stop(),onAgain:choose,onHit:strike});
   function tick(){
@@ -120,7 +144,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     if(!attached)rest();
     if(state==='idle')return;
     if(locked()){stop('ceremonyAbort');return;}
-    if(!outside()||!onFloor(game.pState.pos)||distance(game.pState.pos)>2.5){stop();return;}
+    if(!outside()||!onFloor(game.pState.pos)||playDistance(game.pState.pos)>2.5){stop();return;}
     if(state!=='result')placeStick();
     const t=(now()-origin)/1000;
     if(state==='countdown'&&t>=0)state='playing';
@@ -152,5 +176,5 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   if(hooks?.on)removers.push(hooks.on('frame',tick));
   function dispose(){if(dead)return;stop(null);dead=true;for(const off of removers.splice(0))off?.();ui.dispose();rest();stick?.removeFromParent();stick?.geometry.dispose();stick?.material.dispose();}
   return Object.freeze({open,choose,strike,tick,stop,dispose,provider,pose,stick,
-    snapshot:()=>({state,pattern:pattern?.id??null,t:(now()-origin)/1000,result:judge?.result()??null,leased:!!lease,lastHit})});
+    spot,contacts,y0,snapshot:()=>({state,pattern:pattern?.id??null,t:(now()-origin)/1000,result:judge?.result()??null,leased:!!lease,lastHit,strike:strikeNow})});
 }
