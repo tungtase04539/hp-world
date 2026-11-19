@@ -16,7 +16,10 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
 }else{
   const built=await probe.buildTarget();
   const {createHash}=await import('node:crypto');
-  console.log('NQCAMPUS_LAYOUT '+createHash('sha256').update(JSON.stringify({solids:built.pend.solids,colliders:built.pend.colliders,plants:built.pend.plants.map(([,x,z,o])=>[x,z,o.h,o.r]),surfaces:built.pend.terraces,routes:built.info.campus?.routes})).digest('hex'));
+  // INTEG2 (STAIRCAM1 merge): terrace.stairCameras is camera-only payload built from the emitted render faces of each
+  // stair hall, so it follows the tier's detail level by design. Collision, routes, plants, support and every other
+  // terrace field (including the camera walls/roofs) stay in the cross-tier identity hash.
+  console.log('NQCAMPUS_LAYOUT '+createHash('sha256').update(JSON.stringify({solids:built.pend.solids,colliders:built.pend.colliders,plants:built.pend.plants.map(([,x,z,o])=>[x,z,o.h,o.r]),surfaces:built.pend.terraces.map(({stairCameras,...t})=>t),routes:built.info.campus?.routes})).digest('hex'));
   test('both Me Linh entries, side gate, d1, centre and both verandas retain capsule clearance',()=>console.log('NQCAMPUS_ACCESS '+JSON.stringify(probe.accessGate(built))));
   test('red stair treads and landings install continuous production deck support',async()=>{
     assert.ok(built.info.campus,'missing stair access');console.log('NQCAMPUS_SUPPORT '+JSON.stringify(await probe.supportGate(built)));
@@ -44,7 +47,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
       const deps={LAND_H:2,lmSolids,colliders,lmSolid:(ring,key)=>lmSolids.push({ring,key}),addCollider:(x,z,r)=>colliders.push({x,z,r}),veg:{plant:(...args)=>plants.push(args)}};
       const install=new Function('suppress','state','deps','scene','world','performance','return ('+source.slice(start,end)+')')(()=>({}),state,deps,{},world,{now:()=>0,measure:()=>{}});
       install({name:'thptnq',target:{key:'thptnq'},mod:built.mod},p);
-      assert.equal(plants.length,15);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,23); // N139/N027 corner tree (15 plants) + NQCAMPUS4CF collider pin.
+      assert.equal(plants.length,15);assert.equal(world.decks.terraces.length,p.terraces.length);assert.equal(colliders.length,27); // NQFENCE1 item 4: four boundary pots; identical positions/collisions at every tier.
       assert.equal(lmSolids.length,p.solids.length);assert.equal(world.lmMasses.length,p.solids.length+p.terraces.length);
       installed.push({plants,colliders,lmSolids,surfaces:world.decks.terraces});
     }

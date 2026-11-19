@@ -1,0 +1,10 @@
+{
+  "base": "fc46766c99f585796ccd9004bdf6264fad440177",
+  "tiers": {
+    "0": "535d35d0c18224a1d2489bb256728411c110441ad901389534b06efff5ac07cd",
+    "1": "f4ea60f25c13b1c97c0552036a407c7216c2c814b6e60f19027e841f47e5cafa",
+    "2": "1d233a2f50560bff2f665ce995ed5cdcda44e7ab724a87b0263f571e1b7de8c4",
+    "3": "c4f0e928b88f3b07e71a14b2fd6f3f46ba0bedebd737264939a117dcf01d8ea2"
+  },
+  "provenance": "INTEG2 final (A+B+NQROOF1+STAIRCAM1), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the non-perimeter features legitimately changed with NQROOF1 (roofs) and STAIRCAM1 (stair-hall walls), so the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 8962/9016/20610/24098 triangles and 6 calls (= final - 549/549/613/613) and yields exactly these four hashes; the fenced final module yields the same four, raw and canonical. T1 and T3 were also measured on Windows x64 with the same result. Earlier raw A-only pins: e6ecebdf/0e8a2bdc/95bb4bbe/2ca6f1d8. Evidence: jobs-out/INTEG2_SHARED/final/preserved-replay.txt. Boundary-only changes remain excluded by the original helper."
+}

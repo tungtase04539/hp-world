@@ -211,13 +211,13 @@ export function createNqInterior(game, {
   const valid = (token, s) => token === epoch && !dead && (!s || session === s);
   const clearKeys = () => { keyboard.clear(); pointerKeys.clear(); };
   const listen = (s, target, name, fn, capture = false) => { target?.addEventListener?.(name, fn, capture); s.listeners.push(() => target?.removeEventListener?.(name, fn, capture)); };
-  async function roomData(id) {
+  async function roomData(id, entry) { // NQENTER1: client-only door context, never a protocol id.
     if (!labels) labels = interiorCopy;
-    const room = (rooms instanceof Map ? rooms.get(id) : Object.hasOwn(rooms, id) ? rooms[id] : undefined) ?? await loadRoom(id);
+    const room = (rooms instanceof Map ? rooms.get(id) : Object.hasOwn(rooms, id) ? rooms[id] : undefined) ?? await loadRoom(id,entry);
     if (typeof room?.cellData !== 'function' || typeof room.buildCell !== 'function') throw new TypeError('nq_invalid_room_module');
     const cell = assertCell(await room.cellData());
     if (cell.id !== id) throw new TypeError('nq_room_id_mismatch');
-    return { room, cell, grid: createWalkGrid(cell), clusters: focusClusters(cell) };
+    return { room, cell, title:room.title, entryId:entry?.id??null, grid: createWalkGrid(cell), clusters: focusClusters(cell) };
   }
   async function build(prepared) {
     const built = await prepared.room.buildCell({ ...roomOpts[prepared.cell.id], tier: game.tier ?? 0 });
@@ -227,7 +227,7 @@ export function createNqInterior(game, {
     } catch (error) { built?.dispose?.(); throw error; }
   }
   function snapshot() {
-    return session ? Object.freeze({ cell: session.cell.id, player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState,
+    return session ? Object.freeze({ cell: session.cell.id, ...(session.entryId?{entryId:session.entryId}:{}), player: Object.freeze({ ...session.player }), seated: session.seat?.id ?? null, showState,
       gesture: session.gesture ? Object.freeze({ kind: session.gesture.kind, ...session.gesture.live.state() }) : null }) : null;
   }
   // BOARDWRITE1: chalk writing while the board form is open (ctx.gesture('write', isOpen) from the act handler).
@@ -438,11 +438,11 @@ export function createNqInterior(game, {
     reserve(doc?.querySelector?.('[data-nq-caption]'));
     s.layoutDirty = false;
   }
-  async function enter(id, { exit, via } = {}) {
+  async function enter(id, { exit, via, room } = {}) {
     if (dead || busy || session || game.interior.active) return false;
     busy = true; const token = ++epoch; let candidate; const pose = exitPose(exit);
     try {
-      const prepared = await roomData(id); if (!valid(token) || game.interior.active) return false;
+      const prepared = await roomData(id,room); if (!valid(token) || game.interior.active) return false;
       await game.interior.transition(async () => {
         if (!valid(token) || game.interior.active) return;
         if (game.pState?.mounted) game.dismountNow?.(); game.releaseKeys?.();
@@ -463,7 +463,7 @@ export function createNqInterior(game, {
         if (!valid(token)) { cleanup(candidate); return; }
         candidate.scene.add(candidate.built.group, candidate.actor.group, ...candidate.lights);
         session = candidate; updateActor(candidate); game.interior.adopt({ render, leave }); candidate.adopted = true;
-        candidate.panel = mountPanel({ doc, win, L, strings: labels, title: panelTitle(prepared.cell), onLayout: () => { candidate.layoutDirty = true; },
+        candidate.panel = mountPanel({ doc, win, L, strings: labels, title: prepared.title??panelTitle(prepared.cell), onLayout: () => { candidate.layoutDirty = true; },
           onKey: (key, down) => { if (down) pointerKeys.add(key); else pointerKeys.delete(key); },
           onAction: id => { void act(id); }, onLeave: () => { void leave(); }
         });

@@ -16,6 +16,7 @@ if (!process.argv.includes('--probe')) {
 } else {
   const { fullWorld, census } = await import('../tools/qa/centralstrip/world_fixture.mjs');
   const { outsideTreeHash } = await import('../tools/qa/centralstrip/tree_hash.mjs');
+  const { beforeNqfence1Trees } = await import('./nqfence1_oracles.mjs');
   const fixture = await fullWorld(), world = fixture.world, actual = census(fixture);
   test('actual default world publishes both street gates and a walkable yard', () => {
     assert.ok(world.thcsnqStreet, 'default live campus installed without an opt-in flag');
@@ -42,7 +43,11 @@ if (!process.argv.includes('--probe')) {
     // outside the PARK1 ring are byte-identical before and after PARK1, so pin that subset.
     const parkRing = [[-368,162],[-314,151],[-301,207],[-355,218]];
     const inPark = (x, z) => { let y = false; for (let i = 0, j = parkRing.length - 1; i < parkRing.length; j = i++) { const p = parkRing[j], q = parkRing[i]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) y = !y; } return y; };
-    const kept = world.trees.recs.filter(r => !inPark(r.x, r.z));
+    // int/ship7 (20/11): NQFENCE1 refits the canopy of six trees along the THPT Ngô Quyền boundary after the intruding
+    // generic building supports were removed (16 fit fields at most; trunk, species, height, order and count unchanged).
+    // Restore exactly those recorded fields (tests/nqfence1_oracles.mjs, pinned by tests/nqfence1_tree_preservation.test.mjs);
+    // the HVT1 pins below stay unchanged.
+    const kept = beforeNqfence1Trees(world.trees.recs, process.env.HP_TIER).filter(r => !inPark(r.x, r.z));
     // HVT1: 14 gate conflicts and 2 bridge conflicts removed from the 8490-record PARK1-excluded baseline.
     // Provenance: tests/hvt1_tree_provenance.test.mjs restores those exact records and the old hashes.
     const treePins = { 1: 'f9c88c0c671654405bae02e9dcad1d12dccecae632eeeba49c9a96fa43ec15f3',

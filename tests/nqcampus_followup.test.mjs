@@ -56,7 +56,8 @@ if(process.env.NQCAMPUS_FU_CHILD!=='1'){
     const ctx=new Proxy({save(){stack.push(clipped);},restore(){clipped=stack.pop();},rect(...args){clipRect=args;},clip(){assert.deepEqual(clipRect,[0,513,512,1023]);clipped=true;}},{get(t,k){if(k in t)return t[k];return (...args)=>{if(['fill','stroke','fillRect','strokeRect','clearRect'].includes(k))assert.ok(clipped,'unclipped '+k+' may overwrite original street texels');};},set(t,k,v){t[k]=v;return true;}});
     materials.paintCampusAtlas(ctx,512);assert.equal(stack.length,0);assert.equal(clipped,false);
     const B=built.pend.builders.find(B=>B.custom.has('sign_thptnq'));
-    assert.equal(B.custom.get('nq_louvres').m.side,T.FrontSide);
+    // NQFINAL Stage 1(a): close the inward view through closed window cards.
+    assert.equal(B.custom.get('nq_louvres').m.side,T.DoubleSide);
     const atlas=B.custom.get('sign_thptnq').m;assert.equal(atlas.map.image.height,3*atlas.map.image.width);
     assert.equal(atlas.shadowSide,T.BackSide,'local self-shadow acne fix');
     const copy=atlas.clone();copy.map=null;copy.emissiveMap=null;

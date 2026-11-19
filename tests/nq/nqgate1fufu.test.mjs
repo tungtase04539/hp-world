@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls 6 -> 7) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372, restores the WALLGAME stair-hall walls) = 9511/9565/21223/24711; 7 calls. owner 19/11: campus shell integrity fixes; T1 cap 9565 + 150 = 9715; T3 cap stays 25000 (24711). The A+B interim was 9442/9496/20894/24382 with cap 9646.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -105,7 +106,7 @@ if(!process.env.NQGATE1FUFU_CHILD){
     }
     // INTEG1: RIDGE1 c4d70d683 removes 4/4/36/36 floating-cap triangles; all gate geometry assertions stay exact.
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link adds +51/+51/+123/+123 (8793->8844, 8847->8898, 20097->20220, 23585->23708); calls stay 6; gate assertions untouched.
-    const s=summary(b);assert.equal(s.triangles,[8844,8898,20220,23708][tier]);assert.equal(s.calls,6);
+    const s=summary(b);assert.equal(s.triangles,[9511,9565,21223,24711][tier]);assert.equal(s.calls,7);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }

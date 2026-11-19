@@ -4,6 +4,7 @@ const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {createHash}=await import('node:crypto');
 const {beforeRoadclear1World:undo,ROADCLEAR1_WORLD_ADDITIONS:lines}=await import('./roadclear1_oracles.mjs');
+const {NQFENCE1_REGISTRY_ROW}=await import('./nqfence1_oracles.mjs'),{STAIRCAM1_REGISTRY_ROW}=await import('./staircam1_oracles.mjs');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 test('ROADCLEAR1 world hook recovers the complete pinned LIVE HOTFIX LINE blob',()=>{
  const source=readFileSync(new URL('../js/world.js',import.meta.url),'utf8');
@@ -16,5 +17,9 @@ test('ROADCLEAR1 bake registry adds only the newly reachable static source',()=>
  const source=readFileSync(new URL('../js/gfx/street_qa/plans.js',import.meta.url),'utf8');
  const line='  "js/road_clearance.js", // ROADCLEAR1: decorative footprints and ramp paving are bake inputs.\n';
  assert.equal(source.split(line).length,2,'one incidental registry row');
- assert.equal(hash(source.replace(line,'')),'b0f304678f551c9a3bfb09daa9975f131c3414be7dcd2d3451c93e537942ee8e');
+ // int/ship7 (20/11): the campus integration added two more reviewed registry rows (NQFENCE1 lot_clearance, STAIRCAM1 cam_stairs).
+ // Undo each exact row once; the same pinned hash must remain underneath.
+ let rest=source.replace(line,'');
+ for(const row of [NQFENCE1_REGISTRY_ROW,STAIRCAM1_REGISTRY_ROW]){assert.equal(rest.split(row).length,2,'one reviewed registry row of another branch');rest=rest.replace(row,'');}
+ assert.equal(hash(rest),'b0f304678f551c9a3bfb09daa9975f131c3414be7dcd2d3451c93e537942ee8e');
 });

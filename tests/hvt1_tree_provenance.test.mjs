@@ -3,6 +3,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {fullWorld}=await import('../tools/qa/centralstrip/world_fixture.mjs');
 const {outsideTreeHash}=await import('../tools/qa/centralstrip/tree_hash.mjs');
+const {beforeNqfence1Trees}=await import('./nqfence1_oracles.mjs');
 // HVT1: records captured independently from pinned base 2ad7c1c94708a2f899273c500fe476edf90c0589.
 // Reinsert ONLY the 16 owner-authorized gate/bridge conflicts at their original indices:
 // every retained field and the publication order must recover THCSNQ1's old hash.
@@ -12,7 +13,9 @@ const tier=+(process.env.HP_TIER||3), log=console.log;let f;
 try{console.log=()=>{};f=await fullWorld();}finally{console.log=log;}
 function inPark(x,z){const P=[[-368,162],[-314,151],[-301,207],[-355,218]];let yes=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;}
 test('HVT1 tree repin restores the original 8490-record hash with only the authorized removals',()=>{
- const kept=f.world.trees.recs.filter(r=>!inPark(r.x,r.z));
+ // int/ship7 (20/11): NQFENCE1 refits the canopy of six school-boundary trees (tests/nqfence1_tree_preservation).
+ // Restore exactly those recorded fields first; positions, order and count are untouched, so the HVT1 indices still apply.
+ const kept=beforeNqfence1Trees(f.world.trees.recs,tier).filter(r=>!inPark(r.x,r.z));
  assert.equal(kept.length,8474);assert.equal(removed[tier].length,16);
  const restored=[...kept];for(const [i,r]of removed[tier])restored.splice(i,0,r);
  assert.equal(outsideTreeHash(restored),pins[tier]);

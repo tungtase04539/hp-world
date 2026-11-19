@@ -5,6 +5,7 @@ import { THCSNQ_FRONTAGE, THCSNQ_STREET_ON } from './schools/thcsnq_frontage.js'
 import { NQ_PLAN } from './lm/thptnq_plan.js';
 import { LM_FACE } from './mapdata.js';
 import { LM_POLY } from './landmark_polys.js';
+import { lotClearanceAt } from './lot_clearance.js'; // NQFENCE1
 
 function gate(id, center, normal, width, boardWidth = width) {
   const len = Math.hypot(...normal);
@@ -77,6 +78,7 @@ for (const g of GATE_CLEAR_ZONES) {
 }
 
 export function gateClearanceAt(x, z, radius = 0, tree = false) {
+  const lot=lotClearanceAt(x,z,radius,tree);if(lot)return lot; // NQFENCE1
   for (const g of radius > 8 ? GATE_CLEAR_ZONES : cells.get(Math.floor(x / size) + ',' + Math.floor(z / size)) || []) {
     const dx = x - g.center[0], dz = z - g.center[1], [nx, nz] = g.normal;
     const along = dx * nz - dz * nx, outward = dx * nx + dz * nz;

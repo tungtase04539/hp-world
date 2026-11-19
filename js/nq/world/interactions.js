@@ -5,6 +5,23 @@ const A2=contentTable(A2_IMPORT,'content/nq/rooms/hanh_lang_a2.json');
 import {CELL_IDS, EVENT_TYPES, L as localise, emit as emitNq} from '../contract.js';
 import {POLY, SITE, inSite} from '../site.js';
 import * as gamehooks from '../../gamehooks.js';
+// NQENTER1: the only new eager room payload; builders stay behind the E action.
+import ENTRIES_IMPORT from '../../../content/nq/entries.json' with {type:'json'};
+import {uiFormat} from '../../shared/ui_text.js';
+const ENTRIES=contentTable(ENTRIES_IMPORT,'content/nq/entries.json');
+export const CAMPUS_ENTRIES=ENTRIES.rooms;
+export function campusDoors(){return CAMPUS_ENTRIES.map(room=>({id:room.id,kind:'nq:room',anchor:room.door,cell:room.cell,room,y:room.door.y,radius:2.15,walk:false}));}
+export function nearestCampusDoor(pos,yaw,doors=campusDoors()){
+  if(!Number.isFinite(yaw))return null;
+  let best=null,range=2.15;
+  for(const door of doors){
+    if(!onDoorFloor(door,pos))continue;
+    const dx=door.anchor.x-pos.x,dz=door.anchor.z-pos.z,d=Math.hypot(dx,dz);
+    if(d>range||d>.05&&(Math.sin(yaw)*dx+Math.cos(yaw)*dz)/d<.5)continue;
+    best=door;range=d;
+  }
+  return best;
+}
 
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const valid=p=>p && Number.isFinite(p.x) && Number.isFinite(p.z);
@@ -59,12 +76,12 @@ export function doorExit(door,pos) {
   return {x:pos.x,z:pos.z,...(Number.isFinite(pos.y)?{y:pos.y}:{}),...(Number.isFinite(door?.anchor?.yaw)?{yaw:door.anchor.yaw}:{})};
 }
 // What a door hands to controller.enter(): the NQCAM2 outdoor pose, plus the room it serves (NQQA1) when it names one.
-const doorEntry=(door,pos)=>({exit:doorExit(door,pos),...(door.via?{via:door.via}:{})});
+const doorEntry=(door,pos)=>({exit:doorExit(door,pos),...(door.via?{via:door.via}:{}),...(door.room?{room:door.room}:{})});
 
 export function createNqInteractions({enabled=false,anchors,strings,L=localise,controller,flowers,
-  decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now()}={}) {
+  decorOn=()=>false,isIndoor=()=>false,emit=defaultEmit,now=()=>Date.now(),allRooms=false}={}) {
   let disposed=false,previous=null,flagArmed=true,lastFlag=-Infinity,lastGate=-Infinity,wasIndoor=false;
-  const doors=roomDoors(anchors),armed=new Map(doors.map(d=>[d.id,false]));
+  const doors=allRooms?campusDoors():roomDoors(anchors),armed=new Map(doors.map(d=>[d.id,false]));
   const near=pos=>enabled && !disposed && valid(pos) && distance(pos,anchors.centre)<=150;
   const a2Title=()=>uiPlain(contentText(A2.strings,'entry',L(A2.strings.entry)===A2.strings.entry.en?'en':'vi'));
   function gateEnter(via,gate) {
@@ -88,7 +105,18 @@ export function createNqInteractions({enabled=false,anchors,strings,L=localise,c
     }
     for(const gate of anchors.gates)offer('nq:gate','gate',gate,()=>gateEnter('prompt',gate));
     if(typeof controller?.enter==='function'){
-      for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos ?? pos)),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
+      if(allRooms){ // NQENTER1: one nearest, facing, floor-matched door on keyboard and touch.
+        const door=nearestCampusDoor(pos,ctx?.pState?.yaw,doors);
+        if(door){
+          const lang=L(ENTRIES.touch)===ENTRIES.touch.en?'en':'vi',room=contentText(door.room,'label',lang);
+          // The existing touch HUD accepts at most 20 characters; named rooms use their number.
+          const short=door.room.type==='namesake classroom'?uiFormat(contentText(ENTRIES,'numberTouch',lang),{number:contentText(door.room,'number',lang)}):uiFormat(contentText(ENTRIES,'touch',lang),{room});
+          items.push({kind:door.kind,label:uiPlain(uiFormat(contentText(ENTRIES,'enter',lang),{room})),short:uiPlain(short),shortText:short,d:distance(pos,door.anchor),run:()=>!disposed&&controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos??pos))});
+        }else { // Preserve the existing courtyard tour entrance and its four-room visit.
+          const legacy=roomDoors(anchors).find(row=>row.id==='d1');
+          if(legacy&&onDoorFloor(legacy,pos))offer(legacy.kind,'d1',legacy.anchor,()=>controller.enter(legacy.cell,doorEntry(legacy,ctx?.pState?.pos??pos)),undefined,legacy.radius);
+        }
+      }else for(const door of doors)if(onDoorFloor(door,pos))offer(door.kind,'d1',door.anchor,()=>controller.enter(door.cell,doorEntry(door,ctx?.pState?.pos ?? pos)),door.title==='a2'?a2Title():door.title==='l1'&&strings.prompt.l1?L(strings.prompt.l1):undefined,door.radius);
     }
     if(typeof flowers?.claim==='function' && decorOn())for(const stall of anchors.stalls)offer('nq:stall','stall',stall,()=>flowers.claim());
     // NQA34: no standalone photo prompt. The class photo (classphoto/ui.js) is the

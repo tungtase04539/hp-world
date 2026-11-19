@@ -13,7 +13,9 @@ const snapshot=cvhFlagStripBaseline();
 // Exact deltas, including unchanged outside-park records, are replayed against
 // the pinned hotfix centralstrip producer by park1_world.test.mjs.
 // HVT1 owner gate clearance: sixteen removed gate/bridge records, independently restored by hvt1_tree_provenance.test.mjs.
-const PARK1_DELTA = {"1":{"hash":"bda070ada9fe975d9684c13f640b0c54b435fabfb3b8f1d2da5c0075f0d6bddc","vegetation":3270,"triangles":9593,"calls":5},"3":{"hash":"2b691d5595783cdfe1eedbb4231376d452da51111f7bec920d48a78ecfbb9a57","vegetation":7321,"triangles":16985,"calls":5}};
+// NQFENCE1 item 3: one N1 crown fit affects this outside-strip hash; six boundary fits in total.
+// Exact base restoration and all other 8,480 records: nqfence1_tree_preservation.test.mjs.
+const PARK1_DELTA = {"1":{"hash":"91e756753668a6a0b07efaae7a49647b0cec73ef7f5fb450965e6b13e9ff8cc4","vegetation":3270,"triangles":9593,"calls":5},"3":{"hash":"a7c22261c8ccbf507781391c1885296ace55fb98c94aecbfbe6adc1ad1465037","vegetation":7321,"triangles":16985,"calls":5}};
 assert.ok(gitHas(snapshot.base+':js/world.js'),'CENTRALSTRIP immutable baseline must be present; no skip');
 if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  for(const tier of [1,3])test('CENTRALSTRIP installed full world T'+tier,()=>{

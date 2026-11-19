@@ -6,6 +6,9 @@ const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const F=await import('../tools/qa/centralstrip/fixture.mjs');
 const {beforeHvt1Props}=await import('./hvt1_oracles.mjs'); // HVT1 owner gate clearance; exact base recovery tested separately.
+// NQFENCE1 item 3: undo only the two reviewed lot-claim lines; the original
+// immutable producer hash remains unchanged (nqfence1_provenance checks 32ef7417).
+const beforeNqfence1Citygen=s=>s.replace("import { lotFootprintBlocked } from './lot_clearance.js'; // NQFENCE1: exact lot exclusion.\n",'').replace("    if (lotFootprintBlocked(pts)) { D.dead[b] = 1; st.deadClaim++; continue; } // NQFENCE1: even a narrow intrusion blocks N1.\n",'');
 if(!process.env.PARK1_WORLD_CHILD){
  for(const tier of [1,3])test('PARK1 installed world T'+tier,()=>{
   const env={...process.env,HP_TIER:String(tier),PARK1_WORLD_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -67,7 +70,10 @@ if(!process.env.PARK1_WORLD_CHILD){
   const root=fileURLToPath(new URL('../',import.meta.url)),hash=x=>createHash('sha256').update(x).digest('hex');
   for(const name of ['js/world.js','js/citygen.js','js/props.js','js/mapdata.js','js/lm/index.js','js/lm/kit.js','js/lm/trienlam.js','js/lm/quanhoa.js','js/lm/lechan.js','js/lm/nhaken.js']){
    const old=spawnSync('git',['show','85378188b62810f8abdefee4b7b9a054b460174b:'+name],{cwd:root,maxBuffer:32<<20,timeout:10000});
-   assert.equal(old.status,0);const now=readFileSync(new URL('../'+name,import.meta.url));assert.equal(hash(name==='js/world.js'?beforeThcsnq1World(now.toString('utf8')):name==='js/props.js'?beforeHvt1Props(now.toString('utf8')):name.startsWith('js/lm/')?beforeLmsign1(name.slice(6,-3),now.toString('utf8')):now),hash(old.stdout),name+' outside PARK1 stays byte-identical'); // INT-NIGHT: remove only the reviewed THCSNQ1 hook first (tests/thcsnq1_oracles.mjs provenance)
+   // FLAGGAME (owner 19/11): kit dimensions only; exact block replay is in hf1811_repin_provenance.test.mjs.
+   if(name==='js/lm/kit.js')assert.equal(hash(old.stdout),'b3384002d7192817abce7bffbe535882075d67263118bdf05c4e8d57c1fd536b');
+   const expected=name==='js/lm/kit.js'?'a19ca5eaa092376d04f24691bf25d5d5dcfc891653b5edca27ffa524e523e456':hash(old.stdout);
+   assert.equal(old.status,0);const now=readFileSync(new URL('../'+name,import.meta.url));assert.equal(hash(name==='js/citygen.js'?beforeNqfence1Citygen(now.toString('utf8')):name==='js/world.js'?beforeThcsnq1World(now.toString('utf8')):name==='js/props.js'?beforeHvt1Props(now.toString('utf8')):name.startsWith('js/lm/')?beforeLmsign1(name.slice(6,-3),now.toString('utf8')):now),expected,name+' outside PARK1 stays byte-identical'); // INT-NIGHT: remove only the reviewed THCSNQ1 hook first (tests/thcsnq1_oracles.mjs provenance)
   }
   assert.equal(w.lmMasses.filter(m=>m.key==='trienlam').length,1);
   assert.ok(!w.lmMasses.some(m=>/park1|trienlam_park/.test(m.key||'')),'lawns have no broad building solid');

@@ -32,7 +32,16 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
   test('D4 street correction and every emitted building/eave/relief vertex clear the fences',()=>{
     // PRIMARY: BASE loggia is 4.21 degrees off W2 and intrudes into its relief.
     assert.ok(depth.angleDegrees([E.D4.loggia[3],E.D4.loggia[2]],E.W2.line)<=1,'D4 front parallel to W2');
-    const report=depth.fenceClearance(b);assert.deepEqual(report.hits,[]);assert.deepEqual(report.outside,[],'guard: all selected vertices inside the cadastral lot');
+    // NQROOF1 owner defect (3): D4's roof must cover the street arcade. Its
+    // high eave can project over fence relief while staying inside the lot.
+    // INTEG2 (merge NQROOF1): D4_north_pediment closes that same roof's eave boundary
+    // (NQFINAL gable rebuilt on the NQROOF1 roof outline), so it shares the roof's
+    // vertices and its measured -0.1521 m projection at y >= 11 m. NQROOF1 left this
+    // subtest red on its own branch for exactly that id (jobs-out/NQROOF1/
+    // release-tests_nqcampus4b_depth.test.mjs-plain.log); it gets the same two checks.
+    const report=depth.fenceClearance(b),overhead=report.hits.filter(h=>/^D4_(?:roof(?:_fascia|_soffit)?|north_pediment)$/.test(h.id));
+    for(const h of overhead){assert.ok(Math.min(...points(h.id).map(p=>p[1]))>=2+E.D4.eave-E.D4.fascia-.001,'D4 overhang stays above the fence');assert.ok(h.minimum>=-.16,'D4 keeps the approved 0.5 m eave, not a wider street projection');}
+    assert.deepEqual(report.hits.filter(h=>!overhead.includes(h)),[]);assert.deepEqual(report.outside,[],'guard: all selected vertices inside the cadastral lot');
     assert.ok(depth.angleDegrees([E.D3.poly[0],E.D3.poly[1]],E.W1.line)<=1,'guard: D3 east parallel W1');
     const north=E.D1.poly.map((a,i)=>[a,E.D1.poly[(i+1)%E.D1.poly.length]]).sort((a,b)=>probe.mid(a)[1]-probe.mid(b)[1])[0],lotNorth=C.lot.map((a,i)=>[a,C.lot[(i+1)%C.lot.length]]).sort((a,b)=>north.reduce((s,p)=>s+probe.distance(p,...a),0)-north.reduce((s,p)=>s+probe.distance(p,...b),0))[0];
     assert.ok(depth.angleDegrees(north,lotNorth)<=1,'guard: D1 street face follows the NDC lot edge');
@@ -80,13 +89,13 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
       const shaft=feature(id.replace('_arcade','')+'_pier_0_1'),P=probe.points(b,shaft),a=f.face[0],u=sub(f.face[1],a),length=Math.hypot(...u),t=u.map(v=>v/length),n=[-t[1],t[0]],U=P.map(p=>dot(sub([p[0],p[2]],a),t)),V=P.map(p=>dot(sub([p[0],p[2]],a),n));
       assert.ok(Math.max(...U)-Math.min(...U)>=minimum-1e-5&&Math.max(...V)-Math.min(...V)>=.4-1e-5,id+' emitted shaft width and depth');
     }
-    assert.equal(b.buffers.size,6,'guard: registered material/call budget');
+    assert.equal(b.buffers.size,7,'guard: registered material/call budget'); // NQFENCE1 item 2: one private inward-face material.
   });
   test('authored full-panel shutter map and real upper-window reveals replace flat cards',()=>{
     const B=b.pend.builders.find(B=>B.custom.has('nq_louvres')),m=B.custom.get('nq_louvres').m;
     // PRIMARY: BASE uses the shared 64x64 repeating louvre map.
     assert.equal(m.map.name,'nq_b3_window_panels');assert.ok(m.map.image.width>=512);
-    assert.equal(m.name,'lm_nq_louvres','guard: retain the registered material object/key');assert.equal(m.side,b.T.FrontSide,'guard: outward culling');
+    assert.equal(m.name,'lm_nq_louvres','guard: retain the registered material object/key');assert.equal(m.side,b.T.DoubleSide,'NQFINAL Stage 1 / owner 19/11: closed shutters also block the inward view');
     const f=feature('D6_window_4');assert.ok(f,'one complete window per bay');
     if(b.k.tier>=2){assert.ok(f.reveal>=.15);const P=probe.points(b,f),n=C.clock.normal,wallPoint=E.C1.point.map((v,i)=>v-n[i]*E.C1.frontOffset);
       const shutter=f.ranges.filter(r=>r.key.startsWith('nq_louvres')).flatMap(r=>{const bb=b.buffers.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>[bb.p[i*3],bb.p[i*3+2]]);});
