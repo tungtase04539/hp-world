@@ -86,7 +86,7 @@ if(process.env.NQCAMPUS4B_CHILD!=='1'){
     const B=b.pend.builders.find(B=>B.custom.has('nq_louvres')),m=B.custom.get('nq_louvres').m;
     // PRIMARY: BASE uses the shared 64x64 repeating louvre map.
     assert.equal(m.map.name,'nq_b3_window_panels');assert.ok(m.map.image.width>=512);
-    assert.equal(m.name,'lm_nq_louvres','guard: retain the registered material object/key');assert.equal(m.side,b.T.FrontSide,'guard: outward culling');
+    assert.equal(m.name,'lm_nq_louvres','guard: retain the registered material object/key');assert.equal(m.side,b.T.DoubleSide,'NQFINAL Stage 1 / owner 19/11: closed shutters also block the inward view');
     const f=feature('D6_window_4');assert.ok(f,'one complete window per bay');
     if(b.k.tier>=2){assert.ok(f.reveal>=.15);const P=probe.points(b,f),n=C.clock.normal,wallPoint=E.C1.point.map((v,i)=>v-n[i]*E.C1.frontOffset);
       const shutter=f.ranges.filter(r=>r.key.startsWith('nq_louvres')).flatMap(r=>{const bb=b.buffers.get(r.key);return bb.i.slice(r.start,r.start+r.count).map(i=>[bb.p[i*3],bb.p[i*3+2]]);});
