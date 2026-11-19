@@ -44,6 +44,10 @@ for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','S2','S8','S9','G1
  cameras.push({id:id+'_'+dir,eye:[p[0]+dx*distance, height-2+distance*Math.SQRT2,p[1]+dz*distance],target:[p[0],height-2,p[1]],hFOV:62});
  }
 }
+if(arg('undersides','0')==='1')cameras.splice(0,cameras.length,...['H1','H2','H3','H4','N1','detail_Y5_canopy'].map(id=>{
+ const q=subjects[id],c=centre(q.poly),top=NQ_PLAN.Y0+(q.height_m?.top??q.ridge);
+ return {id:id+'_under',eye:[c[0],top-1.4,c[1]],target:[c[0]+.1,top,c[1]],hFOV:90};
+}));
 const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
 const report={label,overlay:overlay||null,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
 const expected=arg('expect-commit',report.version.sha);
