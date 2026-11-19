@@ -28,6 +28,9 @@ export function buildCampus(k,{atlas,louvres}){
   lightCampusPaving(B.custom.get('nq_paving').m,k.THREE,NQ_PLAN);
   // NQCAM3: private stucco keeps the existing batch, including worker/cache hydration. Other landmarks keep their material.
   const pierStucco=campusSourceMaterial('stucco').clone();
+  // NQFINAL: the same closed masonry shell is visible through its doors from
+  // both sides. This is campus-local and survives worker material hydration.
+  pierStucco.side=k.THREE.DoubleSide;
   B.custom.set('stucco',{m:pierStucco,tile:4,raw:false});
   // The ground renderer has a 5 cm skin. Keep ground objects seated on the
   // paving without changing the surveyed elevations of eaves or podium.
@@ -128,6 +131,11 @@ export function buildCampus(k,{atlas,louvres}){
   }
   let pedimentJoin;
   function roof(q,{P=q.poly,eave=q.eave,ridge=q.ridge,kind=q.roof,f=frameOf(q),id=q.id+'_roof',holes=[],reference=null,overhang=q.overhang??.5}={}){
+    // NQFINAL: a tiled roof is not the interior ceiling. Keep the plan's
+    // light wells/terraces open and cover only the surveyed building shell.
+    if(id===q.id+'_roof'&&['D1','D2','D3','D4','D6','D7','D8','J1','J2','G1a','G1b'].includes(q.id)){
+      feature(id+'_ceiling','interior-ceiling',()=>{B.mat('stucco').color(C.trim);B.flatPoly(q.poly,q.eave-.22,{up:false,holes});},{footprint:q.poly,height:q.eave-.22,openings:holes});
+    }
     const wallP=wallRing(P),lp=P.map(p=>uv(f,p));let b=reference??boxOf(lp);
     const amounts=wallP.map((a,i)=>{
       const c=wallP[(i+1)%wallP.length],edge=basis(a,c),m=centre([a,c]);
@@ -153,8 +161,11 @@ export function buildCampus(k,{atlas,louvres}){
       const gateRoof=q.id==='G1'||q.id==='G2',cover=gateRoof||q.id==='N1',under=cover?(kind===3?.05:q.fascia??.35):.22,top=Math.max(ridge??eave,eave)+.05;
       for(const ring of holes.length?difference(triangles(roofP),holes):[roofP])camRoofs.push({ring,y0:eave-under,y1:top,...(cover?{cover:true}:{}),...(gateRoof?{under:true}:{})});
     }
-    const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
-      p=>(p[0]-b.u0)/((q.southGable?Math.min(du,dv):du)/2),...(!q.southGable?[p=>(b.u1-p[0])/(du/2)]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
+    // NQFINAL: long school hips share the short-span pitch. Gate canopies
+    // retain their approved pyramid; roofY also drives the valley and caps.
+    const du=b.u1-b.u0,dv=b.v1-b.v0,alongU=du>=dv,hipRun=(q.southGable||['D6','D4','D2','J2'].includes(q.id)?Math.min(du,dv):du)/2;
+    const planes=kind===3?[p=>(p[1]-b.v0)/dv]:kind===2?[
+      p=>(p[0]-b.u0)/hipRun,...(!q.southGable?[p=>(b.u1-p[0])/hipRun]:[]),p=>(p[1]-b.v0)/(dv/2),p=>(b.v1-p[1])/(dv/2)
     ]:[p=>(p[alongU?1:0]-(alongU?b.v0:b.u0))/((alongU?dv:du)/2),p=>((alongU?b.v1:b.u1)-p[alongU?1:0])/((alongU?dv:du)/2)];
     if(q.eastEnd===2&&kind===1)planes.push(p=>(b.u1-p[0])/(dv/2));
     const roofY=p=>eave+(ridge-eave)*Math.min(...planes.map(g=>g(uv(f,p))));
@@ -267,7 +278,9 @@ export function buildCampus(k,{atlas,louvres}){
           const ring=rect(f,0,L,-depth,-.03);feature(id+'_floor_'+row,'corridor',()=>flat(ring,y+.08,0xbfae95));surface(id+'_veranda_'+row,ring,y+.08,{ceiling:(row?eave:upper)-.22});
         }
       }
-      for(const y of [upper-.22,eave-.22]){
+      // NQFINAL: roof() owns the complete upper ceiling, including its
+      // veranda. The separate D4 loggia still needs its own upper soffit.
+      for(const y of id==='D4_east'?[upper-.22,eave-.22]:[upper-.22]){
         const soffit=rect(f,0,L,-depth,-.18);colour('soffit');B.flatPoly(soffit,y,{up:false});
       }
     },{footprint:P,face:[a,b],floors:2,bays,span:bw-pier,pierWidth:pier,pierDepth,archRise:((bw-pier)*(q.archRiseSpan??.15)),riseSpan:q.archRiseSpan??.15,verandaWidth:depth-.03,doorWidth:1.4,top:eave});return f;

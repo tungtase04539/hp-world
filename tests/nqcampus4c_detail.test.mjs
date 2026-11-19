@@ -116,7 +116,10 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?8900:25000));assert.equal(a.triangles,b.k.tier===1?8847:23585);assert.equal(delta,b.k.tier===1?832:8310,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832.
+    // NQFINAL stage 1, owner 19/11: long hips + their seated caps and a single
+    // complete ceiling per shell (not overlapping veranda ceiling copies).
+    // Pinned base 0e29e30: 8847/23585 -> 8904/23654, delta +57/+69.
+    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?9000:25000));assert.equal(a.triangles,b.k.tier===1?8904:23654);assert.equal(delta,b.k.tier===1?889:8379,JSON.stringify({a,delta}));
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{
