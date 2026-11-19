@@ -57,7 +57,7 @@ try{
     p.on('pageerror',e=>{report.errors.push(`${device}/${theme}: ${e.message}`);save();});
     p.on('response',r=>{if(r.status()>=400){report.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});save();}});
     await p.route('https://play.phocang.app/v1/status',async route=>{run.statusRequests.push(route.request().url());await route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify({onlineApprox:17})});});
-    await p.goto(origin+'/?lang=vi&server=wss://untrusted.example.test');
+    await p.goto(origin+'/?lang=vi&tri-an=0&server=wss://untrusted.example.test');
     await p.waitForFunction(solo=>solo?document.querySelector('[data-brand-status]')?.textContent.startsWith('Độc lập'):document.querySelector('[data-brand-status]')?.textContent.includes('17'),publicSolo);
     run.heroWrites=await p.evaluate(()=>window.heroWrites);assert.equal(run.heroWrites.length,2);assert.ok(run.heroWrites.every(r=>r.old===null&&r.src.endsWith(`hero-${theme}.webp`)));
     assert.deepEqual(run.statusRequests,publicSolo?[]:['https://play.phocang.app/v1/status']);assert.equal(await p.locator('[data-brand="statusPage"]').getAttribute('href'),'https://status.phocang.app/status');
