@@ -7,6 +7,7 @@ const {configureN1Assets} = await import('../../js/n1_assets.js');
 const {makeN1Player} = await import('../../js/n1_character.js');
 const {makeHumanoid} = await import('../../js/character.js');
 const C = await import('../../js/nq/shared/gesture_clap.js');
+const {createWaveGesture} = await import('../../js/nq/shared/gesture_wave.js');
 const F = await import('../../js/nq/shared/gesture_flowers.js');
 const {writeOnYardBoard} = await import('../../js/nq/shared/gesture_yard_write.js');
 const {createBouquet} = await import('../../js/nq/world/bouquet.js');
@@ -61,6 +62,11 @@ for (const body of bodies) test('GESTURE1 clap real solver ' + body.id, async t 
   const {rate, phase} = C.clapTiming(body.id), contact = (2 - phase) / rate;
   clap.update(contact);
   const s = clap.state(); assert.equal(s.weight, 1); assert.ok(s.contactDistance <= .015, 'contact ' + s.contactDistance);
+  if (body.h) for (const [side, sign] of [['Left', 1], ['Right', -1]]) {
+    const hand = rig.group.getObjectByName(side + 'Hand'), q = hand.getWorldQuaternion(new THREE.Quaternion());
+    const normal = new THREE.Vector3(sign, 0, 0).applyQuaternion(q), inward = new THREE.Vector3(-sign, 0, 0).applyQuaternion(rig.group.quaternion);
+    assert.ok(normal.dot(inward) > .98, 'mirrored N1 palm normal faces the opposite palm');
+  }
   for (const side of ['Left', 'Right']) {
     const arm = rig.group.getObjectByName(side + 'Arm') ?? rig[side === 'Left' ? 'armL' : 'armR'];
     const elbow = rig.group.getObjectByName(side + 'ForeArm') ?? rig[side === 'Left' ? 'foreL' : 'foreR'];
@@ -71,6 +77,18 @@ for (const body of bodies) test('GESTURE1 clap real solver ' + body.id, async t 
   clap.update(stop + .1, false); assert.ok(clap.state().weight > .4 && clap.state().weight < .6);
   assert.equal(clap.update(stop + .21, false), false);
   console.log('GESTURE1 clap ' + body.id + ' contact_cm=' + (s.contactDistance * 100).toFixed(3) + ' rate=' + rate.toFixed(3));
+});
+
+for (const body of bodies) test('GESTURE1 raised wave with a bent elbow ' + body.id, async t => {
+  const rig = await rigFor(body, t), scene = new THREE.Scene(); scene.add(rig.group);
+  const wave = createWaveGesture({THREE, rig}); wave.update(0); wave.update(.2); wave.update(.5);
+  const sh = (rig.group.getObjectByName('RightArm') ?? rig.armR).getWorldPosition(new THREE.Vector3());
+  const elbow = (rig.group.getObjectByName('RightForeArm') ?? rig.foreR).getWorldPosition(new THREE.Vector3());
+  const palm = rig.palmWorld('R', new THREE.Vector3());
+  const angle = sh.clone().sub(elbow).angleTo(palm.clone().sub(elbow)) * 180 / Math.PI;
+  assert.ok(palm.y > sh.y + .15, 'hand above shoulder'); assert.ok(angle > 45 && angle < 135, 'bent elbow ' + angle);
+  wave.update(.8); assert.ok(palm.distanceTo(rig.palmWorld('R', new THREE.Vector3())) > .04, 'forearm moves');
+  wave.dispose();
 });
 
 test('GESTURE1 bouquet is one mesh/material, original atlas and <=600 triangles', () => {
