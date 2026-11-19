@@ -11,7 +11,7 @@ export async function createFilmFlowers(hp,url,onHandover) {
   receiver.group.position.copy(teacherAt);receiver.group.rotation.y=yaw+Math.PI;
   giver.group.position.copy(end);giver.group.rotation.y=yaw;giver.group.updateMatrixWorld(true);receiver.group.updateMatrixWorld(true);
   hp.scene.traverse(o=>{if(o.userData?.nqTeacherId==='nq_t04')o.visible=false;});
-  const relaxed=[],planted=[];giver.group.traverse(o=>{if(o.isBone&&/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))relaxed.push([o,o.quaternion.clone()]);if(o.isBone&&/Hips|UpLeg|Leg|Foot|Toe/i.test(o.name))planted.push([o,o.position.clone(),o.quaternion.clone()]);});
+  const planted=[];giver.group.traverse(o=>{if(o.isBone&&/Hips|UpLeg|Leg|Foot|Toe/i.test(o.name))planted.push([o,o.position.clone(),o.quaternion.clone()]);});
   const root=giver.group.getObjectByName('N1_male'),standingY=root.position.y;
   const exchange=createFlowerExchange({THREE:T,giver,receiver,scene:hp.scene,onHandover,design:'huong_duong',tier:3});
   exchange.update(.2);const sharedTarget=exchange.state().target;
@@ -27,8 +27,8 @@ export async function createFilmFlowers(hp,url,onHandover) {
     teacher.update(time);receiver.group.position.copy(teacherAt);receiver.group.rotation.y=yaw+Math.PI+.15*Math.max(0,1-time/.5)-.45*ease((time-1.15)/.8);
     const spine=receiver.group.getObjectByName('Spine01');if(spine)spine.rotation.y-=.10*ease((time-1)/.6);receiver.group.updateMatrixWorld(true);
     const waiting=[];if(time<.75)receiver.group.traverse(o=>{if(o.isBone&&/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))waiting.push([o,o.quaternion.clone()]);});
-    const gestureTime=time<=.6?.2:time<=1?.2+(time-.6)*1.5:.8+(time-1);
-    exchange.update(gestureTime);
+    const gestureTime=time<=.6?.2:time<=1?.2+(time-.6)*1.5:.8+(time-1)*.7;
+    exchange.update(gestureTime,time<=1?gestureTime:.8+(time-1));
     exchange.bouquet.mesh.rotation.y=Math.PI+.22-.18*ease((time-1)/.8);
     const welcoming=ease((time-.2)/.55);for(const [bone,rest] of waiting)bone.quaternion.slerpQuaternions(rest,bone.quaternion.clone(),welcoming);receiver.group.updateMatrixWorld(true);
   },state:()=>({filmTime:current,...exchange.state(),teacher:teacher.info,teacherArms:receiver.armPose()})};

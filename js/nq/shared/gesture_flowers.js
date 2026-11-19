@@ -64,7 +64,7 @@ export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onH
     if (disposed) return; disposed = true; g.dispose(); r.dispose(); bouquet.dispose();
     giver.group.rotation.y = giverYaw; receiver.group.rotation.y = receiverYaw;
   }
-  function update(time) {
+  function update(time, giverTime = time) {
     if (disposed) return false;
     lastTime = time;
     if (cancelledAt !== null) {
@@ -74,7 +74,7 @@ export function createFlowerExchange({THREE, giver, receiver, scene, canvas, onH
       return true;
     }
     if (time >= FLOWER_TIMING.end) { if (!transferred) transfer(); dispose(); return false; }
-    const gs = g.update(time, target), rs = r.update(time, target);
+    const gs = g.update(giverTime, target), rs = r.update(time, target);
     if (time >= FLOWER_TIMING.handover && !transferred && !transfer()) return true;
     const owner = transferred ? rs : gs;
     bouquet.mesh.position.fromArray(owner.centre);
