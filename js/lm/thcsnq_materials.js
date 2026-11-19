@@ -15,16 +15,16 @@ async function prepareSchoolFont() {
   const response = await fetch(cssURL); if (!response.ok) throw Error('thcsnq font declarations unavailable');
   const css = await response.text();
   const faces = [...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(m => m[1])
-    .filter(block => /font-family:\s*['"]Be Vietnam Pro['"]/.test(block) && /font-weight:\s*700\s*;/.test(block));
+    .filter(block => /font-family:\s*['"]?Be Vietnam Pro['"]?/.test(block) && /font-weight:\s*700\s*(;|$)/.test(block));
   if (faces.length !== 3) throw Error('thcsnq requires three existing Vietnamese font subsets');
   await Promise.all(faces.map(async block => {
-    const relative = /src:\s*url\(['"]([^'"]+)['"]\)/.exec(block)[1];
-    const unicodeRange = /unicode-range:\s*([^;]+);/.exec(block)[1];
+    const relative = /src:\s*url\(\s*['"]?([^'"\s)]+)/.exec(block)[1]; // HOTFIX-F1: minified CSS drops the quotes
+    const unicodeRange = /unicode-range:\s*([^;]+)/.exec(block)[1].trim(); // HOTFIX-F1: and the last semicolon
     const face = await new FontFace('Be Vietnam Pro', `url("${new URL(relative, cssURL).href}")`, { style: 'normal', weight: '700', unicodeRange }).load();
     set.add(face);
   }));
 }
-await prepareSchoolFont();
+await prepareSchoolFont().catch(error => console.warn('thcsnq font fallback', error)); // HOTFIX-F1: a font must never stop the city from loading
 export const PALETTE = Object.freeze({ ochre: 0xe6bd64, cream: 0xf4ead2, trim: 0xfff6e3,
   stone: 0x19232b, tile: 0x193a67, steel: 0xd2d6d2, canopy: 0x148cc9 });
 export const RECTS = Object.freeze({ g1: [0, 0, 1024, 96], g2: [0, 104, 1024, 60],

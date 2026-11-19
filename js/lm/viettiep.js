@@ -14,14 +14,14 @@ async function prepareSignFont() {
   const cssURL=new URL('../../css/ui3/fonts.css',source),response=await fetch(cssURL);
   if(!response.ok)throw Error('cvhkhu2 font declarations unavailable');
   const css=await response.text(),faces=[...css.matchAll(/@font-face\s*\{([^}]+)\}/g)].map(m=>m[1])
-    .filter(block=>/font-family:\s*['"]Be Vietnam Pro['"]/.test(block)&&/font-weight:\s*700\s*;/.test(block));
+    .filter(block=>/font-family:\s*['"]?Be Vietnam Pro['"]?/.test(block)&&/font-weight:\s*700\s*(;|$)/.test(block));
   if(faces.length!==3)throw Error('cvhkhu2 requires the three existing Vietnamese subsets');
   await Promise.all(faces.map(async block=>{
-    const relative=/src:\s*url\(['"]([^'"]+)['"]\)/.exec(block)[1],unicodeRange=/unicode-range:\s*([^;]+);/.exec(block)[1];
+    const relative=/src:\s*url\(\s*['"]?([^'"\s)]+)/.exec(block)[1],unicodeRange=/unicode-range:\s*([^;]+)/.exec(block)[1].trim(); // HOTFIX-F1
     set.add(await new FontFace('Be Vietnam Pro',`url("${new URL(relative,cssURL).href}")`,{style:'normal',weight:'700',unicodeRange}).load());
   }));
 }
-await prepareSignFont();
+await prepareSignFont().catch(error=>console.warn("cvhkhu2 font fallback",error)); // HOTFIX-F1
 
 const TEXT = contentTable(SIGNS, 'content/lm/cvhkhu2_signs.json');
 const atlases = new Map();
