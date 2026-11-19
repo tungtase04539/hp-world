@@ -75,6 +75,7 @@ try{
   await page.waitForTimeout(6000);
   Object.assign(result,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),playerSolidPlans:h.world.decks.terraces.filter(t=>t.playerSolids).map(t=>({id:t.id,volumes:t.playerSolids.length}))};}));
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
+  const {observeRescues}=await import('./collision_natural_native.mjs');await observeRescues(page); // NQCOLLIDE7: include walls, tours and doors in the counter.
   if(process.argv.includes('--repros')){const {captureRepros}=await import('./collision_natural_native.mjs');result.repros=await captureRepros(page,{out});save();}
   if(process.argv.includes('--parapets')){const {captureParapets}=await import('./collision_natural_native.mjs');result.parapets=await captureParapets(page,{samples:floorTwoSamples(ctx).filter(q=>['D7_7','D8_7'].includes(q.id)),out});save();}
   if(naturalOnly){const {captureNatural}=await import('./collision_natural_native.mjs');result.natural=await captureNatural(page,{ctx,out,phone,seeds:Number(arg('--natural-seeds','10')),save:natural=>{result.natural=natural;save();}});save();}
@@ -121,6 +122,8 @@ try{
       result.rescues.push({id:start.id,start,end});await page.waitForTimeout(400);await page.screenshot({path:path.join(out,start.id+'.png'),timeout:30000});save();
     }
   }
+  const total=await page.evaluate(()=>window.__nqNaturalRescues),invalidReproPlacements=(result.repros??[]).reduce((n,r)=>n+r.placementRescues,0);
+  result.rescueCounter={total,invalidReproPlacements,other:total-invalidReproPlacements};
   result.complete=true;if(process.argv.includes('--require-safe')&&naturalOnly&&!result.natural?.pass)process.exitCode=2;await context.close();
 }catch(e){result.error=e.stack;process.exitCode=1;}
 finally{clearTimeout(deadline);await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));release?.();if(previousTmp===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=previousTmp;if(ownedTemp)fs.rmSync(ownedTemp,{recursive:true,force:true});save();}

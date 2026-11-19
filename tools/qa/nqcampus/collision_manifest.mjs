@@ -14,6 +14,6 @@ export function packagedReceiptMatches(receipt,hashes) {
   const p=receipt?.packaged;
   return p?.pass===true&&/^[a-f0-9]{40}$/.test(p.sha)&&MERGE_RUNTIME_FILES.every(file=>{
     const rows=p.files?.filter(q=>q.file===file)??[],q=rows[0];
-    return rows.length===1&&q.pass===true&&/^[a-f0-9]{64}$/.test(q.servedHash)&&/^[a-f0-9]{64}$/.test(q.sourceHash)&&(!hashes[file]||q.sourceHash===hashes[file]);
+    return rows.length===1&&q.pass===true&&/^[a-f0-9]{64}$/.test(q.servedHash)&&/^[a-f0-9]{64}$/.test(q.sourceHash)&&q.sourceHash===hashes?.[file];
   });
 }

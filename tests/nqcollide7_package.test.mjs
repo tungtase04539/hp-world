@@ -11,6 +11,9 @@ test('NQCOLLIDE7 a packaged receipt must bind every served seam to the audited s
   const hashes=Object.fromEntries(M.MERGE_RUNTIME_FILES.map(file=>[file,'a'.repeat(64)]));
   const r={packaged:{pass:true,sha:'c'.repeat(40),files:M.MERGE_RUNTIME_FILES.map(file=>({file,sourceHash:hashes[file],servedHash:'b'.repeat(64),pass:true}))}};
   assert.equal(M.packagedReceiptMatches(r,hashes),true);
+  assert.equal(M.packagedReceiptMatches(r,{}),false,'missing audited sources cannot certify a package');
+  const partial={...hashes};delete partial[M.MERGE_RUNTIME_FILES.at(-1)];
+  assert.equal(M.packagedReceiptMatches(r,partial),false,'every auxiliary runtime seam must be audited');
   for(const mutate of [
     p=>p.files.pop(),p=>p.files.push({...p.files[0]}),p=>p.files[0].sourceHash='d'.repeat(64),
     p=>delete p.files[0].servedHash,p=>p.files[0].pass=false,p=>p.pass=false,p=>p.sha='HEAD',

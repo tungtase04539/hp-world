@@ -9,7 +9,7 @@ const pose=()=>{const h=window.__hp,p=h.pState.pos;return {x:p.x,y:p.y,z:p.z,yaw
 export async function observeRescues(page) {
   await page.evaluate(()=>{
     if(window.__nqNaturalRescues!==undefined)return;
-    window.__nqNaturalRescues=0;const c=window.__hp.world.landmarkCollision,original=c.rescue;
+    window.__nqNaturalRescues=0;const c=window.__hp.world.landmarkCollision;if(typeof c?.rescue!=='function')return;const original=c.rescue;
     c.rescue=(...args)=>{const moved=original(...args);if(moved)window.__nqNaturalRescues++;return moved;};
   });
 }
