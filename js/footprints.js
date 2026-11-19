@@ -31,6 +31,7 @@ function pip(pts, x, z) {
 
 export function footprintIndex(world = {}) {
   world.landmarkCollision = playerVolumeIndex(world); // NQCOLLIDE3: live, declarative landmark foot-height solids.
+  world.campusEdgeSlide = campusEdgeSlide(world); // NQCOLLIDE8: keep skewed tread-edge travel on its support.
   const t0 = performance.now();
   const D = world.rbData || null;
   const grid = D ? (world.rbGrid || makeFootprintGrid(D)) : null;
@@ -226,6 +227,32 @@ export function footprintIndex(world = {}) {
   idx.ms = Math.round(performance.now() - t0);
   console.info('[footprints]', D ? D.nB + ' nhà thật (world.rbData)' : 'không có world.rbData → chỉ', '+', lms.length, 'địa danh —', idx.ms, 'ms');
   return idx;
+}
+
+// NQCOLLIDE8: project a refused drop onto the supporting terrace's axes.
+// Candidates must pass the same wall, water, drop and parapet guards as a normal step.
+export function campusEdgeSlide(world = {}) {
+  return (p,nx,nz,canMove,surfaceY) => {
+    const ts=world.decks?.terraces,scope=ts?.find(t=>t.playerCollisionRing)?.playerCollisionRing;
+    if(!scope||!pip(scope,p.x,p.z)||!pip(scope,nx,nz))return false;
+    const sy=surfaceY(p.x,p.z,p.y);
+    if(surfaceY(nx,nz,p.y)>=sy-1.2||world.landmarkCollision?.hits({x:nx,z:nz,y:p.y},.45).length)return false;
+    const dx=nx-p.x,dz=nz-p.z,candidates=[];
+    for(const t of ts){
+      if(!t.frame||!t.rows?.length||!pip(t.ring,p.x,p.z))continue;
+      const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th),d=(p.x-t.frame.ox)*s+(p.z-t.frame.oz)*c;
+      if(!t.rows.some(r=>d>=r.d0-1e-7&&d<=r.d1+1e-7&&Math.abs(r.y-sy)<.01))continue;
+      for(const [x,z] of [[s,c],[c,-s]]){const dot=dx*x+dz*z;if(Math.abs(dot)>1e-7)candidates.push({x:p.x+x*dot,z:p.z+z*dot,length:Math.abs(dot)});}
+    }
+    candidates.sort((a,b)=>b.length-a.length);
+    for(const q of candidates){
+      // A running substep can be wider than a stair slot. Check its interior too.
+      const n=Math.max(1,Math.ceil(q.length/.04));let safe=true;
+      for(let i=1;i<=n;i++){const x=p.x+(q.x-p.x)*i/n,z=p.z+(q.z-p.z)*i/n;if(!pip(scope,x,z)||!canMove(x,z)){safe=false;break;}}
+      if(safe){p.x=q.x;p.z=q.z;return true;}
+    }
+    return false;
+  };
 }
 
 // NQCOLLIDE3: optional player volumes belong to a landmark's terrace plan.
