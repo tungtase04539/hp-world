@@ -141,7 +141,11 @@ function clipLoops(P, closed, W = 24) {
 // F: khung, dIn: lệch mép trong (số), dOut: mảng lệch mép ngoài; y mặt trên; yBot đáy mặt đứng; faceIn/faceOut: có mặt đứng.
 // Trả { position, normal, uv, aSurf, aZeb, index (typed), tris, outer: [[x,z]] mép ngoài, inner: [[x,z]] mép trong }.
 export const LAKE_KERB = -0.02;
-export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, kerbBand = null, outerFaceLayer = RL.CURB, outerFaceFlag = MK.BACK, faceIn = true, faceOut = true } = {}) {
+// LAKEBANK1 (19/11/2026, trailer "góc bờ hồ Tam Bạc có vệt đất"): mặt đứng phía nước của dải lát hồ là TƯỜNG KÈ xuống tới
+// LAKE_WALL_FOOT (dưới mặt nước y 0) thay vì dừng ở LAND_H − 0,05 — đất taluy sau tường bị water.js cắt (HARD_BANKS), nên
+// nhìn từ bờ đối diện thấy đá kè liền tới mặt nước, không thấy khe hở. Không thêm tam giác (chỉ kéo dài quad có sẵn).
+export const LAKE_WALL_FOOT = /[?&]lakebank=off/.test(globalThis.location?.search || '') ? null : -0.3;   // null ⇒ yBot cũ (QA A/B)
+export function ribbonGeometry(F, dIn, dOut, { y, yBot, yBotIn = yBot, layer = RL.CARO_DO_XAM, kerbBand = null, outerFaceLayer = RL.CURB, outerFaceFlag = MK.BACK, faceIn = true, faceOut = true } = {}) {
   const n = F.length, closed = !!F.closed;
   const O = F.map((f, i) => [f.x + f.mx * dOut[i], f.z + f.mz * dOut[i]]);
   const I = F.map((f) => [f.x + f.ix * dIn, f.z + f.iz * dIn]);
@@ -222,10 +226,11 @@ export function ribbonGeometry(F, dIn, dOut, { y, yBot, layer = RL.CARO_DO_XAM, 
       const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz); if (L < 0.02) continue;
       let nx = -dz / L, nz = dx / L; const fm = F[i].mx + F[j].mx, fz = F[i].mz + F[j].mz;
       if ((nx * fm + nz * fz) * sgn < 0) { nx = -nx; nz = -nz; }
-      const nrm = [nx, 0, nz], u0 = F[i].s, u1 = F[i].s + L, h = y - yBot;
+      const yb = sgn < 0 ? yBotIn : yBot;   // LAKEBANK1: mặt đứng phía nước có thể xuống dưới mực nước (tường kè)
+      const nrm = [nx, 0, nz], u0 = F[i].s, u1 = F[i].s + L, h = y - yb;
       const ty0 = sgn > 0 ? outerY(i) : y, ty1 = sgn > 0 ? outerY(j) : y;
       const a = vert(p[0], ty0, p[1], nrm, u0, h, surf), b = vert(q[0], ty1, q[1], nrm, u1, h, surf);
-      const c = vert(q[0], yBot, q[1], nrm, u1, 0, surf), d = vert(p[0], yBot, p[1], nrm, u0, 0, surf);
+      const c = vert(q[0], yb, q[1], nrm, u1, 0, surf), d = vert(p[0], yb, p[1], nrm, u0, 0, surf);
       tri(a, b, c, nrm); tri(a, c, d, nrm);
     }
   };
@@ -259,7 +264,7 @@ export function buildLakeRibbon(POLY, deps) {
   });
   const dOut = smoothOuter(F, raw, { slope: 0.25 }).map((v) => Math.max(v, Math.max(0.4, dIn + 0.6)));
   const kerbBand = dOut.map((d, i) => hits[i] === 'road' && raw[i] - d < 0.05);
-  const geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, layer: RL.KE_HO, kerbBand, outerFaceLayer: RL.KE_HO, outerFaceFlag: 0, faceIn: true, faceOut: true });
+  const geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, yBotIn: deps.yBotIn ?? LAKE_WALL_FOOT ?? deps.yBot, layer: RL.KE_HO, kerbBand, outerFaceLayer: RL.KE_HO, outerFaceFlag: 0, faceIn: true, faceOut: true });
   // đường lan can (mép nước −0,1 m): mép trong của khung (quạt dồn về 1 điểm vát) — bỏ điểm trùng
   const rail = [];
   for (const f of F) {
