@@ -1,5 +1,7 @@
 // LEGAL1 (19/11/2026): final Terms and Privacy text for the online build. Every factual
 // statement below is backed by server/client code; change the code and this text together.
+// PLAYDATA1 (20/11/2026): play-data recording is on by default for accounts created from this version
+// (js/play_data.js); nothing asks about it at entry any more.
 export { POLICY_VERSION } from './shared/policy.js';
 export const DEMO_REWARD = Object.freeze({ id: 'pho_cang_pioneer', permanent: true, grantPhase: 'economy',
   name: { vi: 'Người khai phá Phố Cảng', en: 'Phố Cảng Pioneer' } });
@@ -10,10 +12,10 @@ const BASE = {
   vi: {
     brand: 'Phố Cảng', subtitle: 'Thành phố Hoa Phượng Đỏ', settings: 'Cài đặt demo', close: 'Đóng',
     terms: 'Điều khoản', privacy: 'Quyền riêng tư', about: 'Giới thiệu demo', feedback: 'Góp ý / Khiếu nại', download: 'Tải / Cài trò chơi',
-    updated: 'Cập nhật lần cuối: 19/11/2026',
+    updated: 'Cập nhật lần cuối: 20/11/2026',
     consent: 'Đăng ký demo — đọc và đồng ý', year: 'Năm sinh', readTerms: 'Đã đọc Điều khoản', readPrivacy: 'Đã đọc Quyền riêng tư',
     accept: 'Tôi đồng ý điều khoản và việc xử lý dữ liệu cần thiết đã mô tả.', register: 'Đồng ý và tiếp tục', cancel: 'Huỷ', ageError: 'Demo dành cho người từ 16 tuổi. Hãy kiểm tra năm sinh.',
-    analytics: 'Cho phép số liệu chi tiết (đồng ý riêng)', withdraw: 'Rút đồng ý số liệu chi tiết', withdrawn: 'Đã rút đồng ý số liệu chi tiết.',
+    playData: 'Cài đặt dữ liệu chơi',
     feedbackBody: 'Mô tả góp ý / khiếu nại, thời điểm và biệt danh liên quan. Không ghi mã khôi phục hoặc thông tin riêng tư. Tải bản góp ý rồi gửi về hotro@phocang.app.',
     saveFeedback: 'Tải bản góp ý', unavailable: 'Chưa có liên kết nhóm chính thức.', thanks: 'Cảm ơn bạn đã chơi thử!',
     installBody: 'Chơi trực tiếp trên trình duyệt. Trên máy tính/Android, dùng nút Cài trò chơi ở màn bắt đầu nếu trình duyệt hỗ trợ. Trên Safari iPhone/iPad: Chia sẻ → Thêm vào màn hình chính. Không cần tải APK.',
@@ -22,10 +24,10 @@ const BASE = {
   en: {
     brand: 'Phố Cảng — Port Town', subtitle: 'The city of red flamboyant flowers', settings: 'Demo settings', close: 'Close',
     terms: 'Terms', privacy: 'Privacy', about: 'About the demo', feedback: 'Feedback / Appeals', download: 'Get / Install the game',
-    updated: 'Last updated: 19 November 2026',
+    updated: 'Last updated: 20 November 2026',
     consent: 'Demo registration — read and agree', year: 'Birth year', readTerms: 'I have read the Terms', readPrivacy: 'I have read the Privacy policy',
     accept: 'I agree to the terms and the necessary data processing described here.', register: 'Agree and continue', cancel: 'Cancel', ageError: 'This demo is for ages 16 and over. Please check your birth year.',
-    analytics: 'Allow detailed analytics (separate consent)', withdraw: 'Withdraw detailed analytics consent', withdrawn: 'Detailed analytics consent withdrawn.',
+    playData: 'Play data settings',
     feedbackBody: 'Describe your feedback or appeal, the time and relevant nickname. Do not include recovery codes or private information. Download your feedback and send it to hotro@phocang.app.',
     saveFeedback: 'Download feedback', unavailable: 'There is no official group link yet.', thanks: 'Thank you for trying the demo!',
     installBody: 'Play in your browser. On desktop/Android, use Install on the start screen if your browser supports it. On iPhone/iPad Safari: Share → Add to Home Screen. No APK download is needed.',
@@ -43,7 +45,7 @@ const LEGAL = {
       intro: {
         h: '1. Về Phố Cảng',
         p1: 'Phố Cảng là trò chơi 3D chạy trên trình duyệt, dựng lại phố phường Hải Phòng để bạn dạo phố, làm nghề và gặp gỡ người chơi khác. Trò chơi do nhóm phát triển Phố Cảng — một nhóm cá nhân làm dự án cộng đồng phi thương mại — vận hành. Trong trang này, “chúng mình” và “người vận hành” là nhóm đó.',
-        p2: 'Khi tạo tài khoản và vào chơi, bạn đồng ý với Điều khoản này và xác nhận đã đọc trang Quyền riêng tư. Nếu không đồng ý, bạn vui lòng không tạo tài khoản.',
+        p2: 'Khi tạo tài khoản và vào chơi, bạn đồng ý với Điều khoản này và xác nhận đã đọc trang Quyền riêng tư. Nếu không đồng ý, bạn vui lòng không tạo tài khoản. Vào chơi cũng có nghĩa là bạn đồng ý để ứng dụng ghi dữ liệu chơi nêu ở trang Quyền riêng tư nhằm phát triển và cải thiện ứng dụng; phần này bạn tắt được bất cứ lúc nào trong Góp ý → Cài đặt dữ liệu.',
       },
       who: {
         h: '2. Ai được chơi',
@@ -105,7 +107,7 @@ const LEGAL = {
       summary: {
         h: '1. Tóm tắt',
         p1: 'Trang này cho biết Phố Cảng thu thập dữ liệu gì, để làm gì, giữ bao lâu và bạn có những quyền gì. Bên quyết định việc xử lý dữ liệu là nhóm phát triển Phố Cảng, một nhóm cá nhân làm dự án cộng đồng phi thương mại. Liên hệ: hotro@phocang.app.',
-        p2: 'Nói ngắn gọn: chúng mình chỉ thu những gì cần để trò chơi chạy được và để giữ an toàn cho người chơi. Năm sinh không được lưu. Máy chủ không ghi âm giọng nói và chat thường không được lưu; các ngoại lệ hẹp được nêu rõ ở mục 3 và mục 4. Dữ liệu không bị bán và trang không gắn quảng cáo.',
+        p2: 'Nói ngắn gọn: chúng mình chỉ thu những gì cần để ứng dụng chạy được, để giữ an toàn cho người chơi và để phát triển ứng dụng. Năm sinh không được lưu. Máy chủ không ghi âm giọng nói và chat thường không được lưu; các ngoại lệ hẹp được nêu rõ ở mục 3 và mục 4. Dữ liệu không bị bán và trang không gắn quảng cáo.',
       },
       collect: {
         h: '2. Dữ liệu được thu thập và mục đích',
@@ -119,7 +121,7 @@ const LEGAL = {
         p8: 'Địa chỉ IP: máy chủ dùng địa chỉ IP trong bộ nhớ để giới hạn tần suất và chống lạm dụng. Khi bạn đăng ký, máy chủ lưu một mã băm của địa chỉ IP theo ngày để giới hạn số tài khoản tạo mỗi ngày; mã chỉ dùng trong ngày và được dọn sau khi sang ngày mới.',
         p9: 'Góp ý và báo lỗi: nội dung bạn viết, có thể kèm ảnh màn hình game nếu bạn chọn, vị trí trong game, phiên bản, mức đồ hoạ, loại card đồ hoạ và nhật ký lỗi gần nhất. Khảo sát cuối buổi lưu điểm đánh giá và câu trả lời của bạn. Lỗi tự động chỉ gồm thông báo lỗi và phiên bản, không gắn với tài khoản.',
         p10: 'Số liệu khởi động: mỗi lần vào game, trình duyệt gửi mức đồ hoạ, loại GPU, lần đầu hay quay lại và thời gian tải. Máy chủ chỉ cộng vào bộ đếm gộp theo ngày, không lưu tài khoản, địa chỉ IP hay thời điểm chính xác.',
-        p11: 'Số liệu chi tiết (tuỳ chọn, mặc định tắt): chỉ khi bạn đồng ý riêng trong Góp ý → Cài đặt dữ liệu, trò chơi ghi vị trí nhân vật mỗi 15 giây và các sự kiện nghề, nhiệm vụ, mua bán, kẹt đường để xem lại phiên chơi. Đây không phải quay màn hình và không gồm chat hay giọng nói. Rút đồng ý xoá phiên chi tiết đã lưu và dừng thu ngay; bạn vẫn chơi bình thường.',
+        p11: 'Dữ liệu chơi để phát triển ứng dụng (mặc định bật, tắt được): từ khi bạn bấm Chơi, ứng dụng ghi vị trí nhân vật mỗi 15 giây và các sự kiện nghề, nhiệm vụ, mua bán, kẹt đường để nhóm phát triển xem lại phiên chơi, tìm lỗi và cải thiện ứng dụng. Đây không phải quay màn hình và không gồm chat hay giọng nói; dữ liệu giữ 30 ngày, không bán và không dùng cho quảng cáo. Bạn tắt bất cứ lúc nào trong Góp ý → Cài đặt dữ liệu: phiên đã ghi bị xoá, việc ghi dừng ngay và bạn vẫn chơi bình thường. Tài khoản tạo trước ngày 20/11/2026 giữ nguyên lựa chọn đã có.',
         p12: 'Thông báo đẩy (tuỳ chọn): nếu bạn bật thông báo, máy chủ lưu địa chỉ nhận thông báo do trình duyệt cấp; tắt thông báo sẽ xoá địa chỉ đó.',
       },
       notCollected: {
@@ -149,12 +151,12 @@ const LEGAL = {
         p1: 'Tài khoản, nhân vật, tiến độ và nội dung bạn tạo: tới khi yêu cầu xoá tài khoản được xử lý.',
         p2: 'Thời gian chơi theo ngày: 30 ngày. Tin nhắn nhóm chơi chung: 14 ngày. Chat thường: không lưu.',
         p3: 'Báo cáo vi phạm: bản chép ngữ cảnh của báo cáo đã xử lý bị xoá sau 30 ngày, và mọi bản chép bị xoá muộn nhất sau 90 ngày. Địa chỉ IP của người báo cáo bị xoá sau 30 ngày. Báo cáo bị bỏ qua bị xoá sau 90 ngày; phần thông tin còn lại của báo cáo đã xử lý hoặc còn mở bị xoá sau tối đa 365 ngày. Lịch sử xử lý vi phạm (nhắc nhở, tắt chat, khoá) được giữ cùng tài khoản.',
-        p4: 'Góp ý, khảo sát, lỗi tự động, phiên số liệu chi tiết và bằng chứng mic kèm báo cáo: 30 ngày. Số liệu khởi động gộp: 180 ngày. Chống gian lận: dữ liệu thô 30 ngày, điểm nghi ngờ 180 ngày.',
+        p4: 'Góp ý, khảo sát, lỗi tự động, phiên dữ liệu chơi và bằng chứng mic kèm báo cáo: 30 ngày. Số liệu khởi động gộp: 180 ngày. Chống gian lận: dữ liệu thô 30 ngày, điểm nghi ngờ 180 ngày.',
         p5: 'Sau khi tài khoản bị xoá, một bản ghi ẩn danh và lịch sử xử lý vi phạm được giữ thêm 30 ngày rồi xoá hẳn; báo cáo còn mở và lệnh khoá còn hiệu lực được giữ tới khi kết thúc. Bản sao lưu kỹ thuật của nhà cung cấp cơ sở dữ liệu, nếu có, có thể còn chứa dữ liệu đã xoá thêm một thời gian trước khi tự hết hạn.',
       },
       device: {
         h: '7. Dữ liệu lưu trên máy bạn',
-        p1: 'Trình duyệt lưu trong localStorage: mã thiết bị ngẫu nhiên (hp3d.device); phiên đăng nhập (hp3d.mp.v1, phocang.identity.v1); lựa chọn đồng ý và thông báo đã xem (hp3d.demoConsent.v1, hp3d.demoSeen.v1); trạng thái bước tuổi, yêu cầu xoá và giờ chơi (hp3d.ageGate, hp3d.delRequested, hp3d.playtimeOver); cấu hình đồ hoạ và âm thanh (hp3d.bootProfile.v1, hp3d.quality, hp3d.graphics.v1, hp.audio.v1); vị trí gần nhất của nhân vật (hp3d.lastPos); vai, tên và niên khóa tự khai ở trường (hp3d.nq.role.v1); cùng các khoá hp3d.* khác cho tuỳ chọn giao diện và tiến độ cục bộ.',
+        p1: 'Trình duyệt lưu trong localStorage: mã thiết bị ngẫu nhiên (hp3d.device); phiên đăng nhập (hp3d.mp.v1, phocang.identity.v1); lựa chọn đồng ý và thông báo đã xem (hp3d.demoConsent.v1, hp3d.demoSeen.v1); lựa chọn về dữ liệu chơi (hp3d.playData.v2); trạng thái bước tuổi, yêu cầu xoá và giờ chơi (hp3d.ageGate, hp3d.delRequested, hp3d.playtimeOver); cấu hình đồ hoạ và âm thanh (hp3d.bootProfile.v1, hp3d.quality, hp3d.graphics.v1, hp.audio.v1); vị trí gần nhất của nhân vật (hp3d.lastPos); vai, tên và niên khóa tự khai ở trường (hp3d.nq.role.v1); cùng các khoá hp3d.* khác cho tuỳ chọn giao diện và tiến độ cục bộ.',
         p2: 'sessionStorage, tự xoá khi đóng thẻ: phocang.age16 (đã qua bước tuổi), hp3d.boots (đếm lần khởi động), hp3d.navIntent (điều hướng giữa các trang), phocang.linking (đang liên kết tài khoản).',
         p3: 'Trình duyệt cũng lưu tệp trò chơi trong bộ nhớ đệm, gồm cache Service Worker hpworld-heavy-v3, để tải lại nhanh hơn. Trò chơi không tự đặt cookie; bước kiểm tra chống bot của Cloudflare có thể dùng cookie kỹ thuật của riêng nó.',
         p4: 'Xoá dữ liệu trang trong cài đặt trình duyệt sẽ xoá hết các mục trên. Với khách chưa liên kết, việc đó cũng làm mất đường vào tài khoản. Trên máy dùng chung, người dùng sau có thể vào tài khoản của bạn nếu dữ liệu trang còn đó.',
@@ -165,7 +167,7 @@ const LEGAL = {
         p2: 'Xoá tài khoản: bấm Yêu cầu xoá tài khoản ở cuối bảng Người chơi quanh đây. Không cần email hay số điện thoại. Người vận hành xử lý từng yêu cầu; trong lúc chờ, bạn vẫn chơi bình thường. Khi xoá xong, biệt danh, nhân vật, nhóm tuổi, tiến độ, thời gian chơi, phiên đăng nhập và danh tính trên Supabase đều bị xoá, không khôi phục được.',
         p3: 'Để bảo vệ người chơi khác, báo cáo mà người khác đã gửi về tài khoản đó vẫn được giữ theo thời hạn ở mục 6. Trong các bản chép ngữ cảnh của báo cáo khác, những dòng bạn viết được thay bằng “[đã xoá]” và tên bạn được gỡ.',
         p4: 'Yêu cầu khác (xem, sửa, nhận bản sao, hạn chế xử lý), hoặc khi tài khoản bị cấm nên bạn không vào game được: gửi thư tới hotro@phocang.app và ghi biệt danh của bạn. Chúng mình có thể hỏi thêm vài chi tiết về tài khoản để chắc rằng yêu cầu đúng là của chủ tài khoản, rồi trả lời trong thời gian sớm nhất.',
-        p5: 'Bạn có thể tắt số liệu chi tiết bất cứ lúc nào trong Góp ý → Cài đặt dữ liệu. Rút lại đồng ý với việc xử lý cần thiết cho tài khoản đồng nghĩa với ngừng chơi và xoá tài khoản. Bạn cũng có quyền khiếu nại tới cơ quan nhà nước có thẩm quyền.',
+        p5: 'Bạn có thể tắt việc ghi dữ liệu chơi bất cứ lúc nào trong Góp ý → Cài đặt dữ liệu. Rút lại đồng ý với việc xử lý cần thiết cho tài khoản đồng nghĩa với ngừng chơi và xoá tài khoản. Bạn cũng có quyền khiếu nại tới cơ quan nhà nước có thẩm quyền.',
       },
       minors: {
         h: '9. Người chơi 16–17 tuổi',
@@ -179,7 +181,7 @@ const LEGAL = {
       },
       basis: {
         h: '11. Cơ sở xử lý',
-        p1: 'Việc tạo tài khoản và xử lý dữ liệu cần thiết dựa trên sự đồng ý chủ động của bạn khi bấm Chơi sau khi đã đọc hai trang Điều khoản và Quyền riêng tư; nếu từ chối, tài khoản không được tạo. Số liệu chi tiết cần một lần đồng ý riêng.',
+        p1: 'Việc tạo tài khoản và xử lý dữ liệu cần thiết dựa trên sự đồng ý chủ động của bạn khi bấm Chơi sau khi đã đọc hai trang Điều khoản và Quyền riêng tư; nếu từ chối, tài khoản không được tạo. Việc ghi dữ liệu chơi để phát triển ứng dụng (mục 2) nằm trong sự đồng ý đó; bạn có thể rút riêng phần này bất cứ lúc nào trong Góp ý → Cài đặt dữ liệu mà không ảnh hưởng tới việc chơi.',
         p2: 'Cách xử lý dữ liệu ở Phố Cảng được thiết kế theo các nguyên tắc của Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và các văn bản hướng dẫn hiện hành: thu tối thiểu, đúng mục đích đã nêu, có thời hạn và xoá khi bạn yêu cầu. Đây là mô tả cách chúng mình làm, không phải chứng nhận của cơ quan nào.',
       },
       changes: {
@@ -201,7 +203,7 @@ const LEGAL = {
       intro: {
         h: '1. About Phố Cảng',
         p1: 'Phố Cảng is a 3D browser game that recreates the streets of Hải Phòng so you can walk around, try local jobs and meet other players. It is run by the Phố Cảng development team, a group of individuals working on a non-commercial community project. On this page, “we” and “the operator” mean that team.',
-        p2: 'By creating an account and playing, you agree to these Terms and confirm that you have read the Privacy page. If you do not agree, please do not create an account.',
+        p2: 'By creating an account and playing, you agree to these Terms and confirm that you have read the Privacy page. If you do not agree, please do not create an account. Playing also means you agree that the app records the play data described on the Privacy page in order to develop and improve the app; you can turn this part off at any time in Feedback → Data settings.',
       },
       who: {
         h: '2. Who can play',
@@ -263,7 +265,7 @@ const LEGAL = {
       summary: {
         h: '1. Summary',
         p1: 'This page explains what data Phố Cảng collects, why, how long it is kept and what rights you have. The party that decides how data is processed is the Phố Cảng development team, a group of individuals running a non-commercial community project. Contact: hotro@phocang.app.',
-        p2: 'In short: we collect only what the game needs to run and to keep players safe. Your birth year is not stored. The server does not record voice and ordinary chat is not stored; the narrow exceptions are set out in sections 3 and 4. Data is not sold and the site carries no advertising.',
+        p2: 'In short: we collect only what the app needs to run, to keep players safe and to develop the app. Your birth year is not stored. The server does not record voice and ordinary chat is not stored; the narrow exceptions are set out in sections 3 and 4. Data is not sold and the site carries no advertising.',
       },
       collect: {
         h: '2. What is collected and why',
@@ -277,7 +279,7 @@ const LEGAL = {
         p8: 'IP address: the server uses IP addresses in memory to rate-limit requests and prevent abuse. When you register, the server stores a hash of your IP address for that day to limit how many accounts can be created per day; it is used for that day only and cleared after the next day begins.',
         p9: 'Feedback and bug reports: what you write, optionally a game screenshot if you choose, in-game position, version, graphics tier, graphics card type and recent error logs. The end-of-session survey stores your rating and answers. Automatic error reports contain only the error message and version and are not tied to an account.',
         p10: 'Startup metrics: each time the game starts, the browser sends the graphics tier, GPU class, whether it is a first visit and the loading time. The server only adds to an aggregate daily counter and stores no account, IP address or exact time.',
-        p11: 'Detailed analytics (optional, off by default): only if you give separate consent in Feedback → Data settings, the game records your character’s position every 15 seconds and job, quest, trade and stuck events so a session can be reviewed. This is not screen recording and includes no chat or voice. Withdrawing consent will delete stored detailed sessions and stop collection at once; you can keep playing as usual.',
+        p11: 'Play data for developing the app (on by default, can be turned off): from the moment you press Play, the app records your character’s position every 15 seconds and job, quest, trade and stuck events so the development team can review play sessions, find bugs and improve the app. This is not screen recording and includes no chat or voice; the data is kept for 30 days, is not sold and is not used for advertising. You can turn it off at any time in Feedback → Data settings: recorded sessions are deleted, recording stops at once and you can keep playing as usual. Accounts created before 20 November 2026 keep the choice they already had.',
         p12: 'Push notifications (optional): if you turn notifications on, the server stores the delivery address issued by your browser; turning them off deletes it.',
       },
       notCollected: {
@@ -307,12 +309,12 @@ const LEGAL = {
         p1: 'Account, character, progress and things you create: until your account deletion request has been processed.',
         p2: 'Daily play time: 30 days. Party messages: 14 days. Ordinary chat: not stored.',
         p3: 'Reports: the context copy of a resolved report is removed after 30 days, and every context copy within 90 days at the latest. The reporter’s IP address is removed after 30 days. Dismissed reports are deleted after 90 days; what remains of a resolved or still-open report is deleted within 365 days. Moderation history (warnings, mutes, bans) is kept with the account.',
-        p4: 'Feedback, surveys, automatic error reports, detailed analytics sessions and voice evidence attached to a report: 30 days. Aggregate startup metrics: 180 days. Anti-cheat: raw data 30 days, suspicion scores 180 days.',
+        p4: 'Feedback, surveys, automatic error reports, play-data sessions and voice evidence attached to a report: 30 days. Aggregate startup metrics: 180 days. Anti-cheat: raw data 30 days, suspicion scores 180 days.',
         p5: 'After an account is deleted, an anonymous record and its moderation history are kept for a further 30 days and then removed for good; open reports and bans still in force are kept until they end. Technical backups made by the database provider, if any, may still contain deleted data for a while before they expire on their own.',
       },
       device: {
         h: '7. Data stored on your device',
-        p1: 'Your browser keeps in localStorage: a random device identifier (hp3d.device); the sign-in session (hp3d.mp.v1, phocang.identity.v1); consent choices and notices already seen (hp3d.demoConsent.v1, hp3d.demoSeen.v1); the state of the age step, deletion request and play time (hp3d.ageGate, hp3d.delRequested, hp3d.playtimeOver); graphics and audio settings (hp3d.bootProfile.v1, hp3d.quality, hp3d.graphics.v1, hp.audio.v1); your character’s last position (hp3d.lastPos); the role, name and cohort you declared at the school (hp3d.nq.role.v1); and other hp3d.* keys for interface preferences and local progress.',
+        p1: 'Your browser keeps in localStorage: a random device identifier (hp3d.device); the sign-in session (hp3d.mp.v1, phocang.identity.v1); consent choices and notices already seen (hp3d.demoConsent.v1, hp3d.demoSeen.v1); your play-data choice (hp3d.playData.v2); the state of the age step, deletion request and play time (hp3d.ageGate, hp3d.delRequested, hp3d.playtimeOver); graphics and audio settings (hp3d.bootProfile.v1, hp3d.quality, hp3d.graphics.v1, hp.audio.v1); your character’s last position (hp3d.lastPos); the role, name and cohort you declared at the school (hp3d.nq.role.v1); and other hp3d.* keys for interface preferences and local progress.',
         p2: 'sessionStorage, cleared when the tab closes: phocang.age16 (age step passed), hp3d.boots (boot attempt counter), hp3d.navIntent (navigation between pages), phocang.linking (account linking in progress).',
         p3: 'Your browser also caches game files, including the hpworld-heavy-v3 Service Worker cache, so the game reloads faster. The game sets no cookies of its own; the Cloudflare bot check may use its own technical cookie.',
         p4: 'Clearing site data in your browser settings removes all of the above. For an unlinked guest, that also removes the way back into the account. On a shared device, the next person can enter your account if the site data is still there.',
@@ -323,7 +325,7 @@ const LEGAL = {
         p2: 'Deleting your account: press Request account deletion at the bottom of the Players nearby panel. No email or phone number is needed. The operator handles each request; you can keep playing while it is pending. Once it is done, your nickname, character, age band, progress, play time, sign-in sessions and Supabase identity are deleted and cannot be restored.',
         p3: 'To protect other players, reports that others filed about the account are still kept for the periods in section 6. In the context copies of other reports, the lines you wrote are replaced with a “deleted” placeholder and your name is removed.',
         p4: 'Other requests (access, correction, a copy, restriction), or if your account is banned and you cannot enter the game: email hotro@phocang.app and include your nickname. We may ask a few details about the account to make sure the request comes from its owner, and will reply as soon as we can.',
-        p5: 'You can turn detailed analytics off at any time in Feedback → Data settings. Withdrawing consent to the processing an account needs means stopping play and deleting the account. You may also complain to the competent state authority.',
+        p5: 'You can turn play-data recording off at any time in Feedback → Data settings. Withdrawing consent to the processing an account needs means stopping play and deleting the account. You may also complain to the competent state authority.',
       },
       minors: {
         h: '9. Players aged 16–17',
@@ -337,7 +339,7 @@ const LEGAL = {
       },
       basis: {
         h: '11. Basis for processing',
-        p1: 'Creating an account and the processing it needs are based on your active consent when you press Play after reading the Terms and Privacy pages; if you decline, no account is created. Detailed analytics need separate consent.',
+        p1: 'Creating an account and the processing it needs are based on your active consent when you press Play after reading the Terms and Privacy pages; if you decline, no account is created. Recording play data to develop the app (section 2) is part of that consent; you can withdraw this part on its own at any time in Feedback → Data settings without affecting play.',
         p2: 'Data handling in Phố Cảng is designed around the principles of Vietnam’s Law on Personal Data Protection No. 91/2025/QH15 and its current implementing rules: collect the minimum, use it for the stated purpose, keep it for a limited time and delete it when you ask. This describes how we work; it is not a certification by any authority.',
       },
       changes: {

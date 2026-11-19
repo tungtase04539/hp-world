@@ -33,10 +33,11 @@ test('online copy and the three page shells show no draft or owner-to-do marker'
 });
 
 test('both pages state the last-updated date in each language', () => {
-  assert.equal(COPY.vi.updated, 'Cập nhật lần cuối: 19/11/2026');
-  assert.equal(COPY.en.updated, 'Last updated: 19 November 2026');
+  // PLAYDATA1 20/11/2026: both pages changed (play-data recording on by default for new accounts), so the date moved.
+  assert.equal(COPY.vi.updated, 'Cập nhật lần cuối: 20/11/2026');
+  assert.equal(COPY.en.updated, 'Last updated: 20 November 2026');
   for (const file of ['terms.html', 'privacy.html']) {
-    assert.match(read(file), /Cập nhật lần cuối: 19\/11\/2026 · Last updated: 19 November 2026/, file);
+    assert.match(read(file), /Cập nhật lần cuối: 20\/11\/2026 · Last updated: 20 November 2026/, file);
   }
 });
 
@@ -97,7 +98,7 @@ test('every period quoted in the Privacy page is the period in the code', () => 
     [source.feedback, /demo_voice_evidence WHERE at < now\(\)-interval '30 days'/], [source.boot, /RETENTION_DAYS: 180,/],
     [source.config, /'ANTICHEAT_RAW_DAYS', 30,/], [source.config, /'ANTICHEAT_SCORE_DAYS', 180,/], [source.config, /'ANTICHEAT_SAMPLE_MS', 2000,/],
     [source.config, /'TOMBSTONE_PURGE_DAYS', 30,/], [source.nqId, /RETAIN_MS=30\*60000/], [source.party, /interval '14 days'/],
-    [source.voice, /lastSanctionMs > Date\.now\(\) - 7 \* 86400000/], [source.constants, /CONTEXT_LINES: 20,/], [source.feedbackUi, /vị trí mỗi 15 giây/],
+    [source.voice, /lastSanctionMs > Date\.now\(\) - 7 \* 86400000/], [source.constants, /CONTEXT_LINES: 20,/], [source.feedbackUi, /vị trí nhân vật mỗi 15 giây/], [source.feedbackUi, /if\(sample>=15\)/],
   ]) assert.match(text, pattern);
   const vi = COPY.vi.privacySections, en = COPY.en.privacySections;
   const section = (list, number) => list[number - 1].p.join(' ');

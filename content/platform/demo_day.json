@@ -102,8 +102,8 @@
     {
       "kind": "faq",
       "id": "faq.metrics_consent",
-      "vi": "Hỏi: Bạn có phải bật số liệu chi tiết để chơi không? Đáp: Không. Lựa chọn này mặc định tắt và cần bạn đồng ý riêng. Khi bật, game ghi vị trí và sự kiện chơi, không quay video màn hình hay ghi nội dung chat hoặc giọng. Bạn có thể tắt tại Góp ý rồi Cài đặt dữ liệu; máy này dừng thu ngay và máy chủ xoá phiên chi tiết khi xác nhận yêu cầu thành công.",
-      "en": "Q: Do you need detailed analytics enabled to play? A: No. It is off by default and requires separate consent. When enabled, the game records positions and gameplay events, not screen video, chat text or voice. Disable it through Feedback, then Data settings: collection stops on this device immediately, and the server deletes detailed sessions when the request succeeds.",
+      "vi": "Hỏi: Bạn có phải bật ghi dữ liệu chơi để chơi không? Đáp: Không. Với tài khoản tạo mới, việc ghi dữ liệu chơi bật sẵn để nhóm phát triển cải thiện ứng dụng, và bạn tắt được bất cứ lúc nào; tài khoản tạo từ trước giữ nguyên lựa chọn đã có. Khi bật, ứng dụng ghi vị trí nhân vật và sự kiện chơi, không quay video màn hình hay ghi nội dung chat hoặc giọng nói. Bạn tắt tại Góp ý rồi Cài đặt dữ liệu; máy này dừng ghi ngay và máy chủ xoá các phiên đã ghi khi xác nhận yêu cầu thành công.",
+      "en": "Q: Do you need play-data recording enabled to play? A: No. For newly created accounts it is on by default so the development team can improve the app, and you can turn it off at any time; accounts created earlier keep the choice they already had. When enabled, the app records character positions and gameplay events, not screen video, chat text or voice. Turn it off through Feedback, then Data settings: recording stops on this device immediately, and the server deletes recorded sessions when the request succeeds.",
       "active": true
     },
     {

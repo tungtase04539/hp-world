@@ -3,6 +3,7 @@ import { lang } from './i18n.js';
 import { wireVoiceEvidence } from './demo_voice_evidence.js';
 import { cleanDiagnostic,diagnosticState,recordDiagnostic } from './demo_diagnostics.js';
 import { nqEnabled } from './nq/flag.js';
+import { playDataDecision, playDataState, readPlayData, writePlayData } from './play_data.js';
 
 // Activity roots only: the campus controls, clock and flower counters persist
 // while idle. Several dialogs are removed on close; photo roots use hidden.
@@ -92,6 +93,8 @@ export function initDemoFeedback(ctx) {
   }).catch(()=>{}).finally(()=>{nqLoading=false;}):Promise.resolve();
   const sessionId = crypto.randomUUID();
   let ready = false, surveyShown = false, consentEpoch=0;
+  // PLAYDATA1: the player's last choice in the data dialog during this session (true / false), null before any.
+  let playChoice=null;
   let version = 'dot3q-D2-local';
   const call = (path, method, body) => net?.demo?.(path,method,body) ?? Promise.resolve({ ok: false, error: 'offline' });
   const draft = {kind:'bug',description:'',steps:'',withImage:true};
@@ -205,33 +208,56 @@ export function initDemoFeedback(ctx) {
       const timer=setTimeout(() => finish(null),1500);
     });
   }
+  // PLAYDATA1: this dialog opens only from a button the player presses (Feedback, or Demo settings).
   function settings() {
     releaseKeys();
     panel.replaceChildren();
-    el('h2',copy('Dữ liệu chi tiết: bạn quyết định','Detailed data: your choice'),panel);
-    el('p',copy('Khi đồng ý: lấy vị trí mỗi 15 giây và sự kiện nghề, nhiệm vụ, mua bán, kẹt để xem lại phiên. Giữ 30 ngày; không ghi chat/giọng. Tắt sẽ xoá phiên đã ghi và dừng ngay. Không đồng ý: chỉ số tổng hợp tối thiểu. Có thể đổi bất cứ lúc nào tại nút Góp ý → Cài đặt dữ liệu.','Opt in to position every 15 seconds and job, quest, trade and stuck events for session replay. Kept 30 days; no chat/voice. Disabling deletes recorded sessions and stops collection. Without consent: minimal aggregates only. Change anytime via Feedback → Data settings.'),panel);
+    el('h2',copy('Dữ liệu chơi: bạn quyết định','Play data: your choice'),panel);
+    el('p',copy('Phố Cảng ghi vị trí nhân vật mỗi 15 giây và các sự kiện nghề, nhiệm vụ, mua bán, kẹt đường để phát triển và cải thiện ứng dụng. Giữ 30 ngày; không ghi chat hay giọng nói. Tắt sẽ xoá phiên đã ghi và dừng ngay; bạn vẫn chơi bình thường. Đổi lại bất cứ lúc nào tại Góp ý → Cài đặt dữ liệu.','Phố Cảng records your character’s position every 15 seconds and job, quest, trade and stuck events to develop and improve the app. Kept 30 days; no chat or voice. Turning it off deletes recorded sessions and stops at once; you can keep playing. Change it anytime in Feedback → Data settings.'),panel);
     const note=status();
-    note.textContent=queue.enabled?copy('Hiện đang bật số liệu chi tiết.','Detailed data is currently enabled.'):copy('Hiện đang tắt số liệu chi tiết.','Detailed data is currently disabled.');
+    const current=()=>queue.enabled?copy('Hiện đang bật.','Currently on.'):copy('Hiện đang tắt.','Currently off.');
+    note.textContent=current();
     panel.append(voiceNotice);
     let changing=false;const controls=[];
     const set = async enabled => {
       if(changing)return;changing=true;for(const b of controls)b.disabled=true;
-      consentEpoch++;queue.set(false);
+      consentEpoch++;queue.set(false);playChoice=enabled;
+      // "Off" is remembered before the request: it must never be switched back on automatically.
+      if(!enabled)writePlayData('off');
       try {
         const r=await call('consent','POST',{enabled});
-        if(r.ok) { queue.set(r.enabled); note.textContent=copy('Đã lưu lựa chọn.','Choice saved.'); }
+        if(r.ok) { queue.set(r.enabled);if(r.enabled===true)writePlayData('on'); note.textContent=copy('Đã lưu lựa chọn.','Choice saved.')+' '+current(); }
         else note.textContent=copy('Chưa lưu được trên máy chủ. Thu thập đã dừng ở máy này; hãy thử lại khi online.','Server choice was not saved. Collection stopped on this device; retry when online.');
       }finally{changing=false;for(const b of controls)b.disabled=false;}
     };
-    controls.push(button(panel,copy('Đồng ý bật','I agree: enable'),() => set(true)));
-    controls.push(button(panel,copy('Không đồng ý / Tắt','Decline / Disable'),() => set(false)));
-    controls.push(button(panel,copy('Xoá dữ liệu D2 của tôi','Delete my D2 data'),async () => {
-      if(changing)return;changing=true;for(const b of controls)b.disabled=true;consentEpoch++;queue.set(false);
-      try{const r=await call('data','DELETE');note.textContent=r.ok?copy('Đã xoá.','Deleted.'):copy('Chưa xoá được, thử lại sau.','Could not delete. Retry later.');}
+    controls.push(button(panel,copy('Bật','Turn on'),() => set(true)));
+    controls.push(button(panel,copy('Tắt','Turn off'),() => set(false)));
+    controls.push(button(panel,copy('Xoá dữ liệu đã ghi của tôi','Delete my recorded data'),async () => {
+      if(changing)return;changing=true;for(const b of controls)b.disabled=true;consentEpoch++;queue.set(false);playChoice=false;
+      // The server switches recording off together with the deletion.
+      try{const r=await call('data','DELETE');if(r.ok)writePlayData('off');note.textContent=r.ok?copy('Đã xoá.','Deleted.')+' '+current():copy('Chưa xoá được, thử lại sau.','Could not delete. Retry later.');}
       finally{changing=false;for(const b of controls)b.disabled=false;}
     }));
     button(panel,copy('Đóng','Close'),() => panel.close());
     if(!panel.open) panel.showModal();
+  }
+  // PLAYDATA1: the first answer of a session decides silently (js/play_data.js); nothing is shown.
+  // Resolves false only when the answer could not be read, so the frame loop asks again later.
+  async function syncPlayData() {
+    const epoch=consentEpoch;
+    const r=await call('consent');
+    if(epoch!==consentEpoch)return true;
+    if(!r.ok)return false;
+    const decision=playDataDecision({key:playDataState(readPlayData(),net.economyAccountId?.()),enabled:r.enabled===true});
+    queue.set(decision.collect);
+    if(decision.store)writePlayData(decision.store);
+    if(!decision.enable)return true;
+    const saved=await call('consent','POST',{enabled:true});
+    // A choice made in the dialog while this request was in flight wins. The two requests may reach the server
+    // in either order, so an "off" is said once more after the silent one has landed.
+    if(epoch!==consentEpoch){if(saved.ok&&playChoice===false)call('consent','POST',{enabled:false});return true;}
+    if(saved.ok&&saved.enabled===true){queue.set(true);writePlayData('on');}
+    return true;
   }
   function survey() {
     releaseKeys();
@@ -275,10 +301,12 @@ export function initDemoFeedback(ctx) {
     if(flush>=15) {
       flush=0;const events=queue.take();if(events.length && net?.online) call('events','POST',{sessionId,events}).then(r=>{if(r.error==='consent_required')queue.set(false);});
     }
-    if(!ready && net?.online && elapsed>=nextConsent) { ready=true;nextConsent=elapsed+30;const epoch=consentEpoch;call('consent').then(r => { if(epoch!==consentEpoch)return;if(r.ok) {queue.set(r.enabled);if(!r.enabled) settings();} else ready=false; }); }
+    if(!ready && net?.online && elapsed>=nextConsent) { ready=true;nextConsent=elapsed+30;syncPlayData().then(ok => { if(!ok) ready=false; }); }
   });
   for(const type of ['job','quest','trade','stuck']) on('demo:'+type,e => {record(type+': '+(e.action||''));queue.push({type,id:e.id,action:e.action});});
   on('mount',v => queue.push({type:'mount',action:v?'enter':'exit'}));
+  // The Demo settings dialog (js/demo.js) has a button that leads here.
+  document.addEventListener?.('hp:play-data-settings',() => settings());
   // Same-origin build identity; development has no version.json and performs no request.
   if(!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) fetch('version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{if(v?.sha) {version=String(v.sha).slice(0,80);diagnosticState.version=version;}}).catch(()=>{});
   return { open,settings,survey,queue,nqReady };

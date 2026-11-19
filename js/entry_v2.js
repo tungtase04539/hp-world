@@ -11,6 +11,7 @@ import { emit } from './gamehooks.js';
 import { userText, setUiText, uiSlice } from './shared/ui_text.js';
 import { checkBoardText } from './shared/board_text.js';
 import { focusText } from './ui/soft_focus.js';
+import { markNewPlayData } from './play_data.js';
 
 let singleton;
 const read = (storage, key) => { try { return JSON.parse(storage.getItem(key) || 'null'); } catch { return null; } };
@@ -101,9 +102,10 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   const play = button('', 'entry-play'); play.id = 'entryV2Play'; play.type = 'submit';
   const controls = el('div', 'entry-controls'); controls.append(yearGroup, play);
   const consent = el('p', 'entry-consent');
+  // PLAYDATA1: the whole sentence stays next to the button; nothing else asks about play data.
   function consentText(returning) {
     consent.replaceChildren(el('span', 'entry-age-prefix', say('Từ 16 tuổi. ', 'Ages 16+. ')), document.createTextNode(returning ? say('Bấm Vào là bạn đồng ý ', 'By entering, you agree to the ') : say('Bấm Chơi là bạn đồng ý ', 'By playing, you agree to the ')));
-    for (const [path, label, after] of [['terms.html', say('Điều khoản', 'Terms'), say(' và ', ' and ')], ['privacy.html', say('xử lý dữ liệu cần thiết', 'necessary data processing'), '.']]) {
+    for (const [path, label, after] of [['terms.html', say('Điều khoản', 'Terms'), say(' và ', ' and ')], ['privacy.html', say('Quyền riêng tư', 'Privacy policy'), say(', gồm việc ghi dữ liệu chơi để phát triển ứng dụng (tắt được trong Góp ý → Cài đặt dữ liệu).', ', including recording play data to develop the app (you can turn it off in Feedback → Data settings).')]]) {
       const a = el('a', '', label); a.href = path + '?lang=' + lang; a.target = '_blank'; a.rel = 'noopener'; consent.append(a, document.createTextNode(after));
     }
   }
@@ -252,6 +254,8 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       } catch (e) { window.__hpEntryContextError = e.code || e.message; return { kind: 'down', ctx }; }
     },
     captchaToken: ms => captcha.token(ms), resetCaptcha: () => captcha.reset(),
+    // PLAYDATA1: only an account the server has just created starts with play-data recording on.
+    newAccount: created => markNewPlayData(created?.id),
     dispatchEntered: detail => { try { sessionStorage.setItem('phocang.age16', '1'); } catch {} document.dispatchEvent(new CustomEvent('phocang:entered', { detail })); },
     requestEnter(mode) { const soloButton = document.getElementById('mpSolo'); (mode === 'solo' && soloButton ? soloButton : document.getElementById('startBtn'))?.click(); },
     legacy() { releaseWarmGate(); try { sessionStorage.setItem('phocang.age16', '1'); } catch {} delete document.documentElement.dataset.entryOwner; window.dispatchEvent(new Event('hp3d:entry-legacy')); },

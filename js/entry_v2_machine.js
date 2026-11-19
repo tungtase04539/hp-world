@@ -64,6 +64,10 @@ export function createEntryMachine(deps) {
   let armed = !!deps.armed, ready = !!deps.ready, revealed = false, watchdog, networkFailures = 0;
   let contextReady, submissionQueued = false, switching = false, activeResume = null, deferredResume = null;
   let previousState = 'returning', switchUser = null, idpReturn = 'building+form';
+  // PLAYDATA1: proof that the next successful registration CREATES the account, so deps.newAccount may mark it.
+  // freshIdentity: this page created the anonymous identity. noAccountProbe: the sign-in callback's exchange
+  // without a declaration answered age_blocked, which the server gives only when the identity has no account.
+  let freshIdentity = false, noAccountProbe = false;
   const s = { state: 'idle', phase: '', pct: deps.pct || 0, gender: 'male', name: '', account: deps.account || null, returningCard: !!deps.account,
     error: '', field: '', nameReason: '', suggestions: [], pending: false, soloAvailable: false, callbackGesture: false, lost: false };
   try {
@@ -155,7 +159,7 @@ export function createEntryMachine(deps) {
         } else if (r.status === 'form') {
           if (s.account && r.error === 'terms_required') state('returning-terms');
           else if (s.account && r.error === 'age_blocked') error('age_blocked', 'returning');
-          else { s.buildOnGesture = true; state('building+form'); }
+          else { noAccountProbe = r.error === 'age_blocked'; s.buildOnGesture = true; state('building+form'); }
         } else if (r.status !== 'redirected') error(r.error || 'identity_unavailable', 'idp-callback');
       } catch (e) { error(e.code || e.message, 'idp-callback'); }
       return;
@@ -210,12 +214,13 @@ export function createEntryMachine(deps) {
           state('pressed-waiting', { phase: 'verifying' });
           const captchaToken = await deps.captchaToken(60000);
           const r = await ctx.client.auth.signInAnonymously({ options: { captchaToken } });
-          if (r.error) throw r.error; identity = r.data?.session;
+          if (r.error) throw r.error; identity = r.data?.session; freshIdentity = true;
         }
         state('pressed-waiting', { phase: 'exchanging' });
         const r = await ctx.session.exchangeIdentity(identity.access_token, { nickname: s.name, birthYear,
           gender: s.gender === 'female' ? 1 : 0, acceptTerms: true, policyVersion: ctx.options.policyVersion });
         if (!r.ok) throw Object.assign(new Error(r.error), { reason: r.reason });
+        if (freshIdentity || noAccountProbe) deps.newAccount?.(r.account);
         s.account = r.account; entered();
       });
     } catch (e) {
@@ -266,6 +271,7 @@ export function createEntryMachine(deps) {
       const r = await ctx.client.auth.signOut({ scope: 'local' });
       if (r?.error) throw r.error;
       ctx.session.forget(); deferredResume = null; s.account = null; s.returningCard = false; s.lost = false; resolved = false;
+      freshIdentity = noAccountProbe = false;
       switching = false; state(previousState === 'idp-redirect' ? 'idp-redirect' : 'building+form');
       if (s.state === 'building+form') await deps.newPlayer?.(ctx);
     } catch (e) { switching = false; error(e.code || e.message, 'switch-confirm'); }

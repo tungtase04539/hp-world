@@ -43,11 +43,13 @@ test('age stores a band, not birth year; solo discloses local age and progress k
   }
 });
 
-test('erasure covers account and Supabase identity; withdrawal deletes detailed sessions; retention online only', async () => {
+test('erasure covers account and Supabase identity; switching play data off deletes recorded sessions; retention online only', async () => {
   const s8 = section(8);
   assert.match(s8, /giữ tới khi xử lý xoá tài khoản/);
   assert.match(s8, /Yêu cầu xoá bao gồm danh tính Supabase/);
-  assert.match(s8, /Rút đồng ý xoá phiên chi tiết/);
+  // PLAYDATA1 20/11/2026: no separate consent any more; switching play-data recording off is what deletes the sessions.
+  assert.match(s8, /Tắt ghi dữ liệu chơi sẽ xoá các phiên đã ghi/);
+  assert.doesNotMatch(text, /đồng ý riêng|separately consented|phiên chi tiết|detailed sessions/);
   const demo = fs.readFileSync(new URL('../../js/demo.js', import.meta.url), 'utf8');
   assert.match(demo, /!PUBLIC_SOLO && retention && kind === 'privacy'/);
   const { COPY } = await import('../../js/demo_content_online.js');
