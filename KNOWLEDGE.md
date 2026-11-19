@@ -29969,3 +29969,6 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - PROMOE v3b owner17:50: ridge.patch bo xa ngoi noi tren mai chop cong, D6/D4/D2. Khi quay lai cong/chao co, compose_final --refresh-opening dung native input moi thay vi PROMOD/native. Khong doi duong may hay cut.
 
 - PROMOE v3b FLOWER1: dung design huong_duong/tier3, giu atlas goc va xoay bo hoa lien tuc qua frame810 (doi owner khong duoc lam no quay180 do). Morph capture cho nq_hs can blend vung ngon cai lien tuc; ranh boolean cu tach hai dinh cach4mm thanh93mm.
+
+- PROMOE v3b chot: --gesture-build E/dist-v3 giu clap/wave/rig da duyet khi chi quay lai mai f06b/C1; sidecar C1 ke thua build override. f04/f06 giu native V3, f06 khong thay mai. Nguon native-v3b trong jobs-out la hardlink: khong render de len, dung thu muc moi cho phien sau.
+- Cap nhat ghi chu grip PROMOE cu: GRIP1 da sua js/n1_character.js tren disk (normalized accessor), co undo/pin regression; filmGripVertex chi thay response capture de lam lien tuc vung ngon cai cua body nq_hs. Master V3b 3060 frame/51s, VCL cua9nguon duoc copy nguyen, AAC2392packet/timestamp trung V3; xem docs/PROMOE_REPORT.md.

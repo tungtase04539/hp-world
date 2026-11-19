@@ -17,6 +17,7 @@ import {schoolRoster,captureAvatarSource,captureCharacterSource} from './crowd.m
 import {gateStills} from './gate_stills.mjs';
 import {finalSchoolShot} from './v3.mjs';
 import {clapTiming} from '../../../js/nq/shared/gesture_clap.js';
+import {filmGripVertex} from './grip.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
@@ -27,6 +28,7 @@ const size = arg('--size', '810x1080').split('x').map(Number);
 const out = path.resolve(arg('--out', 'E/owner/v1-shots'));
 const buildRoot = path.resolve(arg('--build', 'E/dist'));
 const teacherFile=arg('--teacher',null);
+const gestureBuild=arg('--gesture-build',null);
 const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/promo/film_tri_an_30s.json'), 'utf8'));
 const valid = validateFilm(doc);
 if (!valid.ok) throw new Error(valid.errors.join('\n'));
@@ -56,10 +58,14 @@ function serve() {
   const drumPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/world/drum.js'),'utf8'),drumHook=/return\s+Object\.freeze\(\{\s*open\s*,/;
   if(!drumHook.test(drumPackaged)||!drumPackaged.includes('createGripDriver'))throw Error('Packaged GRIP1 drum hook changed');
   const drumSource=drumPackaged.replace(drumHook,'return Object.freeze({filmGrip:grip,open,');
+  const gripPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/shared/grip.js'),'utf8'),shapeHook=/const curled\s*=\s*gripVertex\(/;
+  if(!shapeHook.test(gripPackaged))throw Error('Packaged GRIP1 shape hook changed');
+  const gripSource=gripPackaged.replace(shapeHook,'const curled=filmGripVertex(')+'\n'+filmGripVertex.toString();
+  const gestureSources=new Map(gestureBuild?['gesture_clap','gesture_wave','gesture_rig'].map(name=>['/js/nq/shared/'+name+'.js',fs.readFileSync(path.resolve(gestureBuild,'js/nq/shared',name+'.js'),'utf8')]):[]);
   const flowersPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/shared/gesture_flowers.js'),'utf8');
   const flowerLeft=/centre\[0\]\s*\+\s*\.035/g,flowerRight=/centre\[0\]\s*-\s*\.035/g;
   if(!flowerLeft.test(flowersPackaged)||!flowerRight.test(flowersPackaged))throw Error('Packaged flower grip hook changed');
-  const flowersSource=flowersPackaged.replace(flowerLeft,'centre[0]+.11').replace(flowerRight,'centre[0]-.11');
+  const flowersSource=flowersPackaged.replace(flowerLeft,'centre[0]+.055').replace(flowerRight,'centre[0]-.055');
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if(url.pathname==='/__promo/teacher.glb'&&teacherFile){res.writeHead(200,{'content-type':'model/gltf-binary','cache-control':'no-store'});fs.createReadStream(teacherFile).on('error',()=>res.destroy()).pipe(res);return;}
@@ -74,6 +80,8 @@ function serve() {
     else if(url.pathname==='/js/n1_character.js')res.end(schoolCharacter);
     else if(url.pathname==='/js/nq/shared/gesture_flowers.js')res.end(flowersSource);
     else if(url.pathname==='/js/nq/world/drum.js')res.end(drumSource);
+    else if(url.pathname==='/js/nq/shared/grip.js')res.end(gripSource);
+    else if(gestureSources.has(url.pathname))res.end(gestureSources.get(url.pathname));
     else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({origin: 'http://127.0.0.1:' + server.address().port,
@@ -85,7 +93,7 @@ async function captureShot(shot) {
   const sidePath = path.join(out, shot.id + '.json'), file = path.join(out, shot.id + '.mp4');
   const side = {id: shot.id, version, status: 'failed', file: path.basename(file), size, canvas: size, fps: 60,
     filmFrames: shot.frames, expectedFrames: shot.frames[1] - shot.frames[0], recorded: 0, build,
-    seed: SEED, started: new Date().toISOString(), samples: [], errors: []};
+    seed: SEED, started: new Date().toISOString(), samples: [], errors: [],gestureBuild:gestureBuild?detectBuild(path.resolve(gestureBuild)):null};
   let context, encoder, bootWatch;
   try {
     const anchor = shot.subject?.at ?? shot.anchor;
@@ -242,6 +250,17 @@ async function captureShot(shot) {
     side.recordMs=Date.now()-recordAt;side.capturedFrames=captured;side.captureMsPerFrame=capturedMs/captured;
     side.clockErrors=await page.evaluate(()=>window.__promoClock.errors.slice());
     side.finalSchool=await page.evaluate(()=>window.__school.stats());
+    if(shot.id==='f03_trong')side.gripDebug=await page.evaluate(()=>{
+      const hp=window.__hp,T=hp.THREE,rows=[],p=new T.Vector3();hp.player.group.updateMatrixWorld(true);
+      hp.player.group.traverse(m=>{if(!m.visible||!m.isSkinnedMesh)return;const index=m.skeleton.bones.findIndex(b=>b.name==='RightHand');if(index<0)return;
+        const hand=m.skeleton.bones[index],origin=hand.getWorldPosition(new T.Vector3()),si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;
+        const bind=m.skeleton.boneInverses[index].clone().multiply(m.bindMatrix),scale=hand.getWorldScale(new T.Vector3());
+        let count=0,max=0;const weights={},points=[];
+        for(let i=0;i<si.count;i++){let w=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===index)w+=sw.getComponent(i,k);if(w<.01)continue;weights[w.toFixed(2)]=(weights[w.toFixed(2)]??0)+1;count++;
+          m.getVertexPosition(i,p);m.localToWorld(p);const radius=p.distanceTo(origin);if(w>=.5)max=Math.max(max,radius);if(w>=.5)points.push({i,weight:w,point:hand.worldToLocal(p.clone()).multiply(scale).toArray(),base:new T.Vector3().fromBufferAttribute(m.geometry.attributes.position,i).applyMatrix4(bind).multiply(scale).toArray()});}
+        rows.push({name:m.name,vertices:m.geometry.attributes.position.count,handVertices:count,maxRadius:max,weights,points,morphs:m.morphTargetInfluences,slot:m.userData.rideGripMorph});
+      });return rows;
+    });
     if(side.minHeroTags!==undefined&&side.minHeroTags<12)throw new Error('Hero crowd needs twelve readable plates in every captured frame');
     if(shot.id==='f01_cong_mo'&&side.finalSchool.tags.tallAvatars<15)throw new Error('The five-second reveal needs fifteen large foreground actors');
     side.lighting=shot.expect.night.map((range,index)=>({value:(index?side.last:side.first).night,range,pass:(index?side.last:side.first).night>=range[0]&&(index?side.last:side.first).night<=range[1]}));

@@ -32,7 +32,8 @@ export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,pro
     rise.render={...rise.render,exposureScale:[school.render.exposureScale,rise.render.exposureScale],fogDensity:[school.render.fogDensity,rise.render.fogDensity.at(-1)]};
   }
   const meta={id:rise.id,version:side.version,filmFrames:rise.frames,expectedFrames:total,fps:60,size,canvas:size,recorded:0,status:'failed',samples:[],network:side.network,
-    tier:side.tier,gpu:side.gpu,quality:side.quality,build:side.build,continuity:'Same browser, rig instances and virtual clock as frame 1199'};
+    tier:side.tier,gpu:side.gpu,quality:side.quality,build:side.build,gestureBuild:side.gestureBuild??null,
+    continuity:'Same browser, rig instances and virtual clock as frame 1199'};
   let encoder;
   try {
     await page.evaluate(async({rise,seconds,golden})=>{
