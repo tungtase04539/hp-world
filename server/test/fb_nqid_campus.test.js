@@ -18,7 +18,8 @@ function fixture(positions){
   const services={sessions,auth:{verifyAccess:async sub=>({sub})},playtime:{blocked:async()=>({blocked:false})},chat:{isBanned:async()=>false},
     social:{sessionsNear(_x,_z,_r,fn){tests++;for(const s of sessions.byAccount.values())fn(s);}}};
   const http=createRouter(),admin=createRouter({auth:{admin:()=>true}});
-  const app={http,admin,config:{nqId:{enabled:true,reportN:3},secrets:{adminToken:'fixture'}},nowMs:()=>NOW,bus:{on(){}},
+  // ADMIN1 19/11: hold-by-default is now behind NQ_ID_REVIEW_HOLD (default off); these tests cover the knob ON.
+  const app={http,admin,config:{nqId:{enabled:true,reportN:3,reviewHold:true},secrets:{adminToken:'fixture'}},nowMs:()=>NOW,bus:{on(){}},
     db:{one:async()=>({status:'active',age_band:'18+'})},has:k=>k in services,get:k=>services[k]};
   register(app);
   async function req(n,method='GET',json,path='/v1/nq/id'){

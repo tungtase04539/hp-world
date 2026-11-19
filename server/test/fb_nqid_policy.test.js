@@ -16,7 +16,8 @@ function fixture(){
   const services={sessions,auth:{verifyAccess:async sub=>({sub})},playtime:{blocked:async()=>({blocked:false})},chat:{isBanned:async()=>false},
     social:{sessionsNear(){}}};
   const http=createRouter(),admin=createRouter();
-  const app={http,admin,config:{nqId:{enabled:true,reportN:3},secrets:{adminToken:'fb-nqid-fixture'}},nowMs:()=>NOW,bus:{on(){}},
+  // ADMIN1 19/11: hold-by-default is now behind NQ_ID_REVIEW_HOLD (default off); these tests cover the knob ON.
+  const app={http,admin,config:{nqId:{enabled:true,reportN:3,reviewHold:true},secrets:{adminToken:'fb-nqid-fixture'}},nowMs:()=>NOW,bus:{on(){}},
     db:{one:async()=>({status:'active',age_band:'18+'})},has:k=>k in services,get:k=>services[k]};
   register(app);
   let serial=0;

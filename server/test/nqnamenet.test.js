@@ -26,7 +26,8 @@ async function harness({enabled=true,band='18+',reportN=3,chat=true}={}){
   services.social={sessionsNear(x,z,r,fn,ch){walked.push({x,z,r,ch});for(const s of sessions.byAccount.values())fn(s);}};
   const log={error:(...v)=>logs.push(v)};
   const http=createRouter({log}),admin=createRouter({log,auth:{admin:r=>r.headers.authorization==='Bearer fixture-admin'}});
-  const app={http,admin,config:{nqId:{enabled,reportN},secrets:{adminToken:'fixture-admin'}},nowMs:()=>at,
+  // ADMIN1 19/11: hold-by-default is now behind NQ_ID_REVIEW_HOLD (default off); these tests cover the knob ON.
+  const app={http,admin,config:{nqId:{enabled,reportN,reviewHold:true},secrets:{adminToken:'fixture-admin'}},nowMs:()=>at,
     db:{one:async(sql,[id])=>({status:'active',age_band:bands.has(id)?bands.get(id):band})},
     has:k=>k in services,get:k=>services[k],bus:{on(k,fn){listeners.set(k,fn);return ()=>listeners.delete(k);}}};
   api.register(app);

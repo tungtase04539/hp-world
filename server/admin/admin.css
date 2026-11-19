@@ -101,6 +101,13 @@ main { padding: 16px; max-width: 1500px; margin: 0 auto; }
 .pill.bad { background: var(--bad-bg); color: var(--bad); }
 .pill.warn { background: var(--warn-bg); color: var(--warn); }
 .pill.ok { color: var(--ok); }
+.nq-names td .actions { gap: 4px; }
+.nq-names td .actions button { padding: .2rem .5rem; font-size: .82rem; }
+.nq-names .nq-name { font-weight: 600; }
+.nq-names tr.nq-hidden .nq-name { text-decoration: line-through; color: var(--muted); }
+.detail .ctx { border-left: 3px solid var(--line); padding-left: 8px; margin: 8px 0; display: grid; gap: 2px; max-height: 320px; overflow-y: auto; }
+.detail details { margin: 4px 0; }
+.detail summary { cursor: pointer; }
 .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; }
 @media (max-width: 960px) { .split { grid-template-columns: 1fr; } }
 .prow { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }

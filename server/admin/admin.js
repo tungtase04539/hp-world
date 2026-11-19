@@ -616,6 +616,81 @@ async function openPlayer(id) {
   } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
 }
 
+// ---- Tên Ngô Quyền (ADMIN1, chủ dự án 19/11) ----------------------------------------------------------------------
+// Tên hiện ngay, không chờ duyệt; trang này để chủ dự án ẩn tên / khoá chat / cấm khi thấy vi phạm.
+// Mọi chữ do người chơi nhập (tên, niên khoá, tên nhân vật) đi qua h() → text node, không bao giờ thành HTML.
+const NQ_KIND_VI = { s: 'học sinh', a: 'cựu học sinh' };
+const NQ_FLAG_VI = { reserved: 'gần giống tên người hoặc chức danh được bảo vệ', policy: 'ngoài danh sách tên thường gặp, hoặc có cụm từ cần xem' };
+const NQ_PAGE = 200;
+let nqOffset = 0;
+function askReason(what) {
+  const v = prompt(what + '\nGõ lý do (bắt buộc, 3–200 ký tự):');
+  if (v == null) return null;
+  const s = v.trim();
+  if (s.length < 3 || s.length > 200) { alert('Lý do cần từ 3 đến 200 ký tự.'); return null; }
+  return s;
+}
+function nqRow(x) {
+  const shown = x.name || x.given || '';
+  const label = shown || '(không khai tên)';
+  const run = async (what, fn, done) => {
+    const reason = askReason(`${what}: ${label}`);
+    if (!reason) return;
+    try { await fn(reason); toast(done); loaders.nqnames(); } catch (e) { fail(e); loaders.nqnames(); }
+  };
+  const name = (action) => (reason) => api('POST', '/admin/api/nq/id/name', { accountId: x.accountId, hash: x.hash, action, reason });
+  const sanction = (action, days) => (reason) => api('POST', `/admin/api/players/${x.accountId}/sanction`, { action, days, note: reason });
+  const b = (text, onclick, cls = '') => h('button', { class: cls, onclick }, text);
+  return h('tr', { class: x.hidden ? 'nq-hidden' : '' },
+    h('td', {}, h('span', { class: 'nq-name' }, label),
+      x.name && x.given ? h('div', { class: 'muted small' }, 'tên gọi: ', x.given) : null,
+      x.displayName ? h('div', { class: 'muted small' }, 'nhân vật: ', x.displayName) : null),
+    h('td', {}, NQ_KIND_VI[x.kind] || x.kind, h('div', { class: 'muted small' }, x.khoa || '')),
+    h('td', {}, x.online ? h('span', { class: 'pill ok' }, x.inCampus ? 'đang ở trong trường' : 'đang chơi') : h('span', { class: 'pill' }, 'không online'),
+      x.netId != null ? h('div', { class: 'muted small' }, 'số #' + x.netId) : null,
+      h('div', { class: 'muted small' }, 'nhóm tuổi: ', x.online ? ageLabel(x.ageBand) : '— (không online)', ' · lần cuối ', dt(x.lastSeen))),
+    h('td', {},
+      x.flag ? h('span', { class: 'pill warn', title: NQ_FLAG_VI[x.flag] || '' }, 'chính sách đánh dấu') : null,
+      x.flag ? h('div', { class: 'muted small' }, NQ_FLAG_VI[x.flag] || x.flag) : null,
+      x.reporters ? h('span', { class: 'pill bad' }, `${x.reporters} người báo cáo`) : null,
+      x.denied ? h('span', { class: 'pill bad' }, 'đã ẩn tên') : null,
+      x.held ? h('span', { class: 'pill bad' }, 'tự ẩn vì đủ báo cáo') : null,
+      x.pending ? h('span', { class: 'pill warn' }, 'đang chờ duyệt') : null,
+      x.allowed ? h('span', { class: 'pill ok' }, 'đã xem, cho hiện') : null,
+      sanctionPills(x.sanction)),
+    h('td', {}, h('div', { class: 'actions' },
+      x.hasName && !x.denied ? b('Ẩn tên', () => run('Ẩn tên', name('deny'), 'Đã ẩn tên')) : null,
+      // one action (allow): a hidden name comes back; a name that is still shown is marked reviewed and can no longer be auto-hidden
+      x.hasName && x.hidden ? b('Cho hiện lại', () => run('Cho hiện lại tên', name('allow'), 'Đã cho hiện tên')) : null,
+      x.hasName && !x.hidden && ((x.flag && !x.allowed) || x.reporters > 0) ? b('Tên này ổn', () => run('Xác nhận tên này ổn (không tự ẩn vì báo cáo nữa)', name('allow'), 'Đã ghi nhận tên ổn')) : null,
+      b('Cấm chat 24 giờ', () => run('Cấm chat 24 giờ', sanction('mute24h'), 'Đã khoá chat 24 giờ')),
+      b('Ban 7 ngày', () => run('Cấm vào game 7 ngày', sanction('ban', 7), 'Đã cấm vào game 7 ngày'), 'danger'),
+      b('Ban vĩnh viễn', () => { if (confirm('CẤM VĨNH VIỄN người này?')) run('Cấm vào game VĨNH VIỄN', sanction('ban', 0), 'Đã cấm vĩnh viễn'); }, 'danger'),
+      h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, 'Xem người chơi'))));
+}
+loaders.nqnames = async () => {
+  const box = $('#nqNamesBox');
+  try {
+    const r = await api('GET', `/admin/api/nq/id/list?limit=${NQ_PAGE}&offset=${nqOffset}`);
+    if (!r.rows.length && nqOffset > 0) { nqOffset = 0; return loaders.nqnames(); }
+    const only = $('#nqNamesOnlyFlag').checked;
+    const rows = only ? r.rows.filter((x) => x.flag || x.reporters || x.hidden) : r.rows;
+    $('#nqNamesInfo').textContent = !r.enabled ? 'Tính năng tên Ngô Quyền đang TẮT trên máy chủ.'
+      : `${r.total} tên trong bộ nhớ` + (r.total > r.rows.length ? ` · đang xem ${r.offset + 1}–${r.offset + r.rows.length}` : '')
+        + (r.reviewHold ? ' · máy chủ đang bật chế độ CHỜ DUYỆT (NQ_ID_REVIEW_HOLD)' : '') + ` · tự ẩn khi đủ ${r.reportN} người báo cáo`;
+    $('#nqNamesPrev').hidden = r.offset === 0;
+    $('#nqNamesNext').hidden = r.offset + r.rows.length >= r.total;
+    if (!rows.length) return clear(box, h('p', { class: 'muted' }, only ? 'Không có dòng nào bị đánh dấu.' : 'Chưa có ai khai tên.'));
+    clear(box, h('table', { class: 'nq-names' },
+      h('tr', {}, h('th', {}, 'Tên đang hiện'), h('th', {}, 'Vai · niên khoá'), h('th', {}, 'Trạng thái'), h('th', {}, 'Dấu hiệu'), h('th', {}, 'Xử lí')),
+      rows.map(nqRow)));
+  } catch (e) { fail(e); }
+};
+$('#nqNamesRefresh').addEventListener('click', () => loaders.nqnames());
+$('#nqNamesOnlyFlag').addEventListener('change', () => loaders.nqnames());
+$('#nqNamesPrev').addEventListener('click', () => { nqOffset = Math.max(0, nqOffset - NQ_PAGE); loaders.nqnames(); });
+$('#nqNamesNext').addEventListener('click', () => { nqOffset += NQ_PAGE; loaders.nqnames(); });
+
 // ---- account deletion requests (Đợt 0 D0-15S) --------------------------------------------------------------------
 // The player asks from inside the game; the owner erases here. Everything the server sends is inserted with h()/
 // textContent — never innerHTML. A done request may be run again (the server answers already: true).
@@ -1004,7 +1079,7 @@ loaders.net = async () => {
 $('#netRefresh').addEventListener('click', () => loaders.net());
 const AUDIT_VI = { login: 'đăng nhập', login_failed: 'đăng nhập SAI', logout: 'đăng xuất', sanction: 'xử phạt', sanction_revoke: 'gỡ xử phạt', report_dismiss: 'bỏ qua báo cáo',
   invites_create: 'tạo mã mời', broadcast: 'gửi thông báo', restart_notice: 'báo khởi động lại', filter_reload: 'nạp lại bộ lọc', filter_save: 'sửa danh sách lọc', alert: 'cảnh báo',
-  account_erase: 'xoá dữ liệu tài khoản', channel_force: 'mở / cho vãn kênh' };
+  account_erase: 'xoá dữ liệu tài khoản', channel_force: 'mở / cho vãn kênh', nq_id_name: 'ẩn / cho hiện tên Ngô Quyền', nq_id_review: 'duyệt tên Ngô Quyền' };
 loaders.audit = async () => {
   try {
     const r = await api('GET', '/admin/api/audit');

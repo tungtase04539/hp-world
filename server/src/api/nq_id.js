@@ -8,9 +8,9 @@ import {AOI,NET} from '../../../js/shared/constants.js';
 import {givenName} from '../../../js/shared/person_name.js';
 import {isMinor} from '../../../js/shared/safety.js';
 import {inSite} from '../../../js/nq/site.js';
-import {normalizeId,needsReview} from './nq_id_rules.js';
+import {normalizeId,needsReview,reservedLike} from './nq_id_rules.js';
 
-const MAX=20000,RETAIN_MS=30*60000,REPORT_MAX=2000,DENY_MAX=5000;
+const MAX=20000,RETAIN_MS=30*60000,REPORT_MAX=2000,DENY_MAX=5000,LIST_MAX=500,REASON_MAX=200;
 const active=s=>!!s?.conn&&s.state==='active';
 const chanOf=s=>{const k=Number(s?.channel);return Number.isInteger(k)&&k>=1?k:1;};
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -27,6 +27,12 @@ export function register(app,opts={}){
   const postLimiter=createKeyedLimiter({rate:.2,burst:3,max:MAX});
   const reportLimiter=createKeyedLimiter({rate:.05,burst:3,max:MAX});
   const reportN=Math.max(2,app.config.nqId?.reportN??3);
+  // ADMIN1 (owner 19/11): names are shown at once. NQ_ID_REVIEW_HOLD=true keeps the former
+  // hold-by-default. Either way a name the policy would have held carries `flag` in its RAM
+  // row ('reserved' = close to a protected person or office, 'policy' = outside the reviewed
+  // syllables or a held phrase), so the management page can list it first.
+  const hold=app.config.nqId?.reviewHold===true;
+  const marks=row=>{if(!needsReview(row))return {};return {flag:reservedLike(row)?'reserved':'policy',...(hold?{pending:true}:{})};};
   let swept=-Infinity;
   const sessions=()=>app.get('sessions').byAccount;
   function sweep(at){
@@ -45,7 +51,7 @@ export function register(app,opts={}){
     if(!isMinor(band)||!previous?.row.name)return;
     const row={kind:previous.row.kind,given:givenName(previous.row.name),khoa:previous.row.khoa};
     // Round 2: the given name alone is judged again; a held one stays hidden.
-    ids.set(accountId,{row,at:previous.at,hash:hashOf(accountId,row),...(needsReview({given:row.given})?{pending:true}:{})});
+    ids.set(accountId,{row,at:previous.at,hash:hashOf(accountId,row),...marks(row)});
     if(reports.get(previous.hash)?.accountId===accountId){reports.delete(previous.hash);clearPersonal(previous.hash);}
   }
   app.bus.on('account:age_band',({accountId,band}={})=>downgrade(accountId,band));
@@ -106,12 +112,12 @@ export function register(app,opts={}){
     if(!row)throw httpError(400,'bad_request');
     const hash=hashOf(actor.accountId,row);if(hash&&denied.has(denyKey(actor.accountId,hash)))throw httpError(400,'bad_request');
     sweep(now());
-    const previous=ids.get(actor.accountId),review=!!hash&&needsReview(row);
+    const previous=ids.get(actor.accountId);
     if(!same(previous?.row,row)){
       if(!previous&&ids.size>=MAX)throw httpError(503,'nq_id_full');
       if(previous?.hash!==hash){const old=reports.get(previous?.hash);if(old?.accountId===actor.accountId&&old.allowed)reports.delete(previous.hash);}
-      const value={row,at:now(),hash,...(review?{pending:true}:{})};ids.set(actor.accountId,value);
-      if(review)queued(actor.accountId,value);
+      const value={row,at:now(),hash,...(hash?marks(row):{})};ids.set(actor.accountId,value);
+      if(value.pending)queued(actor.accountId,value);
     }else if(previous.pending&&!reports.has(previous.hash))queued(actor.accountId,previous);
     return {enabled:true,self:row,...(waiting(ids.get(actor.accountId))?{pending:true}:{})};
   },{bodyLimit:256});
@@ -136,24 +142,84 @@ export function register(app,opts={}){
     if(Object.keys(req.queryObj).length)throw httpError(400,'bad_request');sweep(now());
     return {reports:[...reports].map(([hash,q])=>({hash,accountId:q.accountId,row:{...q.row},reporters:q.reporters.size,at:q.at,held:q.held,allowed:q.allowed,pending:ids.get(q.accountId)?.hash===hash&&waiting(ids.get(q.accountId))}))};
   };
-  const adminReview=req=>{
+  // One decision for the review queue and the management page: allow = shown and immune to
+  // report-hiding; deny = hidden from everyone and this account cannot send that name again.
+  function decide(q,hash,action){
+    q.held=false;q.reporters.clear();clearPersonal(hash);q.allowed=action==='allow';
+    const key=denyKey(q.accountId,hash);
+    if(action==='deny'){if(!denied.has(key)&&denied.size>=DENY_MAX)denied.delete(denied.values().next().value);denied.add(key);}
+    else denied.delete(key);
+  }
+  // ADMIN1: the admin module lends its auth (Bearer, or login cookie + CSRF on writes) and its
+  // admin_audit writer. Without it (unit fixtures, a trimmed feature list) only Bearer works.
+  const gate=()=>app.has?.('adminGate')?app.get('adminGate'):null;
+  const adminReview=async req=>{
     const b=req.json;if(!exact(b,['hash','action'])||typeof b.hash!=='string'||!/^[a-f0-9]{12}$/.test(b.hash)||!['allow','deny'].includes(b.action))throw httpError(400,'bad_request');
     const q=reports.get(b.hash);if(!q)throw httpError(404,'not_found');
-    q.held=false;q.reporters.clear();clearPersonal(b.hash);q.allowed=b.action==='allow';
-    if(b.action==='deny'){
-      const key=denyKey(q.accountId,b.hash);if(!denied.has(key)&&denied.size>=DENY_MAX)denied.delete(denied.values().next().value);denied.add(key);
-    }else denied.delete(denyKey(q.accountId,b.hash));
+    decide(q,b.hash,b.action);
+    await gate()?.audit?.(req,'nq_id_review',q.accountId,{action:b.action,hash:b.hash});
     return {ok:true};
   };
+  // ---- ADMIN1 management page ("Tên Ngô Quyền") ----
+  // Every identity now in RAM; flagged by policy or reported sorts first. Nothing here is
+  // persisted: a restart empties the list, the flags, the report counts and the denials.
+  const adminList=req=>{
+    const query=req.queryObj,keys=Object.keys(query);
+    if(keys.some(k=>!['limit','offset'].includes(k)||!/^[0-9]{1,6}$/.test(String(query[k]))))throw httpError(400,'bad_request');
+    const limit=Math.min(LIST_MAX,Math.max(1,Number(query.limit??200))),offset=Number(query.offset??0);
+    sweep(now());const live=sessions(),rows=[],chat=app.has('chat')?app.get('chat'):null;
+    for(const [accountId,value]of ids){
+      const s=live.get(accountId),on=active(s),own=reports.get(value.hash),q=own?.accountId===accountId?own:null;
+      const isDenied=!!value.hash&&denied.has(denyKey(accountId,value.hash)),pending=waiting(value),held=q?.held===true;
+      rows.push({accountId,hash:value.hash,online:on,netId:on&&Number.isInteger(s.netId)?s.netId:null,inCampus:on&&Number.isFinite(s.entity?.x)&&inSite(s.entity.x,s.entity.z),
+        kind:value.row.kind,name:value.row.name??null,given:value.row.given??(value.row.name?givenName(value.row.name):null),khoa:value.row.khoa,
+        ageBand:typeof s?.ageBand==='string'?s.ageBand:null,displayName:on&&typeof s.displayName==='string'?s.displayName:null,
+        sanction:chat?.sanctionOf?.(accountId)??null,flag:value.flag??null,reporters:q?q.reporters.size:0,
+        held,pending,denied:isDenied,allowed:q?.allowed===true,hasName:!!value.hash,hidden:held||pending||isDenied,lastSeen:value.at});
+    }
+    const rank=r=>(r.reporters?4:0)+(r.flag&&!r.allowed?2:0)+(r.denied?0:1);
+    rows.sort((a,b)=>rank(b)-rank(a)||b.reporters-a.reporters||b.lastSeen-a.lastSeen||(a.accountId<b.accountId?-1:1));
+    return {enabled:app.config.nqId?.enabled===true,reviewHold:hold,reportN,total:rows.length,offset,rows:rows.slice(offset,offset+limit)};
+  };
+  // Hide / show one account's current name. The hash pins the decision to the name the admin
+  // was looking at: a name changed meanwhile answers 409 and nothing is decided.
+  const adminName=async req=>{
+    const b=req.json,audit=gate()?.audit;
+    if(!exact(b,['accountId','hash','action','reason'])||!isUuid(b.accountId)||typeof b.hash!=='string'||!/^[a-f0-9]{12}$/.test(b.hash)||!['allow','deny'].includes(b.action)
+      ||typeof b.reason!=='string'||b.reason.trim().length<3||b.reason.length>REASON_MAX)throw httpError(400,'bad_request');
+    // Every decision is written to admin_audit; no audit writer means no decision.
+    if(typeof audit!=='function')throw httpError(503,'audit_unavailable');
+    const value=ids.get(b.accountId);if(!value)throw httpError(404,'not_found');
+    if(value.hash!==b.hash)throw httpError(409,'name_changed');
+    const own=reports.get(b.hash);
+    decide(own?.accountId===b.accountId?own:queued(b.accountId,value),b.hash,b.action);
+    // The name itself is never written to the audit table: identities stay RAM-only.
+    await audit(req,'nq_id_name',b.accountId,{action:b.action,hash:b.hash,reason:b.reason.trim()});
+    return {ok:true};
+  };
+  // A ban removes the identity at once: the kick alone would keep the row for RETAIN_MS.
+  function remove(accountId){
+    const value=ids.get(accountId);if(!value)return false;
+    ids.delete(accountId);
+    if(value.hash&&reports.get(value.hash)?.accountId===accountId){reports.delete(value.hash);clearPersonal(value.hash);}
+    return true;
+  }
+  app.bus.on('sanction',({accountId,kind,revoked}={})=>{if(kind==='ban'&&!revoked)remove(accountId);});
+  const ROUTES=['/admin/api/nq/id/reports','/admin/api/nq/id/review','/admin/api/nq/id/list','/admin/api/nq/id/name'];
   app.admin.get('/admin/api/nq/id/reports',adminRead,{auth:'admin'});
   app.admin.post('/admin/api/nq/id/review',adminReview,{auth:'admin',bodyLimit:256});
+  app.admin.get('/admin/api/nq/id/list',adminList,{auth:'admin'});
+  app.admin.post('/admin/api/nq/id/name',adminName,{auth:'admin',bodyLimit:1024});
   // The existing admin listener has an inner catch-all; preserve its boundaries.
-  const admin=createRouter({auth:{admin:req=>safeEqual(/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1],app.config.secrets.adminToken)}});
+  const bearer=req=>safeEqual(/^Bearer (.{1,4096})$/.exec(req.headers.authorization||'')?.[1],app.config.secrets.adminToken);
+  const admin=createRouter({auth:{admin:req=>{const g=gate();return typeof g?.auth==='function'?g.auth(req)===true:bearer(req);}}});
   admin.get('/admin/api/nq/id/reports',adminRead,{auth:'admin'});
   admin.post('/admin/api/nq/id/review',adminReview,{auth:'admin',bodyLimit:256});
+  admin.get('/admin/api/nq/id/list',adminList,{auth:'admin'});
+  admin.post('/admin/api/nq/id/name',adminName,{auth:'admin',bodyLimit:1024});
   const ipOk=createIpAllow(extraEnv(app,'ADMIN_ALLOW_IPS')),hostOk=createHostAllow(extraEnv(app,'ADMIN_ALLOW_HOSTS'));
   app.admin.use(async(req,res)=>{
-    if(!['/admin/api/nq/id/reports','/admin/api/nq/id/review'].includes(req.path))return;
+    if(!ROUTES.includes(req.path))return;
     const deny=(status,error)=>{res.json({error},status,SEC_HEADERS);return true;};
     if(!ipOk(req.ip))return deny(403,'forbidden_ip');if(!hostOk(req.headers.host))return deny(403,'forbidden_host');
     const origin=req.headers.origin;if(origin&&origin.toLowerCase()!==`http://${String(req.headers.host).toLowerCase()}`)return deny(403,'origin_not_allowed');

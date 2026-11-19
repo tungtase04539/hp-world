@@ -35,6 +35,7 @@
     <button data-tab="reports" role="tab">Báo cáo <span class="badge" id="badgeReports"></span></button>
     <button data-tab="deletions" role="tab">Xoá tài khoản <span class="badge" id="badgeDeletions"></span></button>
     <button data-tab="players" role="tab">Người chơi</button>
+    <button data-tab="nqnames" role="tab">Tên Ngô Quyền</button>
     <button data-tab="anticheat" role="tab">Nghi gian lận</button>
     <button data-tab="invites" role="tab">Mã mời</button>
     <button data-tab="notify" role="tab">Thông báo</button>
@@ -129,6 +130,21 @@
       <div class="split">
         <div id="playerList" class="list"></div>
         <div id="playerDetail" class="card detail"><p class="muted">Chọn một người chơi để xem chi tiết.</p></div>
+      </div>
+    </section>
+
+    <section id="tab-nqnames" class="tab">
+      <div class="card">
+        <div class="card-head"><h2>Tên trong trường THPT Ngô Quyền</h2><button id="nqNamesRefresh">Tải lại</button></div>
+        <p class="muted small">Tên hiện ngay cho người chơi khác trong khuôn viên trường, không chờ duyệt. Dòng bị chính sách
+          đánh dấu hoặc bị người chơi báo cáo xếp trên cùng. Mỗi thao tác phải gõ lý do và được ghi vào tab Nhật ký.
+          Danh sách này chỉ nằm trong bộ nhớ máy chủ: máy chủ khởi động lại là mất, kể cả các tên đã ẩn.</p>
+        <div class="toolbar">
+          <label class="small"><input type="checkbox" id="nqNamesOnlyFlag"> chỉ dòng bị đánh dấu / bị báo cáo / đã ẩn</label>
+          <span id="nqNamesInfo" class="muted small" aria-live="polite"></span>
+          <button id="nqNamesPrev" hidden>Trang trước</button><button id="nqNamesNext" hidden>Trang sau</button>
+        </div>
+        <div id="nqNamesBox" class="scroll-x"><p class="muted">Đang tải…</p></div>
       </div>
     </section>
 

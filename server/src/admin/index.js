@@ -83,6 +83,10 @@ export function register(app) {
     req.admin = { actor: 'owner', via: 'session', sid: s.sid };
     return true;
   };
+  // ADMIN1: api/nq_id.js owns its /admin/api/nq/id/* routes (its middleware runs before the catch-all below). It
+  // borrows THIS auth (Bearer, or session cookie + CSRF on writes) and THIS audit writer, so the "Tên Ngô Quyền" tab
+  // uses the page's login like every other tab. Resolved lazily there (this module registers after api/nq-id).
+  app.provide('adminGate', { auth: authFn, audit: (req, action, target, detail) => audit(req, action, target, detail) });
   const r = createRouter({ log, metrics: app.metrics, name: 'admin_ui', allowedOrigins: [], allowNoOrigin: true, bodyLimit: 64 * 1024, auth: { admin: authFn } });
   const A = { auth: 'admin' };
   r.get('/admin/api/demo', () => app.get('demoFeedback').summary(), A);

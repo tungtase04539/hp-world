@@ -264,7 +264,9 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
     inviteRequired: g.bool('INVITE_REQUIRED', true),
     nqBoard: {enabled:g.bool('NQ_BOARD_ENABLED', false)},
     nqLook: {enabled:g.bool('NQ_LOOK_ENABLED', false)},
-    nqId: {enabled:g.bool('NQ_ID_ENABLED', false), reportN:g.int('NQ_ID_REPORT_N', 3, 2)},
+    // ADMIN1 (chủ dự án 19/11): tên hiện ngay, không chờ duyệt. NQ_ID_REVIEW_HOLD=true giữ lại cách cũ (tên bị
+    // chính sách đánh dấu chỉ hiện sau khi quản trị cho phép); mặc định false = hiện ngay, chỉ gắn cờ cho trang quản trị.
+    nqId: {enabled:g.bool('NQ_ID_ENABLED', false), reportN:g.int('NQ_ID_REPORT_N', 3, 2), reviewHold:g.bool('NQ_ID_REVIEW_HOLD', false)},
     nqFlowers: {enabled:g.bool('NQ_FLOWERS_ENABLED', false)},
     dayEpoch: g.int('DAY_EPOCH', DEFAULT_DAY_EPOCH, 0, Number.MAX_SAFE_INTEGER),
     dayLength: g.int('DAY_LENGTH', DAY_LENGTH, 60, 86400),

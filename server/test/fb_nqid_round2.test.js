@@ -20,7 +20,8 @@ function fixture({near=0}={}){
     social:{sessionsNear(_x,_z,_r,fn){for(const s of sessions.byAccount.values())fn(s);}}};
   const http=createRouter(),admin=createRouter({auth:{admin:()=>true}});
   let at=NOW;
-  const app={http,admin,config:{nqId:{enabled:true,reportN:3},secrets:{adminToken:TOKEN}},nowMs:()=>at,bus:{on(){}},
+  // ADMIN1 19/11: hold-by-default is now behind NQ_ID_REVIEW_HOLD (default off); these tests cover the knob ON.
+  const app={http,admin,config:{nqId:{enabled:true,reportN:3,reviewHold:true},secrets:{adminToken:TOKEN}},nowMs:()=>at,bus:{on(){}},
     db:{one:async()=>({status:'active',age_band:'18+'})},has:k=>k in services,get:k=>services[k]};
   register(app);
   async function call(router,request){
