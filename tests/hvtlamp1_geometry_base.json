@@ -1,0 +1,20 @@
+{
+  "bridge_group_conc": "b1a888eb2697323c2f860d9789a26d789de5ecc8564a47ce37c5a2f8c7ffb4c1",
+  "bridge_group_under": "c72e4d5ceaca4e2c5e5f11bbda61b3f06efa9434580595ea23b26ca0bef58a32",
+  "bridge_group_flat": "fa75b961fa5e4c2c57cc0b707a4fd7ad468df184c0d9df2d8918eb9609d88d33",
+  "bridge_group_rail": "9ae42b61e097a386a10f7854121cd190f60a40538a444bf40fb02180ce22a90c",
+  "bridge_group_deck": "25d078134aa9705b0439d5e6d30f4a3c9c036a22f766b19106838a9c903f0e24",
+  "hvt1_turnaround_sign": "a39305fa661abfd8235aaf70f0a6ef56b18ed8b36b11047e36710c8d42e55047",
+  "hvt1_turnaround_road": "d7220cae26f664cd19a9ffd6310266fac25038481aac11abb2d3b60a5b71dc15",
+  "hvt1_turnaround_concrete": "3ee084c93e5a69580fb8793d2276a056e88071317bf756491d5bb54147d444e9",
+  "hvt1_turnaround_paint": "53871732fbb3797c0ff76b99d9003285f1ebb4a3dea117a44cbb1e486c4e3449",
+  "hvt1_turnaround_red": "537b9066e88255df8fad1fcceaa26e1e963150511b49084eb3e410e8e212d525",
+  "hvt1_turnaround_amber": "4b7fd112b33fc0375947202f7facdcdac14bf1eeca486d767f11b1f2f8837705",
+  "hvt1_turnaround_white": "e2a559d148014d8ce6f7c04e0615860362e5e5eb2cc2546c80b1609e248bacd9",
+  "hvt1_turnaround_steel": "42db843b768c51f55c97b1369b24ee107dab8ecfa53e157252c35374ec28e35d",
+  "bridge_group_deck2": "9e9e319d9ad3f540dee9a9913df85d201cd23c47ca5d196757fb2f0db34ab232",
+  "bridge_group_walk": "191c218ac71c0aab5dcaa9b5cbd93187e64ec75bec5e170d8ebc97c79914509f",
+  "bridge_group_balpanel": "665b5234b098c2a9e9bcd17069753eab3d4ed50da705bac87edc6750bb81391f",
+  "bridge_group_arch": "5e5f78998c5961e6191839ad75fd1d60a23d3e8879f5a835a8a11d1892e71f98",
+  "bridge_group_cables": "80ae2e869e4db2f2e23e4e2acac17461fb6f4e2be88ad134d818de5f05882e2a"
+}
