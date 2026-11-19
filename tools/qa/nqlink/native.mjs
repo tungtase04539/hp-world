@@ -11,10 +11,11 @@ const {at}=await import('../../../js/lm/thptnq_geometry.js');
 import {prepare,stairRoutes} from '../nqcampus/collision_audit.mjs';
 import {keyboardRoute} from '../nqcampus/collision_tour.mjs';
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
-const base=arg('--base'),dist=arg('--dist'),tier=+arg('--tier','3'),quick=process.argv.includes('--quick'),junctionsOnly=process.argv.includes('--junctions-only');
+const base=arg('--base'),dist=arg('--dist'),tier=+arg('--tier','3'),quick=process.argv.includes('--quick'),junctionsOnly=process.argv.includes('--junctions-only'),junctionFloor=+arg('--junction-floor','1');
+if(![0,1].includes(junctionFloor))throw Error('--junction-floor must be 0 or 1');
 const out=path.resolve(arg('--out','E/native')),serve=path.resolve(dist||ROOT);
 fs.mkdirSync(out,{recursive:true});
-const report={base:base||null,dist:dist||null,tierRequested:tier,pageErrors:[],httpErrors:[],routes:[],stills:[],complete:false};
+const report={base:base||null,dist:dist||null,tierRequested:tier,junctionFloor,pageErrors:[],httpErrors:[],routes:[],stills:[],complete:false};
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(report,null,2)+'\n');
 if(dist){
  const {packagedManifest}=await import('../nqcampus/collision_package.mjs');
@@ -56,7 +57,7 @@ try{
  await page.waitForFunction(()=>window.__hp.world.lmProc?.built?.thptnq,null,{timeout:120000});await page.waitForTimeout(6000);
  Object.assign(report,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');window.__nqlinkRescues=0;const c=h.world.landmarkCollision,old=c.rescue;c.rescue=(...a)=>{const yes=old(...a);if(yes)window.__nqlinkRescues++;return yes;};return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)};}));
  if(!/Metal|Apple/.test(report.renderer)||/SwiftShader|llvmpipe|software/i.test(report.renderer))throw Error('native Metal renderer required');
- for(const route of junctionRoutes(ctx,1).filter(r=>!quick||r.wing==='D7')){
+ for(const route of junctionRoutes(ctx,junctionFloor).filter(r=>!quick||r.wing==='D7')){
    const before=await page.evaluate(()=>window.__nqlinkRescues),strip=[];
    const walking=keyboardRoute(page,route,{timeoutMs:45000,tolerance:.08});
    for(let i=0;i<12;i++){await page.waitForTimeout(250);const file=route.id+'-'+String(i).padStart(2,'0')+'.png';await page.screenshot({path:path.join(out,file),timeout:30000});strip.push(file);}
@@ -69,9 +70,9 @@ try{
      const points=floor?[...s9,...left.points,...right.points.slice().reverse(),...s8]:[s9[0],...left.points,...right.points.slice().reverse(),s8.at(-1)];
      for(const reverse of [false,true]){const route={id:`loop_L${floor+1}_${reverse?'reverse':'forward'}`,points:reverse?points.slice().reverse():points};const before=await page.evaluate(()=>window.__nqlinkRescues),r=await keyboardRoute(page,route,{timeoutMs:300000,tolerance:.1});r.rescues=(await page.evaluate(()=>window.__nqlinkRescues))-before;report.routes.push(r);save();}
    }
-   for(const hour of [10,22])for(const route of junctionRoutes(ctx,1))for(const view of ['yard','corridor']){
+   for(const hour of [10,22])for(const route of junctionRoutes(ctx,junctionFloor))for(const view of ['yard','corridor']){
      const target=route.points[1],near=route.points[0],jf=frame(ctx.E[route.junction]),yard=at(jf,jf.L/2,9);
-     await page.evaluate(({target,near,view,hour,yard})=>{const h=window.__hp;h.setTime?.(hour/24);const x=view==='yard'?yard[0]:near.x,z=view==='yard'?yard[1]:near.z;h.teleport(x,z,Math.atan2(x-target.x,z-target.z),view==='yard'?.3:.15,view==='yard'?12:4);h.pState.pos.y=view==='yard'?2.08:6.13;h.pState.vy=0;}, {target,near,view,hour,yard});
+     await page.evaluate(({target,near,view,hour,yard})=>{const h=window.__hp;h.setTime?.(hour/24);const x=view==='yard'?yard[0]:near.x,z=view==='yard'?yard[1]:near.z;h.teleport(x,z,Math.atan2(x-target.x,z-target.z),view==='yard'?.3:.15,view==='yard'?12:4);h.pState.pos.y=view==='yard'?2.08:near.y;h.pState.vy=0;}, {target,near,view,hour,yard});
      await page.waitForTimeout(700);const file=`${route.wing}-${view}-${hour}.png`;await page.screenshot({path:path.join(out,file),timeout:30000});report.stills.push(file);save();
    }
  }
