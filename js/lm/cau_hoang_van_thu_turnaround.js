@@ -1,11 +1,10 @@
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import COPY from '../../content/traffic/hvt_turnaround.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
 
 const copy = contentTable(COPY, 'content/traffic/hvt_turnaround.json');
 
-export function buildHvtTurnaround(scene, plan, roadMaterial) {
+// Keep the deck index importable through the server's existing bridge aliases.
+export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeometries }) {
   if (!plan) return { triangles: 0, meshes: 0 };
   const groups = new Map(), materials = {
     road: roadMaterial, concrete: new THREE.MeshLambertMaterial({ color: 0xbab6ac }),

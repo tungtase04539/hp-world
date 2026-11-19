@@ -760,7 +760,7 @@ export function buildBridges(scene, deps) {
   addMesh(lamp, vc(0xffffff), 'bridge_group_lamps');
   const topMat = new THREE.MeshLambertMaterial({ map: deckTexture() });
   addMesh(top, topMat, 'bridge_group_deck');
-  stats.hvtTurnaround = buildHvtTurnaround(scene, index.hvtEnd, topMat); // HVT1
+  stats.hvtTurnaround = buildHvtTurnaround(scene, index.hvtEnd, topMat, { THREE, mergeGeometries }); // HVT1
   stats.tris += stats.hvtTurnaround.triangles;
   addMesh(top2, new THREE.MeshLambertMaterial({ map: deckTexture(true) }), 'bridge_group_deck2');
   addMesh(walk, new THREE.MeshLambertMaterial({ map: tileTexture() }), 'bridge_group_walk');

@@ -23,3 +23,11 @@ test('HVT1 minimum turnaround retains the entire existing NPC traffic payload',(
   const {provenance:oldProvenance,...oldPayload}=base,{provenance:newProvenance,...newPayload}=data;
   assert.deepEqual(newPayload,oldPayload,'only source provenance refreshes; routes and controllers stay unchanged');
 });
+test('HVT1 keeps the existing server deck loader usable without the browser import map',()=>{
+  const module=new URL('../server/src/game/v2/shop_world.js',import.meta.url).href;
+  const script=`import {createShopWorldGeometry} from ${JSON.stringify(module)};
+    const g=createShopWorldGeometry();
+    if(!g.sidewalk(-6,57.5)||g.diagnostics.problem!==null)throw Error('plain server sidewalk unavailable');
+    g.dispose();console.log('supported');`;
+  assert.equal(execFileSync(process.execPath,['--input-type=module','-e',script],{encoding:'utf8',timeout:30000}).trim(),'supported');
+});

@@ -56,7 +56,7 @@ export const HVT1_BRIDGE_CHANGES = [
     "        }\n        s += L;\n      }\n    }\n"
   ],
   [
-    "  const topMat = new THREE.MeshLambertMaterial({ map: deckTexture() });\n  addMesh(top, topMat, 'bridge_group_deck');\n  stats.hvtTurnaround = buildHvtTurnaround(scene, index.hvtEnd, topMat); // HVT1\n  stats.tris += stats.hvtTurnaround.triangles;\n  addMesh(top2, new THREE.MeshLambertMaterial({ map: deckTexture(true) }), 'bridge_group_deck2');\n  addMesh(walk, new THREE.MeshLambertMaterial({ map: tileTexture() }), 'bridge_group_walk');\n",
+    "  const topMat = new THREE.MeshLambertMaterial({ map: deckTexture() });\n  addMesh(top, topMat, 'bridge_group_deck');\n  stats.hvtTurnaround = buildHvtTurnaround(scene, index.hvtEnd, topMat, { THREE, mergeGeometries }); // HVT1\n  stats.tris += stats.hvtTurnaround.triangles;\n  addMesh(top2, new THREE.MeshLambertMaterial({ map: deckTexture(true) }), 'bridge_group_deck2');\n  addMesh(walk, new THREE.MeshLambertMaterial({ map: tileTexture() }), 'bridge_group_walk');\n",
     "  const topMat = new THREE.MeshLambertMaterial({ map: deckTexture() });\n  addMesh(top, topMat, 'bridge_group_deck');\n  addMesh(top2, new THREE.MeshLambertMaterial({ map: deckTexture(true) }), 'bridge_group_deck2');\n  addMesh(walk, new THREE.MeshLambertMaterial({ map: tileTexture() }), 'bridge_group_walk');\n"
   ]
 ];
