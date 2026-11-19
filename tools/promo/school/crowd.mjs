@@ -18,6 +18,7 @@ export function schoolRoster(base) {
 
 export function captureAvatarSource(source) {
   const changes = [
+    [/nqOf\(netId\)\s*\{/, 'filmRig(netId) { return avatars.get(netId)?.rig ?? null; }, nqOf(netId) {'],
     [/const CAP_BY_TIER\s*=\s*\(?t\)?\s*=>\s*\(?t\s*>=\s*2\s*\?\s*96\s*:\s*40\)?;/, 'const CAP_BY_TIER = (t) => (t >= 2 ? 140 : 40);'],
     [/const nearLimit\s*=\s*tier\s*>=\s*3\s*\?\s*45\s*:\s*tier\s*>=\s*2\s*\?\s*32\s*:\s*RIG_SHOW;/, 'const nearLimit = tier >= 3 ? 400 : tier >= 2 ? 32 : RIG_SHOW;'],
     [/const DRAW_R\s*=\s*200;/, 'const DRAW_R = 400;'],
@@ -27,6 +28,17 @@ export function captureAvatarSource(source) {
   for (const [before, after] of changes) {
     if (!before.test(source)) throw Error('Packaged remote-avatar hook changed: ' + before);
     source = source.replace(before, after);
+  }
+  return source;
+}
+
+// Hold gestures otherwise switch male avatars back to the original lunging Idle.
+export function captureCharacterSource(source) {
+  source=source.replace(/weight\s*\+=\s*sw\.array\[i\s*\*\s*4\s*\+\s*k\]/g,'weight += sw.getComponent(i,k)');
+  for(const prefix of ['!!maleIdlePose', "next === 'Idle'", 'next === "Idle"']) {
+    const escaped=prefix.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replaceAll(' ', '\\s*');
+    const re=new RegExp('('+escaped+'[^;?]+?)\\s*&&\\s*!hold\\s*&&');
+    source=source.replace(re,'$1 &&');
   }
   return source;
 }

@@ -1,6 +1,7 @@
 import {shotPositions, SEED} from './scene.mjs';
 import {createFilmTags} from './tags.mjs';
-import {createBouquet,createPhotoFlash,raisePhotoBackdrop,createBoardReach} from './props.mjs';
+import {createBouquet,createPhotoFlash,raisePhotoBackdrop} from './props.mjs';
+import {createFilmDrum,createYardWrite,DRUM_BEATS} from './gestures.mjs';
 
 export async function installSchool(shot, roster, identities, poses, looks, selfIdentity) {
   const hp = window.__hp, ra = hp.net.avatars();
@@ -26,7 +27,8 @@ export async function installSchool(shot, roster, identities, poses, looks, self
   let time = 0, serial = 0, record = false, gifts = null, continuation = 0;
   const bouquet=shot.id==='f05_tang_hoa'?createBouquet(hp):null;
   const flash=shot.id==='f06_anh_lop'?createPhotoFlash(hp):null;
-  const boardReach=shot.id==='f04_bang_tri_an'?createBoardReach(hp):null;
+  const boardReach=shot.id==='f04_bang_tri_an'?createYardWrite(hp):null;
+  const filmDrum=shot.id==='f03_trong'?createFilmDrum(hp):null;
   const events = [];
   const originalFrame = window.__promo.frame.bind(window.__promo);
   const phaseBase = 2000000000000;
@@ -43,6 +45,7 @@ export async function installSchool(shot, roster, identities, poses, looks, self
     if (shot.subject && hp.player?.group) hp.player.group.visible = true;
     bouquet?.update(record?time:0);flash?.update(record?time:0);
     boardReach?.update(record?time:0);
+    filmDrum?.update(time,record);
     // The built-in real drum interaction owns its stick swing. Its session is opened after pre-roll.
   };
   hp.hooks.on('frame', update);
@@ -61,7 +64,8 @@ export async function installSchool(shot, roster, identities, poses, looks, self
     stats: () => ({avatars: ra.stats(), tags: tags.stats(), events, seed: SEED,
       player:{position:hp.pState.pos.toArray(),yaw:hp.pState.yaw,visible:hp.player.group.visible,n1:hp.player.n1Status()},
       genders:ra.positions().reduce((r,p)=>(r[p.gender]=(r[p.gender]??0)+1,r),{}),
-      drum:shot.id==='f03_trong'?hp.nq.qa.drum.snapshot():null}),
+      drum:shot.id==='f03_trong'?hp.nq.qa.drum.snapshot():null,
+      gesture:filmDrum?.state()??boardReach?.state()??null}),
     poses: () => ids.map(netId => ({netId, ...ra.debug(netId)})),
     frame(kind, i, capture, tOverride = null) {
       time = kind === 'record' ? continuation + i / 60 : tOverride ?? 0; record = kind === 'record' && !continuation;serial++;
@@ -69,13 +73,12 @@ export async function installSchool(shot, roster, identities, poses, looks, self
       if (shot.subject?.kind === 'stand') {
         hp.pState.pos.set(shot.subject.at[0],2.08,shot.subject.at[1]);hp.pState.yaw=shot.subject.yawDeg*Math.PI/180;
       }
+      boardReach?.place();filmDrum?.place();
       if (shot.id === 'f03_trong' && kind==='warm' && i===85) {
         hp.nq.qa.drum.stop(null);events.push({action:'drum.open',ok:hp.nq.qa.drum.open()});events.push({action:'drum.choose',ok:hp.nq.qa.drum.choose('vao_lop')});
-        hp.nq.qa.drum.strike('mat');events.push({action:'drum-strike',inputFrame:-5,impactFrame:0});
       }
-      // The game's 90 ms downswing peaks on the beat after five 60 Hz input lead frames.
-      if(record&&shot.id==='f03_trong'&&[25,55,85,115].includes(i)) {
-        hp.nq.qa.drum.strike(i%60===25?'tang':'mat');events.push({action:'drum-strike',inputFrame:i,impactFrame:i+5});
+      if(record&&filmDrum&&DRUM_BEATS.includes(i)) {
+        events.push({action:'drum-strike',inputFrame:i,impactFrame:i});
       }
       if (record && shot.id === 'f06_anh_lop' && i === 90) {for(const id of ids.slice(0,12))ra.emote(id,3);events.push({frame:i,action:'class-applause',count:12});}
       if (record && shot.id === 'f04_bang_tri_an' && i === 20) events.push({frame:i,action:'board-reach-ik'});
@@ -93,7 +96,7 @@ export async function installSchool(shot, roster, identities, poses, looks, self
         show:(shot.id!=='f06_anh_lop'||time>=1)&&(shot.id!=='f01_cong_mo'||time>=3),
         opacity:shot.id==='f01_cong_mo'?Math.max(0,Math.min(1,(time-3)/.4)):shot.id==='f06_anh_lop'?Math.max(0,Math.min(1,(time-1)/.3)):1});
       if(capture)result.tags=tags.stats();
-      if (i % 30 === 0) result.school = window.__school.stats();
+      if (capture || i % 30 === 0) result.school = window.__school.stats();
       return result;
     }
   };

@@ -13,12 +13,13 @@ import {shotStorage, validateFilm} from '../shots.mjs';
 import {startSchoolServer, delay} from './local_server.mjs';
 import {schoolShots, SEED} from './scene.mjs';
 import {loadRise,warmRise,captureRise} from './rise.mjs';
-import {schoolRoster,captureAvatarSource} from './crowd.mjs';
+import {schoolRoster,captureAvatarSource,captureCharacterSource} from './crowd.mjs';
 import {gateStills} from './gate_stills.mjs';
+import {finalSchoolShot} from './v3.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
-process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOD';
+process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOE';
 fs.mkdirSync(process.env.TMPDIR,{recursive:true});
 const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) ? argv[argv.indexOf(key) + 1] : fallback;
 const size = arg('--size', '810x1080').split('x').map(Number);
@@ -28,7 +29,7 @@ const doc = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/promo/film_tri_an_
 const valid = validateFilm(doc);
 if (!valid.ok) throw new Error(valid.errors.join('\n'));
 const allShots = schoolShots(doc), only = arg('--only', '').split(',').filter(Boolean);
-const shots = only.length ? allShots.filter(s => only.includes(s.id)) : allShots;
+const shots = (only.length ? allShots.filter(s => only.includes(s.id)) : allShots).map(finalSchoolShot);
 const probeOnly = argv.includes('--probe'), samplesOnly = argv.includes('--samples'), version = arg('--version', 'v1');
 const rise=loadRise(arg('--continue-rise',null));
 if (size.length !== 2 || size.some(n => !Number.isInteger(n) || n < 320 || n > 4096) || size[0] / size[1] !== .75) throw new Error('Expected portrait 3:4 size');
@@ -49,9 +50,10 @@ function serve() {
   if(!needle.test(source))throw new Error('School clock hook no longer matches packaged main');
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
   const schoolAvatars=captureAvatarSource(fs.readFileSync(path.join(buildRoot,'js/net/remote_avatars.js'),'utf8'));
+  const schoolCharacter=captureCharacterSource(fs.readFileSync(path.join(buildRoot,'js/n1_character.js'),'utf8'));
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
-    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board)\.mjs$/.exec(url.pathname);
+    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board|gestures|teacher)\.mjs$/.exec(url.pathname);
     const file = special ? path.join(HERE, special[1] + '.mjs') : resolveRequest(buildRoot, path.resolve(HERE, '..'), url.pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {res.writeHead(404);res.end();return;}
     res.writeHead(200, {'content-type': mimeOf(file), 'cache-control': 'no-store'});
@@ -59,6 +61,7 @@ function serve() {
       // Online spawn correction needs a live dt; only the film's world phase is overridden.
       res.end(schoolMain);
     } else if(url.pathname==='/js/net/remote_avatars.js') res.end(schoolAvatars);
+    else if(url.pathname==='/js/n1_character.js')res.end(schoolCharacter);
     else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({origin: 'http://127.0.0.1:' + server.address().port,
@@ -183,6 +186,7 @@ async function captureShot(shot) {
     for(let i=0;i<90;i++)await frame('warm',i);
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
+    if(shot.id==='f03_trong')for(const i of [0,20,30,60,69,120,129,143,149])sampleFrames.add(i);
     if(!probeOnly&&!samplesOnly) encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf:Number(arg('--crf',size[0]>=1620?'12':'16')),preset:'fast',out:file}),{bin:ffmpeg});
     const recordAt=Date.now();let capturedMs=0,captured=0;
     for(let i=0;i<total;i++) {
@@ -202,6 +206,7 @@ async function captureShot(shot) {
       const dim=pngSize(png);if(dim.width!==size[0]||dim.height!==size[1])throw new Error('Wrong PNG dimensions');
       if(sampleFrames.has(i)) {
         const name=shot.id+'.'+String(i).padStart(5,'0')+'.png';fs.writeFileSync(path.join(out,name),png);side.samples.push(name);
+        if(r.school?.gesture)(side.gestures??=[]).push(r.school.gesture);
       }
       if(encoder){await encoder.write(png);side.recorded++;}
       if(i%60===0)console.log('SCHOOL_FRAME',shot.id,i+'/'+total,Math.round((Date.now()-recordAt)/(i+1))+'ms');

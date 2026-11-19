@@ -27,7 +27,7 @@ export async function warmRise(page,rise,school,size) {
 export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,progress,stopped,samplesOnly=false}) {
   const total=rise.duration*60,file=path.join(out,rise.id+'.mp4'),samples=new Set(Array.from({length:6},(_,i)=>Math.round(i*(total-1)/5)));
   const golden=school.expect.night[1][1]<=.01;
-  if(golden){rise.expect.night=[[0,.01],[0,.01]];rise.render={...rise.render,exposureScale:1};}
+  if(golden){rise.expect.night=[[0,.01],[0,.01]];rise.render={...rise.render,...school.render};}
   const meta={id:rise.id,version:side.version,filmFrames:rise.frames,expectedFrames:total,fps:60,size,canvas:size,recorded:0,status:'failed',samples:[],network:side.network,
     tier:side.tier,gpu:side.gpu,quality:side.quality,build:side.build,continuity:'Same browser, rig instances and virtual clock as frame 1199'};
   let encoder;
