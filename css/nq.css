@@ -140,3 +140,7 @@ body:has([data-nq-keepsake]:not([hidden])) :is(#coach-overlay,#resident-coach,[d
 /* INT-NIGHT: the new-player coach yields to the class-photo panel and preview, as it does to the keepsake card (NQFIX3). */
 body:has([data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden])) :is(#coach-overlay,#resident-coach){display:none!important}
 /* End INT-NIGHT. */
+
+/* NQV3M: the ceremony caption (z-index 910) yields to the open drum panel (.nqDrum role=dialog, z-index 145); it covered the lanes and both drum buttons on a phone held sideways. The drum toast (role=status) keeps the caption. */
+body:has(.nqDrum[role="dialog"]) [data-nq-caption]{display:none!important}
+/* End NQV3M. */

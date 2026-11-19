@@ -27,7 +27,7 @@ export function mergeEntries(local=[], remote=[], pushedIds={}) {
 
 export function createNqSync({request, isOnline=()=>true, storage, now=Date.now, templates, readFree=()=>false, localEntries=()=>[], onChange=()=>{}}={}) {
   let backing, disposed=false, enabled=null, disabledUntil=0;
-  const state=Object.fromEntries(surfaces.map(surface=>[surface,{rows:[],next:0,pull:null,writeUntil:0}]));
+  const state=Object.fromEntries(surfaces.map(surface=>[surface,{rows:[],next:0,pull:null,writeUntil:0,netFail:false}]));
   const pushed={board:Object.create(null),wall:Object.create(null)}, inflight=new Map();
   // NQBOARD3: only device stores feed the outbox; remote/seed rows never enter it.
   let draining=null, wasOnline=false, retryOnReconnect=false, nextUpload=0, halted=null;
@@ -101,7 +101,10 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
       target.next=at+60000;
       target.pull=Promise.resolve().then(async()=>{
         try {
-          const result=await request('GET',undefined,'?surface='+surface);
+          let result;
+          // NQV3M: remember a GET lost to the network (not a server answer) for reconnect.
+          try{result=await request('GET',undefined,'?surface='+surface);}catch(error){target.netFail=true;throw error;}
+          target.netFail=result?.ok!==true&&['offline','network'].includes(result?.error);
           if(disposed)return outcome('disposed');
           const data=result?.ok===true?result.data:null;
           if(data?.enabled===false){disabled(time()??at);return outcome('disabled');}
@@ -171,7 +174,9 @@ export function createNqSync({request, isOnline=()=>true, storage, now=Date.now,
   function resync() {
     const live=online(), at=time();
     if(!live){wasOnline=false;return Promise.resolve(outcome('offline'));}
-    if(!wasOnline){wasOnline=true;retryOnReconnect=false;for(const surface of surfaces)state[surface].writeUntil=0;}
+    // NQV3M: a read schedule set by a network failure is retried at once on reconnect;
+    // server answers (disabled, quota, malformed) keep their back-off.
+    if(!wasOnline){wasOnline=true;retryOnReconnect=false;for(const surface of surfaces){const s=state[surface];s.writeUntil=0;if(s.netFail){s.netFail=false;s.next=0;}}}
     if(draining)return draining;
     if(at===null||at<nextUpload||retryOnReconnect)return Promise.resolve(outcome('backoff'));
     if(halted&&halted.error!=='invalid'&&halted.day!==vnDay(at)){halted=null;persist();}
