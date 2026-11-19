@@ -29986,3 +29986,12 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - RightShoulder exists on both full/lite N1 rigs. Drum overlay shares lift between clavicle (12-20 degrees) and arm, keeps the wind-up elbow in the forward scapular plane, and resets the arm solve to its captured rest frame to prevent accumulated axial roll. The scoped setHold adapter also covers the GRIP1 wrist solve; it is removed when drumming stops.
 - Ready targets abduct the elbow about 26 degrees and raise the forearm about 42 degrees. Tests cover all 150 alternating mat/tang film frames, exact arm/torso capsule distance, swivel continuity, C1 phase joins and restoration. Contact retains the DRUM2 two-bone reach and stick cone.
 - Increase contact-cone bisection precision to avoid integer-angle winner jitter; use a smooth skin barrier before the controller rim correction to avoid a 3 mm contact pop. Active drummer skin stops receiving its sleeve self-shadow and restores this flag on stop; ground shadows still cast.
+
+
+## FLOWERFILM (19/11/2026) - release trao hoa không lật cổ tay
+
+- setHold cũ giữ world palm trong thế cầm trong khi vị trí tay rút xuống; aim tiếp từ pose IK cũ có thể tích lũy roll. Flower driver giải từ cùng mốc xương, nội suy hướng theo cung ngắn và chia pronation sang cẳng tay trước khi chặn wrist; chỉ chặn riêng wrist làm rig ngắn hụt điểm tiếp xúc. Giữ hemisphere liên tiếp, không thay đường clap/wave hay receiver áo dài.
+- Release giữ đỡ 0,15 s rồi rút 0,55 s trước bụng, nghỉ cạnh đùi với palm inward; cúi 12 độ trong 0,4/0,3/0,4 s. cancel cần tiếp tục update đến hết 0,7 s; setHold(null) xóa ownership nhưng phải giữ pose đã giải trong frame cleanup, tránh lóe bind pose.
+- Phim f05 dùng release game, bỏ driver rút riêng và reset cứng tại 1,65 s. Giữ handover810/cut900: khoảng 0,3 s ngẩng cuối nằm ngoài cảnh. Test skeleton thật từ assets full/lite, nam/nữ, thường/hủy và receiver; tests/nq/flowerfilm_release.test.mjs tự register, có FLOWERFILM_BASE_REF.
+- PNG từ video là RGB, PNG browser là RGBA: concat khác pixel format làm tile flush tấm chưa đủ ô; normalize về RGBA trước ghép before/after. MP4 concat auto_convert tự chèn SPS/PPS 43 byte vào IDR; chỉ tắt khi extradata hash trùng, rồi kiểm hash từng packet và PTS i/60.
+- film_v3g lấy v3f, thay đúng150 khung f05; 2910 packet khác nguyên, audio mix_female_v2.wav, web12.989.532 byte. Đo gpulock150 khung2160x2880:212,033 ms/khung gồm PNG. Hai capture khác pixel nên dùng nguyên cảnh một phiên; xem docs/FLOWERFILM_REPORT.md.

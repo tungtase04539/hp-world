@@ -10,14 +10,15 @@ const out = path.resolve(arg('--out', 'E/owner/final')), name = 'film_v3g';
 fs.mkdirSync(out, {recursive: true});
 const run = (bin, a) => execFileSync(shared + '/bin/' + bin, a, {timeout: 1800000, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024});
 const ff = a => run('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', '-threads', '4', ...a]);
-const probe = f => JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-of', 'json', f]));
+const probe = f => JSON.parse(run('ffprobe', ['-v', 'error', '-show_streams', '-show_data_hash', 'sha256', '-of', 'json', f]));
 const packets = f => JSON.parse(run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_packets', '-show_data_hash', 'sha256', '-show_entries', 'packet=pts_time,flags,data_hash', '-of', 'json', f])).packets.sort((a, b) => +a.pts_time - +b.pts_time);
 const check = (f, frames) => {
   const data = probe(f), v = data.streams.find(s => s.codec_type === 'video');
   if (v.width !== 2160 || v.height !== 2880 || v.r_frame_rate !== '60/1' || +v.nb_frames !== frames) throw Error('Invalid native source: ' + f);
   return data;
 };
-check(base, 3060); check(shot, 150);
+const baseInfo = check(base, 3060), shotInfo = check(shot, 150);
+if (baseInfo.streams.find(s => s.codec_type === 'video').extradata_hash !== shotInfo.streams.find(s => s.codec_type === 'video').extradata_hash) throw Error('Native H.264 parameter sets differ; cannot concatenate without conversion');
 const oldPackets = packets(base);
 for (const frame of [750, 900]) if (!oldPackets[frame].flags.includes('K') || Math.abs(+oldPackets[frame].pts_time - frame / 60) > 1e-6) throw Error('Replacement boundary is not a keyframe: ' + frame);
 const prefix = path.join(out, 'base-before-f05.mp4'), suffix = path.join(out, 'base-after-f05.mp4');
@@ -27,7 +28,9 @@ check(prefix, 750); check(suffix, 2160);
 const list = path.join(out, 'flower-concat.txt');
 fs.writeFileSync(list, [prefix, shot, suffix].map(p => `file '${p.replaceAll("'", "'\\''")}'`).join('\n') + '\n');
 const master = path.join(out, name + '_master_2160x2880.mp4');
-ff(['-f', 'concat', '-safe', '0', '-i', list, '-map', '0:v:0', '-c:v', 'copy', '-an', '-movflags', '+faststart', master]);
+// Matching SPS/PPS allow direct packets; auto_convert would insert another copy
+// at segment starts, changing otherwise preserved IDR packet hashes.
+ff(['-f', 'concat', '-safe', '0', '-auto_convert', '0', '-i', list, '-map', '0:v:0', '-c:v', 'copy', '-an', '-movflags', '+faststart', master]);
 check(master, 3060);
 const newPackets = packets(master), shotPackets = packets(shot);
 if (newPackets.length !== 3060) throw Error('Packet count changed');
