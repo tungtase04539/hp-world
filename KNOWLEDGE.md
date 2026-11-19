@@ -29943,3 +29943,12 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Bang tri an: may gan chuc xuong loai bien pho khoi khung. board.mjs ve6 template da duoc API chap nhan qua feedBoardLines/UiText, hai cot ba hang co le; IK voi phan giu chan yen. Khong doi texture/layout release hay sinh net chu moi.
 - replace_school.mjs tach master cu tai cac IDR cua7 canh, thay dung3 clip, stream-copy va so hash anh giai ma600 frame giu lai. Backup schoolA_master.prev.mp4; --publish tu choi neu master shared da doi so voi source. Khong doi handover/C1.
 - Overlap hai phien anh lop van khac pixel (38.699 dB), chi chia nguyen canh. Timing native2160x2880 voi gpulock/35-36frame: cong172.7, bang173.3, anh lop189.4ms/captured frame. Xem docs/PROMOA2_REPORT.md va jobs-out/PROMOA2.
+
+
+## PROMOD (19/11/2026) - school V2, 128 actors and continuous C1
+
+- School capture expands the approved64 identities to128 through the same production-mode loopback PGlite/WebSocket/API fixture. Raising only the browser cap is insufficient: server AOI also caps96. A scoped Node module hook in tools/promo/school/local_server.mjs raises this fixture's AOI to140; release server files stay unchanged.
+- Packaged JS is minified: captureAvatarSource hooks must accept compact and source formatting, and fail closed when their anchors change. Static response raises only capture CAP140/full-rig radius400m. The old meshyAppearance pose guard briefly swapped greeting recovery to stand-ins; capture keeps the N1 rig, with n1==drawn checked each recorded frame and throughout C1.
+- Keep C1 in the same browser immediately after f06b, using cityB_rise_provisional.json. The128 rigs remain present at the final high view; seam1199/1200 advances exactly1/60s. Independent f02 frame60 captures still differ slightly (PSNR58.383dB), so split at shot cuts only.
+- V2 gatesign values remain day0.42/night0.30 after native day/night main+side views. f01/f02/f05/f06b/C1 reshot; f03 drum pending, f04 board/f06 class sources preserved. replace_school accepts --only/--version and verifies both decoded frame hashes and compressed packet hashes for retained shots. V2 publication uses separate names, not its older --publish option.
+- Native timing under gpulock:35 f02 frames with128 rigs,187.1ms/frame including PNG (not game FPS). Delivery school1200+C1 180 frames at2160x2880/60fps/CRF12; docs/PROMOD_REPORT.md and jobs-out/PROMOD hold commands/evidence.

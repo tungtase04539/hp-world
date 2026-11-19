@@ -2,17 +2,28 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {registerHooks} from 'node:module';
 import {generateSecrets} from '../../../server/src/config.js';
-import {bootTestServer} from '../../../server/test/helpers/client.mjs';
-import {guest, connectPlayer} from '../../../server/test/core_util.mjs';
 import {withN1Gender} from '../../../js/shared/n1.js';
 import {normalizeId, needsReview} from '../../../server/src/api/nq_id_rules.js';
 import {identityRow, costumeFor, shotPositions} from './scene.mjs';
 
+// Raise only this isolated fixture's replication cap; all actors still cross the real wire.
+const simUrl=new URL('../../../server/src/game/sim.js',import.meta.url).href;
+const captureLoader=registerHooks({load(url,context,next){
+  const result=next(url,context);
+  if(url!==simUrl)return result;
+  const source=fs.readFileSync(fileURLToPath(url),'utf8'),before='const params = [0, 1, 2, 3, 4].map(levelParams);';
+  if(!source.includes(before))throw Error('School fixture AOI hook changed');
+  return {...result,source:source.replace(before,'const params = [0, 1, 2, 3, 4].map(level => ({...levelParams(level), cap: 140}));')};
+}});
+const {bootTestServer}=await import('../../../server/test/helpers/client.mjs');
+const {guest,connectPlayer}=await import('../../../server/test/core_util.mjs');
+
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export async function startSchoolServer(roster, {tempRoot = '/Users/macstudio/hp-world-work/tmp/PROMOA'} = {}) {
+export async function startSchoolServer(roster, {tempRoot = '/Users/macstudio/hp-world-work/tmp/PROMOD'} = {}) {
   fs.mkdirSync(tempRoot, {recursive: true});
   const dataDir = fs.mkdtempSync(path.join(tempRoot, 'school-'));
   process.env.SUPABASE_CONFIG_FILE = path.join(dataDir, 'no-identity-provider.json');
@@ -27,6 +38,7 @@ export async function startSchoolServer(roster, {tempRoot = '/Users/macstudio/hp
       NQ_BOARD_ENABLED: 'true', NQ_LOOK_ENABLED: 'true', NQ_FLOWERS_ENABLED: 'true', NQ_CLASSPHOTO_ENABLED: 'true',
       PLAYTIME_ENFORCE: 'false', ALERT_DURABLE_SPOOL: 'false', HP_VOICE_ENABLED: 'false', QUEST3_ENABLED: 'false',
       ALLOWED_ORIGINS: 'http://127.0.0.1:*', RELOCATE_RADIUS_M: '0'});
+    captureLoader.deregister();
     const sessions = server.app.get('sessions');
     sessions.world.nextNetId = 100;
     const request = async (auth, route, method = 'GET', body) => {

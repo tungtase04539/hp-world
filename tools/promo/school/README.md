@@ -2,7 +2,7 @@
 
 This tool captures frames 0–1199 of the tribute film from a packaged build. It
 starts a temporary production-mode PGlite memory server on ephemeral loopback
-ports, joins 64 real WebSocket actors, and creates their approved identities,
+ports, joins 128 real WebSocket actors, and creates their approved identities,
 wardrobe, board messages, flower contributions and class photo through the real
 HTTP APIs. Generated session material stays in memory. Nothing is deployed.
 
@@ -26,7 +26,7 @@ walking-rig phase, so split work only at authored cuts, never within a shot.
 
 The loopback static server serves one QA response substitution in packaged
 `js/main.js`: world animation phase reads `window.__schoolSimTime` when supplied.
-The package and product source are unchanged. Native startup timing is required
+These response overrides do not edit the package. Native startup timing is required
 for online spawn correction; the offline-city HTML bootstrap is not used here.
 Once all replicated actors and assets are ready, the capture holds network pose
 updates and replays their real rigs at fixed 60 Hz. Labels are canvas UiText from
@@ -83,3 +83,34 @@ encoding them again, checks all 1,200 frames and compares decoded hashes for
 the 600 unchanged frames. Publication preserves `schoolA_master.prev.mp4` and
 refuses to overwrite a shared master that has changed since the source copy.
 The last yard shot, handover and C1 are unchanged.
+
+## PROMOD school V2
+
+`crowd.mjs` keeps the first 64 approved identities and adds 64 policy-valid,
+invented identities. The isolated server loader raises only its AOI cap to 140;
+the static capture response raises the avatar cap to 140 and the full-rig radius
+to 400 m. Greeting recovery also retains the real rig. Release multiplayer
+limits remain unchanged. Ten actors walk through the yard; four background
+passers appear behind the flower stall. Tags remain capped at twelve.
+
+Publish `--gatesign-stills --only f01_cong_mo` first, followed by native
+`--samples` for f01/f02/f05/f06b and `--continue-rise` using the shared
+`cityB_rise_provisional.json`. The gate board values are day 0.42/night 0.30.
+School and continuation sidecars record full-rig counts; final captures fail
+if a visible actor loses its rig. Continue C1 in the same browser as f06b.
+
+```sh
+timeout 1800 node --import ./tests/net/register.mjs tools/promo/school/capture_school.mjs \
+  --build E/dist --size 2160x2880 --crf 12 --version v2-final \
+  --only f01_cong_mo,f02_chao_co,f05_tang_hoa,f06b_san_hoang_hon \
+  --continue-rise /Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED/cityB_rise_provisional.json \
+  --out E/master-final --ffmpeg /Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED/bin/ffmpeg
+timeout 1800 node tools/promo/school/replace_school.mjs \
+  --source E/base-schoolA_master.mp4 --input E/master-final \
+  --only f01_cong_mo,f02_chao_co,f05_tang_hoa,f06b_san_hoang_hon \
+  --version PROMOD-v2 --out E/owner/schoolA_master_v2.mp4
+```
+
+The remux checks both decoded pixels and original compressed packet hashes for
+all retained shots. Do not use the older `--publish` option for V2; it targets
+the V1 shared master. Publish under the separate V2 names after verification.

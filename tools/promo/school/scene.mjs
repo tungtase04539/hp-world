@@ -34,6 +34,14 @@ export function yardPositions(count = 64) {
     const x=-220-depth+(random()-.5)*.22,z=276.6+depth*.285+(col-2)*1.2+(row%2?.48:0);
     rows[i]={x,z,y:2.04,yaw:Math.atan2(-260.3-x,286.85-z)+(random()-.5)*.7,spd:0,state:0};
   }
+  // Additional V2 actors fill the yard, not the building beyond the old eight rows.
+  for (let i = 64; i < count; i++) {
+    const j=i-64, row=Math.floor(j/8), col=j%8;
+    const x=-224.3-row*3.6+(random()-.5)*.35;
+    const z=268.8+col*3.6+(col>=4?2.2:0)+(random()-.5)*.3;
+    rows[i]={x,z,y:2.04,yaw:Math.atan2(-260.3-x,286.85-z),spd:0,state:0};
+    for(let pass=0;pass<4&&rows.slice(0,i).some(p=>Math.hypot(p.x-rows[i].x,p.z-rows[i].z)<.85);pass++) rows[i].x-=.9;
+  }
   return rows;
 }
 
@@ -51,6 +59,11 @@ export function shotPositions(id, count = 64, t = 0) {
       if (!rows[index]) continue;
       rows[index] = {...rows[index], x: -229 - j * 5.5 - t * .75, z: 281.3 + j * .2, yaw: -Math.PI / 2, spd: .75};
     }
+    for (let j=0;j<6;j++) {
+      const index=80+j*8;if(!rows[index])continue;
+      const direction=j%2?1:-1;
+      rows[index]={...rows[index],x:-230-j*3.1+direction*t*.7,z:j%2?297.4:264.8,yaw:direction*Math.PI/2,spd:.7};
+    }
   }
   if (id === 'f03_trong') {
     for (let i = 0; i < 10; i++) rows[i] = {x: -217.5 - Math.floor(i / 5) * 2, z: 300.2 + (i % 5) * 1.6, y: 2.08, yaw: 1.45, spd: 0, state: 0};
@@ -63,6 +76,11 @@ export function shotPositions(id, count = 64, t = 0) {
       const x = -212.2 - row * 2.45, z = 275.9 + row * .25 + [-3.7,-2.3,2.4,3.8][col];
       rows[i] = {x,z,y:2.04,yaw:Math.atan2(-203-x,275-z),spd:0,state:0};
     }
+    for (let i=64;i<80&&i<count;i++) {
+      const j=i-64,row=Math.floor(j/4),col=j%4;
+      const x=-208.4-row*2.55,z=275.6+row*.28+[-5,-3.8,3.9,5.1][col];
+      rows[i]={x,z,y:2.04,yaw:Math.atan2(-203-x,275-z),spd:0,state:0};
+    }
   }
   if (id === 'f04_bang_tri_an') {
     for (let i = 0; i < 8; i++) rows[i] = {x: -212.8 - Math.floor(i / 4) * 2.2, z: 259.5 + (i % 4) * 2.2, y: 2.04, yaw: 1.76, spd: 0, state: 0};
@@ -70,6 +88,7 @@ export function shotPositions(id, count = 64, t = 0) {
   }
   if (id === 'f05_tang_hoa') {
     for (let i = 0; i < 8; i++) rows[i] = {x: -213.2 - Math.floor(i / 4) * 1.8, z: 269.8 + (i % 4) * 1.5, y: 2.04, yaw: 1.65, spd: 0, state: 0};
+    if(count>64)for(let j=0;j<4;j++) rows[64+j]={x:-205.5-j*.85,z:273.6+j*1.1+t*.6,y:2.04,yaw:0,spd:.6,state:0};
   }
   if (id === 'f06_anh_lop') {
     // The real stage faces east. Two rows stay below the tribute headline.

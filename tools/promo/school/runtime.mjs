@@ -87,6 +87,7 @@ export async function installSchool(shot, roster, identities, poses, looks, self
       }
       if(record&&shot.id==='f01_cong_mo'&&i===180)for(const j of [40,42,45,47,49,52,54])ra.emote(ids[j],1);
       const result = originalFrame(kind, i, null, tOverride);
+      const rigs=ra.stats();result.rigCounts={drawn:rigs.drawn,n1:rigs.n1,peds:rigs.peds};
       if (capture && result.rendered && !result.lost) result.png = tags.composite(ra, {shotId: shot.id,
         onlyIds:shot.id==='f06_anh_lop'?[0,1,2,9,4,5].map(j=>ids[j]):null,
         show:(shot.id!=='f06_anh_lop'||time>=1)&&(shot.id!=='f01_cong_mo'||time>=3),

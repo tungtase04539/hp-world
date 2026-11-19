@@ -13,10 +13,12 @@ import {shotStorage, validateFilm} from '../shots.mjs';
 import {startSchoolServer, delay} from './local_server.mjs';
 import {schoolShots, SEED} from './scene.mjs';
 import {loadRise,warmRise,captureRise} from './rise.mjs';
+import {schoolRoster,captureAvatarSource} from './crowd.mjs';
+import {gateStills} from './gate_stills.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
-process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOA2';
+process.env.TMPDIR='/Users/macstudio/hp-world-work/tmp/PROMOD';
 fs.mkdirSync(process.env.TMPDIR,{recursive:true});
 const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) ? argv[argv.indexOf(key) + 1] : fallback;
 const size = arg('--size', '810x1080').split('x').map(Number);
@@ -31,7 +33,7 @@ const probeOnly = argv.includes('--probe'), samplesOnly = argv.includes('--sampl
 const rise=loadRise(arg('--continue-rise',null));
 if (size.length !== 2 || size.some(n => !Number.isInteger(n) || n < 320 || n > 4096) || size[0] / size[1] !== .75) throw new Error('Expected portrait 3:4 size');
 fs.mkdirSync(out, {recursive: true});
-const build = detectBuild(buildRoot), roster = doc.film.rosters.yard;
+const build = detectBuild(buildRoot), roster = schoolRoster(doc.film.rosters.yard);
 const ffmpeg = path.resolve(arg('--ffmpeg', process.env.FFMPEG_PATH || 'E/ffmpeg'));
 let local, host, browser, release;
 let stopped = false;
@@ -46,6 +48,7 @@ function serve() {
   const source=fs.readFileSync(path.join(buildRoot,'js/main.js'),'utf8'),needle=/if\s*\(!perfStatic\)\s*time\s*\+=\s*dt;/;
   if(!needle.test(source))throw new Error('School clock hook no longer matches packaged main');
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
+  const schoolAvatars=captureAvatarSource(fs.readFileSync(path.join(buildRoot,'js/net/remote_avatars.js'),'utf8'));
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     const special = /^\/__promo\/school\/(scene|runtime|tags|props|board)\.mjs$/.exec(url.pathname);
@@ -55,7 +58,8 @@ function serve() {
     if(url.pathname==='/js/main.js') {
       // Online spawn correction needs a live dt; only the film's world phase is overridden.
       res.end(schoolMain);
-    } else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+    } else if(url.pathname==='/js/net/remote_avatars.js') res.end(schoolAvatars);
+    else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
   return new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve({origin: 'http://127.0.0.1:' + server.address().port,
     close: () => new Promise(done => {server.closeAllConnections();server.close(done);})})));
@@ -80,7 +84,7 @@ async function captureShot(shot) {
     }, {server: local.server.game, refreshToken: auth.refreshToken, account: auth.account, storage: shotStorage(shot, Date.now())});
     const page = await context.newPage();page.setDefaultTimeout(180000);
     page.on('pageerror', e => side.errors.push(String(e.message).slice(0, 300)));
-    bootWatch = setInterval(() => page.evaluate(() => ({conn:window.__hp?.net?.status()?.conn,nq:!!window.__hp?.nq,
+    bootWatch = setInterval(() => page.evaluate(() => ({conn:window.__hp?.net?.status()?.conn,nq:!!window.__hp?.nq,avatars:window.__hp?.net?.avatars()?.stats().count,
       position:window.__hp?.pState?.pos?.toArray(),title:document.getElementById('titleScreen')?.className,
       appearance:document.getElementById('appearanceChoice')?.className})).then(state=>console.log('SCHOOL_WAIT',shot.id,JSON.stringify(state))).catch(()=>{}),10000);
     bootWatch.unref();
@@ -113,7 +117,7 @@ async function captureShot(shot) {
       window.__schoolBegin = await window.__promo.begin(liveShot, {pixelRatio:1, seed:20261120, fps:60, expectCanvas:size, duration:shot.duration, maxQuality:true});
     }, {shot, size});
     console.log('SCHOOL_BOOT',shot.id,'promo begun');
-    await page.waitForFunction(count => window.__hp.net.avatars()?.stats().count >= count, roster.length, {timeout:60000});
+    await page.waitForFunction(ids => ids.every(id=>window.__hp.net.avatars()?.debug(id)), poses.map(p=>p.netId), {timeout:60000});
     let selfIdentity=null;
     if(shot.subject){const row={kind:'s',given:shot.id==='f05_tang_hoa'?'Hà':'Bình',khoa:'2024–2027'};
       const posted=await local.request(auth,'/v1/nq/id','POST',row);if(posted.data.pending)throw new Error('Hero identity held');
@@ -142,6 +146,7 @@ async function captureShot(shot) {
     const frame = async (kind, i, capture = false, t = null) => {
       const r = await page.evaluate(args => window.__school.frame(...args), [kind, i, capture, t]);
       if (r.lost || !r.rendered || r.cw !== size[0] || r.ch !== size[1]) throw new Error('Frame missing, context lost or resolution changed at ' + i);
+      if(kind==='record'&&r.rigCounts?.n1!==r.rigCounts?.drawn)throw new Error('Visible actor lost its full rig at '+i+': '+JSON.stringify(r.rigCounts));
       return r;
     };
     const settleAt = Date.now();let settled = false;
@@ -149,11 +154,15 @@ async function captureShot(shot) {
       for (let k=0;k<30;k++) await frame('warm',pass*30+k,false,pass%2?shot.duration*.9:0);
       const probe=await page.evaluate(async()=>({assets:await window.__promo.probe(),school:await window.__school.warmReady()}));
       side.settle=probe;
-      if (!probe.assets.busy && !probe.assets.lmPending && probe.school.n1>=Math.min(48,roster.length) && pass>=2) {settled=true;break;}
+      if (!probe.assets.busy && !probe.assets.lmPending && probe.school.n1>=roster.length && pass>=2) {settled=true;break;}
       await delay(200);
     }
     side.settleMs = Date.now()-settleAt;side.settled=settled;
     if(!settled)throw new Error('School assets or foreground rigs did not settle');
+    if(argv.includes('--gatesign-stills')) {
+      side.gatesign=await gateStills(page,shot,size,out,side);
+      side.status='done';return side;
+    }
     if (argv.includes('--survey-drum')) {
       await page.evaluate(() => window.__hp.hooks.on('frame', () => {
         const p=window.__surveyPose;if(!p)return;
@@ -180,6 +189,7 @@ async function captureShot(shot) {
       if(stopped)throw new Error('Capture interrupted');
       const capture=!!encoder||sampleFrames.has(i)||(samplesOnly&&i<30),stamp=Date.now();
       const r=await frame('record',i,capture);
+      side.minFullRigs=Math.min(side.minFullRigs??Infinity,r.rigCounts.n1);
       if(r.tags&&['f02_chao_co','f06b_san_hoang_hon'].includes(shot.id)) {
         side.minHeroTags=Math.min(side.minHeroTags??Infinity,r.tags.hero);
         side.minTallAvatars=Math.min(side.minTallAvatars??Infinity,r.tags.tallAvatars);
@@ -209,15 +219,15 @@ async function captureShot(shot) {
     if(shot.id==='f06b_san_hoang_hon') {
       const handover=await page.evaluate(()=>({camera:{position:window.__hp.camera.position.toArray(),lookAt:window.__hp.camera.getWorldDirection(new window.__hp.THREE.Vector3()).multiplyScalar(20).add(window.__hp.camera.position).toArray(),fov:window.__hp.camera.fov},clock:{dayFraction:window.__hp.dayNight.t,night:window.__hp.dayNight.night},crowd:window.__school.poses()}));
       const shared='/Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED',old=JSON.parse(fs.readFileSync(path.join(shared,'handover.json')));
-      fs.writeFileSync(path.join(shared,'handover.json'),JSON.stringify({rev:old.rev+1,status:'rendered frame 1199',owner:'PROMOA',frame:1199,fps:60,...handover},null,2)+'\n');
+      fs.writeFileSync(path.join(shared,'handover.json'),JSON.stringify({rev:old.rev+1,status:'rendered frame 1199',owner:'PROMOD',frame:1199,fps:60,...handover},null,2)+'\n');
       const actors=local.bots.map((b,index)=>({netId:b.netId,appearance:Array.from(b.appearance),look:b.dress.look,outfit:b.dress.outfit,
         identity:identities.find(row=>row.netId===b.netId),pose:handover.crowd[index],
         motion:schoolShots(doc).at(-1).id===shot.id?{emote:index%3===0?3:0,emoteStartedFrame:index%3===0?1075:null,phaseSeconds:index%3===0?124/60:0}:null}));
       fs.writeFileSync(path.join(shared,'school_crowd.json'),JSON.stringify({roster,identities,poses:handover.crowd,actors},null,2)+'\n');
     }
     progress(`${version} ${shot.id}: ${side.status}, ${side.recorded || side.samples.length} ${side.recorded?'frames':'samples'}, ${side.captureMsPerFrame.toFixed(1)} ms/captured frame`);
-    if(rise&&shot.id==='f06b_san_hoang_hon'&&!probeOnly&&!samplesOnly)await captureRise({page,rise,school:shot,size,out,ffmpeg,
-      crf:Number(arg('--crf',size[0]>=1620?'12':'16')),side,progress,stopped:()=>stopped});
+    if(rise&&shot.id==='f06b_san_hoang_hon'&&!probeOnly)await captureRise({page,rise,school:shot,size,out,ffmpeg,
+      crf:Number(arg('--crf',size[0]>=1620?'12':'16')),side,progress,stopped:()=>stopped,samplesOnly});
   } catch(error) {
     side.status='failed';
     side.error=String(error.stack||error).slice(0,3000);console.error('SCHOOL_ERROR',shot.id,side.error);
@@ -235,7 +245,7 @@ try {
   local=await startSchoolServer(roster,{tempRoot:process.env.TMPDIR});
   fs.writeFileSync(path.join(out,'multiplayer.json'),JSON.stringify(local.evidence,null,2)+'\n');
   host=await serve();
-  if(argv.includes('--measure')){const {acquireGpu}=await import('../../qa/gpulock.mjs');release=await acquireGpu('PROMOA master 30-frame timing');}
+  if(argv.includes('--measure')){const {acquireGpu}=await import('../../qa/gpulock.mjs');release=await acquireGpu('PROMOD master 30-frame timing');}
   const {chromium}=await import(PW_URL);
   browser=await chromium.launch({channel:'chrome',headless:true,timeout:180000,args:chromeArgs(process.platform,{width:size[0],height:size[1]})});
   for(const shot of shots){if(stopped)break;results.push(await captureShot(shot));}

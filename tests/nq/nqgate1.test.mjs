@@ -122,9 +122,10 @@ if(!process.env.NQGATE1_CHILD){
       else{if(text.length===3)break;text.push({...op,args:[...op.args]});}
     }
     assert.deepEqual(text.map(o=>o.args[0]),['TRƯỜNG TRUNG HỌC PHỔ THÔNG','NGÔ QUYỀN','ĐC: SỐ 2 - MÊ LINH - LÊ CHÂN - HP']);
-    assert.deepEqual(text.map(o=>o.fillStyle),['#2e5550','#7a3a4c','#2e5550']);
+    // GATESIGN1 (19/11): ink deepened, field → ivory (owner: name board sank below the 20/11 banner); was #2e5550/#7a3a4c.
+    assert.deepEqual(text.map(o=>o.fillStyle),['#1f4a45','#7a1a2a','#1f4a45']);
     assert.ok(text.every(o=>!/[0-9](?:[\s.-]*[0-9]){5}/.test(o.args[0])));
-    assert.equal(b.paintOps.filter(o=>o.method==='strokeRect'&&o.strokeStyle==='#2e5550').length,2);
+    assert.equal(b.paintOps.filter(o=>o.method==='strokeRect'&&o.strokeStyle==='#1f4a45').length,2);
   });
   test('T0/1 painted bars and bronze keep contrast against the opaque gaps',()=>{
     if(tier>=2)return;
