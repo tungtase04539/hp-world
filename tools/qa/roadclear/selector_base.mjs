@@ -16,15 +16,16 @@ const reporterUrl='data:text/javascript;base64,'+Buffer.from(reporter).toString(
 const files=process.argv.slice(2);
 if(!files.length)throw Error('Pass explicit selected test files');
 for(const file of files){
- if(!/^tests\/[a-zA-Z0-9_./-]+\.test\.mjs$/.test(file)||file.includes('..'))throw Error('Invalid test path');
+ if(!/^(?:tests\/[a-zA-Z0-9_./-]+\.test\.mjs|server\/test\/[a-zA-Z0-9_./-]+\.test\.js)$/.test(file)||file.includes('..'))throw Error('Invalid test path');
  if(rows.some(r=>r.file===file))continue;
  const name=file.replaceAll('/','__'),log=path.join(out,name+'.log'),report=path.join(out,name+'.json');
  const fd=fs.openSync(log,'w'),start=Date.now();
  const pre=/^tests\/[^/]+$|^tests\/(net|v2)\//.test(file)?['--import','./tests/net/register.mjs']:[];
- const args=[...pre,'--test','--test-concurrency=1','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter='+reporterUrl,'--test-reporter-destination='+report,file];
- const r=spawnSync(process.execPath,args,{cwd:base,env:{...process.env},stdio:['ignore',fd,fd],timeout:900000});
+ const server=file.startsWith('server/'),cwd=server?path.join(base,'server'):base;
+ const args=[...pre,'--test','--test-concurrency=1','--test-reporter=spec','--test-reporter-destination=stdout','--test-reporter='+reporterUrl,'--test-reporter-destination='+report,server?file.slice(7):file];
+ const r=spawnSync(process.execPath,args,{cwd,env:{...process.env},stdio:['ignore',fd,fd],timeout:900000});
  fs.closeSync(fd);
  const result=fs.existsSync(report)?JSON.parse(fs.readFileSync(report,'utf8')):null;
- const row={file,status:r.status,signal:r.signal,error:r.error?.code,ms:Date.now()-start,log,result};
+ const row={file,cwd,status:r.status,signal:r.signal,error:r.error?.code,ms:Date.now()-start,log,result};
  rows.push(row);fs.writeFileSync(resultFile,JSON.stringify(rows,null,2));console.log('ROADCLEAR1_BASE_REPLAY '+JSON.stringify({file,status:row.status,ms:row.ms,failed:result?.fail.map(f=>f.name),log}));
 }

@@ -30090,3 +30090,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Phạm vi kiểm chứng phải ghi riêng: hai lỗi hình ảnh trên có hồi quy toàn bộ producer, nhưng census hiện chưa phân loại hết mesh địa danh, bề rộng đi bộ, bay đỗ xe hay collider vô hình. Không được diễn giải zero của hai producer thành toàn thành phố zero. Xem docs/ROADCLEAR1_REPORT.md.
 
 - ROADCLEAR1 đính chính sau duyệt ảnh: quầng sáng không phải vật thể chắn đường. Giữ nguyên từng ma trận/màu của ánh sáng cây (kể cả ánh sáng rọi xuống nhựa); chỉ gỡ quầng thuộc cọc đã bị loại. Luật footprint áp dụng cho cọc và thanh trang trí rắn. Test so trực tiếp producer night_parks của base xác nhận toàn bộ ánh sáng hợp lệ giữ từng byte; không đổi ghim số tam giác PARK1 để che việc làm thưa ánh sáng.
+
+- ROADCLEAR1 kiểm cuối: thêm đúng một dòng js/road_clearance.js vào STREET_PLAN_SOURCE_PATHS (nguồn mới phải tham gia khóa bake); test provenance hoàn nguyên toàn bộ registry về blob base. T3 gỡ 52 cọc, 80 thanh và 21 quầng mồ côi. Sweep 452.128 bước giữ nguyên từng byte, còn 20.322 bước bị chặn/lệch; đây là bàn giao hai lỗi hình ảnh đã xong, chưa đạt nghiệm thu dọn toàn thành phố.

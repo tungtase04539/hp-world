@@ -9,7 +9,9 @@ const read=p=>fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';
 const json=p=>JSON.parse(read(p)||'null');
 const summary=json('E/roadclear-summary.json'),traffic=json('E/traffic-top20-comparison.json');
 const tests=json('E/roadclear-tests/results.json')||[],latest=new Map(tests.map(r=>[[r.file,r.tier,r.mode,r.base].join(':'),r]));
-const select=read('E/test-select-run.log').split('\n').filter(l=>l.startsWith('TEST_SELECT'));
+const select=[...read('E/test-select-run.log').split('\n'),...read('E/test-select-resume.log').split('\n')].filter(l=>l.startsWith('TEST_SELECT'));
+const originalStatus=json('E/selector-original-status.json'),resume=json('E/selector-resume-selection.json');
+const resumeFinished=read('E/test-select-resume.log').split('\n').some(l=>l.startsWith('TEST_SELECT pass='));
 const baseTests=json('E/base-checkout-regressions.json')||[];
 const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8',timeout:10000}).trim();
 const commits=execFileSync('git',['log','--format=%h %s','32ef7417e4f04e4e05337fb98557b674cb937056..HEAD'],{encoding:'utf8',timeout:10000}).trim().split('\n').join('; ');
@@ -36,9 +38,16 @@ const gateFiles=[...new Set(tests.filter(r=>!r.base).map(r=>r.file))];
 const gateRows=gateFiles.map(f=>`| ${f} | ${['plain','preload'].map(m=>{const r=latest.get([f,3,m,false].join(':'));return r?r.status===0?'PASS':'RED (see classification)':'NOT RUN';}).join(' | ')} |`).join('\n');
 const selectorNotes=json('E/selector-base-notes.json')||{};
 const selectorBases=(json('E/selector-base-results.json')||[]).map(r=>({...r,...selectorNotes[r.file]}));
+const buildBase=(json('E/reference-gates/results.json')||[]).find(r=>r.file==='tests/pages/build_pages.test.mjs'&&r.mode==='plain');
+if(buildBase&&!selectorBases.some(r=>r.file===buildBase.file))selectorBases.push({file:buildBase.file,status:buildBase.base?.status,note:'base: the same unchanged D_portrait_man_ga.webp asset-size assertion (10650 versus 42648); both direct-reference modes also reach the five-minute deadline on branch and base. Bounded red, not PASS.'});
 const selectorRows=selectorBases.map(r=>`| ${r.file} | ${r.status===0?'PASS on base':'RED on base'} | ${r.note||'see log'} |`).join('\n');
 const referenceRows=json('E/reference-gates/results.json')||[];
 const referenceFailures=referenceRows.filter(r=>r.branch.status!==0);
+const referenceFiles=json('E/reference-gates/files.json');
+const deltaRows=json('E/delta-gates-results.json')||[];
+const deltaFailures=deltaRows.filter(r=>r.branch.status!==0);
+const finalPlan=json('E/test-select-final.json');
+const cleanup=json('E/i1e-owned-cleanup-actions.json')||[];
 const text=`# ROADCLEAR1 report
 
 **Partial delivery; the city-wide zero-offender / zero-blocked-step gate is not met.** The completed changes remove erroneous night-park posts/strips and the sidewalk wedge at both city-side HVT ramp mouths. This report does not certify every road, landmark, collider or sidewalk.
@@ -52,7 +61,7 @@ const text=`# ROADCLEAR1 report
 ## Completed rules
 
 1. night_parks formerly trusted axis-aligned GARDENS rectangles which cross real streets. Before emission, each physical post and decorative strip now tests its entire scaled footprint against the production road query and HVT bridge envelope, including the middle of long bars and a 0.12 m setback. Invalid park decoration is dropped; valid instances retain their matrices/order. These decorative fixtures belong in parks, so they are not moved into arbitrary sidewalk slots. No manual ID deletion.
-2. A removed post loses its own light pool. Lighting from valid trees/posts may legitimately illuminate asphalt and is preserved byte-for-byte. The original PARK1 static triangle ledger still passes without a count repin. This supersedes the first, overly broad candidate which removed all road-overlapping pools.
+2. A removed post loses its own light pool. Lighting from valid trees/posts may legitimately illuminate asphalt; its placement matrices and colors are preserved byte-for-byte. The original PARK1 static triangle ledger still passes without a count repin. This supersedes the first, overly broad candidate which removed all road-overlapping pools.
 3. bridge_clearance exposes candidates from its existing spatial index. clipBridgePaving subtracts each height-aware bridge prism from roadnet sidewalk triangles, interpolating all position/normal/UV/material attributes and retaining sidewalks beneath high decks. It clips surfaces, not whole tiles. The two world hooks operate before mesh emission. Deck asphalt, lane markings, existing bridge edge/parapet geometry, traffic graph, colliders and movement functions are unchanged. There is no covering overlay or z-fighting patch. Ground-only paving intersections and other authored plaza surfaces remain outside this completed fix.
 
 ## Numeric regression: completed producers
@@ -77,13 +86,13 @@ ${areaRows}
 
 The first pre-change census and movement sweep are saved in inventory-before.json.gz. The expanded night-light census replays the immutable pinned base and is saved in inventory-before-expanded.json.gz, with offenders-before.svg. The final counterpart is inventory-after.json.gz and offenders-after.svg in ${out}. Full footprints, mesh names, sample coordinates and nearby colliders are retained in the JSON.
 
-The table below is a **screening census**, not a count of certified defects: it covers ordinary trees and near-LOD prop instances, plus night decoration. It does not yet subtract legitimate parking bays/medians, classify every landmark/building mesh, distinguish crossings, validate 1.2 m walking corridors, apply every green shader deformation, or prove >0.10 m kerb penetration. “No road hit” does not mean OK. Light pools/banners may overlap a road without being physical obstacles. ON A CROSSING and WALK WIDTH <1.2 m are **UNMEASURED**, not zero.
+The table below is a **tier-3 screening census**, not a count of certified defects: it covers ordinary trees and near-LOD prop instances, plus night decoration. Trees use 0.45/0.55 m trunk-disc approximations; prop footprints come from the existing geometry helper. It does not yet subtract legitimate parking bays/medians, classify every landmark/building mesh, distinguish crossings, validate 1.2 m walking corridors, apply every green shader deformation, or prove >0.10 m kerb penetration. “No road hit” does not mean OK. Light pools/banners may overlap a road without being physical obstacles. ON A CROSSING and WALK WIDTH <1.2 m are **UNMEASURED**, not zero.
 
 | Kind | Centre on carriageway before → after | Kerb-overlap candidates before → after | No road hit before → after |
 | --- | ---: | ---: | ---: |
 ${kindRows}
 
-The production tryMove/resolveAll functions were extracted unchanged from main.js and exercised in the real offline world fixture, both directions, radius 0.45/0.8/1.25 m. Coverage is the 1750 m core, ground street lane half-width centres and both sidewalk centrelines, 2 m station spacing / 0.4 m steps. This is **not yet every lane of every multi-lane street**, and the fixture explicitly has NQ/v2 off. Block attribution currently identifies nearby circle colliders; footprint/landmark and guard attribution is incomplete.
+The production tryMove/resolveAll functions were extracted unchanged from main.js and exercised in the real tier-3 offline world fixture, both directions, radius 0.45/0.8/1.25 m. Coverage is the 1750 m core, ground street lane half-width centres and both sidewalk centrelines, 2 m station spacing / 0.4 m steps. This is **not yet every lane of every multi-lane street**, and the fixture explicitly has NQ/v2 off. A tier-1 city movement sweep is NOT DONE. Block attribution currently identifies nearby circle colliders; footprint/landmark and guard attribution is incomplete.
 
 | Mode | Blocked/deflected before | After | After with nearby circle collider |
 | --- | ---: | ---: | ---: |
@@ -118,17 +127,25 @@ These are short, capped frame-cadence observations, not an uncapped GPU benchmar
 
 ## Tests
 
+All 24 changed JavaScript/ESM files pass node --input-type=module --check through stdin. git diff --check is clean; a byte-prefix comparison confirms KNOWLEDGE.md is append-only. See final-source-check.json.
+
 Required gates were run one file at a time, plain and preloaded. Final reruns cover the narrowed lighting filter and the PARK1 preservation ledger.
 
 | File | Plain T3 | Preloaded T3 |
 | --- | --- | --- |
 ${gateRows}
 
-Direct file-reference gates additionally completed ${referenceRows.length} file/mode runs (${referenceFailures.length} red; every red is immediately replayed on the actual pinned base in the same mode). See reference-gates/results.json and its individual logs for assertions, missing fixture details and base comparison. These supplement the named gates and the transitive selector; they do not run the full suite.
+The direct-reference search found ${referenceFiles?.files.length??'?'} test files. After reusing the named gates above, it completed ${referenceRows.length} additional file/mode runs (${referenceFailures.length} red; every red is immediately replayed on the actual pinned base in the same mode). See reference-gates/results.json and its individual logs for assertions, missing fixture details and base comparison. Legacy plain-mode module-resolution failures also reproduce on the base. build_pages hits the same old asset-size assertion and/or the five-minute per-file deadline; this bounded run is not reported as a pass. These checks supplement the named gates and the transitive selector; they do not run the full suite.
+
+The final dependency plan selects ${finalPlan?.selected?.length??'?'} files, full=false. The eleven files added relative to the earlier saved 868-file plan were also run separately in both modes (${deltaRows.length} file/mode runs, ${deltaFailures.length} red); this conservatively covers the delta from the running 873-file selector. All eleven pass in their selector-normal mode; the extra plain-mode gfx_bench check fails identically on the base because it requires the preload. See delta-gates-results.json. The incidental source-registry correction and final provenance assertion are included in those reruns.
 
 centralstrip_integration is also red on the pinned base (old per-frame updater/whole-scene oracle). park1_world is red on the base's unrelated js/lm/kit.js hash; its PARK1 triangle/call provenance assertions pass on the final branch. No unrelated oracle is weakened. Full logs are under E/roadclear-tests, copied with the handoff evidence. Base classification propagates through child tier fixtures and is also backed by a real detached base checkout.
 
 The required Mac selector uses the pinned base, a 5400-second timeout and its Mac-wide test slot. Waiting is not a failure reason. The full suite was not requested or run. Selected legacy browser tests run headless as selected; their rendering mode is not used as hardware proof.
+
+${originalStatus?.exitCode===124?`The original CLI reached its outer 90-minute timeout during ${originalStatus.interruptedFile}; it did not emit a completed aggregate line. Its first four groups finished, and ${resume?.precedingServerFiles.length??'?'} earlier server files completed before that interrupted file. The saved process argv verifies the original server selection. A separate 10800-second invocation resumes the ${resume?.files.length??'?'}-file suffix from the interrupted file, using the same installed selector runTests, quarantine, serial configuration and Mac-wide slot manager. The one later-added server file was already green in the delta runs. The TEST_SELECT aggregate below belongs to this resumed suffix, not to a fictitious uninterrupted whole run. Original and resumed logs, selection, status and the small resume wrapper are included in the handoff.${resumeFinished?'':' The resumed suffix is queued/running at this draft generation; its aggregate is still pending.'}`:''}
+
+The inherited I1e Linux /proc cleanup failed identically on base and branch and left its own interval fixtures running. Cleanup receipts record creation time, current descendant chain to this session and cwd inside this worktree for each of ${cleanup.length} literal PIDs before SIGTERM. Those fixture-cleanup signals targeted neither a selector/test runner nor any process from another job; the I1e assertions and source stayed unchanged. The original selector's later outer timeout is recorded separately above.
 
 ${fence}text
 ${select.filter(l=>/TEST_SELECT_INFO|TEST_SELECT pass=|TEST_SELECT_DARWIN_SKIP/.test(l)).join('\n')||'Selector result pending'}
