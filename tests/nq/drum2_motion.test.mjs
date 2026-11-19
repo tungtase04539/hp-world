@@ -1,8 +1,10 @@
+import {gitHas} from '../helpers/env_gate.mjs'; // E10: the optional base-replay mode below reads a pinned Git object (plain node helper, safe before the loader hook).
 await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 if(process.env.DRUM2_BASE_REF){
   const {registerHooks}=await import('node:module'),{execFileSync}=await import('node:child_process');
+  if(!gitHas(process.env.DRUM2_BASE_REF+'^{commit}'))throw new Error('ENV: thiếu đối tượng Git '+process.env.DRUM2_BASE_REF);
   registerHooks({load(url,context,next){
     const result=next(url,context),file=['js/nq/world/drum_strike.js','js/nq/world/drum.js'].find(p=>url.endsWith('/'+p));
     return file?{...result,source:execFileSync('git',['show',process.env.DRUM2_BASE_REF+':'+file],{encoding:'utf8',timeout:10000})}:result;
