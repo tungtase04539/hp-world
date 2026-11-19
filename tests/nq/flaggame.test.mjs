@@ -62,7 +62,7 @@ else {
   for(const tier of [1,3])test(`FLAGGAME T${tier}: static geometry, collision and non-F1 campus preserved`,()=>{
     const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/nq/flaggame.test.mjs','--census'],{cwd:root,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
     assert.equal(child.status,0,child.stderr);const row=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('FLAGGAME_CENSUS ')).slice(15));
-    assert.equal(row.summary.triangles,tier===1?8847:23585);assert.equal(row.summary.calls,6);assert.equal(row.positions.length,108);
+    assert.equal(row.summary.triangles,tier===1?8967:23957); /* merged with WALLGAME (stairwell side walls S2/S8/S9: +120 T1 / +372 T3 over the RIDGE1 counts 8847/23585; tests/nqcampus4c_detail.test.mjs pins the same totals) — the flag itself adds no campus triangles */assert.equal(row.summary.calls,6);assert.equal(row.positions.length,108);
     const shaft=row.positions.slice(0,36),cloth=row.positions.slice(36,48),star=row.positions.slice(48);
     near(Math.max(...shaft.map(p=>p[1]))-SITE.groundY,17.4);near(Math.min(...shaft.map(p=>p[1]))-SITE.groundY,.8);
     const radius=p=>Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z);
@@ -70,8 +70,8 @@ else {
     near(Math.min(...cloth.map(p=>p[1])),17.65);near(Math.max(...cloth.map(p=>p[1])),19.25);
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
-    // FLAGGAME: base 0e29e30 census; every non-F1 vertex and all collision data stay byte-identical.
-    assert.equal(row.rest,tier===1?'b094a9333be14cc5f77aa1bd8d665230f62065a1bfb11018599aa8f554133504':'2f601c0b832540a3ca3f1367d64e9e11f5fa9d5b54dbdb3bb3ef514339b42c25');
+    // FLAGGAME: base 0e29e30 census; every non-F1 vertex and all collision data stay byte-identical. Re-based 19/11 after merging WALLGAME (a19eaead5: stairwell side walls change the non-F1 census; old hashes b094a933…/2f601c0b… were the flag-only branch).
+    assert.equal(row.rest,tier===1?'89d886cde2498efe33d901788a7b4ed2c9c0ff15df8b48a19bdb8238ba4a759f':'669cda13032961db56b2e7be77af4fb568a4bf1dbf780c31d81c1a0d36dfef9f');
     assert.equal(row.collision,'1edfbef000c50f4e300c26052c1f830946a1cd7e3334ae73a01a4f566dd32222');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
