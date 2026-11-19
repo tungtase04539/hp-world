@@ -11,7 +11,8 @@ html.tri-an{
   --ta-gold:#E9C36C;--ta-gold-hi:#F9E3A0;--ta-ink:#1C2557;
   --ta-coral:#E9573F;--ta-ribbon:#BC3A29;--ta-ribbon-ink:#FFF3D6;--ta-next:#2C3A7C;
   --ta-paper:#FFF8EE;--ta-paper-ink:#2A1B17;--ta-paper-ink2:#6B5A50;--ta-paper-line:#E3C98C;--ta-paper-well:#F6EAD2;
-  --ta-head:88px;--ta-art-h:240px;--ta-pad:clamp(16px,4vw,40px)
+  --ta-head:88px;--ta-art-h:240px;--ta-pad:clamp(16px,4vw,40px);
+  --ta-sky:max(min(16.5vw,76px),14.5vw)
 }
 html.tri-an[data-theme="night"]{
   --ta-field0:#1F2A62;--ta-field1:#11173B;--ta-edge:#0A0E2A;
@@ -23,7 +24,7 @@ html.tri-an[data-theme="night"]{
 
 /* ---------- hero: the existing .brand-hero, dressed as the stage backdrop ---------- */
 html.tri-an #welcome .brand-hero{position:relative;isolation:isolate;display:block;max-width:none;min-height:0;margin:0;overflow:hidden;
-  padding:calc(max(16px,env(safe-area-inset-top)) + var(--ta-art-h)) max(16px,env(safe-area-inset-right)) 54px max(16px,env(safe-area-inset-left));
+  padding:calc(max(16px,env(safe-area-inset-top)) + var(--ta-art-h)) max(16px,env(safe-area-inset-right)) calc(68px + var(--ta-sky)) max(16px,env(safe-area-inset-left));
   color:var(--ta-cream);background:linear-gradient(180deg,var(--ta-field0),var(--ta-field1))}
 html.tri-an #welcome .ta-art{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 html.tri-an #welcome .ta-art canvas{display:block;width:100%;height:100%}
@@ -91,8 +92,18 @@ html.tri-an #welcome .ta-times li[data-mark="live"]{color:var(--ta-ribbon-ink);b
 html.tri-an #welcome .ta-event-note{flex:0 0 100%;margin:-6px 0 0;font:400 13px/19px var(--font-ui);color:var(--ta-paper-ink2)}
 html.tri-an #welcome .ta-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* ---------- symbols of the city (LANDING2): six round vignettes (files and provenance: see TRI_AN_SKYLINE.dir) ---------- */
+html.tri-an #welcome .ta-symbols>header h2{margin:0 0 6px}
+html.tri-an #welcome .ta-symbols>header p{margin:0 0 var(--space-5);color:var(--ink-2)}
+html.tri-an #welcome .ta-symbol-row{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-3);margin:0;padding:0}
+html.tri-an #welcome .ta-symbol-row li{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
+html.tri-an #welcome .ta-symbol-row img{display:block;width:min(100%,96px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:var(--shadow-1)}
+html.tri-an #welcome .ta-symbol-row img[hidden]{display:none}
+html.tri-an #welcome .ta-symbol-row strong{font:700 14px/19px var(--font-display);color:var(--ink);text-wrap:balance}
+html.tri-an #welcome .ta-symbol-row span{display:none;font:400 13px/19px var(--font-ui);color:var(--ink-2);text-wrap:pretty}
+
 /* ---------- what's on campus ---------- */
-html.tri-an #welcome :is(.ta-campus,.ta-trailer,.ta-city){max-width:1200px;margin:auto;padding:0 var(--ta-pad) clamp(48px,7vw,88px)}
+html.tri-an #welcome :is(.ta-symbols,.ta-campus,.ta-trailer,.ta-city){max-width:1200px;margin:auto;padding:0 var(--ta-pad) clamp(48px,7vw,88px)}
 html.tri-an #welcome .ta-campus>header h2{margin:0 0 6px}
 html.tri-an #welcome .ta-campus>header p{margin:0 0 var(--space-6);color:var(--ink-2)}
 html.tri-an #welcome .ta-cards{list-style:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);margin:0;padding:0}
@@ -135,7 +146,7 @@ html.tri-an #welcome .brand-features{padding-top:0}
 /* ---------- tablet and desktop ---------- */
 @media(min-width:701px){
   html.tri-an{--ta-art-h:calc(var(--ta-head) + 262px)}
-  html.tri-an #welcome .brand-hero{margin-top:calc(-1*var(--ta-head));padding:var(--ta-art-h) var(--ta-pad) 84px}
+  html.tri-an #welcome .brand-hero{margin-top:calc(-1*var(--ta-head));padding:var(--ta-art-h) var(--ta-pad) calc(80px + var(--ta-sky))}
   html.tri-an #welcome .brand-copy{gap:14px}
   html.tri-an #welcome .ta-kicker{font-size:16px;line-height:22px}
   html.tri-an #welcome .ta-title{font-size:clamp(76px,10.6vw,92px);line-height:1.04}
@@ -155,6 +166,10 @@ html.tri-an #welcome .brand-features{padding-top:0}
   html.tri-an #welcome .ta-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-4)}
   html.tri-an #welcome .ta-cards li{padding:var(--space-5)}
   html.tri-an #welcome .ta-trailer-frame{width:300px}
+  html.tri-an #welcome .ta-symbol-row{gap:var(--space-6) var(--space-4)}
+  html.tri-an #welcome .ta-symbol-row img{width:112px}
+  html.tri-an #welcome .ta-symbol-row strong{font-size:17px;line-height:23px}
+  html.tri-an #welcome .ta-symbol-row span{display:block;max-width:15rem}
 }
 @media(min-width:1001px){
   html.tri-an{--ta-art-h:0px}
@@ -166,6 +181,7 @@ html.tri-an #welcome .brand-features{padding-top:0}
   html.tri-an #welcome .ta-state{grid-area:state;justify-self:start;margin-top:12px}
   html.tri-an #welcome .ta-times{grid-area:times;margin:0}
   html.tri-an #welcome .ta-event-note{grid-area:note;margin:12px 0 0}
+  html.tri-an #welcome .ta-symbol-row{grid-template-columns:repeat(6,minmax(0,1fr))}
   html.tri-an #welcome .ta-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
   html.tri-an #welcome .ta-cards li{flex-direction:column;gap:var(--space-4);padding:var(--space-6)}
   html.tri-an #welcome .ta-icon{width:64px;height:64px}

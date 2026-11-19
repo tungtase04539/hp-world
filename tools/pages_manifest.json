@@ -171,6 +171,10 @@
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
     {
+      "glob": "assets/brand/tri-an/*.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong skyline and six symbol vignettes (GPT Image, prompts and hashes in assets/brand/tri-an/SOURCES.md)"
+    },
+    {
       "glob": "assets/brand/ui3-out/wall-day.webp",
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
