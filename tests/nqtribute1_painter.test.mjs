@@ -4,7 +4,10 @@ const {default:assert} = await import('node:assert/strict');
 const {readFileSync} = await import('node:fs');
 const {releaseText} = await import('../tools/build_pages.mjs');
 const moduleURL = new URL('../js/nq/tex/tribute_faces.js',import.meta.url);
-const painter = await import(moduleURL);
+const painter = await import(moduleURL).catch(error=>{
+  if(error.code==='ERR_MODULE_NOT_FOUND'&&error.message.includes('js/nq/tex/tribute_faces.js'))return null;
+  throw error;
+});
 const {contentText,contentTable} = await import('../js/shared/ui_text.js');
 
 function context() {
@@ -24,6 +27,7 @@ function context() {
   return {ctx,calls,stack};
 }
 function contract(api,label){
+  assert.ok(api,'the supplied tribute painter must be integrated as a real module');
   for(const tier of [0,1,2,3])for(const lang of ['vi','en'])for(const night of [false,true]){
     const [w,h]=api.NQ_TRIBUTE_GEOMETRY.stage.texture[tier];
     for(const variant of ['stage',...Object.keys(api.NQ_TRIBUTE_GEOMETRY.pieces)]){
@@ -53,7 +57,7 @@ test('NQTRIBUTE1 supplied artwork keeps content provenance, bilingual keys and U
   for(const name of ['nq/yard','lm/thcsnq_signs']){
     const path='content/'+name+'.json',raw=JSON.parse(readFileSync(new URL('../'+path,import.meta.url))),table=contentTable(raw,path);
     for(const key of ['tribute_hero','tribute_kicker','tribute_place_date','tribute_motto','tribute_welcome','tribute_day_name','tribute_seal',name.startsWith('lm/')?'school_name_thcs':'school_name'])
-      for(const lang of ['vi','en']){assert.ok(raw[key][lang].trim());assert.doesNotThrow(()=>contentText(table,key,lang));}
+      for(const lang of ['vi','en']){assert.equal(typeof raw[key]?.[lang],'string',key+' '+lang);assert.ok(raw[key][lang].trim());assert.doesNotThrow(()=>contentText(table,key,lang));}
   }
   assert.doesNotMatch(readFileSync(moduleURL,'utf8'),/\.(fillText|strokeText|textContent)\s*\(/);
   const {ctx}=context();assert.throws(()=>painter.drawStageBackdrop(ctx,{w:704,h:352,texts:{tribute_hero:'unregistered'}}),/ui_text_untagged/);

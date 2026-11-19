@@ -119,7 +119,8 @@ if (process.argv.includes('--probe')) {
   const layers = decorScene.getObjectsByProperty('name', 'lmp_school_decor');
   assert.equal(layers.length, 1); assert.equal(layers[0].visible, false);
   now = Date.parse('2026-11-20T10:00:00+07:00'); schools.tick(0, 0);
-  assert.equal(layers[0].visible, true); assert.equal(layers[0].children[0].count, 1);
+  // NQTRIBUTE1 owner decision: the dedicated tribute replaces this generic THCS gate layer.
+  assert.equal(layers[0].visible, false); assert.equal(layers[0].children[0].count, 0);
   assert.equal(decorScene.getObjectsByProperty('name', 'lmp_school_decor').length, 1);
   assert.equal(JSON.stringify([...installed.buffers]), permanent, 'permanent facade identical off/on');
   assert.deepEqual(anchor, anchorBefore, 'decor anchor remains owned by existing schools table'); schools.dispose();

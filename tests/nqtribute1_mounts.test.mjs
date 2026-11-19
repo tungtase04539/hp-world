@@ -5,7 +5,10 @@ const {readFileSync}=await import('node:fs');
 const {SITE}=await import('../js/nq/site.js');
 const {NQ_PLAN}=await import('../js/lm/thptnq_plan.js');
 const {createYardDecor}=await import('../js/nq/yard/decor.js');
-const {createThcsTribute}=await import('../js/schools/thcsnq_tribute.js');
+const {createThcsTribute}=await import('../js/schools/thcsnq_tribute.js').catch(error=>{
+  if(error.code==='ERR_MODULE_NOT_FOUND'&&error.message.includes('js/schools/thcsnq_tribute.js'))return {};
+  throw error;
+});
 const {createDecorLayer}=await import('../js/schools/decor.js');
 const {contentTable}=await import('../js/shared/ui_text.js');
 const {createTributeFace}=await import('../js/nq/tex/banner.js');
@@ -32,6 +35,17 @@ test('NQTRIBUTE1 THPT real quads clear the stage, two pier pairs, arch and schoo
   try{
     const stage=api.group.getObjectByName('nq_tribute_stage'),gates=api.group.getObjectByName('nq_tribute_gates');assert.ok(stage&&gates);
     const st=actualPanels(stage)[0];assert.ok(Math.abs(st.hi[0]-st.lo[0]-6)<.0001);assert.ok(Math.abs(st.hi[1]-st.lo[1]-3)<.0001);
+    const solid=api.group.getObjectByName('nq_yard_solids').geometry.attributes.position;
+    const angle=st.spot.yaw*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle),frame=[];
+    // The eight permanent photo-frame boxes precede the stage backing/frame.
+    for(const index of [9,10,11]){
+      const points=Array.from({length:36},(_,j)=>{
+        const i=index*36+j,x=solid.getX(i)-st.spot.x,z=solid.getZ(i)-st.spot.z;
+        return [x*c-z*s,solid.getY(i)-st.spot.y,x*s+z*c];
+      });frame.push(bounds(points));
+    }
+    assert.ok(frame[0].hi[0]<=st.lo[0]+.0001&&frame[1].lo[0]>=st.hi[0]-.0001,'gold posts expose the full artwork width');
+    assert.ok(frame[2].lo[1]>=st.hi[1]-.0001,'upper frame never covers the face');
     const panelRows=actualPanels(gates);assert.equal(panelRows.length,5);
     const main=NQ_PLAN.elements.G1,side=NQ_PLAN.elements.G2;
     // These elevations are extracted from the actual permanent sign quad/card.
@@ -57,6 +71,7 @@ test('NQTRIBUTE1 THPT real quads clear the stage, two pier pairs, arch and schoo
   }finally{api.dispose();}
 });
 test('NQTRIBUTE1 THCS quads fit actual indexed piers and beams, including gate B with its centre support',async()=>{
+  assert.equal(typeof createThcsTribute,'function','both THCS gates need the dedicated tribute layer');
   const a=await schoolSnapshot(),before=JSON.stringify([a.pend.solids,a.pend.colliders]);
   const api=createThcsTribute({tier:3,gates:a.info.gates,groundY:a.k.F.y0,createCanvas:canvas,now:()=>Date.parse('2026-11-19T10:00:00+07:00')});
   try{
@@ -67,8 +82,21 @@ test('NQTRIBUTE1 THCS quads fit actual indexed piers and beams, including gate B
       assert.ok(p.hi[1]<sign.lo[1]);
       if(p.variant.endsWith('top')){
         assert.ok(p.lo[1]>=2.4);
+        const x=gate==='g1'?2.9:4.65;
+        const pierAt=dx=>{
+          const vertices=featurePositions(a,a.info.features.find(f=>f.kind===gate+'-pier'&&Math.abs(f.x-(offset+dx))<.01)),slice=[];
+          // Measure the shaft at banner height; the wider cap is above the cloth.
+          for(let i=0;i<vertices.length;i+=3){
+            const triangle=vertices.slice(i,i+3),ys=triangle.map(v=>v[1]);
+            if(Math.min(...ys)<=p.centre[1]&&Math.max(...ys)>=p.centre[1])slice.push(...triangle);
+          }
+          return bounds(slice);
+        };
+        const left=pierAt(-x),right=pierAt(x);
+        assert.ok(p.lo[0]+offset>=left.lo[0]&&p.hi[0]+offset<=right.hi[0],'banner ends stay between real outer pier edges');
         if(gate==='g2'){
           assert.ok(p.lo[1]>=3.6);assert.ok(p.hi[1]<4.48);
+          assert.ok(p.lo[0]+offset>left.hi[0]&&p.hi[0]+offset<right.lo[0],'gate B suspends within the opening');
           const centre=a.info.features.find(f=>f.kind==='g2-pier'&&Math.abs(f.x-(-15.5+1.35))<.01);
           if(centre)assert.ok(p.lo[2]>bounds(featurePositions(a,centre)).hi[2], 'front of the existing central pier; beam suspension also works after NQTAIL1 removes it');
         }else assert.ok(p.lo[1]>=4.49&&p.hi[1]<=5.33);
@@ -83,6 +111,7 @@ test('NQTRIBUTE1 THCS quads fit actual indexed piers and beams, including gate B
   }finally{api.dispose();}
 });
 test('NQTRIBUTE1 same calendar/flag, locale repaint, bounded textures and lifecycle at tiers 1 and 3',async()=>{
+  assert.equal(typeof createThcsTribute,'function','THCS tribute must share the event calendar');
   const gates=[{id:'G1',center:[0,0],yaw:0},{id:'G2',center:[15.5,0],yaw:0}];
   for(const tier of [1,3]){
     let time=Date.parse('2026-11-12T23:59:59+07:00');
