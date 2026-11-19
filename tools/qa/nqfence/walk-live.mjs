@@ -7,7 +7,7 @@ export async function walkPerimeter(page,route,lot){
   const inside=(x,z)=>{let yes=false;for(let i=0,j=lot.length-1;i<lot.length;j=i++){const a=lot[i],b=lot[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};
   const start=performance.now(),samples=[];let index=1,progress=start,distance=Infinity,frames=0,outsideFrames=0;
   return new Promise(resolve=>{
-   const finish=error=>{setJoystick(0,0);resolve({error,elapsedMs:performance.now()-start,samples,end:hp.pState.pos.toArray(),waypoints:route.length,reached:index,frames,outsideFrames,input:'production setJoystick; one initial teleport'});};
+   const finish=error=>{setJoystick(0,0);resolve({error,elapsedMs:performance.now()-start,samples,end:hp.pState.pos.toArray(),waypoints:route.length,reached:index,frames,outsideFrames,nearColliders:hp.world.colliders.filter(c=>Math.hypot(c.x-hp.pState.pos.x,c.z-hp.pState.pos.z)<c.r+2),input:'production setJoystick; one initial teleport'});};
    const tick=t=>{
     frames++;const p=hp.pState.pos,q=route[index],d=Math.hypot(q[0]-p.x,q[1]-p.z);
     if(!inside(p.x,p.z)){outsideFrames++;finish('left lot');return;}

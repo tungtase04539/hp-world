@@ -17,7 +17,11 @@ const REPINS = [
     file: 'js/citygen.js', hotfix: 'HOTFIX J 47cd9b055 (iOS: facade photo overlay off by default)',
     approved: 'cf3df0351cb7ea174db97d9226884f404a2ff9635fd0e1ce51c0a9aacd1beea5',   // GFX2FIXaFUFU 853de176c
     pin: () => JSON.parse(read('tests/fixtures/SENS1_preservation.json')).files['js/citygen.js'],
-    undo: [[
+    undo: [
+      // NQFENCE1 item 3: exact intersection before the existing 20% claim rule.
+      ["import { lotFootprintBlocked } from './lot_clearance.js'; // NQFENCE1: exact lot exclusion.\n", ''],
+      ["    if (lotFootprintBlocked(pts)) { D.dead[b] = 1; st.deadClaim++; continue; } // NQFENCE1: even a narrow intrusion blocks N1.\n", ''],
+      [
       lines(
         '  // HOTFIX J (18/11): iOS mặc định không phủ ảnh mặt tiền thật lên atlas (bớt ~200 MB đỉnh WebKit); ?facadeImages=on bật lại.',
         "  const _nav=globalThis.navigator, _IOS=!!_nav&&(/iP(?:hone|ad|od)/i.test(_nav.userAgent||'')||(_nav.maxTouchPoints>1&&/Macintosh/.test(_nav.userAgent||'')));   // = device.js IS_IOS (không thêm import: test thay dòng import)",

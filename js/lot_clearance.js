@@ -20,3 +20,23 @@ export function lotClearanceAt(x,z,radius=0,tree=false){
  }
  return inside||d<r?zone:null;
 }
+
+// NQFENCE1: a neighbouring building may have its centre and >80% of its area
+// outside while its back wall/collision still enters N1. Test the whole ring.
+export function lotFootprintBlocked(P){
+ if(P.length<3)return false;
+ const xs=P.map(p=>p[0]),zs=P.map(p=>p[1]);
+ if(Math.max(...xs)<bounds[0]-.04||Math.min(...xs)>bounds[1]+.04||Math.max(...zs)<bounds[2]-.04||Math.min(...zs)>bounds[3]+.04)return false;
+ if(!lotClearanceAt(...ring[0]))return false; // same lmproc opt-out
+ if(P.some(p=>lotClearanceAt(...p)))return true;
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ for(let i=0;i<P.length;i++)for(let j=0;j<ring.length;j++){
+  const a=P[i],b=P[(i+1)%P.length],c=ring[j],d=ring[(j+1)%ring.length];
+  if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)return true;
+ }
+ let contains=false;const [x,z]=ring[0];
+ for(let i=0,j=P.length-1;i<P.length;j=i++){
+  const a=P[i],b=P[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])contains=!contains;
+ }
+ return contains;
+}

@@ -650,7 +650,7 @@ export function buildCampus(k,{atlas,louvres}){
   const boundary=campusBoundaryPlan(),innerMat=campusSourceMaterial('stucco').clone();
   innerMat.name='lm_nq_boundary_inner';innerMat.emissive.setHex(0x18150f);innerMat.emissiveIntensity=0;
   B.custom.set('nq_boundary_inner',{m:innerMat,tile:4,raw:false});k.world.facadeMats?.push(innerMat);
-  function boundaryWall(id,a,b){
+  function boundaryWall(id,a,b,corner=null){
     const f=basis(a,b);if(f.L<.001)return;
     // Closed ends overlap at corners; clipping keeps every vertex inside LOT.
     // The north edge is slightly concave: intersecting every half-plane would
@@ -664,7 +664,7 @@ export function buildCampus(k,{atlas,louvres}){
       }
       return add(best.q,mul(unit(sub(centre(LOT),best.q)),.001));
     };
-    const R=rect(f,-.025,f.L+.025,-.12,.12).map(seat);
+    const R=(corner??rect(f,-.025,f.L+.025,-.12,.12)).map(seat);
     if(R.length<3)return;
     feature(id,'boundary-wall',()=>{
       const ring=wallRing(R);
@@ -676,7 +676,7 @@ export function buildCampus(k,{atlas,louvres}){
       }
       B.mat('stucco').color(C.trim).flatPoly(R,2.6);
       B.push();B.onWall(a,b);B.mat('nq_boundary_inner').color(C.trim);
-      for(const [y0,y1]of [[.04,.22],[2.45,2.6]])B.quad([f.L,y0,-.121],[0,y0,-.121],[0,y1,-.121],[f.L,y1,-.121]);
+      for(const [y0,y1]of corner?[]:[[.04,.22],[2.45,2.6]])B.quad([f.L,y0,-.121],[0,y0,-.121],[0,y1,-.121],[f.L,y1,-.121]);
       // Boom aims 0.6 m above the visible head: reserve that margin so a
       // steep camera cannot clear the coping while the player stays hidden.
       B.pop();k.solid(R,2.6,{local:false});playerSolid(id,R,-.1,2.6);camWalls.push({ring:R,y0:0,y1:3.2});
@@ -684,6 +684,15 @@ export function buildCampus(k,{atlas,louvres}){
   }
   for(const [i,s]of boundary.segments.entries())if(s.kind==='boundary-wall')boundaryWall('boundary_'+i,at(s.f,s.lo,-boundary.inset),at(s.f,s.hi,-boundary.inset));
   for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
+  // Seal convex lot tips with a small masonry return. A setback rectangle
+  // alone leaves a triangular wedge visible along the first boundary pixel.
+  for(let i=0;i<LOT.length;i++){
+    const v=LOT[i],prev=LOT[(i+LOT.length-1)%LOT.length],next=LOT[(i+1)%LOT.length],u=sub(v,prev),w=sub(next,v);
+    if(u[0]*w[1]-u[1]*w[0]>=0)continue;
+    const a=add(v,mul(unit(sub(prev,v)),.65)),b=add(v,mul(unit(sub(next,v)),.65));
+    boundaryWall('boundary_corner_'+i,v,b,[v,a,b]);
+  }
+
   // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
   // additional light sources, textures or draw calls for the edge dressing.
   const boundaryPots=[];
