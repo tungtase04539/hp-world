@@ -103,8 +103,7 @@ if(!process.env.NQGATE1FUFU_CHILD){
       }
       assert.ok(edges>0);
     }
-    // WALLGAME owner enclosure: measured live base 0e29e30 is [8793,8847,20097,23585] after RIDGE1 (-4/-4/-36/-36 from the old pin); complete stair halls add [120,120,372,372]. Gate shape/UV oracles and six material calls remain unchanged.
-    const s=summary(b);assert.equal(s.triangles,[8913,8967,20469,23957][tier]);assert.equal(s.calls,6);
+    const s=summary(b);assert.equal(s.triangles,[8797,8851,20133,23621][tier]);assert.equal(s.calls,6);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }

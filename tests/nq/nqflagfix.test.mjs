@@ -53,7 +53,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8967:23957); // INTEG1 provenance: RIDGE1 c4d70d683 -4/-36; WALLGAME a19eaead5 +120/+372; cloth unchanged.
+  assert.equal(row.calls,6);assert.equal(row.tris,tier===1?8847:23585); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged.
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 

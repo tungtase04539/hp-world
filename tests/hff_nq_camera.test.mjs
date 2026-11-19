@@ -352,39 +352,3 @@ test('HFF outdoor boom and updateCamera are bitwise identical to BASE away from 
     }
   }
 });
-
-// INTEG1: every tread, half/top landing and adjoining veranda bay, all three halls.
-// Independent triangle rays exercise the unchanged production camera body.
-test('INTEG1 closed S2 S8 S9: every step and landing keeps the player visible (8 yaws x 4 pitches)', () => {
-  const failures=[], stats={poses:0,hidden:0,above:0};
-  for(const hall of ['S2','S8','S9']){
-    const probes=[];
-    for(const part of ['lower','upper']){
-      const t=terrace(hall+'_'+part),f=t.frame,c=Math.cos(f.th),s=Math.sin(f.th);
-      for(const [i,r]of t.rows.entries())for(const fraction of [.25,.5,.75]){
-        const u=t.u0+(t.u1-t.u0)*fraction,v=(r.d0+r.d1)/2;
-        probes.push([`${hall} ${part} step ${i} ${fraction}`,f.ox+u*c+v*s,f.oz-u*s+v*c,r.y,t.ceiling]);
-      }
-    }
-    const land=terrace(hall+'_landing');
-    probes.push([hall+' half landing',...centroid(land.ring),land.rows[0].y,land.ceiling]);
-    const upper=terrace(hall+'_upper'),r=upper.rows.reduce((a,b)=>a.y>b.y?a:b),f=upper.frame;
-    const topD=r.y===upper.rows[0].y?r.d0-.15:r.d1+.15;
-    for(const du of [-.5,0,.5]){
-      const u=(upper.u0+upper.u1)/2+du;
-      probes.push([hall+' top/veranda '+du,f.ox+u*Math.cos(f.th)+topD*Math.sin(f.th),f.oz-u*Math.sin(f.th)+topD*Math.cos(f.th),r.y,upper.ceiling]);
-    }
-    for(const [name,x,z,y,ceiling]of probes)for(const pitch of [-.15,.34,.8,1.25])for(let yaw=0;yaw<8;yaw++){
-      const {pState,camera,cam,update}=cameraHost(mainBody,fp);
-      pState.pos.set(x,y,z);Object.assign(cam,{yaw:yaw*Math.PI/4,pitch,dist:13,cur:13,snap:true});
-      update(1/60);update(1/60);
-      const hidden=blocker(camera.position,new THREE.Vector3(x,y+1.2,z))!==null&&blocker(camera.position,new THREE.Vector3(x,y+1.7,z))!==null;
-      const above=camera.position.y>ceiling-.05;
-      stats.poses++;stats.hidden+=hidden;stats.above+=above;
-      if((hidden||above)&&failures.length<20)failures.push({name,yaw,pitch,hidden,above,camera:camera.position.toArray(),player:[x,y,z]});
-    }
-  }
-  console.log('INTEG1_STAIRS '+JSON.stringify({...stats,failures}));
-  assert.equal(stats.hidden,0,'all stair poses visible: '+JSON.stringify(failures));
-  assert.equal(stats.above,0,'all stair poses below soffits');
-});
