@@ -9,7 +9,8 @@ Mười tệp WebP trong thư mục này là tranh minh hoạ GỐC, tạo ngày
 - Sổ chi: `C:/Users/Admin/hp-world-work/openai/spend.jsonl`, nhãn `landing_symbols:<tên job>` (15 ảnh, khoảng 0,60 USD; 5 ảnh ứng viên không dùng).
 - Hậu kỳ: `python tools/landing_symbols_pack.py <thư mục ảnh gốc>` (cắt theo vùng có hình, mờ dần mép, đổi cỡ, WebP có alpha).
 - Ảnh gốc PNG + câu lệnh từng job: `C:/Users/Admin/hp-world-work/design/landing_symbols/raw/` và `prompts/` (ngoài repo).
-- Nơi dùng: `js/landing_tri_an.js` (`TRI_AN_SKYLINE`, vẽ vào canvas hero) và khối `ta-symbols` của `index.html`; chỉ trong mùa Tri ân.
+- Nơi dùng: `js/landing_tri_an.js` (`TRI_AN_SKYLINE` vẽ vào canvas hero; `TRI_AN_SYMBOLS` dựng hàng huy hiệu vào ô `#triAnSymbols` của `index.html`); chỉ trong mùa Tri ân.
+- Sổ nguồn gốc tranh trang chủ của dự án: `docs/brand/ui3-out-art.json` (10 mục, byte + sha256 được `tests/ld_invite.test.mjs` kiểm).
 
 ## `skyline-day.webp`
 

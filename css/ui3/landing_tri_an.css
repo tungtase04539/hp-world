@@ -93,14 +93,13 @@ html.tri-an #welcome .ta-event-note{flex:0 0 100%;margin:-6px 0 0;font:400 13px/
 html.tri-an #welcome .ta-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 /* ---------- symbols of the city (LANDING2): six round vignettes (files and provenance: see TRI_AN_SKYLINE.dir) ---------- */
-html.tri-an #welcome .ta-symbols>header h2{margin:0 0 6px}
-html.tri-an #welcome .ta-symbols>header p{margin:0 0 var(--space-5);color:var(--ink-2)}
+html.tri-an #welcome .ta-symbols[hidden]{display:none}
+html.tri-an #welcome .ta-symbols>h2{margin:0 0 var(--space-5)}
 html.tri-an #welcome .ta-symbol-row{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5) var(--space-3);margin:0;padding:0}
 html.tri-an #welcome .ta-symbol-row li{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;text-align:center}
 html.tri-an #welcome .ta-symbol-row img{display:block;width:min(100%,96px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:var(--shadow-1)}
 html.tri-an #welcome .ta-symbol-row img[hidden]{display:none}
 html.tri-an #welcome .ta-symbol-row strong{font:700 14px/19px var(--font-display);color:var(--ink);text-wrap:balance}
-html.tri-an #welcome .ta-symbol-row span{display:none;font:400 13px/19px var(--font-ui);color:var(--ink-2);text-wrap:pretty}
 
 /* ---------- what's on campus ---------- */
 html.tri-an #welcome :is(.ta-symbols,.ta-campus,.ta-trailer,.ta-city){max-width:1200px;margin:auto;padding:0 var(--ta-pad) clamp(48px,7vw,88px)}
@@ -169,7 +168,6 @@ html.tri-an #welcome .brand-features{padding-top:0}
   html.tri-an #welcome .ta-symbol-row{gap:var(--space-6) var(--space-4)}
   html.tri-an #welcome .ta-symbol-row img{width:112px}
   html.tri-an #welcome .ta-symbol-row strong{font-size:17px;line-height:23px}
-  html.tri-an #welcome .ta-symbol-row span{display:block;max-width:15rem}
 }
 @media(min-width:1001px){
   html.tri-an{--ta-art-h:0px}

@@ -14,7 +14,7 @@ import { releaseText, checkContent, compileRules, globToRegExp, selectFiles, den
 const FILES = { module: 'js/landing_tri_an.js', season: 'js/ui3/tri_an_season.js', css: 'css/ui3/landing_tri_an.css' };
 const read = p => fs.readFileSync(p, 'utf8');
 const source = await import(pathToFileURL(FILES.module).href);
-const { TRI_AN_SCHEDULE, TRI_AN_TRAILER_SRC, TRI_AN_SKYLINE, triAnEventState, trailerSource, paintTriAnHero } = source;
+const { TRI_AN_SCHEDULE, TRI_AN_TRAILER_SRC, TRI_AN_SKYLINE, TRI_AN_SYMBOLS, triAnEventState, trailerSource, paintTriAnHero } = source;
 const VN = 7 * 3600000, at = text => Date.parse(text + ':00.000Z') - VN;   // "2026-11-20T07:30" in Vietnam time
 const brand = read('js/brand.js'), html = read('index.html');
 let packer = true; try { releaseText('x.js', 'let a=1'); } catch { packer = false; }
@@ -257,6 +257,8 @@ test('symbols: ten WebP files exist, ship through the manifest, stay inside the 
     assert.equal(fs.readFileSync(ART + f).subarray(8, 12).toString('latin1'), 'WEBP', f);
     assert.ok(sources.includes('`' + f + '`'), f + ' has a provenance entry');
   }
+  const ledger = new Map(JSON.parse(read('docs/brand/ui3-out-art.json')).assets.map(a => [a.file, a]));
+  for (const f of [...SKY_FILES, ...SYM_FILES]) { const entry = ledger.get(ART + f); assert.ok(entry && entry.model === 'gpt-image-2.5-sunburst' && entry.prompt, f + ' is in the landing art ledger'); assert.equal(entry.bytes, size(f)); assert.ok(sources.includes(entry.sha256), f + ' hash matches SOURCES.md'); }
   assert.match(sources, /gpt-image-2\.5-sunburst/); assert.ok((sources.match(/^Câu lệnh/gm) || []).length >= 10, 'every file carries its exact prompt');
   for (const f of SKY_FILES) assert.ok(size(f) <= 120000, f + ' ' + size(f));
   for (const f of SYM_FILES) assert.ok(size(f) <= 25000, f + ' ' + size(f));
@@ -267,22 +269,46 @@ test('symbols: ten WebP files exist, ship through the manifest, stay inside the 
     assert.ok(ground > .7 && ground < .9, 'quay line'); assert.match(water, /^#[0-9A-F]{6}$/);
   }
 });
-test('symbols: vignettes are lazy, sized, decorative and seasonal; nothing outside the season references the artwork', () => {
-  const section = html.slice(html.indexOf('<section class="ta-symbols ta-only"'), html.indexOf('<section class="ta-campus ta-only"'));
-  assert.ok(html.indexOf('id="triAnEvent"') < html.indexOf('<section class="ta-symbols ta-only"'), 'after the ceremony strip, before the campus cards');
-  const imgs = [...section.matchAll(/<img [^>]*>/g)].map(m => m[0]);
-  assert.deepEqual(imgs.map(tag => tag.match(/src="([^"]+)"/)[1]), SYM_FILES.map(f => ART + f));
-  for (const tag of imgs) assert.match(tag, /^<img src="[^"]+" width="120" height="120" alt="" loading="lazy" decoding="async" data-ta-sym>$/);
-  const keys = [...section.matchAll(/<li><img [^>]*><strong data-brand="(taSym\w+)">[^<]+<\/strong><span data-brand="(taSym\w+)">[^<]+<\/span><\/li>/g)];
-  assert.equal(keys.length, 6);
-  for (const [, name, text] of keys) { assert.equal(text, name + 'Text'); for (const lang of ['vi', 'en']) assert.ok(strings[lang][name] && strings[lang][text], name); }
-  assert.equal(strings.vi.taSymBridge, 'Cầu Hoàng Văn Thụ'); assert.equal(strings.vi.taSymLeChan, 'Tượng đài Nữ tướng Lê Chân'); assert.equal(strings.vi.taSymOpera, 'Nhà hát lớn');
-  for (const lang of ['vi', 'en']) for (const name of ['Bridge', 'LeChan', 'Bandstand']) assert.match(strings[lang]['taSym' + name], /Hoàng Văn Thụ|Lê Chân|Nhà Kèn/, 'landmark names are kept in both languages');
-  assert.equal(section.match(/Thành phố Hoa Phượng Đỏ/g).length, 1);
-  assert.equal(html.split(ART).length - 1, 6, 'index.html names the artwork only in the six seasonal vignettes (no preload, no <picture>)');
-  for (const file of ['js/brand.js', 'js/ui3/tri_an_season.js', FILES.css, 'css/brand.css', 'css/ui3/landing.css', 'css/ui3/outgame.css']) assert.ok(!read(file).includes('brand/tri-an'), file);
-  assert.match(read(FILES.css), /html\.tri-an #welcome \.ta-symbol-row img\[hidden\]\{display:none\}/, 'a failed vignette is hidden, its caption stays');
+// The row is an empty hidden slot in index.html; mountTriAn builds it. Minimal DOM: createElement + the slot.
+async function symbolCases(mod) {
+  for (const lang of ['vi', 'en']) await withLanding(mod, { lang }, (dom, m) => {
+    const made = [], node = tag => { const n = { tag, children: [], listeners: {}, hidden: false, append(...kids) { n.children.push(...kids); }, addEventListener(type, fn) { n.listeners[type] = fn; }, removeEventListener() {} }; made.push(n); return n; };
+    const list = node('ul'), title = { textContent: '' }, slot = { hidden: true, querySelector: sel => (sel === 'ul' ? list : null) };
+    dom.ids.triAnSymbols = slot; dom.ids.triAnSymbolsTitle = title; dom.document.createElement = node;
+    const dispose = m.mountTriAn({ strings, getLang: () => dom.document.documentElement.lang, now: () => at('2026-11-20T12:00') });
+    try {
+      assert.equal(slot.hidden, false, 'the row shows once it is built');
+      assert.equal(title.textContent, m.TRI_AN_SYMBOLS.title[lang]);
+      assert.equal(list.children.length, 6);
+      list.children.forEach((row, i) => {
+        const [img, caption] = row.children;
+        assert.deepEqual([img.tag, img.src, img.width, img.height, img.alt, img.loading, img.decoding], ['img', ART + SYM_FILES[i], 120, 120, '', 'lazy', 'async']);
+        assert.deepEqual([caption.tag, caption.textContent], ['strong', m.TRI_AN_SYMBOLS.items[i][lang]]);
+        img.listeners.error(); assert.equal(img.hidden, true, 'a failed vignette is hidden, its caption stays');
+      });
+    } finally { dispose(); }
+  });
+  await withLanding(mod, {}, (dom, m) => {
+    const slot = { hidden: true, querySelector: () => null };
+    dom.ids.triAnSymbols = slot; dom.ids.triAnSymbolsTitle = { textContent: '' };
+    dom.document.documentElement.classList.contains = () => false;
+    m.mountTriAn({ strings, getLang: () => 'vi' })();
+    assert.equal(slot.hidden, true, 'outside the season nothing is built');
+  });
+}
+test('symbols: the vignette row is an empty hidden slot filled by the seasonal module; captions vi/en keep the landmark names', async () => {
+  assert.equal((html.match(/<section class="ta-symbols ta-only" id="triAnSymbols" aria-labelledby="triAnSymbolsTitle" hidden><h2 id="triAnSymbolsTitle"><\/h2><ul class="ta-symbol-row"><\/ul><\/section>/g) || []).length, 1);
+  assert.ok(html.indexOf('id="triAnEvent"') < html.indexOf('id="triAnSymbols"') && html.indexOf('id="triAnSymbols"') < html.indexOf('<section class="ta-campus ta-only"'), 'after the ceremony strip, before the campus cards');
+  for (const file of ['index.html', 'js/brand.js', 'js/ui3/tri_an_season.js', FILES.css, 'css/brand.css', 'css/ui3/landing.css', 'css/ui3/outgame.css']) assert.ok(!read(file).includes('brand/tri-an'), file + ': nothing outside the seasonal module names the artwork');
+  assert.deepEqual(TRI_AN_SYMBOLS.items.map(item => item.file), SYM_FILES);
+  for (const item of [TRI_AN_SYMBOLS.title, ...TRI_AN_SYMBOLS.items]) { assert.ok(item.vi.trim() && item.en.trim()); assert.notEqual(item.vi, item.vi.toUpperCase()); }
+  assert.equal(TRI_AN_SYMBOLS.title.vi, 'Thành phố Hoa Phượng Đỏ');
+  assert.deepEqual(TRI_AN_SYMBOLS.items.map(item => item.vi), ['Nhà hát lớn', 'Cầu Hoàng Văn Thụ', 'Cảng và cần cẩu', 'Tượng đài Nữ tướng Lê Chân', 'Nhà Kèn', 'Hoa phượng']);
+  for (const i of [1, 3, 4]) assert.match(TRI_AN_SYMBOLS.items[i].en, /Hoàng Văn Thụ|Lê Chân|Nhà Kèn/, 'landmark names are kept in English');
+  assert.match(read(FILES.css), /html\.tri-an #welcome \.ta-symbol-row img\[hidden\]\{display:none\}/);
+  assert.match(read(FILES.css), /html\.tri-an #welcome \.ta-symbols\[hidden\]\{display:none\}/);
   assert.match(read(FILES.module), /sky\.img\.onerror = \(\) => \{ sky\.ok = false; \};/, 'a failed skyline leaves the canvas hero as it was');
+  await symbolCases(source);
 });
 function skylineCases(paintTriAnHero) {
   const plain = recordingContext(); paintTriAnHero(plain.ctx, 390, 776, { artH: 240 });
@@ -328,6 +354,8 @@ test('PACKED output behaves like the source: season switch, strip state machine,
     assert.equal(packed.TRI_AN_TRAILER_SRC, '');
     await stripCases(packed);
     skylineCases(packed.paintTriAnHero);
+    await symbolCases(packed);
+    assert.deepEqual(packed.TRI_AN_SYMBOLS, TRI_AN_SYMBOLS);
     assert.deepEqual(packed.TRI_AN_SKYLINE, TRI_AN_SKYLINE);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   const packedCss = releaseText(FILES.css, read(FILES.css)).out;

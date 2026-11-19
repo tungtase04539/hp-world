@@ -20,10 +20,12 @@
 // LANDING2 (19/11/2026): symbols of the city. A skyline band (Nhà hát lớn, cầu Hoàng Văn Thụ, cảng, tượng Lê Chân,
 // Nhà Kèn, phượng, a lighthouse) is drawn INTO the hero canvas, behind the book, once its WebP has loaded; if it
 // never loads the hero is simply the cloth, the sprays and the book as before. Artwork and prompts:
-// assets/brand/tri-an/SOURCES.md. The six round vignettes are plain lazy <img> in index.html; the module only hides
-// one that failed to load.
+// assets/brand/tri-an/SOURCES.md. The six round vignettes (row #triAnSymbols) are built here too, lazy <img> plus a
+// caption each, and the row is unhidden only then: index.html carries an empty hidden slot, so outside the season
+// (or if this module fails) nothing of it shows or loads. Their captions live in TRI_AN_SYMBOLS, not in js/brand.js:
+// the front door (index.html + brand.js) has a pinned transfer budget (tests/ld_invite.test.mjs).
 //
-// Exports for tests: TRI_AN_TRAILER_SRC, TRI_AN_SKYLINE, TRI_AN_SCHEDULE, triAnEventState, paintTriAnHero, paintTriAnPoster,
+// Exports for tests: TRI_AN_TRAILER_SRC, TRI_AN_SKYLINE, TRI_AN_SYMBOLS, TRI_AN_SCHEDULE, triAnEventState, paintTriAnHero, paintTriAnPoster,
 // paintTriAnIcon, mountTriAn.
 
 export const TRI_AN_TRAILER_SRC = '';
@@ -35,6 +37,19 @@ export const TRI_AN_SKYLINE = Object.freeze({
   dir: 'assets/brand/tri-an/',
   stacked: Object.freeze({ day: Object.freeze(['skyline-day.webp', .8049, '#063261']), night: Object.freeze(['skyline-night.webp', .7966, '#07295F']) }),
   wide: Object.freeze({ day: Object.freeze(['skyline-wide-day.webp', .7989, '#0D3A73']), night: Object.freeze(['skyline-wide-night.webp', .7851, '#102A51']) }),
+});
+
+// Vignette row "Thành phố Hoa Phượng Đỏ": file in TRI_AN_SKYLINE.dir + caption (the landmark keeps its real name).
+export const TRI_AN_SYMBOLS = Object.freeze({
+  title: Object.freeze({ vi: 'Thành phố Hoa Phượng Đỏ', en: 'The City of Red Flamboyants' }),
+  items: Object.freeze([
+    Object.freeze({ file: 'sym-nhahat.webp', vi: 'Nhà hát lớn', en: 'The Opera House' }),
+    Object.freeze({ file: 'sym-cau.webp', vi: 'Cầu Hoàng Văn Thụ', en: 'Hoàng Văn Thụ Bridge' }),
+    Object.freeze({ file: 'sym-cang.webp', vi: 'Cảng và cần cẩu', en: 'Port and cranes' }),
+    Object.freeze({ file: 'sym-lechan.webp', vi: 'Tượng đài Nữ tướng Lê Chân', en: 'Statue of General Lê Chân' }),
+    Object.freeze({ file: 'sym-nhaken.webp', vi: 'Nhà Kèn', en: 'Nhà Kèn bandstand' }),
+    Object.freeze({ file: 'sym-phuong.webp', vi: 'Hoa phượng', en: 'Flamboyant blossoms' }),
+  ]),
 });
 
 const TAU = Math.PI * 2, D = Math.PI / 180, MIN = 60000, DAY_MS = 86400000, VN = 7 * 3600000;
@@ -368,11 +383,23 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
     }
     return sky.ok ? sky : null;
   }
-  // --- vignettes: an image that failed to load leaves its caption standing alone
-  for (const img of doc.querySelectorAll('img[data-ta-sym]')) {
-    const hide = () => { img.hidden = true; };
-    if (img.complete && !img.naturalWidth && img.currentSrc) hide(); else listen(img, 'error', hide);
+  // --- vignette row: built here (season only), captions follow the language; a failed image leaves its caption alone
+  const symbols = $('triAnSymbols'), symTitle = $('triAnSymbolsTitle'), symList = symbols && symbols.querySelector('ul'), captions = [];
+  function paintSymbols() {
+    if (disposed || !captions.length) return;
+    symTitle.textContent = TRI_AN_SYMBOLS.title[lang()];
+    captions.forEach((caption, i) => { caption.textContent = TRI_AN_SYMBOLS.items[i][lang()]; });
   }
+  if (symbols && symTitle && symList && typeof doc.createElement === 'function') safe(() => {
+    for (const item of TRI_AN_SYMBOLS.items) {
+      const row = doc.createElement('li'), img = doc.createElement('img'), caption = doc.createElement('strong');
+      img.width = 120; img.height = 120; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      listen(img, 'error', () => { img.hidden = true; });
+      img.src = TRI_AN_SKYLINE.dir + item.file;
+      row.append(img, caption); symList.append(row); captions.push(caption);
+    }
+    paintSymbols(); symbols.hidden = false;
+  });
 
   // --- hero artwork: painted after first paint, again only when its box, the theme or the pixel ratio changes
   let frame = 0, painted = '';
@@ -466,7 +493,7 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
     io.observe(hero); undo.push(() => io.disconnect());
   }
   if (typeof MutationObserver === 'function') {
-    const mo = new MutationObserver(() => { if (welcome && welcome.hidden) dispose(); else { shown = ''; safe(paintEvent); queueHero(); } });
+    const mo = new MutationObserver(() => { if (welcome && welcome.hidden) dispose(); else { shown = ''; safe(paintEvent); safe(paintSymbols); queueHero(); } });
     mo.observe(root, { attributes: true, attributeFilter: ['lang'] });
     if (welcome) mo.observe(welcome, { attributes: true, attributeFilter: ['hidden'] });
     undo.push(() => mo.disconnect());
