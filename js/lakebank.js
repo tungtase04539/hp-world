@@ -87,15 +87,136 @@ export function hardBankTextures() {
   const tex = new THREE.DataTexture(data, W, Math.max(1, H), THREE.RedFormat, THREE.UnsignedByteType);
   tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.unpackAlignment = 1; tex.needsUpdate = true;
-  _hardBanks = { banks, tex, W, H, bytes: data.length };
+  _hardBanks = { banks, tex, W, H, bytes: data.length, rivers: makeRiverBankIndex() }; // RIVERBANK1
   return _hardBanks;
 }
 export function hardBankGLSL(hb) {
   const f2 = v => v.toFixed(2);
-  return 'uniform sampler2D tHardBank;\nvoid hardBankCut(vec3 w) {\n' + hb.banks.map(({ bank, field: f, row, col }) => `
+  return riverBankGLSL(hb.rivers) + 'uniform sampler2D tHardBank;\nvoid hardBankCut(vec3 w) {\n' + hb.banks.map(({ bank, field: f, row, col }) => `
   if (w.y > ${bank.level.toFixed(3)} && w.x > ${f2(f.x0)} && w.z > ${f2(f.z0)} && w.x < ${f2(f.x0 + (f.nx - 1) * f.step)} && w.z < ${f2(f.z0 + (f.nz - 1) * f.step)}) {
     float sd = texture2D(tHardBank, ((w.xz - vec2(${f2(f.x0)}, ${f2(f.z0)})) / ${f2(f.step)} + vec2(${col}.5, ${row}.5)) / vec2(${hb.W}.0, ${hb.H}.0)).r * ${(2 * HB_RANGE).toFixed(1)} - ${HB_RANGE.toFixed(1)};
     if (sd < ${(bank.dIn - HARD_BANK_TOL).toFixed(3)}) discard;
-  }`).join('') + '\n}\n';
+  }`).join('') + '\n  riverBankCut(w);\n}\n';
+}
+
+// RIVERBANK1: exact bank segments per cell, not a river-sized distance image.
+// Only the polygon terrain domain is authoritative; the outer regional terrain
+// uses a different coastline. Keep its natural banks and the lake atlas intact.
+export const RB_CELL = 64, RB_RADIUS = R_POLY, RB_MARGIN = 2;
+export const RIVERBANK_OFF = LAKEBANK_OFF || /[?&]riverbank=off/.test(globalThis.location?.search || '');
+const coveredPolys = new Set(HARD_BANKS.map(b => b.pts));
+export const RIVER_BANKS = RIVERBANK_OFF ? [] : WATER_ALL.flatMap((w, i) => {
+  if (fullLakeIdx.has(i) || coveredPolys.has(w.pts)) return [];
+  const xs = w.pts.map(p => p[0]), zs = w.pts.map(p => p[1]);
+  const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+  if (box[0] > RB_RADIUS || box[1] > RB_RADIUS || box[2] < -RB_RADIUS || box[3] < -RB_RADIUS) return [];
+  return [{ name: (w.n || 'water') + '#' + i, pts: w.pts, holes: w.holes, box }];
+});
+
+export function makeRiverBankIndex(banks = RIVER_BANKS) {
+  const t0 = performance.now(), records = [], fields = [];
+  for (const bank of banks) {
+    const box = bank.box || [Math.min(...bank.pts.map(p => p[0])), Math.min(...bank.pts.map(p => p[1])),
+      Math.max(...bank.pts.map(p => p[0])), Math.max(...bank.pts.map(p => p[1]))];
+    const x0 = Math.floor(Math.max(-RB_RADIUS, box[0] - RB_MARGIN) / RB_CELL) * RB_CELL;
+    const z0 = Math.floor(Math.max(-RB_RADIUS, box[1] - RB_MARGIN) / RB_CELL) * RB_CELL;
+    const nx = Math.ceil((Math.min(RB_RADIUS, box[2] + RB_MARGIN) - x0) / RB_CELL);
+    const nz = Math.ceil((Math.min(RB_RADIUS, box[3] + RB_MARGIN) - z0) / RB_CELL);
+    if (nx <= 0 || nz <= 0) continue;
+    const edges = [];
+    for (const ring of [bank.pts, ...(bank.holes || [])]) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++)
+      edges.push([...ring[j], ...ring[i]].map(Math.fround));
+    const cells = Array.from({ length: nx * nz }, () => []), inside = new Uint8Array(nx * nz);
+    // Scanline parity costs O(rows * edges), including holes, rather than
+    // re-testing every polygon edge at every cell center.
+    for (let j = 0; j < nz; j++) {
+      const z = z0 + (j + 0.5) * RB_CELL, crossings = [];
+      for (const [ax, az, bx, bz] of edges) if ((az > z) !== (bz > z)) crossings.push(ax + (bx - ax) * (z - az) / (bz - az));
+      crossings.sort((a, b) => a - b);
+      let k = 0;
+      for (let i = 0; i < nx; i++) {
+        const x = x0 + (i + 0.5) * RB_CELL;
+        while (k < crossings.length && crossings[k] <= x) k++;
+        inside[j * nx + i] = k % 2;
+      }
+    }
+    for (const e of edges) {
+      const i0 = Math.max(0, Math.floor((Math.min(e[0], e[2]) - RB_MARGIN - x0) / RB_CELL));
+      const j0 = Math.max(0, Math.floor((Math.min(e[1], e[3]) - RB_MARGIN - z0) / RB_CELL));
+      const i1 = Math.min(nx - 1, Math.floor((Math.max(e[0], e[2]) + RB_MARGIN - x0) / RB_CELL));
+      const j1 = Math.min(nz - 1, Math.floor((Math.max(e[1], e[3]) + RB_MARGIN - z0) / RB_CELL));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) cells[j * nx + i].push(e);
+    }
+    const start = records.length / 4;
+    for (let k = 0; k < cells.length; k++) records.push(0, cells[k].length, inside[k], 0);
+    let maxEdges = 0;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const k = j * nx + i, mx = x0 + (i + 0.5) * RB_CELL, mz = z0 + (j + 0.5) * RB_CELL;
+      records[(start + k) * 4] = records.length / 4;
+      maxEdges = Math.max(maxEdges, cells[k].length);
+      // Local coordinates keep the half-open crossing test precise on mobile.
+      for (const [ax, az, bx, bz] of cells[k]) records.push(ax - mx, az - mz, bx - mx, bz - mz);
+    }
+    fields.push({ name: bank.name, x0, z0, nx, nz, start, maxEdges });
+  }
+  const W = 1024, H = Math.max(1, Math.ceil(records.length / 4 / W));
+  const data = new Float32Array(W * H * 4); data.set(records);
+  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat, THREE.FloatType);
+  tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  tex.needsUpdate = true;
+  return { fields, tex, W, H, bytes: data.byteLength, buildMs: performance.now() - t0 };
+}
+
+// Reads the same Float32 records and half-open parity rule as the shader.
+// The result is exact within RB_MARGIN, clamped beyond it (only the sign matters).
+export function riverBankDistance(index, x, z) {
+  if (x * x + z * z > RB_RADIUS * RB_RADIUS) return RB_MARGIN;
+  const data = index.tex.image.data;
+  let sd = RB_MARGIN;
+  for (const f of index.fields) {
+    const i = Math.floor((x - f.x0) / RB_CELL), j = Math.floor((z - f.z0) / RB_CELL);
+    if (i < 0 || j < 0 || i >= f.nx || j >= f.nz) continue;
+    const px = x - f.x0 - (i + 0.5) * RB_CELL, pz = z - f.z0 - (j + 0.5) * RB_CELL;
+    const h = (f.start + j * f.nx + i) * 4, start = data[h], count = data[h + 1];
+    let inside = data[h + 2] !== 0, d2 = RB_MARGIN * RB_MARGIN;
+    for (let k = start * 4; k < (start + count) * 4; k += 4) {
+      const ax = data[k], az = data[k + 1], bx = data[k + 2], bz = data[k + 3], dx = bx - ax, dz = bz - az;
+      const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / (dx * dx + dz * dz || 1)));
+      d2 = Math.min(d2, (px - ax - t * dx) ** 2 + (pz - az - t * dz) ** 2);
+      if ((dx * -az - dz * -ax > 0) !== (dx * (pz - az) - dz * (px - ax) > 0) &&
+          (px * az - pz * ax > 0) !== (px * bz - pz * bx > 0)) inside = !inside;
+    }
+    sd = Math.min(sd, (inside ? -1 : 1) * Math.sqrt(d2));
+  }
+  return sd;
+}
+export function riverBankCuts(index, x, y, z) {
+  return y > 0 && riverBankDistance(index, x, z) < HB_SMALL_DIN - HARD_BANK_TOL;
+}
+function riverBankGLSL(index) {
+  if (!index?.fields.length) return 'void riverBankCut(vec3 w) {}\n';
+  return `uniform highp sampler2D tRiverBank;
+vec4 riverBankRecord(int k) { return texelFetch(tRiverBank, ivec2(k % ${index.W}, k / ${index.W}), 0); }
+void riverBankCut(vec3 w) {
+  if (w.y <= 0.0 || dot(w.xz, w.xz) > ${(RB_RADIUS * RB_RADIUS).toFixed(1)}) return;
+  ${index.fields.map(f => `{
+    ivec2 cell = ivec2(floor((w.xz - vec2(${f.x0}.0, ${f.z0}.0)) / ${RB_CELL}.0));
+    if (all(greaterThanEqual(cell, ivec2(0))) && all(lessThan(cell, ivec2(${f.nx}, ${f.nz})))) {
+      vec2 p = w.xz - vec2(${f.x0}.0, ${f.z0}.0) - (vec2(cell) + 0.5) * ${RB_CELL}.0;
+      vec4 h = riverBankRecord(${f.start} + cell.y * ${f.nx} + cell.x);
+      bool inside = h.z > 0.5; float d2 = ${(RB_MARGIN * RB_MARGIN).toFixed(1)};
+      for (int k = 0; k < ${f.maxEdges}; k++) {
+        if (k >= int(h.y)) break;
+        vec4 e = riverBankRecord(int(h.x) + k);
+        vec2 ab = e.zw - e.xy, ap = p - e.xy;
+        float t = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-12), 0.0, 1.0);
+        vec2 delta = ap - t * ab; d2 = min(d2, dot(delta, delta));
+        if ((ab.x * -e.y - ab.y * -e.x > 0.0) != (ab.x * ap.y - ab.y * ap.x > 0.0) &&
+            (p.x * e.y - p.y * e.x > 0.0) != (p.x * e.w - p.y * e.z > 0.0)) inside = !inside;
+      }
+      if (inside && d2 > ${((HB_SMALL_DIN - HARD_BANK_TOL) ** 2).toFixed(6)}) discard;
+    }
+  }`).join('\n')}
+}\n`;
 }
 
