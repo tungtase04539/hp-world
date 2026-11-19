@@ -81,7 +81,7 @@ export async function createInstallation(game, opts={}) {
   let ceremonyState=clock.state();
   const effectiveNow=()=>clock.nowMs(), identity=createIdentity({storage,now:effectiveNow,emit});
   // GESTURE1: all campus post-animation ownership is disposed with this installer.
-  const gestures=createCampusGestures({THREE,game,now:effectiveNow,inCampus:inSite,getPhase:()=>ceremonyState.phase,makeHumanoid,canvas:()=>doc.createElement('canvas')});removers.push(()=>gestures.dispose());
+  const gestures=createCampusGestures({THREE,game,tier,now:effectiveNow,inCampus:inSite,getPhase:()=>ceremonyState.phase,makeHumanoid,canvas:()=>doc.createElement('canvas')});removers.push(()=>gestures.dispose());
   const boardStore=createBoardStore({storage,now:effectiveNow}), wallStore=createWallStore({storage,now:effectiveNow});
   let boardEntries=[],wallEntries=[], schoolEntered=false;
   let mergeEntries=(local,remote)=>[...local,...remote];

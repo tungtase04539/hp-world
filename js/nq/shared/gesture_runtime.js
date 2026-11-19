@@ -4,11 +4,17 @@ import {createClapGesture} from './gesture_clap.js';
 import {createWaveGesture} from './gesture_wave.js';
 import {createFlowerExchange} from './gesture_flowers.js';
 import {writeOnYardBoard as createYardWriter} from './gesture_yard_write.js';
+import {pickBouquetDesign} from '../world/bouquet.js';
+
+// FLOWER1: how many bouquets this browser has handed over; each gift takes the next of the six designs.
+const GIFT_KEY = 'hp3d.nq.bouquet.v1';
+function readGifts() { try { const n = Number(globalThis.localStorage?.getItem(GIFT_KEY)); return Number.isInteger(n) && n > 0 ? n : 0; } catch { return 0; } }
+function saveGifts(n) { try { globalThis.localStorage?.setItem(GIFT_KEY, String(n)); } catch { /* private mode: the cycle still works for this visit */ } }
 
 // GESTURE1: the installer owns this layer and releases it with the campus.
-export function createCampusGestures({THREE, game, now, inCampus, getPhase, makeHumanoid, canvas}) {
+export function createCampusGestures({THREE, game, now, inCampus, getPhase, makeHumanoid, canvas, tier}) {
   const claps = new Map(), waves = new Map(), bodies = new Set(), known = new Set(), ids = new WeakMap();
-  let serial = 0, writing = null, exchange = null, lastFailure = null;
+  let serial = 0, writing = null, exchange = null, lastFailure = null, gifts = readGifts();
   const worldPosition = new THREE.Vector3();
   function idFor(rig) {
     if (!ids.has(rig)) {
@@ -84,8 +90,10 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
     lastFailure = null;
     giver.group.position.set(spot.x, spot.y, spot.z); giver.group.rotation.y = spot.yaw;
     giver.stopEmote?.(); claps.get(giver)?.dispose(); claps.delete(giver);
-    const gesture = createFlowerExchange({THREE, giver, receiver, scene, canvas, restTarget,
-      onHandover: () => commit()?.ok === true});
+    // Same player, next gift: the per-player start design plus the number of bouquets already given.
+    const design = pickBouquetDesign(idFor(giver), gifts);
+    const gesture = createFlowerExchange({THREE, giver, receiver, scene, canvas, restTarget, design, tier,
+      onHandover: () => { const ok = commit()?.ok === true; if (ok) saveGifts(++gifts); return ok; }});
     exchange = {giver, receiver, gesture, start: now(), spot, alive, onCancel}; gesture.update(0); return true;
   }
   function tick() {
@@ -118,6 +126,6 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
   function dispose() { offN1(); stopWriting(); exchange?.gesture.dispose(); exchange = null; for (const pose of [...claps.values(), ...waves.values()]) pose.dispose(); claps.clear(); waves.clear(); bodies.clear(); known.clear(); }
   return {makeBody, makeIndoorBody, player, give, startWriting, tick, dispose,
     beforeRender(scene) { if (exchange?.giver.group.parent === scene) updateExchange(); },
-    state: () => ({claps: claps.size, waves: waves.size, wavePose: waves.get(game.player)?.state() ?? null, writing: writing?.gesture.state() ?? null, flowers: exchange?.gesture.state() ?? null, lastFailure}),
+    state: () => ({claps: claps.size, waves: waves.size, wavePose: waves.get(game.player)?.state() ?? null, writing: writing?.gesture.state() ?? null, flowers: exchange?.gesture.state() ?? null, lastFailure, gifts}),
     writing: () => !!writing, busy: () => !!writing || !!exchange};
 }
