@@ -102,8 +102,8 @@ export function hardBankGLSL(hb) {
 }
 
 // RIVERBANK1: exact bank segments per cell, not a river-sized distance image.
-// Complete city rivers remain covered through the terrain blend. Long regional
-// polygons retain the core limit because their outer coastline model differs.
+// Complete city rivers and Cam's verified submerged blend banks remain covered
+// through R_POLY_END. Other regional coastlines retain the core limit.
 export const RB_CELL = 64, RB_RADIUS = R_POLY_END, RB_MARGIN = 2;
 export const RIVERBANK_OFF = LAKEBANK_OFF || /[?&]riverbank=off/.test(globalThis.location?.search || '');
 const coveredPolys = new Set(HARD_BANKS.map(b => b.pts));
@@ -111,7 +111,7 @@ export const RIVER_BANKS = RIVERBANK_OFF ? [] : WATER_ALL.flatMap((w, i) => {
   if (fullLakeIdx.has(i) || coveredPolys.has(w.pts)) return [];
   const xs = w.pts.map(p => p[0]), zs = w.pts.map(p => p[1]);
   const box = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
-  const radius = w.pts.every(([x, z]) => Math.hypot(x, z) < R_POLY_END) ? R_POLY_END : R_POLY;
+  const radius = w.n === 'Sông Cấm' || w.pts.every(([x, z]) => Math.hypot(x, z) < R_POLY_END) ? R_POLY_END : R_POLY;
   if (box[0] > radius || box[1] > radius || box[2] < -radius || box[3] < -radius) return [];
   return [{ name: (w.n || 'water') + '#' + i, pts: w.pts, holes: w.holes, box, radius }];
 });

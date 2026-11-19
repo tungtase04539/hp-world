@@ -15,7 +15,9 @@ for (const wi of [0, 1, 16, 17]) test(`RIVERBANK1 ${T.WATER_ALL[wi].n} #${wi}: n
       const a = bank.pts[i], b = bank.pts[(i + 1) % bank.pts.length], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
       for (let s = 0.25; s < len; s += 2) for (const depth of [-4, -2, -1.21, 1.21, 2, 4]) {
         const x = a[0] + dx * s / len - dz * depth / len, z = a[1] + dz * s / len + dx * depth / len;
-        if (Math.hypot(x, z) >= (wi === 16 || wi === 17 ? T.R_POLY_END : T.R_POLY) || LB.hardBankSD(bank, x, z) > -1.2) continue;
+        if (Math.hypot(x, z) >= (wi === 1 ? T.R_POLY : T.R_POLY_END) || LB.hardBankSD(bank, x, z) > -1.2) continue;
+        if ((wi === 0 || wi === 16) && Math.hypot(x, z) > T.R_POLY)
+          assert.ok(T.groundHeightNoDeck(x, z) < 0, 'extended bank already has underwater navigation terrain');
         samples++;
         if (!cut(x, 2.012, z)) remaining++;
       }
