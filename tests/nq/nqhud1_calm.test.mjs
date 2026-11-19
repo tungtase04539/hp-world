@@ -5,6 +5,13 @@ const {ACTIONS,firstVisit,markVisited,chooseContext,walkingSurfaces,createNotice
 const {createCalmHud,campusText}=await import('../../js/nq/ui/calm.js');
 const {makeDocument,makeStorage}=await import('../net/dom_stub.mjs');
 const {uiPlain}=await import('../../js/shared/ui_text.js');
+const {readFileSync}=await import('node:fs');
+const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
+
+test('NQHUD1 shipped labels pass the real release UiText gate',()=>{
+  const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8'),rules=compileRules(JSON.parse(read('tools/pages_manifest.json')));
+  for(const p of ['js/nq/ui/calm.js','js/nq/ui/install-calm.js','js/nq/ui/calm-state.js','content/nq/calm_hud.json']){const s=read(p);assert.deepEqual(checkContent(p,releaseText(p,s).check,rules,s).errors,[],p);}
+});
 
 test('NQHUD1 walking budgets cover six situations, both phone orientations and PC',()=>{
   for(const phone of [true,false])for(const orientation of ['portrait','landscape'])for(const situation of ['gate','yard','corridor','drum','teacher','room'])for(const first of [false,true]){

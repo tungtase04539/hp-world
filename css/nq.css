@@ -204,3 +204,9 @@ body.nq-calm :is(#toast,#banner) .u3-notice-copy{min-width:0;overflow:hidden;tex
 body.nq-calm :is(#toast,#banner) strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (orientation:landscape) and (max-height:600px){body.nq-calm{--nq-edge-top:max(46px,calc(env(safe-area-inset-top,0px) + 44px))}body.nq-calm [data-nq-hub-coach]{bottom:var(--nq-edge-bottom);right:calc(var(--nq-edge-right) + 110px);max-width:320px}}
 /* /NQHUD1 */
+/* NQHUD1: expanded information borrows the original live HUD nodes. */
+body.nq-calm [data-nq-hub] :is(#hud-top-body,#hud-objective){display:flex!important;position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;height:auto!important;opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important;flex-wrap:wrap}
+body.nq-calm [data-nq-hub] #hud-objective{white-space:nowrap;overflow:hidden}
+body.nq-calm [data-nq-hub] #hud-objective :is(.hud-objective-fold,.lean-guide-distance){display:none!important}
+body.nq-calm #hud :is(#hud-top,#hud-map){top:var(--nq-edge-top)!important}
+/* /NQHUD1 */

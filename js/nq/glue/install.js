@@ -65,7 +65,7 @@ export async function createInstallation(game, opts={}) {
   if (!game?.scene?.add || !game?.interior?.adopt || !game?.pState?.pos) throw new TypeError('nq_invalid_host');
   const win=opts.win ?? globalThis.window, doc=opts.doc ?? globalThis.document, THREE=opts.THREE ?? DefaultThree;
   const now=opts.now ?? Date.now, search=opts.search ?? win.location?.search ?? '', tier=opts.tier ?? game.tier ?? 0;
-  let prompted=false, qaFrame=null, calm=null; // NQHUD1
+  let prompted=false, qaFrame=null, calm=null, calmStamp=-Infinity; // NQHUD1
   let storage=opts.storage;
   if (storage===undefined) { try {storage=win.localStorage;} catch {storage=null;} }
   const lang=()=>doc.documentElement?.lang==='en'?'en':'vi', localise=pair=>L(pair,lang());
@@ -352,7 +352,7 @@ export async function createInstallation(game, opts={}) {
     }
     view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);
     gestures.tick(); // GESTURE1: after crowd/teacher updates and before rendering.
-    calm?.tick(); // NQHUD1: indoor and outdoor share the same presentation state.
+    if(nowMs-calmStamp>=100){calm?.tick();calmStamp=nowMs;} // NQHUD1: indoor/outdoor UI samples at 10 Hz, not per render.
     if(qaAllowed(win.location)&&win.__hp)win.__hp.nq=api;
   }
   function walkTo(target) {
