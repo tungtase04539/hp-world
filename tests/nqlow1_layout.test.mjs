@@ -32,10 +32,13 @@ test('L2 no control intersects submit through phone scrolling; keyboard viewport
     try{
       await page.evaluate(()=>{window.vv=new EventTarget();Object.assign(vv,{height:innerHeight,offsetTop:0});Object.defineProperty(window,'visualViewport',{configurable:true,value:vv});board.open();});
       for(const keyboard of [false,true]){
-        if(keyboard)await page.evaluate(()=>{vv.height=Math.floor(innerHeight*.55);vv.offsetTop=12;vv.dispatchEvent(new Event('resize'));});
+        if(keyboard){
+          await page.evaluate(()=>{const kind=document.querySelector('[name=kind]');kind.value='free';kind.dispatchEvent(new Event('change'));document.querySelector('textarea').focus();vv.height=Math.floor(innerHeight*.55);vv.offsetTop=12;vv.dispatchEvent(new Event('resize'));});
+          await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        }
         const result=await page.evaluate(()=>{
           const panel=document.querySelector('.nqBoardPanel'),body=document.querySelector('.nqBoardBody'),submit=document.querySelector('.nqBoardSubmit'),max=Math.max(panel.scrollHeight,body.scrollHeight),bad=[];
-          for(let top=0;top<=max;top+=7){panel.scrollTop=top;body.scrollTop=top;const b=submit.getBoundingClientRect();
+          for(let top=0;top<=max;top++){panel.scrollTop=top;body.scrollTop=top;const b=submit.getBoundingClientRect();
             for(const el of document.querySelectorAll('.nqBoardControl')){if(!el.getClientRects().length)continue;const a=el.getBoundingClientRect(),area=Math.max(0,Math.min(a.right,b.right)-Math.max(a.left,b.left))*Math.max(0,Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));if(area)bad.push({top,name:el.name,area});}
           }
           submit.scrollIntoView({block:'center'});const b=submit.getBoundingClientRect(),hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
