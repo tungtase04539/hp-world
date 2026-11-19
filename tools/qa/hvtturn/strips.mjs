@@ -15,5 +15,12 @@ try{const page=await browser.newPage({viewport:{width:1280,height:800}});
    await page.goto(pathToFileURL(file+'.html').href,{waitUntil:'load'});await page.locator('main').screenshot({path:file+'.png'});count++;
   }
  }
+ for(const tier of [3,1])for(const phase of ['day','night'])for(const before of [true,false])for(const kind of ['motorbike','car'])for(const id of ['curved-seam','fork-seam-east']){
+  const dir=`${root}/HVTTURN2-${before?'base-seams':process.argv[2]??'closed'}-${phase}-t${tier}`,file=`${dir}/t${tier}-${phase}-${kind}-${id}`;
+  await page.goto(pathToFileURL(file+'.html').href,{waitUntil:'load'});await page.locator('main').screenshot({path:file+'.png'});count++;
+ }
+ for(const name of ['HVTTURN2-final-before','HVTTURN2-closed-after-t3','HVTTURN2-closed-after-t1','HVTTURN2-whole-median-before','HVTTURN2-whole-median-after']){
+  await page.goto(pathToFileURL(`${root}/${name}.svg`).href,{waitUntil:'load'});await page.locator('svg').screenshot({path:`${root}/${name}.png`});
+ }
 }finally{await browser.close();fs.rmSync(temp,{recursive:true,force:true});}
 console.log('HVTTURN2_STRIPS '+count+' PNGs, 12 captured frames each');

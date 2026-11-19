@@ -33,9 +33,19 @@ try{
  await page.waitForTimeout(300);const actualHours=await page.evaluate(()=>__hp.dayNight.hours);if(Math.abs(actualHours-(night?19.5:10))>.1)throw Error('day/night clock mismatch');
  const scenarios=[['curved-seam',-58.970000396765,-936.275059266728,.79208702685112],['fork-seam-east',73.98707378323023,-896.9529876967435,1.7487482270852612],['end',-47.1,-1566,Math.PI],['corner-east',-45.8,-1567,Math.PI*.75],['corner-west',-59.4,-1567,Math.PI*1.25],['outer-east',-45.5,-1550,Math.PI/2],['outer-west',-62,-1550,-Math.PI/2],['median-east',-50,-1529,-Math.PI/2],['median-west',-57.5,-1529,Math.PI/2],['median-tip',-53.8,-1541,0],['crossing',-59,-1568,Math.PI/2],['return-entry',-60,-1541,Math.PI],['normal-turn',-45.3,-1548,Math.PI]];
  for(const kind of ['motorbike','car','foot'])for(const [id,x,z,heading] of scenarios){
+ if(arg('--kinds','all')!=='all'&&!arg('--kinds').split(',').includes(kind))continue;
  if(night&&kind==='foot')continue;
  if(arg('--cases','all')!=='all'&&!arg('--cases').split(',').includes(id))continue;
  const p={kind,id,x:kind==='car'&&id==='median-east'?-47:kind==='car'&&id==='median-west'?-60.5:x,z,heading,night,actualHours},name=`t${tier}-${night?'night':'day'}-${kind}-${id}`;
+ // Controlled repeat when ambient traffic intercepted the initial approach.
+ // Keep live collision/traffic enabled; move only the starting QA pose.
+ if(arg('--retry-clear','0')==='1'){
+   if(kind==='car'&&id==='corner-east'){p.x=-50;p.z=-1564.5;}
+   if(kind==='car'&&id==='corner-west'){p.x=-61.9;p.z=-1569.3;}
+   if(kind==='car'&&id==='outer-west'){p.x=-53.9;p.z=-1556;}
+   if(kind==='motorbike'&&id==='outer-west'){p.x=-53.9;p.z=-1560;}
+   if(kind==='motorbike'&&id==='outer-east'){p.x=-53.9;p.z=-1560;}
+ }
  await page.evaluate(async q=>{const h=__hp;h.teleport(q.x,q.z,q.heading-Math.PI,.42,10);const y=h.world.decks.topAt(q.x,q.z);h.pState.pos.y=y;h.pState.onGround=true;h.pState.vy=0;if(q.kind!=='foot'){const v=h.vehicles.find(v=>v.type===q.kind);if(!v)throw Error('missing '+q.kind);v.pos.set(q.x,y,q.z);v.heading=q.heading;v.vel=q.id==='normal-turn'?3:v.speed;v.feel=(await import('/js/vehfeel.js')).createFeel(q.kind==='motorbike'?'moto':'car');h.mount(v);}window.__turnRefY=y;window.__turnFrames=[];window.__turnRecording=true;},p);
  const frames=[];await page.keyboard.down('KeyW');if(kind==='foot')await page.keyboard.down('ShiftLeft');if(id==='normal-turn')await page.keyboard.down('KeyA');
  for(let i=0;i<12;i++){
