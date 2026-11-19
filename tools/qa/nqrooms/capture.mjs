@@ -12,7 +12,9 @@ const {deriveRooms,roomPoint}=await import('../../../js/lm/thptnq_rooms_plan.js'
 const ROOT=path.resolve(new URL('../../../',import.meta.url).pathname),out=path.resolve(process.argv[2]||'E/rooms-capture');
 const shared='/Users/macstudio/hp-world-work/jobs-out/ROOMS_SHARED';
 fs.mkdirSync(out,{recursive:true});fs.mkdirSync(shared,{recursive:true});
-const receipt={at:new Date().toISOString(),runs:[],stage:'stage1-closed-fallback',walkable:false};
+const candidateOnly=process.argv.includes('--candidate-only');
+const receipt=candidateOnly?JSON.parse(fs.readFileSync(path.join(out,'receipt.json'),'utf8')):{at:new Date().toISOString(),runs:[],stage:'stage1-closed-fallback',walkable:false};
+if(candidateOnly){receipt.runs=receipt.runs.filter(row=>row.version==='base');receipt.candidateRefreshedAt=new Date().toISOString();}
 const save=()=>fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(receipt,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
 async function serve(root){
@@ -39,7 +41,7 @@ let browser;const servers=[];
 const {chromium}=await import(PW_URL);
 try{
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:[...gpuChromeArgs(),'--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
-  for(const version of ['base','candidate']){
+  for(const version of candidateOnly?['candidate']:['base','candidate']){
     const root=path.join(ROOT,'E',version==='base'?'dist-base':'dist'),server=await serve(root);servers.push(server);
     for(const tier of [3,1]){
       const row={version,tier,errors:[],http:[],consoleErrors:[],sheets:[],timings:[],packageVersion:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'))};
