@@ -2,6 +2,7 @@
 import { makeCtx, TARGETS } from '../lm/index.js';
 import { initKit } from '../lm/kit.js';
 import campus, { build } from '../lm/thcsnq.js';
+import { createThcsTribute } from './thcsnq_tribute.js'; // NQTRIBUTE1
 const { suppress } = campus;
 
 // THCSNQ1: the registry still keeps its historical opt-in list. The live world
@@ -27,5 +28,9 @@ export function installStreetCampus(scene, deps) {
   for (const [x, z, r] of pend.colliders) deps.addCollider(x, z, r);
   for (const object of [...staged.children]) scene.add(object);
   world.thcsnqStreet = info;
+  // NQTRIBUTE1: same ceremony calendar as THPT; no permanent-geometry changes.
+  const tribute = createThcsTribute({tier:k.tier,gates:info.gates,groundY:k.F.y0});
+  scene.add(tribute.group); world.updaters.push(tribute.tick);
+  world.thcsnqTribute = tribute;
   return info;
 }

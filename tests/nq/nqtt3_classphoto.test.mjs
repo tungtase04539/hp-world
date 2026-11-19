@@ -30,7 +30,8 @@ function host({tier=3,search='?nq2011sync=1',online=true}={}) {
     click(){if(this.disabled)return;for(const fn of this.listeners.get('click')??[])fn({target:this});this.onclick?.();if(this.tagName==='A'&&this.download)downloads.push(this.download);}
     focus(){doc.activeElement=this;}
     querySelector(q){return find(this,n=>q==='button'?n.tagName==='BUTTON':n.dataset.classphotoControl===/="([^"]+)"/.exec(q)?.[1]);}
-    getContext(){return new Proxy({drawImage(){throw Error('classphoto must copy the fixed target, not the portrait display');},createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
+    // NQTRIBUTE1: the supplied backdrop adds gradients, leaving photo assertions intact.
+    getContext(){return new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}}),drawImage(){throw Error('classphoto must copy the fixed target, not the portrait display');},createImageData:(width,height)=>({width,height,data:new Uint8ClampedArray(width*height*4)}),
       putImageData(image){drawn.push({position:game.player.group.position.clone(),photoMode:!!game.photoMode,stage:stages.at(-1),width:image.width,height:image.height,top:image.data[0],bottom:image.data[(image.height-1)*image.width*4]});},fillText:t=>drawn.push(t),measureText:t=>({width:t.length*12})},{get:(t,k)=>k in t?t[k]:()=>{}});}
     toBlob(fn,type){assert.equal(type,'image/png');fn(new Blob(['png'],{type}));}
   }
