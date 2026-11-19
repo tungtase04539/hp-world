@@ -2,29 +2,26 @@ import * as THREE from 'three';
 import { Kit, CH, PAL, ell, box, beam, kitMaterial } from './models_kit.js';
 import { TIER } from './device.js';
 import { equippedHelmet, helmetColor, helmetLOD, wearsHelmet } from './shared/helmets.js';
+import { batchRiderGear } from './rider_gear.js'; // HELMET1
 
 // Unit head: shell rim y=0, crown y=1, facing +Z. One existing veh-kit
-// InstancedMesh/program, count=1, per wearer. All parts share geometry/material.
+// material path. HELMET1 batches the moving sockets in their owning scene.
 const geometries = new Map();
 export function helmetGeometry(tier = TIER) {
   const lod = helmetLOD(tier);
   if (!geometries.has(lod)) {
-    const k = new Kit(), detailed = lod === 'detailed', n = detailed ? 20 : 10;
-    k.add(ell([0, 0, 0], 1, 1, 1, n, detailed ? 8 : 4, 0, Math.PI / 2), { ch: CH.PAINT, r: .3 });
-    k.add(box(1.38, .075, .46, 0, .015, .99, .15), { ch: CH.PAINT, r: .65 });
+    const k = new Kit(), detailed = lod === 'detailed', n = detailed ? 12 : 8;
+    k.add(ell([0, 0, 0], 1, 1, 1, n, detailed ? 4 : 3, 0, Math.PI / 2), { ch: CH.PAINT, r: .3 });
+    // HELMET1: 156/78 triangles, including a thin chin strap on both tiers.
+    k.add(detailed ? box(1.38, .075, .46, 0, .015, .99, .15)
+      : new THREE.PlaneGeometry(1.38, .46).rotateX(-Math.PI / 2 + .15).translate(0, .015, .99), { ch: CH.PAINT, r: .65 });
+    const dark = PAL.hair[0];
     if (detailed) {
-      const dark = PAL.hair[0];
-      // Inward liner lip and a rounded rim; opaque, no transparency variant.
-      const rim = new THREE.TorusGeometry(1, .035, 4, n).rotateX(Math.PI / 2);
-      k.add(rim, { c: dark, r: .85 });
       const liner = new THREE.CylinderGeometry(.96, .92, .09, n, 1, true).translate(0, -.03, 0);
       k.add(liner, { c: PAL.bot[1], r: .95 });
-      for (const side of [-1, 1]) {
-        k.add(beam([side * .91, -.015, -.27], [side * .69, -1.17, .16], .065, .04), { c: dark, r: .95 });
-        k.add(beam([side * .94, -.015, .29], [side * .69, -1.17, .16], .065, .04), { c: dark, r: .95 });
-      }
-      k.add(beam([-.69, -1.17, .16], [.69, -1.17, .16], .065, .04), { c: dark, r: .95 });
     }
+    for (const side of [-1, 1]) k.add(beam([side * .94, -.015, .10], [side * .69, -1.17, .16], .065, .04), { c: dark, r: .95 });
+    k.add(beam([-.69, -1.17, .16], [.69, -1.17, .16], .065, .04), { c: dark, r: .95 });
     const g = k.build();
     g.setAttribute('aOpt', new THREE.InstancedBufferAttribute(new Float32Array([0]), 1));
     for (const name of ['aShirt', 'aShirt2']) g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array([1, 1, 1]), 3));
@@ -38,6 +35,11 @@ const covered = new WeakMap();
 // including baked hair. N1 bone units are centimetres; NPC/kit differ.
 export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeometry = false } = {}) {
   if (!head) return null;
+  // HELMET1: the actor root survives head/outfit rebuilds for this session.
+  if (!Number.isFinite(seed)) {
+    seed = 2166136261;
+    for (const char of actor.uuid) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619);
+  }
   actor.updateMatrixWorld(true);
   const actorInverse = actor.matrixWorld.clone().invert(), rows = [], bounds = new THREE.Box3(), p = new THREE.Vector3();
   actor.traverse(m => {
@@ -48,12 +50,36 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
     const indices = [];
     for (let i = 0; i < a.position.count; i++) {
       let weight = 0;
-      for (let j = 0; j < 4; j++) if (a.skinIndex.array[i * 4 + j] === index) weight += a.skinWeight.array[i * 4 + j];
+      for (let j = 0; j < 4; j++) if (a.skinIndex.getComponent(i, j) === index) weight += a.skinWeight.getComponent(i, j);
       if (weight < .5) continue;
       p.fromBufferAttribute(a.position, i).applyMatrix4(into); bounds.expandByPoint(p); indices.push(i);
     }
-    rows.push({ mesh: m, into, indices });
+    rows.push({ mesh: m, into, indices, headIndex: index });
   });
+  // HELMET1: P1's exported head is blended mostly with its neck (Head never
+  // reaches .5, even at the crown). Fit its upper head surface, not an empty
+  // weight selection. Restrict this fallback above the head joint and to the
+  // top 12 cm so a weak neck/torso influence cannot enlarge the helmet.
+  if (bounds.isEmpty()) {
+    const floor = head.getWorldPosition(new THREE.Vector3()).applyMatrix4(actorInverse).y;
+    let crown = -Infinity;
+    for (const row of rows) {
+      const a = row.mesh.geometry.attributes; row.candidates = [];
+      for (let i = 0; i < a.position.count; i++) {
+        let weight = 0;
+        for (let j = 0; j < 4; j++) if (a.skinIndex.getComponent(i, j) === row.headIndex) weight += a.skinWeight.getComponent(i, j);
+        if (weight < .01) continue;
+        p.fromBufferAttribute(a.position, i).applyMatrix4(row.into);
+        if (p.y < floor) continue;
+        crown = Math.max(crown, p.y); row.candidates.push(i);
+      }
+    }
+    for (const row of rows) for (const i of row.candidates) {
+      p.fromBufferAttribute(row.mesh.geometry.attributes.position, i).applyMatrix4(row.into);
+      if (p.y < crown - .12) continue;
+      bounds.expandByPoint(p); row.indices.push(i);
+    }
+  }
   if (bounds.isEmpty()) return null;
   const size = bounds.getSize(new THREE.Vector3()), center = bounds.getCenter(new THREE.Vector3());
   // The rim is about 10 cm below the crown. Preserve face and hair below it.
@@ -65,6 +91,8 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
   socket.scale.copy(actor.getWorldScale(new THREE.Vector3()).divide(head.getWorldScale(new THREE.Vector3()))).multiply(radius);
   head.add(socket);
   const mesh = new THREE.InstancedMesh(helmetGeometry(tier), kitMaterial({ name: 'veh', shirts: true, std: tier >= 2 }), 1);
+  // HELMET1: head-local identity is NOT a static instance at world (0,0).
+  mesh.userData.dyn = true; mesh.userData.noCull = true;
   mesh.name = 'traffic-helmet'; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.setMatrixAt(0, new THREE.Matrix4());
   mesh.setColorAt(0, new THREE.Color(helmetColor(profile, seed))); socket.add(mesh); socket.visible = false;
   // Share immutable attributes; only the compressed position needs another array.
@@ -87,10 +115,10 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       for (const i of indices) {
         p.fromBufferAttribute(a, i).applyMatrix4(into);
         if (p.y < center.y - .006) continue;
-        // The 10x4 low-tier dome is faceted inside its ideal ellipsoid.
+        // The 8x3 low-tier dome is faceted inside its ideal ellipsoid.
         // Leave enough inset for those chords too, rather than exposing hair
         // through triangular gaps near the front of the simple shell.
-        const inset = .88;
+        const inset = .84;
         const x = (p.x - center.x) / (radius.x * inset), y = Math.max(0, (p.y - center.y) / (radius.y * inset)), z = (p.z - center.z) / (radius.z * inset);
         const length = Math.hypot(x, y, z);
         if (length <= 1) continue;
@@ -121,22 +149,36 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
     else g.deleteAttribute('tangent');
   }
   let on = false, started = 0, disposed = false, currentColor = helmetColor(profile, seed);
+  // HELMET1: wardrobe extras can attach after the async head/helmet rebuild.
+  // Baked hair uses the reversible position cover; separate hats are stowed.
+  const headwear = new Map();
+  const coverHeadwear = child => {
+    if (!on || child === socket || !(child.userData?.headwear || /^(?:nq-cap-socket|hat|cap)$/.test(child.name))) return;
+    if (!headwear.has(child)) headwear.set(child, child.visible);
+    child.visible = false;
+  };
+  const addedHeadwear = event => coverHeadwear(event.child);
+  const restoreHeadwear = () => { for (const [child, visible] of headwear) child.visible = visible; headwear.clear(); };
+  head.addEventListener('childadded', addedHeadwear);
   const paint = new THREE.Color();
   // A subtle 6% settle within 120ms; never shrinks inside the covered hair.
   mesh.onBeforeRender = () => {
     const scale = 1 + .06 * (1 - Math.min(1, (performance.now() - started) / 120));
     if (mesh.scale.x !== scale) { mesh.scale.setScalar(scale); mesh.updateMatrixWorld(true); }
   };
+  const gearBatch = batchRiderGear(actor, mesh);
   return {
     mesh, socket, fit: { center, radius },
     set(state, nextProfile = profile) {
       if (disposed) return;
+      gearBatch.bind();
       const next = wearsHelmet(state);
       profile = nextProfile;
       const color = helmetColor(profile, seed);
       if (color !== currentColor) { currentColor = color; mesh.setColorAt(0, paint.setHex(color)); mesh.instanceColor.needsUpdate = true; }
       if (next === on) return;
       on = next; socket.visible = on;
+      if (on) for (const child of head.children) coverHeadwear(child); else restoreHeadwear();
       if (on) {
         const reduced = globalThis.document?.documentElement?.dataset?.pcMotion === 'reduce' || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         started = performance.now() - (reduced ? 120 : 0); mesh.scale.setScalar(reduced ? 1 : 1.06);
@@ -153,7 +195,7 @@ export function attachHelmet(actor, head, { tier = TIER, profile, seed, ownedGeo
       }
     },
     dispose() {
-      if (disposed) return; disposed = true; socket.removeFromParent(); mesh.dispose();
+      if (disposed) return; disposed = true; head.removeEventListener('childadded', addedHeadwear); restoreHeadwear(); gearBatch.dispose(); socket.removeFromParent(); mesh.dispose();
       for (const s of swaps) { swap(s, false);
         if (--s.entry.refs === 0 && !ownedGeometry) { s.entry.geometry.dispose(); covered.delete(s.original); } }
     },

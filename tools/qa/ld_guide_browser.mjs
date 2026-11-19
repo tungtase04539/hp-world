@@ -78,8 +78,8 @@ try{
     const text=await page.locator('main').innerText();
     if(online){
       // LEGAL1 19/11/2026: the online pages are final; they show the last-updated date, never a draft notice.
-      assert.match(text,lang==='vi'?/Cập nhật lần cuối: 19/11/2026/:/Last updated: 19 November 2026/);assert.doesNotMatch(text,/Bản nháp|Draft/i);
-      if(kind==='privacy')assert.match(text,lang==='vi'?/xoá phiên chi tiết/:/delete stored detailed sessions/);
+      assert.match(text,lang==='vi'?/Cập nhật lần cuối: 20\/11\/2026/:/Last updated: 20 November 2026/);assert.doesNotMatch(text,/Bản nháp|Draft/i);
+      if(kind==='privacy')assert.match(text,lang==='vi'?/phiên đã ghi bị xoá/:/recorded sessions are deleted/);
       assert.doesNotMatch(text,/chưa triển khai bộ thu|has no such collector|Dưới 12|under 12/);
     }else{
       assert.doesNotMatch(text,/Bản nháp|Draft|14 ngày|14 days/);

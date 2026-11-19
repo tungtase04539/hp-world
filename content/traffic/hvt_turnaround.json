@@ -1,4 +1,18 @@
 {
-  "turn": { "vi": "QUAY ĐẦU", "en": "TURN BACK" },
-  "works": { "vi": "ĐƯỜNG ĐANG THI CÔNG", "en": "ROAD UNDER CONSTRUCTION" }
+  "turn": {
+    "vi": "QUAY ĐẦU",
+    "en": "TURN BACK"
+  },
+  "works": {
+    "vi": "ĐƯỜNG ĐANG THI CÔNG",
+    "en": "ROAD UNDER CONSTRUCTION"
+  },
+  "advance": {
+    "vi": "QUAY ĐẦU · 80 m",
+    "en": "TURN BACK · 80 m"
+  },
+  "rescue": {
+    "vi": "Đã đưa bạn và phương tiện về lối quay đầu an toàn.",
+    "en": "You and your vehicle are back at the safe turnaround."
+  }
 }

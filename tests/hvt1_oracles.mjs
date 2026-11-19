@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { beforeRoadclear1World } from './roadclear1_oracles.mjs'; // ROADCLEAR1: separately proven successor.
 
 export const HVT1_PROP_CHANGES = [
   ["    // HVT1: authored parking lots share the rule; detach their two prebuilt body colliders.\n    if (gateClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95)) || bridgeClearanceAt(c.x, c.z, Math.hypot(CAR_LEN[mi] / 2, .95))) {\n      for (const d of [-1.3, 1.3]) {\n        const x = c.x + Math.sin(c.heading) * d, z = c.z + Math.cos(c.heading) * d;\n        const hit = ctx.colliders?.find(q => q.r === .85 && Math.hypot(q.x - x, q.z - z) < .01);\n        if (hit) hit.x = hit.z = 1e7;\n      }\n      continue;\n    }\n", ''],
@@ -22,6 +23,7 @@ export const HVT1_WORLD_ADDITIONS = [
   "      if (bridgeClearanceAt(x, z, 1.5)) return false; // HVT1: whole planted cell, every ramp level\n",
 ];
 export function beforeHvt1World(source) {
+  if (source.includes("import { clipBridgePaving }")) source = beforeRoadclear1World(source); // ROADCLEAR1
   for (const addition of HVT1_WORLD_ADDITIONS) {
     assert.equal(source.split(addition).length, 2, 'one exact reviewed HVT1 world addition');
     source = source.replace(addition, '');

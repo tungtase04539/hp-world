@@ -1,6 +1,7 @@
 import { GENERAL_SITES, siteRing } from '../general_sites.js';
 import GENERAL_COPY from '../../content/v2/ui/general_compound_labels.json' with { type: 'json' };
 import { contentTable, contentText, drawUiText } from '../shared/ui_text.js';
+import { clipPavingMesh } from '../road_clearance.js'; // ROADCLEAR2
 
 const GENERAL_LABELS = contentTable(GENERAL_COPY, 'content/v2/ui/general_compound_labels.json');
 // Authored scenery stays Vietnamese in either UI session. Equal titles retain
@@ -195,6 +196,7 @@ export function buildGeneralSite(id, options = {}) {
     mesh.position.set(b.x + u * c + v * s, groundHeight(b.x, b.z) + y, b.z - u * s + v * c);
     mesh.rotation.y = b.yaw; mesh.castShadow = p.kind !== 'yard'; mesh.receiveShadow = true;
     root.add(mesh);
+    if (/^(yard|joint|drive|patch)$/.test(p.kind)) clipPavingMesh(mesh, options.clipPaving); // ROADCLEAR2: apron and its surface details share the kerb cut.
   }
   return root;
 }

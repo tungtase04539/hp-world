@@ -31,6 +31,8 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
+import { clipBridgePaving } from './road_clearance.js'; // ROADCLEAR1
+import { clipRoadnetPaving, clipPavingMesh } from './road_clearance.js'; // ROADCLEAR2
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
 import { THCSNQ_SITE, THCSNQ_STREET_ON, thcsnqTreeFitGrid } from './schools/thcsnq_frontage.js'; // THCSNQ1
 import { createLeChanLights } from './lm/lechan_lights.js';
@@ -1369,6 +1371,8 @@ export async function buildWorld(scene, prog = () => {}) {
       PARKS,   // W3-D: ô vỉa hè giáp vườn hoa lấy lớp 'phía công viên' (không lấy chữ phía nhà)
     });
     const rmat = makeRoadMaterial(THREE, { size: LITE ? 256 : 512, anisotropy: LITE ? 4 : 8, lite: LITE });
+    for (const tile of net.tiles.values()) tile.sidewalk = clipBridgePaving(tile.sidewalk); // ROADCLEAR1: ramps own their surface.
+    clipRoadnetPaving(net); // ROADCLEAR2: ground ribbons and junctions own their kerb-to-kerb surface.
     let tris = 0;
     for (const [key, t] of net.tiles) {
       for (const kind of ['roads', 'sidewalk']) {
@@ -1406,6 +1410,7 @@ export async function buildWorld(scene, prog = () => {}) {
     paveMat: world.roadNet && world.roadNet.material,   // 21/10/2026: dải dạo lát bằng material vỉa hè roadnet (lớp 3 CARO) — 1 màu với hè hồ/phố
   });
   console.log('[world] W3-F bờ kè sông:', JSON.stringify(world.riverbank.stats));
+  clipPavingMesh(scene.getObjectByName('riverbank_cap'), world.roadNet?.surfaceAt.clipPaving); // ROADCLEAR2: the quay coping stops at the kerb of every street that crosses the bank.
   // W3-F: claim 'bridge' dưới mặt cầu nâng (hộp ~12 m dọc way, rộng w + 2 m) → citygen giết footprint "nhà" Overture/OSM vốn là
   // CHÍNH dốc cầu (tấm đen dẹt trên nền đất pano_304/349). Cây/prop KHÔNG tra claim 'bridge' (CLAIM_KINDS/BLOCK không có) —
   // việc đó do underDeck() (DECKS.topAt) ở khối cây/prop phía sau
@@ -2466,6 +2471,7 @@ export async function buildWorld(scene, prog = () => {}) {
     if (generalizedFootprint(P)) { generalData.dead[b]=1; world.generalizedFootprints.push(b); }
   }
   world.generalSites = buildGeneralSites(scene, { THREE, groundHeight, addCollider, claimPoly, tier: TIER,
+    clipPaving: world.roadNet.surfaceAt.clipPaving, // ROADCLEAR2: register authored yards with the actual street model.
     nightMaterials: world.signMats || (world.signMats = []) });
   const _cells = makeCellSink(THREE, scene, addCollider, FEATURED_CLEAR, colliders, makeTex);
   const signLightboxes = [];
@@ -18773,6 +18779,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     addMerged(grass, new THREE.MeshLambertMaterial({ color: LAWN_OLIVE }), 'parterre_r4_grass');   // W3-D (bản cũ 0x5a8f43)
     addMerged(path, new THREE.MeshLambertMaterial({ color: 0xccbf9c }), 'parterre_r4_path');
     if (dotG.length) addMerged(dotG, new THREE.MeshLambertMaterial({ vertexColors: true }), 'parterre_r4_flowers');
+    clipPavingMesh(scene.getObjectByName('parterre_r4_flowers'), world.roadNet?.surfaceAt.clipPaving); // ROADCLEAR2: flower dots were coplanar with the asphalt where the street crosses the parterre.
   }
 
   const proceduralBeds = [];   // A5: footprint cũ, kit chung hoa + bồn cây
@@ -22035,6 +22042,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       lawnGeo.rotateX(-Math.PI / 2);
       const lawn = new THREE.Mesh(lawnGeo, gLawnM);
       lawn.position.y = LAND_H; lawn.receiveShadow = true; lawn.name = 'garden_lawn'; scene.add(lawn);
+      clipPavingMesh(lawn, world.roadNet.surfaceAt.clipPaving); // ROADCLEAR2: authored stone plaza, including coplanar edges.
       // point-in-polygon (ray cast) để CẮT luống hoa/cây theo đúng hình
       const inPoly = (x, z) => { let c = false; for (let i = 0, j = spoly.length - 1; i < spoly.length; j = i++) { const [xi, zi] = spoly[i], [xj, zj] = spoly[j]; if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi)) c = !c; } return c; };
       // extent theo TRỤC ô đất (GU dọc / GV ngang) quanh tâm

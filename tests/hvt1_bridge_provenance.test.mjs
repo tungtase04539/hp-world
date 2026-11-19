@@ -6,9 +6,10 @@ const {createHash}=await import('node:crypto');
 const {execFileSync}=await import('node:child_process');
 const {gunzipSync}=await import('node:zlib');
 const {beforeHvt1Bridges,HVT1_BRIDGE_CHANGES}=await import('./hvt1_oracles.mjs');
+const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs'); // HVTLAMP1R: recover the reviewed 32ef741 lamp-only edits first.
 const sha=s=>createHash('sha256').update(s).digest('hex');
 test('HVT1 bridge hooks recover the entire pinned hotfix-base source',()=>{
-  const source=readFileSync(new URL('../js/bridges.js',import.meta.url),'utf8');
+  const source=beforeHvtlamp(readFileSync(new URL('../js/bridges.js',import.meta.url),'utf8'));
   const base='ef8c5d11538d43b72ec7e90c2f4fcb4adc80220c4c1ad4cc9fd6a47a9aac20e0';
   assert.equal(sha(beforeHvt1Bridges(source)),base);
   for(const [added] of HVT1_BRIDGE_CHANGES){

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {catalogueCases} from './v2/fixtures/nx08/catalogue_cases.mjs';
 import { audit, checkPair } from '../tools/check_i18n.mjs';
-import { ageBandFromYear, withdrawAnalytics, detailedConsent, CONSENT_KEY } from '../js/demo.js';
+import { ageBandFromYear, CONSENT_KEY } from '../js/demo.js';
+import { COPY as ONLINE_COPY } from '../js/demo_content_online.js';
 import { COPY, DEMO_REWARD, POLICY_VERSION } from '../js/demo_content.js';
 import { compileRules, checkContent, releaseText } from '../tools/build_pages.mjs';
 
@@ -24,14 +25,19 @@ test('birth year gate is conservative when birthday is unknown; sends existing p
   assert.equal(ageBandFromYear('2007', now), '18+');
   for (const bad of ['', 'abcd', '1800', '2027', '2000.5']) assert.equal(ageBandFromYear(bad, now), null);
 });
-test('separate analytics consent defaults off and can be withdrawn', () => {
-  let value = null;
-  globalThis.localStorage = { getItem: () => value, setItem: (k, v) => { assert.equal(k, CONSENT_KEY); value = v; } };
-  assert.equal(detailedConsent(), false);
-  value = JSON.stringify({ version: POLICY_VERSION, necessary: true, analytics: true });
-  assert.equal(detailedConsent(), true); withdrawAnalytics(); assert.equal(detailedConsent(), false);
-  assert.equal(JSON.parse(value).necessary, true);
-  delete globalThis.localStorage;
+// PLAYDATA1 20/11/2026 (owner): there is no separate analytics consent any more. The local receipt flag never
+// governed the server-side recording; the only switch is Feedback → Data settings (tests/playdata1_default.test.mjs).
+test('no separate analytics consent: no checkbox, no local withdraw, receipt keeps its shape', () => {
+  const demo = fs.readFileSync('js/demo.js', 'utf8');
+  assert.equal(CONSENT_KEY, 'hp3d.demoConsent.v1');
+  assert.doesNotMatch(demo, /detailedConsent|withdrawAnalytics|c\.analytics|c\.withdraw/);
+  assert.ok(demo.includes('necessary: true, analytics: false }'));
+  assert.ok(demo.includes("button(c.playData, d, () => { d.close(); document.dispatchEvent(new CustomEvent('hp:play-data-settings')); })"));
+  for (const l of ['vi', 'en']) {
+    for (const gone of ['analytics', 'withdraw', 'withdrawn']) assert.equal(gone in ONLINE_COPY[l], false, l + '.' + gone);
+    assert.ok(ONLINE_COPY[l].playData.trim());
+  }
+  assert.equal(typeof POLICY_VERSION, 'string');
 });
 test('brand and legal/demo distribution contract', () => {
   const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));

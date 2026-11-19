@@ -16,6 +16,7 @@ import { PANO_CAM } from './panoclear.js';
 import { ROAD_HW, SIDEWALK_W, roadHW, sidewalkW } from './xsection.js';
 import { gateClearanceAt } from './gate_clearance.js'; // HVT1
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
+import { roadBoxFits } from './road_clearance.js'; // ROADCLEAR1
 
 export const CLEAR = {
   PANO_R: 3.0,        // bán kính trống quanh camera pano (m, ngang) ở tầm thân người
@@ -69,6 +70,7 @@ export function initClearance(ctx) {
 let _released = false;
 export function releaseClearance() {
   _cc.clear(); _deadV.clear(); _deadM.clear(); _dirty.clear();
+  if (_st?.surf) delete _st.surf.clipPaving; // ROADCLEAR2: authored paving is emitted; release the triangle clipping index before play.
   // GFX-N3: nhả luôn bộ đệm ô của roadnet.surfaceAt (≤ ~3 MB) và bộ đệm chân đồ vật (FOOTPRINTS giữ theo geometry sống
   // suốt phiên: ~9 nghìn danh sách chân riêng từng chậu cây/sạp chợ ≈ hàng chục MB heap) — chỉ dùng lúc dựng
   if (_st && _st.surf && typeof _st.surf.trim === 'function') _st.surf.trim();
@@ -204,6 +206,11 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !bridgeClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
   return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
+}
+
+// ROADCLEAR1: decoration is emitted while the production road query is live.
+export function clearRoadDecoration(x, z, halfX, halfZ) {
+  return roadBoxFits(x, z, halfX, halfZ, (px, pz) => onCarriage(px, pz) || !!bridgeClearanceAt(px, pz));
 }
 
 // Decorative lights follow individual surveyed park edges. Never join across a street,

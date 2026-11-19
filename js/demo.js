@@ -10,15 +10,7 @@ export function ageBandFromYear(value, now = new Date()) { return checkBirthYear
 export function readConsent() {
   try { return JSON.parse(localStorage.getItem(CONSENT_KEY) || 'null'); } catch { return null; }
 }
-export function detailedConsent() {
-  const r = readConsent();
-  return r?.version === POLICY_VERSION && r?.analytics === true;
-}
 function saveConsent(r) { try { localStorage.setItem(CONSENT_KEY, JSON.stringify(r)); } catch { /* session may still proceed */ } }
-export function withdrawAnalytics() {
-  const r = readConsent();
-  if (r) saveConsent({ ...r, analytics: false, withdrawnAt: new Date().toISOString() });
-}
 const copy = () => COPY[lang] || COPY.vi;
 function el(tag, text, parent) {
   const node = document.createElement(tag);
@@ -64,8 +56,8 @@ export function showSettings() {
   for (const key of ['terms', 'privacy', 'download']) {
     const a = el('a', c[key], d); a.href = `${key}.html?lang=${lang}`; a.target = '_blank'; a.rel = 'noopener';
   }
-  if (!PUBLIC_SOLO) el('p', c.analytics + ': ' + (detailedConsent() ? '✓' : '—'), d);
-  if (!PUBLIC_SOLO) button(c.withdraw, d, () => { withdrawAnalytics(); d.close(); });
+  // PLAYDATA1: one switch for play data, in the feedback module's dialog (Bật / Tắt / Xoá); present once the online feedback UI exists.
+  if (!PUBLIC_SOLO && document.getElementById('demoFeedbackButton')) button(c.playData, d, () => { d.close(); document.dispatchEvent(new CustomEvent('hp:play-data-settings')); });
   button(c.about, d, () => { d.close(); showAbout(); });
   button(c.close, d, () => d.close());
 }
@@ -101,13 +93,15 @@ export function requestDemoConsent() {
     const yearLabel = el('label', c.year, d), year = el('input', '', yearLabel);
     year.type = 'number'; year.min = '1900'; year.max = String(new Date().getFullYear()); year.inputMode = 'numeric';
     function checkbox(text) { const l = el('label', '', d), i = el('input', '', l); i.type = 'checkbox'; l.append(document.createTextNode(text)); return i; }
-    const accept = checkbox(c.accept), analytics = checkbox(c.analytics);
+    const accept = checkbox(c.accept);
     const error = el('p', '', d); error.setAttribute('role', 'alert');
     const yes = button(c.register, d, () => {
       const band = ageBandFromYear(year.value);
       if (!band) { error.textContent = c.ageError; return; }
       if (!accept.checked || checks.some(i => !i.checked || i.disabled)) return;
-      const receipt = { version: POLICY_VERSION, acceptedAt: new Date().toISOString(), locale: lang, necessary: true, analytics: analytics.checked };
+      // PLAYDATA1: no separate analytics question. The field stays in the receipt for its readers; this older
+      // registration path never switches play-data recording on by itself.
+      const receipt = { version: POLICY_VERSION, acceptedAt: new Date().toISOString(), locale: lang, necessary: true, analytics: false };
       saveConsent(receipt); result = { band, receipt }; d.close();
     });
     yes.disabled = true;

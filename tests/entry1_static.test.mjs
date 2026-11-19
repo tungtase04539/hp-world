@@ -34,7 +34,13 @@ test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
  const cur=fs.readFileSync('js/entry.js','utf8');assert.equal(cur.split(soft).length,2,'exactly one soft-focus site');
  // PUBFIX1 M05 (owner dispatch): three validation-error focus sites now use the shared touch guard.
  assert.equal((cur.match(/focusText\((?:nameInput|yearInput)\)/g)||[]).length,3);
- assert.equal(slice(cur.replace(soft,'nameInput.focus();').replace(/focusText\((nameInput|yearInput)\)/g,'$1.focus()')),slice(baseRead('js/entry.js')));
+ // PLAYDATA1 20/11/2026 (chủ dự án: bỏ bảng hỏi dữ liệu, vào phố là đồng ý Điều khoản): thêm đúng HAI khác biệt được phép —
+ // dòng đồng ý nêu Quyền riêng tư + việc ghi dữ liệu chơi, và tài khoản vừa được máy chủ TẠO thì được đánh dấu để bật mặc định.
+ const label="${both('Quyền riêng tư','Privacy policy')}</a>${both(', gồm việc ghi dữ liệu chơi để phát triển ứng dụng (tắt được trong Góp ý → Cài đặt dữ liệu).',', including recording play data to develop the app (you can turn it off in Feedback → Data settings).')}</span>";
+ const baseLabel="${say('xử lý dữ liệu cần thiết','necessary data processing')}</a>.</span>";
+ const mark="        if (callback.error !== 'terms_required') markNewPlayData(r.account?.id);\n";
+ assert.equal(cur.split(label).length,2,'exactly one play-data consent label');assert.equal(cur.split(mark).length,2,'exactly one new-account mark');
+ assert.equal(slice(cur.replace(soft,'nameInput.focus();').replace(/focusText\((nameInput|yearInput)\)/g,'$1.focus()').replace(label,()=>baseLabel).replace(mark,'')),slice(baseRead('js/entry.js')));
 });
 test('R2/F10 every entry2 build claims ownership before bootguard import; legacy autoStart remains isolated',()=>{
  const src=read('js/brand.js');assert.match(src,/if\(extra\.entry2\)document\.documentElement\.dataset\.entryOwner='card'/);

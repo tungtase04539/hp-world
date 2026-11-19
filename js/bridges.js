@@ -329,10 +329,58 @@ function balTexture() {
 // ---------------------------------------------------------------------------------------------------------------
 // deps: { ways (BRIDGE_WAYS), ROADS_DT, groundHeightNoDeck, roadSurfaceAt(x,z) (world.roadNet.surfaceAt), panoCams,
 //         hw(x), sw(x) (xsection: way {c, w?, sw?} hoặc cấp), LAND_H, isWater, lite, addCollider }
+// HVTLAMP1R: a pole on a lower parapet can pierce a different, upper ribbon.
+// Check its entire upright body, not just its base on its own supporting deck.
+export function bridgeLampPlan(ways) {
+  const ribbons = ways.filter(b => b.kind === 'span' || b.kind === 'ramp');
+  const end = hvtTurnaround(ways), lamps = [];
+  const blocked = p => ribbons.some(b => b.pts.slice(1).some((q, i) => {
+    const a = b.pts[i], dx = q[0] - a[0], dz = q[1] - a[1], ll = dx * dx + dz * dz;
+    const t = Math.max(0, Math.min(1, ((p.x - a[0]) * dx + (p.z - a[1]) * dz) / (ll || 1)));
+    const y = a[2] + (q[2] - a[2]) * t;
+    // White line's outer edge is texel 5/256 of the asphalt width. Include the
+    // requested 0.3 m clearance AND the pole's 0.13 m physical radius.
+    const lane = (b.w / 2 - .42) * (1 - 10 / 256) + .3 + .13;
+    return p.y < y + 2.5 && p.y + p.height > y + .02 && Math.hypot(p.x - a[0] - dx * t, p.z - a[1] - dz * t) < lane;
+  }));
+  for (const b of ribbons) {
+    let length = 0;
+    const F = b.pts.map((p, i) => {
+      const a = b.pts[Math.max(0, i - 1)], q = b.pts[Math.min(b.pts.length - 1, i + 1)];
+      const dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz) || 1;
+      if (i) length += Math.hypot(p[0] - b.pts[i - 1][0], p[1] - b.pts[i - 1][1]);
+      return { x: p[0], z: p[1], y: p[2], nx: -dz / l, nz: dx / l, s: length };
+    });
+    // Retain at least the old 36 m row's count, including short approach pieces.
+    const count = Math.max(Math.ceil(length / 36), Math.round(length / 32));
+    const spacing = Math.min(36, Math.max(28, length / count));
+    const start = (length - spacing * (count - 1)) / 2;
+    let i = 1;
+    for (let k = 0; k < count; k++) {
+      const station = start + k * spacing;
+      while (i < F.length - 1 && F[i].s < station) i++;
+      const a = F[i - 1], q = F[i], t = (station - a.s) / (q.s - a.s || 1);
+      // Interpolate the same two edge frames as the actual swept parapet.
+      const nx = a.nx + (q.nx - a.nx) * t, nz = a.nz + (q.nz - a.nz) * t;
+      const make = side => ({ way: b.id, kind: b.kind, station, side, nx, nz,
+        x: a.x + (q.x - a.x) * t + nx * side * (b.w / 2 - .13),
+        z: a.z + (q.z - a.z) * t + nz * side * (b.w / 2 - .13),
+        y: a.y + (q.y - a.y) * t + .95, height: b.kind === 'ramp' ? 7.5 : 9 });
+      let p = make(k & 1 ? 1 : -1);
+      // The existing return opening has no inward parapet to support a lamp.
+      const open = end && b.kind === 'span' && p.z >= end.north && p.z <= end.south;
+      if (blocked(p) || (open && p.side === -1)) p = make(-p.side);
+      lamps.push(p);
+    }
+  }
+  return lamps;
+}
+
 export function buildBridges(scene, deps) {
   const t0 = performance.now();
   const { ways, groundHeightNoDeck: ghN, LAND_H = 2 } = deps;
   const index = makeDeckIndex(ways);
+  const lamps = bridgeLampPlan(ways); // HVTLAMP1R: one placement for shaft, arm and lantern.
   const stats = { decks: 0, deckM: 0, piers: 0, portals: 0, flatRails: 0, tris: 0 };
   const conc = Buf(), concD = Buf(), top = Buf(), rail = Buf(), red = Buf(), cable = Buf(), lamp = Buf(), concBal = Buf();
   const top2 = Buf(), walk = Buf(), balPanel = Buf();   // cầu phố 'deck': lòng 2 chiều, vỉa hè gạch, tấm lan can hoa văn
@@ -486,20 +534,13 @@ export function buildBridges(scene, deps) {
       }
     }
     sweep(concD, F, [[-hw, -D], [hw, -D]], CONC_UNDER, false);
-    // đèn đường trên gờ ngoài (cột 9 m + cần vươn) mỗi 36 m, so le 2 bên
-    {
-      let s = 0, k = 0;
-      for (let i = 0; i < F.length - 1; i++) {
-        const A = F[i], Bf = F[i + 1], L = Math.hypot(Bf.x - A.x, Bf.z - A.z);
-        for (let u = (36 - (s % 36)) % 36; u < L; u += 36) {
-          const t = u / L, sg = (k++ & 1) ? 1 : -1, l = sg * (hw - PAR / 2);
-          const x = A.x + (Bf.x - A.x) * t + A.nx * l, z = A.z + (Bf.z - A.z) * t + A.nz * l, y = A.y + (Bf.y - A.y) * t + PH;
-          cyl(lamp, x, z, y, y + 9, 0.13, 0.09, 6, shade(0x8e9496, 1));
-          box(lamp, x - A.nx * sg * 1.0, y + 9, z - A.nz * sg * 1.0, 0.1, 0.1, 2.0, Math.atan2(A.nx, A.nz), shade(0x8e9496, 1));
-          box(lamp, x - A.nx * sg * 1.9, y + 8.9, z - A.nz * sg * 1.9, 0.35, 0.18, 0.7, Math.atan2(A.nx, A.nz), shade(0x55595b, 1));
-        }
-        s += L;
-      }
+    // HVTLAMP1R: retain the lamps on a safe parapet at every stacked level.
+    // Existing continuous parapets provide collision; no height-blind discs.
+    for (const p of lamps.filter(p => p.way === b.id)) {
+      const { x, z, y, height, nx, nz, side } = p;
+      cyl(lamp, x, z, y, y + height, .13, .09, 6, shade(0x8e9496, 1));
+      box(lamp, x - nx * side, y + height, z - nz * side, .1, .1, 2, Math.atan2(nx, nz), shade(0x8e9496, 1));
+      box(lamp, x - nx * side * 1.9, y + height - .1, z - nz * side * 1.9, .35, .18, .7, Math.atan2(nx, nz), shade(0x55595b, 1));
     }
   }
 
@@ -774,5 +815,5 @@ export function buildBridges(scene, deps) {
   stats.ms = Math.round(performance.now() - t0);
   stats.tris = Math.round(stats.tris);
   // KHÔNG trả mesh: freezeStatic gộp/tách ô rồi gỡ mesh gốc — giữ tham chiếu = giữ geometry gốc (JS) suốt phiên
-  return { index, stats };
+  return { index, stats, lamps }; // HVTLAMP1R: placement census, no retained mesh resources.
 }

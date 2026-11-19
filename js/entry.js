@@ -7,6 +7,7 @@ import { entryName } from './shared/entry-name.js';
 import { ageBandFromYear } from './demo.js';
 import { POLICY_VERSION } from './demo_content.js';
 import { focusText } from './ui/soft_focus.js';
+import { markNewPlayData } from './play_data.js';
 
 // Default N1 characters, face crops from their original GPT concept sheet (docs/brand/ui3-out-art.json); decorative, the card label names the choice.
 function entryPortrait(gender) {
@@ -182,6 +183,8 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
   if (callback.status === 'entered') return true;
   if (callback.status === 'redirected') return false;
   if (callback.status === 'retry') return enterIdentity(ctx, { lang });
+  // PLAYDATA1: the consent line names play-data recording. `both` is a provable vi/en pair for tools/check_i18n_js.mjs.
+  const both = (vi, english) => lang === 'en' ? english : vi;
   return new Promise(resolve => {
     const root = document.createElement('div'); root.className = 'pc-kit';
     const d = document.createElement('dialog'); d.className = 'pc-dialog pc-entry';d.id='outEntry'; root.append(d);
@@ -191,7 +194,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
       <div class="out-field-group"><label class="pc-field"><span class="out-field-head"><span>${say('Tên nhân vật (3–16 ký tự)','Character name (3–16 characters)')}</span><span class="out-name-count" aria-hidden="true">0/16</span></span><input class="pc-input" name="nickname" required minlength="3" maxlength="16" autocomplete="nickname" aria-describedby="out-name-error"></label><p id="out-name-error" class="out-error" aria-live="polite"></p>
       <div class="out-suggestions"><span class="out-field-hint">${say('Gợi ý:','Try:')}</span>${['An Cảng','An Phượng','An Hải'].map(n=>`<button type="button" data-name="${n}">${n}</button>`).join('')}</div>
       </div><div class="out-field-group"><label class="pc-field">${say('Năm sinh · từ 16 tuổi','Birth year · ages 16+')}<input class="pc-input" name="year" type="number" required min="1900" max="${new Date().getFullYear()-17}" inputmode="numeric" aria-describedby="out-year-hint out-year-error"></label><p id="out-year-hint" class="out-field-hint">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id="out-year-error" class="out-error" aria-live="polite"></p>
-      </div><label class="pc-switch"><input name="terms" type="checkbox" required aria-describedby="out-entry-error"><span>${say('Tôi đồng ý','I agree to the')} <a href="terms.html?lang=${lang}" target="_blank" rel="noopener">${say('Điều khoản','Terms')}</a> ${say('và','and')} <a href="privacy.html?lang=${lang}" target="_blank" rel="noopener">${say('xử lý dữ liệu cần thiết','necessary data processing')}</a>.</span></label>
+      </div><label class="pc-switch"><input name="terms" type="checkbox" required aria-describedby="out-entry-error"><span>${say('Tôi đồng ý','I agree to the')} <a href="terms.html?lang=${lang}" target="_blank" rel="noopener">${say('Điều khoản','Terms')}</a> ${say('và','and')} <a href="privacy.html?lang=${lang}" target="_blank" rel="noopener">${both('Quyền riêng tư','Privacy policy')}</a>${both(', gồm việc ghi dữ liệu chơi để phát triển ứng dụng (tắt được trong Góp ý → Cài đặt dữ liệu).',', including recording play data to develop the app (you can turn it off in Feedback → Data settings).')}</span></label>
       <div class="out-guest-note"><span class="out-note-icon"></span><p>${say('Khách dùng câu nói nhanh, chưa có mic. Xoá dữ liệu trình duyệt hoặc đổi máy có thể mất nhân vật. Liên kết Google trong game để lưu.','Guests use quick phrases without a microphone. Clearing browser data or changing devices may lose your character. Link Google in game to save.')}</p></div>
       <div class="out-captcha" data-entry-captcha></div><p id="out-entry-error" class="out-error" role="alert"></p><div class="out-entry-actions"><button class="u3-button u3-button-primary u3-button-hero" type="submit"><span>${say('Chơi ngay','Play now')}</span></button><button class="u3-button u3-button-quiet" type="button" data-entry-close>${say('Đóng','Close')}</button></div></form>`;
     d.querySelectorAll('.out-character-check').forEach(node=>node.append(icon('check')));
@@ -234,6 +237,7 @@ export async function enterIdentity(ctx, { login = false, lang = 'vi' } = {}) {
         }
         const r = await ctx.session.exchangeIdentity(session.access_token, { nickname, birthYear, gender: Number(f.get('gender')), acceptTerms: f.get('terms') === 'on', policyVersion: ctx.options.policyVersion });
         if (!r.ok) throw new Error(r.error);
+        if (callback.error !== 'terms_required') markNewPlayData(r.account?.id);
         navigator.storage?.persist?.().catch(() => {});
         rememberEntry(r.account?.gender ?? Number(f.get('gender'))); resolve(true); d.close();
       } catch (e) {

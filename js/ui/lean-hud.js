@@ -25,6 +25,7 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
   function render() {
     if (!active) return;
     const state = leanState(prefs, {idle, nearTurn});
+    if(document.querySelector?.('[data-nq-hub][data-section="info"]'))state.statusCollapsed=false; // NQHUD1: an explicit information request expands its existing owner.
     setClass(hud,'lean-idle', idle);
     setClass(hud,'lean-no-fade', prefs.noFade);
     setClass(groups.top,'lean-collapsed', state.statusCollapsed);
@@ -41,8 +42,9 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
     if (!active) return;
     clearTimeout(timer);
     if (idle) { idle = false; render(); }
-    if(activeLayout.kind==='pc'&&moving===false)return;
-    timer = setTimeout(() => { idle = true; render(); }, IDLE_MS);
+    const campus=document.body.classList.contains('nq-calm'); // NQHUD1: use this HUD's existing idle/wake lifecycle.
+    if(activeLayout.kind==='pc'&&moving===false&&!campus)return;
+    timer = setTimeout(() => { idle = true; render(); }, campus?5000:IDLE_MS);
   }
   function guidance() {
     queued = false;
@@ -127,8 +129,9 @@ export function initLeanHUD({hud, groups, toggles, objective, layout = null}) {
       guidance();
     });
     document.addEventListener('pointerdown', wake, {capture:true, passive:true});
-    document.addEventListener('pointermove', e => { if (e.buttons||activeLayout.kind==='pc'&&e.target.closest?.('#hud-top,#hud-map,#hud-objective,#hud-bottom')) wake(); }, {capture:true, passive:true});
+    document.addEventListener('pointermove', e => { if (e.buttons||document.body.classList.contains('nq-calm')||activeLayout.kind==='pc'&&e.target.closest?.('#hud-top,#hud-map,#hud-objective,#hud-bottom')) wake(); }, {capture:true, passive:true}); // NQHUD1: camera/look input wakes the existing campus HUD too.
     document.addEventListener('hp:hud-wake', wake);
+    document.addEventListener('keydown',()=>{if(document.body.classList.contains('nq-calm'))wake();}); // NQHUD1
     document.addEventListener('hp:hud-motion',e=>{
       if(activeLayout.kind!=='pc'||moving===e.detail)return;
       moving=e.detail;clearTimeout(stopTimer);clearTimeout(timer);

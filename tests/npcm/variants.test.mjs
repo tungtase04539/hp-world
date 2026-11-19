@@ -93,7 +93,8 @@ function helmetVertexMetrics(f, original) {
     const origin = socket.getWorldPosition(new THREE.Vector3()); const delta = p.clone().sub(origin); const distance = delta.length();
     ray.set(origin, delta.normalize());
     const old = helmet.material.side; helmet.material.side = THREE.DoubleSide;
-    const hits = ray.intersectObject(helmet); helmet.material.side = old;
+    // HELMET1 §2/3: the source socket is layer-hidden for batching; test its same triangles directly.
+    const hits = []; helmet.raycast(ray, hits); helmet.material.side = old;
     if (!hits.some(hit => hit.distance + 1e-5 >= distance)) outside++;
     if (original && [0, 1, 2].some(c => position.getComponent(i, c) !== original[i * 3 + c])) changed++;
   }

@@ -122,18 +122,19 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     const desktop=matchMedia('(min-width:901px) and (min-height:501px) and (pointer:fine)').matches;
     const winners=new Map(),priorities=new Map();
     const touchPhone=document.body.classList.contains('touch')&&!document.body.classList.contains('touch-pc');
+    const campus=document.body.classList.contains('nq-calm'),campusBusy=campus&&document.body.classList.contains('nq-activity-open'); // NQHUD1
     for(const [id,node] of hintNodes){
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
       // NQQA1: css/lean-hud.css never draws #prompt/#map2Turn on a touch phone (the hand button stands in), so they
       // must not win the single touch lane there either — they used to mute every toast near an interactable.
-      const unseen=touchPhone&&(id==='prompt'||id==='map2Turn');
+      const unseen=touchPhone&&(id==='prompt'||id==='map2Turn')||campus&&['resident-coach','coach-overlay','experienceHelp','prompt','map2Turn'].includes(id); // NQHUD1: their full content remains in the hub/phone.
       const active=!indoorCoach&&!unseen&&!node.hidden&&!node.classList.contains('hidden')&&!!node.textContent.trim();
       const safety=id==='toast'&&(node.dataset.hudPriority==='100'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(node.textContent));
       // NQQA1: on the single touch-phone lane a short-lived toast (2,6 s) goes before the standing coach hint,
       // which returns afterwards; otherwise a newcomer with the coach open never sees any toast.
       const priority=safety?100:touchPhone&&id==='toast'?82:id==='coach-overlay'&&document.body.classList.contains('touch')?81:id==='resident-coach'||id==='coach-overlay'?80:id==='prompt'?60:id==='map2Turn'?50:id==='experienceHelp'?40:20;
-      const lane=desktop&&['toast','banner','map2Turn'].includes(id)?'top':desktop&&['resident-coach','coach-overlay'].includes(id)?'hint':'context';
-      const held=blocked||activityOpen&&id!=='coach-overlay';
+      const lane=campus?'campus':desktop&&['toast','banner','map2Turn'].includes(id)?'top':desktop&&['resident-coach','coach-overlay'].includes(id)?'hint':'context'; // NQHUD1
+      const held=campusBusy||blocked||activityOpen&&id!=='coach-overlay'; // NQHUD1: muting pauses the existing toast timer.
       if(active&&(!held||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
     }
     for(const node of hintNodes.values()){
