@@ -56,15 +56,19 @@ for(const lite of [false,true])test('DRUM2 '+(lite?'lite':'full')+': bent wind-u
     const skin=Math.asin(Math.abs(dir.dot(V(F.h))))*degrees;
     for(let i=0;i<2;i++)assert.ok(pos(i?'RightFoot':'LeftFoot').distanceTo(feet[i])<1e-6,'feet stay planted');
     assert.ok(s.palm[1]<pos('Head').y+.15,'hand never above head top');
-    return {...s,flex,skin};
+    const knee=pos('LeftLeg'),kneeFlex=180-pos('LeftUpLeg').sub(knee).angleTo(pos('LeftFoot').sub(knee))*degrees;
+    return {...s,flex,skin,kneeFlex,spineTwist:bone('Spine01').rotation.y*degrees};
   }
   const wind=at(.385,.115),hit=at(0,.5),rebound=at(.06,.44),ready=at(.22,NaN);
-  console.log('DRUM2_METRICS',JSON.stringify({lite,windFlex:wind.flex,hitFlex:hit.flex,skin:hit.skin,tipError:V(hit.tip).distanceTo(V(drum.contacts.mat)),twist:wind.motion.twist}));
+  const reboundAngle=V(rebound.tip).sub(V(rebound.palm)).angleTo(V(hit.tip).sub(V(hit.palm)))*degrees;
+  console.log('DRUM2_METRICS',JSON.stringify({lite,windFlex:wind.flex,hitFlex:hit.flex,skin:hit.skin,tipError:V(hit.tip).distanceTo(V(drum.contacts.mat)),twist:wind.spineTwist,knee:wind.kneeFlex,reboundAngle}));
   assert.ok(wind.flex>=80&&wind.flex<=100,'wind-up flexion '+wind.flex);
   assert.ok(hit.flex>=20&&hit.flex<=35,'contact flexion '+hit.flex);
   assert.ok(hit.skin>=55&&hit.skin<=70,'stick to skin '+hit.skin);
   assert.ok(V(hit.tip).distanceTo(V(drum.contacts.mat))<.015,'tip on centre within 1.5 cm');
-  assert.ok(wind.motion.twist>10/degrees,'torso turns away during wind-up');
+  assert.ok(wind.spineTwist>=10&&wind.spineTwist<=15,'torso turns away during wind-up');
+  assert.ok(wind.kneeFlex>=5&&wind.kneeFlex<=8,'soft stance knees '+wind.kneeFlex);
+  assert.ok(reboundAngle>=15&&reboundAngle<=25,'wrist rebound '+reboundAngle);
   assert.ok(V(rebound.tip).distanceTo(V(hit.tip))>.12,'quick rebound');assert.equal(ready.motion.phase,'ready');
   for(let i=0;i<120;i++)rows.push(at((i%30)/60,(30-i%30)/60,Math.floor(i/30)));
   const revisit=at(.385,.115);assert.ok(V(revisit.tip).distanceTo(V(wind.tip))<1e-9,'random access has no accumulated body offsets');
