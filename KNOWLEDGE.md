@@ -30155,3 +30155,6 @@ NQWIN2 street visibility correction: 36 D1 lot-edge shutters use real cutouts on
 
 <!-- NQWIN2 -->
 NQWIN2 photo correction: N039 explicitly shows green louvred shutters on the left D4 north block; N083 shows the west D4 wall with shutters. Twelve existing D4 openings (edge0 + edge3) now select the shutter atlas, preserving positions, silhouettes and counts. The executable survey records this task-B correction to part 1; the original private survey remains archived unchanged.
+
+<!-- NQWIN2 -->
+NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier meet the +0.5 ms gate (T3 +0.083 ms day / +0.150 ms night; T1 +0.021 / +0.020 ms). Seven campus calls (+1), 315 opaque room-atlas openings, 3,780 passing rays per tier. P11/L2 cream plaques/leaves are removed by door_signs; floor chevrons remain. Stable warm room masks survive the material codec. Automatic night leaf closure/event-room exceptions remain NOT DONE; no runtime callback was added. Proof uses win2_accept_* in WIN_SHARED.

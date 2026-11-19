@@ -72,13 +72,16 @@ try{
   for(const tier of arg('tiers','3,1').split(',').map(Number))for(const time of arg('times','day,night').split(',')){
     const run={tier,time,pageErrors:[],shots:[]};report.runs.push(run);save();
     try{
+      console.log('NQWIN2_CAPTURE_STAGE',label,tier,time,'acquiring GPU / boot');
       game=await openGame({port:server.address().port,quality:tier===3?'full':'lite',viewport:tier===3?{width:1280,height:960}:{width:390,height:844},mobile:tier===1,deviceScaleFactor:1,blockServiceWorkers:true,seed:321,
         chromeArgs:['--use-angle=metal'],extra:'&server=off&assetsrc=pages&nq2011=1&time='+ (time==='day'?10.5:21)+'&timefreeze=1&qaTier='+tier,
         beforeNavigate:pg=>{pg.on('pageerror',e=>run.pageErrors.push(e.message));return pg.route('**/*',r=>{const u=new URL(r.request().url());return ['127.0.0.1','localhost'].includes(u.hostname)||['data:','blob:'].includes(u.protocol)?r.continue():r.abort();});}});
       assert.ok(game.hpReadyMs,'boots to city');assert.equal(game.tier,tier);assert.match(game.gpu,/Apple|Metal/i);assert.doesNotMatch(game.gpu,/SwiftShader|software|llvmpipe/i);
       run.gpu=game.gpu;run.bootMs=game.hpReadyMs;run.traffic='off';
-      const pg=game.pg;await pg.evaluate(async()=>{await __hp.nq?.ready;for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);__hp.traffic.setEnabled(false);});
+      console.log('NQWIN2_CAPTURE_STAGE',label,tier,time,'campus readiness');
+      const pg=game.pg;await pg.evaluate(async()=>{let timer;try{await Promise.race([__hp.nq?.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Campus readiness exceeded 90 seconds')),90000);})]);}finally{clearTimeout(timer);}for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);__hp.traffic.setEnabled(false);});
       await pg.waitForTimeout(10000);
+      console.log('NQWIN2_CAPTURE_STAGE',label,tier,time,'fixed cameras');
       run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],roughnessMap:!!m.roughnessMap,dielectric:m.metalness===0,skyEnvironment:!!__hp.scene.environment});});return rows;});
       await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
       await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
