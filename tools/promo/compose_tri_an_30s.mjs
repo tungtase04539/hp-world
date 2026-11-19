@@ -157,11 +157,11 @@ export function prepareTailImages(doc, clips, { size, aspect = '3x4', out, capti
   return tails;
 }
 
-export function masterArgs(plan, out, { draft = false } = {}) {
+export function masterArgs(plan, out, { draft = false, directH264 = false } = {}) {
   return ['-hide_banner', '-loglevel', 'error', '-y', ...plan.inputs.flat(), '-filter_complex_threads', '2', '-filter_complex', plan.filter, '-map', '[film]',
-    ...(plan.audioIdx >= 0 ? ['-map', `${plan.audioIdx}:a:0`, '-af', `apad,atrim=duration=${plan.seconds}`, '-c:a', draft ? 'aac' : 'pcm_s24le'] : ['-an']),
+    ...(plan.audioIdx >= 0 ? ['-map', `${plan.audioIdx}:a:0`, '-af', `apad,atrim=duration=${plan.seconds}`, '-c:a', draft || directH264 ? 'aac' : 'pcm_s24le'] : ['-an']),
     '-frames:v', String(plan.frames), '-r', String(plan.fps), '-threads', '4',
-    ...(draft ? ['-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] : ['-c:v', 'prores_ks', '-profile:v', '3', '-vendor', 'apl0', '-pix_fmt', 'yuv422p10le']), ...COLOR, out];
+    ...(draft || directH264 ? ['-c:v', 'libx264', '-preset', draft ? 'fast' : 'slow', '-crf', draft ? '16' : '14', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] : ['-c:v', 'prores_ks', '-profile:v', '3', '-vendor', 'apl0', '-pix_fmt', 'yuv422p10le']), ...COLOR, out];
 }
 
 export function deliveryArgs(master, out, { width, height, srcWidth, fps, hasAudio, crf = 14 }) {
@@ -194,6 +194,7 @@ export async function main(argv = process.argv.slice(2)) {
   const inDir = get('--in'), outDir = get('--out'), filmFile = path.resolve(get('--film', path.join(HERE, 'film_tri_an_30s.json')));
   if (!inDir || !outDir) throw new Error('Required: --in clips --out outputs');
   const doc = loadShots(filmFile), clips = readClips(inDir, doc), cityOnly = argv.includes('--city-only'), draft = argv.includes('--draft');
+  const directH264 = argv.includes('--direct-h264');
   const full = doc.shots.find((s) => s.layout === 'full' && s.frames[0] >= doc.film.beats.riseFrame);
   if (get('--rise')) {
     const file = path.resolve(get('--rise')), probe = probeVideo(file), size = [probe.width, probe.height];
@@ -210,17 +211,24 @@ export async function main(argv = process.argv.slice(2)) {
   }
   fs.mkdirSync(outDir, { recursive: true });
   let overlays = { endcard: get('--endcard'), placeholder: get('--placeholder'), captions: {} };
-  if (!argv.includes('--dry-run') && (!overlays.endcard || !overlays.placeholder || argv.includes('--captions'))) {
+  const overlayDir = get('--overlay-dir');
+  if (overlayDir) {
+    if (argv.includes('--captions')) throw new Error('--overlay-dir reuses the approved caption-free film');
+    overlays = { endcard: path.join(overlayDir, 'endcard.png'), placeholder: path.join(overlayDir, 'placeholder.png'), captions: {},
+      endcardLayers: ['endcard_wash', ...Array.from({ length: 5 }, (_, i) => `endcard_line${i}`)].map((id) => path.join(overlayDir, id + '.png')) };
+    for (const file of [overlays.endcard, overlays.placeholder, ...overlays.endcardLayers]) if (!fs.existsSync(file)) throw new Error(`Missing approved overlay: ${file}`);
+  }
+  if (!overlayDir && !argv.includes('--dry-run') && (!overlays.endcard || !overlays.placeholder || argv.includes('--captions'))) {
     const { renderOverlays } = await import('./overlays.mjs');
     const made = await renderOverlays({ build: get('--build', 'E/dist'), out: path.join(outDir, 'overlays', size.join('x')), width: size[0], height: size[1], panelHeight: Math.round(size[1] * 936 / 2880), captions: argv.includes('--captions') });
     overlays = { ...made, endcard: overlays.endcard || made.endcard, endcardLayers: overlays.endcard ? [] : made.endcardLayers, placeholder: overlays.placeholder || made.placeholder };
   }
   const tailImages = argv.includes('--dry-run') ? {} : prepareTailImages(doc, clips, { size, aspect: get('--aspect', '3x4'), out: path.join(outDir, 'tails', size.join('x')), captions: overlays.captions });
   const plan = buildCompose(doc, clips, { aspect: get('--aspect', '3x4'), size, school, cityOnly, audio: get('--audio'), ...overlays, tailImages });
-  const name = get('--name', `${path.basename(filmFile, '.json')}_3x4`), master = path.join(outDir, name + (draft ? '.mp4' : '_master.mov'));
-  const jobs = [[master, masterArgs(plan, master, { draft }), plan.size]];
+  const name = get('--name', `${path.basename(filmFile, '.json')}_3x4`), master = path.join(outDir, name + (draft ? '.mp4' : directH264 ? `_master_${size.join('x')}.mp4` : '_master.mov'));
+  const jobs = [[master, masterArgs(plan, master, { draft, directH264 }), plan.size]];
   if (!draft && !argv.includes('--no-delivery')) {
-    for (const sz of [plan.size, ...(plan.size[0] > 1080 ? [[1080, 1440]] : [])]) {
+    for (const sz of [...(directH264 ? [] : [plan.size]), ...(plan.size[0] > 1080 ? [[1080, 1440]] : [])]) {
       const file = path.join(outDir, `${name}_${sz.join('x')}.mp4`);
       jobs.push([file, deliveryArgs(master, file, { width: sz[0], height: sz[1], srcWidth: size[0], fps: plan.fps, hasAudio: plan.audioIdx >= 0, crf: sz[0] < size[0] ? 16 : 14 }), sz]);
     }

@@ -154,6 +154,13 @@ export function cityFilm(base, { version = 1, handover = null, seconds = 30 } = 
       for (const id of ['p08c_le_chan', 'p09a_cong_vien', 'p09c_ho_tam_bac']) { by(id).timeRel = [.45, .5]; by(id).render.exposureScale = 1.95; }
     }
   }
+  if (version >= 4 && seconds === 51) {
+    const thcs = by('p08a_thcs');
+    // The eastern portal has a clear street sightline between the existing trees.
+    thcs.camera = { move: 'dolly', y: 'abs', path: [[-334.5, 4.4, 231.8], [-333.8, 4.5, 231.9]], look: [-332.62, 5.3, 241.49], lens: { mm: 20 }, ease: 'soft' };
+    thcs.notes = 'PROMOC: eastern street portal; complete name beam and indigo tribute banner clear for all 270 frames.';
+    thcs.move = 'Gentle eastward street dolly, 20 mm; original sunset to blue-hour clock.';
+  }
   doc.promoB = { version, seconds, handover, bandCapture: '810x352 draft (one-pixel overscan), 2160x936 master' };
   const valid = validateFilm(doc);
   if (!valid.ok) throw new Error(valid.errors.join('\n'));

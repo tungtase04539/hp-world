@@ -29935,3 +29935,12 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 
 - PROMOB follow-up 14:00/14:10: owner timeline is now 51s/3060 frames, city 1200:3060; card 2820:3060, all lines settled at2874. Keep earlier 50s notes as history. Native closer activity cameras avoid the exposed shoreline wedge; capture replaces only the native chess placeholder with a dressed N1, leaving the real board/game active. Signature ends at30m instead of95m, with independent `camera.look.timing` to settle the landmark framing before motion ends; default camera behaviour is unchanged. Stadium rises from18m over the rim to48m, with native floodlights/pitch furniture. New schoolA master from PROMOA2 replaces the earlier school file.
 - Native compositor transition holds must be extracted as separate final-frame PNG inputs: split/trim branches can buffer many whole 2160x2880 clips and exhaust RAM. FFprobe uses2 decoder threads and a600s timeout for full native ProRes frame counting.
+
+
+## PROMOC (19/11/2026): targeted film v2
+
+- `city_film.mjs --version 4 --seconds 51` only changes the THCS band camera (eastern street portal); sunset/blue-hour clock and every other shot stay identical to version 3. Native 2160x936 overlap frame135 matches across the two capture browsers.
+- School runner imported from `mac/PROMOA2` uses its own `school/film_school.json`; do not overwrite the city film manifest. Respect the job TMPDIR. `replace_school.mjs --only f01_cong_mo` remuxes just that shot and verifies the other 900 decoded frames.
+- `compose_tri_an_30s.mjs --direct-h264 --overlay-dir <approved PNG dir>` encodes the final master once from shot sources, reuses the exact approved end-card layers, and only downscales the 1080 delivery afterward. The default ProRes workflow remains available.
+- GATESIGN1 patch received through PROMO_SHARED: ivory/deep-red name boards with UV-limited day/night emission; no geometry or text changes. Keep the updated ink assertions in nqgate1/nqgate1fufu.
+- PROMOC native gate timing under gpulock: 35 captured frames at2160x2880, 185.8ms/frame including PNG; boot/settling and final encoding are additional.
