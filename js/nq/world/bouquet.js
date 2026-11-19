@@ -291,6 +291,7 @@ export function createBouquet({THREE, canvas = () => document.createElement('can
   geometry.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(data.uvs, 2));
   geometry.setAttribute('normal', new THREE.BufferAttribute(data.normals, 3));
+  material.forceSinglePass = true; // double-sided + transparent would otherwise cost two draw calls per bouquet
   const mesh = new THREE.Mesh(geometry, material); mesh.name = 'nq_gesture_bouquet'; mesh.frustumCulled = false;
   let live = true;
   return {mesh, triangles: data.triangles, design: BOUQUET_DESIGNS[data.index], atlasSize: bouquetAtlasSize(level),

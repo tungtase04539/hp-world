@@ -13,7 +13,7 @@ let resolveSaved; const server = http.createServer((req, res) => {
   if (req.method === 'POST' && url.pathname.startsWith('/save/')) {
     const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => {
       const file = path.join(outDir, path.basename(url.pathname)); fs.writeFileSync(file, Buffer.concat(chunks));
-      res.end('ok'); resolveSaved?.(file);
+      res.end('ok'); if (!file.endsWith('.json')) resolveSaved?.(file);
     }); return;
   }
   const file = path.join(root, decodeURIComponent(url.pathname));
@@ -26,8 +26,11 @@ const chrome = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Applic
 for (const job of jobs) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'flower1-'));
   let timer; const saved = new Promise((resolve, reject) => { resolveSaved = resolve; timer = setTimeout(() => reject(new Error('timeout ' + job)), 90000); });
-  const child = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', '--user-data-dir=' + profile, '--window-size=1200,800',
-    `http://127.0.0.1:${server.address().port}/tools/nq/flower1/sheet.html?${job}`], {stdio: 'ignore'});
+  // "viewer:<query>" mở trang WebGL (SwiftShader = CPU, không đụng driver GPU); còn lại là trang canvas 2D.
+  const webgl = job.startsWith('viewer:'), query = webgl ? job.slice(7) : job;
+  const child = spawn(chrome, ['--headless=new', ...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] : ['--disable-gpu']),
+    '--no-first-run', '--no-default-browser-check', '--user-data-dir=' + profile, '--window-size=1200,800',
+    `http://127.0.0.1:${server.address().port}/tools/nq/flower1/${webgl ? 'viewer' : 'sheet'}.html?${query}`], {stdio: 'ignore'});
   try { const file = await saved; console.log('saved', file, fs.statSync(file).size); }
   catch (error) { console.log(String(error)); process.exitCode = 1; }
   clearTimeout(timer); child.kill(); await new Promise(r => setTimeout(r, 700));

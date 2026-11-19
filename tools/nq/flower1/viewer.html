@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>FLOWER1 viewer</title>
+<style>html,body{margin:0;background:#f3e6cc;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../../../lib/three.module.js", "three/addons/": "../../../lib/jsm/" } }</script>
+<script type="module">
+// FLOWER1 — xem nhanh sáu bó hoa bằng WebGL thật (three.js + MeshStandardMaterial như trong game), không mở game.
+// ?tier=2|1 &yaw=-30 &save=<tên tệp> (gửi JPG về capture.mjs). window.__v = {ready, calls, triangles, textures}
+import * as THREE from 'three';
+import {BOUQUET_DESIGNS, createBouquet} from '../../../js/nq/world/bouquet.js';
+const q = new URLSearchParams(location.search), tier = Number(q.get('tier') ?? 2), W = 2200, H = 1000;
+const renderer = new THREE.WebGLRenderer({antialias: true, preserveDrawingBuffer: true});
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3e6cc);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a98a, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.4); sun.position.set(1.2, 3, 2.4); scene.add(sun);
+const far = q.get('far') === '1';
+// far=1: như nhìn cảnh trao hoa từ 4 m bằng ống kính game (50°), để kiểm sáu bó có phân biệt được không.
+const camera = far ? new THREE.PerspectiveCamera(50, W / H, .1, 50) : new THREE.PerspectiveCamera(16, W / H, .1, 50);
+if (far) { camera.position.set(0, .35, 4); camera.lookAt(0, .1, 0); } else { camera.position.set(0, .5, 3.35); camera.lookAt(0, .09, 0); }
+const yaw = Number(q.get('yaw') ?? -30) * Math.PI / 180, made = [];
+BOUQUET_DESIGNS.forEach((d, i) => {
+  const b = createBouquet({THREE, design: i, tier}); made.push(b);
+  b.mesh.position.set((i - 2.5) * (far ? .5 : .325), 0, 0); b.mesh.rotation.y = yaw; scene.add(b.mesh);
+});
+renderer.render(scene, camera);
+window.__v = {ready: true, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, textures: renderer.info.memory.textures, atlas: made[0].atlasSize,
+  gl: renderer.getContext().getParameter(renderer.getContext().VERSION)};
+const save = q.get('save');
+if (save) renderer.domElement.toBlob(async blob => {
+  await fetch('/save/' + save.replace(/\.jpg$/, '.json'), {method: 'POST', body: JSON.stringify(window.__v)});
+  await fetch('/save/' + save, {method: 'POST', body: blob});
+}, 'image/jpeg', .88);
+</script>
