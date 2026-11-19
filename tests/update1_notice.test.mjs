@@ -132,7 +132,7 @@ if (fs.existsSync(moduleFile)) {
     assert.match(source, /markBootNavigation\(\); loc.reload\(\)/); assert.match(source, /aria-live', 'polite'/);
     assert.match(source, /hp3d:world-started/); assert.match(css, /min-width:44px;min-height:44px/);
     assert.match(css, /\.update1-notice\{position:fixed/); assert.match(css, /\.update1-notice[^\n]+transition:none/);
-    assert.match(css, /@media\(max-width:600px\)\{\.update1-notice\{top:calc\(228px/, 'phone notice clears the existing HUD and coach controls');
+    assert.match(css, /@media\(max-width:600px\)\{\.update1-notice\{top:calc\(6px/, 'TOAST-TOP: owner 19/11 — phone notices sit at the top edge, never mid-screen');
     const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
     const rules = compileRules(JSON.parse(read('tools/pages_manifest.json')));
     for (const file of ['js/ui3/update_notice.js', 'js/demo_diagnostics.js', 'css/ui3/components.css']) {
