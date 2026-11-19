@@ -5,6 +5,7 @@ const fs=await import('node:fs');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {setup,poseAudit,cameraHost,geometryIssues}=await import('../tools/qa/staircam/audit.mjs');
+const {replayMatrix}=await import('../tools/qa/staircam/replay_matrix.mjs');
 if(!process.env.STAIRCAM1_CHILD){
   for(const tier of [1,3])test('STAIRCAM1 production camera T'+tier,()=>{
     const env={...process.env,HP_TIER:String(tier),STAIRCAM1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -34,5 +35,9 @@ if(!process.env.STAIRCAM1_CHILD){
     for(const row of recorded.cases){const H=cameraHost(ctx);for(const {input,expected}of row.frames){H.pState.pos.fromArray(input.p);Object.assign(H.cam,input);H.update(1/60);
       assert.deepEqual(JSON.parse(JSON.stringify({eye:H.camera.position.toArray(),rotation:H.camera.quaternion.toArray(),cur:H.cam.cur,hid:!!H.cam.hid,head:H.cam.head})),expected,row.name+' '+frames);frames++;
     }}assert.equal(frames,500);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:true}));
+  });
+  test('continuous real-input routes at all 8 yaws and 4 pitches retain visibility, clearance and a bounded camera step',()=>{
+    const r=replayMatrix(ctx);console.log('STAIRCAM1_CONTINUOUS '+JSON.stringify({...r,rows:undefined}));
+    assert.equal(r.frames,51648);assert.deepEqual(r.failures,[]);assert.ok(r.maxStep<.35,'no camera cut: '+r.maxStep);
   });
 }

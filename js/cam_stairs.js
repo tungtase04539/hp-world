@@ -63,7 +63,7 @@ function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45)
   }
   return true;
 }
-export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view) {
+export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   let hall;
   for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
   if(!hall){if(cam.stair)cam.stair=null;return false;}
@@ -76,21 +76,25 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view) {
       eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z};return true;
     }
   }
-  const aim={x:feet.x,y:prev?prev.ty+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-prev.ty)):feet.y+1.45,z:feet.z},want=Math.max(.12,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
-  const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=speed>.001?{x:vx/speed*.45,z:vz/speed*.45}:null;
+  const aim={x:feet.x,y:prev?prev.ty+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-prev.ty)):feet.y+1.45,z:feet.z},want=Math.max(.3,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
+  const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=[];
+  if(speed>.001){let y=feet.y;for(let i=1;i<=6;i++){const x=vx/speed*.15*i,z=vz/speed*.15*i,next=floorAt?.(feet.x+x,feet.z+z,y);if(Number.isFinite(next)&&Math.abs(next-y)<.4)y=next;ahead.push({x,y:y-feet.y,z});}}
+  // A flight is a constrained passage: bias toward the direction of travel,
+  // retaining input yaw for movement and returning its full orbit on exit.
+  const open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=speed>.001?Math.atan2(-vx,-vz):prev?.guide??open;
   let best=null,score=Infinity,preview=true;
   const probe=(yaw,pitch)=>{
-    const lower=Math.abs(wrap(yaw-cam.yaw))*.35+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
+    const lower=Math.abs(wrap(yaw-guide))*1.2+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
     if(lower>=score)return;
     const cp=Math.cos(pitch),dx=Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=Math.cos(yaw)*cp;
     const limit=Math.min(max,ray(faces,aim.x,aim.y,aim.z,dx,dy,dz,max+.4)-.4);
     for(const dist of [limit,...(prev?[Math.min(limit,prev.dist)]:[]),...Array.from({length:Math.max(0,Math.ceil((limit-STAIR_MIN_BOOM)/.1))},(_,i)=>limit-(i+1)*.1),STAIR_MIN_BOOM]) {
       if(dist<STAIR_MIN_BOOM||dist>limit+.001)continue;
-      const cost=Math.abs(wrap(yaw-cam.yaw))*.35+Math.abs(pitch-want)*.4+(1.8-dist)*.3+(prev?Math.abs(dist-prev.dist)*2+Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
+      const cost=lower+(1.8-dist)*.3+(prev?Math.abs(dist-prev.dist)*2:0);
       if(cost>=score)continue;
       const q={x:aim.x+dx*dist,y:aim.y+dy*dist,z:aim.z+dz*dist};
       if(q.y>hall.y1-.35||!inside(hall.allowed,q.x,q.z)||!clear(faces,q,feet,view,aim.y))continue;
-      if(preview&&ahead&&!clear(faces,{x:q.x+ahead.x,y:q.y,z:q.z+ahead.z},{x:feet.x+ahead.x,y:feet.y,z:feet.z+ahead.z},view,aim.y))continue;
+      if(preview&&ahead.some(a=>!clear(faces,{x:q.x+a.x,y:q.y+a.y,z:q.z+a.z},{x:feet.x+a.x,y:feet.y+a.y,z:feet.z+a.z},view,aim.y+a.y)))continue;
       if(cost<score){score=cost;best={...q,yaw,pitch,dist};}
     }
   };
@@ -98,8 +102,8 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view) {
     probe(prev.yaw,prev.pitch);
     for(const d of [-.04,.04,-.08,.08,-.12,.12]){probe(prev.yaw+d,prev.pitch);probe(prev.yaw,prev.pitch+d);}
   }
-  for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(cam.yaw+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
-  if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(cam.yaw+i*Math.PI/16,pitch);}
+  for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(guide+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
+  if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(guide+i*Math.PI/16,pitch);}
   if(!best)return false;
   if(prev){
     const f=1-Math.exp(-8*Math.max(0,dt)),yaw=prev.yaw+wrap(best.yaw-prev.yaw)*f,pitch=prev.pitch+(best.pitch-prev.pitch)*f;
@@ -112,6 +116,6 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view) {
     if(dist>=STAIR_MIN_BOOM&&inside(hall.allowed,q.x,q.z)&&clear(faces,q,feet,view,aim.y))best={...q,dist,yaw:Math.atan2(q.x-aim.x,q.z-aim.z),pitch:Math.asin((q.y-aim.y)/dist)};
   }
   eye.set(best.x,best.y,best.z);target.set(aim.x,aim.y,aim.z);cam.cur=best.dist;
-  cam.stair={id:hall.id,yaw:best.yaw,pitch:best.pitch,dist:best.dist,px:feet.x,pz:feet.z,x:best.x,y:best.y,z:best.z,ty:aim.y};
+  cam.stair={id:hall.id,yaw:best.yaw,pitch:best.pitch,dist:best.dist,guide,px:feet.x,pz:feet.z,x:best.x,y:best.y,z:best.z,ty:aim.y};
   return true;
 }

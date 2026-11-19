@@ -30142,3 +30142,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Mục tiêu gợi ý thận trọng: T0/T1 hoặc FPS30/tiết kiệm pin = 30; T2/T3 = 60. Không thay trần render. Mẫu reset khi ẩn tab/hội thoại/hoạt động; thẻ region không chặn chơi, ẩn khi có modal/ảnh/cinematic. Điện thoại/tablet/touch-only không dò hoặc hiện thẻ.
 - `hp3d.gpuHelp.seen`/`recheck` trong sessionStorage, `quiet` trong localStorage đều try/catch; kiểm tra lại là yêu cầu rõ ràng tải lại trang. Link Nhẹ chỉ xuất hiện sau kiểm tra thất bại và chỉ đổi URL khi người chơi bấm. Các sự kiện phân lớp/hiện/đóng ghi `recordDiagnostic`, không gửi mạng mới, không ghi renderer hoặc dữ liệu cá nhân.
 - Nội dung JS i18n dùng chung với `cam-nang/#tang-toc-do-hoa`; chrome/edge/about là địa chỉ chọn được + Clipboard API, không mở link nội bộ trình duyệt. Windows dùng `ms-settings:display-advancedgraphics` kèm đường dẫn thủ công luôn có. Manifest đã có `js/**/*.js`, không thêm pin. Regression: `tests/gpuhelp1_*.test.mjs` (plain và register).
+
+
+### STAIRCAM1 — camera ô cầu thang kín (20/11/2026)
+
+- `cam.hid` không phải phép thử tia: `updateCamera` ẩn avatar khi boom dưới 0,6 m, hiện lại trên 0,72 m. Đóng tường rồi chỉ thêm collider có thể làm tia xanh mà avatar vẫn ẩn. Kiểm cả trạng thái production, hai mặt tam giác và bốn góc near plane.
+- Hall khai báo `stairCameras` trên terrace sân: ring kích hoạt, transition chỉ cho camera đã vào hall, allowed cho mắt camera, faces từ hình học phát ra. `cam_stairs.js` chỉ chạy trong vùng này; không sửa visibility/yaw input. Chọn orbit tối thiểu 1,1 m, dự đoán sáu vị trí cách 0,15 m theo hướng đi và cao độ decks, kiểm lại mọi nội suy. Chỉ kiểm điểm cuối dự đoán sẽ bỏ lọt soffit mỏng và gây nhảy camera.
+- `tools/qa/staircam/`: replay thân updateCamera thật, mỗi tier 14.784 tư thế + 51.648 frame liên tục, và 500 frame phố/sân/hiên ghi từ base 74882c498 để kiểm kết quả ngoài hall giống hệt. Capture dist dùng input bàn phím hoặc joystick cảm ứng CDP thật, GPU Metal qua gpulock; receipt giữ SHA/hash runtime, lỗi trang, frame avatar visible và strip 12 frame riêng biệt.
+- Tường WALLGAME thêm +120 tam giác T0/T1, +372 T2/T3; vẫn sáu batch, walking/collision digest không đổi. Không tự ghim shared campus totals: chuyển delta cho integrator theo STAIRCAM1_REPORT. `main.js` giữ đúng 1.798 dòng.

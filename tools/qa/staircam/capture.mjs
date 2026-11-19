@@ -2,14 +2,15 @@
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 import {PW_URL} from '../pw.mjs';
 import {gpuChromeArgs} from '../gpulock.mjs';
 import {setup} from '../nqcampus/cam_audit.mjs';
 import {stairRoutes} from '../nqcampus/collision_audit.mjs';
-import {keyboardRoute} from '../nqcampus/collision_tour.mjs';
+import {stairInputRoute} from './input_route.mjs';
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];};
 const serveRoot=path.resolve(arg('--dist','E/dist')),out=path.resolve(arg('--out')),tier=+arg('--tier','3'),phone=tier===1;
-const result={dist:serveRoot,tier,routes:[],pageErrors:[],httpErrors:[],externalBlocked:[]};
+const result={dist:serveRoot,sha:JSON.parse(fs.readFileSync(path.join(serveRoot,'version.json'))).sha,runtimeHashes:Object.fromEntries(['js/main.js','js/footprints.js','js/lm/thptnq_campus.js','js/lm/thptnq_r1.js','js/cam_stairs.js'].filter(f=>fs.existsSync(path.join(serveRoot,f))).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(serveRoot,f))).digest('hex')])),tier,routes:[],pageErrors:[],httpErrors:[],externalBlocked:[]};
 fs.mkdirSync(out,{recursive:true});
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
@@ -64,9 +65,9 @@ try {
   });
   for(const route of stairRoutes(ctx).sort((a,b)=>b.id.localeCompare(a.id)).filter(q=>!arg('--only')||q.id.startsWith(arg('--only')))){
     await page.evaluate(()=>{window.__stairFrames=[];window.__stairShots=[];window.__stairRecording=true;});
-    const row=await keyboardRoute(page,route,{tolerance:.05,timeoutMs:60000});
+    const row=await stairInputRoute(page,route,{tolerance:.05,timeoutMs:60000,phone});
     const captured=await page.evaluate(()=>{window.__stairRecording=false;return {frames:window.__stairFrames,shots:window.__stairShots};});
-    row.rendered=captured.frames;row.hidden=row.rendered.filter(q=>!q.visible).length;row.inputFrames=row.rendered.length;row.shots=[];row.strips=[];
+    row.rendered=captured.frames;row.hidden=row.rendered.filter(q=>!q.visible).length;row.inputFrames=row.rendered.length;row.shots=[];row.strips=[];result.routes.push(row);save();
     for(const [i,shot]of captured.shots.entries()){const name=route.id+'_'+String(i).padStart(3,'0')+'.jpg';fs.writeFileSync(path.join(out,name),Buffer.from(shot.data,'base64'));row.shots.push({name,frame:shot.frame,p:shot.p});}
     for(const part of ['lower','upper']){
       const t=ctx.b.pend.terraces.find(t=>t.id===route.id.split('_')[0]+'_'+part),f=t.frame;
@@ -76,7 +77,7 @@ try {
       const data=await page.evaluate(async frames=>{const images=await Promise.all(frames.map(src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='data:image/jpeg;base64,'+src;}))),c=document.createElement('canvas'),w=480,h=Math.round(w*images[0].height/images[0].width);c.width=w*4;c.height=h*3;const g=c.getContext('2d');images.forEach((q,i)=>g.drawImage(q,i%4*w,Math.floor(i/4)*h,w,h));return c.toDataURL('image/jpeg',.82).split(',')[1];},frames.map(s=>s.data));
       fs.writeFileSync(path.join(out,name),Buffer.from(data,'base64'));row.strips.push({part,name,frames:frames.map(s=>s.frame)});
     }
-    result.routes.push(row);save();console.log('STAIRCAM1_WALK '+JSON.stringify({tier,id:row.id,pass:row.pass,hidden:row.hidden,frames:row.inputFrames}));
+    save();console.log('STAIRCAM1_WALK '+JSON.stringify({tier,id:row.id,pass:row.pass,hidden:row.hidden,frames:row.inputFrames}));
   }
   await page.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');__hp.teleport(SITE.yard.centre.x,SITE.yard.centre.z,0,.34,13);});
   await page.waitForTimeout(2000);
