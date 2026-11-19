@@ -46,6 +46,8 @@ test('NQV5FIX PC and landscape keep the NQA5 positions; the change is only in th
     assert.match(b.query, /orientation\s*:\s*portrait/, 'every other yard-action move is portrait-only: ' + b.query);
   const start = raw.indexOf('/* NQV5FIX:'), end = raw.indexOf('/* End NQV5FIX. */');
   assert.ok(start > raw.indexOf('/* End NQLOW1. */') && end > start, 'block appended after the NQLOW1 block');
-  assert.equal(raw.slice(end).trim(), '/* End NQV5FIX. */', 'NQV5FIX is the last block');
+  // NQHUD1 owner decision: append campus-scoped calm rules after existing CSS.
+  const next = raw.indexOf('/* NQHUD1:', end);
+  assert.equal(raw.slice(end, next < 0 ? undefined : next).trim(), '/* End NQV5FIX. */', 'NQV5FIX is unchanged before the appended NQHUD1 rules');
   assert.equal(raw.slice(0, start).match(/body\.touch \[data-nq-yardact\]/g), null, 'no earlier line touched for this fix');
 });

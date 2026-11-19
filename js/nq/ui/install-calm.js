@@ -2,7 +2,7 @@
 import {createCalmHud,campusText} from './calm.js';
 import {SITE,inSite} from '../site.js';
 import {interactions} from '../../gamehooks.js';
-import {contentText,uiFormat} from '../../shared/ui_text.js';
+import {contentText,uiFormat,isUiText} from '../../shared/ui_text.js';
 
 export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState,identity}){
   const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
@@ -57,7 +57,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
   calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,rows,context:contexts,closePeers,details,roomRows,infoLabel});
   removers.push(hooks.on('prompt',action=>{current=action;}));
   // Sibling room prompts can register a typed label/run without depending on this UI.
-  const register=e=>{const r=e.detail;if(!r?.id)return;if(r.remove)extras.delete(r.id);else if(r.label&&typeof r.run==='function')extras.set(r.id,r);};
+  const register=e=>{const r=e.detail;if(!r?.id)return;if(r.remove)extras.delete(r.id);else if(isUiText(r.label)&&Number.isFinite(r.d)&&r.d>=0&&typeof r.run==='function')extras.set(r.id,r);};
   win.addEventListener?.('hp:nq-context',register);removers.push(()=>win.removeEventListener?.('hp:nq-context',register));
   const deferFact=e=>{if(calm.supports?.()&&inside()&&!e.detail?.requested){if(e.detail?.id)facts.set(e.detail.id,e.detail);e.stopImmediatePropagation?.();}};
   win.addEventListener?.('hp3d:fact-card',deferFact,true);removers.push(()=>win.removeEventListener?.('hp3d:fact-card',deferFact,true));

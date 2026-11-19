@@ -89,3 +89,11 @@ test('NQHUD1 PC hub key and Escape keep the room owner intact; PC context has it
   f.hud.tick();assert.equal(f.one('nqContext').hidden,true);assert.equal(f.one('nqHubButton').hidden,true);
   f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));assert.equal(f.hud.isOpen(),false);assert.equal(f.one('nqHubButton').hidden,false);assert.deepEqual(f.ran,[]);f.hud.dispose();
 });
+test('NQHUD1 a generic activity dialog hides walking controls and keeps its own keyboard handler',()=>{
+  const f=fixture(),modal=f.doc.createElement('section');f.doc.body.append(modal);
+  f.doc.querySelectorAll=selector=>selector.includes('[role="dialog"][aria-modal="true"]')?[modal]:[];
+  f.hud.tick();assert.equal(f.one('nqHubButton').hidden,true);assert.equal(f.one('nqContext').hidden,true);
+  assert.equal(f.doc.body.classList.contains('nq-activity-open'),true);
+  modal.hidden=true;f.hud.tick();assert.equal(f.one('nqHubButton').hidden,false);assert.equal(f.one('nqContext').hidden,false);
+  f.hud.dispose();
+});

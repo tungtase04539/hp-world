@@ -17,7 +17,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   const launch=button(doc.body,'hub',()=>open());launch.dataset.nqHubButton='';launch.dataset.hud='';launch.hidden=true;launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-keyshortcuts','U');launch.setAttribute('aria-expanded','false');
   const info=button(doc.body,'actions.info',()=>open('info'));info.dataset.nqInfo='';info.dataset.hud='';info.hidden=true;
   const action=button(doc.body,null,()=>runContext());action.dataset.nqContext='';action.dataset.hud='';action.hidden=true;action.setAttribute('aria-keyshortcuts','E');
-  const overlaySelectors='.nqDrum[role="dialog"],.nqBoardOverlay,[data-nq-reader],[data-nq-timeline],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,[data-nq-keepsake],[data-nq-teacher-id],[aria-labelledby="nq-role-title"],.nq-id-overlay';
+  const overlaySelectors='[role="dialog"][aria-modal="true"],.nqDrum[role="dialog"],.nqBoardOverlay,[data-nq-reader],[data-nq-timeline],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,[data-nq-keepsake],[data-nq-teacher-id],[aria-labelledby="nq-role-title"],.nq-id-overlay';
   function activity(){return [...doc.querySelectorAll(overlaySelectors)].some(visible);}
   function external(){return [...doc.querySelectorAll('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#helpModal:not(.hidden),#chatBox.open,#wheel:not(.hidden)')].some(visible);}
   const wake=()=>doc.dispatchEvent(new win.CustomEvent('hp:hud-wake'));
@@ -30,7 +30,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     const name=element('span',b);setUiText(name,uiJoin([label]));const small=element('small',b);setUiText(small,contentText(COPY,state,lang()));return b;
   }
   function paint(section='all'){
-    if(!panel)return;restore();panel.replaceChildren();panel.dataset.section=section;
+    if(!panel)return;restore();panel.replaceChildren();for(let i=texts.length-1;i>=0;i--)if(texts[i][0].isConnected===false)texts.splice(i,1);panel.dataset.section=section;
     const header=element('header',panel);element('h2',header,'hub').id='nq-hub-title';button(header,'close',()=>close()).dataset.nqHubClose='';
     if(section==='info'||section==='schedule'||section==='rooms'){
       if(section==='rooms')for(const r of roomRows())row(panel,r.id,r.label,r.run,r.state??'guide');
@@ -95,7 +95,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
       coachPending=false;coach=element('aside',doc.body);coach.dataset.nqHubCoach='';coach.setAttribute('role','status');element('span',coach,'coach');button(coach,'dismiss',dismiss);markVisited(storage);
     }
     if(coach)coach.hidden=blocked;
-    if(lastLang!==lang()){lastLang=lang();for(const [n,key] of texts)if(n.isConnected)setUiText(n,contentText(COPY,key,lang()));if(panel)paint();}
+    if(lastLang!==lang()){lastLang=lang();for(const [n,key] of texts)if(n.isConnected)setUiText(n,contentText(COPY,key,lang()));if(panel)paint(panel.dataset.section);if(joy)joy.setAttribute('aria-label',uiPlain(contentText(COPY,'move',lang())));}
     const hubText=contentText(COPY,doc.body.dataset.hudLayout==='pc'?'hubKey':'hub',lang());if(launch.textContent!==uiPlain(hubText))setUiText(launch,hubText);
     const status=doc.body.dataset.hudLayout==='pc'?infoLabel?.():null;if(status&&info.textContent!==uiPlain(status))setUiText(info,uiJoin([status]));
   }
