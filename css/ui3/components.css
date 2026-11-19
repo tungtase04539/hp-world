@@ -323,3 +323,29 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 @media (prefers-reduced-transparency:reduce) { [class^="u3-"], [class*=" u3-"] { -webkit-backdrop-filter:none!important; backdrop-filter:none!important; } }
 @media (prefers-reduced-motion:reduce) { [class^="u3-"], [class*=" u3-"] { animation:none!important; transition:none!important; } }
 [data-motion="reduced"] .u3-theme-surface { transition:none; }
+
+/* UPDATE1: fixed notice uses the toast palette without moving the HUD. */
+.update1-notice{position:fixed;z-index:80;left:50%;top:calc(76px + env(safe-area-inset-top,0px));transform:translateX(-50%);box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;border-radius:var(--radius-icon);gap:10px;font-family:var(--font-ui);transition:none}
+.update1-notice[hidden]{display:none}
+.update1-notice>span{max-width:330px}
+.update1-notice .u3-toast-act{flex:none;min-width:44px;min-height:44px;height:auto;margin:0;padding:10px 12px}
+.update1-notice [data-update-reload]{background:var(--accent);color:var(--on-accent)}
+.update1-notice button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:600px){.update1-notice{top:calc(6px + env(safe-area-inset-top,0px));flex-wrap:wrap;width:calc(100vw - 24px);font-size:14px;line-height:20px}.update1-notice>span{flex:1 0 100%;max-width:none}.update1-notice [data-update-close]{margin-left:auto}}
+/* TOAST-TOP: on phones the update notice also sits at the top edge, never mid-screen (owner 19/11). */
+@media(max-height:500px) and (orientation:landscape){.update1-notice{top:calc(6px + env(safe-area-inset-top,0px));padding:6px 10px}}
+/* GPUHELP1 — fixed advisory card; no HUD reflow, below blocking overlays. */
+.u3-gpu-help{position:fixed;right:20px;top:220px;width:min(420px,calc(100vw - 40px));max-height:calc(100dvh - 320px);overflow:auto;z-index:18;padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card);color:var(--ink);box-shadow:var(--shadow-2);font:14px/1.5 var(--font-ui);overscroll-behavior:contain}
+.u3-gpu-help[hidden]{display:none}
+.u3-gpu-help h2{font:700 19px/1.3 var(--font-ui);margin:0;flex:1}
+.u3-gpu-help p{margin:10px 0}
+.u3-gpu-help ol{margin:12px 0;padding-left:24px}
+.u3-gpu-help li{margin:10px 0}
+.gpu-help-header,.gpu-help-actions,.gpu-help-address{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gpu-help-header{align-items:flex-start}
+.u3-gpu-help .u3-button{height:auto;min-height:40px;padding:8px 12px;font-size:13px;white-space:normal}
+.u3-gpu-help a{color:var(--accent-ink);text-decoration:underline;display:inline-block;margin:4px 0}
+.u3-gpu-help code{user-select:all;overflow-wrap:anywhere;font:13px/1.5 var(--font-data);padding:6px 0}
+.u3-gpu-help :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.u3-gpu-help .gpu-help-note{color:var(--ink-2);font-size:12px}
+/* /GPUHELP1 */

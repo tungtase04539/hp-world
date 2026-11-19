@@ -30112,3 +30112,33 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - TRONG1_CONTACT ±5,68 mm vẫn trong ngưỡng 10 mm. Bisect test b298cb253^ → b298cb253 xác định GATESIGN1 chỉ đổi ô name của atlas; khôi phục hash ô cũ phải thu lại nguyên hash cả 34 ô. Không ghim lại một lỗi tiếp xúc hình học theo thông báo lỗi của test cha.
 
 - INTEG1 quyết định cuối về WALLGAME: KHÔNG đưa tường/camera vào đợt này. Candidate hết tia bị che nhưng production `cam.hid` vẫn ẩn avatar ở 1.347/7.296 tư thế gần tường/lan can; không được gọi quét tia xanh là “người chơi luôn thấy được”. Cần đưa `cam.hid`/visible vào cổng camera, rồi xử lý fade/điểm nhìn trong phạm vi camera được duyệt. Các ghi chú camera candidate ở trên chỉ là thí nghiệm đã rút, không phải mã phát hành.
+
+## 2026-11-19 UPDATE1 - Running-client update notice
+
+- A running browser keeps its original ES module graph. Revalidation only affects later requests; a lazy import after a deployment can mix old dependencies with new modules and fail until the player reloads. This notice cannot retrofit clients that loaded before UPDATE1 was published.
+- `js/demo_diagnostics.js` installs `js/ui3/update_notice.js` before world construction and before the old startup version fetch. The first valid `version.json` SHA stays fixed for the page session; one no-store GET follows every 3 minutes, on returning after at least 60 seconds hidden, and on a recognized unhandled module-load rejection. Five consecutive failures extend polling to 10 minutes; offline cancels polling. Requests, including JSON reads, have a 10-second abort deadline.
+- The bilingual toast uses the existing i18n tx/onLangChange tables and UI3 toast tokens. It appears only after `hp3d:world-started`, queues behind dialogs/minigames/chat/editable focus, and stays dismissed for 15 minutes. Reload is only a button click; unhandled errors retain the existing reporting. Local/dev hosts skip it, and an initial missing version file disables it.
+- Packaged local QA can use `?qa=1&updateNoticePollMs=1000` on a dev host only. This shortens the poll without changing production timing. Node regression: `tests/update1_notice.test.mjs`, plain and with the net register. `js/main.js` stays unchanged at 1798 lines; the existing `js/**/*.js` and CSS manifest globs already include the additions.
+- The explicit Reload button calls the existing `markBootNavigation()` before navigation so an intentional update is not counted as an interrupted boot by the memory/reload guard. Failure-path QA waits for the existing boot health window to finish; during that window the original blocking failure dialog retains priority.
+- Busy detection also covers the legacy portrait-orientation prompt (`#rotateHint`) and disconnect gates (`#mpOver`, `#mpGone`), which do not all expose dialog semantics. Phone proof dismisses the orientation prompt through its real button before capturing the world.
+
+
+## NQLINK1 — nối hành lang D7/J1 với toà đồng hồ (19/11/2026)
+
+- Nhìn từ sân về D6: trái = D8/J2 (nam), phải = D7/J1 (bắc). Tường cuối tây D7 không trùng biên J1 nên lọt qua exterior cull; còn khe sàn ~0,12–0,16 m bị drop guard chặn ở tầng 2. Mở vòm đúng bề rộng hiên 1,60 m trên hai tầng và chỉ lát phần sàn chưa có giữa các đa giác; không nới luật di chuyển.
+- PC22/N098–N112: hai đợt sáu bậc A3 nay hướng từ J1/J2 vào mép D6, cao đúng 6,13→7,08 m. Đợt cũ nằm ngang dưới sàn D6 nên người đi bỏ qua toàn bộ bậc. J1 thêm dữ liệu camera theo bao hình học soffit thật; không đổi mái hay hàm camera.
+- `tools/qa/nqlink/graph.mjs`: 102 nút/103 cạnh hai chiều, các bay D7/D8/D6, J1/J2 và S2/S8/S9, chạy nguyên hàm movement production. D6 trệt là vỏ phòng kín, đường công cộng ở mặt sân; D1 không có hiên trên, loggia phố D4 vẫn kín theo NQCOLLIDE3. Không suy khả năng đi qua phòng từ đồ thị hành lang.
+- Hồi quy `tests/nqlink1_walk_graph.test.mjs` tự register, hai tier 1/3, hai chế độ plain/preload; còn kiểm mọi bậc A3 và mặt sàn hình học độc lập. HFF thêm 256 pose hai góc tầng 2. Ngân sách tăng T0/T1 +43, T2/T3 +115 tam giác, 0 draw call; không repin tổng dùng chung. Phần trần/vỏ nhà còn lại thuộc NQFINAL.
+- Tái lấy cao độ bằng production `surfaceY` cho đúng một safe point nằm trên đợt A3 mới: (-270,45; 268,55), y 6,13→7,08; giữ nguyên XZ và 597 điểm. Toàn bộ điểm vẫn qua cổng NQCOLLIDE3, không sửa luật rescue.
+- Bổ sung hai cạnh đi qua vòm ra sân vào audit: tổng 105 cạnh, tách kết quả hành lang trực tiếp khỏi đường vòng qua sân. Base: hành lang trực tiếp 2 cụm mỗi tầng, tầng trệt qua sân 1 cụm, tầng trên 2; bản sửa: tất cả 1 cụm, không rescue.
+- Chân jamb ngoài 0,6 m của cửa cuối D7 nhỏ hơn ngưỡng lọc tường dài; thêm đúng collider jamb trên hai tầng để phần tường giữ lại không xuyên được. Mặt sàn/bậc và tổng tam giác không đổi.
+
+- NQLINK1 kiểm ảnh từ hành lang: parapet J1/J2 dùng vật liệu FrontSide nên mặt trong biến mất. Bổ sung đúng bốn mặt quay vào hiên ở hai connector (không đổi façade), test ray có backface culling đỏ base/xanh branch. Tổng cuối T0/T1 +51, T2/T3 +123 tam giác, vẫn 6 draw calls; T1 = 8898.
+
+## 2026-11-19 GPUHELP1 — trợ giúp tăng tốc đồ hoạ trên máy tính
+
+- `brand.js` chỉ nạp `ui3/gpu_help.js` sau `hp3d:world-started`; thẻ + bảng chữ VI/EN nạp lười khi cần. Không sửa `main.js` (1798 dòng), chất lượng hoặc renderer: `main.js:115` đã có `powerPreference: 'high-performance'`.
+- Dò renderer thực + probe canvas tạm `failIfMajorPerformanceCaveat` (nhả context ngay). SwiftShader/llvmpipe/softpipe/Basic Render/WARP ⇒ software; chỉ Windows Intel UHD/Iris/HD hoặc Radeon Graphics/xxxM/Vega chậm hơn mục tiêu 20% trong 2 giây frame thật mới gợi ý integrated. Không suy ra máy có GPU thứ hai. Apple/Arc/NVIDIA/Radeon RX/Pro/VII không bị gợi ý integrated. Probe thất bại một mình không buộc tội driver có tên rõ.
+- Mục tiêu gợi ý thận trọng: T0/T1 hoặc FPS30/tiết kiệm pin = 30; T2/T3 = 60. Không thay trần render. Mẫu reset khi ẩn tab/hội thoại/hoạt động; thẻ region không chặn chơi, ẩn khi có modal/ảnh/cinematic. Điện thoại/tablet/touch-only không dò hoặc hiện thẻ.
+- `hp3d.gpuHelp.seen`/`recheck` trong sessionStorage, `quiet` trong localStorage đều try/catch; kiểm tra lại là yêu cầu rõ ràng tải lại trang. Link Nhẹ chỉ xuất hiện sau kiểm tra thất bại và chỉ đổi URL khi người chơi bấm. Các sự kiện phân lớp/hiện/đóng ghi `recordDiagnostic`, không gửi mạng mới, không ghi renderer hoặc dữ liệu cá nhân.
+- Nội dung JS i18n dùng chung với `cam-nang/#tang-toc-do-hoa`; chrome/edge/about là địa chỉ chọn được + Clipboard API, không mở link nội bộ trình duyệt. Windows dùng `ms-settings:display-advancedgraphics` kèm đường dẫn thủ công luôn có. Manifest đã có `js/**/*.js`, không thêm pin. Regression: `tests/gpuhelp1_*.test.mjs` (plain và register).
