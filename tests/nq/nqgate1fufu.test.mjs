@@ -103,7 +103,10 @@ if(!process.env.NQGATE1FUFU_CHILD){
       }
       assert.ok(edges>0);
     }
-    const s=summary(b);assert.equal(s.triangles,[8797,8851,20133,23621][tier]);assert.equal(s.calls,6);
+    // WALLGAME owner enclosure: measured live base 0e29e30 is [8793,8847,20097,23585] after RIDGE1 (-4/-4/-36/-36 from the old pin); complete stair halls add [120,120,372,372]. Gate shape/UV oracles and six material calls remain unchanged.
+    // NQFINAL owner 19/11: long hips and shared ceilings add [17,17,29,29]
+    // after WALLGAME; gate geometry and UV checks above remain unchanged.
+    const s=summary(b);assert.equal(s.triangles,[8930,8984,20498,23986][tier]);assert.equal(s.calls,6);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }

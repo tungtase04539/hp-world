@@ -117,7 +117,7 @@ async function measure() {
   const affected=KEYS.filter(k=>matrix.some(row=>row.intersects.includes(k)));
   assert.deepEqual(affected,KEYS,'all candidate bounds intersect golden frusta; no matching Gate B approval supplied');
   assert.deepEqual(r.LM_OPT_IN,affected,'derive activation from complete matrix');
-  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:8688,1:1116}; // NQFINAL owner 19/11: long hips + seated caps + shell ceilings, +69 T3 / +57 T1 over RIDGE1 on 0e29e30 (8619/1059). Exact campus counts: tests/nqcampus4c_detail.test.mjs; global caps unchanged.
+  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:9020,1:1196}; // NQFINAL owner 19/11: long hips + seated caps + shell ceilings, +401 T3 / +137 T1 including WALLGAME over RIDGE1 on 0e29e30 (8619/1059). Exact campus counts: tests/nqcampus4c_detail.test.mjs; global caps unchanged.
   const LTOVAL1_DELTA={3:-184,1:-168};
   const total=Object.values(modules).reduce((n,m)=>n+m.tris,0);
   const cvh=(modules.viettiep?.tris||0)+(modules.cvhkhu?.tris||0), cvhMeasured=modules.viettiep?Object.values(CVHKHU2_COUNTS[tier]).reduce((a,b)=>a+b,0):0;
