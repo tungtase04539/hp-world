@@ -314,14 +314,56 @@ export function buildCampus(k,{atlas,louvres}){
     feature(q.id+'_shell','stair-shell',()=>{
       for(const [P,y0,y1]of [[a,.08,half],[c,half,host.upperFloor+.08]]){
         const ff=basis(P[0],P[1]),bb=boxOf(P.map(p=>uv(ff,p))),L=bb.v1-bb.v0,verts=P.map(p=>[p[0],y0+(y1-y0)*(uv(ff,p)[1]-bb.v0)/L-.16,p[1]]);
-        B.mat('stucco').color(C.trim);B.poly(verts.slice().reverse());
-        for(const side of [[0,3],[1,2]]){const [i,j]=side;B.quad(verts[i],verts[j],[verts[j][0],verts[j][1]+.16,verts[j][2]],[verts[i][0],verts[i][1]+.16,verts[i][2]]);}
+        // WALLGAME: all flight soffits face the occupied space below them.
+        B.mat('stucco').color(C.trim);B.poly(verts);
+        // WALLGAME: close the stepped sides as well as the sloping underside.
+        // T0/T1 use a continuous stringer over the step profile (at most one
+        // riser proud); T2/T3 follow every tread. Walking faces are untouched.
+        for(const u of [bb.u0,bb.u1]){
+          if(HI)for(let i=0;i<steps;i++){
+            const d0=bb.v0+L*i/steps,d1=bb.v0+L*(i+1)/steps,p0=at(ff,u,d0),p1=at(ff,u,d1),h0=y0+(y1-y0)*i/steps,h1=y0+(y1-y0)*(i+1)/steps;
+            const face=[[p0[0],h0-.16,p0[1]],[p1[0],h1-.16,p1[1]],[p1[0],h1,p1[1]],[p0[0],h1,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }else{
+            const p0=at(ff,u,bb.v0),p1=at(ff,u,bb.v1),last=at(ff,u,bb.v1-L/steps);
+            const face=[[p0[0],y0-.16,p0[1]],[p1[0],y1-.16,p1[1]],[p1[0],y1,p1[1]],[last[0],y1,last[1]],[p0[0],y0+(y1-y0)/steps,p0[1]]];
+            B.poly(u===bb.u0?face:face.slice().reverse());
+          }
+        }
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
       if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
       else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
       colour('soffit');B.flatPoly(q.poly,host.eave-.22,{up:false});
+      // WALLGAME: continue the plinth/storey/cornice bands across the back.
+      // Keep S2's existing ground passage clear beneath its 2.3 m lintel.
+      for(const [y0,y1]of [[0,.45],[host.upperFloor-.14,host.upperFloor+.08],[ceiling-.14,ceiling]]){
+        const spans=q.id==='S2'&&y0<2.3?[[b.u0+.02,upperLeft],[b.u1-.12,b.u1-.02]]:[[b.u0+.02,b.u1-.02]];
+        for(const [left,right]of spans){
+          const a=at(f,left,b.v0+.006),c=at(f,right,b.v0+.006);
+          B.mat('stucco').color(C.trim).quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]);
+        }
+      }
+      // WALLGAME: full-height masonry side returns close each stair hall at
+      // the host shell. The surveyed rear passage and every collision record
+      // remain unchanged. Bands are separate coplanar-free wall faces.
+      for(const side of [-1,1]){
+        const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;
+        const face=(u,reverse,y0,y1,colour)=>{
+          const a=at(f,u,b.v0-.16),c=at(f,u,b.v1);
+          const P=[[a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]];
+          B.mat('stucco').color(colour).poly(reverse?P.slice().reverse():P);
+        };
+        for(const [lo,hi,colour]of [[0,.45,C.trim],[.45,host.upperFloor-.14,C.wall],
+          [host.upperFloor-.14,host.upperFloor+.08,C.trim],[host.upperFloor+.08,ceiling-.14,C.wall],[ceiling-.14,ceiling,C.trim]])
+          face(inner,side<0,lo,hi,colour);
+        face(outer,side>0,0,ceiling,C.wall);
+        for(const v of [b.v0-.16,b.v1]){
+          const a=at(f,inner,v),c=at(f,outer,v),P=[[a[0],0,a[1]],[c[0],0,c[1]],[c[0],ceiling,c[1]],[a[0],ceiling,a[1]]];
+          B.mat('stucco').color(C.wall).poly((v===b.v1)===(side<0)?P.slice().reverse():P);
+        }
+      }
     },{footprint:q.poly});
   }
 
