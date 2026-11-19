@@ -432,6 +432,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
       // Bộ đo nạp mã thuần (A15/CIFIX83/WLAKER) bỏ dòng import ⇒ không có luật cắt, giữ shader cũ cộng hàm rỗng.
       const hb = typeof hardBankTextures === 'function' ? hardBankTextures() : null;
       if (hb) shader.uniforms.tHardBank = { value: hb.tex };
+      if (hb?.rivers?.fields.length) shader.uniforms.tRiverBank = { value: hb.rivers.tex }; // RIVERBANK1
       shader.vertexShader = 'varying vec2 vWlakeXZ;\nvarying float vHardBankY;\n' + shader.vertexShader.replace('#include <worldpos_vertex>',
         '#include <worldpos_vertex>\nvWlakeXZ = (modelMatrix * vec4(transformed, 1.0)).xz;\nvHardBankY = (modelMatrix * vec4(transformed, 1.0)).y;');
       // Exact complementary ownership; HLOD's old coarse alpha is repaired
@@ -456,7 +457,7 @@ export function coverLakeGround(mesh, texture, patch = false) {
           diffuseColor.a = max(diffuseColor.a,wlakeDryRepair(wlakeD,waterD));
         }` : ''}`);
     };
-    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v2';
+    material.customProgramCacheKey = () => priorKey + '|wlakerf2f-analytic-v5-' + (patch ? 'patch' : 'other') + '|lakebank1-v2|riverbank1-v2'; // RIVERBANK1
     material.needsUpdate = true;
   }
 }

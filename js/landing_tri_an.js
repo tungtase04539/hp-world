@@ -17,10 +17,40 @@
 // the six small card icons; shows the trailer slot when TRI_AN_TRAILER_SRC is set.
 // All lettering stays HTML (never canvas text here, never SVG text). Nothing moves except five CSS petals.
 //
-// Exports for tests: TRI_AN_TRAILER_SRC, TRI_AN_SCHEDULE, triAnEventState, paintTriAnHero, paintTriAnPoster,
+// LANDING2 (19/11/2026): symbols of the city. A skyline band (Nhà hát lớn, cầu Hoàng Văn Thụ, cảng, tượng Lê Chân,
+// Nhà Kèn, phượng, a lighthouse) is drawn INTO the hero canvas, behind the book, once its WebP has loaded; if it
+// never loads the hero is simply the cloth, the sprays and the book as before. Artwork and prompts:
+// assets/brand/tri-an/SOURCES.md. The six round vignettes (row #triAnSymbols) are built here too, lazy <img> plus a
+// caption each, and the row is unhidden only then: index.html carries an empty hidden slot, so outside the season
+// (or if this module fails) nothing of it shows or loads. Their captions live in TRI_AN_SYMBOLS, not in js/brand.js:
+// the front door (index.html + brand.js) has a pinned transfer budget (tests/ld_invite.test.mjs).
+//
+// Exports for tests: TRI_AN_TRAILER_SRC, TRI_AN_SKYLINE, TRI_AN_SYMBOLS, TRI_AN_SCHEDULE, triAnEventState, paintTriAnHero, paintTriAnPoster,
 // paintTriAnIcon, mountTriAn.
 
 export const TRI_AN_TRAILER_SRC = '';
+
+// Skyline files: [file, quay line as a share of the image height, water colour under the quay]. The two numbers per
+// file are printed by tools/landing_symbols_pack.py. "stacked" = phone and tablet (landmarks centred), "wide" =
+// desktop (open centre for the book).
+export const TRI_AN_SKYLINE = Object.freeze({
+  dir: 'assets/brand/tri-an/',
+  stacked: Object.freeze({ day: Object.freeze(['skyline-day.webp', .8049, '#063261']), night: Object.freeze(['skyline-night.webp', .7966, '#07295F']) }),
+  wide: Object.freeze({ day: Object.freeze(['skyline-wide-day.webp', .7989, '#0D3A73']), night: Object.freeze(['skyline-wide-night.webp', .7851, '#102A51']) }),
+});
+
+// Vignette row "Thành phố Hoa Phượng Đỏ": file in TRI_AN_SKYLINE.dir + caption (the landmark keeps its real name).
+export const TRI_AN_SYMBOLS = Object.freeze({
+  title: Object.freeze({ vi: 'Thành phố Hoa Phượng Đỏ', en: 'The City of Red Flamboyants' }),
+  items: Object.freeze([
+    Object.freeze({ file: 'sym-nhahat.webp', vi: 'Nhà hát lớn', en: 'The Opera House' }),
+    Object.freeze({ file: 'sym-cau.webp', vi: 'Cầu Hoàng Văn Thụ', en: 'Hoàng Văn Thụ Bridge' }),
+    Object.freeze({ file: 'sym-cang.webp', vi: 'Cảng và cần cẩu', en: 'Port and cranes' }),
+    Object.freeze({ file: 'sym-lechan.webp', vi: 'Tượng đài Nữ tướng Lê Chân', en: 'Statue of General Lê Chân' }),
+    Object.freeze({ file: 'sym-nhaken.webp', vi: 'Nhà Kèn', en: 'Nhà Kèn bandstand' }),
+    Object.freeze({ file: 'sym-phuong.webp', vi: 'Hoa phượng', en: 'Flamboyant blossoms' }),
+  ]),
+});
 
 const TAU = Math.PI * 2, D = Math.PI / 180, MIN = 60000, DAY_MS = 86400000, VN = 7 * 3600000;
 
@@ -190,6 +220,25 @@ function glow(ctx, x, y, r, rgb, alpha, w, h) {
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
 }
 
+// Skyline band along the bottom edge. `sky` = { img, ground, water, top }: the quay line sits `base` px above the
+// bottom (the ceremony card overlaps part of that water); the band never climbs above `top` (bottom of the copy).
+function drawSkyline(ctx, w, h, a, sky, P) {
+  const iw = sky.img.naturalWidth || sky.img.width, ih = sky.img.naturalHeight || sky.img.height;
+  if (!(iw > 0 && ih > 0 && sky.ground > 0)) return;
+  const base = a ? (w <= 700 ? 54 : 62) : 62, room = h - base - (sky.top || 0), rise = sky.ground * ih / iw;
+  let dw = a ? Math.max(w, Math.min(w * 1.14, 520)) : Math.min(w * 1.04, 1560);
+  if (a) dw = Math.min(dw, room / rise);
+  if (!(dw >= 200)) return;
+  const dh = dw * ih / iw, gy = h - base, top = gy - dh * sky.ground;
+  if (!a) {                                             // desktop: river haze, so the city reads in front of the sprays
+    const haze = ctx.createLinearGradient(0, top - dh * .25, 0, gy);
+    haze.addColorStop(0, P.field1 + '00'); haze.addColorStop(.55, P.field1 + 'B8'); haze.addColorStop(1, P.field1 + 'E6');
+    ctx.fillStyle = haze; ctx.fillRect(0, top - dh * .25, w, gy - top + dh * .25);
+  }
+  ctx.fillStyle = sky.water; ctx.fillRect(0, gy, w, h - gy);
+  ctx.drawImage(sky.img, (w - dw) / 2, top, dw, dh);
+}
+
 /**
  * Hero artwork on a transparent canvas (the indigo field itself is a CSS gradient, so nothing flashes before
  * this paints). Draws in CSS pixels under the current transform.
@@ -218,6 +267,7 @@ export function paintTriAnHero(ctx, w, h, o = {}) {
   const R = mulberry(2011); ctx.fillStyle = `rgba(${P.ray},0.55)`;
   for (let i = 0; i < 12; i++) { const side = i % 2 ? 1 : -1; sparkle(ctx, bx + side * bw * (.42 + R() * 1.05), by - bw * (.02 + R() * (a ? .78 : .46)), bw * (.012 + R() * .02)); }
   for (const [x, y, size, flip] of sprays) drawSpray(ctx, x, y, size, flip, P);
+  if (o.sky && o.sky.img) drawSkyline(ctx, w, h, a, o.sky, P);
   glow(ctx, bx, by - bw * .08, bw * .78, P.glow, night ? .30 : .22, w, h);
   drawBook(ctx, bx, by, bw, P);
   ctx.restore();
@@ -318,6 +368,39 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
   const listen = (target, type, fn) => { target.addEventListener(type, fn); undo.push(() => target.removeEventListener(type, fn)); };
   let disposed = false;
 
+  // --- skyline artwork (LANDING2): one WebP per layout and theme, requested once, drawn only after it has loaded
+  const skies = {};
+  function skyline() {
+    if (disposed || typeof Image !== 'function') return null;
+    const kind = stacked.matches ? 'stacked' : 'wide', theme = night() ? 'night' : 'day', id = kind + '-' + theme, spec = TRI_AN_SKYLINE[kind][theme];
+    let sky = skies[id];
+    if (!sky) {
+      sky = skies[id] = { id, img: new Image(), ok: false, ground: spec[1], water: spec[2] };
+      sky.img.decoding = 'async';
+      sky.img.onload = () => { sky.ok = sky.img.naturalWidth > 0; queueHero(); };
+      sky.img.onerror = () => { sky.ok = false; };
+      sky.img.src = TRI_AN_SKYLINE.dir + spec[0];
+    }
+    return sky.ok ? sky : null;
+  }
+  // --- vignette row: built here (season only), captions follow the language; a failed image leaves its caption alone
+  const symbols = $('triAnSymbols'), symTitle = $('triAnSymbolsTitle'), symList = symbols && symbols.querySelector('ul'), captions = [];
+  function paintSymbols() {
+    if (disposed || !captions.length) return;
+    symTitle.textContent = TRI_AN_SYMBOLS.title[lang()];
+    captions.forEach((caption, i) => { caption.textContent = TRI_AN_SYMBOLS.items[i][lang()]; });
+  }
+  if (symbols && symTitle && symList && typeof doc.createElement === 'function') safe(() => {
+    for (const item of TRI_AN_SYMBOLS.items) {
+      const row = doc.createElement('li'), img = doc.createElement('img'), caption = doc.createElement('strong');
+      img.width = 120; img.height = 120; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      listen(img, 'error', () => { img.hidden = true; });
+      img.src = TRI_AN_SKYLINE.dir + item.file;
+      row.append(img, caption); symList.append(row); captions.push(caption);
+    }
+    paintSymbols(); symbols.hidden = false;
+  });
+
   // --- hero artwork: painted after first paint, again only when its box, the theme or the pixel ratio changes
   let frame = 0, painted = '';
   function paintHero() {
@@ -328,13 +411,14 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
     const artH = stacked.matches ? Math.max(1, Math.round(copy.getBoundingClientRect().top - box.top)) : 0;
     const budget = navigator.deviceMemory && navigator.deviceMemory <= 4 ? 1.4e6 : 2.8e6;      // backing-store pixels
     const dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / (w * h)));
-    const key = [w, h, artH, dpr.toFixed(2), night()].join('|');
+    const sky = skyline(), skyTop = stacked.matches ? Math.round(copy.getBoundingClientRect().bottom - box.top) + 8 : 0;
+    const key = [w, h, artH, dpr.toFixed(2), night(), sky ? sky.id : '', skyTop].join('|');
     if (key === painted) return;
     const ctx = context(canvas); if (!ctx) return;
     painted = key;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    paintTriAnHero(ctx, w, h, { night: night(), artH });
+    paintTriAnHero(ctx, w, h, { night: night(), artH, sky: sky && { img: sky.img, ground: sky.ground, water: sky.water, top: skyTop } });
     hero.style.setProperty('--ta-fall', Math.round(h * .82) + 'px');
   }
   const queueHero = () => { if (!frame && !disposed) frame = raf(() => { frame = 0; safe(paintHero); }); };
@@ -396,6 +480,7 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
     if (frame) unraf(frame);
     for (const fn of undo.splice(0)) safe(fn);
     metas.forEach((m, i) => { m.content = savedMeta[i]; });
+    for (const id of Object.keys(skies)) { skies[id].img.onload = skies[id].img.onerror = null; delete skies[id]; }
     for (const c of doc.querySelectorAll('#triAnArt,#triAnPoster,canvas[data-ta-icon]')) { c.width = 0; c.height = 0; }
   }
 
@@ -408,7 +493,7 @@ export function mountTriAn({ strings, getLang, now, trailerSrc = TRI_AN_TRAILER_
     io.observe(hero); undo.push(() => io.disconnect());
   }
   if (typeof MutationObserver === 'function') {
-    const mo = new MutationObserver(() => { if (welcome && welcome.hidden) dispose(); else { shown = ''; safe(paintEvent); queueHero(); } });
+    const mo = new MutationObserver(() => { if (welcome && welcome.hidden) dispose(); else { shown = ''; safe(paintEvent); safe(paintSymbols); queueHero(); } });
     mo.observe(root, { attributes: true, attributeFilter: ['lang'] });
     if (welcome) mo.observe(welcome, { attributes: true, attributeFilter: ['hidden'] });
     undo.push(() => mo.disconnect());
