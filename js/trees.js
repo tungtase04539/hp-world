@@ -46,6 +46,7 @@ import { rbData, rbGrid } from './rbdata.js';   // footprint thật giải mã 1
 import { heightOf, PARAPET_H } from './buildings_data.js';
 import { onCarriage } from './clearance.js';   // Đợt 3 W2-A: lòng đường thật (roadNet.surfaceAt, biết khe đường đôi)
 import { gateClearanceAt } from './gate_clearance.js'; // HVT1
+import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
 import { clearanceReady } from './clearance.js'; // HVT1: world placement, not standalone tree-kit previews
 import * as RBM from './buildings_real.js';   // Đ3-W5-C: RB_PARCELS (tường rào/hàng rào sắt — cây sân vườn); namespace: thiếu export → undefined
 
@@ -2444,11 +2445,13 @@ export function buildTrees(scene, ctx = {}) {
   }
   // HVT1: filter after placement decisions so trees elsewhere retain their exact
   // shape/order. Detach the matching trunk collider with the rejected instance.
-  const gateRemovals = [];
+  const gateRemovals = [], bridgeRemovals = [];
   for (let i = recs.length - 1; i >= 0; i--) {
     const r = recs[i], gate = clearanceReady() ? gateClearanceAt(r.x, r.z, .35, true) : null;
-    if (!gate) continue;
-    gateRemovals.push({ gate: gate.id, x: r.x, z: r.z });
+    const bridge = clearanceReady() ? bridgeClearanceAt(r.x, r.z, .35) : null;
+    if (!gate && !bridge) continue;
+    if (gate) gateRemovals.push({ gate: gate.id, x: r.x, z: r.z });
+    else bridgeRemovals.push({ way: bridge.way, x: r.x, z: r.z });
     const c = colAt(r.x, r.z).pop();
     if (c) c.x = c.z = 1e7;
     recs.splice(i, 1);
@@ -2909,7 +2912,7 @@ export function buildTrees(scene, ctx = {}) {
   };
   const bySp = {}; for (const r of recs) bySp[SP_NAME[r.sp]] = (bySp[SP_NAME[r.sp]] || 0) + 1;
   const info = {
-    trees: N, fix, fit, gateRemovals, heroSpots: _heroDbg, palmEv: _palmEv, cut: recs.reduce((a, r) => a + r.cut, 0), bySpecies: bySp,
+    trees: N, fix, fit, gateRemovals, bridgeRemovals, heroSpots: _heroDbg, palmEv: _palmEv, cut: recs.reduce((a, r) => a + r.cut, 0), bySpecies: bySp,
     // W3-G: số cây theo luật bằng chứng — vòm (tun), kè hồ nghiêng (tilt) / thân mảnh (slim), hero đích danh (big)
     ev: { tun: recs.reduce((a, r) => a + r.tun, 0), tilt: recs.reduce((a, r) => a + (!r.wallTilt && (r.tiltX || r.tiltZ) ? 1 : 0), 0), wallTilt: recs.reduce((a, r) => a + (r.wallTilt ? 1 : 0), 0), amp: +(recs.reduce((a, r) => a + (r.amp || 0), 0) / Math.max(1, recs.length)).toFixed(3), slim: recs.reduce((a, r) => a + r.slim, 0), big: recs.reduce((a, r) => a + r.big, 0) }, heroes: heroList.map((l) => l.length), pits: pitIdx.length,
     kitTris: nearKits.map((k, i) => k && [SP_NAME[KIT_DEFS[i].sp] + i, k.tris]).filter(Boolean),

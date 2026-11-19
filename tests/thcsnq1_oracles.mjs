@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeHvt1World} from './hvt1_oracles.mjs'; // HVT1 item 2: pinned base reconstruction before the older provenance.
 
 // THCSNQ1 owner tasks 1–2: the live default hook is explicitly permitted.
 // Remove only these six additions and one reviewed tree-fit argument before historical source pins. The new
@@ -13,6 +14,7 @@ export const THCSNQ1_WORLD_ADDITIONS=Object.freeze([
 ]);
 
 export function beforeThcsnq1World(source) {
+  if (source.includes("from './bridge_clearance.js'")) source = beforeHvt1World(source);
   for (const added of THCSNQ1_WORLD_ADDITIONS) {
     assert.equal(source.split(added).length, 2, 'one exact reviewed THCSNQ1 addition');
     source = source.replace(added, '');
