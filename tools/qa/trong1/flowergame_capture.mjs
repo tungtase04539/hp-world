@@ -9,6 +9,8 @@ const arg = (key, fallback) => {const i = process.argv.indexOf('--' + key); retu
 const out = path.resolve(arg('out', '/Users/macstudio/hp-world-work/jobs-out/FLOWER_SHARED'));
 const builds = arg('builds', 'before,after').split(','), cases = arg('cases', '3_male_school,3_female_school,3_male_casual,3_female_casual,1_male_school,1_female_school').split(',');
 const sites = arg('sites', 'stall,indoor').split(',');
+const cancelAt = Number(arg('cancel-at', '0'));
+const resume = process.argv.includes('--resume');
 const roots = {before: path.resolve('E/dist-base'), after: path.resolve('E/dist')};
 fs.mkdirSync(out, {recursive: true});
 let build = builds[0];
@@ -40,7 +42,8 @@ let game;
 try {
   for (build of builds) for (const id of cases) for (const site of sites) {
     const [tierText, gender, outfit] = id.split('_'), tier = Number(tierText), school = outfit === 'school';
-    const prefix = `${build}_${id}_${site}`;
+    const prefix = `${build}_${id}_${site}${cancelAt ? '_cancel' + Math.round(cancelAt * 1000) : ''}`;
+    if (resume && report.runs.some(r => r.prefix === prefix && r.ok && r.frameClock === 'Date/performance/rAF: 60 Hz')) continue;
     report.runs = report.runs.filter(r => r.prefix !== prefix);
     const run = {prefix, build, tier, gender, outfit, site, pageErrors: [], frames: []}; report.runs.push(run); save();
     try {
@@ -51,7 +54,12 @@ try {
           'hp3d.nq.role.v1': JSON.stringify({role: 'student', name: 'Minh An', khoa: '2026\u20132029', at: Date.now()}), 'hp3d.nq.uniform.v1': JSON.stringify({on: school, look: 'hs'})},
         beforeNavigate: async pg => {
           pg.on('pageerror', e => run.pageErrors.push(e.stack ?? e.message));
-          await pg.addInitScript(() => {const real = Date.now.bind(Date); window.__flowerClock = {real, value: null}; Date.now = () => __flowerClock.value ?? real();});
+          await pg.addInitScript(() => {
+            const real = Date.now.bind(Date), perf = performance.now.bind(performance), raf = requestAnimationFrame.bind(window);
+            window.__flowerClock = {real, perf, value: null, frame: null}; Date.now = () => __flowerClock.value ?? real();
+            performance.now = () => __flowerClock.frame ?? perf();
+            window.requestAnimationFrame = callback => raf(time => callback(__flowerClock.frame ?? time));
+          });
           await pg.route('**/*', route => {const u = new URL(route.request().url()); return u.hostname === '127.0.0.1' || ['data:', 'blob:'].includes(u.protocol) ? route.continue() : route.abort();});
         }});
       const pg = game.pg;
@@ -86,6 +94,7 @@ try {
       assert.equal(run.info.n1.gender, gender); assert.equal(run.info.uniform, school);
       await pg.evaluate(() => {
         __flowerClock.value = __flowerClock.real(); window.__flowerOrigin = __flowerClock.value;
+        __flowerClock.frame = __flowerClock.perf(); window.__flowerFrameOrigin = __flowerClock.frame;
         window.__flowerEvents = []; addEventListener('hp3d:nq', e => {if (e.detail?.type === 'flower_given') __flowerEvents.push({time: (Date.now() - __flowerOrigin) / 1000, teacherId: e.detail.teacherId});});
         const render = __hp.renderer.render;
         __hp.renderer.render = function(scene, camera) {
@@ -107,9 +116,21 @@ try {
       await gift.click(); await frames(pg);
       assert.ok(await pg.evaluate(() => __hp.nq.qa.gestures().flowers), 'real button starts exchange');
       await pg.addStyleTag({content: 'body *{visibility:hidden!important}canvas{visibility:visible!important}'});
-      const times = [...Array.from({length: 15}, (_, i) => .7 + i / 20), 1.5, 1.6, 1.9, 2.2, 2.3, 2.4, 2.5, 2.59, 2.7];
+      const times = cancelAt ? [...Array.from({length: 15}, (_, i) => cancelAt - .1 + i / 20), 1.05, 1.15, 1.2, 1.4, 1.6, 1.8, 2, 2.3, 2.7] :
+        [...Array.from({length: 15}, (_, i) => .7 + i / 20), 1.5, 1.6, 1.9, 2.2, 2.3, 2.4, 2.5, 2.59, 2.7];
+      let lastTime = 0;
       for (const time of times) {
-        await pg.evaluate(time => {__flowerClock.value = __flowerOrigin + time * 1000;}, time); await frames(pg);
+        // Step the production animation, physics and gesture clocks together. Screenshot
+        // wall time must not run Idle underneath a frozen release pose.
+        while (lastTime < time - 1e-6) {
+          lastTime = Math.min(time, lastTime + 1 / 60);
+          await pg.evaluate(time => {__flowerClock.value = __flowerOrigin + time * 1000; __flowerClock.frame = __flowerFrameOrigin + time * 1000;}, lastTime);
+          await frames(pg);
+        }
+        if (cancelAt && Math.abs(time - cancelAt) < .001) {
+          await pg.keyboard.press('Escape'); await frames(pg);
+          assert.equal(await pg.evaluate(() => __hp.nq.qa.gestures().flowers), null, 'real Escape cancels the exchange');
+        }
         const state = await pg.evaluate(() => {
           const T = __hp.THREE, g = __flowerActors.giver;
           const bones = ['LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'Spine01', 'Head'].map(name => {
@@ -120,11 +141,12 @@ try {
         const name = `${prefix}_${Math.round(time * 1000)}.png`; await pg.screenshot({path: path.join(out, name)}); run.frames.push({time, name, ...state});
         if (run.frames.length === 15) {
           run.strip = prefix + '_strip.png'; await strip(pg, run.frames.map(f => f.name), run.strip); save();
-          fs.appendFileSync('/Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED/FLOWERGAME_NOTE.txt', `${new Date().toISOString()} ${run.strip}: packaged ${run.version.sha}; ${game.gpu}; pageErrors=${run.pageErrors.length}. Frames 0.70..1.40 s, step 3/60 s; rest/bow follow-up in capture JSON.\n`);
+          fs.appendFileSync('/Users/macstudio/hp-world-work/jobs-out/PROMO_SHARED/FLOWERGAME_NOTE.txt', `${new Date().toISOString()} ${run.strip}: packaged ${run.version.sha}; ${game.gpu}; pageErrors=${run.pageErrors.length}. Frames ${times[0].toFixed(2)}..${times[14].toFixed(2)} s, step 3/60 s; rest/bow follow-up in capture JSON.\n`);
         }
       }
       run.restStrip = prefix + '_rest.png'; await strip(pg, run.frames.slice(15).map(f => f.name), run.restStrip);
-      assert.deepEqual(run.pageErrors, []); run.ok = true;
+      if (cancelAt) {assert.equal(run.frames.at(-1).flowerState.held, 1); assert.deepEqual(run.frames.at(-1).events, []);}
+      assert.deepEqual(run.pageErrors, []); run.frameClock = 'Date/performance/rAF: 60 Hz'; run.ok = true;
     } catch (e) {run.ok = false; run.failure = e.stack; process.exitCode = 1;}
     finally {run.consoleErrors = game?.errors; await game?.close(); game = null; if (run.pageErrors.length) run.ok = false; save();}
     console.log('FLOWERGAME_GPU', JSON.stringify({prefix, ok: run.ok, failure: run.failure, pageErrors: run.pageErrors}));

@@ -22,7 +22,7 @@ const canvas = () => document.createElement('canvas'), deg = 180 / Math.PI;
 
 // Use the shipped bone transforms, including centimetre armatures and asymmetric
 // male/female limbs. No WebGL, image decoder, or locally built dist is needed.
-async function rigFor(gender, lite, t) {
+async function rigFor(gender, lite, t, animated = false) {
   const file = `${lite ? 'assets_lite' : 'assets'}/n2s/N1_body_${gender}.glb`;
   const bytes = execFileSync('git', ['show', assetPin + ':' + file], {maxBuffer: 40 << 20, timeout: 20000});
   const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString());
@@ -35,9 +35,19 @@ async function rigFor(gender, lite, t) {
   });
   json.nodes.forEach((n, i) => n.children?.forEach(c => nodes[i].add(nodes[c])));
   const scene = new T.Group(); json.scenes[json.scene ?? 0].nodes.forEach(i => scene.add(nodes[i]));
+  let animations = [new T.AnimationClip('Idle', 1, [])];
+  if (animated) {
+    const {numericRig} = await import('../../tools/npc/extract_n1_idle.mjs');
+    const numeric = await numericRig(bytes);
+    animations = numeric.clips.map(c => new T.AnimationClip(c.name, -1, c.tracks.map(track => {
+      const key = {rotation: 'quaternion', translation: 'position', scale: 'scale'}[track.path];
+      const Track = track.path === 'rotation' ? T.QuaternionKeyframeTrack : T.VectorKeyframeTrack;
+      return new Track(track.bone + '.' + key, track.times, track.values, track.interpolation === 'STEP' ? T.InterpolateDiscrete : T.InterpolateLinear);
+    })));
+  }
   const saved = GLTFLoader.prototype.loadAsync;
-  configureN1Assets({male: `flowerfix-${gender}-${lite}`, female: `flowerfix-${gender}-${lite}-f`}, s => s, s => s);
-  GLTFLoader.prototype.loadAsync = async () => ({scene, animations: [new T.AnimationClip('Idle', 1, [])]});
+  configureN1Assets({male: `flowerfix-${gender}-${lite}-${animated}_male.glb`, female: `flowerfix-${gender}-${lite}-${animated}_female.glb`}, s => s, s => s);
+  GLTFLoader.prototype.loadAsync = async () => ({scene, animations});
   const rig = makeN1Player({gender}); await rig.ready; rig.tickN1(0);
   t.after(() => {rig.disposeN1(); GLTFLoader.prototype.loadAsync = saved;});
   assert.equal(rig.n1Status().loaded, true);
@@ -51,7 +61,7 @@ function measure(rig, bind, previous, stats, time) {
     const hand = rig.group.getObjectByName(side + 'Hand'), fore = hand.parent;
     const q = hand.getWorldQuaternion(new T.Quaternion()).premultiply(inv);
     const normal = new T.Vector3(sign, 0, 0).applyQuaternion(q);
-    if (time >= 1.5 && time < 2.3) assert.ok(normal.x * -sign > .99, 'settled palm faces its thigh');
+    if (time >= 1.5 && time < 2.3) stats.minNeutral = Math.min(stats.minNeutral, normal.x * -sign);
     stats.minHandZ = Math.min(stats.minHandZ, pos(hand).z);
     stats.backwardUp = Math.max(stats.backwardUp, Math.min(normal.y, -normal.z));
     const delta = hand.quaternion.clone().multiply(bind[side].clone().invert());
@@ -72,7 +82,7 @@ function measure(rig, bind, previous, stats, time) {
     }
   }
 }
-const emptyStats = () => ({wristTwist: 0, forearmRoll: 0, minHandZ: Infinity, backwardUp: -Infinity, minDot: 1, maxStep: 0});
+const emptyStats = () => ({wristTwist: 0, forearmRoll: 0, minHandZ: Infinity, backwardUp: -Infinity, minNeutral: 1, minDot: 1, maxStep: 0});
 for (const gender of ['male', 'female']) for (const lite of [false, true]) test(`FLOWERGAME ${gender} ${lite ? 'lite' : 'full'}: every 60 Hz release frame, shortest wrists, front arc and respectful bow`, async t => {
   const giver = await rigFor(gender, lite, t), receiver = makeHumanoid({hat: null}), scene = new T.Scene(); scene.add(giver.group, receiver.group);
   giver.group.position.set(3, 2, -4); receiver.group.position.set(3 + .9 * Math.sin(.7), 2, -4 + .9 * Math.cos(.7));
@@ -86,6 +96,7 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) test(
     positions.push(f.state().giver.centre);
   }
   console.log('FLOWERGAME_METRICS', JSON.stringify({gender, lite, ...stats, bow: Math.max(...bows)}));
+  assert.ok(stats.minNeutral > .99, 'settled palm faces its thigh');
   assert.ok(stats.minHandZ >= -.005, 'wrist never crosses the hip plane: ' + stats.minHandZ);
   assert.ok(stats.backwardUp <= .01, 'palm never faces backward-up: ' + stats.backwardUp);
   assert.ok(stats.wristTwist <= 80.01, 'wrist twist <= 80 degrees: ' + stats.wristTwist);
@@ -101,17 +112,41 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) test(
   f.update(2.6); assert.equal(f.bouquet.mesh.parent, null);
 });
 
+for (const gender of ['male', 'female']) test('FLOWERGAME release over the playing ' + gender + ' Idle clip remains bounded at 60 Hz', async t => {
+  const giver = await rigFor(gender, true, t, true), receiver = makeHumanoid(), scene = new T.Scene(); scene.add(giver.group, receiver.group); receiver.group.position.z = .9;
+  for (let frame = 0; frame < 180; frame++) giver.tickN1(1 / 60);
+  const bind = Object.fromEntries(['Left', 'Right'].map(s => [s, giver.group.getObjectByName(s + 'Hand').quaternion.clone()]));
+  const f = createFlowerExchange({THREE: T, giver, receiver, scene, canvas}), stats = emptyStats(), previous = new Map();
+  for (let frame = 0; frame < 156; frame++) {
+    giver.tickN1(1 / 60); f.update(frame / 60);
+    if (frame >= 48) measure(giver, bind, previous, stats, frame / 60);
+  }
+  console.log('FLOWERGAME_ANIMATED', JSON.stringify({gender, ...stats}));
+  assert.ok(stats.minNeutral > .99, 'settled palm faces its thigh over Idle');
+  assert.ok(stats.minHandZ >= 0 && stats.backwardUp <= .01);
+  assert.ok(stats.wristTwist <= 80.01 && stats.forearmRoll <= 80.01);
+  assert.ok(stats.minDot >= 0 && stats.maxStep < 15); f.dispose();
+});
+
 for (const at of [.3, .79]) test('FLOWERGAME cancellation at ' + at + ' keeps a continuous arm release without committing', async t => {
   const giver = await rigFor('female', true, t), scene = new T.Scene(), receiver = makeHumanoid(); scene.add(giver.group, receiver.group); receiver.group.position.z = .9;
   const game = {scene, player: giver, pState: {pos: {x: 0, y: 0, z: 0}}, interior: {active: false}};
   let now = 0, active = true, commits = 0, cancels = 0;
+  const bind = Object.fromEntries(['Left', 'Right'].map(s => [s, giver.group.getObjectByName(s + 'Hand').quaternion.clone()]));
+  const stats = emptyStats(), previous = new Map();
   const layer = createCampusGestures({THREE: T, game, now: () => now, inCampus: () => true, getPhase: () => '', makeHumanoid, canvas});
   layer.give({receiver, scene, place: s => Object.assign(game.pState.pos, s), alive: () => active, onCancel: () => cancels++, commit: () => {commits++; return {ok: true};}});
   now = at * 1000; layer.tick();
   const before = giver.palmWorld('R', new T.Vector3()); active = false; layer.tick();
   assert.ok(before.distanceTo(giver.palmWorld('R', new T.Vector3())) < .001, 'closing the panel cannot pop the wrist to bind pose');
   assert.equal(scene.getObjectByName('nq_gesture_bouquet'), undefined); assert.equal(layer.busy(), false);
-  for (let i = 1; i < 42; i++) {now = at * 1000 + i * 1000 / 60; giver.tickN1(1 / 60); layer.tick();}
+  for (let i = 1; i < 42; i++) {
+    now = at * 1000 + i * 1000 / 60; giver.tickN1(1 / 60); layer.tick(); measure(giver, bind, previous, stats);
+  }
+  console.log('FLOWERGAME_CANCEL', JSON.stringify({at, ...stats}));
+  assert.ok(stats.minHandZ >= 0 && stats.backwardUp <= .01);
+  assert.ok(stats.wristTwist <= 80.01 && stats.forearmRoll <= 80.01);
+  assert.ok(stats.minDot >= 0 && stats.maxStep < 15);
   assert.ok(before.distanceTo(giver.palmWorld('R', new T.Vector3())) > .1, 'cancelled arms actually withdraw');
   assert.equal(commits, 0); assert.equal(cancels, 1); layer.dispose();
 });
