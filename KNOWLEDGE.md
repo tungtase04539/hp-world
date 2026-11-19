@@ -30102,3 +30102,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Giver: keep open palms at transfer for 0.15 s, withdraw both arms to the front of the thighs over 0.55 s, then bow 12 degrees (0.4 s down, 0.3 s hold, 0.4 s up). Hand-over 0.8 s, bouquet fade 2.3-2.6 s and the custom ao dai receiver clock remain unchanged. Cancelled gifts remove the bouquet and unlock the existing button immediately, while a separate 0.7 s arm release never commits the gift.
 - Node regression tests/nq/flowerfix1_release.test.mjs reads the pinned full/lite male/female GLB bone transforms without a renderer or texture decoder. FLOWERGAME_BASE=<commit> substitutes only the three gesture modules for fails-on-base proof; both plain node --test and register-preloaded modes are supported. Real-button packaged capture: tools/qa/trong1/flowergame_capture.mjs, always under gpulock (Metal), with an ephemeral local HTTP port.
 - FLOWERGAME proof clock: freeze Date.now, performance.now and requestAnimationFrame timestamps together, then advance all three in 1/60 s steps. Freezing only the gesture clock lets the live Idle mixer advance during screenshot waits and invalidates continuity measurements. The Node regression also exercises the actual male/female Idle tracks from the shipped GLBs.
+
+
+## INTEG1 (2026-11-19): ghép sửa hình học và camera
+
+- Các job chạy song song không tự ghim lại tổng chung theo nhánh riêng: tích hợp ghim một lần từ toàn bộ hình học đã ghép, kèm nguồn gốc từng delta. RIDGE1 bỏ 4/36 tam giác T1/T3; WALLGAME thêm 120/372.
+- Mọi job đổi hình học khuôn viên phải chạy hff_nq_camera. Tường bên S2/S8/S9 cần sáu khối camera trùng vỏ tường; lan can S9 cần 27 dải camera theo từng bậc và chiếu nghỉ. Các khối nối cuối dữ liệu camera, không đổi collision/mặt đi. Quét 7.296 tư thế qua thân updateCamera thật kiểm từng bậc, chiếu nghỉ và ô hiên kề; giữ main.js nguyên 1.798 dòng.
+- TRONG1_CONTACT ±5,68 mm vẫn trong ngưỡng 10 mm. Bisect test b298cb253^ → b298cb253 xác định GATESIGN1 chỉ đổi ô name của atlas; khôi phục hash ô cũ phải thu lại nguyên hash cả 34 ô. Không ghim lại một lỗi tiếp xúc hình học theo thông báo lỗi của test cha.

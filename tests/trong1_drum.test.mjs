@@ -81,7 +81,12 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     const {paintDrumCells}=await import(pathToFileURL(path.join(b.root,'js/lm/thptnq_r1.js')));
     const {cellPaintLogs}=await import('../tools/qa/trong1/paint_log.mjs');
     const oldPaint=Object.fromEntries(Object.entries(cellPaintLogs(paintDetailAtlas,DETAIL_CELLS)).filter(([id])=>!id.startsWith('drum')&&id!=='s9Granite'));
-    assert.equal(createHash('sha256').update(JSON.stringify(oldPaint)).digest('hex'),'12099b244d33ae77b97064f15951d89b3675e89c91101b1cd7fddc9503e75c83','all 34 existing cell dimensions and paint operations equal BASE, excluding only the cell translation');
+    // INTEG1: test-bisect b298cb253^ passes / b298cb253 fails; GATESIGN1 changes
+    // only the side-gate name cell. Recover the old complete census as provenance.
+    assert.equal(createHash('sha256').update(JSON.stringify(oldPaint)).digest('hex'),'ff94d5b9be9e00ed888f4545adcc30edeffba8c957e7a2a066d5bf6fa1148396','all 34 cells equal the reviewed GATESIGN1 atlas');
+    assert.equal(oldPaint.name.hash,'cc3133985bf101b13bfb5195ad2f7f85728017723a04a96a3e91c4948c9fbd9f');
+    const beforeGate={...oldPaint,name:{...oldPaint.name,hash:'bc026a671135d9d64a20c7af9df9b3c628a234a3f441dd5745cae1ea2c0dfa94'}};
+    assert.equal(createHash('sha256').update(JSON.stringify(beforeGate)).digest('hex'),'12099b244d33ae77b97064f15951d89b3675e89c91101b1cd7fddc9503e75c83','every original cell size and all other paint operations still equal BASE');
     assert.ok(DETAIL_CELLS.drumHead);assert.equal(DETAIL_CELLS.drumHead[2],DETAIL_CELLS.drumHead[3]);assert.ok(DETAIL_CELLS.drumHead[2]>=.15);
     for(const [id,[x,y,w,h]]of Object.entries(DETAIL_CELLS)){assert.ok(x>=0&&x+w<=1&&y>1&&y+h<2,id);}
     const cells=Object.entries(DETAIL_CELLS);for(let i=0;i<cells.length;i++)for(let j=0;j<i;j++){const [x,y,w,h]=cells[i][1],[a,c,d,e]=cells[j][1];assert.ok(x+w<=a||a+d<=x||y+h<=c||c+e<=y,cells[i][0]+' / '+cells[j][0]);}

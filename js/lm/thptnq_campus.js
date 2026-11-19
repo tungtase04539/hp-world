@@ -77,6 +77,7 @@ export function buildCampus(k,{atlas,louvres}){
   // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to
   // pass beneath it (main and side gate arches) instead of cutting the boom.
   const camWalls=[],camRoofs=[];
+  const integ1CamWalls=[],integ1CamRoofs=[]; // INTEG1: append camera-only stair obstacles after the existing records.
   function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){
     P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));
     const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});
@@ -308,6 +309,27 @@ export function buildCampus(k,{atlas,louvres}){
     // The shell's back wall below the soffit has no player collider; give the
     // camera the same slab (S2: only above its 2.3 m passage) so it stops there.
     camWalls.push({ring:rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),y0:q.id==='S2'?2.3:0,y1:ceiling});
+    // INTEG1: match WALLGAME's closed side returns in the existing hard camera
+    // volumes. These slabs affect the camera only, never player collision.
+    for(const side of [-1,1]){
+      const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;
+      integ1CamWalls.push({ring:rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),y0:0,y1:ceiling});
+    }
+    // INTEG1: S9's two rising handrails and landing return are camera
+    // obstacles too; the tread plates alone cannot represent their height.
+    if(q.id==='S9'){
+      const L=s9Layout(host,q),F=L.frame,point=(u,n)=>[F.origin[0]+F.u[0]*u+F.n[0]*n,F.origin[1]+F.u[1]*u+F.n[1]*n];
+      const rail=(u0,u1,n0,n1,y0,y1)=>integ1CamRoofs.push({ring:[point(u0,n0),point(u1,n0),point(u1,n1),point(u0,n1)],y0,y1});
+      for(const upper of [false,true])for(let i=0;i<L.steps;i++){
+        const n0=L.n0+(L.landingStart-L.n0)*i/L.steps,n1=L.n0+(L.landingStart-L.n0)*(i+1)/L.steps;
+        const u=upper?(L.u0+L.u1)/2-.17:L.westFlight+.05;
+        const y=upper?host.upperFloor+.08-(host.upperFloor+.08-L.half)*i/L.steps:L.floorY+(L.half-L.floorY)*(i+1)/L.steps;
+        rail(u-.09,u+.09,n0,n1,y-.2,y+1.14);
+      }
+      const u0=(L.u0+L.u1)/2-.17,u1=L.westFlight+.05;
+      for(const u of [u0,u1])rail(u-.09,u+.09,L.landingStart,L.n1-.09,L.half-.2,L.half+1.14);
+      rail(u0-.09,u1+.09,L.n1-.27,L.n1-.09,L.half-.2,L.half+1.14);
+    }
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half,{ceiling});
     if(q.id==='S8'||q.id==='S9')playerSolid(q.id+'_landing_pocket',landing,0,half-.3); // NQCOLLIDE3: fill the two low-headroom pockets, preserving the landing top.
     if(q.id==='S9')playerSolid('S9_landing_pocket_inner',clip(c,p=>uv(f,p)[1]+3,false),0,.5); // NQCOLLIDE3: enclosed extension behind the drum; retain its public front approach.
@@ -818,6 +840,7 @@ export function buildCampus(k,{atlas,louvres}){
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
+  camWalls.push(...integ1CamWalls);camRoofs.push(...integ1CamRoofs); // INTEG1: keep the original camera prefix byte-identical.
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
   // NQCOLLIDE3: close empty shells while retaining the verandas, stair wells

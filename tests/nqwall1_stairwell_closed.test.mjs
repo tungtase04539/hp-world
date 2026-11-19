@@ -149,9 +149,15 @@ if(!process.env.WALLGAME_CHILD){
     assert.deepEqual(hall.soffits.filter(s=>!s.closed),[],'each flight has a downward-facing soffit');
     assert.deepEqual(hall.portals.filter(p=>p.blocked),[],'real veranda doors and S2 passage remain visibly open');
   });
-  test('all enclosed stair elements are covered; stairs, collision and camera volumes retain the base bytes',()=>{
+  test('all enclosed stair elements are covered; stairs and collision retain base bytes; only reviewed camera obstacles are appended',()=>{
     assert.deepEqual(halls.map(h=>h.id).sort(),['S2','S8','S9']);
-    assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:C.stairs}),BASE.collision);
+    // INTEG1: only the appended stair camera records differ; undo exactly those
+    // records and recover WALLGAME's full original collision/terrace digest.
+    assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:C.stairs}),'7ce61c776e67ee49ef0b82b582c6c78b3e64a8585de228052a5784edc09b0ccd');
+    const prior=structuredClone(b.pend.terraces),yard=prior.find(t=>t.id==='ground_yard');
+    assert.equal(yard.walls.length,50);assert.equal(yard.roofs.length,77);
+    yard.walls.splice(-6);yard.roofs.splice(-27);
+    assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs}),BASE.collision);
     const all=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
       const q=b.buffers.get(r.key),out=[];
       for(let j=r.start;j<r.start+r.count;j+=3)out.push(q.i.slice(j,j+3).map(i=>({p:q.p.slice(i*3,i*3+3),n:q.n.slice(i*3,i*3+3)})));
