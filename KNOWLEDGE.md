@@ -30081,3 +30081,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Theo chủ dự án: F1 `top_model` 11 → 17 m; `top` và `SITE.flagpole.h` 11,4 → 17,4 m, giữ quan hệ 0,4 m, chân 0,8 m và collider bán kính 0,4 m. Cờ tĩnh/cờ nghi lễ cùng 2,4 × 1,6 m; thân cột tăng bán kính 1,25 lần, không thêm tam giác. Kit nhận `shaftScale`/`clothHeight` tùy chọn, mặc định giữ nguyên mọi địa danh khác; ghim kit có replay nguồn gốc trong `hf1811_repin_provenance.test.mjs`.
 - Cờ động lấy đáy cao nhất từ `h - FLAG_TOP_GAP - FLAG_HEIGHT` = 15,65 m; lúc tập trung vẫn 2 m, kéo trong 240 giây như cũ. Hai mặt vải, sao và vật liệu tự sáng giữ nguyên; biên độ sóng 0,085 → 0,119 m. Bộ ẩn cờ tĩnh phải dò cả chiều rộng 2,4 m và dải cao theo `h`, nếu không bốn tam giác đỏ bị lọt khi mở lớp nghi lễ.
 - `tests/nq/flaggame.test.mjs` đo T1/T3, băm toàn bộ đỉnh ngoài F1 và dữ liệu va chạm so với base 0e29e30; tam giác trường vẫn 8847/23585, 6 draw calls. Kiểm tra toàn hành trình không chạm dây cờ trang trí/tán cây; động tác chào cờ chỉ dùng x/z nên không có ghim pitch cần đổi.
+
+
+## 2026-11-19 NQENTER1 — vào phòng theo từng cửa
+
+- `content/nq/entries.json` giữ 47 lối vào (32 lớp P1–P32, 6 văn phòng, y tế, nhà thi đấu, 7 lối hội trường/thư viện). `tools/qa/nqenter/table.mjs` sinh từ plan và sơ đồ chủ dự án; `placement: bay-fallback` là vị trí theo nhịp bay, chưa phải lỗ cửa được xác nhận của vỏ nhà. Base đóng nhiều tường và hiên trên D4; phải kiểm lại sau khi gộp các job vỏ nhà.
+- `world/interactions.js` bật `allRooms` từ installer: chỉ một cửa gần nhất trong 2,15 m, đúng tầng và nhìn về cửa; E và nút cảm ứng dùng chung hành động. Cửa sân khấu cũ vẫn giữ tuyến tham quan. Không tự động hút người đi ngang vào phòng.
+- `rooms/campus.js` chỉ nạp khi E; số phòng là ngữ cảnh cục bộ, dùng các cell id hiện có. Phòng thường dùng makeClassroom và atlas hình học riêng, FNV-1a chọn 2/3 cột bàn, đồ trang trí và nét phấn. Mỗi phiên sở hữu nội thất, atlas và điểm thoát; rời phòng dọn tài nguyên và trả đúng cao độ/hướng cửa. Giữ gesture/camera hiện có.

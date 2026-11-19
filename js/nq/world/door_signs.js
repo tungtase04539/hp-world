@@ -18,6 +18,8 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,r1Frame,r1At} from '../../lm/thptnq_r1_pose.js';
 import {yardLayout} from '../yard/decor.js';
 import {SITE} from '../site.js';
+import ENTRIES_IMPORT from '../../../content/nq/entries.json' with {type:'json'}; // NQENTER1
+const ENTRIES=contentTable(ENTRIES_IMPORT,'content/nq/entries.json');
 
 const A2=contentTable(A2_IMPORT,'content/nq/rooms/hanh_lang_a2.json');
 const HALL=contentTable(HALL_IMPORT,'content/nq/rooms/hanh_lang.json');
@@ -47,7 +49,7 @@ function faceFrame(host,plan) {
 }
 // Pure placement: door anchor yaw points out of the door (exit facing), so the
 // way in is its opposite. The wall is the host veranda's back wall (D7/D8).
-export function doorSpecs(anchors,{plan=NQ_PLAN}={}) {
+export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   const rows=[];
   const add=(id,anchor,host,sign,{leaf=false,mat=true,signY=2.62}={})=>{
     if(!anchor||!finite(anchor.x)||!finite(anchor.z)||!finite(anchor.yaw))return;
@@ -59,6 +61,12 @@ export function doorSpecs(anchors,{plan=NQ_PLAN}={}) {
   add('L2',anchors?.namesakeClassrooms,anchors?.namesakeClassrooms?.host??'D8','sign0',{leaf:true});
   // L1 sits in a real 1.4 x 3.0 m bay opening of D7: the plaque goes above it.
   add('L1',anchors?.classroom,'D7','sign1',{leaf:true,signY:3.3});
+  // NQENTER1: reuse the existing lit doorway/chevron atlas for every entry.
+  // Numbers/names are in the single nearest HUD prompt, with no per-door texture.
+  if(allRooms){
+    for(const s of rows){s.leaf=false;s.mat=false;}
+    for(const room of ENTRIES.rooms){const a=room.door,r=a.yaw*DEG;rows.push({id:room.id,host:room.host,x:a.x,y:a.y,z:a.z,inward:{x:-Math.sin(r),z:-Math.cos(r)},wall:0,sign:null,leaf:true,mat:true});}
+  }
   return rows;
 }
 // Wayfinding plaques by the real anchors. A yard prop's local frame is the one
@@ -165,7 +173,7 @@ export function doorGeometry(specs,floorY,spots=[]) {
   for(const s of specs) {
     const y=floorY(s,s.x,s.z),i=s.inward,right={x:-i.z,y:0,z:i.x},flat={x:i.x,y:0,z:i.z};
     const at=(d,h)=>({x:s.x+i.x*d,y:y+h,z:s.z+i.z*d});
-    quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
+    if(s.sign)quad(at(s.wall-.07,s.signY),right,up,SIGN_W/2,SIGN_H/2,s.sign);
     if(s.leaf)quad(at(s.wall-.035,LEAF_H/2),right,up,LEAF_W/2,LEAF_H/2,'leaf');
     if(s.mat) {
       // NQA34: the whole mat lies outside the wall plane (the L1 anchor is in its
@@ -201,8 +209,8 @@ export function doorGeometry(specs,floorY,spots=[]) {
 
 // seasonal(): are the flower stalls out (ceremony decor window)? Their plaques
 // follow through the draw range of the one mesh, never through a second object.
-export function createDoorSigns({anchors,lang='vi',surfaceY,groundY=SITE.groundY??2,plan=NQ_PLAN,createCanvas,spots=spotSpecs({plan}),seasonal=()=>true}={}) {
-  const tracker=createTracker(),specs=doorSpecs(anchors,{plan});
+export function createDoorSigns({anchors,lang='vi',surfaceY,groundY=SITE.groundY??2,plan=NQ_PLAN,createCanvas,spots=spotSpecs({plan}),seasonal=()=>true,allRooms=false}={}) {
+  const tracker=createTracker(),specs=doorSpecs(anchors,{plan,allRooms});
   const floorY=(s,x=s.x,z=s.z)=>{
     if(finite(s.y))return s.y;
     const h=typeof surfaceY==='function'?surfaceY(x,z,groundY+1.2):NaN;
