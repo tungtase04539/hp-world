@@ -112,6 +112,62 @@ export function applyPlaceGlow(material, nightU, opt = {}) {
   return material;
 }
 
+// GATESIGN1 (19/11/2026): BIỂN TÊN THPT Ngô Quyền (cổng chính G1 + cổng phụ G2) nằm dưới mái cổng — chỉ nhận ánh sáng
+// môi trường ⇒ chìm so với băng rôn tri ân tự sáng (emissive 0,55/0,45). Cộng phần tự sáng = màu bề mặt × hệ số (ngày/đêm)
+// CHỈ trong 2 dải UV của atlas 'lm_sign_thptnq' (biển G1 = trang 0, v ≥ 11/12; biển G2 = DETAIL_CELLS.name, v = 1 − y/3).
+// Tỉ lệ chữ/nền giữ nguyên (cùng hệ số), không texture/draw call mới; atlas đi qua worker → nối hook ở đây (main thread).
+export const GATE_SIGN = Object.freeze({
+  material: 'lm_sign_thptnq',
+  day: 0.42,                  // thang hiển thị (× HP_UNLIT_K): nền ngà ≈ 0,8 × 0,42 — giữ giá trị trong bóng mái, không loé bloom
+  night: 0.30,                // đêm: phơi sáng đêm cao — đủ sáng hơn băng rôn mà không cháy trắng
+  main: Object.freeze([11 / 12 - 0.0012, 1]),                                          // [vMin, vMax]
+  side: Object.freeze([0.01 - 0.002, 0.99 + 0.002, 1 - 1.13 / 3 - 0.0012, 1 - 1.01 / 3 + 0.0012]),   // [uMin, uMax, vMin, vMax]
+});
+export const GATE_SIGN_KEY = 'gate-sign-v1';
+const SIGN_FS_PARS = `#include <common>
+uniform float uGateNight;
+uniform vec2 uGateSign;
+uniform vec4 uGateSide;
+uniform float uGateMain;`;
+const SIGN_FS = `#include <emissivemap_fragment>
+#ifdef USE_MAP
+{
+  float gsMain = step( uGateMain, vMapUv.y );
+  float gsSide = step( uGateSide.x, vMapUv.x ) * step( vMapUv.x, uGateSide.y ) * step( uGateSide.z, vMapUv.y ) * step( vMapUv.y, uGateSide.w );
+  vec3 gsLit = diffuseColor.rgb * ( max( gsMain, gsSide ) * mix( uGateSign.x, uGateSign.y, clamp( uGateNight, 0.0, 1.0 ) ) );
+  #ifdef HP_UNLIT_K
+    gsLit *= HP_UNLIT_K;
+  #endif
+  totalEmissiveRadiance += gsLit;
+}
+#endif`;
+export function patchGateSignShader(shader, uniforms) {
+  const fs = shader.fragmentShader;
+  if (!fs.includes('#include <emissivemap_fragment>') || !fs.includes('#include <common>')) return false;
+  Object.assign(shader.uniforms, uniforms);
+  shader.fragmentShader = fs.replace('#include <common>', SIGN_FS_PARS).replace('#include <emissivemap_fragment>', SIGN_FS);
+  return true;
+}
+// Giá trị tự sáng của biển theo đêm (0..1) — CÙNG công thức shader (test khoá).
+export function gateSignLevel(night, opt = GATE_SIGN) { const n = Math.max(0, Math.min(1, night)); return opt.day + (opt.night - opt.day) * n; }
+export function applyGateSignLight(material, nightU, opt = GATE_SIGN) {
+  if (!material || material.userData?.gateSign || !(material.isMeshLambertMaterial || material.isMeshStandardMaterial)) return material;
+  const uniforms = {
+    uGateNight: nightU || { value: 0 },
+    uGateSign: { value: new THREE.Vector2(opt.day, opt.night) },
+    uGateMain: { value: opt.main[0] },
+    uGateSide: { value: new THREE.Vector4(...opt.side) },
+  };
+  const priorCompile = material.onBeforeCompile, priorKey = material.customProgramCacheKey;
+  material.onBeforeCompile = function (shader, renderer) { priorCompile?.call(this, shader, renderer); patchGateSignShader(shader, uniforms); };
+  material.customProgramCacheKey = function () {
+    const base = priorKey ? priorKey.call(Object.create(this, { onBeforeCompile: { value: priorCompile } })) : '';
+    return base + '|' + GATE_SIGN_KEY;
+  };
+  material.userData.gateSign = uniforms; material.needsUpdate = true;
+  return material;
+}
+
 // Mesh nào là "địa danh": module tự dựng js/lm (lmp_*), khối địa danh dựng tay của world.js (lm_*), dải trung tâm.
 // Bỏ: chân dung/băng rôn/biển (đã tự sáng, phải đúng màu), kính (cửa sổ sáng riêng), cây/hoa/cờ, đèn/ghế sân vận động.
 const PLACE_MESH = /^(lmp_|lm_(?!opera_square)|centralstrip_)/;
@@ -130,7 +186,7 @@ export function placeGlowOptions(name = '') { return /^(lmp_school_|lm_thcs)/.te
 // KHÔNG phải địa danh (vật liệu phong cách của world.js) được NHÂN BẢN cho riêng mesh địa danh (giữ facadeMats/signMats).
 export function installPlaceGlow({ scene, world = {}, nightU }) {
   const done = new WeakSet(), shared = new WeakMap();
-  let seen = -1, patched = 0, cloned = 0;
+  let seen = -1, patched = 0, cloned = 0, signs = 0;
   const foreign = new Set();
   const visit = (fn) => { for (const o of scene.children) { if (o.isMesh) fn(o); else if (o.isGroup) for (const c of o.children) if (c.isMesh) fn(c); } };
   function scan() {
@@ -152,12 +208,16 @@ export function installPlaceGlow({ scene, world = {}, nightU }) {
       }
       if (!m.userData.placeGlow) { applyPlaceGlow(m, nightU, placeGlowOptions(o.name)); if (m.userData.placeGlow) patched++; }
     });
+    // GATESIGN1: biển tên THPT Ngô Quyền (atlas chung — worker lẫn fallback đều ra material tên 'lm_sign_thptnq').
+    visit((o) => {
+      for (const m of [o.userData?.lmOriginalMaterial, o.material]) if (m && !Array.isArray(m) && m.name === GATE_SIGN.material && !m.userData.gateSign) { applyGateSignLight(m, nightU); signs++; }
+    });
     return patched;
   }
   scan();
   return {
     scan,
-    get patched() { return patched; }, get cloned() { return cloned; },
+    get patched() { return patched; }, get cloned() { return cloned; }, get signs() { return signs; },
     // gọi mỗi khung (rẻ: so 1 số nguyên) — địa danh dựng trễ trong worker xuất hiện sau khi vào game
     poll() {
       const st = world.lmProc; if (!st) return;
