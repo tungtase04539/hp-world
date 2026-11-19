@@ -30,14 +30,25 @@ try{
  await page.evaluate(()=>{window.__turnFrames=[];function sample(){const h=__hp,p=h.pState.mounted?.pos??h.pState.pos;if(window.__turnRecording)__turnFrames.push({t:performance.now(),x:p.x,y:p.y,z:p.z,speed:h.pState.mounted?.vel??0,heading:h.pState.mounted?.heading??h.pState.yaw});requestAnimationFrame(sample);}requestAnimationFrame(sample);});
  for(const night of (arg('--time','both')==='both'?[false,true]:[arg('--time')==='night'])){
  await page.evaluate(n=>__hp.setTime((n?19.5:10)/24),night);
+ await page.waitForTimeout(300);const actualHours=await page.evaluate(()=>__hp.dayNight.hours);if(Math.abs(actualHours-(night?19.5:10))>.1)throw Error('day/night clock mismatch');
  const scenarios=[['end',-47.1,-1566,Math.PI],['corner-east',-45.8,-1567,Math.PI*.75],['corner-west',-62.4,-1567,Math.PI*1.25],['outer-east',-45.5,-1550,Math.PI/2],['outer-west',-62,-1550,-Math.PI/2],['median-east',-50,-1529,-Math.PI/2],['median-west',-57.5,-1529,Math.PI/2],['median-tip',-53.8,-1541,0],['crossing',-59,-1568,Math.PI/2],['return-entry',-60,-1541,Math.PI],['normal-turn',-45.3,-1548,Math.PI]];
  for(const kind of ['motorbike','car','foot'])for(const [id,x,z,heading] of scenarios){
  if(night&&kind==='foot')continue;
  if(arg('--cases','all')!=='all'&&!arg('--cases').split(',').includes(id))continue;
- const p={kind,id,x,z,heading,night},name=`t${tier}-${night?'night':'day'}-${kind}-${id}`;
+ const p={kind,id,x,z,heading,night,actualHours},name=`t${tier}-${night?'night':'day'}-${kind}-${id}`;
  await page.evaluate(async q=>{const h=__hp;h.teleport(q.x,q.z,q.heading-Math.PI,.42,10);const y=h.world.decks.topAt(q.x,q.z);h.pState.pos.y=y;h.pState.onGround=true;h.pState.vy=0;if(q.kind!=='foot'){const v=h.vehicles.find(v=>v.type===q.kind);if(!v)throw Error('missing '+q.kind);v.pos.set(q.x,y,q.z);v.heading=q.heading;v.vel=q.id==='normal-turn'?3:v.speed;v.feel=(await import('/js/vehfeel.js')).createFeel(q.kind==='motorbike'?'moto':'car');h.mount(v);}window.__turnFrames=[];window.__turnRecording=true;},p);
  const frames=[];await page.keyboard.down('KeyW');if(kind==='foot')await page.keyboard.down('ShiftLeft');if(id==='normal-turn')await page.keyboard.down('KeyA');
- for(let i=0;i<12;i++){await page.waitForTimeout(id==='normal-turn'?500:125);frames.push((await page.screenshot({type:'jpeg',quality:60,timeout:30000})).toString('base64'));}
+ for(let i=0;i<12;i++){
+   if(id==='normal-turn'&&kind!=='foot')for(let k=0;k<10;k++){
+     const v=await page.evaluate(()=>({speed:__hp.pState.mounted.vel,heading:__hp.pState.mounted.heading}));
+     if(v.heading>=Math.PI*2-.08)await page.keyboard.up('KeyA');
+     if(v.speed<3){await page.keyboard.up('KeyS');await page.keyboard.down('KeyW');}
+     else {await page.keyboard.up('KeyW');if(v.speed>3.8)await page.keyboard.down('KeyS');else await page.keyboard.up('KeyS');}
+     await page.waitForTimeout(80);
+   }else await page.waitForTimeout(125);
+   frames.push((await page.screenshot({type:'jpeg',quality:60,timeout:30000})).toString('base64'));
+ }
+ await page.keyboard.up('KeyS');
  await page.keyboard.up('KeyW');await page.keyboard.up('ShiftLeft');await page.keyboard.up('KeyA');
  const poses=await page.evaluate(()=>{window.__turnRecording=false;return __turnFrames;});
  const probe={name,...p,frames:poses,minY:Math.min(...poses.map(p=>p.y)),start:poses[0],end:poses.at(-1)};probe.maxSpeed=Math.max(...poses.map(p=>Math.abs(p.speed)));row.probes.push(probe);save();
@@ -48,6 +59,9 @@ try{
  await page.evaluate(()=>{const h=__hp;h.teleport(-53.5,-1549,0,1.4,43);h.pState.pos.y=h.world.decks.topAt(-53.5,-1549);});await page.waitForTimeout(800);await page.screenshot({path:path.join(out,`t${tier}-${night?'night':'day'}-overhead.png`),timeout:30000});
  await page.evaluate(()=>{const h=__hp;h.teleport(-47,-1540,0,.18,13);h.pState.pos.y=h.world.decks.topAt(-47,-1540);});await page.waitForTimeout(800);await page.screenshot({path:path.join(out,`t${tier}-${night?'night':'day'}-street.png`),timeout:30000});
  }
+ // Inject a lost height only after the production frame hook recorded a valid deck pose.
+ const rescue=await page.evaluate(async()=>{const h=__hp;h.teleport(-47,-1550,0,.3,10);const v=h.vehicles.find(v=>v.type==='car'),y=h.world.decks.topAt(-47,-1550);v.pos.set(-47,y,-1550);v.vel=0;v.heading=Math.PI;h.mount(v);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const before={x:v.pos.x,y:v.pos.y,z:v.pos.z};v.pos.y=2;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));return {before,after:{x:v.pos.x,y:v.pos.y,z:v.pos.z},heading:v.heading,vehicle:h.pState.mounted?.type,message:document.getElementById('toast')?.textContent};});
+ row.rescue=rescue;save();await page.screenshot({path:path.join(out,`t${tier}-rescue.png`),timeout:30000});
  await context.close();
  }
  receipts.complete=true;

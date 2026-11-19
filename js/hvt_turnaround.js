@@ -104,7 +104,7 @@ export function hvtWalls(plan){
       walls.push({a:point(run[i-1]),b:point(run[i]),half:.21,kind:side===-1?'median':'outer'});
     }
   }
-  for(const z of [plan.south,plan.north]){const s=plan.section(z);walls.push({a:{x:s.gapLeft-.42,z,y:s.y},b:{x:s.gapRight+.42,z,y:s.y},half:.25,kind:'median-tip'});}
+  for(const z of [plan.south,plan.north]){const s=plan.section(z);walls.push({a:{x:s.gapLeft,z,y:s.y},b:{x:s.gapRight,z,y:s.y},half:.25,kind:'median-tip'});}
   const s=plan.section(plan.barrier);
   walls.push({a:{x:s.left-.25,z:plan.barrier,y:s.y},b:{x:s.right+.25,z:plan.barrier,y:s.y},half:.3,kind:'end'});
   for(const w of walls)for(let x=Math.floor((Math.min(w.a.x,w.b.x)-.4)/16);x<=Math.floor((Math.max(w.a.x,w.b.x)+.4)/16);x++)for(let z=Math.floor((Math.min(w.a.z,w.b.z)-.4)/16);z<=Math.floor((Math.max(w.a.z,w.b.z)+.4)/16);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(w);}
@@ -141,7 +141,7 @@ const deckStates=new WeakMap();
 export function hvtRemember(plan,p){
   if(!plan||!Number.isFinite(p.y))return;
   const s=plan.section(p.z);
-  if(!s||p.z<plan.barrier-70||p.z>plan.entry||p.x<s.left-3||p.x>s.right+3){deckStates.delete(p);return;}
+  if(!s||p.z<plan.barrier-70||p.x<s.left-3||p.x>s.right+3){deckStates.delete(p);return;}
   if(p.x>=s.left&&p.x<=s.right&&p.z>=plan.barrier&&Math.abs(p.y-s.y)<.35)deckStates.set(p,{x:p.x,z:p.z,y:p.y});
 }
 export function hvtRecoverBody(plan,p){
@@ -157,7 +157,7 @@ export function hvtRescueFrame(plan,ctx){
   const rescued=hvtRecoverBody(plan,p);
   if(rescued){
     state.pos.copy?state.pos.copy(p):Object.assign(state.pos,p);state.yaw=0;state.vy=0;state.onGround=true;
-    if(v){v.heading=0;v.vel=0;v.heave=0;v.pitch=0;v.lean=0;for(const k of Object.keys(v.feel??{}))if(typeof v.feel[k]==='number')v.feel[k]=0;v.mesh?.position.copy(p);v.mesh?.rotation.set(0,0,0);}
+    if(v){v.heading=0;v.vel=0;v.heave=0;v.pitch=0;v.lean=0;for(const k of ['heave','heaveVel','pitch','pitchVel','lean','leanVel','yawRate','roll','slip','bump','_hF','_hR','_plane'])if(v.feel)v.feel[k]=0;if(v.feel){v.feel._hasRoad=false;v.feel._hasPlane=false;}v.mesh?.position.copy(p);v.mesh?.rotation.set(0,0,0);}
     ctx.player?.group.position.copy(p);if(ctx.cam){ctx.cam.yaw=Math.PI;ctx.cam.snap=true;}
   }
   hvtRemember(plan,p);return rescued;

@@ -14,13 +14,13 @@ test('HVTTURN2: full-speed car wheel sampling cannot transfer the rider to the u
  const x=p.x;f.pool.car.vel=-3;for(let i=0;i<60;i++)f.step('car',1/60,-3);assert.ok(p.x<x-1,'not stuck against the rail');
 });
 test('HVTTURN2: dense positions × 16 headings × forward/reverse speeds × 60/20 fps use production movement',async()=>{
- const result=await sweep({dense:true});console.log('HVTTURN2_DENSE '+JSON.stringify(result.summary));
+ const result=await sweep({dense:true});if(process.env.HVTTURN2_AUDIT_OUT){const fs=await import('node:fs'),{sketch}=await import('../tools/qa/hvtturn/audit.mjs');fs.writeFileSync(process.env.HVTTURN2_AUDIT_OUT+'.json',JSON.stringify(result,null,2));fs.writeFileSync(process.env.HVTTURN2_AUDIT_OUT+'.svg',sketch(result));}console.log('HVTTURN2_DENSE '+JSON.stringify(result.summary));
  assert.ok(result.summary.trajectories>350000);assert.equal(result.summary.exits,0,JSON.stringify(result.failures[0]));assert.equal(result.summary.below,0,JSON.stringify(result.failures[0]));assert.equal(result.summary.median,0,JSON.stringify(result.failures[0]));assert.ok(result.summary.retreats>10000);assert.equal(result.summary.stuck,0,JSON.stringify(result.failures[0]));
 });
 test('HVTTURN2: last valid deck state rescues a fallen body with its vehicle, never a ground-road user',async()=>{
  const f=await prepare(),{T,plan}=f;
- for(const kind of ['foot','motorbike','car'])for(const fall of [2,-3]){
-  const p=f.start(kind,-47,-1550,Math.PI,0),v=kind==='foot'?null:f.pool[kind];
+ for(const kind of ['foot','motorbike','car'])for(const fall of [2,-3])for(const z of [-1550,-1300,-1000]){
+  const p=f.start(kind,f.plan.section(z).east,z,Math.PI,0),v=kind==='foot'?null:f.pool[kind];
   const ctx={pState:{pos:new T.Vector3().copy(p),mounted:v,yaw:Math.PI,vy:-8},player:{group:new T.Group()},cam:{yaw:0}};
   if(!v)ctx.pState.pos=p;
   hvt.hvtRescueFrame?.(plan,ctx);p.y=fall;
@@ -39,4 +39,11 @@ test('HVTTURN2: swept corners and median endpoints stop jumping players and a lo
  }
  }
  const tip=plan.section(plan.south);for(const x of [tip.gapLeft,tip.gapRight])assert.equal(world.landmarkCollision.canStep({x,y:tip.y,z:plan.south-2},x,plan.south+2,tip.y),false,'closed median tip');
+});
+
+test('HVTTURN2: every existing median segment is swept, including both bridge ends',async()=>{
+ const f=await prepare(),walls=f.plan.walls?.filter(w=>w.kind==='median')??[];assert.ok(walls.length>400);let checks=0;
+ for(const w of walls){const dx=w.b.x-w.a.x,dz=w.b.z-w.a.z,l=Math.hypot(dx,dz),x=(w.a.x+w.b.x)/2,z=(w.a.z+w.b.z)/2,y=(w.a.y+w.b.y)/2;
+ for(const sign of [-1,1]){assert.equal(f.world.decks.crossesParapet(x+sign*dz/l,z-sign*dx/l,x-sign*dz/l,z+sign*dx/l,y),true);checks++;}}
+ console.log('HVTTURN2_MEDIAN_SEGMENTS '+JSON.stringify({segments:walls.length,checks}));
 });

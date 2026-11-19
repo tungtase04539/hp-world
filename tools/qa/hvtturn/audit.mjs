@@ -34,9 +34,9 @@ export async function sweep({dense=false}={}){
  // Entire median, and 300 m before the opening on both carriageways.
  const zs=[];for(let z=plan.barrier+2;z<=-970;z+=dense?3:12)zs.push(z);
  for(const z of zs){const s=plan.section(z);for(const kind of ['foot','motorbike','car']){
- const r=kind==='foot'?.45:kind==='car'?1.25:.8;
- const xs=[s.left+r+.35,s.west,s.west+plan.west.w/2-r-.4,s.east-plan.east.w/2+r+.4,s.east,s.right-r-.35];
- if(z<plan.south)xs.push((s.west+s.east)/2);
+ const r=kind==='foot'?.45:kind==='car'?2.35:.8;
+ const xs=[s.left+r+.5,s.west,s.west+plan.west.w/2-r-.5,s.east-plan.east.w/2+r+.5,s.east,s.right-r-.5];
+ if(z<plan.south-(kind==='car'?3:1.4))xs.push((s.west+s.east)/2);
  for(const x of xs)for(const fps of [60,20])for(const speed of (kind==='foot'?[3,7]:kind==='car'?[-3,3,8,13.89]:[-2.2,3,7,11.11]))for(let a=0;a<16;a+=dense?1:2){
  const heading=a*Math.PI/8,p=f.start(kind,x,z,heading,speed),start={x:p.x,y:p.y,z:p.z};let fail=null;
  if(!Number.isFinite(p.y))continue;
