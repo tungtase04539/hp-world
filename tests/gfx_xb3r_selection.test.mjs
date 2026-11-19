@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {createHash} from 'node:crypto';
+import {cardsBeforeNqlow1} from './nqlow1_card_provenance.test.mjs';
 import {budgetFor} from '../js/gfx/budget.js';
 import {KIT_RENDER} from '../js/gfx/kits/render_consts.js';
 import {stable} from '../tools/gfx/build_materials.mjs';
@@ -132,7 +133,8 @@ test('XB3R residency pins every local source even when CITYX is absent',()=>{
   // XB1 typing is an external generated input, verified by material_budget --check.
   if(source.file==='XB1/types_core.json.gz')continue;
   assert.ok(!source.file.startsWith('/')&&!source.file.split(/[\\/]/).includes('..'),'repo-relative source');
-  const bytes=fs.readFileSync(new URL('../'+source.file,import.meta.url));
+  let bytes=fs.readFileSync(new URL('../'+source.file,import.meta.url));
+  if(source.file==='js/gfx/kits/cards_data.js')bytes=cardsBeforeNqlow1(bytes); // NQLOW1: metadata-only migration, exact base-byte provenance.
   assert.equal(source.sha256,createHash('sha256').update(bytes).digest('hex'),source.file);
  }
 });

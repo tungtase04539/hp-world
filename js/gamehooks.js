@@ -77,6 +77,27 @@ export function interactions(pos, ctx) {
   return out;
 }
 
+// NQTAIL1: the host enables angle-first arbitration only near an entrance sign.
+// Keep mounted actions and explicit provider priorities, and break angle ties
+// by the original distance rule (including its stable tie order).
+export function preferFacingInteraction(best, candidate, pos, ctx) {
+  if (!best) return true;
+  if (!Number.isFinite(best.d)) return false;
+  if (best.d < 0 || candidate.d < 0) return candidate.d < best.d;
+  const point = it => it.point || it.v?.pos || it.npc?.data || it.lm;
+  const a = point(best), b = point(candidate);
+  if (!a || !b) return candidate.d < best.d;
+  const cameraYaw = ctx?.cam?.yaw, yaw = Number.isFinite(cameraYaw) ? cameraYaw + Math.PI : ctx?.pState?.yaw;
+  if (!Number.isFinite(yaw)) return candidate.d < best.d;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw);
+  const alignment = p => {
+    const x = p.x - pos.x, z = p.z - pos.z, d = Math.hypot(x, z);
+    return d > 1e-8 ? (fx * x + fz * z) / d : 1;
+  };
+  const delta = alignment(b) - alignment(a);
+  return Math.abs(delta) > 1e-9 ? delta > 0 : candidate.d < best.d;
+}
+
 // Đặt provider tư thế (ghế đá…): fn(ctx) → null | { x, z, yaw, sit: bool } (y tuỳ chọn).
 // Gọi lại = thay provider cũ; truyền null/không phải hàm = bỏ provider.
 export function setPose(fn) {

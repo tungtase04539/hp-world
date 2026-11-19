@@ -144,3 +144,21 @@ body:has([data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden])
 /* NQV3M: the ceremony caption (z-index 910) yields to the open drum panel (.nqDrum role=dialog, z-index 145); it covered the lanes and both drum buttons on a phone held sideways. The drum toast (role=status) keeps the caption. */
 body:has(.nqDrum[role="dialog"]) [data-nq-caption]{display:none!important}
 /* End NQV3M. */
+/* NQTAIL1: touch captions stay above the avatar and the lower control lanes. */
+@media (max-width:1000px) {
+  body.touch [data-nq-caption]{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important;margin:0!important;box-sizing:border-box}
+}
+@media (max-width:600px) and (orientation:portrait) {
+  body.touch [data-nq-caption]{top:calc(160px + env(safe-area-inset-top,0px))!important}
+}
+/* End NQTAIL1. */
+
+/* NQLOW1: phone forms scroll in normal flow; the header never covers controls. */
+.nqBoardOverlay[data-nq-compact="1"]{top:var(--nq-board-top,0px);bottom:auto;height:var(--nq-board-height,100dvh)}
+.nqBoardOverlay[data-nq-compact="1"] .nqBoardPanel{display:flex;flex-direction:column;overflow:hidden}
+.nqBoardOverlay[data-nq-compact="1"] .nqBoardHeader{position:static;flex-shrink:0}
+.nqBoardOverlay[data-nq-compact="1"] .nqBoardBody{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.nqBoardOverlay[data-nq-compact="1"] .nqBoardSubmit{position:static;z-index:auto;scroll-margin-block:16px}
+/* All vase effects and the nonmodal campus HUD yield to existing phone/modal state. */
+body:has(:is(#phone,#map2,dialog[open],[aria-modal="true"]):not([hidden],.hidden,dialog:not([open]),[hidden] *,.hidden *,dialog:not([open]) *)) :is([data-nq-vase],[data-nq-controls],[data-nq-duty]){visibility:hidden!important}
+/* End NQLOW1. */
