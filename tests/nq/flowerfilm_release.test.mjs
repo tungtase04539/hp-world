@@ -66,6 +66,7 @@ for (const gender of ['male', 'female']) for (const lite of [false, true]) {
         const hand = rig.group.getObjectByName(side + 'Hand'), fore = hand.parent;
         const normal = new T.Vector3(sign, 0, 0).applyQuaternion(hand.getWorldQuaternion(new T.Quaternion())).applyQuaternion(rig.group.getWorldQuaternion(new T.Quaternion()).invert());
         assert.ok(!(normal.y > .05 && normal.z < -.05), `palm backward-up at ${frame}: ${normal.toArray()}`);
+        if (state.release === 1) assert.ok(normal.x * sign < -.97, 'resting palms face the thighs');
         const local = rig.group.worldToLocal(rig.palmWorld(side === 'Left' ? 'L' : 'R', new T.Vector3()));
         minForward = Math.min(minForward, local.z); assert.ok(local.z > .03, 'hand stays before hip plane');
         const q = base.get(fore).clone().invert().multiply(fore.quaternion), axis = hand.position.clone().normalize();

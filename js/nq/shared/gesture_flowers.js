@@ -30,12 +30,12 @@ function roleGesture({THREE, rig, role}) {
     const reaching = role === 'giver' ? ease(time / .8) : 1 - ease((time - .8) / .28);
     const centre = rest.map((n, i) => n + (local[i] - n) * reaching);
     if (withdrawing && time > releaseAt) {
-      const from = releaseFrom ?? (role === 'giver' ? local : rest), u = ease(release), end = [0, h - .46, .23];
+      const from = releaseFrom ?? (role === 'giver' ? local : rest), u = ease(release), end = [0, h - .56, .10];
       for (let i = 0; i < 3; i++) centre[i] = from[i] + (end[i] - from[i]) * u;
       centre[2] += .045 * Math.sin(Math.PI * u);
     }
     const w = ease(time / .2) * (customReceiver ? 1 - ease((time - 2.3) / .3) : 1);
-    const extraGap = .025 * ease(release);
+    const extraGap = .145 * ease(release);
     const palms = hands.apply({left: [centre[0] + .035 + extraGap, centre[1] + .012, centre[2]], right: [centre[0] - .035 - extraGap, centre[1] - .012, centre[2]]}, w, customReceiver ? false : {kind: 'flowers', release});
     state = {palms, weight: w, release, bow, localCentre: centre, centre: palms.L.map((n, i) => (n + palms.R[i]) / 2)};
     return state;
