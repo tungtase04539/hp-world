@@ -328,7 +328,7 @@ export function buildCampus(k,{atlas,louvres}){
     },{footprint:q.poly});
     // WALLFILM: visual masonry only. The movement/camera contracts above stay
     // byte-identical. A closed box has both inward and outward faces; the old
-    // clockwise prism culled its inward face, exposing the city behind S9.
+    // back slab alone left both sides open, exposing the city beside S9.
     const masonry=(id,u0,u1,v0,v1,holes=[])=>feature(q.id+'_'+id,'stair-enclosure',()=>{
       B.push();B.onWall(f.a,at(f,f.L,0));
       const bands=[0,.42,host.upperFloor-.14,host.upperFloor+.08,ceiling-.14,ceiling];
