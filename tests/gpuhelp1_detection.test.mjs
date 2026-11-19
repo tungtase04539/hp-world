@@ -37,7 +37,7 @@ test('platform/browser matrix routes to the correct settings and at most three s
     const env = desktopEnvironment({ userAgent: `Mozilla/5.0 (${system}) ${agent}` });
     assert.deepEqual(env, { desktop: true, os, browser });
     const plan = helpPlan('software', env); assert.ok(plan.steps.length <= 3);
-    if (browser === 'edge') assert.equal(plan.address, 'edge://settings/system');
+    if (browser === 'edge') { assert.equal(plan.address, 'edge://settings/system'); assert.equal(plan.steps[2], 'edgeRestart'); }
     if (browser === 'firefox') assert.equal(plan.address, 'about:preferences');
     if (['chrome', 'opera', 'coccoc'].includes(browser)) assert.equal(plan.address, 'chrome://settings/system');
     if (browser === 'safari' && os === 'macos') assert.deepEqual(plan.steps, ['safariAuto', 'safariCare']);

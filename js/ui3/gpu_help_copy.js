@@ -9,7 +9,8 @@ export const GPU_HELP_COPY = {
   paste: ['Sao chép địa chỉ bên dưới, dán vào thanh địa chỉ trình duyệt rồi nhấn Enter.', 'Copy the address below, paste it into the browser address bar and press Enter.'],
   chromeSwitch: ['Bật “Sử dụng chế độ tăng tốc đồ hoạ khi có thể / Use graphics acceleration when available”.', 'Turn on “Use graphics acceleration when available / Sử dụng chế độ tăng tốc đồ hoạ khi có thể”.'],
   edgeSwitch: ['Bật “Sử dụng tăng tốc đồ hoạ khi khả dụng / Use graphics acceleration when available”.', 'Turn on “Use graphics acceleration when available / Sử dụng tăng tốc đồ hoạ khi khả dụng”.'],
-  relaunch: ['Nhấn “Khởi chạy lại / Relaunch” (Edge: “Khởi động lại / Restart”), rồi mở lại Phố Cảng.', 'Select “Relaunch / Khởi chạy lại” (Edge: “Restart / Khởi động lại”), then reopen Phố Cảng.'],
+  relaunch: ['Nhấn “Khởi chạy lại / Relaunch”, rồi mở lại Phố Cảng.', 'Select “Relaunch / Khởi chạy lại”, then reopen Phố Cảng.'],
+  edgeRestart: ['Nhấn “Khởi động lại / Restart”, rồi mở lại Phố Cảng.', 'Select “Restart / Khởi động lại”, then reopen Phố Cảng.'],
   firefoxSwitch: ['Vào Chung / General → Hiệu suất / Performance; bỏ “Dùng thiết lập hiệu suất được đề xuất / Use recommended performance settings”, rồi bật “Dùng tăng tốc phần cứng khi khả dụng / Use hardware acceleration when available”.', 'Go to General / Chung → Performance / Hiệu suất; clear “Use recommended performance settings / Dùng thiết lập hiệu suất được đề xuất”, then select “Use hardware acceleration when available / Dùng tăng tốc phần cứng khi khả dụng”.'],
   restart: ['Đóng rồi mở lại trình duyệt, sau đó mở Phố Cảng.', 'Close and reopen the browser, then open Phố Cảng.'],
   safariAuto: ['Safari trên macOS tự quản lý tăng tốc đồ hoạ, không có công tắc để bật.', 'Safari on macOS manages graphics acceleration automatically; there is no switch to turn on.'],
@@ -52,7 +53,7 @@ export function helpPlan(kind, { browser, os } = {}) {
   if (browser === 'firefox') return { address: 'about:preferences', steps: ['paste', 'firefoxSwitch', 'restart'] };
   if (['chrome', 'coccoc', 'opera', 'edge'].includes(browser)) return {
     address: browser === 'edge' ? 'edge://settings/system' : 'chrome://settings/system',
-    steps: ['paste', browser === 'edge' ? 'edgeSwitch' : 'chromeSwitch', 'relaunch'],
+    steps: ['paste', browser === 'edge' ? 'edgeSwitch' : 'chromeSwitch', browser === 'edge' ? 'edgeRestart' : 'relaunch'],
   };
   return { steps: ['unknownSteps', 'restart'] };
 }
