@@ -487,7 +487,11 @@ owned('NQ07FU modal uses classes with no inline styling or obsolete colour fallb
   for (const file of ['ui', 'style']) {
     const source = fs.readFileSync(new URL(`../../js/nq/board/${file}.js`, import.meta.url), 'utf8');
     assert.doesNotMatch(source, /var\(--(?:panel|text)\b/);
-    assert.doesNotMatch(source, /\.style\b|setAttribute\(['"]style['"]/);
+    // NQLOW1 requires keyboard visualViewport sizing; only these two CSS variables are dynamic.
+    const styled = source
+      .replace("root.style?.setProperty?.('--nq-board-height', (viewport?.height ?? height) + 'px');", '')
+      .replace("root.style?.setProperty?.('--nq-board-top', (viewport?.offsetTop ?? 0) + 'px');", '');
+    assert.doesNotMatch(styled, /\.style\b|setAttribute\(['"]style['"]/);
   }
 });
 

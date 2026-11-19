@@ -14,7 +14,8 @@ export function createDrumUI({doc=globalThis.document,lang=()=> 'vi',storage,onC
   function label(el,key,vars){if(vars)setUiText(el,uiFormat(contentText(COPY,key,lang()),vars));else setUiText(el,contentText(COPY,key,lang()));}
   const node=(tag,key,cls)=>{const el=doc.createElement(tag);if(cls)el.className=cls;if(key)setUiText(el,contentText(COPY,key,lang()));return el;};
   const button=(key,fn)=>{const el=node('button',key);el.type='button';el.addEventListener('click',fn);return el;};
-  function ensure(){if(root)return;release=acquireStyle(doc);previous=doc.activeElement;root=node('section',null,'nqDrum');root.setAttribute('role','dialog');root.setAttribute('aria-labelledby','nq-drum-title');doc.body.appendChild(root);}
+  // NQLOW1: join the campus modal state in menu, playing and result phases.
+  function ensure(){if(root)return;release=acquireStyle(doc);previous=doc.activeElement;root=node('section',null,'nqDrum');root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','nq-drum-title');doc.body.appendChild(root);}
   function reset(next){ensure();mode=next;root.setAttribute('data-mode',next);root.replaceChildren();const title=node('h2','title');title.id='nq-drum-title';root.appendChild(title);dots=[];lane=null;feedback=null;status=null;bar=null;}
   function foot(again=false){const row=node('div',null,'nqDrumFoot');if(again)row.appendChild(button('again',()=>onAgain?.(lastPattern)));row.appendChild(button('close',()=>onClose?.()));root.appendChild(row);}
   function menu(){reset('menu');root.appendChild(node('p','help'));const buttons=node('div',null,'nqDrumMenu');for(const id of ['vao_lop','ra_choi','ba_hoi'])buttons.appendChild(button(id,()=>onChoose?.(id)));root.appendChild(buttons);foot();buttons.children[0]?.focus?.();}
