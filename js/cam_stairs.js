@@ -1,0 +1,99 @@
+// STAIRCAM1: constrained third-person orbit in explicitly enclosed stair halls.
+// No renderer, scene mutations, visibility override or school coordinates.
+export const STAIR_MIN_BOOM = 1.1;
+const cache = new WeakMap();
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+function inside(ring,x,z) {
+  let yes=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const a=ring[i],b=ring[j];
+    if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])yes=!yes;
+  }
+  return yes;
+}
+function geometry(hall) {
+  let out=cache.get(hall);if(out)return out;
+  out=hall.faces.map(p=>({p,e:[p[3]-p[0],p[4]-p[1],p[5]-p[2]],f:[p[6]-p[0],p[7]-p[1],p[8]-p[2]],
+    x0:Math.min(p[0],p[3],p[6]),x1:Math.max(p[0],p[3],p[6]),y0:Math.min(p[1],p[4],p[7]),y1:Math.max(p[1],p[4],p[7]),z0:Math.min(p[2],p[5],p[8]),z1:Math.max(p[2],p[5],p[8])}));
+  const tree=rows=>{
+    const node={x0:Infinity,y0:Infinity,z0:Infinity,x1:-Infinity,y1:-Infinity,z1:-Infinity};
+    for(const r of rows)for(const a of ['x','y','z']){node[a+'0']=Math.min(node[a+'0'],r[a+'0']);node[a+'1']=Math.max(node[a+'1'],r[a+'1']);}
+    if(rows.length<=8)node.rows=rows;
+    else {const a=['x','y','z'].sort((a,b)=>(node[b+'1']-node[b+'0'])-(node[a+'1']-node[a+'0']))[0];rows.sort((u,v)=>u[a+'0']+u[a+'1']-v[a+'0']-v[a+'1']);const m=rows.length>>1;node.left=tree(rows.slice(0,m));node.right=tree(rows.slice(m));}
+    return node;
+  };
+  out=tree(out);cache.set(hall,out);return out;
+}
+// Two-sided intersections: a backface cannot certify a camera inside masonry.
+function ray(faces,x,y,z,dx,dy,dz,length,near=.01) {
+  const ex=x+dx*length,ey=y+dy*length,ez=z+dz*length;
+  let hit=length;
+  const stack=[faces];
+  while(stack.length){
+    const node=stack.pop();
+    const ix=1/(Math.abs(dx)<1e-15?1e-30:dx),iy=1/(Math.abs(dy)<1e-15?1e-30:dy),iz=1/(Math.abs(dz)<1e-15?1e-30:dz);
+    const xa=(node.x0-x)*ix,xb=(node.x1-x)*ix,ya=(node.y0-y)*iy,yb=(node.y1-y)*iy,za=(node.z0-z)*iz,zb=(node.z1-z)*iz;
+    const lo=Math.max(0,Math.min(xa,xb),Math.min(ya,yb),Math.min(za,zb)),hi=Math.min(hit,Math.max(xa,xb),Math.max(ya,yb),Math.max(za,zb));
+    if(lo>hi)continue;
+    if(!node.rows){stack.push(node.left,node.right);continue;}
+    for(const t of node.rows) {
+    if(t.x1<Math.min(x,ex)||t.x0>Math.max(x,ex)||t.y1<Math.min(y,ey)||t.y0>Math.max(y,ey)||t.z1<Math.min(z,ez)||t.z0>Math.max(z,ez))continue;
+    const [a,b,c]=t.e,[d,e,f]=t.f,px=dy*f-dz*e,py=dz*d-dx*f,pz=dx*e-dy*d,det=a*px+b*py+c*pz;
+    if(Math.abs(det)<1e-10)continue;
+    const vx=x-t.p[0],vy=y-t.p[1],vz=z-t.p[2],u=(vx*px+vy*py+vz*pz)/det;
+    if(u<0||u>1)continue;
+    const qx=vy*c-vz*b,qy=vz*a-vx*c,qz=vx*b-vy*a,v=(dx*qx+dy*qy+dz*qz)/det;
+    if(v<0||u+v>1)continue;
+    const s=(d*qx+e*qy+f*qz)/det;
+    if(s>near&&s<hit)hit=s;
+  }
+  }
+  return hit;
+}
+function clear(faces,eye,feet) {
+  for(const height of [1.2,1.7]) {
+    const dx=feet.x-eye.x,dy=feet.y+height-eye.y,dz=feet.z-eye.z,len=Math.hypot(dx,dy,dz);
+    if(ray(faces,eye.x,eye.y,eye.z,dx/len,dy/len,dz/len,len-.15,.05)<len-.15)return false;
+  }
+  for(const [x,y,z] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(ray(faces,eye.x,eye.y,eye.z,x,y,z,.32)<.32)return false;
+  return true;
+}
+export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye) {
+  let hall;
+  for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&inside(h.ring,feet.x,feet.z)){hall=h;break;}
+  if(!hall){if(cam.stair)cam.stair=null;return false;}
+  const faces=geometry(hall),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
+  const aim={x:feet.x,y:feet.y+1.45,z:feet.z},want=Math.max(.12,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
+  const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=speed>.001?{x:vx/speed*.45,z:vz/speed*.45}:null;
+  let best=null,score=Infinity,preview=true;
+  const probe=(yaw,pitch)=>{
+    const lower=Math.abs(wrap(yaw-cam.yaw))*.35+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
+    if(lower>=score)return;
+    const cp=Math.cos(pitch),dx=Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=Math.cos(yaw)*cp;
+    const limit=Math.min(max,ray(faces,aim.x,aim.y,aim.z,dx,dy,dz,max+.4)-.4);
+    for(const dist of [limit,...(prev?[Math.min(limit,prev.dist)]:[]),...Array.from({length:Math.max(0,Math.ceil((limit-STAIR_MIN_BOOM)/.1))},(_,i)=>limit-(i+1)*.1),STAIR_MIN_BOOM]) {
+      if(dist<STAIR_MIN_BOOM||dist>limit+.001)continue;
+      const cost=Math.abs(wrap(yaw-cam.yaw))*.35+Math.abs(pitch-want)*.4+(1.8-dist)*.3+(prev?Math.abs(dist-prev.dist)*2+Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
+      if(cost>=score)continue;
+      const q={x:aim.x+dx*dist,y:aim.y+dy*dist,z:aim.z+dz*dist};
+      if(q.y>hall.y1-.35||!inside(hall.allowed,q.x,q.z)||!clear(faces,q,feet))continue;
+      if(preview&&ahead&&!clear(faces,{x:q.x+ahead.x,y:q.y,z:q.z+ahead.z},{x:feet.x+ahead.x,y:feet.y,z:feet.z+ahead.z}))continue;
+      if(cost<score){score=cost;best={...q,yaw,pitch,dist};}
+    }
+  };
+  if(prev) {
+    probe(prev.yaw,prev.pitch);
+    for(const d of [-.04,.04,-.08,.08,-.12,.12]){probe(prev.yaw+d,prev.pitch);probe(prev.yaw,prev.pitch+d);}
+  }
+  for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(cam.yaw+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
+  if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(cam.yaw+i*Math.PI/16,pitch);}
+  if(!best)return false;
+  if(prev){
+    const f=1-Math.exp(-8*Math.max(0,dt)),yaw=prev.yaw+wrap(best.yaw-prev.yaw)*f,pitch=prev.pitch+(best.pitch-prev.pitch)*f;
+    // An interpolated orbit must independently pass the same visibility gate.
+    const chosen=best;preview=false;score=Infinity;best=null;probe(yaw,pitch);if(!best)best=chosen;
+  }
+  eye.set(best.x,best.y,best.z);target.set(aim.x,aim.y,aim.z);cam.cur=best.dist;
+  cam.stair={id:hall.id,yaw:best.yaw,pitch:best.pitch,dist:best.dist,px:feet.x,pz:feet.z};
+  return true;
+}
