@@ -5,6 +5,7 @@ import {addInteraction} from '../../gamehooks.js';
 import {isV2Enabled} from '../../v2/registry.js';
 import {gameTime,gameHourFloat,GAME_DAY_S} from '../../shared/v2/clock.js';
 import {zoneEventsForDay} from '../../shared/v2/events.js';
+import {recoverFaces} from '../../shared/font_guard.js';
 
 const distance=(a,b)=>a&&b&&[a.x,a.z,b.x,b.z].every(Number.isFinite)?Math.hypot(a.x-b.x,a.z-b.z):Infinity;
 const emptyShow=()=>({state:'idle',eventId:null,startHour:null,endHour:null});
@@ -47,7 +48,7 @@ export function installSpecialPlaces(game,{enabled,lotStates={},openPhone,events
       lotMap=layout.stallLotMap(loadedShops);
       // Canvas plates must use the same self-hosted faces as the HTML controls.
       // FONT2 19/11: a failed face must not keep the interior closed (NQVERIFY4 H1); plates fall back.
-      if(doc?.fonts?.load)await Promise.all(['600 20px "Baloo 2"','600 20px "Saira Condensed"','500 20px "Be Vietnam Pro"'].map(face=>doc.fonts.load(face))).catch(error=>console.warn('[font] special interior: fallback font in use',error?.message??error));
+      if(doc?.fonts?.load)await Promise.all(['600 20px "Baloo 2"','600 20px "Saira Condensed"','500 20px "Be Vietnam Pro"'].map(face=>doc.fonts.load(face))).catch(error=>recoverFaces({set:doc.fonts,tag:'special interior',failed:error,faces:[['Baloo 2',600],['Saira Condensed',600],['Be Vietnam Pro',500]]})); // NQV5FIX: plates built after the retry use the reloaded faces
     })().catch(error=>{resourcesPromise=null;throw error;});
     await resourcesPromise;
     if(target.module==='chosat')marketModule??=await import('./chosat.js?d3=20261105-g23-r2');

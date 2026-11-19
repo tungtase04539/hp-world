@@ -221,6 +221,6 @@ export function createDoorSigns({anchors,lang='vi',surfaceY,groundY=SITE.groundY
   // Runs just before this mesh is drawn: the draw range is read after it.
   mesh.onBeforeRender=sync;sync();
   const group=new THREE.Group();group.name='nq_door_signs_root';group.add(mesh);
-  const ready=fontReady().then(()=>{if(disposed)return;painted=language();paintAtlas(texture.image.getContext('2d'),painted);texture.needsUpdate=true;}).catch(()=>{});
+  const repaint=()=>{if(disposed)return;painted=language();paintAtlas(texture.image.getContext('2d'),painted);texture.needsUpdate=true;},ready=fontReady(repaint).then(repaint).catch(()=>{});
   return {group,mesh,specs,spots,ready,sync,textureBytes:()=>texture.image.width*texture.image.height*4,dispose(){if(disposed)return;disposed=true;group.removeFromParent();tracker.dispose();}};
 }

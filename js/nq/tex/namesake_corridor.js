@@ -31,5 +31,5 @@ export function createNamesakeCorridor({tier,tracker,lang='vi',cell,isDisposed=(
     faces.push({key:person.id,p:[r.x+.75,2.45,.135],s:[1.5,1.125,.004]},{key:'number_'+person.id,p:[door.x+1.1,2.99,.166],s:[.30,.15,.004]});
   }
   const mesh=atlasFaces(faces,texture,{tier,tracker,keys,regions});mesh.userData.nqAtlas=false;mesh.userData.nqNamedCorridor=true;mesh.material.alphaTest=.5;
-  paint();return {mesh,texture,ready:fontReady().then(paint)};
+  paint();return {mesh,texture,ready:fontReady(paint).then(paint)};
 }

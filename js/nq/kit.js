@@ -141,16 +141,21 @@ export function canvasTexture({width,height,draw,tracker,capHero=false,createCan
   return tracker?tracker.own(texture):texture;
 }
 // FONT2 19/11: font failure must degrade, not reject (NQVERIFY4 H1) — rooms await this; painters keep the
-// fallback face. Warn once; every room build asks again.
-let fontWarned=false;
-export async function fontReady() {
+// fallback face. NQV5FIX (NQVERIFY5 M1): one warning and one shared retry for every NQ room; `repaint` runs
+// again once the retry reloads the faces (a failed face never comes back through FontFaceSet.load()).
+const NQ_FACES=[['Be Vietnam Pro',400],['Saira Condensed',600],['Baloo 2',700]];
+export async function fontReady(repaint) {
   const fonts=globalThis.document?.fonts;
   try{
     if(typeof fonts?.load==='function')await Promise.all([
       fonts.load('400 16px "Be Vietnam Pro"'),fonts.load('600 16px "Saira Condensed"'),fonts.load('700 16px "Baloo 2"')
     ]);
     if(fonts?.ready)await fonts.ready;
-  }catch(error){if(!fontWarned){fontWarned=true;console.warn('[font] nq: fallback font in use',error?.message??error);}}
+  }catch(error){
+    const {recoverFaces}=await import('../shared/font_guard.js');
+    await new Promise(resolve=>recoverFaces({set:fonts,tag:'nq',faces:NQ_FACES,failed:error,onFail:resolve,
+      onReady:()=>{resolve();if(typeof repaint==='function')repaint();}}));
+  }
 }
 export function measure(obj) {
   let calls=0,triangles=0;
