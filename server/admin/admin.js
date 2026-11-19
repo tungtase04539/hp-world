@@ -21,7 +21,7 @@ const WHY = { profanity: 'tục', profanity_mild: 'chửi nhẹ', sexual: 'tình
   self_harm: 'tự hại', url: 'link', phone: 'số điện thoại', handle: 'nick mạng xã hội', evasion: 'lách luật', mixed_script: 'chữ lạ', flood: 'lặp ký tự',
   caps: 'viết hoa', flag: 'đánh dấu', control: 'ký tự ẩn' };
 const ACTION_VI = { pass: 'cho qua', mask: 'che từ xấu rồi gửi', flag: 'gửi + đưa vào hàng chờ', block: 'CHẶN', system: 'hệ thống' };
-const KIND_VI = { mute: 'khoá chat', shadow: 'khoá chat ẩn', ban: 'cấm vào game', kick: 'đuổi khỏi game', warn: 'nhắc nhở' };
+const KIND_VI = { mute: 'khoá chat', shadow: 'khoá chat ẩn', ban: 'cấm vào game', kick: 'đuổi khỏi game', warn: 'nhắc nhở', voice: 'cắt đàm thoại' };
 const SOURCE_VI = { admin: 'quản trị', auto_report: 'tự động (báo cáo)', auto_filter: 'tự động (bộ lọc)', system: 'hệ thống' };
 // Đợt 0 D0-13 — nhóm tuổi hiển thị cho chủ dự án (NULL = tài khoản có trước Đợt 0, chưa khai)
 const AGE_ORDER = ['u12', '12-13', '14-15', '16-17', '18+'];
@@ -56,7 +56,7 @@ function sanctionPills(s) {
   if (!s) return [];
   const out = [];
   const now = Date.now();
-  for (const k of ['ban', 'shadow', 'mute']) {
+  for (const k of ['ban', 'shadow', 'mute', 'voice']) {
     const u = s[k];
     if (u === 0 || u === undefined) continue;
     out.push(h('span', { class: 'pill bad' }, `${KIND_VI[k]} ${u === null ? 'vĩnh viễn' : 'còn ' + left(u - now)}`));
@@ -363,12 +363,15 @@ function actionBar(onAction) {
     btn('Khoá chat 10 phút', 'mute10m'), btn('1 giờ', 'mute1h'), btn('24 giờ', 'mute24h'),
     btn('Khoá chat vĩnh viễn', 'mute_forever', 'danger', 'Khoá chat vĩnh viễn người này?'),
     btn('Khoá ẩn', 'shadow', '', 'Khoá ẩn: người này vẫn gõ được nhưng không ai thấy. Đồng ý?'),
+    // ADMIN1 (19/11): đàm thoại không được ghi âm — quyết định dựa trên báo cáo của người chơi
+    btn('Cắt đàm thoại 7 ngày', 'voice7d', '', 'Cắt đàm thoại 7 ngày: người này không gọi và không nói chuyện gần được nữa, chat chữ vẫn dùng bình thường. Đồng ý?'),
     btn('Đuổi khỏi game', 'kick', 'danger'),
     btn('Cấm vào game', 'ban', 'danger', 'Cấm người này vào game (số ngày ở ô bên cạnh, 0 = vĩnh viễn)?'),
     h('label', { class: 'small' }, 'ngày ', days));
 }
 const ACTION_DONE = { mute10m: 'Đã khoá chat 10 phút', mute1h: 'Đã khoá chat 1 giờ', mute24h: 'Đã khoá chat 24 giờ', mute_forever: 'Đã khoá chat vĩnh viễn',
-  shadow: 'Đã khoá ẩn', kick: 'Đã đuổi khỏi game', ban: 'Đã cấm vào game', warn: 'Đã nhắc nhở', dismiss: 'Đã bỏ qua báo cáo' };
+  shadow: 'Đã khoá ẩn', kick: 'Đã đuổi khỏi game', ban: 'Đã cấm vào game', warn: 'Đã nhắc nhở', dismiss: 'Đã bỏ qua báo cáo',
+  voice7d: 'Đã cắt đàm thoại 7 ngày' };
 
 // ---- reports ----------------------------------------------------------------------------------------------------
 loaders.reports = async () => {
@@ -397,8 +400,10 @@ function reportCard(rep) {
       h('span', { class: 'pill ' + (rep.source === 'player' ? 'warn' : '') }, rep.source === 'player' ? 'người chơi báo cáo' : 'bộ lọc tự đánh dấu'),
       rep.source === 'player' ? h('span', {}, rep.reporter_name || 'ai đó', ' → ') : null,
       h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(rep.target_id); } }, rep.target_name || rep.target_id),
-      h('span', {}, '· ', REPORT_REASON[rep.reason] || 'khác'),
-      rep.detail ? h('span', { class: 'muted small' }, '(' + why(rep.detail.split(',')) + ')') : null,
+      rep.voice ? h('span', { class: 'pill bad', title: 'Gửi từ bảng đàm thoại. Đàm thoại không được ghi âm: chỉ có đoạn ~30 giây khi người báo cáo đã bật lưu bằng chứng mic.' }, 'báo cáo đàm thoại') : null,
+      h('span', {}, '· ', rep.voice ? 'đàm thoại' : REPORT_REASON[rep.reason] || 'khác'),
+      rep.voice ? h('span', { class: 'pill ' + (rep.voice_reporters_24h >= 2 ? 'bad' : '') }, `${rep.voice_reporters_24h || 0} người báo cáo đàm thoại về người này trong 24 giờ`) : null,
+      rep.detail && rep.detail !== 'voice' ? h('span', { class: 'muted small' }, '(' + why(rep.detail.split(',')) + ')') : null,
       rep.safety ? h('span', { class: 'pill bad' }, 'AN TOÀN TRẺ EM — xem trước') : null,
       rep.hits > 1 ? h('span', { class: 'pill bad' }, `${rep.hits} lần bị đánh dấu`) : null,
       rep.source === 'player' && !rep.counts ? h('span', { class: 'pill', title: 'Không có bằng chứng người bị báo cáo đã nói gì gần người báo cáo — báo cáo này không tính vào tự động khoá chat (tài khoản báo cáo mới vẫn được tính nếu có bằng chứng)' }, 'không tính tự khoá') : null,
@@ -603,21 +608,32 @@ async function openPlayer(id) {
       h('h3', {}, 'Xử phạt'),
       r.sanctions.length ? h('div', { class: 'scroll-x' }, h('table', {}, h('tr', {}, h('th', {}, 'Lúc'), h('th', {}, 'Loại'), h('th', {}, 'Đến'), h('th', {}, 'Nguồn'), h('th', {}, 'Lý do'), h('th', {}, '')),
         r.sanctions.map((s) => {
-          const live = !s.revoked_at && ['mute', 'shadow', 'ban'].includes(s.kind) && (!s.until || new Date(s.until).getTime() > now);
+          const live = !s.revoked_at && ['mute', 'shadow', 'ban', 'voice'].includes(s.kind) && (!s.until || new Date(s.until).getTime() > now);
           return h('tr', {}, h('td', {}, dt(s.starts_at)), h('td', {}, KIND_VI[s.kind] || s.kind), h('td', {}, s.until ? dt(s.until) : (['kick', 'warn'].includes(s.kind) ? '—' : 'vĩnh viễn')),
             h('td', {}, SOURCE_VI[s.source] || s.source), h('td', {}, s.reason || ''),
             h('td', {}, s.revoked_at ? h('span', { class: 'muted small' }, 'đã gỡ') : live ? h('button', { onclick: () => revoke(s.id) }, 'Gỡ') : ''));
         }))) : h('p', { class: 'muted small' }, 'Chưa bị xử phạt lần nào.'),
       h('h3', {}, 'Bị báo cáo'),
       r.reports.length ? h('div', { class: 'scroll-x' }, h('table', {}, r.reports.map((x) => h('tr', {}, h('td', {}, dt(x.at)), h('td', {}, x.source === 'player' ? (x.reporter_name || '?') : 'bộ lọc'),
-        h('td', {}, REPORT_REASON[x.reason] || ''), h('td', {}, x.status === 'open' ? h('span', { class: 'pill warn' }, 'đang chờ') : (x.resolution || x.status)))))) : h('p', { class: 'muted small' }, 'Không có.'),
-      h('h3', {}, 'Chat gần đây'),
+        h('td', {}, x.detail === 'voice' ? 'đàm thoại' : REPORT_REASON[x.reason] || ''), h('td', {}, x.status === 'open' ? h('span', { class: 'pill warn' }, 'đang chờ') : (x.resolution || x.status)))))) : h('p', { class: 'muted small' }, 'Không có.'),
+      // ADMIN1 (19/11) — chat phá rối: các dòng còn trong bộ nhớ máy chủ + ngữ cảnh máy chủ đã lưu kèm từng báo cáo,
+      // nút xử lí ngay bên cạnh. Chat thường KHÔNG được lưu xuống đĩa.
+      h('h3', {}, 'Chat vừa xong ', h('span', { class: 'muted small' }, '(bộ nhớ máy chủ, mất khi khởi động lại; không gồm tin riêng / ghế đá / nhóm)')),
+      (r.liveChat || []).length ? h('div', { class: 'ctx' }, r.liveChat.map((l) => lineEl({ ...l, accountId: null }))) : h('p', { class: 'muted small' }, 'Không còn dòng nào trong bộ nhớ.'),
+      h('h3', {}, 'Ngữ cảnh các báo cáo về người này'),
+      r.reports.some((x) => (x.context || []).length)
+        ? r.reports.filter((x) => (x.context || []).length).map((x) => h('details', {},
+          h('summary', {}, `#${x.id} · ${dt(x.at)} · ${x.source === 'player' ? (x.reporter_name || '?') : 'bộ lọc'} · ${x.detail === 'voice' ? 'đàm thoại' : REPORT_REASON[x.reason] || ''} · ${x.context.length} dòng`),
+          h('div', { class: 'ctx' }, x.context.filter((l) => l && l.who !== 'emotes').map((l) => lineEl(l)))))
+        : h('p', { class: 'muted small' }, 'Chưa có báo cáo nào kèm dòng chat.'),
+      (r.liveChat || []).length || r.reports.length ? actionBar(act) : null,
+      h('h3', {}, 'Chat đã lưu'),
       r.chat.length ? h('div', { class: 'ctx' }, r.chat.slice().reverse().map((l) => lineEl({ ...l, name: a.display_name, accountId: null }))) : h('p', { class: 'muted small' }, 'Chưa chat.'));
   } catch (e) { clear(box, h('p', { class: 'muted' }, 'Không tải được.')); fail(e); }
 }
 
 // ---- Tên Ngô Quyền (ADMIN1, chủ dự án 19/11) ----------------------------------------------------------------------
-// Tên hiện ngay, không chờ duyệt; trang này để chủ dự án ẩn tên / khoá chat / cấm khi thấy vi phạm.
+// Tên hiện ngay, không chờ duyệt; trang này để chủ dự án ẩn tên / khoá chat / cắt đàm thoại / cấm khi thấy vi phạm.
 // Mọi chữ do người chơi nhập (tên, niên khoá, tên nhân vật) đi qua h() → text node, không bao giờ thành HTML.
 const NQ_KIND_VI = { s: 'học sinh', a: 'cựu học sinh' };
 const NQ_FLAG_VI = { reserved: 'gần giống tên người hoặc chức danh được bảo vệ', policy: 'ngoài danh sách tên thường gặp, hoặc có cụm từ cần xem' };
@@ -664,6 +680,7 @@ function nqRow(x) {
       x.hasName && x.hidden ? b('Cho hiện lại', () => run('Cho hiện lại tên', name('allow'), 'Đã cho hiện tên')) : null,
       x.hasName && !x.hidden && ((x.flag && !x.allowed) || x.reporters > 0) ? b('Tên này ổn', () => run('Xác nhận tên này ổn (không tự ẩn vì báo cáo nữa)', name('allow'), 'Đã ghi nhận tên ổn')) : null,
       b('Cấm chat 24 giờ', () => run('Cấm chat 24 giờ', sanction('mute24h'), 'Đã khoá chat 24 giờ')),
+      b('Cắt đàm thoại 7 ngày', () => run('Cắt đàm thoại 7 ngày', sanction('voice7d'), 'Đã cắt đàm thoại 7 ngày')),
       b('Ban 7 ngày', () => run('Cấm vào game 7 ngày', sanction('ban', 7), 'Đã cấm vào game 7 ngày'), 'danger'),
       b('Ban vĩnh viễn', () => { if (confirm('CẤM VĨNH VIỄN người này?')) run('Cấm vào game VĨNH VIỄN', sanction('ban', 0), 'Đã cấm vĩnh viễn'); }, 'danger'),
       h('a', { href: '#', onclick: (e) => { e.preventDefault(); openPlayer(x.accountId); } }, 'Xem người chơi'))));

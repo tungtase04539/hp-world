@@ -49,7 +49,7 @@ if (ATTACH) {
 // ---- server + demo data ---------------------------------------------------------------------------------------------
 if (!ATTACH) {
 dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-admin-smoke-data-'));
-var config = loadConfig({ env: {}, envFile: null, overrides: { NODE_ENV: 'test', PGLITE_DIR: 'memory', LOG_LEVEL: 'silent', GAME_HOST: '127.0.0.1', ADMIN_HOST: '127.0.0.1', DATA_DIR: dataDir, TRANSPORT: 'ws' } });
+var config = loadConfig({ env: {}, envFile: null, overrides: { NODE_ENV: 'test', PGLITE_DIR: 'memory', LOG_LEVEL: 'silent', GAME_HOST: '127.0.0.1', ADMIN_HOST: '127.0.0.1', DATA_DIR: dataDir, TRANSPORT: 'ws', NQ_ID_ENABLED: 'true', INVITE_REQUIRED: 'false' } });
 app = await startServer({ config, log: nullLogger, ports: { game: GAME, admin: ADMIN } });
 db = app.db; chat = app.get('chat');
 const NAMES = ['Tùng', 'Linh', 'Hải', 'Mai', 'Đức', 'Lan', 'Minh', 'Hoa', 'Nam', 'Thảo', 'Quân', 'Hương', 'Bình', 'Ngọc', 'Phúc', 'Trang', 'Khoa', 'Yến', 'Sơn', 'Vy',
@@ -82,6 +82,15 @@ await db.query(`INSERT INTO netprobe_results (carrier, net_type, samples, lost, 
   ('viettel', '4g', 30, 0, 38, 61, 6, 30, 70), ('viettel', 'wifi', 30, 0, 21, 33, 3, 15, 40), ('vnpt', '4g', 30, 1, 44, 80, 9, 35, 95),
   ('fpt', 'wifi', 30, 0, 18, 26, 2, 12, 30), ('khac', '5g', 30, 0, 29, 41, 4, 22, 50)`);
 await chat.flush();
+// ADMIN1: three Ngô Quyền identities through the real routes (a flagged rare name, an ordinary one, a student) and
+// one voice-panel report, so the "Tên Ngô Quyền" tab and the voice label have something to show.
+for (const [nick, body] of [['TenLa', { kind: 'a', khoa: '1990–1993', name: 'Vàng Thị Mỷ' }], ['TenThuong', { kind: 'a', khoa: '1995–1998', name: 'Lê Văn Hùng' }], ['HocSinh', { kind: 's', khoa: '2024–2027', given: 'An' }]]) {
+  const g = await (await fetch(`http://127.0.0.1:${GAME}/v1/auth/guest`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nickname: nick, deviceId: 'dev_smoke_' + nick.toLowerCase() + '0000', ageBand: '18+' }) })).json();
+  if (!g.accessToken) throw new Error('smoke guest: ' + JSON.stringify(g));
+  const r = await fetch(`http://127.0.0.1:${GAME}/v1/nq/id`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + g.accessToken }, body: JSON.stringify(body) });
+  if (r.status !== 200) throw new Error('smoke nq id: ' + r.status);
+}
+await chat.report(sessions[10], sessions[9].accountId, 0, 0, { voice: true });   // a reporter that has not reported yet (10 s rate)
 adminToken = config.secrets.adminToken;
 // keep players moving a little so the live map changes
 mover = setInterval(() => { for (const s of sessions) { s.x += (rand() - 0.5) * 4; s.z += (rand() - 0.5) * 4; } }, 500);
@@ -160,17 +169,29 @@ try {
   await sleep(1800);
   await shot('03_ban_do_phong_to');
   await tab('reports', MIN.reportsReady);
+  if (!ATTACH && !(await evaluate(`[...document.querySelectorAll('#reportList .report')].some((c) => c.textContent.includes('báo cáo đàm thoại') && c.textContent.includes('người báo cáo đàm thoại về người này trong 24 giờ'))`))) problems.push('reports: the voice report is not labelled');
   await shot('04_bao_cao');
   await tab('players', `document.querySelectorAll('#playerList .prow').length >= ${MIN.players}`);
   await evaluate(`[...document.querySelectorAll('#playerList .prow')].find((r) => r.textContent.includes('Minh'))?.click()`);
   await waitFor(`document.querySelector('#playerDetail h2') && document.querySelector('#playerDetail h2').textContent.includes('Minh')`);
   await sleep(300);
   await shot('05_nguoi_choi');
+  // ADMIN1: the RAM chat + report-context blocks on the player page, then the "Tên Ngô Quyền" tab
+  if (!(await evaluate(`['Chat vừa xong', 'Ngữ cảnh các báo cáo', 'Cắt đàm thoại 7 ngày'].every((t) => document.getElementById('playerDetail').textContent.includes(t))`))) problems.push('player page: ADMIN1 blocks missing');
+  await tab('nqnames', `document.getElementById('nqNamesInfo').textContent.length > 0`);
+  if (!ATTACH) {
+    await waitFor(`document.querySelectorAll('#nqNamesBox table.nq-names tr').length === 4`);
+    const nq = await evaluate(`(() => { const rows = [...document.querySelectorAll('#nqNamesBox table.nq-names tr')].slice(1); return { first: rows[0].querySelector('.nq-name').textContent, flagged: rows[0].textContent.includes('chính sách đánh dấu'), buttons: [...rows[0].querySelectorAll('button')].map((b) => b.textContent), html: document.querySelectorAll('#nqNamesBox script, #nqNamesBox img').length }; })()`);
+    if (nq.first !== 'Vàng Thị Mỷ' || !nq.flagged) problems.push('nq names: the flagged name is not listed first: ' + JSON.stringify(nq));
+    for (const b of ['Ẩn tên', 'Cấm chat 24 giờ', 'Cắt đàm thoại 7 ngày', 'Ban 7 ngày', 'Ban vĩnh viễn']) if (!nq.buttons.includes(b)) problems.push('nq names: missing button ' + b);
+    if (nq.html) problems.push('nq names: markup rendered as HTML');
+  }
+  await shot('05b_ten_ngo_quyen');
   await tab('invites', `document.querySelectorAll('#inviteBatches tr').length >= ${MIN.batches}`);
   await evaluate(`document.getElementById('inviteForm').requestSubmit()`);
   await waitFor(`!document.getElementById('inviteOut').hidden && document.getElementById('inviteCodes').value.split('\\n').length === 10`);
   await shot('06_ma_moi');
-  await tab('notify', `document.getElementById('alertsBox').childElementCount > 0`);
+  await tab('notify', `document.getElementById('switchBox').childElementCount > 0`);   // #alertsBox left this tab (now on Tổng quan)
   await shot('07_thong_bao');
   await tab('filter', `document.getElementById('listText').value.length > 50`);
   await evaluate(`(() => { document.getElementById('filterTestInput').value = 'đẹp vl luôn'; document.getElementById('filterTest').requestSubmit(); })()`);

@@ -1128,7 +1128,9 @@ export function register(app) {
     }
     const reason = m.reason, ref = m.chatRef;
     try {
-      const r = await chat().report(s, target || null, reason, ref);
+      // ADMIN1 (19/11): the voice panel is the only client path that reports a nearby netId with reason 0 and no chat
+      // line (js/net/net.js reportPeer) — mark it so the owner's queue shows "báo cáo đàm thoại".
+      const r = await chat().report(s, target || null, reason, ref, { voice: reason === 0 && !ref && !!target });
       rep(r && Number.isInteger(r.code) ? r.code : REPORT_CODE.OK);
     } catch (e) { log.error('chat.report threw', { err: e }); }
   }

@@ -11,13 +11,15 @@ export const VOICE_MAX_BYTES = 16384;
 export function voicePolicy(s) {
   const enabled = !!s && !s.inMatch4v4 && s.state === 'active' && !!s.conn && s.kind === 'full'
     && ['16-17', '18+'].includes(s.ageBand) && s.trust?.level >= 1
-    && !(s.lastSanctionMs > Date.now() - 7 * 86400000);
+    && !(s.lastSanctionMs > Date.now() - 7 * 86400000)
+    // ADMIN1 (19/11): "cắt đàm thoại" — an un-revoked sanction of kind 'voice' (epoch ms; Infinity = no end date).
+    && !(s.voiceCutUntil > Date.now());
   // Under-16 stays closed until a verified parental-consent service exists.
   const proximity = enabled && s.trust.level >= 2;
   return { enabled, calls: enabled, proximity, defaultProximity: proximity && s.ageBand === '18+' };
 }
 
-export function createVoice({ sessions, social, friends, trust, provider, now = Date.now, enabled = true, authorizeClub = async()=>false }) {
+export function createVoice({ sessions, social, friends, trust, provider, now = Date.now, enabled = true, authorizeClub = async()=>false, voiceCut = null }) {
   const states = new Map(), calls = new Map();
   const send = (s, m) => { try { s.conn?.send(new TextEncoder().encode(JSON.stringify(m))); } catch {} };
   const state = (s) => {
@@ -25,7 +27,9 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
     if (!v) { v = { proximity: false, dnd: false, ready: false, window: now(), count: 0, invites: [], iceAt: -Infinity, iceServers: [], icePending: false, slots:new Map(), queue:Promise.resolve(), queued:0 }; states.set(s, v); }
     return v;
   };
-  const policy = (s) => { try { if(!enabled)throw new Error();trust?.evaluate(s); return { ...voicePolicy(s), available: true }; } catch { return { enabled: false, calls: false, proximity: false, available: !!enabled }; } };
+  // voiceCut(accountId) → epoch ms (the chat service's sanction cache). Read on every decision, so a cut applies to a
+  // session that joins later and a revoke re-opens voice without any per-session bookkeeping. A throw closes voice.
+  const policy = (s) => { try { if(!enabled)throw new Error();if(voiceCut)s.voiceCutUntil=voiceCut(s.accountId);trust?.evaluate(s); return { ...voicePolicy(s), available: true }; } catch { return { enabled: false, calls: false, proximity: false, available: !!enabled }; } };
   const live = () => [...sessions.active].filter(s => s.conn && s.state === 'active');
   const id = s => s.netId ?? s.entity?.netId;
   const blocked = (a,b) => { try { return social.blocked(a,b) !== false; } catch { return true; } };
@@ -157,7 +161,7 @@ export function createVoice({ sessions, social, friends, trust, provider, now = 
       c.accepted=true; for(const r of [c.a,c.b])send(r,{type:'voice.call',action:'accepted',callId:c.callId,peer:id(r===c.a?c.b:c.a)});sweep();
     } else if(['reject','hangup'].includes(m.action)) {end(c);sweep();}
   }
-  return {handle,sweep,peers,
+  return {handle,sweep,peers,policy,
     async joinClub(s,room){if(provider.mode!=='cloudflare'||!policy(s).enabled||!await authorizeClub(s,room))throw Object.assign(new Error('voice_unavailable'),{status:503,code:'voice_unavailable'});state(s).clubRoom=room;sweep();return {ok:true,voiceRoom:room,provider:'cloudflare',sfuOnly:true,hideIp:true};},
     async refreshClubs(){for(const [s,v]of states)if(v.clubRoom){let allowed=false;try{allowed=await authorizeClub(s,v.clubRoom);}catch{}if(!allowed)v.clubRoom=null;}sweep();},
     leave(s){const c=callFor(s);if(c)end(c);const v=states.get(s);if(v)for(const key of v.slots.keys())closeSlot(v,key);states.delete(s);},size:()=>states.size};
@@ -194,7 +198,9 @@ export function register(app) {
     if(!member||room!==`club:${member.club_id}`)return false;
     return !!(app.has('clubIdentity')?await app.get('clubIdentity').key(app.db,s.accountId):(await app.db.one("SELECT subject FROM identities WHERE account_id=$1 AND provider='google'",[s.accountId]))?.subject);
   };
-  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider,authorizeClub,enabled:app.config.voice?.enabled===true && (provider.mode==='cloudflare'||localTest)});
+  // ADMIN1: resolved per call — a chat service without voiceCutUntil (trimmed feature list) means "never cut".
+  const voiceCut=id=>{const chat=app.has('chat')?app.get('chat'):null;return typeof chat?.voiceCutUntil==='function'?chat.voiceCutUntil(id):0;};
+  const service=createVoice({sessions:app.get('sessions'),social:app.get('social'),friends:app.get('friends'),trust:app.get('trust'),provider,authorizeClub,voiceCut,enabled:app.config.voice?.enabled===true && (provider.mode==='cloudflare'||localTest)});
   app.provide('voice',service);
   app.provide('clubVoice',{join:({accountId,room,sfuOnly,hideIp})=>{if(!sfuOnly||!hideIp)throw new Error('voice_unavailable');return service.joinClub(app.get('sessions').byAccount.get(accountId),room);}});
   app.bus.on('start',()=>app.timers.every(5000,'club_voice_membership',()=>service.refreshClubs().catch(()=>{})));
@@ -202,5 +208,10 @@ export function register(app) {
   app.bus.on('start',()=>app.timers.every(500,'voice_roster',()=>service.sweep()));
   app.bus.on('conn:close',({conn})=>{const s=conn.data?.session;if(s&&(!s.conn||s.conn===conn))service.leave(s);});
   app.bus.on('account:age_band',()=>service.sweep());
-  app.bus.on('sanction',()=>service.sweep());
+  // A cut (or its revoke) reaches an ONLINE player at once: the chat cache is already updated when this event fires,
+  // sweep() re-reads the policy, ends the call, closes every SFU slot and sends voice.policy + an empty roster.
+  app.bus.on('sanction',({accountId,kind}={})=>{
+    if(kind==='voice'){const s=app.get('sessions').byAccount?.get(accountId);if(s){try{s.voiceCutUntil=voiceCut(accountId);}catch{s.voiceCutUntil=Infinity;}}}
+    service.sweep();
+  });
 }

@@ -1,14 +1,16 @@
 // ADMIN1 (chủ dự án 19/11/2026): tên Ngô Quyền hiện ngay (NQ_ID_REVIEW_HOLD mặc định tắt), trang quản trị có tab
-// "Tên Ngô Quyền" (ẩn tên / cho hiện lại / khoá chat / ban).
+// "Tên Ngô Quyền" (ẩn tên / cho hiện lại / khoá chat / cắt đàm thoại / ban), chế tài `voice` (cắt đàm thoại 7 ngày),
+// báo cáo đàm thoại có nhãn riêng, chat RAM + ngữ cảnh báo cáo ở trang người chơi.
 // Part A drives the real api/nq_id.js routers with a small fixture; part B boots the real server (PGlite).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRouter } from '../src/http/router.js';
 import { register as registerNqId } from '../src/api/nq_id.js';
+import { createVoice, voicePolicy } from '../src/game/voice.js';
 import { bootCore, connectPlayer, guest, post, sleep } from './core_util.mjs';
 import { getJson } from './helpers/client.mjs';
 import { rawRequest, recordingBus } from './helpers/safety.mjs';
-import { S2C, CLOSE } from '../../js/shared/protocol.js';
+import { S2C, EVENT, CLOSE, CHANNEL, REPORT_CODE } from '../../js/shared/protocol.js';
 
 const NOW = Date.parse('2026-11-19T12:00:00+07:00');
 const uuid = (n) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
@@ -228,6 +230,56 @@ test('ADMIN1 a ban removes the identity from the RAM store at once; other sancti
   assert.equal((await f.list()).total, 2);
 });
 
+// ---- voice cut on the voice service (no server) ---------------------------------------------------------------------
+test('ADMIN1 voice cut: voicePolicy is disabled while the cut lasts, an ongoing call and SFU session are torn down at once, a revoke re-opens voice', async () => {
+  let clock = 100000;
+  const cuts = new Map(), closed = [];
+  const provider = { mode: 'cloudflare', ice: async () => [], sfu: async (sessionId, op) => { if (op === 'sessions/new') return { sessionId: 'sfu-' + closed.length + '-' + Math.random() }; if (op === 'tracks/close') { closed.push(sessionId); return {}; } return { tracks: [{ mid: '0', trackName: 'voice', location: 'local' }] }; } };
+  const players = Array.from({ length: 3 }, (_, i) => ({ accountId: `a${i}`, netId: i + 1, kind: 'full', state: 'active', ageBand: '18+', trust: { level: 2 }, lastSanctionMs: 0,
+    entity: { x: i, z: 0, y: 2, channel: 1 }, out: [], conn: { send(bytes) { players[i].out.push(JSON.parse(new TextDecoder().decode(bytes))); } } }));
+  const friends = { fnoOf: () => 1, byFno: (a, fno) => (fno === 1 ? { friendId: a === 'a0' ? 'a1' : 'a0' } : null), prefsOf: () => ({ showOnline: true }) };
+  const svc = createVoice({ sessions: { active: players }, social: { blocked: () => false, sessionOf: (a) => players.find((p) => p.accountId === a) }, friends, provider, now: () => clock,
+    voiceCut: (id) => cuts.get(id) ?? 0 });
+  const last = (s, t) => s.out.filter((m) => m.type === t).at(-1);
+  const [a, b, c] = players;
+  for (const p of players) await svc.handle(p, { type: 'voice.config', proximity: true, microphone: true });
+  assert.equal(voicePolicy(a).enabled, true); assert.equal(last(a, 'voice.policy').enabled, true);
+  assert.ok(svc.peers(c).some((p) => p.s === a), 'a is in c’s proximity roster');
+  // a publishes to the SFU and is in an accepted call with b
+  await svc.handle(a, { type: 'voice.sfu', reqId: 'r0', slot: 'publish', operation: 'create' });
+  await svc.handle(a, { type: 'voice.sfu', reqId: 'r1', slot: 'publish', operation: 'publish', mid: '0', description: { type: 'offer', sdp: 'v=0' } });
+  assert.equal(last(a, 'voice.sfu').error, undefined); assert.equal(last(a, 'voice.sfu').result.tracks.length, 1);
+  await svc.handle(a, { type: 'voice.call', action: 'invite', target: 1 });
+  await svc.handle(b, { type: 'voice.call', action: 'accept', callId: last(b, 'voice.call').callId });
+  assert.equal(svc.peers(a)[0].kind, 'call');
+  // the owner cuts a's voice for 7 days → the 'sanction' bus handler runs sweep()
+  const until = Date.now() + 7 * 86400000;
+  cuts.set('a0', until); svc.sweep();
+  await sleep(20);                                             // the SFU close runs on the per-session queue
+  assert.equal(a.voiceCutUntil, until);
+  assert.deepEqual(voicePolicy(a), { enabled: false, calls: false, proximity: false, defaultProximity: false });
+  assert.equal(last(a, 'voice.call').action, 'ended'); assert.equal(last(b, 'voice.call').action, 'ended');
+  assert.equal(closed.length, 1, 'the published SFU track was closed');
+  assert.equal(last(a, 'voice.policy').enabled, false); assert.deepEqual(last(a, 'voice.roster').peers, []);
+  assert.equal(svc.peers(c).some((p) => p.s === a), false, 'nobody hears a any more');
+  assert.equal(svc.policy(b).enabled, true, 'only the sanctioned account is cut');
+  // every later attempt is refused while the cut lasts
+  await svc.handle(a, { type: 'voice.call', action: 'invite', target: 1 });
+  await svc.handle(a, { type: 'voice.sfu', reqId: 'r2', slot: 'publish', operation: 'create' });
+  assert.equal(last(a, 'voice.sfu').reqId, 'r1', 'no SFU answer for a cut account');
+  assert.equal(last(b, 'voice.call').action, 'ended', 'no new invitation reached b');
+  // the same account on a NEW session object (rejoin) is cut too, without any event
+  const rejoin = { ...a, out: [], voiceCutUntil: undefined };
+  assert.equal(svc.policy(rejoin).enabled, false); assert.equal(rejoin.voiceCutUntil, until);
+  // 7 days: the pure policy re-opens by itself once the time has passed, and a revoke re-opens at once
+  assert.equal(voicePolicy({ ...a, voiceCutUntil: Date.now() - 1 }).enabled, true);
+  cuts.delete('a0'); svc.sweep();
+  assert.equal(voicePolicy(a).enabled, true); assert.equal(last(a, 'voice.policy').enabled, true);
+  // a cache that throws closes voice instead of opening it
+  const broken = createVoice({ sessions: { active: players }, social: { blocked: () => false }, friends, provider, voiceCut: () => { throw new Error('db'); } });
+  assert.equal(broken.policy(b).enabled, false);
+});
+
 // ---- part B: the real server ----------------------------------------------------------------------------------------
 let s, db, base, host, token, sid, csrf;
 before(async () => {
@@ -282,7 +334,7 @@ test('ADMIN1 real admin port: the nq routes take the page session (cookie + CSRF
   assert.ok(/data-tab="nqnames"[^>]*>Tên Ngô Quyền</.test(html) && html.includes('id="tab-nqnames"'), 'the tab is on the page');
   assert.equal(/\son[a-z]+\s*=/i.test(html), false, 'no inline event handler');
   assert.equal(/<script(?![^>]*\ssrc=)/i.test(html), false, 'no inline script');
-  assert.ok(js.includes('/admin/api/nq/id/list'));
+  assert.ok(js.includes('/admin/api/nq/id/list') && js.includes('Cắt đàm thoại 7 ngày') && js.includes("'voice7d'"));
   // executable lines only (the file's comments name innerHTML to forbid it)
   const code = js.split(String.fromCharCode(10)).filter((line) => !line.trim().startsWith('//')).join(String.fromCharCode(10));
   assert.equal(/innerHTML|insertAdjacentHTML|document[.]write|[^a-zA-Z]eval[(]/.test(code), false, 'player text is only ever a text node');
@@ -298,7 +350,7 @@ test('ADMIN1 real server: a flagged name is visible at once, "Ẩn tên" hides i
     assert.equal(rows.length, 1);
     assert.deepEqual([rows[0].accountId, rows[0].netId, rows[0].online, rows[0].inCampus, rows[0].name, rows[0].flag, rows[0].ageBand, rows[0].hidden],
       [a.id, a.welcome.netId, true, true, 'Vàng Thị Mỷ', 'policy', '18+', false]);
-    assert.deepEqual(rows[0].sanction, { mute: 0, shadow: 0, ban: 0 });
+    assert.deepEqual(rows[0].sanction, { mute: 0, shadow: 0, ban: 0, voice: 0 });
     // Ẩn tên → hidden for b, audited as the logged-in owner; Cho hiện lại → back
     const deny = await page('POST', '/admin/api/nq/id/name', { accountId: a.id, hash: rows[0].hash, action: 'deny', reason: 'tên không đúng quy định' });
     assert.equal(deny.status, 200, deny.text);
@@ -328,3 +380,108 @@ test('ADMIN1 real server: a flagged name is visible at once, "Ẩn tên" hides i
   } finally { await a.c.close(); await b.c.close(); }
 });
 
+test('ADMIN1 real server: "Cắt đàm thoại 7 ngày" writes a `voice` sanction, cuts the online session at once, leaves text chat alone and is undone by the revoke route', async () => {
+  const p = await connectPlayer(s, 'NoiTo');
+  const other = await connectPlayer(s, 'NgheChat');
+  try {
+    const id = p.account.id, chat = s.app.get('chat'), live = s.app.get('sessions').get(id);
+    await p.c.op(S2C.SNAPSHOT, 5000); await other.c.op(S2C.SNAPSHOT, 5000);
+    live.kind = 'full';                                          // a guest never has voice; the policy under test is the cut
+    live.playSeconds = 3600;                                     // past the new-player slow mode, like admin_dot0.test.js
+    assert.equal(voicePolicy(live).enabled, true, 'eligible before the cut');
+    const before0 = { lastSanctionMs: live.lastSanctionMs, mode: live.chatMode };
+    const cut = await page('POST', `/admin/api/players/${id}/sanction`, { action: 'voice7d', note: 'chửi bậy qua đàm thoại, 3 người báo cáo' });
+    assert.equal(cut.status, 200, cut.text);
+    assert.equal(cut.json.sanction.kind, 'voice'); assert.equal(cut.json.sanction.seconds, 7 * 86400);
+    const row = await db.one(`SELECT id, kind, reason, source, extract(epoch FROM (until - starts_at))::int AS span, revoked_at FROM sanctions WHERE account_id = $1 ORDER BY id DESC LIMIT 1`, [id]);
+    assert.deepEqual([row.kind, row.reason, row.source, row.revoked_at], ['voice', 'chửi bậy qua đàm thoại, 3 người báo cáo', 'admin', null]);
+    assert.ok(Math.abs(row.span - 7 * 86400) <= 2, '7 days');
+    // online at once: the session carries the cut and the policy is closed
+    assert.ok(live.voiceCutUntil > Date.now() + 6.9 * 86400000 && live.voiceCutUntil <= Date.now() + 7 * 86400000);
+    assert.equal(voicePolicy(live).enabled, false);
+    assert.equal(s.app.get('voice').policy(live).enabled, false);
+    assert.ok(chat.voiceCutUntil(id) > Date.now());
+    // text chat is untouched: not muted, same chat mode / clean window, and a line still reaches a neighbour
+    assert.equal(chat.isMuted(id), false);
+    assert.deepEqual({ mute: chat.sanctionOf(id).mute, shadow: chat.sanctionOf(id).shadow, ban: chat.sanctionOf(id).ban }, { mute: 0, shadow: 0, ban: 0 });
+    assert.deepEqual({ lastSanctionMs: live.lastSanctionMs, mode: live.chatMode }, before0);
+    assert.equal(p.c.all.some((m) => m.op === S2C.EVENT && m.type === EVENT.SANCTION), false, 'no mute / warn event for a voice cut');
+    p.c.chat('xin chào mọi người');
+    assert.equal((await p.c.wait((m) => m.op === S2C.CHAT, 3000)).text, 'xin chào mọi người', 'the line is accepted and delivered');
+    assert.equal((await getJson(s.game + '/v1/moderation/me', { headers: { authorization: 'Bearer ' + p.tokens.accessToken } })).body.mute, 0);
+    // the admin page sees it (pill) and can undo it
+    const detail = (await page('GET', '/admin/api/players/' + id)).json;
+    assert.ok(detail.sanction.voice > Date.now()); assert.equal(detail.sanction.mute, 0);
+    assert.equal(detail.sanctions[0].kind, 'voice');
+    assert.ok(detail.liveChat.some((l) => l.text === 'xin chào mọi người'), 'the RAM chat line is on the player page');
+    assert.equal((await db.one(`SELECT count(*)::int AS n FROM chat_log WHERE account_id = $1`, [id])).n, 0, 'ordinary chat is still not persisted');
+    const audit = await db.one(`SELECT detail FROM admin_audit WHERE action = 'sanction' AND target = $1 ORDER BY id DESC LIMIT 1`, [id]);
+    assert.deepEqual([audit.detail.action, audit.detail.kind, audit.detail.note], ['voice7d', 'voice', 'chửi bậy qua đàm thoại, 3 người báo cáo']);
+    const undo = await page('POST', `/admin/api/sanctions/${row.id}/revoke`);
+    assert.equal(undo.status, 200, undo.text); assert.equal(undo.json.kind, 'voice');
+    assert.equal(chat.voiceCutUntil(id), 0); assert.equal(live.voiceCutUntil, 0);
+    assert.equal(voicePolicy(live).enabled, true, 'voice is open again');
+    assert.equal((await page('GET', '/admin/api/players/' + id)).json.sanction.voice, 0);
+    // a cut survives a restart of the cache (it is read back from the sanctions table)
+    await page('POST', `/admin/api/players/${id}/sanction`, { action: 'voice7d', note: 'lần hai' });
+    await chat.loadSanctions();
+    assert.ok(chat.voiceCutUntil(id) > Date.now()); assert.equal(chat.isMuted(id), false);
+    assert.equal(chat.stats().activeSanctions >= 1, true);
+  } finally { await p.c.close(); await other.c.close(); }
+});
+
+test('ADMIN1 real server: a report from the voice panel is listed as a voice report with reporter, target, time and distinct reporters in 24 h', async () => {
+  const target = await connectPlayer(s, 'BiBaoCao'), r1 = await connectPlayer(s, 'NguoiBao1'), r2 = await connectPlayer(s, 'NguoiBao2');
+  try {
+    for (const p of [target, r1, r2]) await p.c.op(S2C.SNAPSHOT, 5000);
+    s.app.get('sessions').get(target.account.id).playSeconds = 3600;
+    target.c.chat('câu chat thường');
+    assert.equal((await target.c.wait((m) => m.op === S2C.CHAT, 3000)).text, 'câu chat thường');
+    const t0 = Date.now();
+    // the voice panel: js/net/net.js reportPeer → {t:'report', target, reason: 0, chatRef: 0}
+    for (const r of [r1, r2]) {
+      r.c.report(target.welcome.netId, 0, 0);
+      const res = await r.c.wait((m) => m.op === S2C.EVENT && m.type === EVENT.REPORT_RESULT, 3000);
+      assert.equal(res.args[0], REPORT_CODE.OK);
+    }
+    // an ordinary report (chat menu, reason 2) about somebody else is not a voice report
+    r1.c.report(r2.welcome.netId, 2, 0);
+    await sleep(300);
+    const list = (await page('GET', '/admin/api/reports?status=all')).json.reports;
+    const voice = list.filter((x) => x.target_id === target.account.id);
+    assert.equal(voice.length, 2);
+    for (const x of voice) {
+      assert.equal(x.voice, true); assert.equal(x.detail, 'voice'); assert.equal(x.source, 'player');
+      assert.equal(x.voice_reporters_24h, 2, 'two distinct accounts in the last 24 hours');
+      assert.equal(x.target_name, target.account.displayName ?? x.target_name);
+      assert.ok(Math.abs(new Date(x.at).getTime() - t0) < 10000);
+    }
+    assert.deepEqual(voice.map((x) => x.reporter_id).sort(), [r1.account.id, r2.account.id].sort());
+    assert.ok(voice.every((x) => typeof x.reporter_name === 'string' && x.reporter_name.length > 0));
+    const ordinary = list.find((x) => x.target_id === r2.account.id);
+    if (ordinary) { assert.equal(ordinary.voice, false); assert.equal(ordinary.detail, null); }
+    assert.ok(list.filter((x) => x.target_id !== target.account.id).every((x) => x.voice === false));
+    // the player page shows the report with its stored context and the RAM chat, next to the action buttons
+    const detail = (await page('GET', '/admin/api/players/' + target.account.id)).json;
+    assert.equal(detail.reports.length, 2);
+    assert.ok(detail.reports.every((x) => x.detail === 'voice' && Array.isArray(x.context)));
+    assert.ok(detail.reports.some((x) => x.context.some((l) => l.text === 'câu chat thường')), 'the stored context comes with the report');
+    assert.ok(detail.liveChat.some((l) => l.text === 'câu chat thường'));
+    assert.ok(detail.liveChat.every((l) => l.accountId === target.account.id));
+    // acting from the Báo cáo tab: cut voice for 7 days on the report itself
+    const act = await page('POST', `/admin/api/reports/${voice[0].id}/action`, { action: 'voice7d', note: 'hai người báo cáo đàm thoại' });
+    assert.equal(act.status, 200, act.text); assert.equal(act.json.sanction.kind, 'voice'); assert.equal(act.json.closed, 2);
+    assert.ok(s.app.get('chat').voiceCutUntil(target.account.id) > Date.now());
+    assert.equal(s.app.get('chat').isMuted(target.account.id), false);
+  } finally { for (const p of [target, r1, r2]) await p.c.close(); }
+});
+
+test('ADMIN1 migration 263 is idempotent and the old kinds still pass', async () => {
+  const fs = await import('node:fs');
+  const sql = fs.readFileSync(new URL('../src/db/migrations/263_sanction_voice.sql', import.meta.url), 'utf8');
+  await db.exec(sql); await db.exec(sql);                        // applying it again changes nothing
+  const id = (await guest(s, 'DiTru')).account.id;
+  for (const kind of ['mute', 'shadow', 'ban', 'kick', 'warn', 'voice']) await db.query(`INSERT INTO sanctions (account_id, kind, revoked_at) VALUES ($1, $2, now())`, [id, kind]);
+  await assert.rejects(db.query(`INSERT INTO sanctions (account_id, kind) VALUES ($1, 'silence')`, [id]), /sanctions_kind_check|check constraint/i);
+  await assert.rejects(s.app.get('chat').sanction({ accountId: id, kind: 'silence' }), /bad kind/);
+});

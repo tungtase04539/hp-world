@@ -118,7 +118,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   const buckets = new Map();      // accountId → Bucket
   const recentKeys = new Map();   // accountId → [{key, at}]
   const strikes = new Map();      // accountId → [{at, w}]
-  const sanc = new Map();         // accountId → {mute, shadow, ban} untilMs (Infinity = permanent)
+  const sanc = new Map();         // accountId → {mute, shadow, ban, voice} untilMs (Infinity = permanent)
   const blockCache = new Map();   // accountId → Set
   const lastReport = new Map();   // reporter → at
   const digitBuf = new Map();     // accountId → [{d, at}] digits of recent digit-heavy lines (split phone numbers)
@@ -152,11 +152,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   async function loadSanctions(acc) {
     if (!db) return;
     const rows = (await db.query(
-      `SELECT account_id, kind, until FROM sanctions WHERE revoked_at IS NULL AND kind IN ('mute','shadow','ban')
+      `SELECT account_id, kind, until FROM sanctions WHERE revoked_at IS NULL AND kind IN ('mute','shadow','ban','voice')
        AND (until IS NULL OR until > now())${acc ? ' AND account_id = $1' : ''}`, acc ? [acc] : [])).rows;
     if (acc) sanc.delete(acc); else sanc.clear();
     for (const r of rows) {
-      const e = sanc.get(r.account_id) || { mute: 0, shadow: 0, ban: 0 };
+      const e = sanc.get(r.account_id) || { mute: 0, shadow: 0, ban: 0, voice: 0 };
       const u = r.until ? new Date(r.until).getTime() : Infinity;
       if (u > e[r.kind]) e[r.kind] = u;
       sanc.set(r.account_id, e);
@@ -365,8 +365,10 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
   // ---- sanctions ----------------------------------------------------------------------------------------------------
   async function sanction({ accountId, kind, ms = null, reason = null, source = 'admin', reportId = null, actor = 'system' }) {
     if (!isUuid(accountId)) throw new Error('bad account id');
-    if (!['mute', 'shadow', 'ban', 'kick', 'warn'].includes(kind)) throw new Error('bad kind');
-    const timed = kind === 'mute' || kind === 'shadow' || kind === 'ban';
+    // ADMIN1 (19/11): 'voice' = cắt đàm thoại. Timed like a mute, but it only closes voice (game/voice.js reads
+    // voiceCutUntil()); the chat gate, the trust clean window and the automatic ladder never look at it.
+    if (!['mute', 'shadow', 'ban', 'kick', 'warn', 'voice'].includes(kind)) throw new Error('bad kind');
+    const timed = kind === 'mute' || kind === 'shadow' || kind === 'ban' || kind === 'voice';
     const until = timed && ms != null ? new Date(now() + ms) : null;
     let id = null;
     if (db) {
@@ -376,7 +378,7 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (kind === 'ban' && ms == null) await db.query(`UPDATE accounts SET status = 'banned' WHERE id = $1 AND status = 'active'`, [accountId]);
     }
     if (timed) {
-      const e = sanc.get(accountId) || { mute: 0, shadow: 0, ban: 0 };
+      const e = sanc.get(accountId) || { mute: 0, shadow: 0, ban: 0, voice: 0 };
       const u = until ? until.getTime() : Infinity;
       if (u > e[kind]) e[kind] = u;
       sanc.set(accountId, e);
@@ -865,7 +867,9 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if(row) await recheckReports(row.target_id,reportId);
     },
 
-    async report(reporterSession, targetAccountId, reason, chatRef = 0) {
+    // ADMIN1 (19/11): `voice: true` marks a report sent from the voice panel (or with a voice clip). It is stored in
+    // reports.detail so the owner's queue can label it; evidence / counting / escalation are exactly as before.
+    async report(reporterSession, targetAccountId, reason, chatRef = 0, { voice = false } = {}) {
       const rep = reporterSession?.accountId;
       if (!rep) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
       if (gone.has(rep)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };   // erased account (D0-15)
@@ -935,13 +939,13 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       if (gone.has(rep)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
       let row;
       try {
-        row = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, chat_ref, context, at, evidence, counts, reporter_ip, reporter_trusted)
+        row = await db.one(`INSERT INTO reports (source, reporter_id, reporter_name, target_id, target_name, reason, chat_ref, context, at, evidence, counts, reporter_ip, reporter_trusted, detail)
           SELECT 'player', $1::uuid, $2::text, $3::uuid, $4::text, $5::smallint, $6::bigint, $7::jsonb, $8::timestamptz,
-                 $9::boolean, $10::boolean, $11::text, $12::boolean
+                 $9::boolean, $10::boolean, $11::text, $12::boolean, $13::text
           WHERE NOT EXISTS (SELECT 1 FROM accounts WHERE id = $1::uuid AND status = 'deleted')
           RETURNING id, at`,
         [rep, reporterSession.displayName || null, target, targetName, rsn, chatRef ? chatRef >>> 0 : null, JSON.stringify(ctx), new Date(t),
-          evidence, counts, ip, trusted]);
+          evidence, counts, ip, trusted, voice === true ? 'voice' : null]);
       } catch (e) {
         if (/foreign key|violates/i.test(e.message)) return { ok: false, code: REPORT_CODE.UNKNOWN_TARGET };
         throw e;
@@ -968,9 +972,11 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
     sanctionOf(accountId) {
       const t = now();
       const out = {};
-      for (const k of ['mute', 'shadow', 'ban']) { const left = remaining(accountId, k, t); out[k] = left > 0 ? (Number.isFinite(left) ? t + left : null) : 0; }
+      for (const k of ['mute', 'shadow', 'ban', 'voice']) { const left = remaining(accountId, k, t); out[k] = left > 0 ? (Number.isFinite(left) ? t + left : null) : 0; }
       return out;
     },
+    // ADMIN1: epoch ms until which voice is cut for this account (Infinity = no end date, 0 = not cut).
+    voiceCutUntil(accountId) { const left = remaining(accountId, 'voice'); return left > 0 ? now() + left : 0; },
     nicknameCheck: (name) => checkNickname(name),
     blocks(accountId) {
       // no persistent blocks at all (no DB) or not an account id → nothing to enforce
@@ -1178,12 +1184,12 @@ export function createChat({ db, log, alerts, metrics, bus, now = () => Date.now
       for (const [k, v] of lastFlag) if (t - v.at > POLICY.FLAG_COOLDOWN_MS) lastFlag.delete(k);
       for (const [k, v] of shFlag) if (t - v.at > POLICY.SELFHARM_COOLDOWN_MS) shFlag.delete(k);
       for (const [k, v] of lastSupportReject) if (t - v >= POLICY.SELFHARM_REJECT_EVERY_MS) lastSupportReject.delete(k);
-      for (const [k, e] of sanc) if (e.mute <= t && e.shadow <= t && e.ban <= t) sanc.delete(k);
+      for (const [k, e] of sanc) if (e.mute <= t && e.shadow <= t && e.ban <= t && !(e.voice > t)) sanc.delete(k);
     },
     stats() {
       let active = 0;
       const t = now();
-      for (const e of sanc.values()) if (e.mute > t || e.shadow > t || e.ban > t) active++;
+      for (const e of sanc.values()) if (e.mute > t || e.shadow > t || e.ban > t || e.voice > t) active++;
       return { ring: ring.length, pending: pending.length, buckets: buckets.size, activeSanctions: active, blocksCached: blockCache.size, listsVersion: listsVersion(), seq };
     },
   };

@@ -512,7 +512,7 @@ mới, khoá tự động, cờ tự hại / miệt thị, `start` (hoặc **cra
 `GET /admin/api/session|status|meta` · `GET /admin/api/live?since=<seq>` (số liệu + người chơi + dòng chat mới + số báo
 cáo đang chờ; trang gọi mỗi 1,5 s) · `GET /admin/api/chat?account=&q=&flagged=1&before=&limit=` · `GET
 /admin/api/reports?status=open|actioned|dismissed|all` · `POST /admin/api/reports/:id/action {action, days?, note?}`
-(`mute10m|mute1h|mute24h|mute_forever|shadow|kick|ban|warn|dismiss`; một quyết định đóng mọi báo cáo đang chờ về cùng
+(`mute10m|mute1h|mute24h|mute_forever|shadow|kick|ban|warn|voice7d|dismiss`; `voice7d` = cắt đàm thoại 7 ngày, chat chữ không đổi — ADMIN1 19/11, `docs/ADMIN_QUAN_LI.md`; một quyết định đóng mọi báo cáo đang chờ về cùng
 người) · `GET /admin/api/players?q=` · `GET /admin/api/players/:id` · `POST /admin/api/players/:id/sanction` · `POST
 /admin/api/sanctions/:id/revoke` · `GET|POST /admin/api/invites {count ≤ 500, uses ≤ 1000, days, note}` · `POST
 /admin/api/broadcast {text ≤ 200}` · `POST /admin/api/restart {seconds}` · `GET /admin/api/filter` · `POST

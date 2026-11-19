@@ -136,7 +136,7 @@ export function register(app) {
     }
     const sessions=app.get('sessions'), reporter=sessions.get(id), target=sessions.byNetId(b.targetNetId);
     if(!reporter || !target || reporter.channel!==target.channel || Math.hypot(reporter.entity.x-target.entity.x,reporter.entity.z-target.entity.z)>40) throw httpError(403,'not_nearby');
-    const r=await app.get('chat').report(reporter,target.accountId,2,0);
+    const r=await app.get('chat').report(reporter,target.accountId,2,0,{voice:true});
     if(!r.ok) throw httpError(429,'report_rejected');
     await db.query('INSERT INTO demo_voice_evidence(report_id,mime,audio) VALUES($1,$2,$3::jsonb)',[r.reportId,b.mime,JSON.stringify(b.audio)]);
     await app.get('chat').countVoiceReport(r.reportId);

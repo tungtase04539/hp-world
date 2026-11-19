@@ -38,6 +38,9 @@ const ACTIONS = {
   shadow: { kind: 'shadow', ms: 'days' },
   kick: { kind: 'kick', ms: null },
   ban: { kind: 'ban', ms: 'days' },
+  // ADMIN1 (chủ dự án 19/11): cắt đàm thoại 7 ngày — sanction kind 'voice' (migration 263). Voice only: text chat,
+  // the chat-mode clean window and the trust level are untouched; "Gỡ" (sanctions/:id/revoke) re-opens voice at once.
+  voice7d: { kind: 'voice', ms: 7 * 24 * 60 * MIN },
 };
 
 export function register(app) {
@@ -274,8 +277,14 @@ export function register(app) {
     let where = '';
     if (st !== 'all') { if (!['open', 'actioned', 'dismissed'].includes(st)) throw httpError(400, 'bad_request'); params.push(st); where = 'WHERE r.status = $2'; }
     // an auto-escalated open report (D0-6) sorts first, then child-safety flags (self-harm, personal-info probing, SO-4)
+    // ADMIN1: a voice report = sent from the voice panel (detail 'voice', chat.report) or carrying a reporter's clip.
+    // voice_reporters_24h = distinct accounts that sent a voice report about the same player in the last 24 hours.
     const rows = (await app.db.query(`SELECT r.*, (SELECT count(*)::int FROM reports x WHERE x.target_id = r.target_id AND x.status = 'open') AS open_on_target,
-        (r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) AS safety
+        (r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) AS safety,
+        (r.source = 'player' AND (r.detail = 'voice' OR EXISTS (SELECT 1 FROM demo_voice_evidence e WHERE e.report_id = r.id))) AS voice,
+        (SELECT count(DISTINCT x.reporter_id)::int FROM reports x WHERE x.target_id = r.target_id AND x.source = 'player'
+           AND x.at > now() - interval '24 hours'
+           AND (x.detail = 'voice' OR EXISTS (SELECT 1 FROM demo_voice_evidence e WHERE e.report_id = x.id))) AS voice_reporters_24h
       FROM reports r ${where} ORDER BY (r.status = 'open' AND r.escalated) DESC,
         (r.status = 'open' AND r.source = 'filter' AND (r.detail LIKE '%self_harm%' OR r.detail LIKE '%personal_info%')) DESC, r.at DESC LIMIT $1`, params)).rows;
     return { reports: rows.map((x) => ({ ...x, sanction: chat().sanctionOf(x.target_id) })) };
@@ -439,7 +448,8 @@ export function register(app) {
     delete acc.recovery_hash;
     const [sanctions, reports, lines, blocks, today, google] = await Promise.all([
       app.db.query('SELECT * FROM sanctions WHERE account_id = $1 ORDER BY starts_at DESC LIMIT 50', [id]),
-      app.db.query(`SELECT id, at, source, reporter_name, reason, detail, status, resolution FROM reports WHERE target_id = $1 ORDER BY at DESC LIMIT 30`, [id]),
+      // ADMIN1: the ~20-line context the server stored with each report (already shown on the Báo cáo tab) comes along
+      app.db.query(`SELECT id, at, source, reporter_name, reason, detail, status, resolution, context FROM reports WHERE target_id = $1 ORDER BY at DESC LIMIT 30`, [id]),
       // tin riêng/ghế đá không hiện ở trang người chơi (chỉ qua ngữ cảnh báo cáo) — vòng sửa 1
       app.db.query('SELECT id, ref, at, channel, text, raw, action, reasons, flagged, shadow FROM chat_log WHERE account_id = $1 AND channel NOT IN (3, 4, 5) ORDER BY id DESC LIMIT 50', [id]),
       app.db.query(`SELECT (SELECT count(*)::int FROM social_blocks WHERE account_id = $1) AS blocking, (SELECT count(*)::int FROM social_blocks WHERE target_id = $1) AS blocked_by`, [id]),
@@ -448,7 +458,10 @@ export function register(app) {
       app.db.one(`SELECT EXISTS (SELECT 1 FROM identities WHERE account_id = $1 AND provider = 'google') AS g`, [id]),
     ]);
     const on = live.players().find((p) => p.accountId === id) || null;
-    return { account: acc, google: google?.g === true, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, blocks: blocks.rows[0], todayMin: today, social: await socialOf(id, acc) };
+    // ADMIN1 (chat phá rối): this player's newest lines still in the RAM ring. Ordinary chat is NOT persisted, so this
+    // is all there is and it is lost on restart. recent() already leaves out private / bench / party / home lines.
+    const liveChat = chat().recent({ since: 0, limit: chat().POLICY.RING }).filter((l) => l.accountId === id).slice(-50).map(publicLine);
+    return { account: acc, google: google?.g === true, online: on, sanction: chat().sanctionOf(id), sanctions: sanctions.rows, reports: reports.rows, chat: lines.rows, liveChat, blocks: blocks.rows[0], todayMin: today, social: await socialOf(id, acc) };
   }, A);
 
   // D1-25 — the owner's trust CAP (0/1/2, null = no cap). ONE statement keeps `prev` locked, so the audit row names
