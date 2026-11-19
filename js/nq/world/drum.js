@@ -4,7 +4,7 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
-import {GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose} from './drum_strike.js';
+import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose} from './drum_strike.js';
 import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
 
 // NQCAM3: choose the clear shoulder of the real drum/column arrangement, using the same camera volumes.
@@ -87,7 +87,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     let shoulder=[spot.x+SHOULDER_R[0],y0+pose.floorY+SHOULDER_R[1],spot.z];
     if(rig.group){rig.group.updateMatrixWorld(true);local.fromArray(SHOULDER_R);rig.group.localToWorld(local);shoulder=local.toArray();}
     const P=strikePose(c,shoulder,k);
-    if(rig.group&&rig.setHold){local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
+    if(rig.group&&rig.setHold){holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);rig.setHold(holdSpec);holding=true;}
     if(!rig.palmWorld('R',palm))return;
     tipAt.fromArray(P.tip);direction.copy(palm).sub(tipAt).normalize(); // +Y of the stick points back from the tip
     stick.parent.updateMatrixWorld(true);stick.position.copy(palm);stick.parent.worldToLocal(stick.position);
