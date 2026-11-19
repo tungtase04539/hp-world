@@ -28,9 +28,10 @@ test('D6 has P6–P9 and P24–P27, distinct enclosed floor areas and internal d
     assert.ok(r.door.x-r.door.width/2>.45&&r.door.x+r.door.width/2<r.width-.45);
     for(const [x,z]of [[0,0],[r.width,0],[r.width,r.depth],[0,r.depth]]){const p=roomPoint(r,x,z);assert.ok(inside([p[0],p[2]],NQ_PLAN.elements.D6.poly),r.id);}
     for(const other of rooms)if(other!==r&&other.level===r.level)assert.ok(r.u0+r.width<=other.u0||other.u0+other.width<=r.u0);
-    assert.ok(r.u0+r.width<lobby.u0||r.u0>lobby.u0+lobby.width);
+    assert.ok(r.u0+r.width<=lobby.u0+1e-8||r.u0>=lobby.u0+lobby.width-1e-8);
   }
   assert.ok(corridor.depth>=1.8);assert.ok(lobby.width>=6);
+  assert.ok(Math.abs(corridor.front-corridor.depth-rooms[0].front)<1e-8,'ceiling edge meets the classroom threshold');
 });
 test('room placement follows translated and rotated runtime plan without a fixed world position',()=>{
   const plan=structuredClone(NQ_PLAN),a=.13,move=([x,z])=>[Math.cos(a)*x-Math.sin(a)*z+7,Math.sin(a)*x+Math.cos(a)*z-3];

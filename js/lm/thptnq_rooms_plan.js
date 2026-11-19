@@ -67,10 +67,10 @@ export function deriveRooms(plan=NQ_PLAN) {
       floor:plan.Y0+level*q.upperFloor+.085,height:(level?q.eave-q.upperFloor:q.upperFloor)-.28,
       door:{x:width/2,width:1.6,height:2.95},inUse:i%2===0,rows:5,aisle:ROOM_LIMITS.aisle});
   }
-  const lobby={id:'D6_lobby',frame:f,u0:left+.1,width:lobbyWidth-.2,front:0,
+  const lobby={id:'D6_lobby',frame:f,u0:left-.09,width:lobbyWidth+.18,front:0,
     depth:-Math.max(backAt(q,f,left+.1),backAt(q,f,left+lobbyWidth-.1))-.28,
     floor:plan.Y0+.085,height:q.upperFloor-.28};
-  const corridor={id:'D6_corridor',frame:f,u0:.22,width:f.L-.44,front:-.22,depth:1.8,
+  const corridor={id:'D6_corridor',frame:f,u0:.22,width:f.L-.44,front:-.22,depth:1.98,
     floor:plan.Y0+.085,height:q.upperFloor-.28};
   return {stage:ROOM_STAGE,rooms,lobby,corridor,closures:closedPortals(plan),
     deferred:{D6:'upper',D7:{ground:[10,16],upper:[23,17]},D8:{ground:[1,5],upper:[32,28]},J1:'junction',J2:'junction',D1:'hall',D2:'gym',D3:'gym',D4:'office'}};
