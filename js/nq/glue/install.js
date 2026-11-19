@@ -56,6 +56,8 @@ import {colliderCircles, pushOut} from './collision.js';
 import {acquireNqStyle} from './style.js';
 
 
+// TEACHER1: the literature teacher receives flowers beside the tribute stall; the guard stands to its gate side.
+export const STALL_TEACHER_ID='nq_t03', STALL_GUARD_SIDE=2.1;
 export async function createInstallation(game, opts={}) {
   if (!game?.scene?.add || !game?.interior?.adopt || !game?.pState?.pos) throw new TypeError('nq_invalid_host');
   const win=opts.win ?? globalThis.window, doc=opts.doc ?? globalThis.document, THREE=opts.THREE ?? DefaultThree;
@@ -160,7 +162,10 @@ export async function createInstallation(game, opts={}) {
   const crowdRoot=new THREE.Group();crowdRoot.name='nq_crowd';crowdRoot.position.y=game.surfaceY?.(SITE.yard.centre.x,SITE.yard.centre.z) ?? SITE.groundY ?? 2;worldRoot.add(crowdRoot);
   const layout=yardLayout(SITE), anchors=anchorsFrom(SITE,{stalls:layout.stalls});
   const gateSpot={x:layout.stalls[0].x+Math.sin(layout.stalls[0].yaw*Math.PI/180)*1.65,y:2,z:layout.stalls[0].z+Math.cos(layout.stalls[0].yaw*Math.PI/180)*1.65,yaw:layout.stalls[0].yaw*Math.PI/180};
-  const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'),spots:{nq_t04:gateSpot},parent:worldRoot});
+  // TEACHER1: cô giáo áo dài (nq_t03) đứng trước quầy hoa tri ân nhận hoa; bác bảo vệ lùi sang đầu quầy phía cổng.
+  const guardSpot={...gateSpot,x:gateSpot.x+Math.cos(gateSpot.yaw)*STALL_GUARD_SIDE,z:gateSpot.z-Math.sin(gateSpot.yaw)*STALL_GUARD_SIDE};
+  const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'||t.id===STALL_TEACHER_ID),spots:{nq_t04:guardSpot,[STALL_TEACHER_ID]:gateSpot},parent:worldRoot,focus:()=>game.pState.pos});
+  const stallTeacher=gateRoster.teachers.find(row=>row.id===STALL_TEACHER_ID)??null;
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,night:()=>game.dayNight?.night??0,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;
   // One line for the chip and chalkboard: invalidate on minute, phase or locale only.
@@ -224,8 +229,10 @@ export async function createInstallation(game, opts={}) {
   removers.push(worldDispose,hooks.addInteraction(pos=>{
     if(dead||game.interior.active||game.pState.mounted||game.pState.ride)return [];
     const actions=[];
-    const teacherDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
+    const teacherDistance=Math.hypot(pos.x-guardSpot.x,pos.z-guardSpot.z);
     if(ceremonyState.decorOn&&teacherDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.world.prefix)+localise(tables.integration.guard),d:teacherDistance,run:()=>{if(dead)return;talk.show({teacherId:'nq_t04',role:identity.get()?.role});tasks.metTeacher('nq_t04');}});
+    const stallDistance=Math.hypot(pos.x-gateSpot.x,pos.z-gateSpot.z);
+    if(stallTeacher&&ceremonyState.decorOn&&stallDistance<=3)actions.push({kind:'nq:teacher',label:localise(tables.world.prefix)+localise(tables.integration.stallTeacher),d:stallDistance,run:()=>{if(dead)return;talk.show({teacherId:STALL_TEACHER_ID,role:identity.get()?.role,highlightGift:true});tasks.metTeacher(STALL_TEACHER_ID);}});
     const d=Math.hypot(pos.x-SITE.plant.x,pos.z-SITE.plant.z);
     if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.world.prefix)+localise(tables.integration.water),short:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
     return actions;
@@ -303,7 +310,7 @@ export async function createInstallation(game, opts={}) {
     worldRoot.visible=near&&!game.interior.active;
     yard.update(pos,effectiveNow());
     if(!game.interior.active&&!game.pState.mounted&&!game.pState.ride)pushOut(pos,yard.colliders());
-    gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);yardActs.update(dt);
+    if(stallTeacher)stallTeacher.rig.group.visible=!!ceremonyState.decorOn;gateRoster.update(Math.min(.1,dt),effectiveNow()/1000);yardActs.update(dt);
     const key=near&&!game.interior.active&&ceremonyState.session?JSON.stringify([ceremonyState.day,ceremonyState.session,yard.visibleKinds()]):null;
     if(key!==crowdKey) {crowd?.dispose();crowd=null;crowdKey=key;if(key)crowd=createNqCrowd({tier,anchors,parent:crowdRoot,makeBody:makeHumanoid,avoid:colliderCircles(yard.colliders())});}
     if(key)crowd.update(Math.min(.1,dt),pos,ceremonyState);

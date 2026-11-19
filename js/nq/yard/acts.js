@@ -198,7 +198,7 @@ export function createYardActs({doc, win, THREE, game, hooks, site, table, getSt
     const state = getState(), pos = game.pState.pos, time = now(), step = Number.isFinite(dt) ? Math.max(0, Math.min(.1, dt)) : 0;
     const nearYard = finitePoint(pos) && distance(pos, site.yard.centre) <= 150;
     const wanted = !!teacher && !!makeHumanoid && nearYard && yardTeacherOn(time, table, state);
-    if (wanted && !roster) roster = createTeacherRoster({makeHumanoid, teachers: [teacher], spots: {[YARD_TEACHER_ID]: spot}, parent});
+    if (wanted && !roster) roster = createTeacherRoster({makeHumanoid, teachers: [teacher], spots: {[YARD_TEACHER_ID]: spot}, parent, focus: () => game.pState?.pos});
     else if (!wanted && roster) { roster.dispose(); roster = null; }
     roster?.update(step, time / 1000);
     const offered = onFoot() ? yardActFor(state.phase, pos, site) : null;

@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><title>TEACHER1 viewer</title>
+<style>html,body{margin:0;height:100%;background:#8f9296;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "../../../lib/three.module.js", "three/addons/": "../../../lib/jsm/" } }</script>
+<script type="module">
+// TEACHER1 — trang xem nhanh GLB cô giáo (không mở game): ?m=<đường dẫn>&clip=Idle&t=0.5&view=full|face|face34|back|side|hands&tint=nq_t03
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { retintPixels, AODAI_TINT } from '../../../js/nq/teachers/aodai.js';
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = q.get('tm') === 'none' ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8f9296);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6660, 1.5));
+const sun = new THREE.DirectionalLight(0xfff2dd, 2.2); sun.position.set(1.5, 3, 2.5); scene.add(sun);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ color: 0x77797c, roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+const camera = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 50);
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m'));
+scene.add(gltf.scene);
+let tris = 0; const textures = [];
+gltf.scene.traverse(o => { if (o.isMesh) { o.frustumCulled = false; tris += o.geometry.index.count / 3; o.material.metalness = 0; if (q.get('nonormal')) o.material.normalMap = null; if (q.get('rough')) o.material.roughness = Number(q.get('rough'));
+  for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material[k]) textures.push(k + ':' + o.material[k].image.width);
+  const rule = AODAI_TINT[q.get('tint')];
+  if (rule) { const im = o.material.map.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height); retintPixels(d.data, rule); x.putImageData(d, 0, 0);
+    const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; o.material.map = t; } } });
+const mixer = new THREE.AnimationMixer(gltf.scene), clip = gltf.animations.find(a => a.name === q.get('clip'));
+if (clip) { mixer.clipAction(clip).play(); mixer.setTime(clip.duration * Number(q.get('t') ?? .5)); }
+gltf.scene.updateMatrixWorld(true);
+const head = new THREE.Vector3(); gltf.scene.getObjectByName('Head').getWorldPosition(head);
+const box = new THREE.Box3().setFromObject(gltf.scene);
+const V = { full: [0, .82, 0, 0, 4.6], back: [0, .82, 0, 180, 4.6], side: [0, .82, 0, 90, 4.6], q34: [0, .82, 0, 35, 4.6],
+  face: [head.x, head.y + .06, head.z, 0, .95], face34: [head.x, head.y + .06, head.z, 35, .95], faceside: [head.x, head.y + .06, head.z, 90, .95],
+  bust: [head.x, head.y - .18, head.z, 15, 1.9], hands: [0, .95, .1, 20, 1.7] }[q.get('view') ?? 'full'];
+const az = V[3] * Math.PI / 180; camera.position.set(V[0] + Math.sin(az) * V[4], V[1] + .05, V[2] + Math.cos(az) * V[4]); camera.lookAt(V[0], V[1], V[2]);
+renderer.render(scene, camera);
+window.__v = { ready: true, tris, textures, height: +(box.max.y - box.min.y).toFixed(3), minY: +box.min.y.toFixed(3), clips: gltf.animations.map(a => [a.name, +a.duration.toFixed(2)]),
+  bones: gltf.scene.getObjectByProperty('isSkinnedMesh', true).skeleton.bones.map(b => b.name), calls: renderer.info.render.calls };
+</script>
