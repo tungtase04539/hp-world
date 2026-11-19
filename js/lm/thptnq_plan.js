@@ -8,6 +8,7 @@ export const {KV_YARD,Y0}=NQ_PLAN;
 // Arrays follow the outward veranda frame: D7 west→east, D8 east→west.
 // 0 = unnumbered/service; stair bays never receive a screen.
 export const NQ_OPENINGS = Object.freeze({
+  D6: {rooms:[[6,6,7,0,0,0,8,9,9],[27,27,26,0,0,0,25,24,24]]},
   reveal: .225, bayFill: .74, archRatio: .13, clearDoor: 1.4,
   D7: { stairs:[2,12], doors:[[0,1,4,6,7,9,10,11],[0,1,4,6,7,9,10]],
     rooms:[[10,11,0,12,12,13,13,14,15,15,16,0,0],[23,22,0,21,21,20,20,19,18,18,17,0,0]] },

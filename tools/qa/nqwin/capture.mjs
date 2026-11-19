@@ -27,6 +27,13 @@ for(const id of ['N124','N039','N037','N047','N085','N130','N146','N187']){
 }
 const E=NQ_PLAN.elements;
 const frame=q=>{let f=basis(...q.yard_face);return uv(f,centre(q.poly))[1]>0?basis(q.yard_face[1],q.yard_face[0]):f;};
+// NQWIN1: photo_links used an earlier room grid. Anchor close views to the
+// approved current door catalogue, then use identical cameras in both packages.
+{const f=frame(E.D7),bw=f.L/13;
+ for(const [id,u,v,tu,tv,y,ty]of [['N124',6.6*bw,7,8.6*bw,-2.2,3.65,7],['N047',1.5*bw,-1.1,1.5*bw,-2.3,3.65,3.8]]){
+  const c=cameras.find(c=>c.id===id),p=at(f,u,v),t=at(f,tu,tv);Object.assign(c,{eye:[p[0],y,p[1]],target:[t[0],ty,t[1]],hFOV:id==='N047'?80:90});
+ }
+}
 for(const id of ['D7','D8','J1','J2'])for(const row of [0,1]){
   const q=E[id],f=frame(q),p=at(f,Math.min(2,f.L*.2),-1.1),t=at(f,f.L-.6,-1.2),y=2.08+row*q.upperFloor+1.6;
   cameras.push({id:id+'_veranda_'+row,eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:90});

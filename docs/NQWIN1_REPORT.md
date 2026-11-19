@@ -62,4 +62,8 @@ D7/D8: 46 recessed arched glazed screens, room-number stencils, open double door
 
 Packaged native after proof and remaining facade work are in progress. This commit is a reviewable increment, not a GO certificate. Runtime hour-specific closure, 22:00 lights-off, clock building and other facade rows are NOT DONE at this step.
 
-STATUS: NO-GO: staged implementation and verification in progress
+## Clock increment
+
+Nine D6 upper windows now have actual arched reveals on both tiers, white surrounds and keystones; six lower side bays have rectangular paired glazing. The centre stage and all collision data remain unchanged. A narrow white archivolt follows the existing arcade curve. `nqwin1_clock` passes plain/preload in the isolated clock increment at T1/T3. This increment still awaits final integration gates and is not yet certified shippable.
+
+STATUS: NO-GO: work in progress; integration, night-state and budget requirements remain unresolved.

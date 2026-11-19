@@ -184,11 +184,11 @@ export function buildCampus(k,{atlas,louvres}){
         if(o.arch){const fan=[[o.u0,spring],...arc];B.mat('nq_opening_glass').color(0xffffff);B.poly(fan.map(p=>[...p,z-.014]));}
         const low=o.v0+.06,high=spring-.05;
         if(o.door){
-          const mid=(o.u0+o.u1)/2,half=NQ_OPENINGS.clearDoor/2+.035;
+          const mid=(o.u0+o.u1)/2,half=(o.clearDoor??NQ_OPENINGS.clearDoor)/2+.035;
           for(const [a,b]of [[o.u0+.06,mid-half],[mid+half,o.u1-.06]])if(b-a>.08)leaves.push(openingLeaf(o,a,b,low,high,{door:true}));
           for(const side of [1,-1]){const a=side>0?mid-half:mid,b=side>0?mid:mid+half;leaves.push(openingLeaf(o,a,b,low,high,{door:true,turn:90,side}));}
         }else{
-          const count=w>2.5?4:2,span=(w-.12)/count;
+          const count=Math.max(2,Math.min(12,2*Math.ceil(w/1.6))),span=(w-.12)/count;
           for(let i=0;i<count;i++){const turn=((o.room||o.bay)+o.row*3+i)%3===0?25+((o.bay*17+i*11)%46):0;leaves.push(openingLeaf(o,o.u0+.06+i*span,o.u0+.06+(i+1)*span,low,high,{turn,side:i%2?-1:1,shutter:o.type==='shutter'}));}
         }
       });
@@ -200,7 +200,7 @@ export function buildCampus(k,{atlas,louvres}){
         if(o.type==='tall-arch')B.box((o.u0+o.u1)/2,o.v1+.07,.045,.20,.28,.07,{skip:['bottom']});
       });
       openingPlate(o);
-    },{...o,leaves,clearWidth:o.door?NQ_OPENINGS.clearDoor:0,glass:true,backing:true,frameDepth:HI?.05:0});
+    },{...o,leaves,clearWidth:o.door?(o.clearDoor??NQ_OPENINGS.clearDoor):0,glass:true,backing:true,frameDepth:HI?.05:0});
     openingRecords.push(f);return f;
   }
   function wideArchedScreen(o){return glazedOpening({...o,type:'wide-arch',arch:'seg',door:false});}
@@ -374,6 +374,8 @@ export function buildCampus(k,{atlas,louvres}){
           for(let j=0;j<n;j++){
             const x0=left+span*j/n,x1=left+span*(j+1)/n,y0=spring+rise*Math.sin(Math.PI*j/n),y1=spring+rise*Math.sin(Math.PI*(j+1)/n);
             B.poly([[x0,y0,0],[x1,y1,0],[x1,ceiling,0],[x0,ceiling,0]]);
+            // NQWIN1: photographed white archivolt, seated on the existing impost blocks.
+            B.color(C.trim);B.quad([x0,y0,.016],[x1,y1,.016],[x1,y1+.075,.016],[x0,y0+.075,.016]);B.color(C.wall);
             if(HI){colour('soffit');B.quad([x1,y1,0],[x0,y0,0],[x0,y0,-pierDepth],[x1,y1,-pierDepth]);B.mat('stucco').color(C.wall);}
           }
           if(y>0){windowPanel(left,y+.12,right,y+.95,0,3);B.mat('stucco').color(C.wall);}
@@ -536,20 +538,17 @@ export function buildCampus(k,{atlas,louvres}){
       if(i===4||i===5)continue;
       const count=i===3?3:1,w=count*bw,x0=i*bw,x1=x0+w,projection=i===3?d6.projection:0;
       const opening=i===3?{u0:(w-d6.stageWidth)/2,u1:(w+d6.stageWidth)/2,v0:0,v1:3.5,depth:d6.stageReveal,cap:false}:null,upper=[];
-      for(let j=0;j<count;j++)upper.push({u0:j*bw+bw*.22,u1:j*bw+bw*.78,v0:5.7,v1:8.55,arch:'seg',rise:d6.windowArchRise,depth:d6.windowReveal,cap:false});
+      // NQWIN1: tall glazed arches survive every tier; all six lower side bays are glazed too.
+      for(let j=0;j<count;j++)upper.push({u0:j*bw+bw*.22,u1:j*bw+bw*.78,v0:5.7,v1:9.3,arch:'seg',rise:d6.windowArchRise,depth:d6.windowReveal,cap:false});
+      const lower=opening?[]:[{u0:bw*.20,u1:bw*.80,v0:[1,2,6,7].includes(i)?.08:.85,v1:3.6,depth:d6.windowReveal,cap:false}];
       B.push().translate(x0,0,projection);B.mat('stucco').color(C.wall);
-      B.wall(w,0,d6.eave,[...(opening?[opening]:[]),...(HI?upper:[])],{depth:HI?d6.windowReveal:0,revealColor:C.trim});
+      B.wall(w,0,d6.eave,[...(opening?[opening]:lower),...upper],{depth:d6.windowReveal,revealColor:C.trim});
       for(let j=0;j<count;j++){
-        if(!opening)windowPanel(j*bw+bw*.22,.85,j*bw+bw*.78,3.6);
-        feature('D6_window_'+(i+j),'window-reveal',()=>{
-          windowPanel(j*bw+bw*.22,5.7,j*bw+bw*.78,8.55,HI?-d6.windowReveal:.014,1);
-          if(HI){
-            const h=upper[j],arc=holePoly(h).slice(2);B.mat('stucco').color(C.trim);
-            for(let k=1;k<arc.length;k++){const a=arc[k-1],b=arc[k];B.quad([a[0],a[1],d6.archivoltProjection],[b[0],b[1],d6.archivoltProjection],[b[0],b[1]+d6.archivoltWidth,d6.archivoltProjection],[a[0],a[1]+d6.archivoltWidth,d6.archivoltProjection]);}
-            const x=(h.u0+h.u1)/2;B.box(x,h.v1+.04,d6.archivoltProjection/2,.2,.35,d6.archivoltProjection,{skip:['bottom','nz']});
-            B.box(x,h.v0-.06,d6.sillProjection/2,h.u1-h.u0+.25,.12,d6.sillProjection,{skip:['bottom','nz']});
-          }
-        },{reveal:HI?d6.windowReveal:0,arch:1,wallProjection:projection});
+        const frame=basis(at(cf,x0,projection),at(cf,x1,projection)),bay=i+j;
+        if(!opening)rectangularGlazing({...lower[0],id:'D6_opening_0_'+bay,host:'D6',facade:'yard',row:0,bay,frame,floor:0,ceiling:d6.upperFloor,room:NQ_OPENINGS.D6.rooms[0][bay],door:[1,2,6,7].includes(bay)});
+        feature('D6_window_'+bay,'window-reveal',()=>{
+          tallArchedWindow({...upper[j],id:'D6_opening_1_'+bay,host:'D6',facade:'yard',row:1,bay,frame,floor:d6.upperFloor,ceiling:d6.eave,room:NQ_OPENINGS.D6.rooms[1][bay]});
+        },{reveal:d6.windowReveal,arch:1,wallProjection:projection});
       }
       B.mat('stucco').color(C.trim);if(HI)B.box(w/2,4.75,.04,w,.28,.08,{skip:['nz']});else panel(0,4.61,w,4.89,.012);panel(0,d6.eave-.22,w,d6.eave,.08);
       if(i===3){B.color(C.wall);for(const x of [0,w])B.quad([x,0,0],[x,0,-projection],[x,d6.eave,-projection],[x,d6.eave,0]);}
