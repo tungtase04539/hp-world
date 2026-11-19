@@ -144,7 +144,9 @@ export function createStrikeBody(T,rig){
       const target=rig.group.worldToLocal(foot.getWorldPosition(new T.Vector3()));target.x+=(i?-1:1)*.04;target.z+=(i?-1:1)*.07;
       return {upper,lower,foot,target,rotation:foot.getWorldQuaternion(new T.Quaternion())};
     }).filter(Boolean);
-    const bones=new Set([...Object.values(parts),...legs.flatMap(l=>[l.upper,l.lower,l.foot])].filter(Boolean));
+    // DRUM2GAME: keep the planted model root stable across N1's per-frame sole alignment.
+    const ancestors=[];for(let b=parts.hips?.parent;b&&b!==rig.group;b=b.parent)ancestors.push(b);
+    const bones=new Set([...ancestors,...Object.values(parts),...legs.flatMap(l=>[l.upper,l.lower,l.foot])].filter(Boolean));
     rows=[...bones].map(b=>({b,p:b.position.clone(),q:b.quaternion.clone()}));
   }
   function aim(bone,child,target){
@@ -155,7 +157,8 @@ export function createStrikeBody(T,rig){
   function restore(){for(const r of rows){r.b.position.copy(r.p);r.b.quaternion.copy(r.q);}rig.group.updateMatrixWorld(true);}
   return {apply(motion){
     init();restore();const {hips,spine,head,left,fore}=parts;
-    if(hips){hips.position.y-=motion.dip;hips.rotation.y+=motion.twist*.20;}
+    // DRUM2GAME: shipped GLBs have centimetre bones beneath a .01-scaled armature.
+    if(hips){hips.position.y-=motion.dip/hips.parent.getWorldScale(v).y;hips.rotation.y+=motion.twist*.20;}
     if(spine){spine.rotation.x+=motion.lean-motion.recoil;spine.rotation.y+=motion.twist;}
     if(head){head.rotation.x-=.055;head.rotation.y-=motion.twist*.6;}
     if(left){left.rotation.x-=.20+.15*motion.coil;left.rotation.z+=.12;}

@@ -17,8 +17,9 @@ const S=await import('../../js/nq/world/drum_strike.js');
 const {photoHost}=await import('./nqfix1f_host.mjs');
 const V=a=>new T.Vector3(...a),degrees=180/Math.PI;
 
-function skeleton(lite){
-  const scene=new T.Group(),hips=new T.Bone();hips.name='Hips';hips.position.y=.9;scene.add(hips);
+function skeleton(lite,units=1){
+  const scene=new T.Group(),armature=new T.Group(),hips=new T.Bone();armature.name='Armature';armature.scale.setScalar(1/units);scene.add(armature);
+  hips.name='Hips';hips.position.y=.9;armature.add(hips);
   const spine=new T.Bone();spine.name='Spine01';spine.position.y=.15;hips.add(spine);
   const head=new T.Bone();head.name='Head';head.position.y=.53;spine.add(head);
   for(const [side,sign] of [['Left',1],['Right',-1]]){
@@ -27,19 +28,19 @@ function skeleton(lite){
     const thigh=new T.Bone(),shin=new T.Bone(),foot=new T.Bone();thigh.name=side+'UpLeg';shin.name=side+'Leg';foot.name=side+'Foot';
     thigh.position.x=sign*.12;shin.position.y=-.43;foot.position.y=-.43;hips.add(thigh);thigh.add(shin);shin.add(foot);
   }
-  scene.updateMatrixWorld(true);const bones=[];scene.traverse(b=>{if(b.isBone)bones.push(b);});
+  const bones=[];scene.traverse(b=>{if(b.isBone){b.position.multiplyScalar(units);bones.push(b);}});scene.updateMatrixWorld(true);
   const hand=scene.getObjectByName('RightHand'),index=bones.indexOf(hand),p=[],si=[],sw=[];
   for(const z of [-.04,.01])for(const y of [.05,.09,.13,.17])for(const x of [-.02,.02]){
-    p.push(...hand.localToWorld(new T.Vector3(x,y,z)).toArray());si.push(index,0,0,0);sw.push(lite?1:255,0,0,0);
+    p.push(...hand.localToWorld(new T.Vector3(x,y,z).multiplyScalar(units)).toArray());si.push(index,0,0,0);sw.push(lite?1:255,0,0,0);
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('skinIndex',new T.Uint8BufferAttribute(si,4));
   g.setAttribute('skinWeight',lite?new T.Float32BufferAttribute(sw,4):new T.Uint8BufferAttribute(sw,4,true));
   const mesh=new T.SkinnedMesh(g,new T.MeshStandardMaterial());scene.add(mesh);mesh.bind(new T.Skeleton(bones));return scene;
 }
 
-for(const lite of [false,true])test('DRUM2 '+(lite?'lite':'full')+': bent wind-up, angled contact, rebound, fixed feet and deterministic seek',async t=>{
-  const host=photoHost(),old=GLTFLoader.prototype.loadAsync,scene=skeleton(lite);
-  configureN1Assets({male:'drum2-'+lite,female:'drum2-f-'+lite},s=>s,s=>s);
+for(const lite of [false,true])for(const units of [1,100])test('DRUM2 '+(lite?'lite':'full')+' units='+units+': bent wind-up, angled contact, rebound, fixed feet and deterministic seek',async t=>{
+  const host=photoHost(),old=GLTFLoader.prototype.loadAsync,scene=skeleton(lite,units);
+  configureN1Assets({male:'drum2-'+lite+'-'+units,female:'drum2-f-'+lite+'-'+units},s=>s,s=>s);
   GLTFLoader.prototype.loadAsync=async()=>({scene,animations:[new T.AnimationClip('Idle',1,[])]});
   const rig=makeN1Player();await rig.ready;host.game.player.group.removeFromParent();host.game.player=rig;host.game.scene.add(rig.group);
   const drum=createNqDrum({...host.options,THREE:T,claim:()=>()=>{}});
@@ -87,7 +88,12 @@ for(const lite of [false,true])test('DRUM2 '+(lite?'lite':'full')+': bent wind-u
   assert.ok(reboundAngle>=15&&reboundAngle<=25,'wrist rebound '+reboundAngle);
   assert.ok(V(rebound.tip).distanceTo(V(hit.tip))>.12,'quick rebound');assert.equal(ready.motion.phase,'ready');
   assert.ok(ready.handForward>.12,'ready hand is in front of the chest '+ready.handForward);
-  for(let i=0;i<120;i++)rows.push(at((i%30)/60,(30-i%30)/60,Math.floor(i/30)));
+  const root=rig.group.getObjectByName('N1_male'),rootY=root.position.y;
+  for(let i=0;i<120;i++){
+    // The live N1 sole-alignment layer changes the model root before the drum's frame hook.
+    root.position.y=rootY+.02*Math.sin(i*.3);
+    rows.push(at((i%30)/60,(30-i%30)/60,Math.floor(i/30)));
+  }
   const revisit=at(.385,.115);assert.ok(V(revisit.tip).distanceTo(V(wind.tip))<1e-9,'random access has no accumulated body offsets');
   assert.ok(rows.every(s=>Number.isFinite(s.tip[0])));
   drum.stop();
