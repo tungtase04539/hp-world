@@ -77,7 +77,8 @@ try{
     await page.goto(`http://127.0.0.1:${port}/${kind}.html?lang=${lang}${onlineQuery?'&server=wss://example.invalid':''}`,{waitUntil:'networkidle'});
     const text=await page.locator('main').innerText();
     if(online){
-      assert.match(text,lang==='vi'?/Bản nháp/:/Draft/);
+      // LEGAL1 19/11/2026: the online pages are final; they show the last-updated date, never a draft notice.
+      assert.match(text,lang==='vi'?/Cập nhật lần cuối: 19/11/2026/:/Last updated: 19 November 2026/);assert.doesNotMatch(text,/Bản nháp|Draft/i);
       if(kind==='privacy')assert.match(text,lang==='vi'?/xoá phiên chi tiết/:/delete stored detailed sessions/);
       assert.doesNotMatch(text,/chưa triển khai bộ thu|has no such collector|Dưới 12|under 12/);
     }else{

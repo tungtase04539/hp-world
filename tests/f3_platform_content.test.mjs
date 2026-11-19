@@ -8,7 +8,7 @@ import { CLOTHES, PITY, SPIN_PRICE, drawPrize } from '../js/shared/economy.js';
 const pack = JSON.parse(readFileSync(new URL('../content/platform/demo_day.json', import.meta.url), 'utf8'));
 const extra = JSON.parse(readFileSync(new URL('../tools/data/brand_denylist_extra.json', import.meta.url), 'utf8')).names;
 // Local to this content test; never broaden the game's filter or its brand exceptions.
-// The three infrastructure names are taken from demo_content_online.js:21,55.
+// The three infrastructure names are taken from the privacy text in demo_content_online.js.
 const services = [
   'Supabase', 'Cloudflare', 'Turnstile', 'Zalo', 'Discord', 'Facebook', 'Messenger',
   'WhatsApp', 'Telegram', 'Signal', 'WeChat', 'Viber', 'Line', 'Slack', 'Skype',

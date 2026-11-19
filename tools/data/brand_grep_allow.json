@@ -69,20 +69,6 @@
   },
   {
     "file": "js/demo_content_online.js",
-    "token": "zalo",
-    "category": "platform",
-    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
-    "line_sha256": "e3a5b4b22038429aa3fecb708ba01961b2df2bd6ad852ffe1898f85cac92a03f"
-  },
-  {
-    "file": "js/demo_content_online.js",
-    "token": "zalo",
-    "category": "platform",
-    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
-    "line_sha256": "89518cf2db441616e20d96015a2390b2531b31101eb1212eba03ec21c38b21e1"
-  },
-  {
-    "file": "js/demo_content_online.js",
     "token": "iphone",
     "category": "platform",
     "reason": "Platform detection or installation instructions",
@@ -94,20 +80,6 @@
     "category": "platform",
     "reason": "Platform detection or installation instructions",
     "line_sha256": "f18b141abe3b4c0a8906d9a6085ba26e8210e054e09227aafee43c67e3e71ba0"
-  },
-  {
-    "file": "js/demo_content_online.js",
-    "token": "zalo",
-    "category": "platform",
-    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
-    "line_sha256": "67ba252a0c0aae68a2d946738a4f53d7a40e414b5982c976bdf73b77470b9232"
-  },
-  {
-    "file": "js/demo_content_online.js",
-    "token": "zalo",
-    "category": "platform",
-    "reason": "OWNER QUESTION: existing official community link/help copy; no new endorsement",
-    "line_sha256": "a8de64fa6e0ea65fcd1624bcb22c05944dce519d7780ee0f44e1003314f16001"
   },
   {
     "file": "js/demo_content_online.js",
