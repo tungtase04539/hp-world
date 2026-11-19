@@ -1,4 +1,4 @@
-// DRUMFIX1: pure strike kinematics for the school drum (metres, world frame, no THREE).
+// Deterministic school-drum kinematics (metres, world frame) and post-animation body pose.
 // The stick tip is the controlled point: contact() is on the skin centre ('mat') or the
 // upper shell band nearest the drummer ('tang'); the right palm is driven onto
 // contact - dir*GRIP_TO_TIP by the rig's two-bone hold solver, and the stick is aimed from
