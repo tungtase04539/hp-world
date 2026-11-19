@@ -14,7 +14,8 @@ const {basis,uv,at,centre}=await import('../js/lm/thptnq_geometry.js');
 const BASE={
   triangles:{1:8847,3:23585},
   collision:'89852dc7784f4e03dc3ad6f7a3f01d9639e536a9f2ac16339bd9fee6493eacee',
-  walking:{1:'86563d08d3e1a810508427100914df1019d3983660231c00f2de99aec1836d93',3:'ae9871e81d56fa9c3bba04d791992b28af9ffc815a4468dfe0e629c00b66fe63'},
+  walking:{1:'b0d47e51908cd6fa69c064287fd91d44f3a54401a187c2c6aef8ec885bc3e87f',3:'32d5b9609e63ab5d1542e2aa3c3afba9f059678a25479b01e70782c9213c07cf'},
+  positions:{1:'de4e4551dddd0ea5f2014829d6d1f2baa70879709515c73e9c57fac38a356d09',3:'c3596806ea2902b633426eb695430f5825f1dc9f8fa938ddf09adb0b81d2ac95'},
 };
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const axis=(a,b,spacing=.45)=>{
@@ -105,6 +106,11 @@ function hallAudit(b,id){
       const y=y0+(last.y-y0)*fraction-.16;
       soffits.push({flight:t.id,fraction,lateral,closed:crosses(terracePoint(t,u,d,y-.12),terracePoint(t,u,d,y+.025))});
     }
+    for(const r of t.rows){
+      const u=(t.u0+t.u1)/2,y=r.y-rise/2;
+      soffits.push({flight:t.id+'-riser',d:r.d0,closed:crosses(
+        terracePoint(t,u,r.d0-.035,y),terracePoint(t,u,r.d0+.035,y))});
+    }
     for(const r of t.rows)for(const side of [-1,1]){
       const u=side<0?t.u0:t.u1,d=(r.d0+r.d1)/2,y=r.y-.025;
       soffits.push({flight:t.id+'-side',side,d,closed:crosses(
@@ -146,10 +152,18 @@ if(!process.env.WALLGAME_CHILD){
   test('all enclosed stair elements are covered; stairs, collision and camera volumes retain the base bytes',()=>{
     assert.deepEqual(halls.map(h=>h.id).sort(),['S2','S8','S9']);
     assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:C.stairs}),BASE.collision);
-    const walking=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
-      const q=b.buffers.get(r.key);return q.i.slice(r.start,r.start+r.count).map(i=>[...q.p.slice(i*3,i*3+3),...q.n.slice(i*3,i*3+3)]);
+    const all=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
+      const q=b.buffers.get(r.key),out=[];
+      for(let j=r.start;j<r.start+r.count;j+=3)out.push(q.i.slice(j,j+3).map(i=>({p:q.p.slice(i*3,i*3+3),n:q.n.slice(i*3,i*3+3)})));
+      return out;
     })}));
-    assert.equal(sha(walking),BASE.walking[tier],'no walking vertex or winding changes');
+    const walking=all.map(f=>({id:f.id,faces:f.faces.filter(t=>t.every(v=>v.n[1]>.99))}));
+    // Riser winding is corrected, but every triangle position stays fixed.
+    // Canonicalise winding and sub-nanometre interpolation roundoff only.
+    const order=(a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b));
+    const positions=all.map(f=>({id:f.id,faces:f.faces.map(t=>t.map(v=>v.p.map(v=>+v.toFixed(8))).sort(order)).sort(order)}));
+    assert.equal(sha(walking),BASE.walking[tier],'walking tops retain every vertex and normal');
+    assert.equal(sha(positions),BASE.positions[tier],'all stair triangle positions retain the base geometry');
   });
   test('complete enclosures fit the owner triangle allowance and retain six material calls',()=>{
     const total=[...b.buffers.values()].reduce((n,buf)=>n+buf.i.length/3,0),added=total-BASE.triangles[tier];
