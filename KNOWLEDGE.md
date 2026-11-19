@@ -30081,3 +30081,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Theo chủ dự án: F1 `top_model` 11 → 17 m; `top` và `SITE.flagpole.h` 11,4 → 17,4 m, giữ quan hệ 0,4 m, chân 0,8 m và collider bán kính 0,4 m. Cờ tĩnh/cờ nghi lễ cùng 2,4 × 1,6 m; thân cột tăng bán kính 1,25 lần, không thêm tam giác. Kit nhận `shaftScale`/`clothHeight` tùy chọn, mặc định giữ nguyên mọi địa danh khác; ghim kit có replay nguồn gốc trong `hf1811_repin_provenance.test.mjs`.
 - Cờ động lấy đáy cao nhất từ `h - FLAG_TOP_GAP - FLAG_HEIGHT` = 15,65 m; lúc tập trung vẫn 2 m, kéo trong 240 giây như cũ. Hai mặt vải, sao và vật liệu tự sáng giữ nguyên; biên độ sóng 0,085 → 0,119 m. Bộ ẩn cờ tĩnh phải dò cả chiều rộng 2,4 m và dải cao theo `h`, nếu không bốn tam giác đỏ bị lọt khi mở lớp nghi lễ.
 - `tests/nq/flaggame.test.mjs` đo T1/T3, băm toàn bộ đỉnh ngoài F1 và dữ liệu va chạm so với base 0e29e30; tam giác trường vẫn 8847/23585, 6 draw calls. Kiểm tra toàn hành trình không chạm dây cờ trang trí/tán cây; động tác chào cờ chỉ dùng x/z nên không có ghim pitch cần đổi.
+
+
+## ROADCLEAR1 (19/11/2026) — đồ trang trí công viên và vỉa hè chồng dốc cầu
+
+- Hình chữ nhật GARDENS không phải ranh đất đi bộ: cọc đèn, thanh sáng và quầng sáng phải kiểm toàn bộ footprint với roadNet.surfaceAt trước khi dựng. Chỉ kiểm tâm hoặc hai đầu thanh sẽ bỏ sót đường cắt ngang. night_parks chạy trước releaseClearance nên dùng trực tiếp chỉ mục phố đang sống; các instance hợp lệ giữ nguyên ma trận và thứ tự.
+- bridge_clearance xuất các đoạn từ chính chỉ mục HVT1. road_clearance.clipBridgePaving cắt tam giác vỉa hè theo từng lăng trụ mặt cầu và cao độ nội suy, giữ đường đi dưới cầu cao, giữ thuộc tính vật liệu/UV, không đổi mesh nhựa/vạch kẻ hoặc traffic graph. World chỉ có hai dòng hook, được hoàn nguyên về SHA base 32ef741 trong roadclear1_provenance; chuỗi HVT1/THCSNQ1 tiếp tục kiểm mã cũ.
+- Phạm vi kiểm chứng phải ghi riêng: hai lỗi hình ảnh trên có hồi quy toàn bộ producer, nhưng census hiện chưa phân loại hết mesh địa danh, bề rộng đi bộ, bay đỗ xe hay collider vô hình. Không được diễn giải zero của hai producer thành toàn thành phố zero. Xem docs/ROADCLEAR1_REPORT.md.

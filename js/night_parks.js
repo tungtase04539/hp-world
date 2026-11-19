@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GARDENS, PARKS } from './mapdata.js';
 import { lakeSD } from './terrain.js';
 import { TIER } from './device.js';
+import { clearRoadDecoration } from './clearance.js'; // ROADCLEAR1
 
 // All decoration is instanced emissive geometry; no dynamic lights or shadows.
 const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
@@ -10,6 +11,11 @@ const inside = (x, z, p) => { let hit = false; for (let i = 0, j = p.length - 1;
   return hit; };
 const dummy = new THREE.Object3D();
 function mesh(scene, name, geo, mat, list, phases) {
+  // ROADCLEAR1: GARDENS rectangles cross real streets; validate the whole emitted footprint.
+  if (/^night_parks_(posts|edges|wash)_/.test(name)) {
+    geo.computeBoundingBox(); const b = geo.boundingBox;
+    list = list.filter(p => clearRoadDecoration(p.x, p.z, Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) * (p.sx || 1), Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) * (p.sz || 1)));
+  }
   if (!list.length) return null;
   const m = new THREE.InstancedMesh(phases ? geo.clone() : geo, mat, list.length);
   m.name = name; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;

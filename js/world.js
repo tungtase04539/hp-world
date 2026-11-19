@@ -31,6 +31,7 @@ import {
 } from './terrain.js';
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
+import { clipBridgePaving } from './road_clearance.js'; // ROADCLEAR1
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
 import { THCSNQ_SITE, THCSNQ_STREET_ON, thcsnqTreeFitGrid } from './schools/thcsnq_frontage.js'; // THCSNQ1
 import { createLeChanLights } from './lm/lechan_lights.js';
@@ -1369,6 +1370,7 @@ export async function buildWorld(scene, prog = () => {}) {
       PARKS,   // W3-D: ô vỉa hè giáp vườn hoa lấy lớp 'phía công viên' (không lấy chữ phía nhà)
     });
     const rmat = makeRoadMaterial(THREE, { size: LITE ? 256 : 512, anisotropy: LITE ? 4 : 8, lite: LITE });
+    for (const tile of net.tiles.values()) tile.sidewalk = clipBridgePaving(tile.sidewalk); // ROADCLEAR1: ramps own their surface.
     let tris = 0;
     for (const [key, t] of net.tiles) {
       for (const kind of ['roads', 'sidewalk']) {

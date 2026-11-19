@@ -16,6 +16,7 @@ import { PANO_CAM } from './panoclear.js';
 import { ROAD_HW, SIDEWALK_W, roadHW, sidewalkW } from './xsection.js';
 import { gateClearanceAt } from './gate_clearance.js'; // HVT1
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
+import { roadBoxFits } from './road_clearance.js'; // ROADCLEAR1
 
 export const CLEAR = {
   PANO_R: 3.0,        // bán kính trống quanh camera pano (m, ngang) ở tầm thân người
@@ -204,6 +205,11 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !bridgeClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
   return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
+}
+
+// ROADCLEAR1: decoration is emitted while the production road query is live.
+export function clearRoadDecoration(x, z, halfX, halfZ) {
+  return roadBoxFits(x, z, halfX, halfZ, (px, pz) => onCarriage(px, pz) || !!bridgeClearanceAt(px, pz));
 }
 
 // Decorative lights follow individual surveyed park edges. Never join across a street,
