@@ -113,6 +113,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/claims.js",
   "js/clearance.js",
   "js/gate_clearance.js", // HVT1: gate exclusion is a static bake input.
+  "js/bridge_clearance.js", // HVT1: elevated ribbons exclude ground props.
   "js/daynight.js",
   "js/device.js",
   "js/entrypoint.js",

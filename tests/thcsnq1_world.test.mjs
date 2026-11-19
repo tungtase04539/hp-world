@@ -45,9 +45,9 @@ if (!process.argv.includes('--probe')) {
     const kept = world.trees.recs.filter(r => !inPark(r.x, r.z));
     // HVT1: 14 gate conflicts removed from the 8490-record PARK1-excluded baseline.
     // Provenance: tests/hvt1_tree_provenance.test.mjs restores those exact records and the old hashes.
-    const treePins = { 1: '1a6ed19aa4b0ba6a6e7b582a82be808e4972a3413dcdf006c897188dac65a6d7',
-      3: 'faf882d7a79b38756bd39ca9f5b72f005ffe61d6525daa4c5b13304ebfe75fbd' };
-    assert.equal(kept.length, 8476);
+    const treePins = { 1: 'f9c88c0c671654405bae02e9dcad1d12dccecae632eeeba49c9a96fa43ec15f3',
+      3: '5ef7a9c0d7d2981b6d39178cd87d9f58e1b7eaa2e8cdbdd4f4cd23e26543028d' };
+    assert.equal(kept.length, 8474);
     assert.equal(outsideTreeHash(kept), treePins[process.env.HP_TIER]);
     assert.deepEqual(actual.traffic, { count:83, duplicateIds:0,
       signalsHash:'563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308', markingMeshes:61,
