@@ -21,7 +21,7 @@ test('HVTTURN2: slab joins exact visible edges without overlapping either ribbon
 test('HVTTURN2: 80 m advance sign and two parapet lamps switch on only at night',async()=>{
  const f=await prepare(),scene=new f.T.Scene();buildHvtTurnaround(scene,f.plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
  assert.ok(scene.getObjectByName('hvtturn2_advance_sign'));const lamps=['left','right'].map(k=>scene.getObjectByName('hvtturn2_lamp_'+k));assert.ok(lamps.every(Boolean));
- const ctx={scene,world:f.world,dayNight:{hours:10}};emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity===0));ctx.dayNight.hours=19.5;emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity>0));
+ const ctx={scene,world:f.world,dayNight:{hours:10}};emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity===0));ctx.dayNight.hours=19.5;emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity>0&&l.visible));ctx.pState={pos:{x:0,y:2,z:0}};emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>!l.visible),'no extra point-light shader cost outside this bridge zone');
 });
 test('HVTTURN2: generic bridge renderer/height resolver, NPC graph, vehicle physics and main remain pinned',()=>{
  for(const file of ['js/hvt_turnaround.js','js/bridges.js','js/main.js','js/vehicles.js','js/mapdata.js','content/cityx/traffic.json.gz']){

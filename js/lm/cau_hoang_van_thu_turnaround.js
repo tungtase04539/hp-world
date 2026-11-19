@@ -72,7 +72,7 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
     const z=plan.turn+4,s=plan.section(z),x=s[side]+(side==='left'?.21:-.21);
     box('steel',x,s.y+2.5,z,.1,5,.1);box('steel',x,s.y+5,z,.65,.14,.4);
     box('amber',x,s.y+4.9,z,.5,.05,.3);
-    const light=new THREE.PointLight(0xffe0a2,0,23,2);light.position.set(x,s.y+4.65,z);light.name='hvtturn2_lamp_'+side;scene.add(light);lights.push(light);
+    const light=new THREE.PointLight(0xffe0a2,0,23,2);light.position.set(x,s.y+4.65,z);light.name='hvtturn2_lamp_'+side;light.visible=false;scene.add(light);lights.push(light);
   }
   // Closed median ends are the rounded ends of the same visible concrete rail.
   for(const z of [plan.south,plan.north]){const s=plan.section(z),w=s.gapRight-s.gapLeft+.84,x=(s.gapLeft+s.gapRight)/2;box('concrete',x,s.y+.48,z,w,.96,.5);box('steel',x,s.y+1.34,z,w,.08,.1);}
@@ -94,7 +94,8 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
   on('frame',(_dt,_time,ctx)=>{
     if(ctx.scene!==scene)return;
     const h=ctx.dayNight?.hours??12,night=h<6||h>=18;
-    for(const light of lights)light.intensity=night?28:0;
+    const near=!ctx.pState||Math.hypot(ctx.pState.pos.x-cx,ctx.pState.pos.z-plan.turn)<100;
+    for(const light of lights){light.intensity=night?28:0;light.visible=night&&near;}
     if(hvtRescueFrame(ctx.world?.decks?.hvtEnd,ctx)){
       // Use the existing rescue/status surface, with audited content text.
       const notice=document.getElementById('toast');
