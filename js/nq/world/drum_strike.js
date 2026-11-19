@@ -68,7 +68,13 @@ export function strikePose(contact,shoulder,k,options={}){
   if(shell>0){
     for(let angle=20;angle<=65;angle+=.25){
       const dir=norm(add(forward,up,Math.tan(angle*Math.PI/180))),wrist=sub(add(contact,dir,-GRIP_TO_TIP),offset(dir));
-      const score=Math.abs(len(sub(wrist,shoulder))-reach(55));
+      const ray=sub(wrist,shoulder),distance=len(ray),along=(upper*upper-fore*fore+distance*distance)/(2*Math.max(distance,1e-6));
+      const radius=Math.sqrt(Math.max(0,upper*upper-along*along)),vertical=ray[1]/Math.max(distance,1e-6);
+      // DRUM3GAME: a low stick angle at the high shell can make *every* elbow
+      // swivel exceed 100 degrees on the short uniform body. Prefer a reachable
+      // contact cone with 2 degrees of shoulder margin before fitting elbow flexion.
+      const lowestElbow=along*vertical-radius*Math.sqrt(Math.max(0,1-vertical*vertical));
+      const score=Math.abs(distance-reach(55))+100*Math.max(0,lowestElbow-upper*Math.sin(8*Math.PI/180));
       if(score<best){best=score;tang=dir;}
     }
   }

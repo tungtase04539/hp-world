@@ -199,3 +199,17 @@ for(const lite of [false,true])test('DRUM3GAME short '+(lite?'lite':'full')+' sh
   assert.ok(maxExtension<=10,'short rig humerus extension '+maxExtension);
   assert.ok(readyAbductions.every(a=>a>=20&&a<=28),'short ready elbows stay abducted: '+readyAbductions);
 });
+
+test('DRUM3GAME packaged uniform shell target has a feasible shoulder-safe elbow circle',()=>{
+  // Measured from the real tier-3 uniform GLB at packaged shell contact.
+  const shoulder=[-208.1153064915376,3.3202550943870768,306.3964600192136];
+  const contact=[-208.22165799666635,3.9192169931460525,307.00720895396915],upper=.24012711113732768,fore=.2386497689777898;
+  const offset=dir=>{const z=V(dir),x=new T.Vector3(0,1,0).addScaledVector(z,-z.y).normalize();return new T.Vector3().crossVectors(z,x).multiplyScalar(.065).addScaledVector(z,.025).toArray();};
+  const pose=S.strikePose(contact,shoulder,0,{surface:'tang',upper,fore,offset});
+  const wrist=V(pose.palm).sub(V(offset(pose.dir))),ray=wrist.sub(V(shoulder)),distance=ray.length();
+  const centre=(upper*upper-fore*fore+distance*distance)/(2*distance),radius=Math.sqrt(Math.max(0,upper*upper-centre*centre));
+  const lowestY=centre*ray.y/distance-radius*Math.hypot(ray.x,ray.z)/distance;
+  assert.ok(distance<upper+fore,'contact wrist remains reachable');
+  assert.ok(Math.acos(-lowestY/upper)*degrees<=100,'some contact elbow can stay below the humerus limit');
+  assert.ok(V(pose.tip).distanceTo(V(contact))<1e-7,'shell tip remains on the original contact point');
+});
