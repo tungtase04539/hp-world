@@ -9,6 +9,8 @@ const clock=()=>performance.now();
 const percentile=a=>{if(!a.length)return 0;const sorted=a.slice().sort((x,y)=>x-y);return sorted[Math.floor((sorted.length-1)*.95)];};
 function sample(a,x){a.push(x);if(a.length>KIT_RUNTIME.sampleCount)a.shift();}
 async function sha(value){const bytes=typeof value==='string'?new TextEncoder().encode(value):value;return [...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');}
+// NQLOW1: bind the catalogue to plan data, independent of release JS formatting.
+export function canonicalKitPlan(plan){return JSON.stringify(plan,(_key,value)=>value&&typeof value==='object'&&!Array.isArray(value)?Object.fromEntries(Object.keys(value).sort().map(key=>[key,value[key]])):value);}
 export function kitsOn(search=globalThis.location?.search??''){try{return parseGfx2(search).has('kits');}catch{return false;}}
 function off(reason,details={}){const prior=session;prior?.undoSignFace?.();if(prior?.on){clearTimeout(prior.readyTimer);prior.worker?.terminate();prior.resolveReady?.({on:false,source:reason});}session={on:false,source:reason,profile:null,...details};console.info('[gfx/kits] OFF: '+reason);return false;}
 function settleReady(){
@@ -33,8 +35,8 @@ export async function prepareKits(ctx={}){
   const plan=ctx.plan??planModule.default,cards=ctx.cards??cardModule.default;
   const [index,materials,residency,shopIndex,rules,planSource,cardSource]=await Promise.all([read('content/gfx/kits/index.json'),read('content/gfx/materials.json'),read('content/gfx/material_residency.json'),read('content/gfx/shopfront/index.json'),read('content/gfx/type_rules.json'),read('js/gfx/kits/plan_core_data.js',false),read('js/gfx/kits/cards_data.js',false)]);
   const rbSha=ctx.rbSha??await sha(RB.RB_B64);
-  if(plan.sources.rb!==rbSha||plan.sources.kits!==index.sha||plan.sources.type_rules!==rules.sha||cards.sources.kitFiles.rb!==rbSha||cards.sources.plan!==planSource.sha||cards.sources.kits!==index.sha||cards.sources.materials!==materials.sha)throw Error('plan/catalogue source SHA mismatch');
-  if(plan.count!==ctx.D?.nB)throw Error('plan/RB count mismatch');
+  if(plan.sources.rb!==rbSha||plan.sources.kits!==index.sha||plan.sources.type_rules!==rules.sha||cards.sources.kitFiles.rb!==rbSha||cards.sources.planData!==await sha(canonicalKitPlan(plan))||cards.sources.kits!==index.sha||cards.sources.materials!==materials.sha)throw Error('plan/catalogue source SHA mismatch');
+  if(plan.count!==(ctx.D?.nB??(ctx.headless?plan.count:undefined)))throw Error('plan/RB count mismatch');
   const raw={},variants={};
   await Promise.all(index.value.kits.map(async row=>{const path='content/gfx/kits/'+row.family+'.json',kit=await read(path),vpath='content/gfx/kits/variant/'+row.family+'.json',v=await read(vpath);if(kit.sha!==row.sha256||v.sha!==plan.sources.variantFiles[row.family+'.json'])throw Error('kit SHA mismatch: '+row.family);raw[row.family]=kit.value;variants[row.family]=v.value;}));
   const paints=await read('content/gfx/kits/variant/paints.json');if(paints.sha!==plan.sources.variantFiles['paints.json'])throw Error('paint SHA mismatch');

@@ -40,6 +40,17 @@ export function createBoardUI({ doc = globalThis.document, L, templates, seed = 
     releaseStyle ??= acquireBoardStyle(doc);
     restoreFocus = doc.activeElement;
     root = element('div', undefined, undefined, 'nqBoardOverlay');
+    // NQLOW1: keep the phone dialog inside the viewport left by the keyboard.
+    const win = doc.defaultView ?? globalThis.window, viewport = win?.visualViewport;
+    function fitViewport() {
+      const width = win?.innerWidth, height = win?.innerHeight;
+      root.dataset.nqCompact = width <= 700 || width <= 1000 && (height <= 520 || win?.navigator?.maxTouchPoints > 0) ? '1' : '0';
+      root.style?.setProperty?.('--nq-board-height', (viewport?.height ?? height) + 'px');
+      root.style?.setProperty?.('--nq-board-top', (viewport?.offsetTop ?? 0) + 'px');
+    }
+    fitViewport();
+    if (win?.addEventListener) listen(win, 'resize', fitViewport);
+    if (viewport?.addEventListener) { listen(viewport, 'resize', fitViewport); listen(viewport, 'scroll', fitViewport); }
     const panel = element('section', undefined, undefined, 'nqBoardPanel');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-modal', 'true'); panel.setAttribute('aria-label', uiPlain(label('title')));
     const header = element('header', undefined, undefined, 'nqBoardHeader');
