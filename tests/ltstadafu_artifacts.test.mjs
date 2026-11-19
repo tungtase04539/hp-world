@@ -6,6 +6,7 @@ const {createHash}=await import('node:crypto');
 const {gunzipSync}=await import('node:zlib');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=file=>readFileSync(new URL('../'+file,import.meta.url));
+const {beforeHvt1Bridges}=await import('./hvt1_oracles.mjs'); // HVT1: reviewed bridge-only source recovery.
 
 test('LTSTADaFU CITYX refresh pins actual sources without changing any traffic payload',async()=>{
   const data=JSON.parse(gunzipSync(read('content/cityx/traffic.json.gz')));
@@ -21,7 +22,7 @@ test('LTSTADaFU both ring descriptors retain and validate the affected source in
   for(const quadrant of ['ne','sw']){
     const index=JSON.parse(read('content/cityx/ring_a/'+quadrant+'/sector.json'));
     for(const file of ['js/bridges.js','js/roadmarks.js','js/roadnet.js'])assert.ok(index.sources.toolShas[file],quadrant+': missing '+file);
-    for(const [file,pin]of Object.entries(index.sources.toolShas).filter(([f])=>['js/bridges.js','js/roadmarks.js','js/roadnet.js'].includes(f)))assert.equal(pin,sha(read(file).toString().replace(/\r\n?/g,'\n')),quadrant+': '+file);
+    for(const [file,pin]of Object.entries(index.sources.toolShas).filter(([f])=>['js/bridges.js','js/roadmarks.js','js/roadnet.js'].includes(f))){const source=read(file).toString().replace(/\r\n?/g,'\n');assert.equal(pin,sha(file==='js/bridges.js'?beforeHvt1Bridges(source):source),quadrant+': '+file);}
   }
 });
 

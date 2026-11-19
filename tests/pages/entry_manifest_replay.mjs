@@ -10,6 +10,7 @@ const manifestFile = 'tools/pages_manifest.json';
 const additions = [
   // LMSIGN1 Part C: ship only the reader table; preserve the complete manifest oracle.
   ['content/places/info.json', 'LMSIGN1: original bilingual landmark reader; research sources stay off the client', 'assets/npcm/portraits/guide_128.webp'],
+  ['content/traffic/hvt_turnaround.json', 'HVT1: original bilingual construction boundary and return sign', 'content/places/info.json'],
   ['content/shuttle/copy.json', 'DACAU2A: bilingual ladder, HUD and result copy registered by shuttle-ladder.', 'content/nq/**/*.json'],
   ['content/shuttle/copy_c.json', 'DACAU2C: bilingual cosmetic bag and market suggestion copy registered by shuttle-bag.', 'content/shuttle/copy.json'],
   ['content/shuttle/copy_b.json', 'DACAU2B: bilingual net, daily and duo copy registered by shuttle-modes.', 'content/shuttle/copy_c.json'],

@@ -77,7 +77,8 @@ if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  });
  test('outside installed tree hashes, vegetation budgets and whole-scene costs',()=>{
   const d=w.trienlamPark?PARK1_DELTA[process.env.HP_TIER]:{hash:base.outsideTrees.hash,vegetation:0,triangles:0,calls:0}; // PARK1
-  assert.deepEqual(now.outsideTrees,{...base.outsideTrees,hash:d.hash},'outside parcel tree order/shape/count must be unchanged');
+  // HVT1: 15 of the 16 authorized removals lie outside this parcel; the provenance test checks both counts.
+  assert.deepEqual(now.outsideTrees,{...base.outsideTrees,count:7335,hash:d.hash},'outside parcel tree order/shape/count must be unchanged');
   assert.ok(now.vegetation.triangles-d.vegetation<=base.vegetation.triangles,'installed vegetation triangle cap');assert.ok(now.vegetation.calls<=base.vegetation.calls,'installed vegetation call cap');
   assert.ok(now.wholeScene.triangles-d.triangles<=base.wholeScene.triangles+(+process.env.HP_TIER===1?6000:14000),'whole actual scene triangles');
   assert.ok(now.wholeScene.calls-d.calls<=base.wholeScene.calls+2,'whole actual scene calls');

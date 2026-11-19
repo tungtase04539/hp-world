@@ -45,7 +45,7 @@ test('HVT1: production foot and vehicle collision guards allow both directions o
       }
       if(direction<0)points.reverse();
       for(let i=1;i<points.length;i++){
-        const p=points[i-1],q=points[i];if(Math.hypot(q.x,q.z)>1584)continue;
+        const p=points[i-1],q=points[i];if(Math.hypot(q.x,q.z)>1584||(world.decks.hvtEnd&&q.z<world.decks.hvtEnd.barrier+2))continue;
         state.pos={...p};samples++;const allowed=can(q.x,q.z),actual={...q};resolve(actual,radius);
         const drift=Math.hypot(actual.x-q.x,actual.z-q.z);
         if(!allowed||drift>.04)blocked.push({way:way.id,direction,offset,radius,x:q.x,z:q.z,allowed,drift});

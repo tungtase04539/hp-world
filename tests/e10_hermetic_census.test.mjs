@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/hvt1_bridge_provenance.test.mjs': 'HVT1 requires owner-pinned hotfix 2ad7c1c94708a2f899273c500fe476edf90c0589 for exact NPC payload preservation; bounded 30 s offline Git reads fail if absent, never skip.',
   'tests/net/nqsync1_old_client.test.mjs': 'NQSYNC1 requires release-2 client 9e86c4f06 as the owner-named compatibility fixture; 30 s bounded Git reads fail if absent, never skip.',
   'tests/net/fbsalute_old_client.test.mjs': 'FBSALUTE requires release-2 client 9e86c4f06 as the compatibility fixture for the salute state bit; 30 s bounded Git reads fail if absent, never skip.',
   'tests/nqcam3_camera.test.mjs': 'NQCAM3 requires owner-pinned hotfix cebe77f81901141eff417876f2d059bac93a0ebd; bounded Git reads of camera/footprints/volumes supply a same-engine Float64 fixture and fail if absent.',

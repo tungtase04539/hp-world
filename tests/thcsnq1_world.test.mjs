@@ -43,7 +43,7 @@ if (!process.argv.includes('--probe')) {
     const parkRing = [[-368,162],[-314,151],[-301,207],[-355,218]];
     const inPark = (x, z) => { let y = false; for (let i = 0, j = parkRing.length - 1; i < parkRing.length; j = i++) { const p = parkRing[j], q = parkRing[i]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) y = !y; } return y; };
     const kept = world.trees.recs.filter(r => !inPark(r.x, r.z));
-    // HVT1: 14 gate conflicts removed from the 8490-record PARK1-excluded baseline.
+    // HVT1: 14 gate conflicts and 2 bridge conflicts removed from the 8490-record PARK1-excluded baseline.
     // Provenance: tests/hvt1_tree_provenance.test.mjs restores those exact records and the old hashes.
     const treePins = { 1: 'f9c88c0c671654405bae02e9dcad1d12dccecae632eeeba49c9a96fa43ec15f3',
       3: '5ef7a9c0d7d2981b6d39178cd87d9f58e1b7eaa2e8cdbdd4f4cd23e26543028d' };

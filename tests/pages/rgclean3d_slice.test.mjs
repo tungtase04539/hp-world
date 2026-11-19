@@ -222,6 +222,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
  // Subtract only the reviewed school include and CVHKHU2's exact sign-table
  // include (owner commit 3edab3624); every other byte and guard stays pinned.
  // LMSIGN1 Part C/WRITE_SET: exactly one reader table; source URLs remain excluded.
+ const hvtTurnInclude=/    \{"glob": "content\/traffic\/hvt_turnaround\.json", "why": "HVT1: original bilingual construction boundary and return sign"\},\n(?=    \{"glob": "content\/places\/info\.json")/g; // HVT1 owner: exact turnaround sign include and position.
  const placeInfoInclude=/    \{"glob": "content\/places\/info\.json", "why": "LMSIGN1: original bilingual landmark reader; research sources stay off the client"\},\n(?=    \{\n      "glob": "assets\/npcm\/portraits\/guide_128\.webp")/g;
  const campusInclude=/    \{\n      "glob": "content\/lm\/thptnq_signs\.json",\n      "why": "THPT Ngo Quyen campus sign copy, registered by js\/lm\/thptnq_detail\.js; original procedural landmark artwork\."\n    \},\n(?=    \{\n      "glob": "content\/lm\/thcsnq_signs\.json")/g; // NQCAMPUS4C exact include and position
  const schoolInclude=/    \{\n      "glob": "content\/lm\/thcsnq_signs\.json",\n      "why": "[^"\n]+"\n    \},\n/g; // glob pinned, why text owned by RGFIXTHCS
@@ -247,7 +248,7 @@ test('RGCLEAN3d checker, authority, manifest, flags, registered table and every 
   }
   if(path==='tools/pages_manifest.json'){
    current=String(current);
-   for(const include of [placeInfoInclude,namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleBInclude,shuttleInclude,match4v4Include]){
+   for(const include of [hvtTurnInclude,placeInfoInclude,namesakePhotoInclude,campusInclude,schoolInclude,culturalInclude,maleIdleInclude,idleInclude,classroomPhotosInclude,shuttleCInclude,shuttleBInclude,shuttleInclude,match4v4Include]){
     assert.equal((current.match(include)||[]).length,1,'exactly one reviewed sign include');current=current.replace(include,'');
    }
   }
