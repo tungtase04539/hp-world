@@ -30112,3 +30112,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - TRONG1_CONTACT ±5,68 mm vẫn trong ngưỡng 10 mm. Bisect test b298cb253^ → b298cb253 xác định GATESIGN1 chỉ đổi ô name của atlas; khôi phục hash ô cũ phải thu lại nguyên hash cả 34 ô. Không ghim lại một lỗi tiếp xúc hình học theo thông báo lỗi của test cha.
 
 - INTEG1 quyết định cuối về WALLGAME: KHÔNG đưa tường/camera vào đợt này. Candidate hết tia bị che nhưng production `cam.hid` vẫn ẩn avatar ở 1.347/7.296 tư thế gần tường/lan can; không được gọi quét tia xanh là “người chơi luôn thấy được”. Cần đưa `cam.hid`/visible vào cổng camera, rồi xử lý fade/điểm nhìn trong phạm vi camera được duyệt. Các ghi chú camera candidate ở trên chỉ là thí nghiệm đã rút, không phải mã phát hành.
+
+
+## 2026-11-19 NQHUD1 — hub trong trường
+
+- Lớp `nq-calm` chỉ bật khi đi bộ trong campus hoặc cell NQ. `js/nq/ui/calm.js` giữ nút Trường, thông tin, một ngữ cảnh và sheet; `install-calm.js` gọi lại owner hoạt động, không đổi luật hay vị trí vật thể. U mở hub; E trong cell dùng cùng lựa chọn với nút. Các nút cũ vẫn ở owner; CSS chỉ đổi hiển thị trong phạm vi lớp.
+- Cần phòng chuyển pointer thành phím mũi tên cho controller hiện có, nhả khi modal/blur/cancel/rời campus. Không nối phím vào main.js. Idle dùng `lean-idle`/`hp:hud-wake` hiện có, 5 giây trong trường.
+- Nhãn mới vi/en đi qua content/nq/calm_hud.json và UiText. `hp:nq-context` nhận {id,label:UiText,d,priority,run} hoặc {id,remove:true}; gọi lại dispose để dọn.

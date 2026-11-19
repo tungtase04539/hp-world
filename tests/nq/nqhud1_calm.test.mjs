@@ -1,0 +1,65 @@
+await import('../net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {ACTIONS,firstVisit,markVisited,chooseContext,walkingSurfaces,createNoticeQueue}=await import('../../js/nq/ui/calm-state.js');
+const {createCalmHud,campusText}=await import('../../js/nq/ui/calm.js');
+const {makeDocument,makeStorage}=await import('../net/dom_stub.mjs');
+const {uiPlain}=await import('../../js/shared/ui_text.js');
+
+test('NQHUD1 walking budgets cover six situations, both phone orientations and PC',()=>{
+  for(const phone of [true,false])for(const orientation of ['portrait','landscape'])for(const situation of ['gate','yard','corridor','drum','teacher','room'])for(const first of [false,true]){
+    const state=walkingSurfaces({phone,context:situation!=='yard',first,notice:true});
+    assert.ok(state.targets.length<=(phone?6:5),JSON.stringify({phone,orientation,situation,state}));
+    assert.ok(state.groups.length<=5);assert.ok(state.text.length<=2);
+    assert.deepEqual(walkingSurfaces({phone,blocked:true}),{targets:[],groups:[],text:[]});
+  }
+});
+test('NQHUD1 inventory includes every school and host action, with no orphan routes',()=>{
+  const expected=['schedule','drum','flowers','teacher','board','wall','timeline','photo','salute','clap','uniform','identity','passport','rooms','help','info','phone','map','quests','wallet','chat','voice','emotes','vehicle','jump','leave'];
+  assert.deepEqual(ACTIONS.map(r=>r.id),expected);assert.equal(new Set(expected).size,ACTIONS.length);
+  for(const a of ACTIONS){assert.ok(['hub','both'].includes(a.place));for(const lang of ['vi','en'])assert.ok(uiPlain(campusText('actions.'+a.id,lang)).length>0);}
+});
+test('NQHUD1 context respects explicit priority, proximity, unavailable actions and modal ownership',()=>{
+  const run=()=>{},near={id:'teacher',d:.4,run},door={id:'door',d:1,priority:10,run},disabled={id:'unavailable',d:0,priority:100,run,available:false};
+  assert.equal(chooseContext([near,door,disabled]),door);assert.equal(chooseContext([near,{...door,priority:0}]),near);
+  assert.equal(chooseContext([near,door],{blocked:true}),null);
+  assert.equal(chooseContext([{d:NaN,run},{d:0}]),null);
+});
+test('NQHUD1 notices merge rewards and wait through an activity, with bounded FIFO and critical bypass',()=>{
+  let now=0;const q=createNoticeQueue({now:()=>now,limit:3});
+  q.push({reward:{coins:50,xp:0}});now=100;q.push({reward:{coins:0,xp:20}});
+  assert.equal(q.size(),1);assert.equal(q.take(),null);now=500;assert.equal(q.take({blocked:true}),null);
+  assert.deepEqual(q.take().reward,{coins:50,xp:20});
+  const render=()=> 'notice';q.push({id:'a',render});assert.equal(q.push({id:'a',render}),false);
+  q.push({id:'critical',render,critical:true});assert.equal(q.take({blocked:true}).id,'critical');
+  for(const id of ['b','c','d','e'])q.push({id,render});assert.equal(q.size(),3);
+  now=5000;assert.equal(q.take().id,'c');q.clear();assert.equal(q.size(),0);
+});
+test('NQHUD1 first visit is per device; unavailable storage is nonfatal',()=>{
+  const a=makeStorage(),b=makeStorage();assert.equal(firstVisit(a),true);markVisited(a);assert.equal(firstVisit(a),false);assert.equal(firstVisit(b),true);
+  const blocked={getItem(){throw Error('denied');},setItem(){throw Error('denied');}};assert.equal(firstVisit(blocked),true);assert.doesNotThrow(()=>markVisited(blocked));
+});
+function fixture(){
+  const doc=makeDocument(),win=new EventTarget();win.CustomEvent=CustomEvent;win.KeyboardEvent=class extends Event{constructor(type,o){super(type);Object.assign(this,{key:o.key,code:o.code});}};
+  const create=doc.createElement;doc.createElement=tag=>{const el=create(tag);el.focus=()=>doc.activeElement=el;el.style.setProperty=(k,v)=>el.style[k]=v;Object.defineProperty(el,'isConnected',{get:()=>doc.body.contains(el)});return el;};
+  doc.body.dataset.hudLayout='phone';let inside=true,indoor=false,locale='vi',closed=0,ran=[];
+  const all=()=>doc.body.descendants(),one=key=>all().find(n=>Object.hasOwn(n.dataset,key));
+  const rows=()=>Object.fromEntries(ACTIONS.map(({id})=>[id,{run:()=>ran.push(id)}]));
+  const game={pState:{},releaseKeys(){},ui:{registerModal:()=>()=>{}}},storage=makeStorage();
+  const hud=createCalmHud({doc,win,storage,lang:()=>locale,game,inside:()=>inside,indoor:()=>indoor,rows,
+    context:()=>[{id:'drum',d:1,label:campusText('actions.drum',locale),run:()=>ran.push('context')}],closePeers:()=>closed++,details:()=>[campusText('actions.schedule',locale)],roomRows:()=>[]});
+  return {doc,win,hud,storage,all,one,ran,get closed(){return closed;},set inside(v){inside=v;},set indoor(v){indoor=v;},set locale(v){locale=v;}};
+}
+test('NQHUD1 live DOM renders hub rows, runs owners, dismisses coach once and restores city scope',()=>{
+  const f=fixture();f.hud.tick();assert.equal(f.doc.body.classList.contains('nq-calm'),true);assert.ok(f.one('nqHubCoach'));
+  f.one('nqHubButton').onclick();assert.equal(f.hud.isOpen(),true);assert.equal(f.one('nqHubCoach'),undefined);
+  assert.deepEqual(f.all().filter(n=>n.dataset.nqHubAction).map(n=>n.dataset.nqHubAction),ACTIONS.map(a=>a.id));
+  for(const id of ACTIONS.map(a=>a.id).filter(id=>!['schedule','rooms','info'].includes(id))){
+    f.hud.open();f.all().find(n=>n.dataset.nqHubAction===id).onclick();assert.equal(f.hud.isOpen(),false);assert.equal(f.ran.at(-1),id);
+  }
+  f.hud.tick();f.one('nqContext').onclick();assert.equal(f.ran.at(-1),'context');
+  f.locale='en';f.hud.tick();assert.equal(f.one('nqHubButton').textContent,'School');assert.equal(f.one('nqContext').textContent,'Play the drum');
+  f.indoor=true;f.hud.tick();assert.equal(f.one('nqJoystick').hidden,false);
+  f.inside=false;f.hud.tick();assert.equal(f.doc.body.classList.contains('nq-calm'),false);assert.equal(f.one('nqHubButton').hidden,true);assert.equal(f.one('nqJoystick').hidden,true);
+  f.inside=true;f.hud.tick();assert.equal(f.one('nqHubCoach'),undefined);f.hud.dispose();assert.equal(f.one('nqHubButton'),undefined);
+});

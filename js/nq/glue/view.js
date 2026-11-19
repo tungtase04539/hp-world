@@ -151,5 +151,6 @@ export function createNqView({doc, win = globalThis.window, content, interior, c
   // NQQA1: stop a handled Escape: the host must not also read it as "leave the room" or "open the street menu".
   listen(doc,'keydown',event=>{if(event.key==='Escape'&&overlay){event.preventDefault?.();event.stopPropagation?.();close();}});
   if(win?.addEventListener)listen(win,'resize',()=>showControls(wantControls,inside));
-  return {refreshLocale,reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
+  // NQHUD1: the hub uses the same passport/task owner as the former chip.
+  return {openTasks:onTasks,refreshLocale,reader,badge,activities,setVisit,setClock,update,showControls,dutyProgress,close,isOpen:()=>overlay!==null,dispose(){wantControls=false;close();subtitle?.remove();controls?.remove();duty?.remove();for(const off of bindings.splice(0))off();}};
 }
