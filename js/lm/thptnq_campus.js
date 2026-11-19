@@ -675,12 +675,14 @@ export function buildCampus(k,{atlas,louvres}){
   for(const j of boundary.joins)boundaryWall('boundary_return_'+j.id,j.a,j.b);
   // NQFENCE1: small pots against N1's back, clear of its walking aisle. No
   // additional light sources, textures or draw calls for the edge dressing.
+  const boundaryPots=[];
   feature('boundary_dressing','boundary-dressing',()=>{
     const f=basis(E.N1.poly[0],E.N1.poly[1]);
     for(const t of HI?[.16,.39,.62,.85]:[.28,.73]){
       const p=at(f,f.L*t,.4),sides=HI?8:4;
       B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
       B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
+      k.collider(...p,.29,{local:false});boundaryPots.push(p);
     }
     for(const t of [.2,.5,.8]){
       const p=at(f,f.L*t,.28);B.push();B.onWall(p,add(p,f.u));
@@ -867,7 +869,18 @@ export function buildCampus(k,{atlas,louvres}){
   // upper loggia. The existing west boundary walking lane stays open.
   for(const id of ['H1','H2','H3','H4','D4'])playerSolid(id+'_closed_shell',E[id].poly,-.1,E[id].eave??8);
   playerSolid('D4_closed_upper_loggia',E.D4.loggia,4.3,E.D4.eave);
-  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})); // NQCOLLIDE3: audited world-space targets.
+  // NQFENCE1: keep the baked recovery table intact, but retire its old poses
+  // now occupied by the perimeter. Never recover a saved player into a wall.
+  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  const boundaryClear=p=>{
+    const q=[p.x,p.z];
+    const wall=boundaryVolumes.some(s=>p.y>=NQ_PLAN.Y0+s.y0&&p.y<NQ_PLAN.Y0+s.y1&&(inside(q,s.ring)||s.ring.some((a,i)=>{
+      const d=sub(s.ring[(i+1)%s.ring.length],a),t=Math.max(0,Math.min(1,dot(sub(q,a),d)/dot(d,d)));
+      return Math.hypot(...sub(q,add(a,mul(d,t))))<.45;
+    })));
+    return !wall&&boundaryPots.every(c=>Math.hypot(p.x-c[0],p.z-c[1])>=.74);
+  };
+  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(boundaryClear); // NQCOLLIDE3: audited world-space targets.
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;

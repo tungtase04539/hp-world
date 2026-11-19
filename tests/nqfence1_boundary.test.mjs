@@ -26,5 +26,14 @@ if(!process.env.NQFENCE_CHILD){
    assert.ok(stops>0,'missing collider '+JSON.stringify({edge:edge.edge,t,x,z}));n++;
   }assert.ok(n>1700);
  });
+ test('NQFENCE1 recovery positions never intersect the new boundary or pots',()=>{
+  assert.ok(terrace.playerSafePoints.length>50);
+  const walls=terrace.playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  assert.ok(walls.length>=6);
+  for(const p of terrace.playerSafePoints){
+   assert.equal(walls.some(s=>p.y>=s.y0&&p.y<s.y1&&ringDist([p.x,p.z],s.ring)<.45),false,JSON.stringify(p));
+   assert.equal(b.pend.colliders.filter(c=>c[2]===.29).some(c=>Math.hypot(p.x-c[0],p.z-c[1])<.74),false,JSON.stringify(p));
+  }
+ });
  test('NQFENCE1 edge dressing stays under its independent tier budget',()=>{const f=C.features.find(f=>f.id==='boundary_dressing');assert.ok(f);const tris=f.ranges.reduce((n,r)=>n+r.count/3,0);assert.ok(tris<=(b.k.tier<=1?300:1200));assert.ok(f.pots>=2&&f.lamps===3);console.log('NQFENCE_BUDGET '+JSON.stringify({...geometryAudit(b),dressing:tris}));});
 }

@@ -26,11 +26,24 @@ try{
   const receipt=await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu}));
   if(receipt.tier!==tier||!/Apple|Metal/.test(receipt.gpu)||/SwiftShader/.test(receipt.gpu))throw Error('native GPU/tier mismatch '+JSON.stringify(receipt));
   await page.evaluate(()=>{const c=__hp.renderer.domElement;c.dataset.nqFence='1';const s=document.createElement('style');s.textContent='body *{visibility:hidden!important}canvas[data-nq-fence]{visibility:visible!important}';document.head.append(s);});
+  const neighbours=await page.evaluate(async P=>{
+   const {treeSystem}=await import('/js/trees.js');const xs=P.lot.map(p=>p[0]),zs=P.lot.map(p=>p[1]),near=(x,z)=>x>Math.min(...xs)-2&&x<Math.max(...xs)+2&&z>Math.min(...zs)-2&&z<Math.max(...zs)+2;
+   const trees=treeSystem().recs.filter(r=>near(r.x,r.z)).map(({x,z,H,Rr,src})=>({x,z,H,Rr,src}));
+   const props=Object.fromEntries(Object.entries(window.__hpProps?.lists||{}).filter(([,v])=>Array.isArray(v)).map(([k,v])=>[k,v.filter(r=>near(r.x,r.z)).map(r=>({x:r.x,z:r.z,kind:r.kind,model:r.model}))]).filter(([,v])=>v.length));
+   const masses=__hp.world.lmMasses.filter(m=>m.key!=='thptnq'&&m.ring?.some(p=>near(...p))).map(m=>({key:m.key,ring:m.ring,h:m.h}));return {trees,props,masses};
+  },P);fs.writeFileSync(path.join(out,`${phase}-T${tier}-neighbours.json`),JSON.stringify(neighbours));
   const mid=R=>R.reduce((a,p)=>a.map((v,i)=>v+p[i]/R.length),[0,0]);
   const c=mid(P.lot),shed=mid(P.elements.N1.poly),poses=[{id:'owner-N1',eye:[shed[0],3.6,shed[1]-1.2],target:[shed[0]+12,3.6,shed[1]+4]}];
   for(const [i,v]of P.lot.entries()){const dx=c[0]-v[0],dz=c[1]-v[1],d=Math.hypot(dx,dz);poses.push({id:'corner-'+i,eye:[v[0]+dx/d*2,3.6,v[1]+dz/d*2],target:[v[0],3.6,v[1]]});poses.push({id:'street-'+i,eye:[v[0]-dx/d*5,3.6,v[1]-dz/d*5],target:[v[0],3.6,v[1]]});}
-  if(arg('--quick','0')==='1')poses.splice(1);
+  if(arg('--quick','0')==='1')poses.splice(1);if(arg('--audit-only','0')==='1')poses.splice(0);
   for(const night of [false,true]){if(arg('--quick','0')!=='1'){await page.evaluate(n=>__hp.setTime(n?.88:.56),night);await page.waitForTimeout(300);const audit=await page.evaluate(async P=>{const {gpuPerimeter}=await import('/__fence_audit.js');return gpuPerimeter(__hp,P);},P);fs.writeFileSync(path.join(out,`${phase}-T${tier}-${night?'night':'day'}-pixels.json`),JSON.stringify(audit));console.log(JSON.stringify({phase,tier,night,gpuLeaks:audit.leakingMetres}));}for(const pose of poses){await page.evaluate(async({pose,night})=>{const T=await import('/lib/three.module.js');__hp.setTime(night?.88:.56);const cam=new T.PerspectiveCamera(65,1200/750,.08,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;__hp.player.group.visible=false;},{pose,night});await page.waitForTimeout(450);await page.screenshot({path:path.join(out,`${phase}-T${tier}-${night?'night':'day'}-${pose.id}.jpg`),type:'jpeg',quality:82});}}
+  if(arg('--quick','0')!=='1'&&arg('--audit-only','0')!=='1'){
+   const pixels=JSON.parse(fs.readFileSync(path.join(out,`${phase}-T${tier}-day-pixels.json`)));
+   await page.evaluate(async({P,pixels})=>{const T=await import('/lib/three.module.js'),c=P.lot.reduce((a,p)=>[a[0]+p[0]/P.lot.length,a[1]+p[1]/P.lot.length],[0,0]),cam=new T.OrthographicCamera(-82,82,52,-52,.1,400);cam.position.set(c[0],180,c[1]);cam.up.set(0,0,-1);cam.lookAt(c[0],0,c[1]);cam.updateMatrixWorld(true);__hp._aerialCam=cam;__hp.setTime(.56);
+    const group=new T.Group();for(const e of pixels.edges.filter(e=>e.side==='inside')){const a=P.lot[e.edge],b=P.lot[(e.edge+1)%P.lot.length],u=[(b[0]-a[0])/e.length,(b[1]-a[1])/e.length];for(const m of e.metres){const p=t=>new T.Vector3(a[0]+u[0]*t,60,a[1]+u[1]*t),g=new T.BufferGeometry().setFromPoints([p(m.metre),p(m.metre+m.length)]),material=new T.LineBasicMaterial({color:m.pixels?0xe53d43:m.gatePixels?0x2385d1:0x34b46e,depthTest:false});group.add(new T.Line(g,material));}}__hp.scene.add(group);window.__fenceTop=group;
+   },{P,pixels});await page.waitForTimeout(300);await page.screenshot({path:path.join(out,`${phase}-T${tier}-top.jpg`),type:'jpeg',quality:85});await page.evaluate(()=>{__hp.scene.remove(window.__fenceTop);window.__fenceTop=null;});
+  }
+  if(arg('--walk','0')==='1'){const {walkPerimeter}=await import('./walk-live.mjs'),plan=JSON.parse(fs.readFileSync('E/fence-walk.json'));await page.evaluate(()=>{__hp.scene.remove(window.__fenceTop);__hp.setTime(.56);});const walk=await walkPerimeter(page,plan.route,P.lot);fs.writeFileSync(path.join(out,`${phase}-T${tier}-walk.json`),JSON.stringify(walk));console.log(JSON.stringify({phase,tier,walkError:walk.error,reached:walk.reached,waypoints:walk.waypoints,outsideFrames:walk.outsideFrames}));}
   fs.writeFileSync(path.join(out,`${phase}-T${tier}-receipt.json`),JSON.stringify({...receipt,phase,root,errors,poses},null,2));console.log(JSON.stringify({phase,...receipt,errors}));await context.close();
  }
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r));}
