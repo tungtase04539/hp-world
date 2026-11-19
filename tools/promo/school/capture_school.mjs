@@ -18,10 +18,11 @@ import {gateStills} from './gate_stills.mjs';
 import {finalSchoolShot} from './v3.mjs';
 import {clapTiming} from '../../../js/nq/shared/gesture_clap.js';
 import {filmGripVertex} from './grip.mjs';
+import {openingProfile} from './opening.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const HERE = fileURLToPath(new URL('./', import.meta.url));
-process.env.TMPDIR=process.env.TMPDIR||'/Users/macstudio/hp-world-work/tmp/DRUM2';
+process.env.TMPDIR=process.env.TMPDIR||'/Users/macstudio/hp-world-work/tmp/FLAGFILM';
 fs.mkdirSync(process.env.TMPDIR,{recursive:true});
 const argv = process.argv.slice(2), arg = (key, fallback) => argv.includes(key) ? argv[argv.indexOf(key) + 1] : fallback;
 const size = arg('--size', '810x1080').split('x').map(Number);
@@ -40,7 +41,7 @@ if (size.length !== 2 || size.some(n => !Number.isInteger(n) || n < 320 || n > 4
 fs.mkdirSync(out, {recursive: true});
 const build = detectBuild(buildRoot), roster = schoolRoster(doc.film.rosters.yard);
 const ffmpeg = path.resolve(arg('--ffmpeg', process.env.FFMPEG_PATH || 'E/ffmpeg'));
-let local, host, browser, release;
+let local, host, browser, release, activeShotId;
 let stopped = false;
 process.on('SIGTERM', () => {stopped = true;});process.on('SIGINT', () => {stopped = true;});
 const progress = message => {
@@ -66,10 +67,14 @@ function serve() {
   const flowerLeft=/centre\[0\]\s*\+\s*\.035/g,flowerRight=/centre\[0\]\s*-\s*\.035/g;
   if(!flowerLeft.test(flowersPackaged)||!flowerRight.test(flowersPackaged))throw Error('Packaged flower grip hook changed');
   const flowersSource=flowersPackaged.replace(flowerLeft,'centre[0]+.055').replace(flowerRight,'centre[0]-.055');
+  const gatePackaged=fs.readFileSync(path.join(buildRoot,'js/lm/thptnq_campus_materials.js'),'utf8');
+  const gateHook=/GATE_OPEN_DEG\s*=\s*65\b/;
+  if(!gateHook.test(gatePackaged))throw Error('Packaged gate angle hook changed');
+  const gateSource=gatePackaged.replace(gateHook,'GATE_OPEN_DEG=90');
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://127.0.0.1');
     if(url.pathname==='/__promo/teacher.glb'&&teacherFile){res.writeHead(200,{'content-type':'model/gltf-binary','cache-control':'no-store'});fs.createReadStream(teacherFile).on('error',()=>res.destroy()).pipe(res);return;}
-    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board|gestures|grip|teacher|flowers)\.mjs$/.exec(url.pathname);
+    const special = /^\/__promo\/school\/(scene|runtime|tags|props|board|gestures|grip|teacher|flowers|opening)\.mjs$/.exec(url.pathname);
     const file = special ? path.join(HERE, special[1] + '.mjs') : resolveRequest(buildRoot, path.resolve(HERE, '..'), url.pathname);
     if (!file || !fs.existsSync(file) || !fs.statSync(file).isFile()) {res.writeHead(404);res.end();return;}
     res.writeHead(200, {'content-type': mimeOf(file), 'cache-control': 'no-store'});
@@ -81,6 +86,7 @@ function serve() {
     else if(url.pathname==='/js/nq/shared/gesture_flowers.js')res.end(flowersSource);
     else if(url.pathname==='/js/nq/world/drum.js')res.end(drumSource);
     else if(url.pathname==='/js/nq/shared/grip.js')res.end(gripSource);
+    else if(url.pathname==='/js/lm/thptnq_campus_materials.js'&&activeShotId==='f01_cong_mo')res.end(gateSource);
     else if(gestureSources.has(url.pathname))res.end(gestureSources.get(url.pathname));
     else fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
   });
@@ -89,11 +95,13 @@ function serve() {
 }
 
 async function captureShot(shot) {
+  activeShotId=shot.id;
   if(shot.id==='f05_tang_hoa'&&teacherFile)shot.teacherUrl='/__promo/teacher.glb';
   const sidePath = path.join(out, shot.id + '.json'), file = path.join(out, shot.id + '.mp4');
   const side = {id: shot.id, version, status: 'failed', file: path.basename(file), size, canvas: size, fps: 60,
     filmFrames: shot.frames, expectedFrames: shot.frames[1] - shot.frames[0], recorded: 0, build,
     seed: SEED, started: new Date().toISOString(), samples: [], errors: [],gestureBuild:gestureBuild?detectBuild(path.resolve(gestureBuild)):null};
+  if(shot.id==='f01_cong_mo'){side.motion=openingProfile();side.gateOpenDegrees=90;side.motion.gateLeavesClearFrame=side.motion.rows.find(r=>r.pos[0]<-201).frame;}
   let context, encoder, bootWatch;
   try {
     const anchor = shot.subject?.at ?? shot.anchor;
@@ -214,6 +222,7 @@ async function captureShot(shot) {
       });
     }
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
+    if(shot.id==='f01_cong_mo')for(let i=0;i<300;i+=12)sampleFrames.add(i);
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
     if(shot.id==='f05_tang_hoa'){
       const {rate,phase}=clapTiming('film-classmate-2'),contact=(Math.ceil(1.5*rate+phase)-phase)/rate;
@@ -229,6 +238,11 @@ async function captureShot(shot) {
       const capture=!!encoder||sampleFrames.has(i)||(samplesOnly&&i<30),stamp=Date.now();
       const r=await frame('record',i,capture);
       if(shot.id==='f03_trong'&&r.school?.gesture)(side.strokeFrames??=[]).push(r.school.gesture);
+      if(shot.id==='f01_cong_mo') {
+        const expected=side.motion.rows[i];expected.actual=r.actualCamera;
+        if(Math.hypot(...r.actualCamera.pos.map((v,k)=>v-expected.pos[k]))>1e-7)throw Error('Rendered camera diverged at '+i);
+      }
+      if(shot.id==='f01_cong_mo'&&r.tags)(side.tagFrames??=[]).push({frame:i,...r.tags});
       side.minFullRigs=Math.min(side.minFullRigs??Infinity,r.rigCounts.n1);
       if(r.tags&&['f02_chao_co','f06b_san_hoang_hon'].includes(shot.id)) {
         side.minHeroTags=Math.min(side.minHeroTags??Infinity,r.tags.hero);
@@ -264,7 +278,7 @@ async function captureShot(shot) {
       });return rows;
     });
     if(side.minHeroTags!==undefined&&side.minHeroTags<12)throw new Error('Hero crowd needs twelve readable plates in every captured frame');
-    if(shot.id==='f01_cong_mo'&&side.finalSchool.tags.tallAvatars<15)throw new Error('The five-second reveal needs fifteen large foreground actors');
+    if(shot.id==='f01_cong_mo'&&(side.finalSchool.tags.fixedIds?.length??0)<12)throw new Error('The opening needs twelve fixed identities');
     side.lighting=shot.expect.night.map((range,index)=>({value:(index?side.last:side.first).night,range,pass:(index?side.last:side.first).night>=range[0]&&(index?side.last:side.first).night<=range[1]}));
     if(side.lighting.some(r=>!r.pass))throw new Error('Lighting outside the authored shot interval');
     side.finalPoses=await page.evaluate(()=>window.__school.poses());

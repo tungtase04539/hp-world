@@ -29986,3 +29986,10 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - RightShoulder exists on both full/lite N1 rigs. Drum overlay shares lift between clavicle (12-20 degrees) and arm, keeps the wind-up elbow in the forward scapular plane, and resets the arm solve to its captured rest frame to prevent accumulated axial roll. The scoped setHold adapter also covers the GRIP1 wrist solve; it is removed when drumming stops.
 - Ready targets abduct the elbow about 26 degrees and raise the forearm about 42 degrees. Tests cover all 150 alternating mat/tang film frames, exact arm/torso capsule distance, swivel continuity, C1 phase joins and restoration. Contact retains the DRUM2 two-bone reach and stick cone.
 - Increase contact-cone bisection precision to avoid integer-angle winner jitter; use a smooth skin barrier before the controller rim correction to avoid a 3 mm contact pop. Active drummer skin stops receiving its sleeve self-shadow and restores this flag on stop; ground shadows still cast.
+
+## F01SMOOTH (19/11/2026) - mot duong may cong vao san
+
+- tools/promo/school/opening.mjs dung mot Bezier bac ba bon control, truc ngang thang, cao1.7->2.6m; tich phan smootherstep cho drift20%, vao45frame, cruise, ham210-297. Frame285 con2.363% cruise, maxdelta3.324%; pitch don dieu, yaw/roll co dinh. Camera that duoc doc lai moi frame va so voi profile.
+- Film tags chon14ID mot lan theo pose/cuoi, luu lift cua moi owner; khong sap xep/declutter lai tung frame. Fade170-200, thoat12frame. Nguoi quanh cong buoc tranh theo animation truoc khi may toi; gate90do la response-only, game/dist tren disk giu base.
+- compose_opening.mjs kiem IDR tai300, stream-copy tail2760frame va concat auto_convert=0; xac nhan hash TAT CA packet nen, PTS i/60. Film_v3d tren v3c, AAC2392packet giong nguon; 3060frame/51s. C1 tai1200 van tang toc dot ngot cua nguon cu, xem docs/F01SMOOTH_REPORT.md.
+- Native overlap hai Chrome PSNR52.869dB, nen giu nguyen canh trong mot browser. Do gpulock300frame2160x2880:171.977ms/frame render+PNG, khong phai FPS game.

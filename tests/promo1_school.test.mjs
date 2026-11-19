@@ -32,7 +32,7 @@ test('attention is the replicated on-foot CARGO state, never the away bit; movin
   assert.ok(salute.every(p=>attentionOf(p.state&7,p.state>>3)));
   assert.ok(salute.every(p=>(p.state&128)===0));
   const a=shotPositions('f01_cong_mo',64,0),b=shotPositions('f01_cong_mo',64,2);
-  assert.equal(a.filter((p,i)=>Math.hypot(p.x-b[i].x,p.z-b[i].z)>1).length,4);
+  assert.equal(a.filter((p,i)=>Math.hypot(p.x-b[i].x,p.z-b[i].z)>1).length,19); // Four walkers plus fifteen welcoming actors stepping clear.
   assert.ok(a.every(p=>p.y>2&&p.y<2.1));
 });
 

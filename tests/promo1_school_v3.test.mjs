@@ -49,9 +49,9 @@ test('owner 16:40 golden-hour correction brightens the yard without changing its
   assert.equal(fixed.timeRel,undefined,'old dusk-relative clock must not override the new hour');
 });
 
-test('approved gate and salute retain their exact paths, clocks and frame intervals',()=>{
+test('opening reshoot changes only the camera; salute, clocks and intervals remain approved',()=>{
   for(const id of ['f01_cong_mo','f02_chao_co']){
-    const s=doc.shots.find(s=>s.id===id);assert.deepEqual(finalSchoolShot(s),s);
+    const s=doc.shots.find(s=>s.id===id),actual=finalSchoolShot(s);assert.deepEqual(id==='f01_cong_mo'?{...actual,camera:s.camera,labels:s.labels}:actual,s);
   }
   assert.deepEqual(doc.shots.filter(s=>s.frames[0]<1200).map(s=>s.frames),[[0,300],[300,450],[450,600],[600,750],[750,900],[900,1050],[1050,1200]]);
 });

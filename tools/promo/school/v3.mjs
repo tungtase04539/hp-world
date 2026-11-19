@@ -1,6 +1,8 @@
+import {openingSpec} from './opening.mjs';
 // Owner's final film corrections; the approved V2 timeline remains the source.
 export function finalSchoolShot(input) {
   const s=structuredClone(input);
+  if(s.id==='f01_cong_mo'){s.camera=openingSpec();s.labels=false;}
   if(s.id==='f03_trong') {
     s.camera={...s.camera,center:[-208.2,1.25,306.95],radius:[3.8,3.8],height:[1.75,1.8],startDeg:211,sweepDeg:-4,lens:{mm:30}};
     s.subject={...s.subject,at:[-207.87830471893065,306.2949913395503],yawDeg:-45.213877557};
