@@ -27,7 +27,7 @@ export function createYardProps({ tier, now, site = SITE, ceremony, canvas = () 
     const p=geometry?.attributes.position,c=geometry?.attributes.color,index=geometry?.index;
     if(!p||!c||!index||index.count%3)return null;
     // Linear vertex colours measured from the landmark's red cloth/yellow star.
-    const vertex=j=>Math.hypot(p.getX(j)-site.flagpole.x,p.getZ(j)-site.flagpole.z)<=2&&p.getY(j)>=(site.groundY??2)+9&&
+    const vertex=j=>Math.hypot(p.getX(j)-site.flagpole.x,p.getZ(j)-site.flagpole.z)<=2.5&&p.getY(j)>=(site.groundY??2)+site.flagpole.h-2.2&&
       ((c.getX(j)>.5&&c.getY(j)<.08&&c.getZ(j)<.08)||(c.getX(j)>.7&&c.getY(j)>.5&&c.getZ(j)<.1));
     let start=index.count;
     while(start>=3&&vertex(index.getX(start-3))&&vertex(index.getX(start-2))&&vertex(index.getX(start-1)))start-=3;

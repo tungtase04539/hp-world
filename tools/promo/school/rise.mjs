@@ -9,6 +9,7 @@ export function loadRise(file) {
   if(shot.frames?.[0]!==1200||![2,3].includes(shot.duration)||shot.frames[1]-1200!==shot.duration*60)throw Error('Expected a two- or three-second city handover');
   delete shot.crowd;delete shot.setup;delete shot.events;
   shot.traffic={enabled:false};
+  shot.camera.craneEaseFrames=36;
   return shot;
 }
 
@@ -25,7 +26,7 @@ export async function warmRise(page,rise,school,size) {
 }
 
 export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,progress,stopped,samplesOnly=false}) {
-  const total=rise.duration*60,file=path.join(out,rise.id+'.mp4'),samples=new Set(Array.from({length:6},(_,i)=>Math.round(i*(total-1)/5)));
+  const total=rise.duration*60,file=path.join(out,rise.id+'.mp4'),samples=new Set([...Array.from({length:6},(_,i)=>Math.round(i*(total-1)/5)),60]);
   const golden=school.expect.night[1][1]<=.01;
   if(golden){
     rise.expect.night=[[0,.01],[0,.01]];

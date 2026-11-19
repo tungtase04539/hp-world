@@ -32,6 +32,14 @@ export function ease(name, t) {
   return f(clamp(t, 0, 1));
 }
 
+// Catch up over 36 frames with continuous velocity/acceleration, then use the original clock.
+export function craneStartTime(t, frames = 36) {
+  const duration = frames / 60;
+  if (t >= duration || t <= 0) return t;
+  const s = t / duration;
+  return duration * (.01 * s + .99 * (6*s**3 - 8*s**4 + 3*s**5));
+}
+
 // Bản đồ thời gian → tiến độ theo MỐC [[t giây, u 0–1], …] (đổi tốc độ / speed ramp): nội suy bậc ba đơn điệu (Fritsch–Carlson),
 // liên tục C1, không vọt lố, đi đúng qua từng mốc — vd cho máy lọt qua cổng ĐÚNG giây 5,0.
 export function makeTiming(knots) {
@@ -264,7 +272,7 @@ export function createCamera(spec, env = {}) {
     at(t, subject = null, dt = 0) {
       if (spec.move === 'game') return null;
       if (spec.openingSmooth) return openingPose(t * 60);
-      const p = basePose(t, subject, dt);
+      const p = basePose(spec.craneEaseFrames ? craneStartTime(t, spec.craneEaseFrames) : t, subject, dt);
       if (hh) {
         const f = hh.freq ?? 0.9, ap = hh.pos ?? 0, ar = (hh.rot ?? 0) * DEG, d = len(sub(p.look, p.pos)) || 1;
         p.pos = [p.pos[0] + ap * fbm(seed, 1, t * f), p.pos[1] + ap * 0.7 * fbm(seed, 2, t * f), p.pos[2] + ap * fbm(seed, 3, t * f)];

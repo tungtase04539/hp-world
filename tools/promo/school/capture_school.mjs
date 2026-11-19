@@ -223,6 +223,7 @@ async function captureShot(shot) {
     }
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
     if(shot.id==='f01_cong_mo')for(let i=0;i<300;i+=12)sampleFrames.add(i);
+    if(shot.id==='f02_chao_co')sampleFrames.add(75);
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
     if(shot.id==='f05_tang_hoa'){
       const {rate,phase}=clapTiming('film-classmate-2'),contact=(Math.ceil(1.5*rate+phase)-phase)/rate;
