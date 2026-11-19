@@ -47,7 +47,7 @@ if(!process.env.NQWIN2_CHILD){
     for(const o of O)for(const l of o.leaves){
       const transom=o.v1-o.rise-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-o.rise)*.17);
       assert.ok(l.y1<transom&&transom-l.y1<.03,o.id+' leaf does not overlap the fanlight');
-      assert.equal(l.side,-1);assert.ok(l.turn>0&&l.turn<=90);
+      assert.equal(l.side,-1);assert.ok(l.door&&o.facade==='veranda'?l.turn===180:l.turn>0&&l.turn<=90); // INTEG2: veranda door leaves are folded flat (180); other doors and window casements unchanged.
     }
   });
   test('3780 actual-plane probes reject missing/transparent backing',()=>{

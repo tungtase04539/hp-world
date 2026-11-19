@@ -42,6 +42,11 @@ if(arg('--windows','0')==='1'){
  for(const id of ['D7','D8']){const f=frame(P.elements[id]);for(const floor of [0,1])for(const fraction of [.2,.5,.8])for(let direction=0;direction<4;direction++){
   const p=at(f,f.L*fraction,-1.2),y=2.08+floor*P.elements[id].upperFloor+1.6,a=direction*Math.PI/2;poses.push({item:6,id:`${id}-L${floor+1}-${fraction}-${direction}`,eye:[p[0],y,p[1]],target:[p[0]+Math.sin(a)*10,y+.2,p[1]+Math.cos(a)*10]});}}
  for(const h of [1.7,6.5])for(let d=0;d<8;d++){const a=d*Math.PI/4;poses.push({item:7,id:`yard-${h}-${d}`,eye:[yard[0],2.08+h,yard[1]],target:[yard[0]+Math.sin(a)*20,2.08+h+1.5,yard[1]+Math.cos(a)*20]});}
+ // Frontal yard facades, street sides, and a camera inside a room shell looking out through the veranda wall.
+ const unit2=v=>{const l=Math.hypot(...v);return [v[0]/l,v[1]/l];};
+ for(const id of ['D1','D4','D6','D7','D8']){const c=centre(P.elements[id].poly),d=unit2([yard[0]-c[0],yard[1]-c[1]]);poses.push({item:8,id:`facade-yard-${id}`,eye:[c[0]+d[0]*26,2.08+5,c[1]+d[1]*26],target:[c[0],2.08+4.5,c[1]]});}
+ for(const id of ['D1','D2','D3','D4']){const c=centre(P.elements[id].poly),d=unit2([yard[0]-c[0],yard[1]-c[1]]);for(const side of [-1,1]){const t=[-d[1]*side,d[0]*side];poses.push({item:9,id:`facade-street-${id}-${side}`,eye:[c[0]-d[0]*17+t[0]*9,2.08+3.5,c[1]-d[1]*17+t[1]*9],target:[c[0],2.08+4.5,c[1]]});}}
+ for(const id of ['D7','D8'])for(const floor of [0,1]){const f=frame(P.elements[id]),depth=P.elements[id].verandaDepth??2.4,p=at(f,f.L*.5,-depth-2.2),q=at(f,f.L*.5,6),y=2.08+floor*P.elements[id].upperFloor+1.6;poses.push({item:10,id:`room-out-${id}-L${floor+1}`,eye:[p[0],y,p[1]],target:[q[0],y,q[1]]});}
 }
 for(const side of [-1,1])poses.push({item:3,id:'roofs-'+side,eye:[yard[0]+side*75,82,yard[1]+side*68],target:[yard[0],5,yard[1]]});
 let browser,context,page;

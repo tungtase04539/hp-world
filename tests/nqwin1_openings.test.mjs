@@ -30,7 +30,7 @@ if(!process.env.NQWIN1_CHILD){
     const o=openings.find(o=>o.host==='D7'&&o.facade==='veranda'&&o.row===0&&o.bay===1);assert.ok(o,'P11 door must exist');assert.equal(o.room,11);assert.equal(o.type,'arch-door');
     const x=(o.u0+o.u1)/2,p=[o.frame.a[0]+o.frame.u[0]*x,o.frame.a[1]+o.frame.u[1]*x];assert.ok(Math.hypot(p[0]+264.963,p[1]-259.225)<.002);
     for(const d of openings.filter(o=>o.door&&o.facade==='veranda')){
-      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully clear of the doorway');
+      assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===180&&l.x1-l.x0<=d.clearWidth/2+1e-9&&l.pivot<=(d.u0+d.u1-d.clearWidth)/2+1e-9),'doors hinge fully clear of the doorway (INTEG2: folded flat at 180 degrees beside the clear width, not standing 90 degrees into the veranda)');
       assert.equal(d.clearWidth,1.4,'NQWIN2 one visual leaf never changes the surveyed clear width');
     }
     assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f','INTEG2: pinned to the integration parent mac/INTEG2 a688606f4 (fae2e9fb, measured identical there and here on T1 and T3; NQWIN2 alone on d5c6fe7 was 55f68fe2): every solid, terrace, stair, camera band and collider stays byte-identical');

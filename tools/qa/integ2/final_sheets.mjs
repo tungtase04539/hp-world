@@ -7,17 +7,22 @@ const {chromium}=await import(PW_URL);
 const has=f=>fs.existsSync(path.join(out,f));
 const sheets=[];
 const add=(file,title,cols,images)=>{images=images.filter(i=>has(i.file));if(images.length)sheets.push({file,title,cols,images});};
-for(const [tier,times] of [[3,['day','night']],[1,['day']]])for(const time of times){
+for(const [tier,times] of [[3,['day','night']],[1,['day','night']]])for(const time of times){
   for(const side of ['inside','street'])add(`sheet-1-perimeter-T${tier}-${time}-${side}.jpg`,`INTEG2 final · item 1 perimeter · T${tier} · ${time} · ${side==='inside'?'from inside the yard':'from the street'} · edge 0-5, both directions`,4,
     [0,1,2,3,4,5].flatMap(e=>[-1,1].map(d=>({file:`final-T${tier}-${time}-boundary-${e}-${side}-${d}.jpg`,label:`edge ${e} ${side} dir ${d}`}))));
   for(const floor of [1,2])add(`sheet-2-D6-T${tier}-${time}-L${floor}.jpg`,`INTEG2 final · item 2 clock building D6 inside · T${tier} · ${time} · floor ${floor} · 3 points x 4 directions`,4,
     [.06,.5,.94].flatMap(f=>[0,1,2,3].map(d=>({file:`final-T${tier}-${time}-D6-L${floor}-${f}-${d}.jpg`,label:`D6 L${floor} at ${f} dir ${d*90} deg`}))));
 }
-for(const [tier,times] of [[3,['day','night']],[1,['day']]])for(const time of times){
+for(const [tier,times] of [[3,['day','night']],[1,['day','night']]])for(const time of times){
   for(const id of ['D7','D8'])for(const floor of [1,2])add(`sheet-6-veranda-${id}-T${tier}-${time}-L${floor}.jpg`,`INTEG2 final · windows · inside the ${id} veranda · T${tier} · ${time} · floor ${floor} · 3 points x 4 directions`,4,
     [.2,.5,.8].flatMap(f=>[0,1,2,3].map(d=>({file:`final-T${tier}-${time}-${id}-L${floor}-${f}-${d}.jpg`,label:`${id} L${floor} at ${f} dir ${d*90} deg`}))));
   for(const h of [1.7,6.5])add(`sheet-7-yard-facades-T${tier}-${time}-h${h}.jpg`,`INTEG2 final · windows · yard facades from the yard centre, eye ${h} m · T${tier} · ${time} · 8 directions`,4,
     [0,1,2,3,4,5,6,7].map(d=>({file:`final-T${tier}-${time}-yard-${h}-${d}.jpg`,label:`yard ${d*45} deg`})));
+}
+for(const [tier,times] of [[3,['day','night']],[1,['day','night']]])for(const time of times){
+  add(`sheet-8-facades-yard-T${tier}-${time}.jpg`,`INTEG2 final · windows · yard facades seen frontally (D1, D4, D6, D7, D8) · T${tier} · ${time}`,3,['D1','D4','D6','D7','D8'].map(id=>({file:`final-T${tier}-${time}-facade-yard-${id}.jpg`,label:id+' from the yard side'})));
+  add(`sheet-9-facades-street-T${tier}-${time}.jpg`,`INTEG2 final · windows · street sides (D1, D2, D3, D4) · T${tier} · ${time}`,4,['D1','D2','D3','D4'].flatMap(id=>[-1,1].map(s=>({file:`final-T${tier}-${time}-facade-street-${id}-${s}.jpg`,label:`${id} street side ${s}`}))));
+  add(`sheet-10-room-out-T${tier}-${time}.jpg`,`INTEG2 final · windows · camera inside a room shell looking out through the veranda wall · T${tier} · ${time}`,4,['D7','D8'].flatMap(id=>[1,2].map(l=>({file:`final-T${tier}-${time}-room-out-${id}-L${l}.jpg`,label:`${id} floor ${l} room looking out`}))));
 }
 add('sheet-3-roofs-obliques.jpg','INTEG2 final · item 3 roofs · two high obliques · T3 day, T1 day, T3 night',2,
   [[3,'day'],[1,'day'],[3,'night']].flatMap(([t,time])=>[-1,1].map(s=>({file:`final-T${t}-${time}-roofs-${s}.jpg`,label:`T${t} ${time} oblique ${s}`}))));

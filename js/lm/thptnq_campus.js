@@ -194,7 +194,13 @@ export function buildCampus(k,{atlas,louvres}){
       // At most one ajar group per opening, also on T1. It opens toward the
       // veranda so the opaque room term cannot hide it. Entry collision and
       // NQENTER anchors/clear-width records remain the original authority.
-      const turn=o.flushSurround?0:o.door?90:((o.room||o.bay)+o.row)%3===0?40:0;
+      // INTEG2: a door leaf standing 90 degrees out of the wall reaches 0.49 m into the veranda, and the production camera's near plane cut
+      // through it at every classroom door (NQCAM2 veranda walks: 46-72 clipped frames per walk, limit 8). The leaf is hooked fully open
+      // instead: folded 180 degrees flat inside the reveal, still 12 mm in front of the screen and still clear of the 1.4 m doorway.
+      // Only screens with a side light at least one leaf wide can host the folded leaf (the D7/D8 veranda arch-doors); narrow
+      // doors without side lights (D1 entries, D4, D6, gate lodges) keep NQWIN2's 90 degree leaf, which would otherwise end up inside the wall.
+      const doorClear=o.clearDoor??NQ_OPENINGS.clearDoor,folded=!!o.door&&(o.u1-o.u0-doorClear)/2>=doorClear/2;
+      const turn=o.flushSurround?0:o.door?(folded?180:90):((o.room||o.bay)+o.row)%3===0?40:0;
       if(turn){
         const x0=o.door?(o.u0+o.u1-(o.clearDoor??NQ_OPENINGS.clearDoor))/2:o.u0+.05,x1=x0+(o.door?(o.clearDoor??NQ_OPENINGS.clearDoor)/2:w/4),y0=o.v0+.04,y1=openingTransomY(o)-.025;
         const l={x0,x1,y0,y1,pivot:x0,turn,side:-1,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);

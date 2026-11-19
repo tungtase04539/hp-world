@@ -79,7 +79,7 @@ else {
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
-    assert.equal(row.rest,tier===1?'b7211badbb3a94e86584d7133d4e7e01c4eb9066351cd92a1193362302de20dd':'7d7b28b5d76636a82fda2a6fb62e0c26508cc6b9bc152a8628d7407455058da7');
+    assert.equal(row.rest,tier===1?'84dd0d1e95630bfb7a09617b69f33d6cbe7ec9158eef7253c629a92a7fc924da':'0131fe94383803d0e6eeb7ce9e1a4a7e01472c3b3df32bcbbbe60546940c4990');
     assert.equal(row.collision,'93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
