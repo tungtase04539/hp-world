@@ -19,7 +19,7 @@ const pos = p => ({x:p.x, y:p.y, z:p.z});
 
 // NQCOLLIDE2: A/B capture must replace the movement and exit hooks as well as
 // the collision data. Serving only campus/footprints would measure a hybrid.
-import {COLLISION_RUNTIME_FILES,COLLISION_SCHEMA,packagedReceiptMatches} from './collision_manifest.mjs';
+import {COLLISION_RUNTIME_FILES,MERGE_RUNTIME_FILES,COLLISION_SCHEMA,packagedReceiptMatches} from './collision_manifest.mjs';
 export {COLLISION_RUNTIME_FILES};
 
 // Execute the unchanged production functions, including substeps, slide, idle
@@ -414,7 +414,7 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureB
     const current=an.list.filter(n=>onDoorFloor(d,n)&&Math.hypot(n.x-d.anchor.x,n.z-d.anchor.z)<=d.radius);
     return {door:d.id,baseExitNodes:old.length,branchExitNodes:current.length,oldExitNodesRemoved:old.filter(n=>!an.nodes.has(n.k)).length};
   });
-  const hashes=ctx=>Object.fromEntries([...COLLISION_RUNTIME_FILES,'js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
+  const hashes=ctx=>Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))])); // NQCOLLIDE7: bind every packaged seam to this tree.
   const geometry=ctx=>sha(JSON.stringify([...ctx.b.buffers].map(([k,b])=>[k,b.p,b.n,b.c,b.u,b.i])));
   const report={schema:COLLISION_SCHEMA,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
     assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','A 1 m boundary apron preserves the authored open west lane (campus builder rear_boundary comment); clipping at the lot edge invents disconnected slivers. All stable surfaces in this domain are separately enumerated.'],
