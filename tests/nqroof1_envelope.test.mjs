@@ -51,6 +51,10 @@ if(process.env.NQROOF1_CHILD!=='1'){
   for(const id of ['H1','H2','H3','H4'])test(id+' flat roof closes its underside',()=>{
       const ts=triangles(built,feature(id+'_roof')),ys=ts.flat().map(p=>p[1]);
       assert.ok(Math.max(...ys)-Math.min(...ys)>=.099,id+' needs an underside below its top');
+      const p=E[id].poly.reduce((a,p)=>[a[0]+p[0]/E[id].poly.length,a[1]+p[1]/E[id].poly.length],[0,0]),bottom=Math.min(...ys);
+      const ray=new built.T.Ray(new built.T.Vector3(p[0]+.017,bottom-.05,p[1]+.023),new built.T.Vector3(0,1,0));
+      const hits=ts.map(t=>ray.intersectTriangle(...t.map(p=>new built.T.Vector3(...p)),true,new built.T.Vector3())).filter(Boolean);
+      assert.ok(hits.some(p=>Math.abs(p.y-bottom)<.001),id+' has a downward-facing bottom, independently of DoubleSide rendering');
   });
   test('the thin bike-shed sheet closes its edges',()=>{
     const ts=triangles(built,feature('N1_roof'));
