@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GARDENS, PARKS } from './mapdata.js';
 import { lakeSD } from './terrain.js';
 import { TIER } from './device.js';
+import { clearRoadDecoration } from './clearance.js'; // ROADCLEAR1
 
 // All decoration is instanced emissive geometry; no dynamic lights or shadows.
 const hash = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
@@ -9,7 +10,16 @@ const inside = (x, z, p) => { let hit = false; for (let i = 0, j = p.length - 1;
   if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) hit = !hit;
   return hit; };
 const dummy = new THREE.Object3D();
-function mesh(scene, name, geo, mat, list, phases) {
+function mesh(scene, name, geo, mat, list, phases, omitted = null) {
+  // ROADCLEAR1: GARDENS rectangles cross real streets; validate the whole emitted footprint.
+  if (/^night_parks_(posts|edges)_/.test(name)) {
+    geo.computeBoundingBox(); const b = geo.boundingBox;
+    list = list.filter(p => {
+      const fits = clearRoadDecoration(p.x, p.z, Math.max(Math.abs(b.min.x), Math.abs(b.max.x)) * (p.sx || 1), Math.max(Math.abs(b.min.z), Math.abs(b.max.z)) * (p.sz || 1));
+      if (!fits) omitted?.add(p.x + ',' + p.z);
+      return fits;
+    });
+  }
   if (!list.length) return null;
   const m = new THREE.InstancedMesh(phases ? geo.clone() : geo, mat, list.length);
   m.name = name; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
@@ -118,11 +128,11 @@ export function createNightParks(scene, trees, groundHeight) {
   const plane = new THREE.PlaneGeometry(2, 2); plane.rotateX(-Math.PI / 2);
   const all = [];
   for (let i = 0; i < 2; i++) {
-    const b = zones[i];
+    const b = zones[i], omittedPosts = new Set(); // ROADCLEAR1: remove only orphan light pools; valid light may spill onto roads.
     all.push(mesh(scene, 'night_parks_dots_' + i, sphere, dotsMat, b.dots, TIER >= 2));
-    all.push(mesh(scene, 'night_parks_posts_' + i, post, postMat, b.posts));
+    all.push(mesh(scene, 'night_parks_posts_' + i, post, postMat, b.posts, undefined, omittedPosts)); // ROADCLEAR1
     all.push(mesh(scene, 'night_parks_edges_' + i, strip, edgeMat, b.edges));
-    all.push(mesh(scene, 'night_parks_wash_' + i, plane, poolMat, b.pools));
+    all.push(mesh(scene, 'night_parks_wash_' + i, plane, poolMat, b.pools.filter(p => !omittedPosts.has(p.x + ',' + p.z)))); // ROADCLEAR1
   }
   // Water shader has no local reflection input; translucent ellipses suggest ripples near lit banks.
   const glints = [];

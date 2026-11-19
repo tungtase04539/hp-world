@@ -7,7 +7,7 @@ for (const way of BRIDGE_WAYS) {
   if (way.kind !== 'span' && way.kind !== 'ramp') continue;
   for (let i = 1; i < way.pts.length; i++) {
     const a = way.pts[i - 1], b = way.pts[i], half = way.w / 2 + 1;
-    const segment = { a, b, half, way: way.id };
+    const segment = { a, b, half, way: way.id, kind: way.kind }; // ROADCLEAR1: shared surface envelope.
     for (let x = Math.floor((Math.min(a[0], b[0]) - half) / size); x <= Math.floor((Math.max(a[0], b[0]) + half) / size); x++)
       for (let z = Math.floor((Math.min(a[1], b[1]) - half) / size); z <= Math.floor((Math.max(a[1], b[1]) + half) / size); z++) {
         const key = x + ',' + z;
@@ -26,4 +26,14 @@ export function bridgeClearanceAt(x, z, radius = 0) {
         if (Math.hypot(x - s.a[0] - t * dx, z - s.a[1] - t * dz) <= s.half + radius) return s;
       }
   return null;
+}
+
+// ROADCLEAR1: reuse the same index for surface clipping, retaining every level.
+// Callers apply the interpolated deck height; high bridges must not erase paths below.
+export function bridgeSurfaceSegments(x0, z0, x1, z1) {
+  const found = new Set();
+  for (let x = Math.floor(x0 / size); x <= Math.floor(x1 / size); x++)
+    for (let z = Math.floor(z0 / size); z <= Math.floor(z1 / size); z++)
+      for (const s of cells.get(x + ',' + z) || []) found.add(s);
+  return [...found];
 }

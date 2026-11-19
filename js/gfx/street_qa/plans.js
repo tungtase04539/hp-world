@@ -114,6 +114,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/clearance.js",
   "js/gate_clearance.js", // HVT1: gate exclusion is a static bake input.
   "js/bridge_clearance.js", // HVT1: elevated ribbons exclude ground props.
+  "js/road_clearance.js", // ROADCLEAR1: decorative footprints and ramp paving are bake inputs.
   "js/hvt_turnaround.js", // HVT1: authored bridge-end geometry and traffic.
   "js/lm/cau_hoang_van_thu_turnaround.js",
   "content/traffic/hvt_turnaround.json",
