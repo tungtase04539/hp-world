@@ -8,20 +8,25 @@ fs.mkdirSync(out,{recursive:true});const report={fixture:'Natural traffic positi
 const save=()=>fs.writeFileSync(`${out}/street.json`,JSON.stringify(report,null,2));let server,game;
 try{
  server=await serve(process.env.HELMET_DIST||'E/dist-after');
- for(const tier of [3,1]){
+ for(const tier of (process.argv[3]||'3,1').split(',').map(Number)){
   game=await openGame({port:server.port,quality:'full',mobile:tier===1,viewport:tier===1?{width:430,height:932}:{width:1280,height:720},seed:314159,blockServiceWorkers:true,
    extra:`&qaTier=${tier}&server=off&assetsrc=pages&time=12&timefreeze=1`,beforeNavigate:async p=>p.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'?r.continue():r.abort())});
   const p=game.pg,row={tier:game.tier,gpu:game.gpu};report.runs.push(row);save();
   await p.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.getElementById('rotateDismiss')?.click();});
+  await p.waitForTimeout(3000);
   row.cluster=await p.evaluate(()=>{
-   const h=__hp,bikes=h.traffic.agents.filter(a=>a.type==='bike'),points=[...bikes];let best=null;
+   const h=__hp,bikes=h.traffic.agents.filter(a=>a.type==='bike'&&Number.isFinite(a.y)&&Number.isFinite(a.renderPose?.x)&&Number.isFinite(a.renderPose?.h)),points=[...bikes];let best=null;
    for(const a of bikes)for(const b of bikes)if(a!==b&&Math.hypot(a.x-b.x,a.z-b.z)<40)points.push({x:(a.x+b.x)/2,z:(a.z+b.z)/2});
    for(const a of points){const sorted=bikes.map(b=>({b,d:Math.hypot(a.x-b.x,a.z-b.z)})).sort((a,b)=>a.d-b.d),close=sorted.filter(v=>v.d<20),far=sorted.filter(v=>v.d>=20).slice(0,2),count=[...close,...far].reduce((n,v)=>n+1+((v.b.opt|0)&1),0);if(!best||count>best.count)best={x:a.x,z:a.z,count,near:close.length};}
-   h.teleport(best.x,best.z);window.helmetStreet={traffic:h.traffic.update};h.traffic.update=()=>{};
+   const nearest=bikes.reduce((a,b)=>Math.hypot(b.x-best.x,b.z-best.z)<Math.hypot(a.x-best.x,a.z-best.z)?b:a);
+   h.teleport(nearest.x,nearest.z);window.helmetStreet={traffic:h.traffic.update};h.traffic.update=()=>{};
    h._aerialCam=h.camera;h.camera.position.set(best.x,12,best.z+.001);h.camera.lookAt(best.x,2,best.z);return best;
   });
+  // Only initialized traffic was selected; dormant agents with no road height
+  // or renderPose are never used as a photo fixture.
   await p.waitForTimeout(7000);
-  row.audit=await p.evaluate(()=>{const out=[];__hp.scene.traverse(o=>{if(!/^rider:\d+(?::p)?:mesh$/.test(o.name)||!o.visible)return;const helmet=o.getObjectByName('traffic-helmet');out.push({actor:o.name,helmet:!!helmet,on:!!helmet?.parent.visible});});return out;});save();
+  row.state=await p.evaluate(()=>({position:__hp.pState.pos.toArray(),camera:__hp.camera.position.toArray(),npc:__hp.npc4.stats()}));
+  row.audit=await p.evaluate(()=>{const out=[];__hp.scene.traverse(o=>{if(!/^rider:\d+(?::p)?:mesh$/.test(o.name)||!o.visible)return;const helmet=o.getObjectByName('traffic-helmet'),hidden=[];let parent=helmet;while(parent){if(!parent.visible)hidden.push(parent.name||parent.type);parent=parent.parent;}out.push({actor:o.name,helmet:!!helmet,on:!!helmet?.parent.visible,hidden,position:helmet?.getWorldPosition(new __hp.THREE.Vector3()).toArray()});});return out;});save();
   row.actors=await p.evaluate(()=>{
    const h=__hp,T=h.THREE,rows=[];h.scene.traverse(o=>{if(o.name!=='traffic-helmet')return;let parent=o,visible=true,a=null;while(parent){if(!parent.visible)visible=false;if(parent.name.startsWith('rider:'))a=parent;parent=parent.parent;}if(!visible||!a)return;
     const pos=o.getWorldPosition(new T.Vector3()),d=Math.hypot(pos.x-h.pState.pos.x,pos.z-h.pState.pos.z);if(d<80)rows.push({o,a,pos,d});});rows.sort((a,b)=>a.d-b.d);
