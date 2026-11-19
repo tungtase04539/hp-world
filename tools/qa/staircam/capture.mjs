@@ -91,6 +91,8 @@ try {
   await page.locator('.nqDrumMenu button').first().click();
   await page.waitForFunction(()=>__hp.nq.qa.drum.snapshot().t>=.65,null,{timeout:10000});await page.keyboard.press('j');
   result.drum=await page.evaluate(()=>({snapshot:__hp.nq.qa.drum.snapshot(),visible:__hp.player.group.visible,player:__hp.pState.pos.toArray(),camera:__hp.camera.position.toArray()}));
-  await page.screenshot({path:path.join(out,'drum-playing.jpg'),type:'jpeg',quality:85});await page.keyboard.press('Escape');
+  await page.screenshot({path:path.join(out,'drum-playing.jpg'),type:'jpeg',quality:85});
+  const drumWorld=await page.evaluate(()=>new Promise(resolve=>{const off=__hp.hooks.on('rendered',()=>{off();resolve(__hp.renderer.domElement.toDataURL('image/jpeg',.85).split(',')[1]);});}));
+  fs.writeFileSync(path.join(out,'drum-world.jpg'),Buffer.from(drumWorld,'base64'));await page.keyboard.press('Escape');
   result.complete=true;save();
 } finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}
