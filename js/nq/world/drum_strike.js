@@ -93,7 +93,9 @@ export function strikePose(contact,shoulder,k,options={}){
   let handRay=norm(add(add(forward.map(v=>v*1.15),outward,.40+.45*curl),up,.05+1.10*curl));
   const pitch=(45+85*smooth((motion.wrist-.35)/.65))*Math.PI/180;
   const raised=norm(add(forward.map(v=>v*Math.cos(pitch)),up,Math.sin(pitch)));
-  const wristBlend=smooth(motion.wrist/.35);let dir=norm(add(d,sub(raised,d),wristBlend));
+  // DRUM3GAME: power shrinks the swing, not the chest-height resting pose.
+  const readyLevel=.35*Math.max(power,1e-6);
+  const wristBlend=smooth(motion.wrist/readyLevel);let dir=norm(add(d,sub(raised,d),wristBlend));
   if(motion.bounce>0||motion.phase==='rebound'||motion.phase==='recovery'){
     const lift=20*Math.PI/180*(motion.bounce??1)*power,perp=norm(add(up,d,-dot(up,d)));
     const bounced=norm(add(d.map(v=>v*Math.cos(lift)),perp,Math.sin(lift)));
@@ -102,7 +104,7 @@ export function strikePose(contact,shoulder,k,options={}){
   const maxY=((options.headTop??shoulder[1]+.30)-.05-offset(dir)[1]-shoulder[1])/armReach;
   if(handRay[1]>maxY){const y=Math.max(-.8,Math.min(.8,maxY)),r=Math.sqrt((1-y*y)/(handRay[0]**2+handRay[2]**2));handRay=[handRay[0]*r,y,handRay[2]*r];}
   const ready=add(add(shoulder,handRay,armReach),offset(dir));
-  const armBlend=smooth(motion.arm/.35),palm=add(hit,sub(ready,hit),armBlend);
+  const armBlend=smooth(motion.arm/readyLevel),palm=add(hit,sub(ready,hit),armBlend);
   const retreat=.10*(motion.bounce??0)*(1-(motion.settle??0));
   for(let i=0;i<3;i++)palm[i]+=h[i]*retreat;
   for(let i=0;i<3;i++)palm[i]+=h[i]*shell*.12*clamp(motion.wrist/.15);
@@ -149,10 +151,54 @@ export function createStrikeBody(T,rig){
     if(!motionNow||!arm||!fore||!hand||!shadowRows.some(r=>r.mesh.skeleton?.bones.includes(arm)))return originalHold?.call(rig,spec);
     // Start each solve from the same rest frame: shortest swing has zero axial twist.
     arm.quaternion.copy(armRest);fore.quaternion.copy(foreRest);rig.group.updateMatrixWorld(true);
-    const contact=1-smooth(motionNow.arm/.35);
-    const elevation=(18+72*contact+62*clamp(motionNow.coil))*Math.PI/180,plane=(35-35*contact)*Math.PI/180;
+    const contact=1-smooth(motionNow.arm/(.35*Math.max(motionNow.power,1e-6)));
+    const elevation=(16+74*contact+62*clamp(motionNow.coil))*Math.PI/180,plane=(35-35*contact)*Math.PI/180;
     const desired=new T.Vector3(-Math.sin(elevation)*Math.cos(plane),-Math.cos(elevation),Math.sin(elevation)*Math.sin(plane));
     const result=originalHold.call(rig,{...spec,bend:[-desired.x,desired.y,desired.z]});
+    // Short school rigs can reach the high shell with several elbow swivels.
+    // Bound the actual humerus, choosing the nearest point on that elbow circle.
+    const local=b=>rig.group.worldToLocal(b.getWorldPosition(new T.Vector3()));
+    const shoulder=local(arm),elbow=local(fore).sub(shoulder),axis=local(hand).sub(shoulder);
+    const upper=elbow.length(),distance=axis.length();axis.normalize();
+    const along=elbow.dot(axis),pole=elbow.clone().addScaledVector(axis,-along),height=pole.length();pole.normalize();
+    const down=new T.Vector3(0,-1,0).addScaledVector(axis,axis.y),vertical=down.length();down.normalize();
+    let corrected=false;
+    const readyBase=['ready','windup'].includes(motionNow.phase)&&!(motionNow.bounce>0)?1:motionNow.settle??0;
+    const readyWeight=readyBase*(1-smooth(motionNow.coil/Math.max(motionNow.power,1e-6)));
+    if(readyWeight>0&&height>1e-6){
+      // The shell target is off-axis: preserve a 24-degree resting abduction
+      // around the reachable elbow circle, easing out as the wind-up starts.
+      const a=24*Math.PI/180,normal=new T.Vector3(Math.cos(a),-Math.sin(a),0),axial=normal.dot(axis);
+      normal.addScaledVector(axis,-axial);const span=normal.length();normal.normalize();
+      if(span>1e-6){
+        const cosine=-along*axial/(height*span);
+        if(Math.abs(cosine)<=1){
+          const tangent=new T.Vector3().crossVectors(axis,normal),sine=Math.sqrt(1-cosine*cosine);
+          const choices=[-1,1].map(sign=>normal.clone().multiplyScalar(cosine).addScaledVector(tangent,sign*sine));
+          const front=choices.filter(p=>axis.y*along+p.y*height<0&&axis.z*along+p.z*height>=0);
+          const target=(front.length?front:choices).sort((a,b)=>b.dot(pole)-a.dot(pole))[0];
+          const turn=Math.atan2(axis.dot(new T.Vector3().crossVectors(pole,target)),pole.dot(target));
+          pole.applyAxisAngle(axis,turn*readyWeight);corrected=true;
+        }
+      }
+    }
+    if(distance>1e-6&&height*vertical>1e-6){
+      const ceiling=(along*axis.y-upper*Math.sin(10*Math.PI/180))/(height*vertical);
+      if(ceiling>-1){
+        const across=new T.Vector3().crossVectors(axis,down),angle=Math.atan2(pole.dot(across),pole.dot(down));
+        const limit=Math.acos(Math.min(1,ceiling)),a=Math.abs(angle),band=.04;
+        // C1 soft minimum reaches the cap without a new angular-velocity corner.
+        const bounded=Math.max(0,Math.min(a,limit)-Math.max(0,band-Math.abs(a-limit))**2/(4*band));
+        if(bounded<a){
+          down.multiplyScalar(Math.cos(bounded)).addScaledVector(across,Math.sign(angle)*Math.sin(bounded));
+          pole.copy(down);corrected=true;
+        }
+      }
+    }
+    if(corrected){
+      arm.quaternion.copy(armRest);fore.quaternion.copy(foreRest);rig.group.updateMatrixWorld(true);
+      return originalHold.call(rig,{...spec,bend:[-pole.x,pole.y,pole.z]});
+    }
     return result;
   }
   function init(){

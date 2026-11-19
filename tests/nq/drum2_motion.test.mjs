@@ -171,3 +171,31 @@ test('DRUM3 phase joins have matching angular control velocities',()=>{
     }
   }
 });
+
+for(const lite of [false,true])test('DRUM3GAME short '+(lite?'lite':'full')+' shoulder stays bounded on slow/fast skin/shell strokes',async t=>{
+  const host=photoHost(),old=GLTFLoader.prototype.loadAsync,scene=skeleton(lite,100);
+  configureN1Assets({male:'drum3-short-'+lite,female:'drum3-short-f-'+lite},s=>s,s=>s);
+  GLTFLoader.prototype.loadAsync=async()=>({scene,animations:[new T.AnimationClip('Idle',1,[])]});
+  const rig=makeN1Player();await rig.ready;rig.group.scale.setScalar(.86);
+  host.game.player.group.removeFromParent();host.game.player=rig;host.game.scene.add(rig.group);
+  const drum=createNqDrum({...host.options,THREE:T,claim:()=>()=>{}});
+  t.after(()=>{drum.dispose();rig.disposeN1();host.cleanup();GLTFLoader.prototype.loadAsync=old;});
+  rig.group.position.set(drum.pose.standPoint.x,drum.y0+drum.pose.floorY,drum.pose.standPoint.z);
+  host.game.pState.pos={x:rig.group.position.x,y:rig.group.position.y,z:rig.group.position.z};host.game.pState.yaw=drum.pose.yaw;
+  assert.ok(drum.open());drum.choose('vao_lop');
+  const pos=n=>rig.group.worldToLocal(rig.group.getObjectByName(n).getWorldPosition(new T.Vector3()));
+  let maxElevation=0,maxExtension=-Infinity;const readyAbductions=[];
+  for(const interval of [.6,.3,.18])for(const surface of ['mat','tang'])for(let i=0;i<=120;i++){
+    const dt=i===120?Infinity:i/120*interval,tau=i===120?NaN:interval-dt;
+    drum.poseStroke({dt,tau,surface,next:surface,index:8,interval});
+    const upper=pos('RightForeArm').sub(pos('RightArm')).normalize(),elevation=upper.angleTo(new T.Vector3(0,-1,0))*degrees;
+    const extension=Math.atan2(-upper.z,Math.abs(upper.x))*degrees;
+    maxElevation=Math.max(maxElevation,elevation);maxExtension=Math.max(maxExtension,extension);
+    if(i===0){const s=drum.snapshot().strike;assert.ok(V(s.tip).distanceTo(V(s.contact))<.04,'bounded shoulder retains shell/skin contact');}
+    if(i===120)readyAbductions.push(Math.atan2(-upper.x,-upper.y)*degrees);
+  }
+  console.log('DRUM3GAME_SHORT',JSON.stringify({lite,maxElevation,maxExtension,readyAbductions}));
+  assert.ok(maxElevation<=100,'short rig humerus elevation '+maxElevation);
+  assert.ok(maxExtension<=10,'short rig humerus extension '+maxExtension);
+  assert.ok(readyAbductions.every(a=>a>=20&&a<=28),'short ready elbows stay abducted: '+readyAbductions);
+});

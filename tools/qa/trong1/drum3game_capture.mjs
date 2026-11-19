@@ -175,6 +175,7 @@ try{
             assert.ok(row.hand.buttVisible>=.06&&row.hand.buttVisible<=.08,'final butt fit retained');
             assert.ok(row.elevation<=100,'humerus elevation: '+row.elevation);
             assert.ok(row.extension<=10,'elbow stays in front: '+row.extension);
+            if(row.strike.motion.phase==='ready')assert.ok(row.abduction>=20&&row.abduction<=28,'ready elbow abduction: '+row.abduction);
             assert.equal(row.receiving,0,'active shirt does not receive its own sleeve shadow');
             if(event.kind==='contact')assert.ok(row.hand.tipError<=.04,'contact on the unchanged hit target');
           }
