@@ -17,7 +17,7 @@ ff(['-i',source,'-map','0:v:0','-c:v','copy','-an','-f','segment','-segment_fram
 const clips=[path.join(parts,'base-00.mp4'),shot,path.join(parts,'base-02.mp4')],counts=[450,150,2460];
 for(let i=0;i<clips.length;i++){
   const v=check(clips[i],counts[i]).streams.find(s=>s.codec_type==='video');
-  if(+v.start_time){const corrected=path.join(parts,'zero-'+i+'.mp4');ff(['-itsoffset',String(-Number(v.start_time)),'-i',clips[i],'-map','0:v:0','-c:v','copy','-an','-avoid_negative_ts','disabled',corrected]);clips[i]=corrected;check(corrected,counts[i]);}
+  if(+v.start_time){const corrected=path.join(parts,'zero-'+i+'.mp4');ff(['-copyts','-itsoffset',String(-Number(v.start_time)),'-i',clips[i],'-map','0:v:0','-c:v','copy','-an','-avoid_negative_ts','disabled',corrected]);clips[i]=corrected;check(corrected,counts[i]);}
 }
 const list=path.join(parts,'concat.txt');fs.writeFileSync(list,clips.map((f,i)=>`file '${f.replaceAll("'","'\\''")}'\nduration ${counts[i]/60}`).join('\n')+'\n');
 const master=path.join(out,name+'_master_2160x2880.mp4');

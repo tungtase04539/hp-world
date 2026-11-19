@@ -14,6 +14,7 @@ export async function captureWallViews(page,frame,out,side){
       ['yard',xyz(mid,1.8,front+4),xyz(mid,3.6,back+2),62],
       ['top',xyz(id==='S9'?lo+.8:hi-.8,h.upperFloor+1.6,front-.3),xyz(mid,3.8,front+4),65],
       ['veranda',xyz(mid+.4,h.upperFloor+1.5,front+.75),xyz(mid,4.7,back+2),65],
+      ['front-return',xyz(mid,3.65,back+.8),xyz(mid,3.65,front+1),75],
       ['back',xyz(mid,3.7,front-.4),xyz(mid,4.4,back),70],
       ['left',xyz(mid,2.5,front-.5),xyz(lo,2.6,back+3),70],
       ['right',xyz(mid,2.5,front-.5),xyz(hi,2.6,back+3),70],
@@ -27,11 +28,12 @@ export async function captureWallViews(page,frame,out,side){
     const p=window.__wallView;if(!p)return;const c=window.__hp.camera;
     c.position.set(...p.position);c.lookAt(...p.look);c.fov=p.fov;c.near=.04;c.updateProjectionMatrix();c.updateMatrixWorld(true);
   }));
-  for(const [i,view]of views.entries()){
+  const onlyAt=process.argv.indexOf('--wall-view-only'),selected=onlyAt>=0?views.filter(v=>v.face===process.argv[onlyAt+1]):views;
+  for(const [i,view]of selected.entries()){
     await page.evaluate(p=>{window.__wallView=p;},view);
     await frame('warm',i,false,1);const r=await frame('warm',i,true,1);
     const file='wall_'+view.id+'_'+view.face+'.png';fs.writeFileSync(path.join(out,file),Buffer.from(r.png,'base64'));
     fs.writeFileSync(path.join(out,file.replace('.png','.json')),JSON.stringify({view,tier:side.tier,gpu:side.gpu,canvas:side.canvas,quality:side.quality,build:side.build},null,2)+'\n');
   }
-  side.wallViews=views;
+  side.wallViews=selected;
 }
