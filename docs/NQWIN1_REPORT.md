@@ -76,4 +76,12 @@ Measured T1 = 41,336 triangles (+32,342); T3 = 65,558 (+41,562); both 8 calls (+
 
 `tests/nqfinal_roofs.test.mjs:19`: campus calls 6 → 8, exactly the task §6 allowance for one shared frame atlas plus one glass material. All roof topology and geometric assertions remain intact.
 
-STATUS: NO-GO: final gates pending; full-game door overlay, seven anchors, night closure and triangle targets unresolved.
+## NQFINAL oracle provenance
+
+- `tests/nqfinal_ceilings.test.mjs:23`: the negative control now removes the new room ceilings as well as the original D6 roof ceiling, retaining the >1,000 failing-ray threshold. Task §3 explicitly requires the additional room ceilings.
+- `tests/nqfinal_ceilings.test.mjs:33`: the old outward masonry-culling mutation is replaced by removal of every new room backing (all 2,520 exterior rays must fail), while the original 72 doorway rays and material-hydration check remain. Task §3 requires closed inward-facing room geometry.
+- `tests/nqfinal_window_backs.test.mjs:19`: the old >500-card-ray census becomes exactly 212 remaining card rays plus exactly 3,780 new opening rays. Every remaining card is still tested from both sides, with the original culling negative control. Task §§2–3 mandate replacing the old cards.
+
+All three NQFINAL roof/ceiling/window-back files now pass plain and preload at T1/T3. No shared campus total was re-pinned.
+
+STATUS: NO-GO: final selector pending; full-game overlay, seven anchors, night closure and cost targets remain unresolved.
