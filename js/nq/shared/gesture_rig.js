@@ -16,8 +16,18 @@ export function createPalmDriver({THREE, rig}) {
   const orientations = [new THREE.Quaternion(), new THREE.Quaternion()];
   const hold = {left: [0, 0, 0], right: [0, 0, 0], grip: 0, bend: [1, -.8, 0]};
   const rest = {}, actual = {}, wanted = {left: new THREE.Vector3(), right: new THREE.Vector3()};
+  const flowerRest = new Map(), previous = new Map(), flowerBones = [];
+  const twist = new THREE.Quaternion(), delta = new THREE.Quaternion(), twistAxis = new THREE.Vector3();
+  const neutral = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI);
   let owned = false;
   function apply(targets, weight = 1, palms = false) {
+    const flowers = palms && typeof palms === 'object' && palms.kind === 'flowers';
+    if (flowers && !flowerBones.length) for (const side of ['Left', 'Right']) {
+      for (const name of ['Arm', 'ForeArm', 'Hand']) {
+        const bone = rig.group.getObjectByName(side + name);
+        if (bone) { flowerBones.push(bone); flowerRest.set(bone, bone.quaternion.clone()); }
+      }
+    }
     rig.group.updateMatrixWorld(true);
     const hands = ['Left', 'Right'].map(side => rig.group.getObjectByName(side + 'Hand'));
     const oriented = palms && hands.every(Boolean) && rig.n1Status?.().loaded;
@@ -32,7 +42,10 @@ export function createPalmDriver({THREE, rig}) {
       if (oriented) {
         // Fingers up and slightly forward; opposing palm normals face each other.
         // N1's mirrored palm normals are local +/-X, not local Z.
-        q.setFromEuler(palms === 'wave' ? new THREE.Euler(.12, Math.PI / 2, 0, 'YXZ') : new THREE.Euler(-.16, Math.PI, 0, 'YXZ'));
+        if (flowers) {
+          q.setFromEuler(new THREE.Euler(Math.PI / 2, (i ? -1 : 1) * 70 * Math.PI / 180, 0, 'XYZ'));
+          q.slerp(neutral, ease(palms.release ?? 0));
+        } else q.setFromEuler(palms === 'wave' ? new THREE.Euler(.12, Math.PI / 2, 0, 'YXZ') : new THREE.Euler(-.16, Math.PI, 0, 'YXZ'));
         rig.group.getWorldQuaternion(orientations[i]); orientations[i].multiply(q);
         p.set(0, .065, .025).applyQuaternion(orientations[i]);
         rig.group.localToWorld(v).sub(p); rig.group.worldToLocal(v);
@@ -42,7 +55,24 @@ export function createPalmDriver({THREE, rig}) {
     // The procedural solver's distal segment is measured before actor scaling.
     // Two small contact corrections keep scaled fallback palms on the same target.
     for (let attempt = 0; attempt < 3; attempt++) {
+      // Re-solving the last solved chain accumulates axial roll. Start from one
+      // anatomical frame; wrist targets and orientation then travel together.
+      if (flowers) for (const bone of flowerBones) bone.quaternion.copy(flowerRest.get(bone));
       rig.setHold(hold); owned = true;
+      if (flowers) for (const hand of hands) {
+        if (!hand) continue;
+        const fore = hand.parent, base = flowerRest.get(fore);
+        if (!base) continue;
+        twistAxis.copy(hand.position).normalize();
+        delta.copy(base).invert().multiply(fore.quaternion);
+        const projection = delta.x * twistAxis.x + delta.y * twistAxis.y + delta.z * twistAxis.z;
+        twist.set(twistAxis.x * projection, twistAxis.y * projection, twistAxis.z * projection, delta.w).normalize();
+        let angle = 2 * Math.atan2(projection, delta.w);
+        angle = Math.atan2(Math.sin(angle), Math.cos(angle));
+        delta.multiply(twist.clone().invert());
+        twist.setFromAxisAngle(twistAxis, Math.max(-80, Math.min(80, angle * 180 / Math.PI)) * Math.PI / 180);
+        fore.quaternion.copy(base).multiply(delta).multiply(twist); fore.updateMatrixWorld(true);
+      }
       if (oriented) for (let i = 0; i < 2; i++) {
         if (!targets[i ? 'right' : 'left']) continue;
         hands[i].parent.getWorldQuaternion(parent);
@@ -57,6 +87,11 @@ export function createPalmDriver({THREE, rig}) {
         for (let k = 0; k < 3; k++) hold[key][k] += v.getComponent(k);
       }
       if (error < .0005) break;
+    }
+    if (flowers) for (const bone of flowerBones) {
+      const last = previous.get(bone);
+      if (last && last.dot(bone.quaternion) < 0) bone.quaternion.set(-bone.quaternion.x, -bone.quaternion.y, -bone.quaternion.z, -bone.quaternion.w);
+      if (last) last.copy(bone.quaternion); else previous.set(bone, bone.quaternion.clone());
     }
     return actual;
   }

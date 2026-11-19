@@ -216,6 +216,7 @@ async function captureShot(shot) {
     const total=side.expectedFrames, sampleFrames=new Set(Array.from({length:probeOnly?3:6},(_,i)=>Math.round(i*(total-1)/((probeOnly?3:6)-1))));
     if(shot.id==='f06_anh_lop')sampleFrames.add(90);
     if(shot.id==='f05_tang_hoa'){
+      if(argv.includes('--release-strip')) for(const i of [...Array.from({length:15},(_,k)=>48+k*7),67,74,81]) sampleFrames.add(i);
       const {rate,phase}=clapTiming('film-classmate-2'),contact=(Math.ceil(1.5*rate+phase)-phase)/rate;
       sampleFrames.add(Math.round(contact*60));sampleFrames.add(Math.round((contact+.5/rate)*60));
     }
@@ -229,6 +230,7 @@ async function captureShot(shot) {
       const capture=!!encoder||sampleFrames.has(i)||(samplesOnly&&i<30),stamp=Date.now();
       const r=await frame('record',i,capture);
       if(shot.id==='f03_trong'&&r.school?.gesture)(side.strokeFrames??=[]).push(r.school.gesture);
+      if(shot.id==='f05_tang_hoa'&&r.school?.gesture)(side.flowerFrames??=[]).push({frame:i,...r.school.gesture});
       side.minFullRigs=Math.min(side.minFullRigs??Infinity,r.rigCounts.n1);
       if(r.tags&&['f02_chao_co','f06b_san_hoang_hon'].includes(shot.id)) {
         side.minHeroTags=Math.min(side.minHeroTags??Infinity,r.tags.hero);

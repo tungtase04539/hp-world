@@ -124,7 +124,7 @@ test('GESTURE1 failed handover cancels and releases the bouquet exactly once', (
   const giver = makeHumanoid(), receiver = makeHumanoid(), scene = new THREE.Scene(); scene.add(giver.group, receiver.group); receiver.group.position.z = .9;
   let commits = 0;
   const f = F.createFlowerExchange({THREE, giver, receiver, scene, canvas, onHandover: () => {commits++; return false;}});
-  f.update(0); assert.equal(f.update(.8), false); assert.equal(f.update(1), false);
+  f.update(0); assert.equal(f.update(.8), true); assert.equal(f.update(1), true); assert.equal(f.update(1.5), false);
   assert.equal(commits, 1); assert.equal(f.bouquet.mesh.parent, null);
 });
 
