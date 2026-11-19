@@ -113,3 +113,14 @@ for(const bytes of [true,false])for(const item of ['chalk','yard','fishing','kit
   }
   cleanup();rig.group.traverse(mesh=>{if(mesh.isSkinnedMesh&&mesh.userData.rideGripMorph!==undefined)assert.equal(mesh.geometry.morphAttributes.position.length,1,'temporary grip geometry released');});
 });
+
+for(const bytes of [true,false])test(`GRIP1 ${bytes?'full':'lite'} short-arm chalk retains rear contact at the slide limit`,async t=>{
+  const rig=await loadRig(bytes,t),scene=new T.Scene();scene.add(rig.group);rig.group.scale.setScalar(.8);
+  const {createWriteGesture}=await import('../../js/nq/interior/write_gesture.js');
+  const g=createWriteGesture({THREE:T,rig,scene,board:{x0:-1,x1:1,y0:.8,y1:2,z:.5,normal:[0,0,-1]},spot:{x:0,z:0},floorY:0});
+  t.after(()=>g.dispose());g.tick(.65,true);
+  assert.ok(g.state().reach>.075,'fixture reaches beyond the old chalk length');
+  const chalk=g.chalk();chalk.updateMatrixWorld(true);chalk.geometry.computeBoundingBox();
+  const local=chalk.worldToLocal(rig.palmWorld('R',new T.Vector3()));
+  assert.ok((local.y-chalk.geometry.boundingBox.min.y)*chalk.scale.y>=.01999,'at least 2 cm of chalk remains behind the pinch centre');
+});

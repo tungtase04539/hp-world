@@ -90,12 +90,13 @@ try {
           const {T,rig,drum,game,camera,renderer}=capture;drum.stop();drum.dispose();rig.group.position.set(0,2,0);rig.group.rotation.set(0,0,0);rig.tickN1(.1);
           Object.assign(game,{world:{},camera,renderer,cam:{yaw:0,pitch:.3,dist:5,reduceMotion:true},input:{forward:0,right:0},net:{online:false},life2:{},weather:{current:{wind:.4,precipitation:0}},dayNight:{hours:12},releaseKeys(){}});
           game.pState.pos=new T.Vector3(0,2,0);game.pState.yaw=0;window.__hp=game;
-          capture.measure=(side,axis=null)=>{
+          capture.measure=(side,axis=null,object=null)=>{
             rig.group.updateMatrixWorld(true);const palm=rig.palmWorld(side,new T.Vector3()),bone=rig.group.getObjectByName((side==='L'?'Left':'Right')+'Hand'),w=bone.getWorldPosition(new T.Vector3()),v=new T.Vector3();let maxHand=0,vertices=0;
+            let surfaceGap=Infinity;const propScale=new T.Vector3(),near=new T.Vector3();if(object){object.geometry.computeBoundingBox();object.updateWorldMatrix(true,false);object.getWorldScale(propScale);}
             rig.group.traverse(m=>{if(!m.isSkinnedMesh||!m.visible)return;const si=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight;if(!si||!sw)return;const j=m.skeleton.bones.indexOf(bone);if(j<0)return;
-              for(let i=0;i<si.count;i++){let weight=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===j)weight+=sw.getComponent(i,k);if(weight<.5)continue;m.getVertexPosition(i,v);m.localToWorld(v);maxHand=Math.max(maxHand,v.distanceTo(w));vertices++;}});
+              for(let i=0;i<si.count;i++){let weight=0;for(let k=0;k<4;k++)if(si.getComponent(i,k)===j)weight+=sw.getComponent(i,k);if(weight<.5)continue;m.getVertexPosition(i,v);m.localToWorld(v);maxHand=Math.max(maxHand,v.distanceTo(w));if(object){object.worldToLocal(v);object.geometry.boundingBox.clampPoint(v,near);surfaceGap=Math.min(surfaceGap,near.sub(v).multiply(propScale).length());}vertices++;}});
             const curl=new T.Vector3(0,0,1).applyQuaternion(bone.getWorldQuaternion(new T.Quaternion()));
-            return {side,palm:palm.toArray(),maxHand,vertices,axisDot:axis?Math.abs(curl.dot(axis)):null,bounds:new T.Box3().setFromObject(rig.group.getObjectByName('N1_'+capture.gender),true).getSize(new T.Vector3()).toArray()};
+            return {side,palm:palm.toArray(),maxHand,vertices,surfaceGap:object?surfaceGap:null,axisDot:axis?Math.abs(curl.dot(axis)):null,bounds:new T.Box3().setFromObject(rig.group.getObjectByName('N1_'+capture.gender),true).getSize(new T.Vector3()).toArray()};
           };
         });
         for (const item of ['chalk_classroom','chalk_yard','fishing','kite']) {
@@ -111,7 +112,7 @@ try {
                 rig.group.position.set(g.spot.x,g.spot.y,g.spot.z);rig.group.rotation.y=g.spot.yaw;g.update(.65,true);capture.cleanup=()=>g.dispose();capture.object=scene.getObjectByName('nq_chalk');capture.writing=g.state();
               }
               const q=capture.object.getWorldQuaternion(new T.Quaternion()),axis=new T.Vector3(0,1,0).applyQuaternion(q);
-              return [{...capture.measure('R',axis),tipError:Math.hypot(...capture.writing.tip.map((v,i)=>v-capture.writing.target[i]))}];
+              return [{...capture.measure('R',axis,capture.object),tipError:Math.hypot(...capture.writing.tip.map((v,i)=>v-capture.writing.target[i]))}];
             }
             if(item==='fishing'){
               const {createFishMeshes}=await import('/js/hobby/fish_mesh.js'),m=createFishMeshes(game);m.start({cx:5,cz:5});m.update({active:true,phase:'floating',elapsed:1,tension:0,progress:0},.016,1,false);capture.cleanup=()=>m.destroy();capture.object=m.rod;
@@ -128,7 +129,7 @@ try {
           for(const m of measures){
             await pg.evaluate(m=>{const {T,camera,renderer,scene,rig}=capture,palm=new T.Vector3(...m.palm),offset=new T.Vector3(m.side==='L'?.65:-.65,.32,.70).normalize().applyQuaternion(rig.group.quaternion);camera.position.copy(palm).add(offset);camera.fov=24;camera.updateProjectionMatrix();camera.lookAt(palm);camera.updateMatrixWorld();renderer.render(scene,camera);},m);
             const name=`${prefix}_${item}_${m.side}.png`;await pg.screenshot({path:path.join(OUT,name)});run.shots.push({name,item,...m});
-            if(build==='after'){assert.ok(m.maxHand<=.1205,item+' hand radius '+m.maxHand);assert.ok(m.bounds.every(v=>v<2.5),'human body bounds');if(item.startsWith('chalk'))assert.ok(m.tipError<=.015,'chalk tip contact');if(item==='fishing')assert.ok(m.axisDistance<=.012,'rod axis through palm');}
+            if(build==='after'){assert.ok(m.maxHand<=.1205,item+' hand radius '+m.maxHand);assert.ok(m.bounds.every(v=>v<2.5),'human body bounds');if(item.startsWith('chalk')){assert.ok(m.tipError<=.015,'chalk tip contact');assert.ok(m.surfaceGap<=.003,'chalk contacts the pinch: '+m.surfaceGap);}if(item==='fishing')assert.ok(m.axisDistance<=.012,'rod axis through palm');}
           }
           await pg.evaluate(()=>{capture.cleanup();capture.cleanup=null;});
         }

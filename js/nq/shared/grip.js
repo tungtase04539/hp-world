@@ -12,6 +12,7 @@ export function gripVertex(point, side, radius = .015, pinch = false) {
   const a = Math.min(3.36, Math.max(0, (point.y - .065) / r)) * (pinch ? 1 - .23 * smooth((point.z + .055) / .04) : 1);
   v.x += (sign * shell * Math.cos(a) - v.x) * knuckle;
   if (point.y > .065) v.y = .065 + shell * Math.sin(a);
+  if (pinch) v.z += (.02 - point.z) * smooth((point.z + .055) / .04) * smooth((point.y - .065) / .06);
   const thumb = smooth((-sign * point.x - .002) / .028) * smooth((point.z + .018) / .035);
   if (thumb) {
     const t = smooth((point.y - .035) / .075), arc = t * 1.2;

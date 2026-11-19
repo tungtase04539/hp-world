@@ -55,7 +55,9 @@ export function createWriteGesture({THREE,rig,board,spot,floorY,scene}){
     dir.fromArray(target).sub(palm);const reach=dir.length();dir.normalize();
     // The chalk slides up to SLIDE in the pinch so its tip, not the palm, meets the board.
     const L=Math.max(CHALK-SLIDE,Math.min(CHALK+SLIDE,reach));
-    chalk.visible=w>.5;chalk.position.copy(palm).addScaledVector(dir,L-(CHALK+.015)/2);chalk.quaternion.setFromUnitVectors(up,dir);
+    // GRIP1: retain a rear section inside the pinch even at the short arm's slide limit.
+    const length=Math.max(CHALK+.015,L+.02);chalk.scale.y=length/(CHALK+.015);
+    chalk.visible=w>.5;chalk.position.copy(palm).addScaledVector(dir,L-length/2);chalk.quaternion.setFromUnitVectors(up,dir);
     state={weight:w,tip:palm.clone().addScaledVector(dir,L).toArray(),target,reach,palm:palm.toArray(),t,shoulderY:state.shoulderY};return true;
   }
   return {tick,dispose,state:()=>state,chalk:()=>chalk};
