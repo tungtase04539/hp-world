@@ -57,7 +57,8 @@ for(const lite of [false,true])test('DRUM2 '+(lite?'lite':'full')+': bent wind-u
     for(let i=0;i<2;i++)assert.ok(pos(i?'RightFoot':'LeftFoot').distanceTo(feet[i])<1e-6,'feet stay planted');
     assert.ok(s.palm[1]<pos('Head').y+.15,'hand never above head top');
     const knee=pos('LeftLeg'),kneeFlex=180-pos('LeftUpLeg').sub(knee).angleTo(pos('LeftFoot').sub(knee))*degrees;
-    return {...s,flex,skin,kneeFlex,spineTwist:bone('Spine01').rotation.y*degrees};
+    const forward=new T.Vector3(0,0,1).applyQuaternion(rig.group.quaternion);
+    return {...s,flex,skin,kneeFlex,spineTwist:bone('Spine01').rotation.y*degrees,handForward:V(s.palm).sub(pos('RightArm')).dot(forward)};
   }
   const wind=at(.385,.115),hit=at(0,.5),rebound=at(.06,.44),ready=at(.22,NaN);
   const reboundAngle=V(rebound.tip).sub(V(rebound.palm)).angleTo(V(hit.tip).sub(V(hit.palm)))*degrees;
@@ -70,6 +71,7 @@ for(const lite of [false,true])test('DRUM2 '+(lite?'lite':'full')+': bent wind-u
   assert.ok(wind.kneeFlex>=5&&wind.kneeFlex<=8,'soft stance knees '+wind.kneeFlex);
   assert.ok(reboundAngle>=15&&reboundAngle<=25,'wrist rebound '+reboundAngle);
   assert.ok(V(rebound.tip).distanceTo(V(hit.tip))>.12,'quick rebound');assert.equal(ready.motion.phase,'ready');
+  assert.ok(ready.handForward>.12,'ready hand is in front of the chest '+ready.handForward);
   for(let i=0;i<120;i++)rows.push(at((i%30)/60,(30-i%30)/60,Math.floor(i/30)));
   const revisit=at(.385,.115);assert.ok(V(revisit.tip).distanceTo(V(wind.tip))<1e-9,'random access has no accumulated body offsets');
   assert.ok(rows.every(s=>Number.isFinite(s.tip[0])));

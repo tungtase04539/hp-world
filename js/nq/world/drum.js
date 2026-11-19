@@ -4,7 +4,7 @@ import {NQ_PLAN} from '../../lm/thptnq_plan.js';
 import {drumPose,R1_SURVEY} from '../../lm/thptnq_r1_pose.js';
 import {DRUM_PATTERNS,createRhythmJudge} from './drum_patterns.js';
 import {createDrumUI} from './drum_ui.js';
-import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose,strikeMotion,createStrikeBody,headFrame} from './drum_strike.js';
+import {fullGripSafe,GRIP_TO_TIP,SHOULDER_R,STRIKE_TIMING,contactPoint,drummerSpot,strikeLift,strikePose,strikeMotion,createStrikeBody,headFrame,penetration} from './drum_strike.js';
 import {footprintIndex} from '../../footprints.js'; // NQCAM3: view pose only
 import {createGripDriver} from '../shared/grip.js'; // GRIP1
 
@@ -61,7 +61,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     grip?.release(); // GRIP1
     body?.restore();
     if(stick){const root=typeof parent==='function'?parent():parent;if(root?.add){root.add(stick);attached=true;const a=pose.stick.foot,b=pose.stick.top,v=new THREE.Vector3(b.x-a.x,b.y-a.y,b.z-a.z).normalize();stick.position.set(a.x+v.x*.60,(plan.Y0??NQ_PLAN.Y0)+a.y+v.y*.60,a.z+v.z*.60);stick.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v);}}
-    if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;lastTick=NaN;
+    if(holding){holding=false;game.player?.setHold?.(null);}strikeNow=null;
     if(savedProp!==null){const old=savedProp;savedProp=null;game.player?.setProp?.(old);}
   }
   function pickup(){
@@ -75,7 +75,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
   const y0=plan.Y0??NQ_PLAN.Y0,spot=drummerSpot(pose,y0),contacts={mat:contactPoint(pose,'mat',y0,spot.side),tang:contactPoint(pose,'tang',y0,spot.side)};
   const playDistance=p=>Math.hypot(p.x-spot.x,p.z-spot.z); // playing radius is measured from the drummer spot
   const holdSpec={right:[0,0,0]},local=THREE?new THREE.Vector3():null,tipAt=THREE?new THREE.Vector3():null;
-  let holding=false,blend=0,lastTick=NaN,strikeNow=null;
+  let holding=false,strikeNow=null;
   function nextNote(t){
     if(!pattern||!judge)return null;const J=judge.judgements(),struck=(hitAt-origin)/1000; // a note the last input already answered is not anticipated again
     for(let i=0;i<pattern.notes.length;i++){const n=pattern.notes[i];if(!J[i]&&n.t-t>=-STRIKE_TIMING.miss&&!(Math.abs(n.t-struck)<=STRIKE_TIMING.miss))return n;}
@@ -87,7 +87,7 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     const reduced=!!win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches,k=strikeLift(dt,tau,reduced);
     const previous=authored?.surface??lastHit?.surface??'mat',next=authored?.next??note?.surface??previous;
     const transition=Math.max(0,Math.min(1,(dt-.20)/.10));
-    blend=(previous==='tang'?1:0)*(1-transition)+(next==='tang'?1:0)*transition;
+    const blend=(previous==='tang'?1:0)*(1-transition)+(next==='tang'?1:0)*transition;
     const surface=blend>.5?'tang':'mat',index=authored?.index??Math.max(0,pattern?.notes.indexOf(note)??0);
     const interval=authored?.interval??(note&&index>0?note.t-pattern.notes[index-1].t:.5);
     const motion=strikeMotion(dt,tau,{surface,shellMix:blend,interval,index,reduced});body?.apply(motion);
@@ -105,6 +105,11 @@ export function createNqDrum({game,THREE,hooks=game.hooks,doc=globalThis.documen
     };
     const head=rig.group?.getObjectByName('Head')??rig.head,headTop=head?head.getWorldPosition(local).y+.14*rig.group.scale.y:shoulder[1]+.30;
     const P=strikePose(c,shoulder,k,{motion,normal:headFrame(pose,y0).h,surface,shellMix:blend,upper,fore:foreLength,offset,headTop});
+    // Short bodies clear the near rim during recovery without moving the hit target.
+    if(motion.phase!=='contact'&&Math.min(penetration(pose,'mat',P.tip,y0),penetration(pose,'tang',P.tip,y0))>0){
+      const h=headFrame(pose,y0).h,clearance=penetration(pose,'mat',P.tip,y0)+.003;
+      for(let i=0;i<3;i++){P.palm[i]+=h[i]*clearance;P.tip[i]+=h[i]*clearance;}
+    }
     if(rig.group&&rig.setHold){
       holdSpec.grip=fullGripSafe(rig);local.fromArray(P.palm);rig.group.worldToLocal(local);local.toArray(holdSpec.right);
       for(let attempt=0;attempt<3;attempt++){

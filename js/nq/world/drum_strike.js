@@ -89,7 +89,7 @@ export function strikePose(contact,shoulder,k,options={}){
   const flex=70+20*motion.arm,armReach=reach(flex);
   // Ear-height hand, upper arm out/back, stick behind vertical; never a flag pose.
   const curl=clamp((motion.arm-.35)/.65);
-  let handRay=norm(add(add(forward.map(v=>v*(.6-1.1*curl)),side,1.2-.6*curl),up,.15+.70*curl));
+  let handRay=norm(add(add(forward.map(v=>v*(1-1.5*curl)),side,.6),up,.15+.70*curl));
   const pitch=(45+85*clamp((motion.wrist-.35)/.65))*Math.PI/180;
   const raised=norm(add(forward.map(v=>v*Math.cos(pitch)),up,Math.sin(pitch)));
   const wristBlend=clamp(motion.wrist/.35);let dir=norm(add(d,sub(raised,d),wristBlend));
@@ -102,6 +102,8 @@ export function strikePose(contact,shoulder,k,options={}){
   if(handRay[1]>maxY){const y=Math.max(-.8,Math.min(.8,maxY)),r=Math.sqrt((1-y*y)/(handRay[0]**2+handRay[2]**2));handRay=[handRay[0]*r,y,handRay[2]*r];}
   const ready=add(add(shoulder,handRay,armReach),offset(dir));
   const armBlend=clamp(motion.arm/.35),palm=add(hit,sub(ready,hit),armBlend);
+  const retreat=.10*(motion.bounce??0)*(1-(motion.settle??0));
+  for(let i=0;i<3;i++)palm[i]+=h[i]*retreat;
   for(let i=0;i<3;i++)palm[i]+=h[i]*shell*.12*clamp(motion.wrist/.15);
   return {palm,dir,tip:add(palm,dir,GRIP_TO_TIP),d,phase:motion.phase,power};
 }
@@ -123,9 +125,9 @@ export function strikeMotion(dt,tau,{interval=.5,index=0,surface='mat',shellMix=
     if(tau>down){phase='windup';coil=smooth((wind-tau)/(wind-down));arm=.35+.65*coil;wrist=arm;}
     else {phase='strike';const t=1-tau/down;coil=1-smooth(t/.72);arm=1-t*t;wrist=1-t**4;}
   }
-  return {phase,arm:arm*power*scale,wrist:wrist*power*scale,coil:coil*power*scale,power,bounce,settle,
-    lean:(7+2*(1-coil))*Math.PI/180,twist:12*coil*Math.PI/180,
-    dip:.006+.003*Math.exp(-Math.max(0,dt)*35),recoil:.025*Math.sin(Math.PI*clamp(dt/.18))};
+  return {phase,arm:arm*power*scale,wrist:wrist*power*scale,coil:coil*power*scale,power:power*scale,bounce,settle,
+    lean:(7+2*(1-coil)*power*scale)*Math.PI/180,twist:12*coil*power*scale*Math.PI/180,
+    dip:.006+.003*power*scale*Math.exp(-Math.max(0,dt)*35),recoil:.025*power*scale*Math.sin(Math.PI*clamp(dt/.18))};
 }
 
 export function createStrikeBody(T,rig){

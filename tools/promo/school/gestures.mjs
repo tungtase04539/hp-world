@@ -19,7 +19,13 @@ export function createFilmDrum(hp) {
       if(drum.poseStroke){
         drum.poseStroke({dt,tau,surface,next,index:beat,interval:.5});
         const pose=drum.snapshot().strike;
-        state={...pose,frame,error:new T.Vector3(...pose.tip).distanceTo(v.fromArray(pose.target))};return;
+        const bone=name=>rig.group.getObjectByName(name),point=name=>bone(name)?.getWorldPosition(new T.Vector3());
+        const shoulder=point('RightArm'),elbow=point('RightForeArm'),wrist=point('RightHand'),head=point('Head');
+        const measured=shoulder&&elbow&&wrist?{
+          elbowFlex:180-shoulder.sub(elbow).angleTo(wrist.clone().sub(elbow))*180/Math.PI,
+          stickSkinAngle:Math.asin(Math.abs(new T.Vector3(...pose.tip).sub(new T.Vector3(...pose.palm)).normalize().dot(new T.Vector3(-drum.pose.axis[0],0,-drum.pose.axis[1]))))*180/Math.PI,
+          wristY:wrist.y,headTop:head?head.y+.14:null,feet:['LeftFoot','RightFoot'].map(name=>point(name)?.toArray())}:null;
+        state={...pose,frame,measured,error:new T.Vector3(...pose.tip).distanceTo(v.fromArray(pose.target))};return;
       }
       const contact=drum.contacts[surface].map((x,i)=>x+(drum.contacts[next][i]-x)*blend);
       rig.group.updateMatrixWorld(true);

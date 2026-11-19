@@ -220,7 +220,7 @@ async function captureShot(shot) {
       sampleFrames.add(Math.round(contact*60));sampleFrames.add(Math.round((contact+.5/rate)*60));
     }
     if(shot.id==='f03_trong')for(const i of [0,20,30,60,69,120,129,143,149])sampleFrames.add(i);
-    if(shot.id==='f03_trong'&&argv.includes('--stroke-strip'))for(let i=48;i<=76;i+=2)sampleFrames.add(i);
+    if(shot.id==='f03_trong'&&argv.includes('--stroke-strip')){for(let i=48;i<=76;i+=2)sampleFrames.add(i);sampleFrames.add(53);}
     if(shot.id==='f03_trong'&&argv.includes('--grip-closeups'))for(const i of [9,39])sampleFrames.add(i);
     if(!probeOnly&&!samplesOnly) encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf:Number(arg('--crf',size[0]>=1620?'12':'16')),preset:'fast',out:file}),{bin:ffmpeg});
     const recordAt=Date.now();let capturedMs=0,captured=0;
