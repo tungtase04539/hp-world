@@ -5,7 +5,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
-import {setup, buildNav, zoneOf} from './cam_audit.mjs';
+import {setup, buildNav, zoneOf, pointIn} from './cam_audit.mjs';
+import {removalWitness,standableCensus} from './collision_certificate.mjs';
+import {zeroMarginStairSweep,stairSurfaces,stairGroupId,underStairGroundProof} from './collision_stairs.mjs';
+export {zeroMarginStairSweep};
+export {removalWitness,standableCensus};
+import {drumPose} from '../../../js/lm/thptnq_r1_pose.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const url = (root, name) => pathToFileURL(path.join(root, name)).href;
@@ -14,7 +19,8 @@ const pos = p => ({x:p.x, y:p.y, z:p.z});
 
 // NQCOLLIDE2: A/B capture must replace the movement and exit hooks as well as
 // the collision data. Serving only campus/footprints would measure a hybrid.
-export const COLLISION_RUNTIME_FILES=Object.freeze(['js/lm/thptnq_campus.js','js/lm/thptnq_geometry.js','js/lm/thptnq_detail.js','js/main.js','js/footprints.js','js/clearance.js','js/world.js','js/nq/interior/controller.js']);
+import {COLLISION_RUNTIME_FILES} from './collision_manifest.mjs';
+export {COLLISION_RUNTIME_FILES};
 
 // Execute the unchanged production functions, including substeps, slide, idle
 // collision, the post-collision speed cap and vertical grounding. Only external
@@ -200,8 +206,8 @@ export async function nonCampusTrace(root=ROOT) {
   });
 }
 
-// Fail closed. Raw public-node loss remains a failure even when a prototype
-// labels it a wall buffer; changing that definition would weaken the task.
+// NQCOLLIDE3: only coordinate-level witnesses from the base geometry can
+// discharge an allowed removal (owner decision 18/11). Raw counts stay visible.
 export function safetyGate(report) {
   const failures=[];
   const fail=(code,count,details)=>{if(count)failures.push({code,count,...(details?{details}:{})});};
@@ -217,11 +223,42 @@ export function safetyGate(report) {
     fail('stair_route_failed',proof.branch.stairs.filter(q=>!q.pass).length,proof.branch.stairs.filter(q=>!q.pass).map(q=>q.id));
     fail('outside_trace_changed',proof.nonCampus.filter(q=>!q.identical).length);
     const tested=new Set(proof.branch.recovery.filter(q=>q.startBlocked&&q.frames===1).map(q=>JSON.stringify(q.start)));
-    if(tested.size<20)failures.push({code:'insufficient_rescue_samples',count:20-tested.size});
+    const needed=report.schema>=3?60:20;
+    if(tested.size<needed)failures.push({code:'insufficient_rescue_samples',count:needed-tested.size});
     const stairs=new Set(proof.branch.stairs.map(q=>q.id));
     for(const id of ['S2_up','S2_down','S8_up','S8_down','S9_up','S9_down'])if(!stairs.has(id))failures.push({code:'missing_stair_route',count:1,details:id});
     if(new Set(proof.nonCampus.filter(q=>q.frames>0).map(q=>q.id)).size!==3)failures.push({code:'missing_outside_traces',count:1});
     for(const requirement of proof.notDone??[])failures.push({code:'proof_not_done',count:1,details:requirement});
+  }
+  if(report.schema>=3){
+    if(!report.nativeProof?.pass)fail('native_tour_incomplete',1,report.nativeProof?.failures);
+    fail('under_stair_popped',(report.movement?.branch?.underStairs??[]).filter(q=>q.requiresGuard&&(q.popped||q.remainingUnder)).length);
+    if(new Set((report.movement?.branch?.floorTwo??[]).map(q=>q.id)).size!==12)fail('upper_wall_samples_incomplete',1);
+    fail('standable_islands',report.standable?.disconnected?.length??1);
+    fail('unsafe_baked_point',report.safePoints?.failed?.length??1);
+    if(!report.safePoints?.count)fail('missing_safe_points',1);
+    if(!report.geometryUnchanged)fail('geometry_changed',1);
+    fail('unreachable_anchor',(report.anchors??[]).filter(a=>!a.branch.reachable&&!(a.id==='flagpole'&&a.base.blocked&&a.branch.blocked&&a.frontBase>0&&a.frontRemoved===0)).length);
+    if(proof){
+      for(const group of ['ground','D7_upper','D8_upper'])if(proof.branch.recovery.filter(q=>q.group===group&&q.startBlocked&&q.pass).length<20)fail('rescue_group_incomplete',1,group);
+      fail('interior_exit_failed',proof.exits?.failed?.length??1);
+      fail('wall_pressure_failed',proof.wallPressure?.failed?.length??1);
+      fail('wide_lane_failed',proof.wideLanes?.filter(q=>!q.pass).length??1);
+    }
+  }
+  // NQCOLLIDE4: a merged-tree certificate also needs current sign/camera/act evidence.
+  if((report.schema===4||report.mergeRequired)&&!report.mergeProof?.pass)fail('merged_runtime_proof_incomplete',1,report.mergeProof?.failures);
+  // NQCOLLIDE6: the old centre-line routes cannot certify the tread edges.
+  if(report.schema>=5){
+    const sweep=report.stairSweep;
+    for(const kind of ['base','branch']){
+      const q=sweep?.[kind],surfaces=new Set(q?.surfaces?.filter(s=>s.points>0).map(s=>s.id));
+      const groups=new Set(q?.random?.filter(r=>r.walks===20&&r.frames===40000&&r.outsideFrames===0).map(r=>r.id));
+      if(!q||q.spacing!==.1||q.radius!==.45||q.directions!==8||q.directionFrames!==30||q.walks!==20||q.walkFrames!==2000||!sweep.expectedSurfaces?.length||sweep.expectedSurfaces.some(id=>!surfaces.has(id))||!sweep.expectedGroups?.length||sweep.expectedGroups.some(id=>!groups.has(id)))fail('stair_sweep_incomplete',1,kind);
+      if(q){fail('stair_stuck',q.stuck?.length??1,kind);fail('stair_rescue_only',q.rescueStates?.length??1,kind);fail('stair_unexpected_rescue',q.rescuedMoves?.length??1,kind);}
+    }
+    if(!report.stairGround?.points||report.stairGround.failed?.length!==0)fail('stair_ground_guard_failed',1,report.stairGround?.failed);
+    if(!report.nativeStairProof?.pass)fail('native_stair_tour_incomplete',1,report.nativeStairProof?.failures);
   }
   return {pass:failures.length===0,failures};
 }
@@ -230,25 +267,106 @@ export async function frameProof(before,after,bn,an) {
   const br=returnableKeys(bn),ar=returnableKeys(an);
   // Twelve upper shell locations plus eight ground shell locations. Identical
   // authored poses are used on base and branch; none are cherry-picked exits.
-  const poses=floorTwoSamples(before.ctx).map(q=>({id:q.id+'_inside',x:q.start.x+q.direction.x*3,z:q.start.z+q.direction.z*3,y:q.start.y}));
-  for(const id of ['D1','D3','D6','D7','D8','J1','J2','D1']){
-    const P=before.ctx.E[id].poly,p=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
-    poses.push({id:id+'_ground_'+poses.length,x:p[0]+(poses.length===19?1:0),z:p[1],y:2.08});
+  const poses=[];
+  for(const block of ['D7','D8']){
+    const samples=floorTwoSamples(before.ctx).filter(q=>q.block===block);
+    for(let i=0;i<20;i++){const q=samples[i%samples.length],offset=(Math.floor(i/samples.length)-1)*.35;
+      poses.push({id:block+'_upper_'+i,group:block+'_upper',x:q.start.x+q.direction.x*3-q.direction.z*offset,z:q.start.z+q.direction.z*3+q.direction.x*offset,y:q.start.y});}
+  }
+  const shells=['D1','D3','D6','D7','D8','J1','J2'];
+  for(let i=0;i<20;i++){
+    const id=shells[i%shells.length],P=before.ctx.E[id].poly,p=P.reduce((a,p)=>[a[0]+p[0]/P.length,a[1]+p[1]/P.length],[0,0]);
+    poses.push({id:id+'_ground_'+i,group:'ground',x:p[0]+Math.floor(i/shells.length)*.7,z:p[1],y:2.08});
   }
   const check=(p,nav,ret)=>({
-    recovery:poses.map(q=>({id:q.id,...atomicRecovery(p.host,q,{blocked:end=>(!nav.highDeck(end.x,end.z,end.y)&&p.ctx.block(end.x,end.z,.44))||p.playerBlocked(end.x,end.z,end.y,.44),reachable:end=>pointStatus(p.ctx,nav,end,p.playerBlocked).reachable,returnable:end=>ret.has(pointStatus(p.ctx,nav,end,p.playerBlocked).node)})})),
+    recovery:poses.map(q=>({id:q.id,group:q.group,...atomicRecovery(p.host,q,{blocked:end=>(!nav.highDeck(end.x,end.z,end.y)&&p.ctx.block(end.x,end.z,.44))||p.playerBlocked(end.x,end.z,end.y,.44),reachable:end=>pointStatus(p.ctx,nav,end,p.playerBlocked).reachable,returnable:end=>ret.has(pointStatus(p.ctx,nav,end,p.playerBlocked).node)})})),
     stairs:stairRoutes(p.ctx).map(q=>({id:q.id,...followMovementRoute(p.host,q.points)})),
   });
   const b=check(before,bn,br),a=check(after,an,ar),bt=await nonCampusTrace(before.ctx.root),at=await nonCampusTrace(after.ctx.root);
   return {base:b,branch:a,nonCampus:bt.map((q,i)=>({id:q.id,frames:q.frames,baseSha:q.sha256,branchSha:at[i].sha256,identical:JSON.stringify(q.trace)===JSON.stringify(at[i].trace)})),
-    notDone:['Six wall spots on every block and every available floor (only D7/D8 upper twelve-point probes are measured).','Every possible stored interior exit and anchor after recovery; the finite samples do not exhaust those poses.','All standable spawn components, including surfaces unreachable on the baseline.','A complete accepted native keyboard tour, including L1/L2 entry and exit.']};
+    exits:await exitPoseProof(before,after,bn,an),wallPressure:shellPressureProof(after,an),wideLanes:wideLaneProof(after),notDone:[]};
+}
+
+// NQCOLLIDE3: finite runtime targets are independently certified, including
+// return-to-gate membership and the exact continuous point (not only a key).
+export function safePointProof(before,after,bn,an){
+  const br=returnableKeys(bn),ar=returnableKeys(an),rows=[];
+  for(const t of after.ctx.b.pend.terraces)for(const p of t.playerSafePoints??[]){
+    const b=pointStatus(before.ctx,bn,p,before.playerBlocked),a=pointStatus(after.ctx,an,p,after.playerBlocked);
+    const floor=Math.abs(after.ctx.surfaceY(p.x,p.z,p.y)-p.y)<1e-6;
+    rows.push({...p,base:b,branch:a,pass:floor&&b.reachable&&a.reachable&&br.has(b.node)&&ar.has(a.node)&&!after.playerBlocked(p.x,p.z,p.y,.45)});
+  }
+  return {count:rows.length,rows,failed:rows.filter(q=>!q.pass)};
+}
+
+export async function exitPoseProof(before,after,bn,an){
+  const {roomDoors,onDoorFloor}=await import(url(after.ctx.root,'js/nq/world/interactions.js'));
+  const {anchorsFrom}=await import(url(after.ctx.root,'js/nq/world/entrances.js'));
+  const source=fs.readFileSync(path.join(after.ctx.root,'js/nq/interior/controller.js'),'utf8');
+  const a=source.indexOf('  const teleportOut = s => {'),b=source.indexOf('  // Another modal dialog',a),teleport=source.slice(a,b);
+  const hook=/finally \{ (game\.releaseKeys\?\.\(\); teleportOut\(s\);[^\n]*?) \}/.exec(source)?.[1];
+  if(a<0||b<a||!hook)throw Error('controller exit seam changed');
+  const game={pState:after.host.pState,world:after.ctx.world,surfaceY:after.ctx.surfaceY,cam:{},releaseKeys(){},place(x,z){Object.assign(this.pState.pos,{x,z,y:2});}};
+  const leave=new Function('game','exitTo','DEG',teleport+'\nreturn s=>{'+hook+';};')(game,after.ctx.SITE.d1,Math.PI/180);
+  const ret=returnableKeys(an),rows=[],failed=[];
+  for(const d of roomDoors(anchorsFrom(after.ctx.SITE))){
+    const poses=bn.list.filter(n=>onDoorFloor(d,n)&&Math.hypot(n.x-d.anchor.x,n.z-d.anchor.z)<=d.radius);
+    let recovered=0;
+    for(const start of poses){
+      after.host.place(start);leave({exit:{...pos(start),yaw:d.anchor.yaw??0}});const end=pos(game.pState.pos),q=pointStatus(after.ctx,an,end,after.playerBlocked);
+      const pass=q.reachable&&ret.has(q.node)&&Math.abs(end.y-start.y)<.1;
+      if(Math.hypot(end.x-start.x,end.z-start.z)>.001)recovered++;
+      if(!pass)failed.push({door:d.id,start:pos(start),end,status:q});
+    }
+    rows.push({door:d.id,tested:poses.length,recovered});
+  }
+  after.host.place({...after.ctx.SITE.d1,y:2});leave({});const fallbackEnd=after.host.walk(0,0,1/60),fallbackStatus=pointStatus(after.ctx,an,fallbackEnd,after.playerBlocked);
+  const fallback={end:fallbackEnd,pass:fallbackStatus.reachable&&ret.has(fallbackStatus.node)};if(!fallback.pass)failed.push({door:'default',...fallback});
+  return {controllerSourceSha:sha(teleport+'\n'+hook),rows,tested:rows.reduce((n,r)=>n+r.tested,0),fallback,failed};
+}
+
+export function shellPressureProof(p,nav){
+  const rows=[],failed=[],walls=p.ctx.b.pend.terraces.flatMap(t=>t.playerSolids??[]).filter(v=>v.id==='wall');
+  for(const id of ['D1','D3','D6','D7','D8','J1','J2'])for(const y of [2.08,...(p.ctx.E[id].upperFloor?[2+p.ctx.E[id].upperFloor+.08]:[])]){
+    const poly=p.ctx.E[id].poly,samples=[];
+    for(const v of walls){
+      if(!(y>=v.y0&&y<v.y1)||!v.ring.some(q=>p.ctx.probe.ringDist(q,poly)<.25))continue;
+      for(let i=0;i<v.ring.length;i++){
+        const a=v.ring[i],b=v.ring[(i+1)%v.ring.length],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(L<1.3)continue;
+        for(const f of [.25,.5,.75])for(const side of [-1,1]){
+          const x=a[0]+dx*f,z=a[1]+dz*f,n={x:-dz/L*side,z:dx/L*side},start={x:x+n.x*.9,z:z+n.z*.9,y};
+          if(Math.abs(p.ctx.surfaceY(start.x,start.z,y)-y)>.1||!pointStatus(p.ctx,nav,start,p.playerBlocked).reachable)continue;
+          if(samples.some(s=>Math.hypot(s.start.x-start.x,s.start.z-start.z)<.8))continue;
+          p.host.place(start);const end=p.host.walk(-n.x,-n.z,3),distance=(end.x-x)*n.x+(end.z-z)*n.z;
+          samples.push({start,end,seconds:3,frames:180,distance,pass:distance>=-.2});if(samples.length===6)break;
+        }
+        if(samples.length>=6)break;
+      }
+      if(samples.length>=6)break;
+    }
+    const q={id,floor:y,samples,pass:samples.length>=6&&samples.every(q=>q.pass)};rows.push(q);if(!q.pass)failed.push(q);
+  }
+  return {rows,failed};
+}
+
+export function wideLaneProof(p){
+  const wide=buildNav(p.ctx,{boundaryApron:1,radius:.6,start:p.ctx.SITE.gate,playerBlocked:p.playerBlocked});
+  const paths=[],ret=returnableKeys(wide);
+  for(const zone of ['J1_deck','D6_upper_floor']){
+    const n=wide.list.find(n=>zoneOf(p.ctx,n.x,n.z,n.y)===zone),route=[];
+    for(let q=n;q;q=q.from?wide.nodes.get(q.from):null)route.push(pos(q));
+    paths.push({id:zone,width:1.2,pass:!!n&&ret.has(n.k),route:route.reverse()});
+  }
+  const drum={...drumPose({elements:p.ctx.E}).standPoint,y:2.08},status=pointStatus(p.ctx,wide,drum,p.playerBlocked);
+  paths.push({id:'drum_approach',width:1.2,point:drum,pass:status.reachable&&ret.has(status.node)&&!p.ctx.block(drum.x,drum.z,.6)&&!p.playerBlocked(drum.x,drum.z,drum.y,.6)});
+  return paths;
 }
 
 const isPublic=z=>!/^g_D[13678]$|^g_J[12]$|^D[78]_rooms2$/.test(z);
-export async function compare(baseRoot,root=ROOT,{step=.25,frames=false}={}) {
+export async function compare(baseRoot,root=ROOT,{step=.25,frames=false,captureBase,captureBranch,mergeProof,captureStairs}={}) {
   const before=await prepare(baseRoot),after=await prepare(root);
-  const bn=buildNav(before.ctx,{step,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
-  const an=buildNav(after.ctx,{step,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
+  const bn=buildNav(before.ctx,{step,boundaryApron:1,start:before.ctx.SITE.gate,playerBlocked:before.playerBlocked});
+  const an=buildNav(after.ctx,{step,boundaryApron:1,start:after.ctx.SITE.gate,playerBlocked:after.playerBlocked});
   const br=returnableKeys(bn),ar=returnableKeys(an);
   const zones={},lost=[],isolated=[];
   for(const n of bn.list){
@@ -290,14 +408,69 @@ export async function compare(baseRoot,root=ROOT,{step=.25,frames=false}={}) {
   });
   const hashes=ctx=>Object.fromEntries([...COLLISION_RUNTIME_FILES,'js/nq/site.js'].map(f=>[f,sha(fs.readFileSync(path.join(ctx.root,f)))]));
   const geometry=ctx=>sha(JSON.stringify([...ctx.b.buffers].map(([k,b])=>[k,b.p,b.n,b.c,b.u,b.i])));
-  const report={schema:1,baseRoot,root,step,radius:.44,mainSeed:after.ctx.SITE.gate,
-    assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','Newly isolated means previously gate-reachable nodes that remain standable; pre-existing orphan surfaces are outside this comparison.'],
+  const report={schema:5,baseRoot,root,step,tier:after.ctx.b.k.tier,boundaryApron:1,radius:.44,mainSeed:after.ctx.SITE.gate,
+    assumptions:['Static campus solids, trees and permanent colliders; no moving NPCs/traffic or seasonal props.','Graph uses 8 neighbours without diagonal corner cutting; components of lost nodes use 4 directed neighbours.','Exact anchor collision and a nearby graph node are reported separately; occupied prop centres are not silently moved.','A 1 m boundary apron preserves the authored open west lane (campus builder rear_boundary comment); clipping at the lot edge invents disconnected slivers. All stable surfaces in this domain are separately enumerated.'],
     hashes:{base:hashes(before.ctx),branch:hashes(after.ctx)},geometryUnchanged:geometry(before.ctx)===geometry(after.ctx),
-    baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,baseCannotReturn:bn.list.filter(n=>!br.has(n.k)).map(pos),branchCannotReturn:an.list.filter(n=>!ar.has(n.k)).map(pos),newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,protectedRemoved:lost.filter(n=>isPublic(n.zone)).length,
+    baseNodes:bn.list.length,branchNodes:an.list.length,returnToGate:{base:br.size,branch:ar.size,baseCannotReturn:bn.list.filter(n=>!br.has(n.k)).map(pos),branchCannotReturn:an.list.filter(n=>!ar.has(n.k)).map(pos),newCannotReturn:an.list.filter(n=>br.has(n.k)&&!ar.has(n.k)).map(pos)},zones,removedNodes:lost.length,rawPublicRemoved:lost.filter(n=>isPublic(n.zone)).length,protectedRemoved:lost.filter(n=>isPublic(n.zone)&&!removalWitness(before.ctx,n)).length,
     newlyDisconnectedNodes:isolated.length,newlyDisconnectedComponents:components,anchors,exits,
+    publicRemovals:lost.filter(n=>isPublic(n.zone)).map(n=>({...n,witness:removalWitness(before.ctx,n)})),
+    standable:standableCensus(after.ctx,an),safePoints:safePointProof(before,after,bn,an),
     movement:{base:movementChecks(before,bn),branch:movementChecks(after,an)},removedSamples:lost.slice(0,30)};
-  if(frames)report.frameProof=await frameProof(before,after,bn,an);
+  if(frames){
+    report.frameProof=await frameProof(before,after,bn,an);
+    const expectedSurfaces=stairSurfaces(before.ctx).map(t=>t.id),expectedGroups=[...new Set(expectedSurfaces.map(stairGroupId))];
+    report.stairSweep={expectedSurfaces,expectedGroups,base:zeroMarginStairSweep(before),branch:zeroMarginStairSweep(after)};
+    report.stairGround=underStairGroundProof(after);
+  }
+  if(captureBase&&captureBranch)report.nativeProof=verifyNativeProof(report,captureBase,captureBranch,before,after,bn,an);
+  if(captureStairs)report.nativeStairProof=verifyNativeStairs(report,captureStairs);
+  if(mergeProof){
+    const {mergeHashes,mergedProofFailures}=await import('./collision_merge_checks.mjs');
+    const proof=JSON.parse(fs.readFileSync(mergeProof,'utf8')),failures=mergedProofFailures(proof,mergeHashes(root));
+    report.mergeRequired=true;report.mergeProof={file:path.resolve(mergeProof),sha256:sha(fs.readFileSync(mergeProof)),pass:failures.length===0,failures};
+  }
   report.safetyGate=safetyGate(report);return report;
+}
+
+export function verifyNativeStairs(report,dir){
+  const failures=[];let receipt;
+  try{receipt=JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'));}catch{return {pass:false,failures:['missing stair receipt']};}
+  if(!receipt.complete||receipt.tier!==report.tier||!Array.isArray(receipt.pageErrors)||receipt.pageErrors.length||!Array.isArray(receipt.httpErrors)||receipt.httpErrors.length||!/Metal|Apple/.test(receipt.renderer??'')||/SwiftShader|software|llvmpipe/i.test(receipt.renderer??''))failures.push('native tier/renderer/errors/completion');
+  for(const f of COLLISION_RUNTIME_FILES)if(receipt.runtimeSha?.[f]!==report.hashes.branch[f])failures.push('stair source '+f);
+  for(const stair of ['S8','S9'])for(const line of ['inner','centre','outer'])for(const direction of ['up','down']){
+    const id=stair+'_'+line+'_'+direction,rows=receipt.stairs?.routes?.filter(r=>r.id===id)??[],q=rows[0];
+    if(rows.length!==1||!q.pass||q.reason!=='complete'||q.rescues!==0||q.reached!==q.waypoints||!q.samples?.some(s=>s.input===1)||!fs.existsSync(path.join(dir,id+'.png')))failures.push('stair route '+id);
+  }
+  return {file:path.resolve(dir,'capture.json'),sha256:sha(fs.readFileSync(path.join(dir,'capture.json'))),pass:failures.length===0,failures};
+}
+
+// NQCOLLIDE3: receipts are evidence only when their eight served source hashes
+// match this audit and every required keyboard tour has actually completed.
+export function verifyNativeProof(report,baseDir,branchDir,before,after,bn,an){
+  const failures=[],receipts={},required=['S2_up','S2_down','S8_up','S8_down','S9_up','S9_down','J1_to_D6','D6_to_J1','bike_shed','drum_approach'];
+  for(const [kind,dir,p,nav]of [['base',baseDir,before,bn],['branch',branchDir,after,an]]){
+    let receipt;try{receipt=JSON.parse(fs.readFileSync(path.join(dir,'capture.json'),'utf8'));}catch(e){failures.push(kind+': missing receipt');continue;}
+    receipts[kind]={directory:path.resolve(dir),tier:receipt.tier,renderer:receipt.renderer,complete:receipt.complete,pageErrors:receipt.pageErrors,httpErrors:receipt.httpErrors};
+    if(!receipt.complete||receipt.tier!==report.tier||receipt.pageErrors?.length||receipt.httpErrors?.length||!/Metal|Apple/.test(receipt.renderer??'')||/SwiftShader|software|llvmpipe/i.test(receipt.renderer??''))failures.push(kind+': native tier/renderer/errors/completion');
+    for(const f of COLLISION_RUNTIME_FILES)if(receipt.runtimeSha?.[f]!==report.hashes[kind][f])failures.push(kind+': source '+f);
+    if(new Set(receipt.probes?.map(q=>q.id)).size!==12||receipt.probes.some(q=>q.entered!==(kind==='base')))failures.push(kind+': twelve wall probes');
+    for(const id of required){const q=receipt.tour?.find(q=>q.id===id);if(!q?.pass||!q.samples?.some(p=>p.input===1)||!q.end||!pointStatus(p.ctx,nav,q.end,p.playerBlocked).reachable)failures.push(kind+': route '+id);}
+    for(const id of ['L1','L2']){const q=receipt.interiors?.find(q=>q.id===id);if(!q?.entered||!q.pass||!q.end||!pointStatus(p.ctx,nav,q.end,p.playerBlocked).reachable)failures.push(kind+': interior '+id);}
+    // NQCOLLIDE3: the apron models an authored, physically open walking lane.
+    // Require an independent gate-to-boundary keyboard receipt on both builds.
+    if(report.boundaryApron>0){
+      let boundary;try{boundary=JSON.parse(fs.readFileSync(path.join(dir,'boundary','capture.json'),'utf8'));}catch{failures.push(kind+': missing boundary receipt');}
+      if(boundary){
+        const route=boundary.tour?.find(q=>q.id==='west_boundary_lane');
+        if(!boundary.complete||boundary.tier!==report.tier||boundary.pageErrors?.length||boundary.httpErrors?.length||!/Metal|Apple/.test(boundary.renderer??'')||/SwiftShader|software|llvmpipe/i.test(boundary.renderer??'')||!route?.pass||!route.samples?.some(q=>q.input===1)||!route.end||!pointStatus(p.ctx,nav,route.end,p.playerBlocked).reachable)failures.push(kind+': boundary lane');
+        for(const f of COLLISION_RUNTIME_FILES)if(boundary.runtimeSha?.[f]!==report.hashes[kind][f])failures.push(kind+': boundary source '+f);
+        receipts[kind].boundary={file:path.join(dir,'boundary','capture.json'),renderer:boundary.renderer,complete:boundary.complete,pageErrors:boundary.pageErrors,httpErrors:boundary.httpErrors,start:route?.start,end:route?.end,pass:route?.pass};
+      }
+    }
+    receipts[kind].screenshots=[];
+    for(const id of ['D7_7','D8_7'])for(const phase of ['before','after']){const name=id+'-'+phase+'.png',file=path.join(dir,name);if(!fs.existsSync(file))failures.push(kind+': screenshot '+name);else receipts[kind].screenshots.push({file,sha256:sha(fs.readFileSync(file))});}
+  }
+  return {pass:failures.length===0,receipts,failures};
 }
 
 export function table(report) {
@@ -321,10 +494,10 @@ export async function barrierAblations(root=ROOT,{step=.25}={}) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
   const base=arg('--base-root'),out=arg('--out');if(!base||!out)throw Error('--base-root and --out are required');
-  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames')});
+  const report=await compare(path.resolve(base),path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25')),frames:process.argv.includes('--frames'),captureBase:arg('--capture-base'),captureBranch:arg('--capture-branch'),mergeProof:arg('--merge-proof'),captureStairs:arg('--capture-stairs')});
   if(process.argv.includes('--ablations'))report.ablations=await barrierAblations(path.resolve(arg('--root',ROOT)),{step:Number(arg('--step','.25'))});
   fs.mkdirSync(path.dirname(path.resolve(out)),{recursive:true});fs.writeFileSync(out,JSON.stringify(report,null,2)+'\n');
   fs.writeFileSync(out.replace(/\.json$/,'.md'),table(report)+'\n');
-  console.log('NQCOLLIDE2_AUDIT '+JSON.stringify({base:report.baseNodes,branch:report.branchNodes,removed:report.removedNodes,protectedRemoved:report.protectedRemoved,disconnected:report.newlyDisconnectedNodes,geometryUnchanged:report.geometryUnchanged,safe:report.safetyGate.pass,failures:report.safetyGate.failures.map(q=>q.code)}));
+  console.log('NQCOLLIDE3_AUDIT '+JSON.stringify({base:report.baseNodes,branch:report.branchNodes,removed:report.removedNodes,protectedRemoved:report.protectedRemoved,disconnected:report.newlyDisconnectedNodes,geometryUnchanged:report.geometryUnchanged,safe:report.safetyGate.pass,failures:report.safetyGate.failures.map(q=>q.code)}));
   if(process.argv.includes('--require-safe')&&!report.safetyGate.pass)process.exitCode=2;
 }
