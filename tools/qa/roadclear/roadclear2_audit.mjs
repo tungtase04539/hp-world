@@ -1,0 +1,18 @@
+await import('../../../tests/net/register.mjs');
+const fs=await import('node:fs');
+const {fullWorld}=await import('../centralstrip/world_fixture.mjs');
+const {production}=await import('../centralstrip/fixture.mjs');
+const {auditSurfaces,mapSvg}=await import('./roadclear2_surfaces.mjs');
+const arg=(k,d)=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:d;
+const out=arg('--out','E/ROADCLEAR2-surfaces');
+fs.mkdirSync(out,{recursive:true});
+const log=console.log;console.log=()=>{};console.warn=()=>{};
+const fixture=await fullWorld(),{groundHeightNoDeck}=await production('js/terrain.js');
+log('ROADCLEAR2 world ready');
+const result=auditSurfaces(fixture,{groundHeight:groundHeightNoDeck});
+result.tier=+(process.env.HP_TIER||3);
+fs.writeFileSync(out+'/surfaces.json',JSON.stringify(result));
+const {ROADS_DT}=await production('js/mapdata.js');
+fs.writeFileSync(out+'/offenders.svg',mapSvg(result,ROADS_DT));
+log('ROADCLEAR2_SURFACES '+JSON.stringify({tier:result.tier,roadTriangles:result.roadTriangles,meshes:result.inventory.length,offenders:result.offenders.length,area:result.totalArea,top:result.offenders.slice(0,12)}));
+process.exit(0);

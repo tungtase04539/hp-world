@@ -70,6 +70,7 @@ export function initClearance(ctx) {
 let _released = false;
 export function releaseClearance() {
   _cc.clear(); _deadV.clear(); _deadM.clear(); _dirty.clear();
+  if (_st?.surf) delete _st.surf.clipPaving; // ROADCLEAR2: authored paving is emitted; release the triangle clipping index before play.
   // GFX-N3: nhả luôn bộ đệm ô của roadnet.surfaceAt (≤ ~3 MB) và bộ đệm chân đồ vật (FOOTPRINTS giữ theo geometry sống
   // suốt phiên: ~9 nghìn danh sách chân riêng từng chậu cây/sạp chợ ≈ hàng chục MB heap) — chỉ dùng lúc dựng
   if (_st && _st.surf && typeof _st.surf.trim === 'function') _st.surf.trim();

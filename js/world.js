@@ -32,6 +32,7 @@ import {
 import { buildBridges, makeDeckIndex } from './bridges.js';   // Đợt 3 W3-F: cầu theo way OSM (HVT xoắn ốc, Lạc Long…)
 import { bridgeClearanceAt } from './bridge_clearance.js'; // HVT1
 import { clipBridgePaving } from './road_clearance.js'; // ROADCLEAR1
+import { clipRoadnetPaving, clipPavingMesh } from './road_clearance.js'; // ROADCLEAR2
 import { buildProcLandmarks, lmProcSites } from './lm/index.js';
 import { THCSNQ_SITE, THCSNQ_STREET_ON, thcsnqTreeFitGrid } from './schools/thcsnq_frontage.js'; // THCSNQ1
 import { createLeChanLights } from './lm/lechan_lights.js';
@@ -1371,6 +1372,7 @@ export async function buildWorld(scene, prog = () => {}) {
     });
     const rmat = makeRoadMaterial(THREE, { size: LITE ? 256 : 512, anisotropy: LITE ? 4 : 8, lite: LITE });
     for (const tile of net.tiles.values()) tile.sidewalk = clipBridgePaving(tile.sidewalk); // ROADCLEAR1: ramps own their surface.
+    clipRoadnetPaving(net); // ROADCLEAR2: ground ribbons and junctions own their kerb-to-kerb surface.
     let tris = 0;
     for (const [key, t] of net.tiles) {
       for (const kind of ['roads', 'sidewalk']) {
@@ -2468,6 +2470,7 @@ export async function buildWorld(scene, prog = () => {}) {
     if (generalizedFootprint(P)) { generalData.dead[b]=1; world.generalizedFootprints.push(b); }
   }
   world.generalSites = buildGeneralSites(scene, { THREE, groundHeight, addCollider, claimPoly, tier: TIER,
+    clipPaving: world.roadNet.surfaceAt.clipPaving, // ROADCLEAR2: register authored yards with the actual street model.
     nightMaterials: world.signMats || (world.signMats = []) });
   const _cells = makeCellSink(THREE, scene, addCollider, FEATURED_CLEAR, colliders, makeTex);
   const signLightboxes = [];
@@ -22037,6 +22040,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
       lawnGeo.rotateX(-Math.PI / 2);
       const lawn = new THREE.Mesh(lawnGeo, gLawnM);
       lawn.position.y = LAND_H; lawn.receiveShadow = true; lawn.name = 'garden_lawn'; scene.add(lawn);
+      clipPavingMesh(lawn, world.roadNet.surfaceAt.clipPaving); // ROADCLEAR2: authored stone plaza, including coplanar edges.
       // point-in-polygon (ray cast) để CẮT luống hoa/cây theo đúng hình
       const inPoly = (x, z) => { let c = false; for (let i = 0, j = spoly.length - 1; i < spoly.length; j = i++) { const [xi, zi] = spoly[i], [xj, zj] = spoly[j]; if (((zi > z) !== (zj > z)) && (x < (xj - xi) * (z - zi) / (zj - zi) + xi)) c = !c; } return c; };
       // extent theo TRỤC ô đất (GU dọc / GV ngang) quanh tâm

@@ -264,7 +264,8 @@ export function buildLakeRibbon(POLY, deps) {
   });
   const dOut = smoothOuter(F, raw, { slope: 0.25 }).map((v) => Math.max(v, Math.max(0.4, dIn + 0.6)));
   const kerbBand = dOut.map((d, i) => hits[i] === 'road' && raw[i] - d < 0.05);
-  const geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, yBotIn: deps.yBotIn ?? LAKE_WALL_FOOT ?? deps.yBot, layer: RL.KE_HO, kerbBand, outerFaceLayer: RL.KE_HO, outerFaceFlag: 0, faceIn: true, faceOut: true });
+  let geo = ribbonGeometry(F, dIn, dOut, { y: deps.y, yBot: deps.yBot, yBotIn: deps.yBotIn ?? LAKE_WALL_FOOT ?? deps.yBot, layer: RL.KE_HO, kerbBand, outerFaceLayer: RL.KE_HO, outerFaceFlag: 0, faceIn: true, faceOut: true });
+  if (surfaceAt?.clipPaving) geo = surfaceAt.clipPaving(geo, { kerb: true }); // ROADCLEAR2: exact street boundary after the width estimate.
   // đường lan can (mép nước −0,1 m): mép trong của khung (quạt dồn về 1 điểm vát) — bỏ điểm trùng
   const rail = [];
   for (const f of F) {
