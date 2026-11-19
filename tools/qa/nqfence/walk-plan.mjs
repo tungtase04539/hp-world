@@ -4,12 +4,12 @@ const fs=await import('node:fs');
 const {prepare}=await import('../nqcampus/collision_audit.mjs');
 const {pointIn}=await import('../nqcampus/cam_audit.mjs');
 const {ringDist}=await import('../nqcampus/layout_probe.mjs');
-const {ctx,playerBlocked}=await prepare(),P=ctx.POLY,step=.5;
+const {ctx,playerBlocked}=await prepare(),P=ctx.POLY,step=.1,radius=.46;
 const x0=Math.floor(Math.min(...P.map(p=>p[0]))),z0=Math.floor(Math.min(...P.map(p=>p[1]))),nx=Math.ceil((Math.max(...P.map(p=>p[0]))-x0)/step)+1,nz=Math.ceil((Math.max(...P.map(p=>p[1]))-z0)/step)+1;
 const at=i=>[x0+i%nx*step,z0+Math.floor(i/nx)*step],safe=new Set();
 for(let i=0;i<nx*nz;i++){
  const [x,z]=at(i),y=ctx.surfaceY(x,z,2.08);
- if(pointIn(P,x,z)&&ringDist([x,z],P)<-.6&&y<2.3&&!ctx.block(x,z,.52)&&!playerBlocked(x,z,2.08,.52))safe.add(i);
+ if(pointIn(P,x,z)&&ringDist([x,z],P)<-.5&&y<2.3&&!ctx.block(x,z,radius)&&!playerBlocked(x,z,2.08,radius))safe.add(i);
 }
 const neighbours=i=>[1,-1,nx,-nx].map(d=>i+d).filter(j=>safe.has(j));
 const nearest=(p,ids)=>ids.reduce((best,i)=>{const q=at(i),d=Math.hypot(q[0]-p[0],q[1]-p[1]);return d<best.d?{i,d}:best;},{d:Infinity});
@@ -39,6 +39,6 @@ for(let i=0;i<points.length;i++){
  if(!a||!c||(b[0]-a[0])*(c[1]-b[1])!==(b[1]-a[1])*(c[0]-b[0])||(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])<=0)route.push(b);
 }
 const length=route.slice(1).reduce((s,p,i)=>s+Math.hypot(p[0]-route[i][0],p[1]-route[i][1]),0);
-const out={step,radius:.52,connectedNodes:seen.size,length,targets:targets.map(({i,...r})=>r),route};
+const out={step,radius,connectedNodes:seen.size,length,targets:targets.map(({i,...r})=>r),route};
 fs.writeFileSync(process.argv[2]||'E/fence-walk.json',JSON.stringify(out));
 console.log(JSON.stringify({connectedNodes:seen.size,length,waypoints:route.length,metres:targets.length,maxInwardDistance:Math.max(...targets.map(t=>t.distance))}));

@@ -12,7 +12,7 @@ export async function walkPerimeter(page,route,lot){
     frames++;const p=hp.pState.pos,q=route[index],d=Math.hypot(q[0]-p.x,q[1]-p.z);
     if(!inside(p.x,p.z)){outsideFrames++;finish('left lot');return;}
     if(!samples.length||t-start-samples.at(-1).t>=200)samples.push({t:t-start,x:p.x,y:p.y,z:p.z});
-    if(d<.13){index++;distance=Infinity;progress=t;if(index===route.length){finish(null);return;}}
+    if(d<.045){index++;distance=Infinity;progress=t;if(index===route.length){finish(null);return;}}
     else{if(d<distance-.02){distance=d;progress=t;}if(t-progress>5000||t-start>600000){finish('blocked input');return;}}
     const n=route[index],dx=n[0]-p.x,dz=n[1]-p.z,L=Math.hypot(dx,dz),speed=Math.min(1,L/.3);setJoystick(dx/L*speed,-dz/L*speed);requestAnimationFrame(tick);
    };requestAnimationFrame(tick);

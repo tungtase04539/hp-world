@@ -8,7 +8,7 @@ export async function gpuPerimeter(hp,P){
  if(!meshes.length)throw Error('no packaged campus meshes');
  const all=[],area=P.lot.reduce((s,a,i)=>{const c=P.lot[(i+1)%P.lot.length];return s+a[0]*c[1]-a[1]*c[0];},0);
  try{for(const side of ['inside','street'])for(let edge=0;edge<P.lot.length;edge++){
-  const a=P.lot[edge],z=P.lot[(edge+1)%P.lot.length],L=Math.hypot(z[0]-a[0],z[1]-a[1]),u=[(z[0]-a[0])/L,(z[1]-a[1])/L],n=[Math.sign(area)*u[1],-Math.sign(area)*u[0]],s=side==='inside'?1:-1,w=Math.ceil(L*32),h=72,rt=new T.WebGLRenderTarget(w,h,{depthBuffer:true}),pixels=new Uint8Array(w*h*4),cam=new T.OrthographicCamera(-L/2,L/2,.995,-1.45,.01,4);
+  const a=P.lot[edge],z=P.lot[(edge+1)%P.lot.length],L=Math.hypot(z[0]-a[0],z[1]-a[1]),u=[(z[0]-a[0])/L,(z[1]-a[1])/L],n=[Math.sign(area)*u[1],-Math.sign(area)*u[0]],s=side==='inside'?1:-1,w=Math.ceil(L*32),h=96,rt=new T.WebGLRenderTarget(w,h,{depthBuffer:true}),pixels=new Uint8Array(w*h*4),cam=new T.OrthographicCamera(-L/2,L/2,.995,-1.51,.01,4);
   cam.position.set((a[0]+z[0])/2-s*n[0]*2,Y+1.6,(a[1]+z[1])/2-s*n[1]*2);cam.lookAt(cam.position.x+s*n[0],cam.position.y,cam.position.z+s*n[1]);cam.layers.enableAll();cam.updateMatrixWorld(true);
   renderer.setRenderTarget(rt);renderer.clear(true,true,true);renderer.render(scene,cam);renderer.readRenderTargetPixels(rt,0,0,w,h,pixels);if(renderer.info.render.calls===0)throw Error('empty GPU audit draw');
   const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion),forwardU=right.x*u[0]+right.z*u[1]>0,metres=Array.from({length:Math.ceil(L)},(_,i)=>({edge,metre:i,length:Math.min(1,L-i),pixels:0,gatePixels:0,samples:0}));
@@ -18,5 +18,5 @@ export async function gpuPerimeter(hp,P){
   }
   all.push({side,edge,draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,length:L,width:w,height:h,metres,leakingMetres:metres.filter(m=>m.pixels)});rt.dispose();
  }}finally{renderer.setRenderTarget(oldTarget);renderer.dispose();renderer.forceContextLoss();}
- return {tier:hp.tier,gpu:hp.gpu,eyeHeight:1.6,heightRange:[.15,2.595],pixelsPerMetre:32,meshes,edges:all,leakingMetres:all.reduce((s,e)=>s+e.leakingMetres.length,0)};
+ return {tier:hp.tier,gpu:hp.gpu,eyeHeight:1.6,heightRange:[.09,2.595],pixelsPerMetre:32,meshes,edges:all,leakingMetres:all.reduce((s,e)=>s+e.leakingMetres.length,0)};
 }
