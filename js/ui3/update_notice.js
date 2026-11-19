@@ -76,7 +76,7 @@ export function createUpdateNotice({ request, show, hide, busy = () => false, en
 }
 
 const BLOCKERS = 'dialog[open], [aria-modal="true"], [role="dialog"], #minigame, #infoPanel, #helpModal, '
-  + '#chatBox.open, #phone, #story3-panel, [data-tutorial-ride], [data-nq-classphoto], .nq-classphoto-preview, '
+  + '#rotateHint, #mpOver, #mpGone, #chatBox.open, #phone, #story3-panel, [data-tutorial-ride], [data-nq-classphoto], .nq-classphoto-preview, '
   + '.nqBoardOverlay, .nqDialogClose, [data-nq-teacher-id], .nqDrum, [data-nq-timeline], '
   + '[data-nq-reader], [data-nq-keepsake], [data-nq-classroom], .nq-id-overlay';
 export function updateNoticeBusy(doc) {

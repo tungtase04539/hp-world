@@ -113,7 +113,7 @@ if (fs.existsSync(moduleFile)) {
     f.controller.stop(); release({ ok: true, json: async () => ({ sha: 'c'.repeat(40) }) }); await first;
     assert.equal(f.controller.state.baseline, null); assert.equal(f.timers.size, 0);
   });
-  test('DOM busy detection covers focus, chat, blocking dialogs, minigames, and hidden ancestors', () => {
+  test('DOM busy detection covers focus, chat, dialogs, portrait/disconnect gates, minigames, and hidden ancestors', () => {
     const doc = { activeElement: { matches: () => false }, querySelectorAll: () => [] };
     assert.equal(updateNoticeBusy(doc), false);
     doc.activeElement.matches = selector => selector.includes('textarea'); assert.equal(updateNoticeBusy(doc), true);
@@ -121,7 +121,7 @@ if (fs.existsSync(moduleFile)) {
     let selected = '';
     doc.querySelectorAll = selector => { selected = selector; return [{ getClientRects: () => [{}], closest: () => null }]; };
     assert.equal(updateNoticeBusy(doc), true);
-    for (const selector of ['dialog[open]', '#minigame', '#chatBox.open', '[data-nq-classphoto]']) assert.ok(selected.includes(selector));
+    for (const selector of ['dialog[open]', '#minigame', '#rotateHint', '#mpOver', '#mpGone', '#chatBox.open', '[data-nq-classphoto]']) assert.ok(selected.includes(selector));
     doc.querySelectorAll = () => [{ getClientRects: () => [{}], closest: () => ({ hidden: true }) }]; assert.equal(updateNoticeBusy(doc), false);
   });
   test('bilingual accessible toast and all changed runtime files pass the dist text gate', async () => {
