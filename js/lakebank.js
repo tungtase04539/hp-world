@@ -1,7 +1,7 @@
 // js/lakebank.js — LAKEBANK1 (19/11/2026). Mô-đun thuần (chỉ three + terrain) để test node nạp được; water.js gắn vào
 // coverLakeGround (mọi lưới đất).
 import * as THREE from 'three';
-import { LAKE_POLY, WATER, WATER_ALL, WATER_MP, WATER_LAKE_IDX, R_POLY } from './terrain.js';
+import { LAKE_POLY, WATER, WATER_ALL, WATER_MP, WATER_LAKE_IDX, R_POLY, TB_POLY, TB_LEVEL, tbRamp } from './terrain.js';
 
 // ---------- LAKEBANK1: bờ kè cứng — không lộ đất giữa mặt nước và mép kè ----------
 // Luật (19/11/2026, chủ dự án thấy "vệt đất" ở góc bờ hồ Tam Bạc trong cảnh trailer): ở mọi bờ có dải lát/kè cứng, phía nước
@@ -73,6 +73,7 @@ export function hardBankCuts(banks, x, y, z) {
 let _hardBanks = null;
 export function hardBankTextures() {
   if (_hardBanks) return _hardBanks;
+  const t0 = performance.now(); // RIVERBANK1: measure the complete cold build, lakes included.
   const banks = HARD_BANKS.map(bank => ({ bank, field: makeHardBankField(bank), row: 0, col: 0 }));
   // Xếp kệ (shelf): rộng = trường rộng nhất; trường cao trước. Ô kề không rò vì phép thử bbox giữ cả 4 điểm song tuyến trong trường.
   const W = Math.max(1, ...banks.map(b => b.field.nx));
@@ -87,7 +88,8 @@ export function hardBankTextures() {
   const tex = new THREE.DataTexture(data, W, Math.max(1, H), THREE.RedFormat, THREE.UnsignedByteType);
   tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
   tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping; tex.unpackAlignment = 1; tex.needsUpdate = true;
-  _hardBanks = { banks, tex, W, H, bytes: data.length, rivers: makeRiverBankIndex() }; // RIVERBANK1
+  const rivers = makeRiverBankIndex(); // RIVERBANK1
+  _hardBanks = { banks, tex, W, H, bytes: data.length, rivers, buildMs: performance.now() - t0 };
   return _hardBanks;
 }
 export function hardBankGLSL(hb) {
@@ -157,7 +159,7 @@ export function makeRiverBankIndex(banks = RIVER_BANKS) {
       // Local coordinates keep the half-open crossing test precise on mobile.
       for (const [ax, az, bx, bz] of cells[k]) records.push(ax - mx, az - mz, bx - mx, bz - mz);
     }
-    fields.push({ name: bank.name, x0, z0, nx, nz, start, maxEdges });
+    fields.push({ name: bank.name, x0, z0, nx, nz, start, maxEdges, raised: bank.pts === TB_POLY });
   }
   const W = 1024, H = Math.max(1, Math.ceil(records.length / 4 / W));
   const data = new Float32Array(W * H * 4); data.set(records);
@@ -169,11 +171,12 @@ export function makeRiverBankIndex(banks = RIVER_BANKS) {
 
 // Reads the same Float32 records and half-open parity rule as the shader.
 // The result is exact within RB_MARGIN, clamped beyond it (only the sign matters).
-export function riverBankDistance(index, x, z) {
+export function riverBankDistance(index, x, z, groundY = Infinity) {
   if (x * x + z * z > RB_RADIUS * RB_RADIUS) return RB_MARGIN;
   const data = index.tex.image.data;
   let sd = RB_MARGIN;
   for (const f of index.fields) {
+    if (groundY <= (f.raised ? TB_LEVEL * tbRamp(x, z) : 0)) continue;
     const i = Math.floor((x - f.x0) / RB_CELL), j = Math.floor((z - f.z0) / RB_CELL);
     if (i < 0 || j < 0 || i >= f.nx || j >= f.nz) continue;
     const px = x - f.x0 - (i + 0.5) * RB_CELL, pz = z - f.z0 - (j + 0.5) * RB_CELL;
@@ -191,7 +194,7 @@ export function riverBankDistance(index, x, z) {
   return sd;
 }
 export function riverBankCuts(index, x, y, z) {
-  return y > 0 && riverBankDistance(index, x, z) < HB_SMALL_DIN - HARD_BANK_TOL;
+  return y > 0 && riverBankDistance(index, x, z, y) < HB_SMALL_DIN - HARD_BANK_TOL;
 }
 function riverBankGLSL(index) {
   if (!index?.fields.length) return 'void riverBankCut(vec3 w) {}\n';
@@ -214,7 +217,8 @@ void riverBankCut(vec3 w) {
         if ((ab.x * -e.y - ab.y * -e.x > 0.0) != (ab.x * ap.y - ab.y * ap.x > 0.0) &&
             (p.x * e.y - p.y * e.x > 0.0) != (p.x * e.w - p.y * e.z > 0.0)) inside = !inside;
       }
-      if (inside && d2 > ${((HB_SMALL_DIN - HARD_BANK_TOL) ** 2).toFixed(6)}) discard;
+      float level = ${f.raised ? `${TB_LEVEL.toFixed(3)} * smoothstep(-900.0, -620.0, w.z) * smoothstep(-1205.0, -1120.0, w.x)` : '0.0'};
+      if (inside && w.y > level && d2 > ${((HB_SMALL_DIN - HARD_BANK_TOL) ** 2).toFixed(6)}) discard;
     }
   }`).join('\n')}
 }\n`;

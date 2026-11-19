@@ -104,7 +104,7 @@ for (const m of modes) {
       }).filter(p=>p.samplers.some(u=>u.name==='tHardBank'));
       const t0 = performance.now(), rebuilt = LB.makeRiverBankIndex?.(), rebuildMs = performance.now()-t0;
       return { tier:hp.tier,gpu:hp.gpu,webgl2:gl instanceof WebGL2RenderingContext, maxSamplers:gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS),
-        lakeBytes:hb.bytes,riverBytes:hb.rivers?.bytes,riverBuildMs:hb.rivers?.buildMs,rebuildMs,programs };
+        lakeBytes:hb.bytes,riverBytes:hb.rivers?.bytes,riverBuildMs:hb.rivers?.buildMs,totalBankBuildMs:hb.buildMs,rebuildMs,programs };
     });
     fs.writeFileSync(path.join(OUT,`${m}_receipt.json`),JSON.stringify({ ...info,budget,errors:g.errors,frames },null,2));
   } finally { await g.close(); }
