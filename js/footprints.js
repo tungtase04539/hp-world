@@ -239,6 +239,7 @@ export function campusEdgeSlide(world = {}) {
     if(surfaceY(nx,nz,p.y)>=sy-1.2||world.landmarkCollision?.hits({x:nx,z:nz,y:p.y},.45).length)return false;
     const dx=nx-p.x,dz=nz-p.z,candidates=[];
     for(const t of ts){
+      if(!/^S[89]_(?:lower|upper|landing)$/.test(t.id))continue; // NQCOLLIDE8: keep S2 at its pinned-base behavior.
       if(!t.frame||!t.rows?.length||!pip(t.ring,p.x,p.z))continue;
       const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th),d=(p.x-t.frame.ox)*s+(p.z-t.frame.oz)*c;
       if(!t.rows.some(r=>d>=r.d0-1e-7&&d<=r.d1+1e-7&&Math.abs(r.y-sy)<.01))continue;

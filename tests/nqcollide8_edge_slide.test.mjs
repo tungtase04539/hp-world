@@ -44,6 +44,16 @@ test('NQCOLLIDE8 fallback measurably improves seeded climbs without rescues',()=
   }
 });
 
+test('NQCOLLIDE8 S2 retains baseline movement even where a projected slide could advance',()=>{
+  const t=p.ctx.world.decks.terraces.find(t=>t.id==='S2_lower'),c=Math.cos(t.frame.th),s=Math.sin(t.frame.th);
+  const d=(-261.75-t.frame.ox)*s+(255.45-t.frame.oz)*c;
+  const start={x:t.frame.ox+.004*c+d*s,z:t.frame.oz-.004*s+d*c,y:3.59};start.y=p.ctx.surfaceY(start.x,start.z,start.y);
+  assert.ok(blockers(p.ctx,p.ctx.world.landmarkCollision,start,{x:1,z:0}).xz.includes('CLIFF'));
+  let checked=0;const q={...start};
+  assert.equal(fp.campusEdgeSlide(p.ctx.world)(q,q.x+.05,q.z,()=>{checked++;return true;},p.ctx.surfaceY),false);
+  assert.equal(checked,0);assert.deepEqual(q,start);
+});
+
 test('NQCOLLIDE8 every authored drop edge resists walking and running, including both slots and upper verandas',()=>{
   const proof=dropEdgeChecks(p);
   assert.deepEqual(proof.failures,[],JSON.stringify(proof.failures.slice(0,2)));

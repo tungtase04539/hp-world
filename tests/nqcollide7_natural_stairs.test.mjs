@@ -86,7 +86,7 @@ test('NQCOLLIDE7 the reported edges retain the drop guard while the NQCOLLIDE8 f
     start.y=p.ctx.surfaceY(start.x,start.z,y);assert.ok(Math.abs(start.y-y)<.01,id);
     const moved=collision=>{p.ctx.world.landmarkCollision=collision?lc:null;try{p.host.place(start);const e=p.host.walk(dx,dz,2);return Math.hypot(e.x-start.x,e.z-start.z);}finally{p.ctx.world.landmarkCollision=lc;}};
     assert.ok(blockers(p.ctx,lc,start,{x:dx,z:dz}).xz.includes('CLIFF'),id);
-    // NQCOLLIDE8 task 2(b) requires useful guarded sliding; ON/OFF endpoints may differ at real solids.
-    assert.ok(moved(true)>.5&&moved(false)>.5,id+' must advance with and without player solids');
+    // NQCOLLIDE8 task 2(b): S8/S9 advance; S2 retains its original oracle after the touch comparison.
+    if(id==='S2')assert.equal(moved(true),moved(false),id);else assert.ok(moved(true)>.5&&moved(false)>.5,id+' must advance with and without player solids');
   }
 });
