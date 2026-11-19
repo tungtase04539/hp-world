@@ -183,6 +183,10 @@ async function captureShot(shot) {
     }
     side.settleMs = Date.now()-settleAt;side.settled=settled;
     if(!settled)throw new Error('School assets or foreground rigs did not settle');
+    if(argv.includes('--wall-views')){
+      await (await import('./wall_views.mjs')).captureWallViews(page,frame,out,side);
+      side.status='done';return side;
+    }
     if(argv.includes('--gatesign-stills')) {
       side.gatesign=await gateStills(page,shot,size,out,side);
       side.status='done';return side;

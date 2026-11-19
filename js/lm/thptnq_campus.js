@@ -314,15 +314,44 @@ export function buildCampus(k,{atlas,louvres}){
     feature(q.id+'_shell','stair-shell',()=>{
       for(const [P,y0,y1]of [[a,.08,half],[c,half,host.upperFloor+.08]]){
         const ff=basis(P[0],P[1]),bb=boxOf(P.map(p=>uv(ff,p))),L=bb.v1-bb.v0,verts=P.map(p=>[p[0],y0+(y1-y0)*(uv(ff,p)[1]-bb.v0)/L-.16,p[1]]);
-        B.mat('stucco').color(C.trim);B.poly(verts.slice().reverse());
-        for(const side of [[0,3],[1,2]]){const [i,j]=side;B.quad(verts[i],verts[j],[verts[j][0],verts[j][1]+.16,verts[j][2]],[verts[i][0],verts[i][1]+.16,verts[i][2]]);}
+        // The flight frame has +v uphill. Its plaster underside faces down at
+        // every stair, independent of the host wing's survey orientation.
+        B.mat('stucco').color(C.trim);B.poly(verts);
+        for(const u of [bb.u0,bb.u1])for(let i=0;i<steps;i++){
+          const d0=bb.v0+L*i/steps,d1=bb.v0+L*(i+1)/steps,p0=at(ff,u,d0),p1=at(ff,u,d1),h0=y0+(y1-y0)*i/steps,h1=y0+(y1-y0)*(i+1)/steps;
+          const face=[[p0[0],h0-.16,p0[1]],[p1[0],h1-.16,p1[1]],[p1[0],h1,p1[1]],[p0[0],h1,p0[1]]];
+          B.poly(u===bb.u0?face:face.slice().reverse());
+        }
       }
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
-      if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
-      else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
-      colour('soffit');B.flatPoly(q.poly,host.eave-.22,{up:false});
     },{footprint:q.poly});
+    // WALLFILM: visual masonry only. The movement/camera contracts above stay
+    // byte-identical. A closed box has both inward and outward faces; the old
+    // clockwise prism culled its inward face, exposing the city behind S9.
+    const masonry=(id,u0,u1,v0,v1,holes=[])=>feature(q.id+'_'+id,'stair-enclosure',()=>{
+      B.push();B.onWall(f.a,at(f,f.L,0));
+      const bands=[0,.42,host.upperFloor-.14,host.upperFloor+.08,ceiling-.14,ceiling];
+      for(let j=1;j<bands.length;j++){
+        const y0=bands[j-1],y1=bands[j];let spans=[[u0,u1,y0,y1]];
+        for(const h of holes)spans=spans.flatMap(([a,z,c,d])=>{
+          if(h.u1<=a||h.u0>=z||h.v1<=c||h.v0>=d)return [[a,z,c,d]];
+          return [[a,Math.max(a,h.u0),c,d],[Math.min(z,h.u1),z,c,d],[Math.max(a,h.u0),Math.min(z,h.u1),c,Math.max(c,h.v0)],[Math.max(a,h.u0),Math.min(z,h.u1),Math.min(d,h.v1),d]].filter(([a,z,c,d])=>z-a>1e-6&&d-c>1e-6);
+        });
+        B.mat('stucco').color(j===1||j===3||j===5?C.trim:C.wall);
+        for(const [a,z,c,d]of spans)B.box((a+z)/2,(c+d)/2,(v0+v1)/2,z-a,d-c,v1-v0);
+      }B.pop();
+    },{footprint:rect(f,u0,u1,v0,v1),host:host.id,face:id});
+    masonry('back',b.u0-.16,b.u1+.16,b.v0-.18,b.v0,q.id==='S2'?[{u0:upperLeft,u1:b.u1-.12,v0:0,v1:2.3}]:[]);
+    // Meet the veranda rear wall, including the millimetre survey skew. These
+    // partitions are outside the existing tread/landing edges, with no overlay
+    // on the front shutters and no invented window into an adjoining classroom.
+    const front=Math.max(b.v1,-host.verandaDepth)+.01;
+    masonry('left',b.u0-.16,b.u0,b.v0,front);
+    masonry('right',b.u1,b.u1+.16,b.v0,front);
+    feature(q.id+'_ceiling','stair-enclosure',()=>{
+      colour('soffit');B.flatPoly(rect(f,b.u0,b.u1,b.v0,front),ceiling,{up:false});
+    },{host:host.id,face:'ceiling',footprint:q.poly});
   }
 
   for(const id of ['D1','D2','D3','D4','D6','D7','D8','D9','J1','J2','G1a','G1b','N1','P1'])footprints[id]=E[id].poly;

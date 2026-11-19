@@ -29986,3 +29986,9 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - RightShoulder exists on both full/lite N1 rigs. Drum overlay shares lift between clavicle (12-20 degrees) and arm, keeps the wind-up elbow in the forward scapular plane, and resets the arm solve to its captured rest frame to prevent accumulated axial roll. The scoped setHold adapter also covers the GRIP1 wrist solve; it is removed when drumming stops.
 - Ready targets abduct the elbow about 26 degrees and raise the forearm about 42 degrees. Tests cover all 150 alternating mat/tang film frames, exact arm/torso capsule distance, swivel continuity, C1 phase joins and restoration. Contact retains the DRUM2 two-bone reach and stick cone.
 - Increase contact-cone bisection precision to avoid integer-angle winner jitter; use a smooth skin barrier before the controller rim correction to avoid a 3 mm contact pop. Active drummer skin stops receiving its sleeve self-shadow and restores this flag on stop; ground shadows still cast.
+
+## 2026-11-19 WALLFILM — vỏ phòng thang S2/S8/S9
+
+- Vách sau cũ dùng prism có winding quay ra ngoài nên mặt trong bị cull; thiếu hai vách bên, chân tường, và cạnh bậc chỉ có dải 16 cm để hở phần tam giác dưới mũi bậc. S9 có sửa hướng soffit riêng, S2/S8 vẫn hướng lên.
+- Dựng vách masonry hai mặt theo frame của host và biên stair, đủ hai tầng; dải chân/phào trắng, vách vàng cùng stucco. Giữ nguyên cửa xuyên S2 cao 2,3 m; không thêm cửa sổ giả vào vách giáp lớp. Soffit cùng hướng xuống ở mọi cầu thang, cạnh bậc bám đúng mặt bậc hiện hữu. Dữ liệu solids/colliders/terraces/surfaces/stairs đối chiếu JSON với base 9d135adb5 trùng hoàn toàn.
+- `tests/promo1_wallfilm.test.mjs` tự nạp register; ray harness kiểm tam giác thực và culling từ sân, từng bậc, chiếu nghỉ và hiên tầng trên qua các mặt vỏ. Bằng chứng/film ở E và jobs-out/WALLFILM; patch js/lm ở PROMO_SHARED/wall.patch.
