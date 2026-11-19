@@ -33,6 +33,13 @@ const REPINS = [
     approved: '4fe5734e7ef86347da7fa0a0c3b6588c83021119b5a732848eec540cef2e50a3',   // RGCLEAN3j dispatch bytes
     pin: () => read('tests/pages/rgclean3j_slice.test.mjs').match(/^  "js\/lm\/kit\.js": "([0-9a-f]{64})",$/m)?.[1],
     undo: [
+      // FLAGGAME (owner 19/11): optional shaft/cloth dimensions, old defaults preserved.
+      [lines(
+        '// FLAGGAME: opt-in dimensions; all other landmarks retain their original pole/cloth.',
+        'export function flagpole(B, x, z, y0, h, { flag = true, w = 1.5, clothHeight = w * 0.66, shaftScale = 1 } = {}) {',
+      ), lines('export function flagpole(B, x, z, y0, h, { flag = true, w = 1.5 } = {}) {')],
+      ['B.cyl(x, z, y0, y0 + h, 0.06 * shaftScale, 0.045 * shaftScale, 6);', 'B.cyl(x, z, y0, y0 + h, 0.06, 0.045, 6);'],
+      ['y2 = y1 - clothHeight;', 'y2 = y1 - w * 0.66;'],
       [lines(
         '  // HFF: optional camera ceiling (underside above this floor), absolute like rows.',
         '  if(Number.isFinite(t.ceiling))t.ceiling+=frame.y0+(f.y0||0);',

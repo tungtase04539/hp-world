@@ -80,7 +80,8 @@ assert.equal(sha(BASE_SOURCE),'61c60fb4fe56ce47205c2585149efa6a7892b64e9e9670cd4
 const DISPATCH_UNCHANGED={
   // HFF 07e2d56af (18/11/2026) adds terrace ceiling/camera-only walls (terraceWalls) to the shared kit. Dispatch bytes
   // were 4fe5734e…e50a3; tests/hf1811_repin_provenance.test.mjs proves the new bytes are those plus exactly that block.
-  "js/lm/kit.js": "b3384002d7192817abce7bffbe535882075d67263118bdf05c4e8d57c1fd536b",
+  // FLAGGAME: optional flag dimensions; exact replay in hf1811_repin_provenance.test.mjs.
+  "js/lm/kit.js": "a19ca5eaa092376d04f24691bf25d5d5dcfc891653b5edca27ffa524e523e456",
   // RGCLEAN3hF 2757dcba and THCSNQ2 ae657d60 intentionally replace these dispatch sources.
   "js/lm/school_kit.js": "794826a93d3c594accd74447854a6d26f0597a2a1ce2c579d0efe02478ae3ace",
   // THCSNQ1 tasks 1-5: exact source delta is checked in thcsnq1_provenance.test.mjs.
