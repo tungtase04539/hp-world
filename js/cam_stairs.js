@@ -68,15 +68,22 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
   for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
   if(!hall){if(cam.stair)cam.stair=null;return false;}
   const faces=geometry(hall),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
+  // Preserve an explicitly refreshed compact interaction view while stationary.
+  // Ordinary walking still anticipates the next flight before a wall is reached.
+  if(cam.dist<4&&(!prev&&snap&&dt===0||prev?.normal&&Math.hypot(feet.x-prev.px,feet.z-prev.pz)<.001)&&cam.cur>=2&&eye.y<hall.y1-.35&&inside(hall.allowed,eye.x,eye.z)&&clear(faces,eye,feet,view,target.y)){
+    const dist=eye.distanceTo(target);cam.stair={id:hall.id,normal:true,x:eye.x,y:eye.y,z:eye.z,px:feet.x,pz:feet.z,ty:target.y,dist,yaw:Math.atan2(eye.x-target.x,eye.z-target.z),pitch:Math.asin((eye.y-target.y)/dist)};return true;
+  }
   if(prev&&!inside(hall.ring,feet.x,feet.z)){
     // Exit only inside the explicitly authored veranda transition volume.
     const delta={x:eye.x-prev.x,y:eye.y-prev.y,z:eye.z-prev.z},length=Math.hypot(delta.x,delta.y,delta.z),f=Math.min(1,Math.max(0,dt)*8/(length||1));
     const q={x:prev.x+delta.x*f,y:prev.y+Math.max(-4*dt,Math.min(4*dt,delta.y*f)),z:prev.z+delta.z*f};
-    if(clear(faces,q,feet,view,target.y)){
-      eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z};return true;
+    const ty=prev.ty+Math.max(-4*dt,Math.min(4*dt,target.y-prev.ty));
+    if(clear(faces,q,feet,view,ty)){
+      target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty};return true;
     }
   }
-  const aim={x:feet.x,y:prev?prev.ty+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-prev.ty)):feet.y+1.45,z:feet.z},want=Math.max(.3,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
+  const priorY=prev?.ty??target.y;
+  const aim={x:feet.x,y:snap?feet.y+1.45:priorY+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-priorY)),z:feet.z},want=Math.max(.3,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
   const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=[];
   if(speed>.001){let y=feet.y;for(let i=1;i<=6;i++){const x=vx/speed*.15*i,z=vz/speed*.15*i,next=floorAt?.(feet.x+x,feet.z+z,y);if(Number.isFinite(next)&&Math.abs(next-y)<.4)y=next;ahead.push({x,y:y-feet.y,z});}}
   // A flight is a constrained passage: bias toward the direction of travel,

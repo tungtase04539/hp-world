@@ -37,7 +37,7 @@ if(!process.env.STAIRCAM1_CHILD){
     }}assert.equal(frames,500);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:true}));
   });
   test('continuous real-input routes at all 8 yaws and 4 pitches retain visibility, clearance and a bounded camera step',()=>{
-    const r=replayMatrix(ctx);console.log('STAIRCAM1_CONTINUOUS '+JSON.stringify({...r,rows:undefined}));
-    assert.equal(r.frames,51648);assert.deepEqual(r.failures,[]);assert.ok(r.maxStep<.35,'no camera cut: '+r.maxStep);
+    for(const distance of [3,13]){const r=replayMatrix(ctx,{distance});console.log('STAIRCAM1_CONTINUOUS '+JSON.stringify({...r,rows:undefined}));
+    assert.equal(r.frames,51648);assert.deepEqual(r.failures,[]);assert.ok(r.maxStep<.35,'no camera cut: '+r.maxStep);}
   });
 }

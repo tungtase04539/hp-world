@@ -22,7 +22,7 @@ export function geometryIssues(ctx,H,hall) {
   const centre=host.poly.reduce((s,p)=>[s[0]+p[0]/host.poly.length,s[1]+p[1]/host.poly.length],[0,0]);
   if((centre[0]-a[0])*-u[1]+(centre[1]-a[1])*u[0]>0){u[0]*=-1;u[1]*=-1;}
   const at=(x,z)=>[(x-a[0])*u[0]+(z-a[1])*u[1],(x-a[0])*-u[1]+(z-a[1])*u[0]],Q=q.poly.map(p=>at(...p)),v=at(c.x,c.z);
-  const inside=v[0]>=Math.min(...Q.map(p=>p[0]))+.019&&v[0]<=Math.max(...Q.map(p=>p[0]))-.019&&v[1]>=Math.min(...Q.map(p=>p[1]))-.001&&v[1]<=Math.max(...Q.map(p=>p[1]))+2.501&&c.y<host.eave-.22+2-.05;
+  const inside=v[0]>=Math.min(...Q.map(p=>p[0]))+.019&&v[0]<=Math.max(...Q.map(p=>p[0]))-.019&&v[1]>=Math.min(...Q.map(p=>p[1]))-.001&&v[1]<=Math.max(...Q.map(p=>p[1]))+4.001&&c.y<host.eave-.22+2-.05;
   H.camera.updateMatrixWorld();const m=H.camera.matrixWorld.elements,near=H.camera.near,half=near*Math.tan(H.camera.fov*Math.PI/360),wide=half*H.camera.aspect;
   let clip=false;
   for(const x of [-wide,wide])for(const y of [-half,half]){const ex=c.x+m[0]*x+m[4]*y-m[8]*near,ey=c.y+m[1]*x+m[5]*y-m[9]*near,ez=c.z+m[2]*x+m[6]*y-m[10]*near;if(ctx.tri.seg(c.x,c.y,c.z,ex,ey,ez,.001,0,true,true)>=0)clip=true;}

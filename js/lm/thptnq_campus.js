@@ -78,6 +78,7 @@ export function buildCampus(k,{atlas,louvres}){
   // pass beneath it (main and side gate arches) instead of cutting the boom.
   const camWalls=[],camRoofs=[];
   const stairCameras=[]; // STAIRCAM1: enclosed halls, including the open approach. Camera data only.
+  const stairCameraWalls=[]; // STAIRCAM1: INTEG1's six side returns, appended after the original camera records.
   function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){
     P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));
     const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});
@@ -312,12 +313,14 @@ export function buildCampus(k,{atlas,louvres}){
     }
     const ceiling=host.eave-.22;
     // STAIRCAM1: a camera may remain in the hall or its open veranda apron.
-    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+.95),transition:rect(f,b.u0-2,b.u1+2,b.v1-.1,b.v1+2.5),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+2.5),y0:0,y1:ceiling});
+    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+.95),transition:rect(f,b.u0-2,b.u1+2,b.v1-.1,b.v1+2.5),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+4),y0:0,y1:ceiling});
     flight(q.id+'_lower',a,.08,half,{steps,ceiling});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps,ceiling});
     // The shell's back wall below the soffit has no player collider; give the
     // camera the same slab (S2: only above its 2.3 m passage) so it stops there.
     camWalls.push({ring:rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),y0:q.id==='S2'?2.3:0,y1:ceiling});
+    // STAIRCAM1: veranda booms must also stop at the restored side walls.
+    for(const side of [-1,1]){const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;stairCameraWalls.push({ring:rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),y0:0,y1:ceiling});}
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half,{ceiling});
     if(q.id==='S8'||q.id==='S9')playerSolid(q.id+'_landing_pocket',landing,0,half-.3); // NQCOLLIDE3: fill the two low-headroom pockets, preserving the landing top.
     if(q.id==='S9')playerSolid('S9_landing_pocket_inner',clip(c,p=>uv(f,p)[1]+3,false),0,.5); // NQCOLLIDE3: enclosed extension behind the drum; retain its public front approach.
@@ -869,6 +872,7 @@ export function buildCampus(k,{atlas,louvres}){
     return {...h,id:q.id,allowed,transition,faces};
   });
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
+  yardSurface.walls.push(...terraceWalls(stairCameraWalls,k.F).map(w=>({...w,stairHall:true}))); // STAIRCAM1: camera only; preserve the original prefix.
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));
   // NQCOLLIDE3: close empty shells while retaining the verandas, stair wells
   // and the S2 ground passage to the rear yard. Door interactions run outside.

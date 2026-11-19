@@ -154,7 +154,8 @@ if(!process.env.WALLGAME_CHILD){
   test('all enclosed stair elements are covered; stairs, collision and camera volumes retain the base bytes',()=>{
     assert.deepEqual(halls.map(h=>h.id).sort(),['S2','S8','S9']);
     // STAIRCAM1: NQLINK1 is already in pinned base 74882c498; strip only the new camera payload.
-    const prior=structuredClone(b.pend.terraces);for(const t of prior)delete t.stairCameras;
+    const prior=structuredClone(b.pend.terraces);for(const t of prior){delete t.stairCameras;if(t.walls)t.walls=t.walls.filter(w=>!w.stairHall);}
+    assert.equal(b.pend.terraces.flatMap(t=>t.walls??[]).filter(w=>w.stairHall).length,6,'six restored side walls also stop veranda camera booms');
     assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs}),BASE.collision);
     const all=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
       const q=b.buffers.get(r.key),out=[];

@@ -27,7 +27,7 @@ async function census(){
   const rest=[];
   for(const [key,b]of built.buffers)for(let i=0;i<b.i.length;i++)if(key!==r.key||i<r.start||i>=r.start+r.count){const v=b.i[i];rest.push([key,...b.p.slice(v*3,v*3+3),...b.n.slice(v*3,v*3+3),...b.c.slice(v*3,v*3+3),...b.u.slice(v*2,v*2+2)]);}
   // STAIRCAM1 task §1–3: new camera-only payload; retain every original walking/collision byte.
-  const physical=structuredClone(built.pend.terraces);for(const t of physical)delete t.stairCameras;
+  const physical=structuredClone(built.pend.terraces);for(const t of physical){delete t.stairCameras;if(t.walls)t.walls=t.walls.filter(w=>!w.stairHall);}
   return {summary:summary(built),feature,positions,rest:digest(rest),colliders:built.pend.colliders,
     collision:digest([built.pend.colliders,built.pend.solids,physical]),trees:built.info.campus.treeInfo};
 }
