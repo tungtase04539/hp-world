@@ -1,5 +1,6 @@
 // Film-only staging. Positions are metres in the game's campus, not screen coordinates.
 import {mulberry32} from '../camera.mjs';
+import {OPENING} from './opening.mjs';
 
 export const FPS = 60;
 export const SEGMENT = Object.freeze([0, 1200]);
@@ -69,17 +70,25 @@ export function shotPositions(id, count = 64, t = 0) {
     for (let i = 0; i < 10; i++) rows[i] = {x: -217.5 - Math.floor(i / 5) * 2, z: 300.2 + (i % 5) * 1.6, y: 2.08, yaw: 1.45, spd: 0, state: 0};
   }
   if (id === 'f01_cong_mo') {
+    const u=Math.max(0,Math.min(1,t/1.4)),aside=u*u*u*(10+u*(-15+6*u));
+    const stepSpeed=30*u*u*(1-u)*(1-u)/1.4;
     // Welcome pairs flank the clear gate rail, before the distant ceremony rows.
     for (let i = 40; i < 56 && i < count; i++) {
       if (i === 55) continue;
       const j = i - 40, row = Math.floor(j / 4), col = j % 4;
-      const x = -212.2 - row * 2.45, z = 275.9 + row * .25 + [-3.7,-2.3,2.4,3.8][col];
-      rows[i] = {x,z,y:2.04,yaw:Math.atan2(-203-x,275-z),spd:0,state:0};
+      const x = -212.2 - row * 2.45, old=275.9+row*.25;
+      const axis=OPENING.gateZ+(x-OPENING.gateX)*OPENING.slope;
+      const z=old+(axis-old)*aside+[-3.7,-2.3,2.4,3.8][col];
+      const facing=Math.atan2(-203-x,275-z),turn=Math.min(1,u*7,(1-u)*7);
+      rows[i] = {x,z,y:2.04,yaw:facing*(1-turn),spd:Math.abs(axis-old)*stepSpeed,state:0};
     }
     for (let i=64;i<80&&i<count;i++) {
       const j=i-64,row=Math.floor(j/4),col=j%4;
-      const x=-208.4-row*2.55,z=275.6+row*.28+[-5,-3.8,3.9,5.1][col];
-      rows[i]={x,z,y:2.04,yaw:Math.atan2(-203-x,275-z),spd:0,state:0};
+      const x=-208.4-row*2.55,old=275.6+row*.28;
+      const axis=OPENING.gateZ+(x-OPENING.gateX)*OPENING.slope;
+      const z=old+(axis-old)*aside+[-5,-3.8,3.9,5.1][col];
+      const facing=Math.atan2(-203-x,275-z),turn=Math.min(1,u*7,(1-u)*7);
+      rows[i]={x,z,y:2.04,yaw:facing*(1-turn),spd:Math.abs(axis-old)*stepSpeed,state:0};
     }
   }
   if (id === 'f04_bang_tri_an') {

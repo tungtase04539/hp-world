@@ -6,6 +6,7 @@
 // Góc "yaw" theo quy ước game: hướng tiến = (sin yaw, cos yaw) trên (x, z). Quỹ đạo orbit: máy ở tâm + r·(sin a, cos a).
 // Điểm trong đặc tả viết [x, h, z]; h mặc định là ĐỘ CAO SO VỚI MẶT ĐẤT tại (x, z) ("y": "agl"), hoặc cao độ tuyệt đối ("y": "abs").
 
+import {openingPose} from './school/opening.mjs';
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 const add = (a, b) => a.map((v, i) => v + b[i]);
@@ -262,6 +263,7 @@ export function createCamera(spec, env = {}) {
     reset() { st = null; },
     at(t, subject = null, dt = 0) {
       if (spec.move === 'game') return null;
+      if (spec.openingSmooth) return openingPose(t * 60);
       const p = basePose(t, subject, dt);
       if (hh) {
         const f = hh.freq ?? 0.9, ap = hh.pos ?? 0, ar = (hh.rot ?? 0) * DEG, d = len(sub(p.look, p.pos)) || 1;

@@ -59,7 +59,7 @@ test('máy chủ tĩnh: không thoát khỏi thư mục bản dựng; /__promo/ 
   assert.equal(resolveRequest(root, promo, '/'), path.join(root, 'index.html'));
   assert.equal(resolveRequest(root, promo, '/__promo/runtime.mjs'), path.join(promo, 'runtime.mjs'));
   for (const bad of ['/../secret', '/js/../../x', '/%2e%2e/x', '/a\\..\\b', '/__promo/capture.mjs', '/__promo/../shots.json', '/.git/config', '/%00', '/%E0%A4%A']) assert.equal(resolveRequest(root, promo, bad), null, bad);
-  assert.deepEqual([...PROMO_FILES], ['camera.mjs', 'runtime.mjs']);
+  assert.deepEqual([...PROMO_FILES], ['camera.mjs', 'runtime.mjs', 'school/opening.mjs']);
   assert.match(mimeOf('a.mjs'), /^text\/javascript/); assert.equal(mimeOf('m.glb'), 'model/gltf-binary'); assert.equal(mimeOf('x.wasm'), 'application/wasm'); assert.equal(mimeOf('f.woff2'), 'font/woff2');
 });
 

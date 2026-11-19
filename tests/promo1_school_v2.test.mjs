@@ -8,7 +8,7 @@ const {normalizeId,needsReview}=await import('../server/src/api/nq_id_rules.js')
 const {schoolRoster,captureAvatarSource}=await import('../tools/promo/school/crowd.mjs');
 const base=process.env.PROMOD_BASE_REF;
 const read=file=>base?execFileSync('git',['show',base+':'+file],{encoding:'utf8',timeout:10000}):fs.readFileSync(file,'utf8');
-const source=read('tools/promo/school/scene.mjs').replaceAll("'../camera.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/camera.mjs').href));
+const source=read('tools/promo/school/scene.mjs').replaceAll("'../camera.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/camera.mjs').href)).replaceAll("'./opening.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/school/opening.mjs').href));
 const {shotPositions,identityRow,costumeFor}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const doc=JSON.parse(read('tools/promo/film_tri_an_30s.json'));
 const roster=base?doc.film.rosters.yard:schoolRoster(doc.film.rosters.yard);

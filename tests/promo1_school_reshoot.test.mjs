@@ -7,7 +7,7 @@ const {pathToFileURL}=await import('node:url');
 const THREE=await import('three');
 const base=process.env.PROMOA2_BASE_REF;
 const read=file=>base?execFileSync('git',['show',base+':'+file],{encoding:'utf8',timeout:10000}):fs.readFileSync(file,'utf8');
-const load=async file=>import('data:text/javascript;base64,'+Buffer.from(read(file).replaceAll("'../camera.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/camera.mjs').href))).toString('base64'));
+const load=async file=>import('data:text/javascript;base64,'+Buffer.from(read(file).replaceAll("'../camera.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/camera.mjs').href)).replaceAll("'./opening.mjs'",JSON.stringify(pathToFileURL(process.cwd()+'/tools/promo/school/opening.mjs').href))).toString('base64'));
 const {shotPositions}=await load('tools/promo/school/scene.mjs');
 const {createPhotoFlash}=await load('tools/promo/school/props.mjs');
 const {createCamera,sampleCamera}=await import('../tools/promo/camera.mjs');

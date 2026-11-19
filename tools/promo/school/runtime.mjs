@@ -25,7 +25,8 @@ export async function installSchool(shot, roster, identities, poses, looks, self
   hp.net.preFrame = () => {}; hp.net.frame = () => {};
   hp.dayNight.setMode('fast');
   if(shot.id==='f06_anh_lop')raisePhotoBackdrop(hp);
-  const tags = await createFilmTags(hp, selfIdentity?[...identities,{...selfIdentity,self:true}]:identities);
+  const tags = await createFilmTags(hp, selfIdentity?[...identities,{...selfIdentity,self:true}]:identities,
+    shot.id==='f01_cong_mo'?shotPositions(shot.id,ids.length,299/60).map((p,i)=>({...p,netId:ids[i]})):null);
   if (shot.subject?.outfit) {hp.player.setCostumeOverride(shot.subject.outfit);await hp.player.ready;}
   let time = 0, serial = 0, record = false, gifts = null, continuation = 0, riseDuration = 0;
   const bouquet=shot.id==='f05_tang_hoa'&&!shot.teacherUrl?createBouquet(hp):null;
@@ -137,11 +138,12 @@ export async function installSchool(shot, roster, identities, poses, looks, self
       }
       if(record&&shot.id==='f01_cong_mo'&&i===180)for(const j of [40,42,45,47,49,52,54])ra.emote(ids[j],1);
       const result = originalFrame(kind, i, null, tOverride);
+      if(shot.id==='f01_cong_mo')result.actualCamera={pos:hp.camera.position.toArray(),direction:hp.camera.getWorldDirection(new hp.THREE.Vector3()).toArray(),fov:hp.camera.fov};
       const rigs=ra.stats();result.rigCounts={drawn:rigs.drawn,n1:rigs.n1,peds:rigs.peds};
-      if (capture && result.rendered && !result.lost) result.png = tags.composite(ra, {shotId: shot.id,
+      if (capture && result.rendered && !result.lost) result.png = tags.composite(ra, {shotId: shot.id,frame:i,
         onlyIds:shot.id==='f06_anh_lop'?[0,1,2,9,4,5].map(j=>ids[j]):shot.id==='f05_tang_hoa'?[...ids.slice(0,4),selfIdentity?.netId]:null,
-        show:(shot.id!=='f06_anh_lop'||time>=1)&&(shot.id!=='f01_cong_mo'||time>=3),
-        opacity:shot.id==='f01_cong_mo'?Math.max(0,Math.min(1,(time-3)/.4)):shot.id==='f06_anh_lop'?Math.max(0,Math.min(1,(time-1)/.3)):1});
+        show:(shot.id!=='f06_anh_lop'||time>=1),
+        opacity:shot.id==='f01_cong_mo'?Math.max(0,Math.min(1,(i-170)/30)):shot.id==='f06_anh_lop'?Math.max(0,Math.min(1,(time-1)/.3)):1});
       if(capture)result.tags=tags.stats();
       if (capture || i % 30 === 0) result.school = window.__school.stats();
       return result;
