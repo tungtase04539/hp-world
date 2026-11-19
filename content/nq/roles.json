@@ -16,7 +16,7 @@
     "selfDeclared": {"vi": "Thông tin tự khai, không xác minh, không cần giấy tờ. Lưu trên máy này; khi chơi trực tuyến, người khác chỉ thấy tên gọi (học sinh) hoặc họ tên (cựu học sinh, có thể tắt).", "en": "Self-declared information, unverified, with no documents required. Saved on this device; online, others see a given name (students) or full name (alumni, optional)."},
     "clear": {"vi": "Xoá họ tên & niên khóa", "en": "Clear name and school years"},
     "cleared": {"vi": "Đã xoá họ tên và niên khóa trên máy này.", "en": "Name and school years cleared on this device."},
-    "pending": {"vi": "Tên của bạn đang chờ duyệt nên bạn khác chưa nhìn thấy. Vai và niên khóa vẫn hiện.", "en": "Your name is waiting for review, so other players cannot see it yet. Your role and cohort still show."},
+    "pending": {"vi": "Tên của bạn tạm thời chưa hiện với bạn khác. Vai và niên khóa vẫn hiện.", "en": "Your name is not shown to other players for now. Your role and cohort still show."},
     "endYear": {"vi": "→ {end}", "en": "→ {end}"},
     "grade": {"vi": " · Lớp {grade}", "en": " · Grade {grade}"}
   },

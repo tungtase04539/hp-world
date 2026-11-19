@@ -18,8 +18,9 @@ test('both VI/EN privacy and terms disclose in-game evidence, 30/180 retention a
   for (const lang of ['vi','en']) for (const section of ['privacyBody','termsBody']) {
     const text=COPY[lang][section].join(' ');
     assert.match(text,/30/);assert.match(text,/180/);assert.match(text,/IP/);
-    if(lang==='vi'){assert.match(text,/TRONG GAME/);assert.match(text,/Xoá tài khoản|xoá tài khoản/);assert.match(text,/dưới 18/);assert.match(text,/chỉ quản trị/i);}
-    else{assert.match(text,/IN-GAME/);assert.match(text,/Account deletion/);assert.match(text,/under 18/);assert.match(text,/only administrators/);}
+    // LEGAL1 19/11/2026: final wording uses sentence case; the disclosures themselves are unchanged.
+    if(lang==='vi'){assert.match(text,/trong game/i);assert.match(text,/Xoá tài khoản|xoá tài khoản/);assert.match(text,/dưới 18/);assert.match(text,/chỉ quản trị/i);}
+    else{assert.match(text,/in-game/i);assert.match(text,/account deletion/i);assert.match(text,/under 18/);assert.match(text,/only administrators/);}
   }
 });
 

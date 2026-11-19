@@ -158,7 +158,7 @@ async function main(){
   const pendingText=await A.page.locator('[data-nq-pending]').innerText(),focusTag=await A.page.evaluate(()=>document.activeElement?.tagName);
   await A.page.screenshot({path:path.join(OUT,'fbnqid-f-pending-line-picker-on-A.png')});
   result.shots.push({name:'f-pending-line-picker-on-A',png:'fbnqid-f-pending-line-picker-on-A.png',client:'A',note:'Dòng chờ duyệt trong bảng chọn vai của chính A',text:pendingText,focus:focusTag,visibleWithoutScrolling:inView});
-  assert.match(pendingText,/đang chờ duyệt/);assert.notEqual(focusTag,'INPUT');assert.equal(inView,true,'pending line is on screen without scrolling');
+  assert.match(pendingText,/tạm thời chưa hiện/);assert.notEqual(focusTag,'INPUT');assert.equal(inView,true,'pending line is on screen without scrolling');
   await A.page.locator('[data-action="close"]').click();
   await A.page.locator('[data-nq-control="tasks"]').click();
   const cardText=await A.page.locator('[data-nq-panel="tasks"] [data-nq-pending]').innerText();
