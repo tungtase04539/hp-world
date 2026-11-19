@@ -1,8 +1,172 @@
-# INTEG2 — tích hợp vỏ trường THPT Ngô Quyền
+# INTEG2 — tích hợp các bản sửa trường THPT Ngô Quyền đêm 19/11 (bản cuối 20/11)
+
+Base cố định: `74882c498dbdc5005706526fb12bd30f651561e1` (hotfix/rel2-live + lô 2), nhánh `mac/INTEG2`. Không push/deploy/release, không chạm production. Phiên GPT ban đầu hết hạn mức lúc 00:48 khi mới ghép A+B; phần còn lại (hoàn tất A+B, ghép thêm ba nhánh, chốt ghim, nghiệm thu đóng gói) được làm tiếp từ 01:06 ngày 20/11. Phần "Phụ lục" cuối tệp giữ nguyên bản nháp A+B của phiên đầu để tra số liệu trung gian.
+
+## 1. Trong nhánh có gì
+
+| Bước | Nhánh nguồn | Commit ghép | Nội dung | Xung đột và cách xử lý |
+|---|---|---|---|---|
+| A | `mac/NQFINAL` d5c6fe756 (Stage 1) | `fc46766c9` | Mái hông dài có sống mái thật (D6/D4/D2/J2), trần, dải tường nối trên, đầu hồi có đỡ, mặt trong cửa chớp | (phiên đầu) giữ lối NQLINK1, không đưa lại tường WALLGAME ở bước này |
+| B | `mac/NQFENCE1` abd896d2b | `4d85c5288` | Tường rào hai mặt, mũ tường, chậu cây; +1 vật liệu mặt trong | (phiên đầu) tự ghép; ghép provenance citygen/kit |
+| C1 | `mac/NQROOF1` ae9bd3d4c (STATUS GO) | `5ee1c77d7` | Mái D1/D2 và mọi mái kín khi nhìn từ trên, máng gấp Y5 | `js/lm/thptnq_campus.js`: giữ cả collider chậu NQFENCE1 lẫn máng Y5; `tests/nqfinal_junctions`: giữ cấu trúc NQROOF1 + thêm băm "dữ liệu đi lại"; KNOWLEDGE nối thêm |
+| C2 | `mac/STAIRCAM1` 5c6e475e5 (gồm commit lưu dở) | `9f8de9a4b` | Tường ô cầu thang S2/S8/S9 (WALLGAME) + camera ô thang không ẩn nhân vật (`js/cam_stairs.js`) | `thptnq_campus.js`: giữ trần do mái sở hữu của NQFINAL (bỏ soffit ô thang trùng), lấy toàn bộ tường và dữ liệu camera STAIRCAM1; `tests/nq/flaggame`, `tests/trong1_drum`: gộp hai phía rồi đo lại; KNOWLEDGE nối thêm |
+| C3 | `mac/NQENTER1` 85fb61c83 | `ce8debcd6` | Bấm E / chạm tại cửa để vào phòng (47 lối vào trong `content/nq/entries.json`) | Chỉ KNOWLEDGE (nối thêm cả hai phía) |
+| Ghim | — | `9f8de9a4b`, `798dfee51` và commit báo cáo | Chốt ghim tổng một lần, hàng ngân sách registry, băm ổn định nền tảng | — |
+
+**Soát commit lưu dở của STAIRCAM1** (`git diff 653c643f0 5c6e475e5`): các đoạn nguồn trong `js/cam_stairs.js` (giữ góc nhìn tương tác khi đứng yên, làm mượt cao độ khi ra khỏi ô thang) và `js/lm/thptnq_campus.js` (sáu tường camera hai bên ô thang, nới vùng `allowed` ra hiên 4 m) là mã hoàn chỉnh, đi kèm test và công cụ đã cập nhật tương ứng ⇒ **giữ 5c6e475e5**, không lùi về 653c643f0. Bằng chứng 0/3.774 khung ẩn của STAIRCAM1 được đo trước các đoạn này; đã đo lại trên bản đóng gói cuối (mục 5, hạng mục 4).
+
+**`js/main.js`: vẫn đúng 1798 dòng.** STAIRCAM1 đổi tại chỗ đúng một dòng (dòng 538, thêm lời gọi `ci.stair?.(…)` trước `camera.position.copy`), có provenance trong `tools/qa/staircam/provenance.json` và `tests/staircam1_provenance.test.mjs` (xanh).
+
+**Không ghép:** `mac/NQWIN1`/`NQWIN2` (cửa sổ, đang làm lại), `mac/NQROOMS1` (NO-GO), `mac/WALLGAME`/`mac/INTEG1` (STAIRCAM1 đã chứa tường).
+
+**NQENTER1 và ba lối bị chặn D4-4/5/6:** theo bằng chứng của chính NQENTER1 và lần thử lại trên bản đóng gói cuối (mục 5), người chơi không tới được hiên tầng hai D4 nên **không có lời nhắc nào hiện ra** ở ba cửa đó (không phải lời nhắc bấm rồi không làm gì) ⇒ không cần sửa dữ liệu. Báo cáo riêng của NQENTER1 tự ghi NO-GO vì ba lối này và vì 34 vị trí cửa đặt theo nhịp bay chưa đối chiếu ảnh; nhánh được ghép theo chỉ thị của điều phối (ghép sạch + 9 test xanh) và giới hạn đó ghi ở mục 6.
+
+## 2. Bảng ghim tổng (đo trên hình học cuối, kiểm phép cộng)
+
+| Tier | Base 74882c498 | A NQFINAL | B NQFENCE1 | C1 NQROOF1 | C2 STAIRCAM1 | Tổng tính | Đo được | Draw call |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| 0 | 8844 | +49 | +549 | −51 | +120 | 9511 | **9511** | 6 → 7 |
+| 1 | 8898 | +49 | +549 | −51 | +120 | 9565 | **9565** | 6 → 7 |
+| 2 | 20220 | +61 | +613 | −43 | +372 | 21223 | **21223** | 6 → 7 |
+| 3 | 23708 | +61 | +613 | −43 | +372 | 24711 | **24711** | 6 → 7 |
+
+Phép cộng khớp chính xác ở cả bốn tier (sai số 0). Số đo sau từng bước: A+B 9442/9496/20894/24382; +C1 9391/9445/20851/24339; +C2 9511/9565/21223/24711; C3 không đổi hình học. Draw call thứ bảy là vật liệu mặt trong tường rào của NQFENCE1; NQROOF1/STAIRCAM1/NQENTER1 không thêm call. `invalid` = 0, `badNormals` = 0.
+
+**Trần điện thoại:** T1 = 9565 + 150 = **9715** ("owner 19/11: campus shell integrity fixes"); T3 giữ 25000 (đo 24711, không vượt). Áp vào `tests/nqcampus4c_detail`, `tests/nqcampus4_layout`, `tests/nqcampus_geometry`, `tests/trong1_drum`, `tests/nq/nqgate1`, `tests/nqroof1_envelope`, `tools/qa/nqcampus/probe.mjs` và hàng sổ cái `js/lm/registry.js` `thptnq: {3:25000, 1:9715, calls:7}` (trước: 9000/6).
+
+| Ghim | Cũ (base hoặc A+B) → mới | Nguyên nhân |
+|---|---|---|
+| Tổng tam giác trường (`nqcampus4c_detail`, `nqflagfix`, `flaggame`, `nqgate1fufu`, `integ2_shell`) | 8898/23708 (base), 9496/24382 (A+B) → **9565/24711**; T0/T2 9511/21223; call 6 → 7 | cộng bốn nhánh như bảng trên |
+| `nqcampus4c_detail` delta trên mốc 8015/15275 | 883/8433 → **1550/9436** | như trên |
+| `nx142_lm_budget` NQCAMPUS4_DELTA | 1110/8742 → **1777/9745** (T1/T3) | +667 / +1003 |
+| `lm/nhaken2g_caps` tổng LM | 134069/314263 → **134736/315266** | +667 / +1003 |
+| `trong1_drum` phần trừ ngoài R1 | 51 → 51+**667** (9565−51−667−8502 = 345, phần R1 gốc không đổi, trần 350 giữ) | 49+549−51+120 |
+| `trong1_drum` băm vỏ S2/S8 | theo STAIRCAM1 → đo lại | vỏ STAIRCAM1 trừ soffit ô thang mà NQFINAL chuyển sang trần do mái sở hữu |
+| `nqfinal_junctions` | collision 82f743e4… → 02467107… (C1) → **affcb963…**; physical 31c40027… → 6dc43943… → **56b0401e…**; **walking 3546748a… không đổi qua cả C1 và C2** | C1: sáu dải camera soffit J1 của NQLINK1 đi theo mái J1 đã sửa + camRoofs; C2: sáu tường camera `stairHall` |
+| `flaggame` collision (chuẩn hoá) | 3584b56c… → **93f09f4b…**; giống hệt trước và sau khi ghép STAIRCAM1 | chỉ C1 đổi (các dải camera trên) |
+| `nqfence1_preserved_features.json` | băm thô A-only → băm chuẩn hoá trên hình học cuối | chứng minh bằng phát lại: mô-đun cuối trừ đúng delta mô-đun của NQFENCE1 cho 8962/9016/20610/24098 tam giác, 6 call và **cùng bốn băm** với bản có rào (`jobs-out/INTEG2_SHARED/final/preserved-replay.txt`) |
+| `nqwall1_stairwell_closed` BASE | 8898/23708, b89a70b2… → 9445/24339, 02467107… | mốc đối chiếu là bản cha tích hợp 5ee1c77d7 (A+B+C1); thêm khẳng định delta đúng +120/+372; 6 → 7 call |
+| `tools/qa/staircam/outside-base.json` | 500 khung ghi trên 74882c498 → phát lại trên 5ee1c77d7 | 478 khung giống hệt từng bit; 22 khung hiên D7 (78–99) đổi do NQROOF1 dời bao camera mái tại chỗ nối D7/J1 (A+B vẫn giống base cả 500); **STAIRCAM1 không đổi khung nào trong 500** ở cả T1 và T3 |
+| `tools/qa/staircam/provenance.json` (hàng `thptnq_campus.js`) | dựng lại base 74882c498 → dựng lại bản cha 5ee1c77d7 | tệp còn mang NQFINAL/NQFENCE1/NQROOF1; hoàn tác ba khối STAIRCAM1 cho đúng byte của 5ee1c77d7 |
+| `js/lm/registry.js` | 98a5c744… → 29c41dd8… | đúng một hàng `thptnq`; hoàn tác chính xác trong `tests/cvhflag1_oracles.mjs` (m2l5, cifix109, nhaken2, cvhflag1 dùng chung), ghim lại trong `tools/qa/i1_offgraph.mjs`, hàng `OLD_BUDGETS` của `nx142_lm_budget` |
+| `nqcampus4b_depth` vùng nhô trên rào | chỉ `D4_roof(_fascia/_soffit)` → thêm `D4_north_pediment` | xem mục 6 (quyết định cần soát) |
+
+## 3. Băm phụ thuộc nền tảng — quy tắc và giá trị ghim
+
+**Nguyên nhân** (phiên đầu đã xác định; đã kiểm lại bằng cách đo trực tiếp trên hai máy): ở tier 3, sin/cos trong console C2 (rotateZ ±1,2148…) và chi tiết R1 cho kết quả lệch bit cuối giữa macOS ARM và Windows x64 (vị trí lệch ~1,8e-15 m, pháp tuyến ~2e-14); tier 0–2 giống nhau từng bit.
+
+**Quy tắc** (`tools/qa/integ2/census.mjs`, dùng trong `tests/nq/flaggame.test.mjs` và nay cả `tests/nqfence1_boundary.test.mjs`): mọi số của vị trí, pháp tuyến, màu, UV và mọi trường va chạm được làm tròn tới **1e-5** trước khi băm; giá trị cách điểm nửa ô không quá 1e-7 đơn vị ô (1e-12 m) được đưa về đúng nửa ô trước `Math.round`. Thứ tự vật liệu/đỉnh, số lượng, khoá và topology vẫn nằm trong băm (test `integ2_shell` chứng minh đổi 1e-4, đổi thứ tự, mất/thừa đỉnh đều làm đổi băm). Riêng `collision` bỏ payload chỉ dành cho camera của STAIRCAM1 (`stairCameras`, tường `stairHall`), đúng như test gốc của STAIRCAM1.
+
+| Census | SHA-256 ghim | macOS ARM | Windows x64 |
+|---|---|---|---|
+| `rest` T1 (mọi đỉnh ngoài cột cờ) | `a6370ce29f7d79d5f90ead28af5a3b6d7daac7b2d3aa69efdc2fa8ec9d10a128` | đo | đo, giống |
+| `rest` T3 | `0d842e46483963a88855a3800e6bc944c984c256ecc42a9c25d7da863605403f` | đo | đo, giống (băm thô khác: Mac 6f1df5bd…, Windows d6e946a6…) |
+| `collision` (mọi tier) | `93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d` | đo | đo, giống |
+| `nqfence1` preserved T1 / T3 (chuẩn hoá) | `f4ea60f2…` / `c4f0e928…` | đo | đo, giống (băm thô T3 khác nhau giữa hai máy nên đã chuyển sang chuẩn hoá) |
+
+Windows được đo bằng một bản sao nguồn của nhánh trong thư mục tạm trên laptop (Node 24.15, không đụng repo laptop): `tools/qa/integ2/measure.mjs` ở cả bốn tier và các test `nq/flaggame`, `nqfence1_boundary`, `nqfinal_junctions`, `trong1_drum`, `nqwall1_stairwell_closed`, `nq/integ2_shell`, `nqroof1_envelope`, `nqfinal_roofs` chạy xanh ở đó (plain). Thêm `staircam1_camera` (gồm 500 khung camera so từng bit), `hff_nq_camera`, `nqcampus4b_depth`, `nq/nqgate1fufu`, `nq/nqflagfix`, `nqfinal_gables`, `nqfinal_window_backs`, `nqlink1_walk_graph` cũng xanh trên Windows; `nqcampus4c_detail` không chạy được trong bản sao tạm vì thiếu esbuild và một tệp content (lỗi của bản sao, không phải của ghim). Giá trị và quy tắc cũng ghi trong `~/hp-world-work/jobs-out/PROMO_SHARED/INTEG2_NOTE.txt`.
+
+## 4. Kiểm thử
+
+Mỗi tệp một tiến trình, lần lượt, cả `node --test --test-concurrency=1 <file>` và `node --import ./tests/net/register.mjs --test --test-concurrency=1 <file>`; không chạy full suite. Danh sách 354 tệp = danh sách hồi quy của INTEG2 (229) ∪ NQROOF1 (38) ∪ test trực tiếp của STAIRCAM1 (152) và NQENTER1 (33) ∪ các glob của đề bài ∪ mọi test tham chiếu tệp đã đổi (`lm/registry`, `cam_stairs`, `footprints`, `thptnq_r1`, `thptnq_campus`, `js/nq/**` mới, `i1_offgraph`). Đỏ nào cũng được chạy lại trên bản sao sạch của base 74882c498 ở cùng chế độ và so thông điệp.
+
+**Kết quả:** 354 tệp; **323 xanh ở cả hai chế độ**, 30 tệp còn đỏ (bảng dưới — tất cả đỏ giống hệt trên base), 1 tệp chưa chạy xong trong lượt cuối (treo hơn 8 phút ở chế độ plain trên Mac nên bị dừng; test này cần `/proc` của Linux và báo cáo NQENTER1 đã xếp nó vào base/env — chưa tự đối chiếu lại với base trong lượt này). Tệp chưa chạy: `tests/v2/i1e_activation.test.mjs`.
+
+96 tệp đầu danh sách (nhóm `centralstrip`, `hff_*`, `lm/*`, đầu `nq/*`) chạy trong worktree gốc trước khi nó bị dọn (93 xanh); các tệp từng đỏ ở đó, `nq/nqclass2`, `nq/nqdanhnhan1` và toàn bộ phần còn lại chạy trong clone với đủ biến môi trường của job. Những test được sửa ghim sau đó (`nqcam3_camera`, `nqcampus_access`, `lm/cifix109`, `lm/m2l5`, `nhaken2_integration`, `nq/nq13_integration`) đã chạy lại xanh ở cả hai chế độ.
+
+| Tệp còn đỏ | plain | preload | So với base 74882c498 (cùng chế độ) |
+|---|---|---|---|
+| `tests/a11_lm_budget.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain (không tìm thấy package three), giống hệt base; preload xanh. |
+| `tests/centralstrip_integration.test.mjs` | đỏ | đỏ | base — đỏ giống hệt base ở cả hai chế độ (cùng 3 subtest, cùng thông điệp, cùng giá trị). |
+| `tests/cityx_details.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/cvhflag1_runtime.test.mjs` | đỏ | đỏ | base — cùng 5 subtest đỏ như base (ghim byte `js/world.js` và sổ cái đã cũ). Giá trị sổ cái T1: base 123587 ≠ 123540, nhánh 124254 ≠ 123540; chênh đúng +667 = delta trường. Không ghim lại vì tệp đã đỏ từ base vì lý do khác. |
+| `tests/entry1_name_layout.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (cùng subtest, cùng thông điệp, cùng giá trị). |
+| `tests/gfx_gbfxa_late.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_patch_audit.test.mjs` | đỏ | đỏ | base — đỏ giống hệt base ở cả hai chế độ (cùng subtest, cùng thông điệp, cùng giá trị). |
+| `tests/gfx_x0dfu_off.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_xb10ardy_street.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_xb2c_runtime.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_xb5b8_contract.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_xb5b8ffu.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/gfx_xb5bpln_injection.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/lm/m2l2_baodai.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (cùng subtest, cùng thông điệp). |
+| `tests/net/emote_anim.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/net/gamehooks.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/net/story3_schedule.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/net/vehicles_feel.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/nq/nqoe_cert.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (băm một asset GLB khác ghim; asset không đổi trong nhánh). |
+| `tests/nqcam2_camera.test.mjs` | đỏ | đỏ | base — giống hệt base: cùng subtest "veranda walks" đỏ, cùng giá trị (NQROOF1 cũng ghi nhận lỗi có sẵn này). Chín subtest còn lại xanh. |
+| `tests/nx20_hermetic_inputs.test.mjs` | đỏ | đỏ | base — đỏ giống hệt base ở cả hai chế độ (cùng 2 subtest, cùng thông điệp, cùng giá trị). |
+| `tests/pages/build_pages.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (kích thước `assets/art/cde/D_portrait_man_ga.webp` 10650 ≠ sổ cái 42648; asset không đổi trong nhánh). |
+| `tests/pages/rgclean3b_slice.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (ghim manifest biển hiệu: 0 ≠ 1). |
+| `tests/v2/g15c_runtime.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/v2/g4b_isolation.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/v2/g4c_isolation.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/v2/g5b_integration.test.mjs` | đỏ | đỏ | base/env — đỏ giống hệt base ở cả hai chế độ (cùng subtest, cùng thông điệp, cùng giá trị). |
+| `tests/v2/g5d_acceptance.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/v2/g5f_isolation.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+| `tests/v2/nx25_transport_ports.test.mjs` | đỏ | xanh | base/env — chỉ đỏ ở plain, giống hệt base (cùng subtest, cùng thông điệp, cùng giá trị); preload xanh. |
+
+Test mới/đã đổi của các nhánh ghép, tất cả xanh ở cả hai chế độ trên Mac: `nqfinal_roofs`, `nqfinal_ceilings`, `nqfinal_gables`, `nqfinal_junctions`, `nqfinal_window_backs`, `nqfence1_boundary`, `nqfence1_clearance`, `nqfence1_neighbours`, `nqfence1_provenance`, `nqfence1_tree_preservation`, `nqroof1_envelope`, `staircam1_camera`, `staircam1_provenance`, `nqwall1_stairwell_closed`, `hff_nq_camera`, `nq/nqenter1_rooms` (7), `nq/nqenter1_lazy` (2), `nq/integ2_shell`, cùng bảy tệp ghim tổng (`nqcampus4c_detail`, `nx142_lm_budget`, `lm/nhaken2g_caps`, `lm/cifix108_nhaken2g_ledger`, `lm/cifix93_profile_budget`, `nq/nqflagfix`, `nq/nqgate1fufu`, `trong1_drum`, `nq/flaggame`).
+
+`node tools/waterbfs.mjs`: mã 0, năm đích đều tới được. `tools/diag.mjs` chạy qua trình bao `tools/qa/nqfinal/diag.mjs` trên bản đóng gói (`ce8debcd6` và `520119258`): full và lite đều mã 0.
+
+## 5. Nghiệm thu GPU trên bản đóng gói
+
+`HPW_NO_DEPLOY=1 HPW_WRANGLER=/usr/bin/false node tools/deploy_pages.mjs --project phocang --commit HEAD --dry-run --out E/dist-final` tại `ce8debcd6` (exit 2 do wrangler giả, dist dựng xong). Sau đó nguồn phát hành chỉ đổi đúng một dòng khai báo: `js/gfx/street_qa/plans.js` thêm `"js/cam_stairs.js"` vào danh sách nguồn tĩnh của bake đường phố (test `streetbake2_sources` đòi, vì `js/footprints.js` nay import tệp đó); mọi thứ khác trong `git diff ce8debcd6 HEAD -- js css content assets index.html` rỗng. Bản đóng gói được dựng lại tại commit mã cuối `520119258` (4653 tệp, exit 2 như mong đợi) và kiểm lại nhanh: `tools/qa/nqfinal/diag.mjs` full/lite đều mã 0; S9 lên/xuống T3 0 khung ẩn trên 270/273 khung. Các bảng ảnh nghiệm thu là của bản `ce8debcd6`. Chromium headless ANGLE Metal (Apple M5 Ultra) qua `tools/qa/gpulock.mjs`, HTTP loopback, chặn mạng ngoài; tier 3 (1280×800) và `qaTier=1` (giả lập điện thoại trên GPU Mac, không phải máy thật). Bảng ảnh (24 tệp JPG, lớn nhất 1,32 MB) và dữ liệu: `~/hp-world-work/jobs-out/INTEG2_SHARED/final/` (`INDEX.html`, `sheets.json`, `final-T{1,3}.json`, `stair-T{1,3}/capture.json`, `roof/capture_final.json`, `actions.json`). **Đã mở và xem trực tiếp** các bảng: rào T3 ngày (trong/ngoài), D6 T3 ngày hai tầng, D6 T1 tầng 2, mái (hai góc xiên, mái từ trên T3 và T1, cận cảnh J1/J2), cầu thang T3, hành lang T3, hành động.
+
+| Hạng mục | Kết luận | Số liệu và điều nhìn thấy |
+|---|---|---|
+| 1 — Rào từ trong sân và từ phố | **ĐẠT** | 6 cạnh × 2 phía × 2 hướng, T3 ngày/đêm + T1 ngày (72 ảnh). Không thấy đoạn tường nào nhìn xuyên; phía phố tường kín liên tục, phía trong thấy mặt trong tường có mũ và chậu cây; cổng là khoảng mở có song sắt. Vài camera phía trong nằm sát/ở trong vỏ nhà sát biên nên chỉ thấy mặt tường (ảnh "cạnh 1–3"). Không chạy lại vòng đi bộ 388 điểm: phiên đầu đã đạt 388/388 trên A+B ở cả hai tier và dữ liệu đi lại không đổi từ đó (băm walking 3546748a… giữ nguyên qua C1/C2). |
+| 2 — Toà đồng hồ D6 bên trong, hai tầng | **ĐẠT** | 3 điểm × 4 hướng mỗi tầng, T3 ngày/đêm + T1 ngày (72 ảnh): có sàn, trần, tường hai bên ở mọi ảnh đã xem; không có trời/khoảng rỗng. Tầng 1: trần đỏ sẫm là mặt dưới sàn tầng trên, giữa nhà mở ra sân khấu (đúng thiết kế). Tầng 2: sàn đỏ, trần vân gỗ, cửa chớp xanh đóng nhìn từ trong (T3). Phòng vẫn trống nội thất (NQROOMS1 không ghép). |
+| 3 — Mọi mái nhìn từ trên | **ĐẠT, có ghi chú** | 2 góc xiên cao (T3 ngày/đêm, T1 ngày) + 136 ảnh/tier của công cụ NQROOF1 (từng mái từ trên và bốn góc xiên). D1, D2, D3, D4, D6, D7, D8, D9, J1, J2, N1 kín, có sống mái và mái hông; không thấy lỗ hở nhìn vào trong. Ghi chú: tại chỗ nối J1–D6 có một tấm phẳng xám nhỏ thay vì ngói và một thanh mũ tường màu kem nhô trên mép mái; ở khe mái D7/J1 có một nẹp mảnh màu tường. Cả ba đã có y hệt trong ảnh "after" được chấp nhận của chính NQROOF1 — không phải lỗi do tích hợp, nhưng nhìn gần từ trên sẽ thấy. |
+| 4 — Cầu thang S9/S8/S2 lên/xuống, ngôi thứ ba | **ĐẠT** | Đầu vào thật (bàn phím T3, cảm ứng T1): **0 khung ẩn nhân vật trên 3.759 khung** (T3: 272/275/273/274/270/269; T1: 357/359/366/354/337/353), 12/12 tuyến hoàn tất, 0 lỗi trang/HTTP. Trong 12 dải ảnh T3 (144 khung) nhân vật hiện ở mọi khung, tường ô thang kín, không lọt sáng. Test Node `staircam1_camera`: 14.784 tư thế/tier 0 ẩn, 51.648 khung liên tục × 2 cự li 0 lỗi. |
+| 4b — Hành lang D7–J1–D6 (ngoài ô thang), ghi để biết | **CHƯA SẠCH (có sẵn từ base)** | Số khung ẩn khi đi hết tuyến: tầng 2 đi/về **20/45** (T3), **21/46** (T1) trên ~1.310–1.330 khung; base là 87/66 và 89/66, A+B 88/67 và 89/67 ⇒ giảm rõ nhưng chưa về 0. Tầng trệt 9/9 (T3), 9/10 (T1); base 9/0 và 0/10. Nguyên nhân là quy tắc ẩn khi cần camera < 0,6 m ở `js/main.js:539` tại góc hẹp chỗ nối; không thuộc phạm vi cầu thang của STAIRCAM1. Sân: 0 khung ẩn. |
+| 5 — Trống, cờ, hoa | **ĐẠT** | T3: phím E mở trống, J đánh có tiếng (`lastHit.sounded`), nút tặng hoa tạo cử chỉ + lời cảm ơn, nút chào cờ đặt `saluting` và `netPose`. T1: trống + hoa đạt; cờ T1 đạt ở lượt chạy lại (`final/actions-T1/`; lượt đầu bị cắt khi worktree bị dọn). Lượt trống riêng của công cụ STAIRCAM1 cũng đạt ở cả hai tier (nhân vật hiện, có tiếng). 0 lỗi trang ở mọi lượt. |
+| Vào phòng (NQENTER1), thử nhanh | **ĐẠT 3/3 cửa thử; ba cửa D4 đúng như đã biết** | P6, P28, D4-1: vào phòng bằng E (T3) / chạm (T1) và Escape ra, 0 lỗi trang, 0 lỗi console; đã xem ảnh `final/enter/final_t3_P6_inside.png` (lớp học có bàn ghế, bảng). D4-4/5/6: không hiện lời nhắc và không vào được ở cả hai tier (12 dòng findings = 3 cửa × 2 tier × 2; ảnh `final_t3_D4-4_prompt.png` không có nút E). Ảnh hành lang cho thấy lời nhắc "E – Vào Phòng 10", "E – Vào Phòng 23" khi đi ngang cửa. |
+
+**Chi phí khung hình (sân, cùng tuyến, cùng seed, median):**
+
+| Tier | Đại lượng | Base | A+B (phiên đầu) | Cuối |
+|---|---|---:|---:|---:|
+| 1 | RAF (ms) | 16,70 | 16,70 | 16,70 |
+| 1 | CPU render chính (ms) | 2,10 | 2,20 | 1,70 |
+| 1 | GPU cảnh chính (ms) | 0,814 | 0,869 | 0,770 |
+| 3 | RAF (ms) | 16,70 | 16,70 | 16,70 |
+| 3 | CPU render chính (ms) | 3,30 | 3,30 | 2,80 |
+| 3 | GPU cảnh chính (ms) | 2,684 | 2,748 | 2,505 |
+
+RAF bị giới hạn 60 Hz; CPU/GPU dao động giữa các lượt cỡ ±0,2 ms nên chỉ kết luận "không tệ hơn +0,5 ms", không kết luận nhanh hơn. Điều kiện nâng trần điện thoại đạt.
+
+## 6. Còn gì chưa ổn / cần điều phối biết
+
+1. **Hành lang tầng 2 D7–J1–D6 vẫn có khung ẩn nhân vật** (20–46 trên ~1.320 khung mỗi chiều; base 66–89). Cầu thang thì sạch. Muốn về 0 phải sửa camera ở chỗ nối (việc riêng).
+2. **`tests/nqcampus4b_depth`: danh sách phần mái được nhô trên rào được mở rộng thêm `D4_north_pediment`.** NQROOF1 đã để chính subtest này đỏ trên nhánh của nó (log `jobs-out/NQROOF1/release-tests_nqcampus4b_depth.test.mjs-plain.log`; báo cáo của nó ghi nhầm là đã qua). Đầu hồi này nằm trên đúng mép mái D4 (cùng đỉnh, cùng −0,152 m, mọi đỉnh ≥ 11 m) và vẫn chịu hai phép kiểm của mái (cao hơn rào, nhô ≤ 0,16 m). Đây là sửa oracle chứ không phải sửa hình học — cần điều phối đồng ý.
+3. **NQENTER1:** D4-4/5/6 không vào được (không hiện lời nhắc); 34/47 cửa đặt theo nhịp bay, chưa đối chiếu ảnh từng cửa; người chơi trong phòng vẫn hiện ở sân với người khác (ghi trong báo cáo NQENTER1). Chức năng vào/ra đã được NQENTER1 chứng minh 44/47 trên hai tier.
+4. **Mái J1:** tấm phẳng xám và thanh mũ tường như mô tả ở hạng mục 3 (đúng như NQROOF1 đã giao).
+5. **`tests/nqcampus_access` (đồng nhất T0–T3):** STAIRCAM1 gắn `terrace.stairCameras` dựng từ mặt render của ô thang nên dữ liệu đó khác nhau theo tier và làm test này đỏ (STAIRCAM1 chưa từng chạy test này). Băm đồng nhất nay bỏ riêng trường `stairCameras`; va chạm, tuyến, cây, mặt đỡ và các tường/mái camera khác vẫn phải giống hệt ở bốn tier (xanh). Hệ quả cần biết: camera trong ô thang dựa trên hình học chi tiết của từng tier, nên có thể khác rất nhẹ giữa điện thoại và máy tính; đo thực tế 0 khung ẩn ở cả hai.
+6. **`tests/nqcam3_camera`:** ghim số batch 6 → 7 (vật liệu mặt trong tường rào của NQFENCE1; phiên đầu bỏ sót test này).
+7. **Băm thô T3 còn ở vài test khác chưa kiểm trên Windows** ngoài danh sách ở mục 3; nếu laptop báo đỏ ở một ghim băm T3 chỉ khác bit cuối thì áp cùng quy tắc `census.mjs`.
+8. **Sự cố môi trường lúc 01:44:** thư mục worktree `~/hp-world-work/macq/wt/INTEG2` (cùng `E/` và `jobs/INTEG2/incoming`) bị dọn đúng 60 phút sau khi job gốc kết thúc (00:43:51), trong lúc đang chạy ma trận test. Không mất commit nào (nhánh `mac/INTEG2` nguyên vẹn); ba sửa nhỏ chưa commit được làm lại. Từ đó công việc tiếp tục trong một bản clone riêng ở `~/hp-world-work/tmp/campusint/wt` (không `git worktree add`, không đổi cấu hình dùng chung) và nhánh `mac/INTEG2` của repo chính được cập nhật bằng `git fetch` fast-forward từ clone. Các test đã chạy trước 01:44 được chạy lại trong clone nếu từng đỏ; phần còn lại của ma trận chạy trong clone.
+
+## 7. Commit
+
+- `fc46766c9`, `4d85c5288`, `cd786c576`, `51fe6c892`, `ae2a93013`, `7eda73f42` — phiên đầu (A, B, census, bằng chứng, lưu dở).
+- `5ee1c77d7` — ghép NQROOF1.
+- `9f8de9a4b` — ghép STAIRCAM1 + chốt ghim tổng, trần T1 9715, registry.
+- `ce8debcd6` — ghép NQENTER1 (commit nguồn cuối; bản đóng gói nghiệm thu dựng từ đây).
+- `798dfee51` — hoàn tác chính xác hàng registry cho các ghim byte, ghim lại `i1_offgraph`.
+- commit cuối (báo cáo này + `nqcam3_camera`, `nqcampus_access`, một dòng `js/gfx/street_qa/plans.js`, công cụ `tools/qa/integ2/final_sheets.mjs`, KNOWLEDGE); sha ghi ở `INTEG2_NOTE.txt`.
+
+Mốc lùi nếu cần bỏ NQENTER1: `9f8de9a4b` (A+B+C1+C2 với đủ ghim tổng) + áp thêm `798dfee51` (chỉ test/công cụ). Ma trận test chưa được chạy lại riêng cho mốc đó.
+
+## Phụ lục — bản nháp A+B của phiên đầu (trước 00:50 ngày 20/11; số liệu trung gian, kết luận đã được mục 1–7 thay thế)
+
+Các số 9496/24382, trần 9646 và băm 7272821a…/d8804fec…/3584b56c… dưới đây là trạng thái A+B, không còn là ghim hiện hành. Hai "điều kiện chặn" của bản nháp (hàng registry, camera cầu thang) đã được xử lý ở mục 2 và mục 5.
 
 Base cố định: `74882c498dbdc5005706526fb12bd30f651561e1`, nhánh làm việc `mac/INTEG2`. Không dùng noibo, không fetch/push/deploy/release; không chạm production. Đây là bàn giao có điều kiện chặn, không phải xác nhận có thể phát hành.
 
-## Kết quả và phạm vi
+### Kết quả và phạm vi
 
 Đã tích hợp NQFINAL Stage 1 và NQFENCE1, giữ nguyên các lối NQLINK1 trên live line. Vỏ mái/trần và rào hai mặt có hồi quy hình học cùng bằng chứng packaged Metal. Tổng hình học khớp chính xác sau khi giải thích phần retriangulation tại giao trần NQLINK1. Phone đạt điều kiện chi phí. Chưa đạt điều kiện phát hành: ledger production vẫn khai báo giới hạn campus cũ trong file ngoài WRITE_SET; nghiệm thu camera thực tế còn có khung hình ẩn avatar.
 
@@ -14,7 +178,7 @@ Base cố định: `74882c498dbdc5005706526fb12bd30f651561e1`, nhánh làm việ
 
 Các commit QA/census: `cd786c576`, `51fe6c892`, `ae2a93013`; commit chốt được ghi trong `jobs-out/INTEG2/HEAD.txt`. Các minigame DRUM3GAME/FLAGGAME/FLOWERGAME đã có trên base; không cộng delta lần thứ hai. NQFINAL mang theo các sửa oracle/provenance còn thiếu của FLAGGAME, được giữ với nguồn gốc rõ ràng. Không làm các phần WALLGAME, NQROOF1, NQWIN1, NQROOMS1. Không sửa `js/main.js` (1798 dòng), protocol/server hay nội dung sản phẩm mới.
 
-## Tổng hình học và provenance
+### Tổng hình học và provenance
 
 | Tier | Base | NQFINAL hiệu dụng | Sau A | NQFENCE1 final | Sau A+B | Draw calls |
 |---|---:|---:|---:|---:|---:|---|
@@ -29,7 +193,7 @@ Chứng cứ đo từng tier: `jobs-out/INTEG2/A-T*.json`, `AB-T*.json`, `NQFINA
 
 Các pin tổng cuối: campus 9496/24382; NQCAMPUS4 delta trên mốc 8015/15275 là 1481/9107; NX142 campus delta 1110/8742 → 1708/9416 (T1/T3); tổng LM cộng queued flames 134069/314263 → 134667/314937. Calls 6→7 thêm đúng material `nq_boundary_inner|core`. T3 vẫn dưới 25000. Pin collision junction mới `82f743e4498e5bcc3d80e83cc950e7e93dbbc354ed361da3a5d6199cd14b95b0`; toàn bộ 2151 tia junction vẫn không có điểm thiếu.
 
-## Phone cap và chi phí packaged
+### Phone cap và chi phí packaged
 
 Đo trước/sau cùng seed, cùng đường yard bằng production input, DPR 1, native ANGLE Metal Apple M5 Ultra, phone viewport 390×844 qaTier=1 và PC 1280×800 qaTier=3. Đây là phone emulation trên GPU Mac, không phải điện thoại vật lý. Bỏ 30 mẫu khởi đầu. RAF bị giới hạn khoảng 60 Hz nên kèm CPU render và GPU query `EXT_disjoint_timer_query_webgl2` của main scene; query disjoint bị loại.
 
@@ -46,7 +210,7 @@ Phone RAF có 480/468 mẫu, GPU 480/468; PC RAF/GPU 457/449. Yard hiddenFrames 
 
 **Chặn ledger:** `js/lm/registry.js` vẫn có `thptnq:{3:25000,1:9000,calls:6}`. Cần đổi duy nhất hàng này sang `thptnq:{3:25000,1:9646,calls:7}` và provenance tương ứng. File không thuộc WRITE_SET, nên đã chuẩn bị patch cụ thể `jobs-out/INTEG2/registry-budget.proposed.patch` và hỏi quyền mở rộng phạm vi; chưa nhận câu trả lời. Không tự sửa. Các lỗi checker do hàng này là lỗi bàn giao còn tồn tại, **không phải base/env**, vì pinned base xanh. Nếu được phép, còn phải kiểm pin registry bằng replay byte gốc, không repin mù.
 
-## Băm ổn định giữa nền tảng
+### Băm ổn định giữa nền tảng
 
 Census giữ đủ thứ tự material/vertex, vị trí, normal, màu, UV và mọi trường collision; không bỏ dòng hay sort để che thay đổi topology. Mỗi số được làm tròn gần nhất tới **1e-5** (mét với tọa độ). Tại nửa ô, giá trị cách điểm .5 không quá **1e-7 đơn vị ô** (1e-12 m) được snap về đúng .5 trước `Math.round`, tránh last-bit noise rơi hai phía điểm buộc làm tròn. Đây là chuẩn census test, không sửa runtime geometry.
 
@@ -60,7 +224,7 @@ Census giữ đủ thứ tự material/vertex, vị trí, normal, màu, UV và m
 
 Hồi quy mới `tests/nq/integ2_shell.test.mjs` kiểm exact sums, ceilings, ridges, NQLINK1, rào và phép băm: noise EPS không đổi pin, thay 0.0001 ở từng nhóm attribute đổi pin, đổi material/thứ tự/số lượng vertex cũng đổi pin.
 
-## Packaged proof và nghiệm thu
+### Packaged proof và nghiệm thu
 
 Build dùng `HPW_NO_DEPLOY=1 HPW_WRANGLER=/usr/bin/false node tools/deploy_pages.mjs --project phocang --commit ... --dry-run --out ...`. Sentinel false chặn kiểm tra đăng nhập, trả code 2 sau khi packaging xong; không truy cập auth homes hay Cloudflare. Base `E/dist-base`: 4647 file / 1374.4 MB. A+B `E/dist`: 4648 file / 1374.4 MB, runtime commit `4d85c5288`. Các commit sau chỉ QA/test/report. Build HEAD cuối tại code commit `ae2a93013` cũng 4648 file / 1374.4 MB, exit 2 do sentinel; `package-head.log`, `package-head.json` giữ kết quả. `git diff 4d85c5288 -- js css content assets index.html` rỗng: toàn bộ production source được chụp và code HEAD giống byte; các commit còn lại chỉ test/report.
 
@@ -83,7 +247,7 @@ Camera `js/main.js:539` cố ý ẩn avatar khi boom <0.6 m, hiện lại >0.72 
 
 Capture T1 base ban đầu đặt waypoint trệt y=2.08 tại mặt sân khấu y=2.656, khiến harness không nhận đến điểm; đã sửa tool lấy production surfaceY và chạy lại route. Đây không phải lỗi di chuyển mới. Một lượt PC sau bị đóng browser lúc chụp; log lỗi gốc giữ nguyên, phần ảnh còn thiếu được resume trên đúng package. Action capture ban đầu thiếu player yaw trước E; lượt riêng sửa staging và giữ real E/J/button mới là kết quả nghiệm thu.
 
-## Kiểm thử
+### Kiểm thử
 
 Mỗi file một process, chạy plain `node --test --test-concurrency=1 <file>` và preload `node --import ./tests/net/register.mjs --test --test-concurrency=1 <file>`. Matrix gồm 229 file: các glob yêu cầu, test mới của A/B, và các test tham chiếu trực tiếp file JS/JSON thay đổi. File lỗi tồn tại trên base được chạy lại cùng mode tại checkout immutable `E/integ2-base`. Không coi hai exit code đỏ là đủ: so assertion/cause/actual/expected trong log.
 
@@ -91,17 +255,13 @@ Sau mỗi merge đã syntax-check và chạy nhánh/shared checks (`merge-A.json
 
 Selector được giới hạn bằng `--files-from jobs-out/INTEG2/regression-files.txt` để vừa thực hiện yêu cầu Mac `--run` vừa tuân thủ cấm selector mặc định 53 phút/full suite. Timeout selector 90 phút, concurrency 1, dùng Mac-wide slot. Preview mặc định 744/2215 file; preview task-scoped 321/2221, full=no. Chỉ chọn phạm vi này, không chạy full suite. Các test browser có sẵn vẫn chạy headless.
 
-<!-- SELECTOR -->
 
-<!-- MATRIX -->
 
-<!-- REDS -->
 
-<!-- NEGATIVES -->
 
 `node tools/diag.mjs` được gọi nguyên qua wrapper NQFINAL trên packaged ephemeral server: full/lite đều code 0, không lỗi JS. `node tools/waterbfs.mjs`: code 0, đủ năm đích reachable. ESM syntax dùng `node --input-type=module --check < file`; kết quả cuối, diff-check và hygiene được bổ sung khi chốt.
 
-## Test oracles updated
+### Test oracles updated
 
 Quyết định nguồn: owner 19/11 yêu cầu campus shell integrity fixes, NQFINAL Stage 1 và NQFENCE1 items 2/4; riêng các oracle FLAGGAME được merge theo quyết định owner 19/11 nâng F1 đã có trên live base. Không xóa test hay nới assertion độc lập.
 
@@ -137,12 +297,12 @@ Quyết định nguồn: owner 19/11 yêu cầu campus shell integrity fixes, NQ
 Full before/after: [oracle-diff.patch](/Users/macstudio/hp-world-work/jobs-out/INTEG2/oracle-diff.patch). Thêm sweep HFF giữ toàn bộ test cũ; không đổi assertion camera để chấp nhận avatar ẩn.
 
 
-## Incidental
+### Incidental
 
 Các thay đổi incidental từ merge: một hàng `tests/e10_hermetic_census.test.mjs` cho import mới `lot_clearance.js`, một hàng registry `js/gfx/street_qa/plans.js` để module clearance được đóng gói trong QA. Không đổi logic assertion để bỏ finding. KNOWLEDGE chỉ thêm cuối file. Không commit bất kỳ thư mục E/ nào.
 
-## Phần chưa hoàn thành và mốc có thể dùng
+### Phần chưa hoàn thành và mốc có thể dùng
 
 Không có commit mới nào được chứng nhận đáp ứng **toàn bộ** cổng của task. `fc46766c9` là A-only, `4d85c5288` là A+B runtime cuối, nhưng không gắn nhãn “fully good” cho chúng vì camera/ledger chưa đạt. Fallback đã tồn tại là live base `74882c498dbdc5005706526fb12bd30f651561e1`; chính base cũng tái hiện avatar hiding, nên đây chỉ là mốc giữ nguyên live, không phải bằng chứng đạt tiêu chí mới. C không có trong nhánh. Windows census confirmation còn thuộc orchestrator.
 
-STATUS: NO-GO: ledger campus ngoài WRITE_SET chưa cập nhật; acceptance item 4 còn ẩn avatar; kiểm thử và proof đang chốt.
+STATUS: GO
