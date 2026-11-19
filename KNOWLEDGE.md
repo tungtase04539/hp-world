@@ -30169,3 +30169,13 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - FLAGGAME census includes every ordered numeric vertex attribute and collision field, rounded to 1e-5; half-grid ties within 1e-7 grid units are snapped before rounding. T3-only sin/cos libm replay localises last-bit differences to C2 console rotation and R1 detail; raw hashes differ, canonical hashes match. Whole-record order, material names and vertex multiplicity remain protected; no geometry is omitted.
 - Packaged native Metal phone yard walk: median RAF 16.70 -> 16.70 ms, GPU main-scene 0.814 -> 0.869 ms, CPU 2.10 -> 2.20 ms. The requested T1 cap is 9496 + 150 = 9646. The separate registry budget row remains a WRITE_SET approval dependency.
 - Do not mistake a green ray-occlusion test for avatar visibility: production hides the avatar at cam.cur < 0.6 m. INTEG2 records actual group.visible on the upper route; base and merged builds both still hide it. That fails the stricter acceptance condition despite successful movement and clean packaged diagnostics. See INTEG2_REPORT.md for final evidence and scope.
+
+- NQFINAL final sheet review found a 22 cm slit at a lower-wing junction: the closing strip started at the neighbouring eave, above its interior ceiling. Extend the same strip down to that ceiling without new triangles/colliders. The denser junction audit now includes this band: 2,151 rays per tier, 149 misses on b5a5fdb93 -> zero after the seam correction. FLAGGAME non-F1 geometry hashes are remeasured; exact collision and triangle pins stay fixed.
+
+
+### NQROOF1 — 19/11/2026, mái kín từ trên xuống (live base d5c6fe756)
+
+- D1 dùng hợp hai hệ mặt dốc và đường giao thung mái; không đặt một mái nhỏ xoay sai trục trên mái chính. D4 là dãy hiên hai tầng ngoài phố: mái ngói phủ cả `loggia`, đầu Bắc có tường hồi theo đúng mặt dốc.
+- Ảnh riêng N140/N141 xác nhận D2 có mái ngói chìm trong tường chắn mái: sàn mái hoàn thiện bao gồm cả phần nhà nhô ra phía phố, giữ các góc cũ khi lấy hợp đa giác. Mép ngói cao hơn trần; tường chắn nối liền với sàn và coping.
+- J1 giữ giếng trời và lấy mặt bao trên tại chỗ nối D7; Y5 có flashing nối vải mái với tường; N1 có mép mái 2.65 m che đầu cột 2.60 m; G1 có mép mái 5.11 m che coping 5.10 m; H1–H4 có mặt dưới. Không đổi dữ liệu đi lại/va chạm; `camRoofs` đi theo hình mái.
+- Kiểm tra mới `tests/nqroof1_envelope.test.mjs` và `tools/qa/nqroof/`: lưới 0.25 m trên 26 vùng, giao mái không chồng, thành phần mái phải nối với kết cấu đỡ; raster Metal và ảnh dist T1/T3 ngày/đêm. Không re-pin tổng chung: delta so base T0/T1 −51 tam giác, T2/T3 −43, draw calls vẫn 6. Xem `docs/NQROOF1_REPORT.md` và ROOF_NOTE của integrator.

@@ -26,7 +26,18 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
   });
   test('junction closure leaves all walking and collision data byte-identical',()=>{
     const collision={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:b.info.campus.stairs};
-    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'82f743e4498e5bcc3d80e83cc950e7e93dbbc354ed361da3a5d6199cd14b95b0');
+    // NQROOF1 task 2 requires camRoofs to follow changed roof envelopes.
+    // INTEG2 (A+B+NQROOF1): walking data = everything except the camera volumes
+    // (terrace roofs/walls). It is byte-identical before and after the NQROOF1 merge
+    // (3546748a… on 7eda73f42 and on the merge). `physical` 31c40027… -> 6dc43943…:
+    // only the six NQLINK1 J1 soffit camera strips moved, because they are derived
+    // from roofY and NQROOF1 corrected the J1 roof at the D7 join. `collision`
+    // 82f743e4… -> 02467107…: the same six strips plus NQROOF1's camRoofs.
+    const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
+    const walking={...collision,terraces:collision.terraces.map(({roofs,walls,...t})=>t)};
+    assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'3546748a5e394f468bc4fbf5c4ce54f45f03529dc8cc2cacdb5e55b1bbea7700');
+    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'6dc4394369b2348c861f19ebcd40f30c80a5cedbe537cc6a7f279910e89c22b7');
+    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'02467107928ffd84d1bd08f70aaf32aff039ddff80aa255ec8284b3d41e34921');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }
