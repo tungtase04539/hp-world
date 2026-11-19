@@ -9,7 +9,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { pathToFileURL } from 'node:url';
-import { releaseText, checkContent, compileRules, globToRegExp } from '../tools/build_pages.mjs';
+import { releaseText, checkContent, compileRules, globToRegExp, selectFiles, denyReason } from '../tools/build_pages.mjs';
 
 const FILES = { module: 'js/landing_tri_an.js', season: 'js/ui3/tri_an_season.js', css: 'css/ui3/landing_tri_an.css' };
 const read = p => fs.readFileSync(p, 'utf8');
@@ -243,12 +243,17 @@ function recordingContext() {
   return { ctx, calls };
 }
 test('symbols: ten WebP files exist, ship through the manifest, stay inside the weight budget, and SOURCES.md records each one', () => {
-  const manifest = JSON.parse(read('tools/pages_manifest.json')), sources = read(ART + 'SOURCES.md');
+  const manifest = JSON.parse(read('tools/pages_manifest.json')), sources = read(ART + 'SOURCES.md'), rules = compileRules(manifest);
+  // raster images ship ONLY when an include names the exact file (a wide glob is refused by the build)
+  const picked = selectFiles([...SKY_FILES, ...SYM_FILES].map(f => ART + f), rules);
+  assert.deepEqual(picked.refused, []); assert.equal(picked.files.length, 10);
+  assert.ok(denyReason(ART + 'SOURCES.md', rules), 'the provenance note itself is not published');
   assert.equal(TRI_AN_SKYLINE.dir, ART);
   assert.deepEqual(fs.readdirSync(ART).filter(f => f.endsWith('.webp')).sort(), [...SKY_FILES, ...SYM_FILES].sort(), 'no stray artwork');
   const size = f => fs.statSync(ART + f).size;
   for (const f of [...SKY_FILES, ...SYM_FILES]) {
-    assert.ok(manifest.include.some(r => globToRegExp(r.glob).test(ART + f) && r.why), f + ' is shipped by a manifest include with a why');
+    assert.ok(manifest.include.some(r => r.glob === ART + f && /SOURCES\.md/.test(r.why)), f + ' has its own manifest include with a why');
+    assert.equal(denyReason(ART + f, rules), null, f);
     assert.equal(fs.readFileSync(ART + f).subarray(8, 12).toString('latin1'), 'WEBP', f);
     assert.ok(sources.includes('`' + f + '`'), f + ' has a provenance entry');
   }

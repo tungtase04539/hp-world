@@ -171,8 +171,44 @@
       "why": "UI3 owner-approved original design art; docs/brand/ui3-out-art.json provenance"
     },
     {
-      "glob": "assets/brand/tri-an/*.webp",
-      "why": "LANDING2 Tri an 20/11: original Hai Phong skyline and six symbol vignettes (GPT Image, prompts and hashes in assets/brand/tri-an/SOURCES.md)"
+      "glob": "assets/brand/tri-an/skyline-day.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-night.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-wide-day.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/skyline-wide-night.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-nhahat.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-cau.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-cang.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-lechan.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-nhaken.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
+    },
+    {
+      "glob": "assets/brand/tri-an/sym-phuong.webp",
+      "why": "LANDING2 Tri an 20/11: original Hai Phong symbol art (GPT Image, text prompt only); assets/brand/tri-an/SOURCES.md provenance"
     },
     {
       "glob": "assets/brand/ui3-out/wall-day.webp",
