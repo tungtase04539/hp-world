@@ -25,7 +25,7 @@ Gốc bằng chứng: `/Users/macstudio/hp-world-work/jobs-out/NQTRIBUTE1/`. B�
 |---|---|---|---|
 | Sân khấu THPT | Một mặt **6 × 3**, tâm cục bộ `(0, 2.12 + stageBase, -1.36)` trên khung backdrop; `stageBase=.15`; tâm thế giới y=4.31, đáy y=2.81 | Cột vàng x=±3.06, rộng .12; xà y=`3.69+stageBase`, rộng 6.24. Cột/xà nằm ngoài toàn bộ mặt 6 × 3; không thêm sàn hoặc collider | `sheets/stage.html` / `.png` |
 | Cổng chính THPT | Hai phướn **.65 × 2.31**, tâm `(±2.5,1.845,.62)`; băng **4 × .5625**, tâm `(0,3.88,.62)` | Phướn y=.69–3.00 trên trụ. Băng y=3.59875–4.16125; biển tên bắt đầu y=4.20. Che đá khóa vòm theo quyết định chủ, giữ nguyên vòm và hai cửa đi bộ | `sheets/main.html` / `.png` |
-| Cổng phụ THPT, Nguyễn Đức Cảnh | Hai phướn **.72 × 2.56**, tâm `(±3.535,2.03,.50)` | y=.75–3.31, trên mảng trụ ngoài lòng cổng 5.6 m. Không thêm băng ngang vì biển tên sát vòm; biển tên y=4.05–4.55 không bị che | `sheets/side.html` / `.png` |
+| Cổng phụ THPT, Nguyễn Đức Cảnh | Hai phướn **.72 × 2.56**, tâm `(±3.535,2.03,.53)` | y=.75–3.31, trên mảng trụ ngoài lòng cổng 5.6 m; cách mặt portal thực .03 m. Không thêm băng ngang vì biển tên sát vòm; biển tên y=4.05–4.55 không bị che | `sheets/side.html` / `.png` |
 | THCS cổng A | Hai phướn **.65 × 2.31**, tâm `(±2.9,2.005,.43)`; băng **5.4 × .82**, tâm `(0,4.91,.43)` | Phướn y=.85–3.16; băng y=4.50–5.32, dưới mái y=5.40. Biển tên y=5.68–6.60. Neo thế giới `(-347.811192,244.559217)` | `sheets/thcs-a.html` / `.png` |
 | THCS cổng B | Hai phướn **.62 × 2.20**, tâm `(±4.65,2.70,.49)`; băng **8.32 × .78**, tâm `(0,4.05,.62)` | Phướn y=1.60–3.80; băng y=3.66–4.44, dây lên dầm y=4.80. Không che tên trường y=5.29–5.84; neo `(-332.618049,241.490278)`. Đúng cả khi giữ và khi bỏ trụ giữa | `sheets/thcs-b.html` / `.png` |
 
@@ -77,6 +77,8 @@ Hai file mới chạy **plain và với `--import ./tests/net/register.mjs`**, x
 - `tests/nqtribute1_mounts.test.mjs`: năm vị trí, frame thật, trụ/dầm/biển tên, thông thủy, không collider mới, lịch/cờ, đổi ngôn ngữ, resource dispose, font đến muộn, texture budget và suppression chỉ THCS. Base thiếu các mặt mới; lớp chung còn 4 instance thay vì 3 trong fixture.
 
 Kết quả chi tiết: `new-regressions.json`, `painter-{base,final}-{plain,preload}.log`, `mounts-{base,final}-{plain,preload}.log`.
+
+Kiểm GPU phát hiện RECIPE lấy độ sâu collider cổng phụ .45 m thay vì mặt portal .50 m, làm phướn đặt z=.50 bị giao mặt. Đã thêm regression đọc depth từ lệnh dựng portal thật: đỏ trước sửa (`side-offset-before.log`), xanh sau dịch mount ra z=.53. Lưu ảnh lỗi ở `side-mount-before/`, ảnh sửa ở `detail-side/` và bộ `final/`; chạy lại 10 file tham chiếu decor, plain/preload (`offset-regression/`).
 
 **29 file trực tiếp liên quan**, từng file chạy riêng ở cả hai chế độ, đều xanh sau cập nhật oracle. Danh sách: `all-direct-tests.txt`; log ở `regression/`, `extra-regression/`. Gồm NQ11, NQ13, NQ15, NQA34, NQMISC2, NQQA1, chalk, classphoto, SC04/05/06/06R/07/07FU/07FUFU/08, THCSNQ1/2 và các kiểm release/content. `RGFIXTHCS` lần đầu trùng lúc HEAD chưa chứa thay đổi JSON; chạy lại trên HEAD đã commit xanh cả hai chế độ, không sửa assertion của file đó.
 
@@ -136,6 +138,7 @@ Fixture canvas của `tests/nq/nq11_yard.test.mjs:32`, `tests/nq/nqtt2g_chalk.te
 3. Hook THCS đặt ở `js/schools/thcsnq_install.js` trên đường mặc định live, không ở `schools/index.js` ngoài WRITE_SET hoặc builder kiến trúc vĩnh viễn. Dùng lại calendar/flag đã có.
 4. Font/content dùng UiText và `fontSafe` theo rule repo, thay plain-string API của candidate. Tranh, palette và fitting giữ nguyên; các hướng B/C có sẵn trong candidate không được kích hoạt.
 5. Thanh treo là quad mảnh cùng atlas; mặt sau chàm trơn. Số tam giác cao hơn đề xuất chỉ tính mặt trước trong RECIPE nhưng vẫn một draw/atlas và dưới mọi ngân sách.
+6. Phướn cổng phụ THPT dịch z=.50 → .53: `thptnq_campus.js` dựng portal sâu .50 m, khác collider ±.45 m được RECIPE dùng làm mặt tường. Khoảng hở 3 cm xử lý giao mặt đã thấy trên GPU; không đổi descriptor/artwork candidate, pier hoặc collider.
 
 Không sửa `js/lm/place_signs.js`, `js/nq/glue/**`, CSS, server, các pier/collider THPT/THCS hoặc `js/main.js`; không ảnh hưởng hình học/logic ngoài khuôn viên. KNOWLEDGE.md thêm một mục cuối có dấu NQTRIBUTE1. **Incidental:** không có sửa census/registry/snapshot ngoài các oracle đã liệt kê.
 

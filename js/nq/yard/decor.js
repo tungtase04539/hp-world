@@ -81,7 +81,8 @@ export function createYardDecor({ tier, site, canvas, boardTexture, lang }) {
     const gatePanels = ['main-left','main-right','main-top'].map(variant => ({variant,spot:street,
       centre:NQ_TRIBUTE_GEOMETRY.pieces[variant].centre,size:NQ_TRIBUTE_GEOMETRY.pieces[variant].size}));
     if(site.sideGate)for(const centre of NQ_TRIBUTE_GEOMETRY.pieces.side.centre)gatePanels.push({variant:'side',
-      spot:{...site.sideGate,y:site.groundY??2,yaw:site.sideGate.yaw+180},centre,size:NQ_TRIBUTE_GEOMETRY.pieces.side.size});
+      // NQTRIBUTE1: portal face is 0.50 m out; the 0.45 m collision bound is narrower.
+      spot:{...site.sideGate,y:site.groundY??2,yaw:site.sideGate.yaw+180},centre:[centre[0],centre[1],.53],size:NQ_TRIBUTE_GEOMETRY.pieces.side.size});
     tribute.push(createTributeFace({name:'nq_tribute_gates',atlasKey:'thpt_gates',panels:gatePanels,tier,lang,createCanvas:canvas}));
     for(const face of tribute)group.add(face.mesh);
 

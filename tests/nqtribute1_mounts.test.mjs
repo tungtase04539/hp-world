@@ -51,6 +51,7 @@ test('NQTRIBUTE1 THPT real quads clear the stage, two pier pairs, arch and schoo
     // These elevations are extracted from the actual permanent sign quad/card.
     const mainBottom=Number(source('js/lm/thptnq_campus.js').match(/B\.quad\(\[7\.5,([\d.]+),-\.525\]/)[1]);
     const sideBottom=Number(source('js/lm/thptnq_detail.js').match(/streetGate\.L\/2,([\d.]+),5\.4/)[1]);
+    const sideDepth=Number(source('js/lm/thptnq_campus.js').match(/portal\(8\.54,g2\.eave,\{[^}]+\},([\d.]+)\)/)[1]);
     for(const p of panelRows){
       const eps=.0001;
       if(p.variant==='main-top'){
@@ -63,6 +64,7 @@ test('NQTRIBUTE1 THPT real quads clear the stage, two pier pairs, arch and schoo
       }else{
         assert.ok(p.hi[1]<sideBottom);assert.ok(Math.abs(p.centre[0])-p.size[0]/2>side.passage/2);
         assert.ok(Math.abs(p.centre[0])+p.size[0]/2<(side.frame.u1-side.frame.u0)/2);
+        assert.ok(p.lo[2]>=sideDepth+.025,'side cloth clears the actual portal face, not only its narrower collider');
       }
       assert.equal(p.spot.y,SITE.groundY,'gate mounts use pavement, without the yard prop lift');
     }
