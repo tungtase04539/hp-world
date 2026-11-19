@@ -29,7 +29,7 @@
     },
     {
       "file": "js/lm/thptnq_campus.js",
-      "baseSha256": "67eae34102aa76a61c2015ea3a12c136ab6449e678f4d82214d34762ae1b7e85",
+      "baseSha256": "f0ab5d2c1415db203295f3af3918d1f15c5d1c02ddaea9a98295f9a57b99dbbb",
       "blocks": [
         {
           "before": "  // under it in the open (gate, bike shed, canopy) so it is also a ceiling; `under` = the camera lowers its pitch to\n  // pass beneath it (main and side gate arches) instead of cutting the boom.\n  const camWalls=[],camRoofs=[];\n  function surface(id,P,y,{solidBelow=false,frame,rows,ceiling,walls}={}){\n    P=P.map(boundaryPoint);const f=frame??basis(P[0],P[1]),b=boxOf(P.map(p=>uv(f,p)));\n    const t=k.terrace({id,kind:'straight',frame:{ox:f.a[0],oz:f.a[1],th:Math.atan2(f.n[0],f.n[1]),y0:0},ring:P,u0:b.u0,u1:b.u1,rows:rows??[{d0:b.v0,d1:b.v1,y}],stairs:[],solidBelow,...(Number.isFinite(ceiling)?{ceiling}:{}),...(walls?{walls}:{})});\n",

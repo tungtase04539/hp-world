@@ -14,7 +14,7 @@ if(!process.env.NQWIN_CLOCK_CHILD){
   assert.deepEqual(lower.map(o=>o.bay),[0,1,2,6,7,8]);assert.ok(upper.every(o=>o.type==='tall-arch'&&o.v1-o.v0>3.3&&o.depth>=.2));
   for(const o of upper){const P=triangles(b,F.find(f=>f.id===o.id+'_surround')).flat();assert.ok(P.some(p=>p[1]>b.k.F.y0+o.v1+.15),'real keystone');assert.ok(o.rise/(o.u1-o.u0)>.12&&o.rise/(o.u1-o.u0)<.18);}
   assert.equal(b.info.campus.elements.D6.stageWidth,6);assert.equal(F.find(f=>f.id==='D6_stage_canopy').opening,6);
-  assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787');
+  assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');
  });
  test('clock glazing and room backing pass both-sided ray audit',()=>{assert.equal(O.length,15);assert.deepEqual(openingAudit(b).failures.filter(f=>f.id.startsWith('D6_opening_')),[]);});
  test('white arcade archivolt band follows the open arch on both tiers',()=>{

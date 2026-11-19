@@ -1,5 +1,5 @@
 await import('./net/register.mjs');
-// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (commit a688606f4, no windows); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 at every tier (finishCampusMesh removes the D2 street-wall faces that lie in the plane of NQROOF1's parapet face above 7.82 m; D2_NDC_facade is the only feature whose delta differs) = 12270/12324/28377/31865; 8 calls. owner 19/11: campus shell integrity fixes; T1 cap 12324 + 150 = 12474; T3 exceeded 25000, cap 31865 + 500 = 32365.
+// INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (no windows, mac/INTEG2 04668286d); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 (D2 street bay walls stop at NQROOF1's parapet face at 7.82 m, one owner per plane) + 239/239/377/377 (N124 shaded-ochre upper veranda wall restored around the new D7/D8 screens) - 4 (room 23 plate aliased to its own D7 door, old J1 door card removed) = 12505/12559/28750/32238; 8 calls. owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst; T1 cap 12559 + 150 = 12709, T3 cap 32238 + 500 = 32738.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -45,7 +45,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
     // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3); see tests/nqcampus4c_detail.
-    assert.ok(installed.schoolTriangles<=[12474,12474,32365,32365][built.k.tier],JSON.stringify(installed));
+    assert.ok(installed.schoolTriangles<=[12709,12709,32738,32738][built.k.tier],JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{
     const braces=probe.featureOf(built,'eave-braces');assert.equal(braces.length,1);assert.ok(probe.bounds(built,braces[0]).max[1]<=10.4);

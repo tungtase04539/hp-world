@@ -33,7 +33,7 @@ if(!process.env.NQWIN1_CHILD){
       assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully clear of the doorway');
       assert.equal(d.clearWidth,1.4,'NQWIN2 one visual leaf never changes the surveyed clear width');
     }
-    assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787','pinned d5c6fe7: every solid, terrace, stair, camera band and collider stays byte-identical');
+    assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f','INTEG2: pinned to the integration parent mac/INTEG2 a688606f4 (fae2e9fb, measured identical there and here on T1 and T3; NQWIN2 alone on d5c6fe7 was 55f68fe2): every solid, terrace, stair, camera band and collider stays byte-identical');
   });
   test('N047 door leaf has four stacked panes and two timber panels; N124 window has a two-by-four grid',async()=>{
     const {pathToFileURL}=await import('node:url'),m=await import(pathToFileURL(b.root+'/js/lm/thptnq_campus_materials.js'));
@@ -57,6 +57,6 @@ if(!process.env.NQWIN1_CHILD){
     console.log('NQWIN1_RAYS '+JSON.stringify({tier:b.k.tier,rays:a.rays,failures:a.failures.length}));
   });
   test('emitted geometry remains finite, nondegenerate and inside the lot',()=>{
-    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.deepEqual(overlapAudit(b),[]);assert.equal(s.calls,7);console.log('NQWIN1_BUDGET '+JSON.stringify(s));
+    const s=summary(b),a=geometryAudit(b);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);assert.equal(a.degenerate,0);assert.equal(a.duplicates,0);assert.equal(a.outside,0);assert.deepEqual(overlapAudit(b),[]);assert.equal(s.calls,8); // INTEG2: +1 NQFENCE1 inward boundary material;console.log('NQWIN1_BUDGET '+JSON.stringify(s));
   });
 }

@@ -414,3 +414,17 @@ export function campusOpeningMaterials(THREE){
   palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});
   return winMaterials={frame,g,e,p,size,textures,cells:new Map()};
 }
+
+// INTEG2: NQWIN1 had appended these opening rules to the GENERATED js/lm/thptnq_plan.js (tools/nq/plan_from_v2b.mjs, "do not edit"),
+// which broke its byte-reproducibility test. They are hand-authored rules, so they live with the other opening helpers here; values unchanged.
+// NQWIN1 — opening rules only. Coordinates, room/door anchors and massing stay fixed.
+// Arrays follow the outward veranda frame: D7 west→east, D8 east→west.
+// 0 = unnumbered/service; stair bays never receive a screen.
+export const NQ_OPENINGS = Object.freeze({
+  D6: {rooms:[[6,6,7,0,0,0,8,9,9],[27,27,26,0,0,0,25,24,24]]},
+  reveal: .225, bayFill: .74, archRatio: .13, clearDoor: 1.4,
+  D7: { stairs:[2,12], doors:[[0,1,4,6,7,9,10,11],[0,1,4,6,7,9,10]],
+    rooms:[[10,11,0,12,12,13,13,14,15,15,16,0,0],[23,22,0,21,21,20,20,19,18,18,17,0,0]] },
+  D8: { stairs:[0], doors:[[1,4,7,10,11],[1,4,7,10,11]],
+    rooms:[[0,1,1,2,2,2,3,3,3,4,4,5,5],[0,32,32,31,31,31,30,30,30,29,29,28,28]] },
+});

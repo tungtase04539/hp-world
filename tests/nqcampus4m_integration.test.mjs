@@ -26,7 +26,9 @@ if(!process.env.NQCAMPUS4M_CHILD){
           if(hit&&hit.distanceTo(origin)<1.5)hits.push({material:buf.mk,distance:hit.distanceTo(origin),normal:buf.n.slice(ids[0]*3,ids[0]*3+3)});
         }
       }
-      hits.sort((a,c)=>a.distance-c.distance);assert.equal(hits[0]?.material,'nq_louvres',`row ${y} bay ${bay}: street ray first meets shutter`);
+      // owner 19/11: windows per photos (NQWIN1 survey row "D1 | north street | 9 bays | 4 rows | tall rectangular green shuttered/glazed windows", N146 N147).
+      // The surveyed shutter leaf is drawn in the shared opening atlas; it must still be the first thing a street ray meets, and no old louvre card may remain behind it.
+      hits.sort((a,c)=>a.distance-c.distance);assert.equal(hits[0]?.material,'nq_opening_frames',`row ${y} bay ${bay}: street ray first meets the surveyed shutter`);assert.ok(!hits.some(h=>h.material==='nq_louvres'),`row ${y} bay ${bay}: no old shutter card behind the new opening`);
       assert.ok(hits[0].normal[0]*north.n[0]+hits[0].normal[2]*north.n[1]>.99,'front side faces the street');
       for(const hit of hits.filter(h=>h.material==='stucco'))assert.ok(hit.distance-hits[0].distance>=.01,'no wall/card z-fight');
       checked++;

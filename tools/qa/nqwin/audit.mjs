@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import {triangles} from '../nqcampus/probe.mjs';
-export const collisionHash=b=>crypto.createHash('sha256').update(JSON.stringify({solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces})).digest('hex');
+// INTEG2: STAIRCAM1's terrace.stairCameras is tier-dependent camera payload built from render faces; every solid, terrace, camera band and collider stays in the hash.
+export const collisionHash=b=>crypto.createHash('sha256').update(JSON.stringify({solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces.map(({stairCameras,...t})=>t)})).digest('hex');
 export function openingAudit(b,{omitBacking=false,omitGlass=false}={}){
   const T=b.T,failures=[],rows=[],features=b.info.campus.features;
   const tris=(id,key)=>{const f0=features.find(f=>f.id===id),f=f0&&{...f0,ranges:f0.ranges.filter(r=>!key||r.key===key)};return f?.ranges?.length?triangles(b,f).map(t=>t.map(p=>new T.Vector3(...p))):[];};

@@ -1,10 +1,10 @@
 {
   "base": "fc46766c99f585796ccd9004bdf6264fad440177",
   "tiers": {
-    "0": "f54a48b7727c9c3cad1562af447a3260e8721379bdddba36216d938961953d7e",
-    "1": "d3c9118315225daf4880da7c23648cb23b99a6a8fdc9d1c3489041300b22509d",
-    "2": "68f573aa78ba6d63fd552b2263f554d6d9ee1710297bfe466574e6e3c5ed1578",
-    "3": "55821f24cef46f87d25718f06a7ab3240a8e3cfbeaa06e09b19c30a28d519e89"
+    "0": "fd65bb9b9994c482e04632d7a2dc1447d7766db1fd112c1964ce378997601761",
+    "1": "d1a3a3a6f9edc5d48eee88083ea8c3b8a9416555740e0783b12fc9d109c5f905",
+    "2": "90a29b28c490ad74a88611913b915620d4ae01f40b0c06149e2e4ef9df1bb5f4",
+    "3": "38d020053ab21270ec42dfa1ad5d67d6b58687253884d6c35c9047788290f6cf"
   },
-  "provenance": "INTEG2 final with NQWIN2 (A+B+NQROOF1+STAIRCAM1+NQWIN2), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the non-perimeter features legitimately changed with NQROOF1 (roofs), STAIRCAM1 (stair-hall walls) and NQWIN2 (wall openings), so the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11721/11775/27764/31252 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Without windows (commit a688606f4) the four were 535d35d0/f4ea60f2/1d233a2f/c4f0e928. Evidence: jobs-out/INTEG2_SHARED/final-windows/preserved-replay-windows.txt. Boundary-only changes remain excluded by the original helper."
+  "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper."
 }

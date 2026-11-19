@@ -15,7 +15,8 @@ if(!process.env.NQFINAL_WINDOW_CHILD){
   const b=await buildTarget(),a=windowBackingAudit(b),mat=b.pend.builders[0].custom.get('nq_louvres').m;
   test('every emitted closed shutter triangle blocks the inward and outward ray',()=>{
     // NQWIN1 task §§2–3 replaces old shutter cards with 315 glazed openings.
-    assert.equal(a.tested,212,'all remaining blind panels/stair shutters are still audited');
+    // INTEG2: 212 -> 228: the live base's NQLINK1 junction doubles the J1/J2 arcade blind panels (4 -> 8 triangles each, two rays per triangle); NQWIN2's own base d5c6fe756 did not contain NQLINK1.
+    assert.equal(a.tested,228,'all remaining blind panels/stair shutters are still audited');
     const glazed=openingAudit(b);assert.equal(glazed.openings,315);assert.equal(glazed.rays,3780);assert.deepEqual(glazed.failures,[]);
     assert.equal(a.failures.length,0,JSON.stringify(a.failures.slice(0,3)));
     const clone=mat.clone();clone.map=null;

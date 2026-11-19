@@ -13,15 +13,15 @@ if(!process.env.NQWIN2_CHILD){
     const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:180000,maxBuffer:4<<20});assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);
   });
 }else{
-  const b=await buildTarget(),O=b.info.campus.openings,F=b.info.campus.features,s=summary(b),base=[8940,8994,20508,23996][b.k.tier];
-  test('hard triangle and draw-call delta versus NQFINAL d5c6fe756',()=>{
+  const b=await buildTarget(),O=b.info.campus.openings,F=b.info.campus.features,s=summary(b),base=[9511,9565,21223,24711][b.k.tier]; // INTEG2: the integration parent without windows (mac/INTEG2 a688606f4); NQWIN2's own base d5c6fe756 was 8940/8994/20508/23996. The +3000/+12000 allowance is unchanged (measured +2994/+7527).
+  test('hard triangle and draw-call delta versus the no-windows integration parent',()=>{
     assert.ok(s.triangles-base<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
   });
   test('315 surveyed openings use one opaque room quad and at most one hinged group',()=>{
     assert.equal(O.length,315);
     for(const o of O){assert.equal(o.interior,'opaque-atlas');assert.equal(triangles(b,F.find(f=>f.id===o.id+'_glass')).length,2);assert.ok(o.leaves.length<=1);assert.ok(F.find(f=>f.id===o.id+'_backing').closed);}
     assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
-    assert.equal(collisionHash(b),'55f68fe2f0f8a78fcf90de0dbab674ce7c7dd234578bdafe6f60dcb089fd4787');
+    assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');
   });
   test('phone street shutters stay in cutouts, inside the lot and in front of the room',()=>{
     const faces=[...b.buffers].filter(([key])=>!key.startsWith('nq_opening_frames|')).flatMap(([,buf])=>{

@@ -2,10 +2,10 @@
 import {buildCampusDetail} from './thptnq_detail.js';
 import {buildDrumR1,buildS9Rails,s9Layout} from './thptnq_r1.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
-import {NQ_PLAN,NQ_OPENINGS} from './thptnq_plan.js';
+import {NQ_PLAN} from './thptnq_plan.js';
 import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from './kit.js';
 import {TIER} from '../device.js';
-import {campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
+import {NQ_OPENINGS,campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
@@ -236,7 +236,7 @@ export function buildCampus(k,{atlas,louvres}){
     wallEdge(rf.a,at(rf,rf.L,0),eave,{holes,collisionHoles:legacyHoles});
     B.push();B.onWall(rf.a,at(rf,rf.L,0));
     for(const o of specs)(o.door?archedDoorScreen:wideArchedScreen)(o);
-    B.pop();
+    B.pop();return specs;
   }
   // NQWIN1: secondary facades use the same glass/reveal/backing path; only
   // photo-proven rear/service shutters select the opaque louvre leaf island.
@@ -529,7 +529,22 @@ export function buildCampus(k,{atlas,louvres}){
           if(isStair||i%3===1){const w=isStair?bw/2-.18:.7;holes.push({u0:x-w,u1:x+w,v0:0,v1:3.0});if(isStair)holes.push({u0:x-w,u1:x+w,v0:upper,v1:upper+2.8});}
         }
         // NQWIN1: remove both the old rectangular cards and their solid shaded overpaint.
-        verandaOpenings(q,rf,bays,upper,eave,holes);
+        const screens=verandaOpenings(q,rf,bays,upper,eave,holes);
+        // INTEG2 (owner photo N124, FUFU contract): the sampled shaded ochre of the upper rear wall is not part of the old window
+        // design, so it returns around the new screens: piers, sill bands and the spandrels above every segmental arch.
+        // The upper stair doorways stay open exactly as before (HFF); nothing is painted over glass, frames or doors.
+        {
+          const y0=upper+.12,y1=eave-.25,z=.003,gaps=[...holes.filter(h=>h.v0>.05).map(h=>[h.u0,h.u1]),...screens.filter(o=>o.row===1).map(o=>[o.u0,o.u1,o])].sort((a,b)=>a[0]-b[0]);
+          B.push();B.onWall(ra,rb);colour('shadedOchre');let px=0;
+          for(const [u0,u1,o]of gaps){
+            panel(px,y0,u0,y1,z);px=u1;if(!o)continue;
+            if(o.v0>y0)panel(u0,y0,u1,o.v0,z);
+            const arc=holePoly(o).slice(2).reverse(),m=arc.length>>1,TL=[u0,y1,z],TR=[u1,y1,z],at3=p=>[p[0],p[1],z];
+            for(let i=0;i<arc.length-1;i++)B.poly([at3(arc[i]),at3(arc[i+1]),i<m?TL:TR]);
+            B.poly([at3(arc[m]),TR,TL]);
+          }
+          panel(px,y0,L,y1,z);B.pop();
+        }
         for(const [row,y]of [[0,0],[1,upper]]){
           const ring=rect(f,0,L,-depth,-.03);feature(id+'_floor_'+row,'corridor',()=>flat(ring,y+.08,0xbfae95));surface(id+'_veranda_'+row,ring,y+.08,{ceiling:(row?eave:upper)-.22});
         }
@@ -837,12 +852,15 @@ export function buildCampus(k,{atlas,louvres}){
     }
     k.solid(d2.poly,d2.eave,{local:false});
   },{footprint:d2.poly,storeys:2,eave:d2.eave,closedGroundFloor:true});
+  // INTEG2: one owner per plane. NQROOF1's parapet street face owns the slab plane from 7.82 m up to the ridge;
+  // NQWIN2's rebuilt bay walls stop there instead of running to the eave underneath it (the finisher used to drop the overlap).
+  const d2StreetTop=7.82;
   feature('D2_NDC_facade','solid-relief',()=>{
     const L=nf2.L,bays=Math.max(4,Math.round(L/3.6)),bw=L/bays;B.push();B.onWall(...north2);
     B.mat('stucco').color(C.trim);B.box(L/2,d2.slabHeight-d2.slabThickness/2,d2.slabDepth/2,L,d2.slabThickness,d2.slabDepth,{skip:['nz']});
     for(let i=0;i<bays;i++){
       const x=bw*(i+.5),h={u0:x-bw*.45,u1:x+bw*.45,v0:d2.slabHeight+.38,v1:7.6,depth:d2.glassRecess,cap:false};
-      B.push().translate(i*bw,0,d2.slabDepth);B.mat('stucco').color(C.wall);B.wall(bw,d2.slabHeight,d2.eave,[{...h,u0:bw*.05,u1:bw*.95}],{depth:d2.glassRecess,revealColor:C.trim});B.pop();
+      B.push().translate(i*bw,0,d2.slabDepth);B.mat('stucco').color(C.wall);B.wall(bw,d2.slabHeight,d2StreetTop,[{...h,u0:bw*.05,u1:bw*.95}],{depth:d2.glassRecess,revealColor:C.trim});B.pop();
       B.push().translate(0,0,d2.slabDepth);rectangularGlazing({...h,id:'D2_north_1_'+i,host:'D2',facade:'north',row:1,bay:i,frame:basis(at(nf2,0,d2.slabDepth),at(nf2,L,d2.slabDepth)),floor:d2.slabHeight,ceiling:d2.eave,room:0});B.pop();
       windowPanel(i*bw+.08,d2.slabHeight-.27,(i+1)*bw-.08,d2.slabHeight-.04,d2.slabDepth+.005,3);
       B.mat('stucco').color(C.trim);const rise=(bw-.4)*.15,spring=3.75-rise;
@@ -876,7 +894,7 @@ export function buildCampus(k,{atlas,louvres}){
     B.mat('stucco').color(C.trim);B.flatPoly(P,d2.ridge,{holes:[inset]});
     for(const [P,reverse]of [[wallRing(d2deck),false],[wallRing(inset),true]])for(let i=0;i<P.length;i++){
       const a=P[i],b=P[(i+1)%P.length],street=Math.abs(uv(nf2,centre([a,b]))[1]-d2.slabDepth)<.01;
-      const low=reverse?deckY:street?7.82:d2.eave,points=[[a[0],low,a[1]],[b[0],low,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]];
+      const low=reverse?deckY:street?d2StreetTop:d2.eave,points=[[a[0],low,a[1]],[b[0],low,b[1]],[b[0],d2.ridge,b[1]],[a[0],d2.ridge,a[1]]];
       B.mat('stucco').color(reverse?0xc8b69b:C.wall).poly(reverse?points.reverse():points);
     }
   });
@@ -1249,11 +1267,13 @@ export function buildCampus(k,{atlas,louvres}){
       const o=openingRecords.find(o=>o.host==='D4'&&o.row===0&&o.bay===3&&o.door);
       if(o){const f={...meta,id,kind,ranges:o.ranges,position:at(o.frame,(o.u0+o.u1)/2,-o.depth)};B.nqCampusFeatures.push(f);return f;}
     }
-    if(kind==='room-plate'&&meta.host==='D7'){
+    // INTEG2: room 23's own door is the surveyed D7 upper bay 0 (room map P23; NQWIN1 OPENING_BY_BAY "D7,veranda,1,0,23 arch-door").
+    // Its old J1 door card and second "23" plate are therefore an alias of that door's plate as well, not a second drawn door.
+    if(kind==='room-plate'&&(meta.host==='D7'||meta.host==='J1')){
       const room=Number(meta.key.slice(4)),o=openingRecords.find(o=>o.host==='D7'&&o.room===room&&o.row===meta.row&&o.door);
       const plate=o&&B.nqCampusFeatures.find(f=>f.id===o.id+'_plate');
-      if(plate){const f={...meta,id,kind,ranges:plate.ranges,bay:o.bay+1,position:at(o.frame,(o.u0+o.u1)/2,-o.depth+.07),solidCount:0};B.nqCampusFeatures.push(f);return f;}
-      return null;
+      if(plate){const f={...meta,...(meta.host==='J1'?{host:'D7',veranda:'D7_veranda_'+meta.row}:{}),id,kind,ranges:plate.ranges,bay:o.bay+1,position:at(o.frame,(o.u0+o.u1)/2,-o.depth+.07),solidCount:0};B.nqCampusFeatures.push(f);return f;}
+      if(meta.host==='D7')return null;
     }
     return feature(id,kind,draw,meta);
   };
