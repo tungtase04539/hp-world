@@ -126,6 +126,7 @@ export const STREET_PLAN_SOURCE_PATHS=Object.freeze([
   "js/facade_image.js",
   "js/flowerbeds.js",
   "js/foot_surface.js",
+  "js/cam_stairs.js", // STAIRCAM1: imported by js/footprints.js, so it is a static bake-world input.
   "js/footprints.js",
   "js/game_time.js",
   "js/gamehooks.js",
