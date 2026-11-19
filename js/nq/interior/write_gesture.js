@@ -1,6 +1,7 @@
 // BOARDWRITE1 (19/11/2026, chủ dự án: "động tác viết bảng cũng có vấn đề"): writing at the classroom blackboard.
 // Pure path (room metres, no THREE): the chalk tip runs along text lines ON the board plane; the right palm is
 // driven by the rig hold solver to tip + normal*CHALK, so the chalk (a small held prop) bridges palm and board.
+import {createGripDriver} from '../shared/grip.js'; // GRIP1
 export const CHALK=.06,SLIDE=.03;                 // chalk length out of the fist (palm contact -> tip)
 export const WRITE_TIMING=Object.freeze({blend:.2,line:1.7,stroke:1.35});
 const LINES=[.16,.05,-.06],SPAN=.42,LIFT=.02;
@@ -35,8 +36,9 @@ export function createWriteGesture({THREE,rig,board,spot,floorY,scene}){
   // Lines follow the live right shoulder height so short and tall bodies write within reach.
   const shoulderBone=rig.armR??rig.group.getObjectByName?.('RightArm'),sh=new THREE.Vector3();
   const hold={right:[0,0,0]},v=new THREE.Vector3(),palm=new THREE.Vector3(),dir=new THREE.Vector3(),up=new THREE.Vector3(0,1,0);
+  const grip=createGripDriver(rig.gripRig??rig,'R',{radius:.006,pinch:true,alignForearm:false,roll:-Math.PI/2}),gripPalm=new THREE.Vector3(),gripDir=new THREE.Vector3(); // GRIP1
   let t=0,end=Infinity,rest=null,chalk=null,state={weight:0,tip:null,target:null,reach:NaN};
-  function dispose(){rig.setHold?.(null);chalk?.removeFromParent();chalk?.geometry.dispose();chalk?.material.dispose();chalk=null;}
+  function dispose(){grip.release();rig.setHold?.(null);chalk?.removeFromParent();chalk?.geometry.dispose();chalk?.material.dispose();chalk=null;}
   function tick(dt,active){
     t+=dt;if(end===Infinity&&!active)end=t+WRITE_TIMING.blend;
     if(t>=end){dispose();return false;}
@@ -44,9 +46,12 @@ export function createWriteGesture({THREE,rig,board,spot,floorY,scene}){
     if(!rest){rig.group.updateMatrixWorld(true);if(!rig.palmWorld('R',palm))return true;rest=rig.group.worldToLocal(palm.clone());}
     if(!state.shoulderY){rig.group.updateMatrixWorld(true);state.shoulderY=shoulderBone?shoulderBone.getWorldPosition(sh).y:floorY+1.40*rig.group.scale.y;}
     const target=chalkTip(board,spot,Math.max(0,t-WRITE_TIMING.blend),state.shoulderY);
-    rig.group.updateMatrixWorld(true);rig.group.worldToLocal(v.fromArray(palmFor(board,target))).lerpVectors(rest,v,w);v.toArray(hold.right);hold.grip=rig.n1Status?.()?.lod==='full'?0:1;rig.setHold(hold); // full-LOD grip morph is broken (see drum_strike.fullGripSafe)
+    rig.group.updateMatrixWorld(true);rig.group.worldToLocal(v.fromArray(palmFor(board,target))).lerpVectors(rest,v,w);v.toArray(hold.right);hold.grip=1;rig.setHold(hold); // GRIP1: both encodings are safe.
     if(!chalk){chalk=new THREE.Mesh(new THREE.BoxGeometry(.012,CHALK+.015,.012),new THREE.MeshStandardMaterial({color:0xf4f1e6,roughness:.9}));chalk.name='nq_chalk';chalk.userData.noCull=true;scene?.add(chalk);}
     if(!rig.palmWorld('R',palm))return true;
+    dir.fromArray(target).sub(palm).normalize();gripPalm.copy(palm);gripDir.copy(dir);
+    if(rig.gripFrame){rig.gripFrame.localToWorld(gripPalm);gripDir.transformDirection(rig.gripFrame.matrixWorld);} // GRIP1: yard board uses its own frame.
+    grip.apply(gripPalm,gripDir);rig.palmWorld('R',palm);
     dir.fromArray(target).sub(palm);const reach=dir.length();dir.normalize();
     // The chalk slides up to SLIDE in the pinch so its tip, not the palm, meets the board.
     const L=Math.max(CHALK-SLIDE,Math.min(CHALK+SLIDE,reach));

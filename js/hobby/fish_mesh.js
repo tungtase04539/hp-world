@@ -4,6 +4,8 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {FishKinematics,PHASE_END,floatReadabilityScale,floatGlowScale,floatGlowEnergy,reelFloatPosition} from './fish_sim.js';
 import {waterLevelAt} from '../terrain.js';
 import {ROD_IDS,rodLookIndex,paintRodLook,rodFittings} from './rod_looks.js';
+// GRIP1
+import {createGripDriver} from '../nq/shared/grip.js';
 const opticalOnly=()=>{}; // Ripples/glow have no solid surface for world picking.
 function canvasMap(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;}
 export function bambooTexture(){return canvasMap(64,256,(c,w,h)=>{
@@ -32,7 +34,8 @@ function fishGeometry(){
 }
 export function createFishMeshes(game){
  const tier=game.tier??0,kin=new FishKinematics(),root=new THREE.Group();root.name='hobby_fish';
- const hold=()=>{kin.grip=game.player.n1Status?.()?.lod==='full'?0:1;game.player.setHold?.(kin);}; // GESTURE1: full-body fist morph stretches quantized hand vertices.
+ let grip=null;const gripR=new THREE.Vector3(),gripL=new THREE.Vector3(),gripDir=new THREE.Vector3(); // GRIP1
+ const hold=()=>{kin.grip=1;game.player.setHold?.(kin);if(!game.player.n1Status?.()?.loaded)return;grip??=createGripDriver(game.player,'R',{radius:.024,otherRadius:.022,alignForearm:false,otherRoll:Math.PI});game.player.group.updateMatrixWorld(true);game.player.group.localToWorld(gripR.fromArray(kin.right));game.player.group.localToWorld(gripL.fromArray(kin.left));gripDir.fromArray(kin.direction).transformDirection(game.player.group.matrixWorld);grip.apply(gripR,gripDir,{other:{palm:gripL,direction:gripDir}});}; // GRIP1
  const bamboo=bambooTexture(),floatMap=floatTexture(),fishMap=canvasMap(128,64,(c,w,h)=>{c.fillStyle='#e0d4ad';c.fillRect(0,0,w,h);for(let y=0;y<h;y+=8)for(let x=0;x<w;x+=8){c.strokeStyle='#56766c88';c.beginPath();c.arc(x+(y%16?4:0),y,5,0,Math.PI);c.stroke();}c.fillStyle='#162d2e';c.beginPath();c.arc(112,27,3,0,7);c.fill();c.fillStyle='#fff8ee';c.fillRect(112,25,1,1);});
  // A 1.2 cm tip and 2.5 cm butt keep the full held rod readable.
  const rodGeo=new THREE.CylinderGeometry(.012,.025,3.6,tier<=1?6:8,tier<=1?8:12,true);rodGeo.translate(0,1.8,0);
@@ -84,15 +87,17 @@ export function createFishMeshes(game){
  const fish=new THREE.Mesh(fishGeometry(),new THREE.MeshStandardMaterial({map:fishMap,roughness:.5,metalness:.18}));fish.name='hobby_fish_catch';root.add(fish);fish.visible=false;
  const tip=new THREE.Vector3(),launch=new THREE.Vector3(),retrieval=new THREE.Vector3(),palm=new THREE.Vector3(),tmp=new THREE.Vector3(),rodUp=new THREE.Vector3(0,1,0);
  let spot=null,spotWaterY=0,rippleAge=2,lastTension=-1,night=false,nibbleAge=1,stow=0,stowTimer=0,reduced=false;const waterPlane=game.scene.getObjectByName('water');
- const hidden=()=>{clearTimeout(stowTimer);stowTimer=0;rod.removeFromParent();root.removeFromParent();rod.visible=false;root.visible=false;game.player.setHold?.(null);};
- function start(s){clearTimeout(stowTimer);stowTimer=0;reduced=game.cam?.reduceMotion===true||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true||document.documentElement?.dataset?.motion==='reduced';spot=s;spotWaterY=waterLevelAt(s.cx,s.cz);stow=0;kin.step('ready',0,0);rod.visible=true;root.visible=true;game.scene.add(root);game.player.group.add(rod);hold();rippleAge=2;fish.visible=false;bobber.visible=false;line.visible=false;}
- function stop(){clearTimeout(stowTimer);game.player.setHold?.(null);bobber.visible=false;line.visible=false;fish.visible=false;stow=reduced?0:.4;root.removeFromParent();if(reduced)hidden();else stowTimer=setTimeout(hidden,400);}
+ const hidden=()=>{clearTimeout(stowTimer);stowTimer=0;rod.removeFromParent();root.removeFromParent();rod.visible=false;root.visible=false;grip?.release();game.player.setHold?.(null);};
+ function start(s){clearTimeout(stowTimer);stowTimer=0;reduced=game.cam?.reduceMotion===true||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true||document.documentElement?.dataset?.motion==='reduced';spot=s;spotWaterY=waterLevelAt(s.cx,s.cz);stow=0;kin.step('ready',0,0);rod.visible=true;root.visible=true;game.scene.add(root);game.player.group.add(rod);poseRod(0);hold();rippleAge=2;fish.visible=false;bobber.visible=false;line.visible=false;}
+ function stop(){clearTimeout(stowTimer);grip?.release();game.player.setHold?.(null);bobber.visible=false;line.visible=false;fish.visible=false;stow=reduced?0:.4;root.removeFromParent();if(reduced)hidden();else stowTimer=setTimeout(hidden,400);}
  function burst(nibble=false){rippleAge=0;if(nibble)nibbleAge=0;}
  function release(){kin.step('casting',.55,0);poseRod(0);launch.copy(tip);}
  function retrieve(){retrieval.copy(bobber.position);}
  function catchFish(id){fish.material.color.set(id==='fish_ca_doi'?0xc0d8d2:id==='fish_ca_bong'?0x9b8060:id==='fish_ca_chep'?0xe1b26c:0x91b2a8);}
  // @frame
  function poseRod(tension){
+  // GRIP1: the old rear butt put the full rig's lower hand inside its torso.
+  if(game.player.n1Status?.()?.loaded){kin.buttY=1.08;kin.buttZ=.16;for(let k=0;k<3;k++){const base=k===0?kin.buttX:k===1?kin.buttY:kin.buttZ;kin.right[k]=base+.15*kin.direction[k];kin.left[k]=base+.31*kin.direction[k];}}
   rod.position.set(kin.buttX,kin.buttY,kin.buttZ);rod.quaternion.setFromUnitVectors(rodUp,tmp.fromArray(kin.direction));
   if(tier>=1&&Math.abs(tension-lastTension)>.015){
    lastTension=tension;const a=rodGeo.attributes.position;

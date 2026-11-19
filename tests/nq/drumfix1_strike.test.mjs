@@ -17,11 +17,22 @@ const {photoHost}=await import('./nqfix1f_host.mjs');
 
 const V=a=>new THREE.Vector3(...a);
 const angle=(a,b)=>a.angleTo(b)*180/Math.PI;
-function n1Scene({shoulderY,upper,fore}) {
+function n1Scene({shoulderY,upper,fore,grip}) {
   const scene=new THREE.Group(),hips=new THREE.Bone();hips.name='Hips';scene.add(hips);
   for(const side of ['Left','Right']){
     const arm=new THREE.Bone(),fore_=new THREE.Bone(),hand=new THREE.Bone();arm.name=side+'Arm';fore_.name=side+'ForeArm';hand.name=side+'Hand';
     arm.position.set(side==='Left'?.182:-.182,shoulderY,-.015);fore_.position.y=-upper;hand.position.y=-fore;hips.add(arm);arm.add(fore_);fore_.add(hand);
+  }
+  // GRIP1: real skinning and both accessor encodings, not just arm endpoints.
+  if(grip){
+    scene.updateMatrixWorld(true);const bones=[];scene.traverse(b=>{if(b.isBone)bones.push(b);});
+    const hand=scene.getObjectByName('RightHand'),index=bones.indexOf(hand),p=[],si=[],sw=[];
+    for(const z of [-.065,-.045,-.025,-.005])for(const y of [.04,.07,.10,.14,.18])for(const x of [.012,.028]){
+      p.push(...hand.localToWorld(new THREE.Vector3(x,y,z)).toArray());si.push(index,0,0,0);sw.push(grip==='full'?255:1,0,0,0);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('skinIndex',new THREE.Uint8BufferAttribute(si,4));
+    g.setAttribute('skinWeight',grip==='full'?new THREE.Uint8BufferAttribute(sw,4,true):new THREE.Float32BufferAttribute(sw,4));
+    const mesh=new THREE.SkinnedMesh(g,new THREE.MeshStandardMaterial());scene.add(mesh);mesh.bind(new THREE.Skeleton(bones));
   }
   return scene;
 }
@@ -31,6 +42,7 @@ const BODIES=[
   {id:'n1_nu',kind:'n1',bones:{shoulderY:1.33,upper:.27,fore:.24},scale:1},
   {id:'n1_nu_094',kind:'n1',bones:{shoulderY:1.33,upper:.27,fore:.24},scale:.94},
   {id:'n1_nam_cao_106',kind:'n1',bones:{shoulderY:1.48,upper:.31,fore:.27},scale:1.06},
+  ...['full','lite'].map(grip=>({id:'grip1_'+grip,kind:'n1',bones:{shoulderY:1.42,upper:.29,fore:.26,grip},scale:1})),
 ];
 async function rigFor(body,h,t) {
   if(body.kind==='proc')return {rig:h.game.player,arm:()=>[h.game.player.armR,h.game.player.foreR]};
@@ -46,6 +58,15 @@ async function rigFor(body,h,t) {
 function measure(drum,rig,arm,surface) {
   const s=drum.snapshot().strike,[A,F]=arm(),sh=A.getWorldPosition(new THREE.Vector3()),el=F.getWorldPosition(new THREE.Vector3());
   const palm=V(s.palm),tip=V(s.tip),contact=V(drum.contacts[surface]);
+  // GRIP1: every sampled frame keeps the physical handle inside the palm/curl.
+  drum.stick.updateMatrixWorld(true);const origin=drum.stick.getWorldPosition(new THREE.Vector3());
+  const axis=drum.stick.localToWorld(new THREE.Vector3(0,-1,0)).sub(origin).normalize(),off=palm.clone().sub(origin);
+  off.addScaledVector(axis,-off.dot(axis));assert.ok(off.length()<=.012,'stick axis within 1.2 cm of palm');
+  rig.group.traverse(mesh=>{if(!mesh.visible||!mesh.isSkinnedMesh||!mesh.geometry.morphAttributes.position?.length)return;
+    const hand=mesh.skeleton.bones.find(b=>b.name==='RightHand');if(!hand)return;
+    const curl=new THREE.Vector3(0,0,1).applyQuaternion(hand.getWorldQuaternion(new THREE.Quaternion()));
+    assert.ok(Math.abs(curl.dot(axis))>.999,'stick is inside the finger curl on full/lite');
+  });
   return {k:s.k,tipErr:tip.distanceTo(contact),elbow:angle(sh.clone().sub(el),palm.clone().sub(el)),
     wrist:angle(palm.clone().sub(el),tip.clone().sub(palm)),pen:S.penetration(drum.pose,surface,s.tip,drum.y0),tip,palm,sh};
 }
