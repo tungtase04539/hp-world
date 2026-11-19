@@ -29972,3 +29972,9 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 
 - PROMOE v3b chot: --gesture-build E/dist-v3 giu clap/wave/rig da duyet khi chi quay lai mai f06b/C1; sidecar C1 ke thua build override. f04/f06 giu native V3, f06 khong thay mai. Nguon native-v3b trong jobs-out la hardlink: khong render de len, dung thu muc moi cho phien sau.
 - Cap nhat ghi chu grip PROMOE cu: GRIP1 da sua js/n1_character.js tren disk (normalized accessor), co undo/pin regression; filmGripVertex chi thay response capture de lam lien tuc vung ngon cai cua body nq_hs. Master V3b 3060 frame/51s, VCL cua9nguon duoc copy nguyen, AAC2392packet/timestamp trung V3; xem docs/PROMOE_REPORT.md.
+
+## DRUM2 (19/11/2026) - school drum motion
+
+- drum_strike.js separates deterministic wind-up/whip/rebound/recovery from the note clock; proximal arm leads the wrist. Mat contact solves a 55-70 degree stick/skin cone against actual bone lengths (28 degree elbow flexion); full wind-up uses 90 degrees, hand below head top. Tang/fast notes scale down and shell rebound retreats before recovery.
+- createStrikeBody restores its saved body pose before each post-animation application; spine/head/free arm follow the stroke, leg IK keeps staggered feet fixed. createNqDrum.poseStroke is also used by the film, so capture does not replace the game motion. Keep the existing GRIP1 driver as the only finger geometry owner.
+- DRUM2 capture uses its own TMPDIR, preserves the 150-frame f03 slot and 30-frame beat grid, and adds --stroke-strip samples. Native v3b sources are immutable: use a new output directory and replace only f03 when composing film_v3c.

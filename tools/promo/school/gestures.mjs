@@ -15,8 +15,12 @@ export function createFilmDrum(hp) {
       const frame=Math.round(time*60),beat=Math.floor(frame/30),surface=beat%2?'tang':'mat';
       if(record&&DRUM_BEATS.includes(frame))drum.strike(surface);
       const dt=(frame%30)/60,tau=(30-frame%30)/60,k=strikeLift(dt,tau);
-      const spine=rig.group.getObjectByName('Spine01');if(spine){spine.rotation.x-=.035*(1-k);spine.updateMatrixWorld(true);}
       const next=beat%2?'mat':'tang',blend=dt>.2?Math.max(0,Math.min(1,(dt-.2)/.18)):0;
+      if(drum.poseStroke){
+        drum.poseStroke({dt,tau,surface,next,index:beat,interval:.5});
+        const pose=drum.snapshot().strike;
+        state={...pose,frame,error:new T.Vector3(...pose.tip).distanceTo(v.fromArray(pose.target))};return;
+      }
       const contact=drum.contacts[surface].map((x,i)=>x+(drum.contacts[next][i]-x)*blend);
       rig.group.updateMatrixWorld(true);
       const arm=rig.group.getObjectByName('RightArm');
