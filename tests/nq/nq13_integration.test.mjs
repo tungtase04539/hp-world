@@ -93,6 +93,7 @@ test('NQ13 full visit awards the badge exactly once',async()=>{
       const teacher=teachers.teachers.find(row=>row.id==='nq_t01');
       assert.ok(h.nodes().some(node=>teacher.alumni.some(pair=>node.textContent===pair.vi)),'uses NQ08 alumni copy');
       h.click(h.nodes().find(node=>node.tagName==='BUTTON'&&node.textContent===teachers.ui.give.vi));
+      h.advance(800);h.render(); // GESTURE1 owner decision: flower state commits at the 0.8 s hand-over.
       h.click(h.nodes().find(node=>node.tagName==='BUTTON'&&node.textContent===teachers.ui.close.vi));
       await link(api,'nq_hanh_lang');await link(api,'nq_hoi_truong');
       await action(api,api.state().actions.find(a=>a.act==='watch_show').id);
