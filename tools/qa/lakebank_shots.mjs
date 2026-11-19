@@ -45,25 +45,32 @@ if (river) {
   if (picked.length !== 8) throw new Error('Need eight distinct extra sweep spots');
   riverSpots.push(...picked.map(([n,x,z]) => [n,x,z]));
   BRIDGE_WAYS.forEach((b, i) => {
-    for (const [side, p] of [['a', b.pts[0]], ['b', b.pts.at(-1)]]) riverSpots.push([`bridge_${i}_${side}`, p[0], p[1]]);
+    for (const [side, p, q] of [['a', b.pts[0], b.pts[1]], ['b', b.pts.at(-1), b.pts.at(-2)]]) {
+      const dx = q[0]-p[0], dz = q[1]-p[1], len = Math.hypot(dx,dz) || 1, ux = dx/len, uz = dz/len;
+      // Look along the approach, above its actual deck, even on dry ground
+      // where the water-distance gradient is zero.
+      riverSpots.push([`bridge_${i}_${side}`, [p[0]-ux*16-uz*10, p[2]+8, p[1]-uz*16+ux*10], [p[0]+ux*18, p[2]+1, p[1]+uz*18]]);
+    }
   });
   const transit = JSON.parse(fs.readFileSync(new URL('../../content/v2/transit_geo.json', import.meta.url), 'utf8'));
   for (const side of ['south', 'north']) riverSpots.push([`pier_${side}`, ...transit.ferry[side].bank]);
   const { FISHING_SPOTS } = await import('../../js/shared/fish_spots.js');
   for (const p of FISHING_SPOTS.filter(p => p.kind === 'river' && p.zone === 'core').slice(0, 5)) riverSpots.push([`fish_${p.id}`, p.x, p.z]);
 }
-const LIST = river ? riverSpots.flatMap(([n,x,z]) => [[n+'_day',x,z,0.42],[n+'_night',x,z,0.90]])
-  : A.get('set', 'tambac') === 'spots' ? SPOTS.map(([n, x, z]) => [n, x, z, 0.42]) : VIEWS;
+const LIST = (river ? riverSpots.flatMap(([n,x,z]) => [[n+'_day',x,z,0.42],[n+'_night',x,z,0.90]])
+  : A.get('set', 'tambac') === 'spots' ? SPOTS.map(([n, x, z]) => [n, x, z, 0.42]) : VIEWS
+).filter(row => !A.get('only') || row[0].startsWith(A.get('only') === 'piers' ? 'pier_' : 'bridge_'));
 const modes = mode === 'both' ? ['before', 'after'] : [mode];
 let errors = 0;
 for (const m of modes) {
   const g = await openGame({ port, quality: tier <= 1 ? 'lite' : 'full', mobile: tier <= 1, seed: 19112026,
     viewport: tier <= 1 ? { width: 932, height: 430 } : { width: 1440, height: 900 },
-    extra: `&server=off&assetsrc=pages&qaTier=${tier}&aq=0&timefreeze=1&weather=clear` + (m === 'before' ? river ? '&riverbank=off' : '&lakebank=off' : '') });
+    extra: `&server=off&assetsrc=pages&qaTier=${tier}&aq=0&timefreeze=1&weather=clear` + (A.has('transit') ? '&v2=1' : '') + (m === 'before' ? river ? '&riverbank=off' : '&lakebank=off' : '') });
   try {
     const info = await g.pg.evaluate(() => ({ tier: window.__hp.tier, gpu: window.__hp.gpu }));
     console.log(m, 'tier', info.tier, 'gpu', info.gpu);
     if (!g.hpReadyMs || info.tier !== tier || /swiftshader|llvmpipe|software/i.test(info.gpu)) throw new Error('Native GPU / requested tier not proven');
+    if (A.has('transit')) await g.pg.waitForFunction(() => !!window.__hp?.v2transit, null, { timeout: 60000 });
     if (tier <= 1) await g.pg.evaluate(() => document.getElementById('rotateDismiss')?.click());
     await g.cleanUI();
     const frames = [];
@@ -88,6 +95,7 @@ for (const m of modes) {
         cam.position.set(c[0], c[1], c[2]); cam.lookAt(t[0], t[1], t[2]); cam.updateMatrixWorld(); hp._aerialCam = cam;
       }, { c, t });
       await g.pg.waitForTimeout(river ? 700 : 2500);
+      await g.pg.evaluate(() => document.querySelector('.lean-coach-close')?.click());
       const file = path.join(OUT, `${name}_${m}.png`);
       await g.pg.screenshot({ path: file });
       frames.push({ name, camera: c, target: t, tod, file, render: await g.pg.evaluate(() => ({ ...window.__hp.renderer.info.render })) });
