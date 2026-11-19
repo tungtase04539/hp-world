@@ -68,6 +68,7 @@ try{
     report.runs.push(result);console.log('NQROOF1_RASTER',JSON.stringify(result));
   }
   assert.deepEqual(pageErrors,[]);
+  if(label==='after')for(const run of report.runs)for(const row of run.rows)assert.ok(row.coverage>=.995,'T'+run.tier+' '+row.id+' rendered roof coverage '+row.coverage);
 }finally{
   await browser?.close();release();const closed=new Promise(r=>server.close(r));server.closeAllConnections();await closed;
   fs.writeFileSync(path.join(out,'raster_'+label+'.json'),JSON.stringify(report,null,2)+'\n');

@@ -692,7 +692,9 @@ export function buildCampus(k,{atlas,louvres}){
   // NQROOF1: photos N140/N141 show an inset roof behind a solid parapet.
   // Its finished deck includes the enclosed street extension; the tiles sit
   // above the ceiling and the coping has an inner face down to that deck.
-  const d2deck=d2.poly.map(p=>north2.includes(p)?add(p,mul(nf2.n,d2.slabDepth)):p),deckY=d2.eave+.015;
+  // Keep both old corners: moving them alone cuts a wedge off the skewed
+  // east wall. This boundary is the union of the shell and its extension.
+  const d2deck=d2ring.flatMap(p=>p===north2[0]?[p,add(p,mul(nf2.n,d2.slabDepth))]:p===north2[1]?[add(p,mul(nf2.n,d2.slabDepth)),p]:[p]),deckY=d2.eave+.015;
   feature('D2_roof_deck','roof',()=>flat(d2deck,deckY,0xc8b69b),{finished:true,roofKind:0,eavePolygon:d2deck});
   feature('D2_roof_gutter','roof-gutter',()=>{
     const r=d2.roofInset-.08,P=rect(roofFrame,roofBox.u0+r,roofBox.u1-r,roofBox.v0+r,roofBox.v1-r);
@@ -946,8 +948,9 @@ export function buildCampus(k,{atlas,louvres}){
       }
     }B.pop();
   },{centre:gate.point,passage:4.2,pedestrianWidth:gate.pedestrianWidth,pierWidth:gate.pierWidth,archSpring:gate.archCrown-gate.archRise,archCrown:gate.archCrown,leavesOpen:true,openDeg:GATE_OPEN_DEG,pedestrianArchCrown:2.75,pedestrianArchRise:.24});
-  // NQROOF1: cover the 0.47 m pier coping, including its street-side edge.
-  const gateRoof=rect(gf,6.1,13.1,-.4,2.4);roof({...gate,poly:gateRoof,storeys:1});
+  // NQROOF1: cover the street coping (top 5.10 m) without moving its walls
+  // or pushing tiles across the lot line. roof() updates the camera volume.
+  const gateRoof=rect(gf,6.1,13.1,-.4,2.4);roof({...gate,poly:gateRoof,storeys:1},{eave:gate.eave+.06});
   // NQCAM2: the wall over the 4.2 m vehicle arch (crown 3.50, haunches lower) — the camera passes under it.
   camWalls.push({ring:rect(gf,7.5,11.7,-.4,.4),y0:gate.archCrown-.6*gate.archRise,y1:5.05,under:true});
   // The two 1.65 m pedestrian doors are too low to follow through (lintel 2.51–2.75 m): their lintel wall stops the

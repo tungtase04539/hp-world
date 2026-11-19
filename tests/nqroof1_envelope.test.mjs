@@ -41,6 +41,7 @@ if(process.env.NQROOF1_CHILD!=='1'){
     const r=feature('D2_roof'),deck=feature('D2_roof_deck');
     assert.ok(r.eave>E.D2.eave,'tile eave must not sink through the interior ceiling');
     assert.ok(deck?.finished,'the surrounding flat zone is a deliberately finished roof');
+    assert.equal(audit.rows.find(r=>r.id==='D2').coverage,1,'the skewed shell corners remain inside the finished deck');
     assert.equal(r.ridge,E.D2.ridge);
     assert.ok(Math.max(...triangles(built,feature('D2_parapet')).flat().map(p=>p[1]))<=E.D2.ridge+built.k.F.y0+.001);
   });
@@ -56,8 +57,9 @@ if(process.env.NQROOF1_CHILD!=='1'){
     assert.ok(ts.some(t=>Math.abs((t[1][2]-t[0][2])*(t[2][0]-t[0][0])-(t[1][0]-t[0][0])*(t[2][2]-t[0][2]))<1e-8),'vertical sheet edges close the four-centimetre skin');
   });
   test('G1 main roof covers the street edges of both tall pier copings',()=>{
+    assert.ok(feature('G1_roof').eave>5.10);assert.equal(feature('G1_roof').ridge,E.G1.ridge);
     const q=E.G1,t=[Math.cos(q.facing_deg*Math.PI/180),Math.sin(q.facing_deg*Math.PI/180)],f=basis(q.point.map((v,i)=>v-t[i]*9.6),q.point.map((v,i)=>v+t[i]*9.6)),ray=rayScene(built);
-    for(const u of [7.1,12.1])for(const v of [-.46,-.44]){
+    for(const u of [7.1,8.2,10.47,12.1])for(const v of [-.49,-.46,-.44]){
       const p=at(f,u,v),hit=ray([p[0],30,p[1]],[0,-1,0]);assert.ok(hit?.key.startsWith('tileFR|'),'tall pier coping must not protrude through the lower side canopy');
     }
   });

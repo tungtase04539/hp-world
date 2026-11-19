@@ -25,7 +25,11 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
   });
   test('junction closure leaves all walking and collision data byte-identical',()=>{
     const collision={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces,stairs:b.info.campus.stairs};
-    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'89852dc7784f4e03dc3ad6f7a3f01d9639e536a9f2ac16339bd9fee6493eacee');
+    // NQROOF1 task 2 requires camRoofs to follow changed roof envelopes.
+    // Pinned live base d5c6fe756: all non-roof walking/collision bytes stay exact.
+    const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
+    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'67435f81cd51431689729f84180213a77ce89ac8912f7d7b4b7fe64ff4eff788');
+    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'56d00bade2b617aad8ef766d766af08425dc2d2ac12595faabad9a7217ae1978');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }

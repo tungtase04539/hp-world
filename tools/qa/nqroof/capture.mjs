@@ -41,7 +41,7 @@ for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','S2','S8','S9','G1
  cameras.push({id:id+'_top',eye:[p[0],height+80,p[1]],target:[p[0],height,p[1]],hFOV:70,ortho:size*1.18});
  for(const [dir,dx,dz] of [['NE',1,-1],['SE',1,1],['SW',-1,1],['NW',-1,-1]]){
  const distance=size*.8;
- cameras.push({id:id+'_'+dir,eye:[p[0]+dx*distance, height+distance*Math.SQRT2,p[1]+dz*distance],target:[p[0],height-2,p[1]],hFOV:62});
+ cameras.push({id:id+'_'+dir,eye:[p[0]+dx*distance, height-2+distance*Math.SQRT2,p[1]+dz*distance],target:[p[0],height-2,p[1]],hFOV:62});
  }
 }
 const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
@@ -75,7 +75,7 @@ try{
       await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
       await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
       for(const c of selected){
-        await pg.evaluate(async c=>{const hp=__hp,T=await import('three'),aspect=hp.camera.aspect,cam=c.ortho?new T.OrthographicCamera(-c.ortho*aspect/2,c.ortho*aspect/2,c.ortho/2,-c.ortho/2,.1,500):hp.camera;cam.position.set(...c.eye);cam.up.set(0,c.ortho?0:1,c.ortho?-1:0);cam.fov=2*Math.atan(Math.tan(c.hFOV*Math.PI/360)/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix();cam.lookAt(...c.target);if(c.roll)cam.rotateZ(c.roll*Math.PI/180);cam.updateMatrixWorld();hp._aerialCam=cam;},c);
+        await pg.evaluate(async c=>{const hp=__hp,T=await import('three'),aspect=hp.camera.aspect,span=c.ortho/Math.min(1,aspect),cam=c.ortho?new T.OrthographicCamera(-span*aspect/2,span*aspect/2,span/2,-span/2,.1,500):hp.camera;cam.position.set(...c.eye);cam.up.set(0,c.ortho?0:1,c.ortho?-1:0);cam.fov=2*Math.atan(Math.tan(c.hFOV*Math.PI/360)/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix();cam.lookAt(...c.target);if(c.roll)cam.rotateZ(c.roll*Math.PI/180);cam.updateMatrixWorld();hp._aerialCam=cam;},c);
         await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
