@@ -339,9 +339,11 @@ export function buildCampus(k,{atlas,louvres}){
       // WALLGAME: continue the plinth/storey/cornice bands across the back.
       // Keep S2's existing ground passage clear beneath its 2.3 m lintel.
       for(const [y0,y1]of [[0,.45],[host.upperFloor-.14,host.upperFloor+.08],[ceiling-.14,ceiling]]){
-        const right=q.id==='S2'&&y0<2.3?upperLeft:b.u1-.02;
-        const a=at(f,b.u0+.02,b.v0+.006),c=at(f,right,b.v0+.006);
-        B.mat('stucco').color(C.trim).quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]);
+        const spans=q.id==='S2'&&y0<2.3?[[b.u0+.02,upperLeft],[b.u1-.12,b.u1-.02]]:[[b.u0+.02,b.u1-.02]];
+        for(const [left,right]of spans){
+          const a=at(f,left,b.v0+.006),c=at(f,right,b.v0+.006);
+          B.mat('stucco').color(C.trim).quad([a[0],y0,a[1]],[c[0],y0,c[1]],[c[0],y1,c[1]],[a[0],y1,a[1]]);
+        }
       }
       // WALLGAME: full-height masonry side returns close each stair hall at
       // the host shell. The surveyed rear passage and every collision record

@@ -43,7 +43,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.ok(undersides.length>=6,'three ceiling fan blades remain visible from below');
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
-    // WALLGAME: +118 T1 triangles close every stair hall within the existing 9000-triangle registry cap (base 8847 -> 8965).
+    // WALLGAME: +120 T1 triangles close every stair hall within the existing 9000-triangle registry cap (base 8847 -> 8967).
     assert.ok(installed.schoolTriangles<=(built.k.tier<=1?9000:30000),JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{

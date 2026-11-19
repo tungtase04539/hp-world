@@ -219,7 +219,7 @@ export async function supportGate(built) {
   return {surfaces:decks.terraces.length,maxRise};
 }
 
-// WALLGAME owner allowance: +118 T1 on live base 0e29e30. Both census gates use the unchanged registry cap 9000; every geometry/mutation assertion stays intact.
+// WALLGAME owner allowance: +120 T1 on live base 0e29e30. Both census gates use the unchanged registry cap 9000; every geometry/mutation assertion stays intact.
 function geometryGateV4(built){
   const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=(s.tier<=1?9000:30000));assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
