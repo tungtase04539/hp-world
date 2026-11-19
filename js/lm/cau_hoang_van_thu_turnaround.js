@@ -3,6 +3,7 @@ import { contentTable, contentText, drawUiText, setUiText } from '../shared/ui_t
 
 import { on } from '../gamehooks.js'; // HVTTURN2: rescue/lamps use the existing frame hook.
 import { hvtRailRuns } from '../hvt_turnaround.js';
+import { BRIDGE_WAYS } from '../mapdata.js'; // HVTTURN2: read-only surveyed endpoints of the two span/ramp joins.
 
 const copy = contentTable(COPY, 'content/traffic/hvt_turnaround.json');
 
@@ -33,6 +34,9 @@ export function buildHvtTurnaround(scene, plan, roadMaterial, { THREE, mergeGeom
     strip('road', [[a.slabLeft,a.slabLeftY,z],[a.slabRight,a.slabRightY,z],[b.slabRight,b.slabRightY,z+1],[b.slabLeft,b.slabLeftY,z+1]]);
     box('concrete', (a.slabLeft+a.slabRight)/2, a.y-.45, z+.5, a.slabRight-a.slabLeft, .85, 1.02);
   }
+  // HVTTURN2: fill only the uncovered wedges at the skew span/ramp joins.
+  for(const t of plan.joinTriangles)strip('road',t);
+  for(const w of plan.joinWalls){const dx=w.b.x-w.a.x,dz=w.b.z-w.a.z,len=Math.hypot(dx,dz),angle=Math.atan2(dx,dz),x=(w.a.x+w.b.x)/2,z=(w.a.z+w.b.z)/2,y=(w.a.y+w.b.y)/2;for(const [kind,width,height,up] of [['concrete',.42,.95,.475],['steel',.1,.08,1.37]]){const g=new THREE.BoxGeometry(width,height,len+.42);g.rotateY(angle);g.translate(x,y+up,z);add(kind,g);}}
   // A transverse crossing joins both outer pedestrian margins before the barrier.
   const walk = plan.section(plan.crossing);
   for (let x = walk.left + .7; x < walk.right - .7; x += 1.3) {
@@ -149,7 +153,7 @@ export function hvtCollisionPlan(plan){
       gapLeft:gl?.x??w.x+west.w/2,gapRight:gr?.x??e.x-east.w/2,gapLeftY:gl?.y??w.y,gapRightY:gr?.y??e.y,
       slabLeft:sl?.x??w.x+west.w/2-.42,slabRight:sr?.x??e.x-east.w/2+.42,slabLeftY:sl?.y??w.y,slabRightY:sr?.y??e.y };
   };
-  plan.section=section;hvtWalls(plan);return plan;
+  plan.section=section;hvtJoins(plan);hvtWalls(plan);hvtFloors(plan);return plan;
 }
 const guardedDecks=new WeakSet();
 export function hvtGuardDecks(decks){
@@ -157,7 +161,57 @@ export function hvtGuardDecks(decks){
   if(!plan||guardedDecks.has(decks))return;
   const original=decks.crossesParapet.bind(decks);
   decks.crossesParapet=(...args)=>hvtSweep(plan,...args)||original(...args);
+  const height=decks.yAt.bind(decks);
+  decks.yAt=(x,z,ref)=>Math.max(height(x,z,ref),hvtSurface(plan,x,z,ref)); // actual rendered triangles close curved segment seams
+  plan.supportAt=decks.yAt;
   guardedDecks.add(decks);
+}
+
+// HVTTURN2: the centre-line distance index can miss wedges at curved segment
+// joins. Use exactly the rendered asphalt triangles as the local fallback.
+function hvtFloors(plan){
+  const grid=new Map();
+  const tri=(a,b,c)=>{const t={a,b,c};for(let x=Math.floor(Math.min(a[0],b[0],c[0])/16);x<=Math.floor(Math.max(a[0],b[0],c[0])/16);x++)for(let z=Math.floor(Math.min(a[2],b[2],c[2])/16);z<=Math.floor(Math.max(a[2],b[2],c[2])/16);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(t);}};
+  const quad=(a,b,c,d)=>{tri(a,b,c);tri(a,c,d);};
+  for(const way of [plan.east,plan.west,...plan.joinRamps]){const frames=hvtFrames(way),half=way.w/2-.42,p=(f,side)=>[f.x+f.nx*half*side,f.y+.02,f.z+f.nz*half*side];for(let i=1;i<frames.length;i++){const a=frames[i-1],b=frames[i];if(way.kind==='ramp'&&!plan.joinCentres.some(c=>Math.min(Math.hypot(a.x-c.x,a.z-c.z),Math.hypot(b.x-c.x,b.z-c.z))<12))continue;quad(p(a,-1),p(a,1),p(b,1),p(b,-1));}}
+  for(const t of plan.joinTriangles)tri(...t);
+  for(let z=plan.north;z<plan.south;z++){const a=plan.section(z),b=plan.section(z+1);quad([a.slabLeft,a.slabLeftY,z],[a.slabRight,a.slabRightY,z],[b.slabRight,b.slabRightY,z+1],[b.slabLeft,b.slabLeftY,z+1]);}
+  plan.floorGrid=grid;
+}
+
+// The two surveyed centre lines meet, but their independently framed ribbon
+// ends leave a triangular void. Subtract the existing asphalt in plan view,
+// so each emitted fill triangle has one surface and no z-fighting.
+function hvtJoins(plan){
+  const cross=(a,b,c)=>(b[0]-a[0])*(c[2]-a[2])-(b[2]-a[2])*(c[0]-a[0]);
+  const clip=(poly,a,b,inside)=>{const out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],dp=cross(a,b,p),dq=cross(a,b,q),ip=inside?dp>=-1e-9:dp<=1e-9,iq=inside?dq>=-1e-9:dq<=1e-9;if(ip)out.push(p);if(ip!==iq){const t=dp/(dp-dq);out.push(p.map((v,k)=>v+(q[k]-v)*t));}}return out;};
+  const subtract=(poly,tri)=>{if(cross(...tri)<0)tri=[tri[0],tri[2],tri[1]];let rest=poly;const pieces=[];for(let i=0;i<3&&rest.length>=3;i++){const a=tri[i],b=tri[(i+1)%3],outside=clip(rest,a,b,false);if(outside.length>=3)pieces.push(outside);rest=clip(rest,a,b,true);}return pieces;};
+  const point=(f,half,side)=>[f.x+f.nx*half*side,f.y+.02,f.z+f.nz*half*side];
+  const triangles=[],walls=[],ramps=[],centres=[];
+  for(const way of [plan.east,plan.west])for(const index of [0,way.pts.length-1]){
+    const f=hvtFrames(way)[index];if(f.z<plan.barrier)continue;
+    for(const ramp of BRIDGE_WAYS.filter(w=>w.kind==='ramp'))for(const ri of [0,ramp.pts.length-1]){
+      const g=hvtFrames(ramp)[ri];if(Math.hypot(f.x-g.x,f.z-g.z,f.y-g.y)>.01)continue;
+      ramps.push(ramp);centres.push(f);const match=f.nx*g.nx+f.nz*g.nz>=0?1:-1;
+      const pts=[point(f,way.w/2-.42,-1),point(f,way.w/2-.42,1),point(g,ramp.w/2-.42,-1),point(g,ramp.w/2-.42,1)].sort((a,b)=>a[0]-b[0]||a[2]-b[2]);
+      const half=p=>{const out=[];for(const q of p){while(out.length>1&&cross(out.at(-2),out.at(-1),q)<=0)out.pop();out.push(q);}return out;};
+      const lo=half(pts),hi=half(pts.slice().reverse()),hull=[...lo.slice(0,-1),...hi.slice(0,-1)];let polygons=[hull];
+      for(const source of [way,ramp]){const frames=hvtFrames(source);for(let i=1;i<frames.length;i++){if(Math.min(Math.hypot(frames[i].x-f.x,frames[i].z-f.z),Math.hypot(frames[i-1].x-f.x,frames[i-1].z-f.z))>15)continue;const a=point(frames[i-1],source.w/2-.42,-1),b=point(frames[i-1],source.w/2-.42,1),c=point(frames[i],source.w/2-.42,1),d=point(frames[i],source.w/2-.42,-1);for(const t of [[a,b,c],[a,c,d]])polygons=polygons.flatMap(p=>subtract(p,t));}}
+      for(const poly of polygons)for(let i=1;i<poly.length-1;i++)if(Math.abs(cross(poly[0],poly[i],poly[i+1]))>1e-7)triangles.push([poly[0],poly[i],poly[i+1]]);
+      for(const side of [-1,1]){const a=point(f,way.w/2-.21,side),b=point(g,ramp.w/2-.21,side*match);walls.push({a:{x:a[0],y:a[1],z:a[2]},b:{x:b[0],y:b[1],z:b[2]},half:.21,kind:'join'});}
+    }
+  }
+  plan.joinTriangles=triangles;plan.joinWalls=walls;plan.joinRamps=ramps;plan.joinCentres=centres;
+}
+export function hvtSurface(plan,x,z,ref){
+  let best=-Infinity;
+  for(const {a,b,c} of plan?.floorGrid?.get(Math.floor(x/16)+','+Math.floor(z/16))??[]){
+    const bx=b[0]-a[0],bz=b[2]-a[2],cx=c[0]-a[0],cz=c[2]-a[2],den=bx*cz-bz*cx;if(Math.abs(den)<1e-10)continue;
+    const dx=x-a[0],dz=z-a[2],u=(dx*cz-dz*cx)/den,v=(bx*dz-bz*dx)/den;
+    if(u< -1e-7||v< -1e-7||u+v>1+1e-7)continue;
+    const y=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1]);if(y<=ref+1.2&&y>best)best=y;
+  }
+  return best;
 }
 
 // HVTTURN2: colliders use the SAME sampled ribbon frames as the visible parapets.
@@ -173,12 +227,13 @@ function candidates(plan,x0,z0,x1=x0,z1=z0,r=3){
 }
 function sameLevel(w,x,z,y){const q=wallPoint(w,x,z);return Number.isFinite(y)&&y>=q.y-1.2&&y<=q.y+1.5;}
 export function hvtWalls(plan){
-  const walls=[],grid=new Map();
-  for(const way of [plan.east,plan.west])for(const side of [-1,1]){
-    const frames=hvtFrames(way),runs=side===-1?hvtRailRuns(frames,plan):[frames];
+  const walls=[...plan.joinWalls],grid=new Map();
+  for(const way of [plan.east,plan.west,...plan.joinRamps])for(const side of [-1,1]){
+    const frames=hvtFrames(way),runs=side===-1&&way.kind==='span'?hvtRailRuns(frames,plan):[frames];
     for(const run of runs)for(let i=1;i<run.length;i++){
+      if(way.kind==='ramp'&&!plan.joinCentres.some(c=>Math.min(Math.hypot(run[i].x-c.x,run[i].z-c.z),Math.hypot(run[i-1].x-c.x,run[i-1].z-c.z))<12))continue;
       const point=f=>({x:f.x+f.nx*side*(way.w/2-.21),z:f.z+f.nz*side*(way.w/2-.21),y:f.y+.02});
-      walls.push({a:point(run[i-1]),b:point(run[i]),half:.21,kind:side===-1?'median':'outer'});
+      walls.push({a:point(run[i-1]),b:point(run[i]),half:.21,kind:side===-1&&way.kind==='span'?'median':'outer'});
     }
   }
   for(const z of [plan.south,plan.north]){const s=plan.section(z);walls.push({a:{x:s.gapLeft,z,y:s.y},b:{x:s.gapRight,z,y:s.y},half:.25,kind:'median-tip'});}
@@ -217,14 +272,14 @@ export function hvtPushOut(plan,p,r=.45){
 const deckStates=new WeakMap();
 export function hvtRemember(plan,p){
   if(!plan||!Number.isFinite(p.y))return;
-  const s=plan.section(p.z);
-  if(!s||p.z<plan.barrier-70||p.x<s.left-3||p.x>s.right+3){deckStates.delete(p);return;}
-  if(p.x>=s.left&&p.x<=s.right&&p.z>=plan.barrier&&Math.abs(p.y-s.y)<.35)deckStates.set(p,{x:p.x,z:p.z,y:p.y});
+  const y=hvtSurface(plan,p.x,p.z,p.y);
+  if(p.z>=plan.barrier&&Number.isFinite(y)&&Math.abs(p.y-y)<.35)deckStates.set(p,{x:p.x,z:p.z,y:p.y});
 }
 export function hvtRecoverBody(plan,p){
   const last=deckStates.get(p);if(!last||!plan)return false;
-  const s=plan.section(p.z);if(!s||Math.hypot(p.x-last.x,p.z-last.z)>12){deckStates.delete(p);return false;}
-  if(p.y>=s.y-.6&&p.x>=s.left-1&&p.x<=s.right+1&&p.z>=plan.barrier-.4)return false;
+  if(Math.hypot(p.x-last.x,p.z-last.z)>12){deckStates.delete(p);return false;}
+  const y=plan.supportAt?.(p.x,p.z,last.y)??hvtSurface(plan,p.x,p.z,last.y);
+  if(Number.isFinite(y)&&y>=last.y-1.2&&p.y>=y-.6&&p.z>=plan.barrier-.4)return false;
   const z=plan.south-5,q=plan.section(z);Object.assign(p,{x:q.west,z,y:q.y});deckStates.delete(p);return true;
 }
 

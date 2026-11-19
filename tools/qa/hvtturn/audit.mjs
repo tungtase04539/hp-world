@@ -54,6 +54,35 @@ export async function sweep({dense=false}={}){
  }}
  return {summary,failures:rows,plan:{south:plan.south,north:plan.north,barrier:plan.barrier,sections:zs.map(z=>({z,...plan.section(z)}))}};
 }
+// Sample every authored median segment, including the curved southern fork.
+// Generate starts independently from the new collider index so the base runs
+// exactly the same production trajectories.
+export async function medianSweep(){
+ const f=await prepare(),{hvtRailRuns}=await production('js/hvt_turnaround.js'),{plan,world}=f;
+ const summary={segments:0,trajectories:0,steps:0,invalidStarts:0,below:0,exits:0,stuck:0,retreats:0},failures=[];
+ for(const way of [plan.east,plan.west]){
+  const frames=way.pts.map((p,i)=>{const a=way.pts[Math.max(0,i-1)],b=way.pts[Math.min(way.pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;return {x:p[0],z:p[1],y:p[2],nx:-dz/l,nz:dx/l};});
+  for(const run of hvtRailRuns(frames,plan))for(let j=1;j<run.length;j++){
+   const point=f=>({x:f.x-f.nx*(way.w/2-.21),z:f.z-f.nz*(way.w/2-.21),y:f.y+.02}),a=point(run[j-1]),b=point(run[j]);
+   const dx=b.x-a.x,dz=b.z-a.z,l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l,x=(a.x+b.x)/2+nx*5.29,z=(a.z+b.z)/2+nz*5.29,y=(a.y+b.y)/2;
+   if(z<plan.barrier+3)continue;summary.segments++;
+   const support=world.decks.yAt(x,z,y);if(!Number.isFinite(support)||Math.abs(support-y)>.2){summary.invalidStarts++;continue;}
+   for(const kind of ['foot','motorbike','car'])for(const fps of [60,20])for(const speed of (kind==='foot'?[3,7]:kind==='car'?[-3,8,13.89]:[-2.2,7,11.11]))for(const angle of [-Math.PI/4,0,Math.PI/4]){
+    const heading=Math.atan2(-nx,-nz)+angle+(speed<0?Math.PI:0),p=f.start(kind,x,z,heading,speed);p.y=support;
+    const start={x:p.x,y:p.y,z:p.z};let fail=null;
+    for(let i=0;i<Math.ceil(.8*fps);i++){
+     const ref=p.y;f.step(kind,1/fps,speed);summary.steps++;
+     const deck=world.decks.yAt(p.x,p.z,ref);
+     if(!Number.isFinite(deck)||p.y<deck-.4){fail='below';break;}
+     if(p.z<plan.barrier-.1){fail='exits';break;}
+    }
+    if(!fail&&Math.hypot(p.x-start.x,p.z-start.z)<Math.abs(speed)*.8*.7){const end={x:p.x,z:p.z};f.retreat(kind,speed,fps);summary.retreats++;if(Math.hypot(p.x-end.x,p.z-end.z)<.08)fail='stuck';}
+    summary.trajectories++;if(fail){summary[fail]++;failures.push({kind,fps,speed,heading,start,end:{x:p.x,y:p.y,z:p.z},fail});}
+   }
+  }
+ }
+ return {summary,failures};
+}
 export function sketch(result){
  const sx=x=>60+(x+105)*8,sz=z=>50+(z+1590)*1.08;
  const points=result.plan.sections,poly=[...points.map(s=>`${sx(s.left)},${sz(s.z)}`),...points.slice().reverse().map(s=>`${sx(s.right)},${sz(s.z)}`)].join(' ');

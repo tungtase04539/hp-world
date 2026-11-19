@@ -15,7 +15,7 @@ test('HVTTURN2: slab joins exact visible edges without overlapping either ribbon
  const s=plan.section(plan.turn),minRadius=2.6/Math.tan(.41);assert.ok((s.right-s.left)/2-2.35-.42>minRadius+1);
  const scene=new f.T.Scene(),result=buildHvtTurnaround(scene,plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
  const road=scene.getObjectByName('hvt1_turnaround_road').geometry.attributes.position;
- for(let i=0;i<road.count;i++){const s=plan.section(road.getZ(i));assert.ok(road.getX(i)>=s.slabLeft-1e-5&&road.getX(i)<=s.slabRight+1e-5,'no doubled asphalt');}
+ for(let i=0;i<road.count;i++){const z=road.getZ(i);if(z>plan.south)continue;const s=plan.section(z);assert.ok(road.getX(i)>=s.slabLeft-1e-5&&road.getX(i)<=s.slabRight+1e-5,'no doubled asphalt');}
  assert.ok(result.triangles<2200);
 });
 test('HVTTURN2: actual rendered triangles cover each former kerb footprint exactly once',async()=>{
@@ -29,6 +29,10 @@ test('HVTTURN2: actual rendered triangles cover each former kerb footprint exact
   assert.equal(hits.length,1,'one flush asphalt surface at '+[centre+dx,z]);samples++;
  }}
  assert.ok(samples>300);console.log('HVTTURN2_ASPHALT_SEAMS '+samples);
+ // HVTTURN2: independently raycast every added skew-junction fill triangle.
+ const fills=f.plan.joinTriangles??[];assert.ok(fills.length>0);let joinSamples=0;
+ for(const tri of fills){const x=tri.reduce((n,p)=>n+p[0],0)/3,z=tri.reduce((n,p)=>n+p[2],0)/3,y=tri.reduce((n,p)=>n+p[1],0)/3;ray.set(new f.T.Vector3(x,y+2,z),down);const hits=ray.intersectObjects(surfaces,false).filter(h=>Math.abs(h.point.y-y)<.05);assert.equal(hits.length,1,'one visible join surface at '+[x,z]);assert.ok(Math.abs(f.world.decks.yAt(x,z,y)-y)<.05);joinSamples++;}
+ console.log('HVTTURN2_JOIN_TRIANGLES '+joinSamples);
 });
 test('HVTTURN2: 80 m advance sign and two parapet lamps switch on only at night',async()=>{
  const f=await prepare(),scene=new f.T.Scene();buildHvtTurnaround(scene,f.plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});

@@ -2,7 +2,7 @@ await import('./net/register.mjs');
 if(process.env.HVTTURN2_BASE==='1'){const {register}=await import('node:module');register('../tools/qa/hvtturn/base_loader.mjs',import.meta.url);}
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
-const {prepare,sweep}=await import('../tools/qa/hvtturn/audit.mjs');
+const {prepare,sweep,medianSweep}=await import('../tools/qa/hvtturn/audit.mjs');
 const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
 const hvt=await production('js/lm/cau_hoang_van_thu_turnaround.js');
 
@@ -46,4 +46,19 @@ test('HVTTURN2: every existing median segment is swept, including both bridge en
  for(const w of walls){const dx=w.b.x-w.a.x,dz=w.b.z-w.a.z,l=Math.hypot(dx,dz),x=(w.a.x+w.b.x)/2,z=(w.a.z+w.b.z)/2,y=(w.a.y+w.b.y)/2;
  for(const sign of [-1,1]){assert.equal(f.world.decks.crossesParapet(x+sign*dz/l,z-sign*dx/l,x-sign*dz/l,z+sign*dx/l,y),true);checks++;}}
  console.log('HVTTURN2_MEDIAN_SEGMENTS '+JSON.stringify({segments:walls.length,checks}));
+});
+
+test('HVTTURN2: curved median seam keeps the front wheel and body on rendered asphalt',async()=>{
+ const f=await prepare();
+ for(const fps of [60,20]){
+  const p=f.start('motorbike',-58.970000396765,-936.275059266728,.79208702685112,11.11);p.y=15.075000991;
+  for(let i=0;i<fps*2;i++){const ref=p.y;f.step('motorbike',1/fps,11.11);assert.ok(p.y>14,`seam at ${fps} fps/frame ${i}: y=${p.y}`);assert.ok(p.y>=f.world.decks.yAt(p.x,p.z,ref)-.4);}
+ }
+ assert.equal(f.world.decks.yAt(-54.800331,-931.8224,2),-Infinity,'bridge fallback must not lift an underpass road user');
+});
+
+test('HVTTURN2: production movement sweeps the whole median, including every curved fork segment',async()=>{
+ const result=await medianSweep();console.log('HVTTURN2_WHOLE_MEDIAN '+JSON.stringify(result.summary));
+ if(process.env.HVTTURN2_AUDIT_OUT){const fs=await import('node:fs');fs.writeFileSync(process.env.HVTTURN2_AUDIT_OUT+'-whole-median.json',JSON.stringify(result,null,2));}
+ assert.ok(result.summary.trajectories>25000);assert.equal(result.summary.invalidStarts,0);for(const key of ['below','exits','stuck'])assert.equal(result.summary[key],0,JSON.stringify(result.failures[0]));
 });

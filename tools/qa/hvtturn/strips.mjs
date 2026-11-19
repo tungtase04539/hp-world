@@ -9,7 +9,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH,head
 let count=0;
 try{const page=await browser.newPage({viewport:{width:1280,height:800}});
  for(const tier of [3,1])for(const phase of ['day','night'])for(const before of [true,false]){
-  const dir=`${root}/${before?(phase==='day'?'HVTTURN2-native-before':`HVTTURN2-before-night-t${tier}`):`HVTTURN2-sealed-${phase}-t${tier}`}`;
+  const dir=`${root}/${before?(phase==='day'?'HVTTURN2-native-before':`HVTTURN2-before-night-t${tier}`):`HVTTURN2-${process.argv[2]??'closed'}-${phase}-t${tier}`}`;
   for(const kind of ['motorbike','car'])for(const id of ['end','corner-east','corner-west','median-east','median-west','median-tip','normal-turn']){
    const file=`${dir}/t${tier}-${phase}-${kind}-${id}`;if(!fs.existsSync(file+'.html'))throw Error('missing '+file);
    await page.goto(pathToFileURL(file+'.html').href,{waitUntil:'load'});await page.locator('main').screenshot({path:file+'.png'});count++;
