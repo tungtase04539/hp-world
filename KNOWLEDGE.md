@@ -29944,3 +29944,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - `compose_tri_an_30s.mjs --direct-h264 --overlay-dir <approved PNG dir>` encodes the final master once from shot sources, reuses the exact approved end-card layers, and only downscales the 1080 delivery afterward. The default ProRes workflow remains available.
 - GATESIGN1 patch received through PROMO_SHARED: ivory/deep-red name boards with UV-limited day/night emission; no geometry or text changes. Keep the updated ink assertions in nqgate1/nqgate1fufu.
 - PROMOC native gate timing under gpulock: 35 captured frames at2160x2880, 185.8ms/frame including PNG; boot/settling and final encoding are additional.
+
+
+## ENDCARD (19/11/2026): final five seconds of film v3j
+
+- `tools/promo/overlays.mjs` now rasterizes the five closing lines from actual HTML using local Vietnamese font subsets. Measure each line against the central 80%; preserve the old canvas middle baseline with font metrics, and keep one transparent PNG per stagger. Invitation: Trải nghiệm thành phố Hải Phòng 3D.
+- `tools/promo/replace_endcard.mjs`: keep closed GOPs before the nearest earlier IDR, CRF10 bridge to frame2760, then append the 300-frame wide/card. Annex B parameter sets survive MPEG-TS concatenation; explicitly declare each segment duration as frames/60. TS duration estimates can be one frame short at a B-frame tail, causing 3060 packets but only50.966667s without those declarations.
+- v3i has no IDR2760; nearest IDR2520. v3j keeps VCL bytes0-2519 identical, re-encodes2520-2759, and replaces2760-3059. Verify all PTS, full FFmpeg decode, native AVFoundation and WebKit playback. New test covers HTML text/margins, real FFmpeg stagger/hold and exact B-frame splice timestamps.
+- Final-wide source was reconstructed on packaged pinned26e203107. Split overlap differed, so use one continuous take; text-free frames2760-2815 PSNR43.450408dB. Locked30-frame native sample2160x2880:271.9ms/frame including capture/PNG pipe, excluding boot/settle/delivery.

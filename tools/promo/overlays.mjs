@@ -4,6 +4,14 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { startStaticServer } from './server.mjs';
 
+export const END_CARD_LINES = [
+  ['Phố Cảng', 'Baloo 2', 800, .112, .50, '#f9e5ad'],
+  ['Trải nghiệm thành phố Hải Phòng 3D', 'Be Vietnam Pro', 600, .041, .59, '#f5eddd'],
+  ['Ngay trên web · điện thoại và máy tính', 'Be Vietnam Pro', 600, .030, .65, '#f5eddd'],
+  ['phocang.app', 'Be Vietnam Pro', 700, .054, .71, '#f9e5ad'],
+  ['Không cần cài đặt · Từ 16 tuổi', 'Be Vietnam Pro', 600, .026, .80, '#d6dbed'],
+];
+
 export async function renderOverlays({ build, out, width, height, panelHeight, captions = false }) {
   fs.mkdirSync(out, { recursive: true });
   const { PW_URL } = await import('../qa/pw.mjs');
@@ -32,39 +40,6 @@ export async function renderOverlays({ build, out, width, height, panelHeight, c
       const wash = ctx.createLinearGradient(0, H * .39, 0, H * .91);
       wash.addColorStop(0, '#0b102600'); wash.addColorStop(.45, '#0b1026a6'); wash.addColorStop(1, '#0b102600');
       ctx.fillStyle = wash; ctx.fillRect(0, H * .39, W, H * .52); save('endcard_wash');
-      const lines = [
-        ['Phố Cảng', 'Baloo 2', 800, .112, .50, '#f9e5ad'],
-        ['Chơi ngay trên web · điện thoại và máy tính', 'Be Vietnam Pro', 600, .041, .61, '#f5eddd'],
-        ['phocang.app', 'Be Vietnam Pro', 700, .054, .71, '#f9e5ad'],
-        ['Không cần cài đặt', 'Be Vietnam Pro', 600, .030, .774, '#e2e7fa'],
-        ['Từ 16 tuổi', 'Be Vietnam Pro', 600, .026, .82, '#d6dbed'],
-      ];
-      for (let i = 0; i < lines.length; i++) {
-        const [text, family, weight, scale, y, color] = lines[i];
-        await document.fonts.load(`${weight} ${W * scale}px "${family}"`, text);
-        ctx = init(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = color; ctx.font = `${weight} ${W * scale}px "${family}"`;
-        ctx.shadowColor = '#050b22'; ctx.shadowBlur = W * .008;
-        if (i === 1) {
-          // Keep the web/device message legible after the 1080-pixel delivery downscale.
-          let px = W * scale;
-          const cap = () => { ctx.textBaseline = 'alphabetic'; const h = ctx.measureText('H').actualBoundingBoxAscent; ctx.textBaseline = 'middle'; return h; };
-          while (cap() * 1080 / W < 30.1) { px += W / 2160; ctx.font = `${weight} ${px}px "${family}"`; }
-          metrics.keyLineCapAt1080 = cap() * 1080 / W;
-          metrics.keyLineWidthFraction = ctx.measureText(text).width / W;
-          if (metrics.keyLineWidthFraction > .8) {
-            metrics.keyLineWrapped = true;
-            ctx.fillText('Chơi ngay trên web', W / 2, H * (y - .022));
-            ctx.fillText('điện thoại và máy tính', W / 2, H * (y + .022));
-          } else ctx.fillText(text, W / 2, H * y);
-        } else ctx.fillText(text, W / 2, H * y);
-        save(`endcard_line${i}`);
-      }
-      ctx = init();
-      for (const id of ['endcard_wash', ...lines.map((_, i) => `endcard_line${i}`)]) {
-        const img = new Image(); img.src = 'data:image/png;base64,' + images[id]; await img.decode(); ctx.drawImage(img, 0, 0);
-      }
-      save('endcard');
       ctx = init();
       const bg = ctx.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#253668'); bg.addColorStop(1, '#101630');
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -85,6 +60,47 @@ export async function renderOverlays({ build, out, width, height, panelHeight, c
       return { images, metrics };
     }, { width, height, panelHeight, labels });
     for (const [id, png] of Object.entries(result.images)) fs.writeFileSync(path.join(out, id + '.png'), Buffer.from(png, 'base64'));
+    // Rasterize actual HTML with the vendored Vietnamese subsets, one transparent layer per stagger.
+    result.metrics.lines = await page.evaluate(async ({ lines, width: W, height: H }) => {
+      document.body.style.cssText = 'margin:0;background:transparent;overflow:hidden';
+      document.querySelector('canvas').style.display = 'none';
+      const measured = [];
+      for (const [text, family, weight, scale, y, color] of lines) {
+        await document.fonts.load(`${weight} ${W * scale}px "${family}"`, text);
+        if (!document.fonts.check(`${weight} ${W * scale}px "${family}"`, text)) throw new Error('Missing Vietnamese font');
+        const el = document.createElement('div');
+        el.className = 'endcard-line'; el.textContent = text;
+        let px = W * scale;
+        el.style.cssText = `position:absolute;left:50%;top:${H * y}px;transform:translate(-50%,-50%);white-space:nowrap;font:${weight} ${px}px "${family}";line-height:1.2;color:${color};text-shadow:0 0 ${W * .008}px #050b22`;
+        document.body.append(el);
+        while (el.getBoundingClientRect().width > W * .8) { px -= W / 2160; el.style.fontSize = `${px}px`; }
+        // Match the former canvas middle baseline, including Baloo's tall Vietnamese accents.
+        const ruler = document.createElement('span');
+        ruler.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+        el.append(ruler);
+        const ctx = document.createElement('canvas').getContext('2d');
+        ctx.font = `${weight} ${px}px "${family}"`;
+        const alphabetic = ctx.measureText(text).actualBoundingBoxAscent;
+        ctx.textBaseline = 'middle';
+        const targetBaseline = H * y + alphabetic - ctx.measureText(text).actualBoundingBoxAscent;
+        el.style.top = `${H * y + targetBaseline - ruler.getBoundingClientRect().top}px`;
+        ruler.remove();
+        const rect = el.getBoundingClientRect();
+        measured.push({ text, family, weight, fontSize: px, x: rect.x, y: rect.y, width: rect.width, height: rect.height, widthFraction: rect.width / W, wrapped: false });
+      }
+      return measured;
+    }, { lines: END_CARD_LINES, width, height });
+    for (let i = 0; i < END_CARD_LINES.length; i++) {
+      await page.evaluate(i => document.querySelectorAll('.endcard-line').forEach((el, n) => { el.style.visibility = i === n ? 'visible' : 'hidden'; }), i);
+      await page.screenshot({ path: path.join(out, `endcard_line${i}.png`), omitBackground: true });
+    }
+    await page.evaluate(wash => {
+      document.querySelectorAll('.endcard-line').forEach(el => { el.style.visibility = 'visible'; });
+      document.body.style.backgroundImage = `url(data:image/png;base64,${wash})`;
+    }, result.images.endcard_wash);
+    await page.screenshot({ path: path.join(out, 'endcard.png'), omitBackground: true });
+    result.metrics.keyLineWidthFraction = result.metrics.lines[1].widthFraction;
+    result.metrics.keyLineWrapped = false;
     fs.writeFileSync(path.join(out, 'metrics.json'), JSON.stringify(result.metrics, null, 2) + '\n');
     return { endcard: path.join(out, 'endcard.png'), endcardLayers: ['endcard_wash', ...Array.from({ length: 5 }, (_, i) => `endcard_line${i}`)].map((id) => path.join(out, id + '.png')), placeholder: path.join(out, 'placeholder.png'), captions: Object.fromEntries(Object.keys(labels).map((id) => [id, path.join(out, id + '.png')])) };
   } finally { if (browser) await browser.close(); await server.close(); }
