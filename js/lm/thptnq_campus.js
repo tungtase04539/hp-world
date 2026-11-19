@@ -713,7 +713,7 @@ export function buildCampus(k,{atlas,louvres}){
       const p=at(f,f.L*t,.8),sides=HI?8:4;
       B.mat('flat').color(0x826650).cyl(...p,.04,.4,.19,.27,sides);
       B.color(0x3e6544).cyl(...p,.35,.75,.29,.13,sides);
-      k.collider(...p,.29,{local:false});boundaryPots.push(p);
+      boundaryPots.push(p);
     }
     for(const t of [.2,.5,.8]){
       const p=at(f,f.L*t,.5);B.push();B.onWall(p,add(p,f.u));
@@ -876,6 +876,8 @@ export function buildCampus(k,{atlas,louvres}){
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
   buildCampusDetail(B,E,{k,feature,colour,surface,footprints,doors,stairs,camRoofs});
+  // NQFENCE1: append pots after existing colliders; preserve the pole's index.
+  for(const p of boundaryPots)k.collider(...p,.29,{local:false});
   finishCampusMesh(B,B.nqCampusFeatures);
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));

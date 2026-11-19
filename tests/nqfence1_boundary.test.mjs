@@ -52,6 +52,7 @@ if(!process.env.NQFENCE_CHILD){
   const fs=await import('node:fs'),{createHash}=await import('node:crypto');
   const pins=JSON.parse(fs.readFileSync(new URL('./nqfence1_preserved_features.json',import.meta.url)));
   assert.equal(pins.base,'32ef7417e4f04e4e05337fb98557b674cb937056');
+  assert.deepEqual(b.pend.colliders[0],[...C.elements.F1.point,C.elements.F1.radius],'preserve the flagpole collider index');
   assert.equal(createHash('sha256').update(JSON.stringify(preservedCampus(b))).digest('hex'),pins.tiers[b.k.tier]);
  });
 }
