@@ -213,6 +213,9 @@ export function buildCampus(k,{atlas,louvres}){
   // NQWIN1: secondary facades use the same glass/reveal/backing path; only
   // photo-proven rear/service shutters select the opaque louvre leaf island.
   function facadeScreens(q,f,{facade='exterior',bays,rows,floors,ceilingStep=3.2,shutters=false,skip=[],doorsByRow=[],maxWidth=3.1,fill=.72,legacyHoles=[],exterior=null}={}){
+    // NQWIN2 task B / N039 + N083: the north and west D4 faces have green
+    // louvred shutters; the east loggia and south return keep their glazing.
+    shutters||=q.id==='D4'&&(f.n[0]<-.5||f.n[1]<-.5);
     const bw=f.L/bays,specs=[];
     for(let row=0;row<rows.length;row++)for(let bay=0;bay<bays;bay++){
       if(skip[row]?.includes(bay))continue;

@@ -34,8 +34,9 @@ export const SURVEY = [
  ['D3','east street',6,2,'rectangular glazed windows','N028 N029','rectangular shutter cards','partly occluded by fence; repeat visible type'],
  ['D3','north end',3,2,'rectangular windows','N138','rectangular shutter cards','inferred from neighbouring bays'],
  ['D4','east street loggia',8,2,'open arcade, rectangular glazed wall openings behind','N187 N188 N189 N190 N191 N192','open arcade; five shutter bays behind','direct type; 8-bay arcade frozen'],
- ['D4','west lane',5,2,'rectangular glazed office windows','N080 N083 N084','small shutter cards','direct'],
- ['D4','north end',1,2,'rectangular glazed windows','N039 N079 N080','shutter cards','direct'],
+ // NQWIN2 task B corrects these two types against N039/N083; bay counts are unchanged.
+ ['D4','west lane',5,2,'rectangular green louvred shutters','N080 N083 N084','small shutter cards','direct'],
+ ['D4','north end',1,2,'rectangular green louvred shutters','N039 N079 N080','shutter cards','direct'],
  ['D4','south end',1,2,'rectangular glazed windows','N193','shutter cards','inferred from north end; partly hidden'],
  ['D9','all sides',0,0,'open ramp/parking; no classroom windows','N133 N134 N136 N137','ramp','direct; no change'],
  ['D5','absent',0,0,'no D5 element in approved plan','room map / plan_v2b','absent','not a facade'],
@@ -61,7 +62,7 @@ export const FACADE_OPENINGS = [
  ['D2','edge2',2,2,'rect-glass'],['D2','edge3',2,2,'rect-glass'],['D2','edge4',3,2,'rect-glass'],['D2','north',5,2,'rect-glass'],
  ['D3','west',5,1,'rect-glass'],['D3','west-upper',1,2,'tall-arch'],['D3','south',3,2,'rect-glass',[],[[1],[]],'rect-door'],
  ['D3','edge2',6,2,'rect-glass'],['D3','edge3',3,2,'rect-glass'],
- ['D4','edge0',5,2,'rect-glass'],['D4','edge1',1,2,'rect-glass'],['D4','edge2',8,2,'rect-glass',[],[[1,3,6],[1,3,6]],'rect-door'],['D4','edge3',1,2,'rect-glass'],
+ ['D4','edge0',5,2,'shutter'],['D4','edge1',1,2,'rect-glass'],['D4','edge2',8,2,'rect-glass',[],[[1,3,6],[1,3,6]],'rect-door'],['D4','edge3',1,2,'shutter'],
  ['G1a','yard',1,1,'rect-door'],['G1b','yard',1,1,'rect-door'],
 ];
 export function expectedOpenings(){

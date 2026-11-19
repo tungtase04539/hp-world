@@ -30152,3 +30152,6 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 
 <!-- NQWIN2 -->
 NQWIN2 street visibility correction: 36 D1 lot-edge shutters use real cutouts on low tiers, with aligned wall strips to avoid excess triangulation. The opaque plane sits 1 mm inside the wall, so boundary clamping cannot hide it. Two direct exterior visibility rays per shutter now join the 3,780 opening probes. Final T0/T1/T2/T3 campus totals: 11,804 / 11,858 / 27,767 / 31,255 triangles, seven calls; deltas versus d5c6fe756 are +2,864 / +2,864 / +7,259 / +7,259 and +1 call.
+
+<!-- NQWIN2 -->
+NQWIN2 photo correction: N039 explicitly shows green louvred shutters on the left D4 north block; N083 shows the west D4 wall with shutters. Twelve existing D4 openings (edge0 + edge3) now select the shutter atlas, preserving positions, silhouettes and counts. The executable survey records this task-B correction to part 1; the original private survey remains archived unchanged.

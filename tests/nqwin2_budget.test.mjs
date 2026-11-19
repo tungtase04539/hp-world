@@ -38,6 +38,11 @@ if(!process.env.NQWIN2_CHILD){
     }
     assert.equal(O.filter(o=>o.flushSurround).length,36);
   });
+  test('N039/N083 D4 north and west windows use green louvres on both tiers',()=>{
+    const shutters=O.filter(o=>o.host==='D4'&&(o.facade==='edge0'||o.facade==='edge3'));
+    assert.equal(shutters.length,12);assert.ok(shutters.every(o=>o.type==='shutter'));
+    assert.ok(shutters.some(o=>o.leaves.some(l=>l.shutter)));
+  });
   test('hinged leaves stop below the fixed transom and remain visible in front of the room plane',()=>{
     for(const o of O)for(const l of o.leaves){
       const transom=o.v1-o.rise-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-o.rise)*.17);
