@@ -2,15 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { gitHas } from './helpers/env_gate.mjs';
 import { execFileSync } from 'node:child_process';
 import { runInNewContext } from 'node:vm';
-import { rewriteSiteUrls } from '../tools/build_pages.mjs';
+import { rewriteSiteUrls, compileRules, selectFiles } from '../tools/build_pages.mjs';
 
 const html = fs.readFileSync('index.html', 'utf8');
 const brand = fs.readFileSync('js/brand.js', 'utf8');
 const meta = (kind, key) => html.match(new RegExp(`<meta ${kind}="${key}" content="([^"]+)"`))?.[1];
+// OG1: the owner requested seasonal share copy and a fresh image URL; the tab title stays evergreen.
+const shareTitle = 'Tri ân thầy cô 20/11 — về thăm Trường THPT Ngô Quyền | Phố Cảng';
+const shareDescription = 'Đánh hồi trống trường, viết lời tri ân, tặng thầy cô một bó hoa rồi dạo một vòng Hải Phòng 3D. Mở ngay trên web bằng điện thoại hoặc máy tính, không cần cài đặt.';
+const shareImage = 'assets/brand/og-tri-an.jpg';
 const brandRefs = markup => {
   const refs = new Set();
   const tags = markup.replace(/<!--[\s\S]*?-->|<(script|style)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '')
@@ -29,8 +34,9 @@ const brandRefs = markup => {
 
 test('invitation metadata stays consistent, private, and site-relative in both builds', () => {
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
-  assert.equal(title, meta('property', 'og:title'));
-  assert.equal(title, meta('name', 'twitter:title'));
+  assert.equal(title, 'Phố Cảng — Ghé Hải Phòng, dạo một vòng phố');
+  assert.equal(shareTitle, meta('property', 'og:title'));
+  assert.equal(shareTitle, meta('name', 'twitter:title'));
   assert.equal(meta('property', 'og:description'), meta('name', 'twitter:description'));
   assert.match(meta('name', 'description'), /16 tuổi/);
   assert.equal(meta('name', 'robots'), 'noindex,nofollow');
@@ -38,14 +44,54 @@ test('invitation metadata stays consistent, private, and site-relative in both b
     const built = rewriteSiteUrls(html, site);
     assert.match(built, new RegExp(`<link rel="canonical" href="${site.url}"`));
     assert.match(built, new RegExp(`<meta property="og:url" content="${site.url}"`));
-    assert.match(built, new RegExp(`<meta property="og:image" content="${site.url}assets/brand/og.jpg"`));
+    assert.ok(built.includes(`<meta property="og:image" content="${site.url}${shareImage}"`));
+    assert.ok(built.includes(`<meta name="twitter:image" content="${site.url}${shareImage}"`));
     assert.match(built, /noindex,nofollow/);
   }
 });
 
+test('OG1 seasonal metadata is complete in the crawler first 100 KB', () => {
+  const expected = {
+    'og:title': shareTitle, 'twitter:title': shareTitle,
+    'og:description': shareDescription, 'twitter:description': shareDescription,
+    'og:image': `https://phocang.app/${shareImage}`, 'twitter:image': `https://phocang.app/${shareImage}`,
+    'og:image:width': '1200', 'og:image:height': '630', 'og:image:type': 'image/jpeg',
+    'og:image:alt': 'Tri ân thầy cô — chào mừng Ngày Nhà giáo Việt Nam 20/11. Về thăm Trường THPT Ngô Quyền, dạo phố Hải Phòng 3D.',
+    'og:site_name': 'Phố Cảng', 'og:url': 'https://phocang.app/',
+    'og:type': 'website', 'og:locale': 'vi_VN', 'twitter:card': 'summary_large_image',
+  };
+  const first = Buffer.from(html).subarray(0, 100000).toString('utf8');
+  for (const [key, value] of Object.entries(expected)) {
+    const kind = key.startsWith('og:') ? 'property' : 'name';
+    assert.equal(meta(kind, key), value, key);
+    assert.equal(first.split(`<meta ${kind}="${key}" content="${value}">`).length, 2, `${key} occurs once before 100 KB`);
+    assert.doesNotMatch(value, /game|chơi/iu, key);
+  }
+});
+
+test('OG1 approved JPEG is explicitly packaged with matching provenance', async () => {
+  const manifest = JSON.parse(fs.readFileSync('tools/pages_manifest.json', 'utf8'));
+  const rows = manifest.include.filter(x => x.glob === shareImage);
+  assert.equal(rows.length, 1, 'one explicit image include');
+  assert.match(rows[0].why, /OG1.*docs\/brand\/ui3-out-art\.json/);
+  const selected = selectFiles([shareImage, 'assets/brand/og.jpg'], compileRules(manifest));
+  assert.deepEqual(selected.refused, []);
+  assert.equal(selected.files.length, 2, 'seasonal and evergreen cards remain packageable');
+  const bytes = fs.readFileSync(shareImage);
+  assert.equal(bytes.length, 188529);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'), 'fe17f39bb5db7d806a62f0951575d1b013d9d581aaed8fb27a3c9ae3f9a06bde');
+  const entry = JSON.parse(fs.readFileSync('docs/brand/ui3-out-art.json', 'utf8')).assets.find(x => x.file === shareImage);
+  assert.equal(entry?.bytes, bytes.length);
+  assert.equal(entry.sha256, createHash('sha256').update(bytes).digest('hex'));
+  assert.match(entry.generation, /rendered from HTML with project fonts and project art, 19\/11\/2026/);
+  const sharp = createRequire(new URL('../server/package.json', import.meta.url))('sharp');
+  const info = await sharp(bytes).metadata();
+  assert.deepEqual([info.format, info.width, info.height], ['jpeg', 1200, 630]);
+});
+
 test('brand refs collect real attributes and srcset candidates, excluding scripts and fragments', () => {
   const refs = brandRefs(`
-    <meta content="https://phocang.app/assets/brand/og.jpg">
+    <meta content="https://phocang.app/assets/brand/og-tri-an.jpg">
     <img src='assets/brand/mark-128.webp' data-src="assets/brand/unused.webp">
     <source srcset="assets/brand/ui3-out/hero-day.webp 1x, assets/brand/ui3-out/hero-night.webp 2x">
     <script>const preview = '<img src="assets/brand/script.webp">'; img.src="assets/brand/ui3-out/hero-"+theme+".webp";</script>
@@ -53,7 +99,7 @@ test('brand refs collect real attributes and srcset candidates, excluding script
     <!-- <img src="assets/brand/comment.webp"> -->
     <img src="assets/brand/ui3-out/hero-">
   `);
-  assert.deepEqual([...refs], ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
+  assert.deepEqual([...refs], [shareImage, 'assets/brand/mark-128.webp',
     'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']);
 });
 
@@ -82,7 +128,7 @@ test('front door pictures and OG art match approved provenance', t => {
   }
   const css=fs.readFileSync('css/ui3/outgame.css','utf8');
   for(const [,url] of css.matchAll(/url\(['"]?(?:\.\.\/)*((?:assets\/brand\/)[^'"\s)]+)['"]?\)/g))htmlRefs.add(url);
-  for (const path of ['assets/brand/og.jpg', 'assets/brand/mark-128.webp',
+  for (const path of [shareImage, 'assets/brand/mark-128.webp',
     'assets/brand/ui3-out/hero-day.webp', 'assets/brand/ui3-out/hero-night.webp']) {
     assert.ok(htmlRefs.has(path), `index.html still references ${path}`);
   }

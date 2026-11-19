@@ -36,7 +36,8 @@ test('separate analytics consent defaults off and can be withdrawn', () => {
 test('brand and legal/demo distribution contract', () => {
   const manifest = JSON.parse(fs.readFileSync('manifest.json', 'utf8'));
   assert.equal(manifest.short_name, 'Phố Cảng');
-  assert.match(fs.readFileSync('index.html', 'utf8'), /og:title" content="Phố Cảng/);
+  // OG1 owner decision: the seasonal share title starts with Tri ân; the tab title is unchanged.
+  assert.match(fs.readFileSync('index.html', 'utf8'), /og:title" content="Tri ân thầy cô 20\/11 — về thăm Trường THPT Ngô Quyền \| Phố Cảng"/);
   assert.match(fs.readFileSync('index.html', 'utf8'), /name="robots" content="noindex,nofollow"/);
   assert.equal(DEMO_REWARD.permanent, true); assert.equal(DEMO_REWARD.grantPhase, 'economy');
   for (const l of ['vi', 'en']) for (const key of ['termsBody', 'privacyBody', 'aboutBody']) assert.ok(COPY[l][key].length);

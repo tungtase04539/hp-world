@@ -1,6 +1,19 @@
 {
   "assets": [
     {
+      "file": "assets/brand/og-tri-an.jpg",
+      "sha256": "fe17f39bb5db7d806a62f0951575d1b013d9d581aaed8fb27a3c9ae3f9a06bde",
+      "bytes": 188529,
+      "source": "hp-world-work/jobs-out/PROMO_SHARED/og/og.html",
+      "sourceSha256": "edca67e7de6cd911122096b262de8d81db0aaa8db31c1d4465ac7daaa0fd41c0",
+      "generation": "OG1: rendered from HTML with project fonts and project art, 19/11/2026; orchestrator-approved original composition using assets/brand/tri-an/skyline-wide-night.webp and the project brand mark; no third-party material.",
+      "transform": {
+        "width": 1200,
+        "height": 630,
+        "format": "jpeg"
+      }
+    },
+    {
       "file": "assets/brand/ui3-out/hero-day.webp",
       "sha256": "1fe7f0f10514a7280c3da6eebacb1c88ce4a3e2bf66656b6dfe77713e18bd97d",
       "bytes": 338184,
