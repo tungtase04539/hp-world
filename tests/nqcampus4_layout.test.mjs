@@ -53,7 +53,12 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
   test('generated plan is byte reproducible; KV=1 and KV=1.0493 follow independent references',async()=>{
     // Owner 16/11 + NQDANHNHAN1 F1/F2: one metadata-only upper-veranda entry.
     const entry=',"L2":'+JSON.stringify({id:'L2',kind:'door_anchor',host:'D8',floor:1,bayFromEast:3,verandaInset:1.1,roomsFromEast:['32','31','30']});
-    const {generate}=await import('../tools/nq/plan_from_v2b.mjs'),shipped=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.equal(shipped.split(entry).length,2);assert.equal(generate(DATA),shipped.replace(entry,''));
+    const {generate}=await import('../tools/nq/plan_from_v2b.mjs'),shipped=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.equal(shipped.split(entry).length,2);
+    // FLAGGAME (owner 19/11): only F1's model/runtime height overrides the frozen aerial survey.
+    const raised='"F1":{"id":"F1","kind":"flagpole","point":[-255.3,291.47],"height_m":{"base":0.8,"top_est_aerial":10.7,"top_model":17},"storeys":0,"frame":{"u":62.91,"v":24.22,"side":"W"},"roof":1,"base":0.8,"top":17.4,"radius":0.4}';
+    assert.equal(shipped.split(raised).length,2,'one exact reviewed F1 override');
+    const surveyed=raised.replace('"top_model":17','"top_model":11').replace('"top":17.4','"top":11.4');
+    assert.equal(generate(DATA),shipped.replace(entry,'').replace(raised,surveyed));
     for(const kv of [1,1.0493]){const code=generate(DATA,kv),m=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')),ref=reference(kv);for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','D9','G1a','G1b','P1','N1','S2','S8','S9','L1'])assert.ok(hausdorff(m.NQ_PLAN.elements[id].poly,ref.E[id].poly)<1e-6,id+' independent T/PC coordinates at '+kv);const w=width(m.NQ_PLAN.elements,ref.a,ref.n),v=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-v*kv)<.05);console.log('NQCAMPUS4_WIDTH '+JSON.stringify({kv,v2b:v,measured:w}));}
     const source=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.doesNotMatch(source,/notes_vi|roof_vi|uncertain_vi|\.jpe?g|N0[0-9][0-9]/);
   });
@@ -74,7 +79,7 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     assert.equal(L?.version,4,'storeys: old campus massing');
     for(const [id,storeys,eave]of [['D6',2,10.4],['D7',2,7.55],['D8',2,7.55],['D4',2,9],['D2',2,8.85]]){assert.equal(L.buildings[id].storeys,storeys,id+' storeys');assert.ok(Math.abs(height(id)-eave)<.1,id+' emitted eave '+height(id));}
     for(const id of ['D7','D8']){const f=fsFor(id+'_arcade')[0];assert.equal(f.floors,2);assert.ok(f.bays>=12&&f.bays<=13);assert.ok(f.verandaWidth>=2.1);}
-    assert.equal(L.buildings.D6.bays,9);assert.equal(L.buildings.D6.projectingBays,3);assert.ok(Math.abs(height('C2')-(ref.E.D6.eave+2.6))<.1);assert.ok(Math.abs(height('P1')-.8)<.05);assert.ok(height('F1')>=10.7&&height('F1')<=11.8);
+    assert.equal(L.buildings.D6.bays,9);assert.equal(L.buildings.D6.projectingBays,3);assert.ok(Math.abs(height('C2')-(ref.E.D6.eave+2.6))<.1);assert.ok(Math.abs(height('P1')-.8)<.05);assert.ok(Math.abs(height('F1')-17.4)<.02); // FLAGGAME: owner 19/11, 17 m model + existing 0.4 m offset.
     const w=width(ref.E,ref.a,ref.n),w0=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-w0*1.0493)<.15);
     const d1=fsFor('D1')[0],rows=new Set();for(const r of d1.ranges)if(r.key.startsWith('nq_louvres')){const bb=b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i++){const y=bb.p[bb.i[i]*3+1]-2;if([.8,3.5,6.75,9.65].some(v=>Math.abs(v-y)<1e-6))rows.add(y.toFixed(3));}}assert.equal(rows.size,4,'four emitted D1 window rows');assert.equal(fsFor('D1_street_cross_gable').length,1);assert.ok(L.buildings.D1.groundFloor>=5.5&&L.buildings.D1.groundFloor<=6.8);assert.ok(height('D1')>=11.5&&height('D1')<=13.7);
     assert.ok(Math.abs(height('D2_parapet')-9.42)<.1);assert.ok(Math.abs(height('D4_roof')-11.66)<.3);assert.ok(height('G1a_roof')<height('G1_roof'));assert.ok(height('G1b_roof')<height('G1_roof'));
