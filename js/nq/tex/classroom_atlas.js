@@ -119,7 +119,7 @@ export function createClassroomAtlas({tier,tracker,lang='vi',now=Date.now,isDisp
     for(const [key,photo]of schoolTiles)picture(key,photo);
     namesake('picture_4');
   }
-  const ready=fontReady().then(paint);paint();
+  const ready=fontReady(paint).then(paint);paint();
   // An Image is not a Three texture. Only the atlas is tracked; late load cannot revive a disposed room.
   if(typeof Image==='function') {
     function load(src,onload,onerror=()=>{}) {

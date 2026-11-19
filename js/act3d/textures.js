@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { GLYPHS, side } from '../shared/xiangqi.js';
 import XQ_LABELS from '../../content/act3d/xiangqi_labels.json' with {type:'json'};
 import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_text.js';
+import { recoverFaces } from '../shared/font_guard.js';
 
 const T = contentTable(XQ_LABELS, 'content/act3d/xiangqi_labels.json');
 // Fonts (all SIL OFL 1.1, already bundled in assets/fonts): 'Noto Serif TC Chess' 900 (14 glyphs),
@@ -132,9 +133,10 @@ export function drawEffectWord(t, style, scale = 1) {
 }
 
 const textures = new Map(), redraws = new Set();
-let fontsReady = null, fontsWarned = false;
+let fontsReady = null, fontsRecovery = null;
 // FONT2 19/11: font failure must degrade, not reject (NQVERIFY4 H1): warn once, paint with the fallback,
-// and let the next seat ask again.
+// and let the next seat ask again. NQV5FIX (NQVERIFY5 M1): the shared retry reloads the failed faces and
+// redraws every board texture once (800 Be Vietnam Pro resolves to the declared 700 face).
 export function loadBoardFonts() {
   if (!fontsReady) fontsReady = Promise.all([
     document.fonts.load('900 64px "Noto Serif TC Chess"', '帥將仕士相象俥車炮砲傌馬兵卒'),
@@ -142,7 +144,9 @@ export function loadBoardFonts() {
     document.fonts.load('800 64px "Baloo 2"'),
   ]).then(() => { document.fonts.addEventListener('loadingdone', () => { for (const draw of redraws) draw(); }); }, error => {
     fontsReady = null;
-    if (!fontsWarned) { fontsWarned = true; console.warn('[font] board: fallback font in use', error?.message ?? error); }
+    fontsRecovery ??= recoverFaces({ set: document.fonts, tag: 'board', failed: error,
+      faces: [['Noto Serif TC Chess', 900], ['Be Vietnam Pro', 700], ['Saira Condensed', 700], ['Baloo 2', 800]],
+      onReady: () => { for (const draw of redraws) draw(); } });
   });
   return fontsReady;
 }

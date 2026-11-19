@@ -87,3 +87,38 @@ export async function reloadFontFaces({ family, weight, set = globalThis.documen
     return face;
   }));
 }
+
+// NQV5FIX 19/11: shared fallback -> real-face recovery for canvas-text consumers (NQVERIFY5 M1).
+// Call it after the first load failed (`failed`). One retry loop and one warning per (FontFaceSet, tag),
+// however many instances join; onFail runs when the subscriber must paint with the fallback stack,
+// onReady once the faces were reloaded from the shipped CSS (each family/weight fetched once per set).
+// A face that failed stays failed in FontFaceSet, so without this a consumer stays in fallback forever.
+const recoveries = new WeakMap(), reloads = new WeakMap(), NO_SET = {};
+function reloadOnce(set, family, weight, reload) {
+  let byFace = reloads.get(set);
+  if (!byFace) reloads.set(set, byFace = new Map());
+  const key = family + '|' + weight;
+  if (!byFace.has(key)) byFace.set(key, Promise.resolve().then(() => reload({ family, weight, set }))
+    .catch(error => { byFace.delete(key); throw error; }));
+  return byFace.get(key);
+}
+export function recoverFaces({ set = globalThis.document?.fonts, tag, faces, failed, onFail = () => {}, onReady = () => {},
+  reload = reloadFontFaces, retry = {} } = {}) {
+  const owner = set && typeof set === 'object' ? set : NO_SET;
+  let byTag = recoveries.get(owner);
+  if (!byTag) recoveries.set(owner, byTag = new Map());
+  let entry = byTag.get(tag);
+  const sub = { onFail, onReady }, call = (hook, s = sub) => { try { s[hook](); } catch (error) { warnFontOnce(tag + ' repaint', error); } };
+  if (entry?.state === 'ready') { call('onReady'); return { stop() {}, get state() { return 'ready'; } }; }
+  if (entry) { entry.subs.add(sub); if (entry.state === 'fallback') call('onFail'); }
+  else {
+    entry = { state: 'pending', subs: new Set([sub]) };
+    byTag.set(tag, entry);
+    const notify = (state, hook) => { entry.state = state; for (const s of [...entry.subs]) call(hook, s); };
+    entry.retry = retryFontLoad({ ...retry, tag, failed: failed ?? new Error('font load failed'),
+      attempt: () => Promise.all(faces.map(([family, weight]) => reloadOnce(owner, family, weight, ({ family, weight }) => reload({ family, weight, set })))),
+      onFail: () => notify('fallback', 'onFail'),
+      onReady: () => { notify('ready', 'onReady'); entry.subs.clear(); } });
+  }
+  return { stop() { entry.subs.delete(sub); }, get state() { return entry.state; } };
+}

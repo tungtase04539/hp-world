@@ -82,7 +82,7 @@ try{
    const ctx=await browser.newContext({viewport,hasTouch:mobile,isMobile:mobile,serviceWorkers:'block'});
    await ctx.addInitScript(theme=>{localStorage.setItem('hp3d.ui3.theme',theme);},theme);
    const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(`${device}/${theme}: ${e.message}`));page.on('response',r=>{if(r.status()>=400)report.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});});
-   await page.goto(origin+`/?lang=vi&server=ws://127.0.0.1:${serverPort}`);await page.waitForFunction(()=>document.querySelector('#brandPlayLabel')?.textContent.includes('phố'));
+   await page.goto(origin+`/?lang=vi&tri-an=0&server=ws://127.0.0.1:${serverPort}`);await page.waitForFunction(()=>document.querySelector('#brandPlayLabel')?.textContent.includes('phố'));
    await page.evaluate(theme=>window.hp3dTheme.setMode(theme),theme);
    await page.waitForTimeout(300);
    const layout=await page.evaluate(()=>({width:document.querySelector('#welcome').scrollWidth,viewport:innerWidth,theme:document.documentElement.dataset.theme,glass:document.documentElement.dataset.glass,webgl:!!window.__hp}));
@@ -166,7 +166,7 @@ try{
  }
  const reduced=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
  const reducedPage=await reduced.newPage();const cdp=await reduced.newCDPSession(reducedPage);await cdp.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'},{name:'prefers-reduced-transparency',value:'reduce'}]});
- await reducedPage.goto(origin+'/?lang=vi');
+ await reducedPage.goto(origin+'/?lang=vi&tri-an=0');
  report.reducedPreferences=await reducedPage.evaluate(()=>{window.hp3dTheme.setGameClock(22,3);return {state:window.hp3dTheme.getState(),scroll:getComputedStyle(document.querySelector('#welcome')).scrollBehavior};});
  assert.equal(report.reducedPreferences.state.glass,'solid');assert.equal(report.reducedPreferences.state.reducedMotion,true);assert.equal(report.reducedPreferences.scroll,'auto');await reduced.close();
  assert.deepEqual(report.errors,[]);assert.deepEqual(report.httpErrors,[]);
