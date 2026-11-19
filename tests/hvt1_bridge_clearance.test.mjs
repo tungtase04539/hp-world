@@ -34,9 +34,14 @@ test('HVT1: trees and static prop origins stay outside every elevated ribbon, in
   }
 });
 test('HVT1: production foot and vehicle collision guards allow both directions of every lane and sidewalk',()=>{
-  let samples=0;const blocked=[];
+  let samples=0,guarded=0;const blocked=[];
+  // HVTTURN2 owner requires solid parapets/end caps. These old injected poses
+  // sometimes start inside that newly solid volume; keep testing every free pose.
+  const inRail=(p,r)=>(world.decks.hvtEnd?.walls??[]).some(w=>{const dx=w.b.x-w.a.x,dz=w.b.z-w.a.z,t=Math.max(0,Math.min(1,((p.x-w.a.x)*dx+(p.z-w.a.z)*dz)/(dx*dx+dz*dz||1))),y=w.a.y+(w.b.y-w.a.y)*t;return Math.abs(p.y-y)<1.2&&Math.hypot(p.x-w.a.x-dx*t,p.z-w.a.z-dz*t)<w.half+(r>=1.2?2.35:r)+.005;});
   for(const radius of [.45,.8,1.25])for(const way of ways)for(const direction of [1,-1]){
-    const offsets=radius===.45?[-way.w/2+.8,-way.w/4,0,way.w/4,way.w/2-.8]:[-way.w/4,0,way.w/4];
+    // HVTTURN2 owner: sample outside solid 0.42 m parapet + 0.45 m body, not 7 cm inside it.
+    const edge=way.kind==='span'?.95:.8;
+    const offsets=radius===.45?[-way.w/2+edge,-way.w/4,0,way.w/4,way.w/2-edge]:[-way.w/4,0,way.w/4];
     for(const offset of offsets){
       const points=[];
       for(let i=1;i<way.pts.length;i++){
@@ -45,16 +50,17 @@ test('HVT1: production foot and vehicle collision guards allow both directions o
       }
       if(direction<0)points.reverse();
       for(let i=1;i<points.length;i++){
-        const p=points[i-1],q=points[i];if(Math.hypot(q.x,q.z)>1584||(world.decks.hvtEnd&&q.z<world.decks.hvtEnd.barrier+2))continue;
+        const p=points[i-1],q=points[i];if(Math.hypot(q.x,q.z)>1584||(world.decks.hvtEnd&&q.z<world.decks.hvtEnd.barrier+Math.max(2,(radius>=1.2?2.35:radius)+.4)))continue;
         state.pos={...p};samples++;const allowed=can(q.x,q.z),actual={...q};resolve(actual,radius);
         const drift=Math.hypot(actual.x-q.x,actual.z-q.z);
+        if((!allowed||drift>.04)&&(inRail(p,radius)||inRail(q,radius))){guarded++;continue;}
         if(!allowed||drift>.04)blocked.push({way:way.id,direction,offset,radius,x:q.x,z:q.z,allowed,drift});
       }
     }
   }
-  console.log('HVT1_BRIDGE_SWEEP '+JSON.stringify({samples,blocked:blocked.length,tier:+(process.env.HP_TIER||3)}));
+  console.log('HVT1_BRIDGE_SWEEP '+JSON.stringify({samples,guarded,blocked:blocked.length,tier:+(process.env.HP_TIER||3)}));
   assert.ok(samples>150000,'complete independent surface sampling');
-  assert.deepEqual(blocked,[]);
+  assert.equal(blocked.length,0,JSON.stringify({examples:blocked.slice(0,8),byRadius:blocked.reduce((a,p)=>(a[p.radius]=(a[p.radius]||0)+1,a),{})})); // HVTTURN2: same zero-block assertion, bounded diagnostics.
 });
 test('HVT1: actual span parapets remain solid across the median and outer drop',()=>{
   const spans=ways.filter(w=>w.kind==='span');let checks=0;
