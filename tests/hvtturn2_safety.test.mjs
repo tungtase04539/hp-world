@@ -1,0 +1,42 @@
+await import('./net/register.mjs');
+if(process.env.HVTTURN2_BASE==='1'){const {register}=await import('node:module');register('../tools/qa/hvtturn/base_loader.mjs',import.meta.url);}
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {prepare,sweep}=await import('../tools/qa/hvtturn/audit.mjs');
+const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
+const hvt=await production('js/hvt_turnaround.js');
+
+test('HVTTURN2: full-speed car wheel sampling cannot transfer the rider to the underpass',async()=>{
+ const f=await prepare(),p=f.start('car',-46,-1550,Math.PI/2,13.89),deck=p.y;
+ for(let i=0;i<120;i++){f.step('car',1/60,13.89);assert.ok(p.y>deck-.3,`frame ${i}: body y=${p.y}, deck=${deck}`);}
+ assert.ok(p.x<=f.plan.section(p.z).right-2.3,'entire car body remains inside concrete');
+ // A collision must still permit reversing back into the lane.
+ const x=p.x;f.pool.car.vel=-3;for(let i=0;i<60;i++)f.step('car',1/60,-3);assert.ok(p.x<x-1,'not stuck against the rail');
+});
+test('HVTTURN2: dense positions × 16 headings × forward/reverse speeds × 60/20 fps use production movement',async()=>{
+ const result=await sweep({dense:true});console.log('HVTTURN2_DENSE '+JSON.stringify(result.summary));
+ assert.ok(result.summary.trajectories>350000);assert.equal(result.summary.exits,0,JSON.stringify(result.failures[0]));assert.equal(result.summary.below,0,JSON.stringify(result.failures[0]));assert.equal(result.summary.median,0,JSON.stringify(result.failures[0]));assert.ok(result.summary.retreats>10000);assert.equal(result.summary.stuck,0,JSON.stringify(result.failures[0]));
+});
+test('HVTTURN2: last valid deck state rescues a fallen body with its vehicle, never a ground-road user',async()=>{
+ const f=await prepare(),{T,plan}=f;
+ for(const kind of ['foot','motorbike','car'])for(const fall of [2,-3]){
+  const p=f.start(kind,-47,-1550,Math.PI,0),v=kind==='foot'?null:f.pool[kind];
+  const ctx={pState:{pos:new T.Vector3().copy(p),mounted:v,yaw:Math.PI,vy:-8},player:{group:new T.Group()},cam:{yaw:0}};
+  if(!v)ctx.pState.pos=p;
+  hvt.hvtRescueFrame?.(plan,ctx);p.y=fall;
+  const rescued=hvt.hvtRescueFrame?.(plan,ctx)??false;
+  assert.equal(rescued,true,kind+' fall from last valid deck');assert.ok(p.z>plan.turn&&p.z<plan.south);assert.ok(Math.abs(p.y-f.world.decks.yAt(p.x,p.z,p.y))<.08);assert.equal(ctx.pState.yaw,0);assert.equal(ctx.pState.mounted,v);
+  if(v){assert.equal(v.vel,0);assert.equal(v.heading,0);assert.deepEqual(ctx.pState.pos.toArray(),v.pos.toArray());}
+ }
+ const ground={x:-47,z:-1550,y:2},ctx={pState:{pos:ground}};assert.equal(hvt.hvtRescueFrame?.(plan,ctx)??false,false);assert.equal(ground.y,2);
+});
+test('HVTTURN2: swept corners and median endpoints stop jumping players and a long tunnelling step',async()=>{
+ const f=await prepare(),{plan,world}=f;
+ for(const z of [plan.barrier+2,plan.turn,plan.south+2,-1400,-1236,-1000]){
+ const s=plan.section(z);for(const side of [-1,1])for(const jump of [0,.8,1.4]){
+  const x=side<0?s.left+2:s.right-2;
+  assert.equal(world.decks.crossesParapet(x,z,x+side*12,z,s.y+jump),true,`outer rail ${z}/${side}/${jump}`);
+ }
+ }
+ const tip=plan.section(plan.south);for(const x of [tip.gapLeft,tip.gapRight])assert.equal(world.landmarkCollision.canStep({x,y:tip.y,z:plan.south-2},x,plan.south+2,tip.y),false,'closed median tip');
+});
