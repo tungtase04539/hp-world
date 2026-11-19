@@ -120,7 +120,16 @@ for(const body of BODIES)for(const surface of ['mat','tang'])test(`DRUMFIX1 ${bo
   assert.ok(hit.pen<=.02,lab+' tip does not pass through the surface by more than 2 cm: '+hit.pen);
   assert.ok(hit.elbow>=60&&hit.elbow<=178,lab+' elbow '+hit.elbow);
   assert.ok(hit.wrist<=70,lab+' wrist deviation '+hit.wrist);
-  if(body.bones?.grip){const wrist=rig.group.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()),el=arm()[1].getWorldPosition(new THREE.Vector3()),cock=angle(wrist.sub(el),hit.tip.clone().sub(hit.palm));assert.ok(cock>=20&&cock<=30,'20-30 degree wrist cock: '+cock);}
+  if(body.bones?.grip){
+    const wrist=rig.group.getObjectByName('RightHand').getWorldPosition(new THREE.Vector3()),el=arm()[1].getWorldPosition(new THREE.Vector3());
+    const axis=hit.tip.clone().sub(hit.palm).normalize(),reach=wrist.distanceTo(hit.sh),upper=el.distanceTo(hit.sh),fore=wrist.distanceTo(el);
+    const along=(upper*upper-fore*fore+reach*reach)/(2*reach),cone=Math.acos(Math.max(-1,Math.min(1,(reach-along)/fore)))*180/Math.PI;
+    const bearing=angle(wrist.clone().sub(hit.sh),axis),minimum=Math.abs(bearing-cone),maximum=Math.min(180,bearing+cone);
+    const cock=angle(wrist.sub(el),axis),best=Math.max(minimum,Math.min(maximum,25));
+    // DRUM2GAME: owner-approved 28-degree elbow / 60-degree skin contact constrains the wrist; retain GRIP1's nearest feasible 25-degree balance.
+    assert.ok(Math.abs(cock-best)<=1,'wrist chooses the best feasible cock: '+cock+' vs '+best);
+    assert.ok(cock<=70,'balanced contact wrist stays within 70 degrees: '+cock);
+  }
   if(surface==='mat'){
     const F=S.headFrame(drum.pose,drum.y0),d=hit.tip.clone().sub(V(F.centre));d.addScaledVector(V(F.h),-d.dot(V(F.h)));
     assert.ok(d.length()<=.04,'projected onto the head plane, tip within 4 cm of the head centre: '+d.length());
