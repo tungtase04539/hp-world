@@ -143,9 +143,9 @@ body:has([data-nq-classphoto]:not([hidden]),.nq-classphoto-preview:not([hidden])
 
 /* NQTAIL1: touch captions stay above the avatar and the lower control lanes. */
 @media (max-width:1000px) {
-  body.touch [data-nq-caption]{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;margin:0!important;box-sizing:border-box}
+  body.touch [data-nq-caption]{top:calc(12px + env(safe-area-inset-top,0px))!important;bottom:auto!important;left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important;margin:0!important;box-sizing:border-box}
 }
 @media (max-width:600px) and (orientation:portrait) {
-  body.touch [data-nq-caption]{top:calc(160px + env(safe-area-inset-top,0px))!important;left:calc(12px + env(safe-area-inset-left,0px))!important;right:calc(12px + env(safe-area-inset-right,0px))!important}
+  body.touch [data-nq-caption]{top:calc(160px + env(safe-area-inset-top,0px))!important}
 }
 /* End NQTAIL1. */
