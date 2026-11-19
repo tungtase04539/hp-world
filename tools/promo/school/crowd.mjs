@@ -42,3 +42,9 @@ export function captureCharacterSource(source) {
   }
   return source;
 }
+export function captureFlagSource(source) {
+  const hook=/update\(\s*state\s*,\s*nowMs\s*\)\s*\{/;
+  if(!hook.test(source))throw Error('Packaged flag update hook changed');
+  return source.replace(hook,'update(state,nowMs){if(globalThis.__filmRaisedFlag===true)state={...state,phase:"show",tPhase:1};');
+}
+

@@ -13,7 +13,7 @@ import {shotStorage, validateFilm} from '../shots.mjs';
 import {startSchoolServer, delay} from './local_server.mjs';
 import {schoolShots, SEED} from './scene.mjs';
 import {loadRise,warmRise,captureRise} from './rise.mjs';
-import {schoolRoster,captureAvatarSource,captureCharacterSource} from './crowd.mjs';
+import {schoolRoster,captureAvatarSource,captureCharacterSource,captureFlagSource} from './crowd.mjs';
 import {gateStills} from './gate_stills.mjs';
 import {finalSchoolShot} from './v3.mjs';
 import {clapTiming} from '../../../js/nq/shared/gesture_clap.js';
@@ -56,6 +56,7 @@ function serve() {
   const schoolMain=source.replace(needle,'if (!perfStatic) time = window.__schoolSimTime ?? (time + dt);');
   const schoolAvatars=captureAvatarSource(fs.readFileSync(path.join(buildRoot,'js/net/remote_avatars.js'),'utf8'));
   const schoolCharacter=captureCharacterSource(fs.readFileSync(path.join(buildRoot,'js/n1_character.js'),'utf8'));
+  const flagSource=captureFlagSource(fs.readFileSync(path.join(buildRoot,'js/nq/yard/flag.js'),'utf8'));
   const drumPackaged=fs.readFileSync(path.join(buildRoot,'js/nq/world/drum.js'),'utf8'),drumHook=/return\s+Object\.freeze\(\{\s*open\s*,/;
   if(!drumHook.test(drumPackaged)||!drumPackaged.includes('createGripDriver'))throw Error('Packaged GRIP1 drum hook changed');
   const drumSource=drumPackaged.replace(drumHook,'return Object.freeze({filmGrip:grip,open,');
@@ -82,6 +83,7 @@ function serve() {
       // Online spawn correction needs a live dt; only the film's world phase is overridden.
       res.end(schoolMain);
     } else if(url.pathname==='/js/net/remote_avatars.js') res.end(schoolAvatars);
+    else if(url.pathname==='/js/nq/yard/flag.js')res.end(flagSource);
     else if(url.pathname==='/js/n1_character.js')res.end(schoolCharacter);
     else if(url.pathname==='/js/nq/shared/gesture_flowers.js')res.end(flowersSource);
     else if(url.pathname==='/js/nq/world/drum.js')res.end(drumSource);
@@ -101,6 +103,7 @@ async function captureShot(shot) {
   const side = {id: shot.id, version, status: 'failed', file: path.basename(file), size, canvas: size, fps: 60,
     filmFrames: shot.frames, expectedFrames: shot.frames[1] - shot.frames[0], recorded: 0, build,
     seed: SEED, started: new Date().toISOString(), samples: [], errors: [],gestureBuild:gestureBuild?detectBuild(path.resolve(gestureBuild)):null};
+  side.flagPose=argv.includes('--ceremony-flag')?'ceremony clock':'masthead; cloth only, ceremony clock unchanged';
   if(shot.id==='f01_cong_mo'){side.motion=openingProfile();side.gateOpenDegrees=90;side.motion.gateLeavesClearFrame=side.motion.rows.find(r=>r.pos[0]<-201).frame;}
   let context, encoder, bootWatch;
   try {
@@ -108,6 +111,7 @@ async function captureShot(shot) {
     const poses = local.stage(shot.id), auth = await local.viewer({x: anchor[0], z: anchor[1], y: 2.08, yaw: (shot.subject?.yawDeg ?? 0) * Math.PI / 180}, shot.subject?.gender === 'female' ? 'f' : 'm');
     if(shot.id==='f06_anh_lop')side.classPhoto=await local.classPhoto();
     context = await browser.newContext({viewport: {width: size[0], height: size[1]}, deviceScaleFactor: 1, serviceWorkers: 'block', locale: 'vi-VN'});
+    await context.addInitScript(raised=>{globalThis.__filmRaisedFlag=raised;},!argv.includes('--ceremony-flag'));
     await context.addInitScript(installPromoClock, {epochMs: null, seed: SEED, timers: true, forceVisible: true, cssAnimations: false});
     await context.addInitScript(({server, refreshToken, account, storage}) => {
       localStorage.setItem('hp3d.server', server);

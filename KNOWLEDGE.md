@@ -29993,3 +29993,11 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Film tags chon14ID mot lan theo pose/cuoi, luu lift cua moi owner; khong sap xep/declutter lai tung frame. Fade170-200, thoat12frame. Nguoi quanh cong buoc tranh theo animation truoc khi may toi; gate90do la response-only, game/dist tren disk giu base.
 - compose_opening.mjs kiem IDR tai300, stream-copy tail2760frame va concat auto_convert=0; xac nhan hash TAT CA packet nen, PTS i/60. Film_v3d tren v3c, AAC2392packet giong nguon; 3060frame/51s. C1 tai1200 van tang toc dot ngot cua nguon cu, xem docs/F01SMOOTH_REPORT.md.
 - Native overlap hai Chrome PSNR52.869dB, nen giu nguyen canh trong mot browser. Do gpulock300frame2160x2880:171.977ms/frame render+PNG, khong phai FPS game.
+
+
+## FLAGFILM (19/11/2026) - co san truong va film_v3f
+
+- F1 top_model17, top/site.h17.4, base0.8; rieng shaft campus radius x1.25, collider0.4 khong doi. Vai dong2.4x1.6, wave0.119; day vai khi keo het15.695 theo site, band an static cloth theo h-2.2 va ban kinh2.5.
+- F01SMOOTH da merge voi DRUM3. CaptureFlagSource chi o response loopback giu vai tren dinh cot (film); game gather/flag van keo du hanh trinh. Neu giu forced phase cu, tang cot khong du vi gather van giu vai o thap. --ceremony-flag dung de tai hien nhap V1.
+- C1 craneEaseFrames36 remap camera time C2, trung duong may cu tu frame36 va giu nguyen clock/grade/hand-over1379/1380. F06b/C1 quay cung browser. Hai phien overlap f02/75 PSNR50.790dB, nen chi chia theo nguyen canh.
+- compose_flagfilm.mjs lay v3e, thay780frame f01/f02/f06b/C1; IDR stream-copy2280packet f03-f06 va city, audio mix_female_v2.wav. Kiem tat ca packet/PTS i/60 truoc xuat cac co; khong dung lai composer audio cu.

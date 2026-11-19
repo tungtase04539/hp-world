@@ -33,11 +33,11 @@ export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,pro
     rise.render={...rise.render,exposureScale:[school.render.exposureScale,rise.render.exposureScale],fogDensity:[school.render.fogDensity,rise.render.fogDensity.at(-1)]};
   }
   const meta={id:rise.id,version:side.version,filmFrames:rise.frames,expectedFrames:total,fps:60,size,canvas:size,recorded:0,status:'failed',samples:[],network:side.network,
-    tier:side.tier,gpu:side.gpu,quality:side.quality,build:side.build,gestureBuild:side.gestureBuild??null,
+    tier:side.tier,gpu:side.gpu,quality:side.quality,build:side.build,gestureBuild:side.gestureBuild??null,flagPose:side.flagPose,
     continuity:'Same browser, rig instances and virtual clock as frame 1199'};
   let encoder;
   try {
-    await page.evaluate(async({rise,seconds,golden})=>{
+    meta.camera=await page.evaluate(async({rise,seconds,golden})=>{
       const hp=window.__hp;
       rise.camera.path[0]=hp.camera.position.toArray();
       rise.camera.look.from=hp.camera.getWorldDirection(new hp.THREE.Vector3()).multiplyScalar(20).add(hp.camera.position).toArray();
@@ -46,6 +46,7 @@ export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,pro
       if(golden)delete rise.timeRel;
       await window.__promo.begin(rise,{pixelRatio:1,seed:20261120,fps:60,duration:rise.duration,maxQuality:true});
       window.__school.continueAt(seconds,rise.duration);
+      return rise.camera;
     },{rise,seconds:school.duration,golden});
     if(!samplesOnly)encoder=openEncoder(buildFfmpegArgs({fps:60,width:size[0],height:size[1],codec:'h264',crf,preset:'fast',out:file}),{bin:ffmpeg});
     for(let i=0;i<total;i++) {
@@ -54,6 +55,7 @@ export async function captureRise({page,rise,school,size,out,ffmpeg,crf,side,pro
       if(r.lost||!r.rendered||r.cw!==size[0]||r.ch!==size[1])throw Error('Invalid crane frame '+i);
       if(r.rigCounts?.n1!==r.rigCounts?.drawn)throw Error('Crane actor lost its rig at '+i);
       meta.minFullRigs=Math.min(meta.minFullRigs??Infinity,r.rigCounts.n1);
+      (meta.cameraFrames??=[]).push({frame:i,cam:r.cam});
       const png=r.png?Buffer.from(r.png,'base64'):null;
       if(encoder){await encoder.write(png);meta.recorded++;}
       if(samples.has(i)){const name=rise.id+'.'+String(i).padStart(5,'0')+'.png';fs.writeFileSync(path.join(out,name),png);meta.samples.push(name);}
