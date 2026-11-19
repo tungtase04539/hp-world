@@ -22,7 +22,7 @@ export function buildFfmpegArgs({ fps, width, height, inWidth = width, inHeight 
     : ['-c:v', 'libx264', '-preset', preset, '-crf', String(crf), '-profile:v', 'high', '-pix_fmt', pix, '-movflags', '+faststart'];
   return ['-hide_banner', '-loglevel', 'error', '-y',
     '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', 'pipe:0',
-    '-vf', vf, '-r', String(fps), ...enc,
+    '-threads', '4', '-filter_threads', '2', '-vf', vf, '-r', String(fps), ...enc,
     '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv',
     '-an', out];
 }

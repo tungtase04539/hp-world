@@ -1,101 +1,448 @@
 {
   "version": 1,
   "about": "PHIM 30 giây \"Tri ân 20/11\" (PROMO1): 1800 khung @ 60 fps, bản chính 3:4 2160×2880. Mỗi cảnh có frames [đầu, cuối) trên trục phim; các ô của khung chia (layout.group) chạy song song. Lời bình đạo diễn: film_tri_an_30s.md. Quay: capture.mjs --shots <tệp này> --aspect 3x4; ghép: compose_tri_an_30s.mjs.",
-  "film": {"title":"Tri ân 20/11 — Phố Cảng","fps":60,"frames":1800,"aspects":{"3x4":"2160x2880","16x9":"1920x1080"},"dpr":2,"fallbackMaster":{"3x4":"1620x2160"},"beats":{"voice":[[3,9.5],[10.5,18.5],[21,27.5]],"music":[0,5,20,28],"gateFrame":300,"riseFrame":1200,"endCardFrame":1680},"panels":{"3x4":{"layout":"bands","count":3,"gutter":36,"panel":[2160,936],"color":"#1C2557"},"16x9":{"layout":"columns","count":3,"gutter":12,"panel":[632,1080],"color":"#1C2557"}},"panelAnim":{"slideFrames":18,"stagger":6,"mergeFrames":24},"rosters":{"yard":[{"kind":"s","given":"Bình","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Chi","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Dũng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Giang","khoa":"2024–2027","gender":"f"},{"kind":"a","name":"Lê Thu Hà","khoa":"1995–1998","gender":"f"},{"kind":"a","name":"Bùi Hải Yến","khoa":"2003–2006","gender":"f"},{"kind":"g","gender":"m"},{"kind":"s","given":"Hải","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hà","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Hiếu","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Hoa","khoa":"2025–2028","gender":"f"},{"kind":"a","name":"Đỗ Quang Vinh","khoa":"1988–1991","gender":"m"},{"kind":"a","name":"Vũ Ngọc Lan","khoa":"2009–2012","gender":"f"},{"kind":"g","gender":"f"},{"kind":"s","given":"Hùng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Lan","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Khánh","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Linh","khoa":"2026–2029","gender":"f"},{"kind":"a","name":"Phạm Đức Long","khoa":"1999–2002","gender":"m"},{"kind":"a","name":"Hoàng Thị Mai","khoa":"1979–1982","gender":"f"},{"kind":"g","gender":"m"},{"kind":"s","given":"Long","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Mai","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Minh","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Ngọc","khoa":"2024–2027","gender":"f"},{"kind":"a","name":"Đặng Minh Khoa","khoa":"2012–2015","gender":"m"},{"kind":"a","name":"Ngô Thanh Tùng","khoa":"1992–1995","gender":"m"},{"kind":"g","gender":"f"},{"kind":"s","given":"Nam","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Nhi","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Phúc","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Quỳnh","khoa":"2025–2028","gender":"f"},{"kind":"a","name":"Trần Bảo Châu","khoa":"2016–2019","gender":"f"},{"kind":"a","name":"Đào Hồng Nhung","khoa":"2006–2009","gender":"f"},{"kind":"g","gender":"m"},{"kind":"s","given":"Quân","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Thảo","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Sơn","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Trang","khoa":"2026–2029","gender":"f"},{"kind":"a","name":"Lương Gia Bảo","khoa":"2019–2022","gender":"m"},{"kind":"a","name":"Tạ Thuý Hằng","khoa":"1985–1988","gender":"f"},{"kind":"g","gender":"f"},{"kind":"s","given":"Trung","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Vy","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Tú","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Yến","khoa":"2024–2027","gender":"f"},{"kind":"a","name":"Phan Văn Thành","khoa":"1975–1978","gender":"m"},{"kind":"a","name":"Trịnh Mỹ Duyên","khoa":"2021–2024","gender":"f"},{"kind":"g","gender":"m"},{"kind":"s","given":"Đức","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hương","khoa":"2026–2029","gender":"f"},{"kind":"a","name":"Cao Xuân Trường","khoa":"1968–1971","gender":"m"},{"kind":"a","name":"Đinh Khánh Ly","khoa":"2014–2017","gender":"f"},{"kind":"g","gender":"f"},{"kind":"a","name":"Chu Quốc Việt","khoa":"2001–2004","gender":"m"},{"kind":"a","name":"Lâm Thanh Tâm","khoa":"1990–1993","gender":"f"}]}},
+  "film": {"title":"Tri ân 20/11 — Phố Cảng","fps":60,"frames":1800,"aspects":{"3x4":"2160x2880","16x9":"1920x1080"},"dpr":2,"fallbackMaster":{"3x4":"1620x2160"},"beats":{"voice":[[3,9.5],[10.5,18.5],[21,27.5]],"music":[0,5,20,28],"gateFrame":300,"riseFrame":1200,"endCardFrame":1680},"panels":{"3x4":{"layout":"bands","count":3,"gutter":36,"panel":[2160,936],"color":"#1C2557"},"16x9":{"layout":"columns","count":3,"gutter":12,"panel":[632,1080],"color":"#1C2557"}},"panelAnim":{"slideFrames":18,"stagger":6,"mergeFrames":24},"rosters":{"yard":[{"kind":"s","given":"Bình","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Chi","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Dũng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Giang","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"An","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hải","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hà","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Hiếu","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Hoa","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Bảo","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Hùng","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Lan","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Khánh","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Linh","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Diệp","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Long","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Mai","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Minh","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Ngọc","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Hạnh","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Nam","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Nhi","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Phúc","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Quỳnh","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Khang","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Quân","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Thảo","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Sơn","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Trang","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Lộc","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Trung","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Vy","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Tú","khoa":"2026–2029","gender":"m"},{"kind":"s","given":"Yến","khoa":"2024–2027","gender":"f"},{"kind":"s","given":"Nhã","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Đức","khoa":"2025–2028","gender":"m"},{"kind":"s","given":"Hương","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Thư","khoa":"2025–2028","gender":"f"},{"kind":"s","given":"Ánh","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Đan","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Kiên","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Lâm","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Quế","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Trúc","khoa":"2024–2027","gender":"m"},{"kind":"s","given":"Vân","khoa":"2026–2029","gender":"f"},{"kind":"s","given":"Xuân","khoa":"2024–2027","gender":"m"},{"kind":"a","name":"Lê Thu Hà","khoa":"1995–1998","gender":"f"},{"kind":"a","name":"Bùi Hải Yến","khoa":"2003–2006","gender":"f"},{"kind":"a","name":"Đỗ Quang Vinh","khoa":"1988–1991","gender":"m"},{"kind":"a","name":"Vũ Ngọc Lan","khoa":"2009–2012","gender":"f"},{"kind":"a","name":"Phạm Đức Long","khoa":"1999–2002","gender":"m"},{"kind":"a","name":"Hoàng Thị Mai","khoa":"1979–1982","gender":"f"},{"kind":"a","name":"Đặng Minh Khoa","khoa":"2012–2015","gender":"m"},{"kind":"a","name":"Ngô Thanh Tùng","khoa":"1992–1995","gender":"m"},{"kind":"a","name":"Trần Bảo Châu","khoa":"2016–2019","gender":"f"},{"kind":"a","name":"Đào Hồng Nhung","khoa":"2006–2009","gender":"f"},{"kind":"a","name":"Lương Gia Bảo","khoa":"2019–2022","gender":"m"},{"kind":"a","name":"Tạ Thuý Hằng","khoa":"1985–1988","gender":"f"},{"kind":"a","name":"Phan Văn Thành","khoa":"1975–1978","gender":"m"},{"kind":"a","name":"Trịnh Mỹ Duyên","khoa":"2021–2024","gender":"f"},{"kind":"a","name":"Cao Xuân Trường","khoa":"1968–1971","gender":"m"},{"kind":"a","name":"Đinh Khánh Ly","khoa":"2014–2017","gender":"f"},{"kind":"a","name":"Chu Quốc Việt","khoa":"2001–2004","gender":"m"},{"kind":"a","name":"Lâm Thanh Tâm","khoa":"1990–1993","gender":"f"}]}},
   "shots": [
     {
       "id": "f01_cong_mo",
-      "frames": [0,420],
+      "frames": [
+        0,
+        300
+      ],
       "layout": "full",
       "title": "Trước cổng → qua cổng → sân trường mở ra",
       "titleEn": "Street, through the gate, the yard opens",
       "place": "Phố Mê Linh → cổng chính G1 (−198, 275) → mép sân",
       "feel": "Trở về trường cũ: băng rôn chàm \"Chào mừng 20/11\", bước qua cổng là cả một sân người.",
-      "move": "MỘT đường máy liền: bám thấp 0,9 m từ bên kia phố, lọt giữa hai phướn trụ dưới băng rôn ngang, nâng dần 2,0 m; 50 → 24 mm; đổi tốc độ 2.3 → 6.7 → 7.0 m/s, cắt mặt phẳng cổng đúng giây 5,0",
-      "notes": "Lòng cổng 4,2 m (mép trong trụ ±2,1 m), đỉnh vòm 3,5 m, băng rôn y 3,60–4,16 gắn mặt trước: máy đi đúng tim cổng ở cao 1,55 m ⇒ hở ngang 2,1 m, hở trên 1,9 m. Hai cánh cổng lớn phải MỞ. Tắt xe NPC cho cảnh này (máy cắt ngang lòng phố ở 0,9–1,2 m).",
-      "duration": 7,
-      "time": [10.6,10.7],
-      "timeRel": [-7,-6.9],
-      "expect": {"night":[[0,0.01],[0,0.01]]},
-      "light": {"lamps":"off","glow":"off","stringLights":"off","bannerEmissive":"off","note":"Nắng cuối buổi sáng chiếu thẳng mặt cổng (cổng quay mặt đông): bóng đổ sắc, phướn chàm no màu."},
+      "move": "Một đường máy thấp qua tâm cổng, nâng dần và mở rộng góc nhìn; sân trường xuất hiện ở phách 5 giây.",
+      "notes": "Continuous five-second street-to-yard reveal. Camera crosses the open centre of G1 at about 3.4 seconds; crowd and backdrop open into view at frame 300.",
+      "duration": 5,
+      "time": [
+        10.6,
+        10.7
+      ],
+      "timeRel": [
+        -7,
+        -6.9
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "off",
+        "note": "Nắng cuối buổi sáng chiếu thẳng mặt cổng (cổng quay mặt đông): bóng đổ sắc, phướn chàm no màu."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "anchor": [-214,277],
-      "traffic": {"enabled":false},
-      "flags": {"nq2011ceremony":"gather"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "crowd": {"formation":"scatter","polygon":[[-219.647,255.098],[-266.978,264.838],[-257.34,311.673],[-210.009,301.933]],"count":56,"minGap":1.5,"face":[-260.31,286.857],"jitter":2.6,"avoid":[[-214.151,276.384,2.4],[-218.126,276.83,2.4],[-222.101,277.276,2.4],[-226.076,277.722,2.4],[-230.052,278.168,2.4],[-234.027,278.614,2.4],[-238.002,279.06,2.4],[-241.977,279.506,2.4],[-245.952,279.952,2.4],[-249.928,280.398,2.4],[-253.903,280.844,2.4],[-255.3,291.47,4],[-260.31,286.857,7.5]],"looks":["hs","hs","hs_bow","hsw","hsw","cn","le","le","casual","casual"],"names":false,"roster":"yard","walkers":[{"from":[-226,262],"to":[-250,268],"speed":1.3},{"from":[-252,300],"to":[-222,296],"speed":1.2},{"from":[-222,285],"to":[-224,298],"speed":1.1},{"from":[-236,262],"to":[-232,272],"speed":1.2}]},
-      "camera": {"move":"dolly","path":[[-176.386,0.9,272.147],[-190.3,1.25,273.708],[-198.25,1.55,274.6],[-205.207,1.75,275.381],[-212.163,2,276.161]],"look":{"from":[-198.25,3.2,274.6],"to":[-261.7,2.6,287.13]},"lens":{"mm":[50,24]},"timing":[[0,0],[2.6,0.167],[5,0.611],[7,1]]},
-      "clearance": {"skip":["building"],"staticSkip":["occlusion"],"why":"Máy đi qua lòng vòm cổng (dưới khối cổng trong chỉ mục footprint): kiểm khe hở bằng số đo RECIPE 5.2 + xem bản nháp."},
-      "deps": ["nq-flags","crowd-local"],
-      "fallback": "Cánh cổng lớn đóng: đổi path sang lối đi bộ nam gate_s (−197,8; 278,3) → (−200,8; 278,6), cao 1,5 m (vòm phụ 2,75 m). Đám đông cục bộ hỏng: còn NPC lễ của game.",
-      "vertical": {"mode":"native","note":"3:4: biển tên + băng rôn ở 1/3 trên, lòng cổng giữa, mặt đường dẫn mắt ở dưới."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "anchor": [
+        -214,
+        277
+      ],
+      "traffic": {
+        "enabled": false
+      },
+      "flags": {
+        "nq2011ceremony": "gather",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "dolly",
+        "path": [
+          [
+            -185.8,
+            1.05,
+            273.2
+          ],
+          [
+            -193.2,
+            1.25,
+            274.05
+          ],
+          [
+            -198.25,
+            1.55,
+            274.6
+          ],
+          [
+            -207,
+            2.1,
+            275.58
+          ],
+          [
+            -220,
+            2.3,
+            276.6
+          ]
+        ],
+        "look": {
+          "from": [
+            -198.25,
+            3,
+            274.6
+          ],
+          "to": [
+            -246,
+            1.3,
+            284
+          ]
+        },
+        "lens": {
+          "mm": [
+            35,
+            32
+          ]
+        },
+        "timing": [
+          [
+            0,
+            0
+          ],
+          [
+            2.5,
+            0.32
+          ],
+          [
+            3.5,
+            0.53
+          ],
+          [
+            5,
+            1
+          ]
+        ]
+      },
+      "clearance": {
+        "skip": [
+          "building"
+        ],
+        "staticSkip": [
+          "occlusion"
+        ],
+        "why": "Máy đi qua lòng vòm cổng (dưới khối cổng trong chỉ mục footprint): kiểm khe hở bằng số đo RECIPE 5.2 + xem bản nháp."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "3:4: biển tên + băng rôn ở 1/3 trên, lòng cổng giữa, mặt đường dẫn mắt ở dưới."
+      },
+      "labels": true,
+      "warm": 3
     },
     {
       "id": "f02_chao_co",
-      "frames": [420,570],
+      "frames": [
+        300,
+        450
+      ],
       "layout": "full",
       "title": "Chào cờ",
       "titleEn": "Saluting the flag",
       "place": "Sân trường, cột cờ (−255, 291)",
       "feel": "Nghiêm trang: cả sân hướng về lá cờ.",
-      "move": "Cần trục thấp sau lưng hàng học sinh 1,4 → 3,2 m, ngẩng theo cột cờ; 28 mm",
+      "move": "Tiến chéo qua hàng người đứng nghiêm, nâng máy nhẹ để giữ lá cờ và phông sân khấu.",
       "notes": "Pha lễ \"flag\". Nhân vật chính (đồng phục) chào ở giây 0,3. Thẻ tên của 6–10 người gần máy (2–8 m) đọc rõ.",
       "duration": 2.5,
       "time": 13,
       "timeRel": -4.6,
-      "expect": {"night":[[0,0.01],[0,0.01]]},
-      "light": {"lamps":"off","glow":"off","stringLights":"off","note":"Đầu giờ chiều."},
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Đầu giờ chiều."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "subject": {"kind":"stand","at":[-246,287.5],"yawDeg":-66.9,"outfit":"nq_hs"},
-      "flags": {"nq2011ceremony":"flag"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "events": [{"t":0.3,"do":"nqYardAct"}],
-      "crowd": {"formation":"scatter","polygon":[[-219.647,255.098],[-266.978,264.838],[-257.34,311.673],[-210.009,301.933]],"count":44,"minGap":1.5,"face":[-255.3,291.47],"jitter":0.12,"avoid":[[-214.151,276.384,2.4],[-218.126,276.83,2.4],[-222.101,277.276,2.4],[-226.076,277.722,2.4],[-230.052,278.168,2.4],[-234.027,278.614,2.4],[-238.002,279.06,2.4],[-241.977,279.506,2.4],[-245.952,279.952,2.4],[-249.928,280.398,2.4],[-253.903,280.844,2.4],[-255.3,291.47,4],[-260.31,286.857,7.5],[-246,287.5,1.6],[-241,284.5,2],[-243.5,286,2]],"looks":["hs","hs","hs_bow","hsw","hsw","cn","le","le","casual","casual"],"names":false,"roster":"yard","walkers":[]},
-      "camera": {"move":"crane","path":[[-241,1.4,284.5],[-243.5,3.2,286]],"look":{"from":[-251,2.2,289.3],"to":[-255.3,9.5,291.47]},"lens":{"mm":28},"ease":"soft"},
-      "clearance": {"skip":[],"staticSkip":["building","occlusion"],"why":"Trong lô trường."},
-      "deps": ["nq-flags","crowd-local"],
-      "fallback": "yardAct trả false: bỏ động tác chào của nhân vật chính, đám đông vẫn đứng nghiêm hướng cờ.",
-      "vertical": {"mode":"native","note":"Cột cờ dọc khung."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "flags": {
+        "nq2011ceremony": "flag",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "track",
+        "path": [
+          [
+            -220,
+            2.3,
+            276.6
+          ],
+          [
+            -220.7,
+            2.35,
+            277.2
+          ],
+          [
+            -221.1,
+            2.4,
+            277.8
+          ]
+        ],
+        "look": {
+          "from": [
+            -246,
+            1.3,
+            284
+          ],
+          "to": [
+            -246,
+            1.4,
+            284
+          ]
+        },
+        "lens": {
+          "mm": [
+            32,
+            32
+          ]
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Cột cờ dọc khung."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      },
+      "anchor": [
+        -236,
+        283
+      ]
     },
     {
       "id": "f03_trong",
-      "frames": [570,708],
+      "frames": [
+        450,
+        600
+      ],
       "layout": "full",
       "title": "Trống trường",
       "titleEn": "The school drum",
       "place": "Trống trường, dãy nam (−208,5; 307,5)",
       "feel": "Náo nức: tiếng trống vào nhịp nhạc.",
-      "move": "Vòng cung sát 34° quanh trống, bán kính 3,2 → 2,7 m; 28 mm",
+      "move": "Vòng cung 18 độ ở vai trái người đánh trống, cách tâm trống 2,8 m; né các trụ hiên.",
       "notes": "Cắt khớp: lá cờ bay (cuối f02) → dùi trống hạ. Đánh ở giây 0,25 / 0,95 / 1,65 (đặt đúng phách nhạc khi dựng).",
-      "duration": 2.3,
+      "duration": 2.5,
       "time": 14.4,
       "timeRel": -3.2,
-      "expect": {"night":[[0,0.01],[0,0.01]]},
-      "light": {"lamps":"off","glow":"off","stringLights":"off","note":"Nắng xế, bóng dài hơn."},
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Nắng xế, bóng dài hơn."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "subject": {"kind":"stand","at":[-208.74,306.29],"yawDeg":9.7,"outfit":"nq_hs"},
-      "flags": {"nq2011ceremony":"show"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "setup": [{"do":"nqReady"},{"do":"nqDrum","choose":"vao_lop"}],
-      "events": [{"t":0.25,"do":"nqDrum","open":false,"strike":"mat"},{"t":0.95,"do":"nqDrum","open":false,"strike":"mat"},{"t":1.65,"do":"nqDrum","open":false,"strike":"tang"}],
-      "camera": {"move":"orbit","center":[-208.6,1.25,307],"radius":[3.2,2.7],"height":[1.6,1.4],"startDeg":248,"sweepDeg":-34,"lens":{"mm":28},"ease":"soft"},
-      "clearance": {"skip":["building","occlusion"],"staticSkip":[],"why":"Trống đặt trong gian có mái: máy đứng dưới mái, trong đa giác khối nhà."},
-      "deps": ["nq-flags"],
-      "fallback": "nq.qa.drum không có: nhân vật đứng cạnh trống (không đánh) — rút cảnh còn 1,5 s, bù cho f06.",
-      "vertical": {"mode":"native","note":"Trống ở giữa."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -208.74,
+          306.29
+        ],
+        "yawDeg": 9.7,
+        "outfit": "nq_hs"
+      },
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "setup": [
+        {
+          "do": "nqReady"
+        },
+        {
+          "do": "nqDrum",
+          "choose": "vao_lop"
+        }
+      ],
+      "events": [
+        {
+          "t": 0,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        },
+        {
+          "t": 0.5,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "tang"
+        },
+        {
+          "t": 1,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        },
+        {
+          "t": 1.5,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "tang"
+        },
+        {
+          "t": 2,
+          "do": "nqDrum",
+          "open": false,
+          "strike": "mat"
+        }
+      ],
+      "camera": {
+        "move": "orbit",
+        "center": [
+          -208.54,
+          1.4,
+          307.45
+        ],
+        "radius": [
+          2.8,
+          2.8
+        ],
+        "height": [
+          1.7,
+          1.75
+        ],
+        "startDeg": 210,
+        "sweepDeg": 18,
+        "lens": {
+          "mm": 30
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [
+          "building",
+          "occlusion"
+        ],
+        "staticSkip": [],
+        "why": "Trống đặt trong gian có mái: máy đứng dưới mái, trong đa giác khối nhà."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Trống ở giữa."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
     },
     {
       "id": "f04_bang_tri_an",
-      "frames": [708,858],
+      "frames": [
+        600,
+        750
+      ],
       "layout": "full",
       "title": "Bảng tri ân",
       "titleEn": "The tribute board",
@@ -106,79 +453,450 @@
       "duration": 2.5,
       "time": 15.6,
       "timeRel": -2,
-      "expect": {"night":[[0,0.01],[0,0.01]]},
-      "light": {"lamps":"off","glow":"off","stringLights":"off","note":"Nắng ấm dần."},
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Nắng ấm dần."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "subject": {"kind":"stand","at":[-209.6,263.9],"yawDeg":101,"outfit":"nq_hs"},
-      "flags": {"nq2011ceremony":"flowers"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "camera": {"move":"push","from":[-218,1.6,266],"to":[-212.4,1.6,264.6],"look":[-207.8,1.6,263.5],"lens":{"mm":[35,60]},"ease":"soft"},
-      "clearance": {"skip":[],"staticSkip":["building","occlusion"],"why":"Trong lô trường."},
-      "deps": ["nq-flags"],
-      "fallback": "Không có.",
-      "vertical": {"mode":"native","note":"Bảng ở giữa."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -209.6,
+          263.9
+        ],
+        "yawDeg": 101,
+        "outfit": "nq_hs"
+      },
+      "flags": {
+        "nq2011ceremony": "flowers",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "push",
+        "from": [
+          -216,
+          1.85,
+          265.5
+        ],
+        "to": [
+          -212.5,
+          1.85,
+          264.3
+        ],
+        "look": [
+          -207.762,
+          1.5,
+          263.486
+        ],
+        "lens": {
+          "mm": [
+            38,
+            44
+          ]
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Bảng ở giữa."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
     },
     {
       "id": "f05_tang_hoa",
-      "frames": [858,1008],
+      "frames": [
+        750,
+        900
+      ],
       "layout": "full",
       "title": "Tặng hoa thầy cô",
       "titleEn": "Flowers for the teachers",
       "place": "Thầy cô ở cổng + quầy hoa (−209, 269)",
       "feel": "Ấm áp: bó hoa trao tay.",
-      "move": "Vòng cung 50° ngang vai hai người, bán kính 3,6 → 3,0 m, cao 1,6 m; 40 mm",
+      "move": "Vòng cung quanh quầy hoa, nhân vật trao bó hoa rồi cùng vỗ tay.",
       "notes": "Học sinh đứng đối diện giáo viên NPC (nq_t04) cạnh quầy hoa. Trao hoa trong game là hộp thoại DOM — phim chỉ lấy hình thế giới.",
       "duration": 2.5,
       "time": 16.6,
       "timeRel": -1,
-      "expect": {"night":[[0,0.01],[0,0.02]]},
-      "light": {"lamps":"off","glow":"off","stringLights":"off","note":"Giờ vàng."},
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.02
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "note": "Giờ vàng."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "subject": {"kind":"stand","at":[-210.5,269.1],"yawDeg":100,"outfit":"nq_hs","gender":"female"},
-      "flags": {"nq2011ceremony":"flowers"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "camera": {"move":"orbit","center":[-209.7,1.35,268.95],"radius":[3.6,3],"height":[1.6,1.5],"startDeg":215,"sweepDeg":-50,"lens":{"mm":40},"ease":"soft"},
-      "clearance": {"skip":[],"staticSkip":["building","occlusion"],"why":"Trong lô trường."},
-      "deps": ["nq-flags"],
-      "fallback": "Giáo viên NPC không ở vị trí (pha lễ khác): đổi sang học sinh nhận hoa ở quầy stall_a (−207,2; 268,5).",
-      "vertical": {"mode":"native","note":"Hai người ở giữa, quầy hoa phía sau."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "subject": {
+        "kind": "stand",
+        "at": [
+          -210.5,
+          269.1
+        ],
+        "yawDeg": -80,
+        "outfit": "nq_hs",
+        "gender": "female"
+      },
+      "flags": {
+        "nq2011ceremony": "flowers",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "camera": {
+        "move": "orbit",
+        "center": [
+          -209.3,
+          1.3,
+          269
+        ],
+        "radius": [
+          6,
+          5.5
+        ],
+        "height": [
+          1.9,
+          1.85
+        ],
+        "startDeg": 252,
+        "sweepDeg": -18,
+        "lens": {
+          "mm": 38
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Hai người ở giữa, quầy hoa phía sau."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
     },
     {
       "id": "f06_anh_lop",
-      "frames": [1008,1200],
+      "frames": [
+        900,
+        1050
+      ],
       "layout": "full",
       "title": "Ảnh lớp trước phông \"Tri ân thầy cô\"",
       "titleEn": "Class photo at the tribute backdrop",
       "place": "Trên sân khấu, trước phông (−261, 287)",
       "feel": "Bồi hồi: cả lớp bên nhau, chữ \"Tri ân thầy cô\" phía trên.",
-      "move": "Đẩy chậm trên trục sân khấu 8,5 → 6,8 m, cao 2,5 m; 32 → 40 mm; cả lớp vẫy tay ở giây 1,2",
-      "notes": "12 avatar 2 hàng × 6 trên bục (cao 0,8 m), gọn trong vùng chụp ±1,8 m; đỉnh đầu < mép dưới chữ lớn (1,75 m trên sàn bục). Thẻ tên của hàng trước đọc rõ ở 7 m.",
-      "duration": 3.2,
-      "time": [17.1,17.46],
-      "timeRel": [-0.5,-0.14],
-      "expect": {"night":[[0,0.03],[0.05,0.5]]},
-      "light": {"lamps":"bật dần ở cuối cảnh","glow":"bật dần","stringLights":"bắt đầu sáng ở giây cuối","bannerEmissive":"bắt đầu","note":"Hoàng hôn; phông quay mặt đông nên đã vào bóng — đèn hắt + chữ phát sáng nhẹ giữ phông đọc được."},
+      "move": "Tiến chéo nhẹ trước sân khấu, 12 người vỗ tay lệch nhịp; chớp đèn máy ảnh tại 1,8 giây.",
+      "notes": "12 phiên thật tham gia API ảnh lớp; tái dựng vị trí trên sân khấu và nhịp chụp bằng đồng hồ offline. Thẻ nhỏ giữ khuôn mặt và phông thoáng.",
+      "duration": 2.5,
+      "time": [
+        17.1,
+        17.46
+      ],
+      "timeRel": [
+        -0.5,
+        -0.35
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.03
+          ],
+          [
+            0,
+            0.08
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "bật dần ở cuối cảnh",
+        "glow": "bật dần",
+        "stringLights": "bắt đầu sáng ở giây cuối",
+        "bannerEmissive": "bắt đầu",
+        "note": "Hoàng hôn; phông quay mặt đông nên đã vào bóng — đèn hắt + chữ phát sáng nhẹ giữ phông đọc được."
+      },
       "weather": "clear",
       "tier": 3,
       "capture": "canvas",
-      "needs": ["tribute-dressing"],
-      "anchor": [-246,290],
-      "flags": {"nq2011ceremony":"confetti"},
-      "storage": {"hp3d.nq.role.v1":{"role":"guest","at":"__NOW__"}},
-      "events": [{"t":1.2,"do":"crowdEmote","emote":1,"share":0.8}],
-      "crowd": {"formation":"grid","origin":[-260.45,288.72],"dir":[-0.1934,-0.9811],"rows":2,"cols":6,"dx":0.72,"dy":0.8,"yawDeg":101.1,"lift":0.8,"looks":["hs","hs_bow","hsw"],"names":false,"roster":"yard"},
-      "camera": {"move":"push","from":[-251.971,2.5,285.213],"to":[-253.639,2.5,285.542],"look":[-261.6,2.6,287.1],"lens":{"mm":[32,40]},"ease":"soft"},
-      "alt": {"16x9":{"camera":{"move":"push","from":[-250.99,2.4,285.02],"to":[-253.246,2.4,285.465],"look":[-261.6,2.25,287.1],"lens":{"mm":[35,40]},"ease":"soft"}}},
-      "clearance": {"skip":[],"staticSkip":["building","occlusion"],"why":"Trong lô trường."},
-      "deps": ["nq-flags","crowd-local"],
-      "fallback": "Avatar chìm vào bục (lift sai) hoặc mô-đun đám đông hỏng: quay phông trống, đẩy 1 s rồi cắt sớm sang f07.",
-      "vertical": {"mode":"native","note":"Chữ lớn ở 1/3 trên, hai hàng người ở giữa, sàn bục ở dưới."}
+      "needs": [
+        "tribute-dressing"
+      ],
+      "anchor": [
+        -246,
+        290
+      ],
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "track",
+        "from": [
+          -251.75,
+          3,
+          285.28
+        ],
+        "to": [
+          -252.3,
+          3,
+          285.38
+        ],
+        "look": [
+          -260.4,
+          2.15,
+          287
+        ],
+        "lens": {
+          "mm": 30
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Chữ lớn ở 1/3 trên, hai hàng người ở giữa, sàn bục ở dưới."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "f06b_san_hoang_hon",
+      "frames": [
+        1050,
+        1200
+      ],
+      "layout": "full",
+      "title": "Sân trường giờ vàng",
+      "titleEn": "The yard lights up",
+      "place": "Sân trường, cột cờ (−255, 291)",
+      "feel": "Warm sunset gathering before the crane rises.",
+      "move": "Low lateral drift returning to the crane handover",
+      "notes": "Frame 1199 is the exact yard-level handover; exported pose and crowd are authoritative.",
+      "duration": 2.5,
+      "time": [
+        17.17,
+        17.27
+      ],
+      "timeRel": [
+        -0.5,
+        -0.4
+      ],
+      "expect": {
+        "night": [
+          [
+            0,
+            0.01
+          ],
+          [
+            0,
+            0.01
+          ]
+        ]
+      },
+      "light": {
+        "lamps": "off",
+        "glow": "off",
+        "stringLights": "off",
+        "bannerEmissive": "off",
+        "note": "Owner 13:12: golden hour, warm low sun; daylight activities follow the school."
+      },
+      "weather": "clear",
+      "tier": 3,
+      "capture": "canvas",
+      "needs": [
+        "tribute-dressing"
+      ],
+      "flags": {
+        "nq2011ceremony": "show",
+        "nq2011": "1",
+        "nq2011sync": "1",
+        "nq2011date": "2026-11-20T08:30"
+      },
+      "storage": {
+        "hp3d.nq.role.v1": {
+          "role": "guest",
+          "at": "__NOW__"
+        },
+        "hp3d.nq.uniform.v1": {
+          "on": true,
+          "look": "hs"
+        }
+      },
+      "events": [],
+      "camera": {
+        "move": "track",
+        "from": [
+          -219.3,
+          2.45,
+          277.4
+        ],
+        "to": [
+          -220,
+          2.3,
+          277.8
+        ],
+        "look": {
+          "from": [
+            -245,
+            1.4,
+            284.4
+          ],
+          "to": [
+            -245,
+            1.4,
+            284.4
+          ]
+        },
+        "lens": {
+          "mm": 32
+        },
+        "ease": "soft"
+      },
+      "clearance": {
+        "skip": [],
+        "staticSkip": [
+          "building",
+          "occlusion"
+        ],
+        "why": "Trong lô trường."
+      },
+      "deps": [
+        "server",
+        "bots",
+        "nq-flags"
+      ],
+      "fallback": "Fail closed if real multiplayer identities or the authored action are unavailable.",
+      "vertical": {
+        "mode": "native",
+        "note": "Cột cờ dọc khung."
+      },
+      "labels": true,
+      "warm": 3,
+      "traffic": {
+        "enabled": false
+      },
+      "anchor": [
+        -240,
+        285
+      ]
     },
     {
       "id": "f07_vuon_len",

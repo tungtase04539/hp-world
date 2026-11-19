@@ -102,7 +102,7 @@ test('kế hoạch cảnh: nháp 960×540@30 ghi 90 khung, bản 4K supersample,
   const shots = loadShots(new URL('../tools/promo/shots.json', import.meta.url)).shots, s = shots[0], build = { kind: 'dist', sha: 'abc' };
   const full = planShot(s, parseArgs(['--out', 'o']), { origin: 'http://127.0.0.1:7777', build });
   assert.deepEqual([full.out.width, full.out.fps, full.frames.total, full.frames.recorded, full.warmFrames], [1920, 60, s.duration * 60, s.duration * 60, 180]);
-  assert.match(full.url, /^http:\/\/127\.0\.0\.1:7777\/index\.html\?quality=full&qa=1&qaTier=3&aq=0&time=5\.5&weather=clear&server=off&assetsrc=pages$/);
+  assert.match(full.url, /^http:\/\/127\.0\.0\.1:7777\/index\.html\?quality=full&qa=1&qaTier=3&aq=0&dynres=off&time=5\.5&weather=clear&server=off&assetsrc=pages$/);
   assert.ok(full.file.endsWith(`${s.id}.mp4`)); assert.equal(full.ffmpeg[full.ffmpeg.length - 1], full.file); assert.equal(full.online, false);
   const draft = planShot(s, parseArgs(['--out', 'o', '--draft']), { build });
   assert.deepEqual([draft.out.width, draft.out.height, draft.out.fps, draft.frames.recorded, draft.warmFrames], [960, 540, 30, 90, 90]);

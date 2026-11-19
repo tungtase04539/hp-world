@@ -106,6 +106,19 @@ export function createPromoRuntime(win, deps = {}) {
     if (!S.active) return;
     const hp = H(), shot = S.shot;
     applyCamera(S.t, S.simDt);
+    if (shot.render?.bloomScale != null && hp.bloomPass) {
+      const value = shot.render.bloomScale;
+      const scale = Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value;
+      hp.bloomPass.strength *= clamp(scale, 0, 1);
+    }
+    if (shot.render?.fogDensity != null && hp.scene.fog) {
+      const value = shot.render.fogDensity;
+      hp.scene.fog.density = clamp(Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value, 0, .003);
+    }
+    if (shot.render?.exposureScale != null) {
+      const value = shot.render.exposureScale;
+      hp.renderer.toneMappingExposure *= clamp(Array.isArray(value) ? lerp(value[0], value[1], ease('inOut', S.t / shot.duration)) : value, .5, 3);
+    }
     const showPlayer = !!shot.subject && shot.subject.visible !== false;
     if (hp.player) {
       if (!showPlayer && hp.player.group) hp.player.group.visible = false;

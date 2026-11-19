@@ -29922,3 +29922,17 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - THCS dùng `js/schools/thcsnq_tribute.js` từ hook thcsnq_install, cùng calendar/flag nq2011 và đổi ngôn ngữ qua html.lang. Chỉ id thcsnq bị bỏ khỏi lớp decor trường chung; các trường khác giữ nguyên. Băng ngang cổng B ở z=0,62 thay vì z=0 của RECIPE để nằm trước cả trụ giữa cũ; dây bám dầm, đáy y=3,66 nên tương thích NQTAIL1 gỡ trụ. Không sửa hình học/collision của trường.
 - Kiểm chứng: `tests/nqtribute1_painter.test.mjs`, `tests/nqtribute1_mounts.test.mjs` chạy plain/preload, gồm releaseText, thiếu font, bounds từ mesh thực, lịch, dispose, ngân sách. Báo cáo `docs/NQTRIBUTE1_REPORT.md`; bằng chứng cục bộ trong E/ và jobs-out/NQTRIBUTE1, không đưa E vào Git.
 - NQTRIBUTE1 GPU: cổng phụ G2 dùng `portal(...,.5)` nên mặt phố ở z=0,50 m, không phải biên collider ±0,45 m. Phướn phải treo z=0,53 (hở 3 cm); z=0,50 theo candidate bị giao mặt. Chỉ đổi mount trong yard/decor, giữ artwork/geometry trường; regression đọc depth từ mã portal thật.
+
+
+## PROMOA (19/11/2026) - quay truong tren dist bang multiplayer that
+
+- tools/promo/school khoi dong fixture production-mode PGlite memory, cong loopback tam, 64 WebSocket bot; id/look/board/flowers/classphoto qua API that. TIER 3 cap 96, 64 N1 rigs san sang: khong can sua cap cua product. Phai gieo n1_gender trong character DB truoc khi vao, khong chi doi appearance bytes.
+- Startup online can dt song de hoan tat spawn; HTML bootstrap dt=0 cua capture city khong dung cho server online. School static server chi thay response world-time bang __schoolSimTime (fallback native), khong sua goi dist hay main.js. Sau join, dong pose replication va replay rig 60 Hz; reset mixer va pre-roll truoc khi ghi.
+- Attention dung state 64 (CARGO << 3), khong phai bit AWAY 128. Dung NQ look API cho dong phuc; danh sach appearance/look/pose/emote duoc xuat sang handover de ghep phim. Nhan phim dung UiText/moderator va Be Vietnam Pro, khong thay declutter cua release.
+- Gate master rail qua G1 (-198.25,274.6), AGL 1.55 m. Can goc trong gan center (-208.54,307.45), ban kinh 2.8 m: goc rong cu bi cot hien che. Hai hang anh lop can tach theo chieu sau de ca 12 nhan khong de backdrop.
+- Hai capture khoi dong doc lap con lech dang di (PNG overlap 40.50 dB); chi chia vao diem cat, khong ghep giua mot canh. --continue-rise quay 120 khung crane cua PROMOB ngay sau frame1199 trong cung browser/rig/clock. Xem docs/PROMOA_REPORT.md va tool README.
+
+- PROMOA cap nhat theo owner13:12: phim chung45s nhung school van0-1199; canh san cuoi gio vang night=0, C1 lien tuc180frame/3s giu cung gio. loadRise nhan ca wrapper va shot JSON truc tiep, sao chep FOV thuc cung position/look.
+- Director A1-A5: cum20 tien canh + hang xa, reveal17 silhouette1.65m cao>=12% khung; chi12 nhan gan, cohort11px tai1080h, vung headline backdrop duoc bao ve theo projected Box3. Anh lop an nhan trong mot beat, nhom~67% chieu ngang; flash frame108. Drum swing90ms duoc kich5frame som de cuc dai roi dung0/30/60/90/120.
+
+- PROMOA chot theo owner13:24: phim chung50s/3000frame, school van1200frame/20s; C1 vang180frame duoc quay lien tuc trong cung browser sau school. Master school2160x2880 CRF12 va C1 da ban giao PROMOB; file JSON city cu duoc giu nguyen de PROMOB so huu timeline/compositor.
