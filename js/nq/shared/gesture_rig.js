@@ -24,12 +24,15 @@ export function createPalmDriver({THREE, rig}) {
     hold.wrist = !!oriented;
     for (let i = 0; i < 2; i++) {
       const side = i ? 'R' : 'L', key = i ? 'right' : 'left';
+      if (!targets[key]) { hold[key] = null; continue; }
+      hold[key] ??= [0, 0, 0];
       if (!rest[key]) { rig.palmWorld(side, p); rest[key] = rig.group.worldToLocal(p.clone()); }
       v.fromArray(targets[key]).lerpVectors(rest[key], v, weight);
       wanted[key].copy(v);
       if (oriented) {
         // Fingers up and slightly forward; opposing palm normals face each other.
-        q.setFromEuler(new THREE.Euler(.16, (i ? 1 : -1) * Math.PI / 2, 0, 'YXZ'));
+        // N1's mirrored palm normals are local +/-X, not local Z.
+        q.setFromEuler(palms === 'wave' ? new THREE.Euler(.12, Math.PI / 2, 0, 'YXZ') : new THREE.Euler(-.16, Math.PI, 0, 'YXZ'));
         rig.group.getWorldQuaternion(orientations[i]); orientations[i].multiply(q);
         p.set(0, .065, .025).applyQuaternion(orientations[i]);
         rig.group.localToWorld(v).sub(p); rig.group.worldToLocal(v);
@@ -41,6 +44,7 @@ export function createPalmDriver({THREE, rig}) {
     for (let attempt = 0; attempt < 3; attempt++) {
       rig.setHold(hold); owned = true;
       if (oriented) for (let i = 0; i < 2; i++) {
+        if (!targets[i ? 'right' : 'left']) continue;
         hands[i].parent.getWorldQuaternion(parent);
         hands[i].quaternion.copy(parent.invert().multiply(orientations[i])); hands[i].updateMatrixWorld(true);
       }
@@ -48,6 +52,7 @@ export function createPalmDriver({THREE, rig}) {
       for (let i = 0; i < 2; i++) {
         const side = i ? 'R' : 'L', key = i ? 'right' : 'left';
         rig.palmWorld(side, p); actual[side] = p.toArray(); rig.group.worldToLocal(p);
+        if (!targets[key]) continue;
         v.copy(wanted[key]).sub(p); error = Math.max(error, v.length());
         for (let k = 0; k < 3; k++) hold[key][k] += v.getComponent(k);
       }

@@ -127,12 +127,12 @@ export async function createInstallation(game, opts={}) {
     talk.show({teacherId,role:identity.get()?.role,highlightGift:ceremonyState.phase==='flowers'});tasks.metTeacher(teacherId);
   }
   // GESTURE1: the existing flower state/event (including 2D feedback) commits at contact.
-  function giveToTeacher(id,commit) {
+  function giveToTeacher(id,commit,cancel) {
     const row=controller.active?rooms.live.get(controller.cell):null,scene=row?.built.group.parent??game.scene;
     const receiver=(row?.roster?.teachers??gateRoster.teachers).find(t=>t.id===id)?.rig??yardActs.teacherRig();
-    if(!receiver)return false;
-    return gestures.give({receiver,scene,commit:()=>{const result=commit();if(result.ok)sfx.play('bell');return result;},
-      alive:()=>!!talk.root&&talk.root.dataset.nqTeacherId===id&&(controller.active?rooms.live.get(controller.cell)===row:!row),
+    if(!receiver)return false;const panel=talk.root;
+    return gestures.give({receiver,scene,onCancel:cancel,commit:()=>{const result=commit();if(result.ok)sfx.play('bell');return result;},
+      alive:()=>talk.root===panel&&(controller.active?rooms.live.get(controller.cell)===row:!row),
       place:spot=>controller.active?controller.setPosition({...spot,yaw:spot.yaw*180/Math.PI}):(game.place?.(spot.x,spot.z,spot.yaw),true)});
   }
   const classroomActs=['class_step','class_switch','class_window','class_door','class_tv','class_clock','class_mic','class_drink','class_shelf'];
@@ -155,7 +155,7 @@ export async function createInstallation(game, opts={}) {
     }
   }};
   const controller=createNqInterior(host,{doc,win,now:effectiveNow,emit,strings:tables.interior,loadRoom:rooms.loadRoom,outfitControl:()=>outfitControl(),
-    ...(!game.player.n1Status?{makeActor:()=>gestures.makeIndoorBody()}:{}), // GESTURE1: same fallback body, registered for post-animation gestures.
+    ...(!game.player?.n1Status?{makeActor:()=>gestures.makeIndoorBody()}:{}), // GESTURE1: same fallback body, registered for post-animation gestures.
     preferredSeat:()=>controller?.cell===CELL_IDS.LOP_HOC?tasks.progress().assignedSeat:null,
     handlers:{
       ...furnitureHandlers,

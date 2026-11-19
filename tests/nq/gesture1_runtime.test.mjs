@@ -39,6 +39,14 @@ test('GESTURE1 yard form owns chalk until close/movement, with a 0.2 s release',
   f.game.pState.pos.x += 1; f.setTime(900); f.layer.tick(); f.setTime(1110); f.layer.tick();
   assert.equal(f.layer.writing(), false); f.layer.dispose();
 });
+test('GESTURE1 campus wave raises the hand, releases outside and tolerates a headless host', () => {
+  const f = fixture(), rig = f.game.player;
+  rig.playEmote(1); f.layer.tick(); f.setTime(250); f.layer.tick();
+  assert.equal(f.layer.state().waves, 1);
+  assert.ok(rig.palmWorld('R', new THREE.Vector3()).y > rig.armR.getWorldPosition(new THREE.Vector3()).y + .15);
+  rig.group.position.x = 20; f.layer.tick(); assert.equal(f.layer.state().waves, 0);
+  delete f.game.player; f.layer.tick(); f.layer.dispose();
+});
 test('GESTURE1 real teacher button delays state/event until hand-over and rejects double clicks', () => {
   const h = photoHost(), f = fixture();
   const flowers = createFlowers({storage: null, now: () => Date.UTC(2026, 10, 20), teacherIds: ['nq_t01']}); flowers.claim();
@@ -61,4 +69,16 @@ test('GESTURE1 closing before transfer preserves the unspent flower', () => {
   f.layer.give({receiver, scene: f.scene, place: f.place, commit: () => {commits++; return {ok: true};}, alive: () => active});
   f.setTime(300); f.layer.tick(); active = false; f.setTime(900); f.layer.tick();
   assert.equal(commits, 0); assert.equal(f.layer.state().flowers, null); assert.equal(f.scene.getObjectByName('nq_gesture_bouquet'), undefined); f.layer.dispose();
+});
+test('GESTURE1 moving away before contact restores the existing give button', () => {
+  const h = photoHost(), f = fixture(), flowers = createFlowers({storage: null, now: () => Date.UTC(2026, 10, 20), teacherIds: ['nq_t01']}); flowers.claim();
+  const receiver = makeHumanoid({hat: null}); receiver.group.position.z = .9; f.scene.add(receiver.group);
+  const talk = createTeacherTalk({document: h.doc, L: p => p.vi, content: teachers, flowers,
+    onGive: (_id, commit, onCancel) => f.layer.give({receiver, scene: f.scene, place: f.place, commit, onCancel})});
+  talk.show({teacherId: 'nq_t01', role: 'student'});
+  const button = h.all(talk.root).find(n => n.tagName === 'BUTTON' && n.textContent === teachers.ui.give.vi);
+  button.click(); assert.equal(button.disabled, true);
+  f.game.player.group.position.x += 1; f.setTime(300); f.layer.tick();
+  assert.equal(button.disabled, false); assert.equal(flowers.state().held, 1); assert.equal(f.layer.busy(), false);
+  talk.dispose(); f.layer.dispose(); h.cleanup();
 });

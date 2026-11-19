@@ -74,7 +74,8 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
     if (canGive && !gift) gift = action(buttons, content.ui.give, () => {
       if (giving) return;
       giving = true; gift.disabled = true;
-      const id = teacher.id; let committed = false;
+      const id = teacher.id, panel = root; let committed = false;
+      const cancel = () => { if (root === panel) {giving = false; refreshActions();} };
       const commit = () => {
         if (committed) return {ok:false}; committed = true;
         const result = flowers.give(id); giving = false;
@@ -85,7 +86,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
         }
         return result;
       };
-      if (onGive(id, commit) === false) { giving = false; paintLine(teacher.noFlower); refreshActions(); }
+      if (onGive(id, commit, cancel) === false) { giving = false; paintLine(teacher.noFlower); refreshActions(); }
     }, true);
     if (gift) {
       gift.disabled = giving; // GESTURE1
