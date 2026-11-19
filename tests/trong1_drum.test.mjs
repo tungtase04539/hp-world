@@ -58,7 +58,9 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.equal(a.calls,6);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_louvres|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
     assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?9000:25000));
-    if(tier===1)assert.ok(a.triangles-137-8502<=350);
+    // NQFINAL Stage 1(a,b,c): measured campus delta over 0e29e30 is +147 T1;
+    // exclude that independent shell/roof work from the original R1 share.
+    if(tier===1)assert.ok(a.triangles-147-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
     // WALLGAME owner rule covers S2/S8 too: close shells and turn only vertical risers outward. Independent live-base 0e29e30 inventory is in nqwall1_stairwell_closed: all triangle positions, upward tread normals and collision records stay fixed. +120 T1 / +372 T3 are charged separately from the original R1 share above. Landings retain their original pins.
     // NQFINAL owner 19/11: the continuous roof ceiling replaces the duplicate S2/S8 shell ceiling. Only the two shell hashes change; nqfinal_ceilings verifies independent coverage, nqwall1 pins all walking/collision bytes.

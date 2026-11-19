@@ -118,9 +118,10 @@ if(!process.env.NQCAMPUS4C_CHILD){
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
     // NQFINAL stage 1, owner 19/11: long hips + their seated caps and a single
     // complete ceiling per shell (not overlapping veranda ceiling copies).
-    // Pinned base 0e29e30: 8847/23585 -> 8990/23992 with WALLGAME and the
-    // three upper-wall junction closures (+6); owner NQFINAL Stage 1(a).
-    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?9000:25000));assert.equal(a.triangles,b.k.tier===1?8990:23992);assert.equal(delta,b.k.tier===1?975:8717,JSON.stringify({a,delta}));
+    // Pinned base 0e29e30: 8847/23585 -> 8994/23996 with WALLGAME, the
+    // three upper-wall junctions (+6) and actual gable boundaries (+4).
+    // Owner NQFINAL Stage 1(a,b): support every roof closure; caps unchanged.
+    assert.equal(a.calls,6);assert.ok(a.triangles<=(b.k.tier===1?9000:25000));assert.equal(a.triangles,b.k.tier===1?8994:23996);assert.equal(delta,b.k.tier===1?979:8721,JSON.stringify({a,delta}));
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{

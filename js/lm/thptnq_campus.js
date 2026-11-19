@@ -24,6 +24,8 @@ const point=p=>({x:p[0],z:p[1]});
 
 export function buildCampus(k,{atlas,louvres}){
   k.frame(0,0,0,NQ_PLAN.Y0);
+  // NQFINAL: closed window cards also close views from inside the shell.
+  louvres=louvres.clone();louvres.side=k.THREE.DoubleSide;
   const B=k.builder();B.custom.set('nq_paving',{m:campusPavingMaterial(k.THREE),tile:1,raw:false});B.custom.set('sign_thptnq',{m:atlas,tile:1,raw:true});B.custom.set('nq_louvres',{m:louvres,tile:.5,raw:false});
   lightCampusPaving(B.custom.get('nq_paving').m,k.THREE,NQ_PLAN);
   // NQCAM3: private stucco keeps the existing batch, including worker/cache hydration. Other landmarks keep their material.
@@ -193,7 +195,6 @@ export function buildCampus(k,{atlas,louvres}){
 
     feature(id,q.id==='D6'?'clock-roof':'roof',()=>{
       if(kind===0){flat(P,eave,0xc6c4b7);return;}
-      const mid=alongU?(b.v0+b.v1)/2:(b.u0+b.u1)/2;
       // Difference emits convex pieces. Clip those before triangulating so
       // each valley does not subdivide every pre-existing triangle again.
       for(const world of difference(triangles(roofP),holes))for(let i=0;i<planes.length;i++){
@@ -204,9 +205,27 @@ export function buildCampus(k,{atlas,louvres}){
         B.mat(kind===3?'flat':'tileFR').color(kind===3?0x71372d:C.roof);if(signedArea(part)>0)points.reverse();B.poly(points);if(kind===3)B.poly(points.map(p=>[p[0],p[1]-.04,p[2]]).reverse());
       }
       if(kind===1){B.mat('stucco').color(C.wall);
-        for(const end of (q.eastEnd===2?[alongU?b.u0:b.v0]:[alongU?b.u0:b.v0,alongU?b.u1:b.v1])){
-          const v0=alongU?[end,b.v0]:[b.u0,end],v1=alongU?[end,b.v1]:[b.u1,end],vm=alongU?[end,mid]:[mid,end];
-          const a=at(f,...v0),c=at(f,...v1),m=at(f,...vm);B.poly([[a[0],eave,a[1]],[m[0],ridge,m[1]],[c[0],eave,c[1]]]);
+        // NQFINAL: close the actual skewed boundary, not the bounding box.
+        // Plane crossings preserve the ridge while shared roof references
+        // (J1/D7) cannot emit an end cap outside this roof's footprint.
+        for(let edge=0;edge<roofP.length;edge++){
+          const a=roofP[edge],c=roofP[(edge+1)%roofP.length],v=sub(c,a),L=Math.hypot(...v),ts=[0,1],A=uv(f,a),Z=uv(f,c);
+          for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++){
+            const d0=planes[i](A)-planes[j](A),d1=planes[i](Z)-planes[j](Z),t=d0/(d0-d1);
+            if(t>1e-7&&t<1-1e-7)ts.push(t);
+          }
+          const profile=ts.sort((a,b)=>a-b).map(t=>[t*L,roofY(add(a,mul(v,t)))]);
+          const outline=clip([[0,eave],[L,eave],...profile.reverse()],p=>p[1]-eave),y0=roofY(a),y1=roofY(c),fascia=p=>y0+(y1-y0)*p[0]/L-p[1];
+          // Cut the complete fascia strip before triangulation; cutting its
+          // two triangles later would fragment the thin skew-edge closures.
+          for(let face of [clip(outline,fascia,false),clip(outline,p=>fascia(p)-(q.fascia??.35))]){
+            face=face.filter((p,i)=>Math.hypot(...sub(p,face[(i+1)%face.length]))>1e-7);
+            for(let i=0;i<face.length&&face.length>2;){
+              const u=sub(face[i],face[(i+face.length-1)%face.length]),w=sub(face[(i+1)%face.length],face[i]);
+              if(Math.abs(u[0]*w[1]-u[1]*w[0])<1e-7){face.splice(i,1);i=0;}else i++;
+            }
+            if(face.length>=3)B.poly(face.map(([d,y])=>{const p=add(a,mul(v,d/L));return [p[0],y,p[1]];}));
+          }
         }
       }
     },{eave,ridge,storeys:q.storeys,roofKind:kind,slopes:kind===2?(q.southGable?3:4):kind===0?0:2,hipEnds:kind===2?(q.southGable?1:2):0,wallPolygon:wallP,eavePolygon:roofP,overhangs:amounts});

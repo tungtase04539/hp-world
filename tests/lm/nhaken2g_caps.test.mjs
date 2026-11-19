@@ -22,7 +22,7 @@ for(const tier of [3,1])test(`NHAKEN2G T${tier}: checker cap admits the complete
   assert.ok(report.modules.nhaken,'pavilion is included in the real inventory');
   assert.equal(report.total,Object.values(report.modules).reduce((n,m)=>n+m.tris,0),'all opt-in modules counted without removal credit');
   assert.ok(report.hvt.tris>0);assert.equal(report.hvt.countedInLandmarks,false);
-  assert.equal(total,tier===3?314547:134161,'NQFINAL owner 19/11: long hips, seated caps, shell ceilings and three upper-wall junctions with WALLGAME add 407 T3 / 143 T1 to pinned base 0e29e30 ledger 314140/134018; RIDGE1, CVHFLAG1 OFF, NQGATE1 and THCSNQ1 remain included; global caps unchanged');
+  assert.equal(total,tier===3?314551:134165,'NQFINAL owner 19/11: long hips, seated caps, shell ceilings, upper-wall junctions and supported gable boundaries with WALLGAME add 411 T3 / 147 T1 to pinned base 0e29e30 ledger 314140/134018; RIDGE1, CVHFLAG1 OFF, NQGATE1 and THCSNQ1 remain included; global caps unchanged');
   assert.ok(total<=report.limit,`T${tier} LM + queued flames ${total} exceeds checker cap ${report.limit}`);
   assert.equal(report.limit,tier===3?340000:142000,'owner option A cap reaches the checker');
   console.log('NHAKEN2G_LEDGER '+JSON.stringify({tier,modules:report.total,flames,total,limit:report.limit,hvt:report.hvt.tris}));

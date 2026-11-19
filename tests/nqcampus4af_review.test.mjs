@@ -49,7 +49,8 @@ if(process.env.NQCAMPUS4AF_CHILD!=='1'){
   test('F5: D7 arcade arches finish below the floor and roof soffits',()=>{
     const f=feature('D7_arcade');assert.ok(f,'D7 arcade has emitted geometry');
     const q=C.elements.D7,P=probe.points(b,f),a=q.yard_face[0],v=q.yard_face[1].map((x,i)=>x-a[i]),length=Math.hypot(...v),u=v.map(x=>x/length),n=[-u[1],u[0]],local=p=>({x:(p[0]-a[0])*u[0]+(p[2]-a[1])*u[1],y:p[1]-2,z:(p[0]-a[0])*n[0]+(p[2]-a[1])*n[1]});
-    const vertices=P.map(local),gaps=[];
+    // NQFINAL Stage 1(a): the continuous roof ceiling owns the upper soffit.
+    const vertices=[...P,...points('D7_roof_ceiling')].map(local),gaps=[];
     for(const h of [q.upperFloor,q.eave]){
       const soffit=vertices.filter(p=>Math.abs(p.y-(h-.22))<1e-5&&p.z<-.17);assert.ok(soffit.length,'real underside vertices');
       for(let i=0;i<q.bays;i++){
