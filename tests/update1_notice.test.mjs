@@ -129,7 +129,7 @@ if (fs.existsSync(moduleFile)) {
     assert.equal(UPDATE_COPY.failed.vi, 'Có bản cập nhật mới. Tải lại để tiếp tục.');
     for (const pair of Object.values(UPDATE_COPY)) { assert.ok(pair.vi); assert.ok(pair.en); }
     const source = read('js/ui3/update_notice.js'), css = read('css/ui3/components.css');
-    assert.match(source, /loc.reload\(\)/); assert.match(source, /aria-live', 'polite'/);
+    assert.match(source, /markBootNavigation\(\); loc.reload\(\)/); assert.match(source, /aria-live', 'polite'/);
     assert.match(source, /hp3d:world-started/); assert.match(css, /min-width:44px;min-height:44px/);
     assert.match(css, /\.update1-notice\{position:fixed/); assert.match(css, /\.update1-notice[^\n]+transition:none/);
     const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
