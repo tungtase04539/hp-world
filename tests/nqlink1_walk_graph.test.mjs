@@ -8,6 +8,7 @@ const {audit,junctionRoutes,frame}=await import('../tools/qa/nqlink/graph.mjs');
 const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {ringDist}=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const {at}=await import('../js/lm/thptnq_geometry.js');
+const {Ray,Vector3}=await import('three');
 if(!process.env.NQLINK1_CHILD){
  for(const tier of [1,3])test('NQLINK1 production walk graph, tier '+tier,()=>{
   const env={...process.env,HP_TIER:String(tier),NQLINK1_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -48,6 +49,21 @@ if(!process.env.NQLINK1_CHILD){
   for(let t=0;t<=1;t+=.005){const x=a.x+(b.x-a.x)*t,z=a.z+(b.z-a.z)*t;
    assert.ok(Math.abs(p.ctx.surfaceY(x,z,6.13)-6.13)<1e-6,'floor gap '+JSON.stringify({x,z}));
    assert.ok(floors.some(f=>f.ranges.some(r=>{const buf=p.ctx.b.buffers.get(r.key);for(let i=r.start;i<r.start+r.count;i+=3){const P=buf.i.slice(i,i+3).map(i=>buf.p.slice(i*3,i*3+3));if(P.every(p=>Math.abs(p[1]-6.13)<1e-5)&&ringDist([x,z],P.map(p=>[p[0],p[2]]))<=1e-6)return true;}return false;})),'missing rendered floor '+JSON.stringify({x,z}));
+  }
+ });
+ test('Both connector parapets are visible from the upper walkway with front-face rendering',()=>{
+  const hit=new Vector3();
+  for(const id of ['J1','J2']){
+   const f=frame(p.ctx.E[id]),feature=p.ctx.b.info.campus.features.find(q=>q.id===id+'_arcade');
+   for(const fraction of [.25,.75]){
+    const [x,z]=at(f,f.L*fraction,-1.4),ray=new Ray(new Vector3(x,6.65,z),new Vector3(f.n[0],0,f.n[1]));let seen=false;
+    for(const r of feature.ranges){const b=p.ctx.b.buffers.get(r.key);
+     for(let i=r.start;i<r.start+r.count;i+=3){const tri=b.i.slice(i,i+3).map(j=>new Vector3(...b.p.slice(j*3,j*3+3)));
+      if(ray.intersectTriangle(...tri,true,hit)&&hit.distanceTo(ray.origin)<1.5)seen=true;
+     }
+    }
+    assert.ok(seen,id+' inward parapet bay '+fraction);
+   }
   }
  });
 }

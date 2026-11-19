@@ -242,7 +242,11 @@ export function buildCampus(k,{atlas,louvres}){
             B.poly([[x0,y0,0],[x1,y1,0],[x1,ceiling,0],[x0,ceiling,0]]);
             if(HI){colour('soffit');B.quad([x1,y1,0],[x0,y0,0],[x0,y0,-pierDepth],[x1,y1,-pierDepth]);B.mat('stucco').color(C.wall);}
           }
-          if(y>0){windowPanel(left,y+.12,right,y+.95,0,3);B.mat('stucco').color(C.wall);}
+          if(y>0){windowPanel(left,y+.12,right,y+.95,0,3);
+            // NQLINK1: connector parapets must also be visible from the walkway.
+            // Keep the existing outward face/material; return only J1/J2 inside.
+            if(id==='J1'||id==='J2')B.quad([right,y+.12,-.025],[left,y+.12,-.025],[left,y+.95,-.025],[right,y+.95,-.025],campusPanelUV(3));
+            B.mat('stucco').color(C.wall);}
         }
         for(let i=0;i<=bays;i++){const x=Math.min(L-pier/2,Math.max(pier/2,i*bw));feature(id+'_pier_'+(y>0?1:0)+'_'+i,'arcade-pier',()=>B.box(x,(y+ceiling)/2,-pierDepth/2,pier,ceiling-y,pierDepth,{skip:['top','bottom','nz']}));if(HI){B.color(C.trim);B.box(x,ceiling-rise-.24-.25,-pierDepth/2,pier+2*(q.capitalOverhang??.09),q.capitalHeight??.5,pierDepth+.18,{skip:['top','bottom','nz']});B.color(C.wall);}}
         B.color(C.trim);panel(0,ceiling-.14,L,ceiling+.005,.009);if(y>0)B.quad([0,y+.95,0],[L,y+.95,0],[L,y+.95,-.1],[0,y+.95,-.1]);B.color(C.wall);

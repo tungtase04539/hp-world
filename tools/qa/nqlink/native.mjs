@@ -11,7 +11,7 @@ const {at}=await import('../../../js/lm/thptnq_geometry.js');
 import {prepare,stairRoutes} from '../nqcampus/collision_audit.mjs';
 import {keyboardRoute} from '../nqcampus/collision_tour.mjs';
 const arg=(name,fallback)=>{const i=process.argv.indexOf(name);return i<0?fallback:process.argv[i+1];};
-const base=arg('--base'),dist=arg('--dist'),tier=+arg('--tier','3'),quick=process.argv.includes('--quick');
+const base=arg('--base'),dist=arg('--dist'),tier=+arg('--tier','3'),quick=process.argv.includes('--quick'),junctionsOnly=process.argv.includes('--junctions-only');
 const out=path.resolve(arg('--out','E/native')),serve=path.resolve(dist||ROOT);
 fs.mkdirSync(out,{recursive:true});
 const report={base:base||null,dist:dist||null,tierRequested:tier,pageErrors:[],httpErrors:[],routes:[],stills:[],complete:false};
@@ -19,7 +19,7 @@ const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(rep
 if(dist){
  const {packagedManifest}=await import('../nqcampus/collision_package.mjs');
  const {MERGE_RUNTIME_FILES}=await import('../nqcampus/collision_manifest.mjs');
- const hashes=Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
+ const hashes=Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,createHash('sha256').update(base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000}):fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
  report.packaged=packagedManifest(ROOT,serve,hashes);if(!report.packaged.pass)throw Error('packaged/source manifest mismatch');
 }
 const campusFile='js/lm/thptnq_campus.js',campus=base?execFileSync('git',['show',base+':'+campusFile],{cwd:ROOT,timeout:30000}):fs.readFileSync(path.join(ROOT,campusFile));
@@ -31,7 +31,7 @@ const server=http.createServer((req,res)=>{
  if(!file.startsWith(serve+path.sep)||name.split('/').some(p=>p.startsWith('.'))){res.writeHead(403).end();return;}
  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');
  if(name==='/favicon.ico'){res.writeHead(204).end();return;}
- if(base&&name==='/'+campusFile){res.end(campus);return;}
+ if(base&&!dist&&name==='/'+campusFile){res.end(campus);return;}
  if(fs.existsSync(file)&&fs.statSync(file).isFile()){fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);return;}
  if(!dist&&/^\/assets(_lite)?\//.test(name))try{res.end(execFileSync('git',['show',assetSha+':'+name.slice(1)],{cwd:ROOT,timeout:60000,maxBuffer:256<<20,stdio:['ignore','pipe','ignore']}));return;}catch{}
  res.writeHead(404).end();
@@ -64,7 +64,7 @@ try{
  }
  if(!quick){
    const stairs=stairRoutes(ctx),by=id=>stairs.find(r=>r.id===id).points;
-   for(const floor of [0,1]){
+   for(const floor of junctionsOnly?[]:[0,1]){
      const [right,left]=junctionRoutes(ctx,floor),s9=by('S9_up'),s8=by('S8_down');
      const points=floor?[...s9,...left.points,...right.points.slice().reverse(),...s8]:[s9[0],...left.points,...right.points.slice().reverse(),s8.at(-1)];
      for(const reverse of [false,true]){const route={id:`loop_L${floor+1}_${reverse?'reverse':'forward'}`,points:reverse?points.slice().reverse():points};const before=await page.evaluate(()=>window.__nqlinkRescues),r=await keyboardRoute(page,route,{timeoutMs:300000,tolerance:.1});r.rescues=(await page.evaluate(()=>window.__nqlinkRescues))-before;report.routes.push(r);save();}
