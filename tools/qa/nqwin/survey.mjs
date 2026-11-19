@@ -47,3 +47,33 @@ export const SURVEY = [
  ['G1b','yard',1,1,'rectangular glazed door','N030 N031 N032 N148','open rectangular portal','partly occluded; glazed door inferred'],
  ['G1b','street / north / south',0,1,'blind small lodge walls','N030 N031 N032 N148','blind walls','no visible opening; retain blind'],
 ];
+
+// NQWIN1 executable bay ledger. Unseen elevations retain the survey's explicit
+// inference; stair portals and blind/shared returns are intentionally absent.
+export const FACADE_OPENINGS = [
+ ['D7','veranda',13,2,'wide-arch',[2,12],[[0,1,4,6,7,9,10,11],[0,1,4,6,7,9,10]],'arch-door'],
+ ['D8','veranda',13,2,'wide-arch',[0],[[1,4,7,10,11],[1,4,7,10,11]],'arch-door'],
+ ['D7','rear',13,2,'shutter',[0,10]],['D8','rear',13,2,'shutter',[12]],['D6','rear',9,2,'shutter'],
+ ['D6','yard',9,2,'rect-glass',[],[[1,2,6,7],[]],'rect-door'],
+ ['J1','rear2',2,2,'shutter'],['J2','rear2',2,2,'shutter'],['J2','rear3',2,2,'shutter'],
+ ['D1','edge0',9,4,'shutter'],['D1','edge1',4,4,'shutter'],['D1','edge2',9,4,'rect-glass'],['D1','edge3',4,4,'rect-glass'],
+ ['D1','yard-entry',9,1,'rect-door',[0,1,7,8]],
+ ['D2','edge2',2,2,'rect-glass'],['D2','edge3',2,2,'rect-glass'],['D2','edge4',3,2,'rect-glass'],['D2','north',5,2,'rect-glass'],
+ ['D3','west',5,1,'rect-glass'],['D3','west-upper',1,2,'tall-arch'],['D3','south',3,2,'rect-glass',[],[[1],[]],'rect-door'],
+ ['D3','edge2',6,2,'rect-glass'],['D3','edge3',3,2,'rect-glass'],
+ ['D4','edge0',5,2,'rect-glass'],['D4','edge1',1,2,'rect-glass'],['D4','edge2',8,2,'rect-glass',[],[[1,3,6],[1,3,6]],'rect-door'],['D4','edge3',1,2,'rect-glass'],
+ ['G1a','yard',1,1,'rect-door'],['G1b','yard',1,1,'rect-door'],
+];
+export function expectedOpenings(){
+ const out=[];
+ for(const [host,facade,bays,rows,type,skip=[],doors=[],doorType]of FACADE_OPENINGS)for(let row=0;row<rows;row++)for(let bay=0;bay<bays;bay++){
+  if(skip.includes(bay))continue;
+  if(host==='D6'&&facade==='yard'&&row===0&&[3,4,5].includes(bay))continue;
+  if(host==='D1'&&facade==='edge2'&&row<2&&bay>=2&&bay<=6)continue;
+  if(host==='D2'&&facade==='north'&&row===0)continue;
+  if(host==='D3'&&facade==='west-upper'&&row===0)continue;
+  if(host==='D3'&&facade==='south'&&row===1&&bay!==0)continue;
+  out.push({host,facade,row,bay,type:host==='D6'&&facade==='yard'&&row===1||host==='D3'&&facade==='south'&&row===1?'tall-arch':doors[row]?.includes(bay)?doorType:type});
+ }
+ return out;
+}

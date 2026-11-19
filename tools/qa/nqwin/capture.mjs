@@ -87,8 +87,14 @@ try{
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
         if(c.id==='yard_west')run.perf=await pg.evaluate(async()=>{
-          const samples=[];let last=performance.now();for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}samples.sort((a,b)=>a-b);
-          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],render:{...__hp.renderer.info.render}};
+          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[];
+          renderer.render=function(...args){const t=performance.now(),q=ext&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)?gl.createQuery():null;if(q)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
+            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push(q);}cpu.push(performance.now()-t);}};
+          let last=performance.now();try{for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}}finally{renderer.render=old;}
+          for(let i=0;i<120&&queries.some(q=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
+          const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(q=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(q=>gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);for(const q of queries)gl.deleteQuery(q);
+          const stats=a=>{a=a.slice(30).sort((a,b)=>a-b);return a.length?{n:a.length,medianMs:a[Math.floor(a.length/2)],p95Ms:a[Math.floor(a.length*.95)]}:null;};samples.sort((a,b)=>a-b);
+          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(cpu),renderGpu:stats(gpu),render:{...renderer.info.render}};
         });save();
       }
       assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;

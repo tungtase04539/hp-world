@@ -196,7 +196,7 @@ export function buildCampus(k,{atlas,louvres}){
         winPaint(1);const trim=o.type==='tall-arch'?.16:.07;
         for(let i=1;i<arc.length;i++){const a=arc[i-1],b=arc[i];B.quad([a[0],a[1],.015],[b[0],b[1],.015],[b[0],b[1]+trim,.015],[a[0],a[1]+trim,.015]);}
         for(const x of [o.u0-trim,o.u1])panel(x,o.v0,x+trim,spring,.015);
-        B.quad([o.u0-.06,o.v0-.045,.07],[o.u1+.06,o.v0-.045,.07],[o.u1+.06,o.v0,-o.depth],[o.u0-.06,o.v0,-o.depth]);
+        B.quad([o.u0-.06,o.v0-.045,o.sillProjection??.07],[o.u1+.06,o.v0-.045,o.sillProjection??.07],[o.u1+.06,o.v0,-o.depth],[o.u0-.06,o.v0,-o.depth]);
         if(o.type==='tall-arch')B.box((o.u0+o.u1)/2,o.v1+.07,.045,.20,.28,.07,{skip:['bottom']});
       });
       openingPlate(o);
@@ -220,6 +220,21 @@ export function buildCampus(k,{atlas,louvres}){
     B.push();B.onWall(rf.a,at(rf,rf.L,0));
     for(const o of specs)(o.door?archedDoorScreen:wideArchedScreen)(o);
     B.pop();
+  }
+  // NQWIN1: secondary facades use the same glass/reveal/backing path; only
+  // photo-proven rear/service shutters select the opaque louvre leaf island.
+  function facadeScreens(q,f,{facade='exterior',bays,rows,floors,ceilingStep=3.2,shutters=false,skip=[],doorsByRow=[],maxWidth=3.1,fill=.72,legacyHoles=[],exterior=null}={}){
+    const bw=f.L/bays,specs=[];
+    for(let row=0;row<rows.length;row++)for(let bay=0;bay<bays;bay++){
+      if(skip[row]?.includes(bay))continue;
+      const w=Math.min(maxWidth,bw*fill),x=(bay+.5)*bw,door=doorsByRow[row]?.includes(bay)||false,floor=floors?.[row]??Math.max(0,rows[row]-.85),ceiling=Math.min(q.eave,floor+ceilingStep);
+      // Ray into the surveyed polygon bounds the backing depth of narrow lodges/offices.
+      const P=q.poly.map(p=>uv(f,p)),depths=[];
+      for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length];if((a[0]<=x&&b[0]>=x)||(b[0]<=x&&a[0]>=x)){const t=(x-a[0])/(b[0]-a[0]);if(Number.isFinite(t)){const v=a[1]+t*(b[1]-a[1]);if(v<-.3)depths.push(-v);}}}
+      specs.push({id:q.id+'_'+facade+'_'+row+'_'+bay,host:q.id,facade,row,bay,frame:f,room:0,door,floor,ceiling,u0:x-w/2,u1:x+w/2,v0:door?floor+.08:rows[row],v1:Math.min(ceiling-.25,rows[row]+1.9),depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,sillProjection:q.id==='D1'&&f.n[1]<-.5?.001:.07,roomDepth:Math.max(.6,Math.min(4.7,...depths.map(d=>d-.25)))});
+    }
+    wallEdge(f.a,at(f,f.L,0),q.eave,{holes:[...legacyHoles,...specs],collisionHoles:legacyHoles,exterior});
+    B.push();B.onWall(f.a,at(f,f.L,0));for(const o of specs)(shutters?rectangularShutter:rectangularGlazing)(o);B.pop();return specs;
   }
   function windows(f,H,rows,bays,{openBay=-1,openBays=[],openRows=1,openUpper=[],recess=0,maxWidth=1.65,fill=.58,cell=0}={}){
     B.push();B.onWall(f.a,at(f,f.L,0));B.mat('nq_louvres').color(0x73b58b);const bw=f.L/bays;
@@ -522,7 +537,9 @@ export function buildCampus(k,{atlas,louvres}){
           const box=boxOf(E.S2.poly.map(p=>uv(front,p))),middle=(box.u0+box.u1)/2,edge=basis(a,b),us=[middle-.08,box.u1-.12].map(u=>uv(edge,at(front,u,0))[0]).sort((a,b)=>a-b);
           holes.push({u0:us[0],u1:us[1],v0:0,v1:2.3,passage:true});
         }
-        wallEdge(a,b,q.eave,{exterior:id,holes});
+        const rear=uv(front,m)[1]<-4&&Math.abs(dot(unit(sub(b,a)),front.u))>.9;
+        if(rear)facadeScreens(q,basis(a,b),{facade:'rear',bays:13,rows:[1.05,q.upperFloor+1.0],floors:[0,q.upperFloor],ceilingStep:q.upperFloor,shutters:true,maxWidth:1.85,skip:id==='D7'?[[0,10],[0,10]]:[[12],[12]],legacyHoles:holes,exterior:id});
+        else wallEdge(a,b,q.eave,{exterior:id,holes});
       }
     }),{storeys:2,eave:q.eave,footprint:q.poly});
     const f=arcade(q);roof(q);
@@ -532,7 +549,7 @@ export function buildCampus(k,{atlas,louvres}){
   }
   const d6=E.D6,cf=frameOf(d6),R6=wallRing(d6.poly);
   feature('D6','building',()=>{
-    for(let i=0;i<R6.length;i++){const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;wallEdge(a,b,d6.eave,{exterior:'D6'});}
+    for(let i=0;i<R6.length;i++){const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;const f=basis(a,b);if(f.n[0]<-.8&&f.L>30)facadeScreens(d6,f,{facade:'rear',bays:9,rows:[1.05,6.0],floors:[0,5],ceilingStep:5,shutters:true,maxWidth:2.1,exterior:'D6'});else wallEdge(a,b,d6.eave,{exterior:'D6'});}
     const L=cf.L,bw=L/9;B.push();B.onWall(cf.a,at(cf,L,0));
     for(let i=0;i<9;i++){
       if(i===4||i===5)continue;
@@ -626,7 +643,9 @@ export function buildCampus(k,{atlas,louvres}){
         }
         continue;
       }
-      wallEdge(a,b,q.eave,{exterior:id});
+      const edge=basis(a,b),rear=(id==='J1'&&i===2)||(id==='J2'&&(i===2||i===3));
+      if(rear)facadeScreens(q,edge,{facade:'rear'+i,bays:2,rows:[1.05,q.upperFloor+1],floors:[0,q.upperFloor],ceilingStep:q.upperFloor,shutters:true,maxWidth:1.85,exterior:id});
+      else wallEdge(a,b,q.eave,{exterior:id});
     }},{footprint:q.poly,storeys:2,eave:q.eave});
     arcade(q,{face:q.yard_face,bays:2,depth:2.2,backWall:false});
     const well=id==='J1'?rect(ff,.7,Math.min(ff.L-.5,3.7),-10.2,-2.2):[],terrace=id==='J2'?rect(cf,...q.terraceBox):[];
@@ -640,12 +659,10 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D1','building',()=>{for(let i=0;i<r1.length;i++){
     const a=r1[i],b=r1[(i+1)%r1.length],f=basis(a,b),south=f.n[1]>.5,holes=[];
     if(south&&f.L>25)for(let j=2;j<7;j++)holes.push({u0:j*f.L/9+.25,u1:(j+1)*f.L/9-.25,v0:0,v1:5.3});
-    // The surveyed north edge is clamped inside the cadastral line. A card
-    // in front of it would be clamped onto the wall too, even at T1. Cut the
-    // same four rows at every tier and keep the low-tier shutters 8 cm in.
-    const bays=Math.max(3,Math.round(f.L/4.3)),north=f.n[1]<-.5,recess=north?(HI?d1.windowReveal:.08):0;
-    if(recess)for(const y of [.8,3.5,6.75,9.65])for(let j=0;j<bays;j++){const bw=f.L/bays,w=Math.min(1.65,bw*.58),x=bw*(j+.5);holes.push({u0:x-w/2,u1:x+w/2,v0:y,v1:Math.min(y+1.9,d1.eave-.3),cap:false,depth:recess});}
-    wallEdge(a,b,d1.eave,{holes});windows(f,d1.eave,[.8,3.5,6.75,9.65],bays,{openBays:south&&f.L>25?[2,3,4,5,6]:[],openRows:2,recess});
+    const bays=Math.max(3,Math.round(f.L/4.3)),north=f.n[1]<-.5,open=south&&f.L>25?[2,3,4,5,6]:[];
+    facadeScreens(d1,f,{facade:'edge'+i,bays,rows:[.8,3.5,6.75,9.65],floors:[0,3.2,6.1,9.2],ceilingStep:3.2,shutters:north||f.n[0]<-.5,skip:[open,open],legacyHoles:holes});
+    // The hall/library portals stay their full original width and open height.
+    B.push();B.onWall(a,b);for(const [j,h]of holes.entries())rectangularGlazing({...h,id:'D1_entry_'+j,host:'D1',facade:'yard-entry',row:0,bay:j+2,frame:f,floor:0,ceiling:6.1,door:true,room:0,clearDoor:h.u1-h.u0,depth:.225});B.pop();
   }},{footprint:d1.poly,storeys:3,windowRows:4,groundFloor:d1.groundFloor,eave:d1.eave});roof(d1);
   const d1f=frameOf(d1),d1b=boxOf(d1.poly.map(p=>uv(d1f,p))),crossU=d1b.u0+(d1b.u1-d1b.u0)*(1-d1.crossGableFraction),crossP=rect(d1f,crossU-4.5,crossU+4.5,d1b.v1-4.5,d1b.v1);
   roof(d1,{P:crossP,eave:d1.eave,ridge:d1.ridge+.12,kind:1,id:'D1_street_cross_gable',f:basis(crossP[0],crossP[3])});
@@ -654,9 +671,12 @@ export function buildCampus(k,{atlas,louvres}){
   const d2=E.D2,d2ring=wallRing(d2.poly),north2=d2ring.map((a,i)=>[a,d2ring[(i+1)%d2ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],nf2=basis(...north2);
   feature('D2','building',()=>{
     for(let i=0;i<d2ring.length;i++){
-      const a=d2ring[i],b=d2ring[(i+1)%d2ring.length],f=wallEdge(a,b,d2.eave),isNorth=a===north2[0];
+      const a=d2ring[i],b=d2ring[(i+1)%d2ring.length],f=basis(a,b),isNorth=a===north2[0];
+      if(isNorth){const count=Math.max(4,Math.round(f.L/3.6)),bw=f.L/count,holes=[];for(let j=0;j<count;j++)holes.push({u0:j*bw+bw*.05,u1:(j+1)*bw-bw*.05,v0:d2.slabHeight+.38,v1:7.6,depth:.225,nqwin1:true});wallEdge(a,b,d2.eave,{holes,collisionHoles:[]});}
       if(!isNorth){
-        const west=f.n[0]<-.5,bays=Math.max(2,Math.round(f.L/4));windows(f,d2.eave,[1.1,5.4],bays,{cell:west?3:0});
+        const west=f.n[0]<-.5,bays=Math.max(2,Math.round(f.L/4));
+        if(west){wallEdge(a,b,d2.eave);windows(f,d2.eave,[1.1,5.4],bays,{cell:3});}
+        else facadeScreens(d2,f,{facade:'edge'+i,bays,rows:[1.1,5.4],floors:[0,4.65],ceilingStep:4.65,maxWidth:2.1});
         if(west&&HI)feature('D2_west_panels','panel-moulding',()=>{
           B.push();B.onWall(a,b);B.mat('stucco').color(C.trim);const bw=f.L/bays,z=d2.westPanelProjection;
           for(const y of [1.1,5.4])for(let j=0;j<bays;j++){const x=bw*(j+.5),w=Math.min(1.65,bw*.58);for(const u of [x-w/2,x+w/2])B.box(u,y+.95,z/2,.12,2.02,z,{skip:['top','bottom','nz']});for(const h of [y,y+1.9])B.box(x,h,z/2,w,.12,z,{skip:['bottom','nz']});}B.pop();
@@ -669,7 +689,9 @@ export function buildCampus(k,{atlas,louvres}){
     const L=nf2.L,bays=Math.max(4,Math.round(L/3.6)),bw=L/bays;B.push();B.onWall(...north2);
     B.mat('stucco').color(C.trim);B.box(L/2,d2.slabHeight-d2.slabThickness/2,d2.slabDepth/2,L,d2.slabThickness,d2.slabDepth,{skip:['nz']});
     for(let i=0;i<bays;i++){
-      const x=bw*(i+.5);windowPanel(x-bw*.45,d2.slabHeight+.38,x+bw*.45,7.6,d2.slabDepth-d2.glassRecess,2);
+      const x=bw*(i+.5),h={u0:x-bw*.45,u1:x+bw*.45,v0:d2.slabHeight+.38,v1:7.6,depth:d2.glassRecess,cap:false};
+      B.push().translate(i*bw,0,d2.slabDepth);B.mat('stucco').color(C.wall);B.wall(bw,d2.slabHeight,d2.eave,[{...h,u0:bw*.05,u1:bw*.95}],{depth:d2.glassRecess,revealColor:C.trim});B.pop();
+      B.push().translate(0,0,d2.slabDepth);rectangularGlazing({...h,id:'D2_north_1_'+i,host:'D2',facade:'north',row:1,bay:i,frame:basis(at(nf2,0,d2.slabDepth),at(nf2,L,d2.slabDepth)),floor:d2.slabHeight,ceiling:d2.eave,room:0});B.pop();
       windowPanel(i*bw+.08,d2.slabHeight-.27,(i+1)*bw-.08,d2.slabHeight-.04,d2.slabDepth+.005,3);
       B.mat('stucco').color(C.trim);const rise=(bw-.4)*.15,spring=3.75-rise;
       for(let j=0;j<4;j++){const u0=i*bw+.2+(bw-.4)*j/4,u1=i*bw+.2+(bw-.4)*(j+1)/4,y0=spring+rise*Math.sin(j*Math.PI/4),y1=spring+rise*Math.sin((j+1)*Math.PI/4);B.quad([u0,y0-.12,.08],[u1,y1-.12,.08],[u1,y1,.08],[u0,y0,.08]);}
@@ -702,22 +724,25 @@ export function buildCampus(k,{atlas,louvres}){
   feature('D3','building',()=>{
     for(let i=0;i<d3ring.length;i++){
       const a=d3ring[i],b=d3ring[(i+1)%d3ring.length],f=basis(a,b),isSouth=a===south[0],west=f.n[0]<-.5;
-      wallEdge(a,b,d3.eave,{holes:isSouth?[{u0:(f.L-doorWidth)/2,u1:(f.L+doorWidth)/2,v0:0,v1:3.28}]:[]});
-      if(!isSouth&&!west)windows(f,d3.eave,[1.05,5.4],Math.max(2,Math.round(f.L/4)),{maxWidth:d3.windowWidth,fill:.72});
-      if(west){
-        windows(f,d3.eave,[1.05],5,{maxWidth:d3.windowWidth,fill:.72});
-        B.push();B.onWall(a,b);B.mat('nq_louvres').color(0x73b58b);windowPanel(f.L*.32,5.3,f.L*.68,7.5,.015,1);B.pop();
-      }
+      if(isSouth){
+        const mid=f.L/2,old=[{u0:(f.L-doorWidth)/2,u1:(f.L+doorWidth)/2,v0:0,v1:3.28}],specs=[
+          ...[.19,.81].map((t,bay)=>({u0:f.L*t-.85,u1:f.L*t+.85,v0:.9,v1:2.8,row:0,bay:bay*2,type:'rect'})),
+          {u0:mid-doorWidth/2-.07,u1:mid+doorWidth/2+.07,v0:.48,v1:3.28,row:0,bay:1,door:true,clearDoor:doorWidth,type:'door'},
+          {u0:mid-1.15,u1:mid+1.15,v0:6,v1:7.75,arch:'seg',rise:.30,row:1,bay:0,type:'arch'},
+        ];
+        wallEdge(a,b,d3.eave,{holes:specs.map(o=>({...o,depth:.225,nqwin1:true})),collisionHoles:old});
+        B.push();B.onWall(a,b);for(const [j,o]of specs.entries())(o.arch?tallArchedWindow:rectangularGlazing)({...o,id:'D3_south_'+j,host:'D3',facade:'south',frame:f,floor:o.row?4.3:.38,ceiling:o.row?8.6:4.3,room:0});B.pop();
+      }else if(west){
+        const arch={u0:f.L*.32,u1:f.L*.68,v0:5.3,v1:7.5,arch:'seg',rise:.38,depth:.225,nqwin1:true,cap:false};
+        // One broad upper arched screen, as N129/N130; five rectangular lower bays.
+        facadeScreens(d3,f,{facade:'west',bays:5,rows:[1.05],floors:[0],ceilingStep:4.3,maxWidth:d3.windowWidth,legacyHoles:[arch]});
+        B.push();B.onWall(a,b);tallArchedWindow({...arch,id:'D3_west_arch',host:'D3',facade:'west-upper',row:1,bay:0,frame:f,floor:4.3,ceiling:d3.eave,room:0});B.pop();
+      }else facadeScreens(d3,f,{facade:'edge'+i,bays:Math.max(2,Math.round(f.L/4)),rows:[1.05,5.4],floors:[0,4.3],ceilingStep:4.3,maxWidth:d3.windowWidth});
     }
   },{footprint:d3.poly,storeys:2,eave:d3.eave,windowRows:2});roof(d3);
   feature('D3_south_facade','facade',()=>{
-    B.push();B.onWall(...south);B.mat('nq_louvres').color(0x73b58b);
-    for(const u of [sface.L*.19,sface.L*.81])windowPanel(u-.85,.9,u+.85,2.8,.02);
-    // Four green leaves including the transom: 2.8 m above the top red step.
-    for(let i=0;i<4;i++)windowPanel((sface.L-doorWidth)/2+i*doorWidth/4+.025,.48,(sface.L-doorWidth)/2+(i+1)*doorWidth/4-.025,3.28,.022);
-    const m=sface.L/2;windowPanel(m-1.15,6,m+1.15,7.75,.022,1);
-    B.mat('stucco').color(C.trim);panel(0,3.38,sface.L,3.58,.045);panel(0,8.42,sface.L,8.6,.045);B.pop();
-  },{doorLeaves:4,doorHeight:2.8,cornice:3.48,upperArchedWindows:1});
+    B.push();B.onWall(...south);B.mat('stucco').color(C.trim);panel(0,3.38,sface.L,3.58,.045);panel(0,8.42,sface.L,8.6,.045);B.pop();
+  },{doorLeaves:2,doorHeight:2.8,cornice:3.48,upperArchedWindows:1});
   feature('D3_south_pediment','pediment',()=>{
     B.push();B.onWall(...south);B.mat('stucco').color(C.wall);B.poly([[0,d3.eave,0],[sface.L,d3.eave,0],[sface.L/2,d3.ridge,0]]);
     B.color(C.trim);for(const [a,b]of [[[0,d3.eave],[sface.L/2,d3.ridge]],[[sface.L/2,d3.ridge],[sface.L,d3.eave]]])B.quad([a[0],a[1]-.16,.035],[b[0],b[1]-.16,.035],[b[0],b[1],.035],[a[0],a[1],.035]);B.pop();
@@ -726,7 +751,10 @@ export function buildCampus(k,{atlas,louvres}){
   // Actual step support permits the original Y4 -> south-door route.
   {const P=rect(sface,(sface.L-doorWidth)/2-.35,(sface.L+doorWidth)/2+.35,1.05,0);flight('D3_south_steps',[P[1],P[0],P[3],P[2]],.08,.48,{steps:3});}
   doors.D3=point(centre(south));buildingInfo.D3={storeys:2,eave:d3.eave,ridge:d3.ridge,windowRows:2,southGable:true};
-  shell(E.D4,{rows:[1.2,5.7]});roof(E.D4);
+  const office=E.D4,officeRing=wallRing(office.poly);
+  feature('D4','building',()=>officeRing.forEach((a,i)=>{const f=basis(a,officeRing[(i+1)%officeRing.length]),east=f.n[0]>.8;
+    facadeScreens(office,f,{facade:'edge'+i,bays:east?8:Math.max(1,Math.round(f.L/4)),rows:[1.2,5.7],floors:[0,4.5],ceilingStep:4.5,doorsByRow:east?[[1,3,6],[1,3,6]]:[]});
+  }),{footprint:office.poly,storeys:2,eave:office.eave});footprints.D4=office.poly;roof(E.D4);
   const d4ring=wallRing(E.D4.poly),d4north=d4ring.map((a,i)=>[a,d4ring[(i+1)%d4ring.length]]).sort((a,b)=>centre(a)[1]-centre(b)[1])[0],d4end=basis(...d4north);
   feature('D4_north_pediment','pediment',()=>{B.push();B.onWall(...d4north);B.mat('stucco').color(C.trim);B.poly([[0,E.D4.eave,.015],[d4end.L,E.D4.eave,.015],[d4end.L/2,E.D4.ridge,.015]]);B.pop();});
   const lg=E.D4.loggia;arcade(E.D4,{P:lg,face:[lg[3],lg[2]],bays:8,depth:3,backWall:false,id:'D4_east'});feature('D4_loggia_roof','roof',()=>flat(lg,E.D4.eave,0xb8b6ab));camRoofs.push({ring:lg,y0:E.D4.eave-.1,y1:E.D4.eave+.05});
@@ -933,7 +961,10 @@ export function buildCampus(k,{atlas,louvres}){
   // boom like any doorway, so the player stays in view instead of vanishing behind the wall for ~2 s.
   for(const cu of [9.6-gate.pedestrianOffset,9.6+gate.pedestrianOffset])camWalls.push({ring:rect(gf,cu-gate.pedestrianWidth/2,cu+gate.pedestrianWidth/2,-.5,.03),y0:2.51,y1:3.25});
   for(const cu of [9.6-gate.pedestrianOffset,9.6+gate.pedestrianOffset])roof({id:'G1_side_'+cu,poly:rect(gf,cu-1.3,cu+1.3,-.6,.65),roof:2,eave:3.85,ridge:4.15,storeys:1});
-  for(const id of ['G1a','G1b']){shell(E[id],{portalEdge:0,portalWidth:1.3});roof(E[id]);}
+  for(const id of ['G1a','G1b']){
+    const q=E[id];shell(q,{portalEdge:0,portalWidth:1.3});roof(q);
+    const R=wallRing(q.poly),f=basis(R[0],R[1]);B.push();B.onWall(f.a,at(f,f.L,0));rectangularGlazing({id:id+'_door',host:id,facade:'yard',row:0,bay:0,frame:f,u0:f.L/2-.72,u1:f.L/2+.72,v0:.08,v1:2.9,floor:0,ceiling:q.eave,room:0,door:true,clearDoor:1.3,roomDepth:2.7});B.pop();
+  }
   const g2=E.G2,g2dir=[Math.cos(g2.facing_deg*Math.PI/180),Math.sin(g2.facing_deg*Math.PI/180)],g2f=basis(add(g2.point,mul(g2dir,-4.27)),add(g2.point,mul(g2dir,4.27)));
   feature('G2','gate',()=>{B.push();B.onWall(g2f.a,at(g2f,g2f.L,0));B.mat('stucco').color(C.wall);portal(8.54,g2.eave,{u0:1.47,u1:7.07,v0:0,v1:3.95,arch:'seg',rise:1.05,cap:false},.5);B.color(C.trim);panel(1.55,4.05,6.99,4.55,.02);B.pop();stripSolid(g2f,0,1.47,-.45,.45,g2.eave);stripSolid(g2f,7.07,8.54,-.45,.45,g2.eave);},{centre:g2.point,passage:5.6,archSpring:2.9,archCrown:3.95,blankBoard:true});roof({...g2,poly:rect(g2f,0,8.54,-.7,.7)});
   camWalls.push({ring:rect(g2f,1.47,7.07,-.45,.45),y0:3.95-.6*1.05,y1:g2.eave,under:true});
@@ -962,6 +993,10 @@ export function buildCampus(k,{atlas,louvres}){
   // NQWIN1: the old detail pass paints opaque door slabs in front of the new
   // glass. Retain its public plate IDs as aliases of the correct mapped plate.
   const openingDetail=(id,kind,draw,meta={})=>{
+    if(id==='detail_D4_door'){
+      const o=openingRecords.find(o=>o.host==='D4'&&o.row===0&&o.bay===3&&o.door);
+      if(o){const f={...meta,id,kind,ranges:o.ranges,position:at(o.frame,(o.u0+o.u1)/2,-o.depth)};B.nqCampusFeatures.push(f);return f;}
+    }
     if(kind==='room-plate'&&meta.host==='D7'){
       const room=Number(meta.key.slice(4)),o=openingRecords.find(o=>o.host==='D7'&&o.room===room&&o.row===meta.row&&o.door);
       const plate=o&&B.nqCampusFeatures.find(f=>f.id===o.id+'_plate');

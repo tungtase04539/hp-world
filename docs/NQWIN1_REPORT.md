@@ -66,4 +66,14 @@ Packaged native after proof and remaining facade work are in progress. This comm
 
 Nine D6 upper windows now have actual arched reveals on both tiers, white surrounds and keystones; six lower side bays have rectangular paired glazing. The centre stage and all collision data remain unchanged. A narrow white archivolt follows the existing arcade curve. `nqwin1_clock` passes plain/preload in the isolated clock increment at T1/T3. This increment still awaits final integration gates and is not yet certified shippable.
 
-STATUS: NO-GO: work in progress; integration, night-state and budget requirements remain unresolved.
+## Remaining-façade increment
+
+315 total opening records now include 254 additional rear/street/office/lodge screens. All 315 pass eight backing rays and four leaf-glass rays in the builder at T1/T3; every bay matches the executable survey ledger. 40 of the 47 sibling entry anchors match within 2 mm. Gym, A2 (both floors), and four upper D6 doors remain incomplete. D1 street sills are flush with the lot line.
+
+Measured T1 = 41,336 triangles (+32,342); T3 = 65,558 (+41,562); both 8 calls (+2). The triangle targets are exceeded. No shared count pins were changed. The rectangular shutter model still carries glazing with its louvred leaf rather than a separate interior glazing assembly; this is a documented simplification, not full photo fidelity.
+
+## Test oracles updated
+
+`tests/nqfinal_roofs.test.mjs:19`: campus calls 6 → 8, exactly the task §6 allowance for one shared frame atlas plus one glass material. All roof topology and geometric assertions remain intact.
+
+STATUS: NO-GO: final gates pending; full-game door overlay, seven anchors, night closure and triangle targets unresolved.

@@ -16,7 +16,7 @@ if(!process.env.NQFINAL_CHILD){
     for(const r of a.rows){assert.ok(r.ridgeLength>(r.id==='D6'?24:r.id==='D4'?10:1),JSON.stringify(r));assert.deepEqual(r.floating,[]);if(built.k.tier>1||r.id==='D6')assert.ok(r.capTriangles>=4,r.id+' restored cap');}
   });
   test('the raised hip is finite, inside the lot, without duplicate or inverted triangles',()=>{
-    for(const k of ['invalid','badNormals','degenerate','duplicates','outside'])assert.equal(a.geometry[k],0,k);assert.equal(a.geometry.calls,6);
+    for(const k of ['invalid','badNormals','degenerate','duplicates','outside'])assert.equal(a.geometry[k],0,k);assert.equal(a.geometry.calls,8); // NQWIN1 task §6: one shared timber atlas + one shared glass batch (+2); roof topology unchanged.
     const gate=built.info.campus.features.find(f=>f.id==='G1_roof_caps');assert.equal(gate?.ranges.reduce((s,r)=>s+r.count,0)||0,0,'approved main gate pyramid cap stays absent');
   });
   console.log('NQFINAL_ROOFS '+JSON.stringify(a));

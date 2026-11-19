@@ -26,9 +26,9 @@ if(!process.env.NQWIN1_CHILD){
     }
   });
   test('N047 and room map: P11 stays at its existing bay with a clear 1.4 m doorway',()=>{
-    const o=openings.find(o=>o.host==='D7'&&o.row===0&&o.bay===1);assert.ok(o,'P11 door must exist');assert.equal(o.room,11);assert.equal(o.type,'arch-door');
+    const o=openings.find(o=>o.host==='D7'&&o.facade==='veranda'&&o.row===0&&o.bay===1);assert.ok(o,'P11 door must exist');assert.equal(o.room,11);assert.equal(o.type,'arch-door');
     const x=(o.u0+o.u1)/2,p=[o.frame.a[0]+o.frame.u[0]*x,o.frame.a[1]+o.frame.u[1]*x];assert.ok(Math.hypot(p[0]+264.963,p[1]-259.225)<.002);
-    for(const d of openings.filter(o=>o.door)){
+    for(const d of openings.filter(o=>o.door&&o.facade==='veranda')){
       assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,2);assert.ok(leaves.every(l=>l.turn===90),'doors hinge fully into rooms');
       assert.ok(leaves[1].pivot-leaves[0].pivot>=1.46,'physical leaf thickness leaves original clear width');
     }
