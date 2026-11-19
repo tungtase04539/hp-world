@@ -136,4 +136,3 @@ export function zeroMarginStairSweep(prepared,{spacing=.1,directionFrames=30,wal
   report.pass=report.stuck.length===0&&report.rescueStates.length===0&&report.rescuedMoves.length===0&&report.random.every(r=>r.outsideFrames===0);
   return report;
 }
-
