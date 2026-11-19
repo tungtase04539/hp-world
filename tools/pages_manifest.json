@@ -581,6 +581,10 @@
       "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
     {
+      "glob": "assets/brand/og-tri-an.jpg",
+      "why": "OG1: approved seasonal share card rendered from project fonts and art; docs/brand/ui3-out-art.json provenance"
+    },
+    {
       "glob": "assets/brand/og.jpg",
       "why": "C-BRAND: approved F3 derivative; docs/brand/ui3-f3-provenance.json"
     },
