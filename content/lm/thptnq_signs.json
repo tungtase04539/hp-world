@@ -1,4 +1,8 @@
 {
+  "room6": {"vi": "6", "en": "6"},
+  "room7": {"vi": "7", "en": "7"},
+  "room8": {"vi": "8", "en": "8"},
+  "room9": {"vi": "9", "en": "9"},
   "name": {"vi": "TRƯỜNG TRUNG HỌC PHỔ THÔNG NGÔ QUYỀN", "en": "NGO QUYEN UPPER SECONDARY SCHOOL"},
   "gateTop": {"vi": "TRƯỜNG TRUNG HỌC PHỔ THÔNG", "en": "UPPER SECONDARY SCHOOL"},
   "gateName": {"vi": "NGÔ QUYỀN", "en": "NGÔ QUYỀN"},

@@ -1,5 +1,6 @@
 // B2 massing. All world positions come from the generated v2b plan.
 import {buildCampusDetail} from './thptnq_detail.js';
+import {registerCampusRooms} from './thptnq_rooms.js'; // NQROOMS1
 import {buildDrumR1,buildS9Rails,s9Layout} from './thptnq_r1.js';
 import {finishCampusMesh} from './thptnq_mesh.js';
 import {NQ_PLAN} from './thptnq_plan.js';
@@ -800,6 +801,7 @@ export function buildCampus(k,{atlas,louvres}){
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;
+  registerCampusRooms(k,campus,yardSurface); // NQROOMS1
   return {layout:{version:4,KV_YARD:NQ_PLAN.KV_YARD,footprints,buildings:buildingInfo,doors,gate:{point:gate.point,pedestrian:gate.pedestrian,facing_deg:gate.facing_deg},sideGate:{point:g2.point,facing_deg:g2.facing_deg},yard:E.Y1.poly,podium:E.P1.poly,flagpole:{...point(pole.point),base:pole.base,h:pole.top,r:.4},clock:{side:'W',point:E.C1.point,centre:E.C1.centre,normal:clockNormal},solids:solidCount},campus};
 }
 // NQCOLLIDE3_SAFE_POINTS_BEGIN
