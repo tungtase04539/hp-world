@@ -69,7 +69,7 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
     rig.stopEmote?.(); claps.get(rig)?.dispose(); claps.delete(rig);
     writing = {rig, gesture, start: now(), isOpen, spot: gesture.spot}; return true;
   }
-  function give({receiver, scene, commit, place, alive = () => true, onCancel = () => {}, restTarget}) {
+  function give({receiver, scene, commit, place, alive = () => true, onCancel = () => {}, restTarget, receiverGesture = () => null}) {
     const giver = player(scene);
     if (exchange || writing || !giver?.setHold || !receiver?.setHold) { lastFailure = giver ? 'gesture_busy' : 'missing_actor'; return false; }
     // Stand on the teacher's front axis, close enough for both arms to reach.
@@ -84,7 +84,9 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
     lastFailure = null;
     giver.group.position.set(spot.x, spot.y, spot.z); giver.group.rotation.y = spot.yaw;
     giver.stopEmote?.(); claps.get(giver)?.dispose(); claps.delete(giver);
-    const gesture = createFlowerExchange({THREE, giver, receiver, scene, canvas, restTarget,
+    let custom = null; // TEACHER1R: a model with its own receive clip; any failure keeps the standard receiver.
+    try { custom = receiverGesture() ?? null; } catch { custom = null; }
+    const gesture = createFlowerExchange({THREE, giver, receiver, scene, canvas, restTarget, receiverGesture: custom,
       onHandover: () => commit()?.ok === true});
     exchange = {giver, receiver, gesture, start: now(), spot, alive, onCancel}; gesture.update(0); return true;
   }
