@@ -59,12 +59,24 @@ try{
         rows.push({id:r.id,samples,failed,coverage:1-failed/samples,examples});
         // Preserve the render, not a reconstructed diagram.
         rows.at(-1).image=renderer.domElement.toDataURL('image/jpeg',.86).split(',')[1];
+        // Nearby roofs/trees can hide a small canopy in the packaged city.
+        // Isolated emitted geometry also gets four exact 45-degree views.
+        const roofY=Math.max(...good.filter((_,i)=>i%3===1),...both.filter((_,i)=>i%3===1))-1,views=[];
+        for(const [direction,dx,dz]of [['NE',1,-1],['SE',1,1],['SW',-1,1],['NW',-1,-1]]){
+          const view=new T.OrthographicCamera(-size*.8,size*.8,size*.8,-size*.8,.1,300);
+          view.position.set(c[0]+dx*size,roofY+size*Math.SQRT2,c[1]+dz*size);view.lookAt(c[0],roofY,c[1]);renderer.render(scene,view);
+          views.push({direction,image:renderer.domElement.toDataURL('image/jpeg',.86).split(',')[1]});
+        }
+        rows.at(-1).obliques=views;
         gg.dispose();dg.dispose();bg.dispose();
       }
       green.dispose();greenBoth.dispose();red.dispose();renderer.dispose();return {tier,gpu,rows};
     },tier);
     assert.match(result.gpu,/Apple|Metal/i);assert.doesNotMatch(result.gpu,/SwiftShader|llvmpipe|software/i);
-    for(const r of result.rows){const image=Buffer.from(r.image,'base64');delete r.image;assert.ok(image.length<2e6);fs.writeFileSync(path.join(out,label+'_mask_T'+tier+'_'+r.id+'.jpg'),image);}
+    for(const r of result.rows){
+      const image=Buffer.from(r.image,'base64');delete r.image;assert.ok(image.length<2e6);fs.writeFileSync(path.join(out,label+'_mask_T'+tier+'_'+r.id+'.jpg'),image);
+      for(const v of r.obliques){const bytes=Buffer.from(v.image,'base64');delete v.image;assert.ok(bytes.length<2e6);v.file=label+'_mask_T'+tier+'_'+r.id+'_'+v.direction+'.jpg';fs.writeFileSync(path.join(out,v.file),bytes);}
+    }
     report.runs.push(result);console.log('NQROOF1_RASTER',JSON.stringify(result));
   }
   assert.deepEqual(pageErrors,[]);

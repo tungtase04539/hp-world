@@ -48,11 +48,11 @@ if(process.env.NQROOF1_CHILD!=='1'){
   test('N1 low sheet covers every 2.60 m post',()=>{
     const roof=feature('N1_roof');assert.ok(roof.eave>=2.64);assert.equal(roof.ridge,2.83);
   });
-  test('flat roofs and the thin bike-shed sheet close their undersides and edges',()=>{
-    for(const id of ['H1','H2','H3','H4']){
+  for(const id of ['H1','H2','H3','H4'])test(id+' flat roof closes its underside',()=>{
       const ts=triangles(built,feature(id+'_roof')),ys=ts.flat().map(p=>p[1]);
       assert.ok(Math.max(...ys)-Math.min(...ys)>=.099,id+' needs an underside below its top');
-    }
+  });
+  test('the thin bike-shed sheet closes its edges',()=>{
     const ts=triangles(built,feature('N1_roof'));
     assert.ok(ts.some(t=>Math.abs((t[1][2]-t[0][2])*(t[2][0]-t[0][0])-(t[1][0]-t[0][0])*(t[2][2]-t[0][2]))<1e-8),'vertical sheet edges close the four-centimetre skin');
   });

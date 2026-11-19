@@ -26,6 +26,21 @@ try{
       if(bytes.length>2e6)throw Error('sheet exceeds 2 MB');fs.writeFileSync(path.join(out,file),bytes);files.push(file);
     }
   }
+  // A compact daylight review of every roof: four buildings per sheet,
+  // each row has the orthographic view followed by all four obliques.
+  for(const run of after.runs.filter(r=>r.time==='day'))for(let start=6;start<run.shots.length;start+=20){
+    const shots=run.shots.slice(start,start+20).map(s=>({id:s.camera,image:'data:image/jpeg;base64,'+fs.readFileSync(path.join(out,s.file)).toString('base64')}));
+    const image=await page.evaluate(async shots=>{
+      const c=document.createElement('canvas');c.width=1600;c.height=Math.ceil(shots.length/5)*270;const g=c.getContext('2d');g.fillStyle='#efe9db';g.fillRect(0,0,c.width,c.height);g.font='16px Georgia';g.fillStyle='#182d25';
+      for(const [i,s]of shots.entries()){
+        const im=await new Promise((resolve,reject)=>{const x=new Image();x.onload=()=>resolve(x);x.onerror=reject;x.src=s.image;});
+        const scale=Math.min(310/im.width,235/im.height),w=im.width*scale,h=im.height*scale,x=(i%5)*320+(320-w)/2,y=Math.floor(i/5)*270+28;
+        g.fillText(s.id,(i%5)*320+6,Math.floor(i/5)*270+20);g.drawImage(im,x,y,w,h);
+      }return c.toDataURL('image/jpeg',.88).split(',')[1];
+    },shots);
+    const file=label+'_overview_T'+run.tier+'_day_'+String((start-6)/20+1).padStart(2,'0')+'.jpg',bytes=Buffer.from(image,'base64');
+    if(bytes.length>2e6)throw Error('overview exceeds 2 MB');fs.writeFileSync(path.join(out,file),bytes);files.push(file);
+  }
 }finally{await browser.close();}
 const old=fs.existsSync(path.join(out,'sheets.json'))?JSON.parse(fs.readFileSync(path.join(out,'sheets.json'))):{};old[label]=files;
 fs.writeFileSync(path.join(out,'sheets.json'),JSON.stringify(old,null,2)+'\n');

@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
+// Usage: node tools/qa/nqroof/census.mjs <output directory> <archived base root>
 const out=process.argv[2]||'/Users/macstudio/hp-world-work/jobs-out/NQROOF1',base=process.argv[3];
+if(!base||!fs.existsSync(base+'/js/lm/thptnq_campus.js'))throw Error('An explicit archived base root is required for a before/after census');
 const rows=[];
 for(const tier of [0,1,2,3])for(const version of ['base','after']){
   const env={...process.env,HP_TIER:String(tier)};delete env.NODE_TEST_CONTEXT;
