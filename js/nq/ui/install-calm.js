@@ -17,7 +17,7 @@ export function openCampusChat(game,soloWheel){
 export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState,identity}){
   const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
   const inside=()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z);
-  const t=key=>campusText(key,lang());
+  const campusLabel=key=>campusText(key,lang());
   const phone=async id=>(await import('../../phone/registry.js')).openPhone(id);
   const directions=async point=>{if(controller.active)await controller.leave();return (await import('../../map2/index.js')).setDestination({...point,guide:true});};
   const source=()=>controller.active?[]:interactions(game.pState.pos,game).filter(r=>r.kind?.startsWith('nq:'));
@@ -29,9 +29,9 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
   function contexts(all=false){
     if(controller.active)return controller.actions().filter(r=>all||r.d<=1.2).map(r=>({id:r.id,d:r.d,label:r.uiText,available:r.d<=1.2,priority:r.act==='exit'||r.act==='leave'?-1:0,run:()=>controller.act(r.id)}));
     const rows=[];
-    if(current){const action=current,key=actionKey(action.kind),label=key?t('actions.'+key):action.kind==='nq:gate'?contentText(tables.world,'short.gate',lang()):action.kind==='nq:duty-water'?contentText(tables.integration,'water',lang()):['nq:d1','nq:l1','nq:l2'].includes(action.kind)?t('enter'):t('context');rows.push({...action,id:action.kind,label,run:()=>action.run?action.run(game):game.input?.pressInteract?.()});}
+    if(current){const action=current,key=actionKey(action.kind),label=key?campusLabel('actions.'+key):action.kind==='nq:gate'?contentText(tables.world,'short.gate',lang()):action.kind==='nq:duty-water'?contentText(tables.integration,'water',lang()):['nq:d1','nq:l1','nq:l2'].includes(action.kind)?campusLabel('enter'):campusLabel('context');rows.push({...action,id:action.kind,label,run:()=>action.run?action.run(game):game.input?.pressInteract?.()});}
     const yard=yardActs.state();
-    if(yard.act)rows.push({id:yard.act,d:100,label:t('actions.'+yard.act),run:()=>yardActs.trigger()});
+    if(yard.act)rows.push({id:yard.act,d:100,label:campusLabel('actions.'+yard.act),run:()=>yardActs.trigger()});
     for(const row of extras.values())rows.push(row);
     return rows;
   }
@@ -57,13 +57,13 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
       ...(controller.active?{leave:{run:()=>controller.leave()}}:{})
     };
   }
-  const roomRows=()=>[...Object.entries({corridor:SITE.doors.L1,classroom:SITE.doors.L1,history:SITE.d1,hall:SITE.d1,namesakes:SITE.doors.L2}).map(([id,point])=>({id:'room-'+id,label:t('rooms.'+id),run:()=>directions(point)})),...campusRoomNames(lang()).map(r=>({id:'room-'+r.id,label:r.label,run:()=>directions(SITE.doors[r.door])}))];
+  const roomRows=()=>[...Object.entries({corridor:SITE.doors.L1,classroom:SITE.doors.L1,history:SITE.d1,hall:SITE.d1,namesakes:SITE.doors.L2}).map(([id,point])=>({id:'room-'+id,label:campusLabel('rooms.'+id),run:()=>directions(point)})),...campusRoomNames(lang()).map(r=>({id:'room-'+r.id,label:r.label,run:()=>directions(SITE.doors[r.door])}))];
   const details=section=>{
-    if(section!=='schedule')return [t('actions.info'),t('actions.quests')];
+    if(section!=='schedule')return [campusLabel('actions.info'),campusLabel('actions.quests')];
     const state=ceremonyState(),lines=tables.captions.ceremony[state.phase]??[];
     return [clockLine(),...lines.map((_,i)=>contentText(tables.captions,['ceremony',state.phase,i],lang()))];
   };
-  const infoLabel=()=>{const hours=game.dayNight?.hours;if(!Number.isFinite(hours))return t('actions.info');const time=String(Math.floor(hours)%24).padStart(2,'0')+':'+String(Math.floor(hours*60)%60).padStart(2,'0'),role=identity?.get()?.role;return uiFormat(t('identityClock'),{time,role:t('roles.'+(['student','alumni'].includes(role)?role:'guest'))});};
+  const infoLabel=()=>{const hours=game.dayNight?.hours;if(!Number.isFinite(hours))return campusLabel('actions.info');const time=String(Math.floor(hours)%24).padStart(2,'0')+':'+String(Math.floor(hours*60)%60).padStart(2,'0'),role=identity?.get()?.role;return uiFormat(campusLabel('identityClock'),{time,role:campusLabel('roles.'+(['student','alumni'].includes(role)?role:'guest'))});};
   calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,rows,context:contexts,closePeers,details,roomRows,infoLabel});
   removers.push(hooks.on('prompt',action=>{current=action;}));
   // Sibling room prompts can register a typed label/run without depending on this UI.
