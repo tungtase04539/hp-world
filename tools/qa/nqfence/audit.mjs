@@ -32,6 +32,32 @@ export function perimeterRaster(b,{pixelsPerMetre=32,rows=96,side='inside',top=2
  return {side,top,pixelsPerMetre,rows,perimeter:out.reduce((s,e)=>s+e.L,0),leakingMetres:out.flatMap(e=>e.metres).filter(m=>m.outsidePixels>0),edges:out};
 }
 export function summary(r){return {...r,edges:r.edges.map(({mask,gates,...e})=>e)};}
-export function perimeterSvg(r,{closures=false}={}){const P=r.edges.map(e=>e.a),minX=Math.min(...P.map(p=>p[0]))-8,minZ=Math.min(...P.map(p=>p[1]))-8;const pos=p=>[(p[0]-minX)*5,(p[1]-minZ)*5];let svg='<svg xmlns="http://www.w3.org/2000/svg" width="620" height="720" viewBox="0 0 620 720"><rect width="620" height="720" fill="#fcfaf4"/>';
- for(const e of r.edges)for(const m of e.metres){const a=pos([e.a[0]+e.u[0]*m.metre,e.a[1]+e.u[1]*m.metre]),b=pos([e.a[0]+e.u[0]*(m.metre+m.length),e.a[1]+e.u[1]*(m.metre+m.length)]),type=Object.entries(m.closures).sort((a,b)=>b[1]-a[1])[0]?.[0],c=closures?({'unclosed':'#dc3e42','gate-opening':'#2385d1','gate-pier':'#7463b7','boundary-wall':'#d29d32','retained-fence':'#19846d','building-wall':'#636d79'}[type]):m.outsidePixels?'#dc3e42':m.gatePixels?'#2385d1':'#2e8660';svg+=`<path d="M${a} L${b}" fill="none" stroke="${c}" stroke-width="5"><title>edge ${m.edge}, metre ${m.metre}: ${m.outsidePixels} uncovered pixels; gate ${m.gatePixels}; ${JSON.stringify(m.closures)}; ${m.features.join(", ")}</title></path>`;}
- return svg+'</svg>';}
+// Preserve every existing feature outside the replaced perimeter. Hash inputs
+// use vertex data, not shifted batch offsets or collider insertion order.
+export function preservedCampus(b){
+ const features=b.info.campus.features.filter(f=>f.id!=='rear_boundary'&&!/^W[123]$/.test(f.id)&&!f.id.startsWith('boundary_')).map(f=>[f.id,f.kind,f.ranges.map(r=>{
+  const buf=b.buffers.get(r.key);return [r.key,buf.i.slice(r.start,r.start+r.count).map(i=>[...buf.p.slice(i*3,i*3+3),...buf.n.slice(i*3,i*3+3),...buf.c.slice(i*3,i*3+3),...buf.u.slice(i*2,i*2+2)])];
+ })]);
+ return {features,colliders:b.pend.colliders.filter(c=>c[2]!==.29),plants:b.pend.plants};
+}
+export function perimeterSvg(r,{closures=false,elements={}}={}){
+ const P=r.edges.map(e=>e.a),minX=Math.min(...P.map(p=>p[0]))-8,minZ=Math.min(...P.map(p=>p[1]))-8,pos=p=>[(p[0]-minX)*5,(p[1]-minZ)*5];
+ const colours={'unclosed':'#dc3e42','closed':'#2e8660','gate-opening':'#2385d1','gate-pier':'#7463b7','boundary-wall':'#d29d32','retained-fence':'#19846d','building-wall':'#636d79'};
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" width="620" height="720" viewBox="0 0 620 720"><rect width="620" height="720" fill="#fcfaf4"/><g font-family="sans-serif">';
+ svg+=`<text x="18" y="20" font-size="13">NQFENCE1 · ${r.side==='inside'?'Trong / Inside':'Ngoài / Street'} · ${r.perimeter.toFixed(3)} m</text>`;
+ for(const [id,q]of Object.entries(elements))if(q.poly&&['building','shed','gatehouse','gate'].includes(q.kind)){
+  const points=q.poly.map(pos),c=points.reduce((a,p)=>a.map((v,k)=>v+p[k]/points.length),[0,0]);
+  svg+=`<polygon points="${points.join(' ')}" fill="#e5e3dc" stroke="#b9b7b0" stroke-width=".5"/><text x="${c[0]}" y="${c[1]}" font-size="8" text-anchor="middle" fill="#666">${id}</text>`;
+ }
+ for(const e of r.edges){
+  const c=pos([(e.a[0]+e.z[0])/2+e.n[0]*3,(e.a[1]+e.z[1])/2+e.n[1]*3]);
+  svg+=`<text x="${c[0]}" y="${c[1]}" font-size="9" text-anchor="middle">${['N/0','N/1','N/2','W/3','S/4','E/5'][e.edge]} · ${e.L.toFixed(1)} m</text>`;
+  for(const m of e.metres){
+   const a=pos([e.a[0]+e.u[0]*m.metre,e.a[1]+e.u[1]*m.metre]),b=pos([e.a[0]+e.u[0]*(m.metre+m.length),e.a[1]+e.u[1]*(m.metre+m.length)]),type=Object.entries(m.closures).sort((a,b)=>b[1]-a[1])[0]?.[0],colour=closures?colours[type]:m.outsidePixels?colours.unclosed:m.gatePixels?colours['gate-opening']:'#2e8660';
+   svg+=`<path d="M${a} L${b}" fill="none" stroke="${colour}" stroke-width="5"><title>edge ${m.edge}, metre ${m.metre}: ${m.outsidePixels} uncovered pixels; gate ${m.gatePixels}; ${JSON.stringify(m.closures)}; ${m.features.join(', ')}</title></path>`;
+  }
+ }
+ const labels=closures?{'unclosed':'Hở / Leak','gate-opening':'Lối cổng / Gate opening','gate-pier':'Trụ cổng / Gate pier','boundary-wall':'Tường rào / Boundary wall','retained-fence':'Rào giữ lại / Retained fence','building-wall':'Tường nhà / Building wall'}:{'unclosed':'Hở / Leak','closed':'Khép kín / Closed','gate-opening':'Lối cổng / Gate opening'};
+ Object.entries(labels).forEach(([key,label],i)=>{const x=18+i%2*300,y=654+Math.floor(i/2)*22;svg+=`<rect x="${x}" y="${y-9}" width="12" height="12" fill="${colours[key]}"/><text x="${x+18}" y="${y}" font-size="11">${label}</text>`;});
+ return svg+'</g></svg>';
+}

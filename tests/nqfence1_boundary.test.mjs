@@ -5,7 +5,7 @@ const {spawnSync}=await import('node:child_process');
 const {fileURLToPath,pathToFileURL}=await import('node:url');
 const path=await import('node:path');
 const {buildLayout,geometryAudit,ringDist}=await import('../tools/qa/nqcampus/layout_probe.mjs');
-const {perimeterRaster}=await import('../tools/qa/nqfence/audit.mjs');
+const {perimeterRaster,preservedCampus}=await import('../tools/qa/nqfence/audit.mjs');
 if(!process.env.NQFENCE_CHILD){
  for(const tier of [0,1,2,3])test('NQFENCE1 whole-boundary T'+tier,()=>{const env={...process.env,HP_TIER:String(tier),NQFENCE_CHILD:'1'};delete env.NODE_TEST_CONTEXT;const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:120000,maxBuffer:3<<20});assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);});
 }else{
@@ -47,5 +47,11 @@ if(!process.env.NQFENCE_CHILD){
   const f=C.features.find(f=>f.id==='boundary_dressing');let vertices=0;
   for(const r of f.ranges.filter(r=>r.key.startsWith('nq_paving'))){const buf=b.buffers.get(r.key);for(const i of buf.i.slice(r.start,r.start+r.count)){const p=[buf.p[i*3],buf.p[i*3+2]];assert.ok(walls.every(s=>ringDist(p,s.ring)>.02),'buried lamp face');vertices++;}}
   assert.equal(vertices,18,'three visible lamp quads');
+ });
+ test('NQFENCE1 building, gate, flag and tree geometry retains the pinned base bytes',async()=>{
+  const fs=await import('node:fs'),{createHash}=await import('node:crypto');
+  const pins=JSON.parse(fs.readFileSync(new URL('./nqfence1_preserved_features.json',import.meta.url)));
+  assert.equal(pins.base,'32ef7417e4f04e4e05337fb98557b674cb937056');
+  assert.equal(createHash('sha256').update(JSON.stringify(preservedCampus(b))).digest('hex'),pins.tiers[b.k.tier]);
  });
 }

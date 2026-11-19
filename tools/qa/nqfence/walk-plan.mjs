@@ -30,7 +30,19 @@ function search(a,b){
  for(let i=b;i!==null;i=prev.get(i))out.push(i);return out.reverse();
 }
 const indices=[targets[0].i];
-for(const t of [...targets.slice(1),targets[0]])indices.push(...search(indices.at(-1),t.i).slice(1));
+const clearSegment=(a,b)=>{
+ const A=at(a),B=at(b),steps=Math.ceil(Math.hypot(B[0]-A[0],B[1]-A[1])/.05);
+ for(let i=0;i<=steps;i++){
+  const t=steps?i/steps:0,x=A[0]+(B[0]-A[0])*t,z=A[1]+(B[1]-A[1])*t;
+  if(!pointIn(P,x,z)||ctx.surfaceY(x,z,2.08)>2.3||ctx.block(x,z,radius)||playerBlocked(x,z,2.08,radius))return false;
+ }return true;
+};
+for(const t of [...targets.slice(1),targets[0]]){
+ const leg=search(indices.at(-1),t.i);
+ // Keep every metre's selected target, while replacing grid stair-steps with
+ // continuously collision-checked straight input segments between targets.
+ for(let i=0;i<leg.length-1;){let j=leg.length-1;while(j>i+1&&!clearSegment(leg[i],leg[j]))j--;indices.push(leg[j]);i=j;}
+}
 // Remove immediate retraces to redundant nearest-point samples, but keep every
 // selected target in the route. Straight grid runs may be compressed safely.
 const points=indices.map(at),route=[];
