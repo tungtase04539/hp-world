@@ -312,7 +312,7 @@ export function buildCampus(k,{atlas,louvres}){
     }
     const ceiling=host.eave-.22;
     // STAIRCAM1: a camera may remain in the hall or its open veranda apron.
-    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+1.2),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+2.5),y0:0,y1:ceiling});
+    stairCameras.push({id:q.id,ring:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+.95),transition:rect(f,b.u0-2,b.u1+2,b.v1-.1,b.v1+2.5),allowed:rect(f,b.u0+.02,b.u1-.02,b.v0,b.v1+2.5),y0:0,y1:ceiling});
     flight(q.id+'_lower',a,.08,half,{steps,ceiling});
     flight(q.id+'_upper',c,half,host.upperFloor+.08,{steps,ceiling});
     // The shell's back wall below the soffit has no player collider; give the
@@ -860,13 +860,13 @@ export function buildCampus(k,{atlas,louvres}){
   // STAIRCAM1: the camera uses the emitted faces, including soffits/rails;
   // this does not add render geometry or alter any walking/collision record.
   yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
-    const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring;
-    const xs=allowed.map(p=>p[0]),zs=allowed.map(p=>p[1]),x0=Math.min(...xs)-.5,x1=Math.max(...xs)+.5,z0=Math.min(...zs)-.5,z1=Math.max(...zs)+.5,faces=[];
+    const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
+    const xs=[...allowed,...transition].map(p=>p[0]),zs=[...allowed,...transition].map(p=>p[1]),x0=Math.min(...xs)-.5,x1=Math.max(...xs)+.5,z0=Math.min(...zs)-.5,z1=Math.max(...zs)+.5,faces=[];
     for(const buf of B.bufs.values())for(let n=0;n<buf.i.length;n+=3){
       const p=buf.i.slice(n,n+3).flatMap(j=>buf.p.slice(j*3,j*3+3));
       if(Math.max(p[0],p[3],p[6])>=x0&&Math.min(p[0],p[3],p[6])<=x1&&Math.max(p[2],p[5],p[8])>=z0&&Math.min(p[2],p[5],p[8])<=z1)faces.push(p);
     }
-    return {...h,id:q.id,allowed,faces};
+    return {...h,id:q.id,allowed,transition,faces};
   });
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
   if(camRoofs.length)yardSurface.roofs=terraceWalls(camRoofs,k.F).map((r,i)=>({...r,...(camRoofs[i].cover?{cover:true}:{}),...(camRoofs[i].under?{under:true}:{})}));

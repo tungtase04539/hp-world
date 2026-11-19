@@ -9,14 +9,15 @@ const {basis,uv,at,centre}=await import('../js/lm/thptnq_geometry.js');
 
 // WALLGAME: independently measured on the task's live hotfix base
 // STAIRCAM1: totals/collision updated against pinned 74882c498 after NQLINK1;
-// walking/positions retain WALLGAME measurements from 0e29e30c2 unchanged.
+// NQLINK1 added junction stairs; walking/positions measured on that same base.
+// STAIRCAM1 preserves every base walking vertex, normal and triangle position.
 // These are production collision/terrace records and emitted walking faces,
 // not source hashes or counts inferred from the replacement implementation.
 const BASE={
   triangles:{1:8898,3:23708},
   collision:'b89a70b298d686c4ef8dfa3f4f2439dc05de4b890b603e8ff4f244aed776e3b2',
-  walking:{1:'b0d47e51908cd6fa69c064287fd91d44f3a54401a187c2c6aef8ec885bc3e87f',3:'32d5b9609e63ab5d1542e2aa3c3afba9f059678a25479b01e70782c9213c07cf'},
-  positions:{1:'de4e4551dddd0ea5f2014829d6d1f2baa70879709515c73e9c57fac38a356d09',3:'c3596806ea2902b633426eb695430f5825f1dc9f8fa938ddf09adb0b81d2ac95'},
+  walking:{1:'771a18df399044c7b5d7dd42b11857bf93897b9a765305f765c782ee4c1ddaca',3:'389a5bf9409962e9458c2022db2b0a5b8bb2f5155e389d81dcd017ebd2a22d7f'},
+  positions:{1:'0bbb53a6f773dcc34d6c31e8f050896c2cf4ffbd8c50420d94c3d4642e095450',3:'c646bf2cbe93da60c0d49b4531a171e0a3406a026ac14443aab7e61533534dfe'},
 };
 const sha=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const axis=(a,b,spacing=.45)=>{

@@ -49,7 +49,7 @@ try {
   if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
   await page.evaluate(()=>{
     const h=__hp,render=h.renderer.render;
-    window.__stairFrames=[];window.__stairRecording=false;
+    window.__stairFrames=[];window.__stairShots=[];window.__stairRecording=false;
     h.renderer.render=function(scene,camera,...rest){
       if(scene===h.scene&&camera===h.camera&&window.__stairRecording){
         const p=h.pState.pos,c=h.camera.position;
@@ -57,22 +57,39 @@ try {
       }
       return render.call(this,scene,camera,...rest);
     };
+    h.hooks.on('rendered',()=>{
+      const n=window.__stairFrames.length;
+      if(window.__stairRecording&&(h.input.forward||h.input.right)&&n&&n%4===0){const p=h.pState.pos;window.__stairShots.push({frame:n,p:[p.x,p.y,p.z],data:h.renderer.domElement.toDataURL('image/jpeg',.8).split(',')[1]});}
+    });
   });
   for(const route of stairRoutes(ctx).sort((a,b)=>b.id.localeCompare(a.id)).filter(q=>!arg('--only')||q.id.startsWith(arg('--only')))){
-    await page.evaluate(()=>{window.__stairFrames=[];window.__stairRecording=true;});
-    let finished=false;const shots=[];
-    const walking=keyboardRoute(page,route,{tolerance:.05,timeoutMs:60000}).finally(()=>{finished=true;});
-    for(let i=0;!finished;i++){
-      await page.waitForTimeout(650);
-      const name=route.id+'_'+String(i).padStart(3,'0')+'.jpg';
-      await page.screenshot({path:path.join(out,name),type:'jpeg',quality:75,timeout:30000});shots.push(name);
+    await page.evaluate(()=>{window.__stairFrames=[];window.__stairShots=[];window.__stairRecording=true;});
+    const row=await keyboardRoute(page,route,{tolerance:.05,timeoutMs:60000});
+    const captured=await page.evaluate(()=>{window.__stairRecording=false;return {frames:window.__stairFrames,shots:window.__stairShots};});
+    row.rendered=captured.frames;row.hidden=row.rendered.filter(q=>!q.visible).length;row.inputFrames=row.rendered.length;row.shots=[];row.strips=[];
+    for(const [i,shot]of captured.shots.entries()){const name=route.id+'_'+String(i).padStart(3,'0')+'.jpg';fs.writeFileSync(path.join(out,name),Buffer.from(shot.data,'base64'));row.shots.push({name,frame:shot.frame,p:shot.p});}
+    for(const part of ['lower','upper']){
+      const t=ctx.b.pend.terraces.find(t=>t.id===route.id.split('_')[0]+'_'+part),f=t.frame;
+      const eligible=captured.shots.filter(s=>{const [x,,z]=s.p,dx=x-f.ox,dz=z-f.oz,u=dx*Math.cos(f.th)-dz*Math.sin(f.th),v=dx*Math.sin(f.th)+dz*Math.cos(f.th);return u>=t.u0&&u<=t.u1&&v>=t.rows[0].d0&&v<=t.rows.at(-1).d1;});
+      if(eligible.length<12)throw Error(route.id+' '+part+' needs 12 distinct rendered frames, got '+eligible.length);
+      const frames=Array.from({length:12},(_,i)=>eligible[Math.round(i*(eligible.length-1)/11)]),name=route.id+'_'+part+'_strip.jpg';
+      const data=await page.evaluate(async frames=>{const images=await Promise.all(frames.map(src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='data:image/jpeg;base64,'+src;}))),c=document.createElement('canvas'),w=480,h=Math.round(w*images[0].height/images[0].width);c.width=w*4;c.height=h*3;const g=c.getContext('2d');images.forEach((q,i)=>g.drawImage(q,i%4*w,Math.floor(i/4)*h,w,h));return c.toDataURL('image/jpeg',.82).split(',')[1];},frames.map(s=>s.data));
+      fs.writeFileSync(path.join(out,name),Buffer.from(data,'base64'));row.strips.push({part,name,frames:frames.map(s=>s.frame)});
     }
-    const row=await walking;row.rendered=await page.evaluate(()=>{window.__stairRecording=false;return window.__stairFrames;});row.hidden=row.rendered.filter(q=>!q.visible).length;row.inputFrames=row.rendered.length;row.shots=shots;
     result.routes.push(row);save();console.log('STAIRCAM1_WALK '+JSON.stringify({tier,id:row.id,pass:row.pass,hidden:row.hidden,frames:row.inputFrames}));
   }
+  await page.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');__hp.teleport(SITE.yard.centre.x,SITE.yard.centre.z,0,.34,13);});
+  await page.waitForTimeout(2000);
   result.frameTime=await page.evaluate(async()=>{
     const samples=[];await new Promise(resolve=>{let last;function tick(t){if(last)samples.push(t-last);last=t;if(samples.length<360)requestAnimationFrame(tick);else resolve();}requestAnimationFrame(tick);});
     const sorted=samples.slice().sort((a,b)=>a-b);return {mean:samples.reduce((a,b)=>a+b,0)/samples.length,median:sorted[180],p95:sorted[342],samples};
   });
+  await page.evaluate(()=>{const h=__hp,d=h.nq.qa.drum;h.teleport(d.pose.standPoint.x,d.pose.standPoint.z,d.pose.yaw,.3,3);h.pState.pos.y=d.y0+d.pose.floorY;h.pState.yaw=d.pose.yaw;});
+  await page.waitForTimeout(800);await page.keyboard.press('e');
+  await page.waitForFunction(()=>__hp.nq.qa.drum.snapshot().state==='menu',null,{timeout:10000});
+  await page.locator('.nqDrumMenu button').first().click();
+  await page.waitForFunction(()=>__hp.nq.qa.drum.snapshot().t>=.65,null,{timeout:10000});await page.keyboard.press('j');
+  result.drum=await page.evaluate(()=>({snapshot:__hp.nq.qa.drum.snapshot(),visible:__hp.player.group.visible,player:__hp.pState.pos.toArray(),camera:__hp.camera.position.toArray()}));
+  await page.screenshot({path:path.join(out,'drum-playing.jpg'),type:'jpeg',quality:85});await page.keyboard.press('Escape');
   result.complete=true;save();
 } finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}

@@ -184,7 +184,7 @@ export function footprintIndex(world = {}) {
     // HFF: mặt dưới trần/sàn tầng trên thấp nhất phía trên cao độ y tại (x,z) (khuôn viên nhiều tầng); Infinity = ngoài trời.
     ceilingAt(x, z, y, indoor = false) { const cv = campus(); return cv ? cv.ceilingAt(x, z, y, indoor) : Infinity; },
     // Chính sách camera dưới trần dùng chung (main.js updateCamera đọc qua fp — seam test cameraHost giữ nguyên biến tự do).
-    indoor: Object.freeze({ stair(cam,dt,snap,feet,target,eye) { return enclosedStairCamera(world.decks?.terraces,cam,dt,snap,feet,target,eye); }, // STAIRCAM1
+    indoor: Object.freeze({ stair(cam,dt,snap,feet,target,eye,view) { return enclosedStairCamera(world.decks?.terraces,cam,dt,snap,feet,target,eye,view); }, // STAIRCAM1
       targetHeight, headroomStep, cappedSin, CEIL_GAP, boom: camBoom, head: camHead, look: lookStep, lookY,
       fade(scene,camera,feet) { const cv=campus(); fadePiers(scene,camera,feet&&cv?.campusRing&&pip(cv.campusRing,feet.x,feet.z)?feet:null); } }), // NQCAM3
     // Convex roof rings are read live: idle landmark plans can arrive after
