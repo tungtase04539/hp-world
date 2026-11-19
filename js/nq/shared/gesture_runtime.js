@@ -6,15 +6,14 @@ import {createFlowerExchange} from './gesture_flowers.js';
 import {writeOnYardBoard as createYardWriter} from './gesture_yard_write.js';
 import {pickBouquetDesign} from '../world/bouquet.js';
 
-// FLOWER1: how many bouquets this browser has handed over; each gift takes the next of the six designs.
-const GIFT_KEY = 'hp3d.nq.bouquet.v1';
-function readGifts() { try { const n = Number(globalThis.localStorage?.getItem(GIFT_KEY)); return Number.isInteger(n) && n > 0 ? n : 0; } catch { return 0; } }
-function saveGifts(n) { try { globalThis.localStorage?.setItem(GIFT_KEY, String(n)); } catch { /* private mode: the cycle still works for this visit */ } }
+// FLOWER1: no new browser storage. The design walks on with the Viet Nam calendar day (one flower can be claimed
+// per day) and with every bouquet handed over during this visit, starting from a per-player hash.
+const vnDayNumber = ms => Math.floor((Number(ms) + 7 * 3600000) / 86400000) || 0;
 
 // GESTURE1: the installer owns this layer and releases it with the campus.
 export function createCampusGestures({THREE, game, now, inCampus, getPhase, makeHumanoid, canvas, tier}) {
   const claps = new Map(), waves = new Map(), bodies = new Set(), known = new Set(), ids = new WeakMap();
-  let serial = 0, writing = null, exchange = null, lastFailure = null, gifts = readGifts();
+  let serial = 0, writing = null, exchange = null, lastFailure = null, gifts = 0;
   const worldPosition = new THREE.Vector3();
   function idFor(rig) {
     if (!ids.has(rig)) {
@@ -90,10 +89,10 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
     lastFailure = null;
     giver.group.position.set(spot.x, spot.y, spot.z); giver.group.rotation.y = spot.yaw;
     giver.stopEmote?.(); claps.get(giver)?.dispose(); claps.delete(giver);
-    // Same player, next gift: the per-player start design plus the number of bouquets already given.
-    const design = pickBouquetDesign(idFor(giver), gifts);
+    // Same player, next gift or next day: the next of the six designs.
+    const design = pickBouquetDesign(idFor(giver), vnDayNumber(now()) + gifts);
     const gesture = createFlowerExchange({THREE, giver, receiver, scene, canvas, restTarget, design, tier,
-      onHandover: () => { const ok = commit()?.ok === true; if (ok) saveGifts(++gifts); return ok; }});
+      onHandover: () => { const ok = commit()?.ok === true; if (ok) gifts++; return ok; }});
     exchange = {giver, receiver, gesture, start: now(), spot, alive, onCancel}; gesture.update(0); return true;
   }
   function tick() {
