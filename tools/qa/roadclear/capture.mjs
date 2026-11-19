@@ -21,7 +21,7 @@ try{
  beforeNavigate:async pg=>{await pg.route('**/*',route=>{const u=new URL(route.request().url());return ['http:','https:'].includes(u.protocol)&&u.hostname!=='127.0.0.1'&&u.hostname!=='localhost'?route.abort():route.continue();});}});
  if(!g.hpReadyMs)throw Error('local package did not boot: '+g.errors.join('; '));
  await g.cleanUI();
- const views=[
+ const views=arg('views',null)?JSON.parse(fs.readFileSync(arg('views'),'utf8')):[
   ['hvt_east_night',[31,5.0,-957],[49,2.3,-940],.85],
   ['hvt_east_day',[31,5.0,-957],[49,2.3,-940],.42],
   ['hvt_west_night',[-153,5,-956],[-170,2.3,-936],.85],
@@ -34,8 +34,10 @@ try{
   await g.pg.waitForTimeout(700);
   await g.pg.evaluate(({c,t})=>{const hp=window.__hp;hp.camera.position.set(...c);hp.camera.lookAt(...t);hp.camera.updateMatrixWorld();hp._aerialCam=hp.camera;},{c,t});
   await g.pg.waitForTimeout(700);
+  await g.pg.evaluate(()=>document.querySelector('.lean-coach-close')?.click());
+  const frameTimes=await g.pg.evaluate(()=>new Promise(resolve=>{let previous=performance.now(),values=[];const sample=t=>{values.push(t-previous);previous=t;if(values.length<120)requestAnimationFrame(sample);else resolve(values.slice(10).sort((a,b)=>a-b));};requestAnimationFrame(sample);}));
   const file=path.join(out,name+'.jpg');await g.pg.screenshot({path:file,type:'jpeg',quality:82});
-  frames.push({name,camera:c,target:t,time:tod,file});
+  frames.push({name,camera:c,target:t,time:tod,file,frameMs:{median:frameTimes[Math.floor(frameTimes.length*.5)],p95:frameTimes[Math.floor(frameTimes.length*.95)]}});
  }
  const receipt=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):null,render:hp.renderer.info.render};});
  const report={...receipt,errors:g.errors,frames,hpReadyMs:g.hpReadyMs};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(report,null,2));

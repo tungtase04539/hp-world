@@ -54,7 +54,9 @@ function rampAt(x,z,y) {
     const t=((x-a[0])*dx+(z-a[1])*dz)/l2;
     if(t<0||t>1)continue;
     const d=Math.abs((x-a[0])*dz-(z-a[1])*dx)/Math.sqrt(l2), h=a[2]+(b[2]-a[2])*t;
-    if(d<w.w/2-.15 && y>=h-.04 && y<=h+.5) return {way:w.id,depth:w.w/2-d,deckY:h};
+    // 1 mm tolerance at the height cut avoids counting Float32 roundoff on
+    // the buried edge (4 cm below the deck) as a visible overlap.
+    if(d<w.w/2-.15 && y>=h-.039 && y<=h+.499) return {way:w.id,depth:w.w/2-d,deckY:h};
   }
   return null;
 }

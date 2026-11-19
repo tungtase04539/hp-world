@@ -7,11 +7,11 @@ const {BRIDGE_WAYS}=await production('js/mapdata.js');
 const log=console.log;console.log=()=>{};console.warn=()=>{};
 const {T,scene,world}=await fullWorld();scene.updateMatrixWorld(true);
 const onRoad=(x,z)=>{const s=world.roadNet.surfaceAt(x,z);return s>.05&&s<.2;};
-test('ROADCLEAR1: every night-park post, strip and pool clears the actual carriageway across its full footprint',()=>{
+test('ROADCLEAR1: every physical night-park post and strip clears the actual carriageway across its full footprint',()=>{
  const bad=[];let instances=0,samples=0;
  const im=new T.Matrix4(),m=new T.Matrix4(),p=new T.Vector3();
  scene.traverse(mesh=>{
-  if(!/^night_parks_(posts|edges|wash)_/.test(mesh.name))return;
+  if(!/^night_parks_(posts|edges)_/.test(mesh.name))return;
   mesh.geometry.computeBoundingBox();const b=mesh.geometry.boundingBox;
   for(let i=0;i<mesh.count;i++){
    instances++;mesh.getMatrixAt(i,im);m.multiplyMatrices(mesh.matrixWorld,im);
@@ -56,4 +56,22 @@ test('ROADCLEAR1: roadnet sidewalk paving has zero visible overlaps with every b
  log('ROADCLEAR1_PAVING '+JSON.stringify({tier:+(process.env.HP_TIER||3),triangles,probes,offenders:bad.length,first:bad.slice(0,4)}));
  assert.ok(probes>50000&&triangles>100,'every ramp near the emitted paving was exercised');
  assert.deepEqual(bad,[]);
+});
+test('ROADCLEAR1: valid tree lighting is byte-identical; only pools belonging to removed posts disappear',async()=>{
+ const {execFileSync}=await import('node:child_process');
+ const {registerHooks}=await import('node:module');
+ const source=execFileSync('git',['show','32ef7417e4f04e4e05337fb98557b674cb937056:js/night_parks.js'],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:10000});
+ const url=new URL('../js/night_parks.js?roadclear-original-lighting',import.meta.url).href;
+ registerHooks({load(u,ctx,next){return u===url?{format:'module',source,shortCircuit:true}:next(u,ctx);}});
+ const {createNightParks}=await import(url),wm=await import(new URL('../js/world.js?centralstrip-world',import.meta.url));
+ const original=new T.Scene();createNightParks(original,world.trees,wm.groundHeight);
+ const rows=mesh=>mesh?Array.from({length:mesh.count},(_,i)=>({matrix:Array.from(mesh.instanceMatrix.array.subarray(i*16,i*16+16)),color:mesh.instanceColor?Array.from(mesh.instanceColor.array.subarray(i*3,i*3+3)):null})):[];
+ const key=r=>r.matrix[12].toFixed(3)+','+r.matrix[14].toFixed(3);
+ for(const zone of [0,1]){
+  const oldPosts=rows(original.getObjectByName('night_parks_posts_'+zone)),nowPosts=new Set(rows(scene.getObjectByName('night_parks_posts_'+zone)).map(key));
+  const removed=new Set(oldPosts.filter(r=>!nowPosts.has(key(r))).map(key));
+  const expected=rows(original.getObjectByName('night_parks_wash_'+zone)).filter(r=>!removed.has(key(r)));
+  assert.deepEqual(rows(scene.getObjectByName('night_parks_wash_'+zone)),expected,'preserve every non-orphan light pool');
+  assert.deepEqual(rows(scene.getObjectByName('night_parks_dots_'+zone)),rows(original.getObjectByName('night_parks_dots_'+zone)),'preserve all tree lights');
+ }
 });
