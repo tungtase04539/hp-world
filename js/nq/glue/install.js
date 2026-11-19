@@ -55,6 +55,9 @@ import {createRoomLoader} from './rooms.js';
 import {colliderCircles, pushOut} from './collision.js';
 import {acquireNqStyle} from './style.js';
 import {createCampusGestures} from '../shared/gesture_runtime.js'; // GESTURE1
+import {installCalmHud} from '../ui/install-calm.js'; // NQHUD1
+import {createNoticeQueue} from '../ui/calm-state.js'; // NQHUD1
+import {installNoticeBridge,renderCampusNotice} from '../ui/notices.js'; // NQHUD1
 
 
 // TEACHER1: the literature teacher receives flowers beside the tribute stall; the guard stands to its gate side.
@@ -63,7 +66,7 @@ export async function createInstallation(game, opts={}) {
   if (!game?.scene?.add || !game?.interior?.adopt || !game?.pState?.pos) throw new TypeError('nq_invalid_host');
   const win=opts.win ?? globalThis.window, doc=opts.doc ?? globalThis.document, THREE=opts.THREE ?? DefaultThree;
   const now=opts.now ?? Date.now, search=opts.search ?? win.location?.search ?? '', tier=opts.tier ?? game.tier ?? 0;
-  let prompted=false, qaFrame=null;
+  let prompted=false, qaFrame=null, calm=null, calmStamp=-Infinity; // NQHUD1
   let storage=opts.storage;
   if (storage===undefined) { try {storage=win.localStorage;} catch {storage=null;} }
   const lang=()=>doc.documentElement?.lang==='en'?'en':'vi', localise=pair=>L(pair,lang());
@@ -206,21 +209,22 @@ export async function createInstallation(game, opts={}) {
   const visitDone=new Set(), SHOW_WATCH_S=20;
   let lastCell=null, showSeen=0, showKey=null;
   // NQMISC2: one FIFO for every NQ host toast, translated when displayed.
-  const pendingNotices=[];
-  let nextNotice=0,badgePending=false;
-  const stepToastBlocked=()=>badgePending||overlayOpen()||boardUI.isOpen()||wallUI.isOpen()||
+  const pendingNotices=createNoticeQueue({now}); // NQHUD1: bounded FIFO shared with typed extension notices.
+  let badgePending=false;
+  removers.push(installNoticeBridge({win,queue:pendingNotices,inside:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),flush:flushNotices})); // NQHUD1
+  const stepToastBlocked=()=>calm?.isOpen()||calm?.activity?.()||badgePending||overlayOpen()||boardUI.isOpen()||wallUI.isOpen()|| // NQHUD1
     [...doc.querySelectorAll?.('[data-nq-timeline], [data-nq-classphoto], .nq-classphoto-preview, [data-nq-reader], [data-nq-keepsake], [data-nq-teacher-id], [aria-labelledby="nq-role-title"]')??[]].some(node=>{
       for(let el=node;el;el=el.parentElement??el.parentNode)if(el.hidden||el.style?.display==='none')return false;
       return (!node.getClientRects||node.getClientRects().length>0)&&win.getComputedStyle?.(node)?.visibility!=='hidden';
     });
   function notice(render) {
     if(dead)return;
-    pendingNotices.push(render);flushNotices();
+    pendingNotices.push({render,ms:5200});flushNotices(); // NQHUD1
   }
   function flushNotices() {
-    if(dead||!pendingNotices.length||now()<nextNotice||stepToastBlocked())return;
-    const render=pendingNotices.shift();
-    game.ui?.toast?.(render(),5200);nextNotice=now()+5200;
+    if(dead)return; // NQHUD1
+    const item=pendingNotices.take({blocked:stepToastBlocked()});if(!item)return;
+    game.ui?.toast?.(renderCampusNotice(item,lang()),item.ms??4000,item.critical?{priority:'safety'}:undefined); // NQHUD1
   }
   function syncVisit(announce) {
     // NQMISC2: restore is silent; fresh arrival is noticed on the first live frame.
@@ -262,13 +266,15 @@ export async function createInstallation(game, opts={}) {
     if(identity.get()?.role==='student'&&d<=2)actions.push({kind:'nq:duty-water',label:localise(tables.world.prefix)+localise(tables.integration.water),short:localise(tables.integration.water),d,run:()=>{if(!dead)holding={stepId:'duty_water',cell:null,seconds:0};}});
     return actions;
   }));
+  // NQHUD1: all school UI owners keep their existing action/state entry points.
+  calm=installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,identity,clockLine:()=>clockLine,ceremonyState:()=>ceremonyState});removers.push(()=>calm.dispose());
   function onEvent(event) {
     const detail=event.detail;
     if(detail?.type==='seat'&&detail.cell===CELL_IDS.LOP_HOC&&detail.seatId===tasks.progress().assignedSeat){
       const record=identity.get(),verdict=record?.name?checkBoardText(record.name,{freeSay:true}):null;
       if(verdict?.ok)rooms.live.get(detail.cell)?.built.showText?.(uiFormat(contentText(tables.classroom,'strings.rollcall',lang()),{name:userText(checkBoardText(record.name,{freeSay:true})),khoa:record.khoa}));
     }
-    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
+    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(!calm?.supports?.()&&shouldPromptOnEnter(identity))picker.open();} // NQHUD1: identity remains in the hub; first visit gets one coach mark.
     if(detail?.type==='gate_enter'){schoolEntered=true;void sync.pull('board');void sync.pull('wall');}
     if(detail?.type==='board_post'){
       const surface=detail.surface==='wall'?'wall':'board', newest=(surface==='wall'?wallStore:boardStore).list()[0];
@@ -348,6 +354,7 @@ export async function createInstallation(game, opts={}) {
     }
     view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);
     gestures.tick(); // GESTURE1: after crowd/teacher updates and before rendering.
+    if(nowMs-calmStamp>=100){calm?.tick();calmStamp=nowMs;} // NQHUD1: indoor/outdoor UI samples at 10 Hz, not per render.
     if(qaAllowed(win.location)&&win.__hp)win.__hp.nq=api;
   }
   function walkTo(target) {
@@ -359,7 +366,7 @@ export async function createInstallation(game, opts={}) {
     return false;
   }
   function dispose() {
-    if(disposal)return disposal;dead=true;pendingPosts.clear();pendingNotices.length=0;
+    if(disposal)return disposal;dead=true;pendingPosts.clear();pendingNotices.clear(); // NQHUD1
     for(const off of removers.splice(0))off?.();
     for(const resource of [drum,tracker,photo,picker,talk,boardUI,wallUI,view,sfx,crowd,uniform,nametag,gateRoster,yard,chalk,rooms,bus])resource?.dispose?.();
     tasks.stop();worldRoot.removeFromParent();worldRoot.clear();
