@@ -8,10 +8,14 @@ import { add, sub, mul, dot, unit, centre, signedArea, basis, at, uv, rect, diff
 const COPY = contentTable(SIGNS, 'content/lm/thptnq_signs.json');
 // Main street name island. All three lines, including the approved address,
 // retain UiText provenance from the already-shipped school content table.
+// GATESIGN1: both gate name boards (main G1 page-0 band, side G2 DETAIL_CELLS.name).
+export const GATE_SIGN_INK=Object.freeze({field:'#f4ecd2',teal:'#1f4a45',name:'#7a1a2a',sideFrame:'#7e1d1a',sideTop:'#6e1f1a'});
 export function paintGateName(g,W,H){
   g.save();g.letterSpacing='0px';
-  g.fillStyle='#d6cfb2';g.fillRect(0,0,W,H);
-  g.strokeStyle='#2e5550';g.lineWidth=H*.023;g.strokeRect(H*.035,H*.035,W-H*.07,H*.93);
+  // GATESIGN1 (19/11): ivory enamel field + deeper teal/plum ink (canvas contrast ≥ 8:1; was #d6cfb2 / #2e5550 / #7a3a4c
+  // ≈ 5.3:1, read as a dull olive panel in the roof shadow). Self-lit term: night_glow.js applyGateSignLight.
+  g.fillStyle=GATE_SIGN_INK.field;g.fillRect(0,0,W,H);
+  g.strokeStyle=GATE_SIGN_INK.teal;g.lineWidth=H*.023;g.strokeRect(H*.035,H*.035,W-H*.07,H*.93);
   g.lineWidth=H*.014;g.strokeRect(H*.105,H*.105,W-H*.21,H*.79);
   const line=(key,y,size,maxWidth,family,align='center')=>{
     const text=contentText(COPY,key,'vi');g.textAlign=align;g.textBaseline='middle';g.font=`700 ${size}px ${family}`;
@@ -28,11 +32,11 @@ export function paintGateName(g,W,H){
       drawUiText(g,prefix,x,y);drawUiText(g,last,x+ar+gap+bl,y);
     }else drawUiText(g,text,align==='left'?W*.038:W/2,y,maxWidth);
   };
-  g.fillStyle='#2e5550';line('gateTop',H*.2,H*.16,W*.79,'"Be Vietnam Pro", Arial, sans-serif');
+  g.fillStyle=GATE_SIGN_INK.teal;line('gateTop',H*.2,H*.16,W*.79,'"Be Vietnam Pro", Arial, sans-serif');
   // The bundled 700 face has Vietnamese stacked marks on every platform and
   // is already loaded by the landmark worker before it paints this atlas.
-  g.fillStyle='#7a3a4c';line('gateName',H*.64,H*.34,W*.86,'"Be Vietnam Pro", Arial, sans-serif');
-  g.fillStyle='#2e5550';line('gateAddress',H*.82,H*.092,W*.69,'"Be Vietnam Pro", Arial, sans-serif','left');
+  g.fillStyle=GATE_SIGN_INK.name;line('gateName',H*.64,H*.34,W*.86,'"Be Vietnam Pro", Arial, sans-serif');
+  g.fillStyle=GATE_SIGN_INK.teal;line('gateAddress',H*.82,H*.092,W*.69,'"Be Vietnam Pro", Arial, sans-serif','left');
   g.restore();
 }
 // Canvas x,y,width,height / W. Only the unused MIDDLE page is owned here.
@@ -78,12 +82,12 @@ export function paintDetailAtlas(g,W) {
     else if(key==='s9Granite')paintS9Granite(g,W,w,h);
     else if(Object.hasOwn(COPY,key)){
       const numeric=key.startsWith('room'),name=key==='name',a2=key==='a2';
-      g.fillStyle=numeric?'#242d42':name?'#eee1b6':a2?'#e9c87e':'#244e67';g.fillRect(0,0,w,h);
-      g.strokeStyle=numeric?'#d7d7c9':name?'#8c3930':'#e4e6db';g.lineWidth=Math.max(1,W*.0012);g.strokeRect(w*.035,h*.045,w*.93,h*.91);
+      g.fillStyle=numeric?'#242d42':name?GATE_SIGN_INK.field:a2?'#e9c87e':'#244e67';g.fillRect(0,0,w,h);
+      g.strokeStyle=numeric?'#d7d7c9':name?GATE_SIGN_INK.sideFrame:'#e4e6db';g.lineWidth=Math.max(1,W*.0012);g.strokeRect(w*.035,h*.045,w*.93,h*.91);
       const text=contentText(COPY,key,'vi');
       if(name){
-        fitted(g,uiSlice(text,0,26),w/2,h*.09,w*.9,h*.32,h*.3,'#74302a');
-        fitted(g,uiSlice(text,27,uiPlain(text).length),w/2,h*.43,w*.9,h*.48,h*.46,'#9b2b25');
+        fitted(g,uiSlice(text,0,26),w/2,h*.09,w*.9,h*.32,h*.3,GATE_SIGN_INK.sideTop);
+        fitted(g,uiSlice(text,27,uiPlain(text).length),w/2,h*.43,w*.9,h*.48,h*.46,GATE_SIGN_INK.name);
       }else fitted(g,text,w/2,h*.12,w*.9,h*.76,h*(numeric?.8:.46),a2?'#824036':'#f4f0df');
     }else if(key==='basket'){
       g.fillStyle='#315b50';g.fillRect(0,0,w,h);g.strokeStyle='#e9e6d4';g.lineWidth=h*.035;g.strokeRect(w*.03,h*.04,w*.94,h*.92);g.strokeRect(w*.34,h*.52,w*.32,h*.4);
