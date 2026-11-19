@@ -12,7 +12,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   // Minimal legacy test hosts have no live HUD; leave their owner APIs untouched.
   if(!doc.body?.classList||!doc.getElementById)return {tick(){},dispose(){},isOpen:()=>false};
   let enabled=false,panel=null,coach=null,oldFocus=null,lastLang=lang(),active=null,dead=false,joy=null,held=new Set(),pointer=null,coachPending=firstVisit(storage);
-  const borrowed=[];
+  const borrowed=[],revealed=[];
   const offs=[],texts=[];
   const listen=(n,k,f,o)=>{n?.addEventListener?.(k,f,o);offs.push(()=>n?.removeEventListener?.(k,f,o));};
   const element=(tag,parent,key)=>{const n=doc.createElement(tag);parent?.append(n);if(key){setUiText(n,contentText(COPY,key,lang()));texts.push([n,key]);}return n;};
@@ -25,7 +25,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   function external(){return [...doc.querySelectorAll('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#helpModal:not(.hidden),#chatBox.open,#wheel:not(.hidden)')].some(visible);}
   const wake=()=>doc.dispatchEvent(new win.CustomEvent('hp:hud-wake'));
   function dismiss(){coach?.remove();coach=null;markVisited(storage);}
-  function restore(){for(const [node,parent,next] of borrowed.splice(0))if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(node,next);else parent.append(node);}}
+  function restore(){for(const [node,hidden] of revealed.splice(0))node.hidden=hidden;for(const [node,parent,next] of borrowed.splice(0))if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(node,next);else parent.append(node);}}
   function close({focus=true}={}){restore();panel?.remove();panel=null;for(let i=texts.length-1;i>=0;i--)if(texts[i][0].isConnected===false)texts.splice(i,1);launch.setAttribute('aria-expanded','false');doc.body.classList.remove('nq-hub-open');if(enabled&&!activity()&&!external())launch.hidden=info.hidden=false;if(focus&&visible(oldFocus))oldFocus.focus?.();oldFocus=null;game.releaseKeys?.();wake();}
   function execute(fn){close({focus:false});closePeers();const result=fn?.();Promise.resolve(result).catch(()=>{});wake();}
   function row(parent,id,label,run,state='now'){
@@ -38,7 +38,10 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     if(section==='info'||section==='schedule'||section==='rooms'){
       if(section==='rooms')for(const r of roomRows())row(panel,r.id,r.label,r.run,r.state??'guide');
       else for(const text of details(section))if(text){const line=element('p',panel);setUiText(line,text);}
-      if(section==='info')for(const id of ['hud-top','hud-objective']){const n=doc.getElementById(id);if(n?.parentNode){borrowed.push([n,n.parentNode,n.nextSibling]);panel.append(n);}}
+      if(section==='info'){
+        for(const n of [doc.getElementById('hud-top'),doc.querySelector('[data-hud-removed="place-pill"]'),doc.getElementById('hud-objective')])if(n?.parentNode){borrowed.push([n,n.parentNode,n.nextSibling]);panel.append(n);}
+        for(const n of panel.querySelectorAll('[data-hud-removed="weather-chip"],[data-hud-removed="place-pill"]')){revealed.push([n,n.hidden]);n.hidden=false;}
+      }
     }
     const list=element('div',panel);list.className='nqHubList';
     const available=rows();

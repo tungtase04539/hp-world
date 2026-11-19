@@ -101,3 +101,12 @@ test('NQHUD1 a generic activity dialog hides walking controls and keeps its own 
   modal.hidden=true;f.hud.tick();assert.equal(f.one('nqHubButton').hidden,false);assert.equal(f.one('nqContext').hidden,false);
   f.hud.dispose();
 });
+test('NQHUD1 information exposes the original live weather/location and restores their owner visibility',()=>{
+  const f=fixture(),create=f.doc.createElement;
+  f.doc.createElement=tag=>{const n=create(tag),query=n.querySelectorAll.bind(n);n.querySelectorAll=s=>s.includes('data-hud-removed')?n.descendants().filter(v=>['weather-chip','place-pill'].includes(v.dataset.hudRemoved)):query(s);return n;};
+  const owner=f.doc.createElement('div'),top=f.doc.createElement('section'),weather=f.doc.createElement('span'),location=f.doc.createElement('div');
+  top.id='hud-top';weather.dataset.hudRemoved='weather-chip';location.dataset.hudRemoved='place-pill';weather.hidden=location.hidden=true;
+  f.doc.body.append(owner);owner.append(top,location);top.append(weather);f.doc.getElementById=id=>f.all().find(n=>n.id===id);f.doc.querySelector=s=>s.includes('place-pill')?location:null;
+  f.hud.tick();f.hud.open('info');assert.equal(top.parentNode,f.one('nqHub'));assert.equal(location.parentNode,f.one('nqHub'));assert.equal(weather.hidden,false);assert.equal(location.hidden,false);
+  f.hud.close();assert.equal(top.parentNode,owner);assert.equal(location.parentNode,owner);assert.equal(weather.hidden,true);assert.equal(location.hidden,true);f.hud.dispose();
+});

@@ -30119,3 +30119,7 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Lớp `nq-calm` chỉ bật khi đi bộ trong campus hoặc cell NQ. `js/nq/ui/calm.js` giữ nút Trường, thông tin, một ngữ cảnh và sheet; `install-calm.js` gọi lại owner hoạt động, không đổi luật hay vị trí vật thể. U mở hub; E trong cell dùng cùng lựa chọn với nút. Các nút cũ vẫn ở owner; CSS chỉ đổi hiển thị trong phạm vi lớp.
 - Cần phòng chuyển pointer thành phím mũi tên cho controller hiện có, nhả khi modal/blur/cancel/rời campus. Không nối phím vào main.js. Idle dùng `lean-idle`/`hp:hud-wake` hiện có, 5 giây trong trường.
 - Nhãn mới vi/en đi qua content/nq/calm_hud.json và UiText. `hp:nq-context` nhận {id,label:UiText,d,priority,run} hoặc {id,remove:true}; gọi lại dispose để dọn.
+
+- NQHUD1 bổ sung: E dùng cùng owner với nút ngữ cảnh cả ngoài sân và trong cell; phím N của lễ chào cờ vẫn thuộc owner cũ. Hub thông tin mượn nguyên node thời tiết/vị trí/giờ/tiền/mục tiêu, lưu parent và hidden rồi trả lại khi đóng; không thay nội dung bằng chuỗi lấy từ DOM.
+- NQHUD1 điểm nối thông báo: `hp:nq-notice` nhận `{id,text:UiText,critical}` hoặc `{id,reward:{coins,xp},critical}`. Thưởng chờ 400 ms để gộp, hàng đợi NQ chờ modal; host toast/banner dùng lane campus của bộ phân xử hiện có. Đây chưa phải chuyển toàn bộ producer cũ sang một hàng đợi chung.
+- NQHUD1 giới hạn còn lại: atlas biển/phòng/chân dung ghép với hình học chưa có API lọc ba nhãn gần nhất; không sửa mesh ngoài WRITE_SET để đạt số đếm. Chi tiết và bằng chứng phát hành nằm trong docs/NQHUD1_REPORT.md.
