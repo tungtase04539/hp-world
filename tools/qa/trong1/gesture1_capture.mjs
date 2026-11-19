@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import {openGame} from '../launch.mjs';
 
 const OUT = path.resolve(process.argv[2] ?? 'E/gesture1'); fs.mkdirSync(OUT, {recursive: true});
+const flagReview = process.env.GESTURE1_MODE === 'flag';
 const ROOT = process.cwd(), report = {runs: []}; let served = path.join(ROOT, 'E/dist');
 const mime = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.woff2': 'font/woff2'};
 const server = http.createServer((req, res) => {
@@ -22,7 +23,7 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const port = server.address().port;
-async function frames(pg) {await pg.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));}
+async function frames(pg) {await pg.evaluate(() => new Promise(resolve => {let n = 4; function step() {if (--n) requestAnimationFrame(step); else resolve();} requestAnimationFrame(step);}));}
 try {
   for (const build of (process.env.GESTURE1_BUILDS ?? 'before,after').split(',')) for (const tier of (process.env.GESTURE1_TIERS ?? '3,1').split(',')) {
     served = path.join(ROOT, build === 'before' ? 'E/dist-base' : 'E/dist');
@@ -30,7 +31,7 @@ try {
     try {
       g = await openGame({port, quality: tier === '3' ? 'full' : 'lite', mobile: tier === '1', deviceScaleFactor: 1,
         viewport: tier === '3' ? {width: 1100, height: 800} : {width: 430, height: 900}, blockServiceWorkers: true,
-        extra: '&server=off&assetsrc=pages&nq2011sync=0&nq2011=1&nq2011date=2026-11-20T07:46&nq2011ceremony=flowers&time=10.5&timefreeze=1&qaTier=' + tier,
+        extra: '&server=off&assetsrc=pages&nq2011sync=0&nq2011=1&nq2011date=2026-11-20T07:46&nq2011ceremony=' + (flagReview ? 'flag' : 'flowers') + '&time=10.5&timefreeze=1&qaTier=' + tier,
         beforeNavigate: async pg => {
           pg.on('pageerror', e => run.errors.push(e.message));
           // Install before campus setup captures Date.now for its animation clock.
@@ -44,6 +45,7 @@ try {
       run.info = await g.pg.evaluate(() => ({tier: __hp.tier, gpu: __hp.gpu, n1: __hp.player.n1Status(), city: !!__hp.world}));
       assert.ok(!/swiftshader|llvmpipe|software/i.test(run.info.gpu)); assert.equal(run.info.tier, Number(tier));
       const pg = g.pg;
+      run.package = await pg.evaluate(async () => (await fetch('/version.json')).json());
       await pg.waitForFunction(() => window.__hp?.nq?.qa, null, {timeout: 120000}); await pg.evaluate(() => __hp.nq.ready);
       await pg.evaluate(async () => {
         await __hp.player.ready;
@@ -67,11 +69,30 @@ try {
         hp.camera.fov = 48; hp.camera.lookAt(p.x, p.y + 1.2, p.z); hp.camera.updateProjectionMatrix(); hp.camera.updateMatrixWorld();
       }, {target, distance, side});
       await shot('city', 'boot');
+      if (flagReview) {
+        await pg.evaluate(() => {const p = __gestureSite.yard.centre; __hp.teleport(p.x, p.z, 0);});
+        await pg.waitForTimeout(1500); await pg.evaluate(() => __hp.nq.qa.yardAct()); await advance(300);
+        await camera(null, 7, 4);
+        const pose = () => pg.evaluate(() => {
+          const T = __hp.THREE, crowd = __hp.scene.getObjectByName('nq_crowd'), flag = __gestureSite.flagpole;
+          return (crowd?.children ?? []).map(group => {
+            const p = group.getWorldPosition(new T.Vector3()), yaw = Math.atan2(flag.x - p.x, flag.z - p.z);
+            return {yawError: Math.atan2(Math.sin(group.rotation.y - yaw), Math.cos(group.rotation.y - yaw)), arms: ['armL', 'armR', 'foreL', 'foreR'].flatMap(n => group.getObjectByName(n).quaternion.toArray())};
+          });
+        });
+        await pg.waitForTimeout(350); const first = await pose(); await advance(500); await pg.waitForTimeout(350); const second = await pose();
+        run.flag = {count: second.length, yawError: Math.max(...second.map(r => Math.abs(r.yawError))), armDrift: Math.max(...second.flatMap((r, i) => r.arms.map((v, j) => Math.abs(v - first[i].arms[j]))))};
+        assert.ok(run.flag.count > 0); assert.ok(run.flag.yawError < .001); assert.ok(run.flag.armDrift < .001);
+        await shot('flag', 'crowd'); assert.equal(run.errors.length, 0);
+        fs.writeFileSync(path.join(OUT, `${build}_t${tier}.json`), JSON.stringify(run, null, 2));
+        console.log('GESTURE1_FLAG', build, tier, JSON.stringify(run.flag), 'pageErrors=0'); continue;
+      }
       await pg.evaluate(() => {const p = __gestureSite.yard.centre; __hp.teleport(p.x, p.z, 0);});
       await pg.waitForTimeout(8000); await camera(null);
       await pg.evaluate(async () => {const {emit} = await import('/js/gamehooks.js'); emit('emote', 3);});
       if (build === 'after') {
         await advance(220);
+        assert.ok(await pg.evaluate(() => __hp.nq.qa.gestures().claps > 0), 'live campus clap layer');
         await pg.evaluate(async () => {
           const {createClapGesture, clapTiming} = await import('/js/nq/shared/gesture_clap.js');
           const rig = __hp.player, id = 'film-gesture1', timing = clapTiming(id);
@@ -86,7 +107,9 @@ try {
       for (const phase of ['open1', 'contact', 'open2']) {
         if (phase !== 'open1') await pg.evaluate(build => {__clapReplay.time += build === 'after' ? .5 / __clapReplay.timing.rate : .25;}, build);
         await shot('clap', phase);
-        run.measures.push(await pg.evaluate(phase => {const p = __hp.player, T = __hp.THREE, a = p.palmWorld('L', new T.Vector3()), b = p.palmWorld('R', new T.Vector3()); return {item: 'clap', phase, palmDistance: a.distanceTo(b), state: window.__clapReplay.c?.state()};}, phase));
+        const measure = await pg.evaluate(phase => {const p = __hp.player, T = __hp.THREE, a = p.palmWorld('L', new T.Vector3()), b = p.palmWorld('R', new T.Vector3()); return {item: 'clap', phase, palmDistance: a.distanceTo(b), state: window.__clapReplay.c?.state()};}, phase);
+        run.measures.push(measure);
+        if (build === 'after') assert.ok(phase === 'contact' ? measure.palmDistance <= .015 : measure.palmDistance >= .08 && measure.palmDistance <= .12, 'actual rendered palm distance');
       }
       await pg.evaluate(() => {window.__gestureBeforeDraw = null; __clapReplay.c?.dispose(); __hp.player.stopEmote();});
       // Use the actual existing stall and teacher buttons, with a controlled wall clock.
@@ -124,7 +147,7 @@ try {
         return {offered: !!action, form: !!document.querySelector('.nqBoardOverlay'), pos: {...hp.pState.pos}, gesture: hp.nq.qa.gestures?.()};
       });
       console.log('GESTURE1_BOARD_START', build, tier, JSON.stringify(run.boardStart)); previous = 0;
-      assert.ok(run.boardStart.offered && run.boardStart.form, 'yard board form opens');
+      if (build === 'after') assert.ok(run.boardStart.offered && run.boardStart.form, 'yard board form opens');
       for (const at of [700, 2300, 4100]) {
         await advance(at - previous); previous = at; await shot('board', String(at));
         const measure = await pg.evaluate(at => ({item: 'board', at, state: __hp.nq.qa.gestures?.().writing ?? null}), at); run.measures.push(measure);
@@ -133,7 +156,8 @@ try {
           assert.ok(Math.hypot(...measure.state.tip.map((v, i) => v - measure.state.target[i])) <= .015, 'chalk on board');
         }
       }
-      await pg.evaluate(() => document.querySelector('.nqBoardClose')?.click()); await advance(300);
+      await pg.evaluate(() => document.querySelector('.nqBoardClose')?.click()); await frames(pg); await advance(300);
+      if (build === 'after') assert.equal(await pg.evaluate(() => __hp.nq.qa.gestures().writing), null, 'writing releases after close');
       // Review the shipped attention/wave and reproduce the full-LOD grip defect on actual skinned geometry.
       await pg.evaluate(() => {const p = __gestureSite.yard.centre; __hp.teleport(p.x, p.z, 0);}); await camera(null, 3.1, 1);
       for (const item of ['attention', 'wave', 'fishing', 'kite']) {
@@ -157,13 +181,19 @@ try {
             window.__gestureBeforeDraw = () => s.update(0, 0); window.__gestureCleanup = () => s.destroy();
           }
         }, item);
-        if (item === 'wave') await advance(250);
+        if (item === 'wave') {await frames(pg); await advance(250);}
         await shot(item, 'review');
-        run.measures.push(await pg.evaluate(item => {
+        const measure = await pg.evaluate(item => {
           const hp = __hp, T = hp.THREE, root = hp.player.group.getObjectByName('N1_male'), box = new T.Box3();
           if (root) box.setFromObject(root, true);
-          return {item, n1: hp.player.n1Status(), bounds: box.getSize(new T.Vector3()).toArray()};
-        }, item));
+          const bone = name => hp.player.group.getObjectByName(name)?.getWorldPosition(new T.Vector3());
+          const shoulder = bone('RightArm'), elbow = bone('RightForeArm'), palm = hp.player.palmWorld('R', new T.Vector3());
+          return {item, n1: hp.player.n1Status(), bounds: box.getSize(new T.Vector3()).toArray(),
+            wave: item === 'wave' && shoulder && elbow ? {heightAboveShoulder: palm.y - shoulder.y, elbowDegrees: shoulder.clone().sub(elbow).angleTo(palm.clone().sub(elbow)) * 180 / Math.PI, layers: hp.nq.qa.gestures?.().waves, pose: hp.nq.qa.gestures?.().wavePose,
+              shoulder: shoulder.toArray(), elbow: elbow.toArray(), palm: palm.toArray(), group: hp.player.group.matrixWorld.toArray()} : null};
+        }, item);
+        run.measures.push(measure);
+        if (build === 'after' && item === 'wave') {assert.ok(measure.wave?.heightAboveShoulder >= .15); assert.ok(measure.wave.elbowDegrees < 135); assert.ok(measure.wave.layers > 0);}
       }
       await pg.evaluate(() => {window.__gestureBeforeDraw = null; window.__gestureCleanup?.(); __hp.player.setHold(null);});
       assert.equal(run.errors.length, 0, 'zero page errors');

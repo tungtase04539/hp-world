@@ -18,7 +18,8 @@ const bodies = [
   {id: 'male', h: 1.42, upper: .29, fore: .26, scale: 1},
   {id: 'female', h: 1.33, upper: .27, fore: .24, scale: 1},
   {id: 'female094', h: 1.33, upper: .27, fore: .24, scale: .94},
-  {id: 'tall106', h: 1.48, upper: .31, fore: .27, scale: 1.06}
+  {id: 'tall106', h: 1.48, upper: .31, fore: .27, scale: 1.06},
+  {id: 'short_lite', h: 1.27, upper: .235, fore: .205, scale: 1}
 ];
 async function rigFor(body, t) {
   let rig;
@@ -88,6 +89,14 @@ for (const body of bodies) test('GESTURE1 raised wave with a bent elbow ' + body
   const angle = sh.clone().sub(elbow).angleTo(palm.clone().sub(elbow)) * 180 / Math.PI;
   assert.ok(palm.y > sh.y + .15, 'hand above shoulder'); assert.ok(angle > 45 && angle < 135, 'bent elbow ' + angle);
   wave.update(.8); assert.ok(palm.distanceTo(rig.palmWorld('R', new THREE.Vector3())) > .04, 'forearm moves');
+  wave.dispose();
+});
+test('GESTURE1 wave follows a leaning shoulder instead of stretching the short arm', async t => {
+  const rig = await rigFor(bodies.at(-1), t), scene = new THREE.Scene(); scene.add(rig.group);
+  const wave = createWaveGesture({THREE, rig}); wave.update(0); wave.update(.2);
+  const arm = rig.group.getObjectByName('RightArm'); arm.parent.rotation.z = .25;
+  wave.update(.5);
+  assert.ok(Math.abs(rig.palmWorld('R', new THREE.Vector3()).y - arm.getWorldPosition(new THREE.Vector3()).y - .23) < .005);
   wave.dispose();
 });
 

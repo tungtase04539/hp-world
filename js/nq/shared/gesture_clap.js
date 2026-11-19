@@ -8,8 +8,8 @@ export function clapTiming(id) {
 export function clapPose(time, id, shoulderY = 1.4) {
   const {rate, phase} = clapTiming(id), cycle = time * rate + phase;
   const opening = (1 - Math.cos(cycle * Math.PI * 2)) / 2;
-  const gap = .006 + .094 * opening, y = shoulderY - .22 + .006 * Math.cos(cycle * Math.PI * 2);
-  return {left: [gap / 2, y + .003, .32], right: [-gap / 2, y - .003, .32],
+  const gap = .006 + .094 * opening, y = shoulderY - .18 + .006 * Math.cos(cycle * Math.PI * 2);
+  return {left: [gap / 2, y + .003, .25], right: [-gap / 2, y - .003, .25],
     gap: Math.hypot(gap, .006), rate, cycle, bounce: .008 * Math.sin(cycle * Math.PI * 2)};
 }
 export function createClapGesture({THREE, rig, id}) {

@@ -118,6 +118,6 @@ export function createCampusGestures({THREE, game, now, inCampus, getPhase, make
   function dispose() { offN1(); stopWriting(); exchange?.gesture.dispose(); exchange = null; for (const pose of [...claps.values(), ...waves.values()]) pose.dispose(); claps.clear(); waves.clear(); bodies.clear(); known.clear(); }
   return {makeBody, makeIndoorBody, player, give, startWriting, tick, dispose,
     beforeRender(scene) { if (exchange?.giver.group.parent === scene) updateExchange(); },
-    state: () => ({claps: claps.size, waves: waves.size, writing: writing?.gesture.state() ?? null, flowers: exchange?.gesture.state() ?? null, lastFailure}),
+    state: () => ({claps: claps.size, waves: waves.size, wavePose: waves.get(game.player)?.state() ?? null, writing: writing?.gesture.state() ?? null, flowers: exchange?.gesture.state() ?? null, lastFailure}),
     writing: () => !!writing, busy: () => !!writing || !!exchange};
 }

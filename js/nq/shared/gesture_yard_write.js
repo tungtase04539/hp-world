@@ -4,7 +4,12 @@ import {createWriteGesture, writingSpot} from '../interior/write_gesture.js';
 export function writeOnYardBoard({THREE, rig, scene, origin, yaw, width = 2.22, height = 1.13, centreY = 1.7, x = 0}) {
   const frame = new THREE.Group(); frame.position.fromArray(origin); frame.rotation.y = yaw; scene.add(frame); frame.updateMatrixWorld(true);
   const board = {x0: -width / 2 + .04, x1: width / 2 - .04, y0: centreY - height / 2 + .04, y1: centreY + height / 2 - .04, z: 0, normal: [0, 0, 1]};
-  const spot = writingSpot(board, {x}), p = new THREE.Vector3();
+  const p = new THREE.Vector3(), a = new THREE.Vector3(), e = new THREE.Vector3();
+  const arm = rig.group.getObjectByName('RightArm'), fore = rig.group.getObjectByName('RightForeArm'), hand = rig.group.getObjectByName('RightHand');
+  // Short N1 chains stand a little closer so the end of each line remains reachable.
+  rig.group.updateMatrixWorld(true);
+  const distance = arm && fore && hand ? Math.min(.47, .95 * (arm.getWorldPosition(a).distanceTo(fore.getWorldPosition(e)) + e.distanceTo(hand.getWorldPosition(p)))) : .47;
+  const spot = writingSpot(board, {x}, distance);
   const shoulder = rig.group.getObjectByName('RightArm') ?? rig.armR;
   const proxy = {group: {
     scale: rig.group.scale,
