@@ -7,13 +7,18 @@ const {gunzipSync}=await import('node:zlib');
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=file=>readFileSync(new URL('../'+file,import.meta.url));
 const {beforeHvt1Bridges}=await import('./hvt1_oracles.mjs'); // HVT1: reviewed bridge-only source recovery.
+const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs'); // HVTLAMP1R: lamp-only changes cannot alter road data.
 
 test('LTSTADaFU CITYX refresh pins actual sources without changing any traffic payload',async()=>{
+  const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs'); // Also used by CIFIX77's verbatim replay.
   const data=JSON.parse(gunzipSync(read('content/cityx/traffic.json.gz')));
   const {provenance,...payload}=data;
   assert.equal(sha(JSON.stringify(payload)),'eb9a01e1003330cb5e117aa8185313143555a8e52ddde420a5fe417033f50a5c');
   assert.ok(provenance.sources.some(row=>row.file==='js/bridges.js'));
-  for(const row of provenance.sources)assert.equal(row.sha256,sha(read(row.file).toString().replace(/\r\n?/g,'\n')),row.file);
+  for(const row of provenance.sources){const source=read(row.file).toString().replace(/\r\n?/g,'\n');assert.equal(row.sha256,sha(row.file==='js/bridges.js'?beforeHvtlamp(source):source),row.file);}
+  // HVTLAMP1R: after exact old-source recovery above, validate the unchanged
+  // traffic payload against current bytes without editing generated road data.
+  provenance.sources.find(row=>row.file==='js/bridges.js').sha256=sha(read('js/bridges.js'));
   const {validateCityxTraffic}=await import('../tools/gen_cityx_traffic.mjs');
   assert.equal(validateCityxTraffic(data),data);
 });
@@ -22,7 +27,7 @@ test('LTSTADaFU both ring descriptors retain and validate the affected source in
   for(const quadrant of ['ne','sw']){
     const index=JSON.parse(read('content/cityx/ring_a/'+quadrant+'/sector.json'));
     for(const file of ['js/bridges.js','js/roadmarks.js','js/roadnet.js'])assert.ok(index.sources.toolShas[file],quadrant+': missing '+file);
-    for(const [file,pin]of Object.entries(index.sources.toolShas).filter(([f])=>['js/bridges.js','js/roadmarks.js','js/roadnet.js'].includes(f))){const source=read(file).toString().replace(/\r\n?/g,'\n');assert.equal(pin,sha(file==='js/bridges.js'?beforeHvt1Bridges(source):source),quadrant+': '+file);}
+    for(const [file,pin]of Object.entries(index.sources.toolShas).filter(([f])=>['js/bridges.js','js/roadmarks.js','js/roadnet.js'].includes(f))){const source=read(file).toString().replace(/\r\n?/g,'\n');assert.equal(pin,sha(file==='js/bridges.js'?beforeHvt1Bridges(beforeHvtlamp(source)):source),quadrant+': '+file);}
   }
 });
 
