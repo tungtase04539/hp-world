@@ -10,7 +10,8 @@
 //  - 19 địa danh OSM (js/landmark_polys.js) — GLB địa danh luôn được vẽ.
 import { makeFootprintGrid, heightOf, PARAPET_H } from './buildings_data.js';
 import { LM_POLY } from './landmark_polys.js';
-import { hvtPushOut, hvtSweep, hvtRemember, hvtRescue, hvtBoundaryHit } from './hvt_turnaround.js'; // HVT1
+import { hvtRescue, hvtBoundaryHit } from './hvt_turnaround.js'; // HVT1
+import { hvtPushOut, hvtSweep, hvtRemember, hvtGuardDecks } from './lm/cau_hoang_van_thu_turnaround.js'; // HVTTURN2
 import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep, headWant, UNDER_MAX, SIDE, nearBoom, lookStep, lookY, createPierFade } from './cam_volumes.js';
 
 const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây
@@ -260,6 +261,7 @@ export function campusEdgeSlide(world = {}) {
 // NQCOLLIDE3: optional player volumes belong to a landmark's terrace plan.
 // No registered volume means no position changes, including on high bridges.
 export function playerVolumeIndex(world = {}) {
+  hvtGuardDecks(world.decks); // HVTTURN2: sweep client movement against the rendered parapets.
   let terraces = null, count = -1, volumes = [], grid = new Map();
   const cell = (x,z) => Math.floor(x/4)+','+Math.floor(z/4);
   function refresh() {

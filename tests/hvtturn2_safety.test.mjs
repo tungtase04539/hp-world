@@ -4,7 +4,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {prepare,sweep}=await import('../tools/qa/hvtturn/audit.mjs');
 const {production}=await import('../tools/qa/centralstrip/fixture.mjs');
-const hvt=await production('js/hvt_turnaround.js');
+const hvt=await production('js/lm/cau_hoang_van_thu_turnaround.js');
 
 test('HVTTURN2: full-speed car wheel sampling cannot transfer the rider to the underpass',async()=>{
  const f=await prepare(),p=f.start('car',-46,-1550,Math.PI/2,13.89),deck=p.y;

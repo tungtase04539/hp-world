@@ -16,11 +16,15 @@ test('HVTTURN2: slab joins exact visible edges without overlapping either ribbon
  const scene=new f.T.Scene(),result=buildHvtTurnaround(scene,plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
  const road=scene.getObjectByName('hvt1_turnaround_road').geometry.attributes.position;
  for(let i=0;i<road.count;i++){const s=plan.section(road.getZ(i));assert.ok(road.getX(i)>=s.gapLeft-1e-5&&road.getX(i)<=s.gapRight+1e-5,'no doubled asphalt');}
+ assert.ok(result.triangles<2200);
+});
+test('HVTTURN2: 80 m advance sign and two parapet lamps switch on only at night',async()=>{
+ const f=await prepare(),scene=new f.T.Scene();buildHvtTurnaround(scene,f.plan,new f.T.MeshLambertMaterial(),{THREE:f.T,mergeGeometries});
  assert.ok(scene.getObjectByName('hvtturn2_advance_sign'));const lamps=['left','right'].map(k=>scene.getObjectByName('hvtturn2_lamp_'+k));assert.ok(lamps.every(Boolean));
- const ctx={scene,world:f.world,dayNight:{hours:10}};emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity===0));ctx.dayNight.hours=19.5;emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity>0));assert.ok(result.triangles<2200);
+ const ctx={scene,world:f.world,dayNight:{hours:10}};emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity===0));ctx.dayNight.hours=19.5;emit('frame',.016,0,ctx);assert.ok(lamps.every(l=>l.intensity>0));
 });
 test('HVTTURN2: generic bridge renderer/height resolver, NPC graph, vehicle physics and main remain pinned',()=>{
- for(const file of ['js/bridges.js','js/main.js','js/vehicles.js','js/mapdata.js','content/cityx/traffic.json.gz']){
+ for(const file of ['js/hvt_turnaround.js','js/bridges.js','js/main.js','js/vehicles.js','js/mapdata.js','content/cityx/traffic.json.gz']){
  const base=execFileSync('git',['show','32ef7417e4f04e4e05337fb98557b674cb937056:'+file],{timeout:30000,maxBuffer:32<<20});assert.deepEqual(readFileSync(new URL('../'+file,import.meta.url)),base,file);
  }
  assert.equal(readFileSync(new URL('../js/main.js',import.meta.url),'utf8').trimEnd().split('\n').length,1798);

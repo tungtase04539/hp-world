@@ -27,31 +27,36 @@ try{
  const row={tier,...await page.evaluate(()=>{const h=__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {actualTier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER)};}),probes:[]};receipts.tiers.push(row);save();
  if(!/Metal|Apple/.test(row.renderer)||/SwiftShader|llvmpipe/i.test(row.renderer))throw Error('native GPU required');
  // A RAF observer samples production poses; it never advances or repairs motion.
- await page.evaluate(()=>{window.__turnFrames=[];function sample(){const h=__hp,p=h.pState.mounted?.pos??h.pState.pos;if(window.__turnRecording)__turnFrames.push({t:performance.now(),x:p.x,y:p.y,z:p.z,speed:h.pState.mounted?.vel??0,heading:h.pState.mounted?.heading??h.pState.yaw});requestAnimationFrame(sample);}requestAnimationFrame(sample);});
+ await page.evaluate(()=>{window.__turnFrames=[];function sample(){const h=__hp,p=h.pState.mounted?.pos??h.pState.pos;if(window.__turnRecording)__turnFrames.push({deckY:h.world.decks.hvtEnd.section(p.z)?.y,t:performance.now(),x:p.x,y:p.y,z:p.z,speed:h.pState.mounted?.vel??0,heading:h.pState.mounted?.heading??h.pState.yaw});requestAnimationFrame(sample);}requestAnimationFrame(sample);});
  for(const night of (arg('--time','both')==='both'?[false,true]:[arg('--time')==='night'])){
  await page.evaluate(n=>__hp.setTime((n?19.5:10)/24),night);
  await page.waitForTimeout(300);const actualHours=await page.evaluate(()=>__hp.dayNight.hours);if(Math.abs(actualHours-(night?19.5:10))>.1)throw Error('day/night clock mismatch');
- const scenarios=[['end',-47.1,-1566,Math.PI],['corner-east',-45.8,-1567,Math.PI*.75],['corner-west',-62.4,-1567,Math.PI*1.25],['outer-east',-45.5,-1550,Math.PI/2],['outer-west',-62,-1550,-Math.PI/2],['median-east',-50,-1529,-Math.PI/2],['median-west',-57.5,-1529,Math.PI/2],['median-tip',-53.8,-1541,0],['crossing',-59,-1568,Math.PI/2],['return-entry',-60,-1541,Math.PI],['normal-turn',-45.3,-1548,Math.PI]];
+ const scenarios=[['end',-47.1,-1566,Math.PI],['corner-east',-45.8,-1567,Math.PI*.75],['corner-west',-59.4,-1567,Math.PI*1.25],['outer-east',-45.5,-1550,Math.PI/2],['outer-west',-62,-1550,-Math.PI/2],['median-east',-50,-1529,-Math.PI/2],['median-west',-57.5,-1529,Math.PI/2],['median-tip',-53.8,-1541,0],['crossing',-59,-1568,Math.PI/2],['return-entry',-60,-1541,Math.PI],['normal-turn',-45.3,-1548,Math.PI]];
  for(const kind of ['motorbike','car','foot'])for(const [id,x,z,heading] of scenarios){
  if(night&&kind==='foot')continue;
  if(arg('--cases','all')!=='all'&&!arg('--cases').split(',').includes(id))continue;
- const p={kind,id,x,z,heading,night,actualHours},name=`t${tier}-${night?'night':'day'}-${kind}-${id}`;
+ const p={kind,id,x:kind==='car'&&id==='median-east'?-47:kind==='car'&&id==='median-west'?-60.5:x,z,heading,night,actualHours},name=`t${tier}-${night?'night':'day'}-${kind}-${id}`;
  await page.evaluate(async q=>{const h=__hp;h.teleport(q.x,q.z,q.heading-Math.PI,.42,10);const y=h.world.decks.topAt(q.x,q.z);h.pState.pos.y=y;h.pState.onGround=true;h.pState.vy=0;if(q.kind!=='foot'){const v=h.vehicles.find(v=>v.type===q.kind);if(!v)throw Error('missing '+q.kind);v.pos.set(q.x,y,q.z);v.heading=q.heading;v.vel=q.id==='normal-turn'?3:v.speed;v.feel=(await import('/js/vehfeel.js')).createFeel(q.kind==='motorbike'?'moto':'car');h.mount(v);}window.__turnFrames=[];window.__turnRecording=true;},p);
  const frames=[];await page.keyboard.down('KeyW');if(kind==='foot')await page.keyboard.down('ShiftLeft');if(id==='normal-turn')await page.keyboard.down('KeyA');
  for(let i=0;i<12;i++){
    if(id==='normal-turn'&&kind!=='foot')for(let k=0;k<10;k++){
-     const v=await page.evaluate(()=>({speed:__hp.pState.mounted.vel,heading:__hp.pState.mounted.heading}));
-     if(v.heading>=Math.PI*2-.08)await page.keyboard.up('KeyA');
+     const v=await page.evaluate(()=>({speed:__hp.pState.mounted.vel,heading:__hp.pState.mounted.heading,x:__hp.pState.mounted.pos.x,z:__hp.pState.mounted.pos.z}));
+     const dx=v.x+53.9,dz=v.z+1548,angle=Math.atan2(-dz,dx),turnDone=angle>Math.PI-.12||v.heading>Math.PI*2-.12;
+     const target=turnDone?Math.PI*2:Math.PI+Math.max(0,angle)+Math.max(-.4,Math.min(.4,(Math.hypot(dx,dz)-8.6)*.15))+.10;
+     const error=Math.atan2(Math.sin(target-v.heading),Math.cos(target-v.heading));
+     if(error>.025){await page.keyboard.up('KeyD');await page.keyboard.down('KeyA');}
+     else if(error<-.06){await page.keyboard.up('KeyA');await page.keyboard.down('KeyD');}
+     else {await page.keyboard.up('KeyA');await page.keyboard.up('KeyD');}
      if(v.speed<3){await page.keyboard.up('KeyS');await page.keyboard.down('KeyW');}
      else {await page.keyboard.up('KeyW');if(v.speed>3.8)await page.keyboard.down('KeyS');else await page.keyboard.up('KeyS');}
      await page.waitForTimeout(80);
    }else await page.waitForTimeout(125);
    frames.push((await page.screenshot({type:'jpeg',quality:60,timeout:30000})).toString('base64'));
  }
- await page.keyboard.up('KeyS');
+ await page.keyboard.up('KeyS');await page.keyboard.up('KeyD');
  await page.keyboard.up('KeyW');await page.keyboard.up('ShiftLeft');await page.keyboard.up('KeyA');
  const poses=await page.evaluate(()=>{window.__turnRecording=false;return __turnFrames;});
- const probe={name,...p,frames:poses,minY:Math.min(...poses.map(p=>p.y)),start:poses[0],end:poses.at(-1)};probe.maxSpeed=Math.max(...poses.map(p=>Math.abs(p.speed)));row.probes.push(probe);save();
+ const probe={name,...p,frames:poses,minY:Math.min(...poses.map(p=>p.y)),start:poses[0],end:poses.at(-1)};probe.belowDeck=poses.filter(p=>p.y<p.deckY-.4).length;probe.maxSpeed=Math.max(...poses.map(p=>Math.abs(p.speed)));row.probes.push(probe);save();
  // A standalone contact sheet; original frames embedded, no image dependencies.
  const html=`<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#162334;color:white;font:16px sans-serif}h3{margin:8px}main{display:grid;grid-template-columns:repeat(4,320px)}img{width:320px}</style><h3>${name} · ${row.renderer}</h3><main>${frames.map(f=>`<img src="data:image/jpeg;base64,${f}">`).join('')}</main>`;
  fs.writeFileSync(path.join(out,name+'.html'),html);
