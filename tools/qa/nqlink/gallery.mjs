@@ -3,9 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root=path.resolve(process.argv[2]||'/Users/macstudio/hp-world-work/jobs-out/LINK_SHARED');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-let body='<h1>NQLINK1 · Hành lang nối thông / Connected corridors</h1><p>Packaged base 32ef741 → runtime c926795. Original native Metal captures, real KeyW movement. Click a frame to view its full resolution.</p>';
+let body='<h1>NQLINK1 · Hành lang nối thông / Connected corridors</h1><p>Packaged base 32ef741 → runtime eadc3da. Original native Metal captures, real KeyW movement. Click a frame to view its full resolution.</p>';
 for(const tier of ['pc','phone']){
- const folders=[`NQLINK1-packaged-base-${tier}`,`NQLINK1-final-${tier}`],labels=['Trước / Before','Sau / After'];
+ const folders=[`NQLINK1-packaged-base-${tier}`,`NQLINK1-complete-${tier}`],labels=['Trước / Before','Sau / After'];
  const captures=folders.map(f=>JSON.parse(fs.readFileSync(path.join(root,f,'capture.json'),'utf8')));
  if(captures.some(c=>!c.complete||c.pageErrors.length||c.httpErrors.length))throw Error('incomplete or errored capture '+tier);
  if(!captures[0].packaged.pass||!captures[1].packaged.pass||captures[1].routes.some(r=>!r.pass||r.rescues))throw Error('manifest/walk proof failed '+tier);

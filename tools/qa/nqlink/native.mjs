@@ -19,7 +19,7 @@ const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(rep
 if(dist){
  const {packagedManifest}=await import('../nqcampus/collision_package.mjs');
  const {MERGE_RUNTIME_FILES}=await import('../nqcampus/collision_manifest.mjs');
- const hashes=Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,createHash('sha256').update(base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000}):fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
+ const hashes=Object.fromEntries(MERGE_RUNTIME_FILES.map(f=>[f,createHash('sha256').update(base?execFileSync('git',['show',base+':'+f],{cwd:ROOT,timeout:30000,maxBuffer:16<<20}):fs.readFileSync(path.join(ROOT,f))).digest('hex')]));
  report.packaged=packagedManifest(ROOT,serve,hashes);if(!report.packaged.pass)throw Error('packaged/source manifest mismatch');
 }
 const campusFile='js/lm/thptnq_campus.js',campus=base?execFileSync('git',['show',base+':'+campusFile],{cwd:ROOT,timeout:30000}):fs.readFileSync(path.join(ROOT,campusFile));
