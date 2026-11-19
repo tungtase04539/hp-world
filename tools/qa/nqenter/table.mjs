@@ -26,12 +26,13 @@ for(const floor of [0,1]){
   [2,4,7,10,11].forEach((bay,i)=>add('D8',floor,bay,13,floor?32-i:1+i,'classroom',null,{opening:!floor&&bay%3===1}));
   [0,1,4,6,7,9,10].forEach((bay,i)=>add('D7',floor,bay,13,floor?23-i:10+i,'classroom',null,{opening:!floor&&bay%3===1}));
   // D6 frame runs south to north; numbering runs from the D8 end to D7.
-  [1,2,6,7].forEach((bay,i)=>add('D6',floor,bay,9,floor?27-i:6+i));
+  // Floor 2 has no external balcony: its standing strip must remain ON the deck.
+  [1,2,6,7].forEach((bay,i)=>add('D6',floor,bay,9,floor?27-i:6+i,'classroom',null,{v:floor?-2.2:0}));
   add('J2',floor,1,2,'A2-'+(floor+1),'hall',{vi:'Hội trường A2',en:'A2 hall'},{v:-2.2});
   for(const [i,bay]of [1,3,6].entries())add('D4',floor,bay,8,'D4-'+(floor*3+i+1),'office',{vi:'Văn phòng '+(floor*3+i+1),en:'Office '+(floor*3+i+1)});
 }
 add('D7',0,11,13,'health','health',{vi:'Phòng y tế',en:'Health room'});
-add('D2',0,0,1,'gym','gym',{vi:'Nhà thi đấu',en:'Gym'},{face:[E.D2.poly[2],E.D2.poly[3]]});
+add('D2',0,0,1,'gym','gym',{vi:'Nhà thi đấu',en:'Gym'},{face:[E.D2.poly[1],E.D2.poly[2]]});
 // Five separate south-facing openings in D1; paired leaves are a single entry.
 for(let bay=2;bay<7;bay++)add('D1',0,bay,9,'D1-'+(bay-1),bay<4?'library':'hall',bay<4?{vi:'Thư viện',en:'Library'}:{vi:'Hội trường',en:'Hall'},{face:[E.D1.poly[2],E.D1.poly[3]],opening:true});
 rows.sort((a,b)=>a.block.localeCompare(b.block)||a.floor-b.floor||a.bay-b.bay);
