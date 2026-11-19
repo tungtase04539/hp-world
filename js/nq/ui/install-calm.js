@@ -4,6 +4,12 @@ import {SITE,inSite} from '../site.js';
 import {interactions} from '../../gamehooks.js';
 import {contentText,uiFormat,isUiText} from '../../shared/ui_text.js';
 
+// NQHUD1: the yard owner suspends its offered action while a modal is open.
+// Let its normal frame update restore eligibility after the hub has closed.
+export function afterYardHubClose(win,yardActs,act){
+  const frame=win.requestAnimationFrame?.bind(win)??(fn=>win.setTimeout(fn,16));
+  return new Promise(resolve=>frame(()=>frame(()=>resolve(yardActs.state().act===act?yardActs.trigger():false))));
+}
 export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,picker,talk,boardUI,wallUI,drum,timeline,classPhoto,yardActs,uniform,keepsake,tables,layout,clockLine,ceremonyState,identity}){
   const removers=[],extras=new Map(),facts=new Map();let current=null,calm;
   const inside=()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z);
@@ -37,8 +43,8 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
       wall:wall?{run:()=>controller.act(wall.id)}:{run:()=>directions(SITE.doors.L1),state:'guide'},
       timeline:controller.cell==='nq_truyen_thong'?{run:()=>timeline.open(),state:['gather','flag'].includes(ceremonyState().phase)?'waiting':'now'}:{run:()=>directions(SITE.d1),state:'guide'},
       photo:guided(near('photo'),SITE.photo,()=>classPhoto.show()),
-      salute:yard.act==='salute'?{run:()=>yardActs.trigger(),state:yard.saluting?'on':'now'}:{run:()=>directions(SITE.flagpole),state:'waiting'},
-      clap:yard.act==='clap'?{run:()=>yardActs.trigger()}:{run:()=>directions(SITE.yard.centre),state:'waiting'},
+      salute:yard.act==='salute'?{run:()=>afterYardHubClose(win,yardActs,'salute'),state:yard.saluting?'on':'now'}:{run:()=>directions(SITE.flagpole),state:'waiting'},
+      clap:yard.act==='clap'?{run:()=>afterYardHubClose(win,yardActs,'clap')}:{run:()=>directions(SITE.yard.centre),state:'waiting'},
       uniform:{run:()=>uniform?.setPreference(!uniform.preference()),state:uniform?.preference()?'on':'off'},
       identity:{run:()=>picker.open('panel')},passport:{run:()=>view.openTasks()},
       help:{run:()=>doc.getElementById('btnHelp')?.click()},phone:{run:()=>phone()},map:{run:()=>phone('maps')},quests:{run:()=>phone('quests')},wallet:{run:()=>phone('wallet')},

@@ -8,6 +8,14 @@ const {uiPlain}=await import('../../js/shared/ui_text.js');
 const {readFileSync}=await import('node:fs');
 const {compileRules,checkContent,releaseText}=await import('../../tools/build_pages.mjs');
 const {installNoticeBridge,renderCampusNotice}=await import('../../js/nq/ui/notices.js');
+const {afterYardHubClose}=await import('../../js/nq/ui/install-calm.js');
+
+test('NQHUD1 hub yard actions wait for modal eligibility to return and never trigger a changed phase',async()=>{
+  let act=null,calls=0;const frames=[],win={requestAnimationFrame:fn=>frames.push(fn)},yard={state:()=>({act}),trigger:()=>++calls};
+  const first=afterYardHubClose(win,yard,'salute');assert.equal(calls,0);frames.shift()();act='salute';frames.shift()();assert.equal(await first,1);
+  const stale=afterYardHubClose(win,yard,'salute');frames.shift()();act='clap';frames.shift()();assert.equal(await stale,false);assert.equal(calls,1);
+  const source=readFileSync(new URL('../../js/nq/ui/install-calm.js',import.meta.url),'utf8');for(const id of ['salute','clap'])assert.ok(source.includes("run:()=>afterYardHubClose(win,yardActs,'"+id+"')"));
+});
 
 test('NQHUD1 shipped labels pass the real release UiText gate',()=>{
   const root=new URL('../../',import.meta.url),read=p=>readFileSync(new URL(p,root),'utf8'),rules=compileRules(JSON.parse(read('tools/pages_manifest.json')));
