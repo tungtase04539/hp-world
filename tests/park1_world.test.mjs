@@ -5,6 +5,7 @@ const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const F=await import('../tools/qa/centralstrip/fixture.mjs');
+const {beforeHvt1Props}=await import('./hvt1_oracles.mjs'); // HVT1 owner gate clearance; exact base recovery tested separately.
 if(!process.env.PARK1_WORLD_CHILD){
  for(const tier of [1,3])test('PARK1 installed world T'+tier,()=>{
   const env={...process.env,HP_TIER:String(tier),PARK1_WORLD_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -66,7 +67,7 @@ if(!process.env.PARK1_WORLD_CHILD){
   const root=fileURLToPath(new URL('../',import.meta.url)),hash=x=>createHash('sha256').update(x).digest('hex');
   for(const name of ['js/world.js','js/citygen.js','js/props.js','js/mapdata.js','js/lm/index.js','js/lm/kit.js','js/lm/trienlam.js','js/lm/quanhoa.js','js/lm/lechan.js','js/lm/nhaken.js']){
    const old=spawnSync('git',['show','85378188b62810f8abdefee4b7b9a054b460174b:'+name],{cwd:root,maxBuffer:32<<20,timeout:10000});
-   assert.equal(old.status,0);const now=readFileSync(new URL('../'+name,import.meta.url));assert.equal(hash(name==='js/world.js'?beforeThcsnq1World(now.toString('utf8')):name.startsWith('js/lm/')?beforeLmsign1(name.slice(6,-3),now.toString('utf8')):now),hash(old.stdout),name+' outside PARK1 stays byte-identical'); // INT-NIGHT: remove only the reviewed THCSNQ1 hook first (tests/thcsnq1_oracles.mjs provenance)
+   assert.equal(old.status,0);const now=readFileSync(new URL('../'+name,import.meta.url));assert.equal(hash(name==='js/world.js'?beforeThcsnq1World(now.toString('utf8')):name==='js/props.js'?beforeHvt1Props(now.toString('utf8')):name.startsWith('js/lm/')?beforeLmsign1(name.slice(6,-3),now.toString('utf8')):now),hash(old.stdout),name+' outside PARK1 stays byte-identical'); // INT-NIGHT: remove only the reviewed THCSNQ1 hook first (tests/thcsnq1_oracles.mjs provenance)
   }
   assert.equal(w.lmMasses.filter(m=>m.key==='trienlam').length,1);
   assert.ok(!w.lmMasses.some(m=>/park1|trienlam_park/.test(m.key||'')),'lawns have no broad building solid');

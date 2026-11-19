@@ -14,6 +14,7 @@
 //       không được thì gỡ.
 import { PANO_CAM } from './panoclear.js';
 import { ROAD_HW, SIDEWALK_W, roadHW, sidewalkW } from './xsection.js';
+import { gateClearanceAt } from './gate_clearance.js'; // HVT1
 
 export const CLEAR = {
   PANO_R: 3.0,        // bán kính trống quanh camera pano (m, ngang) ở tầm thân người
@@ -199,7 +200,7 @@ export function prismFill(body, dx, dz, cx, cz, stop = 0) {
 }
 // đĩa (x,z,r) sạch: không chạm lòng đường, mép đĩa cách camera pano ≥ PANO_R
 // bản rẻ cho đồ đặt trên ô vỉa hè đã kiểm: chỉ TÂM không trên lòng + mép đĩa ≥ PANO_R camera (1 lần surfaceAt có đệm)
-export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !nearPano(x, z, panoR + r) && !onCarriage(x, z); }
+export function clearPt(x, z, r = 0, panoR = CLEAR.PANO_R) { return !gateClearanceAt(x, z, r) && !nearPano(x, z, panoR + r) && !onCarriage(x, z); } // HVT1
 export function clearDisc(x, z, r = 0, panoR = CLEAR.PANO_R) {
   return !onCarriageDisc(x, z, r) && !nearPano(x, z, panoR + r);
 }
@@ -314,7 +315,9 @@ export function propFootprint(geometry, variant = 0, green = null, supportHeight
   cache.set(key,foot);return foot;
 }
 
-export function propFitsCarriageway(foot, item, hit = onCarriageDisc, margin = .12) {
+// HVT1: final support samples cover long benches as well as their centre.
+const staticSupportHit = (x, z, r) => !!gateClearanceAt(x, z, r) || onCarriageDisc(x, z, r);
+export function propFitsCarriageway(foot, item, hit = staticSupportHit, margin = .12) {
   const c=Math.cos(item.heading||0),s=Math.sin(item.heading||0),sc=item.sc||[1,1,1];
   return foot.every(([x,z])=>!hit(item.x+x*sc[0]*c+z*sc[2]*s,item.z-x*sc[0]*s+z*sc[2]*c,margin));
 }

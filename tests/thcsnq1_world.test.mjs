@@ -36,16 +36,18 @@ if (!process.argv.includes('--probe')) {
   });
   test('all 8497 trees and every road/signalling buffer retain the pinned live base', () => {
     // Captured from actual full worlds at 57cb59fe, not from the new producer.
-    // Keep every tree field and publication order, including the two frontage trees.
+    // HVT1 owner rule removes only gate/crown conflicts; all retained records and order are unchanged.
     // INT-NIGHT: PARK1 (owner-approved) replants only its parcel. Full-list pins at 57cb59fe were 8497 trees,
     // T1 648ad9de…02ea / T3 2d408b38…b7f6, and the pre-PARK1 int/night tree reproduces them exactly; the 8490 records
     // outside the PARK1 ring are byte-identical before and after PARK1, so pin that subset.
     const parkRing = [[-368,162],[-314,151],[-301,207],[-355,218]];
     const inPark = (x, z) => { let y = false; for (let i = 0, j = parkRing.length - 1; i < parkRing.length; j = i++) { const p = parkRing[j], q = parkRing[i]; if ((p[1] > z) !== (q[1] > z) && x < (q[0] - p[0]) * (z - p[1]) / (q[1] - p[1]) + p[0]) y = !y; } return y; };
     const kept = world.trees.recs.filter(r => !inPark(r.x, r.z));
-    const treePins = { 1: '6038b1a0069ea974662519abc1560835fbbf639c28b452a263aa266fd4f201ff',
-      3: '15aba78c1989e14a5342af411ba45b1989dc5efd1729c3b4dd03b0e5cb59757c' };
-    assert.equal(kept.length, 8490);
+    // HVT1: 14 gate conflicts removed from the 8490-record PARK1-excluded baseline.
+    // Provenance: tests/hvt1_tree_provenance.test.mjs restores those exact records and the old hashes.
+    const treePins = { 1: '1a6ed19aa4b0ba6a6e7b582a82be808e4972a3413dcdf006c897188dac65a6d7',
+      3: 'faf882d7a79b38756bd39ca9f5b72f005ffe61d6525daa4c5b13304ebfe75fbd' };
+    assert.equal(kept.length, 8476);
     assert.equal(outsideTreeHash(kept), treePins[process.env.HP_TIER]);
     assert.deepEqual(actual.traffic, { count:83, duplicateIds:0,
       signalsHash:'563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308', markingMeshes:61,

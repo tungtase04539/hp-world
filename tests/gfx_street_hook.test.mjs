@@ -1,3 +1,4 @@
+import {beforeHvt1Props} from './hvt1_oracles.mjs';
 import './net/register.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -42,6 +43,9 @@ test('only the pinned GS-guarded hook changes legacy props',()=>{
  const source=fs.readFileSync(new URL('../js/props.js',import.meta.url),'utf8');
  // Pin legacy bytes independently of git tags (archive checkouts contain no noibo ref).
  let reconstructed=source;
+ // HVT1 owner gate-clearance rule: undo only its reviewed additions before the legacy pin.
+ // The complete hotfix-base SHA and negative controls are checked by hvt1_props_provenance.test.mjs.
+ reconstructed=beforeHvt1Props(reconstructed);
  for(const [before,after]of n5Lamps){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
  for(const [before,after]of replacements){assert.equal(source.split(after).length-1,1,after);reconstructed=reconstructed.replace(after,before);}
  assert.equal(createHash('sha256').update(reconstructed).digest('hex'),'7a8323ce6f7a71b8a8ddbf2177c4eab394934cf14783281a1164ce32421bae76');
