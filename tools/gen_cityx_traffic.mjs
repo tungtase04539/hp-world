@@ -14,6 +14,7 @@ import {createJunctionControl} from '../js/traffic_control.js';
 import {directionAllowed} from '../js/traffic_rules.js';
 import {turnAllowed} from '../js/traffic_rules.js';
 import {BRIDGE_WAYS} from '../js/mapdata.js';
+import {HVT_TURN_ID} from '../js/hvt_turnaround.js'; // HVT1
 import {OSM_SIGNALS, OSM_CROSSINGS} from '../js/roadmarks.js';
 import {CITYX_TILE} from '../js/cityx_policy.js';
 
@@ -25,6 +26,7 @@ const SOURCE_FILES = Object.freeze([
   'tools/gen_cityx.mjs', 'tools/cityx_node_loader.mjs', 'tools/data/cityx_osm.mjs',
   'js/mapdata.js', 'js/terrain.js', 'js/bridges.js', 'js/sidewalks.js',
   'js/roadgraph.js', 'js/xsection.js', 'js/roadnet.js', 'js/roadmarks.js',
+  'js/hvt_turnaround.js', // HVT1: authored return edge is part of traffic provenance.
   'js/signal_plan.js', 'js/signal_corridors.js', 'js/traffic_boxes.js',
   'js/signal_display.js', 'js/traffic_control.js', 'js/traffic_rules.js',
   'js/traffic_movements.js', 'js/traffic_lanes.js', 'js/traffic_path.js',
@@ -602,7 +604,11 @@ async function buildData() {
   check(CITYX_TILE===450&&p.tileSize===450&&p.coreRadius===1600,'manifest/policy grid contract drift');
   const base=roadDeps(),extension=roadDeps(true),snapshot=JSON.stringify([base.roads,extension.roads,base.deps.MARKS,OSM_SIGNALS,OSM_CROSSINGS]);
   const coreRoads=deckRoads(base.roads,BRIDGE_WAYS,{roadTop:.11}),roads=deckRoads(extension.roads,BRIDGE_WAYS,{roadTop:.11});
-  same(roads.slice(0,coreRoads.length),coreRoads,'deck overlay changed ordered core roads');
+  // HVT1: the authored return appends after surveyed roads, preserving their ri.
+  const isReturn=r=>[HVT_TURN_ID,'738297304:pocket','930885732:pocket'].includes(r.id);
+  const surveyed=rs=>rs.filter(r=>!isReturn(r)),authored=rs=>rs.filter(isReturn);
+  same(surveyed(roads).slice(0,surveyed(coreRoads).length),surveyed(coreRoads),'deck overlay changed ordered core roads');
+  same(authored(roads),authored(coreRoads),'authored return differs between core and extension');
   const net=buildRoadNet(base.roads,{...cloneDeps(base.deps),trafficRoads:coreRoads});
   const band=buildRoadNet(base.roads,{...cloneDeps(base.deps),emitRadius:5100});
   const full=buildRoadNet(extension.roads,{...cloneDeps(extension.deps),emitRadius:5100});

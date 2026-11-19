@@ -10,6 +10,7 @@
 //  - 19 địa danh OSM (js/landmark_polys.js) — GLB địa danh luôn được vẽ.
 import { makeFootprintGrid, heightOf, PARAPET_H } from './buildings_data.js';
 import { LM_POLY } from './landmark_polys.js';
+import { hvtRescue, hvtBoundaryHit } from './hvt_turnaround.js'; // HVT1
 import { campusVolumes, targetHeight, headroomStep, cappedSin, CEIL_GAP, pierState, pierStep, headWant, UNDER_MAX, SIDE, nearBoom, lookStep, lookY, createPierFade } from './cam_volumes.js';
 
 const LAND_H = 2;   // nền phố phẳng (world.js LAND_H) — chân nhà thật đặt ở đây
@@ -291,7 +292,8 @@ export function playerVolumeIndex(world = {}) {
     });
   }
   function pushOut(p,r=.45) {
-    let moved=false;
+    let moved=hvtRescue(world.decks?.hvtEnd,p); // HVT1: loaded/beyond-boundary bridge poses return to the supported inbound lane.
+    if(hvtBoundaryHit(world.decks?.hvtEnd,p,r)){p.z=world.decks.hvtEnd.barrier+.302+r;moved=true;}
     for(let pass=0;pass<4;pass++){
       const vs=hits(p,r);if(!vs.length)break;
       for(const v of vs){const e=edge(v,p),inside=pip(v.ring,p.x,p.z);let nx=p.x-e.x,nz=p.z-e.z;
@@ -301,11 +303,12 @@ export function playerVolumeIndex(world = {}) {
       }
     }return moved;
   }
-  function canStep(from,x,z,y,r=.45) { return !hits({x,z,y:from.y},r).length&&!hits({x,z,y},r).length; }
+  function canStep(from,x,z,y,r=.45) { return !hvtBoundaryHit(world.decks?.hvtEnd,{x,z,y},r)&&!hits({x,z,y:from.y},r).length&&!hits({x,z,y},r).length; }
   // NQCOLLIDE3: only table points certified on both gate graphs are targets.
   // The same-floor pass wins even if another floor has a closer point. This
   // finite table scan runs before the movement cap; it never searches a lattice.
   function rescue(p,r=.45) {
+    if(hvtRescue(world.decks?.hvtEnd,p))return true; // HVT1
     const overlap=hits(p,r);if(!overlap.length)return false;
     const pools=[...new Set(overlap.map(v=>v.safePoints))];
     for(const sameFloor of [true,false]){

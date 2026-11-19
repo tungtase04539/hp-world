@@ -12,6 +12,8 @@
 //   nearestAt: mặt cầu có TIM gần (x,z) nhất (đặt camera pano / spawn khi không có cao độ tham chiếu).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { hvtTurnaround, hvtEndBlock, hvtMedianOpen, hvtRailRuns } from './hvt_turnaround.js'; // HVT1
+import { buildHvtTurnaround } from './lm/cau_hoang_van_thu_turnaround.js'; // HVT1
 
 export const DECK_DEPTH = { span: 1.9, ramp: 1.35 };
 
@@ -30,6 +32,8 @@ export function countHvtTriangles(deps) {
 const STEP_UP = 1.2;
 
 export function makeDeckIndex(ways) {
+  const hvtEnd = hvtTurnaround(ways); // HVT1: shared support for both movement and the visible median opening.
+  if (hvtEnd) ways = [...ways, hvtEnd.way];
   // Landmark terraces are JSON plans. Keep their index separate from bridge
   // segments: nearestInfo/nearestAt/segAt must remain ground-spawn queries.
   const terraces = [], terraceGrid = new Map();
@@ -113,7 +117,7 @@ export function makeDeckIndex(ways) {
     return bs;
   }
   return {
-    segs, terraces,
+    segs, terraces, hvtEnd,
     addTerrace(spec) {
       // Own a plain-data copy: worker packets and IDB cache entries stay immutable.
       const t=JSON.parse(JSON.stringify(spec));
@@ -161,6 +165,8 @@ export function makeDeckIndex(ways) {
     // nối đầu-đầu với vòng xoắn/dốc (không bao giờ nhịp-nhịp) → đổi way giữa 2 nhịp luôn là đi NGANG qua gờ. (Thử tiêu chí
     // "điểm mới nằm cạnh way cũ" chặn nhầm ở chỗ nối dốc ↔ vòng xoắn: vòng cong, dốc rời tiếp tuyến — tools: r5/parapet4.mjs.)
     crossesParapet(x0, z0, x1, z1, yRef) {
+      if (hvtEndBlock(hvtEnd, x0, z0, x1, z1, yRef)) return true; // HVT1: visible construction boundary.
+      if (hvtMedianOpen(hvtEnd, x0, z0, x1, z1, yRef)) return false;
       const a = segAt(x0, z0, yRef); if (a < 0 || !segs[a][8]) return false;
       const b = segAt(x1, z1, yRef); return b >= 0 && segs[b][8] === 1 && segs[b][7] !== segs[a][7];
     },
@@ -444,6 +450,9 @@ export function buildBridges(scene, deps) {
     // gờ lan can 2 bên + mặt hông dầm (fascia) + mặt dưới
     for (const sg of [-1, 1]) {
       const li = sg * (hw - PAR), lo = sg * hw;
+      // HVT1: only the two inward parapets open; their outer rails stay intact.
+      const railRuns = index.hvtEnd && b.kind === 'span' && sg === -1 ? hvtRailRuns(F, index.hvtEnd) : [F];
+      for (const F of railRuns) {
       // mặt ngoài (từ đáy dầm lên) → đỉnh gờ → mặt trong (xuống mặt nhựa). sweep: pháp tuyến = hướng đoạn mặt cắt quay
       // CHIỀU KIM ĐỒNG HỒ 90° trong mặt (l phải, y lên) ⇒ mặt cắt đi NGƯỢC chiều kim đồng hồ = pháp tuyến ra ngoài.
       // mặt ngoài (dầm biên) sáng CONC; đỉnh gờ + mặt trong xám lạnh hơn CONC_PAR (r4, phản biện: đỉnh/mặt trong cùng màu be
@@ -473,6 +482,7 @@ export function buildBridges(scene, deps) {
           box(rail, x, y + PH + 0.25, z, 0.07, 0.5, 0.07, Math.atan2(A.tx, A.tz), RAIL, true);
         }
         s += L;
+      }
       }
     }
     sweep(concD, F, [[-hw, -D], [hw, -D]], CONC_UNDER, false);
@@ -750,6 +760,8 @@ export function buildBridges(scene, deps) {
   addMesh(lamp, vc(0xffffff), 'bridge_group_lamps');
   const topMat = new THREE.MeshLambertMaterial({ map: deckTexture() });
   addMesh(top, topMat, 'bridge_group_deck');
+  stats.hvtTurnaround = buildHvtTurnaround(scene, index.hvtEnd, topMat); // HVT1
+  stats.tris += stats.hvtTurnaround.triangles;
   addMesh(top2, new THREE.MeshLambertMaterial({ map: deckTexture(true) }), 'bridge_group_deck2');
   addMesh(walk, new THREE.MeshLambertMaterial({ map: tileTexture() }), 'bridge_group_walk');
   const bp = toGeo(balPanel);

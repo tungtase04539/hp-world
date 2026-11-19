@@ -172,7 +172,11 @@ test('real deck-aware core, Float32 round trip and ordered extension retain upst
   });
   const {roadDeps}=await import('../tools/gen_cityx.mjs'), ext=roadDeps(true);
   const roads=deckRoads(ext.roads,BRIDGE_WAYS,{roadTop:.11});
-  assert.deepEqual(roads.slice(0,trafficRoads.length),trafficRoads,'ordered ri and OSM IDs survive the deck overlay');
+  // HVT1 owner-mandated return appends after surveyed roads; their ri stays fixed.
+  const isReturn=r=>['738297304:turnaround','738297304:pocket','930885732:pocket'].includes(r.id);
+  const surveyed=rs=>rs.filter(r=>!isReturn(r)),authored=rs=>rs.filter(isReturn);
+  assert.deepEqual(surveyed(roads).slice(0,surveyed(trafficRoads).length),surveyed(trafficRoads),'ordered ri and OSM IDs survive the deck overlay');
+  assert.deepEqual(authored(roads),authored(trafficRoads),'same authored return in core and extended graphs');
   const full=buildRoadGraph(roads,{radius:d.parameters.extendedRadius,margin:60,groundLevel:2.11,junctions:d.junctions});
   separateCarriageways(full);
   assert.equal(d.graph.edges.length,full.edges.length);

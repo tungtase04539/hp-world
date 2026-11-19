@@ -16,6 +16,7 @@
 // Toạ độ theo quy ước game (+x đông, +z NAM, mét). Làn: xe chạy bên PHẢI hướng đi — vector phải của hướng
 // t = (tx, tz) là (−tz, tx) (kiểm: đi về bắc t=(0,−1) → phải = (1,0) = đông).
 import { ROAD_HW, roadHW, sidewalkW } from './xsection.js';
+import { hvtTurnaround, hvtTrafficRoads } from './hvt_turnaround.js'; // HVT1
 
 const DRIVE = { p: 1, s: 1, t: 1, r: 1 };
 const Q = 1.5;   // lượng tử gom đỉnh (m)
@@ -339,7 +340,7 @@ export function deckRoads(roads, bridgeWays, { roadTop = 0.11, parapet = 0.42 } 
   const byRi = new Map();
   for (const b of bridgeWays || []) if (b.kind !== 'flat') for (const ri of b.ri) byRi.set(ri, b);
   const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-  return roads.map((r, ri) => {
+  const elevated = roads.map((r, ri) => {
     const b = byRi.get(ri); if (!b || r.pts.length < 2) return r;
     const dy = b.kind === 'deck' ? roadTop : 0.02;
     const P = b.pts.map((p) => [p[0], p[1], Math.round((p[2] + dy) * 1000) / 1000]);
@@ -351,4 +352,5 @@ export function deckRoads(roads, bridgeWays, { roadTop = 0.11, parapet = 0.42 } 
     // giữ MỌI trường khác của way (W3-A thêm bề rộng riêng w/sw — phản biện r2: bản cũ trả {c,pts,kind,hw} làm rơi chúng)
     return { ...r, pts: P, kind: b.kind, hw };
   });
+  return hvtTrafficRoads(elevated, hvtTurnaround(bridgeWays || [])); // HVT1: one directed return edge before the boundary.
 }
