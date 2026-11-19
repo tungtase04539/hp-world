@@ -13,13 +13,14 @@ indexPairs(COPY);
 // Optional room/timeline pairs already carry their own registered provenance.
 const trustedPair = pair => pairs.get(JSON.stringify([pair?.vi,pair?.en])) ?? pair;
 
-export function createTeacherTalk({ document: doc, L, content, flowers, onClose = () => {}, index = 0, extraActions = () => [] }) {
+export function createTeacherTalk({ document: doc, L, content, flowers, onClose = () => {}, index = 0, extraActions = () => [], onGive = (_id, commit) => { commit(); return true; } }) {
   const language = () => L(content.ui.close) === content.ui.close.en ? 'en' : 'vi';
   const records = new Map(content.teachers.map(row => [row.id, row]));
   const cursors = new Map(), bindings = [];
   let root = null, previousFocus = null, disposed = false;
   let buttons, teacher, kind, line, gift, claimButton, nextButton, closeButton, highlight;
   let extras = [], custom = null;
+  let giving = false; // GESTURE1: reserve the button until the physical hand-over.
   // NQMISC2: retain the pair, not a translated string, for live locale changes.
   let currentLine=null,title=null,extraLabels=[];
   const paintLine=pair=>{currentLine=trustedPair(pair);setUiText(line,contentText(currentLine,language()));};
@@ -71,12 +72,23 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
       if (focused) nextButton.focus();
     }
     if (canGive && !gift) gift = action(buttons, content.ui.give, () => {
-      const result = flowers.give(teacher.id);
-      if (result.ok) { kind = 'thanks'; paintLine(selectLine(kind, true)); }
-      else paintLine(teacher.noFlower);
-      refreshActions();
+      if (giving) return;
+      giving = true; gift.disabled = true;
+      const id = teacher.id; let committed = false;
+      const commit = () => {
+        if (committed) return {ok:false}; committed = true;
+        const result = flowers.give(id); giving = false;
+        if (root && teacher.id === id) {
+          if (result.ok) { kind = 'thanks'; paintLine(selectLine(kind, true)); }
+          else paintLine(teacher.noFlower);
+          refreshActions();
+        }
+        return result;
+      };
+      if (onGive(id, commit) === false) { giving = false; paintLine(teacher.noFlower); refreshActions(); }
     }, true);
     if (gift) {
+      gift.disabled = giving; // GESTURE1
       gift.dataset.highlightGift = highlight ? 'true' : 'false';
       gift.style.boxShadow = highlight ? 'var(--glow-accent, 0 0 12px rgba(255, 200, 90, .7))' : '';
     }
@@ -96,6 +108,7 @@ export function createTeacherTalk({ document: doc, L, content, flowers, onClose 
   }
   function close() {
     if (!root) return;
+    giving = false; // GESTURE1: closing cancels an unfinished exchange through its owner.
     unlisten();
     root.remove(); root = null;
     teacher = buttons = line = gift = claimButton = nextButton = closeButton = custom = currentLine = title = null;

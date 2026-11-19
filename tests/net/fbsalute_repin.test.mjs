@@ -3,6 +3,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {createHash}=await import('node:crypto');
+const {undoGesture1}=await import('../nq/gesture1_repin.test.mjs'); // GESTURE1: later reviewed opt-in layer.
 // FBSALUTE (flag ceremony seen by other players): js/n1_character.js gains only the grounded-height
 // reuse for a REMOTE rig holding the attention pose. alignSoles itself, the NQCROWD1 remote sole path,
 // the NQSYNC1 ceremony layer and the local/preview path keep every byte. Undo exactly these blocks to
@@ -23,6 +24,7 @@ const reviewed = [
 ];
 const sha=s=>createHash('sha256').update(s).digest('hex');
 export function undoFbSalute(source) {
+  source=undoGesture1(source); // GESTURE1: recover the exact approved attention bytes first.
   for(const [added,prior] of reviewed){assert.equal(source.split(added).length,2,'reviewed FBSALUTE block occurs exactly once');source=source.replace(added,()=>prior);}
   assert.equal(sha(source),'370d5c0e26e19b1ee87c0c9018095a4312e3d04127c305ccb0f85bcf0cf55542','all other approved N1 bytes, including alignSoles and the NQSYNC1 layer, stay exact');
   return source;

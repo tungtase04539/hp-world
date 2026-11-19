@@ -15,6 +15,10 @@ import { riderContacts } from './models_kit.js';
 import { attachHelmet } from './helmet.js';
 import { NQ_COSTUME_KEYS, getNqExtrasFactory } from './shared/nq_looks.js';
 
+// GESTURE1: opt-in post-animation layers; no campus import in the city rig.
+const postAnimationLayers = new Set();
+export function addN1PostAnimation(layer) { postAnimationLayers.add(layer); return () => postAnimationLayers.delete(layer); }
+
 const templates = new Map();
 // Slots include pending loads and shared users. Retired loads must finish and
 // dispose before a replacement starts, so eviction cannot exceed the GPU cap.
@@ -1081,6 +1085,7 @@ export function makeN1Player(scheme = {}) {
       if (steady && ceremonyGroundFor === steady && ceremonyGroundScale === rig.group.scale.y && (ceremonyGroundAge += dt) < 1) root.position.y = ceremonyGroundY;
       else { root.position.y = rootBaseY; alignSoles(); ceremonyGroundFor = steady; ceremonyGroundY = root.position.y; ceremonyGroundScale = rig.group.scale.y; ceremonyGroundAge = 0; }
     } else ceremonyGroundFor = null;
+    for (const layer of postAnimationLayers) layer(rig, dt); // GESTURE1
   };
   rig.n1Status = () => ({ loaded: !!root, gender, clip, lod: (root ? activeLite : lite) ? 'lite' : 'full', compatibility: compatibility(), loading, fallback, error,
     override: { key: overrideKey, active: liveOverride(), error: overrideError } });
