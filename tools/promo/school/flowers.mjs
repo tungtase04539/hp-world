@@ -13,12 +13,10 @@ export async function createFilmFlowers(hp,url,onHandover) {
   hp.scene.traverse(o=>{if(o.userData?.nqTeacherId==='nq_t04')o.visible=false;});
   const relaxed=[],planted=[];giver.group.traverse(o=>{if(o.isBone&&/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))relaxed.push([o,o.quaternion.clone()]);if(o.isBone&&/Hips|UpLeg|Leg|Foot|Toe/i.test(o.name))planted.push([o,o.position.clone(),o.quaternion.clone()]);});
   const root=giver.group.getObjectByName('N1_male'),standingY=root.position.y;
-  const exchange=createFlowerExchange({THREE:T,giver,receiver,scene:hp.scene,onHandover});
+  const exchange=createFlowerExchange({THREE:T,giver,receiver,scene:hp.scene,onHandover,design:'huong_duong',tier:3});
   exchange.update(.2);const sharedTarget=exchange.state().target;
   sharedTarget[0]+=.10;sharedTarget[1]+=.14;sharedTarget[2]+=.022;
   exchange.bouquet.mesh.scale.setScalar(1.3);
-  const atlas=exchange.bouquet.mesh.material.map.image,ctx=atlas.getContext('2d');
-  ['#fff0ce','#397953','#f24235','#ffd443'].forEach((colour,i)=>{ctx.fillStyle=colour;ctx.fillRect(i*16,0,16,16);});exchange.bouquet.mesh.material.map.needsUpdate=true;
   const withdraw=createPalmDriver({THREE:T,rig:giver}),height=shoulderHeight(T,giver),v=new T.Vector3();
   let releaseFrom=null,releaseState=null;
   let current=0;
@@ -33,6 +31,7 @@ export async function createFilmFlowers(hp,url,onHandover) {
     const waiting=[];if(time<.75)receiver.group.traverse(o=>{if(o.isBone&&/^(Left|Right)(Arm|ForeArm|Hand)$/.test(o.name))waiting.push([o,o.quaternion.clone()]);});
     const gestureTime=time<=.6?.2:time<=1?.2+(time-.6)*1.5:.8+(time-1)*.7;
     exchange.update(gestureTime);
+    exchange.bouquet.mesh.rotation.y=Math.PI+.22-.18*ease((time-1)/.8);
     const welcoming=ease((time-.2)/.55);for(const [bone,rest] of waiting)bone.quaternion.slerpQuaternions(rest,bone.quaternion.clone(),welcoming);receiver.group.updateMatrixWorld(true);
     if(time>=1){
       releaseFrom??=Object.fromEntries(['L','R'].map((side,i)=>{giver.palmWorld(side,v);return [i?'right':'left',giver.group.worldToLocal(v).toArray()];}));

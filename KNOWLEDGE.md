@@ -29967,3 +29967,5 @@ Chủ dự án 19/11: "người chơi thấy TÊN và NIÊN KHÓA của nhau khi
 - Teacher animation: AnimationMixer cache track khong doi, nen setTime lai khong tu ghi de IK. filmPosePlayer luu/hoan tra pose animation sach truoc moi update, sau do moi IK; regression quay lai cung moc va time0 bat loi tay con dua ra o dau canh.
 
 - PROMOE v3b owner17:50: ridge.patch bo xa ngoi noi tren mai chop cong, D6/D4/D2. Khi quay lai cong/chao co, compose_final --refresh-opening dung native input moi thay vi PROMOD/native. Khong doi duong may hay cut.
+
+- PROMOE v3b FLOWER1: dung design huong_duong/tier3, giu atlas goc va xoay bo hoa lien tuc qua frame810 (doi owner khong duoc lam no quay180 do). Morph capture cho nq_hs can blend vung ngon cai lien tuc; ranh boolean cu tach hai dinh cach4mm thanh93mm.
