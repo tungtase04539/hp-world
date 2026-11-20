@@ -54,7 +54,7 @@ for(const tier of [1,3])test(`NQFLAGFIX T${tier} cloth occupies the flat core ta
     assert.ok(Math.hypot(v.p[0]-SITE.flagpole.x,v.p[2]-SITE.flagpole.z)<.1,'pole immediately precedes cloth');
     assert.ok(Math.max(...v.c)-Math.min(...v.c)<.05,'preceding pole is neutral');
   }
-  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?12559:32238); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged.
+  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?12772:32621); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged.
   t.diagnostic('NQFLAGFIX_CENSUS '+JSON.stringify(row));
 });
 

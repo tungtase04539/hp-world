@@ -30331,3 +30331,29 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Tấm "cánh cửa sáng" của NQENTER1 chỉ vẽ ở lối vào chưa có cửa thật (`CARD_ONLY_ENTRIES` trong `js/nq/world/door_signs.js`, khoá bằng `tests/nq/integ2_door_cards.test.mjs` theo hình học đã dựng).
 - Màu ochre bóng râm N124 của tường sau hiên tầng trên là hợp đồng riêng (FUFU), không thuộc thiết kế cửa: khi thay ô cửa phải vẽ lại nó quanh ô (trụ, dải bệ, phần trên vòm theo `holePoly`).
 - Khi một nhánh báo "base đỏ" cho test hợp đồng, phải so TỪNG subtest với base: năm tệp `nqcampus4*` bị NQWIN2 xếp là base đỏ trong khi chúng xanh trên bản cha tích hợp.
+
+
+## NQEND1 C — camera hành lang tầng trên (20/11/2026)
+
+- D7/D8/J1/J2/D6 khai báo camera volume tầng trên trong campus, tái dùng `cam_stairs.js`; không đổi `js/main.js` (1798 dòng), mặt đi bộ hay draw call. Đoạn chuyển tiếp cũng phải giữ boom tối thiểu 1,1 m: người đi qua góc có thể bắt kịp vị trí camera cũ. Các thể tích ô thang vẫn được ưu tiên.
+- `tests/nqend1_oracles.mjs` hoàn tác từng hunk NQEND1 đúng một lần trước ghim nguồn của STAIRCAM1. Oracle 500 khung giữ nguyên 300 khung phố/sân/hiên trệt; 200 khung hiên trên chuyển sang kiểm nhìn thấy nhân vật theo yêu cầu NQEND1 C.
+
+
+## NQEND1 A — ba lối văn phòng D4 có thể tới được (20/11/2026)
+
+- Theo phương án dời neo được chủ dự án cho phép: D4-4/5/6 dùng ba nhịp trống 2/4/7 của hiên trệt D4 (chỉ đổi `door.x/y/z` trong entries, nhãn/phòng/tầng phòng vẫn giữ). Các ô này dùng cửa kính chữ nhật cùng loại D4. Không tự dựng cầu thang chưa được khảo sát; không bỏ collider hiên tầng trên mà thiếu đường nối.
+- Test chạy movement thật từ đầu bắc hiên tới ba cửa rồi về, kiểm sàn/thoát không rescue và đúng nearest action ở T1/T3. Va chạm đi bộ không đổi.
+
+
+## NQEND1 B — hết thẻ cửa kem (20/11/2026)
+
+- Bảy lối còn lại có cửa trong batch atlas sẵn có: gym giữa hai nhịp mặt tây D2; A2-1/2 sau vòm J2; P24–P27 ở tường TRONG hành lang D6, cách mặt cửa sổ sân 2,2 m (ảnh chủ dự án N101/N103). Không đổi chín cửa sổ cao ngoài sân D6. Cửa D6 dùng vòm nông và hoa sắt chữ nhật tự vẽ trong atlas, không thêm draw call.
+- `CARD_ONLY_ENTRIES` rỗng; tất cả 47 neo khớp một cửa thật ≤ 2 mm, giữ thảm mũi tên và tương tác E/chạm. Test bắn tia kiểm lỗ tường thật trước kính ở cả T1/T3; không dùng tấm kem che tường.
+- Tổng sau A+B: 12718/12772/29133/32621 tam giác T0/T1/T2/T3, 8 call. So với ff5fc93: A +6/+6/+16/+16; B +207/+207/+367/+367. Băm collision chuẩn hoá 93f09f4b… và walking 3546748a… giữ nguyên. Ghim/trần được cập nhật chung một lần trong bước nghiệm thu.
+
+
+## NQEND1 — nghiệm thu A–C (20/11/2026)
+
+- Bản trường cuối đo 12718/12772/29133/32621 tam giác, 8 call; trần T1=12922 (+150), T3=33121 (+500). Cộng đúng A +6/+6/+16/+16 và B +207/+207/+367/+367; C không đổi mesh. Băm hình học dùng census lượng tử 1e-5; chưa kiểm Windows.
+- Camera C nhớ hộp bao của các hành lang/cầu thang, huỷ cache khi thêm terrace. Ngoài hộp bao không quét thêm volume từng frame; test đếm truy cập 120 frame ngoài trường = 0. js/main.js giữ nguyên 1798 dòng.
+- D (đóng cửa theo đồng hồ + ngoại lệ phòng sự kiện), E (khớp màu T1/T3 và chỉ nẹp xanh mỏng), F (kiểm toàn bộ lá 90 độ) chưa hoàn thành, không đưa bản sửa dở vào A–C.

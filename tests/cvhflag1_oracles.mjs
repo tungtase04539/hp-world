@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeNQEND1} from './nqend1_oracles.mjs'; // NQEND1: exact budget-row undo before the older provenance.
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { cvh2Enabled } from '../js/lm/cvh2_flag.js';
@@ -7,6 +8,7 @@ import { beforeThcsnq1World } from './thcsnq1_oracles.mjs'; // THCSNQ1 approved 
 // Undo only the exact CVHFLAG1 registry additions before historical byte pins.
 // An unrelated change still reaches the original hash/comparison unchanged.
 export function beforeCvhFlagRegistry(source) {
+  source=beforeNQEND1(source,'js/lm/registry.js');
   for (const [added, prior] of [
     ["import { cvh2Enabled } from './cvh2_flag.js';\nconst CVH2_ON = cvh2Enabled();\n", ''],
     ['BẢNG ĐĂNG KÝ LMPROC (chỉ import cờ đồng bộ:', 'BẢNG ĐĂNG KÝ LMPROC (KHÔNG import gì:'],

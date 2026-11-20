@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+// NQEND1 B (owner 20/11): all seven remaining entries now have modeled doors; zero cream cards.
 // INTEG2 (NQWIN2 merge, owner 19/11: windows per photos): NQENTER1's lit doorway card is drawn only where the campus
 // shell has no surveyed door. Prompts and entry behaviour are covered unchanged by tests/nq/nqenter1_*.test.mjs.
 const {default:test}=await import('node:test');
@@ -12,13 +13,13 @@ const doorAt=room=>openings.filter(o=>o.door&&Math.abs(o.floor+2.08-room.door.y)
 test('the card list is exactly the set of entries without a surveyed door opening',()=>{
   assert.equal(entries.length,47);
   const without=entries.filter(room=>doorAt(room).length===0).map(room=>room.id).sort();
-  assert.deepEqual(without,[...CARD_ONLY_ENTRIES].sort());assert.equal(without.length,7);
+  assert.deepEqual(without,[...CARD_ONLY_ENTRIES].sort());assert.equal(without.length,0);
   for(const room of entries.filter(room=>!CARD_ONLY_ENTRIES.has(room.id))){
     const [o,...rest]=doorAt(room);assert.equal(rest.length,0,room.id+' has one door opening');
     for(const part of ['frame','glass','backing'])assert.ok(b.info.campus.features.find(f=>f.id===o.id+'_'+part)?.ranges.length,room.id+' door has '+part);
   }
 });
-test('40 surveyed doors lose the card, every entry keeps its floor chevrons and position',()=>{
+test('NQEND1 B: no cream card remains; all 47 entries keep floor chevrons and positions',()=>{
   const rows=doorSpecs({}, {allRooms:true}).filter(row=>entries.some(room=>room.id===row.id));
   assert.equal(rows.length,47);
   for(const row of rows){
@@ -27,5 +28,5 @@ test('40 surveyed doors lose the card, every entry keeps its floor chevrons and 
     assert.equal(row.mat,true,row.id+' keeps the chevron mat');assert.equal(row.sign,null);
     assert.deepEqual([row.x,row.y,row.z],[room.door.x,room.door.y,room.door.z],row.id+' stays on the NQENTER1 anchor');
   }
-  assert.equal(rows.filter(row=>row.leaf).length,7);assert.equal(rows.filter(row=>!row.leaf).length,40);
+  assert.equal(rows.filter(row=>row.leaf).length,0);assert.equal(rows.filter(row=>!row.leaf).length,47);
 });

@@ -5,12 +5,13 @@ const {readFileSync}=await import('node:fs');
 const {createHash}=await import('node:crypto');
 const {resolve}=await import('node:path');
 const {fileURLToPath}=await import('node:url');
+const {beforeNQEND1}=await import('./nqend1_oracles.mjs');
 const {beforeHvtturn2}=await import('./hvtturn2_oracles.mjs');
 const root=process.env.TEST_TARGET_ROOT||fileURLToPath(new URL('../',import.meta.url));
 const proof=JSON.parse(readFileSync(new URL('../tools/qa/staircam/provenance.json',import.meta.url)));
 assert.equal(proof.base,'74882c498dbdc5005706526fb12bd30f651561e1');
 for(const row of proof.files)test('STAIRCAM1 reviewed source blocks reconstruct pinned base: '+row.file,()=>{
- let source=readFileSync(resolve(root,row.file),'utf8');
+ let source=beforeNQEND1(readFileSync(resolve(root,row.file),'utf8'),row.file); // NQEND1 C: undo the scoped corridor camera additions.
  if(row.file==='js/main.js')assert.equal(source.split('\n').length-1,1798);
  for(const block of row.blocks){assert.equal(source.split(block.after).length,2,'exactly one reviewed block');source=source.replace(block.after,()=>block.before);}
  // int/ship7 (20/11): js/footprints.js also carries HVTTURN2's four reviewed hunks (tests/hvtturn2_source_hunks.json,

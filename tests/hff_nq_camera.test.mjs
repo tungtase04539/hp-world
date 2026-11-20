@@ -231,7 +231,12 @@ test('HFF arcade walk, fixed yaw on the yard side: piers never pump the boom (D8
 });
 
 test('HFF stopping behind an arcade pier: the boom eases in (no jump), the player is visible, and it lets out again when walking on', () => {
-  const w = arcadeWalk('D8_veranda_1', 180, { stopAtHidden: true });
+  // NQEND1 C: the upper corridor no longer hides behind a pier at all.
+  const upper = arcadeWalk('D8_veranda_1', 180, { stopAtHidden: true });
+  assert.equal(upper.s.hidden, 0); assert.equal(upper.s.jumps, 0);
+  assert.ok(upper.s.min >= 1.1 - 1e-7 && upper.s.max <= 1.8 + 1e-7);
+  // The original stop/release policy still applies on the ground veranda.
+  const w = arcadeWalk('D8_veranda_0', 180, { stopAtHidden: true });
   assert.ok(w.frame, 'the walk passes behind a pier while the boom stays out');
   assert.ok(w.cam.cur > 10, 'still out while walking: ' + w.cam.cur);
   const jumps0 = w.s.jumps;

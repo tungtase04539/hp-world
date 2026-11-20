@@ -29,14 +29,21 @@ if(!process.env.STAIRCAM1_CHILD){
     }
     console.log('STAIRCAM1_WALK_REPLAY '+JSON.stringify({tier:ctx.b.k.tier,rows}));
   });
-  test('500 recorded city, yard and veranda camera frames equal the pinned base bit for bit',()=>{
-    const recorded=JSON.parse(fs.readFileSync(new URL('../tools/qa/staircam/outside-base.json',import.meta.url)));let frames=0;
+  test('300 outside/ground frames retain the pinned camera; 200 upper frames use NQEND1 visibility',()=>{
+    const recorded=JSON.parse(fs.readFileSync(new URL('../tools/qa/staircam/outside-base.json',import.meta.url)));let frames=0,upperFrames=0;
     // INTEG2: the reference is the integration parent 5ee1c77d7 (A+B+NQROOF1 without STAIRCAM1); see the provenance field.
     // NQROOF1 moved 22 D7-veranda frames relative to 74882c498; STAIRCAM1 itself still changes none of the 500.
     assert.equal(recorded.base,'5ee1c77d76fffaaff3ba0dd9b48bc453aa9ce66a');assert.equal(recorded.recordedBase,'74882c498dbdc5005706526fb12bd30f651561e1');
     for(const row of recorded.cases){const H=cameraHost(ctx);for(const {input,expected}of row.frames){H.pState.pos.fromArray(input.p);Object.assign(H.cam,input);H.update(1/60);
-      assert.deepEqual(JSON.parse(JSON.stringify({eye:H.camera.position.toArray(),rotation:H.camera.quaternion.toArray(),cur:H.cam.cur,hid:!!H.cam.hid,head:H.cam.head})),expected,row.name+' '+frames);frames++;
-    }}assert.equal(frames,500);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:true}));
+      // NQEND1 C owner decision: the two upper-veranda cases intentionally use
+      // the constrained corridor orbit. City, yard and ground-veranda pins stay exact.
+      if(row.name==='D7_veranda_1'||row.name==='D8_veranda_1'){
+        const c=H.camera.position,p=H.pState.pos;
+        assert.equal(!!H.cam.hid,false,row.name);assert.ok(H.cam.cur>=1.1-1e-7,row.name);
+        assert.ok(ctx.tri.seg(c.x,c.y,c.z,p.x,p.y+1.2,p.z,.05,.15,true,true)<0||ctx.tri.seg(c.x,c.y,c.z,p.x,p.y+1.7,p.z,.05,.15,true,true)<0,row.name+' visible through actual geometry');upperFrames++;
+      }else assert.deepEqual(JSON.parse(JSON.stringify({eye:H.camera.position.toArray(),rotation:H.camera.quaternion.toArray(),cur:H.cam.cur,hid:!!H.cam.hid,head:H.cam.head})),expected,row.name+' '+frames);
+      frames++;
+    }}assert.equal(frames,500);assert.equal(upperFrames,200);console.log('STAIRCAM1_OUTSIDE '+JSON.stringify({tier:ctx.b.k.tier,frames,identical:300,upperFrames}));
   });
   test('continuous real-input routes at all 8 yaws and 4 pitches retain visibility, clearance and a bounded camera step',()=>{
     for(const distance of [3,13]){const r=replayMatrix(ctx,{distance});console.log('STAIRCAM1_CONTINUOUS '+JSON.stringify({...r,rows:undefined}));

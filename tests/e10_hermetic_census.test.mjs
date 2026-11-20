@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/nq/nqend1_provenance.test.mjs': 'NQEND1 uses owner-pinned live base ff5fc93b148387af7e0b5af52a9be27516d7a7b7 for exact-hunk undo and unchanged main.js; bounded 30 s offline Git reads fail if absent.',
   'tests/nq/drum2_motion.test.mjs': 'NQFINAL merges DRUM3GAME: DRUM2_BASE_REF is an opt-in source control; bounded 10 s offline Git reads fail if absent. Normal runs use current modules.',
   'tests/nq/flowerfix1_release.test.mjs': 'FLOWERGAME uses the current ASSETS_SHA full/lite GLB bones and optional FLOWERGAME_BASE source control; bounded offline Git reads fail if absent, never skip.',
   'tests/helmet1_npc_assets.test.mjs': 'HELMET1 requires the published ASSETS_SHA P1 full/lite GLBs; bounded 30 s offline Git reads fail if absent, never skip.',
