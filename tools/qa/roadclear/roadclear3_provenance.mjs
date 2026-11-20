@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {beforeROADCLEAR4} from './roadclear4_provenance.mjs'; // ROADCLEAR4: retain every historical source pin.
 export const ROADCLEAR3_HUNKS=JSON.parse(readFileSync(new URL('./roadclear3_hunks.json',import.meta.url),'utf8'));
 // Undo only reviewed exact hunks; missing or duplicate anchors are failures.
 // Other jobs compose this before their existing source oracle, retaining every
 // historical pin underneath. Runtime/geometry hashes are never substituted.
 export function beforeRoadclear3(source,file){
+ if(source.includes('// ROADCLEAR4'))source=beforeROADCLEAR4(source,file);
  const row=ROADCLEAR3_HUNKS.find(r=>r.file===file);if(!row)return source;
  source=source.replace(/\r\n?/g,'\n'); // Same source oracle for Windows checkouts and LF worktrees.
  for(const {before,after} of row.hunks){assert.equal(source.split(after).length,2,'one ROADCLEAR3 hunk in '+file);source=source.replace(after,before);}

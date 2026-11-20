@@ -155,8 +155,14 @@ export function createCarriagewayClipper(tiles) {
   };
   function clip(g, { schema = fields, kerb = false } = {}) {
     if(!g?.position?.length)return g;
+    // ROADCLEAR4: reject disjoint producers before copying vertex attributes.
+    let bx0=Infinity,bz0=Infinity,bx1=-Infinity,bz1=-Infinity;
+    for(let i=0;i<g.position.length;i+=3){bx0=Math.min(bx0,g.position[i]);bx1=Math.max(bx1,g.position[i]);bz0=Math.min(bz0,g.position[i+2]);bz1=Math.max(bz1,g.position[i+2]);}
+    if(!near(bx0,bz0,bx1,bz1).size)return g;
     const output=Object.fromEntries(schema.map(([name])=>[name,[]]));output.index=[];
-    const read=id=>schema.flatMap(([name,n])=>Array.from(g[name].subarray(id*n,id*n+n)));
+    // ROADCLEAR4: shared corners are read for boundaries and several faces.
+    const vertices=new Array(g.position.length/3);
+    const read=id=>vertices[id]||(vertices[id]=schema.flatMap(([name,n])=>Array.from(g[name].subarray(id*n,id*n+n))));
     let changed=false,removed=0,count=0;const cutTriangles=[],cornerTriangles=[],corners=junctionPavingTriangles(g); // ROADCLEAR3: distinguish clipped fragments from authored islands.
     const edges=new Map();
     const pointKey=v=>[v[0],v[1],v[2]].map(n=>Math.round(n*10000)).join(',');
@@ -333,10 +339,10 @@ function closeRibbonSeams(net,clip){
 // A separate closure retains only the small infill list and the existing
 // compact query, never the temporary clipper, union graph or sidewalk buffers.
 function seamSurfaceAt(original,query){
-  const grid=new Map(),cell=16,key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+  const grid=new Map(),cell=16; // ROADCLEAR4: numeric columns avoid strings on every world query.
   const inside=(p,x,z)=>p.every((a,i)=>{const b=p[(i+1)%3];return (b[0]-a[0])*(z-a[2])-(b[2]-a[2])*(x-a[0])<=1e-6;});
-  for(const q of query){const xs=q.p.map(p=>p[0]),zs=q.p.map(p=>p[2]);for(let x=Math.floor(Math.min(...xs)/cell);x<=Math.floor(Math.max(...xs)/cell);x++)for(let z=Math.floor(Math.min(...zs)/cell);z<=Math.floor(Math.max(...zs)/cell);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q);}}
-  const at=(x,z)=>{for(const q of grid.get(key(x,z))||[])if(inside(q.p,x,z))return q.offset;return null;};
+  for(const q of query){const xs=q.p.map(p=>p[0]),zs=q.p.map(p=>p[2]);for(let x=Math.floor(Math.min(...xs)/cell);x<=Math.floor(Math.max(...xs)/cell);x++)for(let z=Math.floor(Math.min(...zs)/cell);z<=Math.floor(Math.max(...zs)/cell);z++){let column=grid.get(x);if(!column)grid.set(x,column=new Map());if(!column.has(z))column.set(z,[]);column.get(z).push(q);}}
+  const at=(x,z)=>{const candidates=grid.get(Math.floor(x/cell))?.get(Math.floor(z/cell));if(candidates)for(const q of candidates)if(inside(q.p,x,z))return q.offset;return null;};
   const surface=(x,z)=>at(x,z)??original(x,z);Object.assign(surface,original);
   if(original.ref)surface.ref=(x,z)=>at(x,z)??original.ref(x,z);
   return surface;

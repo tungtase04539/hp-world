@@ -4,6 +4,7 @@ const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {createHash}=await import('node:crypto');
 const {beforeRoadclear3,ROADCLEAR3_HUNKS}=await import('../tools/qa/roadclear/roadclear3_provenance.mjs');
+const {beforeROADCLEAR4}=await import('../tools/qa/roadclear/roadclear4_provenance.mjs'); // ROADCLEAR4 A: exercise old mutations on exact old hunks.
 const sha=s=>createHash('sha256').update(s).digest('hex');
 test('ROADCLEAR3: server road queries retain the base image dependency closure',async()=>{
  const {walkClosure}=await import('../server/test/fixtures/srvimg/closure.mjs');
@@ -15,7 +16,7 @@ test('ROADCLEAR3: server road queries retain the base image dependency closure',
  ],'only the three unchanged base image omissions remain; no client clearance imports');
 });
 for(const row of ROADCLEAR3_HUNKS)test('ROADCLEAR3: exact producer provenance on the pinned hotfix base: '+row.file,()=>{
- const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');
+ const source=beforeROADCLEAR4(readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),row.file);
  assert.equal(sha(beforeRoadclear3(source,row.file)),row.baseSha256);
  assert.equal(sha(beforeRoadclear3(source.replace(/\r?\n/g,'\r\n'),row.file)),row.baseSha256,'CRLF checkout has the same exact source oracle');
  for(const h of row.hunks){assert.throws(()=>beforeRoadclear3(source.replace(h.after,''),row.file));assert.throws(()=>beforeRoadclear3(source.replace(h.after,h.after+h.after),row.file));}
