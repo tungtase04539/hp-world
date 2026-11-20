@@ -41,6 +41,18 @@ test('SPAWN1 60 concurrent reservations never overlap; overflow and lease expiry
   for(let i=0;i<60;i++){const e=w.createEntity('present-'+i);e.setPose(-250,280,2,0,0,0,0);e.channel=i%3+1;w.add(e);}
   assert.equal(rule.chooseSchoolSpawn(w,()=>0,'full-school'),null,'school cells count all channels');
 });
+test('SPAWN1 a slow or overlapping position write holds the pad through the next ticket lifetime',()=>{
+  let now=NOW;const w=new World();rule.configureSchoolSpawn(w,S.NQYARD_EVENT,()=>now);
+  const first=rule.chooseSchoolSpawn(w,()=>0,'slow');
+  const doneA=rule.holdSchoolSpawn(w,'slow'),doneB=rule.holdSchoolSpawn(w,'slow');
+  now+=120000;
+  const next=rule.chooseSchoolSpawn(w,()=>0,'other');assert.ok(Math.hypot(first.x-next.x,first.z-next.z)>=1.5);
+  doneA();now+=120000;
+  assert.notDeepEqual(rule.chooseSchoolSpawn(w,()=>0,'third'),first,'the second writer still owns the pad');
+  doneB();now+=60000;
+  assert.notDeepEqual(rule.chooseSchoolSpawn(w,()=>0,'ticket-valid'),first,'the issued ticket still owns its pad');
+  now+=1001;assert.deepEqual(rule.chooseSchoolSpawn(w,()=>0,'expired'),first,'finished writes eventually release unused pads');
+});
 test('SPAWN1 local HTTP/HELLO: fresh accounts converge, saved account stays, links win',async()=>{
   const s=await bootTestServer({INVITE_REQUIRED:'false',TRANSPORT:'ws',QUEST3_ENABLED:'true'}),clients=[];
   try{
@@ -71,4 +83,16 @@ test('SPAWN1 local HTTP/HELLO: fresh accounts converge, saved account stays, lin
     const meet=await post(s,'/v1/meet',{kind:'area',place:'nqyard'},{authorization:'Bearer '+creator.accessToken});assert.equal(meet.status,200);
     const follower=await guest(s,'Ban Hen');const at=await joinTicket(s,follower.accessToken,{meet:meet.body.code,place:'ga'});assert.equal(at.body.spawnHint.id,'meet');assert.ok(inYard(at.body.spawnHint.x,at.body.spawnHint.z));
   }finally{await Promise.all(clients.map(c=>c.close()));await s.app.stop();}
+});
+test('SPAWN1 HTTP honors the off switch and expiry while explicit school links still work',async()=>{
+  for(const [enabled,at] of [[false,NOW],[true,S.NQYARD_EVENT.endMs]]){
+    const s=await bootTestServer({INVITE_REQUIRED:'false',TRANSPORT:'ws',QUEST3_ENABLED:'false',NQYARD_SPAWN_ENABLED:String(enabled)});
+    try{
+      rule.configureSchoolSpawn(s.app.get('sessions').world,s.app.config.schoolSpawn,()=>at);
+      const policy=await (await fetch(s.game+'/v1/spawn-policy')).json();assert.equal(policy.enabled,enabled);
+      const fresh=await guest(s,'Khach Pho');
+      const normal=await joinTicket(s,fresh.accessToken);assert.ok(S.CITY_SPAWNS.some(p=>p.id===normal.body.spawnHint.id));
+      const linked=await joinTicket(s,fresh.accessToken,{place:'nqyard'});assert.equal(linked.body.spawnHint.id,'khu');assert.ok(inYard(linked.body.spawnHint.x,linked.body.spawnHint.z));
+    }finally{await s.app.stop();}
+  }
 });

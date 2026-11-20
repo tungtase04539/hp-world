@@ -24,12 +24,22 @@ function schoolState(world) {
 export function schoolSpawnOn(world) {
   const s=schoolState(world);return nqyardEventOn(s.policy,s.now());
 }
+// SPAWN1: a DB write may outlast the initial lease; concurrent writes hold the pad until every writer finishes.
+export function holdSchoolSpawn(world, accountId, ticketTtlS = 60) {
+  const s=schoolState(world),p=s.pending.get(accountId);
+  if (!p) return () => {};
+  p.writers=(p.writers||0)+1;
+  return () => {
+    p.writers--;
+    p.until=Math.max(p.until,s.now()+ticketTtlS*1000+1000);
+  };
+}
 export function chooseSchoolSpawn(world, rand = Math.random, accountId = null, explicit = false) {
   const s=schoolState(world), now=s.now();
   if (!explicit && !nqyardEventOn(s.policy,now)) return null;
   const entities=[...(world?.byNetId?.values() ?? [])].filter(e=>e.accountId!==accountId);
   const live=new Set(entities.map(e=>e.accountId));
-  for (const [id,p] of s.pending) if(p.until<=now || live.has(id)) s.pending.delete(id);
+  for (const [id,p] of s.pending) if((!p.writers && p.until<=now) || live.has(id)) s.pending.delete(id);
   const pending=[...s.pending].filter(([id])=>id!==accountId).map(([,p])=>p);
   const nearby=entities.filter(e=>schoolCells.has(cellOf(e.x,e.z)));
   if (nearby.length+pending.length>=NQYARD_CAPACITY) return null;

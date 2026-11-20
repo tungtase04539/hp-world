@@ -24,7 +24,7 @@ import { canPlay, isMinor, msUntilVnMidnight } from '../../../js/shared/safety.j
 import { SPAWNS, SPAWN_JITTER_M, pickSpawn, NQYARD_EVENT } from '../../../js/shared/spawns.js';
 import { httpError } from '../http/router.js';
 import { createTicketer } from '../game/tickets.js';
-import { chooseQuest3Spawn, configureSchoolSpawn, chooseSchoolSpawn } from '../game/spawn.js';
+import { chooseQuest3Spawn, configureSchoolSpawn, chooseSchoolSpawn, holdSchoolSpawn } from '../game/spawn.js';
 import { AUTH_ERR } from './auth.js';
 
 const placeById = (id) => (typeof id === 'string' ? SPAWNS.find((s) => s.id === id) || null : null);
@@ -134,9 +134,11 @@ export function register(app) {
       // The gateway loads characters.pos_* at HELLO: persist a used link/place or reserved school pad before
       // issuing the ticket. Other ordinary/ignored-link spawns retain the existing persistence rule.
       if (persistPos && Number.isFinite(sp.x) && Number.isFinite(sp.z)) {
-        await app.db.query(
+        const releasePad=holdSchoolSpawn(sessions.world,accountId,tickets.ttlS); // SPAWN1: ticket TTL starts after this await.
+        try { await app.db.query(
           `UPDATE characters SET pos_x = $1, pos_z = $2, yaw = $3, pos_y = NULL, updated_at = now() WHERE account_id = $4`,
           [sp.x, sp.z, Number.isFinite(sp.yaw) ? sp.yaw : 0, accountId]);
+        } finally { releasePad(); }
       }
     }
 
