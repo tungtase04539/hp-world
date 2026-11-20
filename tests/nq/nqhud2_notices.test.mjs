@@ -27,8 +27,9 @@ test('NQHUD2 rewards stay typed and bilingual and do not absorb descriptive pros
   assert.deepEqual(parseNoticeReward('+50 xu · +20 XP'),{coins:50,xp:20});assert.equal(parseNoticeReward('Finished: +20 XP'),null);
 });
 
-function host(){
+function host(setup=()=>{}){
   const doc=makeDocument();for(const id of ['toast','banner']){const n=doc.createElement('aside');n.id=id;n.classList.add('hidden');doc.body.append(n);}
+  setup(doc);
   let now=0,serial=0,busy=false;const timers=new Map(),shown=[];
   const later=(fn,ms)=>{timers.set(++serial,{fn,at:now+ms});return serial;},cancel=id=>timers.delete(id);
   const center=createNoticeCenter({doc,win:{},now:()=>now,later,cancel,blocked:()=>busy,renderIcon:()=>doc.createElement('svg'),onShow:(row,node)=>shown.push({source:row.source,text:node.textContent})});
@@ -54,4 +55,12 @@ test('NQHUD2 owner nodes share the FIFO, pause on reading, and dismiss without d
   const h=host(),node=h.doc.createElement('aside');node.textContent='owner';const handle=h.center.enqueueNode(node,{ms:1000,source:'port-kit'});h.api.toast('next',1000);
   h.advance(200);handle.pause(true);h.advance(10000);assert.equal(h.center.snapshot().active.source,'port-kit');handle.pause(false);h.advance(799);assert.equal(h.center.snapshot().active.source,'port-kit');h.advance(1);assert.equal(node.parentNode,null);assert.equal(h.center.snapshot().active.source,'toast');h.advance(1000);assert.equal(h.center.snapshot().outstanding,0);
   const error=h.doc.createElement('aside'),sticky=h.center.enqueueNode(error,{ms:Infinity,priority:'critical'});h.api.banner('waiting',100);h.advance(10000);assert.equal(h.center.snapshot().active.priority,100);sticky.dismiss();h.advance(100);assert.equal(h.center.snapshot().outstanding,0);assert.equal(h.center.snapshot().cancelled,1);h.center.dispose();
+});
+test('NQHUD2 a persistent update card keeps its remaining turn while the player reads it',()=>{
+  const h=host(doc=>{const card=doc.createElement('aside');card.id='updateNotice';doc.body.append(card);}),card=h.doc.getElementById('updateNotice');
+  assert.equal(h.center.snapshot().active.source,'updateNotice');h.advance(1000);
+  for(const fn of card._listeners.get('focusin'))fn({});h.api.toast('next',500);h.advance(20000);
+  assert.equal(h.center.snapshot().active.source,'updateNotice');
+  for(const fn of card._listeners.get('focusout'))fn({relatedTarget:null});h.advance(6999);assert.equal(h.center.snapshot().active.source,'updateNotice');
+  h.advance(1);assert.equal(card.dataset.nqNoticeHeld,'true');assert.equal(h.center.snapshot().active.source,'toast');h.advance(500);assert.equal(h.center.snapshot().outstanding,0);h.center.dispose();
 });

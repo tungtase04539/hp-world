@@ -50,7 +50,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     if(dead)return;cancel(timer);timer=null;
     for(const [node,card]of cards){
       if(node.isConnected===false||!ownerShown(node)&&!blocked()){
-        queue.finish(card.id);card.wrapper?.remove();cards.delete(node);
+        queue.finish(card.id);card.release();card.wrapper?.remove();cards.delete(node);
       }
     }
     const next=queue.tick({blocked:blocked()});
@@ -97,7 +97,15 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       }
       held(surface,true);surface.dataset.nqNotice='true';
       const item={node:surface,source:id,priority:'info',ms:8000,available:()=>ownerShown(node)};
-      const card={wrapper,item,id:queue.push(item)};cards.set(node,card);
+      const card={wrapper,item,id:queue.push(item)};
+      let hovered=false,focused=false;
+      const reading=()=>{queue.hold(card.id,hovered||focused||!!wrapper?.open);pump();};
+      const enter=()=>{hovered=true;reading();},leave=()=>{hovered=false;reading();};
+      const focus=()=>{focused=true;reading();},blur=e=>{focused=surface.contains(e.relatedTarget);reading();};
+      const handlers={mouseenter:enter,mouseleave:leave,focusin:focus,focusout:blur,toggle:reading};
+      for(const [event,fn]of Object.entries(handlers))surface.addEventListener(event,fn);
+      card.release=()=>{for(const [event,fn]of Object.entries(handlers))surface.removeEventListener(event,fn);};
+      cards.set(node,card);
     }
   }
   if(win?.MutationObserver&&doc.body){
@@ -111,8 +119,8 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open','style','aria-modal']});
   }
   doc.addEventListener?.('visibilitychange',schedule);doc.addEventListener?.('focusin',schedule);doc.addEventListener?.('focusout',schedule);
-  discover();for(const node of doc.querySelectorAll?.(LEGACY_NOTICE_SURFACES)??[])capture(node);pump();
-  return {enqueue,enqueueNode,pump,snapshot:()=>queue.snapshot(),dispose(){dead=true;cancel(timer);observer?.disconnect();for(const event of ['visibilitychange','focusin','focusout'])doc.removeEventListener?.(event,schedule);hide(current);}};
+  discover();for(const node of doc.querySelectorAll?.(LEGACY_NOTICE_SURFACES)??[])capture(node);for(const node of doc.getElementById('phoneBanner')?.children??[])capture(node,node,'phoneBanner');pump();
+  return {enqueue,enqueueNode,pump,snapshot:()=>queue.snapshot(),dispose(){dead=true;cancel(timer);observer?.disconnect();for(const event of ['visibilitychange','focusin','focusout'])doc.removeEventListener?.(event,schedule);for(const card of cards.values())card.release();hide(current);}};
 }
 export function noticeCenter(doc=globalThis.document){
   if(!doc)return null;

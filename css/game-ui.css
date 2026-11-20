@@ -421,7 +421,7 @@ html body [data-nq-notice="true"][data-nq-notice-held="false"]{visibility:visibl
 html body [data-nq-notice="true"] .u3-notice-copy{overflow-wrap:anywhere}
 html body [data-nq-notice="true"] .u3-notice-copy>span{display:block}
 html body [data-nq-notice="true"] button,html body [data-nq-gpu-notice] summary{min-height:44px;cursor:pointer}
-html body [data-nq-gpu-notice]{display:block!important;max-height:calc(100dvh - 24px);pointer-events:auto}
+html body [data-nq-gpu-notice][data-nq-notice-held="false"]{display:block!important;max-height:calc(100dvh - 24px);pointer-events:auto}
 html body [data-nq-gpu-notice] #gpuHelp{position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-height:55dvh;overflow:auto;margin:0}
 html body [data-nq-gpu-notice]:not([open]) #gpuHelp{display:none!important}
 html body:has(>#activityOverlay[open]) [data-nq-notice="true"][data-hud-priority="100"][data-nq-notice-held="false"],html body:has(>#activityOverlay[open]) [data-nq-notice="true"][data-hud-priority="100"][data-nq-notice-held="false"] *{visibility:visible!important;opacity:1!important;transition:none!important}
