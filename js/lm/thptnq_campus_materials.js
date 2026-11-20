@@ -584,7 +584,7 @@ export function campusOpeningMaterials(THREE){
 export function recordOpeningNight(material,B,openings){
   material.userData.nqrooms2.leaves=openings.flatMap(o=>o.leaves.map(l=>({
     ranges:B.nqCampusFeatures.find(f=>f.id===o.id+'_leaf').ranges.map(r=>[r.start,r.count]),
-    frame:o.frame,pivot:l.pivot,z:o.planeZ+.012,width:l.x1-l.x0,door:l.door,
+    frame:o.frame,pivot:l.pivot,z:l.planeZ??o.planeZ+.012,width:l.x1-l.x0,door:l.door,
     eventRoom:['hall','gym'].includes(o.roomView?.type),
     dayUV:openingAtlasUV(o,{leaf:true}),nightUV:openingAtlasUV(o,{leaf:true,night:l.door})
   })));

@@ -30364,3 +30364,6 @@ Through-glass rooms use recessed, alpha-tested atlas layers in the existing open
 
 <!-- NQROOMS2 B -->
 Night leaves close at game hour 18.5 and reopen at 6. Serialized descriptors survive the campus worker/cache codec; a campus-only render callback is attached after publication. Position, normal and UV buffers change only at the two state transitions. The existing leaf quad expands to the closed double door; designated halls/gym retain their event-room opening state. Stable light flags still use the original facadeMats intensity.
+
+<!-- NQROOMS2 D -->
+The 27 narrow doors swing 90 degrees inward, with their hinge plane at least 3 cm behind the jamb. Wide veranda doors retain their folded leaves. The production-camera near-plane audit samples both walking directions at every narrow door: 1,350 poses per tier, zero intersections (48 intersections on the pinned live base at T3). Collision and walking geometry do not change.

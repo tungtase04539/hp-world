@@ -222,9 +222,12 @@ export function buildCampus(k,{atlas,louvres}){
       const turn=o.flushSurround?0:o.door?(folded?180:90):((o.room||o.bay)+o.row)%3===0?40:0;
       if(turn){
         const x0=o.door?(o.u0+o.u1-(o.clearDoor??NQ_OPENINGS.clearDoor))/2:o.u0+.05,x1=x0+(o.door?(o.clearDoor??NQ_OPENINGS.clearDoor)/2:w/4),y0=o.v0+.04,y1=openingTransomY(o)-.025;
-        const l={x0,x1,y0,y1,pivot:x0,turn,side:-1,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
+        // NQROOMS2 D: narrow doors swing into the room, behind the jamb.
+        // Their decorative leaf can no longer occupy the veranda walking line.
+        const inward=o.door&&!folded,leafZ=inward?Math.min(z-.02,-.03):z+.012;
+        const l={x0,x1,y0,y1,pivot:x0,turn,side:inward?1:-1,planeZ:leafZ,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
         feature(o.id+'_leaf','opening-leaf',()=>{
-          B.push().translate(x0,0,z+.012).rotateY(-turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
+          B.push().translate(x0,0,leafZ).rotateY(l.side*turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
           B.quad([0,y0,0],[x1-x0,y0,0],[x1-x0,y1,0],[0,y1,0],openingAtlasUV(o,{leaf:true}));B.pop();
         });
       }
