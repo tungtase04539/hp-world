@@ -19,6 +19,13 @@ test('D6CORE1 final shared census has one explicit sum and measured headroom',()
   assert.ok(census.delta.slice(0,2).every(n=>n<=2500));
   assert.ok(census.delta.slice(2).every(n=>n<=6000));
 });
+test('regenerating D6 preserves every other live plan record exactly',async()=>{
+  const {NQ_PLAN}=await import('../js/lm/thptnq_plan.js');
+  const source=execFileSync('git',['show',BASE+':js/lm/thptnq_plan.js'],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
+  const {NQ_PLAN:prior}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  const final=structuredClone(NQ_PLAN);delete final.elements.D6.centralStair;
+  assert.deepEqual(final,prior);
+});
 for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
   const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');

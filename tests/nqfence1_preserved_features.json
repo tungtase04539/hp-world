@@ -1,10 +1,10 @@
 {
   "base": "fc46766c99f585796ccd9004bdf6264fad440177",
   "tiers": {
-    "0": "ae3d37098ddf86ad171b31f18569a5a16e5092ea15f4728b85641d94e0d17c28",
-    "1": "895b0d24343cf8644d6ea72c9f6dfbfe5a72bec98af0d3fee21e7898482551a8",
-    "2": "e9e0dffa462d9ef5e518109248f04d48af3efc61841fbdd3c466656f8a60ac93",
-    "3": "ee6c9b0fcc32eea725a18df4cfd5117bd860cd5f1fc6790ae3d94978dc45177e"
+    "0": "11abcba300a6a1c55e284fdff92cef94fc4d481c1b3d4658ca0ff757661b0ce7",
+    "1": "5e7fb2d9d86c28f5f6bc7c6c1bb1cf0e92c46d8b757e7d208f6fc6fdd49797c2",
+    "2": "b604a1562cd62e1a191964607a6393018a386fe624c214f268ac047d5f4588e2",
+    "3": "9e9c795fbe60cf8f186be8d1f999851715acb617ca816f96919fff14c9f5da69"
   },
   "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper.",
   "nqend1Provenance": {

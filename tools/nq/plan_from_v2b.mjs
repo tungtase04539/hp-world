@@ -136,6 +136,10 @@ export function derivePlan(data,kv=1.0493) {
     }
     delete q.model;delete q.frame_stale;delete q.uncertain;
   }
+  // D6CORE1: retain the shipped FLAGGAME/NQDANHNHAN1 overlays when regenerating.
+  // These exact records are already in the owner-pinned live base.
+  e.F1.height_m.top_model=17;e.F1.top=17.4;
+  e.L2={id:'L2',kind:'door_anchor',host:'D8',floor:1,bayFromEast:3,verandaInset:1.1,roomsFromEast:['32','31','30']};
   return round({KV_YARD:kv,Y0:2,lot:data.lot,publicSurfaceExclusions:fixedStreetExclusions(data.lot),axis:{origin:o,a,n},frames:data.meta.frames,elements:e});
 }
 
