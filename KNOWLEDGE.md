@@ -30562,3 +30562,8 @@ The platform caller passes a pc-kit wrapper containing its native dialog. Resolv
 
 <!-- HUDFIX3 drag completion -->
 When rebasing a held direction during a drag, retain the unconsumed look offset. The collision-constrained camera may need several frames to finish a half turn; follow its displayed yaw until that explicit look settles, without truncating the requested rotation.
+
+## LOWEND2 (21/11/2026) — tối ưu dựng phố trên máy yếu
+
+- Dò biển theo block 128 tam giác, dùng lại phép giao mặt và biến đổi của Three. Vỉa hè dùng lại ba bộ kênh đỉnh, tích có hướng vẫn xét ngưỡng bình phương 4e-12. Bộ cắt đường giữ mặt phẳng và khóa cạnh trong lần dựng. Truy vấn nền của đường, clearance và terrain đọc chung cạnh nước bất biến và danh sách cạnh theo loại hồ, giữ nguyên phép chia/hypot và quy tắc chẵn lẻ tại mép.
+- Chỉ một tham số `?smooth=1` mở ảnh duyệt trên TIER 0/1. Atlas chính/phụ giới hạn 1024/512 px, riêng TIER 0 vẽ DPR 0,625. Mọi TIER dùng đường dò biển mặc định. Bộ thử Node `tests/lowend2_identity.test.mjs` dựng bốn thế giới, kiểm vị trí/góc, mọi kênh/index và 13.781 mẫu mặt nước. `beforeLOWEND2(source,file)` trong `tools/qa/lowend2/oracles.mjs` hoàn nguyên từng hunk cho các pin cũ.

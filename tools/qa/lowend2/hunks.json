@@ -1,0 +1,90 @@
+{
+  "js/lm/centralstrip.js": [
+    {
+      "before": "function interpolate(a,b,t) {\n  return Object.fromEntries(Object.keys(a).map(k=>[k,a[k].map((v,i)=>v+(b[k][i]-v)*t)]));\n}\n",
+      "after": "function interpolate(a,b,t) {\n  const vertex = {};\n  for (const name of Object.keys(a)) {\n    const av = a[name], bv = b[name], values = new Array(av.length);\n    for (let i = 0; i < av.length; i++) values[i] = av[i] + (bv[i] - av[i]) * t;\n    vertex[name] = values;\n  }\n  return vertex;\n}\n"
+    },
+    {
+      "before": "  for(let i=1;i+1<poly.length;i++) {\n    const tri=[poly[0],poly[i],poly[i+1]],p=tri.map(v=>new THREE.Vector3(...v.position));\n    if(new THREE.Vector3().subVectors(p[1],p[0]).cross(new THREE.Vector3().subVectors(p[2],p[0])).lengthSq()<4e-12)continue;\n    for(const v of tri)for(const name of names)out[name].push(...v[name]);\n  }\n",
+      "after": "  for(let i=1;i+1<poly.length;i++) {\n    // LOWEND2: the same cross product and threshold as Vector3.cross().lengthSq().\n    const a = poly[0], b = poly[i], c = poly[i+1];\n    const p = a.position, q = b.position, r = c.position;\n    const ax = q[0]-p[0], ay = q[1]-p[1], az = q[2]-p[2];\n    const bx = r[0]-p[0], by = r[1]-p[1], bz = r[2]-p[2];\n    const x = ay*bz-az*by, y = az*bx-ax*bz, z = ax*by-ay*bx;\n    if (x*x+y*y+z*z < 4e-12) continue;\n    for (const name of names) out[name].push(...a[name], ...b[name], ...c[name]);\n  }\n"
+    },
+    {
+      "before": "  const regions=plan.parcels.flatMap(convexPieces),holes=[...plan.exclusions,rectangle(-1e6,-1e6,bounds[0],1e6),rectangle(bounds[2],-1e6,1e6,1e6),rectangle(bounds[0],-1e6,bounds[2],bounds[1]),rectangle(bounds[0],bounds[3],bounds[2],1e6)].flatMap(convexPieces);\n  const index=source.index?.array||Array.from({length:attrs.position.count},(_,i)=>i);\n  let replaced=0;\n  for(let i=0;i<index.length;i+=3) {\n    const tri=Array.from({length:3},(_,j)=>Object.fromEntries(names.map(k=>[k,Array.from({length:attrs[k].itemSize},(_,n)=>attrs[k].array[index[i+j]*attrs[k].itemSize+n])])));\n    const minX=Math.min(...tri.map(v=>v.position[0])),maxX=Math.max(...tri.map(v=>v.position[0])),minZ=Math.min(...tri.map(v=>v.position[2])),maxZ=Math.max(...tri.map(v=>v.position[2]));\n    if(maxX<bounds[0]||minX>bounds[2]||maxZ<bounds[1]||minZ>bounds[3]||tri.some(v=>v.normal&&v.normal[1]<.8)) {emit(outside,tri,names);continue;}\n    let remain=[tri],selected=[];\n",
+      "after": "  const regions=plan.parcels.flatMap(convexPieces),holes=[...plan.exclusions,rectangle(-1e6,-1e6,bounds[0],1e6),rectangle(bounds[2],-1e6,1e6,1e6),rectangle(bounds[0],-1e6,bounds[2],bounds[1]),rectangle(bounds[0],bounds[3],bounds[2],1e6)].flatMap(convexPieces);\n  const index = source.index?.array, count = index?.length ?? attrs.position.count;\n  // All cuts are consumed before reading the next face. Intersections own their\n  // channels; the three source corners can be filled repeatedly in place.\n  const tri = Array.from({length:3}, () => Object.fromEntries(names.map(k => [k, new Array(attrs[k].itemSize)])));\n  let replaced=0;\n  for (let i = 0; i < count; i += 3) {\n    for (let j = 0; j < 3; j++) {\n      const id = index ? index[i+j] : i+j;\n      for (const name of names) {\n        const attr = attrs[name], values = tri[j][name], offset = id*attr.itemSize;\n        for (let n = 0; n < values.length; n++) values[n] = attr.array[offset+n];\n      }\n    }\n    const [a,b,c] = tri, p = a.position, q = b.position, r = c.position;\n    if (Math.max(p[0],q[0],r[0]) < bounds[0] || Math.min(p[0],q[0],r[0]) > bounds[2]\n      || Math.max(p[2],q[2],r[2]) < bounds[1] || Math.min(p[2],q[2],r[2]) > bounds[3]\n      || a.normal && (a.normal[1]<.8 || b.normal[1]<.8 || c.normal[1]<.8)) {\n      emit(outside,tri,names); continue;\n    }\n    let remain=[tri],selected=[];\n"
+    }
+  ],
+  "js/lm/place_signs.js": [
+    {
+      "before": "\nexport function worldProbe(world, surfaceY, scene) {\n  const ray=new THREE.Raycaster(),meshes=new Map(),grounds=[];\n  scene?.traverse(o=>{if(o.isMesh&&/^ground_(local|lake|hosen)$/.test(o.name))grounds.push(o);});\n",
+      "after": "\n// LOWEND2: short-lived views for static sign-placement rays. Three still applies\n// the source transform, side, material groups and native triangle intersection.\nexport function signRayTargets(meshes) {\n  const vertex = new THREE.Vector3(), block = 3 * 128;\n  return meshes.flatMap(mesh => {\n    const g = mesh.geometry, pos = g?.attributes.position;\n    if (!(pos?.array ?? pos?.data?.array)?.length || (g.index && !g.index.array?.length)\n      || mesh.raycast !== THREE.Mesh.prototype.raycast || g.morphAttributes.position?.length) return mesh;\n    const indices = g.index, start = g.drawRange.start;\n    const end = Math.min(indices?.count ?? pos.count, start + g.drawRange.count);\n    if (end-start < block*4 || start%3 || (end-start)%3 || g.groups.some((group,i) => group.start%3 || group.count%3\n      || i && group.start < g.groups[i-1].start + g.groups[i-1].count)) return mesh;\n    const targets = [];\n    for (let begin = start; begin < end; begin += block) {\n      const limit = Math.min(end, begin+block), box = new THREE.Box3();\n      for (let i = begin; i < limit; i++) {\n        vertex.fromBufferAttribute(pos, indices ? indices.getX(i) : i);\n        box.expandByPoint(vertex);\n      }\n      box.expandByScalar(.00001);\n      const geometry = Object.create(g), target = Object.create(mesh);\n      geometry.drawRange = {start: begin, count: limit-begin};\n      geometry.boundingBox = box;\n      geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());\n      target.geometry = geometry;\n      targets.push(target);\n    }\n    return targets;\n  });\n}\n\nexport function worldProbe(world, surfaceY, scene) {\n  const ray=new THREE.Raycaster(),meshes=new Map(),grounds=[];\n  let groundTargets;\n  scene?.traverse(o=>{if(o.isMesh&&/^ground_(local|lake|hosen)$/.test(o.name))grounds.push(o);});\n"
+    },
+    {
+      "before": "    if(!scene)return {y:base,paved:base>bare+.025,forecourtEdge};\n    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,list);}\n    ray.set(new THREE.Vector3(x,base+1.6,z),new THREE.Vector3(0,-1,0));ray.far=1.7;\n",
+      "after": "    if(!scene)return {y:base,paved:base>bare+.025,forecourtEdge};\n    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,signRayTargets(list));}\n    ray.set(new THREE.Vector3(x,base+1.6,z),new THREE.Vector3(0,-1,0));ray.far=1.7;\n"
+    },
+    {
+      "before": "    // Never raycast the whole city for rejected grass/road/solid candidates.\n    if((paved||forecourtEdge)&&y<bare+.025){const land=ray.intersectObjects(grounds,false)[0];if(land)y=Math.max(y,land.point.y);}\n    return {y,paved,forecourtEdge};\n",
+      "after": "    // Never raycast the whole city for rejected grass/road/solid candidates.\n    if((paved||forecourtEdge)&&y<bare+.025){groundTargets??=signRayTargets(grounds);const land=ray.intersectObjects(groundTargets,false)[0];if(land)y=Math.max(y,land.point.y);}\n    return {y,paved,forecourtEdge};\n"
+    }
+  ],
+  "js/road_clearance.js": [
+    {
+      "before": "      const planes=t.map((p,j)=>{const q=t[(j+1)%3],dx=q[0]-p[0],dz=q[2]-p[2];return v=>dz*(v[0]-p[0])-dx*(v[2]-p[2]);});\n      const r={x0,x1,z0,z1,planes,height}; records.push(r);\n      for(let x=Math.floor(x0/cell);x<=Math.floor(x1/cell);x++)for(let z=Math.floor(z0/cell);z<=Math.floor(z1/cell);z++){\n",
+      "after": "      const planes=t.map((p,j)=>{const q=t[(j+1)%3],dx=q[0]-p[0],dz=q[2]-p[2];return v=>dz*(v[0]-p[0])-dx*(v[2]-p[2]);});\n      // LOWEND2: all paving faces tested against this road share its five planes.\n      const volume = [...planes, p=>p[1]-height(p)+.5, p=>height(p)+.8-p[1]];\n      const r={x0,x1,z0,z1,planes,volume,height}; records.push(r);\n      for(let x=Math.floor(x0/cell);x<=Math.floor(x1/cell);x++)for(let z=Math.floor(z0/cell);z<=Math.floor(z1/cell);z++){\n"
+    },
+    {
+      "before": "    const edges=new Map();\n    const pointKey=v=>[v[0],v[1],v[2]].map(n=>Math.round(n*10000)).join(',');\n    const edgeKey=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);return ka<kb?ka+'|'+kb:kb+'|'+ka;};\n",
+      "after": "    const edges=new Map();\n    const pointKeys = new WeakMap();\n    const pointKey = v => {\n      let key = pointKeys.get(v);\n      if (key === undefined) {\n        key = Math.round(v[0]*10000)+','+Math.round(v[1]*10000)+','+Math.round(v[2]*10000);\n        pointKeys.set(v,key);\n      }\n      return key;\n    };\n    const edgeKey=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);return ka<kb?ka+'|'+kb:kb+'|'+ka;};\n"
+    },
+    {
+      "before": "      if(corner)cornerTriangles.push(output.index.length/3);\n      for(const v of [a,b,c]){let at=0;for(const [name,n]of schema){output[name].push(...v.slice(at,at+n));at+=n;}output.index.push(count++);}\n    };\n",
+      "after": "      if(corner)cornerTriangles.push(output.index.length/3);\n      for(const v of [a,b,c]){let at=0;\n        for(const [name,n] of schema) {\n          const channel=output[name];\n          for(let j=0;j<n;j++) channel.push(v[at++]);\n        }\n        output.index.push(count++);}\n    };\n"
+    },
+    {
+      "before": "      for(const r of near(x0,z0,x1,z1)){\n        const planes=[...r.planes,p=>p[1]-r.height(p)+.5,p=>r.height(p)+.8-p[1]],next=[];\n        for(const poly of pieces){\n",
+      "after": "      for(const r of near(x0,z0,x1,z1)){\n        const planes=r.volume,next=[];\n        for(const poly of pieces){\n"
+    }
+  ],
+  "js/sharp.js": [
+    {
+      "before": "// Module THUẦN: không import three/DOM — test bằng node (tests/sharp_policy.test.mjs).\n\n",
+      "after": "// Module THUẦN: không import three/DOM — test bằng node (tests/sharp_policy.test.mjs).\n\n// LOWEND2: owner preview. Reject ambiguous URLs and keep explicit sharp overrides.\nexport function smoothRequested(tier, search = globalThis.location?.search) {\n  if ((tier !== 0 && tier !== 1) || !search) return false;\n  const params = typeof search === 'string' ? new URLSearchParams(search) : search;\n  const values = params.getAll?.('smooth') ?? [];\n  return values.length === 1 && values[0] === '1';\n}\n\n"
+    },
+    {
+      "before": "  }\n  if (tier <= 0) return off('software');\n",
+      "after": "  }\n  if (tier === 0 && smoothRequested(tier, params)) {\n    return { on: true, pixelRatio: .625, antialias: false, cap: .625, level: .625, reason: 'smooth-software' };\n  }\n  if (tier <= 0) return off('software');\n"
+    },
+    {
+      "before": "  function set(next) {\n    level = next; const pr = batteryOn ? 1 : fitted();\n    if (pr === current) return;\n",
+      "after": "  function set(next) {\n    level = next; const pr = policy.reason === 'smooth-software' ? base : batteryOn ? 1 : fitted();\n    if (pr === current) return;\n"
+    }
+  ],
+  "js/terrain.js": [
+    {
+      "before": "const NP = WATER_ALL.length;\nconst wSegs = Array.from({ length: WN * WN }, () => []);   // [ax, az, bx, bz, polygonIdx]\nconst wIn = new Uint8Array(WN * WN * NP);                   // tâm ô nằm trong polygon i\n",
+      "after": "const NP = WATER_ALL.length;\n// LOWEND2: terrain and road-clearance ground samples share the immutable shore\n// geometry. Only the centre-side predicate depends on the cell. No sampled\n// coordinates or heights are retained between builds.\nconst wSegs = Array.from({ length: WN * WN }, () => [[], [], []]);\nconst wIn = new Uint8Array(WN * WN * NP);                   // tâm ô nằm trong polygon i\n"
+    },
+    {
+      "before": "      if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) continue;\n      for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {\n        for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) wSegs[cz * WN + cx].push([ax, az, bx, bz, pi]);\n      }\n",
+      "after": "      if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) continue;\n      const ex = bx - ax, ez = bz - az, denom = ex*ex + ez*ez || 1e-9;\n      const edge = {ax, az, bx, bz, ex, ez, denom, pi};\n      for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {\n        const mz = -WG + (cz + .5) * WB;\n        for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) {\n          const mx = -WG + (cx + .5) * WB, lists = wSegs[cz * WN + cx];\n          const segment = {edge, centreSide: ex*(mz-az) - ez*(mx-ax) > 0};\n          lists[0].push(segment);\n          if (fullLakes.has(pi)) lists[1].push(segment);\n          if (pi >= WATER.length) lists[2].push(segment);\n        }\n      }\n"
+    },
+    {
+      "before": "  if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;\n  const cell = cz * WN + cx, segs = wSegs[cell];\n  const mx = -WG + (cx + 0.5) * WB, mz = -WG + (cz + 0.5) * WB;   // tâm ô\n",
+      "after": "  if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;\n  const cell = cz * WN + cx, segs = wSegs[cell][lakeOnly];\n  const mx = -WG + (cx + 0.5) * WB, mz = -WG + (cz + 0.5) * WB;   // tâm ô\n"
+    },
+    {
+      "before": "  for (let k = 0; k < segs.length; k++) {\n    const s = segs[k], ax = s[0], az = s[1], bx = s[2], bz = s[3];\n    if (lakeOnly === 1 && !fullLakes.has(s[4]) || lakeOnly === 2 && s[4] < WATER.length) continue;\n    const d = distToSeg(x, z, ax, az, bx, bz);\n    if (d < bd) bd = d;\n    // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần\n    const ex = bx - ax, ez = bz - az;\n    if ((ex * (mz - az) - ez * (mx - ax) > 0) === (ex * (z - az) - ez * (x - ax) > 0)) continue;\n    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[s[4]] ^= 1;\n  }\n",
+      "after": "  for (let k = 0; k < segs.length; k++) {\n    const {edge, centreSide} = segs[k];\n    const {ax, az, bx, bz, ex, ez, denom, pi} = edge;\n    const t = clamp(((x-ax)*ex + (z-az)*ez) / denom, 0, 1);\n    const d = Math.hypot(x - (ax + ex*t), z - (az + ez*t));\n    if (d < bd) bd = d;\n    // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần\n    if (centreSide === (ex * (z - az) - ez * (x - ax) > 0)) continue;\n    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[pi] ^= 1;\n  }\n"
+    },
+    {
+      "before": "  for (let k = 0; k < segs.length; k++) {\n    const pi = segs[k][4];\n    if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }\n",
+      "after": "  for (let k = 0; k < segs.length; k++) {\n    const pi = segs[k].edge.pi;\n    if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }\n"
+    }
+  ],
+  "js/tex_cap.js": [
+    {
+      "before": "// are downscaled BEFORE their first upload: hero textures (city facade atlas, NQ campus) to 1024 px, others to 512 px.\n// js/device.js installs globalThis.__hpTexCap ONLY for iOS at TIER <= 1. Call sites use `globalThis.__hpTexCap?.…`,\n// so Android/PC run exactly the old code path (no global, no import: byte-pinned modules stay untouched).\n// Pure module: no DOM/WebGL imports.\nexport const HERO_PX = 1024, OTHER_PX = 512;\n\nexport function iosTexCap({ ios = false, tier = 3 } = {}) {\n  return ios && tier <= 1 ? Object.freeze({ hero: HERO_PX, other: OTHER_PX }) : null;\n}\n",
+      "after": "// are downscaled BEFORE their first upload: hero textures (city facade atlas, NQ campus) to 1024 px, others to 512 px.\n// LOWEND2 extends this budget to TIER 0/1 when the owner preview is requested.\n// Pure module: no DOM/WebGL imports.\nimport { smoothRequested } from './sharp.js';\n\nexport const HERO_PX = 1024, OTHER_PX = 512;\n\nexport function iosTexCap({ ios = false, tier = 3, search } = {}) {\n  return tier <= 1 && (ios || smoothRequested(tier, search)) ? Object.freeze({ hero: HERO_PX, other: OTHER_PX }) : null;\n}\n"
+    }
+  ]
+}
