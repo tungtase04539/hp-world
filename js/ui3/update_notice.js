@@ -1,6 +1,7 @@
 // UPDATE1: keep the first build identity; a running module graph cannot be upgraded in place.
 import { tx, onLangChange } from '../i18n.js';
 import { markBootNavigation } from '../boot_session.js';
+import { persistBeforeSessionReload } from '../net/session.js'; // SESS1
 
 export const UPDATE_TIMING = Object.freeze({ poll: 180000, backoff: 600000, hidden: 60000, dismiss: 900000 });
 export const UPDATE_COPY = {
@@ -101,7 +102,12 @@ export function installUpdateNotice({ onBaseline } = {}) {
       message = doc.createElement('span'); message.id = 'updateNoticeMessage'; message.setAttribute('role', 'status');
       message.setAttribute('aria-live', 'polite'); message.setAttribute('aria-atomic', 'true');
       reload = doc.createElement('button'); reload.type = 'button'; reload.className = 'u3-toast-act';
-      reload.dataset.updateReload = ''; reload.onclick = () => { markBootNavigation(); loc.reload(); };
+      reload.dataset.updateReload = ''; reload.onclick = async () => {
+        if (reload.disabled) return;
+        reload.disabled = true;
+        try { await persistBeforeSessionReload(() => { markBootNavigation(); loc.reload(); }); }
+        finally { reload.disabled = false; }
+      };
       close = doc.createElement('button'); close.type = 'button'; close.className = 'u3-toast-act';
       close.dataset.updateClose = ''; close.onclick = () => controller.dismiss();
       root.setAttribute('aria-describedby', message.id);

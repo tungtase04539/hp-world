@@ -16,8 +16,9 @@ test('client keeps legacy CAPS until opt-in; ACK alone cannot send; proof, DOM e
   globalThis.document=makeDocument();globalThis.localStorage=makeStorage(new Map());
   const account={id:'fixture-m4',kind:'guest',nickname:'Fixture',displayName:'Fixture',ageBand:'18+'};
   localStorage.setItem('hp3d.mp.v1',JSON.stringify({'http://test.local':{refreshToken:'fixture',account}}));
+  let rotation=0; // SESS1: a successful auth fixture must consume its refresh token.
   globalThis.fetch=async url=>({ok:true,status:200,headers:{get:()=>null},json:async()=>String(url).endsWith('/v1/auth/refresh')?
-    {accessToken:'fixture',accessExpiresIn:900,refreshToken:'fixture',account}:{ticket:'fixture',serverTime:Date.now()}});
+    {accessToken:'fixture',accessExpiresIn:900,refreshToken:'fixture-rotation-'+ ++rotation,account}:{ticket:'fixture',serverTime:Date.now()}});
   const net=createNet({cfg:{label:'test.local',http:'http://test.local',origin:'http://test.local',ws:'ws://test.local/play',untrusted:false},
     ui:{notice(){},toast(){},registerModal(){},isAnyModalOpen(){return false;}},tier:0,i18n:{t,tf,onLangChange},
     input:{input:{isTouch:false,run:false,forward:0,right:0},releaseKeys(){},onChatKey(){}},audioGesture(){}});

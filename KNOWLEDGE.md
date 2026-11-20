@@ -30394,3 +30394,11 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+## 2026-11-20 SESS1 - refresh va ket noi (client)
+
+- Refresh game dung Web Lock lien tab; loi lock khong duoc chay lai khong khoa. Ket qua access chi chia se trong RAM/BroadcastChannel, khong ghi localStorage.
+- Ghi refreshPending truoc POST trong hp3d.mp.v1. Mat phan hoi/reload thi khong gui lai token co the da tieu thu; chi exchange bang identity cung account da xac minh. Legacy khong co identity can ma khoi phuc.
+- Update notice doi refresh dang bay va luu token da xoay truoc reload; kho bi chan thi giu trang. Khi tab khac doi account, khong ghi de bang ket qua cu.
+- Loi HTTP join dau tien di qua mpLost va hang doi notice chung; giu backoff 2/4/8/15 giay va Retry-After. WELCOME khong gui tong CCU chinh xac; remote count la AOI, status.onlineApprox lam tron den 10.
+- Hoi quy: tests/net/sess1_refresh.test.mjs, tests/net/sess1_fallback.test.mjs; tools/qa/sess1/browser.mjs tai hien server PGlite cuc bo, chi dung Metal qua gpulock. Chi tiet va gioi han: docs/SESS1_REPORT.md.
