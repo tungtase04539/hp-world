@@ -1689,6 +1689,14 @@
    "ground": {
     "count": 25,
     "sha256": "86f880556fd6a3b29e187859e4cbfdc07f019ae04abeaf8b1a1da9855810b94b"
+   },
+   "landmarkMasses": {
+    "count": 984,
+    "sha256": "5e2ea40fd942281a3094aabc143cad223e4d9bae396d56420320cc73cb28030b"
+   },
+   "landmarkMeshes": {
+    "count": 145,
+    "sha256": "56a73bb537db3d0fd023b312ded75db47291bd302cc28c20ab4e142969cadc9a"
    }
   },
   {
@@ -1703,6 +1711,14 @@
    "ground": {
     "count": 25,
     "sha256": "86f880556fd6a3b29e187859e4cbfdc07f019ae04abeaf8b1a1da9855810b94b"
+   },
+   "landmarkMasses": {
+    "count": 984,
+    "sha256": "5e2ea40fd942281a3094aabc143cad223e4d9bae396d56420320cc73cb28030b"
+   },
+   "landmarkMeshes": {
+    "count": 147,
+    "sha256": "1de22b72ddb0df8fbd0688ec38a72a75f99cb18894b98f52866d6eb145105d80"
    }
   },
   {
@@ -1717,6 +1733,14 @@
    "ground": {
     "count": 25,
     "sha256": "6907056d7f9ab0cf6b789a8d1010eb11f75116510f5350368f311023ad5eaf2e"
+   },
+   "landmarkMasses": {
+    "count": 985,
+    "sha256": "785aaa62e975adaa81c369a0e5fd27975cc4cd4fd9b9410b582dc3297a2e6edd"
+   },
+   "landmarkMeshes": {
+    "count": 145,
+    "sha256": "4081cb7109306b25e707eba421a46ac9b7352610f128023d9597e29f717a7778"
    }
   },
   {
@@ -1731,6 +1755,14 @@
    "ground": {
     "count": 25,
     "sha256": "6907056d7f9ab0cf6b789a8d1010eb11f75116510f5350368f311023ad5eaf2e"
+   },
+   "landmarkMasses": {
+    "count": 985,
+    "sha256": "785aaa62e975adaa81c369a0e5fd27975cc4cd4fd9b9410b582dc3297a2e6edd"
+   },
+   "landmarkMeshes": {
+    "count": 145,
+    "sha256": "4081cb7109306b25e707eba421a46ac9b7352610f128023d9597e29f717a7778"
    }
   }
  ],

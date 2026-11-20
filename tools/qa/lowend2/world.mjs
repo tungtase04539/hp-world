@@ -93,10 +93,17 @@ const placed=installed.audit.map((r,i)=>{
   return {id:r.id,position:[r.position[0],r.y,r.position[1]],yaw:Math.atan2(r.normal[0],r.normal[1]),matrix:matrix.toArray()};
 });
 const landmarks=Object.entries(world.lmProc.planned).map(([id,{frame:f}])=>({id,x:f.ox,y:f.y0,z:f.oz,yaw:f.th}));
+const landmarkMeshes=[];
+scene.traverse(o=>{
+  if(o.isMesh && /^(lm_|lmp_)/.test(o.name))landmarkMeshes.push([o.name,o.matrixWorld.toArray()]);
+});
+landmarkMeshes.sort((a,b)=>a[0].localeCompare(b[0]) || JSON.stringify(a[1]).localeCompare(JSON.stringify(b[1])));
+const landmarkMasses=world.lmMasses.map(m=>[m.key,m.h,m.ring]);
 const labels=legacy.map(({lm,sprite})=>({id:lm.id,position:sprite.position.toArray(),rotation:sprite.quaternion.toArray()}));
 const {sampleWork}=await import('./work.mjs');
 // The synthetic partition belongs only to the allocation count.
 const worldPartitions=partitions.slice();
 const work=await sampleWork(T,await import(file('js/lm/centralstrip.js')),await import(file('js/terrain.js')));
-const result={tier,work,placed,unplaced:installed.unplaced,landmarks,labels,partitions:worldPartitions,roads,ground,signAttributeReads:reads};
+const result={tier,work,placed,unplaced:installed.unplaced,landmarks,landmarkMeshes,landmarkMasses,labels,
+  partitions:worldPartitions,roads,ground,signAttributeReads:reads};
 process.stdout.write('LOWEND2_WORLD '+JSON.stringify(result)+'\n',()=>process.exit(0));

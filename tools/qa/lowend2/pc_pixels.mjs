@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const require=createRequire(new URL('../../../server/package.json',import.meta.url)),sharp=require('sharp');
-const [photos,run,dest]=process.argv.slice(2);
+const [photos,run,dest,views='gate,centre,night']=process.argv.slice(2);
 fs.mkdirSync(dest,{recursive:true});
 const read=arm=>{
   const dir=path.join(photos,arm,'desktop',run);
@@ -13,7 +13,7 @@ const read=arm=>{
   return {dir,receipt};
 };
 const a=read('base'),b=read('default'),result={base:a.receipt.build,candidate:b.receipt.build,gpu:b.receipt.boot.gpu,views:{}};
-for(const view of ['gate','centre','night']){
+for(const view of views.split(',')){
   const p=a.receipt.cameras[view],q=b.receipt.cameras[view];
   for(const k of ['eye','look','matrix','projection','size','hour','tier'])assert.deepEqual(q[k],p[k],view+' '+k);
   const decode=arm=>sharp(path.join(arm.dir,view+'.png')).removeAlpha().raw().toBuffer();

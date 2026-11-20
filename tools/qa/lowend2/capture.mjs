@@ -144,6 +144,7 @@ try {
     receipt.first.move=await pg.evaluate(()=>performance.now());
     receipt.first.inputLatency=receipt.first.move-press;
   } finally {await pg.keyboard.up('KeyW');}
+  if(process.argv.includes('--native-ride'))await pg.screenshot({path:path.join(dir,'yard-walk.png'),scale:'css'});
   await pg.evaluate(pos=>{const h=__hp;h.teleport(pos[0],pos[2],h.camYaw(),.28,9);},initial);
   if(profile!=='desktop' && !process.argv.includes('--photos-only')){
     await runRoutes(pg,dir,receipt,async name=>{receipt.stages[name]=await metrics(cdp);save('run.partial.json',receipt);});
@@ -174,6 +175,7 @@ try {
       Object.assign(progress,ride);
       save('native-ride.json',ride);
       if(!ride.arrived)throw Error('ride stopped at '+ride.index+' m: '+ride.reason);
+      await pg.screenshot({path:path.join(dir,'lach-tray.png'),scale:'css'});
     } catch(error) {
       save('native-ride.json',{...progress,reason:error.message});
       throw error;

@@ -13,15 +13,17 @@ const {beforeRoadclear3}=await import('../tools/qa/roadclear/roadclear3_provenan
 test('LTSTADaFU CITYX refresh pins actual sources without changing any traffic payload',async()=>{
   const {beforeHvtlamp}=await import('./hvtlamp1_oracles.mjs'); // Also used by CIFIX77's verbatim replay.
   const {beforeRoadclear3}=await import('../tools/qa/roadclear/roadclear3_provenance.mjs'); // ROADCLEAR3: included in that exact replay.
+  const {beforeLOWEND2}=await import('../tools/qa/lowend2/oracles.mjs'); // LOWEND2 A3: pin the original terrain producer before validating the same traffic payload.
   const data=JSON.parse(gunzipSync(read('content/cityx/traffic.json.gz')));
   const {provenance,...payload}=data;
   assert.equal(sha(JSON.stringify(payload)),'eb9a01e1003330cb5e117aa8185313143555a8e52ddde420a5fe417033f50a5c');
   assert.ok(provenance.sources.some(row=>row.file==='js/bridges.js'));
-  for(const row of provenance.sources){const source=read(row.file).toString().replace(/\r\n?/g,'\n');assert.equal(row.sha256,sha(row.file==='js/bridges.js'?beforeHvtlamp(source):beforeRoadclear3(source,row.file)),row.file);}
+  for(const row of provenance.sources){const source=beforeLOWEND2(read(row.file).toString().replace(/\r\n?/g,'\n'),row.file);assert.equal(row.sha256,sha(row.file==='js/bridges.js'?beforeHvtlamp(source):beforeRoadclear3(source,row.file)),row.file);}
   // HVTLAMP1R: after exact old-source recovery above, validate the unchanged
   // traffic payload against current bytes without editing generated road data.
   provenance.sources.find(row=>row.file==='js/bridges.js').sha256=sha(read('js/bridges.js'));
   provenance.sources.find(row=>row.file==='js/roadnet.js').sha256=sha(read('js/roadnet.js')); // ROADCLEAR3: old source is proven above; traffic payload remains byte-identical.
+  provenance.sources.find(row=>row.file==='js/terrain.js').sha256=sha(read('js/terrain.js'));
   // ROADCLEAR3 A mandates new seam surfaces. Validate this immutable traffic
   // artifact against its exact old roadnet producer after proving source undo.
   const {legacyCityxTraffic}=await import('../tools/qa/roadclear/roadclear3_legacy_capture.mjs');

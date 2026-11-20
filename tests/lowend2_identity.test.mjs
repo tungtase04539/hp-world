@@ -21,6 +21,11 @@ test('A1 default placement and orientation of every installed sign, landmark and
     assert.deepEqual(d.unplaced,[]);
     assert.deepEqual(d.landmarks,expected.landmarks);
     assert.deepEqual(d.labels,expected.labels[d.tier<2?'0-1':'2-3']);
+    for(const group of ['landmarkMeshes','landmarkMasses']){
+      const pin=expected.tiers[d.tier][group];
+      assert.equal(d[group].length,pin.count);
+      assert.equal(groupHash(d[group]),pin.sha256);
+    }
     assert.ok(d.signAttributeReads<6000000,'default sign rays must stay bounded on T'+d.tier+': '+d.signAttributeReads);
   }
 });
