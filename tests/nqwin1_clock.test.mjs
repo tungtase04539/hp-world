@@ -1,10 +1,12 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {buildTarget,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
-const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');
+const {openingAudit}=await import('../tools/qa/nqwin/audit.mjs');
+const {collisionHash}=await import('../tools/qa/d6core/oracles.mjs');
 if(!process.env.NQWIN_CLOCK_CHILD){
  for(const tier of [1,3])test('NQWIN1 N037 clock facade T'+tier,()=>{const env={...process.env,HP_TIER:String(tier),NQWIN_CLOCK_CHILD:'1'};delete env.NODE_TEST_CONTEXT;const r=spawnSync(process.execPath,['--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:180000,maxBuffer:4<<20});assert.equal(r.status,0,r.stdout+r.stderr);console.log(r.stdout);});
 }else{
@@ -14,7 +16,7 @@ if(!process.env.NQWIN_CLOCK_CHILD){
   assert.deepEqual(lower.map(o=>o.bay),[0,1,2,6,7,8]);assert.ok(upper.every(o=>o.type==='tall-arch'&&o.v1-o.v0>3.3&&o.depth>=.2));
   for(const o of upper){const P=triangles(b,F.find(f=>f.id===o.id+'_surround')).flat();assert.ok(P.some(p=>p[1]>b.k.F.y0+o.v1+.15),'real keystone');assert.ok(o.rise/(o.u1-o.u0)>.12&&o.rise/(o.u1-o.u0)<.18);}
   assert.equal(b.info.campus.elements.D6.stageWidth,6);assert.equal(F.find(f=>f.id==='D6_stage_canopy').opening,6);
-  assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');
+  assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');
  });
  test('clock glazing and room backing pass both-sided ray audit',()=>{assert.equal(O.length,15);assert.deepEqual(openingAudit(b).failures.filter(f=>f.id.startsWith('D6_opening_')),[]);});
  test('white arcade archivolt band follows the open arch on both tiers',()=>{

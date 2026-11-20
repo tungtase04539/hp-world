@@ -58,7 +58,8 @@ test('NQCOLLIDE8 every authored drop edge resists walking and running, including
   const proof=dropEdgeChecks(p);
   assert.deepEqual(proof.failures,[],JSON.stringify(proof.failures.slice(0,2)));
   for(const id of ['S8_lower','S8_upper','S9_lower','S9_upper','D7_veranda_1','D8_veranda_1','D6_upper_floor'])
-    assert.ok(proof.rows.some(q=>q.id===id),id+' sampled');
+    // owner 20/11: D6 corridor section and central stair; the slab now has a void and multiple polygons.
+    assert.ok(proof.rows.some(q=>q.id===id||id==='D6_upper_floor'&&q.id.startsWith(id+'_')),id+' sampled');
 });
 
 test('NQCOLLIDE8 projection requires the guard callback, stays in campus and handles late plans',()=>{

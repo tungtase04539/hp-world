@@ -1,3 +1,4 @@
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 import {geometryAudit,points as emittedPoints} from './layout_probe.mjs';
 // INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (no windows, mac/INTEG2 04668286d); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 (D2 street bay walls stop at NQROOF1's parapet face at 7.82 m, one owner per plane) + 239/239/377/377 (N124 shaded-ochre upper veranda wall restored around the new D7/D8 screens) - 4 (room 23 plate aliased to its own D7 door, old J1 door card removed) = 12505/12559/28750/32238; 8 calls. owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst; T1 cap 12559 + 150 = 12709, T3 cap 32238 + 500 = 32738.
 import {buildRoutes} from './routes.mjs';
@@ -222,7 +223,7 @@ export async function supportGate(built) {
 
 function geometryGateV4(built){
   // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3).
-  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[15292,15292,35333,35333][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
+  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[15870,15870,36145,36145][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
   for(const B of built.pend.builders)assert.equal(B.tris,[...B.bufs.values()].reduce((n,b)=>n+b.i.length/3,0));
   const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length);
@@ -244,7 +245,7 @@ async function installedInventoryV4(built){
   for(const q of expected)assert.ok(rows.some(r=>Math.hypot(r.x-q.point[0],r.z-q.point[1])<.01),q.id+' rooted at plan anchor');
   assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
   const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
-  assert.ok(schoolTriangles<=[15292,15292,35333,35333][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4.
+  assert.ok(schoolTriangles<=[15870,15870,36145,36145][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4.
 }
 
 // NQFENCE1 item 5: retain the 53-triangle T1 headroom; boundary delta is exactly +549.

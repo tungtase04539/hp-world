@@ -19,7 +19,7 @@ const same=(a,b)=>Math.hypot(...sub(a,b))<.26;
 
 // Numerical decisions from task 3 / PC rows, never imported prose or pixels.
 const OVERRIDES={
-  D6:{pc:[22,23,25],eave:10.4,ridge:13.1,storeys:2,bays:9,projectingBays:3,projection:.1,upperFloor:5.0,roof:2,overhang:.7,fascia:.35,hipCapWidth:.16,hipCapLift:.025,stageWidth:6,stageReveal:.25,canopyDepth:.9,canopyHeight:3.95,windowReveal:.225,windowArchRise:.38,archivoltWidth:.2,archivoltProjection:.05,sillProjection:.15},
+  D6:{pc:[22,23,25],eave:10.4,ridge:13.1,storeys:2,bays:9,projectingBays:3,projection:.1,upperFloor:5.0,roof:2,overhang:.7,fascia:.35,hipCapWidth:.16,hipCapLift:.025,stageWidth:6,stageReveal:.25,canopyDepth:.9,canopyHeight:3.95,windowReveal:.225,windowArchRise:.38,archivoltWidth:.2,archivoltProjection:.05,sillProjection:.15,centralStair:{width:5.6,depth:9.2,front:-2.2,landing:1.8,steps:16}}, // D6CORE1: owner 20/11, centre behind the stage; N119/N120 return flights.
   D7:{pc:[5,12,24],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:2,overhang:.5,yardOverhang:.95,fascia:.35,hipCapWidth:.16,hipCapLift:.025,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
   D8:{pc:[6,20],eave:7.55,ridge:10.0,storeys:2,bays:13,upperFloor:4.05,verandaDepth:2.2,roof:1,eastEnd:1,overhang:.5,yardOverhang:.95,fascia:.35,hipCapWidth:.16,hipCapLift:.025,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
   J1:{pc:[22,24],eave:7.55,ridge:10.0,storeys:2,upperFloor:4.05,lightWell:[3,8],roof:1,overhang:.5,fascia:.35,hipCapWidth:.16,hipCapLift:.025,pierWidth:1.15,pierDepth:.6,archRiseSpan:.15,capitalHeight:.5,capitalOverhang:.09},
@@ -136,6 +136,10 @@ export function derivePlan(data,kv=1.0493) {
     }
     delete q.model;delete q.frame_stale;delete q.uncertain;
   }
+  // D6CORE1: retain the shipped FLAGGAME/NQDANHNHAN1 overlays when regenerating.
+  // These exact records are already in the owner-pinned live base.
+  e.F1.height_m.top_model=17;e.F1.top=17.4;
+  e.L2={id:'L2',kind:'door_anchor',host:'D8',floor:1,bayFromEast:3,verandaInset:1.1,roomsFromEast:['32','31','30']};
   return round({KV_YARD:kv,Y0:2,lot:data.lot,publicSurfaceExclusions:fixedStreetExclusions(data.lot),axis:{origin:o,a,n},frames:data.meta.frames,elements:e});
 }
 

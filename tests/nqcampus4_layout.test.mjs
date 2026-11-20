@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
@@ -57,8 +58,9 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     // FLAGGAME (owner 19/11): only F1's model/runtime height overrides the frozen aerial survey.
     const raised='"F1":{"id":"F1","kind":"flagpole","point":[-255.3,291.47],"height_m":{"base":0.8,"top_est_aerial":10.7,"top_model":17},"storeys":0,"frame":{"u":62.91,"v":24.22,"side":"W"},"roof":1,"base":0.8,"top":17.4,"radius":0.4}';
     assert.equal(shipped.split(raised).length,2,'one exact reviewed F1 override');
-    const surveyed=raised.replace('"top_model":17','"top_model":11').replace('"top":17.4','"top":11.4');
-    assert.equal(generate(DATA),shipped.replace(entry,'').replace(raised,surveyed));
+    // owner 20/11: D6 corridor section and central stair. Regeneration now
+    // includes these exact pre-existing live overlays; both assertions remain.
+    assert.equal(generate(DATA),shipped);
     for(const kv of [1,1.0493]){const code=generate(DATA,kv),m=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64')),ref=reference(kv);for(const id of ['D1','D2','D3','D4','D6','D7','D8','J1','J2','D9','G1a','G1b','P1','N1','S2','S8','S9','L1'])assert.ok(hausdorff(m.NQ_PLAN.elements[id].poly,ref.E[id].poly)<1e-6,id+' independent T/PC coordinates at '+kv);const w=width(m.NQ_PLAN.elements,ref.a,ref.n),v=width(reference(1).E,ref.a,ref.n);assert.ok(Math.abs(w-v*kv)<.05);console.log('NQCAMPUS4_WIDTH '+JSON.stringify({kv,v2b:v,measured:w}));}
     const source=fs.readFileSync(new URL('../js/lm/thptnq_plan.js',import.meta.url),'utf8');assert.doesNotMatch(source,/notes_vi|roof_vi|uncertain_vi|\.jpe?g|N0[0-9][0-9]/);
   });
@@ -115,7 +117,7 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     assert.equal(count(true),0,'six legacy trees absent for procedural NQ');assert.equal(count(false),6,'lmproc=off retains six legacy trees');console.log('NQCAMPUS4_RAY '+JSON.stringify({tier:b.k.tier,eyes,target,tests:ray.tested,installedTrees:sys.recs.length}));
   });
   // INTEG2: owner 19/11: campus shell integrity fixes; NQFINAL +49 and NQFENCE1 +549 give T1 9496; NQROOF1 -51 and STAIRCAM1 +120 give 9565; NQWIN2 +2864-105 +239-4 gives the final 12559, cap 12559+150=12709 (T3 32238+500=32738); owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst.
-  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15292:35333));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
+  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15870:36145));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
   test('A4 ground union, seated bases and fixed rear clearances',()=>{
     const audit=integrityAudit(b,ref.E,DATA.lot);assert.ok(audit.groundErrorShare<=.01,'ground union differs from lot minus independent footprints');
     assert.ok(audit.D4lane.north>=2.4);assert.ok(audit.D4lane.min>=2);assert.ok(audit.D8_N1_strip>=4);

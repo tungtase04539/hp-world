@@ -1,0 +1,13 @@
+{
+  "authority": "Owner 20/11: corridor windows outside; classroom doors inside; supplied room map",
+  "blocks": [
+    {"id":"D1","photos":["N057","N133","N134"],"result":"Library/hall/service block. Direct south-side entries are not classroom doors on a corridor-window wall. Existing floor and exterior shell retained; no unverified internal room assignment added."},
+    {"id":"D2","photos":["N140","N141"],"result":"Gym. The west portal is a direct gym entrance; exterior glazing belongs to the gym. No corridor inversion."},
+    {"id":"D3","photos":["N036","N074","N075","N130"],"result":"Service/office block with direct south entrance. No surveyed enclosed classroom corridor on this facade; no inversion."},
+    {"id":"D4","photos":["N039","N076","N077","N083"],"result":"Office loggia. Doors are on its inner wall; north/west shutters retained. Upper office access remains the prior NQEND1 ground-anchor decision."},
+    {"id":"D7","photos":["N044","N047","N060","N061","N124"],"result":"Correct outer arcade / inner classroom doors. Added individual P10-P23 room divisions and lower ceilings behind the existing screens; preserved S2/S8 and the P11 furniture."},
+    {"id":"D8","photos":["N039","N085","N088","N089"],"result":"Correct outer arcade / inner classroom doors. Added P1-P5 and P28-P32 room divisions and lower ceilings; preserved S9/drum and namesake-room entries."},
+    {"id":"J1","photos":["N111","N112","N113","N114","N115","N116"],"result":"Connector/lightwell. P22/P23 remain mapped to the west D7 rooms; no duplicate classroom on the outer parapet. Retained junction openings, floors and six approach treads."},
+    {"id":"J2","photos":["N094","N095","N097","N098","N099","N100"],"result":"Connector/hall loggia. A2 hall entries are behind the open arcade, not on its parapet. Retained junction openings, floors and six approach treads."}
+  ]
+}

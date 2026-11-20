@@ -1,10 +1,12 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {buildTarget,summary,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
-const {openingAudit,collisionHash}=await import('../tools/qa/nqwin/audit.mjs');
+const {openingAudit}=await import('../tools/qa/nqwin/audit.mjs');
+const {collisionHash}=await import('../tools/qa/d6core/oracles.mjs');
 const {geometryAudit}=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 const {openingPaintForTier}=await import('../js/lm/thptnq_campus_materials.js'); // NQROOMS2 C: compare the emitted tier-specific ink.
@@ -17,13 +19,13 @@ if(!process.env.NQWIN2_CHILD){
   const b=await buildTarget(),O=b.info.campus.openings,F=b.info.campus.features,s=summary(b),base=[9511,9565,21223,24711][b.k.tier]; // INTEG2: the integration parent without windows (mac/INTEG2 a688606f4); NQWIN2's own base d5c6fe756 was 8940/8994/20508/23996. The +3000/+12000 allowance is unchanged (measured +2994/+7527).
   // NQEND1 A+B: +213/+383 measured independently; the original windows allowance stays fixed.
   test('hard triangle and draw-call delta versus the no-windows integration parent',()=>{
-    assert.ok(s.triangles-base-[213,213,383,383][s.tier]-[2370,2370,2212,2212][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
+    assert.ok(s.triangles-base-[213,213,383,383][s.tier]-[2370,2370,2212,2212][s.tier]-[578,578,812,812][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
   });
-  test('322 surveyed openings use one opaque room quad and at most one hinged group',()=>{
-    assert.equal(O.length,322);
+  test('334 surveyed openings use one opaque room quad and at most one hinged group',()=>{
+    assert.equal(O.length,334);
     for(const o of O){assert.equal(o.interior,'opaque-atlas');assert.equal(triangles(b,F.find(f=>f.id===o.id+'_glass')).length,2);assert.ok(o.leaves.length<=1);assert.ok(F.find(f=>f.id===o.id+'_backing').closed);}
     assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
-    assert.equal(collisionHash(b),'fae2e9fb5d47eefe7c38287ba323adbf3bd3a9875a8c99949df50dbb6dce857f');
+    assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');
   });
   test('phone street shutters stay in cutouts, inside the lot and in front of the room',()=>{
     const faces=[...b.buffers].filter(([key])=>!key.startsWith('nq_opening_frames|')).flatMap(([,buf])=>{
@@ -52,10 +54,10 @@ if(!process.env.NQWIN2_CHILD){
       assert.equal(l.side,l.door&&l.turn===90?1:-1);assert.ok(l.door&&o.facade==='veranda'?l.turn===180:l.turn>0&&l.turn<=90); // NQROOMS2 D: only narrow door leaves swing inward; window and folded-leaf rules stay fixed.
     }
   });
-  test('3864 actual-plane probes reject missing/transparent backing',()=>{
-    const a=openingAudit(b);assert.equal(a.rays,3864);assert.deepEqual(a.failures,[]);
-    assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2576);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1288);
-    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,3864);}finally{m.transparent=false;}
+  test('4008 actual-plane probes reject missing/transparent backing',()=>{
+    const a=openingAudit(b);assert.equal(a.rays,4008);assert.deepEqual(a.failures,[]);
+    assert.equal(openingAudit(b,{omitBacking:true}).failures.length,2672);assert.equal(openingAudit(b,{omitGlass:true}).failures.length,1336);
+    const m=b.pend.builders[0].custom.get('nq_opening_frames').m;m.transparent=true;try{assert.equal(openingAudit(b).failures.length,4008);}finally{m.transparent=false;}
   });
   test('green paint, turquoise beading, louvres and reflection maps are present in the emitted atlas',()=>{
     const m=b.pend.builders[0].custom.get('nq_opening_frames').m;assert.equal(m.userData.nqwin2.reflection,'scene-environment');assert.ok(m.envMapIntensity>0);assert.ok(m.roughnessMap);assert.equal(m.metalness,0);

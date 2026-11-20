@@ -30428,3 +30428,29 @@ The calm HUD owns [data-nq-exit] for every active NQ interior, including all cam
 - The owner photo is detail_Y5_WC beside the D7/S2 rear passage; H1-H4 are neighbouring houses in the generated plan. D7_shell_ground previously stopped its stair cut at S2's footprint, leaving about two metres of invisible shell between the drawn rear doorway and S2. Extend only the ground cut to the surveyed rear wall; retain both jambs, upper shells, stair supports and the existing two Y5 steps.
 - NQPASS1_Y5_S2 extends the geometry-constrained camera through the rear passage and low Y5 canopy. Existing S2 volumes retain priority. No movement engine, camera engine, D6, room entries, geometry or material batch is changed.
 - tests/nqpass1_owner.test.mjs replays production movement and camera, both directions, capsule radius .45 m, both node modes and HP_TIER=1/3. NQPASS_BASE=64498e7c743af6537978c7196cd4a4b5567064bb replays the one changed runtime module from the pinned baseline.
+<!-- D6CORE1 A -->
+Owner 20/11: D6 corridor section and central stair. D6 yard openings are corridor windows without room plates; P6-P9 entries move 2.2 m inward onto a partition. Four room shells and corridor-side windows use the existing NQROOMS2 atlas batch. Ground collision excludes the 2.2 m corridor and the central hall. N101-N103 establish the enclosed corridor; N119-N120 establish the return stair. Keep the roof and J1/J2 geometry unchanged.
+
+<!-- D6CORE1 B -->
+The upper P27-P24 anchors retain their NQEND1 positions. The shared D6 section emits the same rectangular double-leaf/transom screen on both floors, with four rear classroom volumes and corridor-side windows per floor. Upper room collision keeps the public corridor clear.
+
+<!-- D6CORE1 C -->
+The generated D6 centralStair plan reserves a 5.6 x 9.2 m return stair behind the middle entrance. Two 16-tread flights join the 5 m storey; the floor deck and lower ceiling exclude the same void. Solid balustrades, stair soffits, a landing window and side-wall player solids reuse the existing campus materials. One D6_stair camera hall is emitted with the S2/S8/S9 mechanism; js/cam_stairs.js and js/main.js are unchanged. Three lanes pass production movement up/down with all treads visited; 2,400 orbit poses per tier retain the avatar and near-plane clearance.
+
+<!-- D6CORE1 D -->
+The photo/map audit confirms the other block entrances: D7/D8 doors already sit on the inner veranda wall, D4 uses its office loggia, D1/D2/D3 use direct service/hall/gym entrances, and J1/J2 are connectors. Add only the missing individual D7/D8 classroom divisions and lower room ceilings; their existing floors, rear shutters, three stair halls and all entry anchors remain. Shared walls can be owned by an adjacent room or stair feature; an otherwise empty room feature references the existing slab. Evidence mapping: tools/qa/d6core/block-audit.json.
+
+<!-- D6CORE1 camera/window acceptance -->
+Extend the existing D6 corridor camera volume to the newly occupied ground floor; otherwise its two-wall section hides the avatar on 16/160 orbit probes. The declarative volume fixes those poses without any solver edit. The central landing window also cuts the actual rear facade, replacing only its two middle shutter cards, so the internal window does not face a blind pocket.
+
+<!-- D6CORE1 entrance acceptance -->
+The retained podium stands 0.72 m above the new ground corridor. Five threshold treads and a matching opening in its rear collider connect the existing S1 approach to the central doorway; the stage geometry remains. B.wall holes default to dark recess caps: a walk-through hall must explicitly set cap:false. The all-material sightline regression catches these caps, which the architectural camera triangle filter intentionally excludes.
+
+<!-- D6CORE1 final collision/window acceptance -->
+The all-surface census must stay connected after adding a stair void: close only the rear pocket clipped to D6 itself, preserving the outside lane. Replace old D6 recovery points (including its 0.6 m end seam) with bounded points on both corridors. Put each classroom window on the opposite side of its door within the surveyed room span; overlapping apertures break the full opening-ray audit even when the main room-entry walk passes. The independent new-flight lattice covers 3,180 body-clear tread samples in eight directions without rescue.
+
+<!-- D6CORE1 final census/provenance -->
+Owner 20/11: D6 corridor section and central stair. One final census adds 578/578/812/812 triangles to the pinned live base, giving 15666/15720/32157/35645 with eight calls. Caps are 15870/36145; all-landmark totals are 140891/326200. tools/qa/d6core/census.json records INTEG2 1e-5 hashes; beforeD6CORE1(source,file) undoes only reviewed exact hunks before historical provenance checks. The 500-frame camera fixture retains 276 outside/ground frames exactly, authenticates 24 D6-facing yard replacements against the live base, and retains the 200 NQEND1 upper-veranda visibility checks.
+
+<!-- D6CORE1 generator preservation -->
+The live plan contains FLAGGAME F1 height and NQDANHNHAN1 L2 metadata overlays that were not in the old generator. Regeneration must reapply those exact records. The D6CORE1 provenance test removes only centralStair and requires the entire generated plan to equal the pinned live base. Restoring these records changes geometry hashes only; triangle totals, caps and every D6 collision/camera pin remain unchanged.

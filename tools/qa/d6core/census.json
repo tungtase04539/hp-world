@@ -1,0 +1,74 @@
+{
+  "base": [
+    15088,
+    15142,
+    31345,
+    34833
+  ],
+  "final": [
+    15666,
+    15720,
+    32157,
+    35645
+  ],
+  "delta": [
+    578,
+    578,
+    812,
+    812
+  ],
+  "caps": {
+    "1": 15870,
+    "3": 36145
+  },
+  "landmarks": {
+    "1": 140891,
+    "3": 326200
+  },
+  "hashes": [
+    {
+      "tier": 0,
+      "geometryHash": "0d2eb088c11edabd6846080c6a7bce0c9a08165e42b0b137d9283ed38a196200",
+      "preserved": "11abcba300a6a1c55e284fdff92cef94fc4d481c1b3d4658ca0ff757661b0ce7",
+      "rest": "401d07b84c58134292c99f8af036e9ef9f629604f80f2f29f864435e6ed0a5cd",
+      "collisionHash": "5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4",
+      "walking": "dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1",
+      "physical": "a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01",
+      "fullCollision": "de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2"
+    },
+    {
+      "tier": 1,
+      "geometryHash": "0fd8fecbd6e0d518ce85fb9d3fbd616a124e8b430beeb9823fa4f3207c87befb",
+      "preserved": "5e7fb2d9d86c28f5f6bc7c6c1bb1cf0e92c46d8b757e7d208f6fc6fdd49797c2",
+      "rest": "6fa4fbc51a13d595aac4a63a76762e8ad32634849315a224d9b43dc0970cbbe4",
+      "collisionHash": "5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4",
+      "walking": "dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1",
+      "physical": "a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01",
+      "fullCollision": "de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2"
+    },
+    {
+      "tier": 2,
+      "geometryHash": "2fb5a4c9d919b9497b19dd316357a53293c5f600bbc9a4388f9b22ec18c14821",
+      "preserved": "b604a1562cd62e1a191964607a6393018a386fe624c214f268ac047d5f4588e2",
+      "rest": "cbdb2db158139987c10e9de7b389514e5e54ce91ceb94fe786b2d7dcad08236f",
+      "collisionHash": "5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4",
+      "walking": "dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1",
+      "physical": "a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01",
+      "fullCollision": "de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2"
+    },
+    {
+      "tier": 3,
+      "geometryHash": "f8f07bfe04ee17bfdafe9bf31770355baf0a1fb7fc6d17f7380d10ea4cfea336",
+      "preserved": "9e9c795fbe60cf8f186be8d1f999851715acb617ca816f96919fff14c9f5da69",
+      "rest": "87deaa903af39272d7d8a9882125bc95049cabe5272bbc80c006e1495ce1e108",
+      "collisionHash": "5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4",
+      "walking": "dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1",
+      "physical": "a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01",
+      "fullCollision": "de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2"
+    }
+  ],
+  "method": "tools/qa/integ2/census.mjs; ordered attributes; 1e-5 quantisation",
+  "windowsVerified": false,
+  "wallgameCollision": "16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53",
+  "flaggameCollision": "a4a12dfe6ff27ad0020d199db64224017a8b705ea3d8eba4c84c74ef0947fdad"
+}
