@@ -15,6 +15,7 @@ const CENSUS_RULES = [
 const CENSUS_ALLOW = {
   'tests/year1_birth_year.test.mjs': 'YEAR1_SOURCE_REF is an opt-in dispatch-source control; bounded 10 s offline Git reads fail if absent. Normal tests use current sources.',
   'tests/camkeys1_movement.test.mjs': 'CAMKEYS1 requires owner-pinned hotfix 64498e7c743af6537978c7196cd4a4b5567064bb for exact two-line main.js undo; bounded 30 s offline Git reads fail if absent.',
+  'tests/d6core1_provenance.test.mjs': 'D6CORE1 uses owner-pinned live base 64498e7c743af6537978c7196cd4a4b5567064bb; bounded 30 s offline Git reads prove exact-hunk undo and unchanged runtime, failing if absent.',
   'tests/nqrooms2_provenance.test.mjs': 'NQROOMS2 uses owner-pinned live base c56fea63b2c73df179fdf26025cb42eb161b53e4; bounded 30 s offline Git reads prove exact-hunk undo and unchanged main.js, and fail if absent.',
   'tests/nq/nqend1_provenance.test.mjs': 'NQEND1 uses owner-pinned live base ff5fc93b148387af7e0b5af52a9be27516d7a7b7 for exact-hunk undo and unchanged main.js; bounded 30 s offline Git reads fail if absent.',
   'tests/nq/drum2_motion.test.mjs': 'NQFINAL merges DRUM3GAME: DRUM2_BASE_REF is an opt-in source control; bounded 10 s offline Git reads fail if absent. Normal runs use current modules.',

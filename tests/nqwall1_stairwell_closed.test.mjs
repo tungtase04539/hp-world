@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -6,6 +7,7 @@ const {createHash}=await import('node:crypto');
 const {fileURLToPath}=await import('node:url');
 const {buildLayout}=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const {basis,uv,at,centre}=await import('../js/lm/thptnq_geometry.js');
+const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');
 
 // WALLGAME: independently measured on the task's live hotfix base
 // STAIRCAM1: totals/collision updated against pinned 74882c498 after NQLINK1;
@@ -18,8 +20,8 @@ const BASE={
   // tests/nqfinal_junctions collision pin measured there (02467107…). 74882c498 alone was 8898/23708, b89a70b2….
   // INTEG2 with NQWIN2: the stair-free replay of the final module (STAIRCAM1 module delta 5ee1c77d7..9f8de9a4b reverse-applied)
   // measured 12204/31493 before the INTEG2 window fixes (12439/31866 after them) and the same collision 02467107…; without windows the parent 5ee1c77d7 measured 9445/24339.
-  triangles:{1:15022,3:34461}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)
-  collision:'02467107928ffd84d1bd08f70aaf32aff039ddff80aa255ec8284b3d41e34921',
+  triangles:{1:15600,3:35273}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)
+  collision:'16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53', // owner 20/11: D6 corridor section and central stair; INTEG2 1e-5 census.
   walking:{1:'771a18df399044c7b5d7dd42b11857bf93897b9a765305f765c782ee4c1ddaca',3:'389a5bf9409962e9458c2022db2b0a5b8bb2f5155e389d81dcd017ebd2a22d7f'},
   positions:{1:'0bbb53a6f773dcc34d6c31e8f050896c2cf4ffbd8c50420d94c3d4642e095450',3:'c646bf2cbe93da60c0d49b4531a171e0a3406a026ac14443aab7e61533534dfe'},
 };
@@ -159,9 +161,11 @@ if(!process.env.WALLGAME_CHILD){
     assert.deepEqual(halls.map(h=>h.id).sort(),['S2','S8','S9']);
     // STAIRCAM1: NQLINK1 is already in pinned base 74882c498; strip only the new camera payload.
     const prior=structuredClone(b.pend.terraces);for(const t of prior){delete t.stairCameras;if(t.walls)t.walls=t.walls.filter(w=>!w.stairHall);}
-    assert.equal(b.pend.terraces.flatMap(t=>t.walls??[]).filter(w=>w.stairHall).length,6,'six restored side walls also stop veranda camera booms');
-    assert.equal(sha({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs}),BASE.collision);
-    const all=C.features.filter(f=>['stair','landing'].includes(f.kind)).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
+    assert.equal(b.pend.terraces.flatMap(t=>t.walls??[]).filter(w=>w.stairHall).length,8,'six original and two D6 side walls stop camera booms');
+    assert.equal(digest(canonical({solids:b.pend.solids,colliders:b.pend.colliders,terraces:prior,stairs:C.stairs})),BASE.collision);
+    // owner 20/11: D6 corridor section and central stair. Preserve every old
+    // stair face exactly; new D6 flights have their own walking/shell regressions.
+    const all=C.features.filter(f=>['stair','landing'].includes(f.kind)&&!f.id.startsWith('D6_')).map(f=>({id:f.id,faces:f.ranges.flatMap(r=>{
       const q=b.buffers.get(r.key),out=[];
       for(let j=r.start;j<r.start+r.count;j+=3)out.push(q.i.slice(j,j+3).map(i=>({p:q.p.slice(i*3,i*3+3),n:q.n.slice(i*3,i*3+3)})));
       return out;

@@ -7,6 +7,8 @@ const root=path.resolve(process.env.TEST_TARGET_ROOT||fileURLToPath(new URL('../
 const audit=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const target=await import(pathToFileURL(path.join(root,'tools/qa/nqcampus/collision_audit.mjs')));
 const {stairEdgeRoutes,stairSurfaces,stairGroupId,zeroMarginStairSweep,underStairGroundProof}=await import('../tools/qa/nqcampus/collision_stairs.mjs');
+const {frame}=await import('../tools/qa/nqlink/graph.mjs');
+const {clip,uv}=await import('../js/lm/thptnq_geometry.js');
 const p=await audit.prepare(root);
 
 test('NQCOLLIDE6 the reported S9 tread advances onto its landing without rescue',()=>{
@@ -29,11 +31,18 @@ test('NQCOLLIDE6 every inner/centre/outer stair route works in both directions a
 });
 
 test('NQCOLLIDE6 the full 0.1 m stair sweep has no stuck or rescue-only states',()=>{
-  const q=zeroMarginStairSweep(p);
-  assert.equal(q.surfaces.length,stairSurfaces(p.ctx).length);
-  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(p.ctx).map(t=>stairGroupId(t.id))).size);
+  // owner 20/11: D6 corridor section and central stair. The historical
+  // removalWitness assumes an empty upper D6 shell. Its new room wall clips
+  // the far edge of the J1/J2 top treads: derive that exclusion from the plan,
+  // never from the collision query. Keep every original stair in the sweep;
+  // d6core1_stair_edges covers the three additional D6 flights independently.
+  const d6=p.ctx.E.D6,f=frame(d6),room=clip(d6.poly,q=>uv(f,q)[1]+2.2,false);
+  const legacy={...p,ctx:{...p.ctx,E:{...p.ctx.E,D6:{...d6,poly:room,upperFloor:0}},b:{...p.ctx.b,pend:{...p.ctx.b.pend,terraces:p.ctx.b.pend.terraces.filter(t=>!/^D6_(stair_|entrance_steps)/.test(t.id))}}}};
+  const q=zeroMarginStairSweep(legacy);
+  assert.equal(q.surfaces.length,stairSurfaces(legacy.ctx).length);
+  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(legacy.ctx).map(t=>stairGroupId(t.id))).size);
   for(const id of ['S1','S6','S7','S2_landing','S8_landing','S9_landing','D9','detail_Y5_step','detail_Y5_platform'])assert.ok(q.surfaces.some(s=>s.id===id),id);
-  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0));
+  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0),JSON.stringify(q.random.filter(r=>r.frames!==40000||r.outsideFrames!==0)));
   assert.equal(q.stuck.length,0,JSON.stringify(q.stuck.slice(0,2)));
   assert.equal(q.rescueStates.length,0,JSON.stringify(q.rescueStates.slice(0,2)));
   assert.equal(q.rescuedMoves.length,0,JSON.stringify(q.rescuedMoves.slice(0,2)));

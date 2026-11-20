@@ -182,7 +182,7 @@ export function buildCampus(k,{atlas,louvres}){
     o={depth:NQ_OPENINGS.reveal,roomDepth:4.7,lit:((o.room||o.bay)+o.row)%2===0,furnished:false,...o};
     // NQROOMS2: physically separated atlas layers create parallax with no
     // renderer hook, per-room mesh, material or per-frame builder work.
-    o.roomView=o.type==='shutter'?null:openingRoom(o);
+    o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room}); // D6CORE1: yard windows look into the real corridor.
     o.rise=o.arch?o.rise??(o.u1-o.u0)*NQ_OPENINGS.archRatio:0;
     const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround||o.roomView?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
     o.planeZ=z;o.revealMode=!HI&&!o.arch&&!o.flushSurround?'atlas':'cut';
@@ -607,11 +607,11 @@ export function buildCampus(k,{atlas,louvres}){
     }
   }
   function stairwell(q,host){
-    const f=frameOf(host),b=boxOf(q.poly.map(p=>uv(f,p))),w=b.u1-b.u0,um=(b.u0+b.u1)/2,vb=b.v0+1.4;
+    const f=frameOf(host),b=boxOf(q.poly.map(p=>uv(f,p))),w=b.u1-b.u0,um=(b.u0+b.u1)/2,vb=b.v0+(q.id==='D6_stair'?host.centralStair.landing:1.4); // D6CORE1
     let a=[at(f,um-.12,b.v1),at(f,b.u0+.12,b.v1),at(f,b.u0+.12,vb),at(f,um-.12,vb)];
     // PC12: the bay-3 passage continues to Y5 below the upper flight.
     // Its half landing needs enough underside clearance above the paving.
-    const upperLeft=um+(q.id==='S2'?-.08:.12);let c=rect(f,upperLeft,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2,steps=12,landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb);
+    const upperLeft=um+(q.id==='S2'?-.08:.12);let c=rect(f,upperLeft,b.u1-.12,vb,b.v1),half=q.id==='S2'?2.35:(host.upperFloor+.08)/2,steps=q.id==='D6_stair'?host.centralStair.steps:12,landing=rect(f,b.u0+.12,b.u1-.12,b.v0,vb); // D6CORE1
     if(q.id==='S9'){
       ({a,c,landing,half,steps}=s9Layout(host,q));
     }
@@ -626,6 +626,23 @@ export function buildCampus(k,{atlas,louvres}){
     // STAIRCAM1: veranda booms must also stop at the restored side walls.
     for(const side of [-1,1]){const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;stairCameraWalls.push({ring:rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),y0:0,y1:ceiling});}
     feature(q.id+'_landing','landing',()=>flat(landing,half,C.red));surface(q.id+'_landing',landing,half,{ceiling});
+    if(q.id==='D6_stair'){
+      // D6CORE1: solid centre balustrades follow each flight; never a rail across an exit.
+      playerSolid('D6_stair_landing_pocket',landing,0,half-.3);
+      feature('D6_stair_balustrades','stair-balustrade',()=>{
+        for(const [P,y0,y1] of [[a,.08,half],[c,half,host.upperFloor+.08]]){
+          const ff=basis(P[0],P[1]),bb=boxOf(P.map(p=>uv(ff,p))),L=bb.v1-bb.v0;
+          const edge=bb.u0,other=edge-.12;
+          const ends=[bb.v0,bb.v1].map((v,i)=>[at(ff,edge,v),at(ff,other,v),i?y1:y0]);
+          const [lo,hi]=ends,quad=(aa,bb,cc,dd)=>B.mat('stucco').color(C.trim).quad(aa,bb,cc,dd);
+          for(const j of [0,1])quad([lo[j][0],y0,lo[j][1]],[hi[j][0],y1,hi[j][1]],[hi[j][0],y1+1,hi[j][1]],[lo[j][0],y0+1,lo[j][1]]);
+          quad([lo[0][0],y0+1,lo[0][1]],[hi[0][0],y1+1,hi[0][1]],[hi[1][0],y1+1,hi[1][1]],[lo[1][0],y0+1,lo[1][1]]);
+          for(const end of ends)quad([end[0][0],end[2],end[0][1]],[end[1][0],end[2],end[1][1]],[end[1][0],end[2]+1,end[1][1]],[end[0][0],end[2]+1,end[0][1]]);
+          for(let i=0;i<steps;i++)playerSolid('D6_stair_balustrade',rect(ff,other,edge,bb.v0+L*i/steps,bb.v0+L*(i+1)/steps),y0+(y1-y0)*i/steps-.05,y0+(y1-y0)*(i+1)/steps+1);
+        }
+      });
+      for(const side of [-1,1]){const inner=side<0?b.u0+.02:b.u1-.02,outer=inner+side*.16;playerSolid('D6_stair_side',rect(f,Math.min(inner,outer),Math.max(inner,outer),b.v0-.16,b.v1),0,ceiling);}
+    }
     if(q.id==='S8'||q.id==='S9')playerSolid(q.id+'_landing_pocket',landing,0,half-.3); // NQCOLLIDE3: fill the two low-headroom pockets, preserving the landing top.
     if(q.id==='S9')playerSolid('S9_landing_pocket_inner',clip(c,p=>uv(f,p)[1]+3,false),0,.5); // NQCOLLIDE3: enclosed extension behind the drum; retain its public front approach.
     feature(q.id+'_shell','stair-shell',()=>{
@@ -651,7 +668,12 @@ export function buildCampus(k,{atlas,louvres}){
       B.mat('stucco').color(C.trim).flatPoly(landing,half-.16,{up:false});
       for(let i=0;i<landing.length;i++){const a=landing[i],b=landing[(i+1)%landing.length];B.quad([a[0],half-.16,a[1]],[b[0],half-.16,b[1]],[b[0],half,b[1]],[a[0],half,a[1]]);}
       if(q.id==='S2')wallEdge(at(f,b.u0+.02,b.v0),at(f,b.u1-.02,b.v0),host.eave-.22,{holes:[{u0:upperLeft-b.u0-.02,u1:b.u1-.12-b.u0-.02,v0:0,v1:2.3}],collision:false});
-      else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
+      else if(q.id==='D6_stair'){
+        // D6CORE1: N119 landing window; the existing rear facade stays untouched.
+        const a=at(f,b.u0+.02,b.v0),z=at(f,b.u1-.02,b.v0),ff=basis(a,z),hole={u0:.9,u1:ff.L-.9,v0:half+.7,v1:half+3.7,depth:.16,cap:false};
+        wallEdge(a,z,ceiling,{holes:[hole],collision:false});B.push();B.onWall(a,z);
+        rectangularGlazing({...hole,id:'D6_stair_window',host:'D6',facade:'stair-landing',row:0,bay:4,frame:ff,floor:half,ceiling,door:false,room:0,corridor:true,flushSurround:true});B.pop();
+      }else prism(rect(f,b.u0+.02,b.u1-.02,b.v0-.16,b.v0),0,host.eave-.22,C.wall,{top:false});
       // NQFINAL: roof() owns this ceiling, continuous across room and stair.
       // INTEG2: STAIRCAM1 restores the WALLGAME walls below; the duplicate hall soffit stays removed.
       // WALLGAME: continue the plinth/storey/cornice bands across the back.
@@ -726,6 +748,21 @@ export function buildCampus(k,{atlas,louvres}){
     const f=arcade(q);roof(q);
     const room=clip(q.poly,p=>uv(f,p)[1]+q.verandaDepth,false),cuts=id==='D7'?[E.S2.poly,E.S8.poly]:[E.S9.poly];
     for(const [i,P]of difference(triangles(room),cuts).entries()){feature(id+'_room_'+i,'room-floor',()=>flat(P,q.upperFloor+.08,0xc3ac94));surface(id+'_room_'+i,P,q.upperFloor+.08,{ceiling:q.eave-.22});}
+    // D6CORE1 D: D7/D8 already put doors behind the veranda. Complete their
+    // mapped room divisions and lower ceilings without touching any stair bay.
+    for(const [row,rooms]of NQ_OPENINGS[id].rooms.entries())for(const number of new Set(rooms.filter(Boolean))){
+      const bays=rooms.flatMap((n,i)=>n===number?[i]:[]),lo=Math.min(...bays)*f.L/q.bays,hi=(Math.max(...bays)+1)*f.L/q.bays;
+      const P=clip(clip(clip(q.poly,p=>uv(f,p)[0]-lo),p=>hi-uv(f,p)[0]),p=>-q.verandaDepth-.225-uv(f,p)[1]);
+      const floor=row*q.upperFloor,ceiling=row?q.eave-.22:q.upperFloor-.22;
+      feature(id+'_classroom_'+number,'classroom-shell',()=>{
+        for(const u of [lo,hi]){
+          const ends=P.filter(p=>Math.abs(uv(f,p)[0]-u)<.001).sort((a,b)=>uv(f,a)[1]-uv(f,b)[1]);
+          if(ends.length<2||u<.01||u>f.L-.01)continue;
+          const [a,b]=[ends[0],ends.at(-1)];B.mat('stucco').color(C.wall).quad([a[0],floor+.08,a[1]],[b[0],floor+.08,b[1]],[b[0],ceiling,b[1]],[a[0],ceiling,a[1]]);
+        }
+        if(!row){colour('soffit');B.flatPoly(P,ceiling,{up:false});}
+      },{room:number,row,host:id,footprint:P,floor,ceiling,rearWindows:true,interior:'NQROOMS2'});
+    }
     buildingInfo[id]={storeys:2,bays:q.bays,eave:q.eave,ridge:q.ridge,arcadeFloors:2,eastEnd:id==='D7'?'loggia':'gable'};
   }
   // NQLINK1: close the surveyed 0.12–0.16 m seam between D7 and J1.
@@ -742,8 +779,18 @@ export function buildCampus(k,{atlas,louvres}){
     colour('soffit');for(const y of [E.D7.upperFloor-.22,E.D7.eave-.22])for(const P of link7Soffits)B.flatPoly(P,y,{up:false});
   });
   const d6=E.D6,cf=frameOf(d6),R6=wallRing(d6.poly);
+  const d6Stair={id:'D6_stair',poly:rect(cf,cf.L/2-d6.centralStair.width/2,cf.L/2+d6.centralStair.width/2,d6.centralStair.front-d6.centralStair.depth,d6.centralStair.front)}; // D6CORE1
+  const d6Slab=difference(triangles(d6.poly),[d6Stair.poly]); // D6CORE1: the stair void is absent from both slab faces and the deck index.
   feature('D6','building',()=>{
-    for(let i=0;i<R6.length;i++){const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;const f=basis(a,b);if(f.n[0]<-.8&&f.L>30)facadeScreens(d6,f,{facade:'rear',bays:9,rows:[1.05,6.0],floors:[0,5],ceilingStep:5,shutters:true,maxWidth:2.1,exterior:'D6'});else wallEdge(a,b,d6.eave,{exterior:'D6'});}
+    for(let i=0;i<R6.length;i++){
+      const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;const f=basis(a,b);
+      if(f.n[0]<-.8&&f.L>30){
+        // D6CORE1 C: the landing window reaches the real rear facade, rather than a blind pocket.
+        const half=(d6.upperFloor+.08)/2,hole={u0:f.L/2-1.8,u1:f.L/2+1.8,v0:half+.7,v1:half+3.7,depth:.225,cap:false};
+        facadeScreens(d6,f,{facade:'rear',bays:9,rows:[1.05,6.0],floors:[0,5],ceilingStep:5,shutters:true,maxWidth:2.1,exterior:'D6',skip:[[4],[4]],legacyHoles:[hole]});
+        B.push();B.onWall(a,b);rectangularGlazing({...hole,id:'D6_stair_rear_glass',host:'D6',facade:'stair-rear',row:0,bay:4,frame:f,floor:half,ceiling:d6.eave,door:false,room:0,corridor:true,flushSurround:true});B.pop();
+      }else wallEdge(a,b,d6.eave,{exterior:'D6'});
+    }
     const L=cf.L,bw=L/9;B.push();B.onWall(cf.a,at(cf,L,0));
     for(let i=0;i<9;i++){
       if(i===4||i===5)continue;
@@ -751,14 +798,14 @@ export function buildCampus(k,{atlas,louvres}){
       const opening=i===3?{u0:(w-d6.stageWidth)/2,u1:(w+d6.stageWidth)/2,v0:0,v1:3.5,depth:d6.stageReveal,cap:false}:null,upper=[];
       // NQWIN1: tall glazed arches survive every tier; all six lower side bays are glazed too.
       for(let j=0;j<count;j++)upper.push({u0:j*bw+bw*.22,u1:j*bw+bw*.78,v0:5.7,v1:9.3,arch:'seg',rise:d6.windowArchRise,depth:d6.windowReveal,cap:false});
-      const lower=opening?[]:[{u0:bw*.20,u1:bw*.80,v0:[1,2,6,7].includes(i)?.08:.85,v1:3.6,depth:d6.windowReveal,cap:false}];
+      const lower=opening?[]:[{u0:bw*.20,u1:bw*.80,v0:.85,v1:3.6,depth:d6.windowReveal,cap:false}]; // D6CORE1: corridor windows, never classroom doors.
       B.push().translate(x0,0,projection);B.mat('stucco').color(C.wall);
       B.wall(w,0,d6.eave,[...(opening?[opening]:lower),...upper],{depth:d6.windowReveal,revealColor:C.trim});
       for(let j=0;j<count;j++){
         const frame=basis(at(cf,x0,projection),at(cf,x1,projection)),bay=i+j;
-        if(!opening)rectangularGlazing({...lower[0],id:'D6_opening_0_'+bay,host:'D6',facade:'yard',row:0,bay,frame,floor:0,ceiling:d6.upperFloor,room:NQ_OPENINGS.D6.rooms[0][bay],door:[1,2,6,7].includes(bay)});
+        if(!opening)rectangularGlazing({...lower[0],id:'D6_opening_0_'+bay,host:'D6',facade:'yard',row:0,bay,frame,floor:0,ceiling:d6.upperFloor,room:0,door:false,corridor:true}); // D6CORE1
         feature('D6_window_'+bay,'window-reveal',()=>{
-          tallArchedWindow({...upper[j],id:'D6_opening_1_'+bay,host:'D6',facade:'yard',row:1,bay,frame,floor:d6.upperFloor,ceiling:d6.eave,room:NQ_OPENINGS.D6.rooms[1][bay]});
+          tallArchedWindow({...upper[j],id:'D6_opening_1_'+bay,host:'D6',facade:'yard',row:1,bay,frame,floor:d6.upperFloor,ceiling:d6.eave,room:0,corridor:true}); // D6CORE1
         },{reveal:d6.windowReveal,arch:1,wallProjection:projection});
       }
       B.mat('stucco').color(C.trim);if(HI)B.box(w/2,4.75,.04,w,.28,.08,{skip:['nz']});else panel(0,4.61,w,4.89,.012);panel(0,d6.eave-.22,w,d6.eave,.08);
@@ -767,18 +814,41 @@ export function buildCampus(k,{atlas,louvres}){
       if(opening){stripSolid(cf,x0,x0+opening.u0,-.18,projection,d6.eave);stripSolid(cf,x0+opening.u1,x1,-.18,projection,d6.eave);}else stripSolid(cf,x0,x1,-.18,projection,d6.eave);
     }B.pop();
   },{footprint:d6.poly,storeys:2,bays:9,projectingBays:3,eave:d6.eave});roof(d6);
-  // NQEND1 B: N101/N103 show the upper A3 room doors on the INNER
-  // corridor wall, opposite the tall courtyard windows (which stay intact).
-  {
-    const f=basis(at(cf,0,-2.2),at(cf,cf.L,-2.2)),bw=cf.L/9,w=2.6;
-    const specs=[1,2,6,7].map(bay=>({id:'D6_corridor_entry_'+bay,host:'D6',facade:'upper-corridor',row:1,bay,frame:f,
-      u0:(bay+.5)*bw-w/2,u1:(bay+.5)*bw+w/2,v0:d6.upperFloor+.08,v1:9.3,
-      floor:d6.upperFloor,ceiling:d6.eave,arch:'seg',rise:.28,grille:true,
-      depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,door:true,room:NQ_OPENINGS.D6.rooms[1][bay]}));
-    B.push();B.onWall(f.a,at(f,f.L,0));
-    feature('NQEND1_D6_corridor_wall','room-wall',()=>{B.mat('stucco').color(C.wall);B.wall(f.L,d6.upperFloor,d6.eave,specs,{depth:NQ_OPENINGS.reveal,revealColor:C.trim});});
-    for(const o of specs)archedDoorScreen(o);B.pop();
+  // D6CORE1: owner 20/11: D6 corridor section and central stair.
+  // Reserve the middle hall; four actual room shells occupy the rear wings.
+  const d6Inner=basis(at(cf,0,-2.2),at(cf,cf.L,-2.2)),d6Bay=cf.L/9;
+  function d6Classrooms(row){
+    const floor=row*d6.upperFloor,ceiling=row?d6.eave-.22:d6.upperFloor-.22;
+    const spans=[[0,2,1],[2,3.8,2],[5.2,7,6],[7,9,7]],specs=[];
+    for(const [lo,hi,bay] of spans){
+      const room=NQ_OPENINGS.D6.rooms[row][bay],x=(bay+.5)*d6Bay;
+      const common={host:'D6',facade:row?'upper-corridor':'ground-corridor',row,bay,frame:d6Inner,floor,ceiling,room,
+        depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,roomGlass:true,grille:true};
+      specs.push({...common,id:row?'D6_corridor_entry_'+bay:'D6_ground_entry_'+bay,u0:x-1.3,u1:x+1.3,v0:floor+.08,v1:floor+3.6,door:true});
+      const wx=(bay+.5>(lo+hi)/2?lo+.65:hi-.65)*d6Bay;
+      specs.push({...common,id:'D6_room_window_'+row+'_'+bay,u0:wx-.85,u1:wx+.85,v0:floor+1,v1:floor+3.6,door:false,room:0,roomNumber:room,grille:false});
+      const P=clip(clip(clip(d6.poly,p=>uv(cf,p)[0]-lo*d6Bay),p=>hi*d6Bay-uv(cf,p)[0]),p=>-2.425-uv(cf,p)[1]);
+      feature('D6_room_'+room,'classroom-shell',()=>{
+        for(const u of [lo*d6Bay,hi*d6Bay]){
+          const edge=P.filter(p=>Math.abs(uv(cf,p)[0]-u)<.001).sort((a,b)=>uv(cf,a)[1]-uv(cf,b)[1]);
+          if(edge.length<2||lo===0&&u===0||hi===9&&u===9*d6Bay)continue;
+          const [a,b]=[edge[0],edge.at(-1)];B.mat('stucco').color(C.wall).quad([a[0],floor+.08,a[1]],[b[0],floor+.08,b[1]],[b[0],ceiling,b[1]],[a[0],ceiling,a[1]]);
+        }
+      },{room,row,footprint:P,floor,ceiling,rearWindows:true,interior:'NQROOMS2'});
+    }
+    const hall={u0:3.8*d6Bay,u1:5.2*d6Bay,v0:floor,v1:ceiling,passage:true,cap:false};
+    B.push();B.onWall(d6Inner.a,at(d6Inner,d6Inner.L,0));
+    feature(row?'NQEND1_D6_corridor_wall':'D6_partition_0','room-wall',()=>B.mat('stucco').color(C.wall).wall(cf.L,floor,ceiling,[...specs,hall],{depth:NQ_OPENINGS.reveal,revealColor:C.trim}));
+    for(const o of specs)rectangularGlazing(o);B.pop();
+    camWalls.push(...[rect(cf,0,3.8*d6Bay,-2.425,-2.2),rect(cf,5.2*d6Bay,cf.L,-2.425,-2.2)].map(ring=>({ring,y0:floor,y1:ceiling})));
   }
+  d6Classrooms(0);
+  feature('D6_ground_ceiling','corridor-soffit',()=>{colour('soffit');for(const P of d6Slab)B.flatPoly(P,d6.upperFloor-.22,{up:false});});
+  surface('D6_ground_corridor',rect(cf,0,cf.L,-2.2,-.18),.08,{ceiling:d6.upperFloor-.22});
+  // D6CORE1: the existing podium is 0.72 m above the corridor. Its central
+  // doorway needs a real threshold flight and a matching rear-collider gap.
+  flight('D6_entrance_steps',rect(cf,cf.L/2-2.75,cf.L/2+2.75,-.95,.01),.08,.8,{steps:5,solidBelow:true});
+  d6Classrooms(1); // D6CORE1 B: P27-P24 use the same door screen and rear room section as P6-P9.
   feature('D6_stage_canopy','canopy',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);B.box(cf.L/2,d6.canopyHeight+.15,d6.projection+d6.canopyDepth/2,cf.L/3,.3,d6.canopyDepth,{skip:['nz']});B.pop();},{opening:d6.stageWidth,reveal:d6.stageReveal,front:d6.projection+d6.canopyDepth,underside:d6.canopyHeight});
   // NQCAM2: the stage-door canopy is a camera ceiling for whoever stands at the D1 door under it.
   camRoofs.push({ring:rect(cf,cf.L/3,2*cf.L/3,d6.projection,d6.projection+d6.canopyDepth),y0:d6.canopyHeight,y1:d6.canopyHeight+.3,cover:true});
@@ -829,7 +899,8 @@ export function buildCampus(k,{atlas,louvres}){
     B.pop();
   },{centre:[clockCentre[0],NQ_PLAN.Y0+E.C1.centre,clockCentre[1]],normal:clockNormal,radius:E.C1.radius});
   for(const u of [0,cf.L-.3])feature('D6_parapet_'+u,'parapet',()=>prism(rect(cf,u,u+.3,-5.8,0),d6.eave,d6.eave+1.1,C.wall));
-  feature('D6_upper_floor','corridor',()=>flat(d6.poly,d6.upperFloor+.08,C.red));surface('D6_upper_floor',d6.poly,d6.upperFloor+.08,{ceiling:d6.eave-.22});
+  feature('D6_upper_floor','corridor',()=>{for(const P of d6Slab)flat(P,d6.upperFloor+.08,C.red);});for(const [i,P]of d6Slab.entries())surface('D6_upper_floor'+(i?'_'+i:''),P,d6.upperFloor+.08,{ceiling:d6.eave-.22}); // D6CORE1
+  stairwell(d6Stair,d6); // D6CORE1: one additional hall record; cam_stairs.js solver remains unchanged.
   feature('D6_braces','eave-braces',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);for(const u of [1,cf.L-1])B.poly([[u-.25,d6.eave-.8,.04],[u+.25,d6.eave-.1,.04],[u-.25,d6.eave-.1,.04]]);B.pop();});
   buildingInfo.D6={storeys:2,bays:9,projectingBays:3,eave:d6.eave,ridge:d6.ridge,upperFloor:d6.upperFloor};
 
@@ -1029,7 +1100,8 @@ export function buildCampus(k,{atlas,louvres}){
     for(let j=0;j<E.P1.poly.length;j++){
       const a=E.P1.poly[j],b=E.P1.poly[(j+1)%E.P1.poly.length],f=basis(a,b),N=Math.ceil(f.L/.2);let run=null;
       for(let i=0;i<=N;i++){
-        const u=Math.min(f.L,i*f.L/N),sample=Math.min(f.L,u+f.L/N/2),open=['S1','S6','S7'].some(id=>{const P=E[id].poly.map(p=>uv(f,p));return Math.min(...P.map(p=>Math.abs(p[1])))<.25&&sample>=Math.min(...P.map(p=>p[0]))-.08&&sample<=Math.max(...P.map(p=>p[0]))+.08;});
+        const u=Math.min(f.L,i*f.L/N),sample=Math.min(f.L,u+f.L/N/2),d6Door=uv(cf,at(f,sample,0)); // D6CORE1
+        const open=Math.abs(d6Door[1])<.15&&Math.abs(d6Door[0]-cf.L/2)<2.75||['S1','S6','S7'].some(id=>{const P=E[id].poly.map(p=>uv(f,p));return Math.min(...P.map(p=>Math.abs(p[1])))<.25&&sample>=Math.min(...P.map(p=>p[0]))-.08&&sample<=Math.max(...P.map(p=>p[0]))+.08;});
         if(i<N&&!open){if(run===null)run=u;}else if(run!==null){stripSolid(f,run,u,-.04,.04,.8);run=null;}
       }
     }
@@ -1353,6 +1425,11 @@ export function buildCampus(k,{atlas,louvres}){
     camRoofs.push({ring:rect(f,0,L,0,.12),y0:3.3,y1:3.9,cover:true});
   }
   finishCampusMesh(B,B.nqCampusFeatures);
+  // D6CORE1 D: adjacent rooms share walls. If both divisions already belong
+  // to neighbours/stair shells, the room record references its existing slab.
+  for(const f of B.nqCampusFeatures)if(f.kind==='classroom-shell'&&f.host&&!f.ranges.length){
+    f.ranges=B.nqCampusFeatures.filter(q=>f.row?q.id.startsWith(f.host+'_room_'):q.id==='ground_'+f.host).flatMap(q=>q.ranges);f.sharedSlab=true;
+  }
   recordOpeningNight(openingMats.frame,B,openingRecords); // NQROOMS2 B
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
@@ -1374,7 +1451,7 @@ export function buildCampus(k,{atlas,louvres}){
     const q=E[id],f=frameOf(q),y=q.upperFloor;
     stairCameras.push({id:'NQEND1_'+id,corridor:true,ring:rect(f,-1.8,f.L+1.8,-3,.6),
       transition:rect(f,-2.1,f.L+2.1,-3.2,1),allowed:rect(f,-5,f.L+5,-5.5,3.5),
-      y0:y-.2,y1:q.eave-.22});
+      y0:id==='D6'?-.2:y-.2,y1:q.eave-.22}); // D6CORE1 A: the newly occupied ground corridor uses the same volume; solver unchanged.
   }
   yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
     const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
@@ -1393,7 +1470,13 @@ export function buildCampus(k,{atlas,louvres}){
   for(const id of ['D1','D3','D6','D7','D8','J1','J2']){
     const q=E[id],f=frameOf(q),cuts=[];
     let shell=q.poly;
-    if(['D7','D8','J1','J2'].includes(id))shell=clip(shell,p=>uv(f,p)[1]+2.2,false);
+    if(['D6','D7','D8','J1','J2'].includes(id))shell=clip(shell,p=>uv(f,p)[1]+2.2,false); // D6CORE1: the ground corridor is occupied space.
+    if(id==='D6'){
+      cuts.push(rect(f,3.8*f.L/9,5.2*f.L/9,-14,-1.7)); // D6CORE1: central entrance hall, between P7 and P8.
+      const rear=clip(clip(clip(q.poly,p=>uv(f,p)[0]-3.8*f.L/9),p=>5.2*f.L/9-uv(f,p)[0]),p=>d6.centralStair.front-d6.centralStair.depth-uv(f,p)[1]);
+      playerSolid('D6_stair_rear_pocket',rear,-.1,q.eave);
+    }
+    if(id==='D6')for(const ring of difference(triangles(shell),cuts))playerSolid(id+'_shell_upper',ring,q.upperFloor-.15,q.eave); // D6CORE1 B
     for(const stairId of id==='D7'?['S2','S8']:id==='D8'?['S9']:[]){const b=boxOf(E[stairId].poly.map(p=>uv(f,p)));cuts.push(rect(f,b.u0-.12,b.u1+.12,b.v0-.12,-1.7));}
     if(id==='D3')cuts.push(rect(sface,(sface.L-doorWidth)/2-.6,(sface.L+doorWidth)/2+.6,-2.1,1.1));
     // NQCOLLIDE7: continuous stairwell clearance prevents a body entering the gap between room shells.
@@ -1414,7 +1497,7 @@ export function buildCampus(k,{atlas,louvres}){
   playerSolid('D4_closed_upper_loggia',E.D4.loggia,4.3,E.D4.eave);
   // NQFENCE1: keep the baked recovery table intact, but retire its old poses
   // now occupied by the perimeter. Never recover a saved player into a wall.
-  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_')||s.id.startsWith('D6_')); // D6CORE1: retire old saves inside the new rooms/stair shell.
   const boundaryClear=p=>{
     const q=[p.x,p.z];
     const wall=boundaryVolumes.some(s=>p.y>=NQ_PLAN.Y0+s.y0&&p.y<NQ_PLAN.Y0+s.y1&&(inside(q,s.ring)||s.ring.some((a,i)=>{
@@ -1423,7 +1506,13 @@ export function buildCampus(k,{atlas,louvres}){
     })));
     return !wall&&boundaryPots.every(c=>Math.hypot(p.x-c[0],p.z-c[1])>=.74);
   };
-  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(boundaryClear); // NQCOLLIDE3: audited world-space targets.
+  const d6Safe=[]; // D6CORE1: bounded plan-derived points on the two occupied corridors.
+  for(const floor of [0,1])for(let u=2;u<cf.L-1;u+=3){const [x,z]=at(cf,u,-1.4);d6Safe.push({x,y:NQ_PLAN.Y0+.08+floor*d6.upperFloor,z});}
+  const nearD6=p=>inside([p.x,p.z],d6.poly)||d6.poly.some((a,i)=>{
+    const d=sub(d6.poly[(i+1)%d6.poly.length],a),q=sub([p.x,p.z],a),t=Math.max(0,Math.min(1,dot(q,d)/dot(d,d)));
+    return Math.hypot(...sub(q,mul(d,t)))<.6;
+  });
+  yardSurface.playerSafePoints=[...NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(p=>!nearD6(p)),...d6Safe].filter(boundaryClear); // D6CORE1: old D6 upper poses may now lie above the stair void or its changed end deck.
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;

@@ -1,10 +1,10 @@
 {
   "base": "fc46766c99f585796ccd9004bdf6264fad440177",
   "tiers": {
-    "0": "3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4",
-    "1": "9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed",
-    "2": "ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426",
-    "3": "2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52"
+    "0": "11abcba300a6a1c55e284fdff92cef94fc4d481c1b3d4658ca0ff757661b0ce7",
+    "1": "5e7fb2d9d86c28f5f6bc7c6c1bb1cf0e92c46d8b757e7d208f6fc6fdd49797c2",
+    "2": "b604a1562cd62e1a191964607a6393018a386fe624c214f268ac047d5f4588e2",
+    "3": "9e9c795fbe60cf8f186be8d1f999851715acb617ca816f96919fff14c9f5da69"
   },
   "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper.",
   "nqend1Provenance": {
@@ -39,6 +39,23 @@
       2212
     ],
     "cause": "NQROOMS2 furnished opening layers, phone frame colours and inward narrow leaves. Exact-hunk beforeNQROOMS2 restores every pinned-base source byte; boundary, roof and stair-camera source unchanged. Ordered attributes quantised at 1e-5 through tools/qa/integ2/census.mjs.",
+    "windowsVerified": false
+  },
+  "d6coreProvenance": {
+    "base": "64498e7c743af6537978c7196cd4a4b5567064bb",
+    "previous": {
+      "0": "3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4",
+      "1": "9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed",
+      "2": "ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426",
+      "3": "2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52"
+    },
+    "delta": [
+      578,
+      578,
+      812,
+      812
+    ],
+    "cause": "owner 20/11: D6 corridor section and central stair. Exact-hunk beforeD6CORE1 restores every pinned-base source byte; boundary, roof and camera solver unchanged. Ordered attributes quantised at 1e-5 through tools/qa/integ2/census.mjs.",
     "windowsVerified": false
   }
 }

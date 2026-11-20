@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -153,7 +154,7 @@ if(!process.env.NQGATE1_CHILD){
     }
   });
   test('campus budget and all three gate routes retain capsule clearance',()=>{
-    const s=summary(b);assert.ok(s.triangles<=(tier<2?15292:35333),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).
+    const s=summary(b);assert.ok(s.triangles<=(tier<2?15870:36145),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).
     const {routes}=buildRoutes(b),audit=routeAudit(b,Object.fromEntries(['G1_0','G1_1','G1_central'].map(id=>[id,routes[id]])));
     assert.ok(audit.every(r=>r.clearance>=.45));console.log('NQGATE1_BUDGET '+JSON.stringify({...s,leaves:leafs.map(f=>({id:f.id,tris:triangleCount(f)})),routes:audit}));
   });

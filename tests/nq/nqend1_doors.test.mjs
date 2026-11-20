@@ -25,7 +25,7 @@ if(!process.env.NQEND1_DOOR_CHILD){
    assert.equal(os.length,1,id+' has a modeled door at the entry anchor');const o=os[0];
    for(const part of ['frame','glass','backing'])assert.ok(triangles(b,b.info.campus.features.find(f=>f.id===o.id+'_'+part)).length,id+' '+part);
    assert.ok(Math.abs(o.v0-o.floor-.08)<.001,id+' aperture reaches the floor');
-   if(id.startsWith('P')){assert.equal(o.facade,'upper-corridor');assert.equal(o.grille,true);assert.equal(o.arch,'seg');}
+   if(id.startsWith('P')){assert.equal(o.facade,'upper-corridor');assert.equal(o.grille,true);assert.equal(o.type,'rect-door');assert.equal(o.arch,undefined);} // owner 20/11: D6 corridor section and central stair; proper double-leaf door type.
    const u=(o.u0+o.u1)/2,eye=new b.T.Vector3(o.frame.a[0]+o.frame.u[0]*u+o.frame.n[0]*.04,e.door.y+1.2,o.frame.a[1]+o.frame.u[1]*u+o.frame.n[1]*.04);
    const ray=new b.T.Ray(eye,new b.T.Vector3(-o.frame.n[0],0,-o.frame.n[1])),hit=new b.T.Vector3();
    assert.ok(!stucco.some(t=>ray.intersectTriangle(...t,false,hit)&&hit.distanceTo(eye)<.04-o.planeZ-1e-5),id+' wall has an actual aperture in front of its glazing');
