@@ -69,6 +69,12 @@ test('NQHUD2 a persistent update card keeps its remaining turn while the player 
   for(const fn of card._listeners.get('focusout'))fn({relatedTarget:null});h.advance(6999);assert.equal(h.center.snapshot().active.source,'updateNotice');
   h.advance(1);assert.equal(card.dataset.nqNoticeHeld,'true');assert.equal(h.center.snapshot().active.source,'toast');h.advance(500);assert.equal(h.center.snapshot().outstanding,0);h.center.dispose();
 });
+test('NQHUD2 a save-character reminder waits with other owner cards and its original dismissal ends retries',()=>{
+  const h=host(doc=>{const card=doc.createElement('aside');card.className='pc-save';doc.body.append(card);doc.querySelectorAll=selector=>doc.body.querySelectorAll(selector);}),card=h.doc.body.querySelector('.pc-save');
+  assert.equal(h.center.snapshot().active.source,'save-character');h.advance(1000);h.busy=true;h.advance(20000);assert.equal(card.dataset.nqNoticeHeld,'true');
+  h.api.toast('next',500);h.busy=false;assert.equal(h.center.snapshot().active.source,'save-character');h.advance(6999);assert.equal(h.center.snapshot().active.source,'save-character');
+  card.hidden=true;h.center.pump();assert.equal(h.center.snapshot().active.source,'toast');h.advance(61000);assert.equal(h.center.snapshot().outstanding,0);assert.equal(h.center.snapshot().accepted,2);h.center.dispose();
+});
 test('NQHUD2 direct rescue writes and their old hide timer cannot replace or truncate a queued toast',async()=>{
   let mutation;const h=host(()=>{},{MutationObserver:class{constructor(fn){mutation=fn;}observe(){}disconnect(){}}});
   h.api.toast('waiting',1000);const toast=h.doc.getElementById('toast'),rescue=h.doc.createElement('span');rescue.textContent='rescue';rescue.cloneNode=()=>{const n=h.doc.createElement('span');n.textContent=rescue.textContent;return n;};toast.replaceChildren(rescue);

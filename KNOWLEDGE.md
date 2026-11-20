@@ -30372,3 +30372,5 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 
 - NQHUD2 hoàn thiện A: lời mời/lỗi thoại dùng enqueueNode, giữ callback nhận/kết thúc và rút lời mời khi hết hạn. Cảnh báo cứu hộ ghi thẳng toast được chụp từ mutation records; timer cũ không được cắt lượt đang hiện. Bình hoa giữ cả toast và caption; thông báo ngoài trận của match4v4 giữ từng lần thay chữ và callback, còn đếm ngược/calibration/điểm trong UI hoạt động vẫn do owner cập nhật.
 - NQHUD2 critical có nút bấm phải là con của native dialog đang mở trước khi showPopover: popover ở ngoài vẫn bị inert. Khi dialog bị gỡ, trả surface về body; mọi thông báo, kể cả critical, giữ thời gian còn lại khi tab bị ẩn. Update/GPU tạm dừng lượt khi hover/focus/details mở.
+
+- NQHUD2 A: thẻ nhắc lưu nhân vật online `.pc-save` dùng cùng queue persistent card (info, pause khi đọc, hoãn khi bận); nút Nhắc lại sau giữ snooze của owner và dừng retry. Nhắc lưu legacy `hp:save-due` vẫn được game-hud đổi thành nút mở chủ động.

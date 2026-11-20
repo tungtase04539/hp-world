@@ -110,6 +110,24 @@ export async function flows(page,{touch,variant,out,safe,mode}){
     const dismissed=!await page.locator('#updateNotice').isVisible(),ok=!held.gpu&&!held.update&&reading.visible&&update.visible&&dismissed;
     results.push({name:'persistent-owner-cards',ok,held,collapsed,reading,update,dismissed});save();console.log('NQHUD2_CARDS '+variant+' '+JSON.stringify(results.at(-1)));
   }
+  if(mode==='hud2-save'){
+    await page.waitForTimeout(6000);await click('[data-nq-hub-button]');
+    await page.evaluate(async()=>{
+      const {saveCharacter}=await import('/js/ui/save-character.js');
+      window.__nqhud2Save=saveCharacter({identityOptions:async()=>({ok:true,body:{enabled:true}}),exchangeIdentity:async()=>({ok:true,googleLinked:false})},{getClient:async()=>({auth:{getSession:async()=>({data:{session:{access_token:'local-fixture'}}})}})});
+      window.__nqhud2Save.milestone();window.__nqhud2Save.tick(1);
+    });
+    await page.waitForTimeout(100);await page.evaluate(()=>window.__nqhud2Save.tick(1));await page.waitForTimeout(200);
+    const held=!await page.locator('.pc-save').isVisible(),heldFile=await shot('save-held');
+    await click('[data-nq-hub-close]');await page.locator('.pc-save').waitFor({state:'visible'});
+    await page.locator('.pc-save .pc-btn:not(.primary)').focus();await page.waitForTimeout(8500);
+    const reading=await page.locator('.pc-save').isVisible(),readingFile=await shot('save-reading');
+    await click('.pc-save .pc-btn:not(.primary)');await page.evaluate(()=>window.__nqhud2Save.tick(1));await page.waitForTimeout(200);
+    const dismissed=!await page.locator('.pc-save').isVisible(),counter=(await state()).counter;
+    const ok=held&&reading&&dismissed&&counter.active?.source!=='save-character'&&!counter.pending.some(r=>r.source==='save-character');
+    results.push({name:'save-character-queue',ok,held,heldFile,reading,readingFile,dismissed,counter});save();console.log('NQHUD2_SAVE '+variant+' '+JSON.stringify(results.at(-1)));
+    await page.evaluate(()=>window.__nqhud2Save.destroy());
+  }
   if(mode==='hud2-voice'){
     await page.waitForTimeout(6000);
     await page.evaluate(async()=>{

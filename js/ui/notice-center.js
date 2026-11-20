@@ -94,8 +94,8 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   }
   function discover(){
     if(matchActive())for(const node of doc.querySelectorAll('.m4-toast'))held(node,false);
-    for(const id of ['updateNotice','gpuHelp']){
-      const node=doc.getElementById(id);if(!ownerShown(node)||cards.has(node))continue;
+    for(const node of [doc.getElementById('updateNotice'),doc.getElementById('gpuHelp'),...doc.querySelectorAll?.('.pc-save')??[]]){
+      if(!ownerShown(node)||cards.has(node))continue;const id=node.id||'save-character';
       let surface=node,wrapper=null;
       if(id==='gpuHelp'){
         wrapper=doc.createElement('details');wrapper.dataset.nqGpuNotice='';
@@ -139,7 +139,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
         const buttons=row.parts.filter(n=>n.nodeType===1&&n.matches('button,a'));
         snapshotActions(snapshot,buttons,{ms:buttons.length?15000:4000,priority:'activity',source:'match4v4'});
       }
-      if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#toast,#banner,#updateNotice,#gpuHelp')||r.target===doc.body))schedule();
+      if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#toast,#banner,#updateNotice,#gpuHelp,.pc-save')||r.target===doc.body))schedule();
     });
     observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open','style','aria-modal']});
   }
