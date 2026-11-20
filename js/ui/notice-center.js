@@ -3,7 +3,7 @@ import {createNoticeScheduler} from './notice-state.js';
 import {icon} from '../ui3/icon.js';
 import {lang} from '../i18n.js';
 import copy from '../../content/nq/calm_hud2.json' with {type:'json'};
-import {contentTable,contentText,uiFormat,isUiText,setUiText} from '../shared/ui_text.js';
+import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../shared/ui_text.js';
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
 export const NOTICE_BLOCKERS='dialog[open],[role="dialog"][aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
@@ -33,7 +33,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       const presentation=row.presentation??{},value=row.reward?noticeRewardText(row.reward):typeof row.message==='function'?row.message():row.message;
       if(isUiText(value)){
         const badge=doc.createElement('span');badge.className='u3-notice-icon';badge.append(renderIcon(row.priority===100?'warning':presentation.icon||'check-circle',{size:20}));
-        const copy=doc.createElement('span');copy.className='u3-notice-copy';const title=doc.createElement('strong');setUiText(title,value);copy.append(title);node.replaceChildren(badge,copy);
+        const copy=doc.createElement('span');copy.className='u3-notice-copy';const title=doc.createElement('strong');setUiText(title,uiJoin([value]));copy.append(title);node.replaceChildren(badge,copy);
       }else row.renderLegacy?.(node,{...row,msg:value,presentation});
       node.setAttribute('role',row.priority===100?'alert':'status');node.classList.remove('hidden');
       if(node.parentNode!==doc.body)doc.body?.append(node);
