@@ -179,7 +179,7 @@ if(!process.env.WALLGAME_CHILD){
     assert.equal(sha(positions),BASE.positions[tier],'all stair triangle positions retain the base geometry');
   });
   test('complete enclosures fit the owner triangle allowance and retain six material calls',()=>{
-    const total=[...b.buffers.values()].reduce((n,buf)=>n+buf.i.length/3,0),added=total-BASE.triangles[tier];
+    const total=[...b.buffers.values()].reduce((n,buf)=>n+buf.i.length/3,0),added=total-BASE.triangles[tier]-(tier===1?-1004:-1312); // NQROOMS3 (owner 20/11): one interior volume per room, campus -1004 T1 / -1312 T3; stair-hall enclosure share unchanged.
     console.log('WALLGAME_TRIANGLES '+JSON.stringify({tier,base:BASE.triangles[tier],total,added}));
     assert.ok(added>=0&&added<=(tier===1?160:400));assert.equal(added,tier===1?120:372);assert.equal(b.buffers.size,8); // +1 NQWIN2 opening atlas; // INTEG2: NQFENCE1's private inward boundary material is the seventh call; STAIRCAM1 adds none.
   });

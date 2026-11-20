@@ -71,7 +71,7 @@ else {
   for(const tier of [1,3])test(`FLAGGAME T${tier}: static geometry, collision and non-F1 campus preserved`,()=>{
     const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/nq/flaggame.test.mjs','--census'],{cwd:root,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
     assert.equal(child.status,0,child.stderr);const row=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('FLAGGAME_CENSUS ')).slice(15));
-    assert.equal(row.summary.triangles,tier===1?15720:35645);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);
+    assert.equal(row.summary.triangles,tier===1?14716:34333); // NQROOMS3 owner 20/11: 15720/35645 -1004/-1312 (per-room interiors).assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);
     const shaft=row.positions.slice(0,36),cloth=row.positions.slice(36,48),star=row.positions.slice(48);
     near(Math.max(...shaft.map(p=>p[1]))-SITE.groundY,17.4);near(Math.min(...shaft.map(p=>p[1]))-SITE.groundY,.8);
     const radius=p=>Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z);
@@ -80,7 +80,7 @@ else {
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
-    assert.equal(row.rest,tier===1?'6fa4fbc51a13d595aac4a63a76762e8ad32634849315a224d9b43dc0970cbbe4':'87deaa903af39272d7d8a9882125bc95049cabe5272bbc80c006e1495ce1e108');
+    assert.equal(row.rest,tier===1?'6f4df4724613adf9a77e58b26f1f1cbc3b08e0ac9e37098be6c0c9d1fea6ff45':'7b99bba008d095b9ed4f48680af79da9061763d2b5b3e0b97e92fd7ed23de4c7'); // NQROOMS3 owner 20/11: interior attributes re-pinned (collision unchanged).
     assert.equal(row.collision,'5cb248fb11c003cb079c8516352905de7e7dd94e11e94f199602c9c86e4aaba6'); // orchestrator 20/11: D6CORE1 a4a12dfe + NQPASS1 D7 strip ⇒ 5cb248fb
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
