@@ -1,0 +1,9 @@
+{
+  "base": "64498e7c743af6537978c7196cd4a4b5567064bb",
+  "file": "js/lm/thptnq_campus.js",
+  "additions": [
+    "  // NQPASS1: retained private-shell collision must have a visible closure.\n  // Reuse the two-sided ironwork atlas; public verandas and D6 stay open.\n  const closedBarrier=(id,a,b,y,h)=>feature(id,'closed-barrier',()=>{\n    const f=basis(a,b);B.push();B.onWall(a,b);windowPanel(0,y,f.L,y+h,.012,3);\n    B.mat('flat').color(C.green);if(y<1)B.box(f.L/2,y+h/2,.012,.06,h,.06);\n    B.box(f.L/2,y+h,.012,f.L,.06,.06);B.pop();\n  },{closed:true,footprint:[a,b],floor:y,height:h});\n  for(const [i,j]of [[0,3],[2,1]])closedBarrier('NQPASS1_D4_end_'+i,E.D4.loggia[i],E.D4.loggia[j],4.58,1.2);\n  {\n    const R=wallRing(E.D8.poly);\n    for(let i=0;i<R.length;i++){\n      const a=R[i],b=R[(i+1)%R.length];\n      if(Math.abs(a[0]-b[0])<5&&centre([a,b])[0]>centre(E.D8.poly)[0]){\n        const f=basis(a,b);closedBarrier('NQPASS1_D8_service_gate',at(f,.55,0),at(f,Math.min(f.L-.55,4.1),0),.08,2.4);\n      }\n    }\n  }\n",
+    "  // NQPASS1: continue the enclosed S2 camera through its rear doorway and\n  // the low Y5 awning. The original S2 hall keeps priority inside the stairs.\n  {\n    const f=frameOf(E.D7),b=boxOf(E.S2.poly.map(p=>uv(f,p)));\n    stairCameras.push({id:'NQPASS1_Y5_S2',corridor:true,\n      ring:rect(f,b.u0,b.u1+4,-15.2,b.v0+.15),\n      transition:rect(f,b.u0-.3,b.u1+4.3,-15.5,b.v0+.4),\n      allowed:rect(f,b.u0-2,b.u1+6,-17,b.v0+2),y0:0,y1:3.3});\n  }\n",
+    "    // NQPASS1: the drawn S2/Y5 passage crosses the rear shell before reaching\n    // the stair footprint. Open that ground-only strip to the actual rear wall.\n    if(id==='D7'){\n      const b=boxOf(E.S2.poly.map(p=>uv(f,p))),rear=boxOf(q.poly.map(p=>uv(f,p))).v0;\n      cuts.push(rect(f,(b.u0+b.u1)/2-.08,b.u1-.12,rear-.2,b.v0+.12));\n    }\n"
+  ]
+}

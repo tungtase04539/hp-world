@@ -1062,6 +1062,23 @@ export function buildCampus(k,{atlas,louvres}){
   buildDrumR1(B,E,{k,feature,surfaces});buildS9Rails(B,E,{k,feature,surfaces});
   feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.65,ridge:2.83},{kind:3}); // NQROOF1: low sheet covers the 2.60 m posts.
   for(const id of ['H1','H2','H3','H4']){const q={...E[id],eave:E[id].height_m.top,ridge:E[id].height_m.top+.6};shell(q);roof(q);}
+  // NQPASS1: retained private-shell collision must have a visible closure.
+  // Reuse the two-sided ironwork atlas; public verandas and D6 stay open.
+  const closedBarrier=(id,a,b,y,h)=>feature(id,'closed-barrier',()=>{
+    const f=basis(a,b);B.push();B.onWall(a,b);windowPanel(0,y,f.L,y+h,.012,3);
+    B.mat('flat').color(C.green);if(y<1)B.box(f.L/2,y+h/2,.012,.06,h,.06);
+    B.box(f.L/2,y+h,.012,f.L,.06,.06);B.pop();
+  },{closed:true,footprint:[a,b],floor:y,height:h});
+  for(const [i,j]of [[0,3],[2,1]])closedBarrier('NQPASS1_D4_end_'+i,E.D4.loggia[i],E.D4.loggia[j],4.58,1.2);
+  {
+    const R=wallRing(E.D8.poly);
+    for(let i=0;i<R.length;i++){
+      const a=R[i],b=R[(i+1)%R.length];
+      if(Math.abs(a[0]-b[0])<5&&centre([a,b])[0]>centre(E.D8.poly)[0]){
+        const f=basis(a,b);closedBarrier('NQPASS1_D8_service_gate',at(f,.55,0),at(f,Math.min(f.L-.55,4.1),0),.08,2.4);
+      }
+    }
+  }
   for(const id of ['W1','W2','W3'])feature(id,'fence',()=>{
     const q=E[id],P=q.line,f=basis(...P),count=Math.round(f.L/2.6),thickness=Math.max(...q.poly.map(p=>Math.abs(uv(f,p)[1])))*2;
     prism(q.poly,0,2.6,C.wall);B.push();B.onWall(...P);B.mat('stucco').color(C.trim);

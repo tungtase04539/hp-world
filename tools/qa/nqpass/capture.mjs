@@ -4,7 +4,7 @@ const {createHash}=await import('node:crypto');
 const {PW_URL}=await import('../pw.mjs');
 const {gpuChromeArgs}=await import('../gpulock.mjs');
 const {prepare}=await import('../nqcampus/collision_audit.mjs');
-const {ownerPassage}=await import('./audit.mjs');
+const {ownerPassage,openingInventory}=await import('./audit.mjs');
 const {stairInputRoute}=await import('../staircam/input_route.mjs');
 const arg=(key,fallback)=>process.argv.includes(key)?process.argv[process.argv.indexOf(key)+1]:fallback;
 const root=path.resolve(arg('--dist','E/dist')),out=path.resolve(arg('--out','/Users/macstudio/hp-world-work/jobs-out/PASS_SHARED'));
@@ -53,7 +53,7 @@ try{
     h.renderer.render=function(scene,camera,...rest){const c=__passCapture;if(c.record&&scene===h.scene&&camera===h.camera&&(h.input.forward||h.input.right))c.frames.push({p:h.pState.pos.toArray(),camera:camera.position.toArray(),visible:h.player.group.visible});return render.call(this,scene,camera,...rest);};
     h.hooks.on('rendered',()=>{const c=__passCapture,n=c.frames.length;if(c.record&&n&&n%3===0&&c.shots.at(-1)?.frame!==n)c.shots.push({frame:n,p:h.pState.pos.toArray(),data:h.renderer.domElement.toDataURL('image/jpeg',.75).split(',')[1]});});
   });
-  const extra=arg('--routes',''),routes=extra?JSON.parse(fs.readFileSync(extra)): [owner];
+  const extra=arg('--routes',''),inspect=arg('--inspect-closures','0')==='1',routes=inspect?[]:extra?JSON.parse(fs.readFileSync(extra)): [owner];
   for(const route of routes)for(const reverse of [false,true]){
     const id=route.id+'_'+(reverse?'reverse':'forward'),points=reverse?route.points.slice().reverse():route.points;
     await page.evaluate(()=>{Object.assign(__passCapture,{record:true,frames:[],shots:[]});});
@@ -66,6 +66,30 @@ try{
       row.strip=`${phase}-T${tier}-${id}-strip.jpg`;fs.writeFileSync(path.join(out,row.strip),Buffer.from(data,'base64'));row.stripFrames=shots.map(s=>({frame:s.frame,p:s.p}));
     }
     report.routes.push(row);save();console.log('NQPASS1_INPUT '+JSON.stringify({phase,tier,id,pass:row.pass,hidden:row.hidden,frames:row.frames,end:row.end}));
+  }
+  if(inspect){
+    report.inspections=[];
+    for(const row of openingInventory(p.ctx).filter(r=>r.closure)){
+      const a=row.points[0],b=row.points.at(-1),x=(a.x+b.x)/2,z=(a.z+b.z)/2,dx=a.x-b.x,dz=a.z-b.z,L=Math.hypot(dx,dz),nx=dx/L,nz=dz/L;
+      const frames=[];
+      for(let i=0;i<12;i++){
+        const side=i<6?1:-1,u=((i%6)/5-.5),distance=row.id.startsWith('D8')?1.2:2.4;
+        const pose={eye:[x+nx*side*distance-nz*u,a.y+1.5,z+nz*side*distance+nx*u],target:[x,a.y+.7,z],fov:row.id.startsWith('D8')?90:65};
+        const data=await page.evaluate(async pose=>{
+          const T=await import('/lib/three.module.js'),c=new T.PerspectiveCamera(pose.fov,innerWidth/innerHeight,.06,3000);c.position.fromArray(pose.eye);c.lookAt(...pose.target);c.updateMatrixWorld(true);__hp._aerialCam=c;
+          await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+          return new Promise(r=>{const off=__hp.hooks.on('rendered',()=>{off();r(__hp.renderer.domElement.toDataURL('image/jpeg',.8).split(',')[1]);});});
+        },pose);frames.push({pose,data});
+      }
+      const data=await page.evaluate(async frames=>{const images=await Promise.all(frames.map(src=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='data:image/jpeg;base64,'+src;}))),c=document.createElement('canvas'),w=480,h=Math.round(w*images[0].height/images[0].width);c.width=w*4;c.height=h*3;const g=c.getContext('2d');images.forEach((q,i)=>g.drawImage(q,i%4*w,Math.floor(i/4)*h,w,h));return c.toDataURL('image/jpeg',.82).split(',')[1];},frames.map(f=>f.data));
+      const file=`${phase}-T${tier}-${row.id}-inspection.jpg`;fs.writeFileSync(path.join(out,file),Buffer.from(data,'base64'));
+      report.inspections.push({id:row.id,file,method:'12 rendered inspection views, six on each side; no traversal claim for a closed area',poses:frames.map(f=>f.pose)});save();
+    }
+    for(const prefix of ['audit-before','audit-after']){
+      const file=path.join(out,`${prefix}-T${tier}.svg`);if(!fs.existsSync(file))continue;
+      const data=await page.evaluate(async svg=>{const image=new Image();image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await image.decode();const c=document.createElement('canvas');c.width=image.width;c.height=image.height;c.getContext('2d').drawImage(image,0,0);return c.toDataURL('image/jpeg',.88).split(',')[1];},fs.readFileSync(file,'utf8'));
+      fs.writeFileSync(file.replace(/\.svg$/,'.jpg'),Buffer.from(data,'base64'));
+    }
   }
   report.complete=true;save();
 }catch(e){report.error=e.stack;save();process.exitCode=1;}
