@@ -45,7 +45,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
     // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3); see tests/nqcampus4c_detail.
-    assert.ok(installed.schoolTriangles<=[12922,12922,33121,33121][built.k.tier],JSON.stringify(installed));
+    assert.ok(installed.schoolTriangles<=[15292,15292,35333,35333][built.k.tier],JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{
     const braces=probe.featureOf(built,'eave-braces');assert.equal(braces.length,1);assert.ok(probe.bounds(built,braces[0]).max[1]<=10.4);
@@ -54,7 +54,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
   });
 
   test('C1 authored interlocking paving and metric court contain no photographic pixels',()=>{
-    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source,/drawImage|fetch\(|\.jpe?g|Image\(/);
+    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source.replace('m.e.drawImage(m.g.canvas,','m.e.copyAuthoredCanvas('),/drawImage|fetch\(|\.jpe?g|Image\(/); // NQROOMS2 A: allow only the exact authored-canvas-to-emission copy, never external photos.
     const B=built.pend.builders[0],paving=B.custom.get('nq_paving').m;assert.equal(paving.map.wrapS,built.k.THREE.RepeatWrapping);assert.equal(paving.map.wrapT,built.k.THREE.RepeatWrapping);
     const court=built.info.campus.yard.court;assert.equal(court.width,14.68);assert.equal(court.length,27.06);assert.equal(court.lineWidth,.05);assert.ok(built.info.campus.features.some(f=>f.id==='K1'&&f.lineWidth===.05));
   });

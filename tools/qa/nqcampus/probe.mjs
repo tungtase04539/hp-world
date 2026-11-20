@@ -222,7 +222,7 @@ export async function supportGate(built) {
 
 function geometryGateV4(built){
   // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3).
-  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[12922,12922,33121,33121][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
+  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[15292,15292,35333,35333][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   assert.equal(a.degenerate,0,'nondegenerate planter and campus geometry');assert.equal(a.duplicates,0,'duplicate triangles');assert.equal(a.outside,0);assert.deepEqual(overlapAudit(built),[]);
   for(const B of built.pend.builders)assert.equal(B.tris,[...B.bufs.values()].reduce((n,b)=>n+b.i.length/3,0));
   const ids=built.info.campus.features.map(f=>f.id);assert.equal(new Set(ids).size,ids.length);
@@ -244,7 +244,7 @@ async function installedInventoryV4(built){
   for(const q of expected)assert.ok(rows.some(r=>Math.hypot(r.x-q.point[0],r.z-q.point[1])<.01),q.id+' rooted at plan anchor');
   assert.equal(new Set(rows.map(r=>r.x.toFixed(3)+','+r.z.toFixed(3))).size,rows.length);
   const plantTriangles=rows.reduce((n,r)=>n+r.triangles,0),schoolTriangles=summary(built).triangles;
-  assert.ok(schoolTriangles<=[12922,12922,33121,33121][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4.
+  assert.ok(schoolTriangles<=[15292,15292,35333,35333][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4.
 }
 
 // NQFENCE1 item 5: retain the 53-triangle T1 headroom; boundary delta is exactly +549.

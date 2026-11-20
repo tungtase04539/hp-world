@@ -30370,3 +30370,6 @@ The 27 narrow doors swing 90 degrees inward, with their hinge plane at least 3 c
 
 <!-- NQROOMS2 C -->
 Phone frame paint needs both reduced pigment and a rougher timber response because its direct sun lacks the PC shadow path. The shaded clock facade uses a fixed vertex-colour correction in the same opening batch; room artwork stays white-modulated. PC ink and material response remain unchanged. Frame colour probes must project from the builder's 2 m foundation, not the 2.08 m walking deck. Beading is 0.55 logical atlas pixels, down from 1.2.
+
+<!-- NQROOMS2 census -->
+Final campus triangles T0/T1/T2/T3 = 15088/15142/31345/34833, eight calls. The owner-pinned c56fea63b totals plus 2370/2370/2212/2212 give exactly those totals. Low/high caps are 15292/35333 (= measured +150/+500); whole-landmark totals are 140313/325388. All geometry digests use the existing INTEG2 1e-5 canonical census; Windows verification is pending. The exact-hunk beforeNQROOMS2 oracle composes before NQEND1, keeping older source-provenance assertions meaningful.
