@@ -67,10 +67,12 @@ test('CAMKEYS1 real orbit input biases the visible search, and exit adopts the d
     };
     update(true);const before=cam.stair.yaw;cam.yaw+=.4;cam.lastDrag=1;update();
     assert.ok(wrap(cam.stair.yaw-before)>0,'drag changes the visible yaw');
-    const held=stairMovementYaw(cam,1,0);
+    const held=stairMovementYaw(cam,1,0);let outside=0;
     for(let i=0;i<160;i++){
       feet.x-=Math.sin(held)*.05;feet.z-=Math.cos(held)*.05;update();
-      assert.ok(degrees(stairMovementYaw(cam,1,0)-held)<1e-8,'held basis crosses the exit without a jump');
+      const moved=stairMovementYaw(cam,1,0,1/60);outside=cam.stair?0:outside+1/60;
+      if(cam.stair)assert.ok(degrees(moved-held)<1e-8,'automatic camera motion preserves the held basis');
+      else if(outside>=.3)assert.equal(moved,cam.yaw,'owner HUDFIX3-1: retire the exit basis within 300 ms');
     }
     assert.equal(cam.stair,null);assert.ok(degrees(cam.yaw-held)<20,'adopted orbit has no hidden reversal');
     stairMovementYaw(cam,0,0);assert.equal(cam.stairMove,undefined);
