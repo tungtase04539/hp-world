@@ -7,6 +7,7 @@ import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from
 import {TIER} from '../device.js';
 import {NQ_OPENINGS,campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
+import {openingRoom,roomLayerUV} from './thptnq_campus_materials.js'; // NQROOMS2
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
 const C={wall:0xf0d796,trim:0xf3edda,roof:0xd29f91,green:0x275a49,iron:0x303b32,red:0x924c42,paving:0xb2b0a5};
@@ -146,8 +147,8 @@ export function buildCampus(k,{atlas,louvres}){
     // NQWIN2: phone rectangular service/rear bays bake the recess into the
     // opaque shutter/glass tile. The surveyed veranda/clock arches keep real
     // cutouts and 22.5 cm reveals on every tier. Collision holes are unchanged.
-    const visibleHoles=HI?holes:holes.filter(h=>!h.nqwin1||h.arch||h.flushSurround);
-    if(!HI&&visibleHoles.length&&visibleHoles.every(h=>h.flushSurround&&!h.arch)){
+    const visibleHoles=HI?holes:holes.filter(h=>!h.nqwin1||h.arch||h.flushSurround||h.roomGlass||h.door||['D2','D3','D6'].includes(h.host)); // NQROOMS2
+    if(!HI&&visibleHoles.length&&visibleHoles.every(h=>!h.arch)){
       // NQWIN2: aligned street shutters need only horizontal wall bands and
       // the piers between them, avoiding long triangulation bridges per hole.
       const ys=[...new Set([0,H,...visibleHoles.flatMap(h=>[h.v0,h.v1])])].sort((a,b)=>a-b);
@@ -179,9 +180,13 @@ export function buildCampus(k,{atlas,louvres}){
   // glass/backing/frame deliberately alias that same emitted quad for audits.
   function glazedOpening(o){
     o={depth:NQ_OPENINGS.reveal,roomDepth:4.7,lit:((o.room||o.bay)+o.row)%2===0,furnished:false,...o};
+    // NQROOMS2: physically separated atlas layers create parallax with no
+    // renderer hook, per-room mesh, material or per-frame builder work.
+    o.roomView=o.type==='shutter'?null:openingRoom(o);
     o.rise=o.arch?o.rise??(o.u1-o.u0)*NQ_OPENINGS.archRatio:0;
-    const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
+    const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround||o.roomView?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
     o.planeZ=z;o.revealMode=!HI&&!o.arch&&!o.flushSurround?'atlas':'cut';
+    if(o.roomView)o.revealMode='cut'; // NQROOMS2
     // Lot-edge tiles sit 1 mm inside a real cutout; an outward overlay would
     // be clamped behind the street wall and disappear on phone tiers.
     const f=feature(o.id,'glazed-opening',()=>{
@@ -190,6 +195,19 @@ export function buildCampus(k,{atlas,louvres}){
         B.quad([o.u0,o.v0,z],[o.u1,o.v0,z],[o.u1,o.v1,z],[o.u0,o.v1,z],openingAtlasUV(o));
       },{interior:'opaque-atlas',sealed:true});
       for(const [suffix,kind]of [['frame','opening-frame'],['backing','opening-backing']])B.nqCampusFeatures.push({id:o.id+'_'+suffix,kind,ranges:base.ranges,interior:'opaque-atlas',closed:true,lit:o.lit});
+      if(o.roomView){
+        const near=z-.012,far=near-Math.min(1.25,o.roomDepth*.3),x0=o.u0+.002,x1=o.u1-.002,y0=o.v0+.002,y1=o.v1-.002;
+        feature(o.id+'_room','room-atlas-layers',()=>{
+          const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomLayerUV(o,layer));};
+          quad([[x0,y0,far],[x1,y0,far],[x1,y1,far],[x0,y1,far]],'back');
+          quad([[x0,y0,near],[x0,y0,far],[x0,y1,far],[x0,y1,near]],'side');
+          quad([[x1,y0,far],[x1,y0,near],[x1,y1,near],[x1,y1,far]],'side');
+          quad([[x0,y0,near],[x1,y0,near],[x1,y0,far],[x0,y0,far]],'floor');
+          quad([[x0,y1,far],[x1,y1,far],[x1,y1,near],[x0,y1,near]],'ceiling');
+          const mid=near+(far-near)*.48;
+          if(HI||o.door)quad([[x0,y0,mid],[x1,y0,mid],[x1,y1,mid],[x0,y1,mid]],'furniture');
+        },{...o.roomView,near,far,triangles:HI||o.door?12:10,merged:true});
+      }
       if(o.room)B.nqCampusFeatures.push({id:o.id+'_plate',kind:'opening-plate',ranges:base.ranges,room:o.room,door:o.door,atlas:true});
       // At most one ajar group per opening, also on T1. It opens toward the
       // veranda so the opaque room term cannot hide it. Entry collision and
@@ -257,7 +275,7 @@ export function buildCampus(k,{atlas,louvres}){
       // Ray into the surveyed polygon bounds the backing depth of narrow lodges/offices.
       const P=q.poly.map(p=>uv(f,p)),depths=[];
       for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length];if((a[0]<=x&&b[0]>=x)||(b[0]<=x&&a[0]>=x)){const t=(x-a[0])/(b[0]-a[0]);if(Number.isFinite(t)){const v=a[1]+t*(b[1]-a[1]);if(v<-.3)depths.push(-v);}}}
-      specs.push({id:q.id+'_'+facade+'_'+row+'_'+bay,host:q.id,facade,row,bay,frame:f,room:0,door,floor,ceiling,u0:x-w/2,u1:x+w/2,v0:door?floor+.08:rows[row],v1:Math.min(ceiling-.25,rows[row]+1.9),depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,flushSurround:q.id==='D1'&&f.n[1]<-.5,sillProjection:q.id==='D1'&&f.n[1]<-.5?.001:.07,roomDepth:Math.max(.6,Math.min(4.7,...depths.map(d=>d-.25)))});
+      specs.push({id:q.id+'_'+facade+'_'+row+'_'+bay,host:q.id,facade,row,bay,frame:f,room:0,door,floor,ceiling,u0:x-w/2,u1:x+w/2,v0:door?floor+.08:rows[row],v1:Math.min(ceiling-.25,rows[row]+1.9),depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,flushSurround:q.id==='D1'&&f.n[1]<-.5,sillProjection:q.id==='D1'&&f.n[1]<-.5?.001:.07,roomDepth:Math.max(.6,Math.min(4.7,...depths.map(d=>d-.25))),roomGlass:!shutters}); // NQROOMS2
     }
     wallEdge(f.a,at(f,f.L,0),q.eave,{holes:[...legacyHoles,...specs],collisionHoles:legacyHoles,exterior});
     B.push();B.onWall(f.a,at(f,f.L,0));for(const o of specs)(shutters?rectangularShutter:rectangularGlazing)(o);B.pop();return specs;

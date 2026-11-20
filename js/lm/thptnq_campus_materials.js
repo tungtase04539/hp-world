@@ -1,6 +1,9 @@
 // Original, deterministic artwork. Owner photographs are reference evidence only.
 import {paintDetailAtlas} from './thptnq_detail.js';
 import { HI } from './kit.js';
+// NQROOMS2: use the same deterministic layout choice as the enterable cells.
+import ENTRIES from '../../content/nq/entries.json' with {type:'json'};
+import {roomVariation} from '../nq/rooms/variation.js';
 export const CAMPUS_COLOURS = Object.freeze({
   ochre: '#f3d9a4', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
   curb: '#dfb044', tread: '#722e29', drum: '#af2833', wood: '#38251d',
@@ -329,6 +332,92 @@ export const openingTransomY=o=>o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v
 let winMaterials;
 const winUV=(cell,x=0,y=0)=>[(cell%WIN_COLS+(2+x*252)/256)/WIN_COLS,1-(Math.floor(cell/WIN_COLS)+(2+y*124)/128)/WIN_ROWS];
 export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
+// NQROOMS2: no scene objects or callbacks per room. These are atlas layers in
+// the existing merged opening batch, including on worker/cache hydration.
+export function openingRoom(o){
+  const candidates=ENTRIES.rooms.filter(e=>e.host===o.host);
+  const x=(o.u0+o.u1)/2,px=o.frame.a[0]+o.frame.u[0]*x,pz=o.frame.a[1]+o.frame.u[1]*x;
+  const entry=(o.room&&candidates.find(e=>e.id==='P'+o.room))||candidates.slice().sort((a,b)=>{
+    const score=e=>Math.hypot(px-e.door.x,pz-e.door.z)+Math.abs((o.floor||0)+2.08-e.door.y)*4;
+    return score(a)-score(b);
+  })[0];
+  const id=entry?.id||o.host+'-'+o.row+'-'+o.bay,variant=roomVariation(id);
+  const type=entry?.type||'office',classroom=type.includes('classroom');
+  return {entryId:id,type:classroom?'classroom':type,number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:variant.seed,boardSide:classroom?'right':null};
+}
+export function roomLayerUV(o,layer){
+  const r=o.roomView,key='room/'+layer+'/'+(layer==='back'||layer==='furniture'?r.type+'/'+r.columns:'shared')+'/'+Number(o.lit);
+  let cell=winMaterials.cells.get(key);
+  if(cell===undefined){
+    cell=winMaterials.cells.size;if(cell>=127)throw Error('NQROOMS2 atlas capacity');
+    winMaterials.cells.set(key,cell);paintRoomLayer(winMaterials,cell,o,layer);
+    for(const t of winMaterials.textures)t.needsUpdate=true;
+  }
+  return [winUV(cell,0,1),winUV(cell,1,1),winUV(cell,1,0),winUV(cell,0,0)];
+}
+function paintRoomLayer(m,cell,o,layer){
+  const scale=m.size/2048,x=cell%8*256+2,y=Math.floor(cell/8)*128+2;
+  const g=m.g;g.save();g.scale(scale,scale);g.translate(x,y);g.beginPath();g.rect(0,0,252,124);g.clip();
+  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+  const poly=(points,c)=>{g.fillStyle=c;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
+  const line=(points,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();};
+  const r=o.roomView;
+  const desk=(x,y,s)=>{
+    poly([[x,y],[x+28*s,y-3*s],[x+40*s,y+4*s],[x+10*s,y+8*s]],'#916346');
+    poly([[x+10*s,y+8*s],[x+40*s,y+4*s],[x+40*s,y+8*s],[x+10*s,y+12*s]],'#4c3025');
+    for(const dx of [11,37])rect(x+dx*s,y+9*s,1.8*s,14*s,'#302b26');
+    poly([[x-4*s,y+14*s],[x+23*s,y+11*s],[x+29*s,y+15*s],[x+2*s,y+19*s]],'#a88454');
+    for(const dx of [2,24])rect(x+dx*s,y+18*s,2*s,10*s,'#43392c');
+  };
+  const shelf=(x,y,w,h)=>{
+    rect(x,y,w,h,'#73543a');rect(x+2,y+2,w-4,h-4,'#273b35');
+    for(let row=0;row<3;row++){for(let i=0;i<7;i++)rect(x+4+i*(w-8)/7,y+3+row*h/3,(w-12)/7,h/3-5,['#a89066','#586e67','#9b6b50','#d0bc8e'][i%4]);rect(x,y+(row+1)*h/3-2,w,2,'#ae8758');}
+  };
+  if(layer==='furniture'){
+    if(r.type==='classroom')for(let row=0;row<2;row++)for(let col=0;col<r.columns;col++)desk(18+col*67+row*5,69+row*21,1.05+row*.17);
+    else if(r.type==='hall')for(let row=0;row<3;row++)for(let col=0;col<7;col++){const x=12+col*32,y=72+row*16;rect(x,y,17,9,'#886443');rect(x+2,y+9,2,7,'#42372c');rect(x+13,y+9,2,7,'#42372c');}
+    else if(r.type==='library')shelf(12,46,42,65);
+    else if(r.type==='health'){rect(26,81,89,11,'#ded9bf');rect(26,92,5,17,'#536c63');rect(109,92,5,17,'#536c63');}
+    else if(r.type!=='gym')desk(60,83,1.7);
+    // Fan silhouettes and suspension rods occupy the same alpha-tested layer.
+    if(r.type!=='gym')for(const [x,y,s] of [[72,23,1],[163,15,.65]]){
+      rect(x,y-11,1,10,'#817d69');poly([[x,y],[x-24*s,y-5*s],[x-26*s,y-2*s],[x-3*s,y+2*s]],'#dddcc9');poly([[x,y],[x+20*s,y-6*s],[x+25*s,y-3*s],[x+3*s,y+3*s]],'#b7b9aa');poly([[x,y],[x-4*s,y+12*s],[x-8*s,y+12*s],[x-3*s,y]],'#babba8');rect(x-3,y-1,7,4,'#e0dfcd');
+    }
+  }else if(layer==='floor'){
+    rect(0,0,252,124,'#b1ab92');for(let x=0;x<=252;x+=28)line([[x,0],[x,124]],'#827e6a',.6);for(let y=0;y<=124;y+=20)line([[0,y],[252,y]],'#827e6a',.6);
+  }else if(layer==='ceiling'){
+    rect(0,0,252,124,'#c9c8b6');for(let x=0;x<252;x+=42)line([[x,0],[x,124]],'#aeae9c',.5);for(const y of [28,83]){rect(55,y,143,5,'#777c72');rect(59,y,135,2,'#e4e5cb');}
+  }else if(layer==='side'){
+    rect(0,0,252,124,'#cebd88');rect(0,79,252,45,'#b2ab89');rect(0,119,252,5,'#857b5e');
+  }else{
+    rect(0,0,252,124,'#c5b780');rect(0,79,252,45,'#a9a38a');
+    poly([[0,95],[252,95],[252,124],[0,124]],'#b7b19e');
+    for(let x=0;x<252;x+=30)line([[126+(x-126)*.65,95],[x,124]],'#888776',.6);
+    if(r.type==='classroom'){
+      // N047/N048/N050: the teaching wall is to the right from the door.
+      poly([[137,38],[247,26],[247,80],[137,76]],'#d9cfaa');poly([[140,40],[244,29],[244,77],[140,73]],'#21483c');
+      line([[143,69],[242,73]],'#afba9d',1);for(let i=0;i<5;i++)line([[151+i*16,49-i],[158+i*16,47-i],[162+i*16,51-i]],'#9da994',.6);
+      poly([[126,98],[252,102],[252,114],[125,106]],'#827f6c');
+      rect(128,83,22,14,'#54746a');rect(125,81,28,3,'#a49f7e');
+      // Original portrait-shaped artwork and two slogan boards; no copied text.
+      rect(193,9,14,17,'#745d3c');rect(195,11,10,13,'#ddd1aa');g.fillStyle='#8b7b61';g.beginPath();g.arc(200,15,2.4,0,Math.PI*2);g.fill();poly([[197,19],[203,19],[205,23],[195,23]],'#8b7b61');
+      for(const x of [150,218]){rect(x,16,25,10,'#745d3c');rect(x+1,17,23,8,'#d9caaa');line([[x+4,20],[x+20,20]],'#795244',1.2);}
+      shelf(9,47,25,44);for(let row=0;row<3;row++)for(let col=0;col<r.columns;col++)desk(36+col*29+row*2,77+row*7,.43+row*.09);
+    }else if(r.type==='library'){for(const x of [12,84,156])shelf(x,22,53,65);desk(75,96,1);}
+    else if(r.type==='hall'){
+      rect(18,15,216,68,'#79554d');for(let x=23;x<234;x+=13)rect(x,17,3,64,'#986858');rect(18,81,216,8,'#5f5140');rect(14,89,224,5,'#9f8b64');
+      for(let row=0;row<3;row++)for(let col=0;col<9;col++)rect(14+col*25,99+row*8,13,5,'#72563d');
+    }else if(r.type==='gym'){
+      rect(104,20,44,26,'#dddcc7');g.strokeStyle='#876b48';g.lineWidth=2;g.strokeRect(120,31,15,9);line([[119,43],[137,43],[134,49],[122,49],[119,43]],'#a27e58',2);line([[18,115],[68,95],[187,95],[234,115]],'#e2dfb9',2);
+    }else if(r.type==='health'){rect(14,68,72,10,'#eee7ce');rect(22,78,3,18,'#5b6e61');rect(76,78,3,18,'#5b6e61');shelf(196,33,36,58);desk(100,88,.8);}
+    else{shelf(13,24,46,67);desk(92,82,1.4);rect(172,22,48,24,'#536c5c');rect(177,27,38,14,'#c8c5a6');}
+  }
+  g.restore();
+  // Night uses the same ink, so desks remain readable instead of a solid glow.
+  m.e.drawImage(m.g.canvas,(x-2)*scale,(y-2)*scale,256*scale,128*scale,(x-2)*scale,(y-2)*scale,256*scale,128*scale);
+  m.e.save();m.e.globalCompositeOperation='source-atop';m.e.fillStyle=o.lit?'rgba(83,57,22,.45)':'rgba(0,0,0,.96)';m.e.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*scale);m.e.restore();
+  m.p.fillStyle='#00e500';m.p.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*scale);
+}
 export function openingAtlasUV(o,{leaf=false,interior=false}={}){
   const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
   const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
@@ -367,6 +456,8 @@ function paintOpeningCell(m,cell,o,kind){
   // G = roughness. Both glass and painted timber are dielectrics: use
   // Standard Fresnel with the existing sky, saving a metallic-map sampler.
   p.fillStyle='#00384d';p.fillRect(0,0,w,h);
+  // NQROOMS2: cut glass texels reveal the layered room in this same batch.
+  if(!shutter)for(const c of [g,e])c.clearRect(0,0,w,h);
   const timber=(x,y,ww,hh)=>{g.fillStyle=OPENING_PAINT.frame;g.fillRect(x,y,ww,hh);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
   const pane=(x0,x1,y0,y1,isDoor)=>{
     timber(x0,y0,3,y1-y0);timber(x1-3,y0,3,y1-y0);timber(x0,y0,x1-x0,2.5);timber(x0,y1-3,x1-x0,3);
