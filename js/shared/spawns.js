@@ -11,7 +11,7 @@ export const NQYARD_CAPACITY = 60;
 export const NQYARD_POINTS = Object.freeze(Array.from({length:64}, (_, i) => {
   const x = -233.2 + (i % 8) * 2.4, z = 274 + Math.floor(i / 8) * 2.4;
   return Object.freeze({x, z, yaw:Math.atan2(-260.31-x, 286.857-z)});
-}).filter(p => !(p.z > 287 && p.x < -228.5)));
+}).filter(p => !(p.z > 287 && p.x < -228.5)).sort((a,b)=>Math.abs(a.z-281.2)-Math.abs(b.z-281.2))); // SPAWN1: central rows keep the initial camera clear of tree crowns.
 export const NQYARD_EVENT = Object.freeze({enabled:true,
   startMs:Date.parse('2026-11-20T00:00:00+07:00'), endMs:Date.parse('2026-12-01T00:00:00+07:00')});
 export function nqyardEventOn(policy = NQYARD_EVENT, now = Date.now()) {

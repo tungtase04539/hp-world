@@ -19,6 +19,15 @@ if(!process.env.SPAWN1_GEOMETRY_CHILD){
   assert.equal(S.NQYARD_POINTS.length,60);
   const {geometry}=await import('../../tools/qa/spawn1/geometry.mjs'),g=await geometry(+process.env.HP_TIER);
   try{
+    const {NQ_PLAN}=await import('../../js/lm/thptnq_plan.js');
+    const {readFileSync}=await import('node:fs');
+    const camera=readFileSync(new URL('../../js/main.js',import.meta.url),'utf8').match(/const cam = \{ yaw: [^,]+, pitch: ([\d.]+), dist: ([\d.]+)/);assert.ok(camera);
+    const boom=Math.cos(+camera[1])*+camera[2];
+    for(const p of S.NQYARD_POINTS.slice(0,3))for(const tree of Object.values(NQ_PLAN.elements).filter(q=>q.kind==='tree'&&q.include!==0)){
+      const dx=-Math.sin(p.yaw)*boom,dz=-Math.cos(p.yaw)*boom;
+      const t=Math.max(0,Math.min(1,((tree.point[0]-p.x)*dx+(tree.point[1]-p.z)*dz)/(boom*boom)));
+      assert.ok(Math.hypot(tree.point[0]-p.x-t*dx,tree.point[1]-p.z-t*dz)>tree.height_m.crown_radius+.5,'the first group and its default camera boom stay outside '+tree.id+' crown, including jitter');
+    }
     for(const [i,p]of S.NQYARD_POINTS.entries()){
       assert.ok(inYard(p.x,p.z,1));
       const aim=Math.atan2(SITE.stage.x-p.x,SITE.stage.z-p.z);assert.ok(Math.abs(aim-p.yaw)<1e-9);
