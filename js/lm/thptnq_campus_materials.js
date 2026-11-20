@@ -345,7 +345,7 @@ const roomCell=(span=1)=>{
 };
 // NQROOMS2: no scene objects or callbacks per room. These are atlas layers in
 // the existing merged opening batch, including on worker/cache hydration.
-export function openingRoom(o){
+export function openingRoom(o,elements){
   const candidates=ENTRIES.rooms.filter(e=>e.host===o.host);
   const x=(o.u0+o.u1)/2,px=o.frame.a[0]+o.frame.u[0]*x,pz=o.frame.a[1]+o.frame.u[1]*x;
   const entry=(o.room&&candidates.find(e=>e.id==='P'+o.room))||candidates.slice().sort((a,b)=>{
@@ -354,11 +354,15 @@ export function openingRoom(o){
   })[0];
   // NQROOMS3: unnumbered service bays must not inherit a neighbouring class.
   const service=o.host==='D7'&&o.row===1&&o.bay===11;
-  const id=service?'D7-service-1-11':o.host==='D3'?'D3-service-'+o.row:entry?.id||o.host+'-service-'+o.row,variant=roomVariation(id);
-  const type=service?'service':o.host==='D3'?'office':entry?.type||'office',classroom=type.includes('classroom');
+  // Owner facts: D3 is gym space with a south-end meeting room. Its last
+  // surveyed west bay is the rendering division, not a new masonry wall.
+  const d3=elements?.D3,meeting=o.host==='D3'&&o.row===0&&d3&&d3Along(d3,[px,pz])>.8;
+  const id=service?'D7-service-1-11':o.host==='D3'?(meeting?'D3-meeting':'D3-gym-'+o.row):entry?.id||o.host+'-service-'+o.row,variant=roomVariation(id);
+  const type=service?'service':o.host==='D3'?(meeting?'hall':'gym'):entry?.type||'office',classroom=type.includes('classroom');
   const roomId=id+(['D1','D4'].includes(o.host)?'/row'+o.row:'');
   return {entryId:id,roomId,type:classroom?'classroom':type,number:classroom?entry.number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:roomVariation(roomId).seed,boardSide:classroom?'right':null};
 }
+const d3Along=(q,p)=>{const [a,b]=q.poly,dx=b[0]-a[0],dz=b[1]-a[1];return ((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz);};
 
 // NQROOMS3: one volume per mapped room. Classroom bounds are the existing
 // D6CORE1 partitions; unsurveyed service divisions use entry midpoints.
@@ -379,6 +383,8 @@ export function roomSpacePlan(openings,features,elements){
       // Bay 11 is service/health; bay 12 belongs to S8, including its void.
       const lo=o.bay*f.L/q.bays,hi=(o.bay+1)*f.L/q.bays;
       P=clip(clip(clip(P,p=>uv(f,p)[0]-lo),p=>hi-uv(f,p)[0]),p=>-.225-uv(f,p)[1]);
+    }else if(r.host==='D3'&&r.row===0){
+      P=clip(P,p=>r.type==='hall'?d3Along(q,p)-.8:.8-d3Along(q,p));
     }else if(!shell&&r.type!=='gym'){
       const peers=rooms.filter(s=>s.host===r.host&&s.row===r.row),anchor=s=>{
         const doors=s.openings.filter(o=>o.door),a=doors.length?doors:s.openings;
@@ -391,8 +397,8 @@ export function roomSpacePlan(openings,features,elements){
     const points=P.map(p=>uv(f,p)),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const lo=Math.min(...xs),hi=Math.max(...xs),near=Math.min(-.24,Math.max(...zs)-.02),far=Math.min(...zs)+.025;
     Object.assign(r,{frame:f,footprint:P,u0:lo,u1:hi,near,far,depth:near-far,
-      floor:shell?shell.floor+.095:r.type==='gym'?.095:Math.min(...r.openings.map(o=>o.floor))+.095,
-      ceiling:shell?shell.ceiling-.02:r.type==='gym'?q.eave-.24:Math.min(...r.openings.map(o=>o.ceiling))-.04,
+      floor:shell?shell.floor+.095:r.host==='D2'?.095:Math.min(...r.openings.map(o=>o.floor))+.095,
+      ceiling:shell?shell.ceiling-.02:r.host==='D2'?q.eave-.24:Math.min(...r.openings.map(o=>o.ceiling))-.04,
       lit:!!(r.seed%2===0),partitions:[lo,hi],blackboards:r.type==='classroom'?1:0,
       platform:r.type==='classroom'?{wall:'right',u:hi-.9,height:.15}:null,
       doors:r.openings.filter(o=>o.door).map(o=>o.id),openingIds:r.openings.map(o=>o.id)});

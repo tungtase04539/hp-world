@@ -71,6 +71,8 @@ test('D6 yard windows retain the real corridor and stair views instead of a clas
   for(const o of yard){assert.equal(o.roomSample?.type,'corridor');assert.equal(o.roomSample.id,'D6-corridor-'+o.row);assert.equal(o.roomView,null);}
   for(const o of O.filter(o=>o.host==='D6'&&o.facade.startsWith('stair')))assert.equal(o.roomSample?.type,'stair');
   assert.ok(C.rooms?.some(r=>r.type==='hall'));assert.ok(C.rooms.some(r=>r.type==='library'));assert.ok(C.rooms.some(r=>r.type==='office'));assert.ok(C.rooms.some(r=>r.type==='gym'));
+  assert.equal(O.find(o=>o.id==='D3_south_1').roomSample.type,'hall','owner facts: the south door enters the meeting room');
+  assert.ok(C.rooms.filter(r=>r.host==='D3').every(r=>['hall','gym'].includes(r.type)),'D3 is not an office or classroom block');
 });
 
 test('room mapping reduces the NQROOMS2 budget, preserves eight calls and collision',async()=>{

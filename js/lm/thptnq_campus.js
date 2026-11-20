@@ -182,7 +182,7 @@ export function buildCampus(k,{atlas,louvres}){
     o={depth:NQ_OPENINGS.reveal,roomDepth:4.7,lit:((o.room||o.bay)+o.row)%2===0,furnished:false,...o};
     // NQROOMS2: physically separated atlas layers create parallax with no
     // renderer hook, per-room mesh, material or per-frame builder work.
-    o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room}); // D6CORE1: yard windows look into the real corridor.
+    o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room},E); // D6CORE1: yard windows look into the real corridor.
     // NQROOMS3: all apertures share the room's night state, including D6's corridor.
     if(o.roomView)o.lit=o.roomView.seed%2===0;
     o.roomSample=o.roomView?{id:o.roomView.roomId,type:o.roomView.type}:o.corridor?{id:o.facade.startsWith('stair')?'D6-stair':'D6-corridor-'+o.row,type:o.facade.startsWith('stair')?'stair':'corridor'}:null;
