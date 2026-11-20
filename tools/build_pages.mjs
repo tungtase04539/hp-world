@@ -571,8 +571,8 @@ export function soloPage(kind, options = {}) {
   const branded = typeof options === 'boolean' ? options : options.branded !== false;
   const ui3 = typeof options === 'object' && options.ui3;
   // Historical commits and standalone fixtures can predate the F3 bundle.
-  if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8">${ui3 ? ui3Head() : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Phố Cảng</title>${brandHead()}${ui3Head()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+  if (!branded) return `<!doctype html><html lang="vi"><head><meta charset="utf-8">${ui3 ? ui3Head() : ''}<meta name="viewport" content="width=device-width,initial-scale=1"><title>Phố Cảng</title><link rel="icon" href="assets/brand/favicon.png"><link rel="stylesheet" href="css/demo.css"></head><body class="demo-page"><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
+  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Phố Cảng</title>${brandHead()}${ui3Head()}<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/fonts.css"><link rel="stylesheet" href="css/ui3/brand.css"></head><body class="demo-page"><header><a class="u3-brand-lockup" href="./" aria-label="Phố Cảng — trang đầu"><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></a></header><main></main><script type="module">import {renderDemoPage} from './js/demo.js';renderDemoPage('${kind}');</script></body></html>`;
 }
 export const ASSET_REVALIDATE = 'public, max-age=0, must-revalidate';
 export const AUDIO_IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -661,7 +661,6 @@ export function makeHeaders(files) {
     '  X-Frame-Options: SAMEORIGIN',
     '  Cross-Origin-Opener-Policy: same-origin',
     '  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=()',  // mic: thoại Hội/nhóm (quyết định demo 'mic bật')
-    '  X-Robots-Tag: noindex, nofollow',
     ...assetRules,
     '/',
     '  Cache-Control: no-cache',
@@ -679,7 +678,8 @@ export function makeHeaders(files) {
 // Thử kín (chủ dự án 21/10/2026): không cho máy tìm kiếm lập chỉ mục — robots.txt + X-Robots-Tag mọi đường dẫn (_headers).
 // 20/11/2026 (chủ dự án chia sẻ link công khai): Facebook báo 403 vì robots.txt chặn hết => cho riêng các trình lấy ảnh xem trước
 // liên kết (không phải máy tìm kiếm, không phải trình thu thập huấn luyện AI) đọc trang; máy tìm kiếm vẫn bị chặn + X-Robots-Tag noindex.
-export const ROBOTS_TXT = 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n';
+// 20/11/2026 08:10 chủ dự án: "giờ không cấm trình thu thập nữa, mở hết ra đi" => robots.txt cho mọi tác nhân, bỏ X-Robots-Tag và thẻ noindex.
+export const ROBOTS_TXT = 'User-agent: *\nAllow: /\n';
 const PAGE_404 = '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   + '<title>Không tìm thấy — Phố Cảng</title>' + brandHead('/') + ui3Head('/')
   + '<link rel="stylesheet" href="/css/demo.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/brand.css"></head><body class="demo-page">'

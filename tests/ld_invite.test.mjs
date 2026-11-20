@@ -39,14 +39,14 @@ test('invitation metadata stays consistent, private, and site-relative in both b
   assert.equal(shareTitle, meta('name', 'twitter:title'));
   assert.equal(meta('property', 'og:description'), meta('name', 'twitter:description'));
   assert.match(meta('name', 'description'), /16 tuổi/);
-  assert.equal(meta('name', 'robots'), 'noindex,nofollow');
+  assert.doesNotMatch(html, /name="robots"[^>]*noindex/); // 20/11: chủ dự án mở cho mọi trình thu thập
   for (const site of [{url:'https://phocang.app/',publicSolo:false},{url:'https://solo.example/',publicSolo:true}]) {
     const built = rewriteSiteUrls(html, site);
     assert.match(built, new RegExp(`<link rel="canonical" href="${site.url}"`));
     assert.match(built, new RegExp(`<meta property="og:url" content="${site.url}"`));
     assert.ok(built.includes(`<meta property="og:image" content="${site.url}${shareImage}"`));
     assert.ok(built.includes(`<meta name="twitter:image" content="${site.url}${shareImage}"`));
-    assert.match(built, /noindex,nofollow/);
+    assert.doesNotMatch(built, /noindex/);
   }
 });
 

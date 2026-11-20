@@ -164,8 +164,8 @@ test('_headers: assets revalidate, index/version.json không cache, không có C
   assert.match(h, /Permissions-Policy: [^\n]*microphone=\(self\)/);
   // thử kín: không lập chỉ mục — X-Robots-Tag trong khối /* (mọi đường dẫn) + robots.txt chặn hết
   const all = h.split('\n/assets/*')[0];
-  assert.ok(all.startsWith('/*\n') && all.includes('\n  X-Robots-Tag: noindex, nofollow'), all);
-  assert.equal(ROBOTS_TXT, 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n');
+  assert.ok(all.startsWith('/*\n') && !all.includes('X-Robots-Tag'), all); // 20/11: chủ dự án mở cho mọi trình thu thập
+  assert.equal(ROBOTS_TXT, 'User-agent: *\nAllow: /\n');
 });
 
 const assetsJs = fs.readFileSync(path.join(ROOT, 'js/assets.js'), 'utf8');
@@ -198,7 +198,7 @@ test('kế hoạch dựng từ HEAD: không lỗi, không tệp cấm, không GL
   assert.equal(p.provenanceHits['js/i18n.js'], 2, 'chỉ cụm ghi công giấy phép đã duyệt');
   assert.ok(!('js/world.js' in p.provenanceHits) && !('js/facade_evidence.js' in p.provenanceHits));
   assert.equal(p.plan.find((e) => e.path === 'robots.txt').content, ROBOTS_TXT);
-  assert.match(p.plan.find((e) => e.path === '_headers').content, /X-Robots-Tag: noindex, nofollow/);
+  assert.doesNotMatch(p.plan.find((e) => e.path === '_headers').content, /X-Robots-Tag/);
   // bản phát hành đã GỠ CHÚ THÍCH: không còn chữ cấm (trừ cụm đã duyệt; lib/ trừ chú thích giấy phép), lib/ còn giấy phép three.js
   for (const e of p.plan.filter((x) => x.kind === 'code')) {
     // Mark acknowledged ranges in the ORIGINAL text: sequential deletion breaks overlapping exact phrases.
@@ -886,7 +886,7 @@ async function nx106CatalogWorker(fixture, consumer) {
     }
     assert.equal(result.plan.find(e => e.path === 'robots.txt').content, ROBOTS_TXT);
     const headers = result.plan.find(e => e.path === '_headers').content;
-    assert.match(headers, /X-Robots-Tag: noindex, nofollow/); assert.match(headers, /immutable/);
+    assert.doesNotMatch(headers, /X-Robots-Tag/); assert.match(headers, /immutable/);
     assert.equal(JSON.parse(result.plan.find(e => e.path === 'version.json').content).sha, meta.commit);
     assert.deepEqual(result.unreferenced, []);
     if (consumer === 'build') {
