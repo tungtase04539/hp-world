@@ -7,7 +7,7 @@ import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from
 import {TIER} from '../device.js';
 import {NQ_OPENINGS,campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
-import {openingRoom,roomLayerUV} from './thptnq_campus_materials.js'; // NQROOMS2
+import {openingRoom,roomLayerUV,recordOpeningNight} from './thptnq_campus_materials.js'; // NQROOMS2
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
 const C={wall:0xf0d796,trim:0xf3edda,roof:0xd29f91,green:0x275a49,iron:0x303b32,red:0x924c42,paving:0xb2b0a5};
@@ -1349,6 +1349,7 @@ export function buildCampus(k,{atlas,louvres}){
     camRoofs.push({ring:rect(f,0,L,0,.12),y0:3.3,y1:3.9,cover:true});
   }
   finishCampusMesh(B,B.nqCampusFeatures);
+  recordOpeningNight(openingMats.frame,B,openingRecords); // NQROOMS2 B
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).

@@ -477,14 +477,14 @@ function paintRoomLayer(m,cell,o,layer,span){
   m.e.save();m.e.globalCompositeOperation='source-atop';m.e.fillStyle=o.lit?'rgba(83,57,22,.45)':'rgba(0,0,0,.96)';m.e.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*span*scale);m.e.restore();
   m.p.fillStyle='#00e500';m.p.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*span*scale);
 }
-export function openingAtlasUV(o,{leaf=false,interior=false}={}){
-  const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
+export function openingAtlasUV(o,{leaf=false,interior=false,night=false}={}){
+  const kind=night?'leaf-night-door':interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
   const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
-  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille?'/grille':''); // NQEND1 B
+  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille&&!night?'/grille':''); // NQROOMS2 B: one closed double-leaf island per light flag.
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
     cell=roomCell();
-    winMaterials.cells.set(key,cell);paintOpeningCell(winMaterials,cell,o,kind);
+    winMaterials.cells.set(key,cell);paintOpeningCell(winMaterials,cell,night?{...o,grille:false}:o,kind);
     for(const t of winMaterials.textures)t.needsUpdate=true;
   }
   return [winUV(cell,0,1),winUV(cell,1,1),winUV(cell,1,0),winUV(cell,0,0)];
@@ -537,7 +537,7 @@ function paintOpeningCell(m,cell,o,kind){
       for(let j=0;j<2;j++)g.strokeRect(x0+5,bottom+4+j*(y1-bottom)*.45,x1-x0-10,(y1-bottom)*.34);}
   };
   if(!interior){
-    if(leaf)pane(0,w,0,h,door);
+    if(leaf){if(kind==='leaf-night-door'){pane(0,w/2,0,h,true);pane(w/2,w,0,h,true);}else pane(0,w,0,h,door);}
     else{
       const sy=(o.v1-openingTransomY(o))/(o.v1-o.v0)*h,count=kind==='tall-arch'?2:4;
       if(door){
@@ -573,6 +573,58 @@ export function campusOpeningMaterials(THREE){
   const palette=[OPENING_PAINT.frame,'#eee8d6'];
   palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});
   return winMaterials={frame,g,e,p,size,textures,cells:new Map(),used:new Set()};
+}
+
+// NQROOMS2 B: the codec retains these small descriptors. Vertex arrays are
+// prepared once after hydration; day/night changes only existing attributes.
+export function recordOpeningNight(material,B,openings){
+  material.userData.nqrooms2.leaves=openings.flatMap(o=>o.leaves.map(l=>({
+    ranges:B.nqCampusFeatures.find(f=>f.id===o.id+'_leaf').ranges.map(r=>[r.start,r.count]),
+    frame:o.frame,pivot:l.pivot,z:o.planeZ+.012,width:l.x1-l.x0,door:l.door,
+    eventRoom:['hall','gym'].includes(o.roomView?.type),
+    dayUV:openingAtlasUV(o,{leaf:true}),nightUV:openingAtlasUV(o,{leaf:true,night:l.door})
+  })));
+}
+export const openingNight=hour=>Number.isFinite(hour)&&(((hour%24+24)%24)>=18.5||((hour%24+24)%24)<6);
+export function installOpeningNight(mesh,hours){
+  const descriptors=mesh.material?.userData?.nqrooms2?.leaves;
+  if(!descriptors||mesh.userData.nqrooms2Night)return null;
+  const g=mesh.geometry,p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
+  const rows=descriptors.filter(d=>!d.eventRoom).map(d=>{
+    const indices=[...new Set(d.ranges.flatMap(([start,count])=>Array.from(g.index.array.slice(start,start+count))))];
+    const day=[],night=[];
+    for(const i of indices){
+      day.push(p.getX(i),p.getY(i),p.getZ(i),n.getX(i),n.getY(i),n.getZ(i),uv.getX(i),uv.getY(i));
+      const u=(uv.getX(i)-d.dayUV[0][0])/(d.dayUV[1][0]-d.dayUV[0][0]),v=(uv.getY(i)-d.dayUV[0][1])/(d.dayUV[3][1]-d.dayUV[0][1]);
+      const x=d.pivot+Math.max(0,Math.min(1,u))*d.width*(d.door?2:1);
+      night.push(d.frame.a[0]+d.frame.u[0]*x+d.frame.n[0]*d.z,p.getY(i),d.frame.a[1]+d.frame.u[1]*x+d.frame.n[1]*d.z,
+        d.frame.n[0],0,d.frame.n[1],d.nightUV[0][0]+u*(d.nightUV[1][0]-d.nightUV[0][0]),d.nightUV[0][1]+v*(d.nightUV[3][1]-d.nightUV[0][1]));
+    }
+    return {indices,day:new Float32Array(day),night:new Float32Array(night)};
+  });
+  let last=false,changes=0;
+  const update=()=>{
+    const closed=openingNight(hours());if(closed===last)return false;
+    for(const row of rows){const a=closed?row.night:row.day;for(let k=0;k<row.indices.length;k++){
+      const i=row.indices[k],j=k*8;p.setXYZ(i,a[j],a[j+1],a[j+2]);n.setXYZ(i,a[j+3],a[j+4],a[j+5]);uv.setXY(i,a[j+6],a[j+7]);
+    }}
+    p.needsUpdate=n.needsUpdate=uv.needsUpdate=true;last=closed;changes++;return true;
+  };
+  const prior=mesh.onBeforeRender;
+  mesh.onBeforeRender=function(renderer,...args){prior?.call(this,renderer,...args);if(update()&&renderer?.shadowMap)renderer.shadowMap.needsUpdate=true;};
+  mesh.userData.nqrooms2Night={update,state:()=>({closed:last,changes,leaves:rows.length})};
+  update();return mesh.userData.nqrooms2Night;
+}
+// Main-thread import already belongs to the campus loader. Wait for its real
+// publication (worker or fallback), then attach only to the named campus batch.
+if(!globalThis.__LM_WORKER&&!globalThis.process?.versions?.node&&typeof globalThis.window?.addEventListener==='function'){
+  const start=()=>{
+    const game=window.__hp;if(!game?.world?.lmProc)return;
+    Promise.resolve(game.world.lmProc.done).then(()=>game.scene.traverse(mesh=>{
+      if(mesh.name==='lmp_thptnq_nq_opening_frames')installOpeningNight(mesh,()=>game.dayNight.hours);
+    }));
+  };
+  if(window.__hp?.world?.lmProc)start();else window.addEventListener('hp3d:world-started',start,{once:true});
 }
 
 // INTEG2: NQWIN1 had appended these opening rules to the GENERATED js/lm/thptnq_plan.js (tools/nq/plan_from_v2b.mjs, "do not edit"),

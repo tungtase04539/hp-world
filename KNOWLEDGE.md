@@ -30361,3 +30361,6 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 
 <!-- NQROOMS2 A -->
 Through-glass rooms use recessed, alpha-tested atlas layers in the existing opening batch. The worker codec preserves maps and ordinary attributes, not material callbacks. Classroom ink projects metre-scale desks/benches, the right-hand teaching wall and fans; roomVariation matches the enterable cells. Low-tier rectangular glazing needs actual wall cutouts, emitted as aligned bands. Keep layer faces 2 mm away from existing wall/floor planes to avoid coplanar mesh splitting. Large classroom back tiles occupy two vertical atlas cells without increasing texture dimensions. No per-room scene objects are created.
+
+<!-- NQROOMS2 B -->
+Night leaves close at game hour 18.5 and reopen at 6. Serialized descriptors survive the campus worker/cache codec; a campus-only render callback is attached after publication. Position, normal and UV buffers change only at the two state transitions. The existing leaf quad expands to the closed double door; designated halls/gym retain their event-room opening state. Stable light flags still use the original facadeMats intensity.

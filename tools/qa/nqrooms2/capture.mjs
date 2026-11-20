@@ -97,7 +97,16 @@ try{
       const pg=game.pg;await pg.evaluate(async()=>{let timer;try{await Promise.race([__hp.nq?.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Campus readiness exceeded 90 seconds')),90000);})]);}finally{clearTimeout(timer);}for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);__hp.traffic.setEnabled(false);});
       await pg.waitForTimeout(10000);
       console.log('NQROOMS2_CAPTURE_STAGE',label,tier,time,'fixed cameras');
-      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],roughnessMap:!!m.roughnessMap,dielectric:m.metalness===0,skyEnvironment:!!__hp.scene.environment});});return rows;});
+      run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],roughnessMap:!!m.roughnessMap,dielectric:m.metalness===0,skyEnvironment:!!__hp.scene.environment,closure:o.userData.nqrooms2Night?.state()??null});});return rows;});
+      if(arg('closure-test','0')==='1'){
+        run.closure=await pg.evaluate(async time=>{
+          const mesh=__hp.scene.getObjectByName('lmp_thptnq_nq_opening_frames'),state=mesh?.userData.nqrooms2Night;
+          if(!state)return null;
+          const rows=[];for(const hour of [18.499,18.5,5.999,6]){__hp.setTime(hour/24);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r))));rows.push({hour,...state.state()});}
+          __hp.setTime((time==='day'?12:21)/24);await new Promise(requestAnimationFrame);return rows;
+        },time);
+        assert.deepEqual(run.closure?.map(r=>r.closed),[false,true,true,false]);
+      }
       await pg.evaluate(()=>{__hp.renderer.domElement.dataset.nqfinal='';});
       await pg.addStyleTag({content:'body *{visibility:hidden!important}canvas[data-nqfinal]{visibility:visible!important}'});
       for(const c of selected){
