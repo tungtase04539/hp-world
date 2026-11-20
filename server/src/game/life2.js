@@ -14,13 +14,20 @@ const change=async(q,id,what,delta)=>{
  await q.query('INSERT INTO life2_items(account_id,item_id,quantity) VALUES($1,$2,$3) ON CONFLICT(account_id,item_id) DO UPDATE SET quantity=EXCLUDED.quantity',[id,what,have+delta]);
 };
 export function createLife2({db,position,now=Date.now,hour=()=>9,weather=()=>({wind:1,precipitation:0}),stallsLive=GEAR_STALLS_LIVE,shuttleProgress=async()=>({levels:[],totalStars:0})}) {
- async function state(id){const p=position(id);const nearbyIds=p?FISHING_SPOTS.filter(s=>near(p,s,220)).map(s=>s.id):[];const [items,stamps,cast,kites,casts]=await Promise.all([
-  db.query('SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND (quantity>0 OR item_id=ANY($2::text[]))',[id,PURCHASED_BAITS]),
-  db.query('SELECT stamp_id FROM life2_stamps WHERE account_id=$1',[id]),
-  db.one('SELECT spot_id,cast_at,bite_at,expires_at,rod_id,bait_id FROM life2_casts WHERE account_id=$1',[id]),
-  p?db.query('SELECT kite_id,x,z,line FROM life2_kites WHERE expires_at>now() AND account_id<>$1 AND x BETWEEN $2 AND $3 AND z BETWEEN $4 AND $5 LIMIT 40',[id,p.x-220,p.x+220,p.z-220,p.z+220]):Promise.resolve({rows:[]}),
-  nearbyIds.length?db.query('SELECT spot_id,bite_at,expires_at,rod_id FROM life2_casts WHERE expires_at>$2 AND account_id<>$1 AND spot_id=ANY($3::text[]) ORDER BY expires_at,spot_id LIMIT 20',[id,new Date(now()),nearbyIds]):Promise.resolve({rows:[]}),
- ]);return {items:items.rows.filter(row=>Number(row.quantity)>0),boughtBaits:PURCHASED_BAITS.filter(bait=>items.rows.some(row=>row.item_id===bait)),stamps:stamps.rows.map(x=>x.stamp_id),cast,nearbyKites:kites.rows,nearbyCasts:casts.rows};}
+ async function state(id){
+  const p=position(id),nearbyIds=p?FISHING_SPOTS.filter(s=>near(p,s,220)).map(s=>s.id):[];
+  // SESS1: one pool checkout/snapshot per poll instead of up to five concurrent checkouts.
+  const row=await db.one(`SELECT
+   COALESCE((SELECT jsonb_agg(r) FROM (SELECT item_id,quantity FROM life2_items WHERE account_id=$1 AND (quantity>0 OR item_id=ANY($2::text[]))) r),'[]') AS items,
+   COALESCE((SELECT jsonb_agg(stamp_id) FROM life2_stamps WHERE account_id=$1),'[]') AS stamps,
+   (SELECT to_jsonb(r) FROM (SELECT spot_id,cast_at,bite_at,expires_at,rod_id,bait_id FROM life2_casts WHERE account_id=$1) r) AS cast,
+   COALESCE((SELECT jsonb_agg(r) FROM (SELECT kite_id,x,z,line FROM life2_kites WHERE $3::boolean AND expires_at>now() AND account_id<>$1 AND x BETWEEN $4 AND $5 AND z BETWEEN $6 AND $7 LIMIT 40) r),'[]') AS kites,
+   COALESCE((SELECT jsonb_agg(r) FROM (SELECT spot_id,bite_at,expires_at,rod_id FROM life2_casts WHERE expires_at>$8 AND account_id<>$1 AND spot_id=ANY($9::text[]) ORDER BY expires_at,spot_id LIMIT 20) r),'[]') AS casts`,
+   [id,PURCHASED_BAITS,!!p,p?p.x-220:null,p?p.x+220:null,p?p.z-220:null,p?p.z+220:null,new Date(now()),nearbyIds]);
+  // Preserve the service's Date values as well as its HTTP JSON representation.
+  const dates=cast=>{if(cast)for(const key of ['cast_at','bite_at','expires_at'])if(cast[key]!=null)cast[key]=new Date(cast[key]);return cast;};
+  return {items:row.items.filter(item=>Number(item.quantity)>0),boughtBaits:PURCHASED_BAITS.filter(bait=>row.items.some(item=>item.item_id===bait)),stamps:row.stamps,cast:dates(row.cast),nearbyKites:row.kites,nearbyCasts:row.casts.map(dates)};
+ }
  async function command(id,b){
   if(!b||JSON.stringify(b).length>512||!keyOk(b.requestId)||typeof b.action!=='string'||typeof b.item!=='string'||b.item.length>80)fail('bad_request');
   let v2Fact; const committed = await db.tx(async q=>{

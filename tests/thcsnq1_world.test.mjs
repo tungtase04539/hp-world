@@ -17,6 +17,7 @@ if (!process.argv.includes('--probe')) {
   const { fullWorld, census } = await import('../tools/qa/centralstrip/world_fixture.mjs');
   const { outsideTreeHash } = await import('../tools/qa/centralstrip/tree_hash.mjs');
   const { beforeNqfence1Trees } = await import('./nqfence1_oracles.mjs');
+  const {beforeRoadclear3Traffic}=await import('../tools/qa/roadclear/roadclear3_provenance.mjs'); // ROADCLEAR3 A exact seam provenance.
   const fixture = await fullWorld(), world = fixture.world, actual = census(fixture);
   test('actual default world publishes both street gates and a walkable yard', () => {
     assert.ok(world.thcsnqStreet, 'default live campus installed without an opt-in flag');
@@ -54,10 +55,11 @@ if (!process.argv.includes('--probe')) {
       3: '5ef7a9c0d7d2981b6d39178cd87d9f58e1b7eaa2e8cdbdd4f4cd23e26543028d' };
     assert.equal(kept.length, 8474);
     assert.equal(outsideTreeHash(kept), treePins[process.env.HP_TIER]);
-    assert.deepEqual(actual.traffic, { count:83, duplicateIds:0,
+    const expectedTraffic = { count:83, duplicateIds:0,
       signalsHash:'563b6d79567d0c6e2ae5a9783d3d478bb45d8ea0dc58e0d989a98bcc76b52308', markingMeshes:61,
       markingBuffersHash:'dcb1d9ac78bce6b99b97b71ef46b0b6523d741c971b97438bb488c673cadee7b',
-      crossingsHash:'012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c', zebraArms:237 });
+      crossingsHash:'012337d254ca4e3db4739c2948bf01d26f0f2e19421ee9eec7ef9c6796d4211c', zebraArms:237 };
+    assert.deepEqual(beforeRoadclear3Traffic(fixture.scene,actual.traffic,expectedTraffic),expectedTraffic);
   });
   test.after(() => console.log('THCSNQ1_WORLD ' + JSON.stringify({ tier:+process.env.HP_TIER,
     trees:world.trees.recs.length, treeHash:outsideTreeHash(world.trees.recs), traffic:actual.traffic })));

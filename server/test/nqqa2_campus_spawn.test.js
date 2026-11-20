@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createFootprints, relocate } from '../../js/shared/footprints.js';
-import { chooseSpawn } from '../src/game/spawn.js';
+import { chooseSpawn, configureSchoolSpawn } from '../src/game/spawn.js';
+import { World } from '../src/game/world.js';
 import { SITE, POLY, inSite } from '../../js/nq/site.js';
 
 const fp = createFootprints();
@@ -12,12 +13,13 @@ const CATHEDRAL = [-120.9, -355.8];     // LM_CENTROID.cathedral — a landmark 
 const named = Object.entries({ yard: SITE.yard.centre, photo: SITE.photo, flagpole: SITE.flagpole, plant: SITE.plant, stage: SITE.stage,
   gateInner: SITE.gateWalkways[0].inner });
 
-test('NQQA2 the index really covers the campus: without the exemption these spots leave the school', () => {
+test('SPAWN1 public yard spawn marks the campus lot walkable in the footprint index', () => {
   for (const [name, p] of named) {
     assert.equal(inSite(p.x, p.z), true, name + ' is inside the campus');
-    assert.equal(fp.free(p.x, p.z, 1), false, name + ' lies in the landmark footprint');
+    // SPAWN1 task 1: footprints.js already excludes landmark lots containing a public spawn.
+    assert.equal(fp.free(p.x, p.z, 1), true, name + ' lies in the public campus lot');
     const to = relocate(fp, p.x, p.z, 60);
-    assert.ok(to && !inSite(to.x, to.z) && Math.hypot(to.x - p.x, to.z - p.z) >= 2, name + ' would be moved outside the boundary');
+    assert.ok(to && inSite(to.x, to.z) && Math.hypot(to.x - p.x, to.z - p.z) === 0, name + ' stays in the walkable campus lot');
   }
 });
 
@@ -37,7 +39,8 @@ test('NQQA2 a saved position anywhere on the campus is kept as saved', () => {
 
 test('NQQA2 the exemption is the campus only: other landmarks still relocate', () => {
   assert.equal(inSite(CATHEDRAL[0], CATHEDRAL[1]), false);
-  const sp = chooseSpawn(null, { x: CATHEDRAL[0], z: CATHEDRAL[1], yaw: 0 }, Math.random, fp, 60);
+  const world=new World();configureSchoolSpawn(world,{enabled:false}); // SPAWN1: the old relocation rule after the event.
+  const sp = chooseSpawn(world, { x: CATHEDRAL[0], z: CATHEDRAL[1], yaw: 0 }, Math.random, fp, 60);
   assert.equal(sp.id, 'relocated');
   assert.ok(fp.free(sp.x, sp.z, 1));
 });

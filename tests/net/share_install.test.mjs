@@ -79,7 +79,7 @@ test('share: chơi một mình — 📍 mở hộp, chọn khu rồi tạo link 
   assert.equal(box.getAttribute('data-hud'), '1', 'joystick chạm phải bỏ qua hộp');
   assert.ok(box.querySelector('.sdClose'), 'có nút đóng ✕');
   const places = box.querySelectorAll('.sdPlace');
-  assert.equal(places.length, 8, 'đủ 8 khu công cộng');
+  assert.equal(places.length, 9, 'đủ 9 khu công cộng'); // SPAWN1 task 1: include the school yard.
   for (const p of places) assert.equal(p.classList.contains('on'), false, 'không chọn sẵn khu nào');
   const make = box.querySelector('.sdMake');
   assert.equal(make.disabled, true, 'chưa chọn khu thì chưa tạo được link');

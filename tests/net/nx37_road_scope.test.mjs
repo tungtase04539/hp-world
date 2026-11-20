@@ -1,3 +1,4 @@
+// ROADCLEAR3 A: exact seam-source undo keeps this older road-scope oracle and all its negative controls intact.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {runRoadScopeChild} from '../helpers/nx37_road_scope.mjs';
@@ -48,7 +49,7 @@ let captured;
 async function actual() {
   captured ??= (async () => {
     const [{capture, tileHashes}, {primitiveTable, nearBuffer}, {assertRoadScope}] = await Promise.all([
-      import('../../tools/qa/cd12c/base_tables.mjs'),
+      import('../../tools/qa/roadclear/roadclear3_legacy_capture.mjs'),
       import('../../tools/qa/cd12c/scope.mjs'),
       import('../helpers/nx37_road_scope.mjs'),
     ]);

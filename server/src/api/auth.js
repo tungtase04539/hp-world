@@ -1,4 +1,5 @@
 import { supabaseUser, reconcileSupabaseAccounts, checkLoadTest } from './supabase_user.js';
+import { deletionAlertId } from '../alert-journal.js'; // SESS1
 // api/auth.js — OWNER: S2. Guest accounts with invite codes, refresh-token rotation, recovery codes (SPEC §3.1),
 // plus the self-declared age band (Đợt 0 / DOT0_SPEC §2.6, D0-3).
 //   POST /v1/auth/guest   {nickname, deviceId, inviteCode, appearance?, ageBand} → 200 {accessToken, accessExpiresIn,
@@ -537,7 +538,7 @@ export function register(app, { now } = {}) {
     if (!already && app.has('alerts')) {
       // fire-and-forget: a missing/failing alert channel must never fail the request (async OR synchronous throw)
       try {
-        const p = app.get('alerts').send('delete_request', 'Có yêu cầu xoá tài khoản mới. Mở trang quản trị → thẻ "Xoá tài khoản" để xử lý.');
+        const p = app.get('alerts').send('delete_request', 'Có yêu cầu xoá tài khoản mới. Mở trang quản trị → thẻ "Xoá tài khoản" để xử lý.', { eventId: deletionAlertId(row.id) });
         if (p && typeof p.catch === 'function') p.catch(() => {});
       } catch { /* ignore */ }
     }

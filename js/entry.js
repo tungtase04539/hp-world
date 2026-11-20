@@ -94,7 +94,8 @@ export async function resumeIdentity(ctx) {
       try {
         const current = JSON.parse(localStorage.getItem('hp3d.mp.v1') || '{}');
         let changed = false;
-        for (const [origin, value] of recoveryEntries) if (!current[origin]) { current[origin] = value; changed = true; }
+        // SESS1: identity recovery may keep the account, but must not make a rejected token reusable.
+        for (const [origin, value] of recoveryEntries) if (!current[origin]) { current[origin] = { ...value, refreshPending: true }; changed = true; }
         if (changed) localStorage.setItem('hp3d.mp.v1', JSON.stringify(current));
       } catch {}
     }

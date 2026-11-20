@@ -30454,3 +30454,61 @@ Owner 20/11: D6 corridor section and central stair. One final census adds 578/57
 
 <!-- D6CORE1 generator preservation -->
 The live plan contains FLAGGAME F1 height and NQDANHNHAN1 L2 metadata overlays that were not in the old generator. Regeneration must reapply those exact records. The D6CORE1 provenance test removes only centralStair and requires the entire generated plan to equal the pinned live base. Restoring these records changes geometry hashes only; triangle totals, caps and every D6 collision/camera pin remain unchanged.
+## 2026-11-20 SESS1 - refresh va ket noi (client)
+
+- Refresh game dung Web Lock lien tab; loi lock khong duoc chay lai khong khoa. Ket qua access chi chia se trong RAM/BroadcastChannel, khong ghi localStorage.
+- Ghi refreshPending truoc POST trong hp3d.mp.v1. Mat phan hoi/reload thi khong gui lai token co the da tieu thu; chi exchange bang identity cung account da xac minh. Legacy khong co identity can ma khoi phuc.
+- Update notice doi refresh dang bay va luu token da xoay truoc reload; kho bi chan thi giu trang. Khi tab khac doi account, khong ghi de bang ket qua cu.
+- Loi HTTP join dau tien di qua mpLost va hang doi notice chung; giu backoff 2/4/8/15 giay va Retry-After. WELCOME khong gui tong CCU chinh xac; remote count la AOI, status.onlineApprox lam tron den 10.
+- Hoi quy: tests/net/sess1_refresh.test.mjs, tests/net/sess1_fallback.test.mjs; tools/qa/sess1/browser.mjs tai hien server PGlite cuc bo, chi dung Metal qua gpulock. Chi tiet va gioi han: docs/SESS1_REPORT.md.
+
+## 2026-11-20 SESS1 - giam checkout pool (server, chua trien khai)
+
+- life2.state gom 3-5 truy van moi lan poll thanh mot cau SELECT JSON; giu projection, Date, bait da mua het va gioi han 40 kite/20 cast. Tam poll dong thoi: 40 -> 8 checkout, khong phai phep do giam CPU hay do tre PostgreSQL.
+- Khong tang pool: mac dinh foreground 12 + background 2; SUPABASE_DB.md ghi Supavisor session limit 15 va pool 20 tung bi EMAXCONNSESSION. Can do db_query_ms/pool wait khi chu du an quyet dinh trien khai.
+- Hoi quy: server/test/sess1_pool.test.js; thay doi server tach commit, khong can cho ban web SESS1.
+
+## 2026-11-20 SESS1 - canh bao xoa tai khoan (server, chua trien khai)
+
+- Collector cu phat delete_request moi phut khi con backlog; journal ghi truoc throttle kenh ngoai nen mot yeu cau sinh nhieu dong saved. Route va collector nay dung cung event ID on dinh theo deletion_requests.id, spool/restart cung dedupe qua admin_alert_sources.
+- Moi lan sample chi lay yeu cau pending cu nhat chua ghi journal. Khong sua lich su; yeu cau legacy co the nhan them mot alert co ID sau nang cap. Mat alert o route duoc collector bu lai.
+- Hoi quy server/test/sess1_deletion_alerts.test.js: 56 sample, restart/spool, yeu cau tiep theo va HTTP route that; khong gui thong bao ra ngoai.
+
+<!-- SESS1 client follow-up -->
+- Loi storage/lock dung chung nhanh mpErr_network co san. Scanner NX131 chua suy ra binding t duoc inject trong net.js; gom dieu kien giu nguyen 136 finding cua file so voi base, khong them debt hay sua baseline/checker.
+
+<!-- SESS1 QA ownership -->
+- Runner SESS1 kiem tra ca cay con truoc khi dung service. Neu cwd cua fixture nam ngoai worktree, giu parent song va doi fixture tu ket thuc; khong vuot rao kill tren Mac dung chung. Base loader duoc truyen qua NODE_OPTIONS de child Node cung doc cac module da sua tu SHA ghim.
+## ROADCLEAR3 (20/11/2026) — sân Lạch Tray và khe nối đường
+- `roadFreeKerbRuns` cắt bó vỉa service road trong chính `lachtray_exterior.js`: truy vấn đầy đủ mẫu dọc 25 cm, ngang 5 cm để worker/metadata và fallback dùng cùng dữ liệu; giới hạn số lượt idle 64 query, tránh tăng boot khoảng 8 s; lùi thêm một mẫu ở đầu cắt để giao diện tích với nhựa bằng 0. Giữ nguyên 12 solids của sân.
+- Ba mảng Hoàn Biên trong audit cũ là vạch xe đạp/mũi tên `paint_bicycle`/`paint_arrow`, cao 9 mm trên nhựa. Chúng là thiết bị/vạch đường hợp lệ; kiểm đúng phạm vi index của part rồi giữ nguyên, không loại theo tên cả mesh.
+- Khe hai ribbon dùng giao khoảng liên tục, kể cả khe dưới 5 cm và đầu nhọn. `markJunctionPaving` giữ nguồn phát góc nút trong WeakMap qua clip cầu và clip đường; không thêm dữ liệu vào vertex/schema. Thành phần góc đã bị cắt và có toàn bộ biên ngoài giáp nhựa được lấp cùng gờ đứng; giữ dải độc lập, đảo chưa cắt và vùng chứa refuge rộng 3 m. a09/a12 có mesh nhựa và `surfaceAt`/`ref` khớp nhau.
+- Bảo toàn nguyên 8486 cây ở T1/T3 và hai cột trên dải phân cách; `roadclear3_tree_pins.json` kiểm mọi trường và thứ tự ở 1e-5. Không có oracle chèn lại cây. Bộ đệm đường và plinth dùng pin lượng tử 1e-5 trong `roadclear3_marking_pins.json`.
+- `beforeRoadclear3(source,file)` hoàn nguyên exact hunk về hotfix ff5fc93. Oracle cũ THCSNQ1/LTSTADaFU/CD12c/NX37/ring giữ pin lịch sử bằng phép undo này; số tam giác CITYX chỉ thêm 226 cho khe, số tam giác bó vỉa sân thêm T1=4/T3=10. Không đổi mapdata hoặc hành vi tín hiệu.
+- Đo B bằng `roadclear3_movement.mjs`: mọi lane centre và ± nửa làn, hai chiều, không lọc `surfaceAt` để tránh giấu mẫu bị vỉa che. `roadclear3_attribution.mjs` ghi collider, stack, instance/record/span index khi chứng minh được; unresolved không đồng nghĩa invisible. B và chuyến chạy xe C chưa hoàn thành; xem báo cáo công việc.
+
+## ROADCLEAR4 A (20/11/2026) - startup road clearance
+- Lach Tray service kerbs used 6,120 road queries (96 idle slices) for less than 1 ms of geometric work. The inline ROADCLEAR4_SERVICE_KERBS bake stores integer sample stations, regenerated by tools/qa/roadclear/roadclear4_bake.mjs --write against the current full-world surface query; tests verify both tiers. Worker and local builders use the same runs; standalone no-road previews keep their original kerbs.
+- Carriageway clipping rejects disjoint mesh bounds before attribute reads and caches shared vertices. Seam queries use numeric grid columns instead of allocating coordinate strings on every world query. Geometry and collision are preserved.
+- beforeROADCLEAR4(source,file), composed into beforeRoadclear3, undoes exact source hunks with missing/duplicate guards and LF/CRLF normalization. Startup evidence uses a fresh packaged browser per run, perfstatic=1, a precise window.__hp publication timestamp, and the shared Metal GPU lease.
+
+- ROADCLEAR4 A follow-up: the worker creates a roadNet query proxy even for standalone no-road previews. Select the fixed-city bake only with the existing serialized lmFit city context; standalone proxies keep all live queries. The real worker/cache regression must remain green, not be re-pinned to clipped preview geometry.
+- ROADCLEAR4 lane audit preserves the raw sweep denominator. On both tiers, 7,179 car offset samples reach street-tree origins whose entire existing collider is more than 1 cm clear of rendered asphalt. These are diagnostic witnesses, not a license to drop sidewalk trees or a replacement for the requested 90% gate.
+
+## 2026-11-20 SPAWN1 - nguoi moi gap nhau tai san THPT Ngo Quyen
+
+- `js/shared/spawns.js`: `nqyard`, 60 pads on a 2.4 m grid in the front yard; jitter +/-0.12 m per axis; facing the stage. `pickSpawn` retains the eight city places for expiry/overflow. `tests/nq/spawn1_yard.test.mjs` checks production ground, terraces, collision, idle movement and complete NPC paths on T1/T3.
+- Server switch: `NQYARD_SPAWN_ENABLED=false`. Default window: 2026-11-20 00:00 through 2026-11-30 23:59:59.999 Asia/Ho_Chi_Minh; exclusive end 2026-11-30T17:00:00Z. Public `/v1/spawn-policy` exposes only enabled/startMs/endMs to the fallback client. A fully disconnected client uses the shared expiring default.
+- `join.js` binds policy to the World via WeakMap, also used by the unchanged HELLO path. Valid saved positions and live sessions stay put; invalid coordinates or obstructed saved positions use the event spawn. Existing meet/place precedence remains; explicit `#khu=nqyard` uses safe pads even outside the window.
+- Cap: 60 players in the 128 m cells intersecting the school, across channels, plus pending joins. Synchronous account reservations last 60 seconds and check both existing entities and pending arrivals. Full cells or no clear pad use the old city picker. This stays below AOI 96, with room for visitors walking in. Yard hints are saved to existing character columns before ticket issuance; no migration.
+- Main changes only line 408 and keeps 1798 lines; worldReady sets the solo heading toward the stage. `beforeSPAWN1` undoes exactly that recorded hunk before the historical byte oracles. NQ installation prompts on first campus arrival and shares the gate_enter prompted flag, so dismissal does not reopen it.
+- Adding the public spawn makes the existing footprint index exclude the campus lot automatically. NQQA2 updates that premise only; saved-position checks stay. Tutorial/relocation regression fixtures explicitly disable the event when asserting the old rule. Release needs the packaged client plus a separately guarded server deployment/restart by the orchestrator.
+- SPAWN1 local packaged proof uses the real advancing server clock (freezing app.nowMs breaks movement validation). Three fresh browser clients on Apple Metal, PC T3 / phone T1, each receive and render the other two; role/name/year/outfit dialog opens. Saved city position and solo fallback verified separately, zero page errors. Capture scripts preserve arrival coordinates and use only ordinary camera controls for the additional group view.
+- SPAWN1 reservation hardening: hold a pad while its character-position write is awaiting the DB (count overlapping writers); renew for the 60 s ticket lifetime plus 1 s after the await. Otherwise a slow write could let a second account take a pad before the first account's ticket expires. The clock-driven regression covers slow writes, ticket lifetime and eventual release.
+- SPAWN1 phone visibility: allocate neighboring pads in order, then jitter within the pad. Randomizing over all 60 pads can put a small group's bodies beyond the existing T1 camera-distance rig range. The first three now stay within 5 m; native proof also requires two full remote N1 bodies on each client, not only ground markers.
+- SPAWN1 first-arrival timing: wait until #titleScreen has the hidden class before opening the role picker. Opening during boot intercepts the real appearance/Play controls (caught by NXJc's native origin regression). The Node regression covers the visible-to-hidden transition; the packaged proof now uses real pointer clicks for appearance and Play and asserts no role modal is present beforehand.
+- SPAWN1 also uses the existing noticesBlocked check before consuming its first-arrival prompt, so an active origin/entry dialog or text input finishes first. This preserves the native v2 origin flow as well as the Play screen; no new modal coordinator or UI copy is introduced.
+- SPAWN1 defers the campus HUD sampler until Play too: its fixed Info button otherwise covers the phone appearance choice when the initial position is inside the yard. The native capture dismisses the ordinary portrait reminder by its real button before clicking appearance/Play. The HUD retains its existing 10 Hz sampling after entry.
+- SPAWN1 fills the certified grid from its central z=281.2 row outward. Starting at the north edge was safe for feet but put the default desktop camera in a tree crown. The geometry test now also checks the first three players' full default camera boom against every authored tree crown, with 0.5 m clearance for jitter; native ordinary-view captures verify the result.
+- SPAWN1 registers GET /v1/spawn-policy as public in the NX102 route census for both flag modes. It returns only enabled/startMs/endMs; no auth-gap allowance or existing census assertion changes.
+- SPAWN1 keeps the NX11 street-event fixture on the explicitly disabled school policy: its arbitrary district seeds can require legacy relocation, and its outsider-membership assertions must remain in the intended city districts. The production default remains enabled; new spawn regressions cover the event rule.

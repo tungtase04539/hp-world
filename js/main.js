@@ -405,7 +405,7 @@ async function waitForPlayerMeshy(maxMs = 8000) {
 // lệch → bị cull nhầm khi camera bám sát lúc lái xe ("người lúc hiện lúc không")
 player.group.traverse((o) => { o.frustumCulled = false; });
 scene.add(player.group);
-const SPAWN = { x: 15, z: 80 }; // mép quảng trường Nhà hát lớn
+const SPAWN = (await import('./shared/spawns.js')).soloSpawn(await net?.spawnPolicy?.()); gamehooks.on('worldReady', g => { if (SPAWN.id === 'nqyard' && (!net || net.mode === 'solo')) { g.pState.yaw = SPAWN.yaw; cam.yaw = SPAWN.yaw - Math.PI; } }); // SPAWN1
 const pState = {
   pos: new THREE.Vector3(SPAWN.x, groundHeight(SPAWN.x, SPAWN.z), SPAWN.z),
   yaw: Math.PI, // nhìn về Nhà hát lớn (hướng bắc)

@@ -2,6 +2,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { alertDefinition, safeNote } from './alert-catalog.js';
 import { opsEvent, appendOpsEvent, readOpsEvents } from './ops-journal.js';
+// SESS1: a stable event identity joins the request route, collector and durable spool.
+export function deletionAlertId(id) {
+  const hash = crypto.createHash('md5').update('delete_request:' + id).digest('hex');
+  return `${hash.slice(0,8)}-${hash.slice(8,12)}-${hash.slice(12,16)}-${hash.slice(16,20)}-${hash.slice(20)}`;
+}
 export const publicAlert = row => ({
   id: Number(row.id), kind: row.kind, severity: row.severity, text: row.text,
   suggestion: alertDefinition(row.kind)[2], at: row.last_at, firstAt: row.first_at, lastAt: row.last_at,
@@ -27,7 +32,7 @@ export function createAlertJournal({ db, config, log }) {
     const fingerprint = crypto.createHash('sha256').update(key).digest('hex');
     return db.tx(async q => {
       const imported = await q.one('INSERT INTO admin_alert_sources(source_id) VALUES($1) ON CONFLICT DO NOTHING RETURNING source_id', [event.id]);
-      if (!imported) return;
+      if (!imported) return false;
       const row = await q.one(`INSERT INTO admin_alerts(fingerprint,kind,severity,text,first_at,last_at,outage_from,outage_to)
         VALUES($1,$2,$3,$4,$5,$5,$6,$7) ON CONFLICT(fingerprint) DO UPDATE SET
         first_at=LEAST(admin_alerts.first_at,EXCLUDED.first_at), last_at=GREATEST(admin_alerts.last_at,EXCLUDED.last_at),
@@ -41,6 +46,7 @@ export function createAlertJournal({ db, config, log }) {
         await q.query('UPDATE admin_alerts SET outage_to=$1 WHERE kind=$2 AND outage_from=$3',
           [event.to, event.kind.replace('_recovered', '_down'), event.from]);
       }
+      return true;
     });
   }
   const importFiles = async () => {
@@ -55,11 +61,11 @@ export function createAlertJournal({ db, config, log }) {
   return {
     flush: () => queue,
     importEvents: () => serial(importFiles),
-    async record(kind, at = Date.now()) {
-      const event = opsEvent(kind, { at });
+    async record(kind, at = Date.now(), eventId) {
+      const event = opsEvent(kind, { at, ...(eventId ? { id: eventId } : {}) });
       if (spool) appendOpsEvent(spool, event);
       if (!db) return;
-      try { await serial(() => store(event)); }
+      try { return await serial(() => store(event)); }
       catch (e) { if (!spool) throw e; log?.warn('Alert saved to local spool; database unavailable'); }
     },
     async list({ severity, status, from, to, limit = 100, before } = {}) {

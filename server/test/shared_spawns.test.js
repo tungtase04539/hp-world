@@ -1,8 +1,9 @@
+// SPAWN1: legacy street-spacing oracle covers the original city choices; school pads have their own geometry test.
 // Spawn points re-verified against the CURRENT terrain / map / building data (the graphics workflow regenerates
 // those files; if a spawn now sits in water or inside a building, regenerate with server/scripts/gen_spawns.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { SPAWNS, pickSpawn, nearestSpawn, SPAWN_JITTER_M } from '../../js/shared/spawns.js';
+import { CITY_SPAWNS as SPAWNS, pickSpawn, nearestSpawn, SPAWN_JITTER_M } from '../../js/shared/spawns.js';
 import { makeSpawnChecker } from './helpers/spawn_check.mjs';
 
 test('6–8 spawn points, spread ≥ 250 m apart', () => {

@@ -8,6 +8,7 @@ const {ROOT,production}=await import('../centralstrip/fixture.mjs');
 const {fullWorld}=await import('../centralstrip/world_fixture.mjs');
 const arg=(k,d)=>process.argv.includes(k)?process.argv[process.argv.indexOf(k)+1]:d;
 const out=arg('--out','E/ROADCLEAR2-movement');fs.mkdirSync(out,{recursive:true});
+const allLanes=process.argv.includes('--all-lanes'); // ROADCLEAR3: a misclassified sidewalk must not hide a lane sample.
 const ids=new WeakMap(),origins=[],objects=new Map();let active=false,hits=[];
 globalThis.__roadclear2Trace={
  register(c,stack){if(ids.has(c))return;ids.set(c,origins.length);origins.push({source:stack.split('\n').slice(2,7).map(s=>s.replaceAll(ROOT+'/','')).join('\n'),original:{...c}});},
@@ -74,7 +75,7 @@ for(let ei=0;ei<graph.edges.length;ei++){
     const s=e.L*i/count;edgePoint(e,dir,s,p);edgePoint(e,dir,Math.max(0,s-.4),prev);
     const x=p.x-p.tz*track.offset,z=p.z+p.tx*track.offset;if(Math.hypot(x,z)>1750)continue;
     // No clipping to a vehicle inset: the requested half-lane offsets include kerb-edge tracks.
-    const surface=world.roadNet.surfaceAt(x,z);if(track.mode==='walk'?surface<.2:!(surface>.05&&surface<.2))continue;
+    const surface=world.roadNet.surfaceAt(x,z);if(track.mode==='walk'?surface<.2:!allLanes&&!(surface>.05&&surface<.2))continue;
     const px=prev.x-prev.tz*track.offset,pz=prev.z+prev.tx*track.offset,y=wm.surfaceY(px,pz);
     state.pos={x:px,z:pz,y};const allowed=can(x,z),actual={x,z,y:wm.surfaceY(x,z,y)};
     resolve(actual,track.r);const drift=Math.hypot(actual.x-x,actual.z-z);
@@ -108,7 +109,7 @@ for(const [id,r]of objects){
   r.visible={status:'owner-meshes; ring-edge coincidence not yet certified',meshes:names};
  }else r.visible={status:'unresolved'};
 }
-const result={tier:+(process.env.HP_TIER||3),scope:'production traffic graph, ground streets inside 1750 m, both directions (including separately labelled illegal directions), every lane centre and +/- half lane width, 2 m stations / 0.4 m steps; NQ/v2 OFF; static obstacles only',samples,counters,untraced,blocked,objects:[...objects].map(([id,o])=>({id,...o}))};
+const result={tier:+(process.env.HP_TIER||3),scope:'production traffic graph, ground streets inside 1750 m, both directions (including separately labelled illegal directions), every lane centre and +/- half lane width, 2 m stations / 0.4 m steps; NQ/v2 OFF; static obstacles only; '+(allLanes?'no surface filter on vehicle tracks':'vehicle tracks restricted to surfaceAt carriageways'),samples,counters,untraced,blocked,objects:[...objects].map(([id,o])=>({id,...o}))};
 fs.writeFileSync(out+'/movement.json.gz',gzipSync(JSON.stringify(result)));
 fs.writeFileSync(out+'/summary.json',JSON.stringify({tier:result.tier,scope:result.scope,samples,counters,untraced,objects:result.objects.length,unresolvedObjects:result.objects.filter(o=>o.visible?.status).length},null,2));
 log('ROADCLEAR2_MOVEMENT '+JSON.stringify({tier:result.tier,samples,counters,untraced,objects:result.objects.length}));

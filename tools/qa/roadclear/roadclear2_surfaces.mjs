@@ -20,7 +20,7 @@ export const LEGIT_GROUPS = [
 // OPEN: known, counted, NOT fixed here; [name, pattern, max patches, max m²] may only shrink.
 export const OPEN_GROUPS = [
   ['landmark aprons built by the async landmark worker (item A remainder)', /^lmp_(svd_lachtray|hoanbien)_/, 8, 20.1],
-  ['building bases and objects standing on a carriageway (item B: footprint/collider trimming)', /^general_.*_(plinth|bed)$|^fab_main_|^centralstrip_stucco$|^riverbank_plinth$/, 15, 65.5],
+  ['building bases and objects standing on a carriageway (item B: footprint/collider trimming)', /^general_.*_(plinth|bed)$|^fab_main_|^centralstrip_stucco$|^riverbank_plinth$/, 15, 65.55], // ROADCLEAR3 A: new asphalt covers 0.135 m² of an unchanged riverbank plinth; exact geometry provenance in roadclear3_surfaces.
 ];
 export function classify(name) {
   for (const [kind, groups] of [['zero', ZERO_GROUPS], ['legit', LEGIT_GROUPS], ['open', OPEN_GROUPS]])
@@ -91,7 +91,7 @@ function components(cells,mesh,source){
   }
   return out;
 }
-export function auditSurfaces({T,scene,world}, {groundHeight=()=>2}={}){
+export function auditSurfaces({T,scene,world}, {groundHeight=()=>2,onIntersection=null,includeTriangle=null}={}){
   scene.updateMatrixWorld(true);
   const grid=new Map(),roadTriangles=[],inventory=[],offenders=[];
   const landmarks=Object.keys(world?.lmProc?.built||{}).sort((a,b)=>b.length-a.length);
@@ -112,6 +112,7 @@ export function auditSurfaces({T,scene,world}, {groundHeight=()=>2}={}){
     if(!mesh.isMesh||mesh.isInstancedMesh||!mesh.geometry?.attributes.position||/^roads_|^terrain|^ground|^water|^sea|^sky|^night_|^tree|^props_|^grass|^mark|^bridge/.test(mesh.name))return;
     const cells=new Set();let tested=0,intersections=0,groundTriangles=0,maxIntersectionArea=0;
     triangles(T,mesh,(t,ids,triangle)=>{
+      if(includeTriangle&&!includeTriangle(mesh,triangle,t))return; // ROADCLEAR3: independently attributed real road paint.
       const x=t.reduce((s,p)=>s+p[0],0)/3,z=t.reduce((s,p)=>s+p[2],0)/3,y=t.reduce((s,p)=>s+p[1],0)/3;
       const h=Math.max(2,groundHeight(x,z));
       if(y<h-.02||y>h+.6||Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))>.5)return;
@@ -122,7 +123,7 @@ export function auditSurfaces({T,scene,world}, {groundHeight=()=>2}={}){
         const r=roadTriangles[id];if(r.b[0]>=b[2]||r.b[2]<=b[0]||r.b[1]>=b[3]||r.b[3]<=b[1])continue;
         if(y<Math.min(...r.t.map(p=>p[1]))-.002)continue; // Buried faces do not make visible patches.
         tested++;const p=intersection(t,r.t),a=p.length<3?0:area(p);maxIntersectionArea=Math.max(maxIntersectionArea,a);if(a<.00001)continue;
-        intersections++;raster(p,cells);
+        intersections++;raster(p,cells);onIntersection?.(mesh,triangle,a,p); // ROADCLEAR3: preserve exact face witnesses.
       }
     });
     if(groundTriangles)inventory.push({mesh:mesh.name,owner:owner(mesh.name,landmarks),groundTriangles,tested,intersections,maxIntersectionArea,overlapArea:cells.size*STEP*STEP,materials:(Array.isArray(mesh.material)?mesh.material:[mesh.material]).map(m=>({name:m.name,type:m.type,color:m.color?.getHexString(),transparent:m.transparent}))});

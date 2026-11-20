@@ -129,7 +129,7 @@ test('F-ALERTADMIN: journal, collector, watchdog and protected HTTP regressions'
       const app = { db, config: c, metrics: { snapshot: () => ({ sim_tick_ms: { p99: 100 }, http_game_errors_total: { _: 15 } }) }, has: n => services.has(n), get: n => services.get(n) };
       const actual = createOperationalCollector(app, { disk: async () => ({ bavail: 1000, bsize: 1024 ** 3, blocks: 2000 }) });
       await actual.sample(); assert.ok(!sent.includes('db'), 'real SQL must succeed');
-      const injected = createOperationalCollector({ ...app, db: { one: async () => ({ pending: 100, stale: 1, reports: 10, deletions: 1, storage_bytes: 10 * 1024 ** 3, database_bytes: 0 }) } }, { disk: async () => ({ bavail: 1, bsize: 1024, blocks: 100 }) });
+      const injected = createOperationalCollector({ ...app, db: { one: async () => ({ pending: 100, stale: 1, reports: 10, deletion_id: 1, storage_bytes: 10 * 1024 ** 3, database_bytes: 0 }) } }, { disk: async () => ({ bavail: 1, bsize: 1024, blocks: 100 }) }); // SESS1: unjournalled request, not a repeated backlog count.
       await injected.sample();
       for (const kind of ['db', 'safety', 'delete_request', 'storage', 'capacity', 'latency', 'errors', 'disk']) assert.ok(sent.includes(kind), kind);
       const broken = createOperationalCollector({ ...app, db: { one: async () => { throw new Error('down'); } } }, { disk: async () => { throw new Error('disk'); } });

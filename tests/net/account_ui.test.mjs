@@ -90,6 +90,8 @@ function installFetch(handler) {
     const c = { path, method: (init && init.method) || 'GET', headers, body };
     calls.push(c);
     const out = handler(path, body, c);
+    // SESS1: fabricated successful refreshes must rotate, including a second API retry.
+    if (path === '/v1/auth/refresh' && out.status === 200 && out.body?.refreshToken === body?.refreshToken) out.body.refreshToken += '-next';
     return {
       ok: out.status >= 200 && out.status < 300,
       status: out.status,
