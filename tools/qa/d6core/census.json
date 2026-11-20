@@ -69,5 +69,6 @@
   ],
   "method": "tools/qa/integ2/census.mjs; ordered attributes; 1e-5 quantisation",
   "windowsVerified": false,
-  "wallgameCollision": "16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53"
+  "wallgameCollision": "16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53",
+  "flaggameCollision": "a4a12dfe6ff27ad0020d199db64224017a8b705ea3d8eba4c84c74ef0947fdad"
 }

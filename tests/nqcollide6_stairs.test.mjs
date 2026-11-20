@@ -7,6 +7,8 @@ const root=path.resolve(process.env.TEST_TARGET_ROOT||fileURLToPath(new URL('../
 const audit=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const target=await import(pathToFileURL(path.join(root,'tools/qa/nqcampus/collision_audit.mjs')));
 const {stairEdgeRoutes,stairSurfaces,stairGroupId,zeroMarginStairSweep,underStairGroundProof}=await import('../tools/qa/nqcampus/collision_stairs.mjs');
+const {frame}=await import('../tools/qa/nqlink/graph.mjs');
+const {clip,uv}=await import('../js/lm/thptnq_geometry.js');
 const p=await audit.prepare(root);
 
 test('NQCOLLIDE6 the reported S9 tread advances onto its landing without rescue',()=>{
@@ -30,9 +32,12 @@ test('NQCOLLIDE6 every inner/centre/outer stair route works in both directions a
 
 test('NQCOLLIDE6 the full 0.1 m stair sweep has no stuck or rescue-only states',()=>{
   // owner 20/11: D6 corridor section and central stair. The historical
-  // removalWitness treats D6 as a closed shell, so retain its original stair
-  // domain here; d6core1_stair_edges tests every new D6 tread independently.
-  const legacy={...p,ctx:{...p.ctx,b:{...p.ctx.b,pend:{...p.ctx.b.pend,terraces:p.ctx.b.pend.terraces.filter(t=>!/^D6_(stair_|entrance_steps)/.test(t.id))}}}};
+  // removalWitness assumes an empty upper D6 shell. Its new room wall clips
+  // the far edge of the J1/J2 top treads: derive that exclusion from the plan,
+  // never from the collision query. Keep every original stair in the sweep;
+  // d6core1_stair_edges covers the three additional D6 flights independently.
+  const d6=p.ctx.E.D6,f=frame(d6),room=clip(d6.poly,q=>uv(f,q)[1]+2.2,false);
+  const legacy={...p,ctx:{...p.ctx,E:{...p.ctx.E,D6:{...d6,poly:room,upperFloor:0}},b:{...p.ctx.b,pend:{...p.ctx.b.pend,terraces:p.ctx.b.pend.terraces.filter(t=>!/^D6_(stair_|entrance_steps)/.test(t.id))}}}};
   const q=zeroMarginStairSweep(legacy);
   assert.equal(q.surfaces.length,stairSurfaces(legacy.ctx).length);
   assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(legacy.ctx).map(t=>stairGroupId(t.id))).size);
