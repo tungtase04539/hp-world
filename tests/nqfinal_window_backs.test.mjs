@@ -16,7 +16,8 @@ if(!process.env.NQFINAL_WINDOW_CHILD){
   test('every emitted closed shutter triangle blocks the inward and outward ray',()=>{
     // NQWIN1 task §§2–3 replaces old shutter cards with 315 glazed openings.
     // INTEG2: 212 -> 228: the live base's NQLINK1 junction doubles the J1/J2 arcade blind panels (4 -> 8 triangles each, two rays per triangle); NQWIN2's own base d5c6fe756 did not contain NQLINK1.
-    assert.equal(a.tested,228,'all remaining blind panels/stair shutters are still audited');
+    // NQPASS1: three visible closures add two triangles with two rays each; every ray and the culling control remain checked.
+    assert.equal(a.tested,240,'all remaining blind panels/stair shutters are still audited');
     const glazed=openingAudit(b);assert.equal(glazed.openings,322);assert.equal(glazed.rays,3864);assert.deepEqual(glazed.failures,[]); // NQEND1 B: seven portals, twelve probes each.
     assert.equal(a.failures.length,0,JSON.stringify(a.failures.slice(0,3)));
     const clone=mat.clone();clone.map=null;
