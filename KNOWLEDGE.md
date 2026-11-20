@@ -30404,3 +30404,12 @@ The calm HUD owns [data-nq-exit] for every active NQ interior, including all cam
 - Copy mới VI/EN dùng chung trong demo_content_online. Oracle `tests/year1_oracle.mjs` hoàn tác từng hunk chính xác trước PLAYDATA1/R1 và pin CSS; `year1_pin` so SHA-256 toàn tệp dispatch, từ chối hunk thiếu/trùng hoặc byte ngoài phạm vi. Hồi quy Node `year1_birth_year` có YEAR1_SOURCE_REF để chạy cùng assertion trên base ghim, không cần trình duyệt.
 
 - YEAR1 chốt: reset dấu focus chỉ ở submit tin cậy để gửi lại cùng tuổi sai vẫn focus ô năm; progress không giật focus. Hồi quy 14/14 mỗi chế độ, base 0/14; pin 2/2. Dist 71f0e92, 24 case Metal/80 JPG, không page error; xem docs/YEAR1_REPORT.md và tools/qa/year1/capture.mjs.
+
+## 2026-11-20 GPUHELP2 — kiểm tra GPU cạnh gợi ý chất lượng Nhẹ
+
+- `js/ui3/gpu_help_block.js` dùng chung disclosure desktop, kết quả thật, trang kiểm tra GPU và các bước bật. `desktopEnvironment` được đặt trong `boot_dialog.js`, rồi re-export từ GPUHELP1, để hai hộp lỗi có hướng dẫn tĩnh khi module nạp lười hỏng. Không nhập renderer hoặc scene trong đường hồi phục.
+- `probeGpu` chỉ tạo WebGL2; khi chưa có renderer, probe canvas riêng và nhả cả context thường/strict. Không có context hoặc renderer bị che thì nói chưa xác định; không suy GPU đang tắt chỉ vì trang chưa khởi tạo. Địa chỉ chrome/edge/about là code chọn được + Clipboard, không liên kết nội bộ trình duyệt.
+- Tất cả chỗ chọn/gợi ý Nhẹ dùng cùng block hoặc link tới mục GPU của Cẩm nang; action hồi phục mở dialog riêng theo thao tác, không tranh thẻ GPU tự động trong hàng thông báo NQHUD2. Native details, Escape, focus loop hộp lỗi, chiều cao cuộn trong block và token hai theme. Không đổi `main.js`, tier hoặc chất lượng.
+- Bảng chữ JS dùng cặp `{vi,en}` được bộ quét i18n nhận biết, vẫn xuất API mảng của GPUHELP1. `beforeGPUHELP2(source,file)` trong `tests/gpuhelp2_oracles.mjs` hoàn tác chính xác các hunk của bốn tệp dùng chung về base aa66c308; không nới pin để che sửa ngoài phạm vi.
+
+- GPUHELP2: `game-ui.css` có màu nền dialog `!important` và specificity từ `#map2` trong `:is`. Dialog trợ giúp cần override cục bộ bằng `#gpuCheckDialog.gpu-check-dialog`; block nhúng có nền theo token riêng để chữ theme ngày không rơi lên nền legacy tối. Ảnh Metal phát hiện lỗi này trước bộ proof cuối.

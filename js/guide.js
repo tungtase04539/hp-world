@@ -1,5 +1,6 @@
 import {pageLanguage,rememberLanguage} from './ui3/outgame.js';
 import {mountGpuGuide} from './ui3/gpu_help_guide.js'; // GPUHELP1
+import {mountGpuGuideLink} from './ui3/gpu_help_block.js'; // GPUHELP2
 // Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.
 const $ = id => document.getElementById(id);
 const en = pageLanguage() === 'en';
@@ -97,9 +98,9 @@ for(const item of sections){
  if(item.online||item.pending){const badge=create('span',item.pending?pending:online,card);badge.className='badge';}
  create('h2',item.title[en?1:0],card);
  if(lessons[item.id]){const lesson=create('a',en?'Practice this lesson with Linh ↗':'Tập bước này cùng Linh ↗',card);lesson.href='../?lesson='+encodeURIComponent(lessons[item.id])+(en?'&lang=en':'');lesson.dataset.coach='guide.lesson.'+lessons[item.id];}
- for(const pair of item.body||[])create('p',pair[en?1:0],card);
+ for(const [index,pair] of (item.body||[]).entries()){const p=create('p',pair[en?1:0],card);if(item.id==='controls'&&index===2)mountGpuGuideLink(p,lang);} // GPUHELP2
  if(item.list){const ul=create('ul',null,card);for(const [name,vi,english] of item.list){const li=create('li',null,ul);create('strong',name+' — ',li);li.append(document.createTextNode(en?english:vi));}}
- if(item.faq)for(const [qVi,aVi,qEn,aEn] of item.faq){const details=create('details',null,card);create('summary',en?qEn:qVi,details);create('p',en?aEn:aVi,details);}
+ if(item.faq)for(const [index,[qVi,aVi,qEn,aEn]] of item.faq.entries()){const details=create('details',null,card);create('summary',en?qEn:qVi,details);const p=create('p',en?aEn:aVi,details);if(index===3)mountGpuGuideLink(p,lang);} // GPUHELP2
  if(item.image){const figure=create('figure',null,card);const img=create('img',null,figure);img.src='../assets/brand/'+item.image;img.loading='lazy';img.decoding='async';img.width=480;img.height=360;img.alt=ui.photo;create('figcaption',ui.photo,figure);}
 }
 // Ghi công âm thanh (CC0): cùng khung thẻ, mục lục và tìm kiếm với các mục khác; chỉ hiện đúng một ngôn ngữ.

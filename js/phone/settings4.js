@@ -117,6 +117,8 @@ export function mountSettings(target, ctx) {
   let graphicsChoice = 'auto';
   try { graphicsChoice = JSON.parse(localStorage.getItem('hp3d.graphics.v1') || '{}').quality || (localStorage.getItem('hp3d.quality') === 'lite' ? 'low' : 'auto'); } catch {}
   const graphicsLabel = { auto: tr('Tự động','Automatic'), low: tr('Nhẹ','Lite'), medium: tr('Vừa','Balanced'), high: tr('Đầy đủ','Full') }[graphicsChoice] || tr('Tự động','Automatic');
+  // GPUHELP2: the in-app settings summary is also visible to desktop visitors.
+  import('../ui3/gpu_help_block.js').then(m => { if (graphics.isConnected) m.mountGpuCheck(graphics); }).catch(() => {});
   row(graphics,tr('Chất lượng','Quality'),graphicsLabel+' · '+(ctx.game?.tier>=2?tr('Máy mạnh','High detail'):tr('Tiết kiệm tài nguyên','Resource saving')),() => document.getElementById('settingsDialog')?.showModal(),'graphics');
   const controls = group(host, tr('Điều khiển', 'Controls'));
   const touch=ctx.game?.isTouch?.()===true;

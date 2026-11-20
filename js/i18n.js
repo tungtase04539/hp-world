@@ -235,6 +235,9 @@ const dict = {
     reloadLoopBody: 'Trang bị tải lại nhiều lần, có thể máy đang thiếu bộ nhớ. Hãy đóng bớt tab và ứng dụng khác rồi thử lại.',
     reloadLoopRetry: 'Thử lại',
     reloadLoopLite: 'Dùng chất lượng Nhẹ',
+    // GPUHELP2: mirrored labels for boot and graphics UI consumers.
+    gpuCheckLead: 'Máy tính chạy chậm thường do trình duyệt chưa bật tăng tốc đồ hoạ (GPU).',
+    gpuCheckLabel: 'Kiểm tra và bật GPU', gpuCheckAction: 'Kiểm tra GPU',
     // ---- Đợt 0 D0-15C: yêu cầu xoá tài khoản trong game (js/net/net.js, js/ui/chat.js) ----
     delBtn: 'Yêu cầu xoá tài khoản',
     delTitle: 'Yêu cầu xoá tài khoản',
@@ -469,6 +472,9 @@ const dict = {
     reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',
     reloadLoopRetry: 'Try again',
     reloadLoopLite: 'Use Lite quality',
+    // GPUHELP2
+    gpuCheckLead: 'A slow computer often means browser graphics acceleration (GPU) is off.',
+    gpuCheckLabel: 'Check and enable the GPU', gpuCheckAction: 'Check GPU',
     // ---- D0-15C: in-game account deletion request (js/net/net.js, js/ui/chat.js) ----
     delBtn: 'Request account deletion',
     delTitle: 'Request account deletion',
