@@ -27,9 +27,11 @@ export function parseNoticeReward(value){
 export function createNoticeCenter({doc,win=globalThis.window,now=()=>performance.now(),later=setTimeout,cancel=clearTimeout,blocked=()=>noticesBlocked(doc),onShow,renderIcon=icon}={}){
   const queue=createNoticeScheduler({now}),cards=new Map(),captured=new WeakSet(),paintedNodes=new WeakSet();let current=null,timer=null,observer=null,dead=false,scheduled=false;
   function held(node,value){if(node.dataset.nqNoticeHeld!==String(value))node.dataset.nqNoticeHeld=String(value);}
-  function hide(row){if(!row)return;const node=row.node??doc.getElementById(row.channel??'toast');if(node){held(node,true);if(!row.node)node.classList.add('hidden');if(node.matches?.(':popover-open'))node.hidePopover();}}
+  const surface=row=>row.node??row.surface??doc.getElementById(row.channel??'toast');
+  const parent=row=>row.priority===100?([...doc.querySelectorAll?.('dialog[open]')??[]].filter(ownerShown).at(-1)??doc.body):doc.body;
+  function hide(row){if(!row)return;const node=surface(row);if(node){held(node,true);if(!row.node){node.classList.add('hidden');if(node.parentNode!==doc.body)doc.body?.append(node);}if(node.matches?.(':popover-open'))node.hidePopover();}}
   function paint(row){
-    const node=row.node??doc.getElementById(row.channel??'toast');if(!node)return;
+    const node=surface(row);if(!node)return;row.surface=node;
     if(!row.node){
       const presentation=row.presentation??{},value=row.reward?noticeRewardText(row.reward):typeof row.message==='function'?row.message():row.message;
       if(isUiText(value)){
@@ -38,11 +40,9 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       }else row.renderLegacy?.(node,{...row,msg:value,presentation});
       for(const child of node.childNodes??node.children??[])paintedNodes.add(child);
       node.setAttribute('role',row.priority===100?'alert':'status');node.classList.remove('hidden');
-      if(node.parentNode!==doc.body)doc.body?.append(node);
-      // A critical strip must remain above native modal dialogs as well as DOM overlays.
-      if(row.priority===100&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
     }
-    if(row.owned&&node.parentNode!==doc.body)doc.body.append(node);
+    // Native dialogs make outside nodes inert, including popovers. Keep critical actions inside that owner.
+    const host=parent(row);if((!row.node||row.owned)&&node.parentNode!==host)host?.append(node);
     if(row.priority===100&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
     node.dataset.nqNotice='true';node.dataset.hudPriority=String(row.priority);held(node,false);node.classList.remove('hud-hint-muted');node.inert=false;
     onShow?.(row,node);
@@ -56,7 +56,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     }
     const next=queue.tick({blocked:blocked(),hidden:!!doc.hidden});
     if(current!==next){hide(current);if(current?.owned&&!queue.snapshot().pending.some(r=>r.id===current.id))current.node.remove();current=next;if(current)paint(current);}
-    else if(current&&!current.node&&doc.getElementById(current.channel)?.classList.contains('hidden'))paint(current);
+    else if(current&&(!current.node&&surface(current)?.classList.contains('hidden')||current.priority===100&&surface(current)?.parentNode!==parent(current)))paint(current);
     const state=queue.snapshot();
     for(const [node,card]of cards){
       if(state.active?.id===card.id||state.pending.some(r=>r.id===card.id))continue;
