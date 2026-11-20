@@ -65,7 +65,8 @@ test('guide is static, bilingual, has all three cases and the same browser steps
     for (const lang of ['vi', 'en']) {
       const root = new Element('main'), toc = new Element('nav'), card = mountGpuGuide(root, toc, lang);
       assert.equal(card.id, 'tang-toc-do-hoa'); assert.equal(card.all().filter(x => x.tag === 'h3').length, 3);
-      assert.equal(card.all().filter(x => x.tag === 'details').length, 4);
+      // GPUHELP2: four browser plans plus the shared live-check disclosure.
+      assert.equal(card.all().filter(x => x.tag === 'details').length, 5);
       assert.ok(card.all().some(x => x.textContent === ' chrome://settings/system'));
       assert.equal(toc.children[0].href, '#tang-toc-do-hoa');
     }

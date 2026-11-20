@@ -30374,3 +30374,10 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - NQHUD2 critical có nút bấm phải là con của native dialog đang mở trước khi showPopover: popover ở ngoài vẫn bị inert. Khi dialog bị gỡ, trả surface về body; mọi thông báo, kể cả critical, giữ thời gian còn lại khi tab bị ẩn. Update/GPU tạm dừng lượt khi hover/focus/details mở.
 
 - NQHUD2 A: thẻ nhắc lưu nhân vật online `.pc-save` dùng cùng queue persistent card (info, pause khi đọc, hoãn khi bận); nút Nhắc lại sau giữ snooze của owner và dừng retry. Nhắc lưu legacy `hp:save-due` vẫn được game-hud đổi thành nút mở chủ động.
+
+## 2026-11-20 GPUHELP2 — kiểm tra GPU cạnh gợi ý chất lượng Nhẹ
+
+- `js/ui3/gpu_help_block.js` dùng chung disclosure desktop, kết quả thật, trang kiểm tra GPU và các bước bật. `desktopEnvironment` được đặt trong `boot_dialog.js`, rồi re-export từ GPUHELP1, để hai hộp lỗi có hướng dẫn tĩnh khi module nạp lười hỏng. Không nhập renderer hoặc scene trong đường hồi phục.
+- `probeGpu` chỉ tạo WebGL2; khi chưa có renderer, probe canvas riêng và nhả cả context thường/strict. Không có context hoặc renderer bị che thì nói chưa xác định; không suy GPU đang tắt chỉ vì trang chưa khởi tạo. Địa chỉ chrome/edge/about là code chọn được + Clipboard, không liên kết nội bộ trình duyệt.
+- Tất cả chỗ chọn/gợi ý Nhẹ dùng cùng block hoặc link tới mục GPU của Cẩm nang; action hồi phục mở dialog riêng theo thao tác, không tranh thẻ GPU tự động trong hàng thông báo NQHUD2. Native details, Escape, focus loop hộp lỗi, chiều cao cuộn trong block và token hai theme. Không đổi `main.js`, tier hoặc chất lượng.
+- Bảng chữ JS dùng cặp `{vi,en}` được bộ quét i18n nhận biết, vẫn xuất API mảng của GPUHELP1. `beforeGPUHELP2(source,file)` trong `tests/gpuhelp2_oracles.mjs` hoàn tác chính xác các hunk của bốn tệp dùng chung về base aa66c308; không nới pin để che sửa ngoài phạm vi.
