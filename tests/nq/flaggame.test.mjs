@@ -80,7 +80,7 @@ else {
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
     assert.equal(row.rest,tier===1?'2093cfda29710b21333d786d42ce16ced0117ed0e5428232244ba191b074a0a9':'7f1244005fb2e7979f3785d4562e8a99249e3a1d273bd3d1ff9d657d2f11fadf');
-    assert.equal(row.collision,'93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d');
+    assert.equal(row.collision,'34b60a1c5ddb83d382cc8286f980cf5d58c5bd21d9c5fd4078bc021eb8b7a897'); // NQPASS1 20/11: 93f09f4b→34b60a1c (D7 shell strip opened beside the WC passage)
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });
 

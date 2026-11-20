@@ -35,12 +35,12 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     // from roofY and NQROOF1 corrected the J1 roof at the D7 join. `collision`
     // 82f743e4… -> 02467107…: the same six strips plus NQROOF1's camRoofs.
     // STAIRCAM1 then appends six stairHall camera walls: physical 6dc43943… -> 56b0401e…,
-    // collision 02467107… -> affcb963…; walking stays 3546748a….
+    // collision 02467107… -> affcb963…; walking stays 3546748a…. NQPASS1 (20/11, owner: lối cạnh WC Nam): D7_shell_ground subtraction extended past S2 ⇒ walking 3546748a→6874157c, physical 56b0401e→859e3557, collision affcb963→866d196f.
     const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
     const walking={...collision,terraces:collision.terraces.map(({roofs,walls,...t})=>t)};
-    assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'3546748a5e394f468bc4fbf5c4ce54f45f03529dc8cc2cacdb5e55b1bbea7700');
-    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'56b0401e6b3e151829786874fbf6d325180ff848cc5a1a3b5f7cf1812eeaae61');
-    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'affcb963fecaca3ed110a3880e189cb3526b55f7f7e4ef7fe752f9f47e17e664');
+    assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'6874157c0642d3523245b276b31234ad424c89f18a40cd2a0c383e87edc04460');
+    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'859e35577dffc065540cc3e75c9c63caabc5d28a1818a498bb5beb6795468e4f');
+    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'866d196f9552b4aad311e161ad54e352f20527baca071e598c7670359847274d');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }
