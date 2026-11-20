@@ -224,13 +224,9 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     retain=faces&&(eye.distanceTo(target)<STAIR_MIN_BOOM||!clear(faces,eye,feet,view,target.y,target.x,target.z));
   }
   let hall=(retain&&prior)||halls.find(h=>inside(h.ring,feet.x,feet.z));
-  // CAMKEYS2: an unsafe incoming view needs the authored transition too, before
-  // the walker reaches the core ring and the ordinary camera hides the avatar.
-  if(!hall&&(!sites?.length||sites.some(r=>inside(r,feet.x,feet.z))))hall=halls.find(h=>{
-    if(!inside(h.transition,feet.x,feet.z))return false;
-    const faces=geometry(h,cam.stairScene);
-    return faces&&(eye.distanceTo(target)<STAIR_MIN_BOOM||!clear(faces,eye,feet,view,target.y,target.x,target.z));
-  });
+  // CAMKEYS2: .72 matches updateCamera's visible-avatar hysteresis. Rescue a
+  // hiding incoming boom; ordinary pier fades must keep their existing camera.
+  if(!hall&&cam.cur<.72&&(!sites?.length||sites.some(r=>inside(r,feet.x,feet.z))))hall=halls.find(h=>inside(h.transition,feet.x,feet.z));
   if(!hall){if(cam.stair)cam.stair=null;return false;}
   // CAMKEYS1: entering while already holding a direction must not start a new
   // basis after the camera turns. Outside movement only records this snapshot.

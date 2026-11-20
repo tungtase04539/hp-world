@@ -43,6 +43,15 @@ test('CAMKEYS2 an unsafe incoming transition gets a safe eye before the core rin
   assert.equal(enclosedStairCamera([{ring:allowed,stairCameras:[hall]}],cam,1/60,false,feet,target,eye,view,()=>0),true,'incoming transition must not leave the ordinary hidden-avatar view active');
   assert.ok(eye.distanceTo(target)>=1.1);assert.ok(cam.cur>.72);
 });
+test('CAMKEYS2 a visible incoming view keeps the ordinary pier visibility policy',()=>{
+  const ring=[[-1,-1],[1,-1],[1,1],[-1,1]],transition=ring.map(([x,z])=>[x*2,z*2]),allowed=ring.map(([x,z])=>[x*3,z*3]);
+  const faces=[[-3,0,2,3,0,2,3,4,2],[-3,0,2,3,4,2,-3,4,2]],hall={id:'pier-policy',ring,transition,allowed,y0:0,y1:8,faces};
+  for(const boom of [.72,.8,13]){
+    const cam={yaw:0,pitch:.34,dist:13,cur:boom},feet=new T.Vector3(1.2,0,0),target=new T.Vector3(1.2,1.45,0),eye=new T.Vector3(1.2,1.45,boom),before=eye.toArray();
+    assert.equal(enclosedStairCamera([{ring:allowed,stairCameras:[hall]}],cam,1/60,false,feet,target,eye,{near:.3,fov:60,aspect:16/9},()=>0),false,'raw pier triangles cannot activate an early camera cut');
+    assert.deepEqual(eye.toArray(),before);assert.equal(cam.cur,boom);
+  }
+});
 if(process.env.CAMKEYS2_BASE!=='1')test('CAMKEYS2 the worker geometry witness fails on the pinned base in both modes',()=>{
   for(const preload of [false,true]){
     const env={...process.env,CAMKEYS2_BASE:'1'};delete env.NODE_TEST_CONTEXT;
