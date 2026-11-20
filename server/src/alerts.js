@@ -65,14 +65,16 @@ export function createAlerts({ config, log, fetch: fetchFn = globalThis.fetch, n
     recent: () => history.slice().reverse(),
     list: options => journal.list(options),
     update: (id, status, note, actor) => journal.update(id, status, note, actor),
-    async send(kind, text) {
+    async send(kind, text, { eventId } = {}) {
       const t = now();
       kind = String(kind || 'info').slice(0, 32);
       text = String(text ?? '').replace(/\s+/g, ' ').trim().slice(0, policy.MAX_TEXT);
       const severity = alertDefinition(kind)[0];
       const entry = { at: new Date(t).toISOString(), kind, severity, text, sent: false, reason: null, status: 'open', repeatCount: 1 };
       remember(entry);
-      try { await journal.record(kind, t); }
+      try {
+        if (await journal.record(kind, t, eventId) === false) { entry.reason = 'duplicate'; return false; }
+      }
       catch { entry.reason = 'journal_error'; log?.warn('Alert journal write failed'); return false; }
       if (!enabled) { entry.reason = 'disabled'; log?.info('alert saved to admin journal', { kind }); return false; }
       const gap = policy.KIND_GAP_OVERRIDE[kind] ?? policy.KIND_GAP_MS;

@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import { deletionAlertId } from './alert-journal.js'; // SESS1
 // Read-only production collector, scheduled by alerts.register every minute.
 // Individual failed probes cannot prevent the other categories from being sampled.
 export function createOperationalCollector(app, { disk = () => fs.statfs(app.config.dataDir) } = {}) {
@@ -15,12 +16,13 @@ export function createOperationalCollector(app, { disk = () => fs.statfs(app.con
           (SELECT count(*) FROM auth_deletions WHERE attempts>=5 OR created_at < now()-interval '5 minutes')+
           (SELECT count(*) FROM storage_deletions WHERE attempts>=5 OR created_at < now()-interval '5 minutes') AS stale,
           (SELECT count(*) FROM reports WHERE status='open') AS reports,
-          (SELECT count(*) FROM deletion_requests WHERE status='pending') AS deletions,
+          (SELECT min(d.id) FROM deletion_requests d WHERE d.status='pending'
+            AND NOT EXISTS (SELECT 1 FROM admin_alert_sources s WHERE s.source_id=md5('delete_request:'||d.id)::uuid::text)) AS deletion_id,
           (SELECT COALESCE(sum(bytes),0) FROM private_images)+(SELECT COALESCE(sum(bytes),0) FROM storage_deletions) AS storage_bytes,
           pg_database_size(current_database()) AS database_bytes`);
         if (Number(row.pending) >= 100 || Number(row.stale) > 0) await send('db');
         if (Number(row.reports) >= 10) await send('safety');
-        if (Number(row.deletions) > 0) await send('delete_request');
+        if (row.deletion_id != null) await app.get('alerts').send('delete_request', '', { eventId: deletionAlertId(row.deletion_id) });
         const limit = Number(app.config.alertJournal?.storageMaxBytes) || 10 * 1024 ** 3;
         const dbLimit = Number(app.config.alertJournal?.dbMaxBytes) || 10 * 1024 ** 3;
         if (Number(row.storage_bytes) >= limit * 0.8 || Number(row.database_bytes) >= dbLimit * 0.8) await send('storage');
