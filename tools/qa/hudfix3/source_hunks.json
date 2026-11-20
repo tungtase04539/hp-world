@@ -11,7 +11,7 @@
         },
         {
           "before": "    // yaw back into the destination makes a sideways walk orbit around itself.\n    if(!cam.stair.transition)cam.yaw=yaw;\n    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);\n    cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));\n  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}\n  return active;\n",
-          "after": "    // yaw back into the destination makes a sideways walk orbit around itself.\n    if(!cam.stair.transition)cam.yaw=yaw;\n    const next=movement.get(cam)||{held:false,look:0};\n    if(next.held&&old&&cam.lastDrag!==next.lastDrag){next.yaw=yaw;next.look=0;} // HUDFIX3: a deliberate drag rebases to the displayed orbit.\n    next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);\n    cam.stairMove??=((f,r,dt)=>stairMovementYaw(cam,f,r,dt));\n  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}\n  return active;\n"
+          "after": "    // yaw back into the destination makes a sideways walk orbit around itself.\n    if(!cam.stair.transition)cam.yaw=yaw;\n    const next=movement.get(cam)||{held:false,look:0};\n    if(next.held&&old&&(cam.lastDrag!==next.lastDrag||Math.abs(next.look)>.001)){next.look=wrap(next.yaw+next.look-yaw);next.yaw=yaw;} // HUDFIX3: follow the displayed drag without discarding its unfinished orbit.\n    next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);\n    cam.stairMove??=((f,r,dt)=>stairMovementYaw(cam,f,r,dt));\n  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}\n  return active;\n"
         }
       ]
     },

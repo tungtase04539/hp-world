@@ -30478,3 +30478,6 @@ Owner 20/11: open to crawlers also applies to cam-nang/index.html. Remove its le
 
 <!-- HUDFIX3 platform ownership -->
 The platform caller passes a pc-kit wrapper containing its native dialog. Resolve that open child dialog as the local host too, so success and sticky error actions stay inside the modal top layer.
+
+<!-- HUDFIX3 drag completion -->
+When rebasing a held direction during a drag, retain the unconsumed look offset. The collision-constrained camera may need several frames to finish a half turn; follow its displayed yaw until that explicit look settles, without truncating the requested rotation.

@@ -51,7 +51,7 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
     const next=movement.get(cam)||{held:false,look:0};
-    if(next.held&&old&&cam.lastDrag!==next.lastDrag){next.yaw=yaw;next.look=0;} // HUDFIX3: a deliberate drag rebases to the displayed orbit.
+    if(next.held&&old&&(cam.lastDrag!==next.lastDrag||Math.abs(next.look)>.001)){next.look=wrap(next.yaw+next.look-yaw);next.yaw=yaw;} // HUDFIX3: follow the displayed drag without discarding its unfinished orbit.
     next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
     cam.stairMove??=((f,r,dt)=>stairMovementYaw(cam,f,r,dt));
   }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}

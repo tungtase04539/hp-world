@@ -19,6 +19,8 @@ test('HUDFIX3-1 held keyboard and touch directions rebase on real drag, not auto
       const moved=cam.stairMove(f,r,1/60);
       assert.ok(Math.abs(wrap(moved-cam.stair.yaw))<1e-10,'drag uses the displayed heading');yaw=moved;
     }
+    for(let i=0;i<150;i++){update();yaw=cam.stairMove(f,r,1/60);assert.ok(Math.abs(wrap(yaw-cam.stair.yaw))<.002,'remaining look motion also rebases');}
+    assert.ok(Math.abs(wrap(cam.stair.yaw-Math.PI))<.02,'a half-turn drag is not consumed before the camera finishes it');
     cam.stair.yaw+=.3;assert.equal(cam.stairMove(f,r,1/60),yaw,'automatic camera motion keeps the latch');
   }
 });
