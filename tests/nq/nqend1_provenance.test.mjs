@@ -12,7 +12,7 @@ const rows=JSON.parse(readFileSync(new URL('../nqend1_source_hunks.json',import.
 const root=fileURLToPath(new URL('../../',import.meta.url)),BASE='ff5fc93b148387af7e0b5af52a9be27516d7a7b7';
 for(const row of rows)test('NQEND1 exact reviewed hunks recover the live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:4<<20});
-  assert.equal(beforeNQEND1(beforeD6CORE1(beforeNQPASS1(beforeNQROOMS3(beforeCamkeys1(beforeSPAWN1(readFileSync(new URL('../../'+row.file,import.meta.url),'utf8'),row.file),row.file),row.file),row.file),row.file),row.file),old);
+  assert.equal(beforeNQEND1(beforeNQPASS1(beforeCamkeys1(beforeSPAWN1(readFileSync(new URL('../../'+row.file,import.meta.url),'utf8'),row.file),row.file),row.file),row.file),old); // beforeNQEND1 itself undoes NQROOMS3, D6CORE1, NQROOMS2.
 });
 test('the camera hook keeps its original 1798-line main.js byte for byte',()=>{
   const file='js/main.js',source=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
