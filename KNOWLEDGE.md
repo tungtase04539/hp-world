@@ -30413,3 +30413,12 @@ The calm HUD owns [data-nq-exit] for every active NQ interior, including all cam
 - Bảng chữ JS dùng cặp `{vi,en}` được bộ quét i18n nhận biết, vẫn xuất API mảng của GPUHELP1. `beforeGPUHELP2(source,file)` trong `tests/gpuhelp2_oracles.mjs` hoàn tác chính xác các hunk của bốn tệp dùng chung về base aa66c308; không nới pin để che sửa ngoài phạm vi.
 
 - GPUHELP2: `game-ui.css` có màu nền dialog `!important` và specificity từ `#map2` trong `:is`. Dialog trợ giúp cần override cục bộ bằng `#gpuCheckDialog.gpu-check-dialog`; block nhúng có nền theo token riêng để chữ theme ngày không rơi lên nền legacy tối. Ảnh Metal phát hiện lỗi này trước bộ proof cuối.
+
+## CAMKEYS1 (2026-11-20): displayed camera movement basis
+
+- The school visibility search can turn independently of the input orbit. Movement must read the displayed stair/corridor yaw, including the translated transition eye. A held keyboard/joystick direction latches its yaw until release or an input turn over 12 degrees.
+- js/cam_stairs.js owns the latch and adopts the displayed yaw as the orbit, so there is no hidden heading waiting at the volume exit. Real pointer drag biases the visibility search through lastDrag; replay-assigned yaw is not a pointer drag. Two in-place main.js lines feed the shared keyboard/touch movement function; main.js remains 1798 lines.
+- Reviewed undo records are in tools/qa/staircam/provenance.json (main) and tools/qa/camkeys/provenance.json (camera), exported by tests/staircam1_oracles.mjs. CAMKEYS1_BASE=1 loads the immutable dispatch camera for the negative control. Native packaged captures use tools/qa/camkeys/capture.mjs through gpulock.
+
+- CAMKEYS1 entry tracking: the existing movement hook records the last held input and its basis in a reused cam.stairInput object. A normal volume entry seeds the latch from that snapshot; a teleport does not. The added outdoor replay compares 960 production movement frames against the pinned dispatch source.
+- CAMKEYS1 remains a NO-GO candidate: initial input follows the displayed yaw, but sustained-input sweeps still exceed the 30-degree camera/basis limit. Keep the strict red tests and the raw native displacement measurements; requested pre-collision alignment and zero hidden flags do not establish complete route acceptance.
