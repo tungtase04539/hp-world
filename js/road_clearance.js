@@ -135,7 +135,9 @@ export function createCarriagewayClipper(tiles) {
       const height = p => a[1] + ((p[0]-a[0])*(c[2]-a[2])-(p[2]-a[2])*(c[0]-a[0]))/signed*(b[1]-a[1])
         + ((b[0]-a[0])*(p[2]-a[2])-(b[2]-a[2])*(p[0]-a[0]))/signed*(c[1]-a[1]);
       const planes=t.map((p,j)=>{const q=t[(j+1)%3],dx=q[0]-p[0],dz=q[2]-p[2];return v=>dz*(v[0]-p[0])-dx*(v[2]-p[2]);});
-      const r={x0,x1,z0,z1,planes,height}; records.push(r);
+      // LOWEND2: all paving faces tested against this road share its five planes.
+      const volume = [...planes, p=>p[1]-height(p)+.5, p=>height(p)+.8-p[1]];
+      const r={x0,x1,z0,z1,planes,volume,height}; records.push(r);
       for(let x=Math.floor(x0/cell);x<=Math.floor(x1/cell);x++)for(let z=Math.floor(z0/cell);z<=Math.floor(z1/cell);z++){
         const k=key(x,z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(r);
       }
@@ -165,7 +167,15 @@ export function createCarriagewayClipper(tiles) {
     const read=id=>vertices[id]||(vertices[id]=schema.flatMap(([name,n])=>Array.from(g[name].subarray(id*n,id*n+n))));
     let changed=false,removed=0,count=0;const cutTriangles=[],cornerTriangles=[],corners=junctionPavingTriangles(g); // ROADCLEAR3: distinguish clipped fragments from authored islands.
     const edges=new Map();
-    const pointKey=v=>[v[0],v[1],v[2]].map(n=>Math.round(n*10000)).join(',');
+    const pointKeys = new WeakMap();
+    const pointKey = v => {
+      let key = pointKeys.get(v);
+      if (key === undefined) {
+        key = Math.round(v[0]*10000)+','+Math.round(v[1]*10000)+','+Math.round(v[2]*10000);
+        pointKeys.set(v,key);
+      }
+      return key;
+    };
     const edgeKey=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);return ka<kb?ka+'|'+kb:kb+'|'+ka;};
     const topEdges=new Map();
     if(kerb)for(let i=0;i<g.index.length;i+=3){
@@ -177,7 +187,12 @@ export function createCarriagewayClipper(tiles) {
       if(area3(a,b,c)<1e-8)return;
       if(cut)cutTriangles.push(output.index.length/3);
       if(corner)cornerTriangles.push(output.index.length/3);
-      for(const v of [a,b,c]){let at=0;for(const [name,n]of schema){output[name].push(...v.slice(at,at+n));at+=n;}output.index.push(count++);}
+      for(const v of [a,b,c]){let at=0;
+        for(const [name,n] of schema) {
+          const channel=output[name];
+          for(let j=0;j<n;j++) channel.push(v[at++]);
+        }
+        output.index.push(count++);}
     };
     const cutEdge=(a,b,original)=>{
       if(!kerb||a[4]<.9||b[4]<.9)return;
@@ -201,7 +216,7 @@ export function createCarriagewayClipper(tiles) {
       const x0=Math.min(...original.map(v=>v[0])),x1=Math.max(...original.map(v=>v[0])),z0=Math.min(...original.map(v=>v[2])),z1=Math.max(...original.map(v=>v[2]));
       let pieces=[original],touched=false;
       for(const r of near(x0,z0,x1,z1)){
-        const planes=[...r.planes,p=>p[1]-r.height(p)+.5,p=>r.height(p)+.8-p[1]],next=[];
+        const planes=r.volume,next=[];
         for(const poly of pieces){
           if(planes.some(p=>poly.every(v=>p(v)<=1e-9))){next.push(poly);continue;}
           let remaining=poly;const outside=[];

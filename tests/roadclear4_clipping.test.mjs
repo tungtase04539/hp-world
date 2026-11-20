@@ -2,10 +2,11 @@ await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
+const {beforeLOWEND2}=await import('../tools/qa/lowend2/oracles.mjs'); // LOWEND2: replay the reviewed paving edits before the historic pin.
 const {beforeROADCLEAR4}=await import('../tools/qa/roadclear/roadclear4_provenance.mjs');
 const {createCarriagewayClipper}=await import('../js/road_clearance.js');
 const file=new URL('../js/road_clearance.js',import.meta.url);
-const old=beforeROADCLEAR4(readFileSync(file,'utf8'),'js/road_clearance.js').replace(/from '(\.\/[^']+)'/g,(_,p)=>'from '+JSON.stringify(new URL(p,file).href));
+const old=beforeROADCLEAR4(beforeLOWEND2(readFileSync(file,'utf8'),'js/road_clearance.js'),'js/road_clearance.js').replace(/from '(\.\/[^']+)'/g,(_,p)=>'from '+JSON.stringify(new URL(p,file).href));
 const base=await import('data:text/javascript;base64,'+Buffer.from(old).toString('base64'));
 function square(x,z,w,h,y,layer=0){
  return {position:Float32Array.of(x,y,z,x,y,z+h,x+w,y,z+h,x+w,y,z),normal:Float32Array.of(0,1,0,0,1,0,0,1,0,0,1,0),uv:Float32Array.of(0,0,0,1,1,1,1,0),aSurf:Float32Array.from(Array.from({length:4},()=>[layer,128,0,0]).flat()),aZeb:Float32Array.from(Array.from({length:4},()=>[-1e4,1e4]).flat()),index:Uint16Array.of(0,1,2,0,2,3)};
