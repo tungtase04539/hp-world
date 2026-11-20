@@ -12,7 +12,15 @@ export const hudText=value=>String(value??'').replace(/[\p{Extended_Pictographic
 
 // NQHUD2: keep entry signatures; every host and school producer shares one owner.
 export function enqueueNotice(id,msg,ms,priority,presentation={}){
-  return enqueueHudNotice(id,msg,ms,priority,presentation);
+  return enqueueHudNotice(id,msg,ms,priority,presentation,renderLegacyNotice);
+}
+// NQHUD2: retain the reviewed legacy string sinks; typed notices render in the UI layer.
+function renderLegacyNotice(el,item){
+      const badge=document.createElement('span');badge.className='u3-notice-icon';badge.append(icon(item.priority===100?'warning':item.presentation.icon||'check-circle',{size:20}));
+      const copy=document.createElement('span');copy.className='u3-notice-copy';const title=document.createElement('strong');title.textContent=hudText(item.presentation.title||item.msg);copy.append(title);
+      if(item.presentation.detail){const detail=document.createElement('span');detail.textContent=' · '+hudText(item.presentation.detail);copy.append(detail);}
+      el.setAttribute('role',item.priority===100?'alert':'status');el.replaceChildren(badge,copy);
+      if(item.presentation.reward){const reward=document.createElement('span');reward.className='u3-notice-reward';reward.textContent=hudText(item.presentation.reward);el.append(reward);}
 }
 
 export function toast(msg, ms = 2600, {priority,...presentation} = {}) {

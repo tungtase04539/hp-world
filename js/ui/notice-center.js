@@ -3,7 +3,7 @@ import {createNoticeScheduler} from './notice-state.js';
 import {icon} from '../ui3/icon.js';
 import {lang} from '../i18n.js';
 import copy from '../../content/nq/calm_hud2.json' with {type:'json'};
-import {contentTable,contentText,uiFormat,isUiText,setUiText,uiPlain} from '../shared/ui_text.js';
+import {contentTable,contentText,uiFormat,isUiText,setUiText} from '../shared/ui_text.js';
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
 export const NOTICE_BLOCKERS='dialog[open],[role="dialog"][aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
@@ -16,9 +16,6 @@ export function noticesBlocked(doc){
     return !node.getClientRects||node.getClientRects().length>0;
   });
 }
-const clean=value=>String(value??'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
-// Legacy JS callers keep their string contract; typed content never loses its gate.
-function put(node,value){if(isUiText(value))setUiText(node,value);else node.textContent=clean(value);}
 export function noticeRewardText(reward,locale=lang){return uiFormat(contentText(COPY,'reward',locale),reward);}
 export function parseNoticeReward(value){
   if(typeof value!=='string')return null;
@@ -34,11 +31,10 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     const node=row.node??doc.getElementById(row.channel??'toast');if(!node)return;
     if(!row.node){
       const presentation=row.presentation??{},value=row.reward?noticeRewardText(row.reward):typeof row.message==='function'?row.message():row.message;
-      const badge=doc.createElement('span');badge.className='u3-notice-icon';badge.append(renderIcon(row.priority===100?'warning':presentation.icon||'check-circle',{size:20}));
-      const copy=doc.createElement('span');copy.className='u3-notice-copy';const title=doc.createElement('strong');put(title,presentation.title||value);copy.append(title);
-      if(presentation.detail){const detail=doc.createElement('span');put(detail,presentation.detail);copy.append(detail);}
-      node.replaceChildren(badge,copy);
-      if(presentation.reward){const reward=doc.createElement('span');reward.className='u3-notice-reward';put(reward,presentation.reward);node.append(reward);}
+      if(isUiText(value)){
+        const badge=doc.createElement('span');badge.className='u3-notice-icon';badge.append(renderIcon(row.priority===100?'warning':presentation.icon||'check-circle',{size:20}));
+        const copy=doc.createElement('span');copy.className='u3-notice-copy';const title=doc.createElement('strong');setUiText(title,value);copy.append(title);node.replaceChildren(badge,copy);
+      }else row.renderLegacy?.(node,{...row,msg:value,presentation});
       node.setAttribute('role',row.priority===100?'alert':'status');node.classList.remove('hidden');
       if(node.parentNode!==doc.body)doc.body?.append(node);
       // A critical strip must remain above native modal dialogs as well as DOM overlays.
@@ -65,9 +61,9 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     const delay=Math.min(queue.delay(),...Array.from(cards.values(),card=>card.retryAt?card.retryAt-now():Infinity));if(Number.isFinite(delay))timer=later(pump,Math.max(16,delay));
   }
   function schedule(){if(!scheduled&&!dead){scheduled=true;queueMicrotask(()=>{scheduled=false;discover();pump();});}}
-  function enqueue(channel,message,ms,priority,presentation={}){
+  function enqueue(channel,message,ms,priority,presentation={},renderLegacy){
     const reward=typeof presentation.reward==='object'?presentation.reward:parseNoticeReward(message);
-    const id=queue.push({channel,message,ms,priority:reward&&priority!==100?'activity':priority,presentation:{...presentation,reward:typeof presentation.reward==='object'?null:presentation.reward},reward,source:presentation.source??channel});pump();return id;
+    const id=queue.push({channel,message,ms,renderLegacy,priority:reward&&priority!==100?'activity':priority,presentation:{...presentation,reward:typeof presentation.reward==='object'?null:presentation.reward},reward,source:presentation.source??channel});pump();return id;
   }
   function discover(){
     for(const id of ['updateNotice','gpuHelp']){
@@ -97,4 +93,4 @@ export function noticeCenter(doc=globalThis.document){
   if(!instances.has(doc))instances.set(doc,createNoticeCenter({doc,win:doc.defaultView??globalThis.window}));
   return instances.get(doc);
 }
-export function enqueueHudNotice(channel,message,ms,priority,presentation){return noticeCenter()?.enqueue(channel,message,ms,priority,presentation);}
+export function enqueueHudNotice(channel,message,ms,priority,presentation,renderLegacy){return noticeCenter()?.enqueue(channel,message,ms,priority,presentation,renderLegacy);}
