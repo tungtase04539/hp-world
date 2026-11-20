@@ -86,7 +86,7 @@ Ngoài selector: `gfx_bench` ở chế độ plain có cùng hai lỗi trên bas
 HPW_NO_DEPLOY=1 HPW_WRANGLER=/usr/bin/false timeout 1200 node tools/deploy_pages.mjs --project phocang --commit HEAD --dry-run --out E/dist
 ```
 
-4665 tệp, 1374.6 MB, không lỗi build. `/usr/bin/false` thay wrangler; chỉ dry-run. Log `build-before.log`, `build-final.log`. Byte hash của năm tệp runtime ở `dist-runtime-hashes.json`.
+4665 tệp, 1374.6 MB, không lỗi build. `/usr/bin/false` thay wrangler; chỉ dry-run. Lệnh trả exit 2 có chủ ý: tools/deploy_pages.mjs:116 trả 2 khi `whoami` của `/usr/bin/false` không đăng nhập, sau khi build đã thành công; không có lỗi dựng hoặc lần gọi wrangler thật. Log `build-before.log`, `build-final.log`. Byte hash của năm tệp runtime ở `dist-runtime-hashes.json`.
 
 `tools/qa/year1/capture.mjs`, luôn chạy qua `node tools/qa/gpulock.mjs run -- ...`: Chromium headless trên **ANGLE Metal / Apple M5 Ultra**. Dùng tệp dist thật, HTTP localhost cổng tự cấp, identity/captcha trả bằng fixture tại chỗ; không liên lạc dịch vụ thật. Giữ main đang tải để kiểm màn vào phố. Nhánh V2 `server=off` được kiểm riêng bằng đúng module đóng gói và đi tiếp sau 2005.
 
