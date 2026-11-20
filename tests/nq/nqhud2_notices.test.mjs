@@ -82,3 +82,12 @@ test('NQHUD2 a critical action stays within the native dialog and survives its r
   h.advance(200);dialog.remove();h.center.pump();assert.equal(toast.parentNode,h.doc.body);assert.equal(toast.textContent,'critical');
   h.advance(799);assert.deepEqual(h.visible(),['toast']);h.advance(1);assert.equal(h.center.snapshot().delivered,1);h.center.dispose();
 });
+test('NQHUD2 two writes to the retained activity surface preserve both notices and the original action',()=>{
+  let mutation,clicked=0;const h=host(doc=>{const create=doc.createElement;doc.createElement=tag=>{const n=create(tag),matches=n.matches.bind(n);n.matches=selector=>selector==='button,a'?['BUTTON','A'].includes(n.tagName):matches(selector);n.cloneNode=()=>{const copy=doc.createElement(tag);copy.textContent=n.textContent;return copy;};return n;};},{MutationObserver:class{constructor(fn){mutation=fn;}observe(){}disconnect(){}}});
+  const node=h.doc.createElement('div');node.className='m4-toast';h.doc.body.append(node);
+  const text=value=>({nodeType:3,textContent:value,cloneNode:()=>text(value)}),first=text('first'),second=text('second'),button=h.doc.createElement('button');button.textContent='route';button.click=()=>clicked++;
+  node.replaceChildren(second,button);mutation([{type:'childList',target:node,addedNodes:[first]},{type:'childList',target:node,addedNodes:[second]},{type:'childList',target:node,addedNodes:[button]}]);
+  assert.equal(h.shown.at(-1).text,'first');assert.equal(node.dataset.nqNoticeHeld,'true');h.advance(4000);assert.equal(h.shown.at(-1).text,'secondroute');
+  const active=h.doc.body.children.find(n=>n.dataset.nqNoticeHeld==='false'&&n.className==='u3-toast');active.children[1].onclick({preventDefault(){}});
+  assert.equal(clicked,1);assert.equal(h.center.snapshot().accepted,2);assert.equal(h.center.snapshot().delivered,1);assert.equal(h.center.snapshot().cancelled,1);h.center.dispose();
+});

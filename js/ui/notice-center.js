@@ -135,7 +135,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
         for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches(LEGACY_NOTICE_SURFACES))capture(node);for(const child of node.querySelectorAll(LEGACY_NOTICE_SURFACES))capture(child);}
       }
       for(const row of matches){
-        const snapshot=doc.createElement('aside');snapshot.className='u3-toast';snapshot.append(...row.parts.map(n=>n.cloneNode(true)));held(row.node,true);
+        const snapshot=doc.createElement('aside');snapshot.className='u3-toast';snapshot.setAttribute('role','status');snapshot.append(...row.parts.map(n=>n.cloneNode(true)));held(row.node,true);
         const buttons=row.parts.filter(n=>n.nodeType===1&&n.matches('button,a'));
         snapshotActions(snapshot,buttons,{ms:buttons.length?15000:4000,priority:'activity',source:'match4v4'});
       }

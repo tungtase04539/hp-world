@@ -30369,3 +30369,6 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - NQHUD2 D: QA cửa dùng `doorPromptState` chọn `[data-nq-context]` đang hiện trước prompt/ctxBtn cũ, và chạm đúng selector đó. Capture hỗ trợ dọc/ngang 430×932/932×430 cùng PC 1920×1080, tên ảnh chứa variant và dùng JPG.
 
 - NQHUD2 A inventory mở rộng: toast của port-kit vào cùng owner, giữ hàm đóng, pause khi hover/focus và lỗi cần đóng chủ động. Shuttle/kite/street-event/phone banner được lớp UI chụp node đã render trước khi timer của producer xóa/thay; action chuyển tới callback gốc, tuổi thông báo tính lại từ lúc thấy. Các panel kết quả/điểm hoạt động không phải toast.
+
+- NQHUD2 hoàn thiện A: lời mời/lỗi thoại dùng enqueueNode, giữ callback nhận/kết thúc và rút lời mời khi hết hạn. Cảnh báo cứu hộ ghi thẳng toast được chụp từ mutation records; timer cũ không được cắt lượt đang hiện. Bình hoa giữ cả toast và caption; thông báo ngoài trận của match4v4 giữ từng lần thay chữ và callback, còn đếm ngược/calibration/điểm trong UI hoạt động vẫn do owner cập nhật.
+- NQHUD2 critical có nút bấm phải là con của native dialog đang mở trước khi showPopover: popover ở ngoài vẫn bị inert. Khi dialog bị gỡ, trả surface về body; mọi thông báo, kể cả critical, giữ thời gian còn lại khi tab bị ẩn. Update/GPU tạm dừng lượt khi hover/focus/details mở.
