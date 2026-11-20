@@ -332,6 +332,12 @@ export const openingTransomY=o=>o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v
 let winMaterials;
 const winUV=(cell,x=0,y=0)=>[(cell%WIN_COLS+(2+x*252)/256)/WIN_COLS,1-(Math.floor(cell/WIN_COLS)+(2+y*124)/128)/WIN_ROWS];
 export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
+const roomCell=(span=1)=>{
+  for(let cell=0;cell+8*(span-1)<127;cell++)if(!winMaterials.used.has(cell)&&(span===1||!winMaterials.used.has(cell+8))){
+    winMaterials.used.add(cell);if(span===2)winMaterials.used.add(cell+8);return cell;
+  }
+  throw Error('NQROOMS2 atlas capacity');
+};
 // NQROOMS2: no scene objects or callbacks per room. These are atlas layers in
 // the existing merged opening batch, including on worker/cache hydration.
 export function openingRoom(o){
@@ -346,18 +352,70 @@ export function openingRoom(o){
   return {entryId:id,type:classroom?'classroom':type,number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:variant.seed,boardSide:classroom?'right':null};
 }
 export function roomLayerUV(o,layer){
-  const r=o.roomView,key='room/'+layer+'/'+(layer==='back'||layer==='furniture'?r.type+'/'+r.columns:'shared')+'/'+Number(o.lit);
+  const r=o.roomView,key='room/'+layer+'/'+(layer==='back'||layer==='furniture'?r.type+'/'+r.columns:'shared')+'/'+Number(o.lit)+(r.type==='classroom'&&layer==='back'&&!HI&&!o.door?'/flat':'');
+  const span=r.type==='classroom'&&layer==='back'?2:1;
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
-    cell=winMaterials.cells.size;if(cell>=127)throw Error('NQROOMS2 atlas capacity');
-    winMaterials.cells.set(key,cell);paintRoomLayer(winMaterials,cell,o,layer);
+    cell=roomCell(span);
+    winMaterials.cells.set(key,cell);paintRoomLayer(winMaterials,cell,o,layer,span);
     for(const t of winMaterials.textures)t.needsUpdate=true;
   }
-  return [winUV(cell,0,1),winUV(cell,1,1),winUV(cell,1,0),winUV(cell,0,0)];
+  const point=(x,y)=>[(cell%8*256+2+x*252)/2048,1-(Math.floor(cell/8)*128+2+y*(span*128-4))/2048];
+  return [point(0,1),point(1,1),point(1,0),point(0,0)];
 }
-function paintRoomLayer(m,cell,o,layer){
+// NQROOMS2: project the cell's metre-scale layout to ink once. In particular,
+// desk feet, seats and platform share one floor; no hand-positioned floating rows.
+function paintClassroomView(g,room,layer,flatten){
+  const faces=[],eye=8.5,project=([x,y,z])=>[126+(2.625-z)*96/(eye-x),62+(1.65-y)*66/(eye-x)];
+  const face=(P,c)=>faces.push({P,c,depth:P.reduce((s,p)=>s+p[0]/P.length,0)});
+  const box=(x,y,z,w,h,d,c)=>{
+    face([[x,y,z],[x+w,y,z],[x+w,y+h,z],[x,y+h,z]],c[0]);
+    face([[x+w,y,z],[x+w,y,z+d],[x+w,y+h,z+d],[x+w,y+h,z]],c[1]||c[0]);
+    face([[x+w,y,z+d],[x,y,z+d],[x,y+h,z+d],[x+w,y+h,z+d]],c[1]||c[0]);
+    face([[x,y+h,z],[x+w,y+h,z],[x+w,y+h,z+d],[x,y+h,z+d]],c[2]||c[0]);
+  };
+  const wood=['#684630','#423428','#96714d'],leg=['#3a3028'];
+  if(layer==='back'){
+    g.fillStyle='#bdb28d';g.fillRect(0,0,252,124);
+    face([[0,0,0],[0,3.4,0],[0,3.4,7.6],[0,0,7.6]],'#d1bd83');
+    face([[0,0,0],[7.4,0,0],[7.4,3.4,0],[0,3.4,0]],'#dbc78c');
+    face([[0,0,7.6],[0,3.4,7.6],[7.4,3.4,7.6],[7.4,0,7.6]],'#c8ba92');
+    face([[0,3.4,0],[7.4,3.4,0],[7.4,3.4,7.6],[0,3.4,7.6]],'#d1d1c4');
+    for(let x=0;x<7.4;x+=.6)for(let z=0;z<7.6;z+=.6){const w=Math.min(.6,7.4-x),d=Math.min(.6,7.6-z);face([[x,0,z],[x+w,0,z],[x+w,0,z+d],[x,0,z+d]],'#aaa58f');face([[x+.012,.001,z+.012],[x+w-.012,.001,z+.012],[x+w-.012,.001,z+d-.012],[x+.012,.001,z+d-.012]],'#d0cab5');}
+    for(const [i,f]of faces.entries())f.depth=-100+i*.0001;
+    box(0,0,0,7.4,.15,1,['#9d997e','#9d997e','#c5bda1']);
+    for(const f of faces.slice(-4))f.depth=-50;
+    box(2.6,1.05,.015,3.8,1.35,.05,['#b6ab82']);
+    face([[2.67,1.12,.08],[6.33,1.12,.08],[6.33,2.33,.08],[2.67,2.33,.08]],'#254c3d');
+    box(.22,.15,.2,1.1,.72,.6,['#71928a','#4b6d64','#9ba795']);
+    for(const x of [2.8,5.6])box(x,2.65,.025,.75,.32,.04,['#7f6945','#7f6945','#c8b997']);
+    box(4.45,2.55,.02,.32,.55,.04,['#7f6945']);
+    face([[4.48,2.6,.07],[4.74,2.6,.07],[4.74,3.05,.07],[4.48,3.05,.07]],'#d5cba5');
+    box(.1,0,6.55,.6,1.8,.8,['#84704c','#736348','#b39b73']);
+    for(let z=1.2;z<6.8;z+=2.1){box(.012,.9,z,.025,1.8,1.4,['#285346']);face([[.04,1,z+.09],[.04,2.6,z+.09],[.04,2.6,z+1.3],[.04,1,z+1.3]],'#a8bfad');}
+  }
+  const rows=room.columns===2?6:4;
+  for(let row=0;row<rows;row++)for(let col=0;col<room.columns;col++){
+    const w=room.columns===2?2.3:1.3,x=room.columns===2?1.2+col*2.5:.85+col*2.2,z=room.columns===2?1.6+row*.9:1.85+row*1.2,near=x>3.6;
+    if(layer==='back'&&near&&!flatten||layer==='furniture'&&(!near||flatten))continue;
+    box(x,.76,z,w,.04,.45,wood);box(x,.62,z+.02,w,.14,.045,wood);
+    for(const dx of [.07,w-.12])for(const dz of [.06,.35])box(x+dx,0,z+dz,.05,.76,.05,leg);
+    box(x,.42,z+.6,w,.04,.28,['#93784b','#685334','#b39762']);
+    for(const dx of [.09,w-.15])box(x+dx,0,z+.64,.06,.42,.18,leg);
+  }
+  for(const x of [1.8,3.7,5.6])for(const z of [2.6,5]){
+    const near=x>4;
+    if(layer==='back'&&near&&!flatten||layer==='furniture'&&(!near||flatten))continue;
+    box(x,2.8,z,.025,.6,.025,['#a3a693']);
+    box(x-.08,2.75,z-.08,.16,.09,.16,['#c7c9b9']);
+    box(x-.6,2.77,z-.045,1.2,.025,.09,['#b8bdab']);box(x-.045,2.77,z-.6,.09,.025,1.2,['#cfd1c0']);
+  }
+  faces.sort((a,b)=>a.depth-b.depth);
+  for(const {P,c}of faces){g.fillStyle=c;g.beginPath();P.map(project).forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();}
+}
+function paintRoomLayer(m,cell,o,layer,span){
   const scale=m.size/2048,x=cell%8*256+2,y=Math.floor(cell/8)*128+2;
-  const g=m.g;g.save();g.scale(scale,scale);g.translate(x,y);g.beginPath();g.rect(0,0,252,124);g.clip();
+  const g=m.g;g.save();g.scale(scale,scale);g.translate(x,y);g.scale(1,(span*128-4)/124);g.beginPath();g.rect(0,0,252,124);g.clip();
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
   const poly=(points,c)=>{g.fillStyle=c;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();};
   const line=(points,c,w=1)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();};
@@ -373,7 +431,8 @@ function paintRoomLayer(m,cell,o,layer){
     rect(x,y,w,h,'#73543a');rect(x+2,y+2,w-4,h-4,'#273b35');
     for(let row=0;row<3;row++){for(let i=0;i<7;i++)rect(x+4+i*(w-8)/7,y+3+row*h/3,(w-12)/7,h/3-5,['#a89066','#586e67','#9b6b50','#d0bc8e'][i%4]);rect(x,y+(row+1)*h/3-2,w,2,'#ae8758');}
   };
-  if(layer==='furniture'){
+  if(r.type==='classroom'&&(layer==='back'||layer==='furniture'))paintClassroomView(g,r,layer,!HI&&!o.door);
+  else if(layer==='furniture'){
     if(r.type==='classroom')for(let row=0;row<2;row++)for(let col=0;col<r.columns;col++)desk(18+col*67+row*5,69+row*21,1.05+row*.17);
     else if(r.type==='hall')for(let row=0;row<3;row++)for(let col=0;col<7;col++){const x=12+col*32,y=72+row*16;rect(x,y,17,9,'#886443');rect(x+2,y+9,2,7,'#42372c');rect(x+13,y+9,2,7,'#42372c');}
     else if(r.type==='library')shelf(12,46,42,65);
@@ -414,9 +473,9 @@ function paintRoomLayer(m,cell,o,layer){
   }
   g.restore();
   // Night uses the same ink, so desks remain readable instead of a solid glow.
-  m.e.drawImage(m.g.canvas,(x-2)*scale,(y-2)*scale,256*scale,128*scale,(x-2)*scale,(y-2)*scale,256*scale,128*scale);
-  m.e.save();m.e.globalCompositeOperation='source-atop';m.e.fillStyle=o.lit?'rgba(83,57,22,.45)':'rgba(0,0,0,.96)';m.e.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*scale);m.e.restore();
-  m.p.fillStyle='#00e500';m.p.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*scale);
+  m.e.drawImage(m.g.canvas,(x-2)*scale,(y-2)*scale,256*scale,128*span*scale,(x-2)*scale,(y-2)*scale,256*scale,128*span*scale);
+  m.e.save();m.e.globalCompositeOperation='source-atop';m.e.fillStyle=o.lit?'rgba(83,57,22,.45)':'rgba(0,0,0,.96)';m.e.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*span*scale);m.e.restore();
+  m.p.fillStyle='#00e500';m.p.fillRect((x-2)*scale,(y-2)*scale,256*scale,128*span*scale);
 }
 export function openingAtlasUV(o,{leaf=false,interior=false}={}){
   const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
@@ -424,7 +483,7 @@ export function openingAtlasUV(o,{leaf=false,interior=false}={}){
   const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille?'/grille':''); // NQEND1 B
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
-    cell=winMaterials.cells.size;if(cell>=127)throw Error('NQWIN2 atlas capacity');
+    cell=roomCell();
     winMaterials.cells.set(key,cell);paintOpeningCell(winMaterials,cell,o,kind);
     for(const t of winMaterials.textures)t.needsUpdate=true;
   }
@@ -510,9 +569,10 @@ export function campusOpeningMaterials(THREE){
   map.name='nqwin2_opening_atlas';emissiveMap.name='nqwin2_stable_room_lights';
   const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
   frame.name='lm_nq_opening_glass_atlas';frame.userData.nqwin2={interior:'opaque-atlas',reflection:'scene-environment',version:2};
+  frame.userData.nqrooms2={version:1,representation:'merged-layered-atlas',roomPixels:HI?[252,252]:[126,126]}; // NQROOMS2
   const palette=[OPENING_PAINT.frame,'#eee8d6'];
   palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});
-  return winMaterials={frame,g,e,p,size,textures,cells:new Map()};
+  return winMaterials={frame,g,e,p,size,textures,cells:new Map(),used:new Set()};
 }
 
 // INTEG2: NQWIN1 had appended these opening rules to the GENERATED js/lm/thptnq_plan.js (tools/nq/plan_from_v2b.mjs, "do not edit"),

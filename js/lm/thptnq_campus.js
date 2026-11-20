@@ -196,8 +196,8 @@ export function buildCampus(k,{atlas,louvres}){
       },{interior:'opaque-atlas',sealed:true});
       for(const [suffix,kind]of [['frame','opening-frame'],['backing','opening-backing']])B.nqCampusFeatures.push({id:o.id+'_'+suffix,kind,ranges:base.ranges,interior:'opaque-atlas',closed:true,lit:o.lit});
       if(o.roomView){
-        const near=z-.012,far=near-Math.min(1.25,o.roomDepth*.3),x0=o.u0+.002,x1=o.u1-.002,y0=o.v0+.002,y1=o.v1-.002;
-        feature(o.id+'_room','room-atlas-layers',()=>{
+        const near=z-.012,far=near-Math.min(.44,o.roomDepth*.3),x0=o.u0+.002,x1=o.u1-.002,y0=o.v0+.002,y1=o.v1-.002;
+        const room=feature(o.id+'_room','room-atlas-layers',()=>{
           const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomLayerUV(o,layer));};
           quad([[x0,y0,far],[x1,y0,far],[x1,y1,far],[x0,y1,far]],'back');
           quad([[x0,y0,near],[x0,y0,far],[x0,y1,far],[x0,y1,near]],'side');
@@ -207,6 +207,7 @@ export function buildCampus(k,{atlas,louvres}){
           const mid=near+(far-near)*.48;
           if(HI||o.door)quad([[x0,y0,mid],[x1,y0,mid],[x1,y1,mid],[x0,y1,mid]],'furniture');
         },{...o.roomView,near,far,triangles:HI||o.door?12:10,merged:true});
+        B.nqCampusFeatures.find(f=>f.id===o.id+'_backing').ranges=room.ranges;
       }
       if(o.room)B.nqCampusFeatures.push({id:o.id+'_plate',kind:'opening-plate',ranges:base.ranges,room:o.room,door:o.door,atlas:true});
       // At most one ajar group per opening, also on T1. It opens toward the

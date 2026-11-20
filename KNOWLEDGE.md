@@ -30357,3 +30357,7 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Bản trường cuối đo 12718/12772/29133/32621 tam giác, 8 call; trần T1=12922 (+150), T3=33121 (+500). Cộng đúng A +6/+6/+16/+16 và B +207/+207/+367/+367; C không đổi mesh. Băm hình học dùng census lượng tử 1e-5; chưa kiểm Windows.
 - Camera C nhớ hộp bao của các hành lang/cầu thang, huỷ cache khi thêm terrace. Ngoài hộp bao không quét thêm volume từng frame; test đếm truy cập 120 frame ngoài trường = 0. js/main.js giữ nguyên 1798 dòng.
 - D (đóng cửa theo đồng hồ + ngoại lệ phòng sự kiện), E (khớp màu T1/T3 và chỉ nẹp xanh mỏng), F (kiểm toàn bộ lá 90 độ) chưa hoàn thành, không đưa bản sửa dở vào A–C.
+
+
+<!-- NQROOMS2 A -->
+Through-glass rooms use recessed, alpha-tested atlas layers in the existing opening batch. The worker codec preserves maps and ordinary attributes, not material callbacks. Classroom ink projects metre-scale desks/benches, the right-hand teaching wall and fans; roomVariation matches the enterable cells. Low-tier rectangular glazing needs actual wall cutouts, emitted as aligned bands. Keep layer faces 2 mm away from existing wall/floor planes to avoid coplanar mesh splitting. Large classroom back tiles occupy two vertical atlas cells without increasing texture dimensions. No per-room scene objects are created.
