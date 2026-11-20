@@ -57,5 +57,5 @@ test('E15 TRSIG 83 poles and 3154 slots retain approved display bytes at 200 see
   h.update(t);const matrices=h.lamps.instanceMatrix.array,colors=h.lamps.instanceColor.array;
   hash.update(Buffer.from(matrices.buffer,matrices.byteOffset,slots*16*4));hash.update(Buffer.from(colors.buffer,colors.byteOffset,slots*3*4));
  }
- assert.equal(hash.digest('hex'),'0a05f0bfe5afb6864a62040ab183df9ec7a7752fdf1d944b81bd6f580028fc24'); // CIFIX72/TRSIG
+ assert.equal(hash.digest('hex'),'da828e080eeecae62ff9023948b796397f9810d1beb631bbaea9261b6f845964'); // CIFIX72/TRSIG 0a05f0bf… → TRAFDIGIT1 20/11 (chủ dự án: đồng hồ đèn bị ngược): chỉ ma trận 14 nét số đổi dấu X trong hộp, mọi cột/đèn khác giữ nguyên
 });

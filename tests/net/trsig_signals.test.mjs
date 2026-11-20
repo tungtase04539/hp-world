@@ -106,12 +106,19 @@ test('TRSIG vehicle cheeks cut off cross-street views and countdown offsets mirr
     const centers=[0,1].map(d=>{
       const sum=new THREE.Vector3();for(let k=0;k<7;k++){heads.lamps.getMatrixAt(slots.digits+d*7+k,m);sum.add(new THREE.Vector3().setFromMatrixPosition(m));}return sum.divideScalar(7);
     });
-    assert.ok(side*centers[1].sub(centers[0]).dot(new THREE.Vector3(-1,0,0))>.26,'every digit offset reflects with the housing side');
+    // TRAFDIGIT1: the fixture's face normal is world +Z, so the driver looks along -Z with world +X on the RIGHT.
+    // Tens digit on the left and units on the right, for both housing sides (remaining=25 -> '2','5').
+    assert.ok(centers[1].clone().sub(centers[0]).dot(new THREE.Vector3(1,0,0))>.26,`side=${side}: tens digit reads on the driver's left`);
+    // '2' lights segment b (top right, k=1) and e (bottom left, k=4): they must sit right / left of the digit centre for the driver.
+    {const at=k=>{heads.lamps.getMatrixAt(slots.digits+k,m);return new THREE.Vector3().setFromMatrixPosition(m);};
+     assert.ok(at(1).x>centers[0].x+.05,`side=${side}: top-right segment is on the driver's right`);assert.ok(at(4).x<centers[0].x-.05,`side=${side}: bottom-left segment is on the driver's left`);}
     digitPositions.push(Array.from({length:14},(_,k)=>{
       heads.lamps.getMatrixAt(slots.digits+k,m);return new THREE.Vector3().setFromMatrixPosition(m);
     }));
   }
-  for(let k=0;k<14;k++)assert.ok(digitPositions[0][k].clone().multiply(new THREE.Vector3(-1,1,1)).distanceTo(digitPositions[1][k])<1e-6,'each countdown segment follows the mirrored housing');
+  // TRAFDIGIT1: only the housing moves with the pole side; the glyph itself is identical (not mirrored).
+  {const shift=digitPositions[1][0].clone().sub(digitPositions[0][0]);assert.ok(Math.abs(shift.x)>1&&Math.abs(shift.y)<1e-6&&Math.abs(shift.z)<1e-6,'the mirrored housing sits on the other side of the pole');
+   for(let k=0;k<14;k++)assert.ok(digitPositions[0][k].clone().add(shift).distanceTo(digitPositions[1][k])<1e-6,'each countdown segment keeps its place inside the housing');}
 });
 
 test('TRSIG nearby or same-facing poles never disagree about their vehicle phase',()=>{
