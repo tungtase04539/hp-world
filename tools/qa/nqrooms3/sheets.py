@@ -17,7 +17,7 @@ for run in report['runs']:
         sheet = Image.new('RGB', (1920, 800), '#ede9dd')
         draw = ImageDraw.Draw(sheet)
         draw.text((18, 12), f"NQROOMS3 | {shot['camera']} | T{run['tier']} | {run['time']} | ANGLE Metal / Apple M5 Ultra", fill='#23382e')
-        for i, (file, label) in enumerate([(a, 'Before: complete classroom per aperture'), (b, 'After: one room volume shared by its apertures')]):
+        for i, (file, label) in enumerate([(a, 'Before: pinned hotfix base'), (b, 'After: NQROOMS3 shared room interiors')]):
             picture = ImageOps.contain(Image.open(file), (944, 730))
             sheet.paste(picture, (i * 960 + (960 - picture.width) // 2, 60 + (730 - picture.height) // 2))
             draw.text((i * 960 + 18, 37), label, fill='#23382e')
@@ -26,6 +26,8 @@ for run in report['runs']:
         assert file.stat().st_size < 2000000
         written.append(file.name)
     for room, count in [('P2', 3), ('P12', 2)]:
+        if not all((root / f"{prefix}_T{run['tier']}_{run['time']}_{room}_window_{i + 1}.jpg").exists() for prefix in [before, after] for i in range(count)):
+            continue
         sheet = Image.new('RGB', (1920, 1040), '#ede9dd')
         draw = ImageDraw.Draw(sheet)
         draw.text((18, 10), f"{room}: neighbouring openings share one room | T{run['tier']} | {run['time']}", fill='#23382e')
