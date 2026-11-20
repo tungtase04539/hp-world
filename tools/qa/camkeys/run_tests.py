@@ -4,7 +4,7 @@ from pathlib import Path
 root=Path(__file__).resolve().parents[3]
 out=Path('/Users/macstudio/hp-world-work/jobs-out/CAMKEYS1/tests')
 out.mkdir(parents=True,exist_ok=True)
-required=['tests/camkeys1_movement.test.mjs','tests/camkeys1_continuity.test.mjs','tests/camkeys1_joystick_axes.test.mjs','tests/camkeys1_joystick_diagonals.test.mjs','tests/staircam1_provenance.test.mjs','tests/nq/nqend1_provenance.test.mjs','tests/nqrooms2_provenance.test.mjs','tests/hvtturn2_geometry.test.mjs','tests/staircam1_camera.test.mjs','tests/hff_nq_camera.test.mjs','tests/nqcam3_camera.test.mjs','tests/nqcollide6_stairs.test.mjs','tests/nqcollide7_natural_stairs.test.mjs','tests/nqwall1_stairwell_closed.test.mjs','tests/e10_hermetic_census.test.mjs','tests/gfx_patch_audit.test.mjs','tests/nq/nqend1_corridor.test.mjs']
+required=['tests/camkeys1_movement.test.mjs','tests/camkeys1_outside.test.mjs','tests/camkeys1_continuity.test.mjs','tests/camkeys1_joystick_axes.test.mjs','tests/camkeys1_joystick_diagonals.test.mjs','tests/staircam1_provenance.test.mjs','tests/nq/nqend1_provenance.test.mjs','tests/nqrooms2_provenance.test.mjs','tests/hvtturn2_geometry.test.mjs','tests/staircam1_camera.test.mjs','tests/hff_nq_camera.test.mjs','tests/nqcam3_camera.test.mjs','tests/nqcollide6_stairs.test.mjs','tests/nqcollide7_natural_stairs.test.mjs','tests/nqwall1_stairwell_closed.test.mjs','tests/e10_hermetic_census.test.mjs','tests/gfx_patch_audit.test.mjs','tests/nq/nqend1_corridor.test.mjs']
 rows=[]
 for file in required:
  for mode in ['plain','preload']:
