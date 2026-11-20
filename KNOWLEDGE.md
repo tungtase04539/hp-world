@@ -30475,3 +30475,6 @@ A visible but blocked pending queue retries every 500 ms while idle. Closing a d
 
 <!-- HUDFIX3 item 7 -->
 Owner 20/11: open to crawlers also applies to cam-nang/index.html. Remove its leftover noindex,nofollow meta; retain the guide title and description.
+
+<!-- HUDFIX3 platform ownership -->
+The platform caller passes a pc-kit wrapper containing its native dialog. Resolve that open child dialog as the local host too, so success and sticky error actions stay inside the modal top layer.

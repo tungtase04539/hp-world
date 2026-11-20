@@ -13,10 +13,11 @@ export function toast(root, message, {error = false, duration = 6000} = {}) {
   const close = document.createElement('button'); close.className = 'pc-btn icon'; close.setAttribute('aria-label', 'Đóng thông báo'); close.append(icon('close')); item.append(close);
   // HUDFIX3: the local error stays dismissible; its shared copy cannot hold safety up.
   let local=null,shared=item;
-  const localOwner=root.closest?.('dialog[open],#phone:not([hidden]),[role="dialog"],[aria-modal="true"]'); // HUDFIX3: feedback stays with its open owner.
+  const containedDialog=root.querySelector('dialog[open]'),localRoot=containedDialog||root; // HUDFIX3: platform passes the wrapper containing its modal.
+  const localOwner=containedDialog||root.closest?.('dialog[open],#phone:not([hidden]),[role="dialog"],[aria-modal="true"]'); // HUDFIX3: feedback stays with its open owner.
   if(error||localOwner){
-    local=root.querySelector('.pc-toasts');
-    if(!local){local=document.createElement('div');local.className='pc-toasts';root.append(local);}
+    local=localRoot.querySelector('.pc-toasts');
+    if(!local){local=document.createElement('div');local.className='pc-toasts';localRoot.append(local);}
     local.append(item);
     if(!error){
       let remaining=duration,started=performance.now(),timer=null;
