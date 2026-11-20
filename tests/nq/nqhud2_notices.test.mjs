@@ -76,3 +76,9 @@ test('NQHUD2 direct rescue writes and their old hide timer cannot replace or tru
   h.advance(3200);assert.equal(toast.textContent,'waiting');toast.classList.add('hidden');mutation([{type:'attributes',target:toast}]);await Promise.resolve();
   assert.deepEqual(h.visible(),['toast']);h.advance(1000);assert.equal(h.center.snapshot().accepted,2);assert.equal(h.center.snapshot().delivered,2);h.center.dispose();
 });
+test('NQHUD2 a critical action stays within the native dialog and survives its removal',()=>{
+  let dialog;const h=host(doc=>{dialog=doc.createElement('dialog');doc.body.append(dialog);doc.querySelectorAll=selector=>selector==='dialog[open]'&&dialog.parentNode?[dialog]:[];});
+  h.api.toast('critical',1000,{priority:'safety'});const toast=h.doc.getElementById('toast');assert.equal(toast.parentNode,dialog);
+  h.advance(200);dialog.remove();h.center.pump();assert.equal(toast.parentNode,h.doc.body);assert.equal(toast.textContent,'critical');
+  h.advance(799);assert.deepEqual(h.visible(),['toast']);h.advance(1);assert.equal(h.center.snapshot().delivered,1);h.center.dispose();
+});
