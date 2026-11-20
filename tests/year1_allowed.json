@@ -1,0 +1,30 @@
+{
+  "js/entry.js": [
+    {
+      "before": "",
+      "after": "import { COPY as ENTRY_COPY } from './demo_content_online.js'; // YEAR1\nimport { birthYearInputError } from './entry_v2_machine.js'; // YEAR1\n"
+    },
+    {
+      "before": "",
+      "after": "  const yearCopy = ENTRY_COPY[en ? 'en' : 'vi']; // YEAR1\n"
+    },
+    {
+      "before": "      </div><div class=\"out-field-group\"><label class=\"pc-field\">${say('Năm sinh · từ 16 tuổi','Birth year · ages 16+')}<input class=\"pc-input\" name=\"year\" type=\"number\" required min=\"1900\" max=\"${new Date().getFullYear()-17}\" inputmode=\"numeric\" aria-describedby=\"out-year-hint out-year-error\"></label><p id=\"out-year-hint\" class=\"out-field-hint\">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id=\"out-year-error\" class=\"out-error\" aria-live=\"polite\"></p>\n",
+      "after": "      </div><div class=\"out-field-group\"><label class=\"pc-field\">${yearCopy.year}<input class=\"pc-input\" name=\"year\" type=\"text\" required inputmode=\"numeric\" maxlength=\"4\" pattern=\"[0-9]{4}\" autocomplete=\"bday-year\" placeholder=\"2005\" aria-label=\"${yearCopy.yearAria}\" aria-describedby=\"out-year-example out-year-hint out-year-error\"></label><p id=\"out-year-example\" class=\"out-field-hint\">${yearCopy.yearExample}</p><p id=\"out-year-hint\" class=\"out-field-hint\">${say('Chỉ dùng để kiểm tra tuổi, không hiện cho người chơi khác.','Used only to check eligibility, never shown to other players.')}</p><p id=\"out-year-error\" class=\"out-error\" aria-live=\"polite\"></p>\n"
+    },
+    {
+      "before": "      <div class=\"out-captcha\" data-entry-captcha></div><p id=\"out-entry-error\" class=\"out-error\" role=\"alert\"></p><div class=\"out-entry-actions\"><button class=\"u3-button u3-button-primary u3-button-hero\" type=\"submit\"><span>${say('Chơi ngay','Play now')}</span></button><button class=\"u3-button u3-button-quiet\" type=\"button\" data-entry-close>${say('Đóng','Close')}</button></div></form>`;\n",
+      "after": "      <div class=\"out-captcha\" data-entry-captcha></div><p id=\"out-entry-error\" class=\"out-error\" role=\"alert\"></p><div class=\"out-entry-actions\"><button class=\"u3-button u3-button-primary u3-button-hero\" type=\"submit\"><span>${say('Chơi ngay','Play now')}</span></button><button class=\"u3-button u3-button-quiet\" type=\"button\" data-entry-close>${say('Đóng','Close')}</button></div><p class=\"out-field-hint out-year-consent\">${yearCopy.entryAgeConsent}</p></form>`;\n"
+    },
+    {
+      "before": "      const nameValid=validateName(true), ageValid=!!ageBandFromYear(birthYear);\n      yearInput.setAttribute('aria-invalid',String(!ageValid));showError(yearError,ageValid?'':entryError('age_blocked',lang));\n",
+      "after": "      const yearMistake=birthYearInputError(f.get('year')); // YEAR1: never send an age as a birth year.\n      const nameValid=validateName(true), ageValid=!yearMistake&&!!ageBandFromYear(birthYear);\n      yearInput.setAttribute('aria-invalid',String(!ageValid));showError(yearError,yearMistake?yearCopy.yearInvalid:ageValid?'':entryError('age_blocked',lang));\n      if(yearMistake){yearInput.focus();return;} // YEAR1: explicit correction after the player's submit, including touch.\n"
+    }
+  ],
+  "css/ui3/entry_v2.css": [
+    {
+      "before": "",
+      "after": "\n/* YEAR1 */\n#entryV2 .entry-year-group .entry-year-example{display:block}\n#entryV2 .entry-age-prefix{display:inline}\n@media(max-width:700px),(pointer:coarse) and (orientation:portrait){\n #entryV2 .entry-controls{display:flex;flex-direction:column;align-items:stretch}\n}\n"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ import { PUBLIC_SOLO } from './solo.js';
 import { resolveServer } from './server-config.js';
 import { primeAudio, resumeOnNextGesture } from './audio_prime.js';
 import { bootSession, markBootNavigation } from './boot_session.js';
-import { minBirthYear, maxBirthYear } from './shared/age_rule.js';
+import { COPY as ENTRY_COPY } from './demo_content_online.js'; // YEAR1
 import { entryError, inAppBrowser } from './ui3/outgame.js';
 import * as entryDevice from './device.js';
 import { emit } from './gamehooks.js';
@@ -30,6 +30,7 @@ export function latchEntryGender(gender, commit = false) {
 export function openEntry({ reason = 'play', lang = document.documentElement.lang, startBuild, buildStarted = false, recovery } = {}) {
   if (singleton) return singleton;
   const say = (vi, en) => lang === 'en' ? en : vi;
+  const yearCopy = ENTRY_COPY[lang === 'en' ? 'en' : 'vi']; // YEAR1
   // Keep translated copy immutable while the DOM nodes change state.
   const copy = Object.freeze({
     male: say('Nam', 'Male'),
@@ -41,7 +42,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     nameForbidden: say('Tên có từ không phù hợp hoặc giả danh người khác. Chọn tên khác nhé.', 'This name contains inappropriate words or impersonates someone. Please choose another.'),
     nameInvalid: say('Chọn tên 3–16 ký tự phù hợp, không giả danh người khác nhé.', 'Choose an appropriate name of 3–16 characters without impersonating anyone.'),
     yearLabel: say('Năm sinh', 'Birth year'),
-    yearHint: say('Từ 16 tuổi. Chỉ để kiểm tuổi, không ai thấy.', 'Ages 16+. Only used to check age, never shown.'),
+    yearHint: say('Chỉ để kiểm tuổi, không ai thấy.', 'Only used to check age, never shown.'),
     waitNote: say('Đã bấm Chơi — phố dựng xong là vào ngay, không cần bấm thêm.', 'Play is pressed — you will enter as soon as the city is ready.'),
     idpRow: say('Đã có nhân vật? Đăng nhập bằng Google', 'Already have a character? Sign in with Google'),
     switchPlayer: say('Không phải bạn? Đổi người chơi', 'Not you? Switch player'),
@@ -92,10 +93,11 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   nameGroup.append(nameLabel, name, nameError, chips);
   const yearGroup = el('div', 'entry-year-group');
   const yearLabel = el('label', '', copy.yearLabel); yearLabel.htmlFor = 'entryV2Year';
-  const year = el('input'); year.id = 'entryV2Year'; year.name = 'year'; year.type = 'number'; year.inputMode = 'numeric'; year.autocomplete = 'off'; year.min = minBirthYear(); year.max = maxBirthYear(); year.placeholder = String(new Date().getUTCFullYear() - 20); year.setAttribute('enterkeyhint', 'go');
+  const year = el('input'); year.id = 'entryV2Year'; year.name = 'year'; year.type = 'text'; year.inputMode = 'numeric'; year.maxLength = 4; year.pattern = '[0-9]{4}'; year.autocomplete = 'bday-year'; year.placeholder = '2005'; year.required = true; year.setAttribute('aria-label', yearCopy.yearAria); year.setAttribute('enterkeyhint', 'go');
+  const yearExample = el('p', 'entry-hint entry-year-example', yearCopy.yearExample); yearExample.id = 'entryV2YearExample'; // YEAR1
   const yearHint = el('p', 'entry-hint', copy.yearHint);
-  const yearError = el('p', 'entry-error'); yearError.id = 'entryV2YearError'; year.setAttribute('aria-describedby', 'entryV2YearHint entryV2YearError'); yearHint.id = 'entryV2YearHint';
-  yearGroup.append(yearLabel, year, yearHint, yearError);
+  const yearError = el('p', 'entry-error'); yearError.id = 'entryV2YearError'; yearError.setAttribute('aria-live', 'polite'); year.setAttribute('aria-describedby', 'entryV2YearExample entryV2YearHint entryV2YearError'); yearHint.id = 'entryV2YearHint';
+  yearGroup.append(yearLabel, year, yearExample, yearHint, yearError);
   // The visible captcha slot must precede the submit action, including on phones.
   const captchaSlot = el('div', 'entry-captcha'); captchaSlot.dataset.entryCaptcha = '';
   const captchaError = el('p', 'entry-error'); captchaSlot.append(captchaError);
@@ -109,7 +111,8 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
       const a = el('a', '', label); a.href = path + '?lang=' + lang; a.target = '_blank'; a.rel = 'noopener'; consent.append(a, document.createTextNode(after));
     }
   }
-  form.append(genders, nameGroup, captchaSlot, controls, consent);
+  const soloAge = el('p', 'entry-consent', yearCopy.entryAge); // YEAR1: keep 16+ below the actions in offline flows too.
+  form.append(genders, nameGroup, captchaSlot, controls, consent, soloAge);
   const alert = el('p', 'entry-error'); alert.setAttribute('role', 'alert'); alert.tabIndex = -1;
   const waitNote = el('p', 'entry-hint', copy.waitNote);
   const idpRow = button(copy.idpRow, 'entry-idp');
@@ -175,6 +178,7 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     nameGroup.hidden = !['building+form', 'pressed-waiting', 'entering'].includes(s.state) || returning;
     yearGroup.hidden = s.state === 'returning-terms';
     consent.hidden = ['solo', 'solo-fallback', 'legacy-age'].includes(s.state); consentText(s.state === 'returning-terms');
+    soloAge.hidden = !consent.hidden; // YEAR1
     captchaSlot.hidden = nameGroup.hidden || !ctx?.options?.siteKey;
     name.readOnly = year.readOnly = s.pending;
     male.disabled = female.disabled = s.pending;
@@ -198,9 +202,10 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
     link.hidden = !!s.linked || inAppBrowser(); switchBrowserNote.hidden = !!s.linked || !inAppBrowser();
     alert.textContent = s.error && (!s.field || form.hidden) ? s.error === 'start_blocked' ? say('Chưa vào được phố. Thử lại hoặc về trang chủ nhé.', 'The city could not start. Try again or return home.') : entryError(s.error, lang) : '';
     nameError.textContent = s.field === 'name' ? s.error === 'nick_taken' ? copy.nameTaken : s.nameReason === 'length' ? copy.nameLength : s.nameReason === 'chars' ? copy.nameChars : ['reserved', 'brand', 'profanity', 'contact', 'personal', 'impersonation'].includes(s.nameReason) ? copy.nameForbidden : copy.nameInvalid : '';
-    yearError.textContent = s.field === 'year' ? say('Phố Cảng dành cho người từ 16 tuổi. Hẹn gặp bạn sau nhé. Năm sinh không được lưu, chỉ dùng để kiểm tuổi.', 'Phố Cảng is for ages 16+. See you later. Birth year is never saved; it only checks age.') : '';
+    yearError.textContent = s.field === 'year' ? s.error === 'birth_year_required' ? yearCopy.yearInvalid : say('Phố Cảng dành cho người từ 16 tuổi. Hẹn gặp bạn sau nhé. Năm sinh không được lưu, chỉ dùng để kiểm tuổi.', 'Phố Cảng is for ages 16+. See you later. Birth year is never saved; it only checks age.') : '';
     captchaError.textContent = s.field === 'captcha' ? say('Chưa xác minh được. Bạn thử lại nhé.', 'Verification failed. Please try again.') : s.phase === 'verifying' ? say('Đang xác minh…', 'Verifying…') : '';
     name.setAttribute('aria-invalid', String(s.field === 'name')); year.setAttribute('aria-invalid', String(s.field === 'year'));
+    if (s.error === 'birth_year_required' && lastFocus !== s.error && !form.hidden) year.focus(); // YEAR1: correction requested by submit, including touch.
     if (s.error && lastFocus !== s.error) { focusText(form.hidden ? alert : s.field === 'name' ? name : s.field === 'year' ? year : alert); lastFocus = s.error; }
     if (!s.error) lastFocus = '';
     if (lastState !== s.state || s.field === 'name') {
@@ -289,14 +294,15 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   form.onsubmit = e => {
     primeAudio();
     e.preventDefault(); const trusted = e.isTrusted && playActivation; playActivation = false;
-    machine.submit({ nickname: name.value, birthYear: Number(year.value), trusted });
+    machine.submit({ nickname: name.value, birthYear: year.value, trusted });
   };
   solo.onclick = e => {
     primeAudio();
-    machine.solo({ birthYear: Number(year.value), trusted: e.isTrusted });
+    machine.solo({ birthYear: year.value, trusted: e.isTrusted });
   };
   male.onclick = () => machine.setGender('male'); female.onclick = () => machine.setGender('female');
   name.oninput = () => machine.setName(name.value);
+  year.oninput = () => machine.clearYearError(); // YEAR1
   idpRow.onclick = () => machine.idp(); idpLater.onclick = () => machine.cancelIdp();
   idpGo.onclick = e => machine.idpContinue({ trusted: e.isTrusted });
   switchBtn.onclick = () => machine.switchPlayer(); confirm.onclick = () => machine.confirmSwitch(); keep.onclick = () => machine.cancelSwitch();

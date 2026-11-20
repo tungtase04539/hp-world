@@ -127,7 +127,8 @@ for (const [file, specifier, gone, present] of SITES) {
 
 // Chỗ cố ý GIỮ `.focus()` trực tiếp lên ô nhập (đã soát 18/11) — tệp → [số lần, lí do].
 const KEPT = new Map([
-  ['js/entry.js', [1, 'PUBFIX1 M05: ba nhánh lỗi dùng focusText; tên gợi ý vẫn có guard pointer coarse (ENTRY1 R1)']],
+  ['js/entry.js', [2, 'YEAR1 Task 1: focus the year only after submitting an age; PUBFIX1 M05 and the coarse-pointer name guard remain']],
+  ['js/entry_v2.js', [1, 'YEAR1 Task 1: focus the year only after submitting an age, including touch']],
   ['js/ui/chat.js', [2, 'người chơi tự bấm nút chat / phím T để gõ; luồng bàn phím điện thoại đã thiết kế ở D1-15']],
   ['js/gfx/bench.js', [1, 'trang đo dev: textarea readOnly, đường lùi sao chép khi clipboard bị chặn']],
   ['js/nq/timeline/ui.js', [1, 'input type=button (thẻ kéo thả), không phải ô chữ']],

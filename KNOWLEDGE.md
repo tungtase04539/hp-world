@@ -30394,3 +30394,9 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+## 2026-11-20 YEAR1 — phân biệt năm sinh với tuổi ở hai màn vào phố
+
+- `entry.js` và `entry_v2.js` giữ input tên `year`, dùng text + numeric, maxlength 4, bday-year, ví dụ 2005 và tên trợ năng bốn chữ số. Lời nhắc 16+ ở dưới các nút; câu quyền riêng tư giữ nguyên. Giữ input vì danh sách 1930 đến năm hiện tại −16 khác tập năm mà age_rule hiện tại chấp nhận (UTC −17, tuổi tối đa 110); không đổi quy tắc tuổi hoặc giao thức.
+- `birthYearInputError` trong máy entry2 kiểm chuỗi thô trước khi đổi sang số: không đủ bốn chữ số hoặc nhỏ hơn 1900 báo nhập năm, không phải tuổi; không gọi xác thực/gửi đăng ký. Năm đúng định dạng vẫn qua age_rule cũ; payload vẫn là số năm bốn chữ số, không lưu năm vào draft. YEAR1 cho phép focus ô năm trên cảm ứng chỉ khi người chơi vừa gửi nhầm tuổi; các focus khác giữ HOTFIX-M.
+- Copy mới VI/EN dùng chung trong demo_content_online. Oracle `tests/year1_oracle.mjs` hoàn tác từng hunk chính xác trước PLAYDATA1/R1 và pin CSS; `year1_pin` so SHA-256 toàn tệp dispatch, từ chối hunk thiếu/trùng hoặc byte ngoài phạm vi. Hồi quy Node `year1_birth_year` có YEAR1_SOURCE_REF để chạy cùng assertion trên base ghim, không cần trình duyệt.

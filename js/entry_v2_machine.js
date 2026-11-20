@@ -4,6 +4,8 @@ import { entryName } from './shared/entry-name.js';
 export const ENTRY_DRAFT = 'hp3d.entryDraft.v1';
 const pendingStates = new Set(['pressed-waiting', 'entering']);
 const names = new Set(['nick_taken', 'nick_invalid', 'nickname_invalid', 'invalid_nickname']);
+// YEAR1: check the raw field before numeric coercion or the existing age rule.
+export const birthYearInputError = value => !/^\d{4}$/.test(String(value)) || Number(value) < 1900 ? 'birth_year_required' : '';
 export function nameSuggestions(name, lang = 'vi') {
   const say = (vi, en) => lang === 'en' ? en : vi;
   // These are character names in both languages, rather than translated labels.
@@ -103,7 +105,7 @@ export function createEntryMachine(deps) {
   }
   function error(code = 'network', origin = 'building+form', reason = '') {
     if (code === 'network' || code === 'timeout') networkFailures++;
-    state(origin, { error: code, field: names.has(code) ? 'name' : code === 'age_blocked' ? 'year' : code === 'captcha_failed' ? 'captcha' : '',
+    state(origin, { error: code, field: names.has(code) ? 'name' : ['age_blocked', 'birth_year_required'].includes(code) ? 'year' : code === 'captcha_failed' ? 'captcha' : '',
       nameReason: names.has(code) ? reason : '', suggestions: names.has(code) ? nameSuggestions(s.name, deps.lang) : [],
       soloAvailable: ['registration_closed', 'maintenance'].includes(code) || networkFailures >= 2 });
     if (code === 'banned') s.blocked = true;
@@ -189,6 +191,7 @@ export function createEntryMachine(deps) {
     s.name = nickname.normalize('NFC').trim(); draft(); gender(s.gender, true);
     const checkedName = entryName(s.name);
     if (!checkedName.ok) { error('nickname_invalid', 'building+form', checkedName.reason); return; }
+    if (birthYearInputError(birthYear)) { error('birth_year_required'); return; } // YEAR1
     if (!checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked'); return; }
     // TIER <= 1: shader warmup and texture upload wait for entered(), not overlapping the captcha and sign-in.
     if (!deps.lowMem) deps.releaseWarmGate?.();
@@ -217,7 +220,7 @@ export function createEntryMachine(deps) {
           if (r.error) throw r.error; identity = r.data?.session; freshIdentity = true;
         }
         state('pressed-waiting', { phase: 'exchanging' });
-        const r = await ctx.session.exchangeIdentity(identity.access_token, { nickname: s.name, birthYear,
+        const r = await ctx.session.exchangeIdentity(identity.access_token, { nickname: s.name, birthYear: Number(birthYear),
           gender: s.gender === 'female' ? 1 : 0, acceptTerms: true, policyVersion: ctx.options.policyVersion });
         if (!r.ok) throw Object.assign(new Error(r.error), { reason: r.reason });
         if (freshIdentity || noAccountProbe) deps.newAccount?.(r.account);
@@ -245,6 +248,7 @@ export function createEntryMachine(deps) {
   function solo({ birthYear, trusted = false } = {}) {
     if (!trusted || s.pending) return;
     if (deps.soloLocked?.()) { error('playtime_over', s.state); return; }
+    if ((s.state === 'legacy-age' || !s.account) && birthYearInputError(birthYear)) { error('birth_year_required', s.state); return; } // YEAR1
     if ((s.state === 'legacy-age' || !s.account) && !checkBirthYear(birthYear, deps.now?.() || new Date())) { error('age_blocked', s.state); return; }
     gender(s.gender, true); build(); deps.releaseWarmGate?.();
     if (s.state === 'legacy-age') {
@@ -287,6 +291,7 @@ export function createEntryMachine(deps) {
     open, submit, terms, solo, switchPlayer, confirmSwitch, idpContinue,
     get snapshot() { return { ...s }; },
     setName(name) { s.name = name; draft(); }, setGender: gender,
+    clearYearError() { if (s.field === 'year') state(s.state); }, // YEAR1: editing clears only the field error, never the draft.
     gesture() { if (s.buildOnGesture) { s.buildOnGesture = false; build(); } },
     progress(pct) { s.pct = Math.max(0, Math.min(100, pct)); paint(); },
     arm() { armed = true; checkEnter(); }, ready() { ready = true; s.pct = 100; paint(); checkEnter(); },
