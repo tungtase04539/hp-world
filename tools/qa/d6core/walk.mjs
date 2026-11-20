@@ -12,3 +12,11 @@ export function centralRoute(ctx,lane=.5){
 export function corridorRoute(ctx,floor=0){
   const f=frame(ctx.E.D6);return [1.1,f.L-1.1].map(u=>{const [x,z]=at(f,u,-1.1);return {x,z,y:2.08+floor*5};});
 }
+export function entranceRoute(ctx){
+  const f=frame(ctx.E.D6),s=ctx.b.pend.terraces.find(t=>t.id==='S1'),u=(s.u0+s.u1)/2;
+  const pose=(u,v,y=2.08)=>{const [x,z]=at(f,u,v);return {x,y,z};};
+  // Walk around the ceremony backdrop on the retained podium, then descend
+  // the threshold flight through the central aperture into the corridor.
+  return [terracePoint(s,u,-1.5,2.08),terracePoint(s,u,s.rows.at(-1).d1+.8,2.8),
+    pose(f.L/2-3.8,3,2.8),pose(f.L/2-3.8,.6,2.8),pose(f.L/2-1.4,.6,2.8),pose(f.L/2-1.4,-1.25)];
+}

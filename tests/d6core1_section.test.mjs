@@ -6,8 +6,9 @@ const {resolve}=await import('node:path');
 const {pathToFileURL}=await import('node:url');
 const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {cameraHost}=await import('../tools/qa/nqcampus/cam_audit.mjs');
-const {frame}=await import('../tools/qa/nqlink/graph.mjs');
+const {frame,junctionRoutes}=await import('../tools/qa/nqlink/graph.mjs');
 const {at,uv}=await import('../js/lm/thptnq_geometry.js');
+const {entranceRoute}=await import('../tools/qa/d6core/walk.mjs');
 const root=resolve(process.env.TEST_TARGET_ROOT||'.'),p=await prepare(root),b=p.ctx.b,f=frame(p.ctx.E.D6);
 const {nearestCampusDoor}=await import(pathToFileURL(resolve(root,'js/nq/world/interactions.js')));
 const entries=JSON.parse(readFileSync(resolve(root,'content/nq/entries.json'))).rooms;
@@ -48,6 +49,28 @@ test('ground corridor has emitted floor and ceiling across its full length',()=>
   for(let u=1;u<f.L-1;u+=1.7)for(const dir of [-1,1]){
     const q=pose(u,-1.1,3.7),ray=new T.Ray(new T.Vector3(q.x,q.y,q.z),new T.Vector3(0,dir,0)),hit=new T.Vector3();
     assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,hit)&&hit.distanceTo(ray.origin)<3.2),'closed vertical view '+u+'/'+dir);
+  }
+});
+
+test('owner 20/11: J1 and J2 close the ground loop through the real D6 corridor',()=>{
+  let rescues=0;const lc=p.ctx.world.landmarkCollision,old=lc.rescue;
+  lc.rescue=(...args)=>{const r=old(...args);if(r)rescues++;return r;};
+  try{for(const route of junctionRoutes(p.ctx,0)){
+    // The historical NQLINK1 fixture bypasses the former closed block in the yard.
+    const points=[...route.points.slice(0,3),pose(route.wing==='D7'?f.L-.95:.95,-1.1)];
+    for(const path of [points,points.slice().reverse()]){
+      const r=followMovementRoute(p.host,path,{secondsPerLeg:40,tolerance:.06});
+      assert.ok(r.pass,JSON.stringify({junction:route.junction,...r}));
+    }
+  }}finally{lc.rescue=old;}
+  assert.equal(rescues,0);
+});
+
+test('the centre entrance connects the retained podium to the corridor with five natural threshold steps',()=>{
+  const stair=b.pend.terraces.find(t=>t.id==='D6_entrance_steps');assert.equal(stair?.rows.length,5);
+  const route=entranceRoute(p.ctx);
+  for(const points of [route,route.slice().reverse()]){
+    const r=followMovementRoute(p.host,points,{secondsPerLeg:30,tolerance:.07});assert.ok(r.pass,JSON.stringify(r));
   }
 });
 

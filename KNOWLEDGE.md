@@ -30409,3 +30409,6 @@ The photo/map audit confirms the other block entrances: D7/D8 doors already sit 
 
 <!-- D6CORE1 camera/window acceptance -->
 Extend the existing D6 corridor camera volume to the newly occupied ground floor; otherwise its two-wall section hides the avatar on 16/160 orbit probes. The declarative volume fixes those poses without any solver edit. The central landing window also cuts the actual rear facade, replacing only its two middle shutter cards, so the internal window does not face a blind pocket.
+
+<!-- D6CORE1 entrance acceptance -->
+The retained podium stands 0.72 m above the new ground corridor. Five threshold treads and a matching opening in its rear collider connect the existing S1 approach to the central doorway; the stage geometry remains. B.wall holes default to dark recess caps: a walk-through hall must explicitly set cap:false. The all-material sightline regression catches these caps, which the architectural camera triangle filter intentionally excludes.

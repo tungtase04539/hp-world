@@ -836,7 +836,7 @@ export function buildCampus(k,{atlas,louvres}){
         }
       },{room,row,footprint:P,floor,ceiling,rearWindows:true,interior:'NQROOMS2'});
     }
-    const hall={u0:3.8*d6Bay,u1:5.2*d6Bay,v0:floor,v1:ceiling,passage:true};
+    const hall={u0:3.8*d6Bay,u1:5.2*d6Bay,v0:floor,v1:ceiling,passage:true,cap:false};
     B.push();B.onWall(d6Inner.a,at(d6Inner,d6Inner.L,0));
     feature(row?'NQEND1_D6_corridor_wall':'D6_partition_0','room-wall',()=>B.mat('stucco').color(C.wall).wall(cf.L,floor,ceiling,[...specs,hall],{depth:NQ_OPENINGS.reveal,revealColor:C.trim}));
     for(const o of specs)rectangularGlazing(o);B.pop();
@@ -845,6 +845,9 @@ export function buildCampus(k,{atlas,louvres}){
   d6Classrooms(0);
   feature('D6_ground_ceiling','corridor-soffit',()=>{colour('soffit');for(const P of d6Slab)B.flatPoly(P,d6.upperFloor-.22,{up:false});});
   surface('D6_ground_corridor',rect(cf,0,cf.L,-2.2,-.18),.08,{ceiling:d6.upperFloor-.22});
+  // D6CORE1: the existing podium is 0.72 m above the corridor. Its central
+  // doorway needs a real threshold flight and a matching rear-collider gap.
+  flight('D6_entrance_steps',rect(cf,cf.L/2-2.75,cf.L/2+2.75,-.95,.01),.08,.8,{steps:5,solidBelow:true});
   d6Classrooms(1); // D6CORE1 B: P27-P24 use the same door screen and rear room section as P6-P9.
   feature('D6_stage_canopy','canopy',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);B.box(cf.L/2,d6.canopyHeight+.15,d6.projection+d6.canopyDepth/2,cf.L/3,.3,d6.canopyDepth,{skip:['nz']});B.pop();},{opening:d6.stageWidth,reveal:d6.stageReveal,front:d6.projection+d6.canopyDepth,underside:d6.canopyHeight});
   // NQCAM2: the stage-door canopy is a camera ceiling for whoever stands at the D1 door under it.
@@ -1097,7 +1100,8 @@ export function buildCampus(k,{atlas,louvres}){
     for(let j=0;j<E.P1.poly.length;j++){
       const a=E.P1.poly[j],b=E.P1.poly[(j+1)%E.P1.poly.length],f=basis(a,b),N=Math.ceil(f.L/.2);let run=null;
       for(let i=0;i<=N;i++){
-        const u=Math.min(f.L,i*f.L/N),sample=Math.min(f.L,u+f.L/N/2),open=['S1','S6','S7'].some(id=>{const P=E[id].poly.map(p=>uv(f,p));return Math.min(...P.map(p=>Math.abs(p[1])))<.25&&sample>=Math.min(...P.map(p=>p[0]))-.08&&sample<=Math.max(...P.map(p=>p[0]))+.08;});
+        const u=Math.min(f.L,i*f.L/N),sample=Math.min(f.L,u+f.L/N/2),d6Door=uv(cf,at(f,sample,0)); // D6CORE1
+        const open=Math.abs(d6Door[1])<.15&&Math.abs(d6Door[0]-cf.L/2)<2.75||['S1','S6','S7'].some(id=>{const P=E[id].poly.map(p=>uv(f,p));return Math.min(...P.map(p=>Math.abs(p[1])))<.25&&sample>=Math.min(...P.map(p=>p[0]))-.08&&sample<=Math.max(...P.map(p=>p[0]))+.08;});
         if(i<N&&!open){if(run===null)run=u;}else if(run!==null){stripSolid(f,run,u,-.04,.04,.8);run=null;}
       }
     }

@@ -4,6 +4,8 @@ const {default:assert}=await import('node:assert/strict');
 const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {cameraHost,pointIn}=await import('../tools/qa/nqcampus/cam_audit.mjs');
 const {centralRoute,terracePoint}=await import('../tools/qa/d6core/walk.mjs');
+const {frame}=await import('../tools/qa/nqlink/graph.mjs');
+const {at}=await import('../js/lm/thptnq_geometry.js');
 const p=await prepare(process.env.TEST_TARGET_ROOT),ctx=p.ctx,b=ctx.b,ts=b.pend.terraces;
 const flights=()=>['lower','upper'].map(part=>ts.find(t=>t.id==='D6_stair_'+part));
 test('owner 20/11: central return stair has two supported flights, a landing, closed shell and solid balustrades',()=>{
@@ -25,6 +27,16 @@ test('natural movement climbs and descends the central stair on three lanes with
     assert.ok(Math.max(...ys.slice(1).map((y,i)=>Math.abs(y-ys[i])))<.2,'natural riser height');
   }}finally{lc.rescue=old;}
   assert.equal(rescues,0);
+});
+test('both stair entrances remain visually open through every emitted material, including flat recess caps',()=>{
+  assert.ok(flights().every(Boolean),'new central stair exists');
+  const T=b.T,f=frame(ctx.E.D6),faces=[...b.buffers.values()].flatMap(a=>{
+    const out=[];for(let i=0;i<a.i.length;i+=3)out.push(a.i.slice(i,i+3).map(j=>new T.Vector3(...a.p.slice(j*3,j*3+3))));return out;
+  });
+  for(const floor of [0,1])for(const lane of [-1.4,1.4]){
+    const [x,z]=at(f,f.L/2+lane,-1.1),origin=new T.Vector3(x,3.68+floor*5,z),ray=new T.Ray(origin,new T.Vector3(-f.n[0],0,-f.n[1])),hit=new T.Vector3();
+    assert.ok(!faces.some(t=>ray.intersectTriangle(...t,false,hit)&&origin.distanceTo(hit)<1.8),'clear sightline into hall '+floor+'/'+lane);
+  }
 });
 test('central hall camera keeps the avatar visible and all near-plane corners clear at every tread and orbit',()=>{
   const hall=ts.flatMap(t=>t.stairCameras||[]).find(h=>h.id==='D6_stair');assert.ok(hall,'new camera hall');
