@@ -58,9 +58,9 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.equal(a.calls,8);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_opening_frames|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?12709:32738));
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?12922:33121));
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the D7-J1-D6 corridor link adds +51 T1 outside R1/S9. As WALLGAME ab9278616 did with its own share, it is charged separately so the original R1 share stays measured against base 8502 with the same 350 cap (8898-51-8502=345, unchanged).
-    if(tier===1)assert.ok(a.triangles-51-3661-8502<=350);
+    if(tier===1)assert.ok(a.triangles-51-3874-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
     // INTEG2 with NQWIN2: 667 -> 3661 (+2864 - 105 + 239 - 4; 12559-51-3661-8502=345, the original R1 share, unchanged).
     // INTEG2: 598 -> 667 = NQFINAL 49 + NQFENCE1 549 + NQROOF1 -51 + STAIRCAM1 120 (9565-51-667-8502=345, the original R1 share, unchanged). S2/S8 shell pins = STAIRCAM1 shells minus the hall soffit that NQFINAL moved into the roof-owned ceiling.

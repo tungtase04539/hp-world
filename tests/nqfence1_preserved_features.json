@@ -1,10 +1,27 @@
 {
   "base": "fc46766c99f585796ccd9004bdf6264fad440177",
   "tiers": {
-    "0": "500110226cf80a0cbb01585f19c33230146554bd07fe7fdf1110cb3b8aadfa68",
-    "1": "5615fd134bd370044e75ec7e10d8fe93cde26d877b1f8b912dbdbef604a8790a",
-    "2": "0d485cff7c781b5337bf9c55457e870127725f2bb4ceaab0db90e41f49239021",
-    "3": "b2c991ee5f67a2633eff6e29ab5050b81e68eb150550949e55154338d38f72c1"
+    "0": "80030f71dd4668b5593cbff24be76291dbaa3296da028b8cce8793eb0f25aeb6",
+    "1": "127fdd1168f47435a3d505096eef1bfb2f27537d75964dae557323656970e050",
+    "2": "3585b1452bf9616421ba594f91b760d069eb229b371c641b2c392767c396048d",
+    "3": "6f25b08f7f3c80d05cb2d31e014d6d0bfaec06a412d7579983da34ae09c37503"
   },
-  "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper."
+  "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper.",
+  "nqend1Provenance": {
+    "base": "ff5fc93b148387af7e0b5af52a9be27516d7a7b7",
+    "previous": {
+      "0": "500110226cf80a0cbb01585f19c33230146554bd07fe7fdf1110cb3b8aadfa68",
+      "1": "5615fd134bd370044e75ec7e10d8fe93cde26d877b1f8b912dbdbef604a8790a",
+      "2": "0d485cff7c781b5337bf9c55457e870127725f2bb4ceaab0db90e41f49239021",
+      "3": "b2c991ee5f67a2633eff6e29ab5050b81e68eb150550949e55154338d38f72c1"
+    },
+    "delta": [
+      213,
+      213,
+      383,
+      383
+    ],
+    "cause": "NQEND1 A: three accessible D4 doors +6/+6/+16/+16; B: seven modeled portals +207/+207/+367/+367. Source undo tests/nqend1_oracles.mjs restores every base byte; boundary source untouched. All ordered preserved attributes quantised to 1e-5 by tools/qa/integ2/census.mjs.",
+    "windowsVerified": false
+  }
 }

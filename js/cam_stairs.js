@@ -2,6 +2,7 @@
 // No renderer, scene mutations, visibility override or school coordinates.
 export const STAIR_MIN_BOOM = 1.1;
 const cache = new WeakMap();
+const campusBounds = new WeakMap(); // NQEND1 C: reject the city before visiting any hall.
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function inside(ring,x,z) {
   let yes=false;
@@ -64,6 +65,19 @@ function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45)
   return true;
 }
 export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
+  // NQEND1 C: installed plans are immutable; rebuild only when a terrace is added.
+  // The existing outside-campus path now skips the entire terrace/hall scan.
+  if(terraces){
+    let b=campusBounds.get(terraces);
+    if(!b||b.count!==terraces.length){
+      b={count:terraces.length,x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+      for(const t of terraces)for(const h of t.stairCameras||[])for(const p of [...h.ring,...(h.transition||[])]){
+        b.x0=Math.min(b.x0,p[0]);b.x1=Math.max(b.x1,p[0]);b.z0=Math.min(b.z0,p[1]);b.z1=Math.max(b.z1,p[1]);
+      }
+      campusBounds.set(terraces,b);
+    }
+    if(feet.x<b.x0||feet.x>b.x1||feet.z<b.z0||feet.z>b.z1){if(cam.stair)cam.stair=null;return false;}
+  }
   let hall;
   for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
   if(!hall){if(cam.stair)cam.stair=null;return false;}
@@ -78,7 +92,9 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     const delta={x:eye.x-prev.x,y:eye.y-prev.y,z:eye.z-prev.z},length=Math.hypot(delta.x,delta.y,delta.z),f=Math.min(1,Math.max(0,dt)*8/(length||1));
     const q={x:prev.x+delta.x*f,y:prev.y+Math.max(-4*dt,Math.min(4*dt,delta.y*f)),z:prev.z+delta.z*f};
     const ty=prev.ty+Math.max(-4*dt,Math.min(4*dt,target.y-prev.ty));
-    if(clear(faces,q,feet,view,ty)){
+    // NQEND1 C: at a corridor bend the walker can catch the previous eye.
+    // A transition must keep the same minimum boom as the constrained orbit.
+    if((!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
       target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty};return true;
     }
   }
