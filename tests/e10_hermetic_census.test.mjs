@@ -15,6 +15,7 @@ const CENSUS_RULES = [
 const CENSUS_ALLOW = {
   'tests/nqrooms3_provenance.test.mjs': 'NQROOMS3 requires owner-pinned live base 3ccafb054ab0d186c07e144c8a522bf6812123b1; bounded 30 s offline Git reads authenticate interior-only exact-hunk undo, failing if absent.',
   'tests/year1_birth_year.test.mjs': 'YEAR1_SOURCE_REF is an opt-in dispatch-source control; bounded 10 s offline Git reads fail if absent. Normal tests use current sources.',
+  'tests/camkeys2_provenance.test.mjs': 'CAMKEYS2 requires owner-pinned live base 6b22fe9dba8e2d3771ddfea13ca3a5809c5bc233; bounded 30 s offline Git reads prove exact-block undo and fail if absent.',
   'tests/camkeys1_movement.test.mjs': 'CAMKEYS1 requires owner-pinned hotfix 64498e7c743af6537978c7196cd4a4b5567064bb for exact two-line main.js undo; bounded 30 s offline Git reads fail if absent.',
   'tests/d6core1_provenance.test.mjs': 'D6CORE1 uses owner-pinned live base 64498e7c743af6537978c7196cd4a4b5567064bb; bounded 30 s offline Git reads prove exact-hunk undo and unchanged runtime, failing if absent.',
   'tests/nqrooms2_provenance.test.mjs': 'NQROOMS2 uses owner-pinned live base c56fea63b2c73df179fdf26025cb42eb161b53e4; bounded 30 s offline Git reads prove exact-hunk undo and unchanged main.js, and fail if absent.',

@@ -39,11 +39,11 @@ test('CAMKEYS1 every volume, entry orbit, travel direction and keyboard/joystick
   assert.equal(samples,1152); // 1056 + 96: NQPASS1 (20/11) adds the NQPASS1_Y5_S2 corridor camera volume beside the WC passage; it passes the same matrix.assert.equal(hidden,0);assert.deepEqual(failures,[]);
 });
 
-test('CAMKEYS1 held direction ignores camera motion, release and deliberate joystick turn rebase it',()=>{
+test('CAMKEYS2 held direction retains a small deadband, then follows the displayed view',()=>{
   assert.equal(typeof stairMovementYaw,'function');
   const cam={yaw:0,stair:{yaw:Math.PI}};
   assert.equal(stairMovementYaw(cam,1,0),Math.PI);
-  for(const yaw of [2.9,2.5,2,1,0,-1]){cam.stair.yaw=yaw;assert.equal(stairMovementYaw(cam,.7,.01),Math.PI);}
+  for(const yaw of [2.9,2.5,2,1,0,-1]){cam.stair.yaw=yaw;assert.ok(degrees(stairMovementYaw(cam,.7,.01)-yaw)<=20+1e-8,'CAMKEYS2 owner decision: a held latch cannot oppose the displayed view');}
   assert.equal(stairMovementYaw(cam,0,0),-1);
   assert.equal(stairMovementYaw(cam,1,0),-1);
   cam.stair.yaw=1.5;assert.equal(stairMovementYaw(cam,.7,.7),1.5);
@@ -101,7 +101,7 @@ test('CAMKEYS1 input already held before entry keeps its world basis at the boun
 });
 
 test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{
-  const {beforeCamkeys1}=await import('./staircam1_oracles.mjs');
+  const {beforeCamkeys1}=await import('./staircam1_oracles.mjs'); // beforeCamkeys1 also undoes CAMKEYS2 first.
   const source=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
   const old=execFileSync('git',['show',BASE+':js/main.js'],{timeout:30000});
