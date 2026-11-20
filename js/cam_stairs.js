@@ -229,7 +229,7 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   // basis after the camera turns. Outside movement only records this snapshot.
   const held=cam.stairInput;
   if(!snap&&!movement.has(cam)&&held&&Math.hypot(held.forward,held.right)>.05)
-    movement.set(cam,{held:true,look:0,yaw:held.yaw,angle:Math.atan2(held.right,held.forward)});
+    movement.set(cam,{held:true,look:0,yaw:held.yaw,projectYaw:held.yaw,angle:Math.atan2(held.right,held.forward)}); // CAMKEYS2: inherit the heading bound at a held-input entry.
   const faces=geometry(hall,cam.stairScene),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
   if(!faces)return false;
   // Preserve an explicitly refreshed compact interaction view while stationary.
