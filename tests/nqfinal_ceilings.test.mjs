@@ -30,7 +30,7 @@ if(!process.env.NQFINAL_CEILING_CHILD){
     assert.equal(new b.T.MaterialLoader().parse(clone.toJSON()).side,b.T.DoubleSide);clone.dispose();
     // NQWIN1 task §3 replaces the outward masonry backface with inward room
     // geometry. Removing the new backing must fail every external probe.
-    const openings=b.info.campus.openings;assert.equal(openings.length,315);
+    const openings=b.info.campus.openings;assert.equal(openings.length,322); // NQEND1 B: seven modeled portals; all backing probes remain.
     const frame=b.pend.builders[0].custom.get('nq_opening_frames').m;assert.equal(frame.side,b.T.DoubleSide);
     assert.deepEqual(openingAudit(b).failures,[]);
     assert.equal(openingAudit(b,{omitBacking:true}).failures.filter(f=>f.side==='outside').length,openings.length*8);
