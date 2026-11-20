@@ -1063,7 +1063,7 @@ export function buildCampus(k,{atlas,louvres}){
   feature('N1','shed',()=>{const q=E.N1,f=frameOf(q),b=boxOf(q.poly.map(p=>uv(f,p)));for(let i=0;i<=8;i++)for(const v of [b.v0+.06,b.v1-.06]){const p=at(f,.06+(f.L-.12)*i/8,v);B.mat('flat').color(C.iron);B.box(p[0],1.3,p[1],.09,2.6,.09);k.solid(rect(f,.06+(f.L-.12)*i/8-.045,.06+(f.L-.12)*i/8+.045,v-.045,v+.045),2.6,{local:false});}},{footprint:E.N1.poly,corrugations:HI?32:8});roof({...E.N1,eave:2.65,ridge:2.83},{kind:3}); // NQROOF1: low sheet covers the 2.60 m posts.
   for(const id of ['H1','H2','H3','H4']){const q={...E[id],eave:E[id].height_m.top,ridge:E[id].height_m.top+.6};shell(q);roof(q);}
   // NQPASS1: retained private-shell collision must have a visible closure.
-  // Reuse the two-sided ironwork atlas; public verandas and D6 stay open.
+  // Reuse the two-sided blind-panel atlas; public verandas and D6 stay open.
   const closedBarrier=(id,a,b,y,h)=>feature(id,'closed-barrier',()=>{
     const f=basis(a,b);B.push();B.onWall(a,b);windowPanel(0,y,f.L,y+h,.012,3);
     B.mat('flat').color(C.green);if(y<1)B.box(f.L/2,y+h/2,.012,.06,h,.06);

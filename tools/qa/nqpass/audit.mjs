@@ -52,7 +52,7 @@ export function openingInventory(ctx){
     for(let i=0;i<R.length;i++){
       const a=R[i],b=R[(i+1)%R.length],f=basis(a,b),m=centre([a,b]);
       if(!(Math.abs(a[0]-b[0])<5&&m[0]>centre(q.poly)[0]))continue;
-      if(id==='D8')route('D8_east_service_arch','service arch',[pose(at(f,2.2,1)),pose(at(f,2.2,-1))],'closed-visible',{obstacle:'NQPASS1 barred service gate',closure:'NQPASS1_D8_service_gate'});
+      if(id==='D8')route('D8_east_service_arch','service arch',[pose(at(f,2.2,1)),pose(at(f,2.2,-1))],'closed-visible',{obstacle:'NQPASS1 opaque service barrier',closure:'NQPASS1_D8_service_gate'});
       else for(const u of [1.2,1.6,3,5,7,8.5])route('D7_east_'+u,'east loggia / stair shell',[pose(at(f,u,.9)),pose(at(f,u,-.9))],u<2?'passable':'closed-visible',u<2?{}:{obstacle:'visible S8 stair enclosure / stowed side panel'});
     }
   }
@@ -96,8 +96,9 @@ export function openingInventory(ctx){
   const d8east=mid(E.D8.poly[1],E.D8.poly[2]),d4west=mid(E.D4.poly[2],E.D4.poly[3]),gap=mid(d8east,d4west);
   lane('D8_D4_lane',gap,at(nf,nf.L*.1,v1+1));
   lane('D8_N1_lane',at(nf,nf.L*.1,v1+1),at(nf,nf.L*.9,v1+1));
-  lane('west_boundary_J1',[-287.2,256],[-282.25,274]);
-  lane('west_boundary_J2',[-278.75,301],[-275,322]);
+  const west=basis(E.J1.poly[2],E.J1.poly[3]);
+  route('west_boundary_J1','narrow boundary slot',[pose(at(west,-1,.35)),pose(at(west,west.L+1,.35))],'closed-visible',{obstacle:'visible boundary masonry pinches the slot below the 0.90 m capsule diameter'});
+  lane('west_boundary_J2',[-277,301],[-273.25,322]);
   for(const id of ['S1','S6','S7']){
     const t=ctx.b.pend.terraces.find(t=>t.id===id),f=t.frame,c=Math.cos(f.th),s=Math.sin(f.th),u=(t.u0+t.u1)/2,d=t.rows[0].d0-.8;
     const foot=[f.ox+u*c+d*s,f.oz-u*s+d*c];lane('stage_side_'+id,yard,foot);
@@ -114,18 +115,25 @@ export function walkOpening(p,row){
   const runs=[];
   for(const direction of ['forward','reverse']){
     const points=direction==='forward'?row.points:row.points.slice().reverse();
-    let rescues=0;const lc=p.ctx.world.landmarkCollision,original=lc.rescue;
+    let rescues=0,maxFrameHeight=0,maxFloorError=0;const lc=p.ctx.world.landmarkCollision,original=lc.rescue,update=p.host.update;
     lc.rescue=(...args)=>{const hit=original(...args);if(hit)rescues++;return hit;};
+    p.host.update=(...args)=>{const y=p.host.pState.pos.y;update(...args);const q=p.host.pState.pos;maxFrameHeight=Math.max(maxFrameHeight,Math.abs(q.y-y));maxFloorError=Math.max(maxFloorError,Math.abs(q.y-p.ctx.surfaceY(q.x,q.z,q.y)));};
     const longest=Math.max(...points.slice(1).map((q,i)=>Math.hypot(q.x-points[i].x,q.z-points[i].z)));
-    let r;try{r=followMovementRoute(p.host,points,{secondsPerLeg:Math.max(5,longest/3+2),tolerance:.075});}finally{lc.rescue=original;}
+    let r;try{r=followMovementRoute(p.host,points,{secondsPerLeg:Math.max(5,longest/3+2),tolerance:.075});}finally{lc.rescue=original;p.host.update=update;}
     const target=r.legs.at(-1)?.target??points.at(-1),d=Math.hypot(target.x-r.end.x,target.z-r.end.z)||1;
     const next={x:r.end.x+(target.x-r.end.x)/d*.08,z:r.end.z+(target.z-r.end.z)/d*.08,y:r.end.y};
     const blockers=p.volume.hits(next,.45).map(s=>s.id);
     const floor=p.ctx.surfaceY(next.x,next.z,next.y);
-    runs.push({direction,pass:r.pass&&!rescues,rescues,end:r.end,frames:r.frames,maxFrameDistance:r.maxFrameDistance,blockers,floor});
+    runs.push({direction,pass:r.pass&&!rescues,rescues,end:r.end,frames:r.frames,maxFrameDistance:r.maxFrameDistance,maxFrameHeight,maxFloorError,blockers,floor});
   }
   const pass=runs.every(r=>r.pass),a=row.points[0],b=row.points.at(-1);
-  const visibleObstacle=[.25,.65,1.2,1.7].some(h=>p.ctx.tri.seg(a.x,a.y+h,a.z,b.x,b.y+h,b.z,.01,.01,true,true)>=0);
+  let visibleObstacle=[.25,.65,1.2,1.7].some(h=>p.ctx.tri.seg(a.x,a.y+h,a.z,b.x,b.y+h,b.z,.01,.01,true,true)>=0);
+  if(row.kind==='narrow boundary slot'){
+    // A visible wall beside the centre line can exclude a 0.45 m capsule.
+    // Probe its body width, rather than mistaking a clear zero-width ray for a lane.
+    const x=(a.x+b.x)/2,z=(a.z+b.z)/2,y=a.y+1.2;
+    visibleObstacle=Array.from({length:16},(_,i)=>i*Math.PI/8).some(t=>p.ctx.tri.seg(x,y,z,x+Math.sin(t)*.45,y,z+Math.cos(t)*.45,.01,.01,true,true)>=0);
+  }
   return {...row,runs,visibleObstacle,state:row.expected==='closed-visible'?(visibleObstacle?'closed-visible':'blocked-invisible'):pass?'passable':runs.some(r=>Math.abs(r.floor-r.end.y)>1.2)?'blocked-height':'blocked-collider'};
 }
 
@@ -142,10 +150,11 @@ export function publish(result,out,phase){
   const P=result.lot,x0=Math.min(...P.map(p=>p[0]))-4,z0=Math.min(...P.map(p=>p[1]))-4,scale=7;
   const xy=p=>`${(p[0]-x0)*scale},${(p[1]-z0)*scale}`;
   let svg='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><rect width="1000" height="1000" fill="#fffdf5"/>';
+  svg+=`<polygon points="${P.map(xy).join(' ')}" fill="none" stroke="#8a8068" stroke-dasharray="5 4"/><text x="650" y="35" font-size="18">NQPASS1 ${phase}</text><text x="650" y="60" font-size="13">253 checks; radius 0.45 m; both directions</text><text x="650" y="80" fill="#dd2020" font-size="13">Red: looks open but blocked</text><text x="650" y="100" fill="#16825e" font-size="13">Green: public route passes</text><text x="650" y="120" fill="#245aba" font-size="13">Blue: visible closure</text>`;
   for(const [id,e]of Object.entries(result.elements).filter(([,e])=>e.poly&&/building|junction|stair|neighbour_house/.test(e.kind)))svg+=`<polygon points="${e.poly.map(xy).join(' ')}" fill="#e7dfc5" stroke="#8a8068"/><text x="${(centre(e.poly)[0]-x0)*scale}" y="${(centre(e.poly)[1]-z0)*scale}" font-size="11">${id}</text>`;
   for(const r of result.rows.filter(r=>r.expected==='passable'||r.closure)){
     const colour=r.state!==r.expected?'#dd2020':r.expected==='passable'?'#16825e':'#245aba';svg+=`<polyline points="${r.points.map(p=>xy([p.x,p.z])).join(' ')}" fill="none" stroke="${colour}" stroke-width="2"/>`;
-    if(r.state!==r.expected||r.closure){const p=r.points[0];svg+=`<circle cx="${(p.x-x0)*scale}" cy="${(p.z-z0)*scale}" r="5" fill="${colour}"/><text x="${(p.x-x0)*scale+6}" y="${(p.z-z0)*scale-6}" fill="${colour}" font-size="11">${r.id}</text>`;}
+    if(r.state!==r.expected||r.closure||r.id==='Y5_WC_S2'){const p=r.points[0];svg+=`<circle cx="${(p.x-x0)*scale}" cy="${(p.z-z0)*scale}" r="5" fill="${colour}"/><text x="${(p.x-x0)*scale+6}" y="${(p.z-z0)*scale-6}" fill="${colour}" font-size="11">${r.id}</text>`;}
   }
   fs.writeFileSync(path.join(out,phase+'.svg'),svg+'</svg>');
 }

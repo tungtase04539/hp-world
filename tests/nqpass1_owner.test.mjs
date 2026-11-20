@@ -12,7 +12,12 @@ const p=await prepare(process.cwd());
 
 test('NQPASS1 WC Nam / Y5 passage walks both directions without rescue or a floor jump',()=>{
   const row=walkOpening(p,ownerPassage(p.ctx));
-  for(const r of row.runs){assert.equal(r.pass,true,JSON.stringify(r));assert.equal(r.rescues,0);assert.ok(r.maxFrameDistance<=.06);}
+  for(const r of row.runs){
+    assert.equal(r.pass,true,JSON.stringify(r));assert.equal(r.rescues,0);assert.ok(r.maxFrameDistance<=.06);
+    assert.ok(r.maxFrameHeight<=.151,'only the two existing 0.15 m platform steps');
+    assert.ok(r.maxFloorError<=.301,'natural step settling stays within the 0.30 m platform rise');
+    assert.ok(Math.abs(r.end.y-r.floor)<.001,'feet reach the correct floor on both sides');
+  }
 });
 
 test('NQPASS1 the clear doorway has capsule clearance while its jambs and upper shell stay solid',()=>{

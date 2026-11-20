@@ -5,6 +5,7 @@ const {default:assert}=await import('node:assert/strict');
 const {prepare}=await import('../tools/qa/nqcampus/collision_audit.mjs');
 const {openingInventory,walkOpening}=await import('../tools/qa/nqpass/audit.mjs');
 const {tris}=await import('../tools/qa/nqcampus/layout_probe.mjs');
+const {inside}=await import('../js/lm/thptnq_geometry.js');
 const p=await prepare(process.cwd()),rows=openingInventory(p.ctx);
 
 test('NQPASS1 every audited public opening passes both ways; every closed opening has a rendered obstacle',()=>{
@@ -20,6 +21,11 @@ test('NQPASS1 inventory covers every arcade bay and both levels, all stair mouth
   for(const id of ['Y5_WC_S2','S2_up','S8_up','S9_up','S1','S6','S7','G1','G2','Y5_platform_steps','D7_D3_lane','D1_D7_Y5_lane','D1_D2_Y5_return','D8_D4_lane','D8_N1_lane','west_boundary_J1','west_boundary_J2','N1_aisle','N1_end_east','N1_end_west'])assert.ok(ids.has(id),id);
   for(let bay=0;bay<8;bay++)assert.ok(ids.has('N1_bay_'+bay));
   for(const o of p.ctx.b.info.campus.openings.filter(o=>o.door))assert.ok(ids.has(o.id),o.id);
+  for(const r of rows.filter(r=>r.kind==='lane between blocks')){
+    assert.ok(r.points.every(q=>inside([q.x,q.z],p.ctx.POLY)),r.id+' must not bypass outside the boundary');
+    const a=r.points[0],b=r.points.at(-1),length=r.points.slice(1).reduce((s,q,i)=>s+Math.hypot(q.x-r.points[i].x,q.z-r.points[i].z),0);
+    assert.ok(length<=2*Math.hypot(a.x-b.x,a.z-b.z)+5,r.id+' must cross the named local gap');
+  }
 });
 
 test('NQPASS1 no player collider occupies the capsule path of any public opening',()=>{
