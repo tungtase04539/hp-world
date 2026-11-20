@@ -7,7 +7,7 @@ export async function flows(page,{touch,variant,out,safe,mode}){
   const save=()=>fs.writeFileSync(path.join(out,variant+'-hud2.json'),JSON.stringify(results,null,2)+'\n');
   const state=()=>page.evaluate(async()=>{
     const visible=n=>!!n&&!n.hidden&&!n.classList.contains('hidden')&&getComputedStyle(n).display!=='none'&&getComputedStyle(n).visibility!=='hidden'&&Number(getComputedStyle(n).opacity)>0;
-    const notices=[...document.querySelectorAll('#toast,#banner,#updateNotice,[data-nq-gpu-notice]')].filter(visible).map(n=>{const r=n.getBoundingClientRect();return {text:n.textContent.trim(),top:r.top,bottom:r.bottom,width:r.width};});
+    const notices=[...document.querySelectorAll('#toast,#banner,#updateNotice,[data-nq-gpu-notice],[data-nq-notice="true"]')].filter(visible).map(n=>{const r=n.getBoundingClientRect();return {text:n.textContent.trim(),top:r.top,bottom:r.bottom,width:r.width};});
     let counter=null;try{counter=(await import('/js/ui/notice-center.js')).noticeCenter().snapshot();}catch{}
     return {notices,counter};
   });
@@ -72,10 +72,15 @@ export async function flows(page,{touch,variant,out,safe,mode}){
     });
     await page.waitForTimeout(5000);const held={...await state(),file:await shot('owners-held')};
     await click('[data-nq-hub-close]');const samples=[];let last='';
+    if(!touch)await page.mouse.move(1100,900);
     for(let i=0;i<350;i++){
       const row=await page.evaluate(async()=>{const m=await import('/js/ui/notice-center.js'),nodes=[...document.querySelectorAll('[data-nq-notice="true"][data-nq-notice-held="false"]')].filter(n=>getComputedStyle(n).display!=='none');return {counter:m.noticeCenter().snapshot(),texts:nodes.map(n=>n.textContent.trim())};});
       const key=row.texts.join('|');if(key!==last){last=key;samples.push({...row,file:await shot('owners-'+samples.length)});}
-      if(row.counter.active?.source==='match4v4'&&await page.locator('[data-nq-notice-held="false"] button').isVisible().catch(()=>false))await click('[data-nq-notice-held="false"] button');
+      if(row.counter.active?.source==='match4v4'&&await page.locator('[data-nq-notice-held="false"] button').isVisible().catch(()=>false)){
+        await click('[data-nq-notice-held="false"] button');
+        // Release hover after the action; reading pause is verified in the card flow.
+        if(!touch)await page.mouse.move(1100,900);
+      }
       if(row.counter.outstanding===0)break;await page.waitForTimeout(180);
     }
     const action=await page.evaluate(()=>{window.__nqhud2M4View.dispose();return window.__nqhud2M4Route;});

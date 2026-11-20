@@ -50,14 +50,16 @@ for variant in ['portrait', 'landscape', 'pc']:
     cells += [('After / ' + state, root / 'NQHUD2-C-after' / (variant + '-info-' + state + '.jpg')) for state in ['collapsed', 'expanded', 'recollapsed']]
     sheet('NQHUD2-' + variant + '-C-before-after.jpg', cells, 4)
     for category, directory, names in [
-        ('A-owners', args.owners, ['owners-held'] + ['owners-' + str(i) for i in range(12)]),
+        ('A-owners', args.owners, ['owners-held'] + ['owners-' + str(i) for i in range(14)]),
         ('A-cards', 'NQHUD2-A-cards-final', ['cards-held', 'cards-gpu-collapsed', 'cards-gpu-reading', 'cards-update-reading']),
-        ('A-voice', 'NQHUD2-A-voice', ['voice-critical-dialog', 'voice-incoming']),
+        ('A-voice', 'NQHUD2-A-voice-final', ['voice-critical-dialog', 'voice-incoming']),
         ('D-activities', args.activities, ['flow-hub', 'flow-drum-context', 'flow-flowers-context', 'flow-teacher-context-gift', 'flow-wall-context', 'flow-photo-context', 'flow-city', 'flow-city-vehicle']),
     ]:
         sheet('NQHUD2-' + variant + '-' + category + '-strip.jpg', [(name, root / directory / (variant + '-' + name + '.jpg')) for name in names], 4)
     for door in ['P6', 'P11', 'P24', 'P32', 'A2-1', 'D4-1']:
         sheet('NQHUD2-' + variant + '-D-' + door + '-strip.jpg', [(state, root / 'NQHUD2-D-doors' / ('NQHUD2_' + variant + '_' + door + '_' + state + '.jpg')) for state in ['prompt', 'inside', 'back']])
+    for door in ['D4-4', 'D4-5', 'D4-6']:
+        sheet('NQHUD2-' + variant + '-D-' + door + '-strip.jpg', [(state, root / 'NQHUD2-D-upper' / ('NQHUD2-upper_' + variant + '_' + door + '_' + state + '.jpg')) for state in ['prompt', 'inside', 'back']])
 
 (root / 'NQHUD2-sheets.json').write_text(json.dumps(manifest, indent=2) + '\n')
 print(json.dumps({'sheets': len(manifest), 'maxBytes': max(row['bytes'] for row in manifest)}))
