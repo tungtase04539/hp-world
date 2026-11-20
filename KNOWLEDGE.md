@@ -30414,3 +30414,6 @@ The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall face
 - Collector cu phat delete_request moi phut khi con backlog; journal ghi truoc throttle kenh ngoai nen mot yeu cau sinh nhieu dong saved. Route va collector nay dung cung event ID on dinh theo deletion_requests.id, spool/restart cung dedupe qua admin_alert_sources.
 - Moi lan sample chi lay yeu cau pending cu nhat chua ghi journal. Khong sua lich su; yeu cau legacy co the nhan them mot alert co ID sau nang cap. Mat alert o route duoc collector bu lai.
 - Hoi quy server/test/sess1_deletion_alerts.test.js: 56 sample, restart/spool, yeu cau tiep theo va HTTP route that; khong gui thong bao ra ngoai.
+
+<!-- SESS1 client follow-up -->
+- Loi storage/lock dung chung nhanh mpErr_network co san. Scanner NX131 chua suy ra binding t duoc inject trong net.js; gom dieu kien giu nguyen 136 finding cua file so voi base, khong them debt hay sua baseline/checker.

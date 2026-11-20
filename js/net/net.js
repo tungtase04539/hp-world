@@ -811,10 +811,9 @@ function build(deps) {
     if (code === 'rate_limited') return tf('mpErr_rate_limited', { S: Math.max(1, Math.ceil(r.retryAfterS || 5)) });
     if (code === 'banned') return tf('mpErr_banned', { FOR: '' });
     if (code === 'no_account' || code === 'refresh_uncertain') return t('mpErr_unauthorized'); // SESS1
-    if (code === 'storage_unavailable' || code === 'refresh_lock_unavailable') return t('mpErr_network');
     const k = 'mpErr_' + code;
     if (t(k) !== k) return t(k);
-    if (/^http_5/.test(code)) return t('mpErr_network');
+    if (/^http_5/.test(code) || code === 'storage_unavailable' || code === 'refresh_lock_unavailable') return t('mpErr_network');
     return tf('mpErr_default', { CODE: code });
   }
 
