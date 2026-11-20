@@ -80,6 +80,7 @@ test('D6 yard windows retain the real corridor and stair views instead of a clas
   const yard=O.filter(o=>o.host==='D6'&&o.facade==='yard');assert.equal(yard.length,15);
   for(const o of yard){assert.equal(o.roomSample?.type,'corridor');assert.equal(o.roomSample.id,'D6-corridor-'+o.row);assert.equal(o.roomView,null);}
   for(const o of O.filter(o=>o.host==='D6'&&o.facade.startsWith('stair')))assert.equal(o.roomSample?.type,'stair');
+  for(const o of O.filter(o=>o.type==='shutter'))assert.equal(o.lit,false,'closed shutters never invent independent room lights');
   assert.ok(C.rooms?.some(r=>r.type==='hall'));assert.ok(C.rooms.some(r=>r.type==='library'));assert.ok(C.rooms.some(r=>r.type==='office'));assert.ok(C.rooms.some(r=>r.type==='gym'));
   assert.equal(O.find(o=>o.id==='D3_south_2').roomSample.type,'hall','owner facts: the south door enters the meeting room');
   assert.ok(C.rooms.filter(r=>r.host==='D3').every(r=>['hall','gym'].includes(r.type)),'D3 is not an office or classroom block');

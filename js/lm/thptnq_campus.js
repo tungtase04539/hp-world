@@ -185,6 +185,7 @@ export function buildCampus(k,{atlas,louvres}){
     o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room},E); // D6CORE1: yard windows look into the real corridor.
     // NQROOMS3: all apertures share the room's night state, including D6's corridor.
     if(o.roomView)o.lit=o.roomView.seed%2===0;
+    else if(o.type==='shutter')o.lit=false; // Closed timber does not expose a separately lit room.
     o.roomSample=o.roomView?{id:o.roomView.roomId,type:o.roomView.type}:o.corridor?{id:o.facade.startsWith('stair')?'D6-stair':'D6-corridor-'+o.row,type:o.facade.startsWith('stair')?'stair':'corridor'}:null;
     if(o.corridor)o.lit=o.row%2===0;
     o.rise=o.arch?o.rise??(o.u1-o.u0)*NQ_OPENINGS.archRatio:0;
