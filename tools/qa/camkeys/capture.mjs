@@ -90,7 +90,8 @@ try {
     });
   });
   const cdp=phone?await context.newCDPSession(page):null,viewport=page.viewportSize(),joy={x:viewport.width*.23,y:viewport.height*.55};
-  for(const inputName of inputNames)for(const pose of movementPoses(ctx).filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of arg('--orbits','0,90,180,270').split(',').map(Number)){
+  const poses=arg('--poses')?JSON.parse(fs.readFileSync(path.resolve(arg('--poses')),'utf8')):movementPoses(ctx);
+  for(const inputName of inputNames)for(const pose of poses.filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of pose.orbit===undefined?arg('--orbits','0,90,180,270').split(',').map(Number):[pose.orbit]){
     const keys=[...inputName].map(k=>'Key'+k),forward=(inputName.includes('W')?1:0)-(inputName.includes('S')?1:0),right=(inputName.includes('D')?1:0)-(inputName.includes('A')?1:0),inputLength=Math.hypot(forward,right);
     await page.evaluate(({pose,orbit})=>{
       __hp.teleport(pose.x,pose.z,orbit*Math.PI/180,.34,4);__hp.pState.pos.y=pose.y;__hp.pState.vy=0;

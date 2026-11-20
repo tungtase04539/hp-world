@@ -36,6 +36,13 @@ test('CAMKEYS2 a held step stops before an opaque shell without a player collide
   const player={pos:new T.Vector3(0,0,-.6),onGround:true,vy:0};cam.stairMove.finish?.(player);
   assert.deepEqual(player.pos.toArray(),feet.toArray(),'opaque shell must stop the step before the safe eye is lost');
 });
+test('CAMKEYS2 an unsafe incoming transition gets a safe eye before the core ring',()=>{
+  const ring=[[-1,-1],[1,-1],[1,1],[-1,1]],transition=ring.map(([x,z])=>[x*2,z*2]),allowed=ring.map(([x,z])=>[x*3,z*3]);
+  const hall={id:'incoming',ring,transition,allowed,y0:0,y1:8,faces:[]},feet=new T.Vector3(1.2,0,0),target=new T.Vector3(1.2,1.45,0),eye=new T.Vector3(1.2,1.45,.4);
+  const cam={yaw:0,pitch:.34,dist:4,cur:.4,stairInput:{forward:1,right:0,yaw:0}},view={near:.3,fov:60,aspect:16/9};
+  assert.equal(enclosedStairCamera([{ring:allowed,stairCameras:[hall]}],cam,1/60,false,feet,target,eye,view,()=>0),true,'incoming transition must not leave the ordinary hidden-avatar view active');
+  assert.ok(eye.distanceTo(target)>=1.1);assert.ok(cam.cur>.72);
+});
 if(process.env.CAMKEYS2_BASE!=='1')test('CAMKEYS2 the worker geometry witness fails on the pinned base in both modes',()=>{
   for(const preload of [false,true]){
     const env={...process.env,CAMKEYS2_BASE:'1'};delete env.NODE_TEST_CONTEXT;

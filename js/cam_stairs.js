@@ -223,7 +223,14 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     const faces=geometry(prior,cam.stairScene);
     retain=faces&&(eye.distanceTo(target)<STAIR_MIN_BOOM||!clear(faces,eye,feet,view,target.y,target.x,target.z));
   }
-  const hall=(retain&&prior)||halls.find(h=>inside(h.ring,feet.x,feet.z));
+  let hall=(retain&&prior)||halls.find(h=>inside(h.ring,feet.x,feet.z));
+  // CAMKEYS2: an unsafe incoming view needs the authored transition too, before
+  // the walker reaches the core ring and the ordinary camera hides the avatar.
+  if(!hall&&(!sites?.length||sites.some(r=>inside(r,feet.x,feet.z))))hall=halls.find(h=>{
+    if(!inside(h.transition,feet.x,feet.z))return false;
+    const faces=geometry(h,cam.stairScene);
+    return faces&&(eye.distanceTo(target)<STAIR_MIN_BOOM||!clear(faces,eye,feet,view,target.y,target.x,target.z));
+  });
   if(!hall){if(cam.stair)cam.stair=null;return false;}
   // CAMKEYS1: entering while already holding a direction must not start a new
   // basis after the camera turns. Outside movement only records this snapshot.
