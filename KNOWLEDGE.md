@@ -30350,3 +30350,10 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Bảy lối còn lại có cửa trong batch atlas sẵn có: gym giữa hai nhịp mặt tây D2; A2-1/2 sau vòm J2; P24–P27 ở tường TRONG hành lang D6, cách mặt cửa sổ sân 2,2 m (ảnh chủ dự án N101/N103). Không đổi chín cửa sổ cao ngoài sân D6. Cửa D6 dùng vòm nông và hoa sắt chữ nhật tự vẽ trong atlas, không thêm draw call.
 - `CARD_ONLY_ENTRIES` rỗng; tất cả 47 neo khớp một cửa thật ≤ 2 mm, giữ thảm mũi tên và tương tác E/chạm. Test bắn tia kiểm lỗ tường thật trước kính ở cả T1/T3; không dùng tấm kem che tường.
 - Tổng sau A+B: 12718/12772/29133/32621 tam giác T0/T1/T2/T3, 8 call. So với ff5fc93: A +6/+6/+16/+16; B +207/+207/+367/+367. Băm collision chuẩn hoá 93f09f4b… và walking 3546748a… giữ nguyên. Ghim/trần được cập nhật chung một lần trong bước nghiệm thu.
+
+
+## NQEND1 — nghiệm thu A–C (20/11/2026)
+
+- Bản trường cuối đo 12718/12772/29133/32621 tam giác, 8 call; trần T1=12922 (+150), T3=33121 (+500). Cộng đúng A +6/+6/+16/+16 và B +207/+207/+367/+367; C không đổi mesh. Băm hình học dùng census lượng tử 1e-5; chưa kiểm Windows.
+- Camera C nhớ hộp bao của các hành lang/cầu thang, huỷ cache khi thêm terrace. Ngoài hộp bao không quét thêm volume từng frame; test đếm truy cập 120 frame ngoài trường = 0. js/main.js giữ nguyên 1798 dòng.
+- D (đóng cửa theo đồng hồ + ngoại lệ phòng sự kiện), E (khớp màu T1/T3 và chỉ nẹp xanh mỏng), F (kiểm toàn bộ lá 90 độ) chưa hoàn thành, không đưa bản sửa dở vào A–C.

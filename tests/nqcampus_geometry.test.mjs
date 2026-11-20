@@ -45,7 +45,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
     // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3); see tests/nqcampus4c_detail.
-    assert.ok(installed.schoolTriangles<=[12709,12709,32738,32738][built.k.tier],JSON.stringify(installed));
+    assert.ok(installed.schoolTriangles<=[12922,12922,33121,33121][built.k.tier],JSON.stringify(installed));
   });
   test('Fix F: eave braces, raised bed lips and closed shed survive v2b',()=>{
     const braces=probe.featureOf(built,'eave-braces');assert.equal(braces.length,1);assert.ok(probe.bounds(built,braces[0]).max[1]<=10.4);

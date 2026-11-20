@@ -2,6 +2,7 @@
 // No renderer, scene mutations, visibility override or school coordinates.
 export const STAIR_MIN_BOOM = 1.1;
 const cache = new WeakMap();
+const campusBounds = new WeakMap(); // NQEND1 C: reject the city before visiting any hall.
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 function inside(ring,x,z) {
   let yes=false;
@@ -64,6 +65,19 @@ function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45)
   return true;
 }
 export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
+  // NQEND1 C: installed plans are immutable; rebuild only when a terrace is added.
+  // The existing outside-campus path now skips the entire terrace/hall scan.
+  if(terraces){
+    let b=campusBounds.get(terraces);
+    if(!b||b.count!==terraces.length){
+      b={count:terraces.length,x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+      for(const t of terraces)for(const h of t.stairCameras||[])for(const p of [...h.ring,...(h.transition||[])]){
+        b.x0=Math.min(b.x0,p[0]);b.x1=Math.max(b.x1,p[0]);b.z0=Math.min(b.z0,p[1]);b.z1=Math.max(b.z1,p[1]);
+      }
+      campusBounds.set(terraces,b);
+    }
+    if(feet.x<b.x0||feet.x>b.x1||feet.z<b.z0||feet.z>b.z1){if(cam.stair)cam.stair=null;return false;}
+  }
   let hall;
   for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
   if(!hall){if(cam.stair)cam.stair=null;return false;}

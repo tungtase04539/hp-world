@@ -33,7 +33,8 @@ const pins=Object.freeze({
   'js/lm/index.js':'6b15df7dbc710c614c970656b5bba6eb33ce2539d3359305bb5dab3f9ba6fac1',
   // INTEG2 (owner 19/11: campus shell integrity fixes): only the thptnq LM_BUDGETS row changed, 25000/9000/6 -> 32738/12709/8
   // (98a5c744... -> 41de1985...; exact undo in tests/cvhflag1_oracles.mjs); LM_MODULES and the computed import targets are unchanged.
-  'js/lm/registry.js':'41de19854d47488e14a0d6233d5de45ca330dad4811e448f04735804eb95ecaa',
+  // NQEND1: only the campus cap row + provenance comment; exact beforeNQEND1 undo restores 41de1985 above.
+  'js/lm/registry.js':'e799efeb4b7c3d7f6c8c548be8b2711d77288afe5de8dbc91a144d5013a000ac',
   // hotfix phone-D 18/11: iOS T1 texture cap (capPacketTextures) added; computed import targets unchanged.
   'js/lm/idle_build.js':'e2b3a5ae73a629fa93852d25afe07ff6e18756118d085c458eeb154cf5c119b7',
 });
