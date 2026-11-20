@@ -484,7 +484,7 @@ function paintRoomLayer(m,cell,o,layer,span){
 export function openingAtlasUV(o,{leaf=false,interior=false,night=false}={}){
   const kind=night?'leaf-night-door':interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
   const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
-  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille&&!night?'/grille':''); // NQROOMS2 B: one closed double-leaf island per light flag.
+  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille&&!night?'/grille':'')+(o.corridor?'/corridor':''); // D6CORE1: corridor glass has no classroom projection.
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
     cell=roomCell();
@@ -521,6 +521,8 @@ function paintOpeningCell(m,cell,o,kind){
   p.fillStyle='#00384d';p.fillRect(0,0,w,h);
   // NQROOMS2: cut glass texels reveal the layered room in this same batch.
   if(!shutter)for(const c of [g,e])c.clearRect(0,0,w,h);
+  // D6CORE1: sparse reflected strips leave the actual enclosed corridor visible.
+  if(o.corridor){g.fillStyle='rgba(181,205,198,.62)';g.fillRect(w*.12,0,w*.018,h);g.fillRect(w*.71,0,w*.009,h);}
   const timber=(x,y,ww,hh)=>{g.fillStyle=openingPaint.frame;g.fillRect(x,y,ww,hh);g.fillStyle=openingPaint.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle=HI?'#009408':'#00f008';p.fillRect(x,y,ww,hh);}; // NQROOMS2 C: suppress the unshadowed phone specular highlight.
   const pane=(x0,x1,y0,y1,isDoor)=>{
     timber(x0,y0,3,y1-y0);timber(x1-3,y0,3,y1-y0);timber(x0,y0,x1-x0,2.5);timber(x0,y1-3,x1-x0,3);

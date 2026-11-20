@@ -30394,3 +30394,6 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+<!-- D6CORE1 A -->
+Owner 20/11: D6 corridor section and central stair. D6 yard openings are corridor windows without room plates; P6-P9 entries move 2.2 m inward onto a partition. Four room shells and corridor-side windows use the existing NQROOMS2 atlas batch. Ground collision excludes the 2.2 m corridor and the central hall. N101-N103 establish the enclosed corridor; N119-N120 establish the return stair. Keep the roof and J1/J2 geometry unchanged.

@@ -1,0 +1,51 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {readFileSync}=await import('node:fs');
+const {resolve}=await import('node:path');
+const {pathToFileURL}=await import('node:url');
+const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
+const {frame}=await import('../tools/qa/nqlink/graph.mjs');
+const {at,uv}=await import('../js/lm/thptnq_geometry.js');
+const root=resolve(process.env.TEST_TARGET_ROOT||'.'),p=await prepare(root),b=p.ctx.b,f=frame(p.ctx.E.D6);
+const {nearestCampusDoor}=await import(pathToFileURL(resolve(root,'js/nq/world/interactions.js')));
+const entries=JSON.parse(readFileSync(resolve(root,'content/nq/entries.json'))).rooms;
+const pose=(u,v,y=2.08)=>{const [x,z]=at(f,u,v);return {x,y,z};};
+
+test('owner 20/11: D6 yard windows overlook a corridor without classroom plates or actions',()=>{
+  const openings=b.info.campus.openings.filter(o=>o.host==='D6'&&o.facade==='yard');
+  assert.equal(openings.length,15);
+  for(const o of openings){assert.equal(o.door,false);assert.equal(o.room,0);assert.equal(o.roomView,null);assert.equal(o.corridor,true);}
+  for(const e of entries.filter(e=>['P6','P7','P8','P9'].includes(e.id))){
+    const [u,v]=uv(f,[e.door.x,e.door.z]);assert.ok(Math.abs(v+2.2)<.002,e.id+' is on the inner partition');
+    const old=pose(u,.8);assert.notEqual(nearestCampusDoor(old,e.door.yaw*Math.PI/180+Math.PI)?.id,e.id,'no yard-side room prompt');
+  }
+});
+
+test('ground corridor is walkable end to end in both directions with all four inner doors reachable',()=>{
+  const points=[pose(2,-1.1),pose(f.L-2,-1.1)];
+  for(const route of [points,points.slice().reverse()]){
+    const r=followMovementRoute(p.host,route,{secondsPerLeg:40,tolerance:.08});assert.ok(r.pass,JSON.stringify(r));
+  }
+  for(const e of entries.filter(e=>['P6','P7','P8','P9'].includes(e.id))){
+    const [u]=uv(f,[e.door.x,e.door.z]),q=pose(u,-1.1);
+    assert.equal(p.volume.hits(q,.45).length,0,e.id+' supported approach');
+    assert.equal(nearestCampusDoor(q,e.door.yaw*Math.PI/180+Math.PI)?.id,e.id);
+    const o=b.info.campus.openings.find(o=>o.door&&o.room===Number(e.number)&&o.row===0&&o.host==='D6');
+    assert.ok(o,e.id+' modeled door');assert.equal(o.type,'rect-door');assert.equal(o.roomView.entryId,e.id);
+    const shell=b.info.campus.features.find(o=>o.kind==='classroom-shell'&&o.room===Number(e.number));
+    assert.ok(shell?.footprint.length>=4,e.id+' actual room volume');
+    assert.ok(shell.footprint.every(q=>uv(f,q)[1]<-2.4),e.id+' room lies behind partition');
+    assert.ok(b.info.campus.openings.some(o=>o.host==='D6'&&o.facade==='ground-corridor'&&!o.door&&o.roomView?.entryId===e.id),e.id+' corridor-side window');
+  }
+});
+
+test('ground corridor has emitted floor and ceiling across its full length',()=>{
+  const T=b.T,faces=[...b.buffers.values()].flatMap(buf=>{
+    const out=[];for(let i=0;i<buf.i.length;i+=3)out.push(buf.i.slice(i,i+3).map(j=>new T.Vector3(...buf.p.slice(j*3,j*3+3))));return out;
+  });
+  for(let u=1;u<f.L-1;u+=1.7)for(const dir of [-1,1]){
+    const q=pose(u,-1.1,3.7),ray=new T.Ray(new T.Vector3(q.x,q.y,q.z),new T.Vector3(0,dir,0)),hit=new T.Vector3();
+    assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,hit)&&hit.distanceTo(ray.origin)<3.2),'closed vertical view '+u+'/'+dir);
+  }
+});
