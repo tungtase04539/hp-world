@@ -39,11 +39,11 @@ test('CAMKEYS1 every volume, entry orbit, travel direction and keyboard/joystick
   assert.equal(samples,1056);assert.equal(hidden,0);assert.deepEqual(failures,[]);
 });
 
-test('CAMKEYS1 held direction ignores camera motion, release and deliberate joystick turn rebase it',()=>{
+test('CAMKEYS2 held direction retains a small deadband, then follows the displayed view',()=>{
   assert.equal(typeof stairMovementYaw,'function');
   const cam={yaw:0,stair:{yaw:Math.PI}};
   assert.equal(stairMovementYaw(cam,1,0),Math.PI);
-  for(const yaw of [2.9,2.5,2,1,0,-1]){cam.stair.yaw=yaw;assert.equal(stairMovementYaw(cam,.7,.01),Math.PI);}
+  for(const yaw of [2.9,2.5,2,1,0,-1]){cam.stair.yaw=yaw;assert.ok(degrees(stairMovementYaw(cam,.7,.01)-yaw)<=20+1e-8,'CAMKEYS2 owner decision: a held latch cannot oppose the displayed view');}
   assert.equal(stairMovementYaw(cam,0,0),-1);
   assert.equal(stairMovementYaw(cam,1,0),-1);
   cam.stair.yaw=1.5;assert.equal(stairMovementYaw(cam,.7,.7),1.5);

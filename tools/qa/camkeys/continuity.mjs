@@ -2,21 +2,35 @@
 import {setup,cameraHost} from '../staircam/audit.mjs';
 import {movementHost} from '../nqcampus/collision_audit.mjs';
 import {movementPoses} from './poses.mjs';
-export async function continuousInputs(inputs){
+export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9}={}){
   const ctx=await setup(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-  const failures=[];let samples=0,hidden=0,max=0,flips=0;
-  for(const pose of movementPoses(ctx))for(const orbit of [0,90,180,270])for(const [f,r]of inputs){
-    const H=cameraHost(ctx),M=movementHost(ctx);H.pState.pos.set(pose.x,pose.y,pose.z);M.pState.pos=H.pState.pos;H.cam.stairInput=M.cam.stairInput={};
+  const failures=[],flipExamples=[],screenFailures=[];let samples=0,hidden=0,max=0,flips=0,screenMax=0,moving=0,screenOver30=0;
+  // CAMKEYS2: build the production collision host once, then reset each episode.
+  // CI keeps all volumes/inputs and the J1 orbit-zero witness; QA retains all orbits.
+  const M=movementHost(ctx);
+  for(const [index,pose] of movementPoses(ctx).entries())for(const orbit of full?[0,90,180,270]:[pose.volume==='NQEND1_J1'?0:index%4*90])for(const [f,r]of inputs){
+    const H=cameraHost(ctx);H.pState.pos.set(pose.x,pose.y,pose.z);M.pState.pos=H.pState.pos;M.pState.vy=0;M.pState.onGround=true;H.cam.stairInput=M.cam.stairInput={};
+    H.camera.aspect=aspect;H.camera.updateProjectionMatrix();Object.assign(M.input,{forward:0,right:0});
     Object.assign(H.cam,{yaw:orbit*Math.PI/180,pitch:.34,dist:4,cur:4,snap:true});H.update(1/60);
+    for(let i=0;i<warmup;i++){Object.assign(M.cam,{yaw:H.cam.yaw,stair:H.cam.stair,stairMove:H.cam.stairMove});M.update(1/60,i/60);H.update(1/60);}
     Object.assign(M.input,{forward:f,right:r});let first;
     for(let frame=0;frame<24;frame++){
-      M.cam.yaw=H.cam.yaw;M.cam.stairMove=H.cam.stairMove;
-      const basis=M.cam.stairMove?.(f,r)??M.cam.yaw;first??=basis;
+      M.cam.yaw=H.cam.yaw;M.cam.stair=H.cam.stair;M.cam.stairMove=H.cam.stairMove;
+      const basis=M.cam.stairMove?.(f,r,M.pState.pos)??M.cam.yaw;first??=basis;
       const displayed=Math.atan2(H.camera.position.x-H.tgt.x,H.camera.position.z-H.tgt.z),error=Math.abs(wrap(displayed-basis))*180/Math.PI;
       samples++;max=Math.max(max,error);hidden+=!!H.cam.hid;flips+=Math.abs(wrap(basis-first))>Math.PI/2;
+      if(Math.abs(wrap(basis-first))>Math.PI/2&&flipExamples.length<12)flipExamples.push({id:pose.id,orbit,f,r,frame,first,basis});
       if(error>30&&failures.length<20)failures.push({id:pose.id,orbit,f,r,frame,error});
-      M.update(1/60,frame/60);H.update(1/60);
+      H.camera.updateMatrixWorld(true);const before=M.pState.pos.clone().project(H.camera);
+      M.update(1/60,frame/60);
+      const after=M.pState.pos.clone().project(H.camera),x=(after.x-before.x)*aspect,y=after.y-before.y,length=Math.hypot(x,y);
+      if(length>1e-7){
+        const angle=Math.acos(Math.max(-1,Math.min(1,(x*r+y*f)/length/Math.hypot(f,r))))*180/Math.PI;
+        moving++;screenMax=Math.max(screenMax,angle);screenOver30+=angle>30;
+        if(angle>30&&screenFailures.length<20)screenFailures.push({id:pose.id,orbit,f,r,frame,angle,p:M.pState.pos.toArray()});
+      }
+      H.update(1/60);
     }
   }
-  return {samples,hidden,max,flips,failures};
+  return {samples,hidden,max,flips,failures,flipExamples,moving,screenMax,screenOver30,screenFailures};
 }

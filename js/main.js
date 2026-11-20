@@ -558,14 +558,14 @@ function tryMove(nx, nz) {
   if (s <= 0.32 || world.landmarkCollision && !world.landmarkCollision.canStep(pState.pos, nx, nz, s)) return false; // NQCOLLIDE3: both foot heights
   // W3-F r4 (phản biện): không BƯỚC HỤT khỏi mép mặt cầu nâng / dốc xoắn trên đất (rơi tự do 5-15 m) — bề mặt mới thấp hơn
   // bề mặt đang đứng > 1,2 m = mép cầu (thành phố phẳng LAND_H: không có bậc thật nào cao thế) → như có lan can
-  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - 1.2) return false;
+  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - (cam.stairMove?.drop?.() ?? 1.2)) return false; // CAMKEYS2: keep a held stair walk on adjacent treads.
   // W3-F r5: gờ lan can giữa 2 mặt cầu nằm sát nhau (2 nhịp HVT) — collider 2D tắt trên cầu cao (onHighDeck)
   return !(world.decks && world.decks.crossesParapet(pState.pos.x, pState.pos.z, nx, nz, pState.pos.y));
 }
 
 function updatePlayerOnFoot(dt, time) {
   const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
-  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1: retain the pre-entry held basis without changing outdoor movement.
+  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r, pState.pos) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS2: project the held input through the visible camera and local support.
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
 
@@ -579,8 +579,8 @@ function updatePlayerOnFoot(dt, time) {
       const nx = pState.pos.x + dir.x * speed * sdt;
       const nz = pState.pos.z + dir.z * speed * sdt;
       if (tryMove(nx, nz)) { pState.pos.x = nx; pState.pos.z = nz; }
-      else if (nx !== pState.pos.x && tryMove(nx, pState.pos.z)) pState.pos.x = nx;
-      else if (nz !== pState.pos.z && tryMove(pState.pos.x, nz)) pState.pos.z = nz; else world.campusEdgeSlide?.(pState.pos, nx, nz, tryMove, surfaceY); // NQCOLLIDE8: skewed drop edge
+      else if (nx !== pState.pos.x && (!cam.stairMove?.slide || cam.stairMove.slide(dir, nx-pState.pos.x, 0)) && tryMove(nx, pState.pos.z)) pState.pos.x = nx; // CAMKEYS2
+      else if (nz !== pState.pos.z && (!cam.stairMove?.slide || cam.stairMove.slide(dir, 0, nz-pState.pos.z)) && tryMove(pState.pos.x, nz)) pState.pos.z = nz; else if (!cam.stair) world.campusEdgeSlide?.(pState.pos, nx, nz, tryMove, surfaceY); // CAMKEYS2: preserve ordinary edge sliding outside volumes.
       resolveAll(pState.pos, 0.45);
     }
     pState.yaw += wrapPI(Math.atan2(dir.x, dir.z) - pState.yaw) * (1 - Math.exp(-10 * dt));
@@ -594,12 +594,12 @@ function updatePlayerOnFoot(dt, time) {
     if (d > cap) { pState.pos.x = x0 + dx * cap / d; pState.pos.z = z0 + dz * cap / d; }
   }
 
-  const gy = surfaceY(pState.pos.x, pState.pos.z, pState.pos.y);   // W3-F: giữ tầng mặt cầu đang đứng
+  const rawFloor = surfaceY(pState.pos.x, pState.pos.z, pState.pos.y), gy = cam.stairMove?.floor?.(pState.pos.x, pState.pos.z, pState.pos.y, rawFloor) ?? rawFloor; // CAMKEYS2: continuous support from the existing treads.
   if (consumeJump() && pState.onGround) { pState.vy = JUMP; pState.onGround = false; }
   pState.vy -= GRAV * dt;
   let y = pState.pos.y + pState.vy * dt;
-  if (y <= gy) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; }
-  pState.pos.y = y;
+  if (y <= gy || cam.stairMove?.grounded?.(pState, gy)) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; } // CAMKEYS2
+  pState.pos.y = y; cam.stairMove?.finish?.(pState); // CAMKEYS2: a wall stops input instead of deflecting it across the screen.
 
   player.group.position.copy(pState.pos);
   player.group.rotation.y = pState.yaw;

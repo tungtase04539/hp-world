@@ -6,8 +6,34 @@ const campusBounds = new WeakMap(); // NQEND1 C: reject the city before visiting
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // CAMKEYS1: keep a held direction stable while the visibility search moves the eye.
 const movement = new WeakMap();
+const supports = new WeakMap(); // CAMKEYS2: interpolate support over the authored treads, never alter their geometry.
 const INPUT_TURN = Math.PI / 15;
-export function stairMovementYaw(cam,forward,right) {
+function stairFloor(terraces,x,z,ref,floor) {
+  let support=supports.get(terraces);
+  if(!support||support.count!==terraces.length){support={count:terraces.length,flights:terraces.filter(t=>t.frame&&t.rows?.length>1&&t.rows.every((r,i)=>!i||r.y>=t.rows[i-1].y&&r.y-t.rows[i-1].y<.3))};supports.set(terraces,support);}
+  for(const t of support.flights){
+    const c=Math.cos(t.frame.th),s=Math.sin(t.frame.th),dx=x-t.frame.ox,dz=z-t.frame.oz,u=dx*c-dz*s,d=dx*s+dz*c;
+    if(u<t.u0||u>t.u1)continue;
+    const first=t.rows[0],width=first.d1-first.d0;
+    for(let i=-1;i<t.rows.length;i++){
+      const row=i<0?{d0:first.d0-width,d1:first.d0,y:first.y-(t.rows[1].y-first.y)}:t.rows[i],next=t.rows[i+1]||row;
+      if(d<row.d0||d>=row.d1||Math.abs(row.y-floor)>.22||Math.abs(row.y-ref)>.4)continue;
+      floor=Math.max(floor,row.y+(next.y-row.y)*(d-row.d0)/(row.d1-row.d0));
+    }
+  }
+  return floor;
+}
+function screenDelta(view,a,b) {
+  const sx=p=>(view.rx*(p.x-view.x)+view.rz*(p.z-view.z)),sy=p=>view.ux*(p.x-view.x)+view.uy*(p.y-view.y)+view.uz*(p.z-view.z),depth=p=>view.fx*(p.x-view.x)+view.fy*(p.y-view.y)+view.fz*(p.z-view.z);
+  const za=depth(a),zb=depth(b);
+  return {x:sx(b)/zb-sx(a)/za,y:sy(b)/zb-sy(a)/za};
+}
+function screenView(eye,target) {
+  const length=eye.distanceTo(target),fx=(target.x-eye.x)/length,fy=(target.y-eye.y)/length,fz=(target.z-eye.z)/length,h=Math.hypot(fx,fz);
+  if(!(h>1e-8))return null;
+  return {x:eye.x,y:eye.y,z:eye.z,fx,fy,fz,rx:-fz/h,rz:fx/h,ux:-fx*fy/h,uy:h,uz:-fz*fy/h};
+}
+export function stairMovementYaw(cam,forward,right,feet) {
   let state=movement.get(cam);
   if(!cam.stair&&!state?.held)return cam.yaw;
   if(!state){state={held:false,look:0};movement.set(cam,state);}
@@ -20,9 +46,25 @@ export function stairMovementYaw(cam,forward,right) {
   const turned=state.held&&Math.abs(wrap(angle-state.angle))>INPUT_TURN;
   if(!cam.stair&&turned){movement.delete(cam);delete cam.stairMove;return cam.yaw;}
   if(!state.held||turned){
-    state.yaw=cam.stair?.yaw??cam.yaw;state.angle=angle;state.look=0;state.held=true;
+    state.yaw=cam.stair?.yaw??cam.yaw;state.angle=angle;state.look=0;state.held=true;state.projectYaw=undefined;
   }
-  return state.yaw;
+  if(feet&&state.view&&state.floor){
+    state.start={x:feet.x,y:feet.y,z:feet.z};state.forward=forward;state.right=right;
+    // CAMKEYS2: invert the displayed projection on the local tread support.
+    // A thumb diagonal is a screen vector, not an uncorrected horizontal yaw.
+    const h=.02,base=state.floor(feet.x,feet.z,feet.y),dx=state.floor(feet.x+h,feet.z,feet.y)-base,dz=state.floor(feet.x,feet.z+h,feet.y)-base;
+    const a=screenDelta(state.view,feet,{x:feet.x+h,y:feet.y+(Math.abs(dx)<h?dx:0),z:feet.z}),b=screenDelta(state.view,feet,{x:feet.x,y:feet.y+(Math.abs(dz)<h?dz:0),z:feet.z+h});
+    const det=a.x*b.y-a.y*b.x;
+    if(Math.abs(det)>1e-10){
+      const x=(b.y*right-b.x*forward)/det,z=(a.x*forward-a.y*right)/det,yaw=Math.atan2(-x,-z)+angle;
+      state.projectYaw??=yaw;
+      // A held episode may bend with the view, but cannot reverse in world space.
+      return state.projectYaw+Math.max(-Math.PI*4/9,Math.min(Math.PI*4/9,wrap(yaw-state.projectYaw)));
+    }
+  }
+  // CAMKEYS2: retain the orbit guide, but never steer against the displayed view.
+  const delta=wrap((cam.stair?.yaw??cam.yaw)-state.yaw),slack=Math.PI/9;
+  return state.yaw+delta-Math.max(-slack,Math.min(slack,delta));
 }
 export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   const old=cam.stair,state=movement.get(cam);
@@ -41,8 +83,22 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
     const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
-    cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));
-  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}
+    cam.stairMove??=((f,r,p)=>stairMovementYaw(cam,f,r,p));
+    // CAMKEYS2: a blocked diagonal may stop, but may not slide sideways against input.
+    cam.stairMove.slide=(dir,x,z)=>!cam.stair||(dir.x*x+dir.z*z)>=Math.hypot(x,z)*Math.cos(Math.PI/7);
+    cam.stairMove.floor=(x,z,y,floor)=>cam.stair?stairFloor(terraces,x,z,y,floor):floor;
+    cam.stairMove.grounded=(player,floor)=>!!cam.stair&&player.onGround&&Math.abs(player.pos.y-floor)<.25;
+    cam.stairMove.drop=()=>cam.stair?.25:1.2;
+    next.view=screenView(eye,target);
+    next.floor=(x,z,y)=>cam.stair?stairFloor(terraces,x,z,y,floorAt?.(x,z,y)??y):floorAt?.(x,z,y)??y;
+    cam.stairMove.finish=player=>{
+      if(!next.held||!next.start||!next.view||!player.onGround)return;
+      const d=screenDelta(next.view,next.start,player.pos),len=Math.hypot(d.x,d.y),dot=d.x*next.right+d.y*next.forward;
+      if(len>1e-8&&dot<len*Math.hypot(next.forward,next.right)*Math.cos(Math.PI/6)){
+        player.pos.set(next.start.x,next.start.y,next.start.z);player.vy=0;
+      }
+    };
+  }else if(state?.held){state.view=screenView(eye,target);}else if(old){movement.delete(cam);delete cam.stairMove;}
   return active;
 }
 function inside(ring,x,z) {
@@ -119,8 +175,10 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     }
     if(feet.x<b.x0||feet.x>b.x1||feet.z<b.z0||feet.z>b.z1){if(cam.stair)cam.stair=null;return false;}
   }
-  let hall;
-  for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
+  // CAMKEYS2: finish the current volume's authored transition before selecting
+  // an overlapping corridor. List order must not cut the camera at a border.
+  const halls=(terraces||[]).flatMap(t=>t.stairCameras||[]).filter(h=>feet.y>=h.y0-.2&&feet.y<h.y1-1);
+  const hall=(!snap&&halls.find(h=>cam.stair?.id===h.id&&(inside(h.ring,feet.x,feet.z)||inside(h.transition,feet.x,feet.z))))||halls.find(h=>inside(h.ring,feet.x,feet.z));
   if(!hall){if(cam.stair)cam.stair=null;return false;}
   // CAMKEYS1: entering while already holding a direction must not start a new
   // basis after the camera turns. Outside movement only records this snapshot.
@@ -140,7 +198,8 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     const ty=prev.ty+Math.max(-4*dt,Math.min(4*dt,target.y-prev.ty));
     // NQEND1 C: at a corridor bend the walker can catch the previous eye.
     // A transition must keep the same minimum boom as the constrained orbit.
-    if((!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
+    const held=movement.get(cam),yaw=Math.atan2(q.x-feet.x,q.z-feet.z);
+    if((!held?.held||Math.abs(wrap(yaw-held.yaw-held.look))<Math.PI/6)&&(!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
       target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty,transition:true};return true; // CAMKEYS1: fixed exit destination.
     }
   }
@@ -151,8 +210,9 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   // CAMKEYS1: strafing/backing up must not turn the camera behind that velocity.
   // Pointer orbit biases the visible search; it cannot accumulate a hidden exit yaw.
   const open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=input?.held?input.yaw+input.look:(speed>.001?Math.atan2(-vx,-vz):prev?.guide??open)+(input?.look||0);
-  let best=null,score=Infinity,preview=true;
+  let best=null,score=Infinity,preview=!input?.held; // CAMKEYS2: do not orbit away from a held input to preview an unreachable point beyond a wall.
   const probe=(yaw,pitch)=>{
+    if(pitch<-.1||pitch>Math.PI/2-.02)return; // CAMKEYS2: crossing the vertical pole reverses the displayed yaw by 180 degrees.
     const lower=Math.abs(wrap(yaw-guide))*(input?.held?12:input?.look?3:1.2)+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0); // CAMKEYS1: held basis and deliberate orbit win the soft continuity preference.
     if(lower>=score)return;
     const cp=Math.cos(pitch),dx=Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=Math.cos(yaw)*cp;
@@ -171,7 +231,7 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     probe(prev.yaw,prev.pitch);
     for(const d of [-.04,.04,-.08,.08,-.12,.12]){probe(prev.yaw+d,prev.pitch);probe(prev.yaw,prev.pitch+d);}
   }
-  const pitches=input?.held?[want,.3,.65,1.05,1.25,1.4,-.1]:[want,.3,.65,1.05,-.1]; // CAMKEYS1: a higher clear eye can retain yaw beside a wall.
+  const pitches=input?.held?[want,.3,.65,1.05,1.25,1.4,1.5,1.55,-.1]:[want,.3,.65,1.05,-.1]; // CAMKEYS2: near-overhead clearance can preserve the held guide beside a wall.
   for(let i=0;i<32;i++)for(const pitch of pitches)probe(guide+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
   if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of pitches)probe(guide+i*Math.PI/16,pitch);}
   if(!best)return false;
@@ -183,7 +243,8 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   if(prev){
     const dx=best.x-prev.x,dy=best.y-prev.y,dz=best.z-prev.z,f=Math.min(1,10*Math.max(0,dt)/(Math.hypot(dx,dy,dz)||1));
     const q={x:prev.x+dx*f,y:prev.y+Math.max(-4*dt,Math.min(4*dt,dy*f)),z:prev.z+dz*f},dist=Math.hypot(q.x-aim.x,q.y-aim.y,q.z-aim.z);
-    if(dist>=STAIR_MIN_BOOM&&inside(hall.allowed,q.x,q.z)&&clear(faces,q,feet,view,aim.y))best={...q,dist,yaw:Math.atan2(q.x-aim.x,q.z-aim.z),pitch:Math.asin((q.y-aim.y)/dist)};
+    const yaw=Math.atan2(q.x-aim.x,q.z-aim.z);
+    if((!input?.held||Math.abs(wrap(yaw-best.yaw))<Math.PI/18)&&dist>=STAIR_MIN_BOOM&&inside(hall.allowed,q.x,q.z)&&clear(faces,q,feet,view,aim.y))best={...q,dist,yaw,pitch:Math.asin((q.y-aim.y)/dist)}; // CAMKEYS2: translation must not carry the eye across the walker and reverse its yaw.
   }
   eye.set(best.x,best.y,best.z);target.set(aim.x,aim.y,aim.z);cam.cur=best.dist;
   cam.stair={id:hall.id,yaw:best.yaw,pitch:best.pitch,dist:best.dist,guide,px:feet.x,pz:feet.z,x:best.x,y:best.y,z:best.z,ty:aim.y};
