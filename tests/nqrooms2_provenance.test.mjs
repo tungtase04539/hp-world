@@ -2,6 +2,7 @@ await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
+const {beforeSPAWN1}=await import('./spawn1_oracles.mjs'); // SPAWN1 reviewed spawn line.
 const {execFileSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {createHash}=await import('node:crypto');
@@ -14,7 +15,7 @@ const root=fileURLToPath(new URL('../',import.meta.url)),BASE='c56fea63b2c73df17
 assert.equal(proof.base,BASE);
 for(const row of proof.files)test('NQROOMS2 exact reviewed hunks recover live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:4<<20});
-  const source=beforeD6CORE1(beforeNQPASS1(readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),row.file),row.file);
+  const source=beforeD6CORE1(beforeNQPASS1(beforeCamkeys1(beforeSPAWN1(readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),row.file),row.file),row.file),row.file);
   assert.equal(createHash('sha256').update(old).digest('hex'),row.baseSha256);
   assert.equal(createHash('sha256').update(source).digest('hex'),row.finalSha256);
   assert.equal(beforeNQROOMS2(source,row.file),old);
@@ -23,5 +24,5 @@ for(const row of proof.files)test('NQROOMS2 exact reviewed hunks recover live ba
 test('main.js remains the exact 1798-line live camera and HUD source',()=>{
   const file='js/main.js',source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
-  assert.equal(beforeCamkeys1(source,file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20}));
+  assert.equal(beforeCamkeys1(beforeSPAWN1(source,file),file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20})); // SPAWN1 then CAMKEYS1 undo.
 });

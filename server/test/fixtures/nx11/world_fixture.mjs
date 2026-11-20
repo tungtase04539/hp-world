@@ -107,7 +107,8 @@ async function listenerClosed(port) {
 
 export async function bootWorld({ enabled = true, includeRegistry = true, rejectAfterFeatures = false } = {}) {
   assert.ok(!enabled || includeRegistry, 'enabled integration must keep the entire production FEATURES graph');
-  const config = { ...testConfig({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', QUEST3_ENABLED: 'true' }), v2: { enabled } };
+  // SPAWN1: street-event membership fixtures exercise the legacy city relocation rule.
+  const config = { ...testConfig({ TRANSPORT: 'ws', INVITE_REQUIRED: 'false', QUEST3_ENABLED: 'true', NQYARD_SPAWN_ENABLED: 'false' }), v2: { enabled } };
   const clock = { phase: 'before', start: null, end: null };
   let captured, observed;
   const inspect = { register(app) { captured = app; observed = instrument(app, clock); } };

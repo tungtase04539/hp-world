@@ -8,7 +8,10 @@ import { SPAWNS } from '../../js/shared/spawns.js';
 import { landOk } from '../../js/shared/move.js';
 import { decodeRB } from '../../js/buildings_data.js';
 import { RB_B64 } from '../../js/buildings_real.js';
-import { chooseSpawn } from '../src/game/spawn.js';
+import { chooseSpawn, configureSchoolSpawn } from '../src/game/spawn.js';
+import { World } from '../src/game/world.js';
+const legacyWorld = new World();
+configureSchoolSpawn(legacyWorld, {enabled:false}); // SPAWN1 task 2: retain the full relocation oracle outside the event.
 import { bootCore, guest, joinTicket, connectPlayer } from './core_util.mjs';
 import { getJson } from './helpers/client.mjs';
 
@@ -68,25 +71,25 @@ test('D2-10: relocate → điểm gần nhất còn đứng được, ≤ 60 m, 
 
 test('D2-10: chooseSpawn — trong nhà → relocated; ngoài phố → saved; bán kính 0 / không có chỉ mục → như cũ', () => {
   const yaw = 1.23;
-  const p = chooseSpawn(null, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, fp, 60);
+  const p = chooseSpawn(legacyWorld, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, fp, 60);
   assert.equal(p.id, 'relocated');
   assert.equal(p.yaw, yaw);
   assert.ok(Math.hypot(p.x - STUCK.x, p.z - STUCK.z) <= 60);
   assert.ok(fp.free(p.x, p.z, 1));
 
-  assert.deepEqual(chooseSpawn(null, { x: OPERA.x, z: OPERA.z, yaw }, () => 0.5, fp, 60),
+  assert.deepEqual(chooseSpawn(legacyWorld, { x: OPERA.x, z: OPERA.z, yaw }, () => 0.5, fp, 60),
     { x: OPERA.x, z: OPERA.z, yaw, id: 'saved' });
-  assert.deepEqual(chooseSpawn(null, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, fp, 0),
+  assert.deepEqual(chooseSpawn(legacyWorld, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, fp, 0),
     { x: STUCK.x, z: STUCK.z, yaw, id: 'saved' }, 'RELOCATE_RADIUS_M=0 → hành vi cũ');
-  assert.equal(chooseSpawn(null, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, null, 60).id, 'saved',
+  assert.equal(chooseSpawn(legacyWorld, { x: STUCK.x, z: STUCK.z, yaw }, () => 0.5, null, 60).id, 'saved',
     'chưa có chỉ mục footprint → hành vi cũ');
   // vị trí lưu không hợp lệ (ngoài đĩa chơi) vẫn về điểm xuất hiện thường như trước
-  const far = chooseSpawn(null, { x: 0, z: 5000, yaw }, () => 0.5, fp, 60);
+  const far = chooseSpawn(legacyWorld, { x: 0, z: 5000, yaw }, () => 0.5, fp, 60);
   assert.ok(SPAWNS.some((s) => s.id === far.id));
 });
 
 test('D2-10: /v1/join trả relocated cho vị trí lưu trong nhà, saved ngoài phố; /healthz.world 12 hex', async () => {
-  const s = await bootCore();
+  const s = await bootCore({NQYARD_SPAWN_ENABLED:'false'});
   try {
     const h = await getJson(s.game + '/healthz');
     assert.equal(h.status, 200);

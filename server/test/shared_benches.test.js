@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BENCHES, BENCH_SEATS_MAX, benchSeatWorld, nearestBench } from '../../js/shared/benches.js';
-import { SPAWNS } from '../../js/shared/spawns.js';
+import { SPAWNS, CITY_SPAWNS } from '../../js/shared/spawns.js';
 import { landAt, isWater, groundHeight, ROADS_DT, ELEVATED_RI, BRIDGE_WAYS } from '../../js/terrain.js';
 import { roadHW, sidewalkW } from '../../js/xsection.js';
 import { decodeRB } from '../../js/buildings_data.js';
@@ -115,7 +115,7 @@ test('16 ghế: 2 mỗi khu SPAWNS, mỗi khu ≥ 1 ghế đá, 2–4 chỗ, d�
     assert.equal(b.seats.length, b.kind === 'tea' ? 4 : 3, `${b.id}: ghế đá 3 chỗ, bàn trà 4 chỗ`);
     for (const s of b.seats) assert.ok(Object.isFrozen(s) && Number.isFinite(s[0]) && Number.isFinite(s[1]), `${b.id}: chỗ ngồi lạ`);
   }
-  for (const sp of SPAWNS) {
+  for (const sp of CITY_SPAWNS) { // SPAWN1 task 1: the unchanged 16 street benches serve the eight city places; campus seating is separate.
     const mine = BENCHES.filter((b) => b.place === sp.id);
     assert.equal(mine.length, 2, `${sp.id}: phải có đúng 2 ghế`);
     assert.ok(mine.some((b) => b.kind === 'stone'), `${sp.id}: thiếu ghế đá 'stone'`);

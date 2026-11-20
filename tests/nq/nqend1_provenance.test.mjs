@@ -2,6 +2,7 @@ await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
+const {beforeSPAWN1}=await import('../spawn1_oracles.mjs'); // SPAWN1 reviewed spawn line.
 const {execFileSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {beforeNQEND1}=await import('../nqend1_oracles.mjs');
@@ -10,10 +11,10 @@ const rows=JSON.parse(readFileSync(new URL('../nqend1_source_hunks.json',import.
 const root=fileURLToPath(new URL('../../',import.meta.url)),BASE='ff5fc93b148387af7e0b5af52a9be27516d7a7b7';
 for(const row of rows)test('NQEND1 exact reviewed hunks recover the live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:4<<20});
-  assert.equal(beforeNQEND1(beforeCamkeys1(readFileSync(new URL('../../'+row.file,import.meta.url),'utf8'),row.file),row.file),old);
+  assert.equal(beforeNQEND1(beforeCamkeys1(beforeSPAWN1(readFileSync(new URL('../../'+row.file,import.meta.url),'utf8'),row.file),row.file),row.file),old);
 });
 test('the camera hook keeps its original 1798-line main.js byte for byte',()=>{
   const file='js/main.js',source=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
-  assert.equal(beforeCamkeys1(source,file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20})); // CAMKEYS1: same 1798 lines; only the two reviewed movement lines differ.
+  assert.equal(beforeCamkeys1(beforeSPAWN1(source,file),file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20})); // SPAWN1 (line 408 spawn), then CAMKEYS1: same 1798 lines; only the reviewed lines differ.
 });
