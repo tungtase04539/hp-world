@@ -748,6 +748,21 @@ export function buildCampus(k,{atlas,louvres}){
     const f=arcade(q);roof(q);
     const room=clip(q.poly,p=>uv(f,p)[1]+q.verandaDepth,false),cuts=id==='D7'?[E.S2.poly,E.S8.poly]:[E.S9.poly];
     for(const [i,P]of difference(triangles(room),cuts).entries()){feature(id+'_room_'+i,'room-floor',()=>flat(P,q.upperFloor+.08,0xc3ac94));surface(id+'_room_'+i,P,q.upperFloor+.08,{ceiling:q.eave-.22});}
+    // D6CORE1 D: D7/D8 already put doors behind the veranda. Complete their
+    // mapped room divisions and lower ceilings without touching any stair bay.
+    for(const [row,rooms]of NQ_OPENINGS[id].rooms.entries())for(const number of new Set(rooms.filter(Boolean))){
+      const bays=rooms.flatMap((n,i)=>n===number?[i]:[]),lo=Math.min(...bays)*f.L/q.bays,hi=(Math.max(...bays)+1)*f.L/q.bays;
+      const P=clip(clip(clip(q.poly,p=>uv(f,p)[0]-lo),p=>hi-uv(f,p)[0]),p=>-q.verandaDepth-.225-uv(f,p)[1]);
+      const floor=row*q.upperFloor,ceiling=row?q.eave-.22:q.upperFloor-.22;
+      feature(id+'_classroom_'+number,'classroom-shell',()=>{
+        for(const u of [lo,hi]){
+          const ends=P.filter(p=>Math.abs(uv(f,p)[0]-u)<.001).sort((a,b)=>uv(f,a)[1]-uv(f,b)[1]);
+          if(ends.length<2||u<.01||u>f.L-.01)continue;
+          const [a,b]=[ends[0],ends.at(-1)];B.mat('stucco').color(C.wall).quad([a[0],floor+.08,a[1]],[b[0],floor+.08,b[1]],[b[0],ceiling,b[1]],[a[0],ceiling,a[1]]);
+        }
+        if(!row){colour('soffit');B.flatPoly(P,ceiling,{up:false});}
+      },{room:number,row,host:id,footprint:P,floor,ceiling,rearWindows:true,interior:'NQROOMS2'});
+    }
     buildingInfo[id]={storeys:2,bays:q.bays,eave:q.eave,ridge:q.ridge,arcadeFloors:2,eastEnd:id==='D7'?'loggia':'gable'};
   }
   // NQLINK1: close the surveyed 0.12–0.16 m seam between D7 and J1.
@@ -1398,6 +1413,11 @@ export function buildCampus(k,{atlas,louvres}){
     camRoofs.push({ring:rect(f,0,L,0,.12),y0:3.3,y1:3.9,cover:true});
   }
   finishCampusMesh(B,B.nqCampusFeatures);
+  // D6CORE1 D: adjacent rooms share walls. If both divisions already belong
+  // to neighbours/stair shells, the room record references its existing slab.
+  for(const f of B.nqCampusFeatures)if(f.kind==='classroom-shell'&&f.host&&!f.ranges.length){
+    f.ranges=B.nqCampusFeatures.filter(q=>f.row?q.id.startsWith(f.host+'_room_'):q.id==='ground_'+f.host).flatMap(q=>q.ranges);f.sharedSlab=true;
+  }
   recordOpeningNight(openingMats.frame,B,openingRecords); // NQROOMS2 B
   // NQCAM3: index ranges survive the mesh finisher; only arcade-pier vertices may dither. No extra draw/pass.
   pierStucco.userData.nqCam3Piers=B.nqCampusFeatures.filter(f=>f.kind==='arcade-pier').flatMap(f=>f.ranges.filter(r=>r.key==='stucco|core').map(r=>[r.start,r.count]));

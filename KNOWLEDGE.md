@@ -30403,3 +30403,6 @@ The upper P27-P24 anchors retain their NQEND1 positions. The shared D6 section e
 
 <!-- D6CORE1 C -->
 The generated D6 centralStair plan reserves a 5.6 x 9.2 m return stair behind the middle entrance. Two 16-tread flights join the 5 m storey; the floor deck and lower ceiling exclude the same void. Solid balustrades, stair soffits, a landing window and side-wall player solids reuse the existing campus materials. One D6_stair camera hall is emitted with the S2/S8/S9 mechanism; js/cam_stairs.js and js/main.js are unchanged. Three lanes pass production movement up/down with all treads visited; 2,400 orbit poses per tier retain the avatar and near-plane clearance.
+
+<!-- D6CORE1 D -->
+The photo/map audit confirms the other block entrances: D7/D8 doors already sit on the inner veranda wall, D4 uses its office loggia, D1/D2/D3 use direct service/hall/gym entrances, and J1/J2 are connectors. Add only the missing individual D7/D8 classroom divisions and lower room ceilings; their existing floors, rear shutters, three stair halls and all entry anchors remain. Shared walls can be owned by an adjacent room or stair feature; an otherwise empty room feature references the existing slab. Evidence mapping: tools/qa/d6core/block-audit.json.
