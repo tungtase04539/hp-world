@@ -111,4 +111,3 @@ try {
   if(result.pageErrors.length)throw Error('page errors: '+result.pageErrors.join('; '));
   console.log('HUDFIX3_SMOKE '+JSON.stringify({baseline,renderer:result.renderer,pageErrors:result.pageErrors.length,notices:result.notices,dialog:result.dialog}));
 } finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}
-
