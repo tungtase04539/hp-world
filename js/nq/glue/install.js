@@ -326,8 +326,8 @@ export async function createInstallation(game, opts={}) {
     if(nextKey!==phaseKey) {phaseKey=nextKey;if(ceremonyState.phase)emit('ceremony_phase',{phase:ceremonyState.phase,session:ceremonyState.session,day:ceremonyState.day});}
     const pos=game.pState.pos, distance=Math.hypot(pos.x-SITE.yard.centre.x,pos.z-SITE.yard.centre.z), near=distance<=150;
     // SPAWN1: wait for Play to reveal the world before prompting an arrival already inside the gate.
-    const entry=doc.getElementById?.('titleScreen');
-    if(!prompted&&(!entry||entry.classList?.contains('hidden'))&&!game.interior.active&&inSite(pos.x,pos.z)&&!noticesBlocked(doc)){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
+    const entry=doc.getElementById?.('titleScreen'),entryReady=!entry||entry.classList?.contains('hidden');
+    if(!prompted&&entryReady&&!game.interior.active&&inSite(pos.x,pos.z)&&!noticesBlocked(doc)){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
     const hall=controller.cell===CELL_IDS.HOI_TRUONG, audible=hall||near&&!game.interior.active;
     const nextCue=audible?nextKey:null;
     if(nextCue!==cueKey) {
@@ -364,7 +364,7 @@ export async function createInstallation(game, opts={}) {
     }
     view.dutyProgress(holding?.seconds??null);worldRoot.updateMatrixWorld(true);
     gestures.tick(); // GESTURE1: after crowd/teacher updates and before rendering.
-    if(nowMs-calmStamp>=100){calm?.tick();calmStamp=nowMs;} // NQHUD1: indoor/outdoor UI samples at 10 Hz, not per render.
+    if(entryReady&&nowMs-calmStamp>=100){calm?.tick();calmStamp=nowMs;} // SPAWN1: keep campus controls behind Play; NQHUD1 samples at 10 Hz.
     if(qaAllowed(win.location)&&win.__hp)win.__hp.nq=api;
   }
   function walkTo(target) {

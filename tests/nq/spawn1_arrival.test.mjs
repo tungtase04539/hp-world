@@ -55,3 +55,13 @@ test('SPAWN1 arrival waits for another entry dialog without consuming the first-
     entryOpen=false;api.tick(NOW+100);assert.ok(dialog(h),'the role prompt follows the completed entry flow');
   }finally{await api?.dispose();h.restore();}
 });
+test('SPAWN1 the production campus HUD sampler leaves appearance and Play unobstructed',async()=>{
+  const {readFileSync}=await import('node:fs'),{runInNewContext}=await import('node:vm');
+  const file=process.env.SPAWN1_BASE==='1'?'../../E/base/js/nq/glue/install.js':'../../js/nq/glue/install.js';
+  const source=readFileSync(new URL(file,import.meta.url),'utf8');
+  const sample=source.split('\n').find(line=>line.includes('calm?.tick();calmStamp=nowMs;'));assert.ok(sample);
+  let calls=0;const ctx={entryReady:false,nowMs:1000,calmStamp:-Infinity,calm:{tick:()=>calls++}};
+  runInNewContext(sample,ctx);assert.equal(calls,0,'campus buttons must not cover title-screen appearance controls');
+  ctx.entryReady=true;runInNewContext(sample,ctx);assert.equal(calls,1,'campus HUD starts after Play');
+  ctx.nowMs+=50;runInNewContext(sample,ctx);assert.equal(calls,1,'the existing 10 Hz budget remains');
+});

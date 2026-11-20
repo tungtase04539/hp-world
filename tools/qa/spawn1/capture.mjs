@@ -45,6 +45,7 @@ async function open(tier,account,label,offline=false){
     for(const d of document.querySelectorAll('dialog.demo-dialog[open]'))d.close();
   });
   assert.equal(await page.locator('[aria-labelledby="nq-role-title"]').isVisible(),false,'first arrival must not cover Play');
+  const portrait=page.locator('#rotateDismiss');if(await portrait.isVisible()){await portrait.click();row.dismissedRotationPrompt=true;}
   const appearance=page.locator('#appearanceChoice [data-gender="male"]');if(await appearance.isVisible())await appearance.click();
   await page.locator('#startBtn').click();row.startedByPointer=true;
   await page.evaluate(()=>{__hp.pinQuality(true);__hp.setPR(1);});
