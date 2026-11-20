@@ -104,20 +104,24 @@ test('GPUHELP2 boot fallback stays readable and keyboard-operable when the lazy 
     event(details, 'keydown', { key: 'Escape' }); assert.equal(details.open, false); assert.equal(doc.activeElement, block.querySelector('summary'));
   }
 });
-test('GPUHELP2 bilingual copy and all light-quality entry points use the shared block or GPU guide link', () => {
+test('GPUHELP2 new copy is paired, mirrored in i18n, and contains no forbidden Vietnamese term', () => {
   for (const [key, values] of Object.entries(GPU_HELP_COPY)) { assert.equal(values.length, 2, key); assert.ok(values.every(x => typeof x === 'string' && x.trim()), key); assert.doesNotMatch(values[0], /\bgame\b/i); }
-  for (const [file, pattern] of [
+  const i18n = fs.readFileSync(path.join(root, 'js/i18n.js'), 'utf8');
+  for (const key of ['gpuCheckLead', 'gpuCheckLabel', 'gpuCheckAction']) assert.equal((i18n.match(new RegExp(key + ':', 'g')) || []).length, 2);
+  assert.equal(fs.readFileSync(path.join(root, 'js/main.js'), 'utf8').split('\n').length - 1, 1798);
+  assert.equal(helpPlan('check', env('edge')).address, 'edge://gpu');
+});
+for (const [file, pattern] of [
     ['js/boot_dialog.js', /mountBootGpuCheck\(card\)/],
     ['js/brand.js', /bootRecovery\.lite\)import\('\.\/ui3\/gpu_help_block\.js'\).*mountGpuAction\(notice\)/],
     ['js/graphics_settings.js', /mountGpuCheck\(host\)/],
     ['js/phone/settings4.js', /mountGpuCheck\(graphics\)/],
     ['js/ui3/gpu_help_card.js', /mountGpuCheck\(card/],
     ['js/ui3/gpu_help_guide.js', /caseCBody[\s\S]*mountGpuCheck\(card/],
-  ]) assert.match(fs.readFileSync(path.join(root, file), 'utf8'), pattern, file);
+]) test('GPUHELP2 desktop help integration: ' + file, () => {
+  assert.match(fs.readFileSync(path.join(root, file), 'utf8'), pattern, file);
+});
+test('GPUHELP2 both slow-load guide answers link to the existing GPU section', () => {
   const guide = fs.readFileSync(path.join(root, 'js/guide.js'), 'utf8');
   assert.equal((guide.match(/mountGpuGuideLink\(p,lang\)/g) || []).length, 2);
-  const i18n = fs.readFileSync(path.join(root, 'js/i18n.js'), 'utf8');
-  for (const key of ['gpuCheckLead', 'gpuCheckLabel', 'gpuCheckAction']) assert.equal((i18n.match(new RegExp(key + ':', 'g')) || []).length, 2);
-  assert.equal(fs.readFileSync(path.join(root, 'js/main.js'), 'utf8').split('\n').length - 1, 1798);
-  assert.equal(helpPlan('check', env('edge')).address, 'edge://gpu');
 });

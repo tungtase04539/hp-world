@@ -364,7 +364,7 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 .u3-gpu-check :focus-visible,.gpu-check-dialog :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .u3-gpu-check a,.gpu-check-guide-link{color:var(--accent-ink);text-decoration:underline}
 .gpu-check-guide-link{display:block;margin-top:8px}
-#bootLoopDialog.u3-out>div{box-sizing:border-box;max-width:580px;max-height:calc(100dvh - 32px);overflow:auto}
+#bootLoopDialog.u3-out>div:has(.u3-gpu-check){box-sizing:border-box;max-width:580px;max-height:calc(100dvh - 32px);overflow:auto}
 #bootLoopDialog .gpu-check-body{max-height:32dvh}
 #bootRecoveryNotice .gpu-check-action{margin:8px 0 0 10px}
 #gpuCheckDialog.gpu-check-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow-2)}
