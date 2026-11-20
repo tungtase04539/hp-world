@@ -1371,16 +1371,26 @@ export function buildCampus(k,{atlas,louvres}){
   const rooms=roomSpacePlan(openingRecords,B.nqCampusFeatures,E);
   for(const r of rooms){
     const x0=r.u0+.018,x1=r.u1-.018,y0=r.floor,y1=r.ceiling,z0=r.far,z1=r.near;
-    const P=clip(clip(clip(clip(r.footprint.map(p=>uv(r.frame,p)),p=>p[0]-x0),p=>x1-p[0]),p=>p[1]-z0),p=>z1-p[1]);
+    let P=r.footprint.map(p=>uv(r.frame,p));
+    // Keep the artwork just inside the masonry, including its oblique rear
+    // edges; coplanar atlas paint would retriangulate the protected shell.
+    const ring=signedArea(P)>0?P:P.slice().reverse();
+    for(let i=0;i<ring.length;i++){
+      const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
+      P=clip(P,p=>dx*(p[1]-a[1])-dz*(p[0]-a[0])-.018*Math.hypot(dx,dz));
+    }
+    P=clip(clip(clip(clip(P,p=>p[0]-x0),p=>x1-p[0]),p=>p[1]-z0),p=>z1-p[1]);
+    const edges=P.map((a,i)=>({a,b:P[(i+1)%P.length],i}));
+    const right=edges.filter(({a,b})=>Math.abs(a[1]-b[1])>.1).sort((a,b)=>(b.a[0]+b.b[0])-(a.a[0]+a.b[0]))[0]?.i;
     const f=feature('room_space_'+r.id,'room-atlas-layers',()=>{
       B.push();B.onWall(r.frame.a,at(r.frame,r.frame.L,0));
       const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomSpaceUV(r,layer));};
       for(let i=0;i<P.length;i++){
         const a=P[i],b=P[(i+1)%P.length];if(a[1]>z1-.001&&b[1]>z1-.001)continue;
-        const board=r.type==='classroom'&&a[0]>x1-.001&&b[0]>x1-.001;
+        const board=r.type==='classroom'&&i===right;
         const layer=board?'teaching':Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])?'back':'side';
         const draw=()=>quad([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],layer);
-        if(board)feature('room_board_'+r.id,'room-blackboard',draw,{roomId:r.id,plane:r.u1});else draw();
+        if(board)feature('room_board_'+r.id,'room-blackboard',draw,{roomId:r.id,plane:r.u1,edge:[a,b]});else draw();
       }
       for(const [y,layer]of [[y0,'floor'],[y1,'ceiling']]){
         const t=roomSpaceUV(r,layer),tex=([x,z])=>[t[0][0]+(x-x0)/(x1-x0)*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])];
@@ -1389,6 +1399,12 @@ export function buildCampus(k,{atlas,louvres}){
       if(r.type==='classroom')for(let i=1;i<=r.columns;i++){
         const z=z1+(z0-z1)*i/(r.columns+1);
         quad([[x0,y0,z],[x1-.75,y0,z],[x1-.75,y1,z],[x0,y1,z]],'desks');
+      }
+      if(r.type==='classroom'){
+        const platform=clip(P,p=>p[0]-(x1-.9)),t=roomSpaceUV(r,'floor');
+        feature('room_platform_'+r.id,'room-platform',()=>{
+          B.mat('nq_opening_frames').color(0xffffff);B.poly(platform.map(([x,z])=>[x,y0+.15,z]),platform.map(([x,z])=>[t[0][0]+(x-x1+.9)/.9*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])]));
+        },{roomId:r.id,height:.15});
       }
       B.pop();
     },{...r,openings:r.openingIds,merged:true,boardWall:r.type==='classroom'?r.u1:null});
