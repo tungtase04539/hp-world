@@ -4,48 +4,21 @@ import { emit } from './gamehooks.js';
 import { cdeImage } from './ui/cde_art.js';
 import { everydayTalk } from './npc_talk_runtime.js';
 import {icon} from './ui3/icon.js';
+// NQHUD2
+import {enqueueHudNotice,noticeCenter} from './ui/notice-center.js';
 
 // Legacy producers may still supply emoji. Chrome UI always uses the sprite.
 export const hudText=value=>String(value??'').replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
 
-const noticeQueues=new Map();
-function enqueueNotice(id,msg,ms,priority,presentation={}){
-  let queue=noticeQueues.get(id);
-  const el=document.getElementById(id);if(!el)return;
-  if(!queue){
-    queue={items:[],timer:null,began:0};noticeQueues.set(id,queue);
-    const resume=()=>{
-      clearTimeout(queue.timer);queue.timer=null;
-      const item=queue.items[0];if(!item)return;
-      if(queue.began){item.remaining=Math.max(1,item.remaining-(performance.now()-queue.began));queue.began=0;}
-      if(el.classList.contains('hud-hint-muted'))return;
-      queue.began=performance.now();queue.timer=setTimeout(()=>{queue.items.shift();queue.began=0;paint();},item.remaining);
-    };
-    const paint=()=>{
-      const item=queue.items[0];if(!item){el.classList.add('hidden');return;}
-      const badge=document.createElement('span');badge.className='u3-notice-icon';badge.append(icon(item.priority===100?'warning':item.presentation.icon||'check-circle',{size:20}));
-      const copy=document.createElement('span');copy.className='u3-notice-copy';const title=document.createElement('strong');title.textContent=hudText(item.presentation.title||item.msg);copy.append(title);
-      if(item.presentation.detail){const detail=document.createElement('span');detail.textContent=' · '+hudText(item.presentation.detail);copy.append(detail);}
-      el.setAttribute('role',item.priority===100?'alert':'status');el.replaceChildren(badge,copy);
-      if(item.presentation.reward){const reward=document.createElement('span');reward.className='u3-notice-reward';reward.textContent=hudText(item.presentation.reward);el.append(reward);}
-      el.dataset.hudPriority=String(item.priority);el.classList.remove('hidden');resume();
-    };
-    queue.paint=paint;queue.resume=resume;
-    new MutationObserver(resume).observe(el,{attributes:true,attributeFilter:['class']});
-  }
-  const item={msg,remaining:ms,priority,presentation};
-  // Bounded FIFO within a priority; a safety notice preempts and preserves the
-  // remaining display time of an ordinary notice.
-  if(queue.items[0]?.priority<priority){
-    if(queue.began)queue.items[0].remaining=Math.max(1,queue.items[0].remaining-(performance.now()-queue.began));
-    queue.began=0;clearTimeout(queue.timer);queue.items.unshift(item);queue.paint();
-  }else {if(queue.items.length>=8)queue.items.splice(1,1);queue.items.push(item);if(queue.items.length===1)queue.paint();}
+// NQHUD2: keep entry signatures; every host and school producer shares one owner.
+export function enqueueNotice(id,msg,ms,priority,presentation={}){
+  return enqueueHudNotice(id,msg,ms,priority,presentation);
 }
 
 export function toast(msg, ms = 2600, {priority,...presentation} = {}) {
   document.dispatchEvent(new Event('hp:hud-wake'));
   const safety=priority==='safety'||/⚠|🚧|khôi phục|ranh giới|interrupted|edge of the map|cập bến|reach a pier/i.test(msg);
-  enqueueNotice('toast',msg,ms,safety?100:20,presentation);
+  enqueueNotice('toast',msg,ms,safety?100:priority==='activity'?50:20,presentation); // NQHUD2
 }
 
 export function banner(msg, ms = 3400) { return notice(msg, ms); }
@@ -175,6 +148,7 @@ export function setClock(str) {
 
 // ---------- Khởi tạo nút bấm ----------
 export function initUI() {
+  noticeCenter(); // NQHUD2: discover update/GPU cards even before the first toast.
   const footer=document.querySelector('#dialogue footer');
   if(footer){const caption=document.createElement('span');caption.className='u3-dialogue-caption';const label=document.createElement('span');label.id='dlgCaptionText';caption.append(icon('speaker',{size:16}),label,document.getElementById('dlgProgress'));footer.prepend(caption);}
   const info=document.getElementById('infoPanel');info.setAttribute('role','dialog');info.setAttribute('aria-labelledby','infoTitle');

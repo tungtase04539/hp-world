@@ -413,3 +413,16 @@ body:has(>#activityOverlay[open]) #coach-overlay .coach-tip.coach-above{top:max(
 @media(prefers-reduced-motion:reduce){body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link) *{transition:none!important}}
 [data-motion=reduced] body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link),[data-pc-motion=reduce] body>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link){transition:none!important}
 [data-motion=reduced] body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link) *,[data-pc-motion=reduce] body:has(>#activityOverlay[open])>:not(#scene,#activityOverlay,#coach-overlay,#mpOver,#mpGone,script,style,link) *{transition:none!important}
+
+/* NQHUD2: one notice strip in the city and campus, independent of folded HUD groups. */
+html body [data-nq-notice="true"]{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;z-index:20000!important;box-sizing:border-box;width:max-content;max-width:min(620px,calc(100vw - 24px))!important;min-width:0!important;margin:0!important;max-height:80px;overflow:auto;background:var(--glass-solid);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:6px 12px;box-shadow:var(--shadow-1);animation:none!important;transition:none!important}
+html body [data-nq-notice-held="true"]{display:none!important}
+html body [data-nq-notice="true"][data-nq-notice-held="false"]{visibility:visible!important;opacity:1!important;display:flex;align-items:center;gap:8px}
+html body [data-nq-notice="true"] .u3-notice-copy{overflow-wrap:anywhere}
+html body [data-nq-notice="true"] .u3-notice-copy>span{display:block}
+html body [data-nq-notice="true"] button,html body [data-nq-gpu-notice] summary{min-height:44px;cursor:pointer}
+html body [data-nq-gpu-notice]{display:block!important;max-height:calc(100dvh - 24px);pointer-events:auto}
+html body [data-nq-gpu-notice] #gpuHelp{position:static!important;inset:auto!important;transform:none!important;width:auto!important;max-height:55dvh;overflow:auto;margin:0}
+html body [data-nq-gpu-notice]:not([open]) #gpuHelp{display:none!important}
+html body:has(>#activityOverlay[open]) [data-nq-notice="true"][data-hud-priority="100"][data-nq-notice-held="false"],html body:has(>#activityOverlay[open]) [data-nq-notice="true"][data-hud-priority="100"][data-nq-notice-held="false"] *{visibility:visible!important;opacity:1!important;transition:none!important}
+/* /NQHUD2 */

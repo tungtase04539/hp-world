@@ -213,7 +213,9 @@ export async function createInstallation(game, opts={}) {
   // NQMISC2: one FIFO for every NQ host toast, translated when displayed.
   const pendingNotices=createNoticeQueue({now}); // NQHUD1: bounded FIFO shared with typed extension notices.
   let badgePending=false;
-  removers.push(installNoticeBridge({win,queue:pendingNotices,inside:()=>controller.active||inSite(game.pState.pos.x,game.pState.pos.z),flush:flushNotices})); // NQHUD1
+  // NQHUD2: live host owns the sole FIFO. Older embedded hosts retain their adapter.
+  const sharedNotices=typeof game.ui?.enqueueNotice==='function';
+  removers.push(installNoticeBridge({win,queue:sharedNotices?{push:item=>game.ui.enqueueNotice('toast',item.render,4000,item.critical?100:50,{reward:item.reward,source:'campus'})}:pendingNotices,inside:()=>sharedNotices||controller.active||inSite(game.pState.pos.x,game.pState.pos.z),flush:flushNotices}));
   const stepToastBlocked=()=>calm?.isOpen()||calm?.activity?.()||badgePending||overlayOpen()||boardUI.isOpen()||wallUI.isOpen()|| // NQHUD1
     [...doc.querySelectorAll?.('[data-nq-timeline], [data-nq-classphoto], .nq-classphoto-preview, [data-nq-reader], [data-nq-keepsake], [data-nq-teacher-id], [aria-labelledby="nq-role-title"]')??[]].some(node=>{
       for(let el=node;el;el=el.parentElement??el.parentNode)if(el.hidden||el.style?.display==='none')return false;
@@ -221,10 +223,12 @@ export async function createInstallation(game, opts={}) {
     });
   function notice(render) {
     if(dead)return;
+    if(sharedNotices){game.ui.enqueueNotice('toast',render,5200,50,{source:'campus'});return;} // NQHUD2
     pendingNotices.push({render,ms:5200});flushNotices(); // NQHUD1
   }
   function flushNotices() {
     if(dead)return; // NQHUD1
+    if(sharedNotices)return; // NQHUD2
     const item=pendingNotices.take({blocked:stepToastBlocked()});if(!item)return;
     game.ui?.toast?.(renderCampusNotice(item,lang()),item.ms??4000,item.critical?{priority:'safety'}:undefined); // NQHUD1
   }

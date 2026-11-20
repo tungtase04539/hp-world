@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import {cleanStamps,SOLO_KEY} from '../js/tour/progress.js';
 import {setText,setAttr,setProp,setClass,setStyle} from '../js/ui/hud-dom.js';
+import {createNoticeCenter} from '../js/ui/notice-center.js'; // NQHUD2: real shared scheduler in the VM boundary.
 
 // Run the actual dialogue controller with deterministic audio/DOM adapters.
 function controller() {
@@ -13,6 +14,7 @@ function controller() {
   element('dialogue');
   const source=fs.readFileSync('js/ui.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'');
   const context={document,window:{addEventListener(){},dispatchEvent(){}},navigator:{maxTouchPoints:0},lang:'vi',t:()=>'',tx:x=>typeof x==='string'?x:x.vi,setLang(){},emit(){},cdeImage:()=>null,everydayTalk:()=>({vi:'Lời chào',en:'Hello'}),icon:()=>({}),CustomEvent:class{},audio:{setDucking:(...args)=>audioCalls.push(args),stopSpeech:()=>audioCalls.push(['stop']),sfx(){},isMuted:()=>false},performance,console};
+  context.noticeCenter=()=>{}; // NQHUD2: dialogue-only host has no notice surfaces.
   vm.createContext(context);vm.runInContext(source+'; globalThis.api={startDialogue,advanceDialogue,closeDialogue,isDialogueOpen,initUI,hudText};',context);
   context.api.initUI();
   return {...context.api,nodes,handlers,audioCalls,bodyClasses};
@@ -135,14 +137,15 @@ test('riding controls use actual horn/dismount actions and actual vehicle speed'
 test('structured toast keeps text safe and safety preemption preserves the ordinary notice time',()=>{
   let now=10,next=0;const timers=new Map(),classes=new Set();
   const element=()=>({children:[],append(...ns){this.children.push(...ns);},replaceChildren(...ns){this.children=ns;},setAttribute(k,v){this[k]=v;},dataset:{},classList:{contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k)}});
-  const toast=element(),document={getElementById:()=>toast,createElement:element,dispatchEvent(){}};
+  const toast=element(),document={getElementById:id=>id==='toast'?toast:null,createElement:element,dispatchEvent(){}}; // NQHUD2: distinct owner lookups.
   const context={document,window:{},icon:name=>({name}),Event:class{},MutationObserver:class{observe(){}},performance:{now:()=>now},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)};
+  const center=createNoticeCenter({doc:document,win:{},now:()=>now,later:context.setTimeout,cancel:context.clearTimeout,blocked:()=>false,renderIcon:context.icon});context.enqueueHudNotice=(...args)=>center.enqueue(...args); // NQHUD2
   const source=fs.readFileSync('js/ui.js','utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'');vm.createContext(context);vm.runInContext(source+';globalThis.notice=toast;',context);
   context.notice('Saved',1000,{icon:'stamp',title:'<script>untrusted title</script>',detail:'Detail',reward:'+40 XP'});
   assert.equal(toast.role,'status');assert.equal(toast.children[0].children[0].name,'stamp');assert.equal(toast.children[1].children[0].textContent,'<script>untrusted title</script>');assert.equal(toast.children[2].textContent,'+40 XP');
   now=110;context.notice('Safety',500,{priority:'safety'});assert.equal(toast.role,'alert');assert.equal(toast.children[0].children[0].name,'warning');
   const safety=[...timers.values()][0];assert.equal(safety.ms,500);timers.clear();now+=500;safety.fn();assert.equal(toast.role,'status');assert.equal(toast.children[1].children[0].textContent,'<script>untrusted title</script>');
-  const resumed=[...timers.values()][0];assert.equal(resumed.ms,900);resumed.fn();assert.equal(classes.has('hidden'),true);
+  const resumed=[...timers.values()][0];assert.equal(resumed.ms,900);now+=resumed.ms;resumed.fn();assert.equal(classes.has('hidden'),true); // NQHUD2: advance the same clock as the timer.
 });
 
 test('speed cap badge is transient, persists above the cap, and absent telemetry never invents full fuel',t=>{

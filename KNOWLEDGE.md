@@ -30357,3 +30357,9 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Bản trường cuối đo 12718/12772/29133/32621 tam giác, 8 call; trần T1=12922 (+150), T3=33121 (+500). Cộng đúng A +6/+6/+16/+16 và B +207/+207/+367/+367; C không đổi mesh. Băm hình học dùng census lượng tử 1e-5; chưa kiểm Windows.
 - Camera C nhớ hộp bao của các hành lang/cầu thang, huỷ cache khi thêm terrace. Ngoài hộp bao không quét thêm volume từng frame; test đếm truy cập 120 frame ngoài trường = 0. js/main.js giữ nguyên 1798 dòng.
 - D (đóng cửa theo đồng hồ + ngoại lệ phòng sự kiện), E (khớp màu T1/T3 và chỉ nẹp xanh mỏng), F (kiểm toàn bộ lá 90 độ) chưa hoàn thành, không đưa bản sửa dở vào A–C.
+
+
+## NQHUD2 A — một hàng đợi thông báo (20/11/2026)
+
+- `js/ui/notice-state.js` giữ FIFO theo critical/activity/info, không bỏ mục khi đầy; chỉ trừ thời gian thực sự hiện, gộp xu/XP trong 400 ms. `notice-center.js` là owner duy nhất của toast/banner và thẻ update/GPU; các hàm công khai giữ chữ ký, NQ chuyển thẳng qua enqueueNotice khi host có API.
+- Thẻ update/GPU luân phiên 8 giây, nhắc lại sau 60 giây nếu owner chưa đóng; GPU details chỉ mở theo yêu cầu. Critical dùng manual popover để vượt native dialog. CSS NQHUD2 ở cuối game-ui/touch giữ dải trên cùng, không sửa hình học hay main.js.
