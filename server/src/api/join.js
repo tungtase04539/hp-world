@@ -21,20 +21,25 @@
 // Service 'tickets': the ticketer {issue, verify, consume, sweep} used by game/gateway.js.
 import { PROTO_VERSION, API_ERR } from '../../../js/shared/protocol.js';
 import { canPlay, isMinor, msUntilVnMidnight } from '../../../js/shared/safety.js';
-import { SPAWNS, SPAWN_JITTER_M } from '../../../js/shared/spawns.js';
+import { SPAWNS, SPAWN_JITTER_M, pickSpawn, NQYARD_EVENT } from '../../../js/shared/spawns.js';
 import { httpError } from '../http/router.js';
 import { createTicketer } from '../game/tickets.js';
-import { chooseQuest3Spawn } from '../game/spawn.js';
+import { chooseQuest3Spawn, configureSchoolSpawn, chooseSchoolSpawn } from '../game/spawn.js';
 import { AUTH_ERR } from './auth.js';
 
 const placeById = (id) => (typeof id === 'string' ? SPAWNS.find((s) => s.id === id) || null : null);
 // SPAWNS entry + a small along-street jitter (same shape/rule as pickSpawn, but the place is fixed by the link).
-function jitteredSpawn(s, id) {
+function jitteredSpawn(s, id, world, accountId) {
+  // SPAWN1: place links use the same reserved pads, never the city street jitter.
+  if (s.id === 'nqyard') return {...(chooseSchoolSpawn(world, Math.random, accountId, true) || pickSpawn(world?.countNear(SPAWNS,40))), id};
   const j = (Math.random() * 2 - 1) * SPAWN_JITTER_M;
   return { x: s.x + Math.sin(s.yaw) * j, z: s.z + Math.cos(s.yaw) * j, yaw: s.yaw, id };
 }
 
 export function register(app) {
+  // SPAWN1: the HTTP hint and gateway share a world-scoped policy; no global cross-server state.
+  configureSchoolSpawn(app.get('sessions').world, app.config.schoolSpawn ?? NQYARD_EVENT, () => app.nowMs());
+  app.http.get('/v1/spawn-policy', () => ({...app.config.schoolSpawn ?? NQYARD_EVENT}));
   const tickets = createTicketer({ key: app.config.secrets.ticketHmacKey });
   app.provide('tickets', tickets);
   const m = app.metrics.counter('join_total', 'POST /v1/join results');
@@ -100,7 +105,7 @@ export function register(app) {
       if (typeof b.meet === 'string' && b.meet.trim() !== '' && app.has('meet')) {
         const link = await app.get('meet').resolve(b.meet, accountId, row.age_band ?? null);
         if (link && link.kind === 'area') {
-          sp = jitteredSpawn(link.place, 'meet');
+          sp = jitteredSpawn(link.place, 'meet', sessions.world, accountId);
           persistPos = true;
           joinKind = 'area';
         } else if (link && link.kind === 'exact' && link.allowed === true) {
@@ -114,7 +119,7 @@ export function register(app) {
       }
       if (!sp) {
         const pl = placeById(b.place);
-        if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu'); persistPos = true; joinKind = 'khu'; }
+        if (pl) { sp = jitteredSpawn(pl, ignoredMeet ? 'meet_ignored' : 'khu', sessions.world, accountId); persistPos = true; joinKind = 'khu'; }
       }
       if (!sp) {
         // D2-10: a saved position the city data has built over → id 'relocated' (nearest free spot, §2.5). The config
@@ -122,7 +127,8 @@ export function register(app) {
         const fp = app.has('footprints') ? app.get('footprints') : null;
         const station = app.has('quest3World') ? app.get('quest3World').resolveTarget({ landmarkId: 'station' }) : null;
         const normal = chooseQuest3Spawn(sessions.world, row.pos_x == null ? null : { x: row.pos_x, z: row.pos_z, yaw: row.yaw },
-          station, app.config.quest3?.enabled === true, Math.random, fp, app.config.relocateRadiusM ?? 60);
+          station, app.config.quest3?.enabled === true, Math.random, fp, app.config.relocateRadiusM ?? 60, accountId);
+        if (normal.id === 'nqyard') persistPos = true; // SPAWN1: HELLO loads exactly the reserved hint.
         sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
       }
       // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued

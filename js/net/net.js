@@ -1833,6 +1833,16 @@ function build(deps) {
   // ---------------------------------------------------------------------------------------------------------------
   // API cho main.js (không bao giờ ném)
   const api = {
+    // SPAWN1: respect the server's event switch for fallback, without contacting untrusted hosts.
+    async spawnPolicy() {
+      if (cfg.untrusted) return undefined;
+      try {
+        const r = await fetch(cfg.http + '/v1/spawn-policy', {signal:AbortSignal.timeout(1500)});
+        if (!r.ok) return undefined;
+        const p = await r.json();
+        if (typeof p.enabled === 'boolean' && Number.isFinite(p.startMs) && Number.isFinite(p.endMs)) return p;
+      } catch { /* offline clients use the shared, expiring default */ }
+    },
     // LT4V4C: no UI or content is loaded by this plumbing. Only the server
     // proof enables sends. Pass the DOM event as argument 4 to avoid frame delay.
     match:{

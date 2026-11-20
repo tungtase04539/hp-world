@@ -1,0 +1,35 @@
+await import('../net/register.mjs');
+if(process.env.SPAWN1_BASE==='1'){const {register}=await import('node:module');register('../../tools/qa/spawn1/base_loader.mjs',import.meta.url);}
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {host}=await import('../../tools/qa/spawn1/arrival_host.mjs');
+const {createInstallation}=await import('../../js/nq/glue/install.js');
+const NOW=Date.parse('2026-11-20T10:00:00+07:00');
+const dialog=h=>h.nodes().find(n=>n.getAttribute?.('aria-labelledby')==='nq-role-title');
+for(const role of [null,'guest','alumni'])test('SPAWN1 first campus arrival respects identity '+role,async()=>{
+  const h=host({role,at:NOW});let api;
+  try{
+    api=await createInstallation(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE:h.THREE,AudioContext:null,search:'?nq2011=1&nq2011sync=0'});await api.ready;
+    h.game.place(-228.4,276.4,0);api.tick(NOW);
+    assert.equal(!!dialog(h),role===null,'inside arrival opens only an unset identity');
+    if(role===null){
+      h.click(h.nodes().find(n=>n.getAttribute?.('data-role')==='student'));
+      for(const field of ['name','year'])assert.ok(h.nodes().some(n=>n.getAttribute?.('data-field')===field));
+      assert.ok(h.nodes().some(n=>n.getAttribute?.('data-outfit')!==null));
+      h.click(h.nodes().find(n=>n.getAttribute?.('data-action')==='close'));
+      assert.equal(dialog(h),undefined);
+      for(let i=0;i<5;i++)api.tick(NOW+i*100);
+      h.win.dispatchEvent(new h.win.CustomEvent('hp3d:nq',{detail:{type:'gate_enter'}}));
+      assert.equal(dialog(h),undefined,'dismissal does not reopen on a tick or later gate crossing');
+    }
+  }finally{await api?.dispose();h.restore();}
+});
+test('SPAWN1 stays silent in the city and still prompts on an ordinary gate entry',async()=>{
+  const h=host({role:null,at:NOW});let api;
+  try{
+    h.game.place(15,80,0);
+    api=await createInstallation(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE:h.THREE,AudioContext:null,search:'?nq2011=1&nq2011sync=0'});await api.ready;
+    api.tick(NOW);assert.equal(dialog(h),undefined);
+    h.win.dispatchEvent(new h.win.CustomEvent('hp3d:nq',{detail:{type:'gate_enter'}}));assert.ok(dialog(h));
+  }finally{await api?.dispose();h.restore();}
+});

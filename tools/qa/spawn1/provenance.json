@@ -1,0 +1,11 @@
+{
+  "base": "c59ae704c76450d9cd1e4ade02a36fe443a4d3fc",
+  "file": "js/main.js",
+  "baseSha256": "aed4a7d4b114c4de318cc20223e767a42e56b95dbdabe1b109804b1b09fa14a1",
+  "blocks": [
+    {
+      "before": "const SPAWN = { x: 15, z: 80 }; // mép quảng trường Nhà hát lớn\n",
+      "after": "const SPAWN = (await import('./shared/spawns.js')).soloSpawn(await net?.spawnPolicy?.()); gamehooks.on('worldReady', g => { if (SPAWN.id === 'nqyard' && (!net || net.mode === 'solo')) { g.pState.yaw = SPAWN.yaw; cam.yaw = SPAWN.yaw - Math.PI; } }); // SPAWN1\n"
+    }
+  ]
+}

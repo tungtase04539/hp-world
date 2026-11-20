@@ -324,6 +324,8 @@ export async function createInstallation(game, opts={}) {
     const nextKey=JSON.stringify([ceremonyState.phase,ceremonyState.session,ceremonyState.day]);
     if(nextKey!==phaseKey) {phaseKey=nextKey;if(ceremonyState.phase)emit('ceremony_phase',{phase:ceremonyState.phase,session:ceremonyState.session,day:ceremonyState.day});}
     const pos=game.pState.pos, distance=Math.hypot(pos.x-SITE.yard.centre.x,pos.z-SITE.yard.centre.z), near=distance<=150;
+    // SPAWN1: a first arrival can start inside the gate; share the existing once-per-install prompt.
+    if(!prompted&&!game.interior.active&&inSite(pos.x,pos.z)){prompted=true;if(shouldPromptOnEnter(identity))picker.open();}
     const hall=controller.cell===CELL_IDS.HOI_TRUONG, audible=hall||near&&!game.interior.active;
     const nextCue=audible?nextKey:null;
     if(nextCue!==cueKey) {

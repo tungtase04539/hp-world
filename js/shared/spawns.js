@@ -5,6 +5,33 @@
 // yaw faces along the street (0 = +Z, atan2(dir.x, dir.z) like main.js).
 import { PLAY_RADIUS } from './constants.js';
 
+// SPAWN1: 60 surveyed pads, 2.4 m centres; jitter stays inside each certified square.
+export const NQYARD_JITTER_M = .12;
+export const NQYARD_CAPACITY = 60;
+export const NQYARD_POINTS = Object.freeze(Array.from({length:64}, (_, i) => {
+  const x = -233.2 + (i % 8) * 2.4, z = 274 + Math.floor(i / 8) * 2.4;
+  return Object.freeze({x, z, yaw:Math.atan2(-260.31-x, 286.857-z)});
+}).filter(p => !(p.z > 287 && p.x < -228.5)));
+export const NQYARD_EVENT = Object.freeze({enabled:true,
+  startMs:Date.parse('2026-11-20T00:00:00+07:00'), endMs:Date.parse('2026-12-01T00:00:00+07:00')});
+export function nqyardEventOn(policy = NQYARD_EVENT, now = Date.now()) {
+  return policy?.enabled === true && Number.isFinite(now) && now >= policy.startMs && now < policy.endMs;
+}
+// Occupied includes pending joins, so even a constant RNG cannot stack arrivals.
+export function pickNqyard(occupied = [], rand = Math.random) {
+  const start = Math.min(NQYARD_POINTS.length-1, Math.max(0, Math.floor(rand()*NQYARD_POINTS.length)));
+  for (let i=0;i<NQYARD_POINTS.length;i++) {
+    const p=NQYARD_POINTS[(start+i)%NQYARD_POINTS.length];
+    if (occupied.some(q => Math.hypot(p.x-q.x,p.z-q.z)<1.8)) continue;
+    const jitter=()=> (Math.max(0,Math.min(1,rand()))*2-1)*NQYARD_JITTER_M;
+    return {x:p.x+jitter(),z:p.z+jitter(),yaw:p.yaw,id:'nqyard'};
+  }
+  return null;
+}
+export function soloSpawn(policy = NQYARD_EVENT, now = Date.now()) {
+  return nqyardEventOn(policy,now) ? {...NQYARD_POINTS[0],id:'nqyard'} : {x:15,z:80};
+}
+
 export const SPAWNS = Object.freeze([
   { id: 'opera', name: 'Quảng trường Nhà hát lớn', x: -10.7, z: 75.6, yaw: 1.82 },
   { id: 'buudien', name: 'Bưu điện thành phố', x: -13.7, z: -699.2, yaw: -1.21 },
@@ -14,7 +41,9 @@ export const SPAWNS = Object.freeze([
   { id: 'lachtray', name: 'Phố Lạch Tray', x: 947.5, z: 1154.9, yaw: 0.41 },
   { id: 'chuahang', name: 'Chùa Hàng', x: -665.4, z: 1106.7, yaw: -3.09 },
   { id: 'nhatho', name: 'Nhà thờ lớn', x: -148.7, z: -350, yaw: 3.14 },
+  { id: 'nqyard', name: 'Sân trường THPT Ngô Quyền', nameEn: 'Ngo Quyen High School yard', ...NQYARD_POINTS[0] }, // SPAWN1
 ].map((s) => Object.freeze(s)));
+export const CITY_SPAWNS = Object.freeze(SPAWNS.filter(s => s.id !== 'nqyard')); // SPAWN1: expiry/overflow retain the eight original places.
 
 export const SPAWN_JITTER_M = 2.5;   // along-street jitter so simultaneous joins do not stack on one point
 
@@ -22,7 +51,7 @@ export const SPAWN_JITTER_M = 2.5;   // along-street jitter so simultaneous join
 // ties are broken by `rand` (0..1). Returns {index, x, z, yaw, id, name} with a small jitter along the yaw direction.
 export function pickSpawn(counts, rand = Math.random) {
   let best = -1, bestC = Infinity, ties = 0;
-  for (let i = 0; i < SPAWNS.length; i++) {
+  for (let i = 0; i < CITY_SPAWNS.length; i++) {
     const c = counts ? counts[i] || 0 : 0;
     if (c < bestC) { bestC = c; best = i; ties = 1; }
     else if (c === bestC) { ties++; if (rand() * ties < 1) best = i; }

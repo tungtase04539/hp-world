@@ -2,6 +2,7 @@ await import('../net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
+const {beforeSPAWN1}=await import('../spawn1_oracles.mjs'); // SPAWN1 reviewed spawn line.
 const {execFileSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {beforeNQEND1}=await import('../nqend1_oracles.mjs');
@@ -14,5 +15,5 @@ for(const row of rows)test('NQEND1 exact reviewed hunks recover the live base: '
 test('the camera hook keeps its original 1798-line main.js byte for byte',()=>{
   const file='js/main.js',source=readFileSync(new URL('../../'+file,import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
-  assert.equal(source,execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20}));
+  assert.equal(beforeSPAWN1(source,file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20}));
 });

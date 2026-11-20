@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { TICK_HZ, SNAP_HZ, DAY_LENGTH, CAPACITY_DEFAULT } from '../../js/shared/constants.js';
 import { PROTO_VERSION } from '../../js/shared/protocol.js';
+import { NQYARD_EVENT } from '../../js/shared/spawns.js'; // SPAWN1
 
 export const SERVER_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const REPO_ROOT = path.resolve(SERVER_ROOT, '..');
@@ -352,6 +353,7 @@ export function loadConfig({ env = process.env, envFile = DEFAULT_ENV_FILE, over
       closeHoldS: g.int('CHANNEL_CLOSE_HOLD_S', 600, 1, 86400),
     },
     relocateRadiusM: g.int('RELOCATE_RADIUS_M', 60, 0, 200),
+    schoolSpawn: Object.freeze({...NQYARD_EVENT, enabled:g.bool('NQYARD_SPAWN_ENABLED', true)}), // SPAWN1: UTC+7 window, one operational switch.
     badgesImport: g.bool('BADGES_IMPORT', true),
     demoZaloUrl: g.str('DEMO_ZALO_URL', ''),
     demoReportOnly: true,
