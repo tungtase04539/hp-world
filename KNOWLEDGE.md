@@ -30412,3 +30412,6 @@ Extend the existing D6 corridor camera volume to the newly occupied ground floor
 
 <!-- D6CORE1 entrance acceptance -->
 The retained podium stands 0.72 m above the new ground corridor. Five threshold treads and a matching opening in its rear collider connect the existing S1 approach to the central doorway; the stage geometry remains. B.wall holes default to dark recess caps: a walk-through hall must explicitly set cap:false. The all-material sightline regression catches these caps, which the architectural camera triangle filter intentionally excludes.
+
+<!-- D6CORE1 final collision/window acceptance -->
+The all-surface census must stay connected after adding a stair void: close only the rear pocket clipped to D6 itself, preserving the outside lane. Replace old D6 recovery points (including its 0.6 m end seam) with bounded points on both corridors. Put each classroom window on the opposite side of its door within the surveyed room span; overlapping apertures break the full opening-ray audit even when the main room-entry walk passes. The independent new-flight lattice covers 3,180 body-clear tread samples in eight directions without rescue.

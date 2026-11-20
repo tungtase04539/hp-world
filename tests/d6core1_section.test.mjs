@@ -39,6 +39,8 @@ test('ground corridor is walkable end to end in both directions with all four in
     assert.ok(shell?.footprint.length>=4,e.id+' actual room volume');
     assert.ok(shell.footprint.every(q=>uv(f,q)[1]<-2.4),e.id+' room lies behind partition');
     assert.ok(b.info.campus.openings.some(o=>o.host==='D6'&&o.facade==='ground-corridor'&&!o.door&&o.roomView?.entryId===e.id),e.id+' corridor-side window');
+    const w=b.info.campus.openings.find(w=>w.host==='D6'&&w.facade==='ground-corridor'&&!w.door&&w.roomView?.entryId===e.id);
+    assert.ok(w.u1<o.u0-.1||w.u0>o.u1+.1,e.id+' door and corridor window have separate openings');
   }
 });
 
@@ -71,6 +73,14 @@ test('the centre entrance connects the retained podium to the corridor with five
   const route=entranceRoute(p.ctx);
   for(const points of [route,route.slice().reverse()]){
     const r=followMovementRoute(p.host,points,{secondsPerLeg:30,tolerance:.07});assert.ok(r.pass,JSON.stringify(r));
+  }
+});
+
+test('both new corridors provide supported recovery points outside the classroom and stair volumes',()=>{
+  const safe=b.pend.terraces.flatMap(t=>t.playerSafePoints||[]);
+  for(const y of [2.08,7.08])for(let u=2;u<f.L-1;u+=3){
+    const q=pose(u,-1.4,y);assert.ok(safe.some(s=>Math.hypot(s.x-q.x,s.y-q.y,s.z-q.z)<.001),'new recovery point '+u+'/'+y);
+    assert.equal(p.volume.hits(q,.45).length,0);assert.ok(Math.abs(p.ctx.surfaceY(q.x,q.z,y)-y)<.001);
   }
 });
 

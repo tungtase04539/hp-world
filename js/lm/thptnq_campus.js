@@ -825,7 +825,7 @@ export function buildCampus(k,{atlas,louvres}){
       const common={host:'D6',facade:row?'upper-corridor':'ground-corridor',row,bay,frame:d6Inner,floor,ceiling,room,
         depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,roomGlass:true,grille:true};
       specs.push({...common,id:row?'D6_corridor_entry_'+bay:'D6_ground_entry_'+bay,u0:x-1.3,u1:x+1.3,v0:floor+.08,v1:floor+3.6,door:true});
-      const wx=(bay<4?lo+.65:hi-.65)*d6Bay;
+      const wx=(bay+.5>(lo+hi)/2?lo+.65:hi-.65)*d6Bay;
       specs.push({...common,id:'D6_room_window_'+row+'_'+bay,u0:wx-.85,u1:wx+.85,v0:floor+1,v1:floor+3.6,door:false,room:0,roomNumber:room,grille:false});
       const P=clip(clip(clip(d6.poly,p=>uv(cf,p)[0]-lo*d6Bay),p=>hi*d6Bay-uv(cf,p)[0]),p=>-2.425-uv(cf,p)[1]);
       feature('D6_room_'+room,'classroom-shell',()=>{
@@ -1462,7 +1462,11 @@ export function buildCampus(k,{atlas,louvres}){
     const q=E[id],f=frameOf(q),cuts=[];
     let shell=q.poly;
     if(['D6','D7','D8','J1','J2'].includes(id))shell=clip(shell,p=>uv(f,p)[1]+2.2,false); // D6CORE1: the ground corridor is occupied space.
-    if(id==='D6')cuts.push(rect(f,3.8*f.L/9,5.2*f.L/9,-14,-1.7)); // D6CORE1: central entrance hall, between P7 and P8.
+    if(id==='D6'){
+      cuts.push(rect(f,3.8*f.L/9,5.2*f.L/9,-14,-1.7)); // D6CORE1: central entrance hall, between P7 and P8.
+      const rear=clip(clip(clip(q.poly,p=>uv(f,p)[0]-3.8*f.L/9),p=>5.2*f.L/9-uv(f,p)[0]),p=>d6.centralStair.front-d6.centralStair.depth-uv(f,p)[1]);
+      playerSolid('D6_stair_rear_pocket',rear,-.1,q.eave);
+    }
     if(id==='D6')for(const ring of difference(triangles(shell),cuts))playerSolid(id+'_shell_upper',ring,q.upperFloor-.15,q.eave); // D6CORE1 B
     for(const stairId of id==='D7'?['S2','S8']:id==='D8'?['S9']:[]){const b=boxOf(E[stairId].poly.map(p=>uv(f,p)));cuts.push(rect(f,b.u0-.12,b.u1+.12,b.v0-.12,-1.7));}
     if(id==='D3')cuts.push(rect(sface,(sface.L-doorWidth)/2-.6,(sface.L+doorWidth)/2+.6,-2.1,1.1));
@@ -1478,7 +1482,7 @@ export function buildCampus(k,{atlas,louvres}){
   playerSolid('D4_closed_upper_loggia',E.D4.loggia,4.3,E.D4.eave);
   // NQFENCE1: keep the baked recovery table intact, but retire its old poses
   // now occupied by the perimeter. Never recover a saved player into a wall.
-  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_'));
+  const boundaryVolumes=playerSolids.filter(s=>s.id.startsWith('boundary_')||s.id.startsWith('D6_')); // D6CORE1: retire old saves inside the new rooms/stair shell.
   const boundaryClear=p=>{
     const q=[p.x,p.z];
     const wall=boundaryVolumes.some(s=>p.y>=NQ_PLAN.Y0+s.y0&&p.y<NQ_PLAN.Y0+s.y1&&(inside(q,s.ring)||s.ring.some((a,i)=>{
@@ -1487,7 +1491,13 @@ export function buildCampus(k,{atlas,louvres}){
     })));
     return !wall&&boundaryPots.every(c=>Math.hypot(p.x-c[0],p.z-c[1])>=.74);
   };
-  yardSurface.playerSafePoints=NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(boundaryClear); // NQCOLLIDE3: audited world-space targets.
+  const d6Safe=[]; // D6CORE1: bounded plan-derived points on the two occupied corridors.
+  for(const floor of [0,1])for(let u=2;u<cf.L-1;u+=3){const [x,z]=at(cf,u,-1.4);d6Safe.push({x,y:NQ_PLAN.Y0+.08+floor*d6.upperFloor,z});}
+  const nearD6=p=>inside([p.x,p.z],d6.poly)||d6.poly.some((a,i)=>{
+    const d=sub(d6.poly[(i+1)%d6.poly.length],a),q=sub([p.x,p.z],a),t=Math.max(0,Math.min(1,dot(q,d)/dot(d,d)));
+    return Math.hypot(...sub(q,mul(d,t)))<.6;
+  });
+  yardSurface.playerSafePoints=[...NQCOLLIDE3_SAFE_POINTS.map(([x,y,z])=>({x,y,z})).filter(p=>!nearD6(p)),...d6Safe].filter(boundaryClear); // D6CORE1: old D6 upper poses may now lie above the stair void or its changed end deck.
   yardSurface.playerCollisionRing=yardSurface.ring; // NQCOLLIDE3: unchanged movement outside this campus.
   yardSurface.playerSolids=terraceWalls(playerSolids,k.F).map((v,i)=>({...v,id:playerSolids[i].id,...(playerSolids[i].under?{under:playerSolids[i].under}:{})}));
   k.solid=originalSolid;

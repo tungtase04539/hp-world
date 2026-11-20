@@ -16,6 +16,8 @@ test('owner 20/11: upper D6 doors have matching double-leaf screens and actual c
     const shell=b.info.campus.features.find(o=>o.kind==='classroom-shell'&&o.room===upper);
     assert.ok(shell?.footprint.length>=4);assert.ok(shell.footprint.every(q=>uv(f,q)[1]<-2.4));
     assert.ok(b.info.campus.openings.some(o=>o.host==='D6'&&!o.door&&o.facade==='upper-corridor'&&o.roomView?.entryId==='P'+upper));
+    const w=b.info.campus.openings.find(w=>w.host==='D6'&&!w.door&&w.facade==='upper-corridor'&&w.roomView?.entryId==='P'+upper);
+    assert.ok(w.u1<o.u0-.1||w.u0>o.u1+.1,'door and window do not overlap: P'+upper);
     const e=entries.find(e=>e.id==='P'+upper),[u,v]=uv(f,[e.door.x,e.door.z]);assert.ok(Math.abs(v+2.2)<.002);
     const [x,z]=at(f,u,-1.1);assert.equal(p.volume.hits({x,z,y:7.08},.45).length,0);
   }
