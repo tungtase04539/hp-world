@@ -36,7 +36,7 @@ test('CAMKEYS1 every volume, entry orbit, travel direction and keyboard/joystick
     if(error>30)failures.push({id:pose.id,orbit,name,error});
   }
   console.log('CAMKEYS1_MATRIX '+JSON.stringify({samples,hidden,max,failures:failures.slice(0,12)}));
-  assert.equal(samples,1056);assert.equal(hidden,0);assert.deepEqual(failures,[]);
+  assert.equal(samples,1152); // 1056 + 96: NQPASS1 (20/11) adds the NQPASS1_Y5_S2 corridor camera volume beside the WC passage; it passes the same matrix.assert.equal(hidden,0);assert.deepEqual(failures,[]);
 });
 
 test('CAMKEYS1 held direction ignores camera motion, release and deliberate joystick turn rebase it',()=>{
