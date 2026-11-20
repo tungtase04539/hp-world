@@ -30406,3 +30406,6 @@ The generated D6 centralStair plan reserves a 5.6 x 9.2 m return stair behind th
 
 <!-- D6CORE1 D -->
 The photo/map audit confirms the other block entrances: D7/D8 doors already sit on the inner veranda wall, D4 uses its office loggia, D1/D2/D3 use direct service/hall/gym entrances, and J1/J2 are connectors. Add only the missing individual D7/D8 classroom divisions and lower room ceilings; their existing floors, rear shutters, three stair halls and all entry anchors remain. Shared walls can be owned by an adjacent room or stair feature; an otherwise empty room feature references the existing slab. Evidence mapping: tools/qa/d6core/block-audit.json.
+
+<!-- D6CORE1 camera/window acceptance -->
+Extend the existing D6 corridor camera volume to the newly occupied ground floor; otherwise its two-wall section hides the avatar on 16/160 orbit probes. The declarative volume fixes those poses without any solver edit. The central landing window also cuts the actual rear facade, replacing only its two middle shutter cards, so the internal window does not face a blind pocket.

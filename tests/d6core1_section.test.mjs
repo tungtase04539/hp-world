@@ -5,6 +5,7 @@ const {readFileSync}=await import('node:fs');
 const {resolve}=await import('node:path');
 const {pathToFileURL}=await import('node:url');
 const {prepare,followMovementRoute}=await import('../tools/qa/nqcampus/collision_audit.mjs');
+const {cameraHost}=await import('../tools/qa/nqcampus/cam_audit.mjs');
 const {frame}=await import('../tools/qa/nqlink/graph.mjs');
 const {at,uv}=await import('../js/lm/thptnq_geometry.js');
 const root=resolve(process.env.TEST_TARGET_ROOT||'.'),p=await prepare(root),b=p.ctx.b,f=frame(p.ctx.E.D6);
@@ -47,5 +48,14 @@ test('ground corridor has emitted floor and ceiling across its full length',()=>
   for(let u=1;u<f.L-1;u+=1.7)for(const dir of [-1,1]){
     const q=pose(u,-1.1,3.7),ray=new T.Ray(new T.Vector3(q.x,q.y,q.z),new T.Vector3(0,dir,0)),hit=new T.Vector3();
     assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,hit)&&hit.distanceTo(ray.origin)<3.2),'closed vertical view '+u+'/'+dir);
+  }
+});
+
+test('enclosed corridor camera retains the avatar on both floors and every orbit direction',()=>{
+  for(const y of [2.08,7.08])for(let u=2;u<f.L-2;u+=4)for(let yaw=0;yaw<8;yaw++){
+    const q=pose(u,-1.1,y),H=cameraHost(p.ctx);H.pState.pos.set(q.x,y,q.z);Object.assign(H.cam,{yaw:yaw*Math.PI/4,pitch:.45,dist:8,cur:8,snap:true});H.update(1/60);H.update(1/60);
+    assert.equal(!!H.cam.hid,false,JSON.stringify({y,u,yaw}));assert.ok(H.cam.cur>=1.1-1e-7);
+    const c=H.camera.position;
+    assert.ok(p.ctx.tri.seg(c.x,c.y,c.z,q.x,y+1.2,q.z,.05,.15,true,true)<0||p.ctx.tri.seg(c.x,c.y,c.z,q.x,y+1.7,q.z,.05,.15,true,true)<0,'visible through the actual corridor geometry');
   }
 });

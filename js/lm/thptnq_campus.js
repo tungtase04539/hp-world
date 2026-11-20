@@ -782,7 +782,15 @@ export function buildCampus(k,{atlas,louvres}){
   const d6Stair={id:'D6_stair',poly:rect(cf,cf.L/2-d6.centralStair.width/2,cf.L/2+d6.centralStair.width/2,d6.centralStair.front-d6.centralStair.depth,d6.centralStair.front)}; // D6CORE1
   const d6Slab=difference(triangles(d6.poly),[d6Stair.poly]); // D6CORE1: the stair void is absent from both slab faces and the deck index.
   feature('D6','building',()=>{
-    for(let i=0;i<R6.length;i++){const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;const f=basis(a,b);if(f.n[0]<-.8&&f.L>30)facadeScreens(d6,f,{facade:'rear',bays:9,rows:[1.05,6.0],floors:[0,5],ceilingStep:5,shutters:true,maxWidth:2.1,exterior:'D6'});else wallEdge(a,b,d6.eave,{exterior:'D6'});}
+    for(let i=0;i<R6.length;i++){
+      const a=R6[i],b=R6[(i+1)%R6.length];if(Math.abs(uv(cf,centre([a,b]))[1])<.12)continue;const f=basis(a,b);
+      if(f.n[0]<-.8&&f.L>30){
+        // D6CORE1 C: the landing window reaches the real rear facade, rather than a blind pocket.
+        const half=(d6.upperFloor+.08)/2,hole={u0:f.L/2-1.8,u1:f.L/2+1.8,v0:half+.7,v1:half+3.7,depth:.225,cap:false};
+        facadeScreens(d6,f,{facade:'rear',bays:9,rows:[1.05,6.0],floors:[0,5],ceilingStep:5,shutters:true,maxWidth:2.1,exterior:'D6',skip:[[4],[4]],legacyHoles:[hole]});
+        B.push();B.onWall(a,b);rectangularGlazing({...hole,id:'D6_stair_rear_glass',host:'D6',facade:'stair-rear',row:0,bay:4,frame:f,floor:half,ceiling:d6.eave,door:false,room:0,corridor:true,flushSurround:true});B.pop();
+      }else wallEdge(a,b,d6.eave,{exterior:'D6'});
+    }
     const L=cf.L,bw=L/9;B.push();B.onWall(cf.a,at(cf,L,0));
     for(let i=0;i<9;i++){
       if(i===4||i===5)continue;
@@ -1430,7 +1438,7 @@ export function buildCampus(k,{atlas,louvres}){
     const q=E[id],f=frameOf(q),y=q.upperFloor;
     stairCameras.push({id:'NQEND1_'+id,corridor:true,ring:rect(f,-1.8,f.L+1.8,-3,.6),
       transition:rect(f,-2.1,f.L+2.1,-3.2,1),allowed:rect(f,-5,f.L+5,-5.5,3.5),
-      y0:y-.2,y1:q.eave-.22});
+      y0:id==='D6'?-.2:y-.2,y1:q.eave-.22}); // D6CORE1 A: the newly occupied ground corridor uses the same volume; solver unchanged.
   }
   yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
     const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
