@@ -110,3 +110,5 @@ else {
     }finally{flag.dispose();}
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

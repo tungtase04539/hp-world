@@ -26,3 +26,5 @@ test('INTEG2 numeric census retains every ordered attribute and detects real mut
  assert.notEqual(digest(canonical(rows.slice(1))),hash,'lost vertex changes census');
  assert.notEqual(digest(canonical([...rows,rows[0]])),hash,'duplicate vertex changes census');
 });
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

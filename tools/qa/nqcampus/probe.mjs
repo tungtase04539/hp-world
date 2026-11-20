@@ -249,3 +249,5 @@ async function installedInventoryV4(built){
 
 // NQFENCE1 item 5: retain the 53-triangle T1 headroom; boundary delta is exactly +549.
 // Shared campus/global exact totals are deliberately left for the integrator.
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

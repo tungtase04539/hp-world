@@ -169,3 +169,5 @@ test('NQFLAGFIX resolved update median and unresolved lookup throttle',options,t
     t.diagnostic('NQFLAGFIX_COST '+JSON.stringify({updates:10000,medianMs:median,unresolvedLookups:lookups}));
   }finally{dispose(h);dispose(missing);}
 });
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

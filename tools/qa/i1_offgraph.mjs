@@ -34,6 +34,7 @@ const pins=Object.freeze({
   // INTEG2 (owner 19/11: campus shell integrity fixes): only the thptnq LM_BUDGETS row changed, 25000/9000/6 -> 32738/12709/8
   // (98a5c744... -> 41de1985...; exact undo in tests/cvhflag1_oracles.mjs); LM_MODULES and the computed import targets are unchanged.
   // NQEND1: only the campus cap row + provenance comment; exact beforeNQEND1 undo restores 41de1985 above.
+  // NQROOMS2: campus cap row only; beforeNQROOMS2 restores the e799efeb base above.
   'js/lm/registry.js':'01ef825cab8f8f3aef4ffe5d056cf601dbf799bbddc13472ea27f0530b7234a1',
   // hotfix phone-D 18/11: iOS T1 texture cap (capPacketTextures) added; computed import targets unchanged.
   'js/lm/idle_build.js':'e2b3a5ae73a629fa93852d25afe07ff6e18756118d085c458eeb154cf5c119b7',

@@ -30373,3 +30373,9 @@ Phone frame paint needs both reduced pigment and a rougher timber response becau
 
 <!-- NQROOMS2 census -->
 Final campus triangles T0/T1/T2/T3 = 15088/15142/31345/34833, eight calls. The owner-pinned c56fea63b totals plus 2370/2370/2212/2212 give exactly those totals. Low/high caps are 15292/35333 (= measured +150/+500); whole-landmark totals are 140313/325388. All geometry digests use the existing INTEG2 1e-5 canonical census; Windows verification is pending. The exact-hunk beforeNQROOMS2 oracle composes before NQEND1, keeping older source-provenance assertions meaningful.
+
+<!-- NQROOMS2 GPU timing -->
+On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can report overlapping command-buffer intervals. The night-veranda diagnostic returned about 30 ms when summing passes, but about 5 ms with one query enclosing the complete frame. Keep both receipts; use one query spanning all scene/post passes, discard disjoint results, and compare three paired boots with 30 warmup and 150 measured frames. Do not optimize production shading to compensate for an overcounted timer. NQROOMS2's shader, shadow-mask and draw-order experiments remain QA-only.
+
+<!-- NQROOMS2 S2 provenance -->
+The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.

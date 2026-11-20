@@ -59,7 +59,7 @@ for(const [id,offset]of [['N048',-.45],['N050',.55]]){
  const e=entries.find(e=>e.id==='P11'),a=e.door,yaw=a.yaw*Math.PI/180;
  cameras.push({id,photo:id,eye:[a.x+Math.sin(yaw)*1.15+Math.cos(yaw)*offset,a.y+1.6,a.z+Math.cos(yaw)*1.15-Math.sin(yaw)*offset],target:[a.x,a.y+1.5,a.z],hFOV:72});
 }
-for(const host of ['D7','D8','D6','D4','D1','J1','J2'])for(const floor of [0,1]){
+for(const host of ['D7','D8','D6','D4','D1','J1','J2','G1a','G1b'])for(const floor of [0,1]){
  const rows=openings.filter(o=>o.host===host&&o.row===floor&&o.type!=='shutter'&&(o.door||host==='D1'));
  for(const [index,o]of [rows[0],rows[Math.floor(rows.length/2)],rows.at(-1)].entries()){
   if(!o)continue;const x=(o.u0+o.u1)/2,f=o.frame,p=at(f,x,.9),t=at(f,x,-1.3),y=2.08+(o.floor||0)+1.6;
@@ -78,7 +78,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.json':'application/jso
 const server=http.createServer((req,res)=>{
   try{
     const rel=decodeURIComponent(new URL(req.url,'http://localhost').pathname).slice(1)||'index.html';
-    const source=overlay&&/^(js\/lm\/(thptnq_[a-z_]+|night_glow)|js\/nq\/world\/drum_strike)\.js$/.test(rel)?path.resolve(overlay):root,file=path.resolve(source,rel);
+    const source=overlay&&/^(js\/lm\/(thptnq_[a-z_]+|night_glow)|js\/nq\/world\/drum_strike)\.js$/.test(rel)&&fs.existsSync(path.resolve(overlay,rel))?path.resolve(overlay):root,file=path.resolve(source,rel);
     if(!file.startsWith(source+path.sep)||!fs.statSync(file).isFile())throw Error('missing');
     res.setHeader('Content-Type',mime[path.extname(file)]??'application/octet-stream');res.setHeader('Cache-Control','no-store');fs.createReadStream(file).pipe(res);
   }catch{res.writeHead(404);res.end('missing');}
@@ -98,6 +98,54 @@ try{
       console.log('NQROOMS2_CAPTURE_STAGE',label,tier,time,'campus readiness');
       const pg=game.pg;await pg.evaluate(async()=>{let timer;try{await Promise.race([__hp.nq?.ready,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Campus readiness exceeded 90 seconds')),90000);})]);}finally{clearTimeout(timer);}for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.teleport(-240,283,0,.3,8);__hp.traffic.setEnabled(false);});
       await pg.waitForTimeout(10000);
+      if(arg('shadow-ranges','')){
+        run.experiment='exclude only mapped room layers from shadow passes';
+        await pg.evaluate(async ranges=>{
+          const T=await import('/lib/three.module.js'),mesh=__hp.scene.getObjectByName('lmp_thptnq_nq_opening_frames'),g=mesh.geometry,mask=new Float32Array(g.attributes.position.count);
+          for(const [start,count]of ranges)for(let i=start;i<start+count;i++)mask[g.index.array[i]]=1;
+          g.setAttribute('nqRoomLayer',new T.Float32BufferAttribute(mask,1));
+          for(const [key,Type]of [['customDepthMaterial',T.MeshDepthMaterial],['customDistanceMaterial',T.MeshDistanceMaterial]]){
+            const m=new Type({map:mesh.material.map,alphaTest:mesh.material.alphaTest,side:mesh.material.side});
+            if(key==='customDepthMaterial')m.depthPacking=T.RGBADepthPacking;
+            m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float nqRoomLayer;').replace('#include <project_vertex>','#include <project_vertex>\nif(nqRoomLayer>0.5)gl_Position=vec4(2.0,2.0,2.0,1.0);');};
+            m.customProgramCacheKey=()=> 'nqrooms2-shadow-probe';mesh[key]=m;
+          }
+          __hp.renderer.shadowMap.needsUpdate=true;
+        },JSON.parse(fs.readFileSync(arg('shadow-ranges',''))));
+      }
+      if(arg('light-probe','0')==='1'){
+        run.experiment='skip BRDF for lights whose contribution is exactly zero';
+        await pg.evaluate(async()=>{
+          const T=await import('/lib/three.module.js'),m=__hp.scene.getObjectByName('lmp_thptnq_nq_opening_frames').material,prior=m.onBeforeCompile;
+          m.onBeforeCompile=function(s,...args){prior.call(this,s,...args);s.fragmentShader=s.fragmentShader.replace('#include <lights_fragment_begin>',T.ShaderChunk.lights_fragment_begin.replaceAll('RE_Direct( directLight,','if ( directLight.visible ) RE_Direct( directLight,'));};
+          m.customProgramCacheKey=()=> 'nqrooms2-zero-light-probe';m.needsUpdate=true;
+        });
+      }
+      if(arg('ambient-probe','')){
+        run.experiment='room atlas receives ambient sky and stable emission, without exterior direct lights';
+        await pg.evaluate(async ranges=>{
+          const T=await import('/lib/three.module.js'),mesh=__hp.scene.getObjectByName('lmp_thptnq_nq_opening_frames'),g=mesh.geometry,m=mesh.material,mask=new Float32Array(g.attributes.position.count),prior=m.onBeforeCompile;
+          for(const [start,count]of ranges)for(let i=start;i<start+count;i++)mask[g.index.array[i]]=1;
+          g.setAttribute('nqRoomLayer',new T.Float32BufferAttribute(mask,1));
+          m.onBeforeCompile=function(s,...args){
+            prior.call(this,s,...args);
+            s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float nqRoomLayer; varying float vNqRoomLayer;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNqRoomLayer=nqRoomLayer;');
+            s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vNqRoomLayer;').replace('#include <lights_physical_fragment>','if(vNqRoomLayer<0.5){\n#include <lights_physical_fragment>').replace('#include <aomap_fragment>',`#include <aomap_fragment>
+}else{
+vec3 roomIrradiance=getAmbientLightIrradiance(ambientLightColor);
+#if NUM_HEMI_LIGHTS > 0
+#pragma unroll_loop_start
+for ( int i = 0; i < NUM_HEMI_LIGHTS; i ++ ) {
+roomIrradiance+=getHemisphereLightIrradiance(hemisphereLights[ i ],normal);
+}
+#pragma unroll_loop_end
+#endif
+reflectedLight.indirectDiffuse=diffuseColor.rgb*roomIrradiance*RECIPROCAL_PI;
+}`);
+          };
+          m.customProgramCacheKey=()=> 'nqrooms2-ambient-room-probe';m.needsUpdate=true;
+        },JSON.parse(fs.readFileSync(arg('ambient-probe',''))));
+      }
       console.log('NQROOMS2_CAPTURE_STAGE',label,tier,time,'fixed cameras');
       run.openingMeshes=await pg.evaluate(()=>{const rows=[];__hp.scene.traverse(o=>{const m=o.material;if(m?.userData?.nqwin2)rows.push({name:o.name,triangles:o.geometry.index?.count/3,type:m.type,transparent:m.transparent,depthWrite:m.depthWrite,alphaTest:m.alphaTest,emissiveIntensity:m.emissiveIntensity,map:[m.map.image.width,m.map.image.height],roughnessMap:!!m.roughnessMap,dielectric:m.metalness===0,skyEnvironment:!!__hp.scene.environment,closure:o.userData.nqrooms2Night?.state()??null});});return rows;});
       if(arg('closure-test','0')==='1'){
@@ -124,15 +172,25 @@ try{
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
         if(['yard_west','D7_veranda_0'].includes(c.id)){run.perfs||={};run.perfs[c.id]=await pg.evaluate(async()=>{
-          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[],counts=[];let frame=0;
+          const renderer=__hp.renderer,gl=renderer.getContext(),ext=gl.getExtension('EXT_disjoint_timer_query_webgl2'),old=renderer.render,cpu=[],queries=[],samples=[],counts=[];let frame=0,passFrame=-1,pass=0;
           renderer.render=function(...args){const t=performance.now(),q=ext&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)?gl.createQuery():null;if(q)gl.beginQuery(ext.TIME_ELAPSED_EXT,q);
-            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push({q,frame});}cpu.push({frame,ms:performance.now()-t});counts.push({frame,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});}};
+            if(passFrame!==frame){passFrame=frame;pass=0;}const ordinal=pass++;
+            try{return old.apply(this,args);}finally{if(q){gl.endQuery(ext.TIME_ELAPSED_EXT);queries.push({q,frame,pass:ordinal});}cpu.push({frame,ms:performance.now()-t});counts.push({frame,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles});}};
           let last=performance.now();try{for(let i=0;i<180;i++){frame=i;await new Promise(requestAnimationFrame);const now=performance.now();if(i>29)samples.push(now-last);last=now;}}finally{renderer.render=old;}
           for(let i=0;i<120&&queries.some(({q})=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
-          const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(({q})=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(({q,frame})=>({frame,ms:gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6}));for(const {q} of queries)gl.deleteQuery(q);
+          const gpu=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:queries.filter(({q})=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(({q,frame,pass})=>({frame,pass,ms:gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6}));for(const {q} of queries)gl.deleteQuery(q);
           const perFrame=(rows,key='ms')=>{const sums=new Map();for(const r of rows)sums.set(r.frame,(sums.get(r.frame)||0)+r[key]);return [...sums.values()];};
           const stats=a=>{a=a.slice(30).sort((a,b)=>a-b);return a.length?{n:a.length,medianMs:a[Math.floor(a.length/2)],p95Ms:a[Math.floor(a.length*.95)]}:null;};samples.sort((a,b)=>a-b);
-          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(perFrame(cpu)),renderGpu:stats(perFrame(gpu)),frameCalls:stats(perFrame(counts,'calls'))?.medianMs,frameTriangles:stats(perFrame(counts,'triangles'))?.medianMs,render:{...renderer.info.render}};
+          // Metal can assign several pass queries the same command-buffer interval.
+          // One query around the entire frame measures their union, without summing overlaps.
+          const frameQueries=[];let current=null;
+          renderer.render=function(...args){if(ext&&!current&&!gl.getQuery(ext.TIME_ELAPSED_EXT,gl.CURRENT_QUERY)){current=gl.createQuery();gl.beginQuery(ext.TIME_ELAPSED_EXT,current);}return old.apply(this,args);};
+          try{for(let i=0;i<180;i++){await new Promise(requestAnimationFrame);if(current){gl.endQuery(ext.TIME_ELAPSED_EXT);frameQueries.push(current);current=null;}}}
+          finally{renderer.render=old;if(current){gl.endQuery(ext.TIME_ELAPSED_EXT);gl.deleteQuery(current);}}
+          for(let i=0;i<120&&frameQueries.some(q=>!gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE));i++)await new Promise(requestAnimationFrame);
+          const frameTimes=!ext||gl.getParameter(ext.GPU_DISJOINT_EXT)?[]:frameQueries.filter(q=>gl.getQueryParameter(q,gl.QUERY_RESULT_AVAILABLE)).map(q=>gl.getQueryParameter(q,gl.QUERY_RESULT)/1e6);
+          for(const q of frameQueries)gl.deleteQuery(q);
+          return {tier:__hp.tier,gpu:__hp.gpu,medianMs:samples[Math.floor(samples.length/2)],p95Ms:samples[Math.floor(samples.length*.95)],renderCpu:stats(perFrame(cpu)),renderGpu:stats(perFrame(gpu)),frameGpu:stats(frameTimes),gpuPasses:[...new Set(gpu.map(q=>q.pass))].map(pass=>({pass,...stats(gpu.filter(q=>q.pass===pass).map(q=>q.ms))})),frameCalls:stats(perFrame(counts,'calls'))?.medianMs,frameTriangles:stats(perFrame(counts,'triangles'))?.medianMs,render:{...renderer.info.render}};
         });}save();
       }
       assert.deepEqual(run.pageErrors,[]);assert.deepEqual(game.errors,[]);assert.deepEqual(game.failedResponses,[]);run.ok=true;

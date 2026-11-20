@@ -168,3 +168,5 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const p=a.centre('detail_D4_door'),q=run(rotate).centre('detail_D4_door');assert.ok(Math.hypot(q[0]-p[0],q[2]-p[2])>.05);
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

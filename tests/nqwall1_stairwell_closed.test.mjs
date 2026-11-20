@@ -180,3 +180,5 @@ if(!process.env.WALLGAME_CHILD){
     assert.ok(added>=0&&added<=(tier===1?160:400));assert.equal(added,tier===1?120:372);assert.equal(b.buffers.size,8); // +1 NQWIN2 opening atlas; // INTEG2: NQFENCE1's private inward boundary material is the seventh call; STAIRCAM1 adds none.
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

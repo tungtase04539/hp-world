@@ -28,3 +28,5 @@ for(const tier of [3,1])test(`NHAKEN2G T${tier}: checker cap admits the complete
   assert.equal(report.limit,tier===3?340000:142000,'owner option A cap reaches the checker');
   console.log('NHAKEN2G_LEDGER '+JSON.stringify({tier,modules:report.total,flames,total,limit:report.limit,hvt:report.hvt.tris}));
 });
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

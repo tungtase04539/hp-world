@@ -100,7 +100,10 @@ if(!process.env.NQGATE1_CHILD){
         }
       }
     }
-    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');assert.doesNotMatch(source,/drawImage|\.jpg|new Image\(/);
+    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');
+    // NQROOMS2 A: the night atlas copies only its own procedural canvas; external image inputs remain forbidden.
+    const selfCopy='m.e.drawImage(m.g.canvas,';assert.equal(source.split(selfCopy).length,2,'one procedural diffuse-to-emission copy');
+    assert.doesNotMatch(source.replace(selfCopy,'m.e.copyOwnCanvas('),/drawImage|\.jpg|new Image\(/);
     assert.deepEqual(b.atlasSize,tier<2?[512,1536]:[1024,3072],'no extra texture allocation');
   });
   test('shared material has black leaf emission texels after every warm-window write',async()=>{
@@ -155,3 +158,5 @@ if(!process.env.NQGATE1_CHILD){
     assert.ok(audit.every(r=>r.clearance>=.45));console.log('NQGATE1_BUDGET '+JSON.stringify({...s,leaves:leafs.map(f=>({id:f.id,tris:triangleCount(f)})),routes:audit}));
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

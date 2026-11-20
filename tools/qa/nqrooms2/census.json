@@ -56,5 +56,16 @@
     }
   ],
   "method": "tools/qa/integ2/census.mjs; ordered attributes; 1e-5 quantisation",
-  "windowsVerified": false
+  "windowsVerified": false,
+  "subfeatures": {
+    "S2_shell_T0_T1": {
+      "base": "902502425d8f18fa195e3fe88a9b9ca75b437b161f24ed3448145977fd8969db",
+      "final": "58fc184366156100550d83d51f1794420b1ae9c562f1e62e436521281550d15e",
+      "triangles": 74,
+      "proof": "tests/nqrooms2_stair_shell.test.mjs; five coplanar triangles retriangulated, symmetric surface difference zero"
+    },
+    "S8_shell_T0_T1": {
+      "baseAndFinal": "3fb96a6fa4ef48c21773b38d5f8694556551a562ec97d055ea689a5c648f12c4"
+    }
+  }
 }

@@ -143,3 +143,5 @@ else for(const tier of [3,1])test(`NX142 T${tier}: measured registry budgets, fl
   const r=spawnSync(process.execPath,['--import','./tests/net/register.mjs',SELF,'--measure'],{cwd:ROOT,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:90000,maxBuffer:8<<20});
   assert.equal(r.status,0,r.stdout.split('\n').filter(s=>!s.startsWith('NX142_CPU ')).join('\n')+'\n'+r.stderr);
 });
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.
