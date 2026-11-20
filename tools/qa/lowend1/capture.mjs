@@ -14,7 +14,12 @@ const profiles = {
 };
 const config = profiles[profile];
 if (!config || !out || !process.env.HPW_LOWEND_TMP) throw Error('dist out profile variant run; set HPW_LOWEND_TMP to an owned temporary directory');
-const dir = path.join(out, variant, profile, run);
+const matchedPhotos = process.argv.includes('--matched-photos');
+const dir = path.join(out, variant, profile, run, ...(matchedPhotos ? ['matched'] : []));
+const baselineReceipt = path.join(out, 'base', profile, '1', 'run.json');
+const reference = variant!=='base' && run==='1' && fs.existsSync(baselineReceipt)
+  ? JSON.parse(fs.readFileSync(baselineReceipt)).cameras : null;
+if (matchedPhotos && !reference) throw Error('Capture the baseline cameras before matched photos');
 fs.mkdirSync(dir, {recursive:true});
 const scratch = fs.mkdtempSync(path.join(process.env.HPW_LOWEND_TMP, 'chrome-'));
 const originalTmp = process.env.TMPDIR;
@@ -112,7 +117,7 @@ try {
     receipt.first.inputLatency=receipt.first.move-press;
   } finally {await pg.keyboard.up('KeyW');}
   await pg.evaluate(pos=>{const h=__hp;h.teleport(pos[0],pos[2],h.camYaw(),.28,9);},initial);
-  await runRoutes(pg,dir,receipt,async name=>{receipt.stages[name]=await metrics(cdp);save('run.partial.json',receipt);});
+  await runRoutes(pg,dir,receipt,async name=>{receipt.stages[name]=await metrics(cdp);save('run.partial.json',receipt);},reference);
   await trace('play');
   receipt.playEnd=await pg.evaluate(()=>({heap:lowendMeasure.heap,long:lowendMeasure.long,mem:__hp.memdiag.snapshot(),
     marks:performance.getEntriesByType('mark').map(m=>[m.name,Math.round(m.startTime)]),

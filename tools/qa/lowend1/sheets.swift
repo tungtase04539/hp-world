@@ -13,6 +13,11 @@ func label(_ text: String, _ x: CGFloat, _ top: CGFloat, _ height: CGFloat, _ si
     (text as NSString).draw(at: NSPoint(x:x, y:height-top-size-3),
         withAttributes:[.font:font,.foregroundColor:NSColor(calibratedWhite:0.13, alpha:1)])
 }
+func still(_ mode:String, _ profile:String, _ view:String) -> URL {
+    let dir=root.appendingPathComponent(mode+"/"+profile+"/1")
+    let recapture=dir.appendingPathComponent("matched/"+view+".jpg")
+    return FileManager.default.fileExists(atPath:recapture.path) ? recapture : dir.appendingPathComponent(view+".jpg")
+}
 for (profile, title) in profiles {
     let cell: CGFloat = 412, gap: CGFloat = 8, pad: CGFloat = 20
     let imageHeight = cell * (profile.hasPrefix("phone") ? 430/932.0 : 768/1366.0)
@@ -24,8 +29,7 @@ for (profile, title) in profiles {
     for (col, mode) in modes.enumerated() {
         label(mode.1,pad+CGFloat(col)*(cell+gap),46,height,16,true)
         for (row, view) in views.enumerated() {
-            let base = root.appendingPathComponent(mode.0).appendingPathComponent(profile).appendingPathComponent("1")
-            let url = base.appendingPathComponent(view.0+".jpg")
+            let url = still(mode.0,profile,view.0)
             guard let img = NSImage(contentsOf:url) else {fatalError("Missing "+url.path)}
             let x=pad+CGFloat(col)*(cell+gap), top=72+CGFloat(row)*(imageHeight+32)
             if col == 0 {label(view.1,x,top,height,14,false)}
@@ -57,7 +61,7 @@ for (col, mode) in modes.enumerated() {
     for (row, detail) in details.enumerated() {
         let top=CGFloat(72+row*248)
         if col==0 {label(detail.1,x,top,detailHeight,14,false)}
-        let url=root.appendingPathComponent(mode.0+"/phone6/1/"+detail.0+".jpg")
+        let url=still(mode.0,"phone6",detail.0)
         guard let img=NSImage(contentsOf:url) else {fatalError("Missing "+url.path)}
         let dest=NSRect(x:x,y:detailHeight-top-238,width:348,height:216)
         img.draw(in:dest,from:detail.2,operation:.sourceOver,fraction:1,respectFlipped:false,

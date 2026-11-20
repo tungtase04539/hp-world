@@ -1,6 +1,6 @@
 // Geometry and input come from the running packaged game. Keep the camera proof outside the timed windows.
 import path from 'node:path';
-export async function runRoutes(page, dir, receipt, checkpoint) {
+export async function runRoutes(page, dir, receipt, checkpoint, reference) {
   receipt.setup = await page.evaluate(async () => {
     const h = __hp, {setJoystick} = await import('/js/input.js');
     const terrace = id => h.world.decks.terraces.find(t => t.id === id);
@@ -102,13 +102,20 @@ export async function runRoutes(page, dir, receipt, checkpoint) {
       ['arcade',[-245,3.7,258],[-264,4,263],13],
       ['clock-stair',[-265.2,3.7,290],[-273,6.5,291.7],13],
       ['night',[938,5,1143],[956,4,1166],21]]){
-      receipt.cameras[name]=await page.evaluate(async({eye,look,hour})=>{
+      receipt.cameras[name]=await page.evaluate(async({eye,look,hour,projection})=>{
         const h=__hp;h.teleport(eye[0],eye[2],0,.15,4);h.setTime(hour/24);
         const cam=h.camera.clone();cam.position.set(...eye);cam.lookAt(...look);cam.updateMatrixWorld(true);
+        // Vehicle FOV settles over several frames. Use the baseline lens for each still.
+        if (projection) {
+          cam.projectionMatrix.fromArray(projection);
+          cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+        } else {
+          cam.fov=60; cam.zoom=1; cam.updateProjectionMatrix();
+        }
         h._aerialCam=cam;
         await new Promise(r=>{let n=0;const off=h.hooks.on('rendered',()=>{if(++n===8){off();r();}});});
         return {matrix:cam.matrixWorld.toArray(),projection:cam.projectionMatrix.toArray(),hour:h.dayNight.hours,tier:h.tier,gpu:h.gpu};
-      },{eye,look,hour});
+      },{eye,look,hour,projection:reference?.[name]?.projection});
       await page.screenshot({path:path.join(dir,name+'.jpg'),type:'jpeg',quality:89,scale:'css',timeout:60000});
     }
   }
@@ -129,8 +136,28 @@ export async function nativeRide(page, checkpoint) {
     bike.pos.set(start.x,2.11,start.z);bike.heading=Math.atan2(direction.tx,direction.tz);bike.vel=0;
     h.mount(bike);setJoystick(0,1);
     let index=0,lastProgress=performance.now(),last=lastProgress;
+    let lane=1.6,lastPlan=-Infinity;
     const began=last;
     let lastReport=began;
+    // The centreline can be occupied by a traffic queue. Choose a clear line
+    // through the next few metres, then leave all movement and contact to the bike.
+    function free(x,y,z) {
+      if(!h.world.isFree(x,z,.9))return false;
+      const point={x,y,z};
+      h.traffic.pushOut(point,.9);
+      h.world.decks?.pushOutBelow(point,.9);
+      h.world.landmarkCollision?.pushOut(point,.9);
+      return Math.hypot(x-point.x,z-point.z)<.025;
+    }
+    function chooseLane(x,y,z,stalled) {
+      const lanes=stalled>1600 ? [0,-2.5,2.5,-5,5,-7,7] : [lane,1.6,0,-1.6,3.4,-3.4,5.2,-5.2];
+      for(const offset of lanes){
+        const target=offsetPoint(Math.min(index+6,points.length-1),offset);
+        const clear=[.2,.45,.7,1].every(t=>free(x+(target.x-x)*t,y,z+(target.z-z)*t));
+        if(clear)return offset;
+      }
+      return Math.floor(stalled/1500)%2 ? -5 : 5;
+    }
     const off=h.hooks.on('rendered',()=>{
       try {
         const now=performance.now(),{x,y,z}=bike.pos,stalled=now-lastProgress;
@@ -153,7 +180,8 @@ export async function nativeRide(page, checkpoint) {
           resolve({arrived,reason:arrived?'arrived':stalled>25000?'blocked':'time limit',routeM,index,
             elapsedMs:now-began,start,end:[x,y,z],tier:h.tier,gpu:h.gpu,rows});return;
         }
-        const aim=offsetPoint(Math.min(index+4,points.length-1),stalled>6500?-1.8:stalled>2800?0:1.6);
+        if(now-lastPlan>=260){lane=chooseLane(x,y,z,stalled);lastPlan=now;}
+        const aim=offsetPoint(Math.min(index+(stalled>1600?2:5),points.length-1),lane);
         bike.heading=Math.atan2(aim.x-x,aim.z-z);
       }catch(error){off();setJoystick(0,0);reject(error);}
     });
