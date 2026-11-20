@@ -30466,3 +30466,6 @@ Incoming voice invitations use activity priority for 20 seconds with an explicit
 
 <!-- HUDFIX3 item 4 -->
 Port-kit success feedback in an open dialog or phone stays in its local pc-toasts region, with the original finite lifetime, reading pause and dismiss action. It never creates a delayed duplicate in the shared lane.
+
+<!-- HUDFIX3 item 5 -->
+Notice focus blockers are text/search/email/url/tel/password/number inputs, textarea and editable text regions. A focused checkbox, slider, button or select no longer suppresses unrelated notices.

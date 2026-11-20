@@ -11,7 +11,8 @@ export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast,
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
   if(doc.hidden)return true;
-  if(doc.activeElement?.isContentEditable||doc.activeElement?.matches?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return true;
+  const input=doc.activeElement; // HUDFIX3: checkboxes, sliders and selects are not text entry.
+  if(input?.isContentEditable||input?.matches?.('textarea,[contenteditable="true"],[role="textbox"]')||input?.tagName==='INPUT'&&/^(text|search|email|url|tel|password|number)$/.test(input.type||'text'))return true;
   return [...doc.querySelectorAll?.(NOTICE_BLOCKERS)??[]].some(node=>{
     for(let n=node;n&&n!==doc;n=n.parentElement??n.parentNode)if(!ownerShown(n))return false;
     return !node.getClientRects||node.getClientRects().length>0;
