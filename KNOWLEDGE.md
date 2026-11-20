@@ -30394,3 +30394,10 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+
+## NQPASS1 - Y5 / WC Nam rear passage (2026-11-20)
+
+- The owner photo is detail_Y5_WC beside the D7/S2 rear passage; H1-H4 are neighbouring houses in the generated plan. D7_shell_ground previously stopped its stair cut at S2's footprint, leaving about two metres of invisible shell between the drawn rear doorway and S2. Extend only the ground cut to the surveyed rear wall; retain both jambs, upper shells, stair supports and the existing two Y5 steps.
+- NQPASS1_Y5_S2 extends the geometry-constrained camera through the rear passage and low Y5 canopy. Existing S2 volumes retain priority. No movement engine, camera engine, D6, room entries, geometry or material batch is changed.
+- tests/nqpass1_owner.test.mjs replays production movement and camera, both directions, capsule radius .45 m, both node modes and HP_TIER=1/3. NQPASS_BASE=64498e7c743af6537978c7196cd4a4b5567064bb replays the one changed runtime module from the pinned baseline.
