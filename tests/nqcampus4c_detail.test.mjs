@@ -127,7 +127,7 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const a=probe.geometryAudit(b),delta=a.triangles-(b.k.tier===1?8015:15275);
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.ok(integrityAudit(b,E,b.k.poly).groundErrorShare<=.0005,'ground error stays below 0.05 percent of lot area');
-    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?12922:33121));assert.equal(a.triangles,b.k.tier===1?12772:32621);assert.equal(delta,b.k.tier===1?4757:17346,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.
+    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?15292:35333));assert.equal(a.triangles,b.k.tier===1?15142:34833);assert.equal(delta,b.k.tier===1?7127:19558,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.
     console.log('NQCAMPUS4C_BUDGET '+JSON.stringify({...a,delta,gpu:'Node geometry; no GPU claim'}));
   });
   test('every atlas cell is middle-page only and Proxy painting balances state without clipping',async()=>{
@@ -168,3 +168,5 @@ if(!process.env.NQCAMPUS4C_CHILD){
     const p=a.centre('detail_D4_door'),q=run(rotate).centre('detail_D4_door');assert.ok(Math.hypot(q[0]-p[0],q[2]-p[2])>.05);
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

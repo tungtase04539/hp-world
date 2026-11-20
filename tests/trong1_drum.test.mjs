@@ -6,6 +6,7 @@ const {spawnSync}=await import('node:child_process'),{createHash}=await import('
 const probe=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const {overlapAudit}=await import('../tools/qa/nqcampus/copla_probe.mjs');
 const {accessGate}=await import('../tools/qa/nqcampus/probe.mjs');
+const {canonical,digest}=await import('../tools/qa/integ2/census.mjs'); // NQROOMS2: canonical low-tier S2 retriangulation, surface proof below.
 if(!process.env.TRONG1_GEOMETRY_CHILD){
   for(const tier of [0,1,2,3])test('TRONG1 emitted geometry T'+tier,()=>{
     const env={...process.env,HP_TIER:String(tier),TRONG1_GEOMETRY_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -58,16 +59,21 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     const a=probe.geometryAudit(b),r=probe.tris(b,get('R1')).length,rails=probe.tris(b,get('S9_rail')).length;
     assert.deepEqual([a.invalid,a.badNormals,a.degenerate,a.duplicates,a.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);
     assert.equal(a.calls,8);assert.deepEqual([...b.buffers.keys()].sort(),['flat|core','nq_boundary_inner|core','nq_louvres|core','nq_opening_frames|core','nq_paving|core','sign_thptnq|core','stucco|core','tileFR|core']);
-    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?12922:33121));
+    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?15292:35333));
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the D7-J1-D6 corridor link adds +51 T1 outside R1/S9. As WALLGAME ab9278616 did with its own share, it is charged separately so the original R1 share stays measured against base 8502 with the same 350 cap (8898-51-8502=345, unchanged).
-    if(tier===1)assert.ok(a.triangles-51-3874-8502<=350);
+    if(tier===1)assert.ok(a.triangles-51-6244-8502<=350);
     assert.equal(C.features.filter(f=>f.kind==='stair').length,12);assert.ok(accessGate(b).some(r=>r.id==='S9'));
     // INTEG2 with NQWIN2: 667 -> 3661 (+2864 - 105 + 239 - 4; 12559-51-3661-8502=345, the original R1 share, unchanged).
     // INTEG2: 598 -> 667 = NQFINAL 49 + NQFENCE1 549 + NQROOF1 -51 + STAIRCAM1 120 (9565-51-667-8502=345, the original R1 share, unchanged). S2/S8 shell pins = STAIRCAM1 shells minus the hall soffit that NQFINAL moved into the roof-owned ceiling.
     // STAIRCAM1 task §1 restores WALLGAME: outward risers and sealed soffits/shells.
     // Source provenance: tests/staircam1_provenance; unchanged walking vertices/collision: nqwall1. Shared totals above stay pinned for the integrator.
     const hashes={S2_lower:'04eba4e76aace4b5f6c368d618ad78cfbecd89faaf56bd350337408cbb14366a',S2_upper:'c48594742ea1c2482cc5290c0c2b4a262f7998ceed31bec591dcebd2d6bfa83d',S2_landing:'5affc2618b30f5cf42e82c2d4d0d329793f95b8df5678d0522f4da2400cd8054',S2_shell:tier<=1?'6656d0d0b9b8ec1ce590a4defbcf1d778b56c41a3fee67786f9e8f6563e325e1':'ace619d60e9a1a6c76e68070e574f62a77da94eb7c64f1274cfedfd78c1d8d33',S8_lower:'3fdea467dd77d30c075405fbb3dc399536428ce6996ff615e9e5f73a019fdee9',S8_upper:'20cac177db281ae3188e68ef15a3ee32ebf34473aa96eb7735ff12c1d5fb86fc',S8_landing:'80e44e16725f26bd1c4839a78edac47fadd19123c651ebd4be4d498179e45052',S8_shell:tier<=1?'4bc76b70f8f92c221c4259119fbc7cc764b2894b88126f55bde0975088e850af':'024ee9db2a9c920437f2bbcecd99aab07c209fc4c74fd202ab6978b5df693774'};
-    for(const [id,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(JSON.stringify(probe.tris(b,get(id)))).digest('hex'),hash,id+' equals pinned BASE triangle bytes');
+    for(const [id,hash]of Object.entries(hashes)){
+      const faces=probe.tris(b,get(id));
+      // NQROOMS2 A: five S2 wall triangles use aligned bands. nqrooms2_stair_shell proves the original 6656d0d0 fixture and zero symmetric surface difference; camera/walking geometry is unchanged.
+      if(id==='S2_shell'&&tier<=1)assert.equal(digest(canonical(faces)),'58fc184366156100550d83d51f1794420b1ae9c562f1e62e436521281550d15e');
+      else assert.equal(createHash('sha256').update(JSON.stringify(faces)).digest('hex'),hash,id+' equals pinned BASE triangle bytes');
+    }
     console.log('TRONG1_BUDGET '+JSON.stringify({...a,R1:r,S9_rail:rails}));
   });
   test('S9 override stays inside the unchanged storey and follows moved D8',async()=>{
@@ -107,3 +113,5 @@ if(!process.env.TRONG1_GEOMETRY_CHILD){
     paintDetailAtlas(new Proxy({},{get:()=>()=>undefined,set:()=>true}),512);
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

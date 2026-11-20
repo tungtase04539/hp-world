@@ -30374,3 +30374,23 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - NQHUD2 critical có nút bấm phải là con của native dialog đang mở trước khi showPopover: popover ở ngoài vẫn bị inert. Khi dialog bị gỡ, trả surface về body; mọi thông báo, kể cả critical, giữ thời gian còn lại khi tab bị ẩn. Update/GPU tạm dừng lượt khi hover/focus/details mở.
 
 - NQHUD2 A: thẻ nhắc lưu nhân vật online `.pc-save` dùng cùng queue persistent card (info, pause khi đọc, hoãn khi bận); nút Nhắc lại sau giữ snooze của owner và dừng retry. Nhắc lưu legacy `hp:save-due` vẫn được game-hud đổi thành nút mở chủ động.
+<!-- NQROOMS2 A -->
+Through-glass rooms use recessed, alpha-tested atlas layers in the existing opening batch. The worker codec preserves maps and ordinary attributes, not material callbacks. Classroom ink projects metre-scale desks/benches, the right-hand teaching wall and fans; roomVariation matches the enterable cells. Low-tier rectangular glazing needs actual wall cutouts, emitted as aligned bands. Keep layer faces 2 mm away from existing wall/floor planes to avoid coplanar mesh splitting. Large classroom back tiles occupy two vertical atlas cells without increasing texture dimensions. No per-room scene objects are created.
+
+<!-- NQROOMS2 B -->
+Night leaves close at game hour 18.5 and reopen at 6. Serialized descriptors survive the campus worker/cache codec; a campus-only render callback is attached after publication. Position, normal and UV buffers change only at the two state transitions. The existing leaf quad expands to the closed double door; designated halls/gym retain their event-room opening state. Stable light flags still use the original facadeMats intensity.
+
+<!-- NQROOMS2 D -->
+The 27 narrow doors swing 90 degrees inward, with their hinge plane at least 3 cm behind the jamb. Wide veranda doors retain their folded leaves. The production-camera near-plane audit samples both walking directions at every narrow door: 1,350 poses per tier, zero intersections (48 intersections on the pinned live base at T3). Collision and walking geometry do not change.
+
+<!-- NQROOMS2 C -->
+Phone frame paint needs both reduced pigment and a rougher timber response because its direct sun lacks the PC shadow path. The shaded clock facade uses a fixed vertex-colour correction in the same opening batch; room artwork stays white-modulated. PC ink and material response remain unchanged. Frame colour probes must project from the builder's 2 m foundation, not the 2.08 m walking deck. Beading is 0.55 logical atlas pixels, down from 1.2.
+
+<!-- NQROOMS2 census -->
+Final campus triangles T0/T1/T2/T3 = 15088/15142/31345/34833, eight calls. The owner-pinned c56fea63b totals plus 2370/2370/2212/2212 give exactly those totals. Low/high caps are 15292/35333 (= measured +150/+500); whole-landmark totals are 140313/325388. All geometry digests use the existing INTEG2 1e-5 canonical census; Windows verification is pending. The exact-hunk beforeNQROOMS2 oracle composes before NQEND1, keeping older source-provenance assertions meaningful.
+
+<!-- NQROOMS2 GPU timing -->
+On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can report overlapping command-buffer intervals. The night-veranda diagnostic returned about 30 ms when summing passes, but about 5 ms with one query enclosing the complete frame. Keep both receipts; use one query spanning all scene/post passes, discard disjoint results, and compare three paired boots with 30 warmup and 150 measured frames. Do not optimize production shading to compensate for an overcounted timer. NQROOMS2's shader, shadow-mask and draw-order experiments remain QA-only.
+
+<!-- NQROOMS2 S2 provenance -->
+The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.

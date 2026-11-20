@@ -28,7 +28,7 @@ const coachEvent=(event,extra)=>document.dispatchEvent(new CustomEvent('hp:coach
 const $ = (id) => document.getElementById(id);
 const LAYER_LABELS = { landmarks: 'Địa danh', quests: 'Nhiệm vụ', jobs: 'Việc làm', friends: 'Bạn bè', parking: 'Bãi xe', food: 'Ăn uống', collectibles: 'Sưu tầm' };
 const LAYER_EN={landmarks:'Landmarks',quests:'Quests',jobs:'Jobs',friends:'Friends',parking:'Parking',food:'Food',collectibles:'Collections'};
-const state = { style: 'clean', night: false, paletteMode: 'normal', northUp: false, arrows: true, fog: true, layers: Object.fromEntries(Object.keys(LAYER_LABELS).map((k) => [k, true])), metres: 420, center: { x: 0, z: 0 }, open: false, destination: null, route: null, mode: 'walk', markers: [], pins: [], points: new Map(), custom: new Map(), visited: new Set(), speeds: { ...SPEED }, world: null, provider: null, social: null, big: null, mini: null, overlay: null };
+const state = { style: 'clean', night: false, paletteMode: 'normal', northUp: true, northUpUser: false, arrows: true, fog: true, layers: Object.fromEntries(Object.keys(LAYER_LABELS).map((k) => [k, true])), metres: 420, center: { x: 0, z: 0 }, open: false, destination: null, route: null, mode: 'walk', markers: [], pins: [], points: new Map(), custom: new Map(), visited: new Set(), speeds: { ...SPEED }, world: null, provider: null, social: null, big: null, mini: null, overlay: null };
 state.layers.experience = true;
 state.experience = [];
 state.experienceKind = 'all';
@@ -36,8 +36,8 @@ export function setExperienceSpots(spots) { state.experience = spots; refreshCon
 export function openExperienceLayer() { state.layers.experience = true; state.experienceKind = 'all'; refreshControls(); refreshExperienceList(); openPhone('maps');$('map2Sheet')?.classList.add('expanded');$('map2SheetHandle')?.setAttribute('aria-expanded','true'); }
 const saveKey = 'hp3d.map2.v1';
 const reroutePolicy = createReroutePolicy();
-function save() { try { localStorage.setItem(saveKey, JSON.stringify({ pins: state.pins, visited: [...state.visited], style: state.style, night: state.night, northUp: state.northUp, arrows: state.arrows, fog: state.fog })); } catch {} }
-function load() { try { const o = JSON.parse(localStorage.getItem(saveKey) || '{}'); state.pins = Array.isArray(o.pins) ? o.pins.filter(validPoint).slice(0, 12).map((p)=>({id:String(p.id||'').slice(0,40),x:p.x,z:p.z,color:p.color===''?'':/^#[0-9a-f]{6}$/i.test(p.color)?p.color:palette().accent,note:String(p.note||'').slice(0,80)})) : []; state.visited = new Set(Array.isArray(o.visited) ? o.visited.filter((n) => Number.isInteger(n)).slice(0, 1000) : []); if (['clean', 'paper'].includes(o.style)) state.style = o.style; for (const k of ['night', 'northUp', 'arrows', 'fog']) if (typeof o[k] === 'boolean') state[k] = o[k]; } catch {} }
+function save() { try { localStorage.setItem(saveKey, JSON.stringify({ pins: state.pins, visited: [...state.visited], style: state.style, night: state.night, northUp: state.northUp, northUpUser: state.northUpUser, arrows: state.arrows, fog: state.fog })); } catch {} }
+function load() { try { const o = JSON.parse(localStorage.getItem(saveKey) || '{}'); state.pins = Array.isArray(o.pins) ? o.pins.filter(validPoint).slice(0, 12).map((p)=>({id:String(p.id||'').slice(0,40),x:p.x,z:p.z,color:p.color===''?'':/^#[0-9a-f]{6}$/i.test(p.color)?p.color:palette().accent,note:String(p.note||'').slice(0,80)})) : []; state.visited = new Set(Array.isArray(o.visited) ? o.visited.filter((n) => Number.isInteger(n)).slice(0, 1000) : []); if (['clean', 'paper'].includes(o.style)) state.style = o.style; for (const k of ['night', 'arrows', 'fog']) if (typeof o[k] === 'boolean') state[k] = o[k]; if (o.northUpUser === true && typeof o.northUp === 'boolean') { state.northUp = o.northUp; state.northUpUser = true; } } catch {} } // MAPARROW1 (chủ dự án 20/11): mặc định bắc ở trên, mũi tên xoay theo hướng; chỉ giữ lựa chọn người chơi tự bấm
 const pos = () => state.provider?.() || { x: 0, z: 0, yaw: Math.PI, speed: 0, type: null };
 const modeOf = (p) => p.type === 'boat' ? 'boat' : p.type ? 'drive' : 'walk';
 const routeSpeed = p => state.preferredMode ? state.speeds[state.mode==='drive'?'motorbike':state.mode] : (state.speeds[p.type]||state.speeds.walk);
@@ -368,7 +368,7 @@ function buildUI() {
   $('map2Locate').onclick=()=>{state.center={x:pos().x,z:pos().z};drawLarge();};
   $('map2Style').onclick=()=>{state.style=state.style==='clean'?'paper':'clean';$('map2Style').textContent=state.style==='clean'?'Giấy phố Cảng':'Hiện đại sạch';save();drawLarge();};
   $('map2Night').onclick=()=>openPhone('settings',{section:'theme'});
-  $('map2North').onclick=()=>{state.northUp=!state.northUp;$('map2North').textContent=state.northUp?'Xoay theo hướng':'Bắc trên';save();};
+  $('map2North').onclick=()=>{state.northUp=!state.northUp;state.northUpUser=true;$('map2North').textContent=state.northUp?'Xoay theo hướng':'Bắc trên';save();};
   $('map2Arrow').onclick=()=>{state.arrows=!state.arrows;$('map2Arrow').textContent=`Vệt sáng: ${state.arrows?'bật':'tắt'}`;save();};
   $('map2Fog').onclick=()=>{state.fog=!state.fog;$('map2Fog').textContent=`Sương mù: ${state.fog?'bật':'tắt'}`;save();drawLarge();};
   $('map2Clear').onclick=clearDestination;

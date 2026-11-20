@@ -1,0 +1,247 @@
+[
+  {
+    "file": "js/lm/registry.js",
+    "baseLine": 65,
+    "line": 65,
+    "before": "  thptnq: { 3: 33121, 1: 12922, calls: 8 },",
+    "after": "  // NQROOMS2 A-D: +2370 T1 / +2212 T3; measured 15142/34833, caps = measured +150/+500.\n  thptnq: { 3: 35333, 1: 15292, calls: 8 },"
+  },
+  {
+    "file": "tests/cvhflag1_runtime.test.mjs",
+    "baseLine": 102,
+    "line": 102,
+    "before": "    assert.equal(total-(tier===3?383:213),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');",
+    "after": "    assert.equal(total-(tier===3?383:213)-(tier===3?2212:2370),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');"
+  },
+  {
+    "file": "tests/e10_hermetic_census.test.mjs",
+    "baseLine": 16,
+    "line": 16,
+    "before": "",
+    "after": "  'tests/nqrooms2_provenance.test.mjs': 'NQROOMS2 uses owner-pinned live base c56fea63b2c73df179fdf26025cb42eb161b53e4; bounded 30 s offline Git reads prove exact-hunk undo and unchanged main.js, and fail if absent.',"
+  },
+  {
+    "file": "tests/lm/nhaken2g_caps.test.mjs",
+    "baseLine": 26,
+    "line": 26,
+    "before": "  assert.equal(total,tier===3?323176:137943,'NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md) adds the two-storey D7-J1-D6 corridor link (+123 T3 / +51 T1 from 314140/134018); RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');",
+    "after": "  assert.equal(total,tier===3?325388:140313,'NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md) adds the two-storey D7-J1-D6 corridor link (+123 T3 / +51 T1 from 314140/134018); RIDGE1 removes 9 floating campus ridge caps (-36 T3 / -4 T1 from 314176/134022); CVHFLAG1 OFF removes only CVHKHU2 (10088/7628); re-measured upstream + CVHKHU2 + NQCLOCK + NQCAMPUS4B + NQCAMPUS4C + TRONG1F + ACTGEAR3 kiosk + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1) + CVHKHU2GFUFU podium (+2 each tier) and actual queued flames; THCSNQ1 street gates reduce each tier by 14');"
+  },
+  {
+    "file": "tests/nq/flaggame.test.mjs",
+    "baseLine": 73,
+    "line": 73,
+    "before": "    assert.equal(row.summary.triangles,tier===1?12772:32621);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);",
+    "after": "    assert.equal(row.summary.triangles,tier===1?15142:34833);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);"
+  },
+  {
+    "file": "tests/nq/flaggame.test.mjs",
+    "baseLine": 82,
+    "line": 82,
+    "before": "    assert.equal(row.rest,tier===1?'1a53de71954ab3872790d891d70b0ba14ab10d8ca545b7ce966488878f173547':'fb9adf527f234404943b9889ebf1b58f131b278fc83623035dcfcc149384c839');",
+    "after": "    assert.equal(row.rest,tier===1?'2093cfda29710b21333d786d42ce16ced0117ed0e5428232244ba191b074a0a9':'7f1244005fb2e7979f3785d4562e8a99249e3a1d273bd3d1ff9d657d2f11fadf');"
+  },
+  {
+    "file": "tests/nq/integ2_shell.test.mjs",
+    "baseLine": 10,
+    "line": 10,
+    "before": " assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]);assert.equal(s.triangles,[12718,12772,29133,32621][t]);assert.equal(s.calls,8);",
+    "after": " assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]+[2370,2370,2212,2212][t]);assert.equal(s.triangles,[15088,15142,31345,34833][t]);assert.equal(s.calls,8);"
+  },
+  {
+    "file": "tests/nq/nqflagfix.test.mjs",
+    "baseLine": 57,
+    "line": 57,
+    "before": "  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?12772:32621); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged.",
+    "after": "  assert.equal(row.calls,8);assert.equal(row.tris,tier===1?15142:34833); // INTEG1 provenance: RIDGE1 c4d70d683 removes 9 floating ridge caps (-4 T1 / -36 T3); cloth unchanged. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link +51 T1 / +123 T3 (8847->8898, 23585->23708); calls stay 6, cloth assertions unchanged."
+  },
+  {
+    "file": "tests/nq/nqgate1.test.mjs",
+    "baseLine": 103,
+    "line": 103,
+    "before": "    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');assert.doesNotMatch(source,/drawImage|\\.jpg|new Image\\(/);",
+    "after": "    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');\n    // NQROOMS2 A: the night atlas copies only its own procedural canvas; external image inputs remain forbidden.\n    const selfCopy='m.e.drawImage(m.g.canvas,';assert.equal(source.split(selfCopy).length,2,'one procedural diffuse-to-emission copy');\n    assert.doesNotMatch(source.replace(selfCopy,'m.e.copyOwnCanvas('),/drawImage|\\.jpg|new Image\\(/);"
+  },
+  {
+    "file": "tests/nq/nqgate1.test.mjs",
+    "baseLine": 153,
+    "line": 156,
+    "before": "    const s=summary(b);assert.ok(s.triangles<=(tier<2?12922:33121),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).",
+    "after": "    const s=summary(b);assert.ok(s.triangles<=(tier<2?15292:35333),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch)."
+  },
+  {
+    "file": "tests/nq/nqgate1fufu.test.mjs",
+    "baseLine": 109,
+    "line": 109,
+    "before": "    const s=summary(b);assert.equal(s.triangles,[12718,12772,29133,32621][tier]);assert.equal(s.calls,8);",
+    "after": "    const s=summary(b);assert.equal(s.triangles,[15088,15142,31345,34833][tier]);assert.equal(s.calls,8);"
+  },
+  {
+    "file": "tests/nqcampus4_layout.test.mjs",
+    "baseLine": 118,
+    "line": 118,
+    "before": "  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?12922:33121));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});",
+    "after": "  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15292:35333));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});"
+  },
+  {
+    "file": "tests/nqcampus4c_detail.test.mjs",
+    "baseLine": 130,
+    "line": 130,
+    "before": "    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?12922:33121));assert.equal(a.triangles,b.k.tier===1?12772:32621);assert.equal(delta,b.k.tier===1?4757:17346,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles.",
+    "after": "    assert.equal(a.calls,8);assert.ok(a.triangles<=(b.k.tier===1?15292:35333));assert.equal(a.triangles,b.k.tier===1?15142:34833);assert.equal(delta,b.k.tier===1?7127:19558,JSON.stringify({a,delta})); // NQGATE1 decisions 1/4. RIDGE1 (owner 19/11: a bar floating over the main gate roof): ridge caps are drawn only where the tiles reach ridge height, so the 9 pyramid hips (G1, G1 sides x2, G1a, G1b, J2, D2, D4, D6) lose their floating cap: -36 triangles T3 (8851+... 23621->23585), -4 T1 (D6 only: 8851->8847); deltas 8346->8310, 836->832. NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): the two-storey D7-J1-D6 corridor link (D7 end arches, floor seam, corner soffit, six approach treads per connector, J1/J2 parapet inner faces) adds +51 T1 / +123 T3 (8847->8898, 23585->23708); deltas 832->883, 8310->8433; calls stay 6. At the NQLINK1 checkpoint, T1 headroom under the old 8900 cap was 2 triangles."
+  },
+  {
+    "file": "tests/nqcampus_geometry.test.mjs",
+    "baseLine": 48,
+    "line": 48,
+    "before": "    assert.ok(installed.schoolTriangles<=[12922,12922,33121,33121][built.k.tier],JSON.stringify(installed));",
+    "after": "    assert.ok(installed.schoolTriangles<=[15292,15292,35333,35333][built.k.tier],JSON.stringify(installed));"
+  },
+  {
+    "file": "tests/nqcampus_geometry.test.mjs",
+    "baseLine": 57,
+    "line": 57,
+    "before": "    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source,/drawImage|fetch\\(|\\.jpe?g|Image\\(/);",
+    "after": "    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source.replace('m.e.drawImage(m.g.canvas,','m.e.copyAuthoredCanvas('),/drawImage|fetch\\(|\\.jpe?g|Image\\(/); // NQROOMS2 A: allow only the exact authored-canvas-to-emission copy, never external photos."
+  },
+  {
+    "file": "tests/nqend1_oracles.mjs",
+    "baseLine": 4,
+    "line": 4,
+    "before": "",
+    "after": "import {beforeNQROOMS2} from '../tools/qa/nqrooms2/oracles.mjs'; // NQROOMS2: undo only its approved source hunks first."
+  },
+  {
+    "file": "tests/nqend1_oracles.mjs",
+    "baseLine": 5,
+    "line": 6,
+    "before": "",
+    "after": "  source=beforeNQROOMS2(source,file);"
+  },
+  {
+    "file": "tests/nqfence1_preserved_features.json",
+    "baseLine": 4,
+    "line": 4,
+    "before": "    \"0\": \"80030f71dd4668b5593cbff24be76291dbaa3296da028b8cce8793eb0f25aeb6\",\n    \"1\": \"127fdd1168f47435a3d505096eef1bfb2f27537d75964dae557323656970e050\",\n    \"2\": \"3585b1452bf9616421ba594f91b760d069eb229b371c641b2c392767c396048d\",\n    \"3\": \"6f25b08f7f3c80d05cb2d31e014d6d0bfaec06a412d7579983da34ae09c37503\"",
+    "after": "    \"0\": \"3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4\",\n    \"1\": \"9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed\",\n    \"2\": \"ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426\",\n    \"3\": \"2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52\""
+  },
+  {
+    "file": "tests/nqfence1_preserved_features.json",
+    "baseLine": 26,
+    "line": 26,
+    "before": "",
+    "after": "  },\n  \"nqrooms2Provenance\": {\n    \"base\": \"c56fea63b2c73df179fdf26025cb42eb161b53e4\",\n    \"previous\": {\n      \"0\": \"80030f71dd4668b5593cbff24be76291dbaa3296da028b8cce8793eb0f25aeb6\",\n      \"1\": \"127fdd1168f47435a3d505096eef1bfb2f27537d75964dae557323656970e050\",\n      \"2\": \"3585b1452bf9616421ba594f91b760d069eb229b371c641b2c392767c396048d\",\n      \"3\": \"6f25b08f7f3c80d05cb2d31e014d6d0bfaec06a412d7579983da34ae09c37503\"\n    },\n    \"delta\": [\n      2370,\n      2370,\n      2212,\n      2212\n    ],\n    \"cause\": \"NQROOMS2 furnished opening layers, phone frame colours and inward narrow leaves. Exact-hunk beforeNQROOMS2 restores every pinned-base source byte; boundary, roof and stair-camera source unchanged. Ordered attributes quantised at 1e-5 through tools/qa/integ2/census.mjs.\",\n    \"windowsVerified\": false"
+  },
+  {
+    "file": "tests/nqroof1_envelope.test.mjs",
+    "baseLine": 86,
+    "line": 86,
+    "before": "    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?12922:33121)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500).",
+    "after": "    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?15292:35333)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500)."
+  },
+  {
+    "file": "tests/nqwall1_stairwell_closed.test.mjs",
+    "baseLine": 21,
+    "line": 21,
+    "before": "  triangles:{1:12652,3:32249}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)",
+    "after": "  triangles:{1:15022,3:34461}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)"
+  },
+  {
+    "file": "tests/nqwin1_openings.test.mjs",
+    "baseLine": 51,
+    "line": 51,
+    "before": "    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)>=o.planeZ-.00001,'NQWIN2 leaf remains visible in front of the opaque room term');}",
+    "after": "    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1]){\n      // NQROOMS2 D owner rule: narrow 90-degree doors swing behind the jamb to clear the production camera and walking line.\n      if(o.door&&l.turn===90)assert.ok(l.planeZ-(x-l.pivot)*Math.sin(a)<=-.03+.00001,'narrow leaf stays inside the jamb');\n      else assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)>=o.planeZ-.00001,'NQWIN2 leaf remains visible in front of the opaque room term');\n    }}"
+  },
+  {
+    "file": "tests/nqwin2_budget.test.mjs",
+    "baseLine": 10,
+    "line": 10,
+    "before": "",
+    "after": "const {openingPaintForTier}=await import('../js/lm/thptnq_campus_materials.js'); // NQROOMS2 C: compare the emitted tier-specific ink."
+  },
+  {
+    "file": "tests/nqwin2_budget.test.mjs",
+    "baseLine": 19,
+    "line": 20,
+    "before": "    assert.ok(s.triangles-base-[213,213,383,383][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));",
+    "after": "    assert.ok(s.triangles-base-[213,213,383,383][s.tier]-[2370,2370,2212,2212][s.tier]<=(s.tier<2?3000:12000),JSON.stringify({...s,base}));assert.ok(s.calls<=8);console.log('NQWIN2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));"
+  },
+  {
+    "file": "tests/nqwin2_budget.test.mjs",
+    "baseLine": 51,
+    "line": 52,
+    "before": "      assert.equal(l.side,-1);assert.ok(l.door&&o.facade==='veranda'?l.turn===180:l.turn>0&&l.turn<=90); // INTEG2: veranda door leaves are folded flat (180); other doors and window casements unchanged.",
+    "after": "      assert.equal(l.side,l.door&&l.turn===90?1:-1);assert.ok(l.door&&o.facade==='veranda'?l.turn===180:l.turn>0&&l.turn<=90); // NQROOMS2 D: only narrow door leaves swing inward; window and folded-leaf rules stay fixed."
+  },
+  {
+    "file": "tests/nqwin2_budget.test.mjs",
+    "baseLine": 61,
+    "line": 62,
+    "before": "    const ops=m.map.image.nqPaintOps;for(const color of ['#245b43','#153d2d','#39765a'])assert.ok(ops.some(o=>o.fillStyle===color),color);\n    assert.ok(ops.some(o=>o.strokeStyle==='#36b9ad'));assert.ok(ops.some(o=>o.method==='createLinearGradient'));",
+    "after": "    const ops=m.map.image.nqPaintOps,paint=openingPaintForTier(b.k.tier);for(const color of [paint.frame,paint.shade,paint.edge])assert.ok(ops.some(o=>o.fillStyle===color),color);\n    assert.ok(ops.some(o=>o.strokeStyle===paint.bead));assert.ok(ops.some(o=>o.method==='createLinearGradient'));"
+  },
+  {
+    "file": "tests/nx142_lm_budget.test.mjs",
+    "baseLine": 22,
+    "line": 22,
+    "before": "const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:33121,1:12922,calls:8},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};",
+    "after": "const OLD_BUDGETS = {nhnn:{3:45000,1:16000,calls:5},thptnq:{3:35333,1:15292,calls:8},quanhoa:{3:10000,1:4000,calls:6},nhahat:{3:24000,1:9000,calls:9},ga:{3:24000,1:13000,calls:6},nhaken:{3:6000,1:2200,calls:6}};"
+  },
+  {
+    "file": "tests/nx142_lm_budget.test.mjs",
+    "baseLine": 122,
+    "line": 122,
+    "before": "  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:17655,1:4984}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged.",
+    "after": "  const NHAKEN2H_DELTA={3:632,1:920}, NQCLOCK_DELTA={3:200,1:-60}, NQCAMPUS4_DELTA={3:19867,1:7354}; // Owner B3 + NQCAMPUS4C + TRONG1F + NQGATE1 decisions 1/4 (+4231 T3 / +111 T1); caps unchanged. RIDGE1 (owner 19/11, bar floating over the gate roof): 9 floating ridge caps on pyramid hips removed, -36 T3 / -4 T1 (8655->8619, 1063->1059; tests/nqcampus4c_detail.test.mjs pins the campus count itself). NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): two-storey D7-J1-D6 corridor link, +123 T3 / +51 T1 (8619->8742, 1059->1110); caps and draw calls unchanged."
+  },
+  {
+    "file": "tests/trong1_drum.test.mjs",
+    "baseLine": 9,
+    "line": 9,
+    "before": "",
+    "after": "const {canonical,digest}=await import('../tools/qa/integ2/census.mjs'); // NQROOMS2: canonical low-tier S2 retriangulation, surface proof below."
+  },
+  {
+    "file": "tests/trong1_drum.test.mjs",
+    "baseLine": 61,
+    "line": 62,
+    "before": "    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?12922:33121));",
+    "after": "    assert.ok(r<=[200,220,800,1200][tier],JSON.stringify({tier,r}));assert.ok(rails<=(tier<=1?100:900));assert.ok(a.triangles<=(tier<=1?15292:35333));"
+  },
+  {
+    "file": "tests/trong1_drum.test.mjs",
+    "baseLine": 63,
+    "line": 64,
+    "before": "    if(tier===1)assert.ok(a.triangles-51-3874-8502<=350);",
+    "after": "    if(tier===1)assert.ok(a.triangles-51-6244-8502<=350);"
+  },
+  {
+    "file": "tests/trong1_drum.test.mjs",
+    "baseLine": 70,
+    "line": 71,
+    "before": "    for(const [id,hash]of Object.entries(hashes))assert.equal(createHash('sha256').update(JSON.stringify(probe.tris(b,get(id)))).digest('hex'),hash,id+' equals pinned BASE triangle bytes');",
+    "after": "    for(const [id,hash]of Object.entries(hashes)){\n      const faces=probe.tris(b,get(id));\n      // NQROOMS2 A: five S2 wall triangles use aligned bands. nqrooms2_stair_shell proves the original 6656d0d0 fixture and zero symmetric surface difference; camera/walking geometry is unchanged.\n      if(id==='S2_shell'&&tier<=1)assert.equal(digest(canonical(faces)),'58fc184366156100550d83d51f1794420b1ae9c562f1e62e436521281550d15e');\n      else assert.equal(createHash('sha256').update(JSON.stringify(faces)).digest('hex'),hash,id+' equals pinned BASE triangle bytes');\n    }"
+  },
+  {
+    "file": "tools/qa/i1_offgraph.mjs",
+    "baseLine": 37,
+    "line": 37,
+    "before": "  'js/lm/registry.js':'e799efeb4b7c3d7f6c8c548be8b2711d77288afe5de8dbc91a144d5013a000ac',",
+    "after": "  // NQROOMS2: campus cap row only; beforeNQROOMS2 restores the e799efeb base above.\n  'js/lm/registry.js':'01ef825cab8f8f3aef4ffe5d056cf601dbf799bbddc13472ea27f0530b7234a1',"
+  },
+  {
+    "file": "tools/qa/nqcampus/probe.mjs",
+    "baseLine": 225,
+    "line": 225,
+    "before": "  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[12922,12922,33121,33121][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);",
+    "after": "  const s=summary(built),a=geometryAudit(built);assert.ok(s.triangles<=[15292,15292,35333,35333][s.tier]);assert.ok(s.calls<=8);assert.equal(s.invalid,0);assert.equal(s.badNormals,0);"
+  },
+  {
+    "file": "tools/qa/nqcampus/probe.mjs",
+    "baseLine": 247,
+    "line": 247,
+    "before": "  assert.ok(schoolTriangles<=[12922,12922,33121,33121][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4.",
+    "after": "  assert.ok(schoolTriangles<=[15292,15292,35333,35333][built.k.tier]);return {rows,triangles:plantTriangles,schoolTriangles,installedTotal:schoolTriangles+plantTriangles}; // INTEG2 final, same measured campus cap as geometryGateV4."
+  }
+]

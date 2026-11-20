@@ -106,7 +106,9 @@ if(!process.env.NQGATE1FUFU_CHILD){
     }
     // INTEG1: RIDGE1 c4d70d683 removes 4/4/36/36 floating-cap triangles; all gate geometry assertions stay exact.
     // NQLINK1 478ce2a40..eadc3dae4 (merge 590559ab7, docs/NQLINK1_REPORT.md): D7-J1-D6 corridor link adds +51/+51/+123/+123 (8793->8844, 8847->8898, 20097->20220, 23585->23708); calls stay 6; gate assertions untouched.
-    const s=summary(b);assert.equal(s.triangles,[12718,12772,29133,32621][tier]);assert.equal(s.calls,8);
+    const s=summary(b);assert.equal(s.triangles,[15088,15142,31345,34833][tier]);assert.equal(s.calls,8);
     console.log('NQGATE1FUFU_BUDGET '+JSON.stringify(s));
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

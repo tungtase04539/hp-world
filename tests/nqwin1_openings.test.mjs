@@ -48,7 +48,11 @@ if(!process.env.NQWIN1_CHILD){
     const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6);
     const windows=openings.filter(o=>!o.door),ajar=windows.filter(o=>o.leaves.length);assert.ok(ajar.length/windows.length>=.25&&ajar.length/windows.length<=.40);
     assert.ok(openings.every(o=>o.leaves.length<=1),'at most one rotated quad per opening');
-    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1])assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)>=o.planeZ-.00001,'NQWIN2 leaf remains visible in front of the opaque room term');}
+    for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1]){
+      // NQROOMS2 D owner rule: narrow 90-degree doors swing behind the jamb to clear the production camera and walking line.
+      if(o.door&&l.turn===90)assert.ok(l.planeZ-(x-l.pivot)*Math.sin(a)<=-.03+.00001,'narrow leaf stays inside the jamb');
+      else assert.ok(o.planeZ-(x-l.pivot)*Math.sin(a)>=o.planeZ-.00001,'NQWIN2 leaf remains visible in front of the opaque room term');
+    }}
   });
   test('eight exterior and four interior actual-geometry rays per screen, with removal controls',()=>{
     assert.ok(openings.length>=46,'not a vacuous audit on the opaque-card base');const a=openingAudit(b);assert.equal(a.rays,openings.length*12);assert.deepEqual(a.failures,[]);

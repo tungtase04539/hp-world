@@ -1,0 +1,71 @@
+{
+  "base": [
+    12718,
+    12772,
+    29133,
+    32621
+  ],
+  "final": [
+    15088,
+    15142,
+    31345,
+    34833
+  ],
+  "delta": [
+    2370,
+    2370,
+    2212,
+    2212
+  ],
+  "caps": {
+    "1": 15292,
+    "3": 35333
+  },
+  "landmarks": {
+    "1": 140313,
+    "3": 325388
+  },
+  "hashes": [
+    {
+      "tier": 0,
+      "geometryHash": "4b50e4130249ce9408a2a5da7b3cf73ea777fb9781f04f3fc509042d7a85bf0a",
+      "preserved": "3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4",
+      "rest": "2426c12a7d8edf3b901d49bc54c05e3a0c69aaab0773416be39aa4a2b00e99e7",
+      "collisionHash": "96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c"
+    },
+    {
+      "tier": 1,
+      "geometryHash": "d3ba03f9fa50f57587d90c18e0dc0a6c5b2344ed18bce9fd60ec76b4c8740f5f",
+      "preserved": "9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed",
+      "rest": "2093cfda29710b21333d786d42ce16ced0117ed0e5428232244ba191b074a0a9",
+      "collisionHash": "96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c"
+    },
+    {
+      "tier": 2,
+      "geometryHash": "c5f7c363681a6db3723f02d204bcf17c38f28e97ec2e142d675c099f6645f623",
+      "preserved": "ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426",
+      "rest": "69fb169549575fdd9a4fc84d292d93831fd92a2dbac44472ae2a70933f3b1b28",
+      "collisionHash": "96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c"
+    },
+    {
+      "tier": 3,
+      "geometryHash": "bcb55da6bcc931ce84c386bfd175697743846965bd1bd6997819b10db08b2468",
+      "preserved": "2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52",
+      "rest": "7f1244005fb2e7979f3785d4562e8a99249e3a1d273bd3d1ff9d657d2f11fadf",
+      "collisionHash": "96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c"
+    }
+  ],
+  "method": "tools/qa/integ2/census.mjs; ordered attributes; 1e-5 quantisation",
+  "windowsVerified": false,
+  "subfeatures": {
+    "S2_shell_T0_T1": {
+      "base": "902502425d8f18fa195e3fe88a9b9ca75b437b161f24ed3448145977fd8969db",
+      "final": "58fc184366156100550d83d51f1794420b1ae9c562f1e62e436521281550d15e",
+      "triangles": 74,
+      "proof": "tests/nqrooms2_stair_shell.test.mjs; five coplanar triangles retriangulated, symmetric surface difference zero"
+    },
+    "S8_shell_T0_T1": {
+      "baseAndFinal": "3fb96a6fa4ef48c21773b38d5f8694556551a562ec97d055ea689a5c648f12c4"
+    }
+  }
+}

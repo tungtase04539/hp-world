@@ -99,7 +99,7 @@ if (process.argv.includes('--probe')) {
     const total = Object.values(data.built).reduce((n, row) => n + row.tris, 0);
     // NQEND1 A+B: subtract only +213 T1 / +383 T3; the inherited ledger's
     // pre-existing discrepancy on ff5fc93b1 stays visible, byte-for-byte in the assertion.
-    assert.equal(total-(tier===3?383:213),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');
+    assert.equal(total-(tier===3?383:213)-(tier===3?2212:2370),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');
     assert.ok(total < data.caps[tier]);
     console.log(prefix + JSON.stringify({ tier, live, total, legacy: data.legacy, kiosk: data.built.gear_kiosk }));
   });
@@ -114,3 +114,5 @@ if (process.argv.includes('--probe')) {
     }
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.
