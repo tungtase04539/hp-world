@@ -30417,3 +30417,6 @@ The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall face
 
 <!-- SESS1 client follow-up -->
 - Loi storage/lock dung chung nhanh mpErr_network co san. Scanner NX131 chua suy ra binding t duoc inject trong net.js; gom dieu kien giu nguyen 136 finding cua file so voi base, khong them debt hay sua baseline/checker.
+
+<!-- SESS1 QA ownership -->
+- Runner SESS1 kiem tra ca cay con truoc khi dung service. Neu cwd cua fixture nam ngoai worktree, giu parent song va doi fixture tu ket thuc; khong vuot rao kill tren Mac dung chung. Base loader duoc truyen qua NODE_OPTIONS de child Node cung doc cac module da sua tu SHA ghim.
