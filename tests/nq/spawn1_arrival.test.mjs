@@ -33,3 +33,13 @@ test('SPAWN1 stays silent in the city and still prompts on an ordinary gate entr
     h.win.dispatchEvent(new h.win.CustomEvent('hp3d:nq',{detail:{type:'gate_enter'}}));assert.ok(dialog(h));
   }finally{await api?.dispose();h.restore();}
 });
+test('SPAWN1 arrival waits for the real Play screen to finish before opening the dialog',async()=>{
+  const h=host({role:null,at:NOW});let api,started=false;
+  h.doc.getElementById=id=>id==='titleScreen'?{classList:{contains:key=>key==='hidden'&&started}}:null;
+  try{
+    h.game.place(-233.2,274,0);
+    api=await createInstallation(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE:h.THREE,AudioContext:null,search:'?nq2011=1&nq2011sync=0'});await api.ready;
+    api.tick(NOW);assert.equal(dialog(h),undefined,'the role dialog must not intercept the appearance or Play buttons');
+    started=true;api.tick(NOW+100);assert.ok(dialog(h),'the first arrival still prompts after Play');
+  }finally{await api?.dispose();h.restore();}
+});

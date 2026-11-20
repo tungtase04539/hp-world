@@ -43,9 +43,11 @@ async function open(tier,account,label,offline=false){
   await page.waitForFunction(()=>window.__hp?.pState&&__hp.world?.lmProc?.built?.thptnq,null,{timeout:240000});
   await page.evaluate(()=>{
     for(const d of document.querySelectorAll('dialog.demo-dialog[open]'))d.close();
-    document.querySelector('#appearanceChoice [data-gender="male"]')?.click();
-    document.querySelector('#startBtn')?.click();__hp.pinQuality(true);__hp.setPR(1);
   });
+  assert.equal(await page.locator('[aria-labelledby="nq-role-title"]').isVisible(),false,'first arrival must not cover Play');
+  const appearance=page.locator('#appearanceChoice [data-gender="male"]');if(await appearance.isVisible())await appearance.click();
+  await page.locator('#startBtn').click();row.startedByPointer=true;
+  await page.evaluate(()=>{__hp.pinQuality(true);__hp.setPR(1);});
   if(!offline)await page.waitForFunction(()=>__hp.net?.status().conn==='live'&&__hp.net.status().started,null,{timeout:90000});
   await page.waitForFunction(()=>document.querySelector('#titleScreen')?.classList.contains('hidden'),null,{timeout:90000});
   const dismiss=page.locator('#rotateDismiss');if(await dismiss.isVisible()&&!await page.locator('[aria-labelledby="nq-role-title"]').isVisible())await dismiss.click();
