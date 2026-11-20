@@ -351,7 +351,7 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 /* /GPUHELP1 */
 
 /* GPUHELP2: contained desktop help, using the existing day/night UI tokens. */
-.u3-gpu-check{font:14px/1.5 var(--font-ui);color:var(--ink);text-align:left;margin:12px 0;border-top:1px solid var(--line);padding-top:10px}
+.u3-gpu-check{font:14px/1.5 var(--font-ui);color:var(--ink);background:var(--card);text-align:left;margin:12px 0;border:1px solid var(--line);border-radius:var(--radius-key);padding:12px}
 .u3-gpu-check p{margin:8px 0}
 .u3-gpu-check summary{cursor:pointer;color:var(--accent-ink);font-weight:700;padding:8px 2px}
 .u3-gpu-check .gpu-check-body{max-height:min(46dvh,420px);overflow:auto;overscroll-behavior:contain;padding:4px 10px 12px 2px}
@@ -364,11 +364,13 @@ body.touch #hud :is(.u3-pc-location,.u3-pc-weather,.u3-pc-money),
 .u3-gpu-check :focus-visible,.gpu-check-dialog :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .u3-gpu-check a,.gpu-check-guide-link{color:var(--accent-ink);text-decoration:underline}
 .gpu-check-guide-link{display:block;margin-top:8px}
-#bootLoopDialog>div{box-sizing:border-box;max-width:580px;max-height:calc(100dvh - 32px);overflow:auto}
+#bootLoopDialog.u3-out>div{box-sizing:border-box;max-width:580px;max-height:calc(100dvh - 32px);overflow:auto}
 #bootLoopDialog .gpu-check-body{max-height:32dvh}
 #bootRecoveryNotice .gpu-check-action{margin:8px 0 0 10px}
-.gpu-check-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card);color:var(--ink);box-shadow:var(--shadow-2)}
+#gpuCheckDialog.gpu-check-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid var(--line);border-radius:var(--radius-card);background:var(--card)!important;color:var(--ink)!important;box-shadow:var(--shadow-2)}
 .gpu-check-dialog::backdrop{background:color-mix(in srgb,var(--bg-deep) 85%,transparent)}
 .gpu-check-dialog .u3-gpu-check{margin-top:0;border-top:0;padding-top:0}
 .gpu-check-dialog .gpu-check-body{max-height:58dvh}
+:is(#gpuCheckDialog,#settingsDialog,#bootLoopDialog,#phone,#titleScreen,#tang-toc-do-hoa,#gpuHelp) .u3-gpu-check .u3-button,#gpuCheckDialog.gpu-check-dialog>button{color:var(--ink);background:var(--fill-quiet);border-color:var(--line)}
+:is(#gpuCheckDialog,#settingsDialog,#phone) .u3-gpu-check a{color:var(--accent-ink)}
 /* /GPUHELP2 */
