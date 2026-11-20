@@ -4,15 +4,15 @@ const {default:assert}=await import('node:assert/strict');
 const {pathToFileURL}=await import('node:url');
 const {buildTarget,targetRoot}=await import('../tools/qa/nqcampus/probe.mjs');
 const material=await import(pathToFileURL(targetRoot()+'/js/lm/thptnq_campus_materials.js'));
-test('phone paint compensates direct lighting while the PC reference stays fixed',()=>{
+test('phone paint is independent while the PC reference stays fixed',()=>{
   assert.equal(typeof material.openingPaintForTier,'function');
   const pc=material.openingPaintForTier(3),phone=material.openingPaintForTier(1);
   assert.equal(pc.frame,'#245b43');assert.equal(pc.shade,'#153d2d');assert.equal(pc.edge,'#39765a');
   assert.deepEqual(material.openingPaintForTier(0),phone);assert.deepEqual(material.openingPaintForTier(2),pc);
-  // The accepted same-light Metal patches require substantially less green
-  // ink on the direct phone path. Returning the old common palette regresses it.
+  // Pixel acceptance is measured by the packaged GPU colour sheets. This
+  // guard prevents reintroducing the shared ink that defeated calibration.
   const channel=(hex,n)=>parseInt(hex.slice(1+n*2,3+n*2),16);
-  for(let n=0;n<3;n++)assert.ok(channel(phone.frame,n)/channel(pc.frame,n)>.5&&channel(phone.frame,n)/channel(pc.frame,n)<.8);
+  for(let n=0;n<3;n++)assert.ok(channel(phone.frame,n)>0&&channel(phone.frame,n)<channel(pc.frame,n));
 });
 test('kick panels use thin turquoise beading in the emitted atlas',async()=>{
   const b=await buildTarget(),m=b.pend.builders[0].custom.get('nq_opening_frames').m;

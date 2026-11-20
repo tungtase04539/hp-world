@@ -327,7 +327,7 @@ export function campusPavingMaterial(THREE){
 // cube capture, transparent pass, callback or per-room backing is introduced.
 export const OPENING_PAINT=Object.freeze({frame:'#245b43',shade:'#153d2d',edge:'#39765a',bead:'#36b9ad',glass:'#829b93'});
 // NQROOMS2 C: compensate the direct phone lighting path, leaving PC paint intact.
-const PHONE_OPENING_PAINT=Object.freeze({...OPENING_PAINT,frame:'#133b2d',shade:'#0e271d',edge:'#1f4d3b',bead:'#2a9288'});
+const PHONE_OPENING_PAINT=Object.freeze({...OPENING_PAINT,frame:'#05382b',shade:'#061f18',edge:'#0c4738',bead:'#2a9288'});
 export const openingPaintForTier=tier=>tier<2?PHONE_OPENING_PAINT:OPENING_PAINT;
 const openingPaint=openingPaintForTier(HI?3:1);
 export const OPENING_LEAF_LAYOUT=Object.freeze({window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
@@ -521,7 +521,7 @@ function paintOpeningCell(m,cell,o,kind){
   p.fillStyle='#00384d';p.fillRect(0,0,w,h);
   // NQROOMS2: cut glass texels reveal the layered room in this same batch.
   if(!shutter)for(const c of [g,e])c.clearRect(0,0,w,h);
-  const timber=(x,y,ww,hh)=>{g.fillStyle=openingPaint.frame;g.fillRect(x,y,ww,hh);g.fillStyle=openingPaint.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
+  const timber=(x,y,ww,hh)=>{g.fillStyle=openingPaint.frame;g.fillRect(x,y,ww,hh);g.fillStyle=openingPaint.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle=HI?'#009408':'#00f008';p.fillRect(x,y,ww,hh);}; // NQROOMS2 C: suppress the unshadowed phone specular highlight.
   const pane=(x0,x1,y0,y1,isDoor)=>{
     timber(x0,y0,3,y1-y0);timber(x1-3,y0,3,y1-y0);timber(x0,y0,x1-x0,2.5);timber(x0,y1-3,x1-x0,3);
     if(shutter){timber(x0,y0,x1-x0,y1-y0);for(let y=y0+5;y<y1-3;y+=5){g.fillStyle=openingPaint.shade;g.fillRect(x0+4,y,x1-x0-8,2);g.fillStyle=openingPaint.edge;g.fillRect(x0+4,y-1,x1-x0-8,1);}return;}
@@ -571,7 +571,7 @@ export function campusOpeningMaterials(THREE){
   const textures=[cv,em,properties].map((c,i)=>{const t=new THREE.CanvasTexture(c);t.colorSpace=i<2?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.ClampToEdgeWrapping;t.anisotropy=HI?4:2;return t;});
   const [map,emissiveMap,surfaceMap]=textures;
   map.name='nqwin2_opening_atlas';emissiveMap.name='nqwin2_stable_room_lights';
-  const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
+  const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:HI?.7:.25,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true}); // NQROOMS2 C: phone reflection compensation.
   frame.name='lm_nq_opening_glass_atlas';frame.userData.nqwin2={interior:'opaque-atlas',reflection:'scene-environment',version:2};
   frame.userData.nqrooms2={version:1,representation:'merged-layered-atlas',roomPixels:HI?[252,252]:[126,126]}; // NQROOMS2
   const palette=[openingPaint.frame,'#eee8d6'];

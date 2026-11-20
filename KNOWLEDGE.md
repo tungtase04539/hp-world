@@ -30367,3 +30367,6 @@ Night leaves close at game hour 18.5 and reopen at 6. Serialized descriptors sur
 
 <!-- NQROOMS2 D -->
 The 27 narrow doors swing 90 degrees inward, with their hinge plane at least 3 cm behind the jamb. Wide veranda doors retain their folded leaves. The production-camera near-plane audit samples both walking directions at every narrow door: 1,350 poses per tier, zero intersections (48 intersections on the pinned live base at T3). Collision and walking geometry do not change.
+
+<!-- NQROOMS2 C -->
+Phone frame paint needs both reduced pigment and a rougher timber response because its direct sun lacks the PC shadow path. The shaded clock facade uses a fixed vertex-colour correction in the same opening batch; room artwork stays white-modulated. PC ink and material response remain unchanged. Frame colour probes must project from the builder's 2 m foundation, not the 2.08 m walking deck. Beading is 0.55 logical atlas pixels, down from 1.2.

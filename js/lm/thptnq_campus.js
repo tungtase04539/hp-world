@@ -187,11 +187,12 @@ export function buildCampus(k,{atlas,louvres}){
     const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround||o.roomView?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
     o.planeZ=z;o.revealMode=!HI&&!o.arch&&!o.flushSurround?'atlas':'cut';
     if(o.roomView)o.revealMode='cut'; // NQROOMS2
+    const frameColour=!HI&&o.host==='D6'?[1,2.8,2.3]:0xffffff; // NQROOMS2 C: shaded clock facade, same atlas and draw call.
     // Lot-edge tiles sit 1 mm inside a real cutout; an outward overlay would
     // be clamped behind the street wall and disappear on phone tiers.
     const f=feature(o.id,'glazed-opening',()=>{
       const base=feature(o.id+'_glass','opening-glass',()=>{
-        B.mat('nq_opening_frames').color(0xffffff);
+        B.mat('nq_opening_frames').color(frameColour);
         B.quad([o.u0,o.v0,z],[o.u1,o.v0,z],[o.u1,o.v1,z],[o.u0,o.v1,z],openingAtlasUV(o));
       },{interior:'opaque-atlas',sealed:true});
       for(const [suffix,kind]of [['frame','opening-frame'],['backing','opening-backing']])B.nqCampusFeatures.push({id:o.id+'_'+suffix,kind,ranges:base.ranges,interior:'opaque-atlas',closed:true,lit:o.lit});
@@ -227,7 +228,7 @@ export function buildCampus(k,{atlas,louvres}){
         const inward=o.door&&!folded,leafZ=inward?Math.min(z-.02,-.03):z+.012;
         const l={x0,x1,y0,y1,pivot:x0,turn,side:inward?1:-1,planeZ:leafZ,door:!!o.door,shutter:o.type==='shutter'};leaves.push(l);
         feature(o.id+'_leaf','opening-leaf',()=>{
-          B.push().translate(x0,0,leafZ).rotateY(l.side*turn*Math.PI/180).mat('nq_opening_frames').color(0xffffff);
+          B.push().translate(x0,0,leafZ).rotateY(l.side*turn*Math.PI/180).mat('nq_opening_frames').color(frameColour);
           B.quad([0,y0,0],[x1-x0,y0,0],[x1-x0,y1,0],[0,y1,0],openingAtlasUV(o,{leaf:true}));B.pop();
         });
       }

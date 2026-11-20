@@ -117,7 +117,8 @@ try{
         if(colourOpenings[c.id]){
           run.patches||={};run.patches[c.id]=await pg.evaluate(async ({o,tier})=>{
             const T=await import('/lib/three.module.js'),z=tier<2&&!o.arch?-.001:-o.depth,y=o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-(o.rise||0))*.17);
-            return [.18,.32,.68,.82].map(t=>{const x=o.u0+(o.u1-o.u0)*t,p=new T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*z,y+2.08,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*z).project(__hp.camera);return {x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight};});
+            // Builder foundation is 2 m; 2.08 m is the walking deck, not the atlas origin.
+            return [.18,.32,.68,.82].map(t=>{const x=o.u0+(o.u1-o.u0)*t,p=new T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*z,y+2,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*z).project(__hp.camera);return {x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight};});
           },{o:colourOpenings[c.id],tier});
         }
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
