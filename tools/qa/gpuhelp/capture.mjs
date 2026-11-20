@@ -17,6 +17,10 @@ const server = http.createServer((req, res) => {
   const base = path.join(root, 'E', snapshot === 'before' ? 'dist-base' : 'dist');
   const rel = parts.slice(2).join('/') || 'index.html', file = path.resolve(base, rel.endsWith('/') ? rel + 'index.html' : rel);
   if (!file.startsWith(base + path.sep)) { res.writeHead(403).end(); return; }
+  if (rel.startsWith('__evidence__/GPUHELP2-') && path.basename(rel) === rel.slice('__evidence__/'.length)) {
+    try { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); res.end(fs.readFileSync(path.join(out, path.basename(rel)))); } catch { res.writeHead(404).end(); }
+    return;
+  }
   try { const data = fs.readFileSync(smoke && rel === 'css/ui3/components.css' ? path.join(root, rel) : file); res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }); res.end(data); }
   catch { res.writeHead(404).end('missing local fixture'); }
 });
@@ -155,6 +159,22 @@ try {
     const filename = `GPUHELP2-${mode}-after-phone-390x844-vi.jpg`;
     await page.screenshot({ path: path.join(out, filename), type: 'jpeg', quality: 80 }); report.shots.push({ file: filename, phone: true, blockAbsent: true });
     await context.close();
+  }
+  if (!smoke) for (const width of [1280, 1920]) for (const lang of ['vi', 'en']) {
+    const height = width === 1280 ? 720 : 1080;
+    const pairs = [['boot-loop-closed','boot-loop'],['boot-failure-closed','boot-failure'],['recovery-notice','recovery-card'],['quality-choice','quality-check'],['loading-quality','loading-check'],['phone-settings-desktop','phone-settings-check'],['advisory-lite','advisory-check'],['guide-controls','guide-controls'],['guide-faq','guide-faq'],['performance-hint','performance-check']];
+    const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    await page.setContent('<!doctype html><style>body{margin:20px;font:18px Georgia;background:#fff;color:#17232b}h1{font-size:25px}main{display:grid;grid-template-columns:1fr 1fr;gap:16px}figure{margin:0}img{width:100%;display:block}figcaption{padding:8px 0}</style>' +
+      `<h1>GPUHELP2 | ${mode === 'hardware' ? 'Real GPU / Metal' : 'FORCED SOFTWARE: wording proof only'} | ${width} x ${height} | ${lang.toUpperCase()}</h1><p>Before: aa66c308. After: packaged worktree. 0 page errors. Local production UI with seeded recovery states.</p><main>` +
+      pairs.flatMap(([before, after]) => [['before', before], ['after', after]]).map(([snapshot, name]) => {
+        const file = `GPUHELP2-${mode}-${snapshot}-${width}x${height}-${lang}-${name}.jpg`;
+        return `<figure><img src="${origin}/after/__evidence__/${file}"><figcaption>${snapshot.toUpperCase()} - ${name}</figcaption></figure>`;
+      }).join('') + '</main>');
+    await page.locator('img').evaluateAll(images => Promise.all(images.map(img => img.decode())));
+    const file = `GPUHELP2-sheet-${mode}-${width}x${height}-${lang}.jpg`;
+    await page.screenshot({ path: path.join(out, file), fullPage: true, type: 'jpeg', quality: 70 });
+    assert.ok(fs.statSync(path.join(out, file)).size <= 2 * 1024 * 1024, file);
+    report.shots.push({ file, sheet: true }); await page.close();
   }
   assert.deepEqual(report.errors, [], 'no page errors');
 } finally {

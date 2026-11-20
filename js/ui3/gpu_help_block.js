@@ -34,6 +34,9 @@ export function mountGpuCheck(root, { doc = document, lang = doc.documentElement
     appendHelpSteps(windows, helpPlan('integrated', environment), lang, doc);
   }
   make('p', 'driver', body); make('p', 'checkReload', body); make('p', 'limitation', body);
+  const guide = make('a', 'guide', body), guideUrl = new URL('../../cam-nang/', import.meta.url);
+  if (lang === 'en') guideUrl.searchParams.set('lang', 'en'); guideUrl.hash = 'tang-toc-do-hoa';
+  guide.href = guideUrl.href; guide.target = '_blank'; guide.rel = 'noopener';
   const close = make('button', 'close', body); close.type = 'button'; close.className = 'u3-button u3-button-quiet';
   const collapse = () => { details.open = false; summary.focus(); };
   close.onclick = collapse;
