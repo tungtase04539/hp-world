@@ -4,6 +4,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {buildTarget,summary,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
 const {uv}=await import('../js/lm/thptnq_geometry.js');
+const {ringDist}=await import('../tools/qa/nqcampus/layout_probe.mjs');
 const b=await buildTarget(),C=b.info.campus,O=C.openings,F=C.features;
 
 test('owner room map: 32 classrooms have shared room volumes and surveyed bay membership',()=>{
@@ -35,12 +36,19 @@ test('one emitted board and platform per classroom, one common range for neighbo
   for(const r of C.rooms){
     const main=F.find(f=>f.id==='room_space_'+r.id),boards=F.filter(f=>f.kind==='room-blackboard'&&f.roomId===r.id);
     assert.equal(boards.length,r.type==='classroom'?1:0);
-    assert.ok(triangles(b,main).length>=10);
+    assert.ok(triangles(b,main).length>=(r.type==='classroom'?14:4));
     for(const id of r.openingIds){
       const o=O.find(o=>o.id===id),view=F.find(f=>f.id===id+'_room'),back=F.find(f=>f.id===id+'_backing');
       assert.equal(o.roomView.roomId,r.id);assert.equal(o.lit,r.lit);
       assert.deepEqual(view.ranges,main.ranges);assert.deepEqual(back.ranges,main.ranges);
       assert.equal(view.depth,r.depth);assert.equal(view.near,r.near);assert.equal(view.far,r.far);
+      // D2's existing upper facade projects 1.6 m beyond the ground footprint.
+      const recess=o.host==='D2'&&o.facade==='north'?1.8:.2;
+      for(const u of [o.u0+.08,(o.u0+o.u1)/2,o.u1-.08]){
+        const p=o.frame.a.map((x,i)=>x+o.frame.u[i]*u+o.frame.n[i]*(o.planeZ-recess));
+        assert.ok(ringDist(p,r.footprint)<.08,id+' is not bisected by a room partition');
+      }
+      assert.ok(o.v1<=r.ceiling+.15&&o.v0>=r.floor-.15,id+' fits its room height');
     }
     if(r.type==='classroom'){
       assert.equal(triangles(b,boards[0]).length,2);
@@ -48,6 +56,8 @@ test('one emitted board and platform per classroom, one common range for neighbo
       for(const p of triangles(b,platform).flat())assert.ok(Math.abs(p[1]-b.k.F.y0-r.floor-.15)<1e-5);
     }
   }
+  const d1=O.filter(o=>o.host==='D1'&&o.facade==='edge2'&&o.bay===0&&o.row<2&&o.roomView);
+  assert.equal(new Set(d1.map(o=>o.roomView.roomId)).size,1,'double-height lower windows share the same library');
 });
 
 test('neighbouring windows see different positions of the same room with actual depth parallax',()=>{
@@ -71,7 +81,7 @@ test('D6 yard windows retain the real corridor and stair views instead of a clas
   for(const o of yard){assert.equal(o.roomSample?.type,'corridor');assert.equal(o.roomSample.id,'D6-corridor-'+o.row);assert.equal(o.roomView,null);}
   for(const o of O.filter(o=>o.host==='D6'&&o.facade.startsWith('stair')))assert.equal(o.roomSample?.type,'stair');
   assert.ok(C.rooms?.some(r=>r.type==='hall'));assert.ok(C.rooms.some(r=>r.type==='library'));assert.ok(C.rooms.some(r=>r.type==='office'));assert.ok(C.rooms.some(r=>r.type==='gym'));
-  assert.equal(O.find(o=>o.id==='D3_south_1').roomSample.type,'hall','owner facts: the south door enters the meeting room');
+  assert.equal(O.find(o=>o.id==='D3_south_2').roomSample.type,'hall','owner facts: the south door enters the meeting room');
   assert.ok(C.rooms.filter(r=>r.host==='D3').every(r=>['hall','gym'].includes(r.type)),'D3 is not an office or classroom block');
 });
 

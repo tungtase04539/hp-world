@@ -56,7 +56,7 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
   });
 
   test('C1 authored interlocking paving and metric court contain no photographic pixels',()=>{
-    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source.replace('m.e.drawImage(m.g.canvas,','m.e.copyAuthoredCanvas('),/drawImage|fetch\(|\.jpe?g|Image\(/); // NQROOMS2 A: allow only the exact authored-canvas-to-emission copy, never external photos.
+    const source=probe.readTarget('js/lm/thptnq_campus_materials.js');assert.ok(built.paintOps.some(o=>o.method==='arc'&&o.args[2]===.11));assert.deepEqual(built.atlasSize,built.k.tier<=1?[512,1536]:[1024,3072]);assert.doesNotMatch(source.replace('m.e.drawImage(m.g.canvas,','m.e.copyAuthoredCanvas(').replace('m.e.drawImage(g.canvas,','m.e.copyAuthoredCanvas('),/drawImage|fetch\(|\.jpe?g|Image\(/); // NQROOMS3: allow the second exact copy from the locally authored room canvas, never external photos.
     const B=built.pend.builders[0],paving=B.custom.get('nq_paving').m;assert.equal(paving.map.wrapS,built.k.THREE.RepeatWrapping);assert.equal(paving.map.wrapT,built.k.THREE.RepeatWrapping);
     const court=built.info.campus.yard.court;assert.equal(court.width,14.68);assert.equal(court.length,27.06);assert.equal(court.lineWidth,.05);assert.ok(built.info.campus.features.some(f=>f.id==='K1'&&f.lineWidth===.05));
   });

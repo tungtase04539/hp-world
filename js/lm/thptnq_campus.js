@@ -1374,11 +1374,12 @@ export function buildCampus(k,{atlas,louvres}){
     let P=r.footprint.map(p=>uv(r.frame,p));
     // Keep the artwork just inside the masonry, including its oblique rear
     // edges; coplanar atlas paint would retriangulate the protected shell.
-    const ring=signedArea(P)>0?P:P.slice().reverse();
-    for(let i=0;i<ring.length;i++){
-      const a=ring[i],b=ring[(i+1)%ring.length],dx=b[0]-a[0],dz=b[1]-a[1];
-      P=clip(P,p=>dx*(p[1]-a[1])-dz*(p[0]-a[0])-.018*Math.hypot(dx,dz));
-    }
+    const ring=signedArea(P)>0?P:P.slice().reverse(),inset=r.type==='classroom'?.018:.1;
+    P=ring.map((a,i)=>{
+      const prev=ring[(i+ring.length-1)%ring.length],next=ring[(i+1)%ring.length],u=unit(sub(a,prev)),v=unit(sub(next,a));
+      const n0=[-u[1],u[0]],n1=[-v[1],v[0]],scale=inset/Math.max(.05,1+dot(n0,n1));
+      return add(a,mul(add(n0,n1),scale));
+    });
     P=clip(clip(clip(clip(P,p=>p[0]-x0),p=>x1-p[0]),p=>p[1]-z0),p=>z1-p[1]);
     const edges=P.map((a,i)=>({a,b:P[(i+1)%P.length],i}));
     const right=edges.filter(({a,b})=>Math.abs(a[1]-b[1])>.1).sort((a,b)=>(b.a[0]+b.b[0])-(a.a[0]+a.b[0]))[0]?.i;
@@ -1387,6 +1388,14 @@ export function buildCampus(k,{atlas,louvres}){
       const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomSpaceUV(r,layer));};
       for(let i=0;i<P.length;i++){
         const a=P[i],b=P[(i+1)%P.length];if(a[1]>z1-.001&&b[1]>z1-.001)continue;
+        // Secondary facades keep their real apertures. Their masonry already
+        // supplies this wall; an opaque atlas face here would cover its glass.
+        const edge=unit(sub(b,a)),normal=[edge[1],-edge[0]];
+        const apertured=r.openings.some(o=>{
+          const n=[dot(o.frame.n,r.frame.u),dot(o.frame.n,r.frame.n)],p=uv(r.frame,at(o.frame,(o.u0+o.u1)/2,0));
+          return dot(n,normal)>.95&&Math.abs(dot(sub(p,a),normal))<.35;
+        });
+        if(apertured)continue;
         const board=r.type==='classroom'&&i===right;
         const layer=board?'teaching':Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])?'back':'side';
         const draw=()=>quad([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],layer);
@@ -1394,7 +1403,7 @@ export function buildCampus(k,{atlas,louvres}){
       }
       for(const [y,layer]of [[y0,'floor'],[y1,'ceiling']]){
         const t=roomSpaceUV(r,layer),tex=([x,z])=>[t[0][0]+(x-x0)/(x1-x0)*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])];
-        B.mat('nq_opening_frames').color(0xffffff);B.poly(P.map(([x,z])=>[x,y,z]),P.map(tex));
+        B.mat('nq_opening_frames').color(0xffffff);for(const tri of triangles(P))B.poly(tri.map(([x,z])=>[x,y,z]),tri.map(tex));
       }
       if(r.type==='classroom')for(let i=1;i<=r.columns;i++){
         const z=z1+(z0-z1)*i/(r.columns+1);
@@ -1403,7 +1412,7 @@ export function buildCampus(k,{atlas,louvres}){
       if(r.type==='classroom'){
         const platform=clip(P,p=>p[0]-(x1-.9)),t=roomSpaceUV(r,'floor');
         feature('room_platform_'+r.id,'room-platform',()=>{
-          B.mat('nq_opening_frames').color(0xffffff);B.poly(platform.map(([x,z])=>[x,y0+.15,z]),platform.map(([x,z])=>[t[0][0]+(x-x1+.9)/.9*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])]));
+          B.mat('nq_opening_frames').color(0xffffff);for(const tri of triangles(platform))B.poly(tri.map(([x,z])=>[x,y0+.15,z]),tri.map(([x,z])=>[t[0][0]+(x-x1+.9)/.9*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])]));
         },{roomId:r.id,height:.15});
       }
       B.pop();

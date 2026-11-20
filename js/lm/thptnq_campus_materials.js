@@ -359,13 +359,13 @@ export function openingRoom(o,elements){
   const d3=elements?.D3,meeting=o.host==='D3'&&o.row===0&&d3&&d3Along(d3,[px,pz])>.8;
   const id=service?'D7-service-1-11':o.host==='D3'?(meeting?'D3-meeting':'D3-gym-'+o.row):entry?.id||o.host+'-service-'+o.row,variant=roomVariation(id);
   const type=service?'service':o.host==='D3'?(meeting?'hall':'gym'):entry?.type||'office',classroom=type.includes('classroom');
-  const roomId=id+(['D1','D4'].includes(o.host)?'/row'+o.row:'');
+  const roomId=id+(['D1','D4'].includes(o.host)?'/row'+(o.host==='D1'&&o.row===1?0:o.row):'');
   return {entryId:id,roomId,type:classroom?'classroom':type,number:classroom?entry.number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:roomVariation(roomId).seed,boardSide:classroom?'right':null};
 }
 const d3Along=(q,p)=>{const [a,b]=q.poly,dx=b[0]-a[0],dz=b[1]-a[1];return ((p[0]-a[0])*dx+(p[1]-a[1])*dz)/(dx*dx+dz*dz);};
 
 // NQROOMS3: one volume per mapped room. Classroom bounds are the existing
-// D6CORE1 partitions; unsurveyed service divisions use entry midpoints.
+// D6CORE1 partitions; unsurveyed service divisions use gaps between apertures.
 export function roomSpacePlan(openings,features,elements){
   const groups=new Map();
   for(const o of openings.filter(o=>o.roomView)){
@@ -384,21 +384,25 @@ export function roomSpacePlan(openings,features,elements){
       const lo=o.bay*f.L/q.bays,hi=(o.bay+1)*f.L/q.bays;
       P=clip(clip(clip(P,p=>uv(f,p)[0]-lo),p=>hi-uv(f,p)[0]),p=>-.225-uv(f,p)[1]);
     }else if(r.host==='D3'&&r.row===0){
-      P=clip(P,p=>r.type==='hall'?d3Along(q,p)-.8:.8-d3Along(q,p));
+      const span=type=>rooms.filter(s=>s.host==='D3'&&s.row===0&&s.type===type).flatMap(s=>s.openings.flatMap(o=>[o.u0,o.u1].map(u=>d3Along(q,o.frame.a.map((p,i)=>p+o.frame.u[i]*u)))));
+      const boundary=(Math.max(...span('gym'))+Math.min(...span('hall')))/2;
+      P=clip(P,p=>r.type==='hall'?d3Along(q,p)-boundary:boundary-d3Along(q,p));
     }else if(!shell&&r.type!=='gym'){
-      const peers=rooms.filter(s=>s.host===r.host&&s.row===r.row),anchor=s=>{
-        const doors=s.openings.filter(o=>o.door),a=doors.length?doors:s.openings;
-        return a.reduce((sum,o)=>sum+uv(f,[o.frame.a[0]+o.frame.u[0]*(o.u0+o.u1)/2,o.frame.a[1]+o.frame.u[1]*(o.u0+o.u1)/2])[0],0)/a.length;
+      const peers=rooms.filter(s=>s.host===r.host&&s.row===r.row),span=s=>{
+        const front=s.openings.filter(o=>o.frame.n[0]*f.n[0]+o.frame.n[1]*f.n[1]>.95),a=front.length?front:s.openings;
+        const x=a.flatMap(o=>[o.u0,o.u1].map(u=>uv(f,[o.frame.a[0]+o.frame.u[0]*u,o.frame.a[1]+o.frame.u[1]*u])[0]));
+        return [Math.min(...x),Math.max(...x)];
       };
-      peers.sort((a,b)=>anchor(a)-anchor(b));const i=peers.indexOf(r),u=anchor(r);
-      if(i)P=clip(P,p=>uv(f,p)[0]-(u+anchor(peers[i-1]))/2);
-      if(i<peers.length-1)P=clip(P,p=>(u+anchor(peers[i+1]))/2-uv(f,p)[0]);
+      peers.sort((a,b)=>span(a)[0]-span(b)[0]);const i=peers.indexOf(r),[lo,hi]=span(r);
+      if(i)P=clip(P,p=>uv(f,p)[0]-(lo+span(peers[i-1])[1])/2);
+      if(i<peers.length-1)P=clip(P,p=>(hi+span(peers[i+1])[0])/2-uv(f,p)[0]);
     }
     const points=P.map(p=>uv(f,p)),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
     const lo=Math.min(...xs),hi=Math.max(...xs),near=Math.min(-.24,Math.max(...zs)-.02),far=Math.min(...zs)+.025;
+    const nextFloor=r.host==='D1'&&r.row<3?Math.min(...openings.filter(o=>o.host==='D1'&&o.row===(r.row<2?2:3)).map(o=>o.floor)):null;
     Object.assign(r,{frame:f,footprint:P,u0:lo,u1:hi,near,far,depth:near-far,
       floor:shell?shell.floor+.095:r.host==='D2'?.095:Math.min(...r.openings.map(o=>o.floor))+.095,
-      ceiling:shell?shell.ceiling-.02:r.host==='D2'?q.eave-.24:Math.min(...r.openings.map(o=>o.ceiling))-.04,
+      ceiling:shell?shell.ceiling-.02:r.host==='D2'?q.eave-.24:nextFloor!==null?nextFloor-.04:Math.min(...r.openings.map(o=>o.ceiling))-.04,
       lit:!!(r.seed%2===0),partitions:[lo,hi],blackboards:r.type==='classroom'?1:0,
       platform:r.type==='classroom'?{wall:'right',u:hi-.9,height:.15}:null,
       doors:r.openings.filter(o=>o.door).map(o=>o.id),openingIds:r.openings.map(o=>o.id)});
