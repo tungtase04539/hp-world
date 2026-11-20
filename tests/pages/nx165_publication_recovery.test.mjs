@@ -279,7 +279,7 @@ test('NX165 successful builds preserve headers, stripping, receipt keys and retu
     const b = f.run(f.newCommit); assert.equal(b.status, 0, b.stderr); const next = pair(f.out);
     assert.notEqual(old.tree, next.tree); assert.notEqual(old.receipt, next.receipt);
     const headers = fs.readFileSync(path.join(f.out, '_headers'), 'utf8');
-    assert.match(headers, /X-Robots-Tag: noindex/); assert.match(headers, /microphone=\(self\)/);
+    assert.doesNotMatch(headers, /X-Robots-Tag/); assert.match(headers, /microphone=\(self\)/);
     assert.doesNotMatch(fs.readFileSync(path.join(f.out, 'index.html'), 'utf8'), /source-only|<!--/);
     assert.doesNotMatch(fs.readFileSync(path.join(f.out, 'js/world.js'), 'utf8'), /source-only|\/\*/);
     assert.match(fs.readFileSync(path.join(f.out, 'js/world.js'), 'utf8'), /value=3/);

@@ -308,8 +308,8 @@ test('NX106 real-size committed GLB consumer: exact 24 MiB parts, 25 MiB boundar
     assert.equal(marker.partBytes, 24 * MiB); assert.equal(marker.split[0].sha256, expectedHash);
     assert.deepEqual(marker.split[0].parts, p.split[0].parts);
     assert.ok(!marker.files.some(([f]) => f === 'assets/big.glb' || f === 'js/uncommitted.js'));
-    assert.match(fs.readFileSync(path.join(out, '_headers'), 'utf8'), /X-Robots-Tag: noindex, nofollow/);
-    assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n');
+    assert.doesNotMatch(fs.readFileSync(path.join(out, '_headers'), 'utf8'), /X-Robots-Tag/);
+    assert.equal(fs.readFileSync(path.join(out, 'robots.txt'), 'utf8'), 'User-agent: *\nAllow: /\n');
     assert.equal(JSON.parse(fs.readFileSync(path.join(out, 'version.json'))).sha, codeSha);
     const parts = splitPlan('assets/big.glb', big.length, GLB_PART_BYTES);
     assert.deepEqual(verifyParts(big, parts, 25 * MiB), []);

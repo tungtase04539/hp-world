@@ -44,7 +44,7 @@ test('brand and legal/demo distribution contract', () => {
   assert.equal(manifest.short_name, 'Phố Cảng');
   // OG1 owner decision: the seasonal share title starts with Tri ân; the tab title is unchanged.
   assert.match(fs.readFileSync('index.html', 'utf8'), /og:title" content="Tri ân thầy cô 20\/11 — về thăm Trường THPT Ngô Quyền \| Phố Cảng"/);
-  assert.match(fs.readFileSync('index.html', 'utf8'), /name="robots" content="noindex,nofollow"/);
+  assert.doesNotMatch(fs.readFileSync('index.html', 'utf8'), /name="robots"[^>]*noindex/); // 20/11: chủ dự án mở cho mọi trình thu thập
   assert.equal(DEMO_REWARD.permanent, true); assert.equal(DEMO_REWARD.grantPhase, 'economy');
   for (const l of ['vi', 'en']) for (const key of ['termsBody', 'privacyBody', 'aboutBody']) assert.ok(COPY[l][key].length);
   const pages = JSON.parse(fs.readFileSync('tools/pages_manifest.json', 'utf8'));
