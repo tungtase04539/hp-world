@@ -2,9 +2,9 @@
 import {setup,cameraHost} from '../staircam/audit.mjs';
 import {movementHost} from '../nqcampus/collision_audit.mjs';
 import {movementPoses} from './poses.mjs';
-export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9,only=null,orbits=null}={}){
+export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9,only=null,orbits=null,checkGeometry=false}={}){
   const ctx=await setup(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
-  const failures=[],flipExamples=[],screenFailures=[];let samples=0,hidden=0,max=0,flips=0,screenMax=0,moving=0,screenOver30=0;
+  const failures=[],flipExamples=[],screenFailures=[],geometryFailures=[];let samples=0,hidden=0,max=0,flips=0,screenMax=0,moving=0,screenOver30=0,occluded=0,clip=0;
   // CAMKEYS2: build the production collision host once, then reset each episode.
   // CI keeps all volumes/inputs and the J1 orbit-zero witness; QA retains all orbits.
   const M=movementHost(ctx);
@@ -22,6 +22,14 @@ export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9,o
       if(Math.abs(wrap(basis-first))>Math.PI/2&&flipExamples.length<12)flipExamples.push({id:pose.id,orbit,f,r,frame,first,basis});
       if(error>30&&failures.length<20)failures.push({id:pose.id,orbit,f,r,frame,error});
       H.camera.updateMatrixWorld(true);const before=M.pState.pos.clone().project(H.camera);
+      if(checkGeometry){
+        const c=H.camera.position,p=M.pState.pos,m=H.camera.matrixWorld.elements,n=H.camera.near,half=n*Math.tan(H.camera.fov*Math.PI/360),wide=half*aspect;
+        const blocked=ctx.tri.seg(c.x,c.y,c.z,p.x,p.y+1.2,p.z,.05,.15,true,true)>=0&&ctx.tri.seg(c.x,c.y,c.z,p.x,p.y+1.7,p.z,.05,.15,true,true)>=0;
+        let near=false;
+        for(const x of [-wide,wide])for(const y of [-half,half])if(ctx.tri.seg(c.x,c.y,c.z,c.x+m[0]*x+m[4]*y-m[8]*n,c.y+m[1]*x+m[5]*y-m[9]*n,c.z+m[2]*x+m[6]*y-m[10]*n,.001,0,true,true)>=0)near=true;
+        occluded+=blocked;clip+=near;
+        if((blocked||near)&&geometryFailures.length<12)geometryFailures.push({id:pose.id,orbit,f,r,frame,blocked,near});
+      }
       M.update(1/60,frame/60);
       const after=M.pState.pos.clone().project(H.camera),x=(after.x-before.x)*aspect,y=after.y-before.y,length=Math.hypot(x,y);
       if(length>1e-7){
@@ -32,5 +40,5 @@ export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9,o
       H.update(1/60);
     }
   }
-  return {samples,hidden,max,flips,failures,flipExamples,moving,screenMax,screenOver30,screenFailures};
+  return {samples,hidden,max,flips,failures,flipExamples,moving,screenMax,screenOver30,screenFailures,occluded,clip,geometryFailures};
 }

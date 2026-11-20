@@ -18,6 +18,15 @@ test('CAMKEYS2 empty worker face lists use published campus geometry',()=>{
   assert.deepEqual(hall.faces,[],'metadata remains immutable');
   wall.geometry.dispose();wall.material.dispose();
 });
+test('CAMKEYS2 a border cannot hand off to an ordinary camera behind a wall',()=>{
+  const ring=[[-1,-1],[1,-1],[1,1],[-1,1]],allowed=ring.map(([x,z])=>[x*5,z*5]),transition=ring.map(([x,z])=>[x*1.1,z*1.1]);
+  const faces=[[-5,0,2,5,0,2,5,4,2],[-5,0,2,5,4,2,-5,4,2]],hall={id:'border',ring,allowed,transition,y0:0,y1:8,faces};
+  const terraces=[{ring:allowed,stairCameras:[hall]}],cam={yaw:0,pitch:.34,dist:4,cur:4},feet=new T.Vector3(),target=new T.Vector3(0,1.45,0),eye=new T.Vector3(0,2.5,4),view={near:.3,fov:60,aspect:16/9};
+  assert.equal(enclosedStairCamera(terraces,cam,1/60,true,feet,target,eye,view,()=>0),true);
+  feet.x=1.2;target.set(1.2,1.45,0);eye.set(1.2,2.5,4);
+  assert.equal(enclosedStairCamera(terraces,cam,1/60,false,feet,target,eye,view,()=>0),true,'keep the authored safety envelope until the ordinary view is clear');
+  assert.ok(eye.z<1.9,'camera stays on the avatar side of the wall');
+});
 if(process.env.CAMKEYS2_BASE!=='1')test('CAMKEYS2 the worker geometry witness fails on the pinned base in both modes',()=>{
   for(const preload of [false,true]){
     const env={...process.env,CAMKEYS2_BASE:'1'};delete env.NODE_TEST_CONTEXT;

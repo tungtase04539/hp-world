@@ -83,7 +83,7 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // Keep a fixed destination during the exit blend; feeding its intermediate
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
-    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;next.outside=false;movement.set(cam,next);
+    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;next.lastHall=cam.stair.id;next.outside=false;movement.set(cam,next);
     cam.stairMove??=((f,r,p)=>stairMovementYaw(cam,f,r,p));
     // CAMKEYS2: a blocked diagonal may stop, but may not slide sideways against input.
     cam.stairMove.slide=(dir,x,z)=>!cam.stair||(dir.x*x+dir.z*z)>=Math.hypot(x,z)*Math.cos(Math.PI/7);
@@ -170,13 +170,13 @@ function ray(faces,x,y,z,dx,dy,dz,length,near=.01) {
   }
   return hit;
 }
-function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45) {
+function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45,aimX=feet.x,aimZ=feet.z) {
   for(const height of [1.2,1.7]) {
     const dx=feet.x-eye.x,dy=feet.y+height-eye.y,dz=feet.z-eye.z,len=Math.hypot(dx,dy,dz);
     if(ray(faces,eye.x,eye.y,eye.z,dx/len,dy/len,dz/len,len-.15,.05)<len-.15)return false;
   }
   for(const [x,y,z] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]])if(ray(faces,eye.x,eye.y,eye.z,x,y,z,.32)<.32)return false;
-  const ax=feet.x-eye.x,ay=aimY-eye.y,az=feet.z-eye.z,len=Math.hypot(ax,ay,az),h=Math.hypot(ax,az),near=view.near,half=near*Math.tan(view.fov*Math.PI/360),wide=half*view.aspect;
+  const ax=aimX-eye.x,ay=aimY-eye.y,az=aimZ-eye.z,len=Math.hypot(ax,ay,az),h=Math.hypot(ax,az),near=view.near,half=near*Math.tan(view.fov*Math.PI/360),wide=half*view.aspect;
   for(const right of [-wide,wide])for(const up of [-half,half]){
     const dx=ax/len*near+(h?az/h:1)*right-(h?ax*ay/h/len:0)*up,dy=ay/len*near+h/len*up,dz=az/len*near-(h?ax/h:0)*right-(h?az*ay/h/len:0)*up,d=Math.hypot(dx,dy,dz);
     if(ray(faces,eye.x,eye.y,eye.z,dx/d,dy/d,dz/d,d+.02,.001)<d+.02)return false;
@@ -190,7 +190,7 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     let b=campusBounds.get(terraces);
     if(!b||b.count!==terraces.length){
       b={count:terraces.length,sites:[],x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
-      for(const t of terraces){const halls=t.stairCameras||[];if(halls.length&&t.ring)b.sites.push(t.ring);for(const h of halls)for(const p of [...h.ring,...(h.transition||[])]){
+      for(const t of terraces){const halls=t.stairCameras||[];if(halls.length&&t.ring)b.sites.push(t.ring);for(const h of halls)for(const p of [...h.ring,...(h.transition||[]),...(h.allowed||[])]){
         b.x0=Math.min(b.x0,p[0]);b.x1=Math.max(b.x1,p[0]);b.z0=Math.min(b.z0,p[1]);b.z1=Math.max(b.z1,p[1]);
       }}
       campusBounds.set(terraces,b);
@@ -200,7 +200,14 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   // CAMKEYS2: finish the current volume's authored transition before selecting
   // an overlapping corridor. List order must not cut the camera at a border.
   const halls=(terraces||[]).flatMap(t=>t.stairCameras||[]).filter(h=>feet.y>=h.y0-.2&&feet.y<h.y1-1);
-  const hall=(!snap&&halls.find(h=>cam.stair?.id===h.id&&(inside(h.ring,feet.x,feet.z)||inside(h.transition,feet.x,feet.z))))||halls.find(h=>inside(h.ring,feet.x,feet.z));
+  const prior=!snap&&halls.find(h=>h.id===(cam.stair?.id??movement.get(cam)?.lastHall));
+  let retain=prior&&(inside(prior.ring,feet.x,feet.z)||inside(prior.transition,feet.x,feet.z));
+  const sites=campusBounds.get(terraces)?.sites;
+  if(prior&&!retain&&(!sites?.length||sites.some(r=>inside(r,feet.x,feet.z)))&&inside(prior.allowed,feet.x,feet.z)){
+    const faces=geometry(prior,cam.stairScene);
+    retain=faces&&(eye.distanceTo(target)<STAIR_MIN_BOOM||!clear(faces,eye,feet,view,target.y,target.x,target.z));
+  }
+  const hall=(retain&&prior)||halls.find(h=>inside(h.ring,feet.x,feet.z));
   if(!hall){if(cam.stair)cam.stair=null;return false;}
   // CAMKEYS1: entering while already holding a direction must not start a new
   // basis after the camera turns. Outside movement only records this snapshot.
@@ -211,7 +218,7 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   if(!faces)return false;
   // Preserve an explicitly refreshed compact interaction view while stationary.
   // Ordinary walking still anticipates the next flight before a wall is reached.
-  if(cam.dist<4&&(!prev&&snap&&dt===0||prev?.normal&&Math.hypot(feet.x-prev.px,feet.z-prev.pz)<.001)&&cam.cur>=2&&eye.y<hall.y1-.35&&inside(hall.allowed,eye.x,eye.z)&&clear(faces,eye,feet,view,target.y)){
+  if(cam.dist<4&&(!prev&&snap&&dt===0||prev?.normal&&Math.hypot(feet.x-prev.px,feet.z-prev.pz)<.001)&&cam.cur>=2&&eye.y<hall.y1-.35&&inside(hall.allowed,eye.x,eye.z)&&clear(faces,eye,feet,view,target.y,target.x,target.z)){
     const dist=eye.distanceTo(target);cam.stair={id:hall.id,normal:true,x:eye.x,y:eye.y,z:eye.z,px:feet.x,pz:feet.z,ty:target.y,dist,yaw:Math.atan2(eye.x-target.x,eye.z-target.z),pitch:Math.asin((eye.y-target.y)/dist)};return true;
   }
   if(prev&&!inside(hall.ring,feet.x,feet.z)){
@@ -222,7 +229,7 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     // NQEND1 C: at a corridor bend the walker can catch the previous eye.
     // A transition must keep the same minimum boom as the constrained orbit.
     const held=movement.get(cam),yaw=Math.atan2(q.x-feet.x,q.z-feet.z);
-    if((!held?.held||Math.abs(wrap(yaw-held.yaw-held.look))<Math.PI/6)&&(!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
+    if((!held?.held||Math.abs(wrap(yaw-held.yaw-held.look))<Math.PI/6)&&(!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty,target.x,target.z)){
       target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty,transition:true};return true; // CAMKEYS1: fixed exit destination.
     }
   }
