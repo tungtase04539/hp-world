@@ -7,10 +7,20 @@ const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // CAMKEYS1: keep a held direction stable while the visibility search moves the eye.
 const movement = new WeakMap();
 const INPUT_TURN = Math.PI / 15;
-export function stairMovementYaw(cam,forward,right) {
+// HUDFIX3: retire a held school basis over 250 ms, even without a key release.
+function releaseStairMovement(cam,state,dt) {
+  if(cam.stair){state.exit=0;return false;}
+  if(!state.held)return false;
+  const left=.25-(state.exit||0),step=Math.min(left,Math.max(0,dt));
+  state.yaw+=wrap(cam.yaw-state.yaw)*(step/left);state.exit=(state.exit||0)+step;
+  if(state.exit<.25-1e-9)return false;
+  movement.delete(cam);delete cam.stairMove;return true;
+}
+export function stairMovementYaw(cam,forward,right,dt=0) {
   let state=movement.get(cam);
   if(!cam.stair&&!state?.held)return cam.yaw;
   if(!state){state={held:false,look:0};movement.set(cam,state);}
+  if(releaseStairMovement(cam,state,dt))return cam.yaw; // HUDFIX3
   if(Math.hypot(forward,right)<=.05){
     state.held=false;state.look=0;
     if(!cam.stair){movement.delete(cam);delete cam.stairMove;}
@@ -40,8 +50,10 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // Keep a fixed destination during the exit blend; feeding its intermediate
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
-    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
-    cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));
+    const next=movement.get(cam)||{held:false,look:0};
+    if(next.held&&old&&cam.lastDrag!==next.lastDrag){next.yaw=yaw;next.look=0;} // HUDFIX3: a deliberate drag rebases to the displayed orbit.
+    next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
+    cam.stairMove??=((f,r,dt)=>stairMovementYaw(cam,f,r,dt));
   }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}
   return active;
 }

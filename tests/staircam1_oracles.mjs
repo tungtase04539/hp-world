@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {beforeHUDFIX3} from './hudfix3_oracles.mjs'; // HUDFIX3 owner: drag rebase and bounded exit blend.
 import proof from '../tools/qa/staircam/provenance.json' with {type:'json'};
 import cameraProof from '../tools/qa/camkeys/provenance.json' with {type:'json'}; // CAMKEYS1
 // int/ship7 (20/11): STAIRCAM1's own reviewed blocks (tools/qa/staircam/provenance.json, also proven by
@@ -14,6 +15,7 @@ export function beforeStaircam1(source,file){
 }
 // CAMKEYS1: undo only the two owner-authorized movement lines before older pins.
 export function beforeCamkeys1(source,file){
+ source=beforeHUDFIX3(source,file);
  const row=file===proof.camkeys1.file?proof.camkeys1:file===cameraProof.file?cameraProof:null;
  if(!row)return source;
  for(const block of row.blocks){

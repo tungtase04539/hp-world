@@ -30454,3 +30454,6 @@ Owner 20/11: D6 corridor section and central stair. One final census adds 578/57
 
 <!-- D6CORE1 generator preservation -->
 The live plan contains FLAGGAME F1 height and NQDANHNHAN1 L2 metadata overlays that were not in the old generator. Regeneration must reapply those exact records. The D6CORE1 provenance test removes only centralStair and requires the entire generated plan to equal the pinned live base. Restoring these records changes geometry hashes only; triangle totals, caps and every D6 collision/camera pin remain unchanged.
+
+<!-- HUDFIX3 item 1 -->
+Held school movement rebases to the displayed yaw after real pointer/touch drag. The movement hook supplies dt for a 250 ms exit blend; then the ordinary outdoor yaw path resumes. Exact-hunk beforeHUDFIX3 composes before CAMKEYS1 provenance; main.js keeps 1798 lines.
