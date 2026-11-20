@@ -30457,3 +30457,6 @@ The live plan contains FLAGGAME F1 height and NQDANHNHAN1 L2 metadata overlays t
 
 <!-- HUDFIX3 item 1 -->
 Held school movement rebases to the displayed yaw after real pointer/touch drag. The movement hook supplies dt for a 250 ms exit blend; then the ordinary outdoor yaw path resumes. Exact-hunk beforeHUDFIX3 composes before CAMKEYS1 provenance; main.js keeps 1798 lines.
+
+<!-- HUDFIX3 item 2 -->
+Port-kit errors retain a sticky dismissible copy in the caller pc-toasts region. The shared activity copy lasts 9000 ms and cannot pause on hover, so priority-100 safety always preempts it.
