@@ -28,6 +28,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const origin = 'http://127.0.0.1:' + server.address().port;
 const { chromium } = await import(PW_URL);
 const report = { mode, softwarePurpose: software ? 'Forced SwiftShader only to verify software wording; no hardware-performance claim.' : null,
+  commit: JSON.parse(fs.readFileSync(path.join(root, 'E/dist/version.json'), 'utf8')).sha,
   smokeWorkingCss: smoke,
   boundary: 'Packaged production UI on a local server; boot/recovery states are seeded and production mount functions are invoked without loading the city world.', shots: [], errors: [], consoleErrors: [], blockedRequests: [] };
 let browser;

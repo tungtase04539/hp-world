@@ -3,6 +3,7 @@ import { currentDesktopEnvironment } from '../boot_dialog.js';
 import { probeGpu, classifyGpu } from './gpu_help.js';
 import { helpText, helpPlan } from './gpu_help_copy.js';
 import { appendHelpSteps, shortGpuName } from './gpu_help_card.js';
+const languageObservers = new Map();
 
 export function liveGpuText(result, lang = 'vi') {
   if (!result.available) return helpText('liveUnknown', lang);
@@ -19,6 +20,8 @@ function readGpu(doc, environment) {
 
 export function mountGpuCheck(root, { doc = document, lang = doc.documentElement?.lang || 'vi', environment = currentDesktopEnvironment(), open = false, detect = () => readGpu(doc, environment) } = {}) {
   if (!root || !environment.desktop) return null;
+  // Reopening transient cards must not retain their old language observers.
+  for (const [node, observer] of languageObservers) if (!node.isConnected) { observer.disconnect(); languageObservers.delete(node); }
   const make = (tag, key, parent) => { const el = doc.createElement(tag); if (key) el.textContent = helpText(key, lang); parent.append(el); return el; };
   const block = make('aside', null, root); block.className = 'u3-gpu-check'; block.lang = lang;
   make('p', 'checkLead', block);
@@ -48,16 +51,17 @@ export function mountGpuCheck(root, { doc = document, lang = doc.documentElement
   const Observer = doc.defaultView?.MutationObserver;
   if (Observer) {
     const observer = new Observer(() => {
-      if (!block.isConnected) { observer.disconnect(); return; }
+      if (!block.isConnected) { observer.disconnect(); languageObservers.delete(block); return; }
       const next = doc.documentElement.lang || 'vi';
       if (next === lang) return;
       const focused = block.contains(doc.activeElement);
-      observer.disconnect();
+      observer.disconnect(); languageObservers.delete(block);
       const replacement = mountGpuCheck(root, { doc, lang: next, environment, open: details.open, detect });
       block.replaceWith(replacement);
       if (focused) replacement.querySelector('summary').focus();
     });
     observer.observe(doc.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    languageObservers.set(block, observer);
   }
   return block;
 }
