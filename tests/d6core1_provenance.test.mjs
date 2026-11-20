@@ -36,9 +36,9 @@ for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live bas
   assert.equal(beforeD6CORE1(live,row.file),old);
   const h=row.blocks[0];assert.throws(()=>beforeD6CORE1(live.replace(h.after,h.after.replace(/\S/,'!')),row.file),{code:'ERR_ASSERTION'});
 });
-test('D6CORE1 leaves the camera solver, main loop and unrelated runtime files exact',()=>{
+test('D6CORE1 leaves the camera solver, main loop and unrelated runtime files exact',async()=>{
   for(const file of ['js/main.js','js/cam_stairs.js','js/world.js','js/n1_character.js','js/npc4.js','js/lm/index.js','js/citygen.js','js/props.js','js/lm/kit.js']){
-    const source=beforeCamkeys1(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file);
+    const source=beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file),file);
     assert.equal(source,execFileSync('git',['show',BASE+':'+file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20}),file);
     if(file==='js/main.js')assert.equal(source.split('\n').length-1,1798);
   }
