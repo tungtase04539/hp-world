@@ -1,5 +1,8 @@
 // NQHUD1: presentation rules shared by the live campus UI and Node gates.
 export const FIRST_VISIT_KEY='hp3d.nq.hub.seen.v1';
+export const ROOM_HINT_KEY='hp3d.nq.exit.seen.v1'; // EXITBTN1
+export function roomHintSeen(storage){try{return storage?.getItem(ROOM_HINT_KEY)==='1';}catch{return false;}}
+export function markRoomHintSeen(storage){try{storage?.setItem(ROOM_HINT_KEY,'1');}catch{}}
 export const HUB_KEY='KeyU';
 export const ACTIONS=Object.freeze([
   ['schedule','hub'],['drum','both'],['flowers','both'],['teacher','both'],
@@ -17,11 +20,11 @@ export function chooseContext(rows,{blocked=false}={}){
     .sort((a,b)=>(b.priority??0)-(a.priority??0)||a.d-b.d||String(a.id??a.kind).localeCompare(String(b.id??b.kind)))[0]??null;
 }
 // Each id corresponds to one real DOM surface; movement/look are excluded.
-export function walkingSurfaces({phone=true,context=false,notice=false,first=false,blocked=false}={}){
+export function walkingSurfaces({phone=true,context=false,notice=false,first=false,blocked=false,indoor=false}={}){ // EXITBTN1
   if(blocked)return {targets:[],groups:[],text:[]};
   const coach=first&&(phone||!notice);
-  return {targets:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(coach?['coach-dismiss']:[])],
-    groups:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(notice?['notice']:[]),...(coach?['coach']:[])],text:[...(notice?['notice']:[]),...(coach?['coach']:[])]};
+  return {targets:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(indoor?['exit-room']:[]),...(coach?['coach-dismiss']:[])],
+    groups:[...(phone?['phone']:[]),'map','hub','info',...(context?['context']:[]),...(indoor?['exit-room']:[]),...(notice?['notice']:[]),...(coach?['coach']:[])],text:[...(notice?['notice']:[]),...(coach?['coach']:[])]};
 }
 export function createNoticeQueue({now=Date.now,limit=16}={}){
   const items=[];let next=0;

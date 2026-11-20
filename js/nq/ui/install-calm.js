@@ -64,7 +64,7 @@ export function installCalmHud({doc,win,game,hooks,storage,lang,controller,view,
     return [clockLine(),...lines.map((_,i)=>contentText(tables.captions,['ceremony',state.phase,i],lang()))];
   };
   const infoLabel=()=>{const hours=game.dayNight?.hours;if(!Number.isFinite(hours))return campusLabel('actions.info');const time=String(Math.floor(hours)%24).padStart(2,'0')+':'+String(Math.floor(hours*60)%60).padStart(2,'0'),role=identity?.get()?.role;return uiFormat(campusLabel('identityClock'),{time,role:campusLabel('roles.'+(['student','alumni'].includes(role)?role:'guest'))});};
-  calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,rows,context:contexts,closePeers,details,roomRows,infoLabel,infoPhase:()=>ceremonyState().phase,infoPhaseText:clockLine}); // NQHUD2
+  calm=createCalmHud({doc,win,storage,lang,game,inside,indoor:()=>controller.active,leave:()=>controller.leave(),rows,context:contexts,closePeers,details,roomRows,infoLabel,infoPhase:()=>ceremonyState().phase,infoPhaseText:clockLine}); // EXITBTN1: the same leave() used by Escape, including door/camera restoration.
   removers.push(hooks.on('prompt',action=>{current=action;}));
   // Sibling room prompts can register a typed label/run without depending on this UI.
   const register=e=>{const r=e.detail;if(!r?.id)return;if(r.remove)extras.delete(r.id);else if(isUiText(r.label)&&Number.isFinite(r.d)&&r.d>=0&&typeof r.run==='function')extras.set(r.id,r);};

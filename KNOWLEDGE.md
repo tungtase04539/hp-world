@@ -30394,3 +30394,6 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+<!-- EXITBTN1: campus room exit -->
+The calm HUD owns [data-nq-exit] for every active NQ interior, including all campus entry variants. install-calm passes controller.leave directly: the same owner handles Escape, the entry door/floor and camera restoration. The button shares modal suppression and adds one counted target (phone maximum seven excluding movement). Its first-room hint uses hp:nq-notice and hp3d.nq.exit.seen.v1; do not add a separate toast lane or duplicate teleport logic.
