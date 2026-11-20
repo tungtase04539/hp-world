@@ -131,8 +131,8 @@ export function register(app) {
         if (normal.id === 'nqyard') persistPos = true; // SPAWN1: HELLO loads exactly the reserved hint.
         sp = ignoredMeet ? { ...normal, id: 'meet_ignored' } : normal;
       }
-      // The gateway loads characters.pos_* at HELLO, so a used link/place is saved BEFORE the ticket is issued
-      // (§2.7). A link that was ignored or absent writes nothing.
+      // The gateway loads characters.pos_* at HELLO: persist a used link/place or reserved school pad before
+      // issuing the ticket. Other ordinary/ignored-link spawns retain the existing persistence rule.
       if (persistPos && Number.isFinite(sp.x) && Number.isFinite(sp.z)) {
         await app.db.query(
           `UPDATE characters SET pos_x = $1, pos_z = $2, yaw = $3, pos_y = NULL, updated_at = now() WHERE account_id = $4`,

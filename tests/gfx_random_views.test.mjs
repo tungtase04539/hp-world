@@ -5,9 +5,10 @@ import { makeSpawnChecker } from '../server/test/helpers/spawn_check.mjs';
 import { LM, ROADS_DT } from '../js/mapdata.js';
 import { SPAWNS, nearestSpawn } from '../js/shared/spawns.js';
 import { nearestRoad } from '../tools/qa/gfx/golden_lib.mjs';
-test('golden random views: deterministic seed, all eight zones and three conditions',()=>{
-  const a=sampleViews({seed:20261105}),b=sampleViews({seed:20261105}),c=sampleViews({seed:20261106});assert.deepEqual(a,b);assert.notDeepEqual(a.views,c.views);assert.equal(a.views.length,24);
-  assert.equal(new Set(a.views.map(v=>v.zone+':'+v.conditionKey)).size,24);
+test('golden random views: deterministic seed, all nine zones and three conditions',()=>{
+  // SPAWN1 task 1 adds the school place; keep all three conditions for every public zone.
+  const a=sampleViews({seed:20261105}),b=sampleViews({seed:20261105}),c=sampleViews({seed:20261106});assert.deepEqual(a,b);assert.notDeepEqual(a.views,c.views);assert.equal(a.views.length,27);
+  assert.equal(new Set(a.views.map(v=>v.zone+':'+v.conditionKey)).size,27);
   for(const s of SPAWNS)assert.deepEqual(a.views.filter(v=>v.zone===s.id).map(v=>v.conditionKey),CONDITIONS.map(c=>c.key));
 });
 test('golden random views: every sampled eye passes the shared spawn policy and road heading',()=>{

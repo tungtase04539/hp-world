@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {PW_URL} from '../pw.mjs';
 import {gpuChromeArgs} from '../gpulock.mjs';
 
-const phase=process.argv[2]||'after',after=phase==='after';
+const phase=process.argv[2]||'after',after=phase.startsWith('after'),group=phase==='after-group';
 if(!after){const {register}=await import('node:module');register('./base_loader.mjs',import.meta.url);}
 const {bootTestServer}=await import('../../../server/test/helpers/client.mjs');
 const {guest,connectPlayer}=await import('../../../server/test/core_util.mjs');
@@ -48,7 +48,7 @@ async function open(tier,account,label,offline=false){
   });
   if(!offline)await page.waitForFunction(()=>__hp.net?.status().conn==='live'&&__hp.net.status().started,null,{timeout:90000});
   await page.waitForFunction(()=>document.querySelector('#titleScreen')?.classList.contains('hidden'),null,{timeout:90000});
-  const dismiss=page.locator('#rotateDismiss');if(await dismiss.isVisible())await dismiss.click();
+  const dismiss=page.locator('#rotateDismiss');if(await dismiss.isVisible()&&!await page.locator('[aria-labelledby="nq-role-title"]').isVisible())await dismiss.click();
   await page.waitForTimeout(1500);
   row.gpu=await page.evaluate(()=>__hp.gpu);assert.match(row.gpu,/Apple|Metal/i);assert.doesNotMatch(row.gpu,/SwiftShader|llvmpipe|software/i);
   row.actualTier=await page.evaluate(()=>__hp.tier);assert.equal(row.actualTier,tier);
@@ -60,7 +60,6 @@ async function open(tier,account,label,offline=false){
 }
 try{
   server=await bootTestServer({INVITE_REQUIRED:'false',TRANSPORT:'ws',HP_VOICE_ENABLED:'false',QUEST3_ENABLED:'false',DEMO_PUBLIC:'false'});
-  server.app.nowMs=()=>Date.parse('2026-11-20T10:00:00+07:00');
   await new Promise(resolve=>web.listen(0,'127.0.0.1',resolve));
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true,timeout:60000,
     args:[...gpuChromeArgs(),'--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
@@ -68,29 +67,55 @@ try{
   const accounts=await Promise.all(['Lan Anh','Minh An','Hai An','Nguoi Cu'].map(n=>guest(server,n)));
   await server.app.db.query('UPDATE characters SET pos_x=-10.7,pos_z=75.6,yaw=1 WHERE account_id=$1',[accounts[3].account.id]);
   const pc=await open(3,accounts[0],'pc'),phone=await open(1,accounts[1],'phone');
-  bot=await connectPlayer(server,'Hai An',{auth:accounts[2]});
-  report.third={hint:bot.join.spawnHint,spawn:bot.welcome.spawn};
-  for(const h of [pc,phone]){
+  const third=group?await open(3,accounts[2],'third'):null;
+  if(!third){bot=await connectPlayer(server,'Hai An',{auth:accounts[2]});report.third={hint:bot.join.spawnHint,spawn:bot.welcome.spawn};}
+  const arrivals=third?[pc,phone,third]:[pc,phone];
+  for(const h of arrivals){
     assert.equal(inYard(h.row.spawn.x,h.row.spawn.z),after);
     assert.equal(h.row.dialog,after);
     if(after){
-      await h.page.waitForFunction(()=>__hp.net.players().filter(p=>p.drawn).length>=2,null,{timeout:60000});
+      await h.page.waitForFunction(()=>__hp.net.status().conn==='live'&&__hp.net.players().filter(p=>p.drawn).length>=2,null,{timeout:60000});
+      if(group){
+        await h.page.locator('[aria-labelledby="nq-role-title"] [data-role="student"]').click();
+        await h.shot('identity');
+      }
       await h.page.locator('[aria-labelledby="nq-role-title"] [data-action="close"]').click();
+      const rotate=h.page.locator('#rotateDismiss');if(await rotate.isVisible())await rotate.click();
       await h.page.waitForTimeout(1200);
       h.row.visible=await h.page.evaluate(()=>__hp.net.players().map(p=>({netId:p.netId,x:p.x,z:p.z,drawn:p.drawn})));
       h.row.net=await h.page.evaluate(()=>{const s=__hp.net.status();return {mode:s.mode,conn:s.conn,visible:s.visible,correct:s.correct,ra:s.ra};});
+      assert.equal(h.row.net.conn,'live');assert.ok(h.row.visible.filter(p=>p.drawn).length>=2,'both other fresh players are drawn');
       await h.shot('together');
+      if(group){
+        // Use the ordinary camera controls; player positions remain server-selected.
+        const turn=await h.page.evaluate(()=>{
+          const p=__hp.pState.pos,others=__hp.net.players();
+          const x=others.reduce((n,q)=>n+q.x,0)/others.length,z=others.reduce((n,q)=>n+q.z,0)/others.length;
+          const target=Math.atan2(x-p.x,z-p.z)-Math.PI,d=target-__hp.camYaw();
+          return -Math.atan2(Math.sin(d),Math.cos(d))/.0052;
+        });
+        await h.page.locator('#scene').dispatchEvent('wheel',{deltaY:580});
+        await h.page.locator('#scene').dispatchEvent('pointerdown',{pointerId:42,clientX:100,clientY:300});
+        await h.page.evaluate(dx=>{
+          window.dispatchEvent(new PointerEvent('pointermove',{pointerId:42,clientX:100+dx,clientY:340}));
+          window.dispatchEvent(new PointerEvent('pointerup',{pointerId:42,clientX:100+dx,clientY:340}));
+        },turn);
+        await h.page.waitForTimeout(1500);await h.shot('group-view');
+        h.row.camera={controls:'wheel + pointer drag',positionUnchanged:true};
+      }
       const stable=await h.page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
       assert.ok(Math.hypot(stable.x-h.row.spawn.x,stable.z-h.row.spawn.z)<.25,'real scene collision leaves the spawn stable');
     }
   }
-  assert.equal(inYard(report.third.spawn.x,report.third.spawn.z),after);
-  await pc.context.close();await phone.context.close();await bot.c.close();bot=null;
+  if(!third)assert.equal(inYard(report.third.spawn.x,report.third.spawn.z),after);
+  for(const h of arrivals)await h.context.close();await bot?.c.close();bot=null;
+  if(!group){
   const returning=await open(3,accounts[3],'returning');
   assert.ok(Math.hypot(returning.row.spawn.x+10.7,returning.row.spawn.z-75.6)<.2);assert.equal(returning.row.dialog,false);
   await returning.context.close();
   for(const tier of [3,1]){
     const solo=await open(tier,null,'solo-'+tier,true);assert.equal(inYard(solo.row.spawn.x,solo.row.spawn.z),after);assert.equal(solo.row.dialog,after);await solo.context.close();
+  }
   }
   assert.deepEqual(report.pageErrors,[]);report.complete=true;save();console.log('SPAWN1_CAPTURE_PASS '+phase);
 }catch(e){report.error=e.message;save();throw e;}
