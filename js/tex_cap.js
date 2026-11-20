@@ -4,15 +4,9 @@
 // js/device.js installs globalThis.__hpTexCap ONLY for iOS at TIER <= 1. Call sites use `globalThis.__hpTexCap?.…`,
 // so Android/PC run exactly the old code path (no global, no import: byte-pinned modules stay untouched).
 // Pure module: no DOM/WebGL imports.
-export const HERO_PX = 1024, OTHER_PX = 512;
+import { smoothRequested } from './sharp.js';
 
-// LOWEND1: the three independently measurable budgets share this already-loaded, DOM-free policy.
-export function smoothRequested(tier, part, search = globalThis.location?.search) {
-  if ((tier !== 0 && tier !== 1) || !search) return false;
-  const params = typeof search === 'string' ? new URLSearchParams(search) : search;
-  const values = params.getAll?.('smooth') ?? [];
-  return values.length === 1 && (values[0] === '1' || values[0] === part);
-}
+export const HERO_PX = 1024, OTHER_PX = 512;
 
 export function iosTexCap({ ios = false, tier = 3, search } = {}) {
   return tier <= 1 && (ios || smoothRequested(tier, 'textures', search)) ? Object.freeze({ hero: HERO_PX, other: OTHER_PX }) : null;

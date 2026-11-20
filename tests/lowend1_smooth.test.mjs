@@ -2,8 +2,8 @@ await import('./net/register.mjs');
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const THREE=await import('three');
-const {smoothRequested,iosTexCap}=await import('../js/tex_cap.js');
-const {createSharp,sharpPolicy}=await import('../js/sharp.js');
+const {iosTexCap}=await import('../js/tex_cap.js');
+const {smoothRequested,createSharp,sharpPolicy}=await import('../js/sharp.js');
 const {signRayTargets}=await import('../js/lm/place_signs.js');
 
 test('LOWEND1 only accepts one named option on T0/1; explicit graphics choices survive',()=>{

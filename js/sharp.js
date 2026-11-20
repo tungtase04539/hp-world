@@ -13,7 +13,13 @@
 //   4. ?sharp=0|1 ép tắt/bật để thử (thắng mọi thứ ở TIER ≤ 1); ?sharp=1.25 ép đúng pixel ratio; &sharpaa=0|1 ép MSAA.
 // Module THUẦN: không import three/DOM — test bằng node (tests/sharp_policy.test.mjs).
 
-import { smoothRequested } from './tex_cap.js';
+// LOWEND1: parse the optional budgets once per subsystem. The default has no stored state.
+export function smoothRequested(tier, part, search = globalThis.location?.search) {
+  if ((tier !== 0 && tier !== 1) || !search) return false;
+  const params = typeof search === 'string' ? new URLSearchParams(search) : search;
+  const values = params.getAll?.('smooth') ?? [];
+  return values.length === 1 && (values[0] === '1' || values[0] === part);
+}
 
 export const SHARP_KEY = 'hp3d.sharp.v1';        // localStorage: { off:true, why, at } hoặc { cap, at }
 export const SHARP_RUN_KEY = 'hp3d.sharp.run';   // sessionStorage: '1' khi đường nét đang vẽ ở tab đang hiện

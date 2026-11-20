@@ -16,7 +16,7 @@ import { contentTable, contentText, uiFormat, uiPlain } from '../shared/ui_text.
 import { createPlaceCard } from '../ui/place_card.js';
 import { drawPlaceSignFace, PLACE_SIGN_GEOMETRY as G } from './place_sign_face.js';
 import { reloadFontFaces, retryFontLoad } from '../shared/font_guard.js';
-import { smoothRequested } from '../tex_cap.js';
+import { smoothRequested } from '../sharp.js';
 
 const copy=contentTable(COPY,'content/places/info.json');
 const ALIAS={nhahat:'opera',baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station'};
