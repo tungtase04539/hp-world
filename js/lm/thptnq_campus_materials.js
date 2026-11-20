@@ -4,6 +4,7 @@ import { HI } from './kit.js';
 // NQROOMS2: use the same deterministic layout choice as the enterable cells.
 import ENTRIES from '../../content/nq/entries.json' with {type:'json'};
 import {roomVariation} from '../nq/rooms/variation.js';
+import {uv,clip} from './thptnq_geometry.js'; // NQROOMS3: room coordinates, shared across apertures.
 export const CAMPUS_COLOURS = Object.freeze({
   ochre: '#f3d9a4', cream: '#d8ccb2', trim: '#f3eee0', green: '#386b70',
   curb: '#dfb044', tread: '#722e29', drum: '#af2833', wood: '#38251d',
@@ -351,9 +352,99 @@ export function openingRoom(o){
     const score=e=>Math.hypot(px-e.door.x,pz-e.door.z)+Math.abs((o.floor||0)+2.08-e.door.y)*4;
     return score(a)-score(b);
   })[0];
-  const id=entry?.id||o.host+'-'+o.row+'-'+o.bay,variant=roomVariation(id);
-  const type=entry?.type||'office',classroom=type.includes('classroom');
-  return {entryId:id,type:classroom?'classroom':type,number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:variant.seed,boardSide:classroom?'right':null};
+  // NQROOMS3: unnumbered service bays must not inherit a neighbouring class.
+  const service=o.host==='D7'&&o.row===1&&o.bay===11;
+  const id=service?'D7-service-1-11':o.host==='D3'?'D3-service-'+o.row:entry?.id||o.host+'-service-'+o.row,variant=roomVariation(id);
+  const type=service?'service':o.host==='D3'?'office':entry?.type||'office',classroom=type.includes('classroom');
+  const roomId=id+(['D1','D4'].includes(o.host)?'/row'+o.row:'');
+  return {entryId:id,roomId,type:classroom?'classroom':type,number:classroom?entry.number:entry?.number||null,columns:classroom?(id==='P11'||type==='namesake classroom'?2:variant.columns):0,seed:roomVariation(roomId).seed,boardSide:classroom?'right':null};
+}
+
+// NQROOMS3: one volume per mapped room. Classroom bounds are the existing
+// D6CORE1 partitions; unsurveyed service divisions use entry midpoints.
+export function roomSpacePlan(openings,features,elements){
+  const groups=new Map();
+  for(const o of openings.filter(o=>o.roomView)){
+    const id=o.roomView.roomId;
+    if(!groups.has(id))groups.set(id,{...o.roomView,id,host:o.host,row:o.row,openings:[]});
+    groups.get(id).openings.push(o);
+  }
+  const rooms=[...groups.values()];
+  for(const r of rooms){
+    const q=elements[r.host],o=r.openings.find(o=>o.door)||r.openings[0];
+    const primary=r.type==='classroom'?o:openings.filter(o=>o.host===r.host&&o.roomView).sort((a,b)=>b.frame.L-a.frame.L)[0];
+    const f=primary.frame,shell=r.type==='classroom'&&features.find(s=>s.kind==='classroom-shell'&&s.room===Number(r.number));
+    let P=shell?.footprint||q.poly;
+    if(!shell&&r.type!=='gym'){
+      const peers=rooms.filter(s=>s.host===r.host&&s.row===r.row),anchor=s=>{
+        const doors=s.openings.filter(o=>o.door),a=doors.length?doors:s.openings;
+        return a.reduce((sum,o)=>sum+uv(f,[o.frame.a[0]+o.frame.u[0]*(o.u0+o.u1)/2,o.frame.a[1]+o.frame.u[1]*(o.u0+o.u1)/2])[0],0)/a.length;
+      };
+      peers.sort((a,b)=>anchor(a)-anchor(b));const i=peers.indexOf(r),u=anchor(r);
+      if(i)P=clip(P,p=>uv(f,p)[0]-(u+anchor(peers[i-1]))/2);
+      if(i<peers.length-1)P=clip(P,p=>(u+anchor(peers[i+1]))/2-uv(f,p)[0]);
+    }
+    const points=P.map(p=>uv(f,p)),xs=points.map(p=>p[0]),zs=points.map(p=>p[1]);
+    const lo=Math.min(...xs),hi=Math.max(...xs),near=Math.min(-.24,Math.max(...zs)-.02),far=Math.min(...zs)+.025;
+    Object.assign(r,{frame:f,footprint:P,u0:lo,u1:hi,near,far,depth:near-far,
+      floor:shell?shell.floor+.095:r.type==='gym'?.095:Math.min(...r.openings.map(o=>o.floor))+.095,
+      ceiling:shell?shell.ceiling-.02:r.type==='gym'?q.eave-.24:Math.min(...r.openings.map(o=>o.ceiling))-.04,
+      lit:!!(r.seed%2===0),partitions:[lo,hi],blackboards:r.type==='classroom'?1:0,
+      platform:r.type==='classroom'?{wall:'right',u:hi-.9,height:.15}:null,
+      doors:r.openings.filter(o=>o.door).map(o=>o.id),openingIds:r.openings.map(o=>o.id)});
+  }
+  return rooms;
+}
+
+// Orthographic ink lives on actual room-space planes. A window never gets
+// its own perspective, board, fan set or desk origin.
+export function roomSpaceUV(r,layer){
+  const key='room-space/'+(layer==='back'?r.type:'shared')+'/'+layer+'/'+Number(r.lit);
+  let cell=winMaterials.cells.get(key);
+  if(cell===undefined){
+    cell=roomCell();winMaterials.cells.set(key,cell);
+    const m=winMaterials,s=m.size/2048,x=cell%8*256+2,y=Math.floor(cell/8)*128+2,g=m.g;
+    g.save();g.scale(s,s);g.translate(x,y);g.beginPath();g.rect(0,0,252,124);g.clip();
+    const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+    if(layer==='desks'){
+      const count=6;
+      for(let i=0;i<count;i++){
+        const x=12+i*32;
+        rect(x,91,26,4,'#9d794d');rect(x+2,95,2,23,'#43392b');rect(x+22,95,2,23,'#43392b');
+        rect(x-4,106,22,3,'#ac8858');rect(x-2,109,2,10,'#4f3b2b');rect(x+14,109,2,10,'#4f3b2b');
+      }
+      for(const x of [48,118,185]){rect(x,0,1,19,'#929580');rect(x-15,19,31,2,'#cbd0bc');rect(x-3,19,7,4,'#a8ad9e');}
+    }else{
+      rect(0,0,252,124,layer==='floor'?'#bab59e':layer==='ceiling'?'#cdcebb':'#d1bf8d');
+      if(layer==='floor'){
+        for(let x=0;x<252;x+=21)rect(x,0,.7,124,'#94917c');
+        for(let y=0;y<124;y+=20)rect(0,y,252,.7,'#94917c');
+        if(r.type==='gym'){g.strokeStyle='#eee6b8';g.lineWidth=1.5;g.strokeRect(32,20,188,84);g.beginPath();g.arc(126,62,20,0,Math.PI*2);g.stroke();}
+      }else if(layer!=='ceiling'){
+        rect(0,83,252,41,'#b2ac8e');rect(0,121,252,3,'#857c61');
+        if(layer==='teaching'){
+          rect(42,31,168,48,'#aa9a72');rect(45,34,162,42,'#284d3d');
+          rect(0,119,252,5,'#c3b99a');rect(24,99,32,4,'#81978a');rect(27,103,26,16,'#57766c');
+          rect(119,8,14,19,'#8a7650');rect(122,11,8,13,'#d4c9a3');
+        }else if(layer==='back'){
+          if(r.type==='classroom'||r.type==='office'||r.type==='library'){
+            for(const x of r.type==='library'?[12,66,120,174]:[12]){
+              rect(x,42,40,78,'#7d6443');rect(x+3,45,34,71,'#48564a');
+              for(let y=51;y<113;y+=18){rect(x,y,40,2,'#b69a69');for(let i=0;i<6;i++)rect(x+5+i*5,y-5,3,5,['#b19d76','#8a6751','#829787'][i%3]);}
+            }
+          }else if(r.type==='hall'){rect(25,20,202,89,'#744536');rect(53,27,145,78,'#a69c7c');rect(17,109,218,12,'#9b7955');}
+          else if(r.type==='health'){rect(35,97,116,10,'#eee4c8');rect(38,107,4,15,'#6c8074');rect(143,107,4,15,'#6c8074');}
+          else if(r.type==='gym'){rect(98,24,56,30,'#d9d6bd');rect(116,46,20,3,'#914d34');}
+        }
+      }
+    }
+    g.restore();
+    m.e.drawImage(g.canvas,(x-2)*s,(y-2)*s,256*s,128*s,(x-2)*s,(y-2)*s,256*s,128*s);
+    m.e.save();m.e.globalCompositeOperation='source-atop';m.e.fillStyle=r.lit?'rgba(83,57,22,.45)':'rgba(0,0,0,.96)';m.e.fillRect((x-2)*s,(y-2)*s,256*s,128*s);m.e.restore();
+    m.p.fillStyle='#00e500';m.p.fillRect((x-2)*s,(y-2)*s,256*s,128*s);
+    for(const t of m.textures)t.needsUpdate=true;
+  }
+  return [winUV(cell,0,1),winUV(cell,1,1),winUV(cell,1,0),winUV(cell,0,0)];
 }
 export function roomLayerUV(o,layer){
   const r=o.roomView,key='room/'+layer+'/'+(layer==='back'||layer==='furniture'?r.type+'/'+r.columns:'shared')+'/'+Number(o.lit)+(r.type==='classroom'&&layer==='back'&&!HI&&!o.door?'/flat':'');
