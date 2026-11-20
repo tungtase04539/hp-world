@@ -35,8 +35,9 @@ try{
    const measurements=await game.pg.evaluate(()=>{
     const hp=window.__hp,gl=hp.renderer.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');
     hp.traffic?.setEnabled?.(false);
-    return {readyMs:window.__roadclear4Ready,tier:hp.tier,trafficFrozen:hp.perfStatic,renderer:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):null,measures:performance.getEntriesByType('measure').map(m=>({name:m.name,start:m.startTime,duration:m.duration}))};
+    return {readyMs:window.__roadclear4Ready,tier:hp.tier,gpu:hp.gpu,trafficFrozen:hp.perfStatic,renderer:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):null,measures:performance.getEntriesByType('measure').map(m=>({name:m.name,start:m.startTime,duration:m.duration}))};
    });
+   if(measurements.tier!==tier)throw Error('requested tier '+tier+', actual '+measurements.tier);
    const row={phase,run,tier,...measurements,pollReadyMs:game.hpReadyMs,errors:game.errors,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8'))};
    if(session){const {profile}=await session.send('Profiler.stop');fs.writeFileSync(path.join(out,phase+'-t'+tier+'-'+run+'.cpuprofile'),JSON.stringify(profile));}
    rows.push(row);fs.writeFileSync(path.join(out,'timings.json'),JSON.stringify(rows,null,2));
