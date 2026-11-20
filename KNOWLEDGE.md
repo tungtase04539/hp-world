@@ -30535,3 +30535,30 @@ NQROOMS3 groups glazing by the existing room/entry map before emitting interior 
 - CAMKEYS2 final transition qualification: early entry activates only when cam.cur is below the existing 0.72 m avatar-visibility hysteresis threshold. Raw pier triangles are not an early-entry obstruction: the existing ordinary camera owns pier fading. Broad obstruction-based activation caused ground-veranda zoom cuts in HFF/NQCAM3; HFF keeps every original assertion. NQCAM3 keeps its visibility/material/outside assertions and requires at least 9% raw pier overlap (the corrected camera produces 9.77%). S9 still receives its safe eye before the core ring.
 
 - CAMKEYS2 capture CLI: a Node audit handle can keep the command alive after its browser, server and owned scratch directory are closed. Record cleanedUp, flush stdout and exit the capture process after successful cleanup so the outer GPU lease wrapper returns normally. This changes QA process lifetime only, not the packaged game.
+
+<!-- HUDFIX3 item 1 -->
+Held school movement rebases to the displayed yaw after real pointer/touch drag. The movement hook supplies dt for a 250 ms exit blend; then the ordinary outdoor yaw path resumes. Exact-hunk beforeHUDFIX3 composes before CAMKEYS1 provenance; main.js keeps 1798 lines.
+
+<!-- HUDFIX3 item 2 -->
+Port-kit errors retain a sticky dismissible copy in the caller pc-toasts region. The shared activity copy lasts 9000 ms and cannot pause on hover, so priority-100 safety always preempts it.
+
+<!-- HUDFIX3 item 3 -->
+Incoming voice invitations use activity priority for 20 seconds with an explicit interrupt flag. Only these invitations bypass modal/text blockers; ordinary activity still defers. Native-dialog parenting and popover presentation keep answer/end actionable; remote expiry still withdraws the matching call.
+
+<!-- HUDFIX3 item 4 -->
+Port-kit success feedback in an open dialog or phone stays in its local pc-toasts region, with the original finite lifetime, reading pause and dismiss action. It never creates a delayed duplicate in the shared lane.
+
+<!-- HUDFIX3 item 5 -->
+Notice focus blockers are text/search/email/url/tel/password/number inputs, textarea and editable text regions. A focused checkbox, slider, button or select no longer suppresses unrelated notices.
+
+<!-- HUDFIX3 item 6 -->
+A visible but blocked pending queue retries every 500 ms while idle. Closing a dialog/chat/phone/voice blocker therefore drains the queue even if its final attributes no longer match the observer selector. Empty or background queues do not poll.
+
+<!-- HUDFIX3 item 7 -->
+Owner 20/11: open to crawlers also applies to cam-nang/index.html. Remove its leftover noindex,nofollow meta; retain the guide title and description.
+
+<!-- HUDFIX3 platform ownership -->
+The platform caller passes a pc-kit wrapper containing its native dialog. Resolve that open child dialog as the local host too, so success and sticky error actions stay inside the modal top layer.
+
+<!-- HUDFIX3 drag completion -->
+When rebasing a held direction during a drag, retain the unconsumed look offset. The collision-constrained camera may need several frames to finish a half turn; follow its displayed yaw until that explicit look settles, without truncating the requested rotation.
