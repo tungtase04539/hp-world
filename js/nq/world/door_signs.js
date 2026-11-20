@@ -49,7 +49,7 @@ function faceFrame(host,plan) {
 }
 // Pure placement: door anchor yaw points out of the door (exit facing), so the
 // way in is its opposite. The wall is the host veranda's back wall (D7/D8).
-export const CARD_ONLY_ENTRIES=new Set(['gym','P24','P25','P26','P27','A2-1','A2-2']); // INTEG2: entries with no surveyed door opening (same list as tests/nqwin1_facades).
+export const CARD_ONLY_ENTRIES=new Set(); // NQEND1 B: all 47 entries now have modeled doors; no cream card remains.
 export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   const rows=[];
   // NQENTER1: retain the existing two plaque textures at their actual room doors.
@@ -68,9 +68,8 @@ export function doorSpecs(anchors,{plan=NQ_PLAN,allRooms=false}={}) {
   // Numbers/names are in the single nearest HUD prompt, with no per-door texture.
   if(allRooms){
     for(const s of rows){s.leaf=false;s.mat=false;}
-    // INTEG2 (NQWIN2 merge): 40 of the 47 entries now stand at a surveyed glazed door of the campus shell, so the lit
-    // doorway card would cover that door's glazing; only the seven entries without a built door keep the card.
-    // The floor chevrons, the E/tap prompt and the entry itself are unchanged (tests/nq/integ2_door_cards.test.mjs).
+    // NQEND1 B: all 47 entries have modeled openings. Keep the floor chevrons
+    // and nearest E/tap action; never cover their glass with a cream card.
     for(const room of ENTRIES.rooms){const a=room.door,r=a.yaw*DEG;rows.push({id:room.id,host:room.host,x:a.x,y:a.y,z:a.z,inward:{x:-Math.sin(r),z:-Math.cos(r)},wall:0,sign:null,leaf:CARD_ONLY_ENTRIES.has(room.id),mat:true});}
   }
   return rows;

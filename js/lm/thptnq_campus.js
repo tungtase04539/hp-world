@@ -744,6 +744,18 @@ export function buildCampus(k,{atlas,louvres}){
       if(opening){stripSolid(cf,x0,x0+opening.u0,-.18,projection,d6.eave);stripSolid(cf,x0+opening.u1,x1,-.18,projection,d6.eave);}else stripSolid(cf,x0,x1,-.18,projection,d6.eave);
     }B.pop();
   },{footprint:d6.poly,storeys:2,bays:9,projectingBays:3,eave:d6.eave});roof(d6);
+  // NQEND1 B: N101/N103 show the upper A3 room doors on the INNER
+  // corridor wall, opposite the tall courtyard windows (which stay intact).
+  {
+    const f=basis(at(cf,0,-2.2),at(cf,cf.L,-2.2)),bw=cf.L/9,w=2.6;
+    const specs=[1,2,6,7].map(bay=>({id:'D6_corridor_entry_'+bay,host:'D6',facade:'upper-corridor',row:1,bay,frame:f,
+      u0:(bay+.5)*bw-w/2,u1:(bay+.5)*bw+w/2,v0:d6.upperFloor+.08,v1:9.3,
+      floor:d6.upperFloor,ceiling:d6.eave,arch:'seg',rise:.28,grille:true,
+      depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,door:true,room:NQ_OPENINGS.D6.rooms[1][bay]}));
+    B.push();B.onWall(f.a,at(f,f.L,0));
+    feature('NQEND1_D6_corridor_wall','room-wall',()=>{B.mat('stucco').color(C.wall);B.wall(f.L,d6.upperFloor,d6.eave,specs,{depth:NQ_OPENINGS.reveal,revealColor:C.trim});});
+    for(const o of specs)archedDoorScreen(o);B.pop();
+  }
   feature('D6_stage_canopy','canopy',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);B.box(cf.L/2,d6.canopyHeight+.15,d6.projection+d6.canopyDepth/2,cf.L/3,.3,d6.canopyDepth,{skip:['nz']});B.pop();},{opening:d6.stageWidth,reveal:d6.stageReveal,front:d6.projection+d6.canopyDepth,underside:d6.canopyHeight});
   // NQCAM2: the stage-door canopy is a camera ceiling for whoever stands at the D1 door under it.
   camRoofs.push({ring:rect(cf,cf.L/3,2*cf.L/3,d6.projection,d6.projection+d6.canopyDepth),y0:d6.canopyHeight,y1:d6.canopyHeight+.3,cover:true});
@@ -819,6 +831,17 @@ export function buildCampus(k,{atlas,louvres}){
       else wallEdge(a,b,q.eave,{exterior:id});
     }},{footprint:q.poly,storeys:2,eave:q.eave});
     arcade(q,{face:q.yard_face,bays:2,depth:2.2,backWall:false});
+    // NQEND1 B: A2 hall entries sit behind the existing open arcade. Give
+    // each its own recessed arched timber/glass screen in the room wall.
+    if(id==='J2'){
+      const f=basis(at(ff,0,-2.2),at(ff,ff.L,-2.2)),x=ff.L*.75,w=2.2;
+      const specs=[0,1].map(row=>({id:'J2_hall_entry_'+row,host:id,facade:'hall',row,bay:1,frame:f,
+        u0:x-w/2,u1:x+w/2,v0:row*q.upperFloor+.08,v1:(row+1)*q.upperFloor-.35,
+        floor:row*q.upperFloor,ceiling:(row+1)*q.upperFloor,arch:'seg',rise:w*NQ_OPENINGS.archRatio,
+        depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,door:true,room:0}));
+      wallEdge(f.a,at(f,f.L,0),q.eave,{holes:specs,collision:false});
+      B.push();B.onWall(f.a,at(f,f.L,0));for(const o of specs)archedDoorScreen(o);B.pop();
+    }
     const well=id==='J1'?rect(ff,.7,Math.min(ff.L-.5,3.7),-10.2,-2.2):[],terrace=id==='J2'?rect(cf,...q.terraceBox):[];
     for(const [i,P]of difference(triangles(q.poly),well.length?[well]:[]).entries()){feature(id+'_deck_'+i,'corridor',()=>flat(P,q.upperFloor+.08,C.red));surface(id+'_deck_'+i,P,q.upperFloor+.08,terrace.length&&(inside(centre(P),terrace)||terrace.some(p=>inside(p,P))||P.some(p=>inside(p,terrace)))?{}:{ceiling:q.eave-.22});}
     roof(q,{holes:well.length?[well]:terrace.length?[terrace]:[],...(id==='J1'?{f:frameOf(E.D7),reference:boxOf(E.D7.poly.map(p=>uv(frameOf(E.D7),p)))}:{})});
@@ -848,7 +871,15 @@ export function buildCampus(k,{atlas,louvres}){
       if(isNorth){const count=Math.max(4,Math.round(f.L/3.6)),bw=f.L/count,holes=[];for(let j=0;j<count;j++)holes.push({u0:j*bw+bw*.05,u1:(j+1)*bw-bw*.05,v0:d2.slabHeight+.38,v1:7.6,depth:.225,nqwin1:true});wallEdge(a,b,d2.eave,{holes,collisionHoles:[]});}
       if(!isNorth){
         const west=f.n[0]<-.5,bays=Math.max(2,Math.round(f.L/4));
-        if(west){wallEdge(a,b,d2.eave);windows(f,d2.eave,[1.1,5.4],bays,{cell:3});}
+        if(west){
+          // NQEND1 B: a rectangular glazed gym portal between the two
+          // surveyed west-face window bays; keep the original player wall.
+          const x=f.L/2,o={id:'D2_gym_entry',host:'D2',facade:'west-entry',row:0,bay:0,frame:f,
+            u0:x-.85,u1:x+.85,v0:.08,v1:3.5,floor:0,ceiling:d2.slabHeight,
+            depth:NQ_OPENINGS.reveal,nqwin1:true,flushSurround:true,cap:false,door:true,room:0};
+          wallEdge(a,b,d2.eave,{holes:[o],collisionHoles:[]});windows(f,d2.eave,[1.1,5.4],bays,{cell:3});
+          B.push();B.onWall(a,b);rectangularGlazing(o);B.pop();
+        }
         else facadeScreens(d2,f,{facade:'edge'+i,bays,rows:[1.1,5.4],floors:[0,4.65],ceilingStep:4.65,maxWidth:2.1});
         if(west&&HI)feature('D2_west_panels','panel-moulding',()=>{
           B.push();B.onWall(a,b);B.mat('stucco').color(C.trim);const bw=f.L/bays,z=d2.westPanelProjection;

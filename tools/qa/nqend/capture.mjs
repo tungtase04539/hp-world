@@ -50,12 +50,23 @@ if(arg('--windows','0')==='1'){
  for(const id of ['D7','D8'])for(const floor of [0,1]){const f=frame(P.elements[id]),depth=P.elements[id].verandaDepth??2.4,p=at(f,f.L*.5,-depth-2.2),q=at(f,f.L*.5,6),y=2.08+floor*P.elements[id].upperFloor+1.6;poses.push({item:10,id:`room-out-${id}-L${floor+1}`,eye:[p[0],y,p[1]],target:[q[0],y,q[1]]});}
 }
 for(const side of [-1,1])poses.push({item:3,id:'roofs-'+side,eye:[yard[0]+side*75,82,yard[1]+side*68],target:[yard[0],5,yard[1]]});
+// NQEND1: identical framed detail views for door and paint comparisons.
+const details=arg('--details','0')==='1';
+if(details){
+ poses.length=0;
+ const entries=JSON.parse(fs.readFileSync(path.join(root,'content/nq/entries.json'))).rooms;
+ for(const id of ['gym','P24','P25','P26','P27','A2-1','A2-2','P11','P32']){
+  const e=entries.find(e=>e.id===id),a=e.door,yaw=a.yaw*Math.PI/180;
+  poses.push({item:8,id:'door-'+id,eye:[a.x+Math.sin(yaw)*1.65,a.y+1.6,a.z+Math.cos(yaw)*1.65],target:[a.x,a.y+1.6,a.z],fov:90});
+ }
+ poses.push({item:7,id:'yard',eye:[yard[0]+8,6.5,yard[1]+20],target:[yard[0]-12,6,yard[1]-5]});
+}
 let browser,context,page;
 async function shot(id,item,time){const file=`${phase}-T${tier}-${time}-${id}.jpg`;await page.screenshot({path:path.join(out,file),type:'jpeg',quality:80,timeout:30000});report.shots.push({id,item,time,file});save();}
 try{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
  const {chromium}=await import(PW_URL);browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:[...gpuChromeArgs(),'--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
- context=await browser.newContext({viewport:tier===1?{width:390,height:844}:{width:1280,height:800},hasTouch:tier===1,isMobile:tier===1,deviceScaleFactor:1,serviceWorkers:'block'});
+ context=await browser.newContext({viewport:tier===1&&!details?{width:390,height:844}:{width:1280,height:800},hasTouch:tier===1,isMobile:tier===1,deviceScaleFactor:1,serviceWorkers:'block'});
  await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
  await context.addInitScript(()=>{let seed=73041;Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};localStorage.setItem('hp3d.nq.role.v1',JSON.stringify({role:'student',name:'Minh An',khoa:'2026–2029',at:Date.now()}));});
  page=await context.newPage();page.on('pageerror',e=>{report.pageErrors.push(e.message);save();});page.on('console',m=>{if(m.type()==='error'){report.consoleErrors.push(m.text());save();}});
@@ -65,7 +76,7 @@ try{
  await page.waitForFunction(()=>__hp.world.lmProc.complete,null,{timeout:240000});await page.evaluate(()=>__hp.nq?.ready);await page.evaluate(()=>{document.getElementById('rotateDismiss')?.click();});await page.waitForTimeout(3000);
  Object.assign(report,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu})));assert.equal(report.tier,tier);assert.match(report.gpu,/Apple|Metal/);assert.doesNotMatch(report.gpu,/SwiftShader|software|llvmpipe/i);save();
  // Real yard input while collecting RAF frame time and CPU/GPU main-scene render cost.
- if(!resume){
+ if(!resume&&!details){
  await page.evaluate(()=>{const h=__hp,r=h.renderer,g=r.getContext(),ext=g.getExtension('EXT_disjoint_timer_query_webgl2'),render=r.render;window.__i2perf={frames:[],cpu:[],gpu:[],pending:[],hidden:0,running:true};const s=__i2perf;let last=0;function frame(t){if(!s.running)return;if(last)s.frames.push(t-last);last=t;if(!h.player.group.visible)s.hidden++;for(const q of [...s.pending])if(g.getQueryParameter(q,g.QUERY_RESULT_AVAILABLE)){if(!g.getParameter(ext.GPU_DISJOINT_EXT))s.gpu.push(g.getQueryParameter(q,g.QUERY_RESULT)/1e6);g.deleteQuery(q);s.pending.splice(s.pending.indexOf(q),1);}requestAnimationFrame(frame);}requestAnimationFrame(frame);r.render=function(scene,camera){if(scene!==h.scene)return render.call(this,scene,camera);const q=ext&&!g.getQuery(ext.TIME_ELAPSED_EXT,g.CURRENT_QUERY)?g.createQuery():null;if(q)g.beginQuery(ext.TIME_ELAPSED_EXT,q);const start=performance.now();try{return render.call(this,scene,camera);}finally{s.cpu.push(performance.now()-start);if(q){g.endQuery(ext.TIME_ELAPSED_EXT);s.pending.push(q);}}};s.stop=()=>{s.running=false;r.render=render;};});
  const yardRoute={id:'yard-performance',points:[{x:yard[0]+4,y:2.08,z:yard[1]-6},{x:yard[0]+4,y:2.08,z:yard[1]+6},{x:yard[0]+4,y:2.08,z:yard[1]-6}]};
  report.routes.push(await keyboardRoute(page,yardRoute,{timeoutMs:45000,tolerance:.2}));await page.waitForTimeout(300);
@@ -73,7 +84,7 @@ try{
  }
  if(arg('--perf-only','0')==='1'){report.complete=true;save();}
  else {
-  if(resume!=='shots'){
+  if(resume!=='shots'&&!details){
   // Keep the production camera and avatar for all movement proof.
   const {prepare}=await import('../nqcampus/collision_audit.mjs');
   const {ctx:walkCtx}=await prepare();const ctx={E:P.elements};
@@ -96,8 +107,8 @@ try{
   }
   // Action strips are recorded by actions.mjs under the appropriate ceremony phase.
   for(const time of arg('--walk-only','0')==='1'?[]:['day','night']){
-   await page.evaluate(time=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.setTime(time==='day'?10.5/24:22/24);const c=__hp.renderer.domElement;c.dataset.integ2='1';let s=document.getElementById('integ2-capture-style');if(!s){s=document.createElement('style');s.id='integ2-capture-style';s.textContent='body *{visibility:hidden!important}canvas[data-integ2]{visibility:visible!important}';document.head.append(s);}},time);
-   for(const pose of poses){if(report.shots.some(s=>s.id===pose.id&&s.time===time))continue;await page.evaluate(async pose=>{const T=await import('/lib/three.module.js'),cam=new T.PerspectiveCamera(75,innerWidth/innerHeight,.06,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;},pose);await page.waitForTimeout(180);await shot(pose.id,pose.item,time);}
+   await page.evaluate(time=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();__hp.setTime(time==='day'?12/24:21/24);const c=__hp.renderer.domElement;c.dataset.integ2='1';let s=document.getElementById('integ2-capture-style');if(!s){s=document.createElement('style');s.id='integ2-capture-style';s.textContent='body *{visibility:hidden!important}canvas[data-integ2]{visibility:visible!important}';document.head.append(s);}},time);
+   for(const pose of poses){if(report.shots.some(s=>s.id===pose.id&&s.time===time))continue;await page.evaluate(async pose=>{const T=await import('/lib/three.module.js'),cam=new T.PerspectiveCamera(pose.fov||75,innerWidth/innerHeight,.06,3000);cam.position.fromArray(pose.eye);cam.lookAt(...pose.target);cam.updateMatrixWorld(true);__hp._aerialCam=cam;},pose);await page.waitForTimeout(180);await shot(pose.id,pose.item,time);}
   }
   report.complete=true;save();
  }

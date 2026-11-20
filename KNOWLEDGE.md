@@ -30343,3 +30343,10 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 
 - Theo phương án dời neo được chủ dự án cho phép: D4-4/5/6 dùng ba nhịp trống 2/4/7 của hiên trệt D4 (chỉ đổi `door.x/y/z` trong entries, nhãn/phòng/tầng phòng vẫn giữ). Các ô này dùng cửa kính chữ nhật cùng loại D4. Không tự dựng cầu thang chưa được khảo sát; không bỏ collider hiên tầng trên mà thiếu đường nối.
 - Test chạy movement thật từ đầu bắc hiên tới ba cửa rồi về, kiểm sàn/thoát không rescue và đúng nearest action ở T1/T3. Va chạm đi bộ không đổi.
+
+
+## NQEND1 B — hết thẻ cửa kem (20/11/2026)
+
+- Bảy lối còn lại có cửa trong batch atlas sẵn có: gym giữa hai nhịp mặt tây D2; A2-1/2 sau vòm J2; P24–P27 ở tường TRONG hành lang D6, cách mặt cửa sổ sân 2,2 m (ảnh chủ dự án N101/N103). Không đổi chín cửa sổ cao ngoài sân D6. Cửa D6 dùng vòm nông và hoa sắt chữ nhật tự vẽ trong atlas, không thêm draw call.
+- `CARD_ONLY_ENTRIES` rỗng; tất cả 47 neo khớp một cửa thật ≤ 2 mm, giữ thảm mũi tên và tương tác E/chạm. Test bắn tia kiểm lỗ tường thật trước kính ở cả T1/T3; không dùng tấm kem che tường.
+- Tổng sau A+B: 12718/12772/29133/32621 tam giác T0/T1/T2/T3, 8 call. So với ff5fc93: A +6/+6/+16/+16; B +207/+207/+367/+367. Băm collision chuẩn hoá 93f09f4b… và walking 3546748a… giữ nguyên. Ghim/trần được cập nhật chung một lần trong bước nghiệm thu.

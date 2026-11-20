@@ -332,7 +332,7 @@ export const openingColourUV=i=>winUV(127,(i+.5)/8,.5);
 export function openingAtlasUV(o,{leaf=false,interior=false}={}){
   const kind=interior?'interior':leaf?(o.door?'leaf-door':o.type==='shutter'?'leaf-shutter':'leaf-window'):o.type;
   const shape=leaf||interior?'leaf':Math.round((o.rise||0)/(o.v1-o.v0)*1000)+'/'+(o.door?Math.round((o.clearDoor??1.4)/(o.u1-o.u0)*1000):0);
-  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape;
+  const key=kind+'/'+(leaf||interior?0:o.room||0)+'/'+(o.lit?1:0)+'/'+shape+(o.grille?'/grille':''); // NQEND1 B
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
     cell=winMaterials.cells.size;if(cell>=127)throw Error('NQWIN2 atlas capacity');
@@ -374,6 +374,15 @@ function paintOpeningCell(m,cell,o,kind){
     const bottom=isDoor?y0+(y1-y0)*.64:y1;
     if(!isDoor)timber((x0+x1)/2-1,y0,2,bottom-y0);
     for(let j=1;j<4;j++)timber(x0,y0+(bottom-y0)*j/4-1,x1-x0,2);
+    // NQEND1 B: original nested-rectangle ironwork for the A3 corridor
+    // doors seen in N101/N103; painted into the existing opaque batch.
+    if(isDoor&&o.grille)for(const [c,ink] of [[g,'#52988a'],[e,'#020503'],[p,'#009408']]){
+      c.strokeStyle=ink;c.lineWidth=.8;
+      for(let j=0;j<4;j++){
+        const cy=y0+(bottom-y0)*(j+.5)/4,cx=(x0+x1)/2,ww=(x1-x0)*.62,hh=(bottom-y0)*.18;
+        c.strokeRect(cx-ww/2,cy-hh/2,ww,hh);c.strokeRect(cx-ww*.22,cy-hh*.28,ww*.44,hh*.56);
+      }
+    }
     if(isDoor){timber(x0,bottom,x1-x0,y1-bottom);g.strokeStyle=OPENING_PAINT.bead;g.lineWidth=1.2;
       for(let j=0;j<2;j++)g.strokeRect(x0+5,bottom+4+j*(y1-bottom)*.45,x1-x0-10,(y1-bottom)*.34);}
   };
