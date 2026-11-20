@@ -157,21 +157,53 @@ export function solveSignPlacement(anchor, probe) {
   return null;
 }
 
+// LOWEND2: short-lived views for static sign-placement rays. Three still applies
+// the source transform, side, material groups and native triangle intersection.
+export function signRayTargets(meshes) {
+  const vertex = new THREE.Vector3(), block = 3 * 128;
+  return meshes.flatMap(mesh => {
+    const g = mesh.geometry, pos = g?.attributes.position;
+    if (!(pos?.array ?? pos?.data?.array)?.length || (g.index && !g.index.array?.length)
+      || mesh.raycast !== THREE.Mesh.prototype.raycast || g.morphAttributes.position?.length) return mesh;
+    const indices = g.index, start = g.drawRange.start;
+    const end = Math.min(indices?.count ?? pos.count, start + g.drawRange.count);
+    if (end-start < block*4 || start%3 || (end-start)%3 || g.groups.some((group,i) => group.start%3 || group.count%3
+      || i && group.start < g.groups[i-1].start + g.groups[i-1].count)) return mesh;
+    const targets = [];
+    for (let begin = start; begin < end; begin += block) {
+      const limit = Math.min(end, begin+block), box = new THREE.Box3();
+      for (let i = begin; i < limit; i++) {
+        vertex.fromBufferAttribute(pos, indices ? indices.getX(i) : i);
+        box.expandByPoint(vertex);
+      }
+      box.expandByScalar(.00001);
+      const geometry = Object.create(g), target = Object.create(mesh);
+      geometry.drawRange = {start: begin, count: limit-begin};
+      geometry.boundingBox = box;
+      geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      target.geometry = geometry;
+      targets.push(target);
+    }
+    return targets;
+  });
+}
+
 export function worldProbe(world, surfaceY, scene) {
   const ray=new THREE.Raycaster(),meshes=new Map(),grounds=[];
+  let groundTargets;
   scene?.traverse(o=>{if(o.isMesh&&/^ground_(local|lake|hosen)$/.test(o.name))grounds.push(o);});
   const groundAt=(x,z,anchor)=>{
     const bare=world.groundHeight(x,z),base=surfaceY?surfaceY(x,z,3):bare+(world.roadNet?.surfaceAt(x,z)||0);
     const forecourtEdge=landscapedForecourtAt(x,z,anchor);
     if(!scene)return {y:base,paved:base>bare+.025,forecourtEdge};
-    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,list);}
+    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,signRayTargets(list));}
     ray.set(new THREE.Vector3(x,base+1.6,z),new THREE.Vector3(0,-1,0));ray.far=1.7;
     const top=ray.intersectObjects(meshes.get(anchor.module),false).find(h=>h.face?.normal.y>.9);
     let y=Math.max(base,top?.point.y||base);
     const paved=base>bare+.025||!!(top&&top.point.y>bare+.025)||!!claimAt(x,z,['plaza'])||paintedForecourtAt(x,z,anchor);
     // The large terrain meshes need a ray only for a confirmed forecourt.
     // Never raycast the whole city for rejected grass/road/solid candidates.
-    if((paved||forecourtEdge)&&y<bare+.025){const land=ray.intersectObjects(grounds,false)[0];if(land)y=Math.max(y,land.point.y);}
+    if((paved||forecourtEdge)&&y<bare+.025){groundTargets??=signRayTargets(grounds);const land=ray.intersectObjects(groundTargets,false)[0];if(land)y=Math.max(y,land.point.y);}
     return {y,paved,forecourtEdge};
   };
   return (x,z,anchor)=>{

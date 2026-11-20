@@ -178,7 +178,13 @@ export function checkerMaterial() {
 // disjoint: interiors replace the source triangles, never sit above them.
 function side(v,a,b) { return (b[0]-a[0])*(v.position[2]-a[1])-(b[1]-a[1])*(v.position[0]-a[0]); }
 function interpolate(a,b,t) {
-  return Object.fromEntries(Object.keys(a).map(k=>[k,a[k].map((v,i)=>v+(b[k][i]-v)*t)]));
+  const vertex = {};
+  for (const name of Object.keys(a)) {
+    const av = a[name], bv = b[name], values = new Array(av.length);
+    for (let i = 0; i < av.length; i++) values[i] = av[i] + (bv[i] - av[i]) * t;
+    vertex[name] = values;
+  }
+  return vertex;
 }
 function split(poly,a,b) {
   const pos=[],neg=[];
@@ -204,9 +210,14 @@ function convexPieces(P) {
 }
 function emit(out,poly,names) {
   for(let i=1;i+1<poly.length;i++) {
-    const tri=[poly[0],poly[i],poly[i+1]],p=tri.map(v=>new THREE.Vector3(...v.position));
-    if(new THREE.Vector3().subVectors(p[1],p[0]).cross(new THREE.Vector3().subVectors(p[2],p[0])).lengthSq()<4e-12)continue;
-    for(const v of tri)for(const name of names)out[name].push(...v[name]);
+    // LOWEND2: the same cross product and threshold as Vector3.cross().lengthSq().
+    const a = poly[0], b = poly[i], c = poly[i+1];
+    const p = a.position, q = b.position, r = c.position;
+    const ax = q[0]-p[0], ay = q[1]-p[1], az = q[2]-p[2];
+    const bx = r[0]-p[0], by = r[1]-p[1], bz = r[2]-p[2];
+    const x = ay*bz-az*by, y = az*bx-ax*bz, z = ax*by-ay*bx;
+    if (x*x+y*y+z*z < 4e-12) continue;
+    for (const name of names) out[name].push(...a[name], ...b[name], ...c[name]);
   }
 }
 function geometry(data,attributes) {
@@ -219,12 +230,25 @@ export function partitionStripSurface(source,plan) {
   const bounds=plan.bounds||BOUNDS; // PARK1: explicit bounds for the rear parcel only
   const attrs=source.attributes,names=Object.keys(attrs),inside=Object.fromEntries(names.map(k=>[k,[]])),outside=Object.fromEntries(names.map(k=>[k,[]]));
   const regions=plan.parcels.flatMap(convexPieces),holes=[...plan.exclusions,rectangle(-1e6,-1e6,bounds[0],1e6),rectangle(bounds[2],-1e6,1e6,1e6),rectangle(bounds[0],-1e6,bounds[2],bounds[1]),rectangle(bounds[0],bounds[3],bounds[2],1e6)].flatMap(convexPieces);
-  const index=source.index?.array||Array.from({length:attrs.position.count},(_,i)=>i);
+  const index = source.index?.array, count = index?.length ?? attrs.position.count;
+  // All cuts are consumed before reading the next face. Intersections own their
+  // channels; the three source corners can be filled repeatedly in place.
+  const tri = Array.from({length:3}, () => Object.fromEntries(names.map(k => [k, new Array(attrs[k].itemSize)])));
   let replaced=0;
-  for(let i=0;i<index.length;i+=3) {
-    const tri=Array.from({length:3},(_,j)=>Object.fromEntries(names.map(k=>[k,Array.from({length:attrs[k].itemSize},(_,n)=>attrs[k].array[index[i+j]*attrs[k].itemSize+n])])));
-    const minX=Math.min(...tri.map(v=>v.position[0])),maxX=Math.max(...tri.map(v=>v.position[0])),minZ=Math.min(...tri.map(v=>v.position[2])),maxZ=Math.max(...tri.map(v=>v.position[2]));
-    if(maxX<bounds[0]||minX>bounds[2]||maxZ<bounds[1]||minZ>bounds[3]||tri.some(v=>v.normal&&v.normal[1]<.8)) {emit(outside,tri,names);continue;}
+  for (let i = 0; i < count; i += 3) {
+    for (let j = 0; j < 3; j++) {
+      const id = index ? index[i+j] : i+j;
+      for (const name of names) {
+        const attr = attrs[name], values = tri[j][name], offset = id*attr.itemSize;
+        for (let n = 0; n < values.length; n++) values[n] = attr.array[offset+n];
+      }
+    }
+    const [a,b,c] = tri, p = a.position, q = b.position, r = c.position;
+    if (Math.max(p[0],q[0],r[0]) < bounds[0] || Math.min(p[0],q[0],r[0]) > bounds[2]
+      || Math.max(p[2],q[2],r[2]) < bounds[1] || Math.min(p[2],q[2],r[2]) > bounds[3]
+      || a.normal && (a.normal[1]<.8 || b.normal[1]<.8 || c.normal[1]<.8)) {
+      emit(outside,tri,names); continue;
+    }
     let remain=[tri],selected=[];
     for(const ring of regions) {
       const next=[];

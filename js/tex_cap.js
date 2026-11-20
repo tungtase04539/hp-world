@@ -1,13 +1,14 @@
 // iOS TIER 1 texture caps (hotfix phone-D, 18/11/2026). WebKit kills the iOS tab from memory; at the NQ gate
 // ~331 MB of WebGL textures were live (Chrome iOS emulation, T1). Large procedural atlases and the horizon ground
 // are downscaled BEFORE their first upload: hero textures (city facade atlas, NQ campus) to 1024 px, others to 512 px.
-// js/device.js installs globalThis.__hpTexCap ONLY for iOS at TIER <= 1. Call sites use `globalThis.__hpTexCap?.…`,
-// so Android/PC run exactly the old code path (no global, no import: byte-pinned modules stay untouched).
+// LOWEND2 extends this budget to TIER 0/1 when the owner preview is requested.
 // Pure module: no DOM/WebGL imports.
+import { smoothRequested } from './sharp.js';
+
 export const HERO_PX = 1024, OTHER_PX = 512;
 
-export function iosTexCap({ ios = false, tier = 3 } = {}) {
-  return ios && tier <= 1 ? Object.freeze({ hero: HERO_PX, other: OTHER_PX }) : null;
+export function iosTexCap({ ios = false, tier = 3, search } = {}) {
+  return tier <= 1 && (ios || smoothRequested(tier, search)) ? Object.freeze({ hero: HERO_PX, other: OTHER_PX }) : null;
 }
 
 // Static canvas/image/bitmap → a smaller canvas with the same orientation, or null when it already fits / no cap.

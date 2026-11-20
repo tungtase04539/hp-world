@@ -152,7 +152,10 @@ const WB = 100, WMARGIN = 40;
 const WG = Math.ceil((R_POLY_END + WMARGIN) / WB) * WB;   // nửa cạnh lưới (m), lưới phủ [-WG, WG]²
 const WN = (2 * WG) / WB;
 const NP = WATER_ALL.length;
-const wSegs = Array.from({ length: WN * WN }, () => []);   // [ax, az, bx, bz, polygonIdx]
+// LOWEND2: terrain and road-clearance ground samples share the immutable shore
+// geometry. Only the centre-side predicate depends on the cell. No sampled
+// coordinates or heights are retained between builds.
+const wSegs = Array.from({ length: WN * WN }, () => [[], [], []]);
 const wIn = new Uint8Array(WN * WN * NP);                   // tâm ô nằm trong polygon i
 const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon chứa tâm ô
 {
@@ -167,8 +170,17 @@ const wInList = Array.from({ length: WN * WN }, () => []);  // các polygon ch�
       const ix1 = ci(Math.min(ax, bx) - WMARGIN), ix2 = ci(Math.max(ax, bx) + WMARGIN);
       const iz1 = ci(Math.min(az, bz) - WMARGIN), iz2 = ci(Math.max(az, bz) + WMARGIN);
       if (ix2 < 0 || ix1 >= WN || iz2 < 0 || iz1 >= WN) continue;
+      const ex = bx - ax, ez = bz - az, denom = ex*ex + ez*ez || 1e-9;
+      const edge = {ax, az, bx, bz, ex, ez, denom, pi};
       for (let cz = Math.max(0, iz1); cz <= Math.min(WN - 1, iz2); cz++) {
-        for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) wSegs[cz * WN + cx].push([ax, az, bx, bz, pi]);
+        const mz = -WG + (cz + .5) * WB;
+        for (let cx = Math.max(0, ix1); cx <= Math.min(WN - 1, ix2); cx++) {
+          const mx = -WG + (cx + .5) * WB, lists = wSegs[cz * WN + cx];
+          const segment = {edge, centreSide: ex*(mz-az) - ez*(mx-ax) > 0};
+          lists[0].push(segment);
+          if (fullLakes.has(pi)) lists[1].push(segment);
+          if (pi >= WATER.length) lists[2].push(segment);
+        }
       }
     }
     const ix1 = ci(x1), ix2 = ci(x2), iz1 = ci(z1), iz2 = ci(z2);
@@ -186,19 +198,19 @@ const wParity = new Uint8Array(NP);
 function indexedWaterSD(x, z, lakeOnly = 0) {
   const cx = Math.floor((x + WG) / WB), cz = Math.floor((z + WG) / WB);
   if (cx < 0 || cx >= WN || cz < 0 || cz >= WN) return WMARGIN;
-  const cell = cz * WN + cx, segs = wSegs[cell];
+  const cell = cz * WN + cx, segs = wSegs[cell][lakeOnly];
   const mx = -WG + (cx + 0.5) * WB, mz = -WG + (cz + 0.5) * WB;   // tâm ô
   const dx = x - mx, dz = z - mz;
   let bd = WMARGIN, inside = false;
   for (let k = 0; k < segs.length; k++) {
-    const s = segs[k], ax = s[0], az = s[1], bx = s[2], bz = s[3];
-    if (lakeOnly === 1 && !fullLakes.has(s[4]) || lakeOnly === 2 && s[4] < WATER.length) continue;
-    const d = distToSeg(x, z, ax, az, bx, bz);
+    const {edge, centreSide} = segs[k];
+    const {ax, az, bx, bz, ex, ez, denom, pi} = edge;
+    const t = clamp(((x-ax)*ex + (z-az)*ez) / denom, 0, 1);
+    const d = Math.hypot(x - (ax + ex*t), z - (az + ez*t));
     if (d < bd) bd = d;
     // đoạn tâm-ô→điểm cắt cạnh (a,b)? quy ước nửa-mở (>0) để đỉnh chung 2 cạnh chỉ đếm 1 lần
-    const ex = bx - ax, ez = bz - az;
-    if ((ex * (mz - az) - ez * (mx - ax) > 0) === (ex * (z - az) - ez * (x - ax) > 0)) continue;
-    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[s[4]] ^= 1;
+    if (centreSide === (ex * (z - az) - ez * (x - ax) > 0)) continue;
+    if ((dx * (az - mz) - dz * (ax - mx) > 0) !== (dx * (bz - mz) - dz * (bx - mx) > 0)) wParity[pi] ^= 1;
   }
   // trong nước ⇔ với polygon nào đó: (tâm ô nằm trong) XOR (số lần cắt lẻ)
   const inList = wInList[cell];
@@ -207,7 +219,7 @@ function indexedWaterSD(x, z, lakeOnly = 0) {
     if ((!lakeOnly || lakeOnly === 1 && fullLakes.has(pi) || lakeOnly === 2 && pi >= WATER.length) && !wParity[pi]) inside = true;
   }
   for (let k = 0; k < segs.length; k++) {
-    const pi = segs[k][4];
+    const pi = segs[k].edge.pi;
     if (wParity[pi]) { if (!wIn[cell * NP + pi]) inside = true; wParity[pi] = 0; }
   }
   return inside ? -bd : bd;
