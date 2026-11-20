@@ -9,6 +9,7 @@ const { dispatchRead: baseRead } = await import('./fixtures/entry1or/dispatch_in
 const { parse, walk } = await import('../tools/gfx/patch_audit.mjs');
 const { compileRules, releaseText, checkContent } = await import('../tools/build_pages.mjs');
 const { entryError } = await import('../js/ui3/outgame.js');
+const { beforeYEAR1 } = await import('./year1_oracle.mjs');
 
 const paths = ['css/ui3/entry_v2.css', 'js/brand.js', 'js/entry.js', 'js/entry_v2.js', 'js/entry_v2_machine.js'];
 const read = file => process.env.ENTRY1OR_COMPARE_BASE ? baseRead(file) : fs.readFileSync(file, 'utf8');
@@ -59,7 +60,8 @@ test('ENTRY1OR keeps every complete visible provider phrase byte-identical to di
     .replace(' #entryV2 .entry-form{gap:12px}', ' #entryV2 .entry-form{gap:12px}\n #entryV2 #entryV2NameError{max-inline-size:28ch;margin-top:4px}\n #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}');
   const phoneCss = expectedCss.replace(' #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}',
     ' #entryV2 .entry-play{height:auto;min-height:56px;padding-block:8px;font-size:20px;line-height:24px}\n /* Unlabelled captcha fallback text has no state; embedded challenges keep their own typography. */\n #entryV2 .u3-captcha{font-size:0;line-height:0}\n #entryV2 .u3-captcha :is([role=status],[role=alert],[aria-label]){font:400 14px/20px var(--font-ui)}');
-  assert.equal(read('css/ui3/entry_v2.css'), phoneCss);
+  // YEAR1 Task 1/3: permit only the exact appended guidance/layout block.
+  assert.equal(beforeYEAR1(read('css/ui3/entry_v2.css'), 'css/ui3/entry_v2.css'), phoneCss);
   assert.match(read('js/entry_flag.js'), /ENTRY_V2_DEFAULT = false/);
   for (const lang of ['vi', 'en']) assert.equal(entryError(new Error('idp_unavailable'), lang), entryError(new Error('Google chưa sẵn sàng / Google unavailable'), lang));
 });

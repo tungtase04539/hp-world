@@ -89,3 +89,10 @@ html[data-glass="blur"] #entryV2 .entry-card{background:var(--glass);backdrop-fi
  #entryV2 .entry-idp,#entryV2 .entry-home{min-height:44px;margin-block:-10px}
 }
 @media(prefers-reduced-motion:reduce){#entryV2 *,body.entry-v2 #titleScreen,body.entry-v2 #titleScreen .title-art{transition-duration:0ms!important}}
+
+/* YEAR1 */
+#entryV2 .entry-year-group .entry-year-example{display:block}
+#entryV2 .entry-age-prefix{display:inline}
+@media(max-width:700px),(pointer:coarse) and (orientation:portrait){
+ #entryV2 .entry-controls{display:flex;flex-direction:column;align-items:stretch}
+}

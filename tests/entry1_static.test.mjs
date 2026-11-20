@@ -5,6 +5,7 @@ const assert = (await import('node:assert/strict')).default;
 const fs = (await import('node:fs')).default;
 const { execFileSync } = await import('node:child_process');
 const {parse,walk} = await import('../tools/gfx/patch_audit.mjs');
+const { beforeYEAR1 } = await import('./year1_oracle.mjs');
 const BASE='811ae2d423b0199280664dc7951da234d2abab72';
 const baseRead=f=>{const spec=BASE+':'+f;assert.ok(gitHas(spec),'ENTRY1 requires its immutable dispatch input: '+spec);return execFileSync('git',['show',spec],{encoding:'utf8',timeout:30000});};
 const read=f=>process.env.ENTRY1_COMPARE_BASE ? baseRead(f) : fs.readFileSync(f,'utf8');
@@ -31,7 +32,9 @@ test('R1 legacy #outEntry form remains byte-identical to pinned base',()=>{
  const slice=s=>s.slice(s.indexOf('  return new Promise(resolve => {',s.indexOf('export async function enterIdentity')));
  // 18/11 (chủ dự án: bàn phím tự bật trên máy cảm ứng): CHỈ một khác biệt được phép so với base — bấm tên gợi ý không tự focus ô tên trên màn cảm ứng.
  const soft="if(!globalThis.matchMedia?.('(pointer: coarse)')?.matches)nameInput.focus();";
- const cur=fs.readFileSync('js/entry.js','utf8');assert.equal(cur.split(soft).length,2,'exactly one soft-focus site');
+ // YEAR1 Task 1/3: exact hunks list the new field/attributes/example, below-button 16+ sentence,
+ // raw-year guard and submit-only correction focus; every other byte retains the historical R1 pin.
+ const cur=beforeYEAR1(fs.readFileSync('js/entry.js','utf8'),'js/entry.js');assert.equal(cur.split(soft).length,2,'exactly one soft-focus site');
  // PUBFIX1 M05 (owner dispatch): three validation-error focus sites now use the shared touch guard.
  assert.equal((cur.match(/focusText\((?:nameInput|yearInput)\)/g)||[]).length,3);
  // PLAYDATA1 20/11/2026 (chủ dự án: bỏ bảng hỏi dữ liệu, vào phố là đồng ý Điều khoản): thêm đúng HAI khác biệt được phép —

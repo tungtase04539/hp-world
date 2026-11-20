@@ -30397,3 +30397,10 @@ The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall face
 
 <!-- EXITBTN1: campus room exit -->
 The calm HUD owns [data-nq-exit] for every active NQ interior, including all campus entry variants. install-calm passes controller.leave directly: the same owner handles Escape, the entry door/floor and camera restoration. The button shares modal suppression and adds one counted target (phone maximum seven excluding movement). Its first-room hint uses hp:nq-notice and hp3d.nq.exit.seen.v1; do not add a separate toast lane or duplicate teleport logic.
+## 2026-11-20 YEAR1 — phân biệt năm sinh với tuổi ở hai màn vào phố
+
+- `entry.js` và `entry_v2.js` giữ input tên `year`, dùng text + numeric, maxlength 4, bday-year, ví dụ 2005 và tên trợ năng bốn chữ số. Lời nhắc 16+ ở dưới các nút; câu quyền riêng tư giữ nguyên. Giữ input vì danh sách 1930 đến năm hiện tại −16 khác tập năm mà age_rule hiện tại chấp nhận (UTC −17, tuổi tối đa 110); không đổi quy tắc tuổi hoặc giao thức.
+- `birthYearInputError` trong máy entry2 kiểm chuỗi thô trước khi đổi sang số: không đủ bốn chữ số hoặc nhỏ hơn 1900 báo nhập năm, không phải tuổi; không gọi xác thực/gửi đăng ký. Năm đúng định dạng vẫn qua age_rule cũ; payload vẫn là số năm bốn chữ số, không lưu năm vào draft. YEAR1 cho phép focus ô năm trên cảm ứng chỉ khi người chơi vừa gửi nhầm tuổi; các focus khác giữ HOTFIX-M.
+- Copy mới VI/EN dùng chung trong demo_content_online. Oracle `tests/year1_oracle.mjs` hoàn tác từng hunk chính xác trước PLAYDATA1/R1 và pin CSS; `year1_pin` so SHA-256 toàn tệp dispatch, từ chối hunk thiếu/trùng hoặc byte ngoài phạm vi. Hồi quy Node `year1_birth_year` có YEAR1_SOURCE_REF để chạy cùng assertion trên base ghim, không cần trình duyệt.
+
+- YEAR1 chốt: reset dấu focus chỉ ở submit tin cậy để gửi lại cùng tuổi sai vẫn focus ô năm; progress không giật focus. Hồi quy 14/14 mỗi chế độ, base 0/14; pin 2/2. Dist 71f0e92, 24 case Metal/80 JPG, không page error; xem docs/YEAR1_REPORT.md và tools/qa/year1/capture.mjs.

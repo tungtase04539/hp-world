@@ -16,6 +16,11 @@ const BASE = {
     consent: 'Đăng ký demo — đọc và đồng ý', year: 'Năm sinh', readTerms: 'Đã đọc Điều khoản', readPrivacy: 'Đã đọc Quyền riêng tư',
     accept: 'Tôi đồng ý điều khoản và việc xử lý dữ liệu cần thiết đã mô tả.', register: 'Đồng ý và tiếp tục', cancel: 'Huỷ', ageError: 'Demo dành cho người từ 16 tuổi. Hãy kiểm tra năm sinh.',
     playData: 'Cài đặt dữ liệu chơi',
+    // YEAR1: shared birth-year guidance for both entry screens.
+    yearExample: 'Ví dụ: 2005', yearAria: 'Năm sinh, bốn chữ số',
+    yearInvalid: 'Bạn hãy nhập NĂM SINH (ví dụ 2005), không phải tuổi.',
+    entryAge: 'Từ 16 tuổi.',
+    entryAgeConsent: 'Từ 16 tuổi. Bấm Chơi là bạn đồng ý Điều khoản và Quyền riêng tư.',
     feedbackBody: 'Mô tả góp ý / khiếu nại, thời điểm và biệt danh liên quan. Không ghi mã khôi phục hoặc thông tin riêng tư. Tải bản góp ý rồi gửi về hotro@phocang.app.',
     saveFeedback: 'Tải bản góp ý', unavailable: 'Chưa có liên kết nhóm chính thức.', thanks: 'Cảm ơn bạn đã chơi thử!',
     installBody: 'Chơi trực tiếp trên trình duyệt. Trên máy tính/Android, dùng nút Cài trò chơi ở màn bắt đầu nếu trình duyệt hỗ trợ. Trên Safari iPhone/iPad: Chia sẻ → Thêm vào màn hình chính. Không cần tải APK.',
@@ -28,6 +33,11 @@ const BASE = {
     consent: 'Demo registration — read and agree', year: 'Birth year', readTerms: 'I have read the Terms', readPrivacy: 'I have read the Privacy policy',
     accept: 'I agree to the terms and the necessary data processing described here.', register: 'Agree and continue', cancel: 'Cancel', ageError: 'This demo is for ages 16 and over. Please check your birth year.',
     playData: 'Play data settings',
+    // YEAR1
+    yearExample: 'e.g. 2005', yearAria: 'Birth year, four digits',
+    yearInvalid: 'Please enter the YEAR you were born (e.g. 2005), not your age.',
+    entryAge: 'Ages 16+.',
+    entryAgeConsent: 'Ages 16+. By playing, you agree to the Terms and Privacy policy.',
     feedbackBody: 'Describe your feedback or appeal, the time and relevant nickname. Do not include recovery codes or private information. Download your feedback and send it to hotro@phocang.app.',
     saveFeedback: 'Download feedback', unavailable: 'There is no official group link yet.', thanks: 'Thank you for trying the demo!',
     installBody: 'Play in your browser. On desktop/Android, use Install on the start screen if your browser supports it. On iPhone/iPad Safari: Share → Add to Home Screen. No APK download is needed.',
