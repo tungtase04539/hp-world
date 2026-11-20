@@ -41,6 +41,10 @@ test('SPAWN1 60 concurrent reservations never overlap; overflow and lease expiry
   for(let i=0;i<60;i++){const e=w.createEntity('present-'+i);e.setPose(-250,280,2,0,0,0,0);e.channel=i%3+1;w.add(e);}
   assert.equal(rule.chooseSchoolSpawn(w,()=>0,'full-school'),null,'school cells count all channels');
 });
+test('SPAWN1 the first three arrivals stay close enough for the existing phone avatar range',()=>{
+  const w=world(),points=[.99,.01,.5].map((r,i)=>rule.chooseSchoolSpawn(w,()=>r,'group-'+i));
+  for(const p of points)for(const q of points)assert.ok(Math.hypot(p.x-q.x,p.z-q.z)<5,'jitter must not scatter the first small group');
+});
 test('SPAWN1 a slow or overlapping position write holds the pad through the next ticket lifetime',()=>{
   let now=NOW;const w=new World();rule.configureSchoolSpawn(w,S.NQYARD_EVENT,()=>now);
   const first=rule.chooseSchoolSpawn(w,()=>0,'slow');

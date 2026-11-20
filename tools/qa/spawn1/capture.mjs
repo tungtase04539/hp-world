@@ -74,7 +74,7 @@ try{
     assert.equal(inYard(h.row.spawn.x,h.row.spawn.z),after);
     assert.equal(h.row.dialog,after);
     if(after){
-      await h.page.waitForFunction(()=>__hp.net.status().conn==='live'&&__hp.net.players().filter(p=>p.drawn).length>=2,null,{timeout:60000});
+      await h.page.waitForFunction(()=>__hp.net.status().conn==='live'&&__hp.net.players().filter(p=>p.drawn).length>=2&&__hp.net.status().ra.n1>=2,null,{timeout:60000});
       if(group){
         await h.page.locator('[aria-labelledby="nq-role-title"] [data-role="student"]').click();
         await h.shot('identity');
@@ -94,14 +94,13 @@ try{
           const target=Math.atan2(x-p.x,z-p.z)-Math.PI,d=target-__hp.camYaw();
           return -Math.atan2(Math.sin(d),Math.cos(d))/.0052;
         });
-        await h.page.locator('#scene').dispatchEvent('wheel',{deltaY:580});
         await h.page.locator('#scene').dispatchEvent('pointerdown',{pointerId:42,clientX:100,clientY:300});
         await h.page.evaluate(dx=>{
           window.dispatchEvent(new PointerEvent('pointermove',{pointerId:42,clientX:100+dx,clientY:340}));
           window.dispatchEvent(new PointerEvent('pointerup',{pointerId:42,clientX:100+dx,clientY:340}));
         },turn);
         await h.page.waitForTimeout(1500);await h.shot('group-view');
-        h.row.camera={controls:'wheel + pointer drag',positionUnchanged:true};
+        h.row.camera={controls:'pointer drag',positionUnchanged:true};
       }
       const stable=await h.page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));
       assert.ok(Math.hypot(stable.x-h.row.spawn.x,stable.z-h.row.spawn.z)<.25,'real scene collision leaves the spawn stable');

@@ -19,9 +19,8 @@ export function nqyardEventOn(policy = NQYARD_EVENT, now = Date.now()) {
 }
 // Occupied includes pending joins, so even a constant RNG cannot stack arrivals.
 export function pickNqyard(occupied = [], rand = Math.random) {
-  const start = Math.min(NQYARD_POINTS.length-1, Math.max(0, Math.floor(rand()*NQYARD_POINTS.length)));
-  for (let i=0;i<NQYARD_POINTS.length;i++) {
-    const p=NQYARD_POINTS[(start+i)%NQYARD_POINTS.length];
+  // Fill neighboring pads first so a small group stays within the phone avatar range.
+  for (const p of NQYARD_POINTS) {
     if (occupied.some(q => Math.hypot(p.x-q.x,p.z-q.z)<1.8)) continue;
     const jitter=()=> (Math.max(0,Math.min(1,rand()))*2-1)*NQYARD_JITTER_M;
     return {x:p.x+jitter(),z:p.z+jitter(),yaw:p.yaw,id:'nqyard'};
