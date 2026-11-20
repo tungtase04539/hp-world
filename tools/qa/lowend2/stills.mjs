@@ -4,7 +4,7 @@ import path from 'node:path';
 export async function stills(page,dir,desktop,only) {
   await page.waitForFunction(()=>__hp.world.placeSigns?.audit.length===29);
   await page.evaluate(()=>Promise.all([document.fonts.ready,__hp.world.placeSigns.ready]));
-  const cameras=await page.evaluate(async(geometryViews)=>{
+  const cameras=await page.evaluate(async({geometryViews,desktop})=>{
     const h=__hp,L=h.world.lmProc.layout.thptnq.layout,C=L.clock;
     const gate=L.gate.point;
     const direction=(a,b)=>{const dx=a[0]-b[0],dz=a[1]-b[1],d=Math.hypot(dx,dz);return [dx/d,dz/d];};
@@ -33,16 +33,18 @@ export async function stills(page,dir,desktop,only) {
       extra.push(['paving',[x+2.9,y+2.2,z+3.1],[x,y+.35,z],13],
         ['sign',[sx+fx*3.5,sign.y+2.1,sz+fz*3.5],[sx,sign.y+1.65,sz],13]);
     }
+    // The higher view is on the gate approach, clear of passing street traffic.
+    const gateDistance=desktop?13:8,gateHeight=desktop?4.05:6.4;
     return [
       ...extra,
-      ['gate',[gate[0]+nx*13,4.05,gate[1]+nz*13],[gate[0],4.4,gate[1]],13],
+      ['gate',[gate[0]+nx*gateDistance,gateHeight,gate[1]+nz*gateDistance],[gate[0],4.4,gate[1]],13],
       ['clock',[C.point[0]+nx*22,4.8,C.point[1]+nz*22],[C.point[0],2+C.centre-2,C.point[1]],13],
       ['yard',[-230,4.4,282],[-264,8,288],13],
       ['veranda',veranda(21,1.05,3.58),veranda(10,.68,3.65),13],
       ['centre',[sx+fx*5+fz*1.1,4.5,sz+fz*5-fx*1.1],[sx,4.4,sz],13],
       ['night',[mx+tx*6-tz*land*1.5,4.05,mz+tz*6+tx*land*1.5],[mx-tx*2,4.85,mz-tz*2],21],
     ];
-  },!!only?.some(id=>id==='paving'||id==='sign'));
+  },{geometryViews:!!only?.some(id=>id==='paving'||id==='sign'),desktop});
   const results={};
   for(const [id,eye,look,hour] of cameras){
     if(only ? !only.includes(id) : desktop&&!['gate','centre','night'].includes(id))continue;

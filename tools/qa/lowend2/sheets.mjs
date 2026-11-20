@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 const require=createRequire(new URL('../../../server/package.json',import.meta.url));
 const sharp=require('sharp');
-const [photos,dest,detailRun='3']=process.argv.slice(2);
+const [photos,dest,detailRun='3',gateRun='5']=process.argv.slice(2);
 const subjects={gate:'Cổng trường',clock:'Tòa nhà đồng hồ',yard:'Lễ chào cờ trong sân',
   veranda:'Hành lang D7',centre:'Biển địa danh ở Nhà hát',night:'Đèn phố ven hồ Tam Bạc'};
 fs.mkdirSync(dest,{recursive:true});
@@ -18,7 +18,7 @@ async function label(text,size,color,bold=false){
 const details=[],captions=[];
 for(const [profile,title] of [['phone4','Điện thoại P4 · TIER 1'],['software','Máy tính vẽ bằng phần mềm · TIER 0']]){
   for(const [id,subject] of Object.entries(subjects)){
-    const run=['veranda','night'].includes(id)?detailRun:'1';
+    const run=id==='gate'?gateRun:['veranda','night'].includes(id)?detailRun:'1';
     const read=arm=>{
       const dir=path.join(photos,arm,profile,run),d=JSON.parse(fs.readFileSync(path.join(dir,'run.json')));
       assert.ok(d.complete && d.pageErrors.length===0 && d.httpErrors.length===0);
