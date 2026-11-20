@@ -535,7 +535,7 @@ function updateCamera(dt) {
   const gy = surfaceY(_des.x, _des.z, _tgtS.y - 1.5);   // W3-F: mặt cầu nâng (tham chiếu = chân người chơi)
   if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
-  if (ci && !v) ci.stair?.(cam,dt,snapped,pState.pos,_tgtS,_des,camera); camera.position.copy(_des); if (typeof scene !== 'undefined' && fp?.indoor?.fade) fp.indoor.fade(scene, camera, !v && cam.occlude ? pState.pos : null); // NQCAM3: campus-only pier dither
+  if (typeof scene !== 'undefined') cam.stairScene = scene; if (ci && !v) ci.stair?.(cam,dt,snapped,pState.pos,_tgtS,_des,camera); camera.position.copy(_des); if (typeof scene !== 'undefined' && fp?.indoor?.fade) fp.indoor.fade(scene, camera, !v && cam.occlude ? pState.pos : null); // CAMKEYS2: read published mesh faces when worker metadata has none.
   camera.lookAt(_tgtS); if (cam.hid ? !ci || cam.cur > 0.72 : ci && cam.cur < 0.6) { cam.hid = !cam.hid; if (typeof player !== 'undefined') player.group.visible = !cam.hid; }   // NQCAM2: camera sát đầu (lưng dựa tường) ⇒ ẩn nhân vật
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);
@@ -558,14 +558,14 @@ function tryMove(nx, nz) {
   if (s <= 0.32 || world.landmarkCollision && !world.landmarkCollision.canStep(pState.pos, nx, nz, s)) return false; // NQCOLLIDE3: both foot heights
   // W3-F r4 (phản biện): không BƯỚC HỤT khỏi mép mặt cầu nâng / dốc xoắn trên đất (rơi tự do 5-15 m) — bề mặt mới thấp hơn
   // bề mặt đang đứng > 1,2 m = mép cầu (thành phố phẳng LAND_H: không có bậc thật nào cao thế) → như có lan can
-  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - 1.2) return false;
+  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - (typeof cam === 'undefined' ? 1.2 : cam.stairMove?.drop?.() ?? 1.2)) return false; // CAMKEYS2: keep a held stair walk on adjacent treads.
   // W3-F r5: gờ lan can giữa 2 mặt cầu nằm sát nhau (2 nhịp HVT) — collider 2D tắt trên cầu cao (onHighDeck)
   return !(world.decks && world.decks.crossesParapet(pState.pos.x, pState.pos.z, nx, nz, pState.pos.y));
 }
 
 function updatePlayerOnFoot(dt, time) {
   const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
-  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1: retain the pre-entry held basis without changing outdoor movement.
+  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r, pState.pos, dt) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS2: project the held input through the visible camera and local support.
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
 
@@ -579,8 +579,8 @@ function updatePlayerOnFoot(dt, time) {
       const nx = pState.pos.x + dir.x * speed * sdt;
       const nz = pState.pos.z + dir.z * speed * sdt;
       if (tryMove(nx, nz)) { pState.pos.x = nx; pState.pos.z = nz; }
-      else if (nx !== pState.pos.x && tryMove(nx, pState.pos.z)) pState.pos.x = nx;
-      else if (nz !== pState.pos.z && tryMove(pState.pos.x, nz)) pState.pos.z = nz; else world.campusEdgeSlide?.(pState.pos, nx, nz, tryMove, surfaceY); // NQCOLLIDE8: skewed drop edge
+      else if (nx !== pState.pos.x && (!cam.stairMove?.slide || cam.stairMove.slide(dir, nx-pState.pos.x, 0)) && tryMove(nx, pState.pos.z)) pState.pos.x = nx; // CAMKEYS2
+      else if (nz !== pState.pos.z && (!cam.stairMove?.slide || cam.stairMove.slide(dir, 0, nz-pState.pos.z)) && tryMove(pState.pos.x, nz)) pState.pos.z = nz; else if (!cam.stair) world.campusEdgeSlide?.(pState.pos, nx, nz, tryMove, surfaceY); // CAMKEYS2: preserve ordinary edge sliding outside volumes.
       resolveAll(pState.pos, 0.45);
     }
     pState.yaw += wrapPI(Math.atan2(dir.x, dir.z) - pState.yaw) * (1 - Math.exp(-10 * dt));
@@ -594,12 +594,12 @@ function updatePlayerOnFoot(dt, time) {
     if (d > cap) { pState.pos.x = x0 + dx * cap / d; pState.pos.z = z0 + dz * cap / d; }
   }
 
-  const gy = surfaceY(pState.pos.x, pState.pos.z, pState.pos.y);   // W3-F: giữ tầng mặt cầu đang đứng
+  const rawFloor = surfaceY(pState.pos.x, pState.pos.z, pState.pos.y), gy = cam.stairMove?.floor?.(pState.pos.x, pState.pos.z, pState.pos.y, rawFloor) ?? rawFloor; // CAMKEYS2: continuous support from the existing treads.
   if (consumeJump() && pState.onGround) { pState.vy = JUMP; pState.onGround = false; }
   pState.vy -= GRAV * dt;
   let y = pState.pos.y + pState.vy * dt;
-  if (y <= gy) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; }
-  pState.pos.y = y;
+  if (y <= gy || cam.stairMove?.grounded?.(pState, gy)) { if (!pState.onGround) audio.event('player.land', pState.pos); y = gy; pState.vy = 0; pState.onGround = true; } // CAMKEYS2
+  pState.pos.y = y; cam.stairMove?.finish?.(pState); // CAMKEYS2: a wall stops input instead of deflecting it across the screen.
 
   player.group.position.copy(pState.pos);
   player.group.rotation.y = pState.yaw;

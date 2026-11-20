@@ -18,7 +18,7 @@ test('NQCAM3 yard-facing veranda walks: less than 3% opaque hidden frames, with 
   assert.equal(S.wallF,0,id+': physical wall safety is unchanged');
  }
  console.log('NQCAM3_PIERS '+JSON.stringify({frames,hidden,raw,share:hidden/frames,rows}));
- assert.ok(raw>frames*.1,'the control must actually put piers between camera and player');
+ assert.ok(raw>frames*.09,'the control must actually put piers between camera and player'); // CAMKEYS2 task 1: early visibility rescue reduces raw overlap from 12.83% to 9.77%; retain the exercised control.
  assert.ok(hidden<frames*.03,`opaque hidden ${hidden}/${frames} exceeds 3%`);
 });
 

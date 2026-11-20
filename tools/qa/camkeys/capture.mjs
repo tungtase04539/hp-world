@@ -9,8 +9,8 @@ import {setup} from '../nqcampus/cam_audit.mjs';
 import {movementPoses} from './poses.mjs';
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];};
 const serveRoot=path.resolve(arg('--dist','E/dist')),out=path.resolve(arg('--out')),tier=+arg('--tier','3'),phone=tier===1;
-const inputName=arg('--input','W'),keys=[...inputName].map(k=>'Key'+k),forward=(inputName.includes('W')?1:0)-(inputName.includes('S')?1:0),right=(inputName.includes('D')?1:0)-(inputName.includes('A')?1:0),inputLength=Math.hypot(forward,right);
-if(!/^(W|A|S|D|WA|WD|SA|SD)$/.test(inputName))throw Error('Use a WASD direction for --input');
+const inputNames=arg('--inputs',arg('--input','W')).split(',');
+if(inputNames.some(name=>!/^(W|A|S|D|WA|WD|SA|SD)$/.test(name)))throw Error('Use WASD directions for --inputs');
 const result={dist:serveRoot,sha:JSON.parse(fs.readFileSync(path.join(serveRoot,'version.json'))).sha,runtimeHashes:Object.fromEntries(['js/main.js','js/footprints.js','js/lm/thptnq_campus.js','js/lm/thptnq_r1.js','js/cam_stairs.js'].filter(f=>fs.existsSync(path.join(serveRoot,f))).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(serveRoot,f))).digest('hex')])),tier,routes:[],pageErrors:[],httpErrors:[],externalBlocked:[]};
 fs.mkdirSync(out,{recursive:true});
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
@@ -24,7 +24,7 @@ const server=http.createServer((req,res)=>{
   res.writeHead(404).end();
 });
 let browser;
-const tmp=fs.mkdtempSync('/Users/macstudio/hp-world-work/tmp/CAMKEYS1/browser-');
+const tmp=fs.mkdtempSync('/Users/macstudio/hp-world-work/tmp/CAMKEYS2/browser-');
 const prior=process.env.TMPDIR;
 try {
   const ctx=await setup(arg('--runtime-root'));
@@ -52,6 +52,7 @@ try {
 
   await page.evaluate(()=>{
     const h=__hp,render=h.renderer.render;
+    h.hooks.on('frame',(_dt,_time,game)=>{window.__keyCamera=game.cam;});
     window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=false;
     let prior=null,requested=null,lastShot=-1;
     const collision=h.world.landmarkCollision,canStep=collision.canStep;
@@ -63,7 +64,7 @@ try {
       if(scene===h.scene&&camera===h.camera){
         camera.updateMatrixWorld(true);
         const p=h.pState.pos,m=camera.matrixWorld.elements;
-        const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
+        const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),matrix:m.slice(),near:camera.near,fov:camera.fov,aspect:camera.aspect,stair:window.__keyCamera?.stair,move:{...window.__keyCamera?.stairInput},displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
         if(window.__keyRecording&&prior&&(row.f||row.r)){
           const dx=row.p[0]-prior.p[0],dz=row.p[2]-prior.p[2],length=Math.hypot(dx,dz),yaw=prior.displayYaw;
           const ex=-Math.sin(yaw)*row.f+Math.cos(yaw)*row.r,ez=-Math.cos(yaw)*row.f-Math.sin(yaw)*row.r;
@@ -89,7 +90,9 @@ try {
     });
   });
   const cdp=phone?await context.newCDPSession(page):null,viewport=page.viewportSize(),joy={x:viewport.width*.23,y:viewport.height*.55};
-  for(const pose of movementPoses(ctx).filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of arg('--orbits','0,90,180,270').split(',').map(Number)){
+  const poses=arg('--poses')?JSON.parse(fs.readFileSync(path.resolve(arg('--poses')),'utf8')):movementPoses(ctx);
+  for(const inputName of inputNames)for(const pose of poses.filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of pose.orbit===undefined?arg('--orbits','0,90,180,270').split(',').map(Number):[pose.orbit]){
+    const keys=[...inputName].map(k=>'Key'+k),forward=(inputName.includes('W')?1:0)-(inputName.includes('S')?1:0),right=(inputName.includes('D')?1:0)-(inputName.includes('A')?1:0),inputLength=Math.hypot(forward,right);
     await page.evaluate(({pose,orbit})=>{
       __hp.teleport(pose.x,pose.z,orbit*Math.PI/180,.34,4);__hp.pState.pos.y=pose.y;__hp.pState.vy=0;
       window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=false;
@@ -112,9 +115,25 @@ try {
     try{await page.waitForFunction(goal=>window.__keyFrames.length>=goal,Math.max(26,+arg('--frames','26')),{timeout:15000});}
     finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else for(const key of keys)await page.keyboard.up(key);}
     const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots,shotFrames:window.__keyShotFrames};});
+    // CAMKEYS2: audit the rendered eye and near plane against emitted triangles.
+    for(const frame of capture.frames){
+      const [x,y,z]=frame.eye,[px,py,pz]=frame.p,m=frame.matrix,n=frame.near,half=n*Math.tan(frame.fov*Math.PI/360),wide=half*frame.aspect;
+      frame.occluded=ctx.tri.seg(x,y,z,px,py+1.2,pz,.05,.15,true,true)>=0&&ctx.tri.seg(x,y,z,px,py+1.7,pz,.05,.15,true,true)>=0;
+      frame.clip=false;
+      for(const right of [-wide,wide])for(const up of [-half,half])if(ctx.tri.seg(x,y,z,x+m[0]*right+m[4]*up-m[8]*n,y+m[1]*right+m[5]*up-m[9]*n,z+m[2]*right+m[6]*up-m[10]*n,.001,0,true,true)>=0)frame.clip=true;
+    }
     if(capture.shots.length!==12||new Set(capture.shotFrames).size!==12)throw Error('Twelve distinct held-input render frames are required');
     const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),commands=capture.frames.filter(r=>r.commandAngle!==null).map(r=>r.commandAngle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),commandOver30:commands.filter(a=>a>30).length,commandMax:Math.max(0,...commands),deflected:capture.frames.filter(r=>r.deflected).length,hidden:capture.frames.filter(r=>!r.visible).length};
-    row.input=inputName;row.strip=pose.id+'_'+orbit+'.jpg';row.stripFrames=capture.shotFrames;
+    row.input=inputName;row.strip=inputName+'_'+pose.id+'_'+orbit+'.jpg';row.stripFrames=capture.shotFrames;
+    row.occluded=capture.frames.filter(r=>r.occluded).length;row.clip=capture.frames.filter(r=>r.clip).length;
+    let episode=null;row.flips=0;
+    for(const frame of capture.frames){
+      const angle=Math.atan2(frame.r,frame.f),yaw=frame.move?.yaw;
+      if(!Number.isFinite(yaw))continue;
+      const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+      if(!episode||Math.abs(wrap(angle-episode.angle))>Math.PI/15)episode={angle,yaw};
+      if(Math.abs(wrap(yaw-episode.yaw))>Math.PI/2)row.flips++;
+    }
     const screen=capture.frames.filter(r=>r.screenAngle!==null).map(r=>r.screenAngle);
     Object.assign(row,{screenMeasured:screen.length,screenOver30:screen.filter(a=>a>30).length,screenOver45:screen.filter(a=>a>45).length,screenOver90:screen.filter(a=>a>90).length,screenMax:Math.max(0,...screen)});
     const jpg=await page.evaluate(async frames=>{
@@ -122,8 +141,11 @@ try {
       const g=canvas.getContext('2d');images.forEach((im,i)=>g.drawImage(im,i%4*w,Math.floor(i/4)*h,w,h));return canvas.toDataURL('image/jpeg',.8).split(',')[1];
     },capture.shots);
     fs.writeFileSync(path.join(out,row.strip),Buffer.from(jpg,'base64'));
-    result.routes.push(row);save();console.log('CAMKEYS1_SAMPLE '+JSON.stringify({...row,frames:row.frames.length}));
+    result.routes.push(row);save();console.log('CAMKEYS2_SAMPLE '+JSON.stringify({...row,frames:row.frames.length}));
   }
   await cdp?.detach();
   result.complete=true;save();
-} finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}
+} finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});result.cleanedUp=true;save();}
+// Audit fixtures can retain timers after all owned browser/server cleanup.
+await new Promise(resolve=>process.stdout.write('',resolve));
+process.exit(0);
