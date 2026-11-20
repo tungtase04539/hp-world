@@ -19,6 +19,10 @@
   "identityClock":{"vi":"{role} · {time}","en":"{role} · {time}"},
   "roles":{"student":{"vi":"Học sinh","en":"Student"},"alumni":{"vi":"Cựu học sinh","en":"Alumni"},"guest":{"vi":"Khách","en":"Guest"}},
   "enter":{"vi":"Vào phòng","en":"Enter room"},
+  "exitRoom":{"vi":"Rời phòng","en":"Leave room"},
+  "exitRoomKey":{"vi":"Esc · Rời phòng","en":"Esc · Leave room"},
+  "exitHint":{"vi":"Bấm Rời phòng để ra ngoài","en":"Tap Leave room to go outside"},
+  "exitHintKey":{"vi":"Bấm Esc hoặc Rời phòng để ra ngoài","en":"Press Esc or Leave room to go outside"},
   "actions":{
     "schedule":{"vi":"Lịch lễ và lời dẫn","en":"Schedule and ceremony captions"},
     "drum":{"vi":"Đánh trống","en":"Play the drum"},

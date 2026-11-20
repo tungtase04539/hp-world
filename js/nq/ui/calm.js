@@ -2,14 +2,14 @@
 import copy from '../../../content/nq/calm_hud.json' with {type:'json'};
 import names from '../../../content/nq/namesakes.json' with {type:'json'};
 import {contentTable,contentText,setUiText,uiPlain,uiJoin,uiFormat} from '../../shared/ui_text.js';
-import {ACTIONS,HUB_KEY,firstVisit,markVisited,chooseContext} from './calm-state.js';
+import {ACTIONS,HUB_KEY,firstVisit,markVisited,chooseContext,roomHintSeen,markRoomHintSeen} from './calm-state.js';
 import {createInfoPeek} from './info-peek.js'; // NQHUD2
 const COPY=contentTable(copy,'content/nq/calm_hud.json');
 const NAMES=contentTable(names,'content/nq/namesakes.json');
 export const campusText=(key,lang='vi')=>contentText(COPY,key,lang);
 export const campusRoomNames=lang=>NAMES.namesakes.map((row,index)=>({id:row.id,label:contentText(NAMES,['namesakes',index,'name'],lang),door:index===0?'L1':'L2'}));
 const visible=n=>!!n&&!n.hidden&&!n.classList?.contains('hidden')&&(!n.getClientRects||n.getClientRects().length>0);
-export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows,infoLabel,infoPhase,infoPhaseText}){ // NQHUD2
+export function createCalmHud({doc,win,storage,lang,game,inside,indoor,leave,rows,context,closePeers,details,roomRows,infoLabel,infoPhase,infoPhaseText}){ // EXITBTN1: leave is the room controller's existing Escape path.
   // Minimal legacy test hosts have no live HUD; leave their owner APIs untouched.
   if(!doc.body?.classList||!doc.getElementById)return {tick(){},dispose(){},isOpen:()=>false};
   let enabled=false,panel=null,coach=null,oldFocus=null,lastLang=lang(),active=null,dead=false,joy=null,held=new Set(),pointer=null,coachPending=firstVisit(storage);
@@ -21,6 +21,12 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   const launch=button(doc.body,'hub',()=>open());launch.dataset.nqHubButton='';launch.dataset.hud='';launch.hidden=true;launch.setAttribute('aria-haspopup','dialog');launch.setAttribute('aria-keyshortcuts','U');launch.setAttribute('aria-expanded','false');
   const info=button(doc.body,'actions.info',()=>open('info'));info.dataset.nqInfo='';info.dataset.hud='';info.hidden=true;
   const action=button(doc.body,null,()=>runContext());action.dataset.nqContext='';action.dataset.hud='';action.hidden=true;action.setAttribute('aria-keyshortcuts','E');
+  // EXITBTN1: one persistent room affordance, owned and budgeted by the calm HUD.
+  let leaving=false,hintPending=!roomHintSeen(storage);
+  const exit=button(doc.body,null,()=>runLeave());exit.dataset.nqExit='';exit.dataset.hud='';exit.hidden=true;exit.setAttribute('aria-keyshortcuts','Escape');
+  const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');
+  const path=doc.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','M10 4H4v16h6M8 12h12m-4-4 4 4-4 4');icon.append(path);exit.append(icon);
+  const exitLabel=element('span',exit);
   const overlaySelectors='[role="dialog"][aria-modal="true"],.nqDrum[role="dialog"],.nqBoardOverlay,[data-nq-reader],[data-nq-timeline],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,[data-nq-keepsake],[data-nq-teacher-id],[aria-labelledby="nq-role-title"],.nq-id-overlay';
   function activity(){return [...doc.querySelectorAll(overlaySelectors)].some(visible);}
   function external(){return [...doc.querySelectorAll('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#helpModal:not(.hidden),#chatBox.open,#wheel:not(.hidden)')].some(visible);}
@@ -63,6 +69,11 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     doc.body.classList.add('nq-hub-open');launch.setAttribute('aria-expanded','true');paint(section);panel.querySelector('button')?.focus();wake();
   }
   function runContext(){if(!active||activity()||external()||panel)return;execute(active.run);}
+  async function runLeave(){
+    if(dead||!enabled||!indoor()||leaving||panel||activity()||external()||typeof leave!=='function')return false;
+    leaving=true;exit.disabled=true;release();game.releaseKeys?.();
+    try{return await leave();}finally{leaving=false;exit.disabled=false;tick();}
+  }
   function release(){for(const key of held)win.dispatchEvent(new win.KeyboardEvent('keyup',{key,code:key,bubbles:true}));held.clear();pointer=null;joy?.style.setProperty('--nq-joy-x','0px');joy?.style.setProperty('--nq-joy-y','0px');}
   function joystick(){
     if(joy)return;
@@ -95,6 +106,12 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     const next=inside()&&!game.pState.mounted&&!game.pState.ride; // NQHUD1: shared phone, tablet and PC rules.
     if(next!==enabled){enabled=next;doc.body.classList.toggle('nq-calm',enabled);if(!enabled){close({focus:false});coach?.remove();coach=null;release();}}
     const blocked=!!panel||activity()||external();doc.body.classList.toggle('nq-activity-open',enabled&&blocked);
+    // EXITBTN1: modal owners keep their own close action; no competing room exit.
+    const room=enabled&&indoor();doc.body.classList.toggle('nq-room',room);
+    exit.hidden=!room||blocked;
+    const pc=doc.body.dataset.hudLayout==='pc',exitText=contentText(COPY,pc?'exitRoomKey':'exitRoom',lang());
+    if(exitLabel.textContent!==uiPlain(exitText))setUiText(exitLabel,exitText);
+    if(room&&!blocked&&hintPending){hintPending=false;markRoomHintSeen(storage);win.dispatchEvent(new win.CustomEvent('hp:nq-notice',{detail:{id:'exit-room-hint',text:contentText(COPY,pc?'exitHintKey':'exitHint',lang())}}));}
     launch.hidden=info.hidden=!enabled||blocked;
     active=enabled?chooseContext(context(),{blocked}):null;action.hidden=!enabled||!active;
     if(active?.label){const label=doc.body.dataset.hudLayout==='pc'?uiFormat(contentText(COPY,'contextKey',lang()),{action:active.label}):uiJoin([active.label]);if(action.textContent!==uiPlain(label))setUiText(action,label);}
@@ -110,5 +127,5 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     peek.tick(); // NQHUD2
   }
   return {tick,open,close,isOpen:()=>!!panel,activity,supports:()=>true,
-    dispose(){if(dead)return;dead=true;peek.dispose();release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open');}}; // NQHUD2
+    dispose(){if(dead)return;dead=true;peek.dispose();release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,exit,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open','nq-room');}}; // EXITBTN1
 }

@@ -256,4 +256,14 @@ body.nq-calm [data-nq-info-peek] svg{display:none}
 body [data-nq-info-peek][hidden],body:not(.nq-calm) [data-nq-info-peek]{display:none!important}
 body.nq-calm [data-nq-info][aria-expanded="true"]{opacity:1!important}
 @media(prefers-reduced-motion:reduce){body [data-nq-info-peek]{animation:none!important;transition:none!important}}
+
+/* EXITBTN1: room exit shares the calm HUD's right-hand thumb lane. */
+body.nq-calm [data-nq-exit]{position:fixed;z-index:940;right:var(--nq-edge-right);bottom:calc(var(--nq-edge-bottom) + 132px);display:flex;align-items:center;gap:8px;box-sizing:border-box;min-width:48px;min-height:48px;padding:10px 16px;border:1px solid var(--line,#b9a478);border-radius:24px;background:var(--glass-solid,#17353a);color:var(--ink,#fff6dc);font:600 15px/1.3 var(--font-ui,sans-serif);box-shadow:0 2px 10px #0003;white-space:nowrap;touch-action:manipulation;cursor:pointer}
+body.nq-calm [data-nq-exit] svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+body.nq-calm [data-nq-exit]:focus-visible{outline:3px solid var(--accent,#f3d688);outline-offset:3px}
+body [data-nq-exit][hidden],body:not(.nq-calm) [data-nq-exit]{display:none!important}
+body.nq-calm.nq-room [data-nq-hub-coach]{bottom:calc(var(--nq-edge-bottom) + 196px)}
+body.nq-calm.hud-pc [data-nq-exit]{bottom:calc(var(--nq-edge-bottom) + 64px)}
+body.nq-calm.hud-pc.nq-room [data-nq-hub-coach]{bottom:calc(var(--nq-edge-bottom) + 128px)}
+@media (orientation:landscape) and (max-height:600px){body.nq-calm.nq-room [data-nq-hub-coach]{bottom:var(--nq-edge-bottom)}}
 /* /NQHUD2 */
