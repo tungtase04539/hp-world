@@ -104,7 +104,8 @@ if(!process.env.NQGATE1_CHILD){
     const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');
     // NQROOMS2 A: the night atlas copies only its own procedural canvas; external image inputs remain forbidden.
     const selfCopy='m.e.drawImage(m.g.canvas,';assert.equal(source.split(selfCopy).length,2,'one procedural diffuse-to-emission copy');
-    assert.doesNotMatch(source.replace(selfCopy,'m.e.copyOwnCanvas('),/drawImage|\.jpg|new Image\(/);
+    const roomCopy='m.e.drawImage(g.canvas,';assert.equal(source.split(roomCopy).length,2,'NQROOMS3: one authored room-atlas emission copy');
+    assert.doesNotMatch(source.replace(selfCopy,'m.e.copyOwnCanvas(').replace(roomCopy,'m.e.copyOwnCanvas('),/drawImage|\.jpg|new Image\(/);
     assert.deepEqual(b.atlasSize,tier<2?[512,1536]:[1024,3072],'no extra texture allocation');
   });
   test('shared material has black leaf emission texels after every warm-window write',async()=>{

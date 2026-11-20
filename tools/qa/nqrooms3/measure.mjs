@@ -1,0 +1,11 @@
+await import('../../../tests/net/register.mjs');
+if(process.env.NQROOMS3_BASE)await import('./base_register.mjs');
+const {default:fs}=await import('node:fs');
+const {buildTarget,summary}=await import('../nqcampus/probe.mjs');
+const {geometryAudit}=await import('../nqcampus/layout_probe.mjs');
+const {overlapAudit}=await import('../nqcampus/copla_probe.mjs');
+const {canonical,digest}=await import('../integ2/census.mjs');
+const {collisionHash}=await import('../d6core/oracles.mjs');
+const b=await buildTarget(),ordered=[...b.buffers].map(([key,a])=>[key,a.i.map(i=>[...a.p.slice(i*3,i*3+3),...a.n.slice(i*3,i*3+3),...a.c.slice(i*3,i*3+3),...a.u.slice(i*2,i*2+2)])]);
+const r={...summary(b),geometry:geometryAudit(b),overlaps:overlapAudit(b),geometryHash:digest(canonical(ordered)),collisionHash:collisionHash(b),rooms:b.info.campus.rooms};
+fs.writeFileSync(process.argv[2],JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify({...r,rooms:undefined}));

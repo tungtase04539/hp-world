@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/nqrooms3_provenance.test.mjs': 'NQROOMS3 requires owner-pinned live base 3ccafb054ab0d186c07e144c8a522bf6812123b1; bounded 30 s offline Git reads authenticate interior-only exact-hunk undo, failing if absent.',
   'tests/year1_birth_year.test.mjs': 'YEAR1_SOURCE_REF is an opt-in dispatch-source control; bounded 10 s offline Git reads fail if absent. Normal tests use current sources.',
   'tests/camkeys1_movement.test.mjs': 'CAMKEYS1 requires owner-pinned hotfix 64498e7c743af6537978c7196cd4a4b5567064bb for exact two-line main.js undo; bounded 30 s offline Git reads fail if absent.',
   'tests/d6core1_provenance.test.mjs': 'D6CORE1 uses owner-pinned live base 64498e7c743af6537978c7196cd4a4b5567064bb; bounded 30 s offline Git reads prove exact-hunk undo and unchanged runtime, failing if absent.',

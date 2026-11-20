@@ -6,6 +6,7 @@ const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {buildTarget,summary,triangles}=await import('../tools/qa/nqcampus/probe.mjs');
 const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');
+const {ringDist}=await import('../tools/qa/nqcampus/layout_probe.mjs');
 if(!process.env.NQROOMS2_CHILD){
   for(const tier of [0,1,2,3])test('NQROOMS2 furnished openings within the campus allowance T'+tier,()=>{
     const env={...process.env,HP_TIER:String(tier),NQROOMS2_CHILD:'1'};delete env.NODE_TEST_CONTEXT;
@@ -22,9 +23,12 @@ if(!process.env.NQROOMS2_CHILD){
       assert.ok(o.roomView,o.id+' has a mapped room');
       const f=F.find(f=>f.id===o.id+'_room');assert.ok(f?.merged,o.id+' shares the opening batch');
       assert.ok(f.ranges.every(r=>r.key==='nq_opening_frames|core'));
-      assert.ok(triangles(b,f).length>=10);assert.ok(f.far<f.near-.1);
+      assert.ok(triangles(b,f).length>=(o.roomView.type==='classroom'?14:4));assert.ok(f.far<f.near-.1); // NQROOMS3: existing masonry supplies secondary facades with real windows.
       assert.equal(o.revealMode,'cut');
       assert.deepEqual(F.find(f=>f.id===o.id+'_backing').ranges,f.ranges,'backing points to the actual recessed ink');
+      // NQROOMS3 owner 20/11: windows in one class sample one shared volume.
+      const room=F.find(f=>f.id==='room_space_'+o.roomView.roomId);
+      assert.deepEqual(f.ranges,room.ranges);assert.equal(o.lit,room.lit);
     }
     console.log('NQROOMS2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
   });
@@ -46,9 +50,22 @@ if(!process.env.NQROOMS2_CHILD){
       const f=F.find(f=>f.id===o.id+'_room');assert.ok(f,o.id);
       const world=(x,y,z)=>new T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*z,y+b.k.F.y0,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*z);
       const faces=triangles(b,f).map(t=>t.map(p=>new T.Vector3(...p))),mid=(o.u0+o.u1)/2,y=(o.v0+o.v1)/2;
+      const room=b.info.campus.rooms.find(r=>r.id===o.roomView.roomId),host=F.find(f=>f.id===o.host);
+      const masonry=host?triangles(b,host).map(t=>t.map(p=>new T.Vector3(...p))):[];
       for(const offset of [-.65,0,.65]){
         const eye=world(mid+offset,y,f.near+1.5),target=world(mid,y,f.near),ray=new T.Ray(eye,target.clone().sub(eye).normalize());
-        assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,new T.Vector3())),o.id+' opaque recessed backing');
+        const exits=O.filter(w=>w.id!==o.id&&w.roomView?.roomId===o.roomView.roomId).some(w=>{
+          const wworld=(x,y,z)=>new T.Vector3(w.frame.a[0]+w.frame.u[0]*x+w.frame.n[0]*z,y+b.k.F.y0,w.frame.a[1]+w.frame.u[1]*x+w.frame.n[1]*z);
+          const n=new T.Vector3(w.frame.n[0],0,w.frame.n[1]);if(ray.direction.dot(n)<=0)return false;
+          const p=ray.intersectPlane(new T.Plane().setFromNormalAndCoplanarPoint(n,wworld(w.u0,w.v0,w.planeZ)),new T.Vector3());if(!p)return false;
+          const u=(p.x-w.frame.a[0])*w.frame.u[0]+(p.z-w.frame.a[1])*w.frame.u[1],v=p.y-b.k.F.y0;
+          return u>w.u0&&u<w.u1&&v>w.v0&&v<w.v1;
+        });
+        const wall=masonry.some(t=>{
+          const p=ray.intersectTriangle(...t,false,new T.Vector3());
+          return p&&p.distanceTo(eye)>target.distanceTo(eye)+.3&&Math.abs(ringDist([p.x,p.z],room.footprint))<.55;
+        });
+        assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,new T.Vector3()))||exits||wall,o.id+' room backing, boundary masonry or an actual opposite window'); // NQROOMS3: one room includes its other facade apertures.
         const shift=offset*(f.near-f.far)/1.5;
         if(offset)assert.ok(Math.abs(shift)>.04,'camera translation changes the sampled room position');
       }
