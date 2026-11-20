@@ -1,6 +1,11 @@
 // ROADCLEAR1. Pure geometry rules shared by decorative spawners and paving.
 import { bridgeSurfaceSegments } from './bridge_clearance.js';
 
+// ROADCLEAR3: metadata lives with its producer; clearance may depend on roadnet,
+// but server-side roadnet users must not gain client paving/bridge dependencies.
+import { markJunctionPaving, junctionPavingTriangles } from './roadnet.js';
+export { markJunctionPaving };
+
 // Test the whole footprint, including the middle of long decorative bars. A
 // corner-only test misses a lane crossing a bar whose ends are both in a park.
 export function roadBoxFits(x, z, halfX, halfZ, hit, margin = .12) {
@@ -9,6 +14,38 @@ export function roadBoxFits(x, z, halfX, halfZ, hit, margin = .12) {
   for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++)
     if (hit(x - hx + 2 * hx * i / nx, z - hz + 2 * hz * j / nz)) return false;
   return true;
+}
+
+// ROADCLEAR3: narrow authored kerbs must stop where a public street crosses.
+// Query the complete strip, including its end caps, on a fixed lattice.
+// Every query is made even after a hit: the landmark worker collects them in
+// its metadata pass and replays exactly the same set when building geometry.
+// Runs are inset by one sample at cut ends, so no sliver survives interpolation.
+export function roadFreeKerbRuns(a, b, halfWidth, roadAt) {
+  const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz);
+  if(length<1e-6)return [];
+  const nx=-dz/length,nz=dx/length,width=halfWidth+.02;
+  // The async landmark planner yields after 64 queries. Quarter-metre stations
+  // bound that startup work; the cross-section still samples every 5 cm, and
+  // the extra station inset below keeps cut ends clear of the carriageway.
+  const n=Math.ceil(length/.25),across=Math.ceil(width*2/.05),free=[];
+  for(let i=0;i<=n;i++){
+    const t=i/n,x=a[0]+dx*t,z=a[1]+dz*t;let good=true;
+    for(let j=0;j<=across;j++){
+      const d=-width+width*2*j/across,s=roadAt(x+nx*d,z+nz*d);
+      if(s>.05&&s<.2)good=false;
+    }
+    free.push(good);
+  }
+  const runs=[];let start=null;
+  for(let i=0;i<=n+1;i++){
+    if(i<=n&&free[i]){if(start===null)start=i;}
+    else if(start!==null){
+      const lo=start===0?0:start+1,hi=i-1===n?n:i-2;
+      if(hi>lo)runs.push([lo/n,hi/n]);start=null;
+    }
+  }
+  return runs;
 }
 
 const fields = [['position', 3], ['normal', 3], ['uv', 2], ['aSurf', 4], ['aZeb', 2]];
@@ -46,9 +83,10 @@ export function clipBridgePaving(g) {
   const segments=bridgeSurfaceSegments(x0,z0,x1,z1).map(prism).filter(Boolean);
   if(!segments.length)return g;
   const out=Object.fromEntries(fields.map(([name])=>[name,[]]));out.index=[];
-  let changed=false,removed=0,vc=0;
-  const emit=(a,b,c)=>{
+  let changed=false,removed=0,vc=0;const corners=junctionPavingTriangles(g),cornerTriangles=[];
+  const emit=(a,b,c,corner=false)=>{
     if(area3(a,b,c)<1e-8)return;
+    if(corner)cornerTriangles.push(out.index.length/3);
     for(const v of [a,b,c]){let at=0;for(const [name,n]of fields){out[name].push(...v.slice(at,at+n));at+=n;}out.index.push(vc++);}
   };
   for(let i=0;i<g.index.length;i+=3){
@@ -68,11 +106,12 @@ export function clipBridgePaving(g) {
       }
       pieces=next;if(!pieces.length)break;
     }
-    for(const poly of pieces)for(let j=1;j+1<poly.length;j++)emit(poly[0],poly[j],poly[j+1]);
+    for(const poly of pieces)for(let j=1;j+1<poly.length;j++)emit(poly[0],poly[j],poly[j+1],corners?.has(i/3));
   }
   if(!changed)return g;
   const result=Object.fromEntries(fields.map(([name])=>[name,Float32Array.from(out[name])]));
   result.index=(vc>65535?Uint32Array:Uint16Array).from(out.index);
+  markJunctionPaving(result,cornerTriangles);
   result.roadclear={removedPieces:removed,trianglesBefore:g.index.length/3,trianglesAfter:out.index.length/3};
   return result;
 }
@@ -118,7 +157,7 @@ export function createCarriagewayClipper(tiles) {
     if(!g?.position?.length)return g;
     const output=Object.fromEntries(schema.map(([name])=>[name,[]]));output.index=[];
     const read=id=>schema.flatMap(([name,n])=>Array.from(g[name].subarray(id*n,id*n+n)));
-    let changed=false,removed=0,count=0;
+    let changed=false,removed=0,count=0;const cutTriangles=[],cornerTriangles=[],corners=junctionPavingTriangles(g); // ROADCLEAR3: distinguish clipped fragments from authored islands.
     const edges=new Map();
     const pointKey=v=>[v[0],v[1],v[2]].map(n=>Math.round(n*10000)).join(',');
     const edgeKey=(a,b)=>{const ka=pointKey(a),kb=pointKey(b);return ka<kb?ka+'|'+kb:kb+'|'+ka;};
@@ -128,8 +167,10 @@ export function createCarriagewayClipper(tiles) {
       if(tri.some(v=>v[4]<.9))continue;
       for(let j=0;j<3;j++){const k=edgeKey(tri[j],tri[(j+1)%3]);topEdges.set(k,(topEdges.get(k)||0)+1);}
     }
-    const emit=(a,b,c)=>{
+    const emit=(a,b,c,cut=false,corner=false)=>{
       if(area3(a,b,c)<1e-8)return;
+      if(cut)cutTriangles.push(output.index.length/3);
+      if(corner)cornerTriangles.push(output.index.length/3);
       for(const v of [a,b,c]){let at=0;for(const [name,n]of schema){output[name].push(...v.slice(at,at+n));at+=n;}output.index.push(count++);}
     };
     const cutEdge=(a,b,original)=>{
@@ -167,7 +208,7 @@ export function createCarriagewayClipper(tiles) {
       }
       for(const poly of pieces){
         if(touched)for(let j=0;j<poly.length;j++)cutEdge(poly[j],poly[(j+1)%poly.length],original);
-        for(let j=1;j+1<poly.length;j++)emit(poly[0],poly[j],poly[j+1]);
+        for(let j=1;j+1<poly.length;j++)emit(poly[0],poly[j],poly[j+1],touched,corners?.has(i/3));
       }
     }
     if(!changed)return g;
@@ -183,7 +224,8 @@ export function createCarriagewayClipper(tiles) {
     const result={...g};
     for(const [name]of schema)result[name]=new g[name].constructor(output[name]);
     result.index=(count>65535?Uint32Array:Uint16Array).from(output.index);
-    result.roadclear2={removedPieces:removed,kerbEdges:edges.size,trianglesBefore:g.index.length/3,trianglesAfter:output.index.length/3};
+    markJunctionPaving(result,cornerTriangles);
+    result.roadclear2={removedPieces:removed,kerbEdges:edges.size,trianglesBefore:g.index.length/3,trianglesAfter:output.index.length/3,cutTriangles};
     return result;
   }
   clip.roadAt=roadAt;clip.triangles=records.length;
@@ -192,9 +234,112 @@ export function createCarriagewayClipper(tiles) {
 
 // ROADCLEAR2: called by the roadnet mesh emitter before any mesh is published.
 export function clipRoadnetPaving(net) {
-  const clip=createCarriagewayClipper(net.tiles);
+  let clip=createCarriagewayClipper(net.tiles);
   for(const tile of net.tiles.values())tile.sidewalk=clip(tile.sidewalk,{kerb:true});
+  if(closeRibbonSeams(net,clip))clip=createCarriagewayClipper(net.tiles); // ROADCLEAR3: all later aprons see the closed seams too.
   net.surfaceAt.clipPaving=clip;
+}
+
+// ROADCLEAR3: overlapping ribbon mouths can leave an isolated piece of a
+// clipped junction corner between them. It is a seam only when its ENTIRE
+// perimeter meets asphalt and at least one face was cut by another ribbon.
+// At least one face must come from the junction-corner emitter; independent
+// strips, broad medians and sidewalks with a land-facing edge are retained.
+function closeRibbonSeams(net,clip){
+  const faces=[],vertices=new Map(),parent=[],edges=new Map();
+  const pointKey=p=>p.map(v=>Math.round(v*1000)).join(',');
+  const root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i];}return i;};
+  const join=(a,b)=>{a=root(a);b=root(b);if(a!==b)parent[b]=a;};
+  const cross=(a,b,x,z)=>(b[0]-a[0])*(z-a[2])-(b[2]-a[2])*(x-a[0]);
+  const inside=(p,x,z)=>p.every((a,i)=>cross(a,p[(i+1)%3],x,z)<=1e-6);
+  for(const [tileKey,tile] of net.tiles){
+    const g=tile.sidewalk;if(!g)continue;const cut=new Set(g.roadclear2?.cutTriangles||[]);
+    for(let i=0;i<g.index.length;i+=3){
+      const ids=[g.index[i],g.index[i+1],g.index[i+2]];
+      if(ids.some(id=>g.normal[id*3+1]<.9))continue;
+      const p=ids.map(id=>Array.from(g.position.subarray(id*3,id*3+3)));
+      if(cross(p[0],p[1],p[2][0],p[2][2])>=-1e-7)continue;
+      const id=faces.length;parent.push(id);faces.push({tileKey,index:i,p,cut:cut.has(i/3),corner:junctionPavingTriangles(g)?.has(i/3)});
+      const keys=p.map(pointKey);
+      for(const k of keys){if(vertices.has(k))join(id,vertices.get(k));else vertices.set(k,id);}
+      for(let j=0;j<3;j++){
+        const a=keys[j],b=keys[(j+1)%3],k=a<b?a+'|'+b:b+'|'+a;
+        if(!edges.has(k))edges.set(k,[]);edges.get(k).push({id,a:p[j],b:p[(j+1)%3]});
+      }
+    }
+  }
+  const components=new Map();
+  for(let i=0;i<faces.length;i++){const r=root(i);if(!components.has(r))components.set(r,{faces:[],edges:[],cut:false});const c=components.get(r);c.faces.push(faces[i]);c.cut ||= faces[i].cut;}
+  for(const list of edges.values())if(list.length===1)components.get(root(list[0].id)).edges.push(list[0]);
+  const seams=[];
+  for(const c of components.values()){
+    if(!c.cut||!c.edges.length||!c.faces.some(f=>f.corner))continue; // Only a stranded junction component is a candidate.
+    let enclosed=true;const heights=[];
+    perimeter:for(const {a,b} of c.edges){
+      const dx=b[0]-a[0],dz=b[2]-a[2],length=Math.hypot(dx,dz);if(length<1e-5)continue;
+      const nx=-dz/length,nz=dx/length,n=Math.max(1,Math.ceil(length/.25));
+      for(let i=0;i<n;i++){
+        const t=(i+.5)/n,x=a[0]+dx*t+nx*.015,z=a[2]+dz*t+nz*.015,y=a[1]+(b[1]-a[1])*t;
+        // A clipped T-junction can split the opposite edge differently.
+        if(c.faces.some(f=>inside(f.p,x,z)))continue;
+        const h=clip.roadAt(x,z,y);
+        if(h===null){enclosed=false;break perimeter;}heights.push({x,z,h});
+      }
+    }
+    if(!enclosed||!heights.length)continue;
+    const points=c.faces.flatMap(f=>f.p),x0=Math.min(...points.map(p=>p[0])),x1=Math.max(...points.map(p=>p[0])),z0=Math.min(...points.map(p=>p[2])),z1=Math.max(...points.map(p=>p[2]));
+    // A median can meet a clipped corner at its end. Keep any candidate with
+    // a three-metre refuge interior; a bounded 20 cm lattice checks against
+    // the actual asphalt perimeter, including across tile/T-junction seams.
+    let refuge=false;
+    refugeSearch:for(let x=x0+.1;x<x1;x+=.2)for(let z=z0+.1;z<z1;z+=.2){
+      if(c.faces.some(f=>inside(f.p,x,z))&&heights.every(q=>(q.x-x)**2+(q.z-z)**2>1.5**2)){refuge=true;break refugeSearch;}
+    }
+    if(refuge)continue;
+    const height=p=>{let d=Infinity,h=heights[0].h;for(const q of heights){const dd=(p[0]-q.x)**2+(p[2]-q.z)**2;if(dd<d){d=dd;h=q.h;}}return h;};
+    seams.push({...c,x0,x1,z0,z1,height});
+  }
+  if(!seams.length)return 0;
+  const removed=new Map(),extra=new Map(),query=[];
+  for(const seam of seams)for(const f of seam.faces){
+    if(!removed.has(f.tileKey))removed.set(f.tileKey,new Set());removed.get(f.tileKey).add(f.index);
+    if(!extra.has(f.tileKey))extra.set(f.tileKey,[]);
+    const p=f.p.map(v=>[v[0],seam.height(v),v[2]]);extra.get(f.tileKey).push(p);
+    query.push({p,offset:Math.max(.06,Math.min(.19,p[0][1]-f.p[0][1]+.25))});
+  }
+  for(const [tileKey,tile] of net.tiles){
+    const g=tile.sidewalk;if(!g)continue;const keep=[],drop=removed.get(tileKey)||new Set();
+    for(let i=0;i<g.index.length;i+=3){
+      if(drop.has(i))continue;
+      const ids=[g.index[i],g.index[i+1],g.index[i+2]],p=ids.map(id=>Array.from(g.position.subarray(id*3,id*3+3)));
+      const x=p.reduce((s,v)=>s+v[0]/3,0),z=p.reduce((s,v)=>s+v[2]/3,0);
+      // Remove only vertical kerb faces of the consumed fragment, including
+      // ROADCLEAR2's cut closures. A road-filled seam must have no raised rim.
+      const rim=ids.every(id=>Math.abs(g.normal[id*3+1])<.1)&&seams.some(s=>x>=s.x0-.001&&x<=s.x1+.001&&z>=s.z0-.001&&z<=s.z1+.001&&s.faces.some(f=>inside(f.p,x,z)&&p.every(v=>v[1]<=Math.max(...f.p.map(v=>v[1]))+.001)));
+      if(!rim)keep.push(...ids);
+    }
+    if(keep.length!==g.index.length)tile.sidewalk=keep.length?{...g,index:(g.position.length/3>65535?Uint32Array:Uint16Array).from(keep)}:null;
+  }
+  for(const [tileKey,triangles] of extra){
+    const tile=net.tiles.get(tileKey),g=tile.roads,arrays=Object.fromEntries(fields.map(([k])=>[k,Array.from(g?.[k]||[])])),index=Array.from(g?.index||[]);
+    for(const p of triangles)for(const v of p){index.push(arrays.position.length/3);arrays.position.push(...v);arrays.normal.push(0,1,0);arrays.uv.push(v[0],v[2]);arrays.aSurf.push(0,128,0,0);arrays.aZeb.push(-1e4,1e4);}
+    tile.roads={...g,...Object.fromEntries(fields.map(([k])=>[k,Float32Array.from(arrays[k])])),index:(arrays.position.length/3>65535?Uint32Array:Uint16Array).from(index)};
+  }
+  net.surfaceAt=seamSurfaceAt(net.surfaceAt,query);
+  net.roadclear3Seams=query.map(q=>({points:q.p,offset:q.offset}));
+  return seams.length;
+}
+
+// A separate closure retains only the small infill list and the existing
+// compact query, never the temporary clipper, union graph or sidewalk buffers.
+function seamSurfaceAt(original,query){
+  const grid=new Map(),cell=16,key=(x,z)=>Math.floor(x/cell)+','+Math.floor(z/cell);
+  const inside=(p,x,z)=>p.every((a,i)=>{const b=p[(i+1)%3];return (b[0]-a[0])*(z-a[2])-(b[2]-a[2])*(x-a[0])<=1e-6;});
+  for(const q of query){const xs=q.p.map(p=>p[0]),zs=q.p.map(p=>p[2]);for(let x=Math.floor(Math.min(...xs)/cell);x<=Math.floor(Math.max(...xs)/cell);x++)for(let z=Math.floor(Math.min(...zs)/cell);z<=Math.floor(Math.max(...zs)/cell);z++){const k=x+','+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(q);}}
+  const at=(x,z)=>{for(const q of grid.get(key(x,z))||[])if(inside(q.p,x,z))return q.offset;return null;};
+  const surface=(x,z)=>at(x,z)??original(x,z);Object.assign(surface,original);
+  if(original.ref)surface.ref=(x,z)=>at(x,z)??original.ref(x,z);
+  return surface;
 }
 
 // Explicit producer registration for an authored apron. All vertex attributes

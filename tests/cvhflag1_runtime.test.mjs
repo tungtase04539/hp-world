@@ -97,7 +97,7 @@ if (process.argv.includes('--probe')) {
     assert.equal(data.error, undefined); assert.equal(data.complete, true);
     states.set(tier+':'+live,data);
     const total = Object.values(data.built).reduce((n, row) => n + row.tris, 0);
-    assert.equal(total,tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger');
+    assert.equal(total-(tier===3?10:4),tier===3?(live?308813:298725):(live?131168:123540),'exact installed per-state ledger'); // ROADCLEAR3 A: only kerb split triangles, independently pinned by roadclear3_surfaces; actual budget below is unchanged.
     assert.ok(total < data.caps[tier]);
     console.log(prefix + JSON.stringify({ tier, live, total, legacy: data.legacy, kiosk: data.built.gear_kiosk }));
   });

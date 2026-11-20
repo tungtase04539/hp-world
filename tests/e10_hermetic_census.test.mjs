@@ -13,6 +13,9 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/roadclear3_trees.test.mjs': 'ROADCLEAR3_BASE replays the same immutable hotfix producers for the full-tree/refuge preservation control; bounded 30 s offline reads fail if absent. Retained records are checked at 1e-5 precision.',
+  'tests/roadclear3_seams.test.mjs': 'ROADCLEAR3_BASE opts into the owner-pinned hotfix ff5fc93b148387af7e0b5af52a9be27516d7a7b7 through roadclear3_base_register; bounded 30 s Git reads fail if absent. Normal tests use current producers.',
+  'tests/roadclear3_surfaces.test.mjs': 'ROADCLEAR3_BASE uses the same immutable hotfix producer replay for the fails-on-base control; bounded 30 s offline reads, never skipped and no historical input in normal mode.',
   'tests/nq/drum2_motion.test.mjs': 'NQFINAL merges DRUM3GAME: DRUM2_BASE_REF is an opt-in source control; bounded 10 s offline Git reads fail if absent. Normal runs use current modules.',
   'tests/nq/flowerfix1_release.test.mjs': 'FLOWERGAME uses the current ASSETS_SHA full/lite GLB bones and optional FLOWERGAME_BASE source control; bounded offline Git reads fail if absent, never skip.',
   'tests/helmet1_npc_assets.test.mjs': 'HELMET1 requires the published ASSETS_SHA P1 full/lite GLBs; bounded 30 s offline Git reads fail if absent, never skip.',

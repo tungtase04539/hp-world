@@ -24,6 +24,11 @@
 import { ROAD_TOP, SIDEWALK_TOP, roadHW, sidewalkW } from './xsection.js';
 import { buildSignalPlans } from './signal_plan.js';
 import { signalDisplayLines } from './signal_display.js';
+// ROADCLEAR3: producer identity stays here so server road queries do not gain
+// the client paving/bridge dependencies. No serialized vertex/schema change.
+const junctionPaving = new WeakMap();
+export function markJunctionPaving(geometry, triangles) { junctionPaving.set(geometry, new Set(triangles)); }
+export function junctionPavingTriangles(geometry) { return junctionPaving.get(geometry); }
 
 const STREET = { p: 1, s: 1, t: 1, r: 1 };
 const RANK = { p: 5, s: 4, t: 3, r: 2, w: 1, h: 0 };
@@ -946,7 +951,7 @@ export function buildRoadNet(ROADS_DT, deps) {
     stats.sigMoved = moved; stats.sigDropped = dropped; stats.sigTris = SG.nT();
   }
   // thêm 1 đa giác (đỉnh [x,y,z,u,v,d]) + tam giác (chỉ số cục bộ), pháp tuyến want (đảo thứ tự nếu ngược)
-  function emit(kind, V, tris, nrm, surf, zeb) {
+  function emit(kind, V, tris, nrm, surf, zeb, junctionCorner = false) {
     let cx = 0, cz = 0; for (const v of V) { cx += v[0]; cz += v[2]; } cx /= V.length; cz /= V.length;
     if (!inRange(cx, cz)) return;
     const B = bufOf(cx, cz, kind), base = B.vc, nv = base + V.length;
@@ -967,6 +972,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       const ux = Bv[0] - A[0], uy = Bv[1] - A[1], uz = Bv[2] - A[2], vx = C[0] - A[0], vy = C[1] - A[1], vz = C[2] - A[2];
       const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
       const flip = nx * nrm[0] + ny * nrm[1] + nz * nrm[2] < 0;
+      if (junctionCorner) (B.cornerTriangles ||= []).push(B.ic / 3); // ROADCLEAR3
       B.idx[B.ic++] = base + a; B.idx[B.ic++] = base + (flip ? c : b); B.idx[B.ic++] = base + (flip ? b : c);
     }
     if (SG && nrm[1] > 0.5) SG.reg(V, tris, kind === 'sidewalk');   // mặt trên gần ứng viên cột đèn tín hiệu
@@ -1113,8 +1119,8 @@ export function buildRoadNet(ROADS_DT, deps) {
 
   // KHE ĐẤT GIỮA 2 LÀN ĐƯỜNG ĐÔI: OSM vẽ 2 chiều xe là 2 way song song cách nhau ~1-2 m (Hồ Sen pano_327, nút Bính,
   // đường lên cầu Bính) → giữa 2 dải nhựa lộ dải đất trống; ảnh thật pano_327: 1 mặt đường LIỀN (zebra chạy suốt). Mỗi
-  // mép dải (chia ≤ 4 m) nhìn sang ứng viên phố khác GẦN SONG SONG (|cos| > 0,95) ở đúng phía đó; khe 0,05 < g ≤ 2,5 m
-  // (khác cấp ≤ 1,2 m) ở CẢ 2 đầu mẩu → dải NHỰA phủ đúng khe (mép dải này → mép dải kia, không chồng → không z-fight),
+  // mép dải (chia ≤ 4 m) nhìn sang ứng viên phố khác GẦN SONG SONG (|cos| > 0,95) ở đúng phía đó; khe 0 < g ≤ 2,5 m
+  // (khác cấp ≤ 1,2 m), cắt đúng khoảng liên tục kể cả đầu nhọn (ROADCLEAR3) → dải NHỰA phủ đúng khe,
   // thấp hơn dải 0,5 mm, UV thế giới, không vạch. (Thử dải phân cách nổi cho g > 1,2 m: trái ảnh pano_327 → bỏ.)
   // CẢ 2 way của cặp đều phát (gần nút giao dải 1 bên bị cắt lùi → chỉ bên kia còn mép): phần trùng khít, cùng UV thế
   // giới/màu, lệch nhau 0,5 mm (way chỉ số lớn thấp hơn) → không thấy z-fight. stats.gapFill = m² (tính cả trùng).
@@ -1131,26 +1137,36 @@ export function buildRoadNet(ROADS_DT, deps) {
         if (Math.abs((cdx * ux + cdz * uz) / cl) < 0.95) continue;
         const same = c[8] === w.c, gmax = same ? 2.5 : 1.2, ohw = c[4] + 0.2;
         if (segSegDist(e1[0], e1[1], e2[0], e2[1], c[0], c[1], c[2], c[3]) > ohw + gmax + 0.5) continue;
-        const n = Math.max(1, Math.ceil(eL / 4));
-        const gapAt = (x, z) => {   // → [qx,qz,g] điểm trên mép dải kia | null
-          const t = ((x - c[0]) * cdx + (z - c[1]) * cdz) / (cl * cl), te = 3 / cl;   // ±3 m quá đầu đoạn: phủ tới góc nút giao
-          if (t < -te || t > 1 + te) return null;
-          const fx = c[0] + cdx * t, fz = c[1] + cdz * t, dx = fx - x, dz = fz - z, d = Math.hypot(dx, dz);
-          const g = d - ohw; if (g <= 0.05 || g > gmax) return null;
-          if ((dx * ox + dz * oz) * outS < 0.7 * d) return null;   // ứng viên phải nằm ĐÚNG phía mép này
-          return [x + dx / d * g, z + dz / d * g, g];
+        // ROADCLEAR3: intersect the continuous seam interval. Requiring two
+        // valid 4 m samples loses tapering ends and every gap below 5 cm.
+        // c[4] is the foreign-sidewalk exclusion width (real half-width - .2).
+        let nx=-cdz/cl,nz=cdx/cl;
+        if((c[0]-(e1[0]+e2[0])/2)*nx+(c[1]-(e1[1]+e2[1])/2)*nz<0){nx=-nx;nz=-nz;}
+        if((nx*ox+nz*oz)*outS<.7)continue;
+        let low=0,high=1;
+        const limit=(a,b,min,max)=>{
+          const delta=b-a;
+          if(Math.abs(delta)<1e-10){if(a<min||a>max)high=-1;return;}
+          const t0=(min-a)/delta,t1=(max-a)/delta;
+          low=Math.max(low,Math.min(t0,t1));high=Math.min(high,Math.max(t0,t1));
         };
-        const run = [];
-        for (let i = 0; i <= n; i++) {
-          const t = i / n, x = e1[0] + ex * t, z = e1[1] + ez * t, y = y1 + (y2 - y1) * t, q = gapAt(x, z);
-          run.push(q ? [x, z, y, q] : null);
+        const projection=p=>((p[0]-c[0])*cdx+(p[1]-c[1])*cdz)/(cl*cl);
+        const gap=p=>(c[0]-p[0])*nx+(c[1]-p[1])*nz-ohw;
+        limit(projection(e1),projection(e2),-3/cl,1+3/cl);
+        limit(gap(e1),gap(e2),0,gmax);
+        if(high-low<1e-8)continue;
+        const n=Math.max(1,Math.ceil(eL*(high-low)/4)),run=[];
+        for(let i=0;i<=n;i++){
+          const t=low+(high-low)*i/n,x=e1[0]+ex*t,z=e1[1]+ez*t,y=y1+(y2-y1)*t,g=Math.max(0,gap([x,z]));
+          run.push([x,z,y,[x+nx*g,z+nz*g,g]]);
         }
         for (let i = 1; i <= n; i++) {
           const A = run[i - 1], B = run[i]; if (!A || !B) continue;
           const len = Math.hypot(B[0] - A[0], B[1] - A[1]), area = len * (A[3][2] + B[3][2]) / 2;
+          if(area<1e-8)continue; // ROADCLEAR3: coincident ribbons have no seam.
           const yA = A[2] - lo, yB = B[2] - lo;
           emit('roads', [[A[0], yA, A[1], A[0], A[1]], [B[0], yB, B[1], B[0], B[1]], [B[3][0], yB, B[3][1], B[3][0], B[3][1]], [A[3][0], yA, A[3][1], A[3][0], A[3][1]]],
-            quadTris, [0, 1, 0], [RL.ASPHALT, MK.WUV, 0], null);
+            A[3][2]<1e-7?[[0,1,2]]:B[3][2]<1e-7?[[0,1,3]]:quadTris, [0, 1, 0], [RL.ASPHALT, MK.WUV, 0], null); // ROADCLEAR3: a taper ends in one triangle.
           stats.gapFill = (stats.gapFill || 0) + area;
           // W2-A: surfaceAt phải biết mẩu nhựa phủ khe (trước đây trả 0,25 = vỉa hè ở đây → cây/cột/đèn đứng giữa lòng)
           gapQuads.push(A[0], A[1], B[0], B[1], B[3][0], B[3][1], A[3][0], A[3][1], ROAD_TOP + 0.004 * RANK[w.c] - lo);
@@ -1498,7 +1514,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       for (const p of curb) V.push([p[0], ys, p[1], p[0], p[1], 0]);
       for (const p of back) V.push([p[0], ys, p[1], p[0], p[1], Math.min(4, distToPolyline(p, curb))]);
       const zt = zipper(curb.length, back.length, curb, back).map(([ca, ia, cb, ib, cc, ic]) => [ca ? curb.length + ia : ia, cb ? curb.length + ib : ib, cc ? curb.length + ic : ic]);
-      emit('sidewalk', V, zt, [0, 1, 0], [swL, MK.WUV, a.hw], null);
+      emit('sidewalk', V, zt, [0, 1, 0], [swL, MK.WUV, a.hw], null, true); // ROADCLEAR3: only a junction corner can leave a stranded corner fragment.
       // mặt đứng bó vỉa về phía lòng (xa tâm cung = về phía tâm nút) + mép lưng
       for (let i = 0; i < curb.length - 1; i++) face('sidewalk', curb[i], curb[i + 1], ys, J.h + ROAD_TOP, ys, J.h + ROAD_TOP, J.x - (curb[i][0] + curb[i + 1][0]) / 2, J.z - (curb[i][1] + curb[i + 1][1]) / 2, 0, 1, [RL.CURB, MK.FACE, 0]);
       for (let i = 0; i < back.length - 1; i++) face('sidewalk', back[i], back[i + 1], ys, J.h - 0.05, ys, J.h - 0.05, (back[i][0] + back[i + 1][0]) / 2 - J.x, (back[i][1] + back[i + 1][1]) / 2 - J.z, 0, 1, [RL.CURB, MK.FACE | MK.BACK, 0]);
@@ -1529,6 +1545,7 @@ export function buildRoadNet(ROADS_DT, deps) {
       aSurf: B.s.slice(0, B.vc * 4), aZeb: B.z.slice(0, B.vc * 2),
       index: B.vc > 65535 ? B.idx.slice(0, B.ic) : Uint16Array.from(B.idx.subarray(0, B.ic)),
     } : null;
+    if (kind === 'sidewalk' && t[kind]) markJunctionPaving(t[kind], B.cornerTriangles || []); // ROADCLEAR3
   }
   // tra cứu nút giao cho hệ khác (cây/prop/biển tránh miệng ngã tư) + mặt đi được. Dữ liệu tra cứu được ĐÓNG GÓI gọn
   // (typed array) rồi dựng hàm ở makeQueries() NGOÀI phạm vi này: closure trả về trong buildRoadNet giữ sống CẢ ngữ cảnh

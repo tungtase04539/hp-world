@@ -1,4 +1,5 @@
 import {beforeHvt1World} from './hvt1_oracles.mjs';
+import {beforeRoadclear3} from '../tools/qa/roadclear/roadclear3_provenance.mjs'; // ROADCLEAR3
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -45,6 +46,7 @@ test('THCSNQ1 leaves other school producers, generated map, road/sidewalk and ma
     'js/roadnet.js':'c720fd240cf1d06eac9dffafc93a61f408588c2b7ba5777c2167efec1dacee2d',
     'js/xsection.js':'b720b65994a2ff392bb9d8bb7aa79f8d6f45ef21182924fd14cf80c2d70d6587',
   };
-  for(const [file,pin]of Object.entries(pins))assert.equal(sha(read(file)),pin,file);
+  // ROADCLEAR3 owner decision: close road-ribbon seams; retain this historical pin via exact-hunk provenance.
+  for(const [file,pin]of Object.entries(pins))assert.equal(sha(beforeRoadclear3(read(file),file)),pin,file);
   assert.equal(read('js/main.js').split('\n').length-1,1798);
 });

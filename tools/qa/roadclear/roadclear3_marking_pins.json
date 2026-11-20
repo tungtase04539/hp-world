@@ -1,0 +1,11 @@
+{
+  "base": {
+    "roads": "aca443a1d64d2d3c63c555acb6b67dc219338eb45625b573563462d0d36982cf",
+    "plinth": "77cbfd8a9c20f43436afb6c5b32ee8e671060ad559aa818c81c81a68bd9c2a02"
+  },
+  "head": {
+    "roads": "ac7e46dadd51dee2d9edac5cadb7ce35f31f84eed965784bf482490df6d60e28",
+    "plinth": "77cbfd8a9c20f43436afb6c5b32ee8e671060ad559aa818c81c81a68bd9c2a02"
+  },
+  "quantisation": 1e-05
+}

@@ -30331,3 +30331,12 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Tấm "cánh cửa sáng" của NQENTER1 chỉ vẽ ở lối vào chưa có cửa thật (`CARD_ONLY_ENTRIES` trong `js/nq/world/door_signs.js`, khoá bằng `tests/nq/integ2_door_cards.test.mjs` theo hình học đã dựng).
 - Màu ochre bóng râm N124 của tường sau hiên tầng trên là hợp đồng riêng (FUFU), không thuộc thiết kế cửa: khi thay ô cửa phải vẽ lại nó quanh ô (trụ, dải bệ, phần trên vòm theo `holePoly`).
 - Khi một nhánh báo "base đỏ" cho test hợp đồng, phải so TỪNG subtest với base: năm tệp `nqcampus4*` bị NQWIN2 xếp là base đỏ trong khi chúng xanh trên bản cha tích hợp.
+
+
+## ROADCLEAR3 (20/11/2026) — sân Lạch Tray và khe nối đường
+- `roadFreeKerbRuns` cắt bó vỉa service road trong chính `lachtray_exterior.js`: truy vấn đầy đủ mẫu dọc 25 cm, ngang 5 cm để worker/metadata và fallback dùng cùng dữ liệu; giới hạn số lượt idle 64 query, tránh tăng boot khoảng 8 s; lùi thêm một mẫu ở đầu cắt để giao diện tích với nhựa bằng 0. Giữ nguyên 12 solids của sân.
+- Ba mảng Hoàn Biên trong audit cũ là vạch xe đạp/mũi tên `paint_bicycle`/`paint_arrow`, cao 9 mm trên nhựa. Chúng là thiết bị/vạch đường hợp lệ; kiểm đúng phạm vi index của part rồi giữ nguyên, không loại theo tên cả mesh.
+- Khe hai ribbon dùng giao khoảng liên tục, kể cả khe dưới 5 cm và đầu nhọn. `markJunctionPaving` giữ nguồn phát góc nút trong WeakMap qua clip cầu và clip đường; không thêm dữ liệu vào vertex/schema. Thành phần góc đã bị cắt và có toàn bộ biên ngoài giáp nhựa được lấp cùng gờ đứng; giữ dải độc lập, đảo chưa cắt và vùng chứa refuge rộng 3 m. a09/a12 có mesh nhựa và `surfaceAt`/`ref` khớp nhau.
+- Bảo toàn nguyên 8486 cây ở T1/T3 và hai cột trên dải phân cách; `roadclear3_tree_pins.json` kiểm mọi trường và thứ tự ở 1e-5. Không có oracle chèn lại cây. Bộ đệm đường và plinth dùng pin lượng tử 1e-5 trong `roadclear3_marking_pins.json`.
+- `beforeRoadclear3(source,file)` hoàn nguyên exact hunk về hotfix ff5fc93. Oracle cũ THCSNQ1/LTSTADaFU/CD12c/NX37/ring giữ pin lịch sử bằng phép undo này; số tam giác CITYX chỉ thêm 226 cho khe, số tam giác bó vỉa sân thêm T1=4/T3=10. Không đổi mapdata hoặc hành vi tín hiệu.
+- Đo B bằng `roadclear3_movement.mjs`: mọi lane centre và ± nửa làn, hai chiều, không lọc `surfaceAt` để tránh giấu mẫu bị vỉa che. `roadclear3_attribution.mjs` ghi collider, stack, instance/record/span index khi chứng minh được; unresolved không đồng nghĩa invisible. B và chuyến chạy xe C chưa hoàn thành; xem báo cáo công việc.

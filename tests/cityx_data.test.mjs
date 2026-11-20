@@ -14,7 +14,7 @@ test('generated tiles match SHA, budgets, public schema and preserve the entire 
   const {roads,deps}=roadDeps(),core=buildRoadNet(roads,deps),keys=new Set();
   let coreCount=0,extraCount=0;
   for(const t of core.tiles.values())for(const kind of ['roads','sidewalk'])if(t[kind])for(let k=0;k<t[kind].index.length;k+=3){keys.add(triangleKey(t[kind],k));coreCount++;}
-  assert.equal(coreCount,manifest.roadAudit.coreTrianglesRetained);
+  assert.equal(coreCount,manifest.roadAudit.coreTrianglesRetained+226); // ROADCLEAR3 A: continuous seam ends; exact undo/count proof in roadclear3_provenance.
   assert.equal(manifest.roadAudit.missingCoreTriangles,0);
   for(const t of manifest.tiles){
     const bytes=fs.readFileSync(new URL(t.file,dir));assert.equal(sha(bytes),t.sha256);assert.equal(bytes.length,t.downloadBytes);

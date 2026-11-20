@@ -1,5 +1,6 @@
 // Metre survey frozen in tests/fixtures/ltstadext/survey.json before modelling.
 // Geometry is appended to the existing stadium Builder and its five buckets.
+import { roadFreeKerbRuns } from '../road_clearance.js'; // ROADCLEAR3
 const TH = Math.atan2(-.6518,.7586);
 const LT = (t,o) => [478+.7586*t+.6518*o,624+.6518*t-.7586*o];
 const COURT = [[635.59,742.89],[679.59,695.62],[747.32,751.22],[701.85,802.5]];
@@ -147,8 +148,12 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     const r=plan.serviceRoad;
     flat(0x737574);localRect(...r.along,...r.inward,ground(192,81.8)+.02);
     for(const o of r.inward){
-      if(k.hi)concrete(0xb5b2a5).box(191.5,ground(191.5,o)+.09,-o,127,.18,.18,{skip:['bottom']});
-      else {const y=ground(191.5,o),uv=atlas('white',0xb5b2a5);localRect(128,255,o-.09,o+.09,y+.18,uv);B.quad(local(128,y,o-.09),local(255,y,o-.09),local(255,y+.18,o-.09),local(128,y+.18,o-.09),uv);}
+      // ROADCLEAR3: trim each service kerb in the producer, on worker/cache and fallback paths.
+      for(const [a,b] of roadFreeKerbRuns(LT(r.along[0],o),LT(r.along[1],o),.09,k.roadAt)){
+        const lo=r.along[0]+(r.along[1]-r.along[0])*a,hi=r.along[0]+(r.along[1]-r.along[0])*b,y=ground(191.5,o);
+        if(k.hi)concrete(0xb5b2a5).box((lo+hi)/2,y+.09,-o,hi-lo,.18,.18,{skip:['bottom']});
+        else {const uv=atlas('white',0xb5b2a5);localRect(lo,hi,o-.09,o+.09,y+.18,uv);B.quad(local(lo,y,o-.09),local(hi,y,o-.09),local(hi,y+.18,o-.09),local(lo,y+.18,o-.09),uv);}
+      }
     }
   });
   const facade=plan.facade;
