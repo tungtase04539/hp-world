@@ -6,6 +6,7 @@ const {execFileSync}=await import('node:child_process');
 const {createHash}=await import('node:crypto');
 const {beforeD6CORE1}=await import('../tools/qa/d6core/oracles.mjs');
 const {beforeCamkeys1}=await import('./staircam1_oracles.mjs'); // CAMKEYS1: owner-authorized movement hook in js/main.js + js/cam_stairs.js.
+const {beforeNQROOMS3}=await import('../tools/qa/nqrooms3/oracles.mjs'); // Owner 20/11: shared room-space interiors only.
 const {beforeNQPASS1}=await import('./nqpass1_oracles.mjs'); // NQPASS1: WC Nam passage insertions in js/lm/thptnq_campus.js.
 const proof=JSON.parse(readFileSync(new URL('../tools/qa/d6core/source_hunks.json',import.meta.url)));
 const census=JSON.parse(readFileSync(new URL('../tools/qa/d6core/census.json',import.meta.url)));
@@ -31,7 +32,7 @@ test('regenerating D6 preserves every other live plan record exactly',async()=>{
 for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
   const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');
-  const live=beforeNQPASS1(source,row.file); // composition: finalSha256 pins the D6CORE1-only tree
+  const live=beforeNQPASS1(beforeNQROOMS3(source,row.file),row.file); // composition: finalSha256 pins the D6CORE1-only tree
   assert.equal(sha(old),row.baseSha256);assert.equal(sha(live),row.finalSha256);
   assert.equal(beforeD6CORE1(live,row.file),old);
   const h=row.blocks[0];assert.throws(()=>beforeD6CORE1(live.replace(h.after,h.after.replace(/\S/,'!')),row.file),{code:'ERR_ASSERTION'});

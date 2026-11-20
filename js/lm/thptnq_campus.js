@@ -7,7 +7,7 @@ import {HI,flagpole,holePoly,terraceWalls,material as campusSourceMaterial} from
 import {TIER} from '../device.js';
 import {NQ_OPENINGS,campusOpeningMaterials,openingColourUV,openingAtlasUV,openingTransomY,campusColourUV,campusPavingMaterial,lightCampusPaving,campusPanelUV,GATE_DESIGNS,GATE_OPEN_DEG,gateLeafUV,gateRailHeight,gateBarX,gateBarBottom,gateKnuckleHeight} from './thptnq_campus_materials.js';
 import {add,sub,mul,dot,unit,centre,signedArea,inside,clip,triangles,difference,basis,at,uv,rect} from './thptnq_geometry.js';
-import {openingRoom,roomLayerUV,recordOpeningNight} from './thptnq_campus_materials.js'; // NQROOMS2
+import {openingRoom,roomSpacePlan,roomSpaceUV,recordOpeningNight} from './thptnq_campus_materials.js'; // NQROOMS3
 
 const E=NQ_PLAN.elements,LOT=NQ_PLAN.lot;
 const C={wall:0xf0d796,trim:0xf3edda,roof:0xd29f91,green:0x275a49,iron:0x303b32,red:0x924c42,paving:0xb2b0a5};
@@ -182,7 +182,12 @@ export function buildCampus(k,{atlas,louvres}){
     o={depth:NQ_OPENINGS.reveal,roomDepth:4.7,lit:((o.room||o.bay)+o.row)%2===0,furnished:false,...o};
     // NQROOMS2: physically separated atlas layers create parallax with no
     // renderer hook, per-room mesh, material or per-frame builder work.
-    o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room}); // D6CORE1: yard windows look into the real corridor.
+    o.roomView=o.type==='shutter'||o.corridor?null:openingRoom({...o,room:o.roomNumber??o.room},E); // D6CORE1: yard windows look into the real corridor.
+    // NQROOMS3: all apertures share the room's night state, including D6's corridor.
+    if(o.roomView)o.lit=o.roomView.seed%2===0;
+    else if(o.type==='shutter')o.lit=false; // Closed timber does not expose a separately lit room.
+    o.roomSample=o.roomView?{id:o.roomView.roomId,type:o.roomView.type}:o.corridor?{id:o.facade.startsWith('stair')?'D6-stair':'D6-corridor-'+o.row,type:o.facade.startsWith('stair')?'stair':'corridor'}:null;
+    if(o.corridor)o.lit=o.row%2===0;
     o.rise=o.arch?o.rise??(o.u1-o.u0)*NQ_OPENINGS.archRatio:0;
     const spring=o.v1-o.rise,z=!HI&&!o.arch?(o.flushSurround||o.roomView?-.001:.009):-o.depth,w=o.u1-o.u0,leaves=[];
     o.planeZ=z;o.revealMode=!HI&&!o.arch&&!o.flushSurround?'atlas':'cut';
@@ -196,20 +201,7 @@ export function buildCampus(k,{atlas,louvres}){
         B.quad([o.u0,o.v0,z],[o.u1,o.v0,z],[o.u1,o.v1,z],[o.u0,o.v1,z],openingAtlasUV(o));
       },{interior:'opaque-atlas',sealed:true});
       for(const [suffix,kind]of [['frame','opening-frame'],['backing','opening-backing']])B.nqCampusFeatures.push({id:o.id+'_'+suffix,kind,ranges:base.ranges,interior:'opaque-atlas',closed:true,lit:o.lit});
-      if(o.roomView){
-        const near=z-.012,far=near-Math.min(.44,o.roomDepth*.3),x0=o.u0+.002,x1=o.u1-.002,y0=o.v0+.002,y1=o.v1-.002;
-        const room=feature(o.id+'_room','room-atlas-layers',()=>{
-          const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomLayerUV(o,layer));};
-          quad([[x0,y0,far],[x1,y0,far],[x1,y1,far],[x0,y1,far]],'back');
-          quad([[x0,y0,near],[x0,y0,far],[x0,y1,far],[x0,y1,near]],'side');
-          quad([[x1,y0,far],[x1,y0,near],[x1,y1,near],[x1,y1,far]],'side');
-          quad([[x0,y0,near],[x1,y0,near],[x1,y0,far],[x0,y0,far]],'floor');
-          quad([[x0,y1,far],[x1,y1,far],[x1,y1,near],[x0,y1,near]],'ceiling');
-          const mid=near+(far-near)*.48;
-          if(HI||o.door)quad([[x0,y0,mid],[x1,y0,mid],[x1,y1,mid],[x0,y1,mid]],'furniture');
-        },{...o.roomView,near,far,triangles:HI||o.door?12:10,merged:true});
-        B.nqCampusFeatures.find(f=>f.id===o.id+'_backing').ranges=room.ranges;
-      }
+      // NQROOMS3: room faces are emitted once after the complete opening catalogue.
       if(o.room)B.nqCampusFeatures.push({id:o.id+'_plate',kind:'opening-plate',ranges:base.ranges,room:o.room,door:o.door,atlas:true});
       // At most one ajar group per opening, also on T1. It opens toward the
       // veranda so the opaque room term cannot hide it. Entry collision and
@@ -1375,23 +1367,71 @@ export function buildCampus(k,{atlas,louvres}){
   }
   const pole=E.F1;
   const l1=E.L1,f1=frameOf(E.D7),l1c=centre(l1.poly),door=at(f1,uv(f1,l1c)[0],-2.2);doors.L1={...point(door),bay:2,yaw:Math.atan2(f1.n[0],f1.n[1])*180/Math.PI};
-  feature('L1_furniture','classroom',()=>{
-    const b=boxOf(l1.poly.map(p=>uv(f1,p)));
-    B.push();B.onWall(f1.a,at(f1,f1.L,0));B.mat('flat').color(0x503927);
-    for(let row=0;row<3;row++)for(let col=0;col<2;col++){
-      const u=b.u0+.6+col*1.8,v=b.v0+1.7+row*1.7;B.box(u,.76,v,1.35,.12,.6);B.box(u,.36,v+.64,1.3,.12,.32);
+  // NQROOMS3: room-wide atlas surfaces share an origin and real depth. The
+  // existing masonry supplies the apertures; no wall/door/stair is moved.
+  const rooms=roomSpacePlan(openingRecords,B.nqCampusFeatures,E);
+  for(const r of rooms){
+    const x0=r.u0+.018,x1=r.u1-.018,y0=r.floor,y1=r.ceiling,z0=r.far,z1=r.near;
+    let P=r.footprint.map(p=>uv(r.frame,p));
+    // Keep the artwork just inside the masonry, including its oblique rear
+    // edges; coplanar atlas paint would retriangulate the protected shell.
+    const ring=signedArea(P)>0?P:P.slice().reverse(),inset=r.type==='classroom'?.018:.1;
+    P=ring.map((a,i)=>{
+      const prev=ring[(i+ring.length-1)%ring.length],next=ring[(i+1)%ring.length],u=unit(sub(a,prev)),v=unit(sub(next,a));
+      const n0=[-u[1],u[0]],n1=[-v[1],v[0]],scale=inset/Math.max(.05,1+dot(n0,n1));
+      return add(a,mul(add(n0,n1),scale));
+    });
+    P=clip(clip(clip(clip(P,p=>p[0]-x0),p=>x1-p[0]),p=>p[1]-z0),p=>z1-p[1]);
+    const edges=P.map((a,i)=>({a,b:P[(i+1)%P.length],i}));
+    const right=edges.filter(({a,b})=>Math.abs(a[1]-b[1])>.1).sort((a,b)=>(b.a[0]+b.b[0])-(a.a[0]+a.b[0]))[0]?.i;
+    const f=feature('room_space_'+r.id,'room-atlas-layers',()=>{
+      B.push();B.onWall(r.frame.a,at(r.frame,r.frame.L,0));
+      const quad=(P,layer)=>{B.mat('nq_opening_frames').color(0xffffff);B.quad(...P,roomSpaceUV(r,layer));};
+      for(let i=0;i<P.length;i++){
+        const a=P[i],b=P[(i+1)%P.length];if(a[1]>z1-.001&&b[1]>z1-.001)continue;
+        // Secondary facades keep their real apertures. Their masonry already
+        // supplies this wall; an opaque atlas face here would cover its glass.
+        const edge=unit(sub(b,a)),normal=[edge[1],-edge[0]];
+        const apertured=r.openings.some(o=>{
+          const n=[dot(o.frame.n,r.frame.u),dot(o.frame.n,r.frame.n)],p=uv(r.frame,at(o.frame,(o.u0+o.u1)/2,0));
+          return dot(n,normal)>.95&&Math.abs(dot(sub(p,a),normal))<.35;
+        });
+        if(apertured)continue;
+        const board=r.type==='classroom'&&i===right;
+        const layer=board?'teaching':Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])?'back':'side';
+        const draw=()=>quad([[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],layer);
+        if(board)feature('room_board_'+r.id,'room-blackboard',draw,{roomId:r.id,plane:r.u1,edge:[a,b]});else draw();
+      }
+      for(const [y,layer]of [[y0,'floor'],[y1,'ceiling']]){
+        const t=roomSpaceUV(r,layer),tex=([x,z])=>[t[0][0]+(x-x0)/(x1-x0)*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])];
+        B.mat('nq_opening_frames').color(0xffffff);for(const tri of triangles(P))B.poly(tri.map(([x,z])=>[x,y,z]),tri.map(tex));
+      }
+      if(r.type==='classroom')for(let i=1;i<=r.columns;i++){
+        const z=z1+(z0-z1)*i/(r.columns+1);
+        quad([[x0,y0,z],[x1-.75,y0,z],[x1-.75,y1,z],[x0,y1,z]],'desks');
+      }
+      if(r.type==='classroom'){
+        const platform=clip(P,p=>p[0]-(x1-.9)),t=roomSpaceUV(r,'floor');
+        feature('room_platform_'+r.id,'room-platform',()=>{
+          B.mat('nq_opening_frames').color(0xffffff);for(const tri of triangles(platform))B.poly(tri.map(([x,z])=>[x,y0+.15,z]),tri.map(([x,z])=>[t[0][0]+(x-x1+.9)/.9*(t[1][0]-t[0][0]),t[0][1]+(z-z1)/(z0-z1)*(t[3][1]-t[0][1])]));
+        },{roomId:r.id,height:.15});
+      }
+      B.pop();
+    },{...r,id:'room_space_'+r.id,openings:r.openingIds,merged:true,fans:r.type==='classroom'?3*r.columns:0,boardWall:r.type==='classroom'?r.u1:null});
+    for(const o of r.openings){
+      o.roomView={...o.roomView,roomId:r.id,near:r.near,far:r.far,depth:r.depth};
+      B.nqCampusFeatures.push({id:o.id+'_room',kind:'room-atlas-view',ranges:f.ranges,...o.roomView,merged:true});
+      B.nqCampusFeatures.find(f=>f.id===o.id+'_backing').ranges=f.ranges;
     }
-    B.color(0x28563f);B.quad([b.u0+.35,1.1,b.v0+.03],[b.u1-.35,1.1,b.v0+.03],[b.u1-.35,2.5,b.v0+.03],[b.u0+.35,2.5,b.v0+.03]);
-    const u=(b.u0+b.u1)/2,v=(b.v0+b.v1)/2;B.color(0xd0c9b5);
-    for(let i=0;i<3;i++){const a=i*Math.PI*2/3,x=Math.cos(a),z=Math.sin(a);B.quad([u,3.3,v],[u+x*1.15,3.3,v+z*1.15],[u+x*1.15-z*.15,3.3,v+z*1.15+x*.15],[u-z*.15,3.3,v+x*.15]);}
-    B.pop();
-  },{places:12,boards:1,fans:1});
+    if(r.id==='P11')B.nqCampusFeatures.push({id:'L1_furniture',kind:'classroom',ranges:f.ranges,places:12,boards:1,fans:f.fans,roomId:r.id});
+  }
   feature('F1','pole',()=>{
     let best;for(let i=0;i<LOT.length;i++){const a=LOT[i],b=LOT[(i+1)%LOT.length],u=unit(sub(b,a)),n=[-u[1],u[0]],U=LOT.map(p=>dot(p,u)),V=LOT.map(p=>dot(p,n)),w=Math.max(...U)-Math.min(...U),d=Math.max(...V)-Math.min(...V);if(!best||w*d<best.area)best={area:w*d,t:w>=d?u:n};}
     // FLAGGAME: same topology/collider; the event-off cloth matches the raised ceremony flag.
     const t=best.t[1]>0?mul(best.t,-1):best.t;B.push();B.onWall(pole.point,add(pole.point,t));B.nqFlagCard=true;flagpole(B,0,0,pole.base,pole.top-pole.base,{w:2.4,clothHeight:1.6,shaftScale:1.25});B.nqFlagCard=false;B.pop();
   },{height:pole.top,base:pole.base,radius:.4});k.collider(...pole.point,.4,{local:false});
   const campus={...campusPlan(),features:B.nqCampusFeatures,openings:openingRecords,footprints,buildings:buildingInfo,doors,treeInfo,surfaces,stairs,clock:{side:'W',point:E.C1.point,y:E.C1.centre,r:E.C1.radius,eave:d6.eave,normal:clockNormal},classroom:{poly:l1.poly,bay:2}};
+  campus.rooms=rooms.map(({openings,...r})=>r); // NQROOMS3: serializable room-to-opening table.
   // NQWIN1: the old detail pass paints opaque door slabs in front of the new
   // glass. Retain its public plate IDs as aliases of the correct mapped plate.
   const openingDetail=(id,kind,draw,meta={})=>{
