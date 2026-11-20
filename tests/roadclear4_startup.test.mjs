@@ -41,3 +41,16 @@ test('ROADCLEAR4: an independent no-road builder keeps its complete authored ker
  const triangles=pend.builders.reduce((sum,b)=>sum+[...b.bufs.values()].reduce((n,g)=>n+g.i.length/3,0),0);
  assert.equal(triangles,+(process.env.HP_TIER||3)===3?14715:3409);
 });
+
+test('ROADCLEAR4: a standalone worker road proxy retains live road queries',()=>{
+ for(const road of [0,.13]){
+  let queries=0;
+  const preview={lmMasses:[],facadeMats:[],roadNet:{surfaceAt(){queries++;return road;}}};
+  const {k,pend}=makeCtx('svd_lachtray',TARGETS.svd_lachtray,{world:preview,LAND_H:2,groundHeightNoDeck},null);
+  stadium.build(k);
+  const triangles=pend.builders.reduce((sum,b)=>sum+[...b.bufs.values()].reduce((n,g)=>n+g.i.length/3,0),0);
+  assert.equal(queries,6120,'a road proxy without the city context must not select the city bake');
+  const hi=+(process.env.HP_TIER||3)===3;
+  assert.equal(triangles,road?(hi?14695:3401):(hi?14715:3409));
+ }
+});

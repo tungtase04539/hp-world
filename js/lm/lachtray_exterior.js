@@ -160,7 +160,9 @@ export function buildLachTrayExterior(k,B,plan,materials) {
     flat(0x737574);localRect(...r.along,...r.inward,ground(192,81.8)+.02);
     for(const {o,a:from,b:to,halfWidth} of serviceKerbPaths(plan)){
       // ROADCLEAR3: trim each service kerb in the producer, on worker/cache and fallback paths.
-      const baked=k.world.roadNet&&ROADCLEAR4_SERVICE_KERBS.find(row=>row.halfWidth===halfWidth&&row.a.every((v,i)=>Math.abs(v-from[i])<1e-7)&&row.b.every((v,i)=>Math.abs(v-to[i])<1e-7)); // ROADCLEAR4
+      // ROADCLEAR4: lmFit identifies the authored city context and survives worker
+      // serialization; roadNet alone also exists as a proxy in road-free previews.
+      const baked=k.world.lmFit&&k.world.roadNet&&ROADCLEAR4_SERVICE_KERBS.find(row=>row.halfWidth===halfWidth&&row.a.every((v,i)=>Math.abs(v-from[i])<1e-7)&&row.b.every((v,i)=>Math.abs(v-to[i])<1e-7));
       const runs=baked?baked.runs.map(pair=>pair.map(i=>i/baked.stations)):roadFreeKerbRuns(from,to,halfWidth,k.roadAt);
       for(const [a,b] of runs){
         const lo=r.along[0]+(r.along[1]-r.along[0])*a,hi=r.along[0]+(r.along[1]-r.along[0])*b,y=ground(191.5,o);
