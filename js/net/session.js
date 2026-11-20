@@ -27,21 +27,39 @@ export function joinRetryAfter(headers, body, now = Date.now()) {
 }
 
 const REFRESH_LOCK = 'hp3d-refresh';             // khoá liên tab (Web Locks) quanh mỗi lần xoay vòng token
+// SESS1: only RAM carries access tokens; the persisted pending bit survives a lost response/navigation.
+const rotationListeners = new Set(), reloadSavers = new Set(), refreshFlights = new Set();
+let localRefreshTail = Promise.resolve();
+
+export async function persistBeforeSessionReload(reload) {
+  await Promise.allSettled([...refreshFlights]);
+  if (!reloadSavers.size) { reload(); return true; }
+  return withRefreshLock(() => {
+    for (const save of reloadSavers) if (!save()) return false;
+    reload();
+    return true;
+  });
+}
 
 function readStore() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
 // Trả true chỉ khi setItem thành công: kho đầy/bị chặn thì bản trong RAM vẫn dùng được nhưng kho KHÔNG được coi là nguồn chuẩn.
 function writeStore(o) { try { localStorage.setItem(STORE, JSON.stringify(o)); return true; } catch (e) { return false; } }
 
-// Chạy fn trong khoá liên tab nếu trình duyệt có Web Locks; không có/không dùng được thì chạy thẳng (im lặng).
+// Never turn a failed cross-tab lock into an unlocked rotation.
 async function withRefreshLock(fn, signal) {
   const locks = (typeof navigator !== 'undefined' && navigator && navigator.locks) || null;
-  if (!locks || typeof locks.request !== 'function') return fn();
+  if (!locks || typeof locks.request !== 'function') {
+    if (globalThis.window?.document?.defaultView) return { ok: false, error: 'refresh_lock_unavailable' };
+    const flight = localRefreshTail.then(fn); // non-browser callers still serialize session instances
+    localRefreshTail = flight.catch(() => {});
+    return flight;
+  }
   let ran = false;
   try {
     return await locks.request(REFRESH_LOCK, { signal }, async () => { ran = true; return fn(); });
   } catch (e) {
     if (ran) throw e;                            // lỗi từ fn — không chạy lại
-    return fn();                                 // khoá không dùng được → chạy không khoá
+    return { ok: false, error: 'refresh_lock_unavailable' };
   }
 }
 
@@ -128,6 +146,25 @@ export function createSession(cfg) {
   let saved = readStore()[key] || null;           // {refreshToken, account}
   let access = null;                              // {token, exp (performance.now ms)}
   let refreshing = null;
+  let dirty = false, sharedRotation = null, channel = null;
+  const receiveRotation = message => {
+    if (generation !== 0 || !refreshing || message?.origin !== key || message.body?.account?.id !== saved?.account?.id) return;
+    sharedRotation = message;
+  };
+  rotationListeners.add(receiveRotation);
+  const persist = () => {
+    if (!dirty) return true;
+    const all = readStore(), current = all[key];
+    // A failed save/forget must not overwrite a newer durable session from another tab.
+    if (current?.refreshToken && current.refreshToken !== storeSeen && current.refreshToken !== saved?.refreshToken) { adopt(current); return true; }
+    if (!saved) { delete all[key]; dirty = !writeStore(all); return !dirty; }
+    if (current?.account?.id !== saved?.account?.id || current?.refreshToken !== storeSeen) return false;
+    all[key] = saved;
+    if (!writeStore(all)) return false;
+    storeSeen = saved.refreshToken; dirty = false;
+    return true;
+  };
+  reloadSavers.add(persist);
   // A disposed generation never becomes active again. Waiters race even APIs
   // that ignore AbortSignal; their late resolutions/rejections remain consumed.
   const DISPOSED = Symbol('disposed');
@@ -165,6 +202,7 @@ export function createSession(cfg) {
   function dispose() {
     if (generation !== 0) return;
     generation++;
+    rotationListeners.delete(receiveRotation); reloadSavers.delete(persist); channel?.close(); channel = null;
     listenerTarget?.removeEventListener?.('storage', onStorage); listenerTarget = null;
     for (const controller of controllers) controller.abort();
     for (const cleanup of cleanups) cleanup();
@@ -184,6 +222,7 @@ export function createSession(cfg) {
     const oldId = saved && saved.account ? saved.account.id : null;
     const newId = cur.account ? cur.account.id : null;
     saved = cur;
+    dirty = false;
     if (cur.refreshToken) storeSeen = cur.refreshToken;
     if (oldId !== newId) access = null;           // đổi tài khoản → bỏ access token của tài khoản cũ
   }
@@ -206,11 +245,13 @@ export function createSession(cfg) {
     // của kho, đừng ghi đè bằng token cũ trong RAM — lần refresh sau sẽ gửi lại token đã bị thu hồi.
     if (rt && keepNewerStoreToken) {
       const cur = all[key];
-      if (cur && cur.refreshToken && cur.refreshToken !== rt && cur.account && account && cur.account.id === account.id) rt = cur.refreshToken;
+      if (cur && cur.refreshToken && cur.refreshToken !== rt && cur.refreshToken !== storeSeen && cur.account && account && cur.account.id === account.id) rt = cur.refreshToken;
     }
-    if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null }; all[key] = saved; }
+    if (rt) { saved = { refreshToken: rt, account: account || (saved && saved.account) || null,
+      ...(keepNewerStoreToken && all[key]?.refreshToken === rt && all[key]?.refreshPending ? { refreshPending: true } : {}) }; all[key] = saved; }
     else { saved = null; delete all[key]; }
-    if (writeStore(all)) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
+    dirty = !writeStore(all);
+    if (!dirty) storeSeen = rt || null;  // ghi hỏng → giữ storeSeen cũ để không nhận lại bản cũ
   }
 
   async function httpRequest(method, path, body, token, signal, requireBody = false) {
@@ -274,14 +315,27 @@ export function createSession(cfg) {
   async function refresh() {
     check();
     if (refreshing) return refreshing;
+    syncFromStore();
+    const requestedToken = saved?.refreshToken;
+    sharedRotation = null;
+    if (!channel && globalThis.window?.document?.defaultView && typeof BroadcastChannel === 'function') {
+      try { channel = new BroadcastChannel('hp3d-refresh-v1'); channel.onmessage = event => receiveRotation(event.data); } catch {}
+    }
     const lockController = typeof AbortController !== 'undefined' ? new AbortController() : null;
     if (lockController) controllers.add(lockController);
     refreshing = wait(withRefreshLock(async () => {
       check();
       for (let attempt = 0; attempt < 3; attempt++) {
+        // Another renderer's storage/BroadcastChannel events can follow the lock grant.
+        if (attempt === 0 && channel) { await pause(50); check(); }
         syncFromStore();                           // tab khác có thể đã xoay vòng token trong lúc ta chờ khoá
         if (!saved || !saved.refreshToken) return { ok: false, error: 'no_account' };
+        if (sharedRotation?.used === requestedToken && sharedRotation.body.refreshToken === saved.refreshToken && sharedRotation.until > Date.now()) {
+          keepAccess({ ...sharedRotation.body, accessExpiresIn: (sharedRotation.until - Date.now()) / 1000 });
+          return { ok: true, account: saved.account };
+        }
         const used = saved.refreshToken;           // token THỰC SỰ gửi đi (để kiểm tra trước khi xoá kho)
+        const expectedAccount = saved.account?.id;
         let supabaseAccessToken;
         try {
           if (localStorage.getItem('phocang.identity.v1')) {
@@ -296,12 +350,50 @@ export function createSession(cfg) {
             }
           }
         } catch { check(); return { ok: false, error: 'identity_unavailable' }; }
+        const recoverUncertain = async () => {
+          if (!supabaseAccessToken) return { ok: false, status: 409, error: 'refresh_uncertain' };
+          const accountId = saved.account?.id;
+          const recovered = await post('/v1/auth/supabase/session', { supabaseToken: supabaseAccessToken, deviceId: deviceId() }); check();
+          if (!recovered.ok) return recovered;
+          if (!accountId || recovered.body.account?.id !== accountId) return { ok: false, status: 409, error: 'identity_conflict' };
+          if (!recovered.body.refreshToken || !recovered.body.accessToken) return { ok: false, error: 'bad_response' };
+          const current = readStore()[key];
+          if (current?.account?.id && current.account.id !== accountId) { adopt(current); return { ok: false, error: 'account_changed' }; }
+          keepAccess(recovered.body); save(recovered.body.refreshToken, recovered.body.account);
+          publish(recovered.body);
+          return { ok: true, account: saved.account };
+        };
+        function publish(body) {
+          const message = { origin: key, used, body, until: Date.now() + (Number(body.accessExpiresIn) || 900) * 1000 };
+          for (const receive of rotationListeners) receive(message);
+          try { channel?.postMessage(message); } catch {}
+        }
+        // Re-read after the identity SDK await: a pending bit can change without changing the token.
+        const current = readStore()[key];
+        if (saved?.account?.id !== expectedAccount || current?.account?.id && current.account.id !== expectedAccount) return { ok: false, error: 'account_changed' };
+        if (current?.refreshToken && current.refreshToken !== used && current.refreshToken !== storeSeen) { adopt(current); continue; }
+        if (saved.refreshPending || current?.refreshToken === used && current.refreshPending) return recoverUncertain();
+        if (globalThis.navigator?.onLine === false) return { ok: false, error: 'network' };
+        const all = readStore();
+        all[key] = { ...saved, refreshPending: true };
+        if (!writeStore(all)) return { ok: false, error: 'storage_unavailable' };
+        saved = all[key]; storeSeen = used;
         const r = await post('/v1/auth/refresh', { refreshToken: used, ...(supabaseAccessToken ? { supabaseAccessToken } : {}) }); check();
-        if (r.error === 'supabase_auth_required') return r; // Identity outage must not destroy game recovery.
+        const latestAccount = readStore()[key]?.account?.id;
+        if (!saved || saved.account?.id !== expectedAccount || latestAccount && latestAccount !== expectedAccount) return { ok: false, error: 'account_changed' };
+        // These explicit rejections happen before rotation. Network/5xx/malformed success remain uncertain.
+        if (r.status === 429 || ['supabase_auth_required', 'banned', 'bad_request'].includes(r.error)) {
+          const latest = readStore();
+          if (latest[key]?.refreshToken === used) { delete latest[key].refreshPending; writeStore(latest); }
+          if (saved?.refreshToken === used) delete saved.refreshPending;
+          return r;
+        }
 
         if (r.ok) {
+          if (!r.body.refreshToken || !r.body.accessToken || r.body.refreshToken === used) return { ok: false, error: 'bad_response' };
           keepAccess(r.body);
           save(r.body.refreshToken || used, r.body.account || saved.account);
+          publish(r.body);
           return { ok: true, account: saved.account };
         }
         // Tab khác vừa xoay vòng: chờ rồi đọc lại kho ở vòng sau (KHÔNG gửi lại token cũ đã bị thu hồi).
@@ -311,17 +403,7 @@ export function createSession(cfg) {
           // A lost rotation response leaves no newer game token in this browser.
           // The verified identity can reissue a session for the same account;
           // repeatedly sending the revoked token would eventually revoke its peers.
-          if (supabaseAccessToken) {
-            const accountId=saved.account?.id;
-            const recovered=await post('/v1/auth/supabase/session',{supabaseToken:supabaseAccessToken,deviceId:deviceId()}); check();
-            if (!recovered.ok) return recovered;
-            if (!accountId || recovered.body.account?.id!==accountId) return {ok:false,status:409,error:'identity_conflict'};
-            const current=readStore()[key];
-            if (current?.account?.id && current.account.id!==accountId) {adopt(current);return {ok:false,error:'account_changed'};}
-            keepAccess(recovered.body);save(recovered.body.refreshToken,recovered.body.account);
-            return {ok:true,account:saved.account};
-          }
-          continue;
+          return recoverUncertain();
         }
         if (r.status === 401) {
           // Chỉ xoá kho nếu chính token vừa hỏng là bản mới nhất ta biết; nếu tab khác đã ghi token mới hơn
@@ -339,8 +421,10 @@ export function createSession(cfg) {
       }
       return { ok: false, error: 'refresh_race' };
     }, lockController?.signal));
+    const flight = refreshing;
+    refreshFlights.add(flight);
     try { const result = await refreshing; check(); return result; }
-    finally { controllers.delete(lockController); refreshing = null; }
+    finally { refreshFlights.delete(flight); controllers.delete(lockController); refreshing = null; }
   }
 
   async function ensureAccess() {

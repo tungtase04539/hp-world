@@ -139,7 +139,7 @@ async function waitFor(fn, ms = 3000) {
   while (Date.now() - t0 < ms) { if (fn()) return true; await tick(); }
   return false;
 }
-function setup(joinReply) {
+function setup(joinReply, refreshPending = false) {
   const doc = makeDocument();
   globalThis.document = doc;
 
@@ -150,7 +150,7 @@ function setup(joinReply) {
     removeItem: (k) => mem.delete(k),
   };
   // đã có tài khoản trên máy này → bấm "Vào thành phố" đi thẳng vào goOnline()/doJoin()
-  mem.set('hp3d.mp.v1', JSON.stringify({ [ORIGIN]: { refreshToken: 'rt0', account: { displayName: 'An', ageBand: '18+' } } }));
+  mem.set('hp3d.mp.v1', JSON.stringify({ [ORIGIN]: { refreshToken: 'rt0', refreshPending, account: { displayName: 'An', ageBand: '18+' } } }));
 
   let reply = joinReply;
   const respond = (status, body) => ({
@@ -159,9 +159,10 @@ function setup(joinReply) {
     json: async () => body,
     headers: { get: () => null },
   });
+  let rotation = 0; // SESS1: each successful refresh consumes its input token.
   globalThis.fetch = async (url) => {
     const path = new URL(String(url)).pathname;
-    if (path === '/v1/auth/refresh') return respond(200, { accessToken: 'at1', accessExpiresIn: 900, refreshToken: 'rt1', account: { displayName: 'An', ageBand: '18+' } });
+    if (path === '/v1/auth/refresh') return respond(200, { accessToken: 'at1', accessExpiresIn: 900, refreshToken: 'rt'+ ++rotation, account: { displayName: 'An', ageBand: '18+' } });
     if (path === '/v1/join') {
       if (reply === 'throw') throw new TypeError('offline');
       return respond(reply.status, reply.body);
@@ -193,6 +194,12 @@ function clickStart(doc) {
 const errTextOf = (doc) => doc.getElementById('mpErr').textContent;
 
 // ---- tests ---------------------------------------------------------------------------------------------------------
+test('SESS1 uncertain legacy rotation opens recovery before Start', async () => {
+  const env = setup({ status: 200, body: {} }, true);
+  assert.ok(await waitFor(() => errTextOf(env.doc) === UNAUTHORIZED));
+  assert.equal(env.doc.getElementById('mpRecBox').classList.contains('hidden'), false);
+});
+
 test('banned trước onStart: lý do hiện trên ô lỗi màn tiêu đề, vẫn toast', async () => {
   const env = setup({ status: 403, body: { error: 'banned' } });
   assert.ok(env.net, 'createNet phải dựng được trong môi trường giả');

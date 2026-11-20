@@ -30454,3 +30454,28 @@ Owner 20/11: D6 corridor section and central stair. One final census adds 578/57
 
 <!-- D6CORE1 generator preservation -->
 The live plan contains FLAGGAME F1 height and NQDANHNHAN1 L2 metadata overlays that were not in the old generator. Regeneration must reapply those exact records. The D6CORE1 provenance test removes only centralStair and requires the entire generated plan to equal the pinned live base. Restoring these records changes geometry hashes only; triangle totals, caps and every D6 collision/camera pin remain unchanged.
+## 2026-11-20 SESS1 - refresh va ket noi (client)
+
+- Refresh game dung Web Lock lien tab; loi lock khong duoc chay lai khong khoa. Ket qua access chi chia se trong RAM/BroadcastChannel, khong ghi localStorage.
+- Ghi refreshPending truoc POST trong hp3d.mp.v1. Mat phan hoi/reload thi khong gui lai token co the da tieu thu; chi exchange bang identity cung account da xac minh. Legacy khong co identity can ma khoi phuc.
+- Update notice doi refresh dang bay va luu token da xoay truoc reload; kho bi chan thi giu trang. Khi tab khac doi account, khong ghi de bang ket qua cu.
+- Loi HTTP join dau tien di qua mpLost va hang doi notice chung; giu backoff 2/4/8/15 giay va Retry-After. WELCOME khong gui tong CCU chinh xac; remote count la AOI, status.onlineApprox lam tron den 10.
+- Hoi quy: tests/net/sess1_refresh.test.mjs, tests/net/sess1_fallback.test.mjs; tools/qa/sess1/browser.mjs tai hien server PGlite cuc bo, chi dung Metal qua gpulock. Chi tiet va gioi han: docs/SESS1_REPORT.md.
+
+## 2026-11-20 SESS1 - giam checkout pool (server, chua trien khai)
+
+- life2.state gom 3-5 truy van moi lan poll thanh mot cau SELECT JSON; giu projection, Date, bait da mua het va gioi han 40 kite/20 cast. Tam poll dong thoi: 40 -> 8 checkout, khong phai phep do giam CPU hay do tre PostgreSQL.
+- Khong tang pool: mac dinh foreground 12 + background 2; SUPABASE_DB.md ghi Supavisor session limit 15 va pool 20 tung bi EMAXCONNSESSION. Can do db_query_ms/pool wait khi chu du an quyet dinh trien khai.
+- Hoi quy: server/test/sess1_pool.test.js; thay doi server tach commit, khong can cho ban web SESS1.
+
+## 2026-11-20 SESS1 - canh bao xoa tai khoan (server, chua trien khai)
+
+- Collector cu phat delete_request moi phut khi con backlog; journal ghi truoc throttle kenh ngoai nen mot yeu cau sinh nhieu dong saved. Route va collector nay dung cung event ID on dinh theo deletion_requests.id, spool/restart cung dedupe qua admin_alert_sources.
+- Moi lan sample chi lay yeu cau pending cu nhat chua ghi journal. Khong sua lich su; yeu cau legacy co the nhan them mot alert co ID sau nang cap. Mat alert o route duoc collector bu lai.
+- Hoi quy server/test/sess1_deletion_alerts.test.js: 56 sample, restart/spool, yeu cau tiep theo va HTTP route that; khong gui thong bao ra ngoai.
+
+<!-- SESS1 client follow-up -->
+- Loi storage/lock dung chung nhanh mpErr_network co san. Scanner NX131 chua suy ra binding t duoc inject trong net.js; gom dieu kien giu nguyen 136 finding cua file so voi base, khong them debt hay sua baseline/checker.
+
+<!-- SESS1 QA ownership -->
+- Runner SESS1 kiem tra ca cay con truoc khi dung service. Neu cwd cua fixture nam ngoai worktree, giu parent song va doi fixture tu ket thuc; khong vuot rao kill tren Mac dung chung. Base loader duoc truyen qua NODE_OPTIONS de child Node cung doc cac module da sua tu SHA ghim.

@@ -12,7 +12,8 @@ const STORE='hp3d.mp.v1',MARKER='hp3d.delRequested';
 const account={id:'nx34a-resident',displayName:'Resident'};
 const disposed={ok:false,error:'disposed'};
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return {promise,resolve,reject};};
-const issued=(id=account.id)=>({accessToken:'fabricated-access',accessExpiresIn:900,refreshToken:'fabricated-rotation',account:{...account,id}});
+let rotationSerial=0; // SESS1: the server rotates every time; a fixed token is a malformed success.
+const issued=(id=account.id)=>({accessToken:'fabricated-access',accessExpiresIn:900,refreshToken:'fabricated-rotation-'+ ++rotationSerial,account:{...account,id}});
 const response=(body=issued(),status=200)=>({ok:status>=200&&status<300,status,headers:new Headers(),json:async()=>body});
 const tick=()=>delay(0);
 async function bounded(p){
@@ -310,12 +311,15 @@ test('NX34a repeated independent session/port/Shop4 destruction has an exact zer
   assert.ok(h.bytes()===bytes);assert.equal(h.calls.length,0);
 });
 
-test('NX34a independent pending sessions abort only their own controllers and preserve the live rotation',async t=>{
+test('NX34a SESS1 cancelled shared rotation blocks replay and preserves a later recovered session',async t=>{
   const h=harness(t),one=deferred(),two=deferred();let calls=0;
   h.fetch(()=>++calls===1?one.promise:two.promise);
-  const a=h.session(),b=h.session(),pa=a.refresh(),pb=b.refresh();assert.equal(h.calls.length,2);
-  a.dispose();assert.equal(h.calls[0].signal.aborted,true);assert.equal(h.calls[1].signal.aborted,false);
-  assert.deepEqual(await bounded(pa),disposed);two.resolve(response());assert.equal((await pb).ok,true);
+  const a=h.session(),b=h.session(),pa=a.refresh(),pb=b.refresh();await tick();assert.equal(h.calls.length,1);
+  a.dispose();assert.equal(h.calls[0].signal.aborted,true);
+  assert.deepEqual(await bounded(pa),disposed);assert.equal((await bounded(pb)).error,'refresh_uncertain');
+  h.mem.set(STORE,JSON.stringify({[cfg.origin]:{refreshToken:'fabricated-recovered',account}}));
+  const recovered=b.refresh();await tick();assert.equal(h.calls.length,2);assert.equal(h.calls[1].signal.aborted,false);
+  two.resolve(response());assert.equal((await recovered).ok,true);
   const before=h.bytes();one.resolve(response(issued('nx34a-obsolete')));await tick();
   assert.ok(h.bytes()===before);assert.equal(b.hasAccess,true);assert.equal(b.account.id,account.id);
   assert.equal(h.timers.size,0);b.dispose();

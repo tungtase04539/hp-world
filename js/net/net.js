@@ -810,10 +810,10 @@ function build(deps) {
     if (code === 'maintenance' || r.status === 503) return L('Máy chủ đang bảo trì hoặc tạm không phục vụ. Bạn có thể dừng chờ để khám phá cục bộ.', 'Server maintenance or temporarily unavailable. You can stop waiting to explore locally.');
     if (code === 'rate_limited') return tf('mpErr_rate_limited', { S: Math.max(1, Math.ceil(r.retryAfterS || 5)) });
     if (code === 'banned') return tf('mpErr_banned', { FOR: '' });
-    if (code === 'no_account') return t('mpErr_unauthorized');
+    if (code === 'no_account' || code === 'refresh_uncertain') return t('mpErr_unauthorized'); // SESS1
     const k = 'mpErr_' + code;
     if (t(k) !== k) return t(k);
-    if (/^http_5/.test(code)) return t('mpErr_network');
+    if (/^http_5/.test(code) || code === 'storage_unavailable' || code === 'refresh_lock_unavailable') return t('mpErr_network');
     return tf('mpErr_default', { CODE: code });
   }
 
@@ -835,7 +835,7 @@ function build(deps) {
   function earlyRefresh() {
     if (!session.hasAccount) return;
     session.ensureAccess().then((r) => {
-      if (!r.ok && (r.status === 401 || r.error === 'no_account' || r.error === 'refresh_reused' || r.error === 'unauthorized')) {
+      if (!r.ok && (r.status === 401 || r.error === 'no_account' || r.error === 'refresh_reused' || r.error === 'refresh_uncertain' || r.error === 'unauthorized')) {
         if (deletionNoticeFor(r)) return;          // C-6: tài khoản bị xoá lúc ngoại tuyến
         labelTitle(); setErr(errText(r));
         $('mpRecBox').classList.remove('hidden');   // lời báo bảo nhập mã khôi phục → mở sẵn ô nhập
@@ -993,7 +993,7 @@ function build(deps) {
         retryJoin(SERVER_OLD_RETRY_MS);
       } else { conn = 'closed'; noRejoin = true; stopConnectWatch(); showReload(); }
     }
-    else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'origin_not_allowed') {
+    else if (code === 'banned' || code === 'unauthorized' || code === 'no_account' || code === 'refresh_reused' || code === 'refresh_uncertain' || code === 'origin_not_allowed') {
       conn = 'closed'; noRejoin = true;
       stopConnectWatch();
       // C-6: tài khoản bị xoá trong lúc ngoại tuyến (hoặc ngay lúc xin vé) → lời báo xoá, KHÔNG mở ô mã khôi phục.
@@ -1004,7 +1004,7 @@ function build(deps) {
       if (!started) {
         setErr(txt);
         // mất phiên / vé bị dùng lại → mở sẵn ô nhập mã khôi phục (như earlyRefresh)
-        if (!gone && (code === 'refresh_reused' || code === 'unauthorized' || code === 'no_account')) $('mpRecBox').classList.remove('hidden');
+        if (!gone && (code === 'refresh_reused' || code === 'refresh_uncertain' || code === 'unauthorized' || code === 'no_account')) $('mpRecBox').classList.remove('hidden');
       }
     }
     else if (code === 'age_blocked' || code === 'playtime_over') {
@@ -1025,6 +1025,7 @@ function build(deps) {
       admissionError = r;
       if (!started) setErr(errText(r));
       enterExplore();
+      notifyConnectFail(); // SESS1: HTTP failures before the first socket also enter the shared notice queue.
       retryJoin(Math.max(joinBackoff, retrySeconds(r.retryAfterS, code === 'rate_limited' ? 5 : 0) * 1000));
       joinBackoff = Math.min(15000, joinBackoff * 2);
     }
