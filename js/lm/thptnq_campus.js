@@ -1359,6 +1359,15 @@ export function buildCampus(k,{atlas,louvres}){
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
   // STAIRCAM1: the camera uses the emitted faces, including soffits/rails;
   // this does not add render geometry or alter any walking/collision record.
+  // NQPASS1: continue the enclosed S2 camera through its rear doorway and
+  // the low Y5 awning. The original S2 hall keeps priority inside the stairs.
+  {
+    const f=frameOf(E.D7),b=boxOf(E.S2.poly.map(p=>uv(f,p)));
+    stairCameras.push({id:'NQPASS1_Y5_S2',corridor:true,
+      ring:rect(f,b.u0,b.u1+4,-15.2,b.v0+.15),
+      transition:rect(f,b.u0-.3,b.u1+4.3,-15.5,b.v0+.4),
+      allowed:rect(f,b.u0-2,b.u1+6,-17,b.v0+2),y0:0,y1:3.3});
+  }
   // NQEND1 C: upper verandas and both clock-block junctions use the same
   // constrained orbit as the stairs. Floors, walls and render batches stay put.
   for(const id of ['J1','J2','D6','D7','D8']){
@@ -1389,6 +1398,12 @@ export function buildCampus(k,{atlas,louvres}){
     if(id==='D3')cuts.push(rect(sface,(sface.L-doorWidth)/2-.6,(sface.L+doorWidth)/2+.6,-2.1,1.1));
     // NQCOLLIDE7: continuous stairwell clearance prevents a body entering the gap between room shells.
     if(id==='D7'||id==='D8')for(const ring of difference(triangles(shell),cuts)){playerSolid(id+'_shell_stairband',ring,q.upperFloor-1.25,q.upperFloor-.15);playerSolid(id+'_shell_upper',ring,q.upperFloor-.15,q.eave);}
+    // NQPASS1: the drawn S2/Y5 passage crosses the rear shell before reaching
+    // the stair footprint. Open that ground-only strip to the actual rear wall.
+    if(id==='D7'){
+      const b=boxOf(E.S2.poly.map(p=>uv(f,p))),rear=boxOf(q.poly.map(p=>uv(f,p))).v0;
+      cuts.push(rect(f,(b.u0+b.u1)/2-.08,b.u1-.12,rear-.2,b.v0+.12));
+    }
     if(id==='D7'){const u=uv(f,[doors.L1.x,doors.L1.z])[0];cuts.push(rect(f,u-1.15,u+1.15,-3.6,-1.5));}
     for(const ring of difference(triangles(shell),cuts))playerSolid(id+'_shell_ground',ring,-.1,q.upperFloor?q.upperFloor-1.25:q.eave);
   }

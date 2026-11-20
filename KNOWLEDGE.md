@@ -30422,3 +30422,9 @@ The calm HUD owns [data-nq-exit] for every active NQ interior, including all cam
 
 - CAMKEYS1 entry tracking: the existing movement hook records the last held input and its basis in a reused cam.stairInput object. A normal volume entry seeds the latch from that snapshot; a teleport does not. The added outdoor replay compares 960 production movement frames against the pinned dispatch source.
 - CAMKEYS1 remains a NO-GO candidate: initial input follows the displayed yaw, but sustained-input sweeps still exceed the 30-degree camera/basis limit. Keep the strict red tests and the raw native displacement measurements; requested pre-collision alignment and zero hidden flags do not establish complete route acceptance.
+
+## NQPASS1 - Y5 / WC Nam rear passage (2026-11-20)
+
+- The owner photo is detail_Y5_WC beside the D7/S2 rear passage; H1-H4 are neighbouring houses in the generated plan. D7_shell_ground previously stopped its stair cut at S2's footprint, leaving about two metres of invisible shell between the drawn rear doorway and S2. Extend only the ground cut to the surveyed rear wall; retain both jambs, upper shells, stair supports and the existing two Y5 steps.
+- NQPASS1_Y5_S2 extends the geometry-constrained camera through the rear passage and low Y5 canopy. Existing S2 volumes retain priority. No movement engine, camera engine, D6, room entries, geometry or material batch is changed.
+- tests/nqpass1_owner.test.mjs replays production movement and camera, both directions, capsule radius .45 m, both node modes and HP_TIER=1/3. NQPASS_BASE=64498e7c743af6537978c7196cd4a4b5567064bb replays the one changed runtime module from the pinned baseline.
