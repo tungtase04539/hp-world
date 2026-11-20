@@ -50,6 +50,9 @@ test('CAMKEYS1 held direction ignores camera motion, release and deliberate joys
   cam.stair=null;cam.yaw=1.6;assert.equal(stairMovementYaw(cam,.7,.7),1.5,'no exit jump under a held thumb');
   stairMovementYaw(cam,0,0);assert.equal(stairMovementYaw(cam,1,0),1.6);
   for(const yaw of [0,.4,2,-2]){cam.yaw=yaw;assert.equal(stairMovementYaw(cam,1,0),yaw,'ordinary orbit outside remains immediate');}
+  cam.stair={yaw:.2};stairMovementYaw(cam,1,0);cam.stair=null;cam.yaw=.3;
+  assert.equal(stairMovementYaw(cam,0,1),.3,'a deliberate turn outside ends the exit latch');
+  cam.yaw=1.2;assert.equal(stairMovementYaw(cam,0,1),1.2,'outdoor orbit immediately follows the camera again');
 });
 
 test('CAMKEYS1 real orbit input biases the visible search, and exit adopts the displayed heading',async()=>{

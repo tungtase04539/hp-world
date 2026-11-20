@@ -17,7 +17,9 @@ export function stairMovementYaw(cam,forward,right) {
     return cam.stair?.yaw??cam.yaw;
   }
   const angle=Math.atan2(right,forward);
-  if(!state.held||Math.abs(wrap(angle-state.angle))>INPUT_TURN){
+  const turned=state.held&&Math.abs(wrap(angle-state.angle))>INPUT_TURN;
+  if(!cam.stair&&turned){movement.delete(cam);delete cam.stairMove;return cam.yaw;}
+  if(!state.held||turned){
     state.yaw=cam.stair?.yaw??cam.yaw;state.angle=angle;state.look=0;state.held=true;
   }
   return state.yaw;

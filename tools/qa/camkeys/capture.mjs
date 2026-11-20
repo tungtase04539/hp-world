@@ -9,6 +9,8 @@ import {setup} from '../nqcampus/cam_audit.mjs';
 import {movementPoses} from './poses.mjs';
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];};
 const serveRoot=path.resolve(arg('--dist','E/dist')),out=path.resolve(arg('--out')),tier=+arg('--tier','3'),phone=tier===1;
+const inputName=arg('--input','W'),keys=[...inputName].map(k=>'Key'+k),forward=(inputName.includes('W')?1:0)-(inputName.includes('S')?1:0),right=(inputName.includes('D')?1:0)-(inputName.includes('A')?1:0),inputLength=Math.hypot(forward,right);
+if(!/^(W|A|S|D|WA|WD|SA|SD)$/.test(inputName))throw Error('Use a WASD direction for --input');
 const result={dist:serveRoot,sha:JSON.parse(fs.readFileSync(path.join(serveRoot,'version.json'))).sha,runtimeHashes:Object.fromEntries(['js/main.js','js/footprints.js','js/lm/thptnq_campus.js','js/lm/thptnq_r1.js','js/cam_stairs.js'].filter(f=>fs.existsSync(path.join(serveRoot,f))).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(serveRoot,f))).digest('hex')])),tier,routes:[],pageErrors:[],httpErrors:[],externalBlocked:[]};
 fs.mkdirSync(out,{recursive:true});
 const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
@@ -59,6 +61,7 @@ try {
     };
     h.renderer.render=function(scene,camera,...rest){
       if(scene===h.scene&&camera===h.camera){
+        camera.updateMatrixWorld(true);
         const p=h.pState.pos,m=camera.matrixWorld.elements;
         const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
         if(window.__keyRecording&&prior&&(row.f||row.r)){
@@ -68,9 +71,12 @@ try {
           const commandLength=requested?Math.hypot(requested.dx,requested.dz):0;
           row.requested=requested;row.commandAngle=commandLength>1e-5?Math.acos(Math.max(-1,Math.min(1,(requested.dx*ex+requested.dz*ez)/commandLength/Math.hypot(ex,ez))))*180/Math.PI:null;
           row.deflected=!!requested&&Math.hypot(dx-requested.dx,dz-requested.dz)>1e-4;
+          const start=p.clone().fromArray(prior.p).applyMatrix4(prior.view).applyMatrix4(prior.projection),end=p.clone().applyMatrix4(prior.view).applyMatrix4(prior.projection);
+          const sx=(end.x-start.x)*camera.aspect,sy=end.y-start.y,screenLength=Math.hypot(sx,sy);
+          row.screenAngle=screenLength>1e-7?Math.acos(Math.max(-1,Math.min(1,(sx*row.r+sy*row.f)/screenLength/Math.hypot(row.f,row.r))))*180/Math.PI:null;
           window.__keyFrames.push(row);
         }
-        prior=row;requested=null;
+        prior={...row,view:camera.matrixWorldInverse.clone(),projection:camera.projectionMatrix.clone()};requested=null;
       }
       return render.call(this,scene,camera,...rest);
     };
@@ -80,22 +86,33 @@ try {
     });
   });
   const cdp=phone?await context.newCDPSession(page):null,viewport=page.viewportSize(),joy={x:viewport.width*.23,y:viewport.height*.55};
-  for(const pose of movementPoses(ctx))for(const orbit of [0,90,180,270]){
+  for(const pose of movementPoses(ctx).filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of arg('--orbits','0,90,180,270').split(',').map(Number)){
     await page.evaluate(({pose,orbit})=>{
       __hp.teleport(pose.x,pose.z,orbit*Math.PI/180,.34,4);__hp.pState.pos.y=pose.y;__hp.pState.vy=0;
       window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
     },{pose,orbit});
     await page.waitForTimeout(120);
+    if(arg('--look')){
+      const delta=+arg('--look')*Math.PI/180,look={x:viewport.width*.78,y:viewport.height*.4};
+      if(phone){
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...look,id:2}]});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:look.x-delta/.0052,y:look.y,id:2}]});
+        await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      }else{await page.mouse.move(look.x,look.y);await page.mouse.down();await page.mouse.move(look.x-delta/.0052,look.y);await page.mouse.up();}
+      await page.waitForTimeout(120);
+    }
     await page.evaluate(()=>{window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=true;});
     if(phone){
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...joy,id:1}]});
-      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:joy.x,y:joy.y-35,id:1}]});
-    }else await page.keyboard.down('KeyW');
-    try{await page.waitForFunction(()=>window.__keyFrames.length>=26,null,{timeout:15000});}
-    finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up('KeyW');}
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:joy.x+35*right/inputLength,y:joy.y-35*forward/inputLength,id:1}]});
+    }else for(const key of keys)await page.keyboard.down(key);
+    try{await page.waitForFunction(goal=>window.__keyFrames.length>=goal,Math.max(26,+arg('--frames','26')),{timeout:15000});}
+    finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else for(const key of keys)await page.keyboard.up(key);}
     const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots};});
     const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),commands=capture.frames.filter(r=>r.commandAngle!==null).map(r=>r.commandAngle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),commandOver30:commands.filter(a=>a>30).length,commandMax:Math.max(0,...commands),deflected:capture.frames.filter(r=>r.deflected).length,hidden:capture.frames.filter(r=>!r.visible).length};
-    row.strip=pose.id+'_'+orbit+'.jpg';
+    row.input=inputName;row.strip=pose.id+'_'+orbit+'.jpg';
+    const screen=capture.frames.filter(r=>r.screenAngle!==null).map(r=>r.screenAngle);
+    Object.assign(row,{screenMeasured:screen.length,screenOver30:screen.filter(a=>a>30).length,screenOver45:screen.filter(a=>a>45).length,screenOver90:screen.filter(a=>a>90).length,screenMax:Math.max(0,...screen)});
     const jpg=await page.evaluate(async frames=>{
       const images=await Promise.all(frames.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='data:image/jpeg;base64,'+src;}))),canvas=document.createElement('canvas'),w=400,h=Math.round(w*images[0].height/images[0].width);canvas.width=w*4;canvas.height=h*3;
       const g=canvas.getContext('2d');images.forEach((im,i)=>g.drawImage(im,i%4*w,Math.floor(i/4)*h,w,h));return canvas.toDataURL('image/jpeg',.8).split(',')[1];
