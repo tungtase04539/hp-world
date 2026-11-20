@@ -32,12 +32,12 @@ test('NQHUD2 rewards stay typed and bilingual and do not absorb descriptive pros
   assert.deepEqual(parseNoticeReward('+50 xu · +20 XP'),{coins:50,xp:20});assert.equal(parseNoticeReward('Finished: +20 XP'),null);
 });
 
-function host(setup=()=>{}){
+function host(setup=()=>{},win={}){
   const doc=makeDocument();for(const id of ['toast','banner']){const n=doc.createElement('aside');n.id=id;n.classList.add('hidden');doc.body.append(n);}
   setup(doc);
   let now=0,serial=0,busy=false;const timers=new Map(),shown=[];
   const later=(fn,ms)=>{timers.set(++serial,{fn,at:now+ms});return serial;},cancel=id=>timers.delete(id);
-  const center=createNoticeCenter({doc,win:{},now:()=>now,later,cancel,blocked:()=>busy,renderIcon:()=>doc.createElement('svg'),onShow:(row,node)=>shown.push({source:row.source,text:node.textContent})});
+  const center=createNoticeCenter({doc,win,now:()=>now,later,cancel,blocked:()=>busy,renderIcon:()=>doc.createElement('svg'),onShow:(row,node)=>shown.push({source:row.source,text:node.textContent})});
   const context={document:doc,window:{},icon:()=>doc.createElement('svg'),Event,MutationObserver:class{observe(){}},performance:{now:()=>now},setTimeout:later,clearTimeout:cancel,enqueueHudNotice:(...args)=>center.enqueue(...args)};
   const source=readFileSync(process.env.NQHUD2_UI_SOURCE??new URL('../../js/ui.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/export /g,'');
   vm.createContext(context);vm.runInContext(source+';globalThis.api={toast,banner,notice};',context);
@@ -68,4 +68,11 @@ test('NQHUD2 a persistent update card keeps its remaining turn while the player 
   assert.equal(h.center.snapshot().active.source,'updateNotice');
   for(const fn of card._listeners.get('focusout'))fn({relatedTarget:null});h.advance(6999);assert.equal(h.center.snapshot().active.source,'updateNotice');
   h.advance(1);assert.equal(card.dataset.nqNoticeHeld,'true');assert.equal(h.center.snapshot().active.source,'toast');h.advance(500);assert.equal(h.center.snapshot().outstanding,0);h.center.dispose();
+});
+test('NQHUD2 direct rescue writes and their old hide timer cannot replace or truncate a queued toast',async()=>{
+  let mutation;const h=host(()=>{},{MutationObserver:class{constructor(fn){mutation=fn;}observe(){}disconnect(){}}});
+  h.api.toast('waiting',1000);const toast=h.doc.getElementById('toast'),rescue=h.doc.createElement('span');rescue.textContent='rescue';rescue.cloneNode=()=>{const n=h.doc.createElement('span');n.textContent=rescue.textContent;return n;};toast.replaceChildren(rescue);
+  mutation([{type:'childList',target:toast,addedNodes:[rescue]}]);assert.equal(h.center.snapshot().active.source,'direct-toast');assert.equal(h.shown.at(-1).text,'rescue');
+  h.advance(3200);assert.equal(toast.textContent,'waiting');toast.classList.add('hidden');mutation([{type:'attributes',target:toast}]);await Promise.resolve();
+  assert.deepEqual(h.visible(),['toast']);h.advance(1000);assert.equal(h.center.snapshot().accepted,2);assert.equal(h.center.snapshot().delivered,2);h.center.dispose();
 });

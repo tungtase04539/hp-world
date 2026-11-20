@@ -25,7 +25,7 @@ export function parseNoticeReward(value){
   const reward={coins:0,xp:0};for(const [,amount,unit]of matches)reward[/^xp$/i.test(unit)?'xp':'coins']+=Number(amount);return reward;
 }
 export function createNoticeCenter({doc,win=globalThis.window,now=()=>performance.now(),later=setTimeout,cancel=clearTimeout,blocked=()=>noticesBlocked(doc),onShow,renderIcon=icon}={}){
-  const queue=createNoticeScheduler({now}),cards=new Map(),captured=new WeakSet();let current=null,timer=null,observer=null,dead=false,scheduled=false;
+  const queue=createNoticeScheduler({now}),cards=new Map(),captured=new WeakSet(),paintedNodes=new WeakSet();let current=null,timer=null,observer=null,dead=false,scheduled=false;
   function held(node,value){if(node.dataset.nqNoticeHeld!==String(value))node.dataset.nqNoticeHeld=String(value);}
   function hide(row){if(!row)return;const node=row.node??doc.getElementById(row.channel??'toast');if(node){held(node,true);if(!row.node)node.classList.add('hidden');if(node.matches?.(':popover-open'))node.hidePopover();}}
   function paint(row){
@@ -36,6 +36,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
         const badge=doc.createElement('span');badge.className='u3-notice-icon';badge.append(renderIcon(row.priority===100?'warning':presentation.icon||'check-circle',{size:20}));
         const copy=doc.createElement('span');copy.className='u3-notice-copy';const title=doc.createElement('strong');setUiText(title,uiJoin([value]));copy.append(title);node.replaceChildren(badge,copy);
       }else row.renderLegacy?.(node,{...row,msg:value,presentation});
+      for(const child of node.childNodes??node.children??[])paintedNodes.add(child);
       node.setAttribute('role',row.priority===100?'alert':'status');node.classList.remove('hidden');
       if(node.parentNode!==doc.body)doc.body?.append(node);
       // A critical strip must remain above native modal dialogs as well as DOM overlays.
@@ -55,6 +56,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     }
     const next=queue.tick({blocked:blocked(),hidden:!!doc.hidden});
     if(current!==next){hide(current);if(current?.owned&&!queue.snapshot().pending.some(r=>r.id===current.id))current.node.remove();current=next;if(current)paint(current);}
+    else if(current&&!current.node&&doc.getElementById(current.channel)?.classList.contains('hidden'))paint(current);
     const state=queue.snapshot();
     for(const [node,card]of cards){
       if(state.active?.id===card.id||state.pending.some(r=>r.id===card.id))continue;
@@ -111,10 +113,17 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   if(win?.MutationObserver&&doc.body){
     observer=new win.MutationObserver(records=>{
       for(const record of records)if(record.type==='childList'){
+        // HVT's rescue owner still writes the public status node directly.
+        // Snapshot each external write and repair the active view after its timer.
+        if(['toast','banner'].includes(record.target.id)&&record.addedNodes.length&&[...record.addedNodes].some(n=>!paintedNodes.has(n))){
+          const snapshot=doc.createElement('aside');snapshot.setAttribute('role','alert');
+          snapshot.append(...[...record.addedNodes].map(n=>n.cloneNode(true)));held(record.target,true);
+          enqueueNode(snapshot,{ms:3200,priority:'critical',source:'direct-'+record.target.id});if(current)paint(current);
+        }
         if(record.target.id==='phoneBanner')for(const node of record.addedNodes)if(node.nodeType===1)capture(node,node,'phoneBanner');
         for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches(LEGACY_NOTICE_SURFACES))capture(node);for(const child of node.querySelectorAll(LEGACY_NOTICE_SURFACES))capture(child);}
       }
-      if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#updateNotice,#gpuHelp')||r.target===doc.body))schedule();
+      if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#toast,#banner,#updateNotice,#gpuHelp')||r.target===doc.body))schedule();
     });
     observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open','style','aria-modal']});
   }
