@@ -75,6 +75,11 @@ test('CAMKEYS1 real orbit input biases the visible search, and exit adopts the d
     assert.equal(cam.stair,null);assert.ok(degrees(cam.yaw-held)<20,'adopted orbit has no hidden reversal');
     stairMovementYaw(cam,0,0);assert.equal(cam.stairMove,undefined);
   }
+  const cam={yaw:0,pitch:.34,dist:4,cur:4,lastDrag:0},feet=new T.Vector3(),target=new T.Vector3(0,1.45,0),eye=new T.Vector3(0,2,4),view={near:.3,fov:60,aspect:16/9};
+  assert.equal(enclosedStairCamera(terraces,cam,1/60,true,feet,target,eye,view),true);
+  const tiny=[[-.05,-.05],[.05,-.05],[.05,.05],[-.05,.05]],blocked=[{stairCameras:[{...terraces[0].stairCameras[0],id:'blocked',allowed:tiny}]}];
+  assert.equal(enclosedStairCamera(blocked,cam,1/60,false,feet,target,eye,view),false);
+  assert.equal(cam.stair,null,'ordinary-camera fallback cannot leave a stale displayed-yaw override');
 });
 
 test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{

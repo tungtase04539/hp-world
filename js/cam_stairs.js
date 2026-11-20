@@ -32,6 +32,7 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     state.look+=drag;
   }
   const active=constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt);
+  if(!active&&cam.stair)cam.stair=null; // CAMKEYS1: a failed search must not publish an old displayed pose.
   if(active){
     // Transitions translate the eye too: measure its displayed yaw, never a stale search yaw.
     const yaw=Math.atan2(eye.x-target.x,eye.z-target.z);
