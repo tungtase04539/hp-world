@@ -67,6 +67,8 @@ for(const host of ['D7','D8','D6','D4','D1','J1','J2'])for(const floor of [0,1])
  }
 }
 for(const floor of [0,1]){const f=frame(E.D6),p=at(f,2,-1.2),t=at(f,f.L-2,-1.2),y=3.68+floor*E.D6.upperFloor;cameras.push({id:'D6_veranda_'+floor,eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:90});}
+const colourOpenings={N047:openings.find(o=>o.host==='D7'&&o.room===11&&o.door),colour_D6:openings.find(o=>o.host==='D6'&&o.room===6&&o.door)};
+{const o=colourOpenings.colour_D6,f=o.frame,x=(o.u0+o.u1)/2,p=at(f,x,2.2),t=at(f,x,-.225),y=2.08+(o.v0+o.v1)/2;cameras.push({id:'colour_D6',eye:[p[0],y,p[1]],target:[t[0],y,t[1]],hFOV:80});}
 const only=arg('cameras','').split(',').filter(Boolean),selected=only.length?cameras.filter(c=>only.includes(c.id)):cameras;
 const report={label,overlay:overlay||null,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'))),cameras:selected,runs:[]};
 const expected=arg('expect-commit',report.version.sha);
@@ -112,6 +114,12 @@ try{
       for(const c of selected){
         await pg.evaluate(c=>{const hp=__hp,cam=hp.camera;cam.position.set(...c.eye);cam.up.set(0,1,0);cam.fov=2*Math.atan(Math.tan(c.hFOV*Math.PI/360)/cam.aspect)*180/Math.PI;cam.updateProjectionMatrix();cam.lookAt(...c.target);if(c.roll)cam.rotateZ(c.roll*Math.PI/180);cam.updateMatrixWorld();hp._aerialCam=cam;},c);
         await pg.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        if(colourOpenings[c.id]){
+          run.patches||={};run.patches[c.id]=await pg.evaluate(async ({o,tier})=>{
+            const T=await import('/lib/three.module.js'),z=tier<2&&!o.arch?-.001:-o.depth,y=o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-(o.rise||0))*.17);
+            return [.18,.32,.68,.82].map(t=>{const x=o.u0+(o.u1-o.u0)*t,p=new T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*z,y+2.08,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*z).project(__hp.camera);return {x:(p.x*.5+.5)*innerWidth,y:(.5-p.y*.5)*innerHeight};});
+          },{o:colourOpenings[c.id],tier});
+        }
         const name=label+'_T'+tier+'_'+time+'_'+c.id+'.jpg';await pg.screenshot({path:path.join(out,name),type:'jpeg',quality:88});assert.ok(fs.statSync(path.join(out,name)).size<=2e6);
         run.shots.push({camera:c.id,file:name});
         if(['yard_west','D7_veranda_0'].includes(c.id)){run.perfs||={};run.perfs[c.id]=await pg.evaluate(async()=>{

@@ -326,6 +326,10 @@ export function campusPavingMaterial(THREE){
 // scene's existing sky PMREM supplies view-dependent Fresnel reflection; no
 // cube capture, transparent pass, callback or per-room backing is introduced.
 export const OPENING_PAINT=Object.freeze({frame:'#245b43',shade:'#153d2d',edge:'#39765a',bead:'#36b9ad',glass:'#829b93'});
+// NQROOMS2 C: compensate the direct phone lighting path, leaving PC paint intact.
+const PHONE_OPENING_PAINT=Object.freeze({...OPENING_PAINT,frame:'#133b2d',shade:'#0e271d',edge:'#1f4d3b',bead:'#2a9288'});
+export const openingPaintForTier=tier=>tier<2?PHONE_OPENING_PAINT:OPENING_PAINT;
+const openingPaint=openingPaintForTier(HI?3:1);
 export const OPENING_LEAF_LAYOUT=Object.freeze({window:[2,4],door:[1,4],doorPanels:2,fanlightBars:7});
 const WIN_COLS=8,WIN_ROWS=16;
 export const openingTransomY=o=>o.v1-(o.rise||0)-Math.max((o.v1-o.v0)*9/124,(o.v1-o.v0-(o.rise||0))*.17);
@@ -517,10 +521,10 @@ function paintOpeningCell(m,cell,o,kind){
   p.fillStyle='#00384d';p.fillRect(0,0,w,h);
   // NQROOMS2: cut glass texels reveal the layered room in this same batch.
   if(!shutter)for(const c of [g,e])c.clearRect(0,0,w,h);
-  const timber=(x,y,ww,hh)=>{g.fillStyle=OPENING_PAINT.frame;g.fillRect(x,y,ww,hh);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
+  const timber=(x,y,ww,hh)=>{g.fillStyle=openingPaint.frame;g.fillRect(x,y,ww,hh);g.fillStyle=openingPaint.edge;g.fillRect(x,y,Math.min(1,ww),hh);e.fillStyle='#020503';e.fillRect(x,y,ww,hh);p.fillStyle='#009408';p.fillRect(x,y,ww,hh);};
   const pane=(x0,x1,y0,y1,isDoor)=>{
     timber(x0,y0,3,y1-y0);timber(x1-3,y0,3,y1-y0);timber(x0,y0,x1-x0,2.5);timber(x0,y1-3,x1-x0,3);
-    if(shutter){timber(x0,y0,x1-x0,y1-y0);for(let y=y0+5;y<y1-3;y+=5){g.fillStyle=OPENING_PAINT.shade;g.fillRect(x0+4,y,x1-x0-8,2);g.fillStyle=OPENING_PAINT.edge;g.fillRect(x0+4,y-1,x1-x0-8,1);}return;}
+    if(shutter){timber(x0,y0,x1-x0,y1-y0);for(let y=y0+5;y<y1-3;y+=5){g.fillStyle=openingPaint.shade;g.fillRect(x0+4,y,x1-x0-8,2);g.fillStyle=openingPaint.edge;g.fillRect(x0+4,y-1,x1-x0-8,1);}return;}
     const bottom=isDoor?y0+(y1-y0)*.64:y1;
     if(!isDoor)timber((x0+x1)/2-1,y0,2,bottom-y0);
     for(let j=1;j<4;j++)timber(x0,y0+(bottom-y0)*j/4-1,x1-x0,2);
@@ -533,7 +537,7 @@ function paintOpeningCell(m,cell,o,kind){
         c.strokeRect(cx-ww/2,cy-hh/2,ww,hh);c.strokeRect(cx-ww*.22,cy-hh*.28,ww*.44,hh*.56);
       }
     }
-    if(isDoor){timber(x0,bottom,x1-x0,y1-bottom);g.strokeStyle=OPENING_PAINT.bead;g.lineWidth=1.2;
+    if(isDoor){timber(x0,bottom,x1-x0,y1-bottom);g.strokeStyle=openingPaint.bead;g.lineWidth=.55; // NQROOMS2 C: thin N047 turquoise beading.
       for(let j=0;j<2;j++)g.strokeRect(x0+5,bottom+4+j*(y1-bottom)*.45,x1-x0-10,(y1-bottom)*.34);}
   };
   if(!interior){
@@ -547,7 +551,7 @@ function paintOpeningCell(m,cell,o,kind){
       }else for(let j=0;j<count;j++)pane(j*w/count,(j+1)*w/count,sy,h,false);
       timber(0,sy-2,w,4);for(let j=1;j<=7;j++)timber(w*j/8-1,0,2,sy);
       for(const x of [0,w-4])timber(x,spring,4,h-spring);timber(0,h-3,w,3);
-      g.strokeStyle=OPENING_PAINT.frame;g.lineWidth=6;g.beginPath();g.moveTo(0,spring);
+      g.strokeStyle=openingPaint.frame;g.lineWidth=6;g.beginPath();g.moveTo(0,spring);
       if(arch)g.quadraticCurveTo(w/2,-spring,w,spring);else g.lineTo(w,0);g.stroke();
       if(o.room){
         const pw=24,ph=11,px=w/2-pw/2,py=sy-11;g.fillStyle=door?'#183b73':'#15372b';g.fillRect(px,py,pw,ph);g.strokeStyle='#e5ead9';g.lineWidth=.6;g.strokeRect(px+1,py+1,pw-2,ph-2);
@@ -570,7 +574,7 @@ export function campusOpeningMaterials(THREE){
   const frame=new THREE.MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,emissiveIntensity:0,roughness:1,roughnessMap:surfaceMap,metalness:0,envMapIntensity:.7,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true});
   frame.name='lm_nq_opening_glass_atlas';frame.userData.nqwin2={interior:'opaque-atlas',reflection:'scene-environment',version:2};
   frame.userData.nqrooms2={version:1,representation:'merged-layered-atlas',roomPixels:HI?[252,252]:[126,126]}; // NQROOMS2
-  const palette=[OPENING_PAINT.frame,'#eee8d6'];
+  const palette=[openingPaint.frame,'#eee8d6'];
   palette.forEach((c,i)=>{g.fillStyle=c;g.fillRect((7+(i/8))*size/8,15*size/16,size/64,size/16);});
   return winMaterials={frame,g,e,p,size,textures,cells:new Map(),used:new Set()};
 }
