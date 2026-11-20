@@ -38,5 +38,19 @@ export async function flows(page,{touch,variant,out,safe,mode}){
     results.push({name:zone+'-burst',ok,before,critical,deferred,samples,after,merged});save();
     console.log('NQHUD2_A '+variant+' '+zone+' '+JSON.stringify({ok,counter:after.counter,strings}));
   }
+  if(mode==='hud2-info'){
+    await page.waitForTimeout(6000);
+    const collapsed=await shot('info-collapsed');
+    const focus=await page.evaluate(()=>document.activeElement?.outerHTML);
+    const change=async key=>page.evaluate(async key=>{const {campusText}=await import('/js/nq/ui/calm.js'),{uiPlain}=await import('/js/shared/ui_text.js');document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:uiPlain(campusText('actions.'+key,'vi')),task:uiPlain(campusText('actions.'+key,'vi'))}}));},key);
+    const peek=()=>page.locator('[data-nq-info-peek]').isVisible().catch(()=>false);
+    await change('flowers');await page.waitForTimeout(250);const expanded={visible:await peek(),file:await shot('info-expanded')};
+    const focusPreserved=focus===await page.evaluate(()=>document.activeElement?.outerHTML);
+    await page.waitForTimeout(4300);const closed={visible:await peek(),file:await shot('info-recollapsed')};
+    await click('[data-nq-hub-button]');await change('photo');await page.waitForTimeout(300);const held=!await peek();await click('[data-nq-hub-close]');await page.waitForTimeout(200);const deferred=await peek();
+    await page.waitForTimeout(4300);let hover=true;if(!touch){await page.locator('[data-nq-info]').hover();hover=await peek();await shot('info-hover');await page.mouse.move(800,400);}
+    results.push({name:'info-change',ok:expanded.visible&&!closed.visible&&focusPreserved&&held&&deferred&&hover,collapsed,expanded,closed,focusPreserved,held,deferred,hover});save();
+    console.log('NQHUD2_C '+variant+' '+JSON.stringify(results.at(-1)));
+  }
   return results;
 }
