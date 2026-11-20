@@ -17,6 +17,6 @@ for(const file of files){
     };
     const result=run(root,''),control=result.status!==0&&fs.existsSync(path.join(base,file))?run(base,'-base'):null;
     rows.push({file,mode,browser,...result,base:control});console.log('NQHUD2_RELATED '+file+' '+mode+' exit='+result.status+(control?' base='+control.status:''));
-    fs.writeFileSync(path.join(out,browser?'related-browser.json':'related-node.json'),JSON.stringify(rows,null,2)+'\n');
+    fs.writeFileSync(path.join(out,arg('label',browser?'related-browser':'related-node')+'.json'),JSON.stringify(rows,null,2)+'\n');
   }
 }

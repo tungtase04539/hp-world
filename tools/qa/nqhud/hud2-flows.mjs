@@ -41,16 +41,63 @@ export async function flows(page,{touch,variant,out,safe,mode}){
   if(mode==='hud2-info'){
     await page.waitForTimeout(6000);
     const collapsed=await shot('info-collapsed');
-    const focus=await page.evaluate(()=>document.activeElement?.outerHTML);
+    await page.evaluate(()=>window.__nqhud2Focus=document.activeElement);
     const change=async key=>page.evaluate(async key=>{const {campusText}=await import('/js/nq/ui/calm.js'),{uiPlain}=await import('/js/shared/ui_text.js');document.dispatchEvent(new CustomEvent('hp:hud-objective',{detail:{title:uiPlain(campusText('actions.'+key,'vi')),task:uiPlain(campusText('actions.'+key,'vi'))}}));},key);
     const peek=()=>page.locator('[data-nq-info-peek]').isVisible().catch(()=>false);
     await change('flowers');await page.waitForTimeout(250);const expanded={visible:await peek(),file:await shot('info-expanded')};
-    const focusPreserved=focus===await page.evaluate(()=>document.activeElement?.outerHTML);
+    const focusPreserved=await page.evaluate(()=>window.__nqhud2Focus===document.activeElement);
     await page.waitForTimeout(4300);const closed={visible:await peek(),file:await shot('info-recollapsed')};
     await click('[data-nq-hub-button]');await change('photo');await page.waitForTimeout(300);const held=!await peek();await click('[data-nq-hub-close]');await page.waitForTimeout(200);const deferred=await peek();
     await page.waitForTimeout(4300);let hover=true;if(!touch){await page.locator('[data-nq-info]').hover();hover=await peek();await shot('info-hover');await page.mouse.move(800,400);}
     results.push({name:'info-change',ok:expanded.visible&&!closed.visible&&focusPreserved&&held&&deferred&&hover,collapsed,expanded,closed,focusPreserved,held,deferred,hover});save();
     console.log('NQHUD2_C '+variant+' '+JSON.stringify(results.at(-1)));
+  }
+  if(mode==='hud2-owners'){
+    await page.waitForTimeout(6000);await click('[data-nq-hub-button]');
+    const before=await state();
+    await page.evaluate(async()=>{
+      const {toast:portToast}=await import('/js/ui/port-kit.js'),shuttle=await import('/js/shuttle/registry.js'),{kiteNotice}=await import('/js/hobby/kite_hud.js'),{notify}=await import('/js/phone/registry.js'),ui=await import('/js/ui.js'),{campusText}=await import('/js/nq/ui/calm.js'),{uiPlain}=await import('/js/shared/ui_text.js');
+      const label=k=>campusText('actions.'+k,'vi');
+      portToast(document.body,uiPlain(label('wallet')),{duration:1200});
+      for(const key of ['drum','flowers','photo'])shuttle.toast({title:label(key)});
+      kiteNotice({isTouch:()=>true,ui},'cooldown');
+      for(const key of ['quests','chat'])notify({app:'quests',title:uiPlain(label(key))});
+      const {contentTable,contentText,setUiText}=await import('/js/shared/ui_text.js'),rescue=await(await fetch('/content/traffic/hvt_turnaround.json')).json();
+      setUiText(document.getElementById('toast'),contentText(contentTable(rescue,'content/traffic/hvt_turnaround.json'),'rescue','vi'));
+      document.getElementById('toast').classList.remove('hidden');setTimeout(()=>document.getElementById('toast').classList.add('hidden'),3200);
+      ui.toast('C1',800,{priority:'safety'});
+    });
+    await page.waitForTimeout(5000);const held={...await state(),file:await shot('owners-held')};
+    await click('[data-nq-hub-close]');const samples=[];let last='';
+    for(let i=0;i<180;i++){
+      const row=await page.evaluate(async()=>{const m=await import('/js/ui/notice-center.js'),nodes=[...document.querySelectorAll('[data-nq-notice="true"][data-nq-notice-held="false"]')].filter(n=>getComputedStyle(n).display!=='none');return {counter:m.noticeCenter().snapshot(),texts:nodes.map(n=>n.textContent.trim())};});
+      const key=row.texts.join('|');if(key!==last){last=key;samples.push({...row,file:await shot('owners-'+samples.length)});}if(row.counter.outstanding===0)break;await page.waitForTimeout(180);
+    }
+    const after=await state(),ok=held.notices.length===0&&after.counter.outstanding===0&&after.counter.accepted-before.counter.accepted===9&&samples.every(s=>s.texts.length<=1);
+    results.push({name:'owner-entrypoints',ok,before,held,samples,after});save();console.log('NQHUD2_OWNERS '+variant+' '+JSON.stringify({ok,before:before.counter,after:after.counter,texts:samples.map(s=>s.texts)}));
+  }
+  if(mode==='hud2-cards'){
+    let version='a'.repeat(40);
+    await page.route('**/version.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sha:version})}));
+    await page.waitForTimeout(6000);await click('[data-nq-hub-button]');
+    await page.evaluate(async()=>{
+      const url=new URL(location.href);url.searchParams.set('updateNoticePollMs','1000');history.replaceState(null,'',url);
+      const {installUpdateNotice}=await import('/js/ui3/update_notice.js');window.__nqhud2Update=installUpdateNotice();
+      dispatchEvent(new Event('hp3d:world-started'));await window.__nqhud2Update.check();
+      const {mountGpuHelp}=await import('/js/ui3/gpu_help_card.js');
+      mountGpuHelp({result:{kind:'software',environment:{os:'macos',browser:'chrome',desktop:true}},state:{dismiss(){},checkAgain(){}},record(){},onClose(){}});
+    });
+    version='b'.repeat(40);await page.evaluate(()=>window.__nqhud2Update.check());await page.waitForTimeout(250);
+    const held={gpu:await page.locator('[data-nq-gpu-notice]').isVisible(),update:await page.locator('#updateNotice').isVisible().catch(()=>false),file:await shot('cards-held')};
+    await click('[data-nq-hub-close]');await page.locator('[data-nq-gpu-notice]').waitFor({state:'visible'});
+    const collapsed=await shot('cards-gpu-collapsed');await click('[data-nq-gpu-notice] summary');await page.waitForTimeout(8500);
+    const reading={visible:await page.locator('#gpuHelp').isVisible(),file:await shot('cards-gpu-reading')};
+    await click('#gpuHelp .gpu-help-header button');await page.locator('#updateNotice').waitFor({state:'visible'});
+    await page.locator('[data-update-close]').focus();await page.waitForTimeout(8500);
+    const update={visible:await page.locator('#updateNotice').isVisible(),file:await shot('cards-update-reading')};
+    await click('[data-update-close]');await page.waitForTimeout(200);
+    const dismissed=!await page.locator('#updateNotice').isVisible(),ok=!held.gpu&&!held.update&&reading.visible&&update.visible&&dismissed;
+    results.push({name:'persistent-owner-cards',ok,held,collapsed,reading,update,dismissed});save();console.log('NQHUD2_CARDS '+variant+' '+JSON.stringify(results.at(-1)));
   }
   return results;
 }
