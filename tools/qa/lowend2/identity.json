@@ -1697,7 +1697,12 @@
    "landmarkMeshes": {
     "count": 145,
     "sha256": "56a73bb537db3d0fd023b312ded75db47291bd302cc28c20ab4e142969cadc9a"
-   }
+   },
+   "surfaces": {
+    "count": 115,
+    "sha256": "d5945a13c442ca421d3240bc11f42827d6fdef6049e040d5708dd3c75deaea02"
+   },
+   "placementBits": "7d0e05cb70771fdd16c6f8769952d3fee3c4920b7ab373ac72869ff0055049ac"
   },
   {
    "partitions": {
@@ -1719,7 +1724,12 @@
    "landmarkMeshes": {
     "count": 147,
     "sha256": "1de22b72ddb0df8fbd0688ec38a72a75f99cb18894b98f52866d6eb145105d80"
-   }
+   },
+   "surfaces": {
+    "count": 115,
+    "sha256": "d5945a13c442ca421d3240bc11f42827d6fdef6049e040d5708dd3c75deaea02"
+   },
+   "placementBits": "d656baecf602e1cf1a09b40a6cc0c37ddc909fedc388ee0d46e0aa83f7e134ae"
   },
   {
    "partitions": {
@@ -1741,7 +1751,12 @@
    "landmarkMeshes": {
     "count": 145,
     "sha256": "4081cb7109306b25e707eba421a46ac9b7352610f128023d9597e29f717a7778"
-   }
+   },
+   "surfaces": {
+    "count": 115,
+    "sha256": "68119e8817cb995f52e7964cca7b551bdbd6647fcef37dbe205e7c61fdddec82"
+   },
+   "placementBits": "b801f02bc9ee2828d868474f4b13da73f77275d0b7881f852e1fc3fa18b06802"
   },
   {
    "partitions": {
@@ -1763,7 +1778,12 @@
    "landmarkMeshes": {
     "count": 145,
     "sha256": "4081cb7109306b25e707eba421a46ac9b7352610f128023d9597e29f717a7778"
-   }
+   },
+   "surfaces": {
+    "count": 115,
+    "sha256": "68119e8817cb995f52e7964cca7b551bdbd6647fcef37dbe205e7c61fdddec82"
+   },
+   "placementBits": "b801f02bc9ee2828d868474f4b13da73f77275d0b7881f852e1fc3fa18b06802"
   }
  ],
  "samples": 13781,

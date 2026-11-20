@@ -26,6 +26,7 @@ test('A1 default placement and orientation of every installed sign, landmark and
       assert.equal(d[group].length,pin.count);
       assert.equal(groupHash(d[group]),pin.sha256);
     }
+    assert.equal(d.placementBits,expected.tiers[d.tier].placementBits);
     assert.ok(d.signAttributeReads<6000000,'default sign rays must stay bounded on T'+d.tier+': '+d.signAttributeReads);
   }
 });
@@ -39,7 +40,7 @@ test('A2 every actual strip partition retains all source channels, vertex/index 
 });
 test('A3 built road, terrain and water buffers and exact shoreline distances survive reuse',()=>{
   for(const d of builds){
-    for(const group of ['roads','ground']){
+    for(const group of ['roads','ground','surfaces']){
       const pin=expected.tiers[d.tier][group];
       assert.equal(d[group].length,pin.count);
       assert.equal(groupHash(d[group]),pin.sha256);

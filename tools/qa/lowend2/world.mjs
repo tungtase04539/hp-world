@@ -100,10 +100,28 @@ scene.traverse(o=>{
 landmarkMeshes.sort((a,b)=>a[0].localeCompare(b[0]) || JSON.stringify(a[1]).localeCompare(JSON.stringify(b[1])));
 const landmarkMasses=world.lmMasses.map(m=>[m.key,m.h,m.ring]);
 const labels=legacy.map(({lm,sprite})=>({id:lm.id,position:sprite.position.toArray(),rotation:sprite.quaternion.toArray()}));
+// Preserve signed zero as well as ordinary Float64 coordinates before JSON encoding.
+const positions=hash(),number=Buffer.alloc(8);
+function visit(value){
+  if(typeof value==='number'){
+    if(!Number.isFinite(value))throw Error('non-finite placement');
+    number.writeDoubleLE(value);positions.update(number);
+  }else if(value&&typeof value==='object')Object.values(value).forEach(visit);
+}
+[placed,landmarks,landmarkMeshes,landmarkMasses,labels].forEach(visit);
+const placementBits=positions.digest('hex');
+// Also observe the published surfaces after apron clipping, bank trimming and
+// sidewalk replacement. The earlier taps see the road tiles and partition inputs.
+const surfaces=[];
+scene.traverse(o=>{
+  if(o.isMesh && (o.userData.roadclear2 || /^(ground($|_)|water($|_)|riverbank|lakebank|road_|sidewalk_|centralstrip_paving|parterre_r4_flowers)/.test(o.name)))
+    surfaces.push([o.name,geometry(o.geometry)]);
+});
+surfaces.sort((a,b)=>a[0].localeCompare(b[0]) || a[1].localeCompare(b[1]));
 const {sampleWork}=await import('./work.mjs');
 // The synthetic partition belongs only to the allocation count.
 const worldPartitions=partitions.slice();
 const work=await sampleWork(T,await import(file('js/lm/centralstrip.js')),await import(file('js/terrain.js')));
-const result={tier,work,placed,unplaced:installed.unplaced,landmarks,landmarkMeshes,landmarkMasses,labels,
-  partitions:worldPartitions,roads,ground,signAttributeReads:reads};
+const result={tier,work,placed,unplaced:installed.unplaced,landmarks,landmarkMeshes,landmarkMasses,labels,placementBits,
+  partitions:worldPartitions,roads,ground,surfaces,signAttributeReads:reads};
 process.stdout.write('LOWEND2_WORLD '+JSON.stringify(result)+'\n',()=>process.exit(0));
