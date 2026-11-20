@@ -13,9 +13,9 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   let snapshot = voice.snapshot(), friendRows = [], lastPeers = '', lastSpeaking=null;
   // NQHUD2: incoming calls and errors use the notice lane; the full panel stays on demand.
   let incomingNotice=null,lastError='';
-  function queueStatus(buttons=[],ms=6000){
+  function queueStatus(buttons=[],ms=6000,interrupt=false){
     const node=document.createElement('aside');node.className='u3-toast';node.dataset.nqVoiceNotice='';node.append(status.cloneNode(true));
-    const queued=noticeCenter().enqueueNode(node,{ms,priority:'info',source:'voice'});
+    const queued=noticeCenter().enqueueNode(node,{ms,priority:interrupt?'activity':'info',source:'voice',interrupt}); // HUDFIX3: finite, modal-visible ringing.
     for(const original of buttons){const button=original.cloneNode(true);button.hidden=false;button.onclick=()=>{queued.dismiss();original.click();};node.append(button);}
     return queued;
   }
@@ -42,7 +42,7 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
     // NQHUD2: expiry/answer explicitly withdraws only the matching invitation.
     const incoming=s.call?.action==='incoming'?s.call.callId:null;
     if(incomingNotice&&incomingNotice.id!==incoming){incomingNotice.queued.dismiss();incomingNotice=null;}
-    if(incoming&&!incomingNotice)incomingNotice={id:incoming,queued:queueStatus([accept,end],Infinity)};
+    if(incoming&&!incomingNotice)incomingNotice={id:incoming,queued:queueStatus([accept,end],20000,true)};
     if(s.error&&s.error!==lastError)queueStatus();lastError=s.error||'';
     const signature=JSON.stringify(s.peers); if (signature===lastPeers) return; lastPeers=signature; peerList.replaceChildren();
     for (const peer of s.peers) {

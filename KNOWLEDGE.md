@@ -30460,3 +30460,6 @@ Held school movement rebases to the displayed yaw after real pointer/touch drag.
 
 <!-- HUDFIX3 item 2 -->
 Port-kit errors retain a sticky dismissible copy in the caller pc-toasts region. The shared activity copy lasts 9000 ms and cannot pause on hover, so priority-100 safety always preempts it.
+
+<!-- HUDFIX3 item 3 -->
+Incoming voice invitations use activity priority for 20 seconds with an explicit interrupt flag. Only these invitations bypass modal/text blockers; ordinary activity still defers. Native-dialog parenting and popover presentation keep answer/end actionable; remote expiry still withdraws the matching call.
