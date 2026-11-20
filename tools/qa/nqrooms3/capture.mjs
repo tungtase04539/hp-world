@@ -59,7 +59,7 @@ for(const [id,offset]of [['N048',-.45],['N050',.55]]){
  const e=entries.find(e=>e.id==='P11'),a=e.door,yaw=a.yaw*Math.PI/180;
  cameras.push({id,photo:id,eye:[a.x+Math.sin(yaw)*1.15+Math.cos(yaw)*offset,a.y+1.6,a.z+Math.cos(yaw)*1.15-Math.sin(yaw)*offset],target:[a.x,a.y+1.5,a.z],hFOV:72});
 }
-for(const host of ['D7','D8','D6','D4','D1','J1','J2','G1a','G1b'])for(const floor of [0,1]){
+for(const host of ['D7','D8','D6','D4','D1','D2','D3','J1','J2','G1a','G1b'])for(const floor of [0,1]){
  const rows=openings.filter(o=>o.host===host&&o.row===floor&&o.type!=='shutter'&&(o.door||host==='D1'));
  for(const [index,o]of [rows[0],rows[Math.floor(rows.length/2)],rows.at(-1)].entries()){
   if(!o)continue;const x=(o.u0+o.u1)/2,f=o.frame,p=at(f,x,.9),t=at(f,x,-1.3),y=2.08+(o.floor||0)+1.6;

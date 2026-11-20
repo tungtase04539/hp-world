@@ -54,6 +54,12 @@ test('one emitted board and platform per classroom, one common range for neighbo
       assert.equal(triangles(b,boards[0]).length,2);
       const platform=F.find(f=>f.id==='room_platform_'+r.id);assert.ok(platform);
       for(const p of triangles(b,platform).flat())assert.ok(Math.abs(p[1]-b.k.F.y0-r.floor-.15)<1e-5);
+      const walls=triangles(b,main).filter(t=>Math.max(...t.map(p=>p[1]))-Math.min(...t.map(p=>p[1]))>2);
+      for(const [i,a]of r.footprint.entries()){
+        const c=r.footprint[(i+1)%r.footprint.length],dx=c[0]-a[0],dz=c[1]-a[1],length=Math.hypot(dx,dz);
+        if(Math.abs((dx*r.frame.n[0]+dz*r.frame.n[1])/length)<.8)continue;
+        assert.ok(walls.some(t=>t.every(([x,,z])=>Math.abs((x-a[0])*dz-(z-a[1])*dx)/length<.06)),r.id+' emits a vertical partition on each existing side boundary');
+      }
     }
   }
   const d1=O.filter(o=>o.host==='D1'&&o.facade==='edge2'&&o.bay===0&&o.row<2&&o.roomView);

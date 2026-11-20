@@ -47,7 +47,9 @@ if(!process.env.NQWIN1_CHILD){
     assert.ok(frame.alphaTest>.4);assert.ok(frame.isMeshStandardMaterial);assert.ok(frame.roughnessMap);assert.equal(frame.metalness,0);assert.ok(b.k.world.facadeMats.includes(frame));assert.equal(frame.emissiveIntensity,0);
     const c=frame.clone();c.map=c.emissiveMap=c.roughnessMap=c.metalnessMap=null;const h=new b.T.MaterialLoader().parse(c.toJSON());
     for(const k of ['side','transparent','opacity','depthWrite','alphaTest','envMapIntensity'])assert.equal(h[k],c[k]);assert.deepEqual(h.userData.nqwin2,c.userData.nqwin2);c.dispose();h.dispose();
-    const lit=openings.filter(o=>o.lit).length;assert.ok(lit/openings.length>=.4&&lit/openings.length<=.6);
+    // NQROOMS3 owner 20/11: night occupancy is selected once per room, not per window.
+    const rooms=b.info.campus.rooms,lit=rooms.filter(r=>r.lit).length;assert.ok(lit/rooms.length>=.4&&lit/rooms.length<=.6);
+    for(const o of openings.filter(o=>o.roomView))assert.equal(o.lit,rooms.find(r=>r.id===o.roomView.roomId).lit);
     const windows=openings.filter(o=>!o.door),ajar=windows.filter(o=>o.leaves.length);assert.ok(ajar.length/windows.length>=.25&&ajar.length/windows.length<=.40);
     assert.ok(openings.every(o=>o.leaves.length<=1),'at most one rotated quad per opening');
     for(const o of openings)for(const l of o.leaves){const a=l.turn*l.side*Math.PI/180;for(const x of [l.x0,l.x1]){
