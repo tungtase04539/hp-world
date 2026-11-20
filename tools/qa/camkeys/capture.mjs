@@ -52,6 +52,7 @@ try {
 
   await page.evaluate(()=>{
     const h=__hp,render=h.renderer.render;
+    h.hooks.on('frame',(_dt,_time,game)=>{window.__keyCamera=game.cam;});
     window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=false;
     let prior=null,requested=null,lastShot=-1;
     const collision=h.world.landmarkCollision,canStep=collision.canStep;
@@ -63,7 +64,7 @@ try {
       if(scene===h.scene&&camera===h.camera){
         camera.updateMatrixWorld(true);
         const p=h.pState.pos,m=camera.matrixWorld.elements;
-        const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),matrix:m.slice(),near:camera.near,fov:camera.fov,aspect:camera.aspect,displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
+        const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),matrix:m.slice(),near:camera.near,fov:camera.fov,aspect:camera.aspect,stair:window.__keyCamera?.stair,move:{...window.__keyCamera?.stairInput},displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
         if(window.__keyRecording&&prior&&(row.f||row.r)){
           const dx=row.p[0]-prior.p[0],dz=row.p[2]-prior.p[2],length=Math.hypot(dx,dz),yaw=prior.displayYaw;
           const ex=-Math.sin(yaw)*row.f+Math.cos(yaw)*row.r,ez=-Math.cos(yaw)*row.f-Math.sin(yaw)*row.r;

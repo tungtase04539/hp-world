@@ -1,0 +1,28 @@
+await import('./net/register.mjs');
+if(process.env.CAMKEYS2_BASE==='1')await import('../tools/qa/camkeys/camkeys2_base.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {spawnSync}=await import('node:child_process');
+const {fileURLToPath}=await import('node:url');
+const T=await import('three');
+const {enclosedStairCamera}=await import('../js/cam_stairs.js');
+test('CAMKEYS2 empty worker face lists use published campus geometry',()=>{
+  const ring=[[-5,-5],[5,-5],[5,5],[-5,5]],hall={id:'worker',ring,allowed:ring,transition:ring,y0:0,y1:8,faces:[]};
+  const scene=new T.Scene(),wall=new T.Mesh(new T.BoxGeometry(10,4,.2),new T.MeshBasicMaterial({side:T.DoubleSide}));
+  wall.name='lmp_thptnq_test_wall';wall.position.set(0,2,.8);scene.add(wall);scene.updateMatrixWorld(true);
+  const cam={yaw:0,pitch:.34,dist:4,cur:4,stairScene:scene},feet=new T.Vector3(),target=new T.Vector3(0,1.45,0),eye=new T.Vector3(0,2.5,4);
+  assert.equal(enclosedStairCamera([{stairCameras:[hall]}],cam,1/60,true,feet,target,eye,{near:.3,fov:60,aspect:16/9},()=>0),true);
+  const chest=new T.Vector3(0,1.2,0),ray=new T.Raycaster(eye,chest.clone().sub(eye).normalize(),.05,eye.distanceTo(chest)-.15);
+  assert.equal(ray.intersectObject(wall).length,0,'the rendered wall must not hide the avatar');
+  assert.ok(cam.stair.dist>=1.1);assert.ok(cam.stair.pitch<Math.PI/2);
+  assert.deepEqual(hall.faces,[],'metadata remains immutable');
+  wall.geometry.dispose();wall.material.dispose();
+});
+if(process.env.CAMKEYS2_BASE!=='1')test('CAMKEYS2 the worker geometry witness fails on the pinned base in both modes',()=>{
+  for(const preload of [false,true]){
+    const env={...process.env,CAMKEYS2_BASE:'1'};delete env.NODE_TEST_CONTEXT;
+    const r=spawnSync(process.execPath,[...(preload?['--import','./tests/net/register.mjs']:[]),'--test',fileURLToPath(import.meta.url)],{env,encoding:'utf8',timeout:30000});
+    console.log('CAMKEYS2_GEOMETRY_NEGATIVE '+JSON.stringify({mode:preload?'preload':'plain',status:r.status,stdout:r.stdout,stderr:r.stderr}));
+    assert.equal(r.status,1);assert.match(r.stdout,/rendered wall must not hide the avatar/);
+  }
+});

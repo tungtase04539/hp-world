@@ -535,7 +535,7 @@ function updateCamera(dt) {
   const gy = surfaceY(_des.x, _des.z, _tgtS.y - 1.5);   // W3-F: mặt cầu nâng (tham chiếu = chân người chơi)
   if (!v && cam.occlude && cam.dist <= 40 && fp && fp.slabCap) _des.y = Math.min(_des.y, fp.slabCap(_des.x, _des.z, _tgtS.y, _tgtS.x, _tgtS.z, _des.y, camera.near, camera.fov, camera.aspect));
   _des.y = Math.max(_des.y, gy + 1.2, 1.2);
-  if (ci && !v) ci.stair?.(cam,dt,snapped,pState.pos,_tgtS,_des,camera); camera.position.copy(_des); if (typeof scene !== 'undefined' && fp?.indoor?.fade) fp.indoor.fade(scene, camera, !v && cam.occlude ? pState.pos : null); // NQCAM3: campus-only pier dither
+  if (typeof scene !== 'undefined') cam.stairScene = scene; if (ci && !v) ci.stair?.(cam,dt,snapped,pState.pos,_tgtS,_des,camera); camera.position.copy(_des); if (typeof scene !== 'undefined' && fp?.indoor?.fade) fp.indoor.fade(scene, camera, !v && cam.occlude ? pState.pos : null); // CAMKEYS2: read published mesh faces when worker metadata has none.
   camera.lookAt(_tgtS); if (cam.hid ? !ci || cam.cur > 0.72 : ci && cam.cur < 0.6) { cam.hid = !cam.hid; if (typeof player !== 'undefined') player.group.visible = !cam.hid; }   // NQCAM2: camera sát đầu (lưng dựa tường) ⇒ ẩn nhân vật
   // D1-2/§2.9: cuối updateCamera — D1-23 (vehfx) nới FOV theo tốc độ xe; không listener nào = không đổi gì.
   gamehooks.emit('camera', camera, pState.mounted, dt);

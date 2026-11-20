@@ -63,6 +63,7 @@ export function stairMovementYaw(cam,forward,right,feet) {
     }
   }
   // CAMKEYS2: retain the orbit guide, but never steer against the displayed view.
+  if(state.outside)return state.yaw;
   const delta=wrap((cam.stair?.yaw??cam.yaw)-state.yaw),slack=Math.PI/9;
   return state.yaw+delta-Math.max(-slack,Math.min(slack,delta));
 }
@@ -82,7 +83,7 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // Keep a fixed destination during the exit blend; feeding its intermediate
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
-    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
+    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;next.outside=false;movement.set(cam,next);
     cam.stairMove??=((f,r,p)=>stairMovementYaw(cam,f,r,p));
     // CAMKEYS2: a blocked diagonal may stop, but may not slide sideways against input.
     cam.stairMove.slide=(dir,x,z)=>!cam.stair||(dir.x*x+dir.z*z)>=Math.hypot(x,z)*Math.cos(Math.PI/7);
@@ -98,7 +99,11 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
         player.pos.set(next.start.x,next.start.y,next.start.z);player.vy=0;
       }
     };
-  }else if(state?.held){state.view=screenView(eye,target);}else if(old){movement.delete(cam);delete cam.stairMove;}
+  }else if(state?.held){
+    const sites=campusBounds.get(terraces)?.sites;
+    state.outside=!!sites?.length&&!sites.some(r=>inside(r,feet.x,feet.z));
+    state.view=state.outside?null:screenView(eye,target);
+  }else if(old){movement.delete(cam);delete cam.stairMove;}
   return active;
 }
 function inside(ring,x,z) {
@@ -109,7 +114,24 @@ function inside(ring,x,z) {
   }
   return yes;
 }
-function geometry(hall) {
+function geometry(hall,scene) {
+  // CAMKEYS2: the worker metadata pass emits no triangles. Its hall face lists
+  // are empty even after the real campus meshes have been published.
+  if(!hall.faces.length&&scene){
+    let out=cache.get(scene);if(out)return out;
+    const faces=[];
+    scene.traverse(mesh=>{
+      if(!mesh.isMesh||!mesh.name.startsWith('lmp_thptnq_'))return;
+      const p=mesh.geometry?.attributes?.position,index=mesh.geometry?.index,m=mesh.matrixWorld?.elements;if(!p||!m)return;
+      for(let i=0;i<(index?.count??p.count);i+=3){
+        const face=[];
+        for(let j=0;j<3;j++){const n=index?index.getX(i+j):i+j,x=p.getX(n),y=p.getY(n),z=p.getZ(n);face.push(m[0]*x+m[4]*y+m[8]*z+m[12],m[1]*x+m[5]*y+m[9]*z+m[13],m[2]*x+m[6]*y+m[10]*z+m[14]);}
+        faces.push(face);
+      }
+    });
+    if(!faces.length)return null;
+    out=geometry({faces});cache.set(scene,out);return out;
+  }
   let out=cache.get(hall);if(out)return out;
   out=hall.faces.map(p=>({p,e:[p[3]-p[0],p[4]-p[1],p[5]-p[2]],f:[p[6]-p[0],p[7]-p[1],p[8]-p[2]],
     x0:Math.min(p[0],p[3],p[6]),x1:Math.max(p[0],p[3],p[6]),y0:Math.min(p[1],p[4],p[7]),y1:Math.max(p[1],p[4],p[7]),z0:Math.min(p[2],p[5],p[8]),z1:Math.max(p[2],p[5],p[8])}));
@@ -167,10 +189,10 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   if(terraces){
     let b=campusBounds.get(terraces);
     if(!b||b.count!==terraces.length){
-      b={count:terraces.length,x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
-      for(const t of terraces)for(const h of t.stairCameras||[])for(const p of [...h.ring,...(h.transition||[])]){
+      b={count:terraces.length,sites:[],x0:Infinity,x1:-Infinity,z0:Infinity,z1:-Infinity};
+      for(const t of terraces){const halls=t.stairCameras||[];if(halls.length&&t.ring)b.sites.push(t.ring);for(const h of halls)for(const p of [...h.ring,...(h.transition||[])]){
         b.x0=Math.min(b.x0,p[0]);b.x1=Math.max(b.x1,p[0]);b.z0=Math.min(b.z0,p[1]);b.z1=Math.max(b.z1,p[1]);
-      }
+      }}
       campusBounds.set(terraces,b);
     }
     if(feet.x<b.x0||feet.x>b.x1||feet.z<b.z0||feet.z>b.z1){if(cam.stair)cam.stair=null;return false;}
@@ -185,7 +207,8 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   const held=cam.stairInput;
   if(!snap&&!movement.has(cam)&&held&&Math.hypot(held.forward,held.right)>.05)
     movement.set(cam,{held:true,look:0,yaw:held.yaw,angle:Math.atan2(held.right,held.forward)});
-  const faces=geometry(hall),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
+  const faces=geometry(hall,cam.stairScene),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
+  if(!faces)return false;
   // Preserve an explicitly refreshed compact interaction view while stationary.
   // Ordinary walking still anticipates the next flight before a wall is reached.
   if(cam.dist<4&&(!prev&&snap&&dt===0||prev?.normal&&Math.hypot(feet.x-prev.px,feet.z-prev.pz)<.001)&&cam.cur>=2&&eye.y<hall.y1-.35&&inside(hall.allowed,eye.x,eye.z)&&clear(faces,eye,feet,view,target.y)){

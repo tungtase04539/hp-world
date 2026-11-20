@@ -2,13 +2,13 @@
 import {setup,cameraHost} from '../staircam/audit.mjs';
 import {movementHost} from '../nqcampus/collision_audit.mjs';
 import {movementPoses} from './poses.mjs';
-export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9}={}){
+export async function continuousInputs(inputs,{full=false,warmup=0,aspect=16/9,only=null,orbits=null}={}){
   const ctx=await setup(),wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const failures=[],flipExamples=[],screenFailures=[];let samples=0,hidden=0,max=0,flips=0,screenMax=0,moving=0,screenOver30=0;
   // CAMKEYS2: build the production collision host once, then reset each episode.
   // CI keeps all volumes/inputs and the J1 orbit-zero witness; QA retains all orbits.
   const M=movementHost(ctx);
-  for(const [index,pose] of movementPoses(ctx).entries())for(const orbit of full?[0,90,180,270]:[pose.volume==='NQEND1_J1'?0:index%4*90])for(const [f,r]of inputs){
+  for(const [index,pose] of [...movementPoses(ctx).entries()].filter(([,p])=>!only||p.id===only))for(const orbit of orbits||(full?[0,90,180,270]:[pose.volume==='NQEND1_J1'?0:index%4*90]))for(const [f,r]of inputs){
     const H=cameraHost(ctx);H.pState.pos.set(pose.x,pose.y,pose.z);M.pState.pos=H.pState.pos;M.pState.vy=0;M.pState.onGround=true;H.cam.stairInput=M.cam.stairInput={};
     H.camera.aspect=aspect;H.camera.updateProjectionMatrix();Object.assign(M.input,{forward:0,right:0});
     Object.assign(H.cam,{yaw:orbit*Math.PI/180,pitch:.34,dist:4,cur:4,snap:true});H.update(1/60);
