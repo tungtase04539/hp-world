@@ -33,7 +33,7 @@ function screenView(eye,target) {
   if(!(h>1e-8))return null;
   return {x:eye.x,y:eye.y,z:eye.z,fx,fy,fz,rx:-fz/h,rz:fx/h,ux:-fx*fy/h,uy:h,uz:-fz*fy/h};
 }
-export function stairMovementYaw(cam,forward,right,feet) {
+export function stairMovementYaw(cam,forward,right,feet,dt=1/60) {
   let state=movement.get(cam);
   if(!cam.stair&&!state?.held)return cam.yaw;
   if(!state){state={held:false,look:0};movement.set(cam,state);}
@@ -49,7 +49,7 @@ export function stairMovementYaw(cam,forward,right,feet) {
     state.yaw=cam.stair?.yaw??cam.yaw;state.angle=angle;state.look=0;state.held=true;state.projectYaw=undefined;
   }
   if(feet&&state.view&&state.floor){
-    state.start={x:feet.x,y:feet.y,z:feet.z};state.forward=forward;state.right=right;
+    state.start={x:feet.x,y:feet.y,z:feet.z};state.forward=forward;state.right=right;state.dt=dt;
     // CAMKEYS2: invert the displayed projection on the local tread support.
     // A thumb diagonal is a screen vector, not an uncorrected horizontal yaw.
     const h=.02,base=state.floor(feet.x,feet.z,feet.y),dx=state.floor(feet.x+h,feet.z,feet.y)-base,dz=state.floor(feet.x,feet.z+h,feet.y)-base;
@@ -84,7 +84,8 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // yaw back into the destination makes a sideways walk orbit around itself.
     if(!cam.stair.transition)cam.yaw=yaw;
     const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;next.lastHall=cam.stair.id;next.outside=false;movement.set(cam,next);
-    cam.stairMove??=((f,r,p)=>stairMovementYaw(cam,f,r,p));
+    if(next.hall?.id!==cam.stair.id)next.hall=terraces.flatMap(t=>t.stairCameras||[]).find(h=>h.id===cam.stair.id);
+    cam.stairMove??=((f,r,p,step)=>stairMovementYaw(cam,f,r,p,step));
     // CAMKEYS2: a blocked diagonal may stop, but may not slide sideways against input.
     cam.stairMove.slide=(dir,x,z)=>!cam.stair||(dir.x*x+dir.z*z)>=Math.hypot(x,z)*Math.cos(Math.PI/7);
     cam.stairMove.floor=(x,z,y,floor)=>cam.stair?stairFloor(terraces,x,z,y,floor):floor;
@@ -95,8 +96,23 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     cam.stairMove.finish=player=>{
       if(!next.held||!next.start||!next.view||!player.onGround)return;
       const d=screenDelta(next.view,next.start,player.pos),len=Math.hypot(d.x,d.y),dot=d.x*next.right+d.y*next.forward;
+      const stop=()=>{player.pos.set(next.start.x,next.start.y,next.start.z);player.vy=0;};
       if(len>1e-8&&dot<len*Math.hypot(next.forward,next.right)*Math.cos(Math.PI/6)){
-        player.pos.set(next.start.x,next.start.y,next.start.z);player.vy=0;
+        stop();return;
+      }
+      const hall=next.hall;
+      if(!next.outside&&hall&&inside(hall.allowed,player.pos.x,player.pos.z)){
+        const faces=geometry(hall,cam.stairScene),dx=player.pos.x-next.start.x,dy=player.pos.y-next.start.y,dz=player.pos.z-next.start.z,length=Math.hypot(dx,dy,dz);
+        if(!faces||length<1e-7)return;
+        // Do not walk through an opaque shell whose player collider is absent.
+        if([1.2,1.7].some(h=>ray(faces,next.start.x,next.start.y+h,next.start.z,dx/length,dy/length,dz/length,length+.01,.001)<length+.01)){stop();return;}
+        const aim=target.clone().add({x:dx,y:dy,z:dz}),safeEye=eye.clone().add({x:dx,y:dy,z:dz});
+        if(!clear(faces,safeEye,player.pos,view,aim.y,aim.x,aim.z)){
+          // Validate the next walking pose before losing the last clear eye.
+          const probe={...cam,stair:cam.stair?{...cam.stair}:null};movement.set(probe,{...next});
+          if(!constrainedCamera(terraces,probe,next.dt,false,player.pos,aim,safeEye,view,floorAt))stop();
+          movement.delete(probe);
+        }
       }
     };
   }else if(state?.held){

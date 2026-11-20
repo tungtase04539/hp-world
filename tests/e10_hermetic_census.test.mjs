@@ -13,6 +13,7 @@ const CENSUS_RULES = [
   { id: 'box default path', pattern: /\/work\/(?:attach|evidence)\// },
 ];
 const CENSUS_ALLOW = {
+  'tests/camkeys2_provenance.test.mjs': 'CAMKEYS2 requires owner-pinned live base 6b22fe9dba8e2d3771ddfea13ca3a5809c5bc233; bounded 30 s offline Git reads prove exact-block undo and fail if absent.',
   'tests/camkeys1_movement.test.mjs': 'CAMKEYS1 requires owner-pinned hotfix 64498e7c743af6537978c7196cd4a4b5567064bb for exact two-line main.js undo; bounded 30 s offline Git reads fail if absent.',
   'tests/nqrooms2_provenance.test.mjs': 'NQROOMS2 uses owner-pinned live base c56fea63b2c73df179fdf26025cb42eb161b53e4; bounded 30 s offline Git reads prove exact-hunk undo and unchanged main.js, and fail if absent.',
   'tests/nq/nqend1_provenance.test.mjs': 'NQEND1 uses owner-pinned live base ff5fc93b148387af7e0b5af52a9be27516d7a7b7 for exact-hunk undo and unchanged main.js; bounded 30 s offline Git reads fail if absent.',

@@ -125,6 +125,14 @@ try {
     const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),commands=capture.frames.filter(r=>r.commandAngle!==null).map(r=>r.commandAngle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),commandOver30:commands.filter(a=>a>30).length,commandMax:Math.max(0,...commands),deflected:capture.frames.filter(r=>r.deflected).length,hidden:capture.frames.filter(r=>!r.visible).length};
     row.input=inputName;row.strip=inputName+'_'+pose.id+'_'+orbit+'.jpg';row.stripFrames=capture.shotFrames;
     row.occluded=capture.frames.filter(r=>r.occluded).length;row.clip=capture.frames.filter(r=>r.clip).length;
+    let episode=null;row.flips=0;
+    for(const frame of capture.frames){
+      const angle=Math.atan2(frame.r,frame.f),yaw=frame.move?.yaw;
+      if(!Number.isFinite(yaw))continue;
+      const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+      if(!episode||Math.abs(wrap(angle-episode.angle))>Math.PI/15)episode={angle,yaw};
+      if(Math.abs(wrap(yaw-episode.yaw))>Math.PI/2)row.flips++;
+    }
     const screen=capture.frames.filter(r=>r.screenAngle!==null).map(r=>r.screenAngle);
     Object.assign(row,{screenMeasured:screen.length,screenOver30:screen.filter(a=>a>30).length,screenOver45:screen.filter(a=>a>45).length,screenOver90:screen.filter(a=>a>90).length,screenMax:Math.max(0,...screen)});
     const jpg=await page.evaluate(async frames=>{
@@ -132,7 +140,7 @@ try {
       const g=canvas.getContext('2d');images.forEach((im,i)=>g.drawImage(im,i%4*w,Math.floor(i/4)*h,w,h));return canvas.toDataURL('image/jpeg',.8).split(',')[1];
     },capture.shots);
     fs.writeFileSync(path.join(out,row.strip),Buffer.from(jpg,'base64'));
-    result.routes.push(row);save();console.log('CAMKEYS1_SAMPLE '+JSON.stringify({...row,frames:row.frames.length}));
+    result.routes.push(row);save();console.log('CAMKEYS2_SAMPLE '+JSON.stringify({...row,frames:row.frames.length}));
   }
   await cdp?.detach();
   result.complete=true;save();

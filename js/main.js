@@ -558,14 +558,14 @@ function tryMove(nx, nz) {
   if (s <= 0.32 || world.landmarkCollision && !world.landmarkCollision.canStep(pState.pos, nx, nz, s)) return false; // NQCOLLIDE3: both foot heights
   // W3-F r4 (phản biện): không BƯỚC HỤT khỏi mép mặt cầu nâng / dốc xoắn trên đất (rơi tự do 5-15 m) — bề mặt mới thấp hơn
   // bề mặt đang đứng > 1,2 m = mép cầu (thành phố phẳng LAND_H: không có bậc thật nào cao thế) → như có lan can
-  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - (cam.stairMove?.drop?.() ?? 1.2)) return false; // CAMKEYS2: keep a held stair walk on adjacent treads.
+  if (s < surfaceY(pState.pos.x, pState.pos.z, pState.pos.y) - (typeof cam === 'undefined' ? 1.2 : cam.stairMove?.drop?.() ?? 1.2)) return false; // CAMKEYS2: keep a held stair walk on adjacent treads.
   // W3-F r5: gờ lan can giữa 2 mặt cầu nằm sát nhau (2 nhịp HVT) — collider 2D tắt trên cầu cao (onHighDeck)
   return !(world.decks && world.decks.crossesParapet(pState.pos.x, pState.pos.z, nx, nz, pState.pos.y));
 }
 
 function updatePlayerOnFoot(dt, time) {
   const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
-  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r, pState.pos) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS2: project the held input through the visible camera and local support.
+  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r, pState.pos, dt) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS2: project the held input through the visible camera and local support.
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
 
