@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {PW_URL} from '../pw.mjs';
 import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
 import {releaseText} from '../../build_pages.mjs';
+import {doorPromptState} from '../nqhud/context-probe.mjs'; // NQHUD2
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url)),argv=process.argv.slice(2);
 const arg=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
 const dist=path.resolve(arg('dist',path.join(ROOT,'E/dist'))),out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/ENTER_SHARED/NQENTER1'));
@@ -34,17 +35,19 @@ try{
   const {chromium}=await import(PW_URL);await new Promise(r=>server.listen(0,'127.0.0.1',r));
   browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:90000,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
   deadline=setTimeout(()=>{result.failures.push('deadline');void browser?.close();},1200000);
-  for(const tier of tiers){
-    const phone=tier===1,context=await browser.newContext({viewport:phone?{width:430,height:932}:{width:1280,height:720},hasTouch:phone,isMobile:phone,deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage();
+  for(const variant of (arg('variants','')?arg('variants','').split(','):tiers.map(t=>t===1?'portrait':'pc'))){ // NQHUD2
+    const tier=variant==='pc'?3:1,phone=tier===1,context=await browser.newContext({viewport:phone?(variant==='landscape'?{width:932,height:430}:{width:430,height:932}):{width:1920,height:1080},hasTouch:phone,isMobile:phone,deviceScaleFactor:1,serviceWorkers:'block'}),page=await context.newPage();
     // The default 250-entry buffer drops the later NQ requests; measure the full boot.
     await page.addInitScript(()=>performance.setResourceTimingBufferSize(12000));
     page.setDefaultTimeout(60000);page.on('pageerror',e=>result.pageErrors.push({tier,message:e.message}));page.on('console',m=>{if(m.type()==='error')result.consoleErrors.push({tier,message:m.text().slice(0,240)});});
     await page.route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
-    const run={tier,phone,entries:[],transfer:{}};result.runs.push(run);
+    const run={tier,phone,variant,entries:[],transfer:{}};result.runs.push(run); // NQHUD2
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1&qaTier=${tier}&server=off&nq2011=1&nq2011sync=0&memtour=0&time=${clock}&timefreeze=1&weather=clear`,{waitUntil:'domcontentloaded',timeout:180000});
     await page.waitForFunction(()=>window.__hp?.teleport&&window.__hp?.nq,null,{timeout:240000});await page.evaluate(()=>window.__hp.nq.ready);
     await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:180000});
-    await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.getElementById('mpSolo')?.click();document.getElementById('startBtn')?.click();window.__hp.pinQuality(true);});
+    // NQHUD2: start and dismiss with actual pointer input, like the room actions.
+    for(const selector of ['#rotateDismiss','#appearanceChoice [data-gender="male"]','#mpSolo','#startBtn']){const n=page.locator(selector);if(await n.isVisible().catch(()=>false))await(phone?n.tap():n.click());}
+    await page.evaluate(()=>window.__hp.pinQuality(true));
     await page.waitForTimeout(1800);
     if(await page.locator('#rotateDismiss').isVisible().catch(()=>false))await page.locator('#rotateDismiss').click();
     await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();});
@@ -66,8 +69,8 @@ try{
       await page.waitForTimeout(650);
       // Real keyboard approach, then E; touch uses the live context action button.
       if(!phone){await page.keyboard.down('KeyW');await page.waitForTimeout(60);await page.keyboard.up('KeyW');}
-      const state=()=>page.evaluate(async()=>{const h=window.__hp,p=document.getElementById('prompt'),b=document.getElementById('ctxBtn'),n=h.nq.state(),{nearestCampusDoor}=await import('/js/nq/world/interactions.js'),visible=e=>!!e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden'&&e.getBoundingClientRect().width>0;return {prompt:p?.textContent?.trim(),promptVisible:visible(p),touchLabel:b?.dataset.label??b?.title,touchVisible:visible(b),pos:{...h.pState.pos},nearestEntryId:nearestCampusDoor?.(h.pState.pos,h.pState.yaw)?.id,indoor:n.indoor,cell:n.cell,entryId:n.room?.entryId,actions:n.actions,room:n.room};});
-      row.prompt=await state();row.thumbnail=`${tag}_t${tier}_${entry.id}_prompt.png`;
+      const state=async()=>({...await page.evaluate(doorPromptState),...await page.evaluate(async()=>{const h=window.__hp,n=h.nq.state(),{nearestCampusDoor}=await import('/js/nq/world/interactions.js');return {pos:{...h.pState.pos},nearestEntryId:nearestCampusDoor?.(h.pState.pos,h.pState.yaw)?.id,indoor:n.indoor,cell:n.cell,entryId:n.room?.entryId,actions:n.actions,room:n.room};})}); // NQHUD2
+      row.prompt=await state();row.thumbnail=`${tag}_${variant}_${entry.id}_prompt.jpg`;
       // D1 halls share a generic label. Check the actual nearest entry as well,
       // otherwise physics can move the approach into the neighbouring hall.
       const hinted=p=>(base||p.nearestEntryId===entry.id)&&(p.promptVisible&&p.prompt?.includes(entry.label.vi)||p.touchVisible&&(p.touchLabel?.includes(entry.label.vi)||entry.type==='namesake classroom'&&p.touchLabel?.includes(entry.number)));
@@ -81,15 +84,15 @@ try{
           },{e:entry,side});await page.waitForTimeout(900);row.prompt=await state();row.approaches.push({attempt,prompt:row.prompt});
         }
       }
-      await page.screenshot({path:path.join(out,row.thumbnail),timeout:30000});
+      await page.screenshot({path:path.join(out,row.thumbnail),type:'jpeg',quality:75,timeout:30000}); // NQHUD2
       const full=selected.includes(entry.id)||base||wanted.length;
       if(full){
-        if(phone&&await page.locator('#ctxBtn').isVisible().catch(()=>false))await page.locator('#ctxBtn').tap();else await page.keyboard.press('KeyE');
+        if(phone&&row.prompt.touchVisible)await page.locator(row.prompt.contextSelector).tap();else await page.keyboard.press('KeyE'); // NQHUD2
         await page.waitForTimeout(1700);row.inside=await state();row.memoryInside=await memory();
-        await page.screenshot({path:path.join(out,`${tag}_t${tier}_${entry.id}_inside.png`),timeout:30000});
+        await page.screenshot({path:path.join(out,`${tag}_${variant}_${entry.id}_inside.jpg`),type:'jpeg',quality:75,timeout:30000}); // NQHUD2
         if(row.inside.indoor){await page.keyboard.press('Escape');await page.waitForTimeout(650);}
         row.back=await state();row.memoryBack=await memory();
-        await page.screenshot({path:path.join(out,`${tag}_t${tier}_${entry.id}_back.png`),timeout:30000});
+        await page.screenshot({path:path.join(out,`${tag}_${variant}_${entry.id}_back.jpg`),type:'jpeg',quality:75,timeout:30000}); // NQHUD2
         if(!base&&(!row.inside.indoor||row.inside.entryId!==entry.id||row.back.indoor))result.failures.push(`t${tier} ${entry.id}: entry/exit failed`);
       }
       if(!base&&!hinted(row.prompt))result.failures.push(`t${tier} ${entry.id}: prompt missing`);

@@ -200,3 +200,9 @@ body.touch #phoneLauncher > .u3-icon { width: 22px; height: 22px; }
 @media (max-height: 500px) and (orientation: landscape) {
   html body.touch #toast, html body.touch #banner, html body.touch #hud #banner { max-width: min(440px, calc(100vw - 380px)) !important; max-height: 44px !important; }
 }
+
+/* NQHUD2: persistent owner cards use the same TOAST-TOP safe-area strip. */
+html body.touch [data-nq-notice="true"]{top:calc(env(safe-area-inset-top,0px) + 6px)!important;max-width:calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px) - 20px)!important;font-size:13px;line-height:17px}
+html body.touch [data-nq-notice-held="true"]{display:none!important}
+@media(max-height:500px) and (orientation:landscape){html body.touch [data-nq-notice="true"]{max-width:min(440px,calc(100vw - 380px))!important}}
+/* /NQHUD2 */

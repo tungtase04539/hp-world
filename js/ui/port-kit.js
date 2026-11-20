@@ -1,24 +1,22 @@
 /** Standalone D12a primitives. No game state, network or account mutations. */
 import {icon as ui3Icon} from '../ui3/icon.js';
+import {noticeCenter} from './notice-center.js'; // NQHUD2
 export function icon(name, label) {
   const svg = ui3Icon(name, {label});
   svg.classList.add('pc-icon'); return svg;
 }
 export function toast(root, message, {error = false, duration = 6000} = {}) {
-  let region = root.querySelector('.pc-toasts');
-  if (!region) { region = document.createElement('div'); region.className = 'pc-toasts'; root.append(region); }
   const item = document.createElement('div'); item.className = 'pc-toast';
   item.setAttribute('role', error ? 'alert' : 'status');
   item.append(icon(error ? 'warning' : 'check'));
   const text = document.createElement('span'); text.textContent = message; item.append(text);
   const close = document.createElement('button'); close.className = 'pc-btn icon'; close.setAttribute('aria-label', 'Đóng thông báo'); close.append(icon('close')); item.append(close);
-  let timer; const remove = () => { clearTimeout(timer); item.remove(); };
-  close.onclick = remove;
-  // Keyboard/pointer users can pause the reading timeout; errors require dismissal.
-  const start = () => { clearTimeout(timer); if (!error && duration > 0) timer = setTimeout(remove, duration); };
-  item.onmouseenter = item.onfocusin = () => clearTimeout(timer);
-  item.onmouseleave = item.onfocusout = start;
-  region.append(item); start(); return remove;
+  // NQHUD2: keep close/pause and sticky errors, but share the city-wide FIFO.
+  const queued=noticeCenter().enqueueNode(item,{ms:error||duration<=0?Infinity:duration,priority:error?'critical':'info',source:'port-kit'});
+  close.onclick=queued.dismiss;
+  item.onmouseenter=item.onfocusin=()=>queued.pause(true);
+  item.onmouseleave=item.onfocusout=()=>queued.pause(false);
+  return queued.dismiss;
 }
 export function openDialog(dialog, trigger = document.activeElement) {
   if (dialog.open) return;

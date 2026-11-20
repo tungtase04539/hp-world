@@ -85,7 +85,7 @@ try{
       await page.screenshot({path:path.join(out,file),type:'jpeg',quality:75,timeout:30000});
       console.log('NQHUD1 '+variant+' '+situation+' targets='+counts.targets+' text='+counts.textBlocks);
     }
-    if(arg('flows','')){const {flows}=await import('./flows.mjs');run.flows=await flows(page,{touch,variant,out,inventory,mode:arg('flows','core'),safe:async()=>{if(touch&&arg('safe','0')==='1')await page.evaluate(emulateSafeArea,{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0});}});save();}
+    if(arg('flows','')){const {flows}=await import(arg('flows','').startsWith('hud2-')?'./hud2-flows.mjs':'./flows.mjs');run.flows=await flows(page,{touch,variant,out,inventory,mode:arg('flows','core'),safe:async()=>{if(touch&&arg('safe','0')==='1')await page.evaluate(emulateSafeArea,{top:variant==='portrait'?44:0,bottom:21,left:variant==='landscape'?44:0,right:variant==='landscape'?44:0});}});save();} // NQHUD2
     if(run.flows?.some(row=>row.ok===false))process.exitCode=1;
     await context.close();
   }
