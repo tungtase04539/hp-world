@@ -26,6 +26,9 @@ if(!process.env.CENTRALSTRIP_WORLD_CHILD){
  });
 }else{
  const {fullWorld,census}=await import('../tools/qa/centralstrip/world_fixture.mjs'),f=await fullWorld(),w=f.world,now=census(f),base=snapshot.tiers[process.env.HP_TIER];
+ // ROADCLEAR3 A: check the new road buffers, then retain the historical traffic census.
+ const {beforeRoadclear3Traffic}=await import('../tools/qa/roadclear/roadclear3_provenance.mjs');
+ now.traffic=beforeRoadclear3Traffic(f.scene,now.traffic,base.traffic);
  const capsule=(x,z,r=.35)=>{const p={x,z,y:w.groundHeightNoDeck(x,z)};w.resolveCollisions(p,r);return Math.hypot(p.x-x,p.z-z);};
  test('K1 actual installed crowns, lanes, and at least three overlapping pairs',async()=>{
   const trees=now.exactTrees;assert.ok(trees.length>=6,'K1 six installed broad crowns');

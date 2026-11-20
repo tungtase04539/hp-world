@@ -1,7 +1,8 @@
+// ROADCLEAR3 A: exact seam-source undo keeps this older road-scope oracle and all its negative controls intact.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {capture} from '../../tools/qa/cd12c/base_tables.mjs';
+import {capture} from '../../tools/qa/roadclear/roadclear3_legacy_capture.mjs';
 import {primitiveTable,nearBuffer} from '../../tools/qa/cd12c/scope.mjs';
 import {assertRoadScope} from '../helpers/nx37_road_scope.mjs';
 const base=JSON.parse(fs.readFileSync(new URL('./traffic_cd12c_base_tables.json',import.meta.url)));

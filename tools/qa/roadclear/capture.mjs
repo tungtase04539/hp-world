@@ -40,7 +40,12 @@ try{
   frames.push({name,camera:c,target:t,time:tod,file,frameMs:{median:frameTimes[Math.floor(frameTimes.length*.5)],p95:frameTimes[Math.floor(frameTimes.length*.95)]}});
  }
  const receipt=await g.pg.evaluate(()=>{const hp=window.__hp,gl=hp.renderer.getContext(),d=gl.getExtension('WEBGL_debug_renderer_info');return {tier:hp.tier,gpu:hp.gpu,renderer:d?gl.getParameter(d.UNMASKED_RENDERER_WEBGL):null,render:hp.renderer.info.render};});
- const report={...receipt,package:root,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')),errors:g.errors,frames,hpReadyMs:g.hpReadyMs};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(report,null,2));
+ // ROADCLEAR3: certify the displayed, post-freeze geometry as well as pixels.
+ const seamWitnesses=await g.pg.evaluate(()=>{const hp=window.__hp,T=hp.THREE,meshes=[];hp.scene.traverse(m=>{if(m.isMesh&&!m.isInstancedMesh)meshes.push(m);});const ray=new T.Raycaster(),down=new T.Vector3(0,-1,0);return [[-1739.269745,-483.470421],[1398.859818,-442.158893]].map(([x,z])=>{ray.set(new T.Vector3(x,10,z),down);const hits=ray.intersectObjects(meshes,false).filter(h=>h.point.y<3&&h.point.y>2);return {x,z,surface:hp.world.roadNet.surfaceAt(x,z),hits:hits.slice(0,8).map(h=>({mesh:h.object.name,visible:h.object.visible,point:h.point.toArray(),triangle:h.faceIndex,indexed:!!h.object.geometry.index}))};});});
+ const report={...receipt,package:root,version:JSON.parse(fs.readFileSync(path.join(root,'version.json'),'utf8')),errors:g.errors,frames,hpReadyMs:g.hpReadyMs,seamWitnesses};fs.writeFileSync(path.join(out,'receipt.json'),JSON.stringify(report,null,2));
  console.log('ROADCLEAR1_GPU '+JSON.stringify({...receipt,errors:g.errors,frames:frames.length,out}));
  if(g.errors.some(e=>e.startsWith('pageerror:')))process.exitCode=1;
-}finally{if(g)await g.close();await new Promise(r=>server.close(r));}
+}finally{if(g)await g.close();server.closeAllConnections();await new Promise(r=>server.close(r));}
+// ROADCLEAR3: all owned browser/server resources are closed; do not retain a QA
+// process (and its outer GPU lease) for unrelated module message-port handles.
+process.exit(process.exitCode||0);

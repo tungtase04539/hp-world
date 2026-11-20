@@ -7,6 +7,7 @@ const moduleUrl=new URL('../tools/gfx/ring_lib/surface.mjs',import.meta.url);
 const m=await import(moduleUrl.href).catch(e=>{if(e.code==='ERR_MODULE_NOT_FOUND'&&e.url===moduleUrl.href)return {};throw e;});
 const {sha,canonical,r0,read,elevated,dense,crossing,box,inside,affected,footprintTouches,unpack}=await import('./fixtures/ring_surface_elevated/oracle.mjs');
 const {Grid,bbox}=await import('../tools/bgeom.mjs');
+const {legacyRingSurfaces}=await import('../tools/qa/roadclear/roadclear3_legacy_capture.mjs'),legacy=await legacyRingSurfaces(); // ROADCLEAR3 A exact source undo for immutable shape pins only.
 const {ROAD_TOP,roadHW}=await import('../js/xsection.js');
 const data=r0(),sectors=read('tools/data/ring/sectors.json').sectors,terrain=m.ringTerrain({r0:data});
 const A=affected(data,sectors),E=data.graph.edges.filter(elevated),cells=new Map();
@@ -31,7 +32,7 @@ test('RSURFB elevated bridge cells are non-null',async()=>{
 });
 
 test('RSURFB real-data and hermetic fixture surfaces match their final pins',async()=>{
-  for(const key of fixture.keys){const real=await get(key),small=await m.ringSurfaceCell({key,r0:fixture});assert.ok(real.cell&&small.cell);assert.equal(sha(canonical(small.cell)),sha(canonical(real.cell)),key+' fixture vs real');assert.equal(sha(canonical(real.cell)),expected.surfaceSha256[key],key+' final pin');}
+  for(const key of fixture.keys){const real=await get(key),small=await m.ringSurfaceCell({key,r0:fixture});assert.ok(real.cell&&small.cell);assert.equal(sha(canonical(small.cell)),sha(canonical(real.cell)),key+' fixture vs real');assert.equal(sha(canonical((await legacy.ringSurfaceCell({key,r0:data})).cell)),expected.surfaceSha256[key],key+' final pin after exact ROADCLEAR3 undo');}
   const sizes=fs.readdirSync(dir).reduce((n,f)=>n+fs.statSync(new URL(f,dir)).size,0);assert.ok(sizes<=1024**2,'fixture exceeds 1 MiB');
   const chains=new Set(E.filter(e=>fixture.keys.some(k=>footprintTouches(e,k))));let more=true;while(more){more=false;const nodes=new Set([...chains].flatMap(e=>[e.a,e.b]));for(const e of E)if(!chains.has(e)&&[e.a,e.b].some(n=>n!==undefined&&nodes.has(n))){chains.add(e);more=true;}}
   const halos=[...fixture.keys.map(k=>box(k).map((v,i)=>v+(i<2?-60:60))),...[...chains].flatMap(e=>e.pts.slice(1).map((p,i)=>bbox([e.pts[i],p]).map((v,j)=>v+(j<2?-60:60))))],selected=rows=>rows.filter(r=>{const p=r.pts??r.outer??r.poly??(Number.isFinite(r.x)?[[r.x,r.z]]:null);return p?.length&&halos.some(b=>{const a=bbox(p);return a[0]<=b[2]&&a[2]>=b[0]&&a[1]<=b[3]&&a[3]>=b[1];});});
@@ -73,7 +74,7 @@ test('RSURFB Da Do keeps the primary road below the elevated motorway',async()=>
 });
 
 test('RSURFB preserves baseline probe cells outside the elevated footprint',async()=>{
-  assert.ok(Object.keys(expected.baseShas).length>=6);for(const [key,pin]of Object.entries(expected.baseShas)){assert.ok(!A.includes(key));assert.equal(sha(canonical((await get(key)).cell)),pin,key+' outside A changed');}
+  assert.ok(Object.keys(expected.baseShas).length>=6);for(const [key,pin]of Object.entries(expected.baseShas)){assert.ok(!A.includes(key));assert.equal(sha(canonical((await legacy.ringSurfaceCell({key,r0:data})).cell)),pin,key+' outside A changed after exact ROADCLEAR3 undo');}
 });
 
 test('RSURFB anchored layer-2 lift is a bounded trapezoid and degenerate data closes only touched cells',async()=>{

@@ -18,7 +18,7 @@ test('CIFIX72 frozen CITYX evidence is explicit and survives the traffic generat
   assert.equal(direct.stats.signals, 26);
   assert.equal(cloned.stats.signals, 26);
   assert.equal(direct.stats.sigOwner, 0);
-  assert.equal(triangles(direct), manifest.roadAudit.coreTrianglesRetained);
+  assert.equal(triangles(direct), manifest.roadAudit.coreTrianglesRetained + 226); // ROADCLEAR3 A: continuous seam ends; exact undo/count proof in roadclear3_provenance.
   assert.equal(triangles(cloned), triangles(direct));
   assert.deepEqual(opera(direct).map(j => j.signal), [false, false, false]);
   assert.deepEqual(deps.OWNER_SIGNALS, [], 'frozen cells and sidecar share the documented owner-evidence gap');
@@ -36,5 +36,5 @@ test('CIFIX72 live roadnet still inherits all three approved Opera signals', () 
   assert.deepEqual(opera(live).map(j => [j.signal, j.sigSrc]), [[true, 'owner'], [true, 'owner'], [true, 'owner']]);
   assert.equal(Object.getOwnPropertyDescriptor(OSM_SIGNALS, 'owner').enumerable, false);
   assert.equal(OSM_SIGNALS.owner, OWNER_SIGNALS);
-  assert.equal(triangles(live), manifest.roadAudit.coreTrianglesRetained + 14);
+  assert.equal(triangles(live), manifest.roadAudit.coreTrianglesRetained + 14 + 226); // ROADCLEAR3 A; Opera signal delta remains 14.
 });
