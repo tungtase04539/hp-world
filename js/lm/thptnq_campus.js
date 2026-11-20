@@ -1407,7 +1407,7 @@ export function buildCampus(k,{atlas,louvres}){
         },{roomId:r.id,height:.15});
       }
       B.pop();
-    },{...r,openings:r.openingIds,merged:true,boardWall:r.type==='classroom'?r.u1:null});
+    },{...r,id:'room_space_'+r.id,openings:r.openingIds,merged:true,boardWall:r.type==='classroom'?r.u1:null});
     for(const o of r.openings){
       o.roomView={...o.roomView,roomId:r.id,near:r.near,far:r.far,depth:r.depth};
       B.nqCampusFeatures.push({id:o.id+'_room',kind:'room-atlas-view',ranges:f.ranges,...o.roomView,merged:true});

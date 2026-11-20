@@ -5,6 +5,7 @@ const {readFileSync}=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
 const {createHash}=await import('node:crypto');
 const {beforeD6CORE1}=await import('../tools/qa/d6core/oracles.mjs');
+const {beforeNQROOMS3}=await import('../tools/qa/nqrooms3/oracles.mjs'); // Owner 20/11: shared room-space interiors only.
 const proof=JSON.parse(readFileSync(new URL('../tools/qa/d6core/source_hunks.json',import.meta.url)));
 const census=JSON.parse(readFileSync(new URL('../tools/qa/d6core/census.json',import.meta.url)));
 const BASE='64498e7c743af6537978c7196cd4a4b5567064bb',sha=s=>createHash('sha256').update(s).digest('hex');
@@ -28,7 +29,7 @@ test('regenerating D6 preserves every other live plan record exactly',async()=>{
 });
 for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live base: '+row.file,()=>{
   const old=execFileSync('git',['show',BASE+':'+row.file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
-  const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');
+  const source=beforeNQROOMS3(readFileSync(new URL('../'+row.file,import.meta.url),'utf8'),row.file);
   assert.equal(sha(old),row.baseSha256);assert.equal(sha(source),row.finalSha256);
   assert.equal(beforeD6CORE1(source,row.file),old);
   const h=row.blocks[0];assert.throws(()=>beforeD6CORE1(source.replace(h.after,h.after.replace(/\S/,'!')),row.file),{code:'ERR_ASSERTION'});

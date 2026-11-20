@@ -25,6 +25,9 @@ if(!process.env.NQROOMS2_CHILD){
       assert.ok(triangles(b,f).length>=10);assert.ok(f.far<f.near-.1);
       assert.equal(o.revealMode,'cut');
       assert.deepEqual(F.find(f=>f.id===o.id+'_backing').ranges,f.ranges,'backing points to the actual recessed ink');
+      // NQROOMS3 owner 20/11: windows in one class sample one shared volume.
+      const room=F.find(f=>f.id==='room_space_'+o.roomView.roomId);
+      assert.deepEqual(f.ranges,room.ranges);assert.equal(o.lit,room.lit);
     }
     console.log('NQROOMS2_BUDGET '+JSON.stringify({...s,base,delta:s.triangles-base}));
   });
