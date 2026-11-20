@@ -280,7 +280,7 @@ export async function createInstallation(game, opts={}) {
       const record=identity.get(),verdict=record?.name?checkBoardText(record.name,{freeSay:true}):null;
       if(verdict?.ok)rooms.live.get(detail.cell)?.built.showText?.(uiFormat(contentText(tables.classroom,'strings.rollcall',lang()),{name:userText(checkBoardText(record.name,{freeSay:true})),khoa:record.khoa}));
     }
-    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(!calm?.supports?.()&&shouldPromptOnEnter(identity))picker.open();} // NQHUD1: identity remains in the hub; first visit gets one coach mark.
+    if(detail?.type==='gate_enter'&&!prompted){prompted=true;if(shouldPromptOnEnter(identity))picker.open();} // GATEID1 (chủ dự án 20/11): lần đầu qua cổng vẫn tự hiện bảng vai/tên/niên khoá/trang phục; NQHUD1 đã tắt nhầm. Đổi lại sau đó ở nút Trường.
     if(detail?.type==='gate_enter'){schoolEntered=true;void sync.pull('board');void sync.pull('wall');}
     if(detail?.type==='board_post'){
       const surface=detail.surface==='wall'?'wall':'board', newest=(surface==='wall'?wallStore:boardStore).list()[0];
