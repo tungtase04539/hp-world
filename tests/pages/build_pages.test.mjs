@@ -165,7 +165,7 @@ test('_headers: assets revalidate, index/version.json không cache, không có C
   // thử kín: không lập chỉ mục — X-Robots-Tag trong khối /* (mọi đường dẫn) + robots.txt chặn hết
   const all = h.split('\n/assets/*')[0];
   assert.ok(all.startsWith('/*\n') && all.includes('\n  X-Robots-Tag: noindex, nofollow'), all);
-  assert.equal(ROBOTS_TXT, 'User-agent: *\nDisallow: /\n');
+  assert.equal(ROBOTS_TXT, 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n');
 });
 
 const assetsJs = fs.readFileSync(path.join(ROOT, 'js/assets.js'), 'utf8');

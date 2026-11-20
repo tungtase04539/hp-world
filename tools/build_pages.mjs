@@ -677,7 +677,9 @@ export function makeHeaders(files) {
   ].join('\n');
 }
 // Thử kín (chủ dự án 21/10/2026): không cho máy tìm kiếm lập chỉ mục — robots.txt + X-Robots-Tag mọi đường dẫn (_headers).
-export const ROBOTS_TXT = 'User-agent: *\nDisallow: /\n';
+// 20/11/2026 (chủ dự án chia sẻ link công khai): Facebook báo 403 vì robots.txt chặn hết => cho riêng các trình lấy ảnh xem trước
+// liên kết (không phải máy tìm kiếm, không phải trình thu thập huấn luyện AI) đọc trang; máy tìm kiếm vẫn bị chặn + X-Robots-Tag noindex.
+export const ROBOTS_TXT = 'User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n';
 const PAGE_404 = '<!DOCTYPE html>\n<html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
   + '<title>Không tìm thấy — Phố Cảng</title>' + brandHead('/') + ui3Head('/')
   + '<link rel="stylesheet" href="/css/demo.css"><link rel="stylesheet" href="/css/ui3/tokens.css"><link rel="stylesheet" href="/css/ui3/fonts.css"><link rel="stylesheet" href="/css/ui3/brand.css"></head><body class="demo-page">'
