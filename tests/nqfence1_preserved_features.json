@@ -1,10 +1,10 @@
 {
   "base": "fc46766c99f585796ccd9004bdf6264fad440177",
   "tiers": {
-    "0": "80030f71dd4668b5593cbff24be76291dbaa3296da028b8cce8793eb0f25aeb6",
-    "1": "127fdd1168f47435a3d505096eef1bfb2f27537d75964dae557323656970e050",
-    "2": "3585b1452bf9616421ba594f91b760d069eb229b371c641b2c392767c396048d",
-    "3": "6f25b08f7f3c80d05cb2d31e014d6d0bfaec06a412d7579983da34ae09c37503"
+    "0": "3df32bb6bb60dd9d69bdf67348073fc027c54ede5580204fd4aa745028bfcfe4",
+    "1": "9966e36b8884932def8aeedf3f4d17a07c1066cd4f1e8df06b854d2c332b18ed",
+    "2": "ede284125e359d6c395a6d0aa4f40c8283e8c9526416afd579a6b8e6a9a32426",
+    "3": "2398518e49096b4e2435c281740d97565f90946ab1aacd0d14e0b6e75ca31b52"
   },
   "provenance": "INTEG2 final with NQWIN2 windows (A+B+NQROOF1+STAIRCAM1+NQWIN2 + the INTEG2 window fixes), canonical census (numbers quantised to 1e-5, tools/qa/integ2/census.mjs): the pre-fence reference is the final campus module with NQFENCE1's module delta (git diff fc46766c9 4d85c5288 -- js/lm/thptnq_campus.js) reverse-applied. That fence-free replay measures 11956/12010/28137/31625 triangles and 7 calls (= final - 549/549/613/613, one call less) and yields exactly these four hashes; the fenced final module yields the same four. Evidence: jobs-out/INTEG2_SHARED/final-windows2/preserved-replay-final.txt. Boundary-only changes remain excluded by the original helper.",
   "nqend1Provenance": {
@@ -22,6 +22,23 @@
       383
     ],
     "cause": "NQEND1 A: three accessible D4 doors +6/+6/+16/+16; B: seven modeled portals +207/+207/+367/+367. Source undo tests/nqend1_oracles.mjs restores every base byte; boundary source untouched. All ordered preserved attributes quantised to 1e-5 by tools/qa/integ2/census.mjs.",
+    "windowsVerified": false
+  },
+  "nqrooms2Provenance": {
+    "base": "c56fea63b2c73df179fdf26025cb42eb161b53e4",
+    "previous": {
+      "0": "80030f71dd4668b5593cbff24be76291dbaa3296da028b8cce8793eb0f25aeb6",
+      "1": "127fdd1168f47435a3d505096eef1bfb2f27537d75964dae557323656970e050",
+      "2": "3585b1452bf9616421ba594f91b760d069eb229b371c641b2c392767c396048d",
+      "3": "6f25b08f7f3c80d05cb2d31e014d6d0bfaec06a412d7579983da34ae09c37503"
+    },
+    "delta": [
+      2370,
+      2370,
+      2212,
+      2212
+    ],
+    "cause": "NQROOMS2 furnished opening layers, phone frame colours and inward narrow leaves. Exact-hunk beforeNQROOMS2 restores every pinned-base source byte; boundary, roof and stair-camera source unchanged. Ordered attributes quantised at 1e-5 through tools/qa/integ2/census.mjs.",
     "windowsVerified": false
   }
 }

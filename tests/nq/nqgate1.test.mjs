@@ -100,7 +100,10 @@ if(!process.env.NQGATE1_CHILD){
         }
       }
     }
-    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');assert.doesNotMatch(source,/drawImage|\.jpg|new Image\(/);
+    const source=fs.readFileSync(path.join(b.root,'js/lm/thptnq_campus_materials.js'),'utf8');
+    // NQROOMS2 A: the night atlas copies only its own procedural canvas; external image inputs remain forbidden.
+    const selfCopy='m.e.drawImage(m.g.canvas,';assert.equal(source.split(selfCopy).length,2,'one procedural diffuse-to-emission copy');
+    assert.doesNotMatch(source.replace(selfCopy,'m.e.copyOwnCanvas('),/drawImage|\.jpg|new Image\(/);
     assert.deepEqual(b.atlasSize,tier<2?[512,1536]:[1024,3072],'no extra texture allocation');
   });
   test('shared material has black leaf emission texels after every warm-window write',async()=>{
@@ -150,8 +153,10 @@ if(!process.env.NQGATE1_CHILD){
     }
   });
   test('campus budget and all three gate routes retain capsule clearance',()=>{
-    const s=summary(b);assert.ok(s.triangles<=(tier<2?12922:33121),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).
+    const s=summary(b);assert.ok(s.triangles<=(tier<2?15292:35333),JSON.stringify(s));assert.equal(s.calls,8); // NQFENCE1 items 2/4: +549 low-tier triangles, one private inner-face material. INTEG2: caps = final measured T1 12559 + 150 and T3 32238 + 500 (owner 19/11: campus shell integrity fixes, incl. NQWIN2 windows and its shared atlas batch).
     const {routes}=buildRoutes(b),audit=routeAudit(b,Object.fromEntries(['G1_0','G1_1','G1_central'].map(id=>[id,routes[id]])));
     assert.ok(audit.every(r=>r.clearance>=.45));console.log('NQGATE1_BUDGET '+JSON.stringify({...s,leaves:leafs.map(f=>({id:f.id,tris:triangleCount(f)})),routes:audit}));
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

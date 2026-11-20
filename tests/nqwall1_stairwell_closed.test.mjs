@@ -18,7 +18,7 @@ const BASE={
   // tests/nqfinal_junctions collision pin measured there (02467107…). 74882c498 alone was 8898/23708, b89a70b2….
   // INTEG2 with NQWIN2: the stair-free replay of the final module (STAIRCAM1 module delta 5ee1c77d7..9f8de9a4b reverse-applied)
   // measured 12204/31493 before the INTEG2 window fixes (12439/31866 after them) and the same collision 02467107…; without windows the parent 5ee1c77d7 measured 9445/24339.
-  triangles:{1:12652,3:32249}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)
+  triangles:{1:15022,3:34461}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)
   collision:'02467107928ffd84d1bd08f70aaf32aff039ddff80aa255ec8284b3d41e34921',
   walking:{1:'771a18df399044c7b5d7dd42b11857bf93897b9a765305f765c782ee4c1ddaca',3:'389a5bf9409962e9458c2022db2b0a5b8bb2f5155e389d81dcd017ebd2a22d7f'},
   positions:{1:'0bbb53a6f773dcc34d6c31e8f050896c2cf4ffbd8c50420d94c3d4642e095450',3:'c646bf2cbe93da60c0d49b4531a171e0a3406a026ac14443aab7e61533534dfe'},
@@ -180,3 +180,5 @@ if(!process.env.WALLGAME_CHILD){
     assert.ok(added>=0&&added<=(tier===1?160:400));assert.equal(added,tier===1?120:372);assert.equal(b.buffers.size,8); // +1 NQWIN2 opening atlas; // INTEG2: NQFENCE1's private inward boundary material is the seventh call; STAIRCAM1 adds none.
   });
 }
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.

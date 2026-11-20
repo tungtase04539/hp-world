@@ -7,7 +7,7 @@ const {canonical,digest,nonFlag}=await import('../../tools/qa/integ2/census.mjs'
 const b=await buildTarget();
 test('INTEG2 preserves both shell increments and the live NQLINK1 passage',()=>{
  const t=b.k.tier,s=summary(b),base=[8844,8898,20220,23708],roof=[49,49,61,61],fence=[549,549,613,613],roof1=[-51,-51,-43,-43],stair=[120,120,372,372],windows=[2864-105+239-4,2864-105+239-4,7259-105+377-4,7259-105+377-4]; // NQWIN2, -105 D2 street bay walls that now stop at NQROOF1's parapet face, +239/+377 restored N124 ochre veranda wall, -4 old J1 room-23 door card
- assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]);assert.equal(s.triangles,[12718,12772,29133,32621][t]);assert.equal(s.calls,8);
+ assert.equal(s.triangles,base[t]+roof[t]+fence[t]+roof1[t]+stair[t]+windows[t]+[213,213,383,383][t]+[2370,2370,2212,2212][t]);assert.equal(s.triangles,[15088,15142,31345,34833][t]);assert.equal(s.calls,8);
  assert.ok(b.info.campus.features.some(f=>f.id.startsWith('NQLINK1_D7_J1_floor')));
  assert.ok(b.info.campus.features.filter(f=>f.kind==='boundary-wall').length>=6);
  assert.equal(ceilingAudit(b).failures,0);
@@ -26,3 +26,5 @@ test('INTEG2 numeric census retains every ordered attribute and detects real mut
  assert.notEqual(digest(canonical(rows.slice(1))),hash,'lost vertex changes census');
  assert.notEqual(digest(canonical([...rows,rows[0]])),hash,'duplicate vertex changes census');
 });
+
+// NQROOMS2 owner census: c56fea63b +2370 T0/1, +2212 T2/3, +0 calls; caps measured +150/+500. Exact source undo and sum: tools/qa/nqrooms2/{oracles.mjs,census.json}.
