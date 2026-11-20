@@ -75,11 +75,29 @@ test('CAMKEYS1 real orbit input biases the visible search, and exit adopts the d
     assert.equal(cam.stair,null);assert.ok(degrees(cam.yaw-held)<20,'adopted orbit has no hidden reversal');
     stairMovementYaw(cam,0,0);assert.equal(cam.stairMove,undefined);
   }
+});
+
+test('CAMKEYS1 a failed search clears the old displayed override',async()=>{
+  const {enclosedStairCamera}=await import('../js/cam_stairs.js'),T=ctx.THREE;
+  const ring=[[-5,-5],[5,-5],[5,5],[-5,5]],transition=[[-7,-7],[7,-7],[7,7],[-7,7]];
+  const terraces=[{stairCameras:[{id:'test',ring,transition,allowed:transition,y0:0,y1:10,faces:[]}]}];
   const cam={yaw:0,pitch:.34,dist:4,cur:4,lastDrag:0},feet=new T.Vector3(),target=new T.Vector3(0,1.45,0),eye=new T.Vector3(0,2,4),view={near:.3,fov:60,aspect:16/9};
   assert.equal(enclosedStairCamera(terraces,cam,1/60,true,feet,target,eye,view),true);
   const tiny=[[-.05,-.05],[.05,-.05],[.05,.05],[-.05,.05]],blocked=[{stairCameras:[{...terraces[0].stairCameras[0],id:'blocked',allowed:tiny}]}];
   assert.equal(enclosedStairCamera(blocked,cam,1/60,false,feet,target,eye,view),false);
   assert.equal(cam.stair,null,'ordinary-camera fallback cannot leave a stale displayed-yaw override');
+});
+
+test('CAMKEYS1 input already held before entry keeps its world basis at the boundary',async()=>{
+  const {enclosedStairCamera}=await import('../js/cam_stairs.js'),T=ctx.THREE,M=movementHost(ctx);
+  M.place({x:0,y:2,z:0});M.cam.yaw=1.8;M.input.forward=1;M.update(1/60,0);
+  assert.deepEqual(M.cam.stairInput,{forward:1,right:0,yaw:1.8},'production movement records its last visible basis');
+  const ring=[[-5,-5],[5,-5],[5,5],[-5,5]],terraces=[{stairCameras:[{id:'entry',ring,transition:ring,allowed:ring,y0:0,y1:10,faces:[]}]}];
+  Object.assign(M.cam,{pitch:.34,dist:4,cur:4,lastDrag:0});
+  const p=M.pState.pos,target=p.clone().setY(p.y+1.45),eye=new T.Vector3(target.x+Math.sin(1.8)*4,target.y+1,target.z+Math.cos(1.8)*4);
+  assert.equal(enclosedStairCamera(terraces,M.cam,1/60,false,p,target,eye,{near:.3,fov:60,aspect:16/9}),true);
+  assert.ok(degrees((M.cam.stairMove?.(1,0)??M.cam.yaw)-1.8)<1e-8,'no held-direction flip on entry');
+  assert.ok(degrees(Math.atan2(eye.x-target.x,eye.z-target.z)-1.8)<30,'the entry search follows the held basis when clear');
 });
 
 test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{

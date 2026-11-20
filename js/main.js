@@ -565,7 +565,7 @@ function tryMove(nx, nz) {
 
 function updatePlayerOnFoot(dt, time) {
   const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
-  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw; // CAMKEYS1: displayed, held-input basis
+  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1: retain the pre-entry held basis without changing outdoor movement.
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
 

@@ -122,6 +122,11 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   let hall;
   for(const t of terraces||[])for(const h of t.stairCameras||[])if(feet.y>=h.y0-.2&&feet.y<h.y1-1&&(inside(h.ring,feet.x,feet.z)||!snap&&cam.stair?.id===h.id&&inside(h.transition,feet.x,feet.z))){hall=h;break;}
   if(!hall){if(cam.stair)cam.stair=null;return false;}
+  // CAMKEYS1: entering while already holding a direction must not start a new
+  // basis after the camera turns. Outside movement only records this snapshot.
+  const held=cam.stairInput;
+  if(!snap&&!movement.has(cam)&&held&&Math.hypot(held.forward,held.right)>.05)
+    movement.set(cam,{held:true,look:0,yaw:held.yaw,angle:Math.atan2(held.right,held.forward)});
   const faces=geometry(hall),prev=!snap&&cam.stair?.id===hall.id?cam.stair:null;
   // Preserve an explicitly refreshed compact interaction view while stationary.
   // Ordinary walking still anticipates the next flight before a wall is reached.

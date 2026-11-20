@@ -52,8 +52,8 @@ try {
 
   await page.evaluate(()=>{
     const h=__hp,render=h.renderer.render;
-    window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
-    let prior=null,requested=null;
+    window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=false;
+    let prior=null,requested=null,lastShot=-1;
     const collision=h.world.landmarkCollision,canStep=collision.canStep;
     collision.canStep=function(p,x,z,...rest){
       if(p===h.pState.pos&&!requested)requested={dx:x-p.x,dz:z-p.z};
@@ -81,15 +81,18 @@ try {
       return render.call(this,scene,camera,...rest);
     };
     h.hooks.on('rendered',()=>{
-      if(window.__keyRecording&&window.__keyFrames.length%2===0&&window.__keyShots.length<12)
+      const n=window.__keyFrames.length;
+      if(window.__keyRecording&&n>0&&n!==lastShot&&(h.input.forward||h.input.right)&&n%2===0&&window.__keyShots.length<12){
         window.__keyShots.push(h.renderer.domElement.toDataURL('image/jpeg',.65).split(',')[1]);
+        window.__keyShotFrames.push(n);lastShot=n;
+      }
     });
   });
   const cdp=phone?await context.newCDPSession(page):null,viewport=page.viewportSize(),joy={x:viewport.width*.23,y:viewport.height*.55};
   for(const pose of movementPoses(ctx).filter(p=>!arg('--only')||p.id===arg('--only')))for(const orbit of arg('--orbits','0,90,180,270').split(',').map(Number)){
     await page.evaluate(({pose,orbit})=>{
       __hp.teleport(pose.x,pose.z,orbit*Math.PI/180,.34,4);__hp.pState.pos.y=pose.y;__hp.pState.vy=0;
-      window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
+      window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=false;
     },{pose,orbit});
     await page.waitForTimeout(120);
     if(arg('--look')){
@@ -101,16 +104,17 @@ try {
       }else{await page.mouse.move(look.x,look.y);await page.mouse.down();await page.mouse.move(look.x-delta/.0052,look.y);await page.mouse.up();}
       await page.waitForTimeout(120);
     }
-    await page.evaluate(()=>{window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=true;});
+    await page.evaluate(()=>{window.__keyFrames=[];window.__keyShots=[];window.__keyShotFrames=[];window.__keyRecording=true;});
     if(phone){
       await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...joy,id:1}]});
       await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:joy.x+35*right/inputLength,y:joy.y-35*forward/inputLength,id:1}]});
     }else for(const key of keys)await page.keyboard.down(key);
     try{await page.waitForFunction(goal=>window.__keyFrames.length>=goal,Math.max(26,+arg('--frames','26')),{timeout:15000});}
     finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else for(const key of keys)await page.keyboard.up(key);}
-    const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots};});
+    const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots,shotFrames:window.__keyShotFrames};});
+    if(capture.shots.length!==12||new Set(capture.shotFrames).size!==12)throw Error('Twelve distinct held-input render frames are required');
     const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),commands=capture.frames.filter(r=>r.commandAngle!==null).map(r=>r.commandAngle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),commandOver30:commands.filter(a=>a>30).length,commandMax:Math.max(0,...commands),deflected:capture.frames.filter(r=>r.deflected).length,hidden:capture.frames.filter(r=>!r.visible).length};
-    row.input=inputName;row.strip=pose.id+'_'+orbit+'.jpg';
+    row.input=inputName;row.strip=pose.id+'_'+orbit+'.jpg';row.stripFrames=capture.shotFrames;
     const screen=capture.frames.filter(r=>r.screenAngle!==null).map(r=>r.screenAngle);
     Object.assign(row,{screenMeasured:screen.length,screenOver30:screen.filter(a=>a>30).length,screenOver45:screen.filter(a=>a>45).length,screenOver90:screen.filter(a=>a>90).length,screenMax:Math.max(0,...screen)});
     const jpg=await page.evaluate(async frames=>{
