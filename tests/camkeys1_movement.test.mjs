@@ -105,5 +105,5 @@ test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed
   const source=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
   const old=execFileSync('git',['show',BASE+':js/main.js'],{timeout:30000});
-  assert.equal(createHash('sha256').update(beforeCamkeys1(source,'js/main.js')).digest('hex'),createHash('sha256').update(old).digest('hex'));
+  assert.equal(createHash('sha256').update(beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(source,'js/main.js'),'js/main.js')).digest('hex'),createHash('sha256').update(old).digest('hex'));
 });

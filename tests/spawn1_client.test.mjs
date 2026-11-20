@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+const {beforeCamkeys1}=await import('./staircam1_oracles.mjs'); // CAMKEYS1 exact undo, composed after SPAWN1.
 if(process.env.SPAWN1_BASE==='1'){const {register}=await import('node:module');register('../tools/qa/spawn1/base_loader.mjs',import.meta.url);}
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
@@ -22,6 +23,6 @@ test('SPAWN1 fallback at line 408 uses the shared event window and server switch
 });
 test('SPAWN1 reviewed fallback replacement preserves all other 1798 lines byte for byte',()=>{
   const s=source('js/main.js');assert.equal(s.split('\n').length-1,1798);
-  assert.equal(createHash('sha256').update(beforeSPAWN1(s,'js/main.js')).digest('hex'),proof.baseSha256);
+  assert.equal(createHash('sha256').update(beforeCamkeys1(beforeSPAWN1(s,'js/main.js'),'js/main.js')).digest('hex'),proof.baseSha256); // CAMKEYS1 landed before SPAWN1 was integrated
   assert.throws(() => beforeSPAWN1(s.replace('soloSpawn(', 'badSpawn('), 'js/main.js'));
 });
