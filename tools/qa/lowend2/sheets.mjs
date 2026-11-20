@@ -52,9 +52,9 @@ fs.writeFileSync(path.join(dest,'measurements.json'),JSON.stringify(details,null
 const groups=['phone4','software'].map(profile=>{
   const group=details.filter(row=>row.profile===profile);
   return '<section id="'+profile+'"><h2>'+group[0].title+'</h2>'+group.map(s=>
-    '<figure><a href="'+s.file+'"><img width="1060" loading="lazy" src="'+s.file+'" alt="'+s.subject+'. '+s.caption+'"></a></figure>'
+    '<figure><a href="'+s.file+'"><img width="1060" loading="lazy" src="'+s.file+'" alt="'+s.subject+'. '+s.caption+'"></a><figcaption>'+s.caption+'</figcaption></figure>'
   ).join('\n')+'</section>';
 }).join('\n');
 fs.writeFileSync(path.join(dest,'index.html'),`<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ảnh duyệt máy yếu · Phố Cảng</title>
-<style>*{box-sizing:border-box}body{margin:auto;max-width:54rem;background:#f6f5ee;color:#133e37;font:1rem/1.5 Georgia,serif}header,section{padding:1rem}h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.08;margin:.5em 0}h2{border-bottom:2px solid #326552;padding-bottom:.5rem}nav{display:flex;gap:1.5rem}a{color:#175545}figure{margin:0 0 1.2rem}img{width:100%;height:auto;display:block}</style>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:54rem;background:#f6f5ee;color:#133e37;font:1rem/1.5 Georgia,serif}header,section{padding:1rem}h1{font-size:clamp(2.3rem,6vw,3.8rem);line-height:1.08;margin:.5em 0}h2{border-bottom:2px solid #326552;padding-bottom:.5rem}nav{display:flex;gap:1.5rem}a{color:#175545}figure{margin:0 0 1.2rem}img{width:100%;height:auto;display:block}figcaption{display:none}@media(max-width:42rem){figcaption{display:block;padding:.4rem 0;font-size:1rem}}</style>
 <header><h1>Ảnh duyệt máy yếu</h1><p>Mỗi cặp dùng cùng góc máy. Số MiB là bộ nhớ texture WebGL ở góc chụp. FPS lấy từ 32 khoảng khung hình tại chỗ.</p><nav><a href="#phone4">Điện thoại P4</a><a href="#software">Máy tính TIER 0</a></nav></header>${groups}</html>\n`);
