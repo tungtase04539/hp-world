@@ -66,7 +66,8 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       card.retryAt??=now()+60000;
       if(now()>=card.retryAt&&ownerShown(node)){card.id=queue.push(card.item);card.retryAt=null;schedule();}
     }
-    const delay=Math.min(queue.delay(),...Array.from(cards.values(),card=>card.retryAt?card.retryAt-now():Infinity));if(Number.isFinite(delay))timer=later(pump,Math.max(16,delay));
+    const retry=!current&&state.pending.length&&!doc.hidden?500:Infinity; // HUDFIX3: closing a blocker may stop matching its selector.
+    const delay=Math.min(queue.delay(),retry,...Array.from(cards.values(),card=>card.retryAt?card.retryAt-now():Infinity));if(Number.isFinite(delay))timer=later(pump,Math.max(16,delay));
   }
   function schedule(){if(!scheduled&&!dead){scheduled=true;queueMicrotask(()=>{scheduled=false;discover();pump();});}}
   function enqueue(channel,message,ms,priority,presentation={},renderLegacy){

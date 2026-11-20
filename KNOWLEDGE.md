@@ -30469,3 +30469,6 @@ Port-kit success feedback in an open dialog or phone stays in its local pc-toast
 
 <!-- HUDFIX3 item 5 -->
 Notice focus blockers are text/search/email/url/tel/password/number inputs, textarea and editable text regions. A focused checkbox, slider, button or select no longer suppresses unrelated notices.
+
+<!-- HUDFIX3 item 6 -->
+A visible but blocked pending queue retries every 500 ms while idle. Closing a dialog/chat/phone/voice blocker therefore drains the queue even if its final attributes no longer match the observer selector. Empty or background queues do not poll.
