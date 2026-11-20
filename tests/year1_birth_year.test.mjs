@@ -138,3 +138,28 @@ test('YEAR1 mobile guidance stays visible and 16+ is below the button block', ()
   assert.match(card, /s\.error === 'birth_year_required' && lastFocus !== s\.error && !form\.hidden\) year\.focus\(\)/);
   assert.match(card, /birthYear: year\.value/);
 });
+
+test('YEAR1 V2 repeated trusted submissions refocus the same year error without stealing focus during progress', () => {
+  const begin = card.indexOf("    if (s.error === 'birth_year_required'");
+  assert.ok(begin > 0);
+  const end = card.indexOf("    if (lastState !== s.state", begin);
+  for (const action of ['form', 'solo']) {
+    const callback = expression(card, action, action === 'form' ? 'onsubmit' : 'onclick');
+    const run = Function('assert', `
+      let lastFocus='',playActivation=true,focused='',calls=0;
+      const name={value:'Minh Cảng'},year={value:'17',focus(){focused='year';}},alert={},form={hidden:false};
+      const focusText=()=>{},primeAudio=()=>{};
+      const s={error:'birth_year_required',field:'year'};
+      function paint(){${card.slice(begin, end)}}
+      const machine={submit(){calls++;paint();},solo(){calls++;paint();}};
+      const handler=${callback};
+      for(let attempt=0;attempt<2;attempt++){
+        focused='play';playActivation=true;handler({isTrusted:true,preventDefault(){}});
+        assert.equal(focused,'year');
+        focused='name';paint();assert.equal(focused,'name','progress must not steal focus');
+      }
+      assert.equal(calls,2);
+    `);
+    run(assert);
+  }
+});

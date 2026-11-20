@@ -294,10 +294,12 @@ export function openEntry({ reason = 'play', lang = document.documentElement.lan
   form.onsubmit = e => {
     primeAudio();
     e.preventDefault(); const trusted = e.isTrusted && playActivation; playActivation = false;
+    if (trusted) lastFocus = ''; // YEAR1: a repeated submit requests correction focus again.
     machine.submit({ nickname: name.value, birthYear: year.value, trusted });
   };
   solo.onclick = e => {
     primeAudio();
+    if (e.isTrusted) lastFocus = ''; // YEAR1
     machine.solo({ birthYear: year.value, trusted: e.isTrusted });
   };
   male.onclick = () => machine.setGender('male'); female.onclick = () => machine.setGender('female');
