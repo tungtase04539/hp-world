@@ -54,11 +54,11 @@ for variant in ['portrait', 'landscape', 'pc']:
         ('A-cards', 'NQHUD2-A-cards-final', ['cards-held', 'cards-gpu-collapsed', 'cards-gpu-reading', 'cards-update-reading']),
         ('A-save', 'NQHUD2-A-save-final', ['save-held', 'save-reading']),
         ('A-voice', 'NQHUD2-A-voice-final', ['voice-critical-dialog', 'voice-incoming']),
-        ('D-activities', args.activities, ['flow-hub', 'flow-drum-context', 'flow-flowers-context', 'flow-teacher-context-gift', 'flow-wall-context', 'flow-photo-context', 'flow-city', 'flow-city-vehicle']),
+        ('D-activities', args.activities, ['flow-hub', 'flow-drum-context-menu', 'flow-drum-context-playing', 'flow-drum-context-result', 'flow-flowers-context', 'flow-teacher-context-gift', 'flow-wall-context', 'flow-photo-context', 'flow-photo-context-preview', 'flow-city', 'flow-vehicle']),
     ]:
         sheet('NQHUD2-' + variant + '-' + category + '-strip.jpg', [(name, root / directory / (variant + '-' + name + '.jpg')) for name in names], 4)
     if variant == 'portrait':
-        sheet('NQHUD2-portrait-A-save-before-after.jpg', [('Base / hub open', root / 'NQHUD2-A-save-base' / 'portrait-save-held.jpg'), ('After / hub open', root / 'NQHUD2-A-save-final' / 'portrait-save-held.jpg'), ('After / reading', root / 'NQHUD2-A-save-final' / 'portrait-save-reading.jpg')])
+        sheet('NQHUD2-portrait-A-save-before-after.jpg', [('Base / hub open', root / 'NQHUD2-A-save-base' / 'portrait-save-held.jpg'), ('Base / reading', root / 'NQHUD2-A-save-base' / 'portrait-save-reading.jpg'), ('After / hub open', root / 'NQHUD2-A-save-final' / 'portrait-save-held.jpg'), ('After / reading', root / 'NQHUD2-A-save-final' / 'portrait-save-reading.jpg')], 4)
     for door in ['P6', 'P11', 'P24', 'P32', 'A2-1', 'D4-1']:
         sheet('NQHUD2-' + variant + '-D-' + door + '-strip.jpg', [(state, root / 'NQHUD2-D-doors' / ('NQHUD2_' + variant + '_' + door + '_' + state + '.jpg')) for state in ['prompt', 'inside', 'back']])
     for door in ['D4-4', 'D4-5', 'D4-6']:
