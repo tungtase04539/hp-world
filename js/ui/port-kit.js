@@ -11,12 +11,28 @@ export function toast(root, message, {error = false, duration = 6000} = {}) {
   item.append(icon(error ? 'warning' : 'check'));
   const text = document.createElement('span'); text.textContent = message; item.append(text);
   const close = document.createElement('button'); close.className = 'pc-btn icon'; close.setAttribute('aria-label', 'Đóng thông báo'); close.append(icon('close')); item.append(close);
-  // NQHUD2: keep close/pause and sticky errors, but share the city-wide FIFO.
-  const queued=noticeCenter().enqueueNode(item,{ms:error||duration<=0?Infinity:duration,priority:error?'critical':'info',source:'port-kit'});
-  close.onclick=queued.dismiss;
-  item.onmouseenter=item.onfocusin=()=>queued.pause(true);
-  item.onmouseleave=item.onfocusout=()=>queued.pause(false);
-  return queued.dismiss;
+  // HUDFIX3: the local error stays dismissible; its shared copy cannot hold safety up.
+  let local=null,shared=item;
+  const containedDialog=root.querySelector('dialog[open]'),localRoot=containedDialog||root; // HUDFIX3: platform passes the wrapper containing its modal.
+  const localOwner=containedDialog||root.closest?.('dialog[open],#phone:not([hidden]),[role="dialog"],[aria-modal="true"]'); // HUDFIX3: feedback stays with its open owner.
+  if(error||localOwner){
+    local=localRoot.querySelector('.pc-toasts');
+    if(!local){local=document.createElement('div');local.className='pc-toasts';localRoot.append(local);}
+    local.append(item);
+    if(!error){
+      let remaining=duration,started=performance.now(),timer=null;
+      const dismiss=()=>{clearTimeout(timer);timer=null;item.remove();};
+      const resume=()=>{if(timer===null&&remaining>0&&Number.isFinite(remaining)){started=performance.now();timer=setTimeout(dismiss,remaining);}};
+      const pause=()=>{if(timer!==null){clearTimeout(timer);timer=null;remaining=Math.max(1,remaining-(performance.now()-started));}};
+      close.onclick=dismiss;item.onmouseenter=item.onfocusin=pause;item.onmouseleave=item.onfocusout=resume;resume();return dismiss;
+    }
+    shared=item.cloneNode(true);
+  }
+  const queued=noticeCenter().enqueueNode(shared,{ms:error?9000:duration<=0?Infinity:duration,priority:error?'activity':'info',source:'port-kit'});
+  const dismiss=()=>{queued.dismiss();if(local)item.remove();};
+  close.onclick=dismiss;if(shared!==item)shared.querySelector('button').onclick=dismiss;
+  if(!error){item.onmouseenter=item.onfocusin=()=>queued.pause(true);item.onmouseleave=item.onfocusout=()=>queued.pause(false);}
+  return dismiss;
 }
 export function openDialog(dialog, trigger = document.activeElement) {
   if (dialog.open) return;

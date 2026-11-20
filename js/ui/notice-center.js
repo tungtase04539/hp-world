@@ -11,7 +11,8 @@ export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast,
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
   if(doc.hidden)return true;
-  if(doc.activeElement?.isContentEditable||doc.activeElement?.matches?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return true;
+  const input=doc.activeElement; // HUDFIX3: checkboxes, sliders and selects are not text entry.
+  if(input?.isContentEditable||input?.matches?.('textarea,[contenteditable="true"],[role="textbox"]')||input?.tagName==='INPUT'&&/^(text|search|email|url|tel|password|number)$/.test(input.type||'text'))return true;
   return [...doc.querySelectorAll?.(NOTICE_BLOCKERS)??[]].some(node=>{
     for(let n=node;n&&n!==doc;n=n.parentElement??n.parentNode)if(!ownerShown(n))return false;
     return !node.getClientRects||node.getClientRects().length>0;
@@ -28,7 +29,8 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   const queue=createNoticeScheduler({now}),cards=new Map(),captured=new WeakSet(),paintedNodes=new WeakSet();let current=null,timer=null,observer=null,dead=false,scheduled=false;
   function held(node,value){if(node.dataset.nqNoticeHeld!==String(value))node.dataset.nqNoticeHeld=String(value);}
   const surface=row=>row.node??row.surface??doc.getElementById(row.channel??'toast');
-  const parent=row=>row.priority===100?([...doc.querySelectorAll?.('dialog[open]')??[]].filter(ownerShown).at(-1)??doc.body):doc.body;
+  const urgent=row=>row.priority===100||row.interrupt; // HUDFIX3: incoming voice actions must escape modal inertness.
+  const parent=row=>urgent(row)?([...doc.querySelectorAll?.('dialog[open]')??[]].filter(ownerShown).at(-1)??doc.body):doc.body;
   const matchActive=()=>doc.body?.classList.contains('m4-playing')||[...doc.querySelectorAll?.('.m4-shade')??[]].some(ownerShown);
   function hide(row){if(!row)return;const node=surface(row);if(node){held(node,true);if(!row.node){node.classList.add('hidden');if(node.parentNode!==doc.body)doc.body?.append(node);}if(node.matches?.(':popover-open'))node.hidePopover();}}
   function paint(row){
@@ -44,7 +46,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     }
     // Native dialogs make outside nodes inert, including popovers. Keep critical actions inside that owner.
     const host=parent(row);if((!row.node||row.owned)&&node.parentNode!==host)host?.append(node);
-    if(row.priority===100&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
+    if(urgent(row)&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
     node.dataset.nqNotice='true';node.dataset.hudPriority=String(row.priority);held(node,false);node.classList.remove('hud-hint-muted');node.inert=false;
     onShow?.(row,node);
   }
@@ -57,23 +59,24 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     }
     const next=queue.tick({blocked:blocked(),hidden:!!doc.hidden});
     if(current!==next){hide(current);if(current?.owned&&!queue.snapshot().pending.some(r=>r.id===current.id))current.node.remove();current=next;if(current)paint(current);}
-    else if(current&&(!current.node&&surface(current)?.classList.contains('hidden')||current.priority===100&&surface(current)?.parentNode!==parent(current)))paint(current);
+    else if(current&&(!current.node&&surface(current)?.classList.contains('hidden')||urgent(current)&&surface(current)?.parentNode!==parent(current)))paint(current);
     const state=queue.snapshot();
     for(const [node,card]of cards){
       if(state.active?.id===card.id||state.pending.some(r=>r.id===card.id))continue;
       card.retryAt??=now()+60000;
       if(now()>=card.retryAt&&ownerShown(node)){card.id=queue.push(card.item);card.retryAt=null;schedule();}
     }
-    const delay=Math.min(queue.delay(),...Array.from(cards.values(),card=>card.retryAt?card.retryAt-now():Infinity));if(Number.isFinite(delay))timer=later(pump,Math.max(16,delay));
+    const retry=!current&&state.pending.length&&!doc.hidden?500:Infinity; // HUDFIX3: closing a blocker may stop matching its selector.
+    const delay=Math.min(queue.delay(),retry,...Array.from(cards.values(),card=>card.retryAt?card.retryAt-now():Infinity));if(Number.isFinite(delay))timer=later(pump,Math.max(16,delay));
   }
   function schedule(){if(!scheduled&&!dead){scheduled=true;queueMicrotask(()=>{scheduled=false;discover();pump();});}}
   function enqueue(channel,message,ms,priority,presentation={},renderLegacy){
     const reward=typeof presentation.reward==='object'?presentation.reward:parseNoticeReward(message);
     const id=queue.push({channel,message,ms,renderLegacy,priority:reward&&priority!==100?'activity':priority,presentation:{...presentation,reward:typeof presentation.reward==='object'?null:presentation.reward},reward,source:presentation.source??channel});pump();return id;
   }
-  function enqueueNode(node,{ms=3400,priority='info',source='legacy'}={}){
+  function enqueueNode(node,{ms=3400,priority='info',source='legacy',interrupt=false}={}){
     held(node,true);node.dataset.nqNotice='true';
-    const id=queue.push({node,owned:true,ms,priority,source});pump();
+    const id=queue.push({node,owned:true,ms,priority,source,interrupt});pump();
     return {dismiss(){queue.finish(id,{withdraw:true});node.remove();pump();},pause(value){queue.hold(id,value);pump();}};
   }
   function snapshotActions(snapshot,originals,options){

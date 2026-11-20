@@ -1,0 +1,29 @@
+{
+  "base": "0e002001d2b34427d134d35538e02da0ca2c4199",
+  "files": [
+    {
+      "file": "js/cam_stairs.js",
+      "baseSha256": "3c79137bec54fc67fbdcd8398c86018424fcd600e635e3fb6883cb81e31119a1",
+      "blocks": [
+        {
+          "before": "const movement = new WeakMap();\nconst INPUT_TURN = Math.PI / 15;\nexport function stairMovementYaw(cam,forward,right) {\n  let state=movement.get(cam);\n  if(!cam.stair&&!state?.held)return cam.yaw;\n  if(!state){state={held:false,look:0};movement.set(cam,state);}\n  if(Math.hypot(forward,right)<=.05){\n    state.held=false;state.look=0;\n",
+          "after": "const movement = new WeakMap();\nconst INPUT_TURN = Math.PI / 15;\n// HUDFIX3: retire a held school basis over 250 ms, even without a key release.\nfunction releaseStairMovement(cam,state,dt) {\n  if(cam.stair){state.exit=0;return false;}\n  if(!state.held)return false;\n  const left=.25-(state.exit||0),step=Math.min(left,Math.max(0,dt));\n  state.yaw+=wrap(cam.yaw-state.yaw)*(step/left);state.exit=(state.exit||0)+step;\n  if(state.exit<.25-1e-9)return false;\n  movement.delete(cam);delete cam.stairMove;return true;\n}\nexport function stairMovementYaw(cam,forward,right,dt=0) {\n  let state=movement.get(cam);\n  if(!cam.stair&&!state?.held)return cam.yaw;\n  if(!state){state={held:false,look:0};movement.set(cam,state);}\n  if(releaseStairMovement(cam,state,dt))return cam.yaw; // HUDFIX3\n  if(Math.hypot(forward,right)<=.05){\n    state.held=false;state.look=0;\n"
+        },
+        {
+          "before": "    // yaw back into the destination makes a sideways walk orbit around itself.\n    if(!cam.stair.transition)cam.yaw=yaw;\n    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);\n    cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));\n  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}\n  return active;\n",
+          "after": "    // yaw back into the destination makes a sideways walk orbit around itself.\n    if(!cam.stair.transition)cam.yaw=yaw;\n    const next=movement.get(cam)||{held:false,look:0};\n    if(next.held&&old&&(cam.lastDrag!==next.lastDrag||Math.abs(next.look)>.001)){next.look=wrap(next.yaw+next.look-yaw);next.yaw=yaw;} // HUDFIX3: follow the displayed drag without discarding its unfinished orbit.\n    next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);\n    cam.stairMove??=((f,r,dt)=>stairMovementYaw(cam,f,r,dt));\n  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}\n  return active;\n"
+        }
+      ]
+    },
+    {
+      "file": "js/main.js",
+      "baseSha256": "48b6d0346c08f0f13fe072b66910bdee25ab2937065874f4021d0ea3cce02df1",
+      "blocks": [
+        {
+          "before": "function updatePlayerOnFoot(dt, time) {\n  const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap\n  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1: retain the pre-entry held basis without changing outdoor movement.\n  const speed = (input.run ? RUN : WALK) * mag;\n  const x0 = pState.pos.x, z0 = pState.pos.z;\n",
+          "after": "function updatePlayerOnFoot(dt, time) {\n  const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap\n  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r, dt) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1 + HUDFIX3: retain entry basis; time the held exit blend.\n  const speed = (input.run ? RUN : WALK) * mag;\n  const x0 = pState.pos.x, z0 = pState.pos.z;\n"
+        }
+      ]
+    }
+  ]
+}
