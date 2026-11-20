@@ -1304,6 +1304,14 @@ export function buildCampus(k,{atlas,louvres}){
   // Camera-only walls ride on the yard terrace (plan data, js/cam_volumes.js).
   // STAIRCAM1: the camera uses the emitted faces, including soffits/rails;
   // this does not add render geometry or alter any walking/collision record.
+  // NQEND1 C: upper verandas and both clock-block junctions use the same
+  // constrained orbit as the stairs. Floors, walls and render batches stay put.
+  for(const id of ['J1','J2','D6','D7','D8']){
+    const q=E[id],f=frameOf(q),y=q.upperFloor;
+    stairCameras.push({id:'NQEND1_'+id,corridor:true,ring:rect(f,-1.8,f.L+1.8,-3,.6),
+      transition:rect(f,-2.1,f.L+2.1,-3.2,1),allowed:rect(f,-5,f.L+5,-5.5,3.5),
+      y0:y-.2,y1:q.eave-.22});
+  }
   yardSurface.stairCameras=terraceWalls(stairCameras,k.F).map((h,i)=>{
     const q=stairCameras[i],allowed=terraceWalls([{...q,ring:q.allowed}],k.F)[0].ring,transition=terraceWalls([{...q,ring:q.transition}],k.F)[0].ring;
     const xs=[...allowed,...transition].map(p=>p[0]),zs=[...allowed,...transition].map(p=>p[1]),x0=Math.min(...xs)-.5,x1=Math.max(...xs)+.5,z0=Math.min(...zs)-.5,z1=Math.max(...zs)+.5,faces=[];
@@ -1311,7 +1319,7 @@ export function buildCampus(k,{atlas,louvres}){
       const p=buf.i.slice(n,n+3).flatMap(j=>buf.p.slice(j*3,j*3+3));
       if(Math.max(p[0],p[3],p[6])>=x0&&Math.min(p[0],p[3],p[6])<=x1&&Math.max(p[2],p[5],p[8])>=z0&&Math.min(p[2],p[5],p[8])<=z1)faces.push(p);
     }
-    return {...h,id:q.id,allowed,transition,faces};
+    return {...h,id:q.id,allowed,transition,faces,...(q.corridor?{corridor:true}:{})}; // NQEND1 C
   });
   if(camWalls.length)yardSurface.walls=terraceWalls(camWalls,k.F).map((w,i)=>camWalls[i].under?{...w,under:true}:w);
   yardSurface.walls.push(...terraceWalls(stairCameraWalls,k.F).map(w=>({...w,stairHall:true}))); // STAIRCAM1: camera only; preserve the original prefix.

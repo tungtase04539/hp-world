@@ -78,7 +78,9 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     const delta={x:eye.x-prev.x,y:eye.y-prev.y,z:eye.z-prev.z},length=Math.hypot(delta.x,delta.y,delta.z),f=Math.min(1,Math.max(0,dt)*8/(length||1));
     const q={x:prev.x+delta.x*f,y:prev.y+Math.max(-4*dt,Math.min(4*dt,delta.y*f)),z:prev.z+delta.z*f};
     const ty=prev.ty+Math.max(-4*dt,Math.min(4*dt,target.y-prev.ty));
-    if(clear(faces,q,feet,view,ty)){
+    // NQEND1 C: at a corridor bend the walker can catch the previous eye.
+    // A transition must keep the same minimum boom as the constrained orbit.
+    if((!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
       target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty};return true;
     }
   }

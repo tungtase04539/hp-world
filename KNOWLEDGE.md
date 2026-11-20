@@ -30331,3 +30331,9 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Tấm "cánh cửa sáng" của NQENTER1 chỉ vẽ ở lối vào chưa có cửa thật (`CARD_ONLY_ENTRIES` trong `js/nq/world/door_signs.js`, khoá bằng `tests/nq/integ2_door_cards.test.mjs` theo hình học đã dựng).
 - Màu ochre bóng râm N124 của tường sau hiên tầng trên là hợp đồng riêng (FUFU), không thuộc thiết kế cửa: khi thay ô cửa phải vẽ lại nó quanh ô (trụ, dải bệ, phần trên vòm theo `holePoly`).
 - Khi một nhánh báo "base đỏ" cho test hợp đồng, phải so TỪNG subtest với base: năm tệp `nqcampus4*` bị NQWIN2 xếp là base đỏ trong khi chúng xanh trên bản cha tích hợp.
+
+
+## NQEND1 C — camera hành lang tầng trên (20/11/2026)
+
+- D7/D8/J1/J2/D6 khai báo camera volume tầng trên trong campus, tái dùng `cam_stairs.js`; không đổi `js/main.js` (1798 dòng), mặt đi bộ hay draw call. Đoạn chuyển tiếp cũng phải giữ boom tối thiểu 1,1 m: người đi qua góc có thể bắt kịp vị trí camera cũ. Các thể tích ô thang vẫn được ưu tiên.
+- `tests/nqend1_oracles.mjs` hoàn tác từng hunk NQEND1 đúng một lần trước ghim nguồn của STAIRCAM1. Oracle 500 khung giữ nguyên 300 khung phố/sân/hiên trệt; 200 khung hiên trên chuyển sang kiểm nhìn thấy nhân vật theo yêu cầu NQEND1 C.
