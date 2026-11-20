@@ -6,7 +6,7 @@ import copy from '../../content/nq/calm_hud2.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../shared/ui_text.js';
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
-export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
+export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,.voicePanel:not([hidden]),#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
 export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast';
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){

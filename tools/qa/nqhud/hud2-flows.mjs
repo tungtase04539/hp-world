@@ -99,5 +99,27 @@ export async function flows(page,{touch,variant,out,safe,mode}){
     const dismissed=!await page.locator('#updateNotice').isVisible(),ok=!held.gpu&&!held.update&&reading.visible&&update.visible&&dismissed;
     results.push({name:'persistent-owner-cards',ok,held,collapsed,reading,update,dismissed});save();console.log('NQHUD2_CARDS '+variant+' '+JSON.stringify(results.at(-1)));
   }
+  if(mode==='hud2-voice'){
+    await page.waitForTimeout(6000);
+    await page.evaluate(async()=>{
+      const {createVoiceUI}=await import('/js/ui/voice.js'),{campusText}=await import('/js/nq/ui/calm.js'),{setUiText,uiPlain}=await import('/js/shared/ui_text.js'),{toast}=await import('/js/ui/port-kit.js');
+      const initial={policy:{enabled:true,proximity:true,calls:true},microphone:false,peers:[],speaking:false};
+      window.__nqhud2Answered=0;let ui;
+      ui=createVoiceUI({snapshot:()=>initial,answer(){window.__nqhud2Answered++;ui.update({...initial,call:{action:'accepted',callId:'qa-local',peer:2}});},hangup(){ui.update(initial);},hold(){}},{friends:async()=>[],nameOf:()=> 'Minh An'});
+      window.__nqhud2Voice=ui;
+      const dialog=document.createElement('dialog');dialog.id='activityOverlay';dialog.dataset.nqhud2Activity='';
+      const close=document.createElement('button');close.dataset.nqhud2Close='';setUiText(close,campusText('close','vi'));close.onclick=()=>{dialog.close();dialog.remove();};dialog.append(close);document.body.append(dialog);dialog.showModal();
+      ui.update({...initial,call:{action:'incoming',callId:'qa-local',peer:2}});
+      toast(document.body,uiPlain(campusText('actions.help','vi')),{error:true});
+    });
+    await page.waitForTimeout(250);const critical=await shot('voice-critical-dialog');
+    await click('[data-nq-notice="true"][data-hud-priority="100"] button');
+    const deferred=!await page.locator('[data-nq-voice-notice]').isVisible();await click('[data-nqhud2-close]');
+    await page.locator('[data-nq-voice-notice]').waitFor({state:'visible'});const incoming=await shot('voice-incoming');
+    const panelClosed=await page.locator('#voicePhone .voicePanel').evaluateAll(nodes=>nodes.every(n=>n.hidden));
+    await click('[data-nq-voice-notice] button');await page.waitForTimeout(200);
+    const answered=await page.evaluate(()=>window.__nqhud2Answered),ok=deferred&&panelClosed&&answered===1&&!await page.locator('[data-nq-voice-notice]').isVisible();
+    results.push({name:'voice-queue-and-critical-action',ok,critical,deferred,incoming,panelClosed,answered});save();console.log('NQHUD2_VOICE '+variant+' '+JSON.stringify(results.at(-1)));
+  }
   return results;
 }
