@@ -6,7 +6,7 @@ import copy from '../../content/nq/calm_hud2.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../shared/ui_text.js';
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
-export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,.voicePanel:not([hidden]),#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
+export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,.voicePanel:not([hidden]),.shuttle-session,.m4-hud:not([hidden]),#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
 export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast,[data-nq-vase="toast"],[data-nq-vase="caption"]';
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
@@ -29,6 +29,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   function held(node,value){if(node.dataset.nqNoticeHeld!==String(value))node.dataset.nqNoticeHeld=String(value);}
   const surface=row=>row.node??row.surface??doc.getElementById(row.channel??'toast');
   const parent=row=>row.priority===100?([...doc.querySelectorAll?.('dialog[open]')??[]].filter(ownerShown).at(-1)??doc.body):doc.body;
+  const matchActive=()=>doc.body?.classList.contains('m4-playing')||[...doc.querySelectorAll?.('.m4-shade')??[]].some(ownerShown);
   function hide(row){if(!row)return;const node=surface(row);if(node){held(node,true);if(!row.node){node.classList.add('hidden');if(node.parentNode!==doc.body)doc.body?.append(node);}if(node.matches?.(':popover-open'))node.hidePopover();}}
   function paint(row){
     const node=surface(row);if(!node)return;row.surface=node;
@@ -75,6 +76,11 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     const id=queue.push({node,owned:true,ms,priority,source});pump();
     return {dismiss(){queue.finish(id,{withdraw:true});node.remove();pump();},pause(value){queue.hold(id,value);pump();}};
   }
+  function snapshotActions(snapshot,originals,options){
+    const queued=enqueueNode(snapshot,options),buttons=[...(snapshot.matches('button,a')?[snapshot]:[]),...snapshot.querySelectorAll('button,a')];
+    buttons.forEach((button,i)=>button.onclick=e=>{e.preventDefault();queued.dismiss();originals[i]?.click();});
+    snapshot.onmouseenter=snapshot.onfocusin=()=>queued.pause(true);snapshot.onmouseleave=snapshot.onfocusout=()=>queued.pause(false);
+  }
   function capture(node,key=node,source=node.dataset.nqVase?'vase-'+node.dataset.nqVase:node.id||node.className){
     if(!node?.cloneNode||captured.has(key)||node.dataset?.nqNotice==='true')return;
     captured.add(key);
@@ -83,13 +89,11 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     const snapshot=node.cloneNode(true);snapshot.removeAttribute('id');snapshot.removeAttribute('data-nq-vase');snapshot.hidden=false;
     for(const child of snapshot.querySelectorAll('[id]'))child.removeAttribute('id');
     held(node,true);
-    const queued=enqueueNode(snapshot,{ms:source==='phoneBanner'?4200:3200,priority:/shuttle|vase/.test(source)?'activity':'info',source});
     const originals=[...(node.matches('button,a')?[node]:[]),...node.querySelectorAll('button,a')];
-    const buttons=[...(snapshot.matches('button,a')?[snapshot]:[]),...snapshot.querySelectorAll('button,a')];
-    buttons.forEach((button,i)=>button.onclick=e=>{e.preventDefault();queued.dismiss();originals[i]?.click();});
-    snapshot.onmouseenter=snapshot.onfocusin=()=>queued.pause(true);snapshot.onmouseleave=snapshot.onfocusout=()=>queued.pause(false);
+    snapshotActions(snapshot,originals,{ms:source==='phoneBanner'?4200:3200,priority:/shuttle|vase/.test(source)?'activity':'info',source});
   }
   function discover(){
+    if(matchActive())for(const node of doc.querySelectorAll('.m4-toast'))held(node,false);
     for(const id of ['updateNotice','gpuHelp']){
       const node=doc.getElementById(id);if(!ownerShown(node)||cards.has(node))continue;
       let surface=node,wrapper=null;
@@ -112,7 +116,14 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   }
   if(win?.MutationObserver&&doc.body){
     observer=new win.MutationObserver(records=>{
+      const matches=[],latest=new Map();
       for(const record of records)if(record.type==='childList'){
+        // Outside a match, this retained surface carries invites/errors. During
+        // play its countdown/calibration is live activity state, like its score.
+        if(record.target.matches?.('.m4-toast')&&!matchActive()){
+          if([...record.addedNodes].some(n=>n.nodeType===3)){const row={node:record.target,parts:[]};latest.set(record.target,row);matches.push(row);}
+          latest.get(record.target)?.parts.push(...record.addedNodes);
+        }
         // HVT's rescue owner still writes the public status node directly.
         // Snapshot each external write and repair the active view after its timer.
         if(['toast','banner'].includes(record.target.id)&&record.addedNodes.length&&[...record.addedNodes].some(n=>!paintedNodes.has(n))){
@@ -122,6 +133,11 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
         }
         if(record.target.id==='phoneBanner')for(const node of record.addedNodes)if(node.nodeType===1)capture(node,node,'phoneBanner');
         for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches(LEGACY_NOTICE_SURFACES))capture(node);for(const child of node.querySelectorAll(LEGACY_NOTICE_SURFACES))capture(child);}
+      }
+      for(const row of matches){
+        const snapshot=doc.createElement('aside');snapshot.className='u3-toast';snapshot.append(...row.parts.map(n=>n.cloneNode(true)));held(row.node,true);
+        const buttons=row.parts.filter(n=>n.nodeType===1&&n.matches('button,a'));
+        snapshotActions(snapshot,buttons,{ms:buttons.length?15000:4000,priority:'activity',source:'match4v4'});
       }
       if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#toast,#banner,#updateNotice,#gpuHelp')||r.target===doc.body))schedule();
     });

@@ -63,6 +63,8 @@ export async function flows(page,{touch,variant,out,safe,mode}){
       kiteNotice({isTouch:()=>true,ui},'cooldown');
       for(const key of ['quests','chat'])notify({app:'quests',title:uiPlain(label(key))});
       const {createVaseOverlay}=await import('/js/nq/vase/overlay.js');createVaseOverlay({doc:document,win:window,tier:0}).celebrate({toast:label('flowers'),caption:label('teacher')});
+      const {createView}=await import('/js/match4v4/view.js');window.__nqhud2M4Route=0;window.__nqhud2M4View=createView({document,isTouch:true});window.__nqhud2M4View.showHud(null);
+      window.__nqhud2M4View.notice('m4.praised',{n:2});window.__nqhud2M4View.toastAction('m4.invited',undefined,'m4.route',()=>window.__nqhud2M4Route++);
       const {contentTable,contentText,setUiText}=await import('/js/shared/ui_text.js'),rescue=await(await fetch('/content/traffic/hvt_turnaround.json')).json();
       setUiText(document.getElementById('toast'),contentText(contentTable(rescue,'content/traffic/hvt_turnaround.json'),'rescue','vi'));
       document.getElementById('toast').classList.remove('hidden');setTimeout(()=>document.getElementById('toast').classList.add('hidden'),3200);
@@ -70,12 +72,15 @@ export async function flows(page,{touch,variant,out,safe,mode}){
     });
     await page.waitForTimeout(5000);const held={...await state(),file:await shot('owners-held')};
     await click('[data-nq-hub-close]');const samples=[];let last='';
-    for(let i=0;i<180;i++){
+    for(let i=0;i<350;i++){
       const row=await page.evaluate(async()=>{const m=await import('/js/ui/notice-center.js'),nodes=[...document.querySelectorAll('[data-nq-notice="true"][data-nq-notice-held="false"]')].filter(n=>getComputedStyle(n).display!=='none');return {counter:m.noticeCenter().snapshot(),texts:nodes.map(n=>n.textContent.trim())};});
-      const key=row.texts.join('|');if(key!==last){last=key;samples.push({...row,file:await shot('owners-'+samples.length)});}if(row.counter.outstanding===0)break;await page.waitForTimeout(180);
+      const key=row.texts.join('|');if(key!==last){last=key;samples.push({...row,file:await shot('owners-'+samples.length)});}
+      if(row.counter.active?.source==='match4v4'&&await page.locator('[data-nq-notice-held="false"] button').isVisible().catch(()=>false))await click('[data-nq-notice-held="false"] button');
+      if(row.counter.outstanding===0)break;await page.waitForTimeout(180);
     }
-    const after=await state(),ok=held.notices.length===0&&after.counter.outstanding===0&&after.counter.accepted-before.counter.accepted===11&&samples.every(s=>s.texts.length<=1);
-    results.push({name:'owner-entrypoints',ok,before,held,samples,after});save();console.log('NQHUD2_OWNERS '+variant+' '+JSON.stringify({ok,before:before.counter,after:after.counter,texts:samples.map(s=>s.texts)}));
+    const action=await page.evaluate(()=>{window.__nqhud2M4View.dispose();return window.__nqhud2M4Route;});
+    const after=await state(),ok=held.notices.length===0&&after.counter.outstanding===0&&after.counter.accepted-before.counter.accepted===13&&action===1&&samples.every(s=>s.texts.length<=1);
+    results.push({name:'owner-entrypoints',ok,before,held,samples,after,action});save();console.log('NQHUD2_OWNERS '+variant+' '+JSON.stringify({ok,before:before.counter,after:after.counter,texts:samples.map(s=>s.texts)}));
   }
   if(mode==='hud2-cards'){
     let version='a'.repeat(40);
@@ -106,7 +111,7 @@ export async function flows(page,{touch,variant,out,safe,mode}){
       const {createVoiceUI}=await import('/js/ui/voice.js'),{campusText}=await import('/js/nq/ui/calm.js'),{setUiText,uiPlain}=await import('/js/shared/ui_text.js'),{toast}=await import('/js/ui/port-kit.js');
       const initial={policy:{enabled:true,proximity:true,calls:true},microphone:false,peers:[],speaking:false};
       window.__nqhud2Answered=0;let ui;
-      ui=createVoiceUI({snapshot:()=>initial,answer(){window.__nqhud2Answered++;ui.update({...initial,call:{action:'accepted',callId:'qa-local',peer:2}});},hangup(){ui.update(initial);},hold(){}},{friends:async()=>[],nameOf:()=> 'Minh An'});
+      ui=createVoiceUI({snapshot:()=>initial,answer(){window.__nqhud2Answered++;ui.update({...initial,call:{action:'accepted',callId:'qa-local',peer:2}});},hangup(){ui.update(initial);},hold(){},focus(){}},{friends:async()=>[],nameOf:()=> 'Minh An'});
       window.__nqhud2Voice=ui;
       const dialog=document.createElement('dialog');dialog.id='activityOverlay';dialog.dataset.nqhud2Activity='';
       const close=document.createElement('button');close.dataset.nqhud2Close='';setUiText(close,campusText('close','vi'));close.onclick=()=>{dialog.close();dialog.remove();};dialog.append(close);document.body.append(dialog);dialog.showModal();
