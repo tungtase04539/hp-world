@@ -30365,3 +30365,5 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Thẻ update/GPU luân phiên 8 giây, nhắc lại sau 60 giây nếu owner chưa đóng; GPU details chỉ mở theo yêu cầu. Critical dùng manual popover để vượt native dialog. CSS NQHUD2 ở cuối game-ui/touch giữ dải trên cùng, không sửa hình học hay main.js.
 
 - NQHUD2 C: `info-peek.js` so sánh riêng tiền, tiêu đề/bước mục tiêu và phase lễ; không dùng giây/độ xa làm trigger. Bản sao các node chữ đã render giữ nguồn và focus, hiện 4 giây hoặc hover chuột; thay đổi lúc bận chờ đến khi đóng. Không chuyển node live sang thẻ tự mở.
+
+- NQHUD2 D: QA cửa dùng `doorPromptState` chọn `[data-nq-context]` đang hiện trước prompt/ctxBtn cũ, và chạm đúng selector đó. Capture hỗ trợ dọc/ngang 430×932/932×430 cùng PC 1920×1080, tên ảnh chứa variant và dùng JPG.
