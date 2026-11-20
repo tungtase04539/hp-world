@@ -30402,3 +30402,9 @@ The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall face
 - Update notice doi refresh dang bay va luu token da xoay truoc reload; kho bi chan thi giu trang. Khi tab khac doi account, khong ghi de bang ket qua cu.
 - Loi HTTP join dau tien di qua mpLost va hang doi notice chung; giu backoff 2/4/8/15 giay va Retry-After. WELCOME khong gui tong CCU chinh xac; remote count la AOI, status.onlineApprox lam tron den 10.
 - Hoi quy: tests/net/sess1_refresh.test.mjs, tests/net/sess1_fallback.test.mjs; tools/qa/sess1/browser.mjs tai hien server PGlite cuc bo, chi dung Metal qua gpulock. Chi tiet va gioi han: docs/SESS1_REPORT.md.
+
+## 2026-11-20 SESS1 - giam checkout pool (server, chua trien khai)
+
+- life2.state gom 3-5 truy van moi lan poll thanh mot cau SELECT JSON; giu projection, Date, bait da mua het va gioi han 40 kite/20 cast. Tam poll dong thoi: 40 -> 8 checkout, khong phai phep do giam CPU hay do tre PostgreSQL.
+- Khong tang pool: mac dinh foreground 12 + background 2; SUPABASE_DB.md ghi Supavisor session limit 15 va pool 20 tung bi EMAXCONNSESSION. Can do db_query_ms/pool wait khi chu du an quyet dinh trien khai.
+- Hoi quy: server/test/sess1_pool.test.js; thay doi server tach commit, khong can cho ban web SESS1.
