@@ -30397,3 +30397,6 @@ The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall face
 
 <!-- D6CORE1 A -->
 Owner 20/11: D6 corridor section and central stair. D6 yard openings are corridor windows without room plates; P6-P9 entries move 2.2 m inward onto a partition. Four room shells and corridor-side windows use the existing NQROOMS2 atlas batch. Ground collision excludes the 2.2 m corridor and the central hall. N101-N103 establish the enclosed corridor; N119-N120 establish the return stair. Keep the roof and J1/J2 geometry unchanged.
+
+<!-- D6CORE1 B -->
+The upper P27-P24 anchors retain their NQEND1 positions. The shared D6 section emits the same rectangular double-leaf/transom screen on both floors, with four rear classroom volumes and corridor-side windows per floor. Upper room collision keeps the public corridor clear.

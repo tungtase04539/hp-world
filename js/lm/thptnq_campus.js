@@ -791,25 +791,14 @@ export function buildCampus(k,{atlas,louvres}){
     }
     const hall={u0:3.8*d6Bay,u1:5.2*d6Bay,v0:floor,v1:ceiling,passage:true};
     B.push();B.onWall(d6Inner.a,at(d6Inner,d6Inner.L,0));
-    feature('D6_partition_'+row,'room-wall',()=>B.mat('stucco').color(C.wall).wall(cf.L,floor,ceiling,[...specs,hall],{depth:NQ_OPENINGS.reveal,revealColor:C.trim}));
+    feature(row?'NQEND1_D6_corridor_wall':'D6_partition_0','room-wall',()=>B.mat('stucco').color(C.wall).wall(cf.L,floor,ceiling,[...specs,hall],{depth:NQ_OPENINGS.reveal,revealColor:C.trim}));
     for(const o of specs)rectangularGlazing(o);B.pop();
     camWalls.push(...[rect(cf,0,3.8*d6Bay,-2.425,-2.2),rect(cf,5.2*d6Bay,cf.L,-2.425,-2.2)].map(ring=>({ring,y0:floor,y1:ceiling})));
   }
   d6Classrooms(0);
   feature('D6_ground_ceiling','corridor-soffit',()=>{colour('soffit');B.flatPoly(d6.poly,d6.upperFloor-.22,{up:false});});
   surface('D6_ground_corridor',rect(cf,0,cf.L,-2.2,-.18),.08,{ceiling:d6.upperFloor-.22});
-  // NQEND1 B: N101/N103 show the upper A3 room doors on the INNER
-  // corridor wall, opposite the tall courtyard windows (which stay intact).
-  {
-    const f=basis(at(cf,0,-2.2),at(cf,cf.L,-2.2)),bw=cf.L/9,w=2.6;
-    const specs=[1,2,6,7].map(bay=>({id:'D6_corridor_entry_'+bay,host:'D6',facade:'upper-corridor',row:1,bay,frame:f,
-      u0:(bay+.5)*bw-w/2,u1:(bay+.5)*bw+w/2,v0:d6.upperFloor+.08,v1:9.3,
-      floor:d6.upperFloor,ceiling:d6.eave,arch:'seg',rise:.28,grille:true,
-      depth:NQ_OPENINGS.reveal,nqwin1:true,cap:false,door:true,room:NQ_OPENINGS.D6.rooms[1][bay]}));
-    B.push();B.onWall(f.a,at(f,f.L,0));
-    feature('NQEND1_D6_corridor_wall','room-wall',()=>{B.mat('stucco').color(C.wall);B.wall(f.L,d6.upperFloor,d6.eave,specs,{depth:NQ_OPENINGS.reveal,revealColor:C.trim});});
-    for(const o of specs)archedDoorScreen(o);B.pop();
-  }
+  d6Classrooms(1); // D6CORE1 B: P27-P24 use the same door screen and rear room section as P6-P9.
   feature('D6_stage_canopy','canopy',()=>{B.push();B.onWall(cf.a,at(cf,cf.L,0));B.mat('stucco').color(C.trim);B.box(cf.L/2,d6.canopyHeight+.15,d6.projection+d6.canopyDepth/2,cf.L/3,.3,d6.canopyDepth,{skip:['nz']});B.pop();},{opening:d6.stageWidth,reveal:d6.stageReveal,front:d6.projection+d6.canopyDepth,underside:d6.canopyHeight});
   // NQCAM2: the stage-door canopy is a camera ceiling for whoever stands at the D1 door under it.
   camRoofs.push({ring:rect(cf,cf.L/3,2*cf.L/3,d6.projection,d6.projection+d6.canopyDepth),y0:d6.canopyHeight,y1:d6.canopyHeight+.3,cover:true});
@@ -1417,6 +1406,7 @@ export function buildCampus(k,{atlas,louvres}){
     let shell=q.poly;
     if(['D6','D7','D8','J1','J2'].includes(id))shell=clip(shell,p=>uv(f,p)[1]+2.2,false); // D6CORE1: the ground corridor is occupied space.
     if(id==='D6')cuts.push(rect(f,3.8*f.L/9,5.2*f.L/9,-14,-1.7)); // D6CORE1: central entrance hall, between P7 and P8.
+    if(id==='D6')for(const ring of difference(triangles(shell),cuts))playerSolid(id+'_shell_upper',ring,q.upperFloor-.15,q.eave); // D6CORE1 B
     for(const stairId of id==='D7'?['S2','S8']:id==='D8'?['S9']:[]){const b=boxOf(E[stairId].poly.map(p=>uv(f,p)));cuts.push(rect(f,b.u0-.12,b.u1+.12,b.v0-.12,-1.7));}
     if(id==='D3')cuts.push(rect(sface,(sface.L-doorWidth)/2-.6,(sface.L+doorWidth)/2+.6,-2.1,1.1));
     // NQCOLLIDE7: continuous stairwell clearance prevents a body entering the gap between room shells.
