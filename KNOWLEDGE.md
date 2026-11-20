@@ -30400,3 +30400,6 @@ Owner 20/11: D6 corridor section and central stair. D6 yard openings are corrido
 
 <!-- D6CORE1 B -->
 The upper P27-P24 anchors retain their NQEND1 positions. The shared D6 section emits the same rectangular double-leaf/transom screen on both floors, with four rear classroom volumes and corridor-side windows per floor. Upper room collision keeps the public corridor clear.
+
+<!-- D6CORE1 C -->
+The generated D6 centralStair plan reserves a 5.6 x 9.2 m return stair behind the middle entrance. Two 16-tread flights join the 5 m storey; the floor deck and lower ceiling exclude the same void. Solid balustrades, stair soffits, a landing window and side-wall player solids reuse the existing campus materials. One D6_stair camera hall is emitted with the S2/S8/S9 mechanism; js/cam_stairs.js and js/main.js are unchanged. Three lanes pass production movement up/down with all treads visited; 2,400 orbit poses per tier retain the avatar and near-plane clearance.
