@@ -68,6 +68,8 @@ export function mountGpuHelp({ result, state, record, onClose, doc = document, r
     if (result.recheck) {
       const lite = make('a', 'lite'); const url = new URL(location.href); url.searchParams.set('quality', 'lite');
       lite.href = url.href; lite.onclick = () => { markBootNavigation(); close(false); };
+      // GPUHELP2: the failed-recheck Lite suggestion includes the shared check/enable block.
+      import('./gpu_help_block.js').then(m => { if (!closed && card.isConnected) m.mountGpuCheck(card, { doc }); }).catch(() => {});
     }
   }
   const guide = make('a', 'guide'); guide.href = 'cam-nang/' + (lang === 'en' ? '?lang=en' : '') + '#tang-toc-do-hoa';

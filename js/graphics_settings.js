@@ -44,6 +44,14 @@ export function saveGraphicsSettings(settings) {
 
 export function mountGraphicsSettings(root = document.getElementById('graphicsSettings')) {
   if (!root) return;
+  // GPUHELP2: both the settings choice and the loading-screen Lite choice share one disclosure.
+  import('./ui3/gpu_help_block.js').then(({ mountGpuCheck }) => {
+    const quality = root.querySelector?.('[data-graphics="quality"]')?.closest('label');
+    for (const choice of [quality, document.querySelector?.('.quality-row')]) {
+      if (!choice || choice.parentElement?.querySelector('.u3-gpu-check')) continue;
+      const host = document.createElement('div'); choice.after(host); mountGpuCheck(host);
+    }
+  }).catch(() => {});
   const timeControl = document.getElementById('timeModeSetting');
   if (timeControl && gameClockRequested()) { const label = timeControl.closest('label'); label.hidden = true; if (label.nextElementSibling?.matches('p.pc-muted')) label.nextElementSibling.hidden = true; } else if (timeControl) {
     timeControl.value = loadTimeMode();

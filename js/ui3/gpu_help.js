@@ -1,16 +1,6 @@
 // GPUHELP1 — advisory only. No quality writes, adapter switching or network telemetry.
-export function desktopEnvironment({ userAgent = '', platform = '', maxTouchPoints = 0, mobile = false, coarse = false, fine = false } = {}) {
-  const ua = String(userAgent), system = ua + ' ' + platform;
-  const handheld = mobile || /Android|Mobile|Tablet|Silk|iOS|iP(?:hone|ad|od)/i.test(ua)
-    || (/Macintosh|MacIntel/i.test(system) && maxTouchPoints > 1)
-    || (maxTouchPoints > 0 && coarse && !fine);
-  const os = /CrOS/i.test(system) ? 'chromeos' : /Windows|Win32|Win64/i.test(system) ? 'windows'
-    : /Macintosh|MacIntel|Mac OS/i.test(system) ? 'macos' : /Linux|X11/i.test(system) ? 'linux' : 'unknown';
-  const browser = /Edg(?:e|A|iOS)?\//i.test(ua) ? 'edge' : /OPR\/|Opera/i.test(ua) ? 'opera'
-    : /CocCoc|Coc_Coc/i.test(ua) ? 'coccoc' : /Firefox\/|FxiOS\//i.test(ua) ? 'firefox'
-      : /Chrome\/|Chromium\/|CriOS\//i.test(ua) ? 'chrome' : /Safari\//i.test(ua) ? 'safari' : 'unknown';
-  return { desktop: !handheld, os, browser };
-}
+import { desktopEnvironment } from '../boot_dialog.js'; // GPUHELP2: shared with the self-contained recovery UI.
+export { desktopEnvironment };
 
 const SOFTWARE = /SwiftShader|SwANGLE|llvmpipe|softpipe|Software|Basic Render|Microsoft Basic|Mesa OffScreen|\bWARP\b/i;
 const DISCRETE = /NVIDIA|GeForce|Quadro|\bRTX\b|Radeon(?:\(TM\))?\s+(?:RX|Pro|VII)|\bArc\b|Apple/i;
@@ -32,8 +22,12 @@ export function classifyGpu({ renderer = '', caveat = false, available = true, e
 }
 
 export function probeGpu(doc, activeGl, fallback = '') {
+  // GPUHELP2: an explicit check also works before the world loads, on a disposable WebGL2 canvas.
+  let temporary = null;
+  if (!activeGl) { try { temporary = doc.createElement('canvas').getContext('webgl2', { powerPreference: 'high-performance' }); activeGl = temporary; } catch {} }
   let renderer = fallback, available = !!activeGl, caveat = false, strict = null;
   try {
+    if (activeGl?.isContextLost?.()) { activeGl = null; available = false; renderer = ''; }
     const ext = activeGl?.getExtension('WEBGL_debug_renderer_info');
     renderer = String((ext && activeGl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || activeGl?.getParameter(activeGl.RENDERER) || fallback);
   } catch { /* a masked renderer is normal in privacy mode */ }
@@ -43,7 +37,10 @@ export function probeGpu(doc, activeGl, fallback = '') {
     strict = canvas.getContext('webgl2', options); // WebGL2 only (tests/gfx_patch_audit X0a): the app itself needs WebGL2, so no WebGL1 fallback probe
     caveat = !strict;
   } catch { caveat = true; }
-  finally { try { strict?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {} }
+  finally {
+    try { strict?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+    try { temporary?.getExtension('WEBGL_lose_context')?.loseContext(); } catch {}
+  }
   return { renderer, available, caveat };
 }
 

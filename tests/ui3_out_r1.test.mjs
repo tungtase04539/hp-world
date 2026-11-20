@@ -25,7 +25,7 @@ function boot({language='vi',search='?quality=full',failure=true,starts=[]}={}) 
     localStorage:{getItem:k=>local.get(k)||null,setItem:(k,v)=>local.set(k,v)},
     setTimeout(fn,ms){timers.push({fn,ms});},loadMain(){imports++;return failure?Promise.reject(Error('private source error token=hidden')):Promise.resolve();},
     loadTranslations:()=>Promise.reject(Error('offline'))};
-  let dialog=fs.readFileSync(new URL('../js/boot_dialog.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function','function');
+  let dialog=fs.readFileSync(new URL('../js/boot_dialog.js',import.meta.url),'utf8').replace(/^import .*;\r?\n/gm,'').replace(/^export /gm,'');
   dialog=dialog.replace("import('./i18n.js')",'loadTranslations()');
   const pick=fs.readFileSync(new URL('../js/boot_session.js',import.meta.url),'utf8').split('export function pickBootLite()')[1];
   vm.runInNewContext('function pickBootLite()'+pick+'\n'+dialog,context);
