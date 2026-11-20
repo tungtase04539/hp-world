@@ -947,7 +947,7 @@ export function buildCampus(k,{atlas,louvres}){
   // INTEG2: NQWIN2 owns the D4 wall screens; NQROOF1 owns its roof, gable and loggia ceiling.
   const office=E.D4,officeRing=wallRing(office.poly);
   feature('D4','building',()=>officeRing.forEach((a,i)=>{const f=basis(a,officeRing[(i+1)%officeRing.length]),east=f.n[0]>.8;
-    facadeScreens(office,f,{facade:'edge'+i,bays:east?8:Math.max(1,Math.round(f.L/4)),rows:[1.2,5.7],floors:[0,4.5],ceilingStep:4.5,doorsByRow:east?[[1,3,6],[1,3,6]]:[]});
+    facadeScreens(office,f,{facade:'edge'+i,bays:east?8:Math.max(1,Math.round(f.L/4)),rows:[1.2,5.7],floors:[0,4.5],ceilingStep:4.5,doorsByRow:east?[[1,2,3,4,6,7],[1,3,6]]:[] /* NQEND1 A: accessible entries for the three upper offices in spare ground-loggia bays. */});
   }),{footprint:office.poly,storeys:2,eave:office.eave});footprints.D4=office.poly;
   // NQROOF1: N076/N077, one tiled roof reaches beyond the street pier line.
   const lg=E.D4.loggia,d4Roof=[lg[3],lg[2],E.D4.poly[2],E.D4.poly[3]];

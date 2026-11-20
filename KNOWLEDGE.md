@@ -30337,3 +30337,9 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 
 - D7/D8/J1/J2/D6 khai báo camera volume tầng trên trong campus, tái dùng `cam_stairs.js`; không đổi `js/main.js` (1798 dòng), mặt đi bộ hay draw call. Đoạn chuyển tiếp cũng phải giữ boom tối thiểu 1,1 m: người đi qua góc có thể bắt kịp vị trí camera cũ. Các thể tích ô thang vẫn được ưu tiên.
 - `tests/nqend1_oracles.mjs` hoàn tác từng hunk NQEND1 đúng một lần trước ghim nguồn của STAIRCAM1. Oracle 500 khung giữ nguyên 300 khung phố/sân/hiên trệt; 200 khung hiên trên chuyển sang kiểm nhìn thấy nhân vật theo yêu cầu NQEND1 C.
+
+
+## NQEND1 A — ba lối văn phòng D4 có thể tới được (20/11/2026)
+
+- Theo phương án dời neo được chủ dự án cho phép: D4-4/5/6 dùng ba nhịp trống 2/4/7 của hiên trệt D4 (chỉ đổi `door.x/y/z` trong entries, nhãn/phòng/tầng phòng vẫn giữ). Các ô này dùng cửa kính chữ nhật cùng loại D4. Không tự dựng cầu thang chưa được khảo sát; không bỏ collider hiên tầng trên mà thiếu đường nối.
+- Test chạy movement thật từ đầu bắc hiên tới ba cửa rồi về, kiểm sàn/thoát không rescue và đúng nearest action ở T1/T3. Va chạm đi bộ không đổi.
