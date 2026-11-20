@@ -7,6 +7,7 @@ import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../sh
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
 export const NOTICE_BLOCKERS='dialog[open],[role="dialog"][aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
+export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast';
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
   if(doc.hidden)return true;
@@ -24,9 +25,9 @@ export function parseNoticeReward(value){
   const reward={coins:0,xp:0};for(const [,amount,unit]of matches)reward[/^xp$/i.test(unit)?'xp':'coins']+=Number(amount);return reward;
 }
 export function createNoticeCenter({doc,win=globalThis.window,now=()=>performance.now(),later=setTimeout,cancel=clearTimeout,blocked=()=>noticesBlocked(doc),onShow,renderIcon=icon}={}){
-  const queue=createNoticeScheduler({now}),cards=new Map();let current=null,timer=null,observer=null,dead=false,scheduled=false;
+  const queue=createNoticeScheduler({now}),cards=new Map(),captured=new WeakSet();let current=null,timer=null,observer=null,dead=false,scheduled=false;
   function held(node,value){if(node.dataset.nqNoticeHeld!==String(value))node.dataset.nqNoticeHeld=String(value);}
-  function hide(row){if(!row)return;const node=row.node??doc.getElementById(row.channel??'toast');if(node){held(node,true);if(!row.node){node.classList.add('hidden');if(node.matches?.(':popover-open'))node.hidePopover();}}}
+  function hide(row){if(!row)return;const node=row.node??doc.getElementById(row.channel??'toast');if(node){held(node,true);if(!row.node)node.classList.add('hidden');if(node.matches?.(':popover-open'))node.hidePopover();}}
   function paint(row){
     const node=row.node??doc.getElementById(row.channel??'toast');if(!node)return;
     if(!row.node){
@@ -40,6 +41,8 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       // A critical strip must remain above native modal dialogs as well as DOM overlays.
       if(row.priority===100&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
     }
+    if(row.owned&&node.parentNode!==doc.body)doc.body.append(node);
+    if(row.priority===100&&node.showPopover){node.setAttribute('popover','manual');if(!node.matches(':popover-open'))node.showPopover();}
     node.dataset.nqNotice='true';node.dataset.hudPriority=String(row.priority);held(node,false);node.classList.remove('hud-hint-muted');node.inert=false;
     onShow?.(row,node);
   }
@@ -51,7 +54,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
       }
     }
     const next=queue.tick({blocked:blocked()});
-    if(current!==next){hide(current);current=next;if(current)paint(current);}
+    if(current!==next){hide(current);if(current?.owned&&!queue.snapshot().pending.some(r=>r.id===current.id))current.node.remove();current=next;if(current)paint(current);}
     const state=queue.snapshot();
     for(const [node,card]of cards){
       if(state.active?.id===card.id||state.pending.some(r=>r.id===card.id))continue;
@@ -64,6 +67,25 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   function enqueue(channel,message,ms,priority,presentation={},renderLegacy){
     const reward=typeof presentation.reward==='object'?presentation.reward:parseNoticeReward(message);
     const id=queue.push({channel,message,ms,renderLegacy,priority:reward&&priority!==100?'activity':priority,presentation:{...presentation,reward:typeof presentation.reward==='object'?null:presentation.reward},reward,source:presentation.source??channel});pump();return id;
+  }
+  function enqueueNode(node,{ms=3400,priority='info',source='legacy'}={}){
+    held(node,true);node.dataset.nqNotice='true';
+    const id=queue.push({node,owned:true,ms,priority,source});pump();
+    return {dismiss(){queue.finish(id,{withdraw:true});node.remove();pump();},pause(value){queue.hold(id,value);pump();}};
+  }
+  function capture(node,key=node,source=node.id||node.className){
+    if(!node?.cloneNode||captured.has(key)||node.dataset?.nqNotice==='true')return;
+    captured.add(key);
+    // Owners may remove or replace their original after a wall-clock timeout.
+    // Keep a rendered snapshot (no string re-minting) until the shared queue shows it.
+    const snapshot=node.cloneNode(true);snapshot.removeAttribute('id');snapshot.hidden=false;
+    for(const child of snapshot.querySelectorAll('[id]'))child.removeAttribute('id');
+    held(node,true);
+    const queued=enqueueNode(snapshot,{ms:source==='phoneBanner'?4200:3200,priority:source.includes('shuttle')?'activity':'info',source});
+    const originals=[...(node.matches('button,a')?[node]:[]),...node.querySelectorAll('button,a')];
+    const buttons=[...(snapshot.matches('button,a')?[snapshot]:[]),...snapshot.querySelectorAll('button,a')];
+    buttons.forEach((button,i)=>button.onclick=e=>{e.preventDefault();queued.dismiss();originals[i]?.click();});
+    snapshot.onmouseenter=snapshot.onfocusin=()=>queued.pause(true);snapshot.onmouseleave=snapshot.onfocusout=()=>queued.pause(false);
   }
   function discover(){
     for(const id of ['updateNotice','gpuHelp']){
@@ -80,13 +102,17 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
   }
   if(win?.MutationObserver&&doc.body){
     observer=new win.MutationObserver(records=>{
+      for(const record of records)if(record.type==='childList'){
+        if(record.target.id==='phoneBanner')for(const node of record.addedNodes)if(node.nodeType===1)capture(node,node,'phoneBanner');
+        for(const node of record.addedNodes)if(node.nodeType===1){if(node.matches(LEGACY_NOTICE_SURFACES))capture(node);for(const child of node.querySelectorAll(LEGACY_NOTICE_SURFACES))capture(child);}
+      }
       if(records.some(r=>r.type==='childList'&&!r.target.closest?.('#toast,#banner')||r.target.matches?.(NOTICE_BLOCKERS+',#updateNotice,#gpuHelp')||r.target===doc.body))schedule();
     });
     observer.observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','open','style','aria-modal']});
   }
   doc.addEventListener?.('visibilitychange',schedule);doc.addEventListener?.('focusin',schedule);doc.addEventListener?.('focusout',schedule);
-  discover();pump();
-  return {enqueue,pump,snapshot:()=>queue.snapshot(),dispose(){dead=true;cancel(timer);observer?.disconnect();for(const event of ['visibilitychange','focusin','focusout'])doc.removeEventListener?.(event,schedule);hide(current);}};
+  discover();for(const node of doc.querySelectorAll?.(LEGACY_NOTICE_SURFACES)??[])capture(node);pump();
+  return {enqueue,enqueueNode,pump,snapshot:()=>queue.snapshot(),dispose(){dead=true;cancel(timer);observer?.disconnect();for(const event of ['visibilitychange','focusin','focusout'])doc.removeEventListener?.(event,schedule);hide(current);}};
 }
 export function noticeCenter(doc=globalThis.document){
   if(!doc)return null;

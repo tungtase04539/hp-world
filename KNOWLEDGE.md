@@ -30367,3 +30367,5 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - NQHUD2 C: `info-peek.js` so sánh riêng tiền, tiêu đề/bước mục tiêu và phase lễ; không dùng giây/độ xa làm trigger. Bản sao các node chữ đã render giữ nguồn và focus, hiện 4 giây hoặc hover chuột; thay đổi lúc bận chờ đến khi đóng. Không chuyển node live sang thẻ tự mở.
 
 - NQHUD2 D: QA cửa dùng `doorPromptState` chọn `[data-nq-context]` đang hiện trước prompt/ctxBtn cũ, và chạm đúng selector đó. Capture hỗ trợ dọc/ngang 430×932/932×430 cùng PC 1920×1080, tên ảnh chứa variant và dùng JPG.
+
+- NQHUD2 A inventory mở rộng: toast của port-kit vào cùng owner, giữ hàm đóng, pause khi hover/focus và lỗi cần đóng chủ động. Shuttle/kite/street-event/phone banner được lớp UI chụp node đã render trước khi timer của producer xóa/thay; action chuyển tới callback gốc, tuổi thông báo tính lại từ lúc thấy. Các panel kết quả/điểm hoạt động không phải toast.

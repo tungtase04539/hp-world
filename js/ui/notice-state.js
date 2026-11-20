@@ -3,7 +3,7 @@ export const NOTICE_PRIORITY=Object.freeze({critical:100,activity:50,info:20});
 export function createNoticeScheduler({now=Date.now,mergeMs=400}={}){
   const pending=[];let active=null,at=now(),serial=0,accepted=0,delivered=0,merged=0,cancelled=0;
   const order=(a,b)=>b.priority-a.priority||a.sequence-b.sequence;
-  function account(){const time=now();if(active)active.remaining=Math.max(0,active.remaining-Math.max(0,time-at));at=time;}
+  function account(){const time=now();if(active&&!active.held)active.remaining=Math.max(0,active.remaining-Math.max(0,time-at));at=time;}
   function complete(){if(active){delivered+=active.units;active=null;}}
   function push(item){
     account();if(active?.remaining===0)complete();
@@ -31,8 +31,8 @@ export function createNoticeScheduler({now=Date.now,mergeMs=400}={}){
     if(withdraw)cancelled+=row.units;else delivered+=row.units;
     if(row===active)active=null;else pending.splice(pending.indexOf(row),1);
   }
-  return {push,tick,finish,
-    delay(){const waits=pending.filter(r=>r.reward&&now()-r.created<mergeMs).map(r=>mergeMs-(now()-r.created));return active?active.remaining:waits.length?Math.min(...waits):Infinity;},
+  return {push,tick,finish,hold(id,value){account();const row=active?.id===id?active:pending.find(r=>r.id===id);if(row)row.held=value;},
+    delay(){const waits=pending.filter(r=>r.reward&&now()-r.created<mergeMs).map(r=>mergeMs-(now()-r.created));return active?(active.held?Infinity:active.remaining):waits.length?Math.min(...waits):Infinity;},
     snapshot(){return {accepted,delivered,merged,cancelled,active:active?{id:active.id,priority:active.priority,units:active.units,source:active.source}:null,pending:pending.map(r=>({id:r.id,priority:r.priority,units:r.units,source:r.source})),outstanding:pending.reduce((n,r)=>n+r.units,active?.units??0)};}
   };
 }

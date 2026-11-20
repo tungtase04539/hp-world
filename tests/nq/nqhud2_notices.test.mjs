@@ -50,3 +50,8 @@ test('NQHUD2 public reward burst merges across both entry points without replaci
   h.advance(500);h.busy=false;assert.match(h.doc.getElementById('toast').textContent,/\+50 xu.*\+20 XP/);h.advance(5000);
   assert.equal(h.center.snapshot().accepted,14);assert.equal(h.center.snapshot().delivered,14);assert.equal(h.center.snapshot().outstanding,0);h.center.dispose();
 });
+test('NQHUD2 owner nodes share the FIFO, pause on reading, and dismiss without dropping queued messages',()=>{
+  const h=host(),node=h.doc.createElement('aside');node.textContent='owner';const handle=h.center.enqueueNode(node,{ms:1000,source:'port-kit'});h.api.toast('next',1000);
+  h.advance(200);handle.pause(true);h.advance(10000);assert.equal(h.center.snapshot().active.source,'port-kit');handle.pause(false);h.advance(799);assert.equal(h.center.snapshot().active.source,'port-kit');h.advance(1);assert.equal(node.parentNode,null);assert.equal(h.center.snapshot().active.source,'toast');h.advance(1000);assert.equal(h.center.snapshot().outstanding,0);
+  const error=h.doc.createElement('aside'),sticky=h.center.enqueueNode(error,{ms:Infinity,priority:'critical'});h.api.banner('waiting',100);h.advance(10000);assert.equal(h.center.snapshot().active.priority,100);sticky.dismiss();h.advance(100);assert.equal(h.center.snapshot().outstanding,0);assert.equal(h.center.snapshot().cancelled,1);h.center.dispose();
+});
