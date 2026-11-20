@@ -375,7 +375,11 @@ export function roomSpacePlan(openings,features,elements){
     const primary=r.type==='classroom'?o:openings.filter(o=>o.host===r.host&&o.roomView).sort((a,b)=>b.frame.L-a.frame.L)[0];
     const f=primary.frame,shell=r.type==='classroom'&&features.find(s=>s.kind==='classroom-shell'&&s.room===Number(r.number));
     let P=shell?.footprint||q.poly;
-    if(!shell&&r.type!=='gym'){
+    if(!shell&&r.host==='D7'){
+      // Bay 11 is service/health; bay 12 belongs to S8, including its void.
+      const lo=o.bay*f.L/q.bays,hi=(o.bay+1)*f.L/q.bays;
+      P=clip(clip(clip(P,p=>uv(f,p)[0]-lo),p=>hi-uv(f,p)[0]),p=>-.225-uv(f,p)[1]);
+    }else if(!shell&&r.type!=='gym'){
       const peers=rooms.filter(s=>s.host===r.host&&s.row===r.row),anchor=s=>{
         const doors=s.openings.filter(o=>o.door),a=doors.length?doors:s.openings;
         return a.reduce((sum,o)=>sum+uv(f,[o.frame.a[0]+o.frame.u[0]*(o.u0+o.u1)/2,o.frame.a[1]+o.frame.u[1]*(o.u0+o.u1)/2])[0],0)/a.length;
@@ -399,7 +403,7 @@ export function roomSpacePlan(openings,features,elements){
 // Orthographic ink lives on actual room-space planes. A window never gets
 // its own perspective, board, fan set or desk origin.
 export function roomSpaceUV(r,layer){
-  const key='room-space/'+(layer==='back'?r.type:'shared')+'/'+layer+'/'+Number(r.lit);
+  const key='room-space/'+(layer==='back'||r.type==='gym'&&layer==='floor'?r.type:'shared')+'/'+layer+'/'+Number(r.lit);
   let cell=winMaterials.cells.get(key);
   if(cell===undefined){
     cell=roomCell();winMaterials.cells.set(key,cell);

@@ -1407,13 +1407,13 @@ export function buildCampus(k,{atlas,louvres}){
         },{roomId:r.id,height:.15});
       }
       B.pop();
-    },{...r,id:'room_space_'+r.id,openings:r.openingIds,merged:true,boardWall:r.type==='classroom'?r.u1:null});
+    },{...r,id:'room_space_'+r.id,openings:r.openingIds,merged:true,fans:r.type==='classroom'?3*r.columns:0,boardWall:r.type==='classroom'?r.u1:null});
     for(const o of r.openings){
       o.roomView={...o.roomView,roomId:r.id,near:r.near,far:r.far,depth:r.depth};
       B.nqCampusFeatures.push({id:o.id+'_room',kind:'room-atlas-view',ranges:f.ranges,...o.roomView,merged:true});
       B.nqCampusFeatures.find(f=>f.id===o.id+'_backing').ranges=f.ranges;
     }
-    if(r.id==='P11')B.nqCampusFeatures.push({id:'L1_furniture',kind:'classroom',ranges:f.ranges,places:12,boards:1,fans:1,roomId:r.id});
+    if(r.id==='P11')B.nqCampusFeatures.push({id:'L1_furniture',kind:'classroom',ranges:f.ranges,places:12,boards:1,fans:f.fans,roomId:r.id});
   }
   feature('F1','pole',()=>{
     let best;for(let i=0;i<LOT.length;i++){const a=LOT[i],b=LOT[(i+1)%LOT.length],u=unit(sub(b,a)),n=[-u[1],u[0]],U=LOT.map(p=>dot(p,u)),V=LOT.map(p=>dot(p,n)),w=Math.max(...U)-Math.min(...U),d=Math.max(...V)-Math.min(...V);if(!best||w*d<best.area)best={area:w*d,t:w>=d?u:n};}

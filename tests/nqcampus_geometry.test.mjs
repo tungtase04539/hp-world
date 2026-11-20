@@ -39,10 +39,11 @@ if(process.env.NQCAMPUS_TEST_CHILD!=='1'){
     assert.equal(probe.featureOf(built,'classroom').length,1,'furniture must be restored at both tiers');
     assert.equal(built.info.campus.classroom.deferred,undefined);
     const room=probe.featureOf(built,'classroom')[0];
-    const undersides=probe.triangles(built,room).filter(t=>t.every(p=>p[1]-built.k.F.y0>3&&p[1]-built.k.F.y0<3.5)).filter(t=>{
-      const a=t[1].map((v,i)=>v-t[0][i]),b=t[2].map((v,i)=>v-t[0][i]);return a[2]*b[0]-a[0]*b[2]<-.01;
-    });
-    assert.ok(undersides.length>=6,'three ceiling fan blades remain visible from below');
+    // NQROOMS3 owner 20/11: L1 uses P11's shared room-space fan layers.
+    const shared=built.info.campus.features.find(f=>f.id==='room_space_P11');
+    assert.deepEqual(room.ranges,shared.ranges);assert.equal(room.fans,6);
+    const ink=built.pend.builders[0].custom.get('nq_opening_frames').m.map.image.nqPaintOps;
+    assert.ok(ink.some(o=>o.method==='fillRect'&&o.fillStyle==='#cbd0bc'&&o.args[2]===31&&o.args[3]===2),'authored fan blades survive in the shared atlas');
     const installed=await probe.installedInventory(built);
     assert.equal(installed.rows.length,15);
     // INTEG2 final (with NQWIN2): caps = measured totals + 150 (T0/T1) and + 500 (T2/T3); see tests/nqcampus4c_detail.

@@ -24,6 +24,10 @@ test('owner room map: 32 classrooms have shared room volumes and surveyed bay me
     assert.deepEqual(r.doors,O.filter(o=>r.openingIds.includes(o.id)&&o.door).map(o=>o.id));
   }
   assert.equal(O.find(o=>o.id==='D7_opening_1_11').roomSample.type,'service');
+  for(const r of C.rooms.filter(r=>r.host==='D7'&&r.type!=='classroom')){
+    const o=O.find(o=>r.openingIds.includes(o.id)),width=o.frame.L/13;
+    assert.ok(r.u0>=11*width-1e-6&&r.u1<=12*width+1e-6,'service artwork must not fill the adjacent S8 stair void');
+  }
 });
 
 test('one emitted board and platform per classroom, one common range for neighbouring windows',()=>{
