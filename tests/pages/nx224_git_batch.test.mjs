@@ -114,7 +114,7 @@ function fixture(n, boundary = false) {
       '/sw.js', '  Cache-Control: no-cache', '',
     ].join('\n')));
     expected.set('404.html', Buffer.from('<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Không tìm thấy — Phố Cảng</title></head><body><h1>Không tìm thấy trang này.</h1><a href="/">Vào Phố Cảng</a></body></html>\n'));
-    expected.set('robots.txt', Buffer.from('User-agent: *\nDisallow: /\n'));
+    expected.set('robots.txt', Buffer.from('User-agent: facebookexternalhit\nUser-agent: Facebot\nUser-agent: Twitterbot\nUser-agent: TelegramBot\nUser-agent: Discordbot\nUser-agent: WhatsApp\nUser-agent: LinkedInBot\nUser-agent: Slackbot\nUser-agent: ZaloBot\nUser-agent: Zalo\nAllow: /\n\nUser-agent: *\nDisallow: /\n'));
     fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ repo, commit, assetsSha }));
     // Only committed input may affect the plan or output.
     write('js/assets.js', 'invalid uncommitted pin\n');
