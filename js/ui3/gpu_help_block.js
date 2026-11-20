@@ -40,11 +40,11 @@ export function mountGpuCheck(root, { doc = document, lang = doc.documentElement
   const guide = make('a', 'guide', body), guideUrl = new URL('../../cam-nang/', import.meta.url);
   if (lang === 'en') guideUrl.searchParams.set('lang', 'en'); guideUrl.hash = 'tang-toc-do-hoa';
   guide.href = guideUrl.href; guide.target = '_blank'; guide.rel = 'noopener';
-  const close = make('button', 'close', body); close.type = 'button'; close.className = 'u3-button u3-button-quiet';
+  const close = make('button', 'collapse', body); close.type = 'button'; close.className = 'u3-button u3-button-quiet';
   const collapse = () => { details.open = false; summary.focus(); };
   close.onclick = collapse;
   details.addEventListener('toggle', () => { if (details.open) refresh(); });
-  details.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); collapse(); } });
+  details.addEventListener('keydown', event => { if (event.key !== 'Tab') event.stopPropagation(); if (event.key === 'Escape') { event.preventDefault(); collapse(); } });
   details.addEventListener('keyup', event => event.stopPropagation());
   details.open = open;
   if (open) refresh();

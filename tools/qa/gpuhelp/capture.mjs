@@ -85,6 +85,8 @@ try {
         await page.locator('#bootLoopDialog .gpu-check-body').evaluate(el => { el.scrollTop = 0; });
         await page.locator('#bootLoopDialog .gpu-check-body > button').first().click();
         await shot('boot-' + reason + '-recheck');
+        await page.locator('#bootLoopDialog .gpu-check-body > button').last().focus();
+        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'bootLoopRetry', 'boot focus wraps after help controls');
       }
       await page.evaluate(() => document.getElementById('bootLoopDialog').remove());
     }

@@ -16,6 +16,7 @@ const COPY = {
   driver: { vi: 'Nếu vẫn chưa dùng GPU, cập nhật trình điều khiển đồ hoạ từ nhà sản xuất máy hoặc GPU (trên macOS: cập nhật hệ thống), rồi khởi động lại trình duyệt.', en: 'If the GPU is still unavailable, update the graphics driver from the computer or GPU manufacturer (on macOS, update the system), then restart the browser.' },
   windowsExtra: { vi: 'Máy Windows có hai GPU?', en: 'Two GPUs on Windows?' },
   close: { vi: 'Đóng', en: 'Close' },
+  collapse: { vi: 'Thu gọn hướng dẫn', en: 'Collapse instructions' },
   title: { vi: 'Tăng tốc đồ hoạ', en: 'Graphics acceleration' },
   software: { vi: 'Máy bạn đang chạy đồ hoạ bằng phần mềm', en: 'Your computer is rendering graphics in software' },
   integrated: { vi: 'Trình duyệt đang dùng card đồ hoạ tích hợp', en: 'Your browser is using integrated graphics' },

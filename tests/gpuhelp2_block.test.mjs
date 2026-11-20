@@ -73,7 +73,10 @@ test('GPUHELP2 hardware/software/unknown wording is honest and recheck runs dete
     assert.equal(calls, 1);
     block.querySelectorAll('button').find(x => x.textContent === GPU_HELP_COPY.checkAgain[lang === 'en' ? 1 : 0]).onclick();
     assert.equal(calls, 2); assert.equal(block.querySelector('.gpu-check-result').textContent, words[1]);
-    const details = block.querySelector('details'); event(details, 'keydown', { key: 'Escape' });
+    const details = block.querySelector('details');
+    let stopped = false; event(details, 'keydown', { key: 'Tab', stopPropagation() { stopped = true; } });
+    assert.equal(stopped, false, 'Tab reaches the enclosing boot-dialog focus loop');
+    event(details, 'keydown', { key: 'Escape' });
     assert.equal(details.open, false); assert.equal(doc.activeElement, block.querySelector('summary'));
   }
 });
