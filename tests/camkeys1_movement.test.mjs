@@ -1,0 +1,61 @@
+await import('./net/register.mjs');
+if(process.env.CAMKEYS1_BASE==='1'){const {register}=await import('node:module');register('../tools/qa/camkeys/base_loader.mjs',import.meta.url);}
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {readFileSync}=await import('node:fs');
+const {createHash}=await import('node:crypto');
+const {execFileSync}=await import('node:child_process');
+const {setup,cameraHost}=await import('../tools/qa/staircam/audit.mjs');
+const {movementHost}=await import('../tools/qa/nqcampus/collision_audit.mjs');
+const {movementPoses}=await import('../tools/qa/camkeys/poses.mjs');
+const {stairMovementYaw}=await import('../js/cam_stairs.js');
+const BASE='64498e7c743af6537978c7196cd4a4b5567064bb';
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),degrees=a=>Math.abs(wrap(a))*180/Math.PI;
+const ctx=await setup();
+const inputs=[['W',1,0],['A',0,-1],['S',-1,0],['D',0,1],...Array.from({length:8},(_,i)=>['joy'+i,Math.cos(i*Math.PI/4)*.7,Math.sin(i*Math.PI/4)*.7])];
+
+test('CAMKEYS1 every volume, entry orbit, travel direction and keyboard/joystick input uses the displayed yaw',()=>{
+  let samples=0,hidden=0,max=0;const failures=[];
+  for(const pose of movementPoses(ctx))for(const orbit of [0,90,180,270])for(const [name,f,r]of inputs){
+    const H=cameraHost(ctx),M=movementHost(ctx);
+    H.pState.pos.set(pose.x,pose.y,pose.z);M.pState.pos=H.pState.pos;
+    Object.assign(H.cam,{yaw:orbit*Math.PI/180,pitch:.34,dist:4,cur:4,snap:true});H.update(1/60);
+    const yaw=Math.atan2(H.camera.position.x-H.tgt.x,H.camera.position.z-H.tgt.z);
+    M.cam.yaw=H.cam.yaw;
+    M.cam.stairMove=H.cam.stairMove;
+    Object.assign(M.input,{forward:f,right:r});
+    // Read the production requested displacement before collision sliding. A wall
+    // can remove a component of velocity and must not redefine the input basis.
+    const attempts=[];
+    const original=ctx.world.landmarkCollision;
+    ctx.world.landmarkCollision={...original,rescue:()=>false,canStep:(p,x,z)=>{attempts.push([x-p.x,z-p.z]);return original?.canStep?original.canStep(p,x,z,ctx.surfaceY(x,z,p.y)):true;}};
+    M.update(1/60,0);ctx.world.landmarkCollision=original;
+    const [dx,dz]=attempts[0]||[M.pState.pos.x-pose.x,M.pState.pos.z-pose.z];
+    const expected=Math.atan2(-Math.sin(yaw)*f+Math.cos(yaw)*r,-Math.cos(yaw)*f-Math.sin(yaw)*r);
+    const error=degrees(Math.atan2(dx,dz)-expected);samples++;max=Math.max(max,error);hidden+=!!H.cam.hid;
+    if(error>30)failures.push({id:pose.id,orbit,name,error});
+  }
+  console.log('CAMKEYS1_MATRIX '+JSON.stringify({samples,hidden,max,failures:failures.slice(0,12)}));
+  assert.equal(samples,1056);assert.equal(hidden,0);assert.deepEqual(failures,[]);
+});
+
+test('CAMKEYS1 held direction ignores camera motion, release and deliberate joystick turn rebase it',()=>{
+  assert.equal(typeof stairMovementYaw,'function');
+  const cam={yaw:0,stair:{yaw:Math.PI}};
+  assert.equal(stairMovementYaw(cam,1,0),Math.PI);
+  for(const yaw of [2.9,2.5,2,1,0,-1]){cam.stair.yaw=yaw;assert.equal(stairMovementYaw(cam,.7,.01),Math.PI);}
+  assert.equal(stairMovementYaw(cam,0,0),-1);
+  assert.equal(stairMovementYaw(cam,1,0),-1);
+  cam.stair.yaw=1.5;assert.equal(stairMovementYaw(cam,.7,.7),1.5);
+  cam.stair=null;cam.yaw=1.6;assert.equal(stairMovementYaw(cam,.7,.7),1.5,'no exit jump under a held thumb');
+  stairMovementYaw(cam,0,0);assert.equal(stairMovementYaw(cam,1,0),1.6);
+  for(const yaw of [0,.4,2,-2]){cam.yaw=yaw;assert.equal(stairMovementYaw(cam,1,0),yaw,'ordinary orbit outside remains immediate');}
+});
+
+test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{
+  const {beforeCamkeys1}=await import('./staircam1_oracles.mjs');
+  const source=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
+  assert.equal(source.split('\n').length-1,1798);
+  const old=execFileSync('git',['show',BASE+':js/main.js'],{timeout:30000});
+  assert.equal(createHash('sha256').update(beforeCamkeys1(source,'js/main.js')).digest('hex'),createHash('sha256').update(old).digest('hex'));
+});

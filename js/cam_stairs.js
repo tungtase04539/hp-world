@@ -4,6 +4,42 @@ export const STAIR_MIN_BOOM = 1.1;
 const cache = new WeakMap();
 const campusBounds = new WeakMap(); // NQEND1 C: reject the city before visiting any hall.
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+// CAMKEYS1: keep a held direction stable while the visibility search moves the eye.
+const movement = new WeakMap();
+const INPUT_TURN = Math.PI / 15;
+export function stairMovementYaw(cam,forward,right) {
+  let state=movement.get(cam);
+  if(!cam.stair&&!state?.held)return cam.yaw;
+  if(!state){state={held:false,look:0};movement.set(cam,state);}
+  if(Math.hypot(forward,right)<=.05){
+    state.held=false;state.look=0;
+    if(!cam.stair){movement.delete(cam);delete cam.stairMove;}
+    return cam.stair?.yaw??cam.yaw;
+  }
+  const angle=Math.atan2(right,forward);
+  if(!state.held||Math.abs(wrap(angle-state.angle))>INPUT_TURN){
+    state.yaw=cam.stair?.yaw??cam.yaw;state.angle=angle;state.look=0;state.held=true;
+  }
+  return state.yaw;
+}
+export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
+  const old=cam.stair,state=movement.get(cam);
+  if(snap&&state){state.held=false;state.look=0;}
+  if(old&&state&&cam.lastDrag!==state.lastDrag){
+    const drag=wrap(cam.yaw-(state.inputYaw??cam.yaw));
+    state.look+=drag;
+  }
+  const active=constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt);
+  if(active){
+    // Transitions translate the eye too: measure its displayed yaw, never a stale search yaw.
+    const yaw=Math.atan2(eye.x-target.x,eye.z-target.z);
+    cam.stair.yaw=yaw;
+    cam.yaw=yaw;
+    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
+    cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));
+  }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}
+  return active;
+}
 function inside(ring,x,z) {
   let yes=false;
   for(let i=0,j=ring.length-1;i<ring.length;j=i++) {
@@ -64,7 +100,7 @@ function clear(faces,eye,feet,view={near:.3,fov:60,aspect:2.2},aimY=feet.y+1.45)
   }
   return true;
 }
-export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
+function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   // NQEND1 C: installed plans are immutable; rebuild only when a terrace is added.
   // The existing outside-campus path now skips the entire terrace/hall scan.
   if(terraces){
@@ -102,12 +138,12 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
   const aim={x:feet.x,y:snap?feet.y+1.45:priorY+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-priorY)),z:feet.z},want=Math.max(.3,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
   const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=[];
   if(speed>.001){let y=feet.y;for(let i=1;i<=6;i++){const x=vx/speed*.15*i,z=vz/speed*.15*i,next=floorAt?.(feet.x+x,feet.z+z,y);if(Number.isFinite(next)&&Math.abs(next-y)<.4)y=next;ahead.push({x,y:y-feet.y,z});}}
-  // A flight is a constrained passage: bias toward the direction of travel,
-  // retaining input yaw for movement and returning its full orbit on exit.
-  const open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=speed>.001?Math.atan2(-vx,-vz):prev?.guide??open;
+  // CAMKEYS1: strafing/backing up must not turn the camera behind that velocity.
+  // Pointer orbit biases the visible search; it cannot accumulate a hidden exit yaw.
+  const input=movement.get(cam),open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=input?.held?input.yaw+input.look:(speed>.001?Math.atan2(-vx,-vz):prev?.guide??open)+(input?.look||0);
   let best=null,score=Infinity,preview=true;
   const probe=(yaw,pitch)=>{
-    const lower=Math.abs(wrap(yaw-guide))*1.2+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0);
+    const lower=Math.abs(wrap(yaw-guide))*(input?.look?3:1.2)+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0); // CAMKEYS1: deliberate orbit wins the soft continuity preference.
     if(lower>=score)return;
     const cp=Math.cos(pitch),dx=Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=Math.cos(yaw)*cp;
     const limit=Math.min(max,ray(faces,aim.x,aim.y,aim.z,dx,dy,dz,max+.4)-.4);

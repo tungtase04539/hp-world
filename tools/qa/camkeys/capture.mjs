@@ -1,0 +1,100 @@
+// CAMKEYS1: packaged native-GPU walks; only the starting pose is placed.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {PW_URL} from '../pw.mjs';
+import {gpuChromeArgs} from '../gpulock.mjs';
+import {setup} from '../nqcampus/cam_audit.mjs';
+import {movementPoses} from './poses.mjs';
+const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:process.argv[i+1];};
+const serveRoot=path.resolve(arg('--dist','E/dist')),out=path.resolve(arg('--out')),tier=+arg('--tier','3'),phone=tier===1;
+const result={dist:serveRoot,sha:JSON.parse(fs.readFileSync(path.join(serveRoot,'version.json'))).sha,runtimeHashes:Object.fromEntries(['js/main.js','js/footprints.js','js/lm/thptnq_campus.js','js/lm/thptnq_r1.js','js/cam_stairs.js'].filter(f=>fs.existsSync(path.join(serveRoot,f))).map(f=>[f,createHash('sha256').update(fs.readFileSync(path.join(serveRoot,f))).digest('hex')])),tier,routes:[],pageErrors:[],httpErrors:[],externalBlocked:[]};
+fs.mkdirSync(out,{recursive:true});
+const save=()=>fs.writeFileSync(path.join(out,'capture.json'),JSON.stringify(result,null,2)+'\n');
+const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.css':'text/css','.woff2':'font/woff2','.glb':'model/gltf-binary','.wasm':'application/wasm','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.svg':'image/svg+xml','.ogg':'audio/ogg','.mp3':'audio/mpeg'};
+const server=http.createServer((req,res)=>{
+  const name=decodeURIComponent(new URL(req.url,'http://localhost').pathname),file=path.resolve(serveRoot,'.'+(name==='/'?'/index.html':name));
+  if(!file.startsWith(serveRoot+path.sep)||name.split('/').some(p=>p.startsWith('.'))){res.writeHead(403).end();return;}
+  res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');res.setHeader('Cache-Control','no-store');
+  if(name==='/favicon.ico'){res.writeHead(204).end();return;}
+  if(fs.existsSync(file)&&fs.statSync(file).isFile()){fs.createReadStream(file).on('error',()=>res.destroy()).pipe(res);return;}
+  res.writeHead(404).end();
+});
+let browser;
+const tmp=fs.mkdtempSync('/Users/macstudio/hp-world-work/tmp/CAMKEYS1/browser-');
+const prior=process.env.TMPDIR;
+try {
+  const ctx=await setup(arg('--runtime-root'));
+  await new Promise(r=>server.listen(0,'127.0.0.1',r));
+  process.env.TMPDIR=tmp;
+  const {chromium}=await import(PW_URL);
+  browser=await chromium.launch({executablePath:process.env.CHROME_PATH,headless:true,timeout:60000,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist',...gpuChromeArgs(),'--disable-background-timer-throttling','--disable-renderer-backgrounding']});
+  const context=await browser.newContext({viewport:phone?{width:932,height:430}:{width:1280,height:720},deviceScaleFactor:phone?3:1,hasTouch:phone,isMobile:phone,serviceWorkers:'block'});
+  await context.addInitScript(()=>localStorage.setItem('hp3d.nq.role.v1',JSON.stringify({role:'guest',at:Date.now()})));
+  await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.hostname==='127.0.0.1')return route.continue();result.externalBlocked.push(u.origin+u.pathname);return route.abort();});
+  const page=await context.newPage();page.on('pageerror',e=>{result.pageErrors.push(e.message);save();});
+  page.on('response',r=>{if(r.status()>=400)result.httpErrors.push({status:r.status(),path:new URL(r.url()).pathname});});
+  await page.goto(`http://127.0.0.1:${server.address().port}/index.html?qa=1&server=off&qaTier=${tier}&nq2011=1&nq2011sync=0&time=10:00&timefreeze=1&weather=clear`,{waitUntil:'domcontentloaded',timeout:120000});
+  await page.waitForFunction(()=>window.__hp?.teleport&&window.__hp?.nq,null,{timeout:180000});
+  await page.evaluate(()=>window.__hp.nq.ready);
+  await page.waitForFunction(()=>!document.getElementById('startBtn')?.classList.contains('loading'),null,{timeout:180000});
+  await page.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]'))d.close();document.querySelector('#appearanceChoice [data-gender="male"]')?.click();document.getElementById('mpSolo')?.click();document.getElementById('startBtn')?.click();window.__hp.pinQuality(true);});
+  await page.waitForTimeout(1500);
+  if(await page.locator('#rotateDismiss').isVisible().catch(()=>false))await page.locator('#rotateDismiss').click();
+  await page.evaluate(async()=>{const {SITE}=await import('/js/nq/site.js');window.__hp.teleport(SITE.yard.centre.x,SITE.yard.centre.z,0,.3,14);});
+  await page.waitForFunction(()=>window.__hp.world.lmProc?.built?.thptnq,null,{timeout:120000});
+  await page.waitForTimeout(6000);
+  Object.assign(result,await page.evaluate(()=>{const h=window.__hp,g=h.renderer.getContext(),e=g.getExtension('WEBGL_debug_renderer_info');return {tier:h.tier,gpu:h.gpu,renderer:g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),playerSolidPlans:h.world.decks.terraces.filter(t=>t.playerSolids).map(t=>({id:t.id,volumes:t.playerSolids.length}))};}));
+  if(!/Metal|Apple/.test(result.renderer)||/SwiftShader|llvmpipe|software/i.test(result.renderer))throw Error('native Metal renderer required');
+
+  await page.evaluate(()=>{
+    const h=__hp,render=h.renderer.render;
+    window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
+    let prior=null;
+    h.renderer.render=function(scene,camera,...rest){
+      if(scene===h.scene&&camera===h.camera){
+        const p=h.pState.pos,m=camera.matrixWorld.elements;
+        const row={t:performance.now(),p:p.toArray(),eye:camera.position.toArray(),displayYaw:Math.atan2(m[8],m[10]),inputYaw:h.camYaw(),f:h.input.forward,r:h.input.right,visible:h.player.group.visible};
+        if(window.__keyRecording&&prior&&(row.f||row.r)){
+          const dx=row.p[0]-prior.p[0],dz=row.p[2]-prior.p[2],length=Math.hypot(dx,dz),yaw=prior.displayYaw;
+          const ex=-Math.sin(yaw)*row.f+Math.cos(yaw)*row.r,ez=-Math.cos(yaw)*row.f-Math.sin(yaw)*row.r;
+          row.distance=length;row.angle=length>1e-5?Math.acos(Math.max(-1,Math.min(1,(dx*ex+dz*ez)/length/Math.hypot(ex,ez))))*180/Math.PI:null;
+          window.__keyFrames.push(row);
+        }
+        prior=row;
+      }
+      return render.call(this,scene,camera,...rest);
+    };
+    h.hooks.on('rendered',()=>{
+      if(window.__keyRecording&&window.__keyFrames.length%2===0&&window.__keyShots.length<12)
+        window.__keyShots.push(h.renderer.domElement.toDataURL('image/jpeg',.65).split(',')[1]);
+    });
+  });
+  const cdp=phone?await context.newCDPSession(page):null,viewport=page.viewportSize(),joy={x:viewport.width*.23,y:viewport.height*.55};
+  for(const pose of movementPoses(ctx))for(const orbit of [0,90,180,270]){
+    await page.evaluate(({pose,orbit})=>{
+      __hp.teleport(pose.x,pose.z,orbit*Math.PI/180,.34,4);__hp.pState.pos.y=pose.y;__hp.pState.vy=0;
+      window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
+    },{pose,orbit});
+    await page.waitForTimeout(120);
+    await page.evaluate(()=>{window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=true;});
+    if(phone){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{...joy,id:1}]});
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:joy.x,y:joy.y-35,id:1}]});
+    }else await page.keyboard.down('KeyW');
+    try{await page.waitForFunction(()=>window.__keyFrames.length>=26,null,{timeout:15000});}
+    finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up('KeyW');}
+    const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots};});
+    const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),hidden:capture.frames.filter(r=>!r.visible).length};
+    row.strip=pose.id+'_'+orbit+'.jpg';
+    const jpg=await page.evaluate(async frames=>{
+      const images=await Promise.all(frames.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='data:image/jpeg;base64,'+src;}))),canvas=document.createElement('canvas'),w=400,h=Math.round(w*images[0].height/images[0].width);canvas.width=w*4;canvas.height=h*3;
+      const g=canvas.getContext('2d');images.forEach((im,i)=>g.drawImage(im,i%4*w,Math.floor(i/4)*h,w,h));return canvas.toDataURL('image/jpeg',.8).split(',')[1];
+    },capture.shots);
+    fs.writeFileSync(path.join(out,row.strip),Buffer.from(jpg,'base64'));
+    result.routes.push(row);save();console.log('CAMKEYS1_SAMPLE '+JSON.stringify({...row,frames:row.frames.length}));
+  }
+  await cdp?.detach();
+  result.complete=true;save();
+} finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}

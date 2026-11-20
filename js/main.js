@@ -565,12 +565,12 @@ function tryMove(nx, nz) {
 
 function updatePlayerOnFoot(dt, time) {
   const f = input.forward, r = input.right; if (world.landmarkCollision?.rescue(pState.pos)) { pState.vy = 0; pState.onGround = true; } // NQCOLLIDE3: atomic, before x0/cap
-  const mag = Math.min(1, Math.hypot(f, r));
+  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw; // CAMKEYS1: displayed, held-input basis
   const speed = (input.run ? RUN : WALK) * mag;
   const x0 = pState.pos.x, z0 = pState.pos.z;
 
   if (mag > 0.05) {
-    _fwd.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
+    _fwd.set(-Math.sin(moveYaw), 0, -Math.cos(moveYaw)); // CAMKEYS1
     _rgt.set(-_fwd.z, 0, _fwd.x);
     const dir = _fwd.multiplyScalar(f).add(_rgt.multiplyScalar(r)).normalize();
     // bước con ≤ 0,35 m: chạy 7 m/s ở khung 50 ms = 0,35 m — không xuyên tường mỏng (collider/footprint)

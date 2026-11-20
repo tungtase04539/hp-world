@@ -30394,3 +30394,10 @@ On ANGLE Metal, separate EXT_disjoint_timer_query_webgl2 render-pass queries can
 
 <!-- NQROOMS2 S2 provenance -->
 The aligned low-tier wall bands retriangulate five coplanar S2 passage-wall faces without changing their surface or the 74-triangle total. Before updating an old raw-byte pin, authenticate its baseline fixture, compare canonical faces at 1e-5, and prove both polygon differences have zero area. The NQROOMS2 stair-shell regression preserves the other 69 faces and every walking/camera field.
+
+
+## CAMKEYS1 (2026-11-20): displayed camera movement basis
+
+- The school visibility search can turn independently of the input orbit. Movement must read the displayed stair/corridor yaw, including the translated transition eye. A held keyboard/joystick direction latches its yaw until release or an input turn over 12 degrees.
+- js/cam_stairs.js owns the latch and adopts the displayed yaw as the orbit, so there is no hidden heading waiting at the volume exit. Real pointer drag biases the visibility search through lastDrag; replay-assigned yaw is not a pointer drag. Two in-place main.js lines feed the shared keyboard/touch movement function; main.js remains 1798 lines.
+- Reviewed undo records are in tools/qa/staircam/provenance.json (main) and tools/qa/camkeys/provenance.json (camera), exported by tests/staircam1_oracles.mjs. CAMKEYS1_BASE=1 loads the immutable dispatch camera for the negative control. Native packaged captures use tools/qa/camkeys/capture.mjs through gpulock.
