@@ -13,10 +13,19 @@ export function toast(root, message, {error = false, duration = 6000} = {}) {
   const close = document.createElement('button'); close.className = 'pc-btn icon'; close.setAttribute('aria-label', 'Đóng thông báo'); close.append(icon('close')); item.append(close);
   // HUDFIX3: the local error stays dismissible; its shared copy cannot hold safety up.
   let local=null,shared=item;
-  if(error){
+  const localOwner=root.closest?.('dialog[open],#phone:not([hidden]),[role="dialog"],[aria-modal="true"]'); // HUDFIX3: feedback stays with its open owner.
+  if(error||localOwner){
     local=root.querySelector('.pc-toasts');
     if(!local){local=document.createElement('div');local.className='pc-toasts';root.append(local);}
-    local.append(item);shared=item.cloneNode(true);
+    local.append(item);
+    if(!error){
+      let remaining=duration,started=performance.now(),timer=null;
+      const dismiss=()=>{clearTimeout(timer);timer=null;item.remove();};
+      const resume=()=>{if(timer===null&&remaining>0&&Number.isFinite(remaining)){started=performance.now();timer=setTimeout(dismiss,remaining);}};
+      const pause=()=>{if(timer!==null){clearTimeout(timer);timer=null;remaining=Math.max(1,remaining-(performance.now()-started));}};
+      close.onclick=dismiss;item.onmouseenter=item.onfocusin=pause;item.onmouseleave=item.onfocusout=resume;resume();return dismiss;
+    }
+    shared=item.cloneNode(true);
   }
   const queued=noticeCenter().enqueueNode(shared,{ms:error?9000:duration<=0?Infinity:duration,priority:error?'activity':'info',source:'port-kit'});
   const dismiss=()=>{queued.dismiss();if(local)item.remove();};

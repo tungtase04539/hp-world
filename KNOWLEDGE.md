@@ -30463,3 +30463,6 @@ Port-kit errors retain a sticky dismissible copy in the caller pc-toasts region.
 
 <!-- HUDFIX3 item 3 -->
 Incoming voice invitations use activity priority for 20 seconds with an explicit interrupt flag. Only these invitations bypass modal/text blockers; ordinary activity still defers. Native-dialog parenting and popover presentation keep answer/end actionable; remote expiry still withdraws the matching call.
+
+<!-- HUDFIX3 item 4 -->
+Port-kit success feedback in an open dialog or phone stays in its local pc-toasts region, with the original finite lifetime, reading pause and dismiss action. It never creates a delayed duplicate in the shared lane.
