@@ -22,6 +22,11 @@ test('NQHUD2 has no overflow drop, and critical notices keep FIFO order',()=>{
   let now=0;const q=createNoticeScheduler({now:()=>now});for(let n=0;n<80;n++)q.push({source:String(n),priority:n<3?'critical':'info',ms:1});
   for(let n=0;n<80;n++){assert.equal(q.tick().source,String(n));now++;}assert.equal(q.tick(),null);assert.equal(q.snapshot().delivered,80);
 });
+test('NQHUD2 a hidden page preserves even a critical notice until it can be seen',()=>{
+  let now=0;const q=createNoticeScheduler({now:()=>now});q.push({source:'critical',priority:'critical',ms:1000});q.tick();now=100;
+  assert.equal(q.tick({hidden:true}),null);now=100000;assert.equal(q.tick({hidden:true}),null);assert.equal(q.snapshot().delivered,0);
+  assert.equal(q.tick().remaining,900);now+=900;assert.equal(q.tick(),null);assert.equal(q.snapshot().delivered,1);
+});
 test('NQHUD2 rewards stay typed and bilingual and do not absorb descriptive prose',()=>{
   assert.equal(uiPlain(noticeRewardText({coins:50,xp:20},'vi')),'+50 xu · +20 XP');assert.equal(uiPlain(noticeRewardText({coins:50,xp:20},'en')),'+50 coins · +20 XP');
   assert.deepEqual(parseNoticeReward('+50 xu · +20 XP'),{coins:50,xp:20});assert.equal(parseNoticeReward('Finished: +20 XP'),null);

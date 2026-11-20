@@ -16,12 +16,12 @@ export function createNoticeScheduler({now=Date.now,mergeMs=400}={}){
     const row={...item,id:++serial,sequence:serial,priority,units:1,created:now(),remaining:item.ms===Infinity?Infinity:Math.max(1,Number(item.ms)||3400),reward:valid?{coins:reward.coins??0,xp:reward.xp??0}:null};
     pending.push(row);return row.id;
   }
-  function tick({blocked=false}={}){
+  function tick({blocked=false,hidden=false}={}){
     account();if(active?.remaining===0)complete();
-    if(active&&(blocked&&active.priority<100||active.available?.()===false||pending.some(r=>r.priority>active.priority))){pending.push(active);active=null;}
+    if(active&&(hidden||blocked&&active.priority<100||active.available?.()===false||pending.some(r=>r.priority>active.priority))){pending.push(active);active=null;}
     pending.sort(order);
     if(!active){
-      const first=pending.find(r=>(!blocked||r.priority===100)&&r.available?.()!==false);
+      const first=pending.find(r=>!hidden&&(!blocked||r.priority===100)&&r.available?.()!==false);
       if(first&&(!first.reward||now()-first.created>=mergeMs)){pending.splice(pending.indexOf(first),1);active=first;}
     }
     at=now();return active;

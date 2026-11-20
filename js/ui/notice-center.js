@@ -6,12 +6,12 @@ import copy from '../../content/nq/calm_hud2.json' with {type:'json'};
 import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../shared/ui_text.js';
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
-export const NOTICE_BLOCKERS='dialog[open],[role="dialog"][aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
+export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
 export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast';
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
   if(doc.hidden)return true;
-  if(doc.activeElement?.matches?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return true;
+  if(doc.activeElement?.isContentEditable||doc.activeElement?.matches?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'))return true;
   return [...doc.querySelectorAll?.(NOTICE_BLOCKERS)??[]].some(node=>{
     for(let n=node;n&&n!==doc;n=n.parentElement??n.parentNode)if(!ownerShown(n))return false;
     return !node.getClientRects||node.getClientRects().length>0;
@@ -53,7 +53,7 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
         queue.finish(card.id);card.release();card.wrapper?.remove();cards.delete(node);
       }
     }
-    const next=queue.tick({blocked:blocked()});
+    const next=queue.tick({blocked:blocked(),hidden:!!doc.hidden});
     if(current!==next){hide(current);if(current?.owned&&!queue.snapshot().pending.some(r=>r.id===current.id))current.node.remove();current=next;if(current)paint(current);}
     const state=queue.snapshot();
     for(const [node,card]of cards){
