@@ -9,7 +9,7 @@ for(const phone of [false,true])test('CAMKEYS2 actual projected '+(phone?'touch 
   // Match the packaged capture's idle placement before pressing a real control.
   const r=await continuousInputs(inputs,{warmup:8,aspect:phone?932/430:16/9,checkGeometry:true});
   console.log('CAMKEYS2_SCREEN '+JSON.stringify({device:phone?'phone':'pc',...r}));
-  assert.equal(r.samples,phone?4224:2112);
+  assert.equal(r.samples,phone?4608:2304); // +NQPASS1 WC passage volume (owner 20/11).
   assert.ok(r.moving>r.samples*.8,'alignment must not be obtained by disabling movement');
   assert.equal(r.screenOver30,0,JSON.stringify(r.screenFailures));
   assert.equal(r.flips,0,JSON.stringify(r.flipExamples));

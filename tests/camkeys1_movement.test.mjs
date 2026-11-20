@@ -101,9 +101,9 @@ test('CAMKEYS1 input already held before entry keeps its world basis at the boun
 });
 
 test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{
-  const {beforeCamkeys1,beforeCamkeys2}=await import('./staircam1_oracles.mjs'); // CAMKEYS2 undone first (owner 20/11).
+  const {beforeCamkeys1}=await import('./staircam1_oracles.mjs'); // beforeCamkeys1 also undoes CAMKEYS2 first.
   const source=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
   const old=execFileSync('git',['show',BASE+':js/main.js'],{timeout:30000});
-  assert.equal(createHash('sha256').update(beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(beforeCamkeys2(source,'js/main.js'),'js/main.js'),'js/main.js')).digest('hex'),createHash('sha256').update(old).digest('hex'));
+  assert.equal(createHash('sha256').update(beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(source,'js/main.js'),'js/main.js')).digest('hex'),createHash('sha256').update(old).digest('hex'));
 });
