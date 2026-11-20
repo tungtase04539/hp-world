@@ -43,3 +43,15 @@ test('SPAWN1 arrival waits for the real Play screen to finish before opening the
     started=true;api.tick(NOW+100);assert.ok(dialog(h),'the first arrival still prompts after Play');
   }finally{await api?.dispose();h.restore();}
 });
+test('SPAWN1 arrival waits for another entry dialog without consuming the first-visit prompt',async()=>{
+  const {NOTICE_BLOCKERS}=await import('../../js/ui/notice-center.js');
+  const h=host({role:null,at:NOW});let api,entryOpen=true;
+  const entry={parentNode:h.doc.body,getClientRects:()=>[{}]};
+  h.doc.querySelectorAll=selector=>selector===NOTICE_BLOCKERS&&entryOpen?[entry]:[];
+  try{
+    h.game.place(-233.2,274,0);
+    api=await createInstallation(h.game,{win:h.win,doc:h.doc,storage:h.storage,now:h.now,THREE:h.THREE,AudioContext:null,search:'?nq2011=1&nq2011sync=0'});await api.ready;
+    api.tick(NOW);assert.equal(dialog(h),undefined,'an existing origin dialog keeps its input and focus');
+    entryOpen=false;api.tick(NOW+100);assert.ok(dialog(h),'the role prompt follows the completed entry flow');
+  }finally{await api?.dispose();h.restore();}
+});
