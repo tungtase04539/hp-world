@@ -113,3 +113,49 @@ export async function runRoutes(page, dir, receipt, checkpoint) {
     }
   }
 }
+
+// Additional ordinary-speed check. Change heading and throttle only after mounting.
+// Every metre between the two roads goes through the game's vehicle integrator.
+export async function nativeRide(page, checkpoint) {
+  // This optional drive comes after all timed routes. Keep progress if Chromium disconnects.
+  await page.exposeFunction('lowendNativeProgress', checkpoint);
+  return page.evaluate(()=>new Promise((resolve,reject)=>{
+    const {h,bike,ridePoint,routeM,setJoystick}=lowendRun;
+    const points=Array.from({length:Math.ceil(routeM)+1},(_,i)=>ridePoint(Math.min(i,routeM)));
+    const offsetPoint=(i,offset)=>({x:points[i].x-points[i].tz*offset,z:points[i].z+points[i].tx*offset});
+    const start=offsetPoint(0,1.6),direction=points[0],rows=[];
+    h._aerialCam=null;h.setTime(13/24);
+    h.teleport(start.x,start.z,Math.atan2(-direction.tx,-direction.tz),.16,7);
+    bike.pos.set(start.x,2.11,start.z);bike.heading=Math.atan2(direction.tx,direction.tz);bike.vel=0;
+    h.mount(bike);setJoystick(0,1);
+    let index=0,lastProgress=performance.now(),last=lastProgress;
+    const began=last;
+    let lastReport=began;
+    const off=h.hooks.on('rendered',()=>{
+      try {
+        const now=performance.now(),{x,y,z}=bike.pos,stalled=now-lastProgress;
+        let nearest=index,best=Infinity;
+        for(let i=index;i<=Math.min(index+10,points.length-1);i++){
+          const d=Math.hypot(x-points[i].x,z-points[i].z);
+          if(d<best){nearest=i;best=d;}
+        }
+        if(nearest>index){index=nearest;lastProgress=now;}
+        rows.push([now-last,x,y,z,bike.vel,index,h.renderer.info.render.calls,h.renderer.info.render.triangles]);last=now;
+        if(now-lastReport>=5000){
+          lastReport=now;
+          const mem=h.memdiag.meter;
+          window.lowendNativeProgress({index,elapsedMs:now-began,end:[x,y,z],frames:rows.length,
+            heapBytes:performance.memory.usedJSHeapSize,textureBytes:mem.tex,geometryBytes:mem.geo}).catch(()=>{});
+        }
+        const arrived=index>=points.length-3;
+        if(arrived || stalled>25000 || now-began>1200000){
+          off();setJoystick(0,0);
+          resolve({arrived,reason:arrived?'arrived':stalled>25000?'blocked':'time limit',routeM,index,
+            elapsedMs:now-began,start,end:[x,y,z],tier:h.tier,gpu:h.gpu,rows});return;
+        }
+        const aim=offsetPoint(Math.min(index+4,points.length-1),stalled>6500?-1.8:stalled>2800?0:1.6);
+        bike.heading=Math.atan2(aim.x-x,aim.z-z);
+      }catch(error){off();setJoystick(0,0);reject(error);}
+    });
+  }));
+}

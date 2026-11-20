@@ -5,6 +5,7 @@ import json
 import math
 import statistics
 import sys
+from bisect import bisect_right
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -81,23 +82,31 @@ def evidence(file):
     for phase in ('boot', 'play'):
         tagged = cpu_profile(file.with_name(phase+'.cpuprofile.gz'), navigation)
         inclusive = Counter()
-        for _, dt, kinds in tagged:
+        begin = max(0, (d['stages']['world']['Timestamp']-navigation)*1000) if phase=='play' else 0
+        stop = ((d['stages']['night']['Timestamp']-navigation)*1000
+                if phase=='play' else d['first']['firstInteractive'])
+        for at, dt, kinds in tagged:
+            dt = max(0, min(at+dt,stop)-max(at,begin))
             for group in kinds:
                 inclusive[group] += dt
         tags[phase] = dict(inclusive.most_common())
         if phase == 'play':
+            sample_ends = [at + dt for at, dt, _ in tagged]
             for name, part in d['routes'].items():
                 start = part['start']
                 for row in part['rows']:
                     end = start + row[0]
                     if row[0] > 100:
                         cost = Counter()
-                        for at, dt, kinds in tagged:
-                            if at+dt <= start or at >= end:
-                                continue
+                        index = bisect_right(sample_ends, start)
+                        while index < len(tagged):
+                            at, dt, kinds = tagged[index]
+                            if at >= end:
+                                break
                             overlap = min(at+dt,end)-max(at,start)
                             for group in kinds:
                                 cost[group] += overlap
+                            index += 1
                         stalls.append({'route':name, 'ms':round(end-start,1), 'from':round(start,1),
                                        'sampledMs':{k:round(v,1) for k,v in cost.most_common(5)}})
                     start=end
@@ -138,6 +147,10 @@ for file in sorted(root.glob('*/*/*/run.json')):
          'bootScriptMs':1000*d['stages']['ready']['ScriptDuration'],
          'bootStyleLayoutMs':1000*(d['stages']['ready']['LayoutDuration']+d['stages']['ready']['RecalcStyleDuration']),
          'bootGCMs':tags['boot'].get('GC',0),'playGCMs':tags['play'].get('GC',0),
+         'playDrawMs':tags['play'].get('Three draw',0),
+         'playShaderMs':tags['play'].get('shader',0),
+         'bootTaskMs':1000*d['stages']['ready']['TaskDuration'],
+         'playTaskMs':1000*(window['TaskDuration']-start['TaskDuration']),
          'scriptMs':1000*(window['ScriptDuration']-start['ScriptDuration']),
          'styleLayoutMs':1000*sum(window[i]-start[i] for i in ('LayoutDuration','RecalcStyleDuration')),
          'pageErrors':len(d['pageErrors']),'httpErrors':len(d['httpErrors'])}

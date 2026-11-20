@@ -5,7 +5,7 @@ import dc from 'node:diagnostics_channel';
 import {gzipSync} from 'node:zlib';
 import {PW_URL} from '../pw.mjs';
 import {staticServer, enterSolo} from '../gfx/perf_gate_lib.mjs';
-import {runRoutes} from './routes.mjs';
+import {runRoutes, nativeRide} from './routes.mjs';
 
 const [dist, out, profile, variant = 'base', run = '1'] = process.argv.slice(2);
 const profiles = {
@@ -120,6 +120,21 @@ try {
     assets:__hp.assetFetchLog(),timing:__hp.timing,bootProfile:__hp.bootProfile}));
   receipt.netFiles=Object.fromEntries(served);
   receipt.complete=true;
+  const extraDrive = run==='1' && (variant==='1'||variant==='off') && (profile==='metal'||profile==='phone6');
+  if(extraDrive || process.argv.includes('--native-ride')){
+    let progress={routeM:receipt.setup.routeM,tier:receipt.boot.tier,gpu:receipt.boot.gpu,
+      index:0,elapsedMs:0,arrived:false};
+    try {
+      const ride=await nativeRide(pg, update=>{
+        Object.assign(progress,update);
+        save('native-progress.json',progress);
+      });
+      save('native-ride.json',ride);
+    } catch(error) {
+      save('native-ride.json',{...progress,reason:error.message});
+      console.error('Supplementary drive interrupted:',error.message);
+    }
+  }
 } catch(e) {receipt.failure=e.stack;console.error(e.message);process.exitCode=1;}
 finally {
   save('run.json',receipt);

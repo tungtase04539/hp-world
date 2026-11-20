@@ -30562,3 +30562,6 @@ The platform caller passes a pc-kit wrapper containing its native dialog. Resolv
 
 <!-- HUDFIX3 drag completion -->
 When rebasing a held direction during a drag, retain the unconsumed look offset. The collision-constrained camera may need several frames to finish a half turn; follow its displayed yaw until that explicit look settles, without truncating the requested rotation.
+
+<!-- LOWEND1 -->
+Trên gói hotfix d225b3f, một khung đêm của TIER 1, ANGLE Metal Apple M5 Ultra, giả lập CPU ×6, dài 4.458 ms. Có 3.526 ms mẫu CPU trong worldProbe → groundAt để đặt biển địa danh. So 29 vị trí và cao độ trước khi đổi raycast. Đếm khung từ hook rendered, ghép timestamp CPU profile với NavigationStart, và xác nhận người chơi đi được sau khi chọn Khách trong sân lễ. Xem đồ thị mẫu, ảnh và kết quả ba lượt trong docs/LOWEND1_REPORT.md.
