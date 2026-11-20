@@ -30472,3 +30472,6 @@ Notice focus blockers are text/search/email/url/tel/password/number inputs, text
 
 <!-- HUDFIX3 item 6 -->
 A visible but blocked pending queue retries every 500 ms while idle. Closing a dialog/chat/phone/voice blocker therefore drains the queue even if its final attributes no longer match the observer selector. Empty or background queues do not poll.
+
+<!-- HUDFIX3 item 7 -->
+Owner 20/11: open to crawlers also applies to cam-nang/index.html. Remove its leftover noindex,nofollow meta; retain the guide title and description.
