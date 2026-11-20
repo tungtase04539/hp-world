@@ -21,7 +21,7 @@ const BASE={
   // INTEG2 with NQWIN2: the stair-free replay of the final module (STAIRCAM1 module delta 5ee1c77d7..9f8de9a4b reverse-applied)
   // measured 12204/31493 before the INTEG2 window fixes (12439/31866 after them) and the same collision 02467107…; without windows the parent 5ee1c77d7 measured 9445/24339.
   triangles:{1:15600,3:35273}, // final window build: 12559/32238 minus STAIRCAM1's 120/372 (stair-free replay re-measured)
-  collision:'16b9d14e3716f5d247e002ecc35d6c676485002a594172023b5074abd1e87e53', // owner 20/11: D6 corridor section and central stair; INTEG2 1e-5 census.
+  collision:'93b923d243fd05c3c75603e03012c781f2616896fe021a714f819c2a4370f55c', // owner 20/11: D6 corridor section and central stair + NQPASS1 WC passage (D6CORE1 base lacked it: 16b9d14e→93b923d2); INTEG2 1e-5 census.
   walking:{1:'771a18df399044c7b5d7dd42b11857bf93897b9a765305f765c782ee4c1ddaca',3:'389a5bf9409962e9458c2022db2b0a5b8bb2f5155e389d81dcd017ebd2a22d7f'},
   positions:{1:'0bbb53a6f773dcc34d6c31e8f050896c2cf4ffbd8c50420d94c3d4642e095450',3:'c646bf2cbe93da60c0d49b4531a171e0a3406a026ac14443aab7e61533534dfe'},
 };
