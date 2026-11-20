@@ -11,7 +11,7 @@ for(const tier of [3,1]){
  add(`B-seven-doors-T${tier}.jpg`,`NQEND1 B | T${tier} | before card / after entry / after aperture`,3,
   ['gym','P24','P25','P26','P27','A2-1','A2-2'].flatMap(id=>[{file:`entries/before_t${tier}_${id}_prompt.png`,label:`BEFORE ${id} card`},{file:`entries-final/final_t${tier}_${id}_prompt.png`,label:`AFTER ${id} entry`},{file:`details/final-T${tier}-day-door-${id}.jpg`,label:`AFTER ${id} aperture`}]));
  add(`C-corridor-T${tier}.jpg`,`NQEND1 C | production camera, real ${tier===1?'touch':'keyboard'} route | T${tier} | before / after`,4,
-  [false,true].flatMap(back=>[0,1,2].flatMap(i=>['before','final'].map(phase=>({file:`${phase}-T${tier}-day-walk-L2-${back}-${i}.jpg`,label:`${phase==='before'?'BEFORE':'AFTER'} ${back?'back':'forward'} #${i}`})))));
+  [false,true].flatMap(back=>[0,1,2].flatMap(i=>['before','accepted'].map(phase=>({file:`${phase}-T${tier}-day-walk-L2-${back}-${i}.jpg`,label:`${phase==='before'?'BEFORE':'AFTER'} ${back?'back':'forward'} #${i}`})))));
  add(`D-yard-pending-T${tier}.jpg`,`NQEND1 | yard 12:00 / 21:00 | T${tier} | D night closure NOT DONE`,2,
   ['before','final'].flatMap(phase=>['day','night'].map(time=>({file:`details/${phase}-T${tier}-${time}-yard.jpg`,label:`${phase} ${time==='day'?'12:00':'21:00'}`}))));
 }

@@ -9,11 +9,11 @@ import {acquireGpu,gpuChromeArgs} from '../gpulock.mjs';
 import {releaseText} from '../../build_pages.mjs';
 const ROOT=fileURLToPath(new URL('../../../',import.meta.url)),argv=process.argv.slice(2);
 const arg=(key,fallback)=>{const i=argv.indexOf('--'+key);return i<0?fallback:argv[i+1];};
-const dist=path.resolve(arg('dist',path.join(ROOT,'E/dist'))),out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/ENTER_SHARED/NQENTER1'));
+const dist=path.resolve(arg('dist',path.join(ROOT,'E/dist'))),out=path.resolve(arg('out','/Users/macstudio/hp-world-work/jobs-out/NQEND_SHARED/entries-final'));
 const base=arg('base',null),tiers=arg('tiers','3,1').split(',').map(Number),all=JSON.parse(base?execFileSync('git',['show',base+':content/nq/entries.json'],{cwd:ROOT,encoding:'utf8',timeout:30000}):fs.readFileSync(path.join(ROOT,'content/nq/entries.json'))).rooms;
 const selected=['P1','P28','P6','P24','P12','P17','P32','A2-1','gym','D4-1'];
-const tag=arg('tag',base?'before':'after'),wanted=arg('rooms','').split(',').filter(Boolean),clock=arg('time','10:00');
-const result={tag,base,dist,runs:[],pageErrors:[],consoleErrors:[],failures:[]},overrides=new Map();
+const tag=arg('tag',base?'before':'final'),wanted=arg('rooms','D4-4,D4-5,D4-6,gym,P24,P25,P26,P27,A2-1,A2-2').split(',').filter(Boolean),clock=arg('time','10:00');
+const result={tag,base,dist,version:JSON.parse(fs.readFileSync(path.join(dist,'version.json'))),runs:[],pageErrors:[],consoleErrors:[],failures:[]},overrides=new Map();
 fs.mkdirSync(out,{recursive:true});
 if(base)for(const name of execFileSync('git',['diff','--name-only',base,'HEAD','--','js/nq','content/nq'],{cwd:ROOT,encoding:'utf8',timeout:30000}).trim().split('\n').filter(Boolean)){
   try{const source=execFileSync('git',['show',base+':'+name],{cwd:ROOT,timeout:30000,stdio:['ignore','pipe','ignore']});overrides.set('/'+name,Buffer.from(releaseText(name,source.toString('utf8')).out));}catch{overrides.set('/'+name,null);}
@@ -88,12 +88,21 @@ try{
         if(phone){if(!base||await page.locator('[data-nq-context]').isVisible())await page.locator('[data-nq-context]').tap();else row.input='no available touch action';}else await page.keyboard.press('KeyE');
         await page.waitForTimeout(1700);row.inside=await state();row.memoryInside=await memory();
         await page.screenshot({path:path.join(out,`${tag}_t${tier}_${entry.id}_inside.png`),timeout:30000});
-        if(row.inside.indoor){row.exitInput=phone?'touch leave context':'keyboard E leave';if(phone)await page.locator('[data-nq-context]').tap();else await page.keyboard.press('KeyE');await page.waitForTimeout(650);}
-        row.back=await state();row.memoryBack=await memory();
+        if(row.inside.indoor){
+          // A's offices spawn beside their exit: prove the same real E/tap action.
+          // The inherited seated classrooms spawn away from the exit; use their existing leave control.
+          const contextExit=/^D4-[456]$/.test(entry.id)||row.inside.prompt?.includes('Rời phòng');
+          row.exitInput=contextExit?(phone?'touch leave context':'keyboard E leave'):(phone?'touch hub leave':'keyboard Escape');
+          if(contextExit){if(phone)await page.locator('[data-nq-context]').tap();else await page.keyboard.press('KeyE');}
+          else if(phone){await page.locator('[data-nq-hub-button]').tap();await page.locator('[data-nq-hub-action=leave]').tap();}
+          else await page.keyboard.press('Escape');
+          await page.waitForTimeout(650);
+        }
+        row.back=await state();row.back.supportY=await page.evaluate(async()=>{const {surfaceY}=await import('/js/world.js'),p=window.__hp.pState.pos;return surfaceY(p.x,p.z,p.y);});row.memoryBack=await memory();
         await page.screenshot({path:path.join(out,`${tag}_t${tier}_${entry.id}_back.png`),timeout:30000});
         if(!base&&(!row.inside.indoor||row.inside.entryId!==entry.id||row.back.indoor))result.failures.push(`t${tier} ${entry.id}: entry/exit failed`);
       }
-      if(!base&&row.back&&Math.abs(row.back.pos.y-entry.door.y)>.1)result.failures.push(`t${tier} ${entry.id}: exit lost the supported floor`);
+      if(!base&&row.back&&Math.abs(row.back.pos.y-(/^D4-[456]$/.test(entry.id)?entry.door.y:row.back.supportY))>.1)result.failures.push(`t${tier} ${entry.id}: exit lost the supported floor`);
       if(!base&&!hinted(row.prompt))result.failures.push(`t${tier} ${entry.id}: prompt missing`);
       save();console.log(tag+' t'+tier+' '+entry.id+' '+(row.inside?JSON.stringify({indoor:row.inside.indoor,id:row.inside.entryId}):'prompt'));
     }
