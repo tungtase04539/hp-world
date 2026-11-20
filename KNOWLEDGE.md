@@ -30357,3 +30357,20 @@ NQWIN2 certified runtime 94ced948d: three native Metal boots per day/night/tier 
 - Bản trường cuối đo 12718/12772/29133/32621 tam giác, 8 call; trần T1=12922 (+150), T3=33121 (+500). Cộng đúng A +6/+6/+16/+16 và B +207/+207/+367/+367; C không đổi mesh. Băm hình học dùng census lượng tử 1e-5; chưa kiểm Windows.
 - Camera C nhớ hộp bao của các hành lang/cầu thang, huỷ cache khi thêm terrace. Ngoài hộp bao không quét thêm volume từng frame; test đếm truy cập 120 frame ngoài trường = 0. js/main.js giữ nguyên 1798 dòng.
 - D (đóng cửa theo đồng hồ + ngoại lệ phòng sự kiện), E (khớp màu T1/T3 và chỉ nẹp xanh mỏng), F (kiểm toàn bộ lá 90 độ) chưa hoàn thành, không đưa bản sửa dở vào A–C.
+
+
+## NQHUD2 A — một hàng đợi thông báo (20/11/2026)
+
+- `js/ui/notice-state.js` giữ FIFO theo critical/activity/info, không bỏ mục khi đầy; chỉ trừ thời gian thực sự hiện, gộp xu/XP trong 400 ms. `notice-center.js` là owner duy nhất của toast/banner và thẻ update/GPU; các hàm công khai giữ chữ ký, NQ chuyển thẳng qua enqueueNotice khi host có API.
+- Thẻ update/GPU luân phiên 8 giây, nhắc lại sau 60 giây nếu owner chưa đóng; GPU details chỉ mở theo yêu cầu. Critical dùng manual popover để vượt native dialog. CSS NQHUD2 ở cuối game-ui/touch giữ dải trên cùng, không sửa hình học hay main.js.
+
+- NQHUD2 C: `info-peek.js` so sánh riêng tiền, tiêu đề/bước mục tiêu và phase lễ; không dùng giây/độ xa làm trigger. Bản sao các node chữ đã render giữ nguồn và focus, hiện 4 giây hoặc hover chuột; thay đổi lúc bận chờ đến khi đóng. Không chuyển node live sang thẻ tự mở.
+
+- NQHUD2 D: QA cửa dùng `doorPromptState` chọn `[data-nq-context]` đang hiện trước prompt/ctxBtn cũ, và chạm đúng selector đó. Capture hỗ trợ dọc/ngang 430×932/932×430 cùng PC 1920×1080, tên ảnh chứa variant và dùng JPG.
+
+- NQHUD2 A inventory mở rộng: toast của port-kit vào cùng owner, giữ hàm đóng, pause khi hover/focus và lỗi cần đóng chủ động. Shuttle/kite/street-event/phone banner được lớp UI chụp node đã render trước khi timer của producer xóa/thay; action chuyển tới callback gốc, tuổi thông báo tính lại từ lúc thấy. Các panel kết quả/điểm hoạt động không phải toast.
+
+- NQHUD2 hoàn thiện A: lời mời/lỗi thoại dùng enqueueNode, giữ callback nhận/kết thúc và rút lời mời khi hết hạn. Cảnh báo cứu hộ ghi thẳng toast được chụp từ mutation records; timer cũ không được cắt lượt đang hiện. Bình hoa giữ cả toast và caption; thông báo ngoài trận của match4v4 giữ từng lần thay chữ và callback, còn đếm ngược/calibration/điểm trong UI hoạt động vẫn do owner cập nhật.
+- NQHUD2 critical có nút bấm phải là con của native dialog đang mở trước khi showPopover: popover ở ngoài vẫn bị inert. Khi dialog bị gỡ, trả surface về body; mọi thông báo, kể cả critical, giữ thời gian còn lại khi tab bị ẩn. Update/GPU tạm dừng lượt khi hover/focus/details mở.
+
+- NQHUD2 A: thẻ nhắc lưu nhân vật online `.pc-save` dùng cùng queue persistent card (info, pause khi đọc, hoãn khi bận); nút Nhắc lại sau giữ snooze của owner và dừng retry. Nhắc lưu legacy `hp:save-due` vẫn được game-hud đổi thành nút mở chủ động.

@@ -3,12 +3,13 @@ import copy from '../../../content/nq/calm_hud.json' with {type:'json'};
 import names from '../../../content/nq/namesakes.json' with {type:'json'};
 import {contentTable,contentText,setUiText,uiPlain,uiJoin,uiFormat} from '../../shared/ui_text.js';
 import {ACTIONS,HUB_KEY,firstVisit,markVisited,chooseContext} from './calm-state.js';
+import {createInfoPeek} from './info-peek.js'; // NQHUD2
 const COPY=contentTable(copy,'content/nq/calm_hud.json');
 const NAMES=contentTable(names,'content/nq/namesakes.json');
 export const campusText=(key,lang='vi')=>contentText(COPY,key,lang);
 export const campusRoomNames=lang=>NAMES.namesakes.map((row,index)=>({id:row.id,label:contentText(NAMES,['namesakes',index,'name'],lang),door:index===0?'L1':'L2'}));
 const visible=n=>!!n&&!n.hidden&&!n.classList?.contains('hidden')&&(!n.getClientRects||n.getClientRects().length>0);
-export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows,infoLabel}){
+export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,context,closePeers,details,roomRows,infoLabel,infoPhase,infoPhaseText}){ // NQHUD2
   // Minimal legacy test hosts have no live HUD; leave their owner APIs untouched.
   if(!doc.body?.classList||!doc.getElementById)return {tick(){},dispose(){},isOpen:()=>false};
   let enabled=false,panel=null,coach=null,oldFocus=null,lastLang=lang(),active=null,dead=false,joy=null,held=new Set(),pointer=null,coachPending=firstVisit(storage);
@@ -23,6 +24,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
   const overlaySelectors='[role="dialog"][aria-modal="true"],.nqDrum[role="dialog"],.nqBoardOverlay,[data-nq-reader],[data-nq-timeline],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,[data-nq-keepsake],[data-nq-teacher-id],[aria-labelledby="nq-role-title"],.nq-id-overlay';
   function activity(){return [...doc.querySelectorAll(overlaySelectors)].some(visible);}
   function external(){return [...doc.querySelectorAll('dialog[open],#phone:not([hidden]),#map2:not([hidden]),#dialogue:not(.hidden),#helpModal:not(.hidden),#chatBox.open,#wheel:not(.hidden)')].some(visible);}
+  const peek=createInfoPeek({doc,win,button:info,enabled:()=>enabled,blocked:()=>!!panel||activity()||external()||!!doc.activeElement?.closest?.('input,textarea,select,[contenteditable="true"],[role="textbox"]'),phase:infoPhase,phaseText:infoPhaseText}); // NQHUD2
   const wake=()=>doc.dispatchEvent(new win.CustomEvent('hp:hud-wake'));
   function dismiss(){coach?.remove();coach=null;markVisited(storage);}
   function restore(){for(const [node,hidden] of revealed.splice(0))node.hidden=hidden;for(const [node,parent,next] of borrowed.splice(0))if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(node,next);else parent.append(node);}}
@@ -55,6 +57,7 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     }
   }
   function open(section='all'){
+    peek.close(); // NQHUD2
     if(!enabled||dead)return;dismiss();closePeers();close({focus:false});oldFocus=doc.activeElement;game.releaseKeys?.();
     panel=element('section',doc.body);panel.dataset.nqHub='';panel.dataset.hud='';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','nq-hub-title');
     doc.body.classList.add('nq-hub-open');launch.setAttribute('aria-expanded','true');paint(section);panel.querySelector('button')?.focus();wake();
@@ -104,7 +107,8 @@ export function createCalmHud({doc,win,storage,lang,game,inside,indoor,rows,cont
     if(lastLang!==lang()){lastLang=lang();for(const [n,key] of texts)if(n.isConnected)setUiText(n,contentText(COPY,key,lang()));if(panel)paint(panel.dataset.section);if(joy)joy.setAttribute('aria-label',uiPlain(contentText(COPY,'move',lang())));}
     const hubText=contentText(COPY,doc.body.dataset.hudLayout==='pc'?'hubKey':'hub',lang());if(launch.textContent!==uiPlain(hubText))setUiText(launch,hubText);
     const status=doc.body.dataset.hudLayout==='pc'?infoLabel?.():null;if(status&&info.textContent!==uiPlain(status))setUiText(info,uiJoin([status]));
+    peek.tick(); // NQHUD2
   }
   return {tick,open,close,isOpen:()=>!!panel,activity,supports:()=>true,
-    dispose(){if(dead)return;dead=true;release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open');}};
+    dispose(){if(dead)return;dead=true;peek.dispose();release();close({focus:false});for(const off of offs)off();for(const n of [launch,info,action,coach,joy])n?.remove();doc.body.classList.remove('nq-calm','nq-activity-open','nq-hub-open');}}; // NQHUD2
 }

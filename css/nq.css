@@ -248,3 +248,12 @@ body.nq-calm [data-nq-hub] :is(.u3-pc-weather,.u3-pc-location){display:flex!impo
 /* NQHUD1: movement and map controls stay visible when the existing HUD idles. */
 body.nq-calm :is(#joystick,#hud-map){opacity:1!important}
 /* /NQHUD1 */
+
+/* NQHUD2: passive information opens below the chip, outside the character area. */
+body.nq-calm [data-nq-info-peek]{position:fixed;z-index:940;top:calc(env(safe-area-inset-top,0px) + 72px);left:var(--nq-edge-left,12px);display:flex;flex-direction:column;gap:4px;max-width:min(320px,calc(100vw - 144px));max-height:128px;overflow:hidden;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--glass-solid);color:var(--ink);font:500 13px/18px var(--font-body);box-shadow:var(--shadow-1);pointer-events:none}
+body.nq-calm [data-nq-info-peek]>*{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nq-calm [data-nq-info-peek] svg{display:none}
+body [data-nq-info-peek][hidden],body:not(.nq-calm) [data-nq-info-peek]{display:none!important}
+body.nq-calm [data-nq-info][aria-expanded="true"]{opacity:1!important}
+@media(prefers-reduced-motion:reduce){body [data-nq-info-peek]{animation:none!important;transition:none!important}}
+/* /NQHUD2 */

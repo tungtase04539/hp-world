@@ -124,6 +124,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
     const touchPhone=document.body.classList.contains('touch')&&!document.body.classList.contains('touch-pc');
     const campus=document.body.classList.contains('nq-calm'),campusBusy=campus&&document.body.classList.contains('nq-activity-open'); // NQHUD1
     for(const [id,node] of hintNodes){
+      if(node.dataset.nqNotice==='true')continue; // NQHUD2: the shared FIFO owns its visibility/lifetime.
       const indoorCoach=document.body.classList.contains('interiorInside')&&['resident-coach','coach-overlay','map2Turn'].includes(id);
       // NQQA1: css/lean-hud.css never draws #prompt/#map2Turn on a touch phone (the hand button stands in), so they
       // must not win the single touch lane there either — they used to mute every toast near an interactable.
@@ -138,6 +139,7 @@ export function initGameHUD({isModalOpen=()=>false,readTalent=()=>null,readWalle
       if(active&&(!held||safety)&&priority>(priorities.get(lane)??-1)){winners.set(lane,node);priorities.set(lane,priority);}
     }
     for(const node of hintNodes.values()){
+      if(node.dataset.nqNotice==='true')continue; // NQHUD2
       const muted=![...winners.values()].includes(node);if(node.classList.contains('hud-hint-muted')!==muted)node.classList.toggle('hud-hint-muted',muted);
       if(node.id!=='coach-overlay'&&node.inert!==muted)node.inert=muted;
     }

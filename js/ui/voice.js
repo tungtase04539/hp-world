@@ -1,4 +1,5 @@
 import { t, onLangChange } from '../i18n.js';
+import {noticeCenter} from './notice-center.js'; // NQHUD2
 export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, reportPeer = () => {} }) {
   const root = document.createElement('section'); root.id = 'voicePhone'; root.setAttribute('aria-label', t('voiceTitle'));
   const toggle = document.createElement('button'); toggle.id = 'voiceToggle'; toggle.textContent = '☎'; toggle.title = t('voiceTitle');
@@ -10,6 +11,14 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   const friendList = document.createElement('div'), peerList = document.createElement('div');
   panel.append(heading,note,status,mic,prox.label,auto.label,dnd.label,ptt,accept,end,friendList,peerList);
   let snapshot = voice.snapshot(), friendRows = [], lastPeers = '', lastSpeaking=null;
+  // NQHUD2: incoming calls and errors use the notice lane; the full panel stays on demand.
+  let incomingNotice=null,lastError='';
+  function queueStatus(buttons=[],ms=6000){
+    const node=document.createElement('aside');node.className='u3-toast';node.dataset.nqVoiceNotice='';node.append(status.cloneNode(true));
+    const queued=noticeCenter().enqueueNode(node,{ms,priority:'info',source:'voice'});
+    for(const original of buttons){const button=original.cloneNode(true);button.hidden=false;button.onclick=()=>{queued.dismiss();original.click();};node.append(button);}
+    return queued;
+  }
   const run = fn => () => Promise.resolve(fn()).catch(() => {});
   toggle.onclick = run(async () => { panel.hidden = !panel.hidden; if (!panel.hidden) { const r = await friends(); friendRows = r?.ok ? r.friends || [] : []; renderFriends(); } });
   toggle.dataset.coach='social.voice';mic.dataset.coach='social.mic';
@@ -27,10 +36,14 @@ export function createVoiceUI(voice, { friends, nameOf, blockPeer = () => {}, re
   function update(s) {
     if(lastSpeaking!==s.speaking){lastSpeaking=s.speaking;document.dispatchEvent(new CustomEvent('hp:hud-mic',{detail:s.speaking===true}));}
     snapshot=s; root.dataset.speaking=String(s.speaking); toggle.textContent=s.speaking?'🎙':'☎';
-    if (s.call?.action === 'incoming') panel.hidden=false;
     status.textContent = s.policy.available === false ? t('voiceComingSoon') : s.call ? `${t('voiceState_'+s.call.action)} · ${nameOf(s.call.peer) || '#'+s.call.peer}` : s.error ? t('voiceError')+' '+s.error : s.policy.enabled ? t('voiceReady') : t('voiceRestricted');
     mic.textContent=t(s.microphone?'voiceDisable':'voiceEnable'); mic.disabled=!s.policy.enabled; ptt.disabled=!s.microphone; prox.box.disabled=!s.policy.proximity; auto.box.disabled=!s.microphone; prox.box.checked=s.proximity; auto.box.checked=s.automatic; dnd.box.checked=s.dnd;
     accept.hidden=s.call?.action!=='incoming'; end.hidden=!s.call;
+    // NQHUD2: expiry/answer explicitly withdraws only the matching invitation.
+    const incoming=s.call?.action==='incoming'?s.call.callId:null;
+    if(incomingNotice&&incomingNotice.id!==incoming){incomingNotice.queued.dismiss();incomingNotice=null;}
+    if(incoming&&!incomingNotice)incomingNotice={id:incoming,queued:queueStatus([accept,end],Infinity)};
+    if(s.error&&s.error!==lastError)queueStatus();lastError=s.error||'';
     const signature=JSON.stringify(s.peers); if (signature===lastPeers) return; lastPeers=signature; peerList.replaceChildren();
     for (const peer of s.peers) {
       const row=document.createElement('div'), label=document.createElement('span'), volume=document.createElement('input'), mute=document.createElement('button'), block=document.createElement('button'), report=document.createElement('button');

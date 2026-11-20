@@ -1,0 +1,5 @@
+{
+  "reward": {"vi": "+{coins} xu · +{xp} XP", "en": "+{coins} coins · +{xp} XP"},
+  "gpu": {"vi": "Gợi ý đồ họa · Xem chi tiết", "en": "Graphics advice · Details"},
+  "money": {"vi": "{coins} xu", "en": "{coins} coins"}
+}
