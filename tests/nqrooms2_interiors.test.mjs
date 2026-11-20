@@ -56,7 +56,7 @@ if(!process.env.NQROOMS2_CHILD){
   });
   test('owner-directed D6 collision changes match the canonical census',()=>{
     const data={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces.map(({stairCameras,...t})=>t)};
-    assert.equal(digest(canonical(data)),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4','D6CORE1 canonical collision including camera bands');
+    assert.equal(digest(canonical(data)),'b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c','D6CORE1 canonical collision including camera bands'); // NQPASS1 (WC Nam passage): D6CORE1-only digest 5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4 ⇒ b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c; verified by undoing NQPASS1 on a temp copy (digest returned to the old value).
     assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   });
 }

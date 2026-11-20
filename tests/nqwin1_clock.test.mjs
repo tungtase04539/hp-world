@@ -16,7 +16,7 @@ if(!process.env.NQWIN_CLOCK_CHILD){
   assert.deepEqual(lower.map(o=>o.bay),[0,1,2,6,7,8]);assert.ok(upper.every(o=>o.type==='tall-arch'&&o.v1-o.v0>3.3&&o.depth>=.2));
   for(const o of upper){const P=triangles(b,F.find(f=>f.id===o.id+'_surround')).flat();assert.ok(P.some(p=>p[1]>b.k.F.y0+o.v1+.15),'real keystone');assert.ok(o.rise/(o.u1-o.u0)>.12&&o.rise/(o.u1-o.u0)<.18);}
   assert.equal(b.info.campus.elements.D6.stageWidth,6);assert.equal(F.find(f=>f.id==='D6_stage_canopy').opening,6);
-  assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');
+  assert.equal(collisionHash(b),'b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c'); // NQPASS1 (WC Nam passage): D6CORE1-only digest 5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4 ⇒ b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c; verified by undoing NQPASS1 on a temp copy (digest returned to the old value).
  });
  test('clock glazing and room backing pass both-sided ray audit',()=>{assert.equal(O.length,15);assert.deepEqual(openingAudit(b).failures.filter(f=>f.id.startsWith('D6_opening_')),[]);});
  test('white arcade archivolt band follows the open arch on both tiers',()=>{

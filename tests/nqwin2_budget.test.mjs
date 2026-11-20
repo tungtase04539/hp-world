@@ -25,7 +25,7 @@ if(!process.env.NQWIN2_CHILD){
     assert.equal(O.length,334);
     for(const o of O){assert.equal(o.interior,'opaque-atlas');assert.equal(triangles(b,F.find(f=>f.id===o.id+'_glass')).length,2);assert.ok(o.leaves.length<=1);assert.ok(F.find(f=>f.id===o.id+'_backing').closed);}
     assert.ok(O.filter(o=>o.arch).every(o=>o.revealMode==='cut'&&o.depth===.225));
-    assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4');
+    assert.equal(collisionHash(b),'b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c'); // NQPASS1 (WC Nam passage): D6CORE1-only digest 5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4 ⇒ b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c; verified by undoing NQPASS1 on a temp copy (digest returned to the old value).
   });
   test('phone street shutters stay in cutouts, inside the lot and in front of the room',()=>{
     const faces=[...b.buffers].filter(([key])=>!key.startsWith('nq_opening_frames|')).flatMap(([,buf])=>{

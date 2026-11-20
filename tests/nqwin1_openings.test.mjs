@@ -35,7 +35,7 @@ if(!process.env.NQWIN1_CHILD){
       assert.equal(d.clearWidth,1.4);const leaves=d.leaves.filter(l=>l.turn);assert.equal(leaves.length,1);assert.ok(leaves.every(l=>l.turn===180&&l.x1-l.x0<=d.clearWidth/2+1e-9&&l.pivot<=(d.u0+d.u1-d.clearWidth)/2+1e-9),'doors hinge fully clear of the doorway (INTEG2: folded flat at 180 degrees beside the clear width, not standing 90 degrees into the veranda)');
       assert.equal(d.clearWidth,1.4,'NQWIN2 one visual leaf never changes the surveyed clear width');
     }
-    assert.equal(collisionHash(b),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4','owner 20/11: D6 corridor section and central stair; 1e-5 canonical census, source undo authenticated');
+    assert.equal(collisionHash(b),'b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c','owner 20/11: D6 corridor section and central stair; 1e-5 canonical census, source undo authenticated'); // NQPASS1 (WC Nam passage): D6CORE1-only digest 5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4 ⇒ b95c8bbdd00e7b77d8f771e4ccf0c67083d9352bf43229f4da8bf8a1adb9535c; verified by undoing NQPASS1 on a temp copy (digest returned to the old value).
   });
   test('N047 door leaf has four stacked panes and two timber panels; N124 window has a two-by-four grid',async()=>{
     const {pathToFileURL}=await import('node:url'),m=await import(pathToFileURL(b.root+'/js/lm/thptnq_campus_materials.js'));

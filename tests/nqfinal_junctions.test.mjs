@@ -39,9 +39,10 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     // collision 02467107… -> affcb963…; walking stays 3546748a….
     const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
     const walking={...collision,terraces:collision.terraces.map(({roofs,walls,...t})=>t)};
-    assert.equal(digest(canonical(walking)),'dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1');
-    assert.equal(digest(canonical(physical)),'a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01');
-    assert.equal(digest(canonical(collision)),'de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2');
+    // orchestrator 20/11: merged D6CORE1 + NQPASS1 collision records ⇒ digests recomputed on the combined geometry.
+    assert.equal(digest(canonical(walking)),'5c00ad3c1c9bc47a96238a4054546ab772d84fffbf5dd53b607fcad17f6bc920');
+    assert.equal(digest(canonical(physical)),'7d33de3ae748b119bf7a6530a9498ea70fa2b44d5ea4e8826ae8fce349585887');
+    assert.equal(digest(canonical(collision)),'293b8b7fa0653cc7b92d2fc8562dbe0422187d15588e5c293e652713d94a299f');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }
