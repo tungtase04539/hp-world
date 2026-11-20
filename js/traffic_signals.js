@@ -199,8 +199,10 @@ export function createTrafficSignals(input, { readPhase = signalState, lite = fa
       const ch=text[digit-(2-text.length)],mask=ch===undefined?0:glyphMasks[+ch];
       SEGMENTS.forEach(([x,y,w,h],k)=> {
         const slot=i*SIGNAL_SLOTS.count+SIGNAL_SLOTS.digits+digit*7+k;
-        // Reflect every local X offset, including both digits and their segments.
-        place(slot,bases[i],(signals[i].side===-1?-1:1)*(ARM-.88+(digit-.5)*.265+x*.25),H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
+        // TRAFDIGIT1 (chủ dự án 20/11: "đồng hồ ở các đèn giao thông đang bị ngược"): the lamp face looks along local -Z, so a driver
+        // facing it sees local +X on the LEFT. Only the housing centre follows the pole side; the glyph (digit order and
+        // segment offsets) is laid out for the viewer: tens on the left, segments unmirrored, on both pole sides.
+        place(slot,bases[i],(signals[i].side===-1?-1:1)*(ARM-.88)-((digit-.5)*.265+x*.25),H-.32+y*.40,-.086,w*.125,h*.20,0,!!(mask&(1<<k)));
         paint(slot,COL[on]);
       });
     }
