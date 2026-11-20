@@ -7,7 +7,7 @@ import {contentTable,contentText,uiFormat,isUiText,setUiText,uiJoin} from '../sh
 const COPY=contentTable(copy,'content/nq/calm_hud2.json');
 const instances=new WeakMap();
 export const NOTICE_BLOCKERS='dialog[open],[role="dialog"],[aria-modal="true"],#dialogue:not(.hidden),#minigame:not(.hidden),#phone:not([hidden]),#chatBox.open,.voicePanel:not([hidden]),#story3-panel,#story30-breakfast,[data-tutorial-ride],.nqDrum,.nqBoardOverlay,[data-nq-teacher-id],[data-nq-timeline],[data-nq-reader],[data-nq-keepsake],.nq-classphoto-panel,.nq-classphoto-preview,.nq-classphoto-countdown-dock,.nq-id-overlay';
-export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast';
+export const LEGACY_NOTICE_SURFACES='.shuttle-toast,#kiteNotice,.v2-event-toast,[data-nq-vase="toast"],[data-nq-vase="caption"]';
 const ownerShown=node=>!!node&&!node.hidden&&!node.classList?.contains('hidden')&&node.style?.display!=='none'&&node.isConnected!==false;
 export function noticesBlocked(doc){
   if(doc.hidden)return true;
@@ -75,15 +75,15 @@ export function createNoticeCenter({doc,win=globalThis.window,now=()=>performanc
     const id=queue.push({node,owned:true,ms,priority,source});pump();
     return {dismiss(){queue.finish(id,{withdraw:true});node.remove();pump();},pause(value){queue.hold(id,value);pump();}};
   }
-  function capture(node,key=node,source=node.id||node.className){
+  function capture(node,key=node,source=node.dataset.nqVase?'vase-'+node.dataset.nqVase:node.id||node.className){
     if(!node?.cloneNode||captured.has(key)||node.dataset?.nqNotice==='true')return;
     captured.add(key);
     // Owners may remove or replace their original after a wall-clock timeout.
     // Keep a rendered snapshot (no string re-minting) until the shared queue shows it.
-    const snapshot=node.cloneNode(true);snapshot.removeAttribute('id');snapshot.hidden=false;
+    const snapshot=node.cloneNode(true);snapshot.removeAttribute('id');snapshot.removeAttribute('data-nq-vase');snapshot.hidden=false;
     for(const child of snapshot.querySelectorAll('[id]'))child.removeAttribute('id');
     held(node,true);
-    const queued=enqueueNode(snapshot,{ms:source==='phoneBanner'?4200:3200,priority:source.includes('shuttle')?'activity':'info',source});
+    const queued=enqueueNode(snapshot,{ms:source==='phoneBanner'?4200:3200,priority:/shuttle|vase/.test(source)?'activity':'info',source});
     const originals=[...(node.matches('button,a')?[node]:[]),...node.querySelectorAll('button,a')];
     const buttons=[...(snapshot.matches('button,a')?[snapshot]:[]),...snapshot.querySelectorAll('button,a')];
     buttons.forEach((button,i)=>button.onclick=e=>{e.preventDefault();queued.dismiss();originals[i]?.click();});

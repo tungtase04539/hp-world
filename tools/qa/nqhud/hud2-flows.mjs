@@ -62,6 +62,7 @@ export async function flows(page,{touch,variant,out,safe,mode}){
       for(const key of ['drum','flowers','photo'])shuttle.toast({title:label(key)});
       kiteNotice({isTouch:()=>true,ui},'cooldown');
       for(const key of ['quests','chat'])notify({app:'quests',title:uiPlain(label(key))});
+      const {createVaseOverlay}=await import('/js/nq/vase/overlay.js');createVaseOverlay({doc:document,win:window,tier:0}).celebrate({toast:label('flowers'),caption:label('teacher')});
       const {contentTable,contentText,setUiText}=await import('/js/shared/ui_text.js'),rescue=await(await fetch('/content/traffic/hvt_turnaround.json')).json();
       setUiText(document.getElementById('toast'),contentText(contentTable(rescue,'content/traffic/hvt_turnaround.json'),'rescue','vi'));
       document.getElementById('toast').classList.remove('hidden');setTimeout(()=>document.getElementById('toast').classList.add('hidden'),3200);
@@ -73,7 +74,7 @@ export async function flows(page,{touch,variant,out,safe,mode}){
       const row=await page.evaluate(async()=>{const m=await import('/js/ui/notice-center.js'),nodes=[...document.querySelectorAll('[data-nq-notice="true"][data-nq-notice-held="false"]')].filter(n=>getComputedStyle(n).display!=='none');return {counter:m.noticeCenter().snapshot(),texts:nodes.map(n=>n.textContent.trim())};});
       const key=row.texts.join('|');if(key!==last){last=key;samples.push({...row,file:await shot('owners-'+samples.length)});}if(row.counter.outstanding===0)break;await page.waitForTimeout(180);
     }
-    const after=await state(),ok=held.notices.length===0&&after.counter.outstanding===0&&after.counter.accepted-before.counter.accepted===9&&samples.every(s=>s.texts.length<=1);
+    const after=await state(),ok=held.notices.length===0&&after.counter.outstanding===0&&after.counter.accepted-before.counter.accepted===11&&samples.every(s=>s.texts.length<=1);
     results.push({name:'owner-entrypoints',ok,before,held,samples,after});save();console.log('NQHUD2_OWNERS '+variant+' '+JSON.stringify({ok,before:before.counter,after:after.counter,texts:samples.map(s=>s.texts)}));
   }
   if(mode==='hud2-cards'){
