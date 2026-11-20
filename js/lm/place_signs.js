@@ -16,6 +16,7 @@ import { contentTable, contentText, uiFormat, uiPlain } from '../shared/ui_text.
 import { createPlaceCard } from '../ui/place_card.js';
 import { drawPlaceSignFace, PLACE_SIGN_GEOMETRY as G } from './place_sign_face.js';
 import { reloadFontFaces, retryFontLoad } from '../shared/font_guard.js';
+import { smoothRequested } from '../tex_cap.js';
 
 const copy=contentTable(COPY,'content/places/info.json');
 const ALIAS={nhahat:'opera',baotang:'museum',buudien:'postoffice',nhatho:'cathedral',ga:'station'};
@@ -157,21 +158,52 @@ export function solveSignPlacement(anchor, probe) {
   return null;
 }
 
-export function worldProbe(world, surfaceY, scene) {
+// LOWEND1: short-lived views for static sign-placement rays. Three still applies
+// the source transform, side, material groups and native triangle intersection.
+export function signRayTargets(meshes) {
+  const vertex = new THREE.Vector3(), block = 3 * 128;
+  return meshes.flatMap(mesh => {
+    const g = mesh.geometry, pos = g?.attributes.position;
+    if (!(pos?.array ?? pos?.data?.array)?.length || (g.index && !g.index.array?.length)
+      || mesh.raycast !== THREE.Mesh.prototype.raycast || g.morphAttributes.position?.length) return mesh;
+    const indices = g.index, start = g.drawRange.start;
+    const end = Math.min(indices?.count ?? pos.count, start + g.drawRange.count);
+    if (end-start < block*4 || start%3 || (end-start)%3 || g.groups.some(group => group.start%3 || group.count%3)) return mesh;
+    const targets = [];
+    for (let begin = start; begin < end; begin += block) {
+      const limit = Math.min(end, begin+block), box = new THREE.Box3();
+      for (let i = begin; i < limit; i++) {
+        vertex.fromBufferAttribute(pos, indices ? indices.getX(i) : i);
+        box.expandByPoint(vertex);
+      }
+      box.expandByScalar(.00001);
+      const geometry = Object.create(g), target = Object.create(mesh);
+      geometry.drawRange = {start: begin, count: limit-begin};
+      geometry.boundingBox = box;
+      geometry.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+      target.geometry = geometry;
+      targets.push(target);
+    }
+    return targets;
+  });
+}
+
+export function worldProbe(world, surfaceY, scene, indexed = false) {
   const ray=new THREE.Raycaster(),meshes=new Map(),grounds=[];
+  let groundTargets;
   scene?.traverse(o=>{if(o.isMesh&&/^ground_(local|lake|hosen)$/.test(o.name))grounds.push(o);});
   const groundAt=(x,z,anchor)=>{
     const bare=world.groundHeight(x,z),base=surfaceY?surfaceY(x,z,3):bare+(world.roadNet?.surfaceAt(x,z)||0);
     const forecourtEdge=landscapedForecourtAt(x,z,anchor);
     if(!scene)return {y:base,paved:base>bare+.025,forecourtEdge};
-    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,list);}
+    if(!meshes.has(anchor.module)){const list=[];scene.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&(o.name.startsWith('lmp_'+anchor.module+'_')||o.name==='lm_'+anchor.key))list.push(o);});meshes.set(anchor.module,indexed?signRayTargets(list):list);}
     ray.set(new THREE.Vector3(x,base+1.6,z),new THREE.Vector3(0,-1,0));ray.far=1.7;
     const top=ray.intersectObjects(meshes.get(anchor.module),false).find(h=>h.face?.normal.y>.9);
     let y=Math.max(base,top?.point.y||base);
     const paved=base>bare+.025||!!(top&&top.point.y>bare+.025)||!!claimAt(x,z,['plaza'])||paintedForecourtAt(x,z,anchor);
     // The large terrain meshes need a ray only for a confirmed forecourt.
     // Never raycast the whole city for rejected grass/road/solid candidates.
-    if((paved||forecourtEdge)&&y<bare+.025){const land=ray.intersectObjects(grounds,false)[0];if(land)y=Math.max(y,land.point.y);}
+    if((paved||forecourtEdge)&&y<bare+.025){groundTargets??=indexed?signRayTargets(grounds):grounds;const land=ray.intersectObjects(groundTargets,false)[0];if(land)y=Math.max(y,land.point.y);}
     return {y,paved,forecourtEdge};
   };
   return (x,z,anchor)=>{
@@ -322,7 +354,7 @@ export function installPlaceSigns(game,{radius=1600,onDiscover=()=>{},ground=gam
   const ownedClearance=!clearanceReady(),decks=new Set(BRIDGE_WAYS.filter(b=>b.kind==='deck').flatMap(b=>b.ri));
   if(ownedClearance)initClearance({ROADS_DT:ROADS_DT.filter((r,i)=>!ELEVATED_RI.has(i)||decks.has(i)),surfaceAt:world.roadNet?.surfaceAt,groundHeight:world.groundHeight});
   const audit=[],unplaced=[];
-  try {const anchors=placeAnchors(world,signs,radius),probe=worldProbe(world,ground,scene);
+  try {const anchors=placeAnchors(world,signs,radius),probe=worldProbe(world,ground,scene,smoothRequested(game.tier,'signs'));
     for(const anchor of anchors){const placed=solveSignPlacement(anchor,probe);if(placed)audit.push(placed);else unplaced.push({id:anchor.id,reason:'No clear point on the entrance approach',entrance:anchor.entrance});}
   } finally {if(ownedClearance)releaseClearance();}
   const card=createPlaceCard(game),visual=buildPlaceSignMesh(audit,game.tier),retired=oldGeometry(scene,audit.filter(r=>r.old).map(r=>r.old));

@@ -13,6 +13,8 @@
 //   4. ?sharp=0|1 ép tắt/bật để thử (thắng mọi thứ ở TIER ≤ 1); ?sharp=1.25 ép đúng pixel ratio; &sharpaa=0|1 ép MSAA.
 // Module THUẦN: không import three/DOM — test bằng node (tests/sharp_policy.test.mjs).
 
+import { smoothRequested } from './tex_cap.js';
+
 export const SHARP_KEY = 'hp3d.sharp.v1';        // localStorage: { off:true, why, at } hoặc { cap, at }
 export const SHARP_RUN_KEY = 'hp3d.sharp.run';   // sessionStorage: '1' khi đường nét đang vẽ ở tab đang hiện
 export const SHARP = Object.freeze({
@@ -69,6 +71,10 @@ export function sharpPolicy({ tier, isMobile = false, isIOS = false, dpr = 1, cs
     const pixelRatio = url.pixelRatio ?? Math.max(1, round2(Math.min(dpr || 1, platformCap, mpCap)));
     return { on: true, pixelRatio, antialias: url.antialias ?? true, cap: pixelRatio, level: url.pixelRatio ?? Math.max(1, round2(Math.min(dpr || 1, platformCap))), reason: 'url-on' };
   }
+  if (smoothRequested(tier, 'pixels', params)) {
+    if (tier === 0) return { on: true, pixelRatio: .625, antialias: false, cap: .625, level: .625, reason: 'smooth-software' };
+    return off('smooth-pixels');
+  }
   if (tier <= 0) return off('software');
   if (!isMobile) return off('desktop');
   if (killed || saved.off) return off('kill');
@@ -113,7 +119,7 @@ export function createSharp({ tier, isMobile = false, isIOS = false, dpr = 1, cs
     else if (marked) { marked = false; remove(session, SHARP_RUN_KEY); }
   }
   function set(next) {
-    level = next; const pr = batteryOn ? 1 : fitted();
+    level = next; const pr = policy.reason === 'smooth-software' ? base : batteryOn ? 1 : fitted();
     if (pr === current) return;
     current = pr; apply?.(pr); resetWindow();
   }
