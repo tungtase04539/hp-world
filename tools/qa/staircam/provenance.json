@@ -58,5 +58,21 @@
         }
       ]
     }
-  ]
+  ],
+  "camkeys1": {
+    "base": "64498e7c743af6537978c7196cd4a4b5567064bb",
+    "file": "js/main.js",
+    "baseSha256": "aed4a7d4b114c4de318cc20223e767a42e56b95dbdabe1b109804b1b09fa14a1",
+    "blocks": [
+      {
+        "before": "  const mag = Math.min(1, Math.hypot(f, r));\n",
+        "after": "  const mag = Math.min(1, Math.hypot(f, r)), moveYaw = cam.stairMove ? cam.stairMove(f, r) : cam.yaw, moveInput = cam.stairInput || (cam.stairInput = {}); moveInput.forward = f; moveInput.right = r; moveInput.yaw = moveYaw; // CAMKEYS1: retain the pre-entry held basis without changing outdoor movement.\n"
+      },
+      {
+        "before": "    _fwd.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));\n",
+        "after": "    _fwd.set(-Math.sin(moveYaw), 0, -Math.cos(moveYaw)); // CAMKEYS1\n"
+      }
+    ],
+    "reason": "CAMKEYS1 owner decision: movement uses the displayed school camera yaw, latched until release or deliberate input turn; exactly two in-place lines."
+  }
 }

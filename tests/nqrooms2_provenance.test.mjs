@@ -6,6 +6,7 @@ const {execFileSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
 const {createHash}=await import('node:crypto');
 const {beforeNQROOMS2}=await import('../tools/qa/nqrooms2/oracles.mjs');
+const {beforeCamkeys1}=await import('./staircam1_oracles.mjs'); // CAMKEYS1: owner-authorized two-line movement hook.
 const proof=JSON.parse(readFileSync(new URL('../tools/qa/nqrooms2/source_hunks.json',import.meta.url)));
 const root=fileURLToPath(new URL('../',import.meta.url)),BASE='c56fea63b2c73df179fdf26025cb42eb161b53e4';
 assert.equal(proof.base,BASE);
@@ -20,5 +21,5 @@ for(const row of proof.files)test('NQROOMS2 exact reviewed hunks recover live ba
 test('main.js remains the exact 1798-line live camera and HUD source',()=>{
   const file='js/main.js',source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
   assert.equal(source.split('\n').length-1,1798);
-  assert.equal(source,execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20}));
+  assert.equal(beforeCamkeys1(source,file),execFileSync('git',['show',BASE+':'+file],{cwd:root,encoding:'utf8',timeout:30000,maxBuffer:1<<20}));
 });
