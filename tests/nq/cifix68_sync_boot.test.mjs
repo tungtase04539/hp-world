@@ -18,8 +18,12 @@ function host(storage, request) {
     style = {};
     dataset = {};
     append(...nodes) { for (const node of nodes) { node.parentNode = this; this.children.push(node); } }
+    appendChild(node) { this.append(node); return node; } // SPAWN1: first arrival now mounts the real role picker.
     remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(node => node !== this); }
-    setAttribute() {}
+    attributes = {};
+    setAttribute(key,value) { this.attributes[key] = String(value); }
+    getAttribute(key) { return this.attributes[key] ?? null; }
+    focus() { doc.activeElement = this; }
     querySelector() { return null; }
   }
   const win = new EventTarget(), doc = new EventTarget(), hooks = new Set();
