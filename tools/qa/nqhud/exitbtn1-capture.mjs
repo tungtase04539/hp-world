@@ -5,7 +5,7 @@ import http from 'node:http';
 import {PW_URL} from '../pw.mjs';
 import {gpuChromeArgs} from '../gpulock.mjs';
 const arg=(k,d)=>process.argv.includes('--'+k)?process.argv[process.argv.indexOf('--'+k)+1]:d;
-const root=path.resolve(arg('dist','E/dist-before')),out=path.resolve(arg('out','E/exitbtn1-proof'));
+const root=path.resolve(arg('dist','E/dist')),out=path.resolve(arg('out','E/exitbtn1-proof'));
 fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.js':'text/javascript','.json':'application/json','.css':'text/css','.wasm':'application/wasm','.woff2':'font/woff2','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.bin':'application/octet-stream'};
 const server=http.createServer((req,res)=>{
@@ -35,7 +35,7 @@ export function emulateSafeArea(insets){
   }
   for(const el of document.querySelectorAll('[style]')){const old=el.getAttribute('style'),next=replace(old);if(old!==next)el.setAttribute('style',next);}
 }
-const before=process.argv.includes('--before'),extras=process.argv.includes('--extras'),tag=before?'before':extras?'extras':'after';
+const before=process.argv.includes('--before'),extras=process.argv.includes('--extras'),roomsOnly=process.argv.includes('--rooms-only'),tag=before?'before':extras?'extras':roomsOnly?'doors':'after';
 const result={at:new Date().toISOString(),dist:root,tag,runs:[],pageErrors:[],failures:[]};
 const save=()=>fs.writeFileSync(path.join(out,'EXITBTN1-'+tag+'.json'),JSON.stringify(result,null,2)+'\n');
 const check=(ok,message)=>{if(!ok)throw Error(message);};
@@ -57,7 +57,7 @@ try{
     const safe=async()=>{if(touch)await page.evaluate(emulateSafeArea,insets);};
     const shot=async name=>{await safe();const file=`EXITBTN1-${tag}-${variant}-${name}.jpg`,counts=await page.evaluate(inventory);await page.screenshot({path:path.join(out,file),type:'jpeg',quality:72,timeout:30000});check(fs.statSync(path.join(out,file)).size<=2e6,'JPG exceeds 2 MB');const row={name,file,...counts};run.shots.push(row);save();return row;};
     const exitVisible=()=>page.locator('[data-nq-exit]').isVisible();
-    const pose=()=>page.evaluate(()=>({pos:{...window.__hp.pState.pos},yaw:window.__hp.cam?.yaw,indoor:window.__hp.nq.state().indoor}));
+    const pose=()=>page.evaluate(()=>({pos:{...window.__hp.pState.pos},yaw:window.__hp.camYaw(),indoor:window.__hp.nq.state().indoor}));
     const hub=async id=>{await click('[data-nq-hub-button]');if(id)await click('[data-nq-hub-action="'+id+'"]');await page.waitForTimeout(250);};
     const closeLabelled=async()=>{for(const b of await page.getByRole('button',{name:/^(Đóng|Close)$/}).all())if(await b.isVisible()){await click(b);return;}throw Error('No visible explicit close button');};
     async function roomCheck(name){
@@ -92,9 +92,10 @@ try{
       await page.waitForFunction(()=>!window.__hp.nq.state().indoor);await page.waitForTimeout(300);
       const back=await pose();run.entries.push({id:entry.id,original,back});
       check(Math.hypot(back.pos.x-original.pos.x,back.pos.z-original.pos.z)<1&&Math.abs(back.pos.y-original.pos.y)<.2,'wrong return door/floor: '+entry.id);
+      check(Math.abs(Math.atan2(Math.sin(back.yaw-original.yaw),Math.cos(back.yaw-original.yaw)))<1e-7,'camera yaw not restored: '+entry.id);
       if(!before)check(!await exitVisible(),'exit remains outside');await shot(entry.id+'-outside');
     }
-    if(!before){
+    if(!before&&!roomsOnly){
       // All school activity surfaces keep a touch-operated labelled close control.
       async function place(kind){
         await page.evaluate(async kind=>{
