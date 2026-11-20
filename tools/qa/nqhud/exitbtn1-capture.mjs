@@ -35,7 +35,7 @@ export function emulateSafeArea(insets){
   }
   for(const el of document.querySelectorAll('[style]')){const old=el.getAttribute('style'),next=replace(old);if(old!==next)el.setAttribute('style',next);}
 }
-const before=process.argv.includes('--before'),tag=before?'before':'after';
+const before=process.argv.includes('--before'),extras=process.argv.includes('--extras'),tag=before?'before':extras?'extras':'after';
 const result={at:new Date().toISOString(),dist:root,tag,runs:[],pageErrors:[],failures:[]};
 const save=()=>fs.writeFileSync(path.join(out,'EXITBTN1-'+tag+'.json'),JSON.stringify(result,null,2)+'\n');
 const check=(ok,message)=>{if(!ok)throw Error(message);};
@@ -82,7 +82,7 @@ try{
     run.safeArea=touch?{method:'CSSOM env replacement',insets}:null;
     // QA positions at the real door; entry and leave use real touch/click events.
     const entries=await page.evaluate(async()=>{const {CAMPUS_ENTRIES}=await import('/js/nq/world/interactions.js');return ['P6','D1-3','P32'].map(id=>CAMPUS_ENTRIES.find(e=>e.id===id));});
-    for(const entry of entries){
+    for(const entry of (extras?[]:entries)){
       await page.evaluate(async e=>{const h=window.__hp,{surfaceY}=await import('/js/world.js'),a=e.door,r=a.yaw*Math.PI/180,x=a.x+Math.sin(r)*1.05,z=a.z+Math.cos(r)*1.05;h.teleport(x,z,r,.12,2.6);h.pState.pos.y=surfaceY(x,z,a.y);h.pState.vy=0;h.pState.yaw=r+Math.PI;},entry);
       await page.waitForTimeout(650);await safe();
       const original=await pose();await click('[data-nq-context]');
@@ -100,7 +100,7 @@ try{
         await page.evaluate(async kind=>{
           const h=window.__hp,{SITE}=await import('/js/nq/site.js');if(h.nq.state().indoor)await h.nq.qa.leave();
           const room={board:'nq_lop_hoc',wall:'nq_hanh_lang',timeline:'nq_truyen_thong',passport:'nq_lop_hoc',identity:'nq_lop_hoc',reader:'nq_truyen_thong'}[kind];
-          if(room){await h.nq.qa.enter(room);const act={board:'write_board',wall:'wall',reader:'exhibit'}[kind];if(act){const row=h.nq.state().actions.find(a=>a.act===act);if(row)h.nq.qa.walkTo(row.id);}return;}
+          if(room){await h.nq.qa.enter(room);const act={board:'write_board',wall:'wall',reader:'view_exhibit'}[kind];if(act){const row=h.nq.state().actions.find(a=>a.act===act);if(row)h.nq.qa.walkTo(row.id);}return;}
           let p=SITE.yard.centre,y=2,yaw=1.7;
           if(kind==='drum'){const d=h.nq.qa.drum;p=d.pose.standPoint;y=d.y0+d.pose.floorY;yaw=Math.atan2(d.pose.centre.x-p.x,d.pose.centre.z-p.z);}
           if(kind==='teacher'){const {yardLayout}=await import('/js/nq/yard/decor.js'),a=yardLayout(SITE).stalls[0],r=a.yaw*Math.PI/180;p={x:a.x+Math.sin(r)*2.7,z:a.z+Math.cos(r)*2.7};yaw=r;}
@@ -108,8 +108,8 @@ try{
           h.teleport(p.x,p.z,yaw+.8,.22,5);h.pState.pos.y=y;h.pState.yaw=yaw;
         },kind);await page.waitForTimeout(800);await safe();
       }
-      for(const [kind,selector] of [['board','.nqBoardOverlay'],['wall','[role="dialog"][aria-modal="true"]'],['timeline','[data-nq-timeline]'],['drum','.nqDrum'],['teacher','[data-nq-teacher-id]'],['photo','.nq-classphoto-panel'],['passport','[data-nq-reader]'],['identity','[aria-labelledby="nq-role-title"]']]){
-        await place(kind);await hub(kind);await page.locator(selector).first().waitFor({state:'visible'});await page.waitForTimeout(200);
+      for(const [kind,selector] of (extras?[]:[['board','.nqBoardOverlay'],['wall','[role="dialog"][aria-modal="true"]:visible'],['timeline','[data-nq-timeline]'],['drum','.nqDrum'],['teacher','[data-nq-teacher-id]'],['photo','.nq-classphoto-panel'],['passport','[data-nq-reader]'],['identity','[aria-labelledby="nq-role-title"]'],['reader','[data-nq-reader]']])){
+        await place(kind);if(kind==='reader')await click('[data-nq-context]');else await hub(kind);await page.locator(selector).first().waitFor({state:'visible'});await page.waitForTimeout(200);
         check(!await exitVisible(),'room exit competes with '+kind);await shot('activity-'+kind);
         const states=['open'];
         if(kind==='drum'){
@@ -130,6 +130,15 @@ try{
         run.activities.push({kind,states,close:'Đóng / Close',input:touch?'touchscreen.tap':'mouse.click',restored:indoor});save();
       }
       await place('passport');
+      for(const id of ['schedule','rooms','info']){await hub(id);check(!await exitVisible(),'exit competes with '+id);await shot('activity-'+id);await closeLabelled();await page.waitForTimeout(200);check(await exitVisible(),'exit after '+id);run.activities.push({kind:id,states:['open'],close:'Đóng / Close',input:touch?'touchscreen.tap':'mouse.click',restored:true});}
+      if(extras){
+        // Eligibility fixture only: this audit checks the earned card's close UI, not visit completion.
+        await page.evaluate(()=>{const emit=detail=>window.dispatchEvent(new CustomEvent('hp3d:nq',{detail}));for(const type of ['flag_visit','seat','board_post','show_watched','flower_given','photo_taken'])emit({type});for(let i=0;i<5;i++)emit({type:'exhibit_view',id:'exitbtn1-proof-'+i});});
+        await page.locator('[data-nq-keepsake]').waitFor({state:'visible'});await page.waitForTimeout(200);check(!await exitVisible(),'exit competes with keepsake');await shot('activity-keepsake');await closeLabelled();await page.waitForTimeout(250);check(await exitVisible(),'exit after keepsake');
+        run.activities.push({kind:'keepsake',states:['earned-card'],precondition:'QA visit event fixture; no gameplay completion claim',close:'Đóng / Close',input:touch?'touchscreen.tap':'mouse.click',restored:true});
+        // Short classroom notes also own Escape and an explicit close button.
+        await page.evaluate(()=>{const h=window.__hp,a=h.nq.state().actions.find(a=>a.act==='class_door');if(a)h.nq.qa.walkTo(a.id);});await page.waitForTimeout(200);await click('[data-nq-context]');await page.locator('[data-nq-classroom]').waitFor({state:'visible'});await page.waitForTimeout(150);check(!await exitVisible(),'exit competes with classroom note');await shot('activity-classroom-note');await closeLabelled();await page.waitForTimeout(200);check(await exitVisible(),'exit after classroom note');run.activities.push({kind:'classroom-note',states:['open'],close:'Đóng / Close',input:touch?'touchscreen.tap':'mouse.click',restored:true});
+      }
       await page.evaluate(async()=>(await import('/js/i18n.js')).setLang('en'));await page.waitForTimeout(250);
       check(await page.locator('[data-nq-exit]').textContent()===(touch?'Leave room':'Esc · Leave room'),'English room label');await roomCheck('english-room');
       await click('[data-nq-exit]');await page.waitForFunction(()=>!window.__hp.nq.state().indoor);await shot('english-outside');

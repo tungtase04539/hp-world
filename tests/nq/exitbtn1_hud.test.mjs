@@ -109,7 +109,7 @@ test('EXITBTN1 live calm wiring leaves every campus entry and legacy cell throug
     for(const method of ['click','Escape']){
       assert.equal(await controller.enter('nq_lop_hoc',{exit:{x:123,z:456,y:6.58,yaw:90}}),true);hud.tick();f.h.calls.length=0;
       if(method==='click')await f.one('nqExit').onclick();
-      else{f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));await controller.leave();}
+      else{f.win.dispatchEvent(new f.win.KeyboardEvent('keydown',{key:'Escape',code:'Escape'}));await new Promise(resolve=>setImmediate(resolve));assert.equal(controller.active,false,'Escape itself must leave');}
       paths.push({calls:f.h.calls.filter(v=>v!=='release'),pos:{...f.game.pState.pos},yaw:f.game.cam.yaw,active:controller.active});
     }
     assert.deepEqual(paths[0],paths[1]);assert.ok(paths[0].calls.includes('adopt(null)'));
@@ -117,7 +117,7 @@ test('EXITBTN1 live calm wiring leaves every campus entry and legacy cell throug
 });
 
 test('EXITBTN1 activity close labels are explicit in both languages',()=>{
-  for(const [file,key] of [['board_templates','ui.close'],['classphoto','labels.close'],['timeline','labels.close'],['drum','close'],['teachers','ui.close']]){
+  for(const [file,key] of [['board_templates','ui.close'],['classphoto','labels.close'],['timeline','labels.close'],['drum','close'],['teachers','ui.close'],['wall_seed','ui.close'],['roles','picker.close'],['integration','close'],['keepsake','labels.close'],['rooms/lop_hoc','strings.close'],['calm_hud','close']]){
     const content=JSON.parse(readFileSync(new URL('../../content/nq/'+file+'.json',import.meta.url),'utf8'));
     const pair=key.split('.').reduce((v,k)=>v[k],content);assert.equal(pair.vi,'Đóng',file);assert.equal(pair.en,'Close',file);
   }
