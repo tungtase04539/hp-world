@@ -52,6 +52,28 @@ test('CAMKEYS1 held direction ignores camera motion, release and deliberate joys
   for(const yaw of [0,.4,2,-2]){cam.yaw=yaw;assert.equal(stairMovementYaw(cam,1,0),yaw,'ordinary orbit outside remains immediate');}
 });
 
+test('CAMKEYS1 real orbit input biases the visible search, and exit adopts the displayed heading',async()=>{
+  const {enclosedStairCamera}=await import('../js/cam_stairs.js'),T=ctx.THREE;
+  const ring=[[-5,-5],[5,-5],[5,5],[-5,5]],transition=[[-7,-7],[7,-7],[7,7],[-7,7]];
+  const terraces=[{stairCameras:[{id:'test',ring,transition,allowed:transition,y0:0,y1:10,faces:[]}]}];
+  for(const orbit of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+    const cam={yaw:orbit,pitch:.34,dist:4,cur:4,lastDrag:0},feet=new T.Vector3(0,0,0),target=new T.Vector3(),eye=new T.Vector3();
+    const update=(snap=false)=>{
+      target.copy(feet).setY(feet.y+1.45);eye.set(target.x+Math.sin(cam.yaw)*4,target.y+1,target.z+Math.cos(cam.yaw)*4);
+      return enclosedStairCamera(terraces,cam,1/60,snap,feet,target,eye,{near:.3,fov:60,aspect:16/9});
+    };
+    update(true);const before=cam.stair.yaw;cam.yaw+=.4;cam.lastDrag=1;update();
+    assert.ok(wrap(cam.stair.yaw-before)>0,'drag changes the visible yaw');
+    const held=stairMovementYaw(cam,1,0);
+    for(let i=0;i<160;i++){
+      feet.x-=Math.sin(held)*.05;feet.z-=Math.cos(held)*.05;update();
+      assert.ok(degrees(stairMovementYaw(cam,1,0)-held)<1e-8,'held basis crosses the exit without a jump');
+    }
+    assert.equal(cam.stair,null);assert.ok(degrees(cam.yaw-held)<20,'adopted orbit has no hidden reversal');
+    stairMovementYaw(cam,0,0);assert.equal(cam.stairMove,undefined);
+  }
+});
+
 test('CAMKEYS1 main remains 1798 lines and exact pinned bytes after the reviewed undo',async()=>{
   const {beforeCamkeys1}=await import('./staircam1_oracles.mjs');
   const source=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');

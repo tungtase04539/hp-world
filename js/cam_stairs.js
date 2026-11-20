@@ -25,7 +25,7 @@ export function stairMovementYaw(cam,forward,right) {
 export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
   const old=cam.stair,state=movement.get(cam);
   if(snap&&state){state.held=false;state.look=0;}
-  if(old&&state&&cam.lastDrag!==state.lastDrag){
+  if(!snap&&old&&state&&cam.lastDrag!==state.lastDrag){
     const drag=wrap(cam.yaw-(state.inputYaw??cam.yaw));
     state.look+=drag;
   }
@@ -34,8 +34,10 @@ export function enclosedStairCamera(terraces,cam,dt,snap,feet,target,eye,view,fl
     // Transitions translate the eye too: measure its displayed yaw, never a stale search yaw.
     const yaw=Math.atan2(eye.x-target.x,eye.z-target.z);
     cam.stair.yaw=yaw;
-    cam.yaw=yaw;
-    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
+    // Keep a fixed destination during the exit blend; feeding its intermediate
+    // yaw back into the destination makes a sideways walk orbit around itself.
+    if(!cam.stair.transition)cam.yaw=yaw;
+    const next=movement.get(cam)||{held:false,look:0};next.inputYaw=cam.yaw;next.lastDrag=cam.lastDrag;movement.set(cam,next);
     cam.stairMove??=((f,r)=>stairMovementYaw(cam,f,r));
   }else if(old&&!state?.held){movement.delete(cam);delete cam.stairMove;}
   return active;
@@ -131,19 +133,19 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     // NQEND1 C: at a corridor bend the walker can catch the previous eye.
     // A transition must keep the same minimum boom as the constrained orbit.
     if((!hall.corridor||Math.hypot(q.x-feet.x,q.y-ty,q.z-feet.z)>=STAIR_MIN_BOOM)&&clear(faces,q,feet,view,ty)){
-      target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty};return true;
+      target.y=ty;eye.set(q.x,q.y,q.z);cam.cur=eye.distanceTo(target);cam.stair={...prev,...q,px:feet.x,pz:feet.z,ty,transition:true};return true; // CAMKEYS1: fixed exit destination.
     }
   }
-  const priorY=prev?.ty??target.y;
+  const input=movement.get(cam),priorY=prev?.ty??target.y;
   const aim={x:feet.x,y:snap?feet.y+1.45:priorY+Math.max(-4*dt,Math.min(4*dt,feet.y+1.45-priorY)),z:feet.z},want=Math.max(.3,Math.min(.65,cam.pitch)),max=Math.min(1.8,cam.dist,prev?prev.dist+.06:3);
   const vx=prev?feet.x-prev.px:0,vz=prev?feet.z-prev.pz:0,speed=Math.hypot(vx,vz),ahead=[];
   if(speed>.001){let y=feet.y;for(let i=1;i<=6;i++){const x=vx/speed*.15*i,z=vz/speed*.15*i,next=floorAt?.(feet.x+x,feet.z+z,y);if(Number.isFinite(next)&&Math.abs(next-y)<.4)y=next;ahead.push({x,y:y-feet.y,z});}}
   // CAMKEYS1: strafing/backing up must not turn the camera behind that velocity.
   // Pointer orbit biases the visible search; it cannot accumulate a hidden exit yaw.
-  const input=movement.get(cam),open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=input?.held?input.yaw+input.look:(speed>.001?Math.atan2(-vx,-vz):prev?.guide??open)+(input?.look||0);
+  const open=Math.atan2(hall.ring[3][0]-hall.ring[0][0],hall.ring[3][1]-hall.ring[0][1]),guide=input?.held?input.yaw+input.look:(speed>.001?Math.atan2(-vx,-vz):prev?.guide??open)+(input?.look||0);
   let best=null,score=Infinity,preview=true;
   const probe=(yaw,pitch)=>{
-    const lower=Math.abs(wrap(yaw-guide))*(input?.look?3:1.2)+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0); // CAMKEYS1: deliberate orbit wins the soft continuity preference.
+    const lower=Math.abs(wrap(yaw-guide))*(input?.held?12:input?.look?3:1.2)+Math.abs(wrap(yaw-cam.yaw))*.04+Math.abs(pitch-want)*.4+(prev?Math.abs(wrap(yaw-prev.yaw))*1.5+Math.abs(pitch-prev.pitch)*.5:0); // CAMKEYS1: held basis and deliberate orbit win the soft continuity preference.
     if(lower>=score)return;
     const cp=Math.cos(pitch),dx=Math.sin(yaw)*cp,dy=Math.sin(pitch),dz=Math.cos(yaw)*cp;
     const limit=Math.min(max,ray(faces,aim.x,aim.y,aim.z,dx,dy,dz,max+.4)-.4);
@@ -161,8 +163,9 @@ function constrainedCamera(terraces,cam,dt,snap,feet,target,eye,view,floorAt) {
     probe(prev.yaw,prev.pitch);
     for(const d of [-.04,.04,-.08,.08,-.12,.12]){probe(prev.yaw+d,prev.pitch);probe(prev.yaw,prev.pitch+d);}
   }
-  for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(guide+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
-  if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of [want,.3,.65,1.05,-.1])probe(guide+i*Math.PI/16,pitch);}
+  const pitches=input?.held?[want,.3,.65,1.05,1.25,1.4,-.1]:[want,.3,.65,1.05,-.1]; // CAMKEYS1: a higher clear eye can retain yaw beside a wall.
+  for(let i=0;i<32;i++)for(const pitch of pitches)probe(guide+(i%2?-1:1)*Math.ceil(i/2)*Math.PI/16,pitch);
+  if(!best){preview=false;for(let i=0;i<32;i++)for(const pitch of pitches)probe(guide+i*Math.PI/16,pitch);}
   if(!best)return false;
   if(prev){
     const f=1-Math.exp(-8*Math.max(0,dt)),yaw=prev.yaw+wrap(best.yaw-prev.yaw)*f,pitch=prev.pitch+(best.pitch-prev.pitch)*f;

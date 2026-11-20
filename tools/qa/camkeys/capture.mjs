@@ -51,7 +51,12 @@ try {
   await page.evaluate(()=>{
     const h=__hp,render=h.renderer.render;
     window.__keyFrames=[];window.__keyShots=[];window.__keyRecording=false;
-    let prior=null;
+    let prior=null,requested=null;
+    const collision=h.world.landmarkCollision,canStep=collision.canStep;
+    collision.canStep=function(p,x,z,...rest){
+      if(p===h.pState.pos&&!requested)requested={dx:x-p.x,dz:z-p.z};
+      return canStep.call(this,p,x,z,...rest);
+    };
     h.renderer.render=function(scene,camera,...rest){
       if(scene===h.scene&&camera===h.camera){
         const p=h.pState.pos,m=camera.matrixWorld.elements;
@@ -60,9 +65,12 @@ try {
           const dx=row.p[0]-prior.p[0],dz=row.p[2]-prior.p[2],length=Math.hypot(dx,dz),yaw=prior.displayYaw;
           const ex=-Math.sin(yaw)*row.f+Math.cos(yaw)*row.r,ez=-Math.cos(yaw)*row.f-Math.sin(yaw)*row.r;
           row.distance=length;row.angle=length>1e-5?Math.acos(Math.max(-1,Math.min(1,(dx*ex+dz*ez)/length/Math.hypot(ex,ez))))*180/Math.PI:null;
+          const commandLength=requested?Math.hypot(requested.dx,requested.dz):0;
+          row.requested=requested;row.commandAngle=commandLength>1e-5?Math.acos(Math.max(-1,Math.min(1,(requested.dx*ex+requested.dz*ez)/commandLength/Math.hypot(ex,ez))))*180/Math.PI:null;
+          row.deflected=!!requested&&Math.hypot(dx-requested.dx,dz-requested.dz)>1e-4;
           window.__keyFrames.push(row);
         }
-        prior=row;
+        prior=row;requested=null;
       }
       return render.call(this,scene,camera,...rest);
     };
@@ -86,7 +94,7 @@ try {
     try{await page.waitForFunction(()=>window.__keyFrames.length>=26,null,{timeout:15000});}
     finally{if(phone)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});else await page.keyboard.up('KeyW');}
     const capture=await page.evaluate(()=>{window.__keyRecording=false;return {frames:window.__keyFrames,shots:window.__keyShots};});
-    const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),hidden:capture.frames.filter(r=>!r.visible).length};
+    const angles=capture.frames.filter(r=>r.angle!==null).map(r=>r.angle),commands=capture.frames.filter(r=>r.commandAngle!==null).map(r=>r.commandAngle),row={id:pose.id,volume:pose.volume,orbit,frames:capture.frames,measured:angles.length,over30:angles.filter(a=>a>30).length,over45:angles.filter(a=>a>45).length,over90:angles.filter(a=>a>90).length,max:Math.max(0,...angles),commandOver30:commands.filter(a=>a>30).length,commandMax:Math.max(0,...commands),deflected:capture.frames.filter(r=>r.deflected).length,hidden:capture.frames.filter(r=>!r.visible).length};
     row.strip=pose.id+'_'+orbit+'.jpg';
     const jpg=await page.evaluate(async frames=>{
       const images=await Promise.all(frames.map(src=>new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src='data:image/jpeg;base64,'+src;}))),canvas=document.createElement('canvas'),w=400,h=Math.round(w*images[0].height/images[0].width);canvas.width=w*4;canvas.height=h*3;
