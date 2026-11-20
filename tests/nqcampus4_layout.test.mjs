@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const fs=await import('node:fs');
@@ -115,7 +116,7 @@ if(process.env.NQCAMPUS4_CHILD!=='1'){
     assert.equal(count(true),0,'six legacy trees absent for procedural NQ');assert.equal(count(false),6,'lmproc=off retains six legacy trees');console.log('NQCAMPUS4_RAY '+JSON.stringify({tier:b.k.tier,eyes,target,tests:ray.tested,installedTrees:sys.recs.length}));
   });
   // INTEG2: owner 19/11: campus shell integrity fixes; NQFINAL +49 and NQFENCE1 +549 give T1 9496; NQROOF1 -51 and STAIRCAM1 +120 give 9565; NQWIN2 +2864-105 +239-4 gives the final 12559, cap 12559+150=12709 (T3 32238+500=32738); owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst.
-  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15292:35333));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
+  test('A4 finite, unique, contained T1/T3 triangles and no coplanar overlap',()=>{const audit=probe.geometryAudit(b);assert.deepEqual([audit.invalid,audit.badNormals,audit.degenerate,audit.duplicates,audit.outside],[0,0,0,0,0]);assert.deepEqual(overlapAudit(b),[]);assert.ok(audit.triangles<=(b.k.tier===1?15870:36145));assert.ok(audit.calls<=8);console.log('NQCAMPUS4_GEOMETRY '+JSON.stringify(audit));});
   test('A4 ground union, seated bases and fixed rear clearances',()=>{
     const audit=integrityAudit(b,ref.E,DATA.lot);assert.ok(audit.groundErrorShare<=.01,'ground union differs from lot minus independent footprints');
     assert.ok(audit.D4lane.north>=2.4);assert.ok(audit.D4lane.min>=2);assert.ok(audit.D8_N1_strip>=4);

@@ -1,0 +1,35 @@
+await import('./net/register.mjs');
+const {default:test}=await import('node:test');
+const {default:assert}=await import('node:assert/strict');
+const {readFileSync}=await import('node:fs');
+const {execFileSync}=await import('node:child_process');
+const {createHash}=await import('node:crypto');
+const {beforeD6CORE1}=await import('../tools/qa/d6core/oracles.mjs');
+const proof=JSON.parse(readFileSync(new URL('../tools/qa/d6core/source_hunks.json',import.meta.url)));
+const census=JSON.parse(readFileSync(new URL('../tools/qa/d6core/census.json',import.meta.url)));
+const BASE='64498e7c743af6537978c7196cd4a4b5567064bb',sha=s=>createHash('sha256').update(s).digest('hex');
+assert.equal(proof.base,BASE);
+test('D6CORE1 final shared census has one explicit sum and measured headroom',()=>{
+  assert.deepEqual(census.base,[15088,15142,31345,34833]);
+  assert.deepEqual(census.final,census.base.map((v,i)=>v+census.delta[i]));
+  assert.equal(census.caps[1],census.final[1]+150);
+  assert.equal(census.caps[3],census.final[3]+500);
+  assert.equal(census.landmarks[1],140313+census.delta[1]);
+  assert.equal(census.landmarks[3],325388+census.delta[3]);
+  assert.ok(census.delta.slice(0,2).every(n=>n<=2500));
+  assert.ok(census.delta.slice(2).every(n=>n<=6000));
+});
+for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live base: '+row.file,()=>{
+  const old=execFileSync('git',['show',BASE+':'+row.file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
+  const source=readFileSync(new URL('../'+row.file,import.meta.url),'utf8');
+  assert.equal(sha(old),row.baseSha256);assert.equal(sha(source),row.finalSha256);
+  assert.equal(beforeD6CORE1(source,row.file),old);
+  const h=row.blocks[0];assert.throws(()=>beforeD6CORE1(source.replace(h.after,h.after.replace(/\S/,'!')),row.file),{code:'ERR_ASSERTION'});
+});
+test('D6CORE1 leaves the camera solver, main loop and unrelated runtime files exact',()=>{
+  for(const file of ['js/main.js','js/cam_stairs.js','js/world.js','js/n1_character.js','js/npc4.js','js/lm/index.js','js/citygen.js','js/props.js','js/lm/kit.js']){
+    const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    assert.equal(source,execFileSync('git',['show',BASE+':'+file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20}),file);
+    if(file==='js/main.js')assert.equal(source.split('\n').length-1,1798);
+  }
+});

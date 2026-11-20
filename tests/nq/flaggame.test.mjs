@@ -1,4 +1,5 @@
 await import('../net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 // INTEG2: base 74882c498 (8844/8898/20220/23708 T0/T1/T2/T3, 6 calls) + NQFINAL d5c6fe756 Stage 1 (+49/+49/+61/+61) + NQFENCE1 abd896d2 (+549/+549/+613/+613, calls +1) + NQROOF1 ae9bd3d4c (-51/-51/-43/-43) + STAIRCAM1 5c6e475e5 (+120/+120/+372/+372) = 9511/9565/21223/24711, 7 calls (no windows, mac/INTEG2 04668286d); + NQWIN2 fe6ec1825 (+2864/+2864/+7259/+7259, calls +1 shared opaque opening atlas) - 105 (D2 street bay walls stop at NQROOF1's parapet face at 7.82 m, one owner per plane) + 239/239/377/377 (N124 shaded-ochre upper veranda wall restored around the new D7/D8 screens) - 4 (room 23 plate aliased to its own D7 door, old J1 door card removed) = 12505/12559/28750/32238; 8 calls. owner 19/11: windows per photos; NQWIN2 timing +0.15 ms worst; T1 cap 12559 + 150 = 12709, T3 cap 32238 + 500 = 32738.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
@@ -70,7 +71,7 @@ else {
   for(const tier of [1,3])test(`FLAGGAME T${tier}: static geometry, collision and non-F1 campus preserved`,()=>{
     const child=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/nq/flaggame.test.mjs','--census'],{cwd:root,env:{...process.env,HP_TIER:String(tier)},encoding:'utf8',timeout:60000,maxBuffer:4<<20});
     assert.equal(child.status,0,child.stderr);const row=JSON.parse(child.stdout.split('\n').find(s=>s.startsWith('FLAGGAME_CENSUS ')).slice(15));
-    assert.equal(row.summary.triangles,tier===1?15142:34833);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);
+    assert.equal(row.summary.triangles,tier===1?15720:35645);assert.equal(row.summary.calls,8);assert.equal(row.positions.length,108);
     const shaft=row.positions.slice(0,36),cloth=row.positions.slice(36,48),star=row.positions.slice(48);
     near(Math.max(...shaft.map(p=>p[1]))-SITE.groundY,17.4);near(Math.min(...shaft.map(p=>p[1]))-SITE.groundY,.8);
     const radius=p=>Math.hypot(p[0]-SITE.flagpole.x,p[2]-SITE.flagpole.z);
@@ -79,7 +80,7 @@ else {
     near(Math.max(...cloth.map(radius)),2.4,.00001);assert.equal(star.length,60);
     assert.deepEqual(row.colliders[0],[-255.3,291.47,.4]);
     // INTEG2: full final geometry census, all non-flag attributes retained.
-    assert.equal(row.rest,tier===1?'2093cfda29710b21333d786d42ce16ced0117ed0e5428232244ba191b074a0a9':'7f1244005fb2e7979f3785d4562e8a99249e3a1d273bd3d1ff9d657d2f11fadf');
+    assert.equal(row.rest,tier===1?'6fa4fbc51a13d595aac4a63a76762e8ad32634849315a224d9b43dc0970cbbe4':'87deaa903af39272d7d8a9882125bc95049cabe5272bbc80c006e1495ce1e108');
     assert.equal(row.collision,'93f09f4b04380bdd051b46f9dfe5333afdef0f8f31bcac2770b063715266de7d');
     for(const tree of row.trees)assert.ok(Math.hypot(tree.point[0]-SITE.flagpole.x,tree.point[1]-SITE.flagpole.z)-tree.r>2.6,tree.id+' crown clears the full hoist envelope');
   });

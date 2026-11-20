@@ -29,11 +29,15 @@ test('NQCOLLIDE6 every inner/centre/outer stair route works in both directions a
 });
 
 test('NQCOLLIDE6 the full 0.1 m stair sweep has no stuck or rescue-only states',()=>{
-  const q=zeroMarginStairSweep(p);
-  assert.equal(q.surfaces.length,stairSurfaces(p.ctx).length);
-  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(p.ctx).map(t=>stairGroupId(t.id))).size);
+  // owner 20/11: D6 corridor section and central stair. The historical
+  // removalWitness treats D6 as a closed shell, so retain its original stair
+  // domain here; d6core1_stair_edges tests every new D6 tread independently.
+  const legacy={...p,ctx:{...p.ctx,b:{...p.ctx.b,pend:{...p.ctx.b.pend,terraces:p.ctx.b.pend.terraces.filter(t=>!/^D6_(stair_|entrance_steps)/.test(t.id))}}}};
+  const q=zeroMarginStairSweep(legacy);
+  assert.equal(q.surfaces.length,stairSurfaces(legacy.ctx).length);
+  assert.ok(q.points>10000);assert.equal(q.random.length,new Set(stairSurfaces(legacy.ctx).map(t=>stairGroupId(t.id))).size);
   for(const id of ['S1','S6','S7','S2_landing','S8_landing','S9_landing','D9','detail_Y5_step','detail_Y5_platform'])assert.ok(q.surfaces.some(s=>s.id===id),id);
-  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0));
+  assert.ok(q.random.every(r=>r.frames===40000&&r.outsideFrames===0),JSON.stringify(q.random.filter(r=>r.frames!==40000||r.outsideFrames!==0)));
   assert.equal(q.stuck.length,0,JSON.stringify(q.stuck.slice(0,2)));
   assert.equal(q.rescueStates.length,0,JSON.stringify(q.rescueStates.slice(0,2)));
   assert.equal(q.rescuedMoves.length,0,JSON.stringify(q.rescuedMoves.slice(0,2)));

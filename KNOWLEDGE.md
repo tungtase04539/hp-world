@@ -30415,3 +30415,6 @@ The retained podium stands 0.72 m above the new ground corridor. Five threshold 
 
 <!-- D6CORE1 final collision/window acceptance -->
 The all-surface census must stay connected after adding a stair void: close only the rear pocket clipped to D6 itself, preserving the outside lane. Replace old D6 recovery points (including its 0.6 m end seam) with bounded points on both corridors. Put each classroom window on the opposite side of its door within the surveyed room span; overlapping apertures break the full opening-ray audit even when the main room-entry walk passes. The independent new-flight lattice covers 3,180 body-clear tread samples in eight directions without rescue.
+
+<!-- D6CORE1 final census/provenance -->
+Owner 20/11: D6 corridor section and central stair. One final census adds 578/578/812/812 triangles to the pinned live base, giving 15666/15720/32157/35645 with eight calls. Caps are 15870/36145; all-landmark totals are 140891/326200. tools/qa/d6core/census.json records INTEG2 1e-5 hashes; beforeD6CORE1(source,file) undoes only reviewed exact hunks before historical provenance checks. The 500-frame camera fixture retains 276 outside/ground frames exactly, authenticates 24 D6-facing yard replacements against the live base, and retains the 200 NQEND1 upper-veranda visibility checks.

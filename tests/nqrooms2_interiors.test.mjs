@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -13,10 +14,10 @@ if(!process.env.NQROOMS2_CHILD){
   });
 }else{
   const b=await buildTarget(),s=summary(b),O=b.info.campus.openings,F=b.info.campus.features,base=[12718,12772,29133,32621][s.tier];
-  test('every glazed aperture has furnished layers in the original eight calls',()=>{
-    assert.equal(O.length,322);assert.equal(s.calls,8);
-    assert.ok(s.triangles-base<=(s.tier<2?2500:9000),JSON.stringify({...s,base}));
-    const glazed=O.filter(o=>o.type!=='shutter');assert.equal(glazed.length,182);
+  test('every classroom/office glazed aperture has furnished layers in the original eight calls',()=>{
+    assert.equal(O.length,334);assert.equal(s.calls,8);
+    assert.ok(s.triangles-base-[578,578,812,812][s.tier]<=(s.tier<2?2500:9000),JSON.stringify({...s,base}));
+    const glazed=O.filter(o=>o.type!=='shutter'&&!o.corridor);assert.equal(glazed.length,179);
     for(const o of glazed){
       assert.ok(o.roomView,o.id+' has a mapped room');
       const f=F.find(f=>f.id===o.id+'_room');assert.ok(f?.merged,o.id+' shares the opening batch');
@@ -41,7 +42,7 @@ if(!process.env.NQROOMS2_CHILD){
   });
   test('depth layers give measurable relative parallax with no unsealed back rays',()=>{
     const T=b.T;
-    for(const o of O.filter(o=>o.type!=='shutter')){
+    for(const o of O.filter(o=>o.type!=='shutter'&&!o.corridor)){
       const f=F.find(f=>f.id===o.id+'_room');assert.ok(f,o.id);
       const world=(x,y,z)=>new T.Vector3(o.frame.a[0]+o.frame.u[0]*x+o.frame.n[0]*z,y+b.k.F.y0,o.frame.a[1]+o.frame.u[1]*x+o.frame.n[1]*z);
       const faces=triangles(b,f).map(t=>t.map(p=>new T.Vector3(...p))),mid=(o.u0+o.u1)/2,y=(o.v0+o.v1)/2;
@@ -53,9 +54,9 @@ if(!process.env.NQROOMS2_CHILD){
       }
     }
   });
-  test('existing collision data stays identical through canonical quantisation',()=>{
+  test('owner-directed D6 collision changes match the canonical census',()=>{
     const data={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces.map(({stairCameras,...t})=>t)};
-    assert.equal(digest(canonical(data)),'96298ee1265e9d2e119108d30b770bd05a815627f45c54255d8a327ea5f8c04c','canonical baseline collision including camera bands');
+    assert.equal(digest(canonical(data)),'5ee27290dd933068a3b85a83117d28047575446373b036eed6cf6e4d64f72bf4','D6CORE1 canonical collision including camera bands');
     assert.equal(s.invalid,0);assert.equal(s.badNormals,0);
   });
 }

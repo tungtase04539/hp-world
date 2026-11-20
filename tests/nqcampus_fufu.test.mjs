@@ -54,7 +54,7 @@ if(process.env.NQCAMPUS_FUFU_CHILD!=='1'){
       const shell=built.info.campus.features.find(f=>f.id===id+'_shell'),fs=faces(shell);assert.ok(fs.some(t=>t.normal[1]<-.9),'stair ceiling '+id);assert.ok(fs.some(t=>Math.abs(t.normal[1])<.01&&Math.max(...t.points.map(p=>p[1]))>9),'tall enclosure '+id);
       for(const flight of built.info.campus.stairs.filter(s=>s.id.startsWith(id+'_'))){const c=flight.poly.reduce((a,p)=>a.map((v,i)=>v+p[i]/4),[0,0]),y=2+(flight.y0+flight.y1)/2-.16,origin=new T.Vector3(c[0],y-.1,c[1]),ray=new T.Ray(origin,new T.Vector3(0,1,0));assert.ok(probe.triangles(built,shell).some(t=>{const hit=ray.intersectTriangle(...t.map(p=>new T.Vector3(...p)),false,new T.Vector3());return hit&&origin.distanceTo(hit)<.3;}),'flight underside '+flight.id);}
     }
-    assert.equal(probe.featureOf(built,'stair').length,12);assert.equal(probe.featureOf(built,'drum').length,1);
+    assert.equal(probe.featureOf(built,'stair').length,15);assert.equal(probe.featureOf(built,'drum').length,1); // owner 20/11: D6 corridor section and central stair; two main flights + entrance threshold.
   });
 
   test('closure retains supported routes, all fifteen installed trees, seven calls and the whole-school cap',async()=>{

@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; census.json sum check.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
@@ -83,7 +84,7 @@ if(process.env.NQROOF1_CHILD!=='1'){
   });
   test('roof clipping stays within the existing campus draw and triangle budgets',()=>{
     // INTEG2: NQFENCE1's private inward boundary material makes 7 calls; T1 cap = final measured 9565 + 150 (owner 19/11: campus shell integrity fixes).
-    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?15292:35333)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500).
+    assert.equal(audit.summary.calls,8);assert.ok(audit.summary.triangles<=(built.k.tier<=1?15870:36145)); // +1 call and new caps: NQWIN2 opening atlas (final T1 12559 + 150, T3 32238 + 500).
     assert.equal(audit.summary.invalid,0);assert.equal(audit.summary.badNormals,0);
   });
 }

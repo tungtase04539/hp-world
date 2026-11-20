@@ -1,10 +1,11 @@
 await import('./net/register.mjs');
+// D6CORE1: owner 20/11: D6 corridor section and central stair; exact undo and census sum in tools/qa/d6core.
 // INTEG2: base 74882c498 + NQFINAL d5c6fe756 Stage 1 only (+49/+61 T1/T3; WALLGAME remains reverted) + NQFENCE1 abd896d2 (+549/+613) = 9496/24382; calls 6 -> 7. owner 19/11: campus shell integrity fixes; T1 cap 9496 + 150 = 9646, conditional on packaged phone proof; T3 cap stays 25000.
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {spawnSync}=await import('node:child_process');
 const {fileURLToPath}=await import('node:url');
-const {createHash}=await import('node:crypto');
+const {canonical,digest}=await import('../tools/qa/integ2/census.mjs');
 const {buildTarget}=await import('../tools/qa/nqcampus/probe.mjs');
 const {junctionAudit}=await import('../tools/qa/nqfinal/junction_audit.mjs');
 if(!process.env.NQFINAL_JUNCTION_CHILD){
@@ -24,7 +25,7 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     indices.fill(old[0],start,start+3);
     try{assert.ok(junctionAudit(b).failures.length>0);}finally{indices.splice(start,3,...old);}
   });
-  test('junction closure leaves all walking and collision data byte-identical',()=>{
+  test('owner-directed D6 circulation changes retain canonical walking and collision pins',()=>{
     // INTEG2: STAIRCAM1's stairCameras carry tier-dependent render faces for the camera only; they are not walking data.
     const collision={solids:b.pend.solids,colliders:b.pend.colliders,terraces:b.pend.terraces.map(({stairCameras,...t})=>t),stairs:b.info.campus.stairs};
     // NQROOF1 task 2 requires camRoofs to follow changed roof envelopes.
@@ -38,9 +39,9 @@ if(!process.env.NQFINAL_JUNCTION_CHILD){
     // collision 02467107… -> affcb963…; walking stays 3546748a….
     const physical={...collision,terraces:collision.terraces.map(({roofs,...t})=>t)};
     const walking={...collision,terraces:collision.terraces.map(({roofs,walls,...t})=>t)};
-    assert.equal(createHash('sha256').update(JSON.stringify(walking)).digest('hex'),'3546748a5e394f468bc4fbf5c4ce54f45f03529dc8cc2cacdb5e55b1bbea7700');
-    assert.equal(createHash('sha256').update(JSON.stringify(physical)).digest('hex'),'56b0401e6b3e151829786874fbf6d325180ff848cc5a1a3b5f7cf1812eeaae61');
-    assert.equal(createHash('sha256').update(JSON.stringify(collision)).digest('hex'),'affcb963fecaca3ed110a3880e189cb3526b55f7f7e4ef7fe752f9f47e17e664');
+    assert.equal(digest(canonical(walking)),'dd56d32a5f84462ce376e4830e913b72762bf86d8d608eb880e15779726d3cf1');
+    assert.equal(digest(canonical(physical)),'a33ef8a7d7ff3b6689a2abea5c9fec2bebd1747091996f79c849257cddf8aa01');
+    assert.equal(digest(canonical(collision)),'de091c45f1b80b2988461acbae1e6ab38874cd784362dd4ffb8fb7341bc9b0e2');
   });
   console.log('NQFINAL_JUNCTIONS '+JSON.stringify({tier:b.k.tier,tested:a.tested,failures:a.failures.length,edges:[...new Set(a.rows.map(row=>row.id+':'+row.edge))]}));
 }

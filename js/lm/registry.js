@@ -63,7 +63,8 @@ export const LM_BUDGETS = Object.freeze({
   // INTEG2: owner 19/11 windows per photos (NQWIN2 timing +0.15 ms worst) on top of the campus shell fixes; T1 12559 + 150, T3 32238 + 500, 6 -> 8 calls (inward boundary material, opening atlas).
   // NQEND1 A+B: +213 T1 / +383 T3; measured 12772/32621, caps = measured +150/+500.
   // NQROOMS2 A-D: +2370 T1 / +2212 T3; measured 15142/34833, caps = measured +150/+500.
-  thptnq: { 3: 35333, 1: 15292, calls: 8 },
+  // D6CORE1: owner 20/11: D6 corridor section and central stair; +578 T1 / +812 T3; measured 15720/35645, caps = measured +150/+500.
+  thptnq: { 3: 36145, 1: 15870, calls: 8 },
   quanhoa: { 3: 10000, 1: 4000, calls: 6 },
   nhahat: { 3: 24000, 1: 9000, calls: 9 },
   ga: { 3: 24000, 1: 13000, calls: 6 },
