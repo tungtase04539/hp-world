@@ -145,4 +145,7 @@ try {
   }
   await cdp?.detach();
   result.complete=true;save();
-} finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});save();}
+} finally {await browser?.close();server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));if(prior===undefined)delete process.env.TMPDIR;else process.env.TMPDIR=prior;fs.rmSync(tmp,{recursive:true,force:true});result.cleanedUp=true;save();}
+// Audit fixtures can retain timers after all owned browser/server cleanup.
+await new Promise(resolve=>process.stdout.write('',resolve));
+process.exit(0);
