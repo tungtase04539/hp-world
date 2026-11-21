@@ -30580,3 +30580,9 @@ When rebasing a held direction during a drag, retain the unconsumed look offset.
 - Trên điện thoại dọc, tay nắm chuyển giữa nửa chiều cao của vùng nhìn thấy và mở đầy đến mép an toàn trên. Khi ở nửa màn hình, camera dịch lên và cần điều khiển nằm trên bảng. Xoay ngang chuyển sang bảng bên phải rộng 40%, giới hạn 360–480 px. Đóng bảng trả lại góc nhìn trước đó.
 - Bốn thẻ giữ lịch sử ứng dụng riêng trong `js/phone/touch-tabs.js`. Liên kết từ bản đồ, nhiệm vụ, thông báo và các trang trong ví đi qua cùng `openPhone`. Bộ điều khiển và quyền truy cập vẫn thuộc ứng dụng. Việc đăng ký ứng dụng quyết định các mục V2 xuất hiện.
 - Quyết định bố cục dùng `phoneLayout` của khay. Snapshot HTML của màn chính và Bản đồ trên PC được đối chiếu với SHA gốc. Các lượt chụp trong phố và phép đo FPS ghép cặp nằm ở `tools/qa/phoneux2/`.
+
+## PORTSHIP1 · Đội tàu sông Cấm ở Hoàng Diệu (21/11/2026)
+
+- Bố trí 8 tàu hàng và 11 phương tiện nhỏ trong `js/lm/port_fleet_layout.js`. Ba tàu buộc dọc cầu bến, hai cần trục đứng trên bờ và thuyền người chơi có lối thông từ (−24, −1019) tới (740, −1280). Mỗi nửa sà lan và tàu đẩy có biên va chạm riêng. Thân tàu dùng chung mặt cắt với vùng va chạm, kiểm tra mớn nước bằng `groundHeightNoDeck` và `waterLevelAt`.
+- Bảy kiểu tàu trong `js/lm/port_ship_kit.js` dùng chung vật liệu canvas. Mặt nạ đèn hành trình và kính lái đọc `NIGHT_U`. Bốn cụm hình học gần/xa đi qua danh sách `farHide` của thế giới. Ở góc bến gỗ ghi nhận thêm 3 draw call, bao trọn cả sông thêm 4 trên cả TIER 3 và TIER 1.
+- Bộ ảnh duyệt và cách tái lập phép đo được ghi trong `docs/PORTSHIP1_REPORT.md`. Trạng thái tại thời điểm dựng là chờ chủ dự án duyệt hình và đo 60 FPS trên điện thoại thật.

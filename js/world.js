@@ -10,6 +10,7 @@ import { createTrafficSignals } from './traffic_signals.js';
 import { trafficNow, nextSignalTick } from './traffic_rules.js';
 import { GENERAL_ENVELOPES, GENERAL_RETIRED_ENVELOPES, GENERAL_FRONTAGES, generalizedAt, generalizedFootprint, publicWallPieces, siteRing } from './general_sites.js';
 import { buildGeneralSites } from './lm/general_compound.js';
+import { buildPortFleet } from './lm/port_fleet.js';
 import { plantStory2Tree } from './lm/story2.js';
 import * as THREE from 'three';
 import { createWorldLabelAtlas } from './world_labels.js';
@@ -20733,15 +20734,8 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     scene.add(s);
     return s;
   }
-  {
-    // tàu hàng cập cảng: dò điểm nước sâu ngay ngoài cầu cảng
-    let shipZ = quayZ - 70;
-    for (let z = quayZ - 20; z > quayZ - 260; z -= 6) {
-      if (groundHeightNoDeck(PORT_X - 30, z) < -1.5) { shipZ = z - 20; break; }
-    }
-    ship(PORT_X - 30, shipZ, 115, 0x24455f, 0xf0f0e8, 0.1);
-  }
-  ship(6500, 140, 95, 0x555a44, 0xe8e8e0, -0.1);           // tàu ra cửa biển trên sông Cấm
+  buildPortFleet(scene, { tier: TIER, ground: groundHeightNoDeck, level: waterLevelAt,
+    night: (await import('./daynight.js')).NIGHT_U, solid: lmSolid });
   const seaShip = ship(16000, 20000, 130, 0x7d2b20, 0xe8e8e0); // tàu tuần du ngoài khơi
   seaShip.userData.dyn = true;
   updaters.push((dt, time) => {
