@@ -75,3 +75,25 @@ test('the registry dispatches real deep links to their section, retains payloads
   backPhone();assert.equal(phone.querySelector('#phoneHome').hidden,false);assert.equal(tab(),'more');
   backPhone();assert.equal(phone.hidden,true);
 });
+
+test('online wallet shortcuts mount the existing wallet page and the feedback shortcut opens its actual control',async t=>{
+  const {doc,game}=setup(true);
+  game.net={online:true,hudIdentity:()=>({playerId:'fixture'})};
+  const {initPhone,openPhone,backPhone,registerPhoneApp}=await import('../js/phone/registry.js?wallet');
+  t.mock.timers.enable({apis:['setInterval','setTimeout']});
+  const pages=[];
+  registerPhoneApp({id:'wallet',icon:'wallet',title:{vi:'Ví',en:'Wallet'},solo:true,mount(_host,_ctx,params){pages.push(params.page);}});
+  initPhone({game});
+  const phone=doc.getElementById('phone');
+  for(const page of ['wheel','garage']){
+    assert.ok(openPhone(page));assert.equal(pages.at(-1),page);
+    assert.equal(phone.querySelector('#phone-section-more').getAttribute('aria-selected'),'true');
+    backPhone();assert.equal(phone.querySelector('#phoneHome').hidden,false);
+  }
+  assert.equal(openPhone('feedback'),false);
+  let presses=0;
+  const feedback=doc.createElement('button');feedback.id='demoFeedbackButton';feedback.addEventListener('click',()=>presses++);doc.body.append(feedback);
+  assert.ok(openPhone('feedback'));assert.equal(presses,1);assert.equal(phone.hidden,true);
+  game.net.online=false;
+  assert.equal(openPhone('garage'),false);assert.ok(openPhone('feedback'));assert.equal(presses,2);
+});

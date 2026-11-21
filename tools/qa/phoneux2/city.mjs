@@ -43,6 +43,12 @@ export async function enterCity(page,origin,width,run,{seed,v2=false}={}){
   }
   await page.waitForTimeout(1500);
   if(await page.locator('#rotateDismiss').isVisible())await press('#rotateDismiss');
+  if(v2){
+    const picker=page.locator('.v2-origin-layer');
+    await picker.waitFor();await press('.v2-origin-layer .v2-origin-footer > button');
+    if(await picker.locator('.v2-origin-confirm button').first().isVisible())await press('.v2-origin-confirm button');
+    await picker.waitFor({state:'detached'});
+  }
   run.quality=await page.evaluate(async()=>{
     for(const d of document.querySelectorAll('dialog[open]'))d.close();
     document.querySelector('[data-coach="resident.later"]')?.click();

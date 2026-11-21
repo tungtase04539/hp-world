@@ -155,10 +155,11 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 #phone.phoneNative .phoneShell{border:0;border-radius:var(--radius-panel) var(--radius-panel) 0 0;box-shadow:var(--shadow-2);padding:0 var(--phone-safe-right) var(--phone-safe-bottom) var(--phone-safe-left);animation:none}
 #phone.phoneNative .phoneShell::before,#phone.phoneNative .phoneShell::after,#phone.phoneNative .phoneTop{display:none!important}
 #phone.phoneNative .phoneTrayChrome{display:flex;flex:none}
-#phone.phoneNative #phoneTrayHandle{align-items:center;justify-content:center;width:100%;height:48px;margin:0;border:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none}
+#phone.phoneNative #phoneTrayHandle{position:absolute;top:0;left:50%;z-index:2;transform:translateX(-50%);align-items:flex-start;justify-content:center;width:112px;height:48px;margin:0;border:0;padding:9px 0 0;background:transparent;cursor:ns-resize;touch-action:none}
 .phoneTrayGrip{width:44px;height:5px;border-radius:var(--radius-pill);background:var(--ink-2);opacity:.5}
 #phone.phoneNative .phoneTrayHint{display:none}
 #phone.phoneNative .phoneTrayHomeHeader{align-items:center;justify-content:space-between;gap:var(--space-1);padding:0 var(--space-2) var(--space-1) var(--space-4);touch-action:none}
+#phone.phoneNative[data-phone-layout=portrait] .phoneTrayHomeHeader{padding-top:22px}
 #phone.phoneNative .phoneTrayHomeHeader .phoneStatus,#phone.phoneNative:has(#map2) .phoneTrayHomeHeader .phoneStatus{
   flex:1;justify-content:flex-start;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 #phone.phoneNative #phoneClose,#phone.phoneNative #phoneBack{background:var(--fill-quiet);border:0;box-shadow:none;backdrop-filter:none}
@@ -167,7 +168,6 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 #phone.phoneNative #phoneHeaderAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #phone.phoneNative #phoneNetwork{gap:var(--space-1);white-space:nowrap;font-size:var(--micro-size)}
 #phone.phoneNative #phoneNetwork::before{display:none}
-#phone.phoneNative #phoneWeather{display:none}
 #phone.phoneNative .phoneBalance{min-width:0;display:flex;gap:var(--space-1);align-items:center;font:700 17px/22px var(--font-data);font-variant-numeric:tabular-nums}
 #phone.phoneNative .phoneBalance svg{color:var(--sun-ink);flex:none}
 #phone.phoneNative .phoneBalance b{overflow-wrap:anywhere}
@@ -186,6 +186,7 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 #phone.phoneNative #phoneTabs{margin-bottom:var(--space-2);border-radius:var(--radius-card);max-height:108px}
 #phone.phoneNative #phoneTabs button{white-space:normal;flex:1 0 auto;max-width:100%;line-height:var(--body-s-line)}
 body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait][data-detent=half]:not([hidden])) #touchControls #joystick.idle{top:calc(var(--phone-tray-top) - 76px);opacity:1;visibility:inherit}
+body.touch:not(.touch-pc):has(#phone.phoneNative[data-detent=half]:not([hidden])) #touchControls #joystick{opacity:1;visibility:inherit}
 body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchControls #joystick.idle #joyKnob{display:block}
 body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchButtons{display:none}
 #phone.phoneNative[data-phone-layout=landscape],#phone.phoneNative.phoneExpanded[data-phone-layout=landscape]{top:0;bottom:var(--phone-keyboard-bottom,0px);left:auto;right:0;width:var(--phone-tray-size);height:var(--phone-viewport-height,100dvh);max-height:none;transform:translateX(var(--phone-drag-x,0px))}
@@ -337,7 +338,7 @@ body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchButtons{di
 #phone.phoneNative #phoneScreen :is(img,fieldset,textarea,select){max-width:100%}
 #phone.phoneNative #phoneScreen :is(.phoneRow,.pc-wallet-tabs,.pc-wallet-tools,.social-tabs){flex-wrap:wrap}
 #phone.phoneNative #phoneScreen:has(>#map2){overflow-y:auto}
-#phone.phoneNative #map2{min-height:320px;flex:none}
+#phone.phoneNative #map2{min-height:280px;flex:none}
 #phone.phoneNative #map2Sheet:not(.expanded){grid-template-columns:48px minmax(0,1fr) auto}
 #phone.phoneNative #map2Filters button::before{margin-block:0}
 @media(prefers-reduced-motion:no-preference){

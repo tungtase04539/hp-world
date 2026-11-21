@@ -14,10 +14,13 @@ test('the approved four sections cover every controller, legacy alias and wallet
   for(const [tab,ids] of Object.entries(sections))for(const id of ids.split(' '))assert.equal(touchTabFor(id),tab,id);
   const apps=new Map(PHONE_APPS.map(a=>[a.id,{...a,unified:true,solo:a.id!=='club'}]));
   for(const [id,solo] of [['contacts',true],['calls',false],['groups',false],['resident-guide',true]])apps.set(id,{id,solo,title:{vi:id,en:id},icon:'guide'});
-  const entries=(tab,offline)=>touchEntries(tab,apps,offline,()=>true);
+  const entries=(tab,offline)=>touchEntries(tab,apps,offline,()=>!offline);
   const locks=rows=>rows.filter(row=>row.locked).map(row=>row.id);
   assert.deepEqual(locks(entries('contact',true)).sort(),['calls','chat','club','groups']);
   assert.deepEqual(locks(entries('contact',false)),[]);
+  // A disconnected player can reopen an existing feedback draft. Fresh solo
+  // sessions have no feedback launcher and see the same lock as other online tools.
+  assert.equal(touchEntries('more',apps,true,id=>id==='demoFeedbackButton').find(r=>r.id==='feedback').locked,false);
   const ids=()=>TOUCH_TABS.flatMap(t=>entries(t.id,true).map(row=>row.id));
   assert.ok(V2_APPS.every(a=>!ids().includes(a.id)));
   for(const a of V2_APPS)apps.set(a.id,{...a,solo:a.soloOk});

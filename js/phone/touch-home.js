@@ -42,7 +42,8 @@ export function touchEntries(tab,apps,isSolo,lookup=id=>document.getElementById(
     }
     const shortcut=shortcuts[id];
     if(shortcut){
-      if(isSolo||lookup(shortcut.target))rows.push({id,...shortcut,locked:isSolo});
+      const control=lookup(shortcut.target);
+      rows.push({id,...shortcut,locked:!control||!!control.disabled});
       continue;
     }
     const route=resolvePhoneRoute(id),online=touchRouteController(route,apps,false);

@@ -10,7 +10,7 @@ function inspect(){
   const targets=buttons.map(b=>b.matches('input[type=radio],input[type=checkbox]')?b.labels?.[0]||b:b);
   const undersize=targets.filter(b=>b.offsetWidth<48||b.offsetHeight<48).map(b=>[b.id||b.className,b.offsetWidth,b.offsetHeight]);
   return {tab:host.querySelector('.phoneSection[aria-selected=true]')?.dataset.section,detent:host.dataset.detent,
-    phone:rect(host),joystick:rect(joy),stickVisible:visible(joy),actionsVisible:visible(document.getElementById('btnJumpT')),
+    phone:rect(host),joystick:rect(joy),stickVisible:visible(joy),actionsVisible:['btnJumpT','ctxBtn','btnRideT'].some(id=>visible(document.getElementById(id))),
     camera:{x:__hp.camera.view?.offsetX||0,y:__hp.camera.view?.offsetY||0},app:!screen.hidden,
     overflow:[host,screen,...host.querySelectorAll('#phoneHome')].filter(e=>visible(e)&&e.scrollWidth>e.clientWidth+1).map(e=>e.id),
     back:rect(document.getElementById('phoneBack')),close:rect(document.getElementById('phoneClose')),tabs:[...host.querySelectorAll('.phoneSection')].map(rect),undersize};
@@ -33,6 +33,7 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
     if(state.overflow.length||state.undersize.length)run.fitErrors.push({name,overflow:state.overflow,small:state.undersize});
     assert.equal(state.app,app,name);assert.ok(state.close.width>=52&&state.close.height>=52);
     assert.ok(state.tabs.every(r=>r.height>=64&&r.width>=48));
+    assert.equal(state.stickVisible,state.detent==='half',name+' joystick');assert.equal(state.actionsVisible,false);
     if(app)assert.ok(state.back.width>=48&&state.back.height>=48&&state.back.x<=state.phone.x+20);
     return state;
   };

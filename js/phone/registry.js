@@ -145,7 +145,7 @@ function presentPhone(appId,params,record){
   if(!host)return false;
   const shortcut=tray.native&&touchShortcut(appId);
   if(shortcut){
-    const control=document.getElementById(shortcut);if(solo()||!control)return false;
+    const control=document.getElementById(shortcut);if(!control||control.disabled)return false;
     closePhone();control.click();return true;
   }
   if(tray.native&&['wheel','garage'].includes(appId)){
