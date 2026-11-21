@@ -10,14 +10,15 @@ assert.ok(['before','after','v2'].includes(variant)&&dist&&output,'proof.mjs bef
 fs.mkdirSync(output,{recursive:true});
 const server=await serve(dist),origin=`http://127.0.0.1:${server.port}`;
 try{await withCityBrowser(variant,async browser=>{
-  for(const [width,height] of devices.filter(([width])=>!only||only===String(width))){
+  for(const [width,height] of devices.filter(([width])=>(variant!=='v2'||width!==1366)&&(!only||only===String(width)))){
     const touch=width!==1366,device=`${width}x${height}`,context=await cityContext(browser,width,height);
     const page=await context.newPage(),run={variant,device,revision:JSON.parse(fs.readFileSync(path.join(dist,'version.json'))).sha,errors:[],shots:[]};
     const save=()=>fs.writeFileSync(path.join(output,device+'.json'),JSON.stringify(run,null,2)+'\n');
     const shot=async name=>{const file=device+'-'+name+'.png';await page.screenshot({path:path.join(output,file)});run.shots.push(file);};
     try {
       console.log(variant,device,'boot');
-      const press=await enterCity(page,origin,width,run,{v2:variant==='v2'});
+      const press=await enterCity(page,origin,width,run,{seed:21112026,v2:variant==='v2'});
+      run.pose=await page.evaluate(()=>{const {x,z}=__hp.pState.pos;__hp.teleport(x,z,0,.32,12);return {x,z};});
       await press('#phoneLauncher');await page.waitForSelector('#phone:not([hidden])');await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(500);
       await shot('home-day');
       const pcSnapshot=async name=>{
