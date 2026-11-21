@@ -74,3 +74,13 @@ body #outEntry .out-error:not(:empty){display:flex;align-items:flex-start;gap:6p
 body #outEntry .out-error svg{width:16px;height:16px;flex:none;margin-top:1px}
 #welcome .brand-account>svg{width:32px;height:32px;padding:7px;border-radius:50%;color:var(--teal);background:var(--teal-soft)}
 @media(max-width:700px){#welcome .brand-account>svg{width:20px;height:20px;padding:0;background:transparent}}
+
+/* ZALO1 (21/11): nút nổi nhóm Zalo ở góc dưới bên phải — chỉ trang ngoài, ẩn cùng #welcome khi vào phố */
+.zalo-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;background:#0068ff;color:#fff;font:600 15px/1.2 inherit;text-decoration:none;box-shadow:0 6px 18px rgba(0,40,120,.35);transition:transform .15s ease,box-shadow .15s ease}
+.zalo-fab:hover,.zalo-fab:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,40,120,.45);color:#fff}
+.zalo-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zalo-fab-icon{width:24px;height:24px;flex:none}
+#welcome a.zalo-fab,#content a.zalo-fab,a.zalo-fab,a.zalo-fab:visited{color:#fff!important;text-decoration:none!important}
+.zalo-fab[hidden]{display:none}
+@media(max-width:480px){.zalo-fab{min-height:44px;padding:0 14px 0 12px;font-size:14px}}
+@media print{.zalo-fab{display:none}}
