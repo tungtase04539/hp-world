@@ -227,9 +227,10 @@ async function main(args){
   const root=option('--release')??option('--check');
   const output=option('--out');
   if(!root&&!output)throw Error('usage: i1_pack.mjs --check <export> | --out <file>');
-  const repo=fileURLToPath(new URL('../../',import.meta.url));
-  const sha=root?null:execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  const readFile=file=>root?fs.readFileSync(path.join(root,file)):execFileSync('git',['-C',repo,'show',sha+':'+file],{maxBuffer:32*1024*1024});
+  const repo=root?path.resolve(root):fileURLToPath(new URL('../../',import.meta.url));
+  const fromGit=!root||fs.existsSync(path.join(repo,'.git'));
+  const sha=fromGit?execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim():null;
+  const readFile=file=>sha?execFileSync('git',['-C',repo,'show',sha+':'+file],{maxBuffer:32*1024*1024}):fs.readFileSync(path.join(repo,file));
   const pack=await buildI1Pack({readFile});
   const bytes=JSON.stringify(pack)+'\n';
   if(option('--release')){
