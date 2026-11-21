@@ -1,0 +1,102 @@
+import * as T from 'three';
+
+const vec=()=>new T.Vector3();
+const world=joint=>joint.getWorldPosition(vec());
+const worldQ=joint=>joint.getWorldQuaternion(new T.Quaternion());
+function rotateWorld(joint,rotation) {
+  const parent=worldQ(joint.parent);
+  joint.quaternion.premultiply(parent.clone().invert().multiply(rotation).multiply(parent));joint.updateMatrixWorld(true);
+}
+function aim(joint,child,target) {
+  const start=world(joint);
+  const turn=new T.Quaternion().setFromUnitVectors(world(child).sub(start).normalize(),target.clone().sub(start).normalize());
+  rotateWorld(joint,turn);
+}
+function limb(upper,lower,end,target,pole) {
+  const a=world(upper),b=world(lower),c=world(end),orientation=worldQ(end);
+  const l1=a.distanceTo(b),l2=b.distanceTo(c),axis=target.clone().sub(a);
+  const reach=Math.max(Math.abs(l1-l2)+.001,Math.min(l1+l2-.001,axis.length()));axis.normalize();
+  const along=(l1*l1-l2*l2+reach*reach)/(2*reach);
+  const radial=pole.clone().addScaledVector(axis,-pole.dot(axis)).normalize();
+  const elbow=a.clone().addScaledVector(axis,along).addScaledVector(radial,Math.sqrt(Math.max(0,l1*l1-along*along)));
+  aim(upper,lower,elbow);aim(lower,end,a.clone().addScaledVector(axis,reach));
+  end.quaternion.copy(worldQ(end.parent).invert().multiply(orientation));end.updateMatrixWorld(true);
+}
+function faceAxes(head,crown,front) {
+  const origin=world(head),up=world(crown).sub(origin).normalize(),forward=world(front).sub(origin);
+  forward.addScaledVector(up,-up.dot(forward)).normalize();
+  return {origin,up,forward,right:up.clone().cross(forward).normalize()};
+}
+export function actorBlocking(group,bones,model) {
+  const get=name=>bones.get(name.replace(/[^a-z0-9]/gi,'').toLowerCase()),head=get('Head'),hips=get('Hips');
+  const feet={},palms={},seat=[],rootQ=()=>worldQ(group);
+  const bindHips=group.worldToLocal(world(hips)),point=vec();
+  for(const side of ['Left','Right']){feet[side]=[];palms[side]={point:vec(),n:0};}
+  model.traverse(m=>{
+    if(!m.isSkinnedMesh)return;
+    const weights=m.geometry.getAttribute('skinWeight'),joints=m.geometry.getAttribute('skinIndex');
+    const pos=m.geometry.getAttribute('position');
+    for(let i=0;i<pos.count;i++){
+      m.getVertexPosition(i,point);m.localToWorld(point);group.worldToLocal(point);
+      if(point.y<.048)feet[point.x>0?'Left':'Right'].push([m,i]);
+      if(Math.abs(point.x-bindHips.x)<.14&&point.z<bindHips.z-.025&&point.y>bindHips.y-.14&&point.y<bindHips.y+.065)seat.push([m,i]);
+      for(let k=0;k<4;k++){
+        if(weights.getComponent(i,k)<.85)continue;
+        const joint=m.skeleton.bones[joints.getComponent(i,k)],name=joint.name;
+        if(name!=='LeftHand'&&name!=='RightHand')continue;
+        const palm=palms[name.startsWith('Left')?'Left':'Right'];
+        palm.point.add(joint.worldToLocal(group.localToWorld(point.clone())));palm.n++;
+      }
+    }
+  });
+  for(const side of ['Left','Right']){
+    if(!palms[side].n||!feet[side].length)throw Error('Missing hand or shoe surface '+side);
+    palms[side].point.divideScalar(palms[side].n);
+  }
+  if(!seat.length)throw Error('Missing seated contact surface');
+  const sparsify=rows=>rows.filter((_,i)=>i%Math.max(1,Math.floor(rows.length/65))===0);
+  const chair=sparsify(seat);for(const side of ['Left','Right'])feet[side]=sparsify(feet[side]);
+  function low(points) {
+    let y=Infinity;
+    for(const [m,i] of points){m.getVertexPosition(i,point);m.localToWorld(point);y=Math.min(y,point.y);}
+    return y;
+  }
+  return {
+    face(yaw,pitch,weight=1){
+      const axes=faceAxes(head,get('head_end'),get('headfront'));
+      const wanted=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+      const delta=new T.Quaternion().setFromUnitVectors(axes.forward,wanted);
+      rotateWorld(head,new T.Quaternion().slerp(delta,weight));
+    },
+    mouth(gesture,intensity){
+      const {origin,up,forward,right}=faceAxes(head,get('head_end'),get('headfront'));
+      for(const side of gesture==='shout'?['Left','Right']:['Left']){
+        const sign=side==='Left'?1:-1,hand=get(side+'Hand');
+        const palm=hand.localToWorld(palms[side].point.clone()).sub(world(hand));
+        const target=origin.clone().addScaledVector(up,.063-.22*(1-intensity))
+          .addScaledVector(forward,.120).addScaledVector(right,sign*(gesture==='shout'?.078:.026)).sub(palm);
+        const pole=right.clone().multiplyScalar(sign*.86).addScaledVector(up,-.64).addScaledVector(forward,.12);
+        limb(get(side+'Arm'),get(side+'ForeArm'),hand,target,pole);
+      }
+    },
+    sit(x,floor,z,seatHeight){
+      const h=world(hips);
+      group.position.x+=x-h.x;group.position.z+=z-h.z;
+      // The trousers and shoes share skin weights with the thighs and shins.
+      // Re-measure their surfaces after bending the legs, including at ground level.
+      for(let pass=0;pass<5;pass++){
+        group.position.y+=floor+seatHeight-low(chair);group.updateMatrixWorld(true);
+        for(const side of ['Left','Right']){
+          const sign=side==='Left'?1:-1,ankle=get(side+'Foot');
+          const lift=world(ankle).y-low(feet[side]);
+          const offset=new T.Vector3(sign*(seatHeight<.2?.19:.13),0,seatHeight<.2?.51:.39).applyQuaternion(rootQ());
+          const target=new T.Vector3(x+offset.x,floor+lift,z+offset.z);
+          const pole=new T.Vector3(sign*.26,.86,.91).applyQuaternion(rootQ());
+          limb(get(side+'UpLeg'),get(side+'Leg'),ankle,target,pole);
+        }
+        if(Math.max(Math.abs(floor+seatHeight-low(chair)),Math.abs(floor-low(feet.Left)),Math.abs(floor-low(feet.Right)))<.001)break;
+      }
+      return {seatContact:low(chair),leftSole:low(feet.Left),rightSole:low(feet.Right)};
+    },
+  };
+}
