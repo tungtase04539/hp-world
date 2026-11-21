@@ -134,6 +134,11 @@ test('bundle preserves external identity for other pages, workers, external dyna
     assert.ok(meta.externals.includes(file),file);assert.ok(code.includes(path.posix.relative(path.posix.dirname(output),file)),file);
   }
   for(const file of meta.externals){assert.ok(!meta.exclusive.includes(file),file);await fs.access(path.join(dir,file));}
+  // An opaque external import could reach even the original boot URL.
+  await fs.writeFile(path.join(dir,'js/other.js'),"export const load=spec=>import(spec);");
+  const shared=await bundleI1Boot({root:dir,outFile:path.join(dir,output)});
+  assert.deepEqual(shared.exclusive,[]);assert.deepEqual(shared.externals,[boot]);
+  assert.match(await fs.readFile(path.join(dir,output),'utf8'),/from ["']\.\/boot\.js["']/);
 });
 test('release hook rewrites each source literal exactly once',()=>{
   assert.equal(typeof i1ReleaseSource,'function');

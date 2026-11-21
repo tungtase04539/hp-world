@@ -4,7 +4,6 @@ import {execFileSync} from 'node:child_process';
 import {createRequire,isBuiltin} from 'node:module';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {I1_PACK_SCHEMA,readI1Pack} from '../../js/v2/i1_pack.js';
 import {FROZEN_COMPUTED_EDGES} from '../qa/i1_offgraph.mjs';
 import {parse,walk} from '../gfx/patch_audit.mjs';
 
@@ -20,7 +19,8 @@ const resolveFrom=(file,spec)=>path.posix.normalize(spec.startsWith('/')?spec.sl
 export async function buildI1Pack({readFile}){
   const esbuild=requireQA('esbuild');
   const {outputFiles}=await esbuild.build({
-    stdin:{contents:`export {createI1Content} from './js/v2/integration/ports.js';
+    stdin:{contents:`export {I1_PACK_SCHEMA,readI1Pack} from './js/v2/i1_pack.js';
+      export {createI1Content} from './js/v2/integration/ports.js';
       export {prepareI1JobTables} from './js/v2/integration/jobs.js';`},
     bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',
     define:{'import.meta.url':JSON.stringify(recordingRoot+'js/v2/integration/ports.js')},
@@ -51,7 +51,9 @@ export async function buildI1Pack({readFile}){
   const {tables,soContent}=await content.preflight();
   await runtime.prepareI1JobTables(tables,content,soContent);
   const paths=[...files.keys()].sort();
-  return {schema:I1_PACK_SCHEMA,paths,files:Object.fromEntries(paths.map(file=>[file,files.get(file)]))};
+  const pack={schema:runtime.I1_PACK_SCHEMA,paths,files:Object.fromEntries(paths.map(file=>[file,files.get(file)]))};
+  runtime.readI1Pack(pack);
+  return pack;
 }
 
 const bundleFile=bootDir+'/boot.bundle.js';
@@ -76,7 +78,7 @@ function prefix(node){
 const metaUrl=node=>node?.type==='MemberExpression'&&node.object.type==='MetaProperty'&&
   node.object.meta.name==='import'&&node.property.name==='url';
 const newUrl=node=>node?.type==='NewExpression'&&node.callee.name==='URL'&&metaUrl(node.arguments[1]);
-function moduleInfo(file,source,pinned){
+function moduleInfo(file,source,dynamicTargets){
   const edges=[],workers=[];
   let movable=true;
   function visit(node,parent){
@@ -86,8 +88,13 @@ function moduleInfo(file,source,pinned){
       const spec=literal(viaUrl?arg.object.arguments[0]:arg);
       if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl});
       else{
-        const rule=pinned(file,source.slice(arg.start,arg.end));
-        for(const target of rule.targets)edges.push({spec:'/'+target,dynamic:true,url:true});
+        const target=viaUrl?arg.object.arguments[0]:arg;
+        const alternatives=target.type==='ConditionalExpression'?[literal(target.consequent),literal(target.alternate)]:[];
+        if(alternatives.length&&alternatives.every(s=>s!==null)){
+          for(const spec of alternatives)edges.push({spec,dynamic:true,url:true});
+        }else{
+          for(const filePath of dynamicTargets(file,source.slice(arg.start,arg.end)))edges.push({spec:'/'+filePath,dynamic:true,url:true});
+        }
         movable=false;
       }
     }else if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(node.type)&&node.source){
@@ -109,13 +116,15 @@ function moduleInfo(file,source,pinned){
 
 function releaseGraph(files,read,extra){
   const docs=new Set(files),graph=new Map(),roots=new Set(extra),maps={},digests=new Map();
-  const pinned=(file,expression)=>{
+  const dynamicTargets=(file,expression)=>{
     const row=FROZEN_COMPUTED_EDGES.find(r=>r.file===file&&r.expression===expression);
-    if(!row||!Object.entries(row.pins).every(([p,sha])=>{
+    if(row&&Object.entries(row.pins).every(([p,sha])=>{
       if(!digests.has(p))digests.set(p,createHash('sha256').update(read(p)).digest('hex'));
       return digests.get(p)===sha;
-    }))throw Error('i1_bundle_unknown_dynamic_import:'+file+':'+expression);
-    return row;
+    }))return row.targets;
+    // An opaque expression can also name boot itself. Preserve one instance
+    // for every possible local target when a finite set cannot be proved.
+    return files.filter(jsFile);
   };
   for(const file of files.filter(p=>p.endsWith('.html'))){
     roots.add(file);const info={edges:[],workers:[],movable:false};
@@ -124,7 +133,10 @@ function releaseGraph(files,read,extra){
       if(type==='importmap'){Object.assign(maps,JSON.parse(script[2]).imports);continue;}
       const src=/\bsrc\s*=\s*(["'])(.*?)\1/i.exec(attrs)?.[2];
       if(src)info.edges.push({spec:/^(?:[./]|\w+:)/.test(src)?src:'./'+src});
-      if(!src&&type==='module')info.edges.push(...moduleInfo(file,script[2],pinned).edges);
+      if(!src&&type==='module'){
+        const inline=moduleInfo(file,script[2],dynamicTargets);
+        info.edges.push(...inline.edges);info.workers.push(...inline.workers);
+      }
     }
     graph.set(file,info);
   }
@@ -140,7 +152,7 @@ function releaseGraph(files,read,extra){
     return target===bundleFile?boot:target;
   }
   for(const file of files.filter(jsFile)){
-    const info=moduleInfo(file,read(file),pinned);graph.set(file,info);
+    const info=moduleInfo(file,read(file),dynamicTargets);graph.set(file,info);
     if(file==='js/main.js'||file==='sw.js'||/(?:^|[/_])worker\.m?js$/.test(file))roots.add(file);
   }
   for(const [file,info]of graph){
@@ -163,7 +175,6 @@ function releaseGraph(files,read,extra){
     ))roots.add(edge.target);
   }
   const shared=closure(roots,true);
-  if(shared.has(boot))throw Error('i1_bundle_boot_has_another_entry');
   const exclusive=new Set([...throughBoot].filter(file=>docs.has(file)&&jsFile(file)&&!shared.has(file)));
   return {resolve,exclusive};
 }
@@ -188,7 +199,8 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
     entryPoints:[boot],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
     plugins:[{name:'i1-original-urls',setup(build){
       build.onResolve({filter:/.*/},args=>{
-        if(args.kind==='entry-point')return {path:boot,namespace:'i1'};
+        if(args.kind==='entry-point')return {path:boot,namespace:exclusive.has(boot)?'i1':'forward'};
+        if(args.namespace==='forward'){external.add(boot);return {path:'./boot.js',external:true};}
         const target=resolve(args.importer,args.path);
         if(!target)return {path:args.path,external:true};
         if(exclusive.has(target))return {path:target,namespace:'i1'};
@@ -198,12 +210,13 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
         return {path:spec+(args.path.match(/[?#].*$/)?.[0]??''),external:true};
       });
       build.onLoad({filter:/.*/,namespace:'i1'},args=>({contents:read(args.path),loader:'js'}));
+      build.onLoad({filter:/.*/,namespace:'forward'},()=>({contents:"export * from './boot.js';"}));
     }}],
   });
   for(const file of external){
     if(gitRoot)git(['cat-file','-e',sha+':'+file]);else fs.accessSync(path.join(root,file));
   }
-  const inputs=Object.keys(metafile.inputs).map(p=>p.replace(/^i1:/,'')).sort();
+  const inputs=Object.keys(metafile.inputs).filter(p=>p.startsWith('i1:')).map(p=>p.slice(3)).sort();
   if(inputs.some(file=>!exclusive.has(file)||external.has(file)))throw Error('i1_bundle_shared_input');
   fs.mkdirSync(path.dirname(outFile),{recursive:true});fs.writeFileSync(outFile,outputFiles[0].contents);
   return {exclusive:inputs,externals:[...external].sort()};
@@ -217,7 +230,7 @@ async function main(args){
   const repo=fileURLToPath(new URL('../../',import.meta.url));
   const sha=root?null:execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
   const readFile=file=>root?fs.readFileSync(path.join(root,file)):execFileSync('git',['-C',repo,'show',sha+':'+file],{maxBuffer:32*1024*1024});
-  const pack=await buildI1Pack({readFile});readI1Pack(pack);
+  const pack=await buildI1Pack({readFile});
   const bytes=JSON.stringify(pack)+'\n';
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
