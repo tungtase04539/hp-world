@@ -2,6 +2,7 @@ await import('../net/register.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
@@ -115,7 +116,7 @@ test('bundle preserves external identity for other pages, workers, external dyna
   const boot='js/v2/integration/boot.js',output='js/v2/integration/boot.bundle.js';
   const files={
     'index.html':'<script type="module" src="./js/main.js"></script>',
-    'other.html':'<script type="module">import "./js/other.js"</script>',
+    'guide/index.html':'<script type="module">import "../js/other.js"</script>',
     'js/main.js':"import './v2/registry.js'; new Worker(new URL('./worker.js',import.meta.url),{type:'module'});",
     'js/v2/registry.js':"export const start=()=>import('./integration/boot.js');",
     [boot]:"export * from '../only.js'; export * from '../unsafe.js'; export * from '../../shared.js'; export * from '../../wd.js'; export * from '../../lazy.js'; export * from '../../named.js'; export const later=()=>import('../dep.js');",
@@ -139,6 +140,22 @@ test('bundle preserves external identity for other pages, workers, external dyna
   const shared=await bundleI1Boot({root:dir,outFile:path.join(dir,output)});
   assert.deepEqual(shared.exclusive,[]);assert.deepEqual(shared.externals,[boot]);
   assert.match(await fs.readFile(path.join(dir,output),'utf8'),/from ["']\.\/boot\.js["']/);
+
+  // A nested published page is an entry in a Git checkout too. Its committed
+  // imports still govern module identity after the checkout file is edited.
+  await fs.writeFile(path.join(dir,'js/other.js'),files['js/other.js']);
+  const git=(...args)=>execFileSync('git',['-C',dir,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid',
+    '-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',...args]);
+  const manifest='tools/pages_manifest.json',privatePage='unpublished/page.html';
+  await fs.mkdir(path.join(dir,'tools'));await fs.mkdir(path.join(dir,'unpublished'));
+  await fs.writeFile(path.join(dir,manifest),JSON.stringify({include:['js/**/*.js','index.html','guide/index.html'].map(glob=>({glob}))}));
+  await fs.writeFile(path.join(dir,privatePage),'<script type="module" src="../js/v2/only.js"></script>');
+  git('init','-q','-b','v2fix3-fixture');
+  git('add','--',...Object.keys(files),manifest,privatePage);git('commit','-qm','fixture');
+  await fs.writeFile(path.join(dir,'guide/index.html'),'<html></html>');
+  await fs.writeFile(path.join(dir,manifest),'{}');
+  const fromGit=await bundleI1Boot({root:dir,outFile:path.join(dir,output),externals:['js/named.js']});
+  assert.deepEqual(fromGit,meta);
 });
 test('release hook rewrites each source literal exactly once',()=>{
   assert.equal(typeof i1ReleaseSource,'function');

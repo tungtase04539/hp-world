@@ -186,13 +186,22 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
   const gitRoot=fs.existsSync(path.join(root,'.git'));
   const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:64*1024*1024});
   const sha=gitRoot?git(['rev-parse','HEAD']).trim():null;
-  const files=gitRoot?git(['ls-tree','-r','--name-only',sha]).trim().split('\n')
-    .filter(p=>/^(?:js\/|lib\/|[^/]+$)/.test(p)&&graphFile(p)):exportedFiles(root);
   const sources=new Map();
   const read=file=>{
     if(!sources.has(file))sources.set(file,gitRoot?git(['show',sha+':'+file]):fs.readFileSync(path.join(root,file),'utf8'));
     return sources.get(file);
   };
+  let files;
+  if(gitRoot){
+    const blobs=git(['ls-tree','-r','-z',sha]).split('\0')
+      .filter(row=>/^100\d{3} blob /.test(row)).map(row=>row.slice(row.indexOf('\t')+1));
+    const manifest='tools/pages_manifest.json';
+    files=blobs.filter(graphFile);
+    if(blobs.includes(manifest)){
+      const {compileRules,selectFiles}=await import('../build_pages.mjs');
+      files=selectFiles(files,compileRules(JSON.parse(read(manifest)))).files;
+    }
+  }else files=exportedFiles(root);
   const {resolve,exclusive,graph}=releaseGraph(files,read,externals);
   const external=new Set();
   const {outputFiles,metafile}=await requireQA('esbuild').build({
