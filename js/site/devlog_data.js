@@ -33,8 +33,8 @@ export const ENTRIES = [
     ['new', ['Điện thoại trong phố trượt lên từ dưới, bốn thẻ bấm một tay — vừa xem bản đồ vừa đi.', 'The in-city phone now slides up from below with four one-thumb tabs, so you can read the map and walk.']],
     ['smooth', ['Điện thoại và máy yếu dựng phố nhanh hơn, bớt khựng lúc mới vào.', 'Phones and modest devices build the city faster, with fewer hiccups at the start.']],
     ['fixed', ['Đăng nhập bằng tài khoản liên kết ổn định trở lại; bàn học trong lớp Ngô Quyền gọn gàng như lớp thật.', 'Signing in with a linked account works reliably again, and the Ngô Quyền classroom desks look like real school desks.']],
-    ['new', [`Nút nhóm ${CHAT_APP} ở góc trang — ghé hỏi nhanh, rủ bạn dạo phố.`, `A ${CHAT_APP} group button in the corner: ask a quick question or find someone to stroll with.`]],
-    ['new', ['Cẩm nang viết lại, thêm Nhật ký và hộp Góp ý tưởng.', 'A rewritten guide, plus these updates and an ideas box.']],
+    ['new', ['Mười chín con tàu neo dọc sông Cấm, từ tàu container 150 m tới thuyền cá gỗ — tối lên đèn hành trình, ngắm đẹp nhất từ cầu gỗ Bến Bính.', 'Nineteen ships now moor along the Cấm River, from 150 m container ships to wooden fishing boats; they light up at night and look best from the Bến Bính pier.']],
+    ['new', [`Cẩm nang viết lại, thêm Nhật ký, hộp Góp ý tưởng và nút nhóm ${CHAT_APP} ở góc trang.`, `A rewritten guide, these updates, an ideas box and a ${CHAT_APP} group button in the corner.`]],
   ] },
   { date: '2026-11-20', title: ['Ngày Nhà giáo ở sân Ngô Quyền', 'Teachers’ Day at Ngô Quyền'], tags: ['school', 'traffic', 'account'], items: [
     ['new', ['Người mới vào phố xuất hiện ngay sân trường — nhìn quanh xem ai đang đứng cạnh bạn.', 'Newcomers now arrive right in the school yard; look around to see who is standing next to you.']],
