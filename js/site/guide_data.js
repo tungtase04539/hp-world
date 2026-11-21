@@ -87,6 +87,8 @@ export const TOPICS = [
       ['Bấm P hoặc chạm nút điện thoại để mở; Esc hoặc nút đóng để cất đi.', 'Press P or tap the phone button to open it; Esc or the close button puts it away.'],
       ['Màn hình chính có các ứng dụng: Bản đồ, Nhiệm vụ, Tin nhắn, Bạn bè, Ví & cửa hàng, Sổ tem, Thiên phú, Hội, Nhà, Quán, Hoạt động, Máy ảnh, Tủ đồ, Cẩm nang và Cài đặt.',
         'The home screen holds Map, Quests, Messages, Friends, Wallet & shop, Stamp book, Talents, Club, Home, Food stall, Activities, Camera, Wardrobe, Guide and Settings.'],
+      ['Trên điện thoại và máy tính bảng, điện thoại trong phố trượt lên từ dưới với bốn thẻ: Bản đồ, Nhiệm vụ, Liên lạc và Thêm. Kéo thanh nhỏ phía trên để mở nửa hoặc cả màn; xoay ngang thì nó nằm gọn bên phải.',
+        'On phones and tablets, the in-city phone slides up from below with four tabs: Map, Quests, Contacts and More. Drag the small handle to open it halfway or full screen; turned sideways, it sits neatly on the right.'],
       ['Sổ tem ghi những nơi bạn đã ghé; Nhiệm vụ cho biết việc đang làm.', 'The stamp book records places you have visited; Quests shows what you are working on.'],
       ['Cài đặt: chọn chất lượng hình (Tự động, Nhẹ, Vừa, Đầy đủ), âm thanh, ngôn ngữ và phím điều khiển.', 'Settings: picture quality (Auto, Lite, Balanced, Full), sound, language and controls.'],
     ],

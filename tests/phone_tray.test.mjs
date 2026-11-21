@@ -31,22 +31,25 @@ test('every moving app opens half/narrow and every management app full/wide',()=
   for(const id of [null,'maps','quests','messages','friends','activities','moto','chat'])assert.equal(appDetent(id),'half',id);
   for(const id of ['settings','wallet','talents','club','home','quan','tour-stamps','guide','wardrobe'])assert.equal(appDetent(id),'full',id);
 });
+// owner 21/11: bỏ nấc liếc. The side panel has a single open width.
 test('swipe down reduces detents then closes; it never changes the app route',()=>{
-  assert.equal(stepDetent('full',-1,'portrait'),'half');assert.equal(stepDetent('half',-1,'portrait'),'peek');assert.equal(stepDetent('peek',-1,'portrait'),'closed');
+  assert.equal(stepDetent('full',-1,'portrait'),'half');assert.equal(stepDetent('half',-1,'portrait'),'closed');
   assert.equal(stepDetent('half',1,'portrait'),'full');assert.equal(stepDetent('full',1,'portrait'),'full');
-  assert.equal(stepDetent('full',-1,'landscape'),'half');assert.equal(stepDetent('half',-1,'landscape'),'closed');
+  assert.equal(stepDetent('full',-1,'landscape'),'closed');assert.equal(stepDetent('half',-1,'landscape'),'closed');
   assert.equal(normalizeDetent('peek','landscape'),'half');
   const gesture={layout:'portrait',detent:'half',width:390,height:844};
-  assert.equal(settleDetent({...gesture,delta:-50}),'peek');assert.equal(settleDetent({...gesture,delta:2}),'half');
+  assert.equal(settleDetent({...gesture,delta:-50}),'closed');assert.equal(settleDetent({...gesture,delta:2}),'half');
   assert.equal(settleDetent({...gesture,delta:-600}),'closed');assert.equal(settleDetent({...gesture,delta:400}),'full');
   assert.equal(settleDetent({...gesture,delta:15,velocity:.8}),'full');
 });
-test('only full/wide touch phone blocks movement; desktop and tablet behaviour stays unchanged',()=>{
-  for(const layout of ['portrait','landscape','tablet','desktop'])for(const detent of ['closed','peek','half','full'])assert.equal(phoneInputBlocked(layout,detent),['portrait','landscape'].includes(layout)&&detent==='full');
+// owner 21/11: bỏ nấc liếc. Only portrait Full blocks movement.
+test('only the full portrait phone blocks movement; desktop and tablet behaviour stays unchanged',()=>{
+  for(const layout of ['portrait','landscape','tablet','desktop'])for(const detent of ['closed','half','full'])assert.equal(phoneInputBlocked(layout,detent),layout==='portrait'&&detent==='full');
 });
+// owner 21/11: bỏ nấc liếc. Half is exactly half the viewport.
 test('tray geometry respects top safe area and leaves city visible; projection centres in the visible city',()=>{
   assert.equal(traySize('portrait','full',430,932,{top:59,bottom:34}),873);
-  assert.equal(traySize('portrait','half',390,844),464.20000000000005);
+  assert.equal(traySize('portrait','half',390,844),422);
   assert.ok(traySize('landscape','half',844,390,{right:59})<844*.6);
   assert.deepEqual(trayCameraOffset('portrait','half',464),{x:0,y:232});
   assert.deepEqual(trayCameraOffset('landscape','half',440),{x:220,y:0});
@@ -78,7 +81,8 @@ test('the live tray controller applies safe geometry, modal/busy state and camer
   let tray;tray=createPhoneTray(host,game,{close(){host.hidden=true;tray.close();}});
   const app=new El('article');app.textContent='Existing mounted body';shell.append(app);
   host.hidden=false;tray.open('maps');assert.equal(tray.detent,'half');assert.equal(tray.blocked,false);assert.equal(game.pState.phoneOpen,false);assert.equal(host.getAttribute('aria-modal'),'false');
-  assert.equal(Number.parseFloat(values['--phone-tray-size']),932*.55);assert.equal(cameraCalls.at(-1)[3],932*.55/2);
+  // owner 21/11: bỏ nấc liếc, nửa màn hình giữ nhân vật ở trên bảng.
+  assert.equal(Number.parseFloat(values['--phone-tray-size']),932*.5);assert.equal(cameraCalls.at(-1)[3],932*.5/2);
   tray.set('full');assert.equal(tray.blocked,true);assert.equal(game.pState.phoneOpen,true);assert.equal(host.getAttribute('aria-modal'),'true');assert.equal(values['--phone-tray-size'],'873px');
   tray.set('half');assert.equal(app.parentNode,shell);assert.equal(app.textContent,'Existing mounted body');
   tray.set('closed');assert.equal(host.hidden,true);assert.equal(cameraCalls.at(-1),'clear');assert.equal(game.pState.phoneOpen,false);

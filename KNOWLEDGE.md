@@ -30574,3 +30574,9 @@ When rebasing a held direction during a drag, retain the unconsumed look offset.
 
 - Dò biển theo block 128 tam giác, dùng lại phép giao mặt và biến đổi của Three. Vỉa hè dùng lại ba bộ kênh đỉnh, tích có hướng vẫn xét ngưỡng bình phương 4e-12. Bộ cắt đường giữ mặt phẳng và khóa cạnh trong lần dựng. Truy vấn nền của đường, clearance và terrain đọc chung cạnh nước bất biến và danh sách cạnh theo loại hồ, giữ nguyên phép chia/hypot và quy tắc chẵn lẻ tại mép.
 - Chỉ một tham số `?smooth=1` mở ảnh duyệt trên TIER 0/1. Atlas chính/phụ giới hạn 1024/512 px, riêng TIER 0 vẽ DPR 0,625. Mọi TIER dùng đường dò biển mặc định. Bộ thử Node `tests/lowend2_identity.test.mjs` dựng bốn thế giới, kiểm vị trí/góc, mọi kênh/index và 13.781 mẫu mặt nước. `beforeLOWEND2(source,file)` trong `tools/qa/lowend2/oracles.mjs` hoàn nguyên từng hunk cho các pin cũ.
+
+## PHONEUX2 · Điện thoại cảm ứng trong phố (21/11/2026)
+
+- Trên điện thoại dọc, tay nắm chuyển giữa nửa chiều cao của vùng nhìn thấy và mở đầy đến mép an toàn trên. Khi ở nửa màn hình, camera dịch lên và cần điều khiển nằm trên bảng. Xoay ngang chuyển sang bảng bên phải rộng 40%, giới hạn 360–480 px. Đóng bảng trả lại góc nhìn trước đó.
+- Bốn thẻ giữ lịch sử ứng dụng riêng trong `js/phone/touch-tabs.js`. Liên kết từ bản đồ, nhiệm vụ, thông báo và các trang trong ví đi qua cùng `openPhone`. Bộ điều khiển và quyền truy cập vẫn thuộc ứng dụng. Việc đăng ký ứng dụng quyết định các mục V2 xuất hiện.
+- Quyết định bố cục dùng `phoneLayout` của khay. Snapshot HTML của màn chính và Bản đồ trên PC được đối chiếu với SHA gốc. Các lượt chụp trong phố và phép đo FPS ghép cặp nằm ở `tools/qa/phoneux2/`.

@@ -5,11 +5,16 @@ import {createShellScope,renderPhoneTabs,renderHeaderAction} from './chrome.js';
 import {renderPhoneHome,phoneGameClock} from './home.js';
 import {readPhoneSummary} from './summary.js';
 import {createPhoneTray} from './tray.js';
+import {createTouchNavigation,bindTouchHistory,touchTabFor} from './touch-tabs.js';
+import {makeTouchTabs,renderTouchHome,touchRouteController,touchShortcut,updateObjectiveCard,updateTouchMap} from './touch-home.js';
+import {readSoloFunds} from '../interior/solo-shop.js';
 import {isPhoneKeyBlocked} from '../ui/phone_key_guard.js';
 const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[],lastTabs=new Map();
 let host,screen,home,title,subtitle,banner,tabBar,actionButton,appHeader,tray,active=null,activeRoute=null,scope=null,backHandler=null,game=null,returnFocus;
 let releaseKeys=()=>{},syncStatus=()=>{},objective={},talent=null,stampTotal=null,renderQueued=false;
 let summary={},summaryAt=0,summaryPending=false,summaryVersion=0;
+const navigation=createTouchNavigation();
+let sections,walletValue,syncHistory=()=>{};
 const solo=()=>!game?.net?.online;
 const lang=()=>document.documentElement.lang==='en'?'en':'vi';
 const tr=(vi,en)=>lang()==='en'?en:vi;
@@ -46,7 +51,13 @@ function updateLauncher(){
   if(total){if(!badge){badge=document.createElement('b');badge.className='phoneBadge';badge.setAttribute('aria-hidden','true');launcher.append(badge);}badge.textContent=String(Math.min(total,99));}else badge?.remove();
 }
 function renderHome(){
-  if(!home)return;updateLauncher();if(host.hidden||active)return;
+  if(!home)return;updateLauncher();if(host.hidden)return;
+  if(tray?.native){
+    updateSections();
+    if(!active)renderTouchHome(home,{tab:navigation.tab,apps,lang:lang(),solo:solo(),net:game?.net,game,objective,notices,open:openPhone,close:closePhone,notify,refresh:scheduleHome});
+    return;
+  }
+  if(active)return;
   let streetNews=null;try{streetNews=game?.v2StreetNews?.rows?.(3)??null;}catch{/* Optional world presentation is unavailable. */}
   renderPhoneHome(home,{game,apps:visiblePhoneApps(),lang:lang(),objective,talent,stampTotal,summary,notices,open:openPhone,badge:badgeCount,native:tray?.native,streetNews});
   renderDock();
@@ -70,11 +81,42 @@ function renderDock(){
     button.append(glyph);const text=document.createElement('span');text.textContent=label(app);button.append(text);button.onclick=()=>openPhone(id);dock.append(button);
   }
 }
+function updateSections(){
+  if(!sections||!tray.native)return;
+  const counts=new Map();
+  for(const app of visiblePhoneApps()){
+    const tab=touchTabFor(app.id);counts.set(tab,(counts.get(tab)||0)+badgeCount(app.id));
+  }
+  sections.update(navigation.tab,{lang:lang()},id=>counts.get(id)||0,home.hidden?screen:home);
+}
+function selectSection(id){
+  const entry=navigation.select(id);
+  if(!presentPhone(entry?.id,entry?.params,false)){navigation.select(id);presentPhone(null,null,false);}
+  sections.nav.querySelector('#phone-section-'+id)?.focus({preventScroll:true});
+}
 function arrangeChrome(){
   if(!tray)return;
   const inApp=home.hidden,back=host.querySelector('#phoneBack'),close=host.querySelector('#phoneClose');
-  (tray.native?tray.footer:appHeader).prepend(back);back.hidden=tray.native&&!inApp;
-  (inApp?appHeader:tray.native?tray.heading:host.querySelector('.phoneTop')).append(close);
+  const top=host.querySelector('.phoneTop'),status=host.querySelector('.phoneStatus');
+  appHeader.prepend(back);back.hidden=tray.native&&!inApp;
+  if(tray.native){
+    if(!sections){
+      sections=makeTouchTabs(selectSection);
+      const wallet=document.createElement('span');wallet.className='phoneBalance';wallet.append(icon('wallet',{size:18}));
+      walletValue=document.createElement('b');wallet.append(walletValue);
+      status.insertBefore(wallet,host.querySelector('#phoneNetwork'));
+      close.replaceChildren(icon('close',{size:26}));
+    }
+    tray.footer.append(sections.nav);tray.heading.append(status,close);
+    updateSections();
+  }else{
+    if(sections){
+      sections.nav.remove();sections=null;walletValue.parentNode.remove();walletValue=null;
+      top.prepend(status);close.replaceChildren(icon('chevron-down',{size:22}));
+      home.removeAttribute('role');home.removeAttribute('aria-labelledby');navigation.reset();
+    }
+    (inApp?appHeader:top).append(close);
+  }
   host.querySelector('#phoneDock').hidden=inApp||tray.native;
 }
 function setHeader(value){
@@ -98,8 +140,18 @@ function compatibilityTabs(resolved,route){
     onChange:tab=>{const entry=resolved.tabs.find(([,id])=>id===tab);if(entry){lastTabs.set(route.id,tab);openPhone(entry[0],{...route.params,tab});}},
   },screen);
 }
-export function openPhone(appId,params){
+export function openPhone(appId,params){return presentPhone(appId,params,true);}
+function presentPhone(appId,params,record){
   if(!host)return false;
+  const shortcut=tray.native&&touchShortcut(appId);
+  if(shortcut){
+    const control=document.getElementById(shortcut);if(!control||control.disabled)return false;
+    closePhone();control.click();return true;
+  }
+  if(tray.native&&['wheel','garage'].includes(appId)){
+    if(solo())return false;
+    params={...params,page:appId};appId='wallet';
+  }
   const route=appId?resolvePhoneRoute(appId,params):null;
   if(route&&!route.params.tab){
     if(route.id==='quests'&&params?.story)route.params.tab='tour';
@@ -109,13 +161,18 @@ export function openPhone(appId,params){
       if(phoneRouteController(remembered,apps,solo()))route.params.tab=remembered.params.tab;
     }
   }
-  const resolved=route?phoneRouteController(route,apps,solo()):null;
+  const resolved=route?(tray.native?touchRouteController:phoneRouteController)(route,apps,solo()):null;
   if(appId&&!resolved)return false;
   if(host.hidden)returnFocus=document.activeElement;
-  host.hidden=false;game?.pState&&(game.pState.phoneOpen=true);releaseKeys();tray.open(route?.id||null);
+  if(tray.native&&record){
+    if(appId)navigation.visit(appId,route.params);
+    else navigation.select(navigation.tab);
+  }
+  if(tray.native)home.scrollTop=0;
+  host.hidden=false;game?.pState&&(game.pState.phoneOpen=true);releaseKeys();tray.open(route?.id||null);syncHistory();
   if(resolved&&active===resolved.app&&active.onParams){
     activeRoute=route;active.onParams({...route.params,...(resolved.tab?{tab:resolved.tab}:{})});
-    compatibilityTabs(resolved,route);syncStatus();emit('app',{id:appId,appId:route.id,tab:resolved.tab||route.params.tab});emit('open',{id:appId,appId:route.id});return true;
+    compatibilityTabs(resolved,route);if(tray.native)updateSections();syncStatus();emit('app',{id:appId,appId:route.id,tab:resolved.tab||route.params.tab});emit('open',{id:appId,appId:route.id});return true;
   }
   unmount();
   home.hidden=!!appId;screen.hidden=!appId;appHeader.hidden=!appId;
@@ -135,16 +192,24 @@ export function openPhone(appId,params){
   updateLauncher();syncStatus();emit('open',{id:appId||null,appId:route?.id||null});return true;
 }
 export function closePhone(){
-  if(!host||host.hidden)return;unmount();host.hidden=true;game?.pState&&(game.pState.phoneOpen=false);tray.close();updateLauncher();
+  if(!host||host.hidden)return;unmount();host.hidden=true;game?.pState&&(game.pState.phoneOpen=false);tray.close();navigation.reset();syncHistory();updateLauncher();
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});emit('close');
 }
-export function backPhone(){if(host?.hidden)return false;if(backHandler?.())return true;if(active?.onBack?.())return true;if(active)openPhone();else closePhone();return true;}
+export function backPhone(){
+  if(!host||host.hidden)return false;
+  if(backHandler?.()||active?.onBack?.())return true;
+  if(active&&tray.native){
+    const entry=navigation.back();
+    if(!presentPhone(entry?.id,entry?.params,false)){navigation.select(navigation.tab);presentPhone(null,null,false);}
+  }else if(active)openPhone();else closePhone();
+  return true;
+}
 export function notify({app,title:heading,body,action}={}){
   if(!host||!heading)return;
   if(app&&apps.has(app))pendingBadges.set(app,(pendingBadges.get(app)||0)+1);
   const notice={app,title:heading,body,action,read:false,at:Date.now()};notices.unshift(notice);notices.splice(12);
   banner.replaceChildren();const button=document.createElement('button');button.type='button';button.append(icon('bell',{size:20}));
-  const text=document.createElement('span');text.textContent=heading+(body?' · '+body:'');button.append(text);
+  const text=document.createElement('span');text.textContent=heading+(body?' · '+body:'');button.append(text);notice.copy=text;
   button.onclick=()=>{if(action)action();else if(app)openPhone(app);notice.read=true;banner.hidden=true;renderHome();};banner.append(button);banner.hidden=false;
   clearTimeout(banner._timer);banner._timer=setTimeout(()=>{banner.hidden=true;},4200);renderHome();
 }
@@ -156,7 +221,11 @@ export function initPhone({game:ctx,keys}={}){
   host.innerHTML='<div class="phoneShell"><div class="phoneTop"><div class="phoneStatus" role="group" aria-live="off"><span id="phoneClock"></span><span id="phoneWeather"></span><span id="phoneNetwork"></span></div><button id="phoneClose" type="button"></button></div><header class="phoneAppHeader" hidden><button id="phoneBack" type="button"></button><div class="phoneHeading"><h1 id="phoneTitle">Phố Cảng</h1><small id="phoneSubtitle" hidden></small></div><button id="phoneHeaderAction" type="button" hidden></button></header><nav id="phoneTabs" role="tablist" hidden></nav><div id="phoneBanner" role="status" hidden></div><main id="phoneScreen" hidden></main><div id="phoneHome"></div><nav id="phoneDock"></nav></div>';
   document.body.append(host);screen=host.querySelector('#phoneScreen');home=host.querySelector('#phoneHome');title=host.querySelector('#phoneTitle');subtitle=host.querySelector('#phoneSubtitle');banner=host.querySelector('#phoneBanner');tabBar=host.querySelector('#phoneTabs');actionButton=host.querySelector('#phoneHeaderAction');appHeader=host.querySelector('.phoneAppHeader');
   const back=host.querySelector('#phoneBack'),close=host.querySelector('#phoneClose');back.append(icon('back',{size:22}));close.append(icon('chevron-down',{size:22}));back.onclick=backPhone;back.dataset.coach='phone.back';close.onclick=closePhone;
-  tray=createPhoneTray(host,game,{close:closePhone,change:detail=>{releaseKeys();emit('detent',detail);if(!host.hidden)emit('open',{id:activeRoute?.sourceId||null,appId:activeRoute?.id||null,...detail});},layoutChanged:()=>{arrangeChrome();renderHome();}});
+  tray=createPhoneTray(host,game,{close:closePhone,change:detail=>{releaseKeys();emit('detent',detail);if(!host.hidden)emit('open',{id:activeRoute?.sourceId||null,appId:activeRoute?.id||null,...detail});},layoutChanged:()=>{
+    if(tray?.native&&activeRoute)navigation.visit(activeRoute.sourceId,activeRoute.params);
+    arrangeChrome();renderHome();syncHistory();
+  }});
+  syncHistory=bindTouchHistory(window,()=>tray.native&&!host.hidden,backPhone);
   arrangeChrome();
   game?.ui?.registerModal?.({get blocking(){return tray.blocked;},isOpen:()=>tray.blocked,close:closePhone});
   for(const type of ['keydown','keyup'])host.addEventListener(type,e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||e.target?.isContentEditable)e.stopPropagation();});
@@ -178,25 +247,53 @@ export function initPhone({game:ctx,keys}={}){
     bar.addEventListener('pointercancel',()=>{start=null;});
     bar.addEventListener('pointerup',e=>{if(start&&start.id===e.pointerId&&e.clientY-start.y>60&&Math.abs(e.clientX-start.x)<50)backPhone();start=null;});
   }
+  // Horizontal Back on the app bar also works in standalone web apps.
+  let backSwipe;
+  appHeader.addEventListener('pointerdown',e=>{
+    if(!tray.native||e.button>0||e.target.closest('button'))return;
+    backSwipe={id:e.pointerId,x:e.clientX,y:e.clientY};appHeader.setPointerCapture(e.pointerId);
+  });
+  appHeader.addEventListener('pointercancel',()=>{backSwipe=null;});
+  appHeader.addEventListener('pointerup',e=>{
+    if(backSwipe?.id===e.pointerId&&e.clientX-backSwipe.x>80&&Math.abs(e.clientY-backSwipe.y)<50)backPhone();
+    backSwipe=null;
+  });
   const launcher=document.createElement('button');launcher.id='phoneLauncher';launcher.dataset.coach='hud.phone';launcher.type='button';launcher.append(icon('phone'));launcher.onclick=()=>host.hidden?openPhone():closePhone();document.body.append(launcher);
   let lastSolo=solo(),lastOwner=game?.net?.hudIdentity?.().playerId||'solo',lastHour;
   syncStatus=()=>{
     if(host.hidden)return;
-    const time=phoneGameClock(game);host.querySelector('#phoneClock').textContent=time;
+    const time=phoneGameClock(game),clock=host.querySelector('#phoneClock');
+    if(!tray.native||clock.textContent!==time)clock.textContent=time;
     const weather=host.querySelector('#phoneWeather'),wet=(game?.weather?.current?.precipitation||0)>.05;
     const symbol=wet?'rain':document.documentElement.dataset.theme==='night'?'moon':'sun';
     if(weather.dataset.icon!==symbol){weather.dataset.icon=symbol;weather.replaceChildren(icon(symbol,{size:18}));weather.setAttribute('aria-label',wet?tr('Trời mưa','Rain'):symbol==='moon'?tr('Ban đêm','Night'):tr('Trời nắng','Sunny'));}
-    const isSolo=solo(),network=host.querySelector('#phoneNetwork');network.textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');network.dataset.online=String(!isSolo);
+    const isSolo=solo(),network=host.querySelector('#phoneNetwork'),networkLabel=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');
+    if(!tray.native||network.textContent!==networkLabel)network.textContent=networkLabel;
+    if(!tray.native||network.dataset.online!==String(!isSolo))network.dataset.online=String(!isSolo);
     const summaryLabel=`${tr('Giờ trong game','Game time')} ${time}, ${weather.getAttribute('aria-label')||tr('thời tiết chưa rõ','weather unavailable')}, ${network.textContent.toLowerCase()}`;host.querySelector('.phoneStatus').setAttribute('aria-label',summaryLabel);
     const owner=game?.net?.hudIdentity?.().playerId||'solo';
-    if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(activeRoute&&!phoneRouteController(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
-    if(!active)refreshSummary();
+    if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(tray.native)navigation.reset();if(activeRoute&&!(tray.native?touchRouteController:phoneRouteController)(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
+    if(tray.native&&walletValue){
+      const balance=isSolo?readSoloFunds().balance:summary.balance;
+      const formatted=Number.isFinite(balance)?balance.toLocaleString(lang()==='en'?'en-US':'vi-VN',{style:'currency',currency:'VND',currencyDisplay:'narrowSymbol'}):'—';
+      if(walletValue.textContent!==formatted)walletValue.textContent=formatted;
+    }
+    if(tray.native&&!active&&navigation.tab==='map'){
+      updateTouchMap(home.querySelector('canvas'));
+    }
+    if(!active||tray.native)refreshSummary();
     if(time.split(':')[0]!==lastHour){lastHour=time.split(':')[0];scheduleHome();}
   };
   setInterval(syncStatus,1000);
   const translate=()=>{host.setAttribute('aria-label',tr('Điện thoại Phố Cảng','Phố Cảng phone'));back.setAttribute('aria-label',tr('Lùi','Back'));close.setAttribute('aria-label',tr('Cất điện thoại','Put phone away'));host.querySelector('#phoneDock').setAttribute('aria-label',tr('Ứng dụng nhanh','Quick apps'));if(active)title.textContent=label(PHONE_APPS.find(a=>a.id===activeRoute.id)||active);renderHome();syncStatus();updateLauncher();};
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  document.addEventListener('hp:hud-objective',e=>{objective={...objective,...e.detail};scheduleHome();});
+  document.addEventListener('hp:hud-objective',e=>{
+    objective={...objective,...e.detail};
+    if(tray.native){
+      const card=!host.hidden&&!active&&home.querySelector('.phoneTouchGoal');
+      if(card)updateObjectiveCard(card,{game,lang:lang(),objective,open:openPhone});
+    }else scheduleHome();
+  });
   window.addEventListener('hp3d:talent-state',e=>{talent=e.detail?.snapshot;scheduleHome();});
   window.addEventListener('hp3d:stamp-added',e=>{stampTotal=e.detail?.total;scheduleHome();});
   window.addEventListener('weatherchange',scheduleHome);

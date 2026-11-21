@@ -57,13 +57,14 @@ test('portrait scroll ends reserve footer space and half sheets show a fade cue'
   assert.match(section('css/phone-quests.css'), /data-detent=half[^}]*\.u3-tour-banner[^}]*height:/s);
 });
 
-test('only the portrait idle joystick is hidden in peek and half; live gestures retain their position', () => {
-  const css = read('css/phone.css');
-  const rule = css.match(/body\.touch:not\(\.touch-pc\):has\(#phone\.phoneNative\[data-phone-layout=portrait\]:is\(\[data-detent=half\],\[data-detent=peek\]\):not\(\[hidden\]\)\) #touchControls #joystick\.idle\{([^}]+)\}/);
+// owner 21/11: bỏ nấc liếc. The idle stick moves above Half; captured gestures keep their own origin.
+test('the portrait idle joystick stays above half and usable; live gestures retain their position', () => {
+  const rule = read('css/phone.css').match(/body\.touch:not\(\.touch-pc\):has\(#phone\.phoneNative\[data-phone-layout=portrait\]\[data-detent=half\]:not\(\[hidden\]\)\) #touchControls #joystick\.idle\{([^}]+)\}/);
   assert.ok(rule);
-  assert.match(rule[1], /opacity:0/);
-  assert.match(rule[1], /visibility:hidden/);
-  assert.doesNotMatch(rule[1], /top:|left:|pointer-events:|display:none/);
+  assert.match(rule[1], /top:calc\(var\(--phone-tray-top\) - \d+px\)/);
+  assert.match(rule[1], /opacity:1/);
+  assert.match(rule[1], /visibility:inherit/);
+  assert.doesNotMatch(rule[1], /left:|pointer-events:|display:none/);
 });
 
 test('only the theme group restores a wider auto choice and equal-height labels', () => {
