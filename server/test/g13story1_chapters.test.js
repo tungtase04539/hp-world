@@ -31,16 +31,16 @@ async function openHelperScene(t, f, q) {
   globalThis.document = doc;
   const requests = [];
   let snapshot = await f.get('/v1/quest3/state');
-  const request = async ({method, path, body}) => {
-    assert.equal(method, 'POST');
-    const result = await f.cmd(path, body);
-    requests.push({path, optionId: body.optionId, status: result.status});
-    return {ok: result.status === 200, error: result.body.error};
+  const intent = async ({kind, targetId, optionId}) => {
+    assert.equal(targetId, q.id);
+    const result = await f.intent(q, kind, optionId);
+    requests.push({kind, targetId, optionId, status: result.status});
+    return {ok: result.status === 200, data: result.body, error: result.body.error};
   };
-  const qnet = {state: () => snapshot, sync: async () => ({ok: true, data: await f.get('/v1/quest3/state')}),
+  const qnet = {intent, state: () => snapshot, sync: async () => ({ok: true, data: await f.get('/v1/quest3/state')}),
     catalog: async () => ({ok: true, data: await f.get('/v1/quest3/catalog')})};
   const view = createV2StoryView({ctx: {signs: [], quest3Content: {dialogues: {dialogues}},
-    v2StoryData: {chapters}, dayNight: {hours: 19}, pState: {pos: {x: 0, z: 0}}, i1Client: {ports: {request}}},
+    v2StoryData: {chapters}, dayNight: {hours: 19}, pState: {pos: {x: 0, z: 0}}},
     host: doc.body, qnet, catalog: () => [q], progress: () => snapshot.progress, receive: data => {snapshot = data;},
     refresh() {}, lang: () => 'vi'});
   t.after(() => {view.destroy(); globalThis.document = previous;});
@@ -241,7 +241,7 @@ test('new student plays Ch0 then visits three G16 landmarks and changes job grou
       assert.equal((await f.cmd('/v1/homes/v2/act', {action: 'rent', houseId: 'room', requestId: crypto.randomUUID()})).status, 200);
       await f.get('/v1/quest3/state');
       atTarget(f, q.steps.find(s => s.kind === 'consume').target);
-      assert.equal((await f.cmd('/v1/origin/meal', {questId: q.id, foodId: 'banh_mi_que'})).status, 200);
+      assert.equal((await f.intent(q, 'meal', 'banh_mi_que')).status, 200);
       await finishNarrative(f, q);
     }
     const result = await claim(f, q);
@@ -319,11 +319,11 @@ for (const chapter of chapters.filter(c => c.chapter === 0)) test(chapter.id + '
   assert.equal((await f.row(q)).counters[step.id], 1);
   assert.equal(await leaseCount(), 1);
   assert.equal(await f.wallet(), before);
-  const order = {questId: q.id, foodId: 'banh_da_cua'};
+  const foodId = 'banh_da_cua', order = () => f.intent(q, 'meal', foodId);
   atTarget(f, {landmarkId: 'lake'});
-  assert.equal((await f.cmd('/v1/origin/meal', order)).status, 403);
+  assert.equal((await order()).status, 403);
   atTarget(f, meal.target);
-  if (before < 15000) assert.equal((await f.cmd('/v1/origin/meal', order)).body.error, 'insufficient_funds');
+  if (before < 15000) assert.equal((await order()).body.error, 'insufficient_funds');
   await f.fund(80000);
   const playtime = f.s.app.get('playtime'), today = f.s.app.nowMs(), costs = f.s.app.get('dailyCosts'), rentBefore = await f.wallet(), balances = [rentBefore];
   let seconds = 599;
@@ -339,13 +339,13 @@ for (const chapter of chapters.filter(c => c.chapter === 0)) test(chapter.id + '
   const mealBefore = await f.wallet();
   assert.equal((await f.intent(q, 'claim')).status, 403);
   atTarget(f, meal.target);
-  const eaten = await f.cmd('/v1/origin/meal', order);
+  const eaten = await order();
   assert.equal(eaten.status, 200, eaten.body.error);
-  assert.equal((await f.cmd('/v1/origin/meal', order)).body.replay, true);
+  assert.equal((await order()).status, 200);
   assert.equal(await f.wallet(), mealBefore - 15000);
   assert.equal((await f.row(q)).counters[meal.id], 1);
   const needs = await f.db.one("SELECT intent FROM v2_needs_receipts WHERE account_id=$1 AND key=$2", [f.account, 'meal:' + q.id + ':' + meal.id]);
-  assert.equal(needs.intent.id, order.foodId);
+  assert.equal(needs.intent.id, foodId);
   await finishNarrative(f, q);
   diagnostic(t, q.id, {balances, leases: [0, 1, await leaseCount()], meal: [mealBefore, await f.wallet()], ...await claim(f, q)});
 });
@@ -439,7 +439,7 @@ test('ch2 distinguishes the G5 supplied truck from a matching vehicle owned by t
 });
 for (const legacy of [false, true]) test('ch5 HTTP commits one eligible alternate, historical done = ' + legacy, async t => {
   const f = await launch(t), q = structuredClone(quest('ch5.s03')), prefix = 'ch5.s03.c1.', npc = 'npc.n23_co_thoa';
-  const invite = option => f.cmd('/v1/origin/helper', {optionId: prefix + option});
+  const invite = option => f.intent(q, 'hire', prefix + option);
   const hireCount = async () => Number((await f.db.one("SELECT count(*) n FROM v2_shop4_commands WHERE account_id=$1 AND intent->>'kind'='helper_npcs'", [f.account])).n);
   const choice = q.steps.find(s => dialogues.find(d => d.id === s.dialogueId)?.nodes.some(n => n.id === 'ch5.s03.c1'));
   if (legacy) { q.steps.pop(); q.version = contentVersion(q); }
@@ -481,8 +481,8 @@ for (const legacy of [false, true]) test('ch5 HTTP commits one eligible alternat
   f.time(evening); assert.equal((await invite('a')).body.error, 'helper_unavailable');
   assert.equal(await hireCount(), 0); assert.equal((await f.intent(q, 'claim')).status, 403);
   await ui.invite('Cô Thoa');
-  assert.deepEqual(ui.requests.at(-1), {path: '/v1/origin/helper', optionId: prefix + 'b', status: 200});
-  await f.reconnect(); assert.equal((await invite('b')).body.replay, true);
+  assert.deepEqual(ui.requests.at(-1), {kind: 'hire', targetId: q.id, optionId: prefix + 'b', status: 200});
+  await f.reconnect(); assert.equal((await invite('b')).status, 200);
   const saved = await f.row(q);
   const preference = saved.choices.preferredHelper ?? (saved.choices.v2Effects[0].optionId === prefix + 'a' ? 'npc.n21_chi_yen' : null);
   assert.equal(preference, 'npc.n21_chi_yen'); assert.equal(saved.choices.chapterHire.npcId, npc);

@@ -351,6 +351,9 @@ export async function registerOrigin(app) {
   const warn = () => app.log?.warn?.('v2 origin service unavailable');
   const chapterPorts = Object.freeze({
     canServeMeal: () => typeof get('needs')?.consumeTx === 'function',
+    performChapterAction: (account, intent, ctx) => safely(() => intent.kind === 'meal'
+      ? svc.eatMeal(account, {questId: intent.targetId, foodId: intent.optionId}, ctx)
+      : svc.hireHelper(account, {optionId: intent.optionId}, ctx)),
     regionAccess: (tx, account) => get('worldV2')?.regionAccess?.(tx, account),
   });
   function attach() {
@@ -407,13 +410,5 @@ export async function registerOrigin(app) {
     const { account, ctx } = await identity(req);
     return publicService.choose(account, req.json, ctx);
   }), { bodyLimit: 512 });
-  app.http.post('/v1/origin/helper', req => safely(async () => {
-    const {account, ctx} = await identity(req);
-    return publicService.hireHelper(account, req.json, ctx);
-  }), {bodyLimit: 512});
-  app.http.post('/v1/origin/meal', req => safely(async () => {
-    const {account, ctx} = await identity(req);
-    return publicService.eatMeal(account, req.json, ctx);
-  }), {bodyLimit: 512});
   return publicService;
 }

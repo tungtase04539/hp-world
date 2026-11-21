@@ -294,17 +294,10 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
     try {
       let zones;
       if (qnet) {
-        if (kind === 'hire' || kind === 'meal') {
-          const request = kind === 'hire' ? {path: '/v1/origin/helper', body: {optionId}}
-            : {path: '/v1/origin/meal', body: {questId: q.id, foodId: optionId}};
-          const result = await ctx.i1Client?.ports?.request({method: 'POST', ...request});
-          if (disposed) return;
-          if (!result?.ok) throw new Error(result?.error ?? 'quest_unavailable');
-        }
-        const result = await withSnapshot(() => ['hire', 'meal', 'refresh'].includes(kind) ? qnet.sync()
+        const result = await withSnapshot(() => kind === 'refresh' ? qnet.sync()
           : qnet.intent({ kind, targetId: q.id, ...(optionId ? { optionId } : {}) }), snapshot);
         if (disposed) return;
-        if (!result?.ok) throw new Error('quest_unavailable');
+        if (!result?.ok) throw new Error(result?.error ?? 'quest_unavailable');
         zones = result.data?.v2ChapterZones;
         const content = await withSnapshot(() => qnet.catalog(), snapshot);
         if (disposed) return;

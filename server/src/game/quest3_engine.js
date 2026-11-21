@@ -49,6 +49,10 @@ export function questCycle(q, now) {
 
 export function validateQuestIntent(b) {
   if (!own(b, ['reqId', 'kind', 'targetId', 'optionId', 'sessionRevision']) || !int(b.reqId, 65535) || !int(b.sessionRevision) || typeof b.targetId !== 'string' || !KEY.test(b.targetId)) return false;
+  if (b.kind === 'meal' || b.kind === 'hire') {
+    const scene = b.kind === 'meal' ? /^v2story\.ch0_[a-z_]+\.s03$/.test(b.targetId) : b.targetId === 'v2story.ch5.s03';
+    return scene && typeof b.optionId === 'string' && ID.test(b.optionId);
+  }
   return ['start', 'claim', 'skip', 'skipAll', 'talk', 'photo', 'read', 'choice', 'collect', 'deliver', 'wait', 'goto', 'tutorial', ...TOUR_STEP_KINDS].includes(b.kind) && (b.optionId === undefined || typeof b.optionId === 'string' && ID.test(b.optionId));
 }
 
@@ -445,6 +449,11 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       };
       const s = await snapshot(account);
       if (intent.sessionRevision !== s.revision) fail('stale_revision', 409, { revision: s.revision });
+      if (intent.kind === 'meal' || intent.kind === 'hire') {
+        if (!current.data.v2 || !chapterPorts?.performChapterAction) fail('service_unavailable', 503);
+        await chapterPorts.performChapterAction(account, intent, ctx);
+        return finish();
+      }
       if (intent.kind === 'skip' && !/^T\d+$/.test(intent.targetId)) {
         const p = s.progress.find(p => p.questId === intent.targetId && p.status === 'active');
         if (!p || !['daily', 'weekly'].includes(find(p)?.kind)) fail('not_eligible', 403);
