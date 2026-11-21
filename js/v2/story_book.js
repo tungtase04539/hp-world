@@ -6,7 +6,7 @@ import { LEGACY_SIDE_ARC } from '../shared/v2/story/side_arcs.js';
 import { chapterQuestId, sideQuestId, GROUP_IDS } from '../shared/v2/story/ids.js';
 import { vnDay } from '../shared/v2/clock.js';
 import { resolveStoryNpcTarget } from '../shared/v2/story/npc_targets.js';
-import { chapterDefinition, chapterStep, firstMeal, firstMealMenu, helperForOption, legacyShiftStep, pendingChapterClaim, preferredHelper } from '../shared/v2/story/chapter_facts.js';
+import { chapterDefinition, chapterStep, firstMeal, firstMealMenu, helperForOption, legacyReceiptStep, pendingChapterClaim, preferredHelper } from '../shared/v2/story/chapter_facts.js';
 import { contentTable, contentText, setUiText, uiFormat, uiPlain } from '../shared/ui_text.js';
 import actionCopy from '../../content/v2/story/unlock_copy.json' with { type: 'json' };
 import regionRegistry from '../../content/v2/zones_ext.json' with { type: 'json' };
@@ -417,7 +417,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       if (!gate) { start.dataset.locked = 'true'; node('p', el, tr(language, 'Cần mở điều kiện của cảnh trong sổ.', 'Unlock the scene requirements in the notebook.')); }
       if (q.giver.npcId) meetingLine(q.giver, language, true);
     } else if (pendingChapterClaim(p)) {
-      chapterActions(q, p, legacyShiftStep(p) ?? q.steps.at(-1), language, scene);
+      chapterActions(q, p, legacyReceiptStep(p) ?? q.steps.at(-1), language, scene);
     } else if (p.status === 'done' || p.status === 'claimed') {
       if (p.status === 'done') button(el, tr(language, 'Hoàn tất cảnh', 'Complete scene'), () => act('claim', q, undefined, scene));
       const final = ctx.v2StoryData?.chapters?.find(c => c.id === 'ch6')?.scenes.at(-1);

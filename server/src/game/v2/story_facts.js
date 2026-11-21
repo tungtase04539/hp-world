@@ -62,7 +62,12 @@ export async function readChapterEvents(q, account, progress, step, facts, table
   }
   if (step.fact.what === 'rented_room') {
     const room = await q.one("SELECT 1 FROM game.v2_home_owned WHERE account_id=$1 AND house_id='room' AND hold='rent'", [account]);
-    return room ? [{kind: 'own', fact: step.fact, eventId: 'home:' + step.id, serverAt: Math.floor(now)}] : [];
+    if (room) return [{kind: 'own', fact: step.fact, eventId: 'home:' + step.id, serverAt: Math.floor(now)}];
+    if (progress.status !== 'done') return [];
+    const lease = await q.one(`SELECT request_id FROM game.v2_home_receipts WHERE account_id=$1 AND intent->>'action'='rent'
+      AND intent->>'houseId'='room' AND result->>'ok'='true'
+      AND result->'homes' @> '[{"houseId":"room","hold":"rent"}]'::jsonb ORDER BY request_id LIMIT 1`, [account]);
+    return lease ? [{kind: 'own', fact: step.fact, eventId: 'home:' + lease.request_id, serverAt: Math.floor(now)}] : [];
   }
   if (!step.fact.chapterShift || !Number.isFinite(at)) return [];
   // Only the first receipt overall and receipts since this step can affect it.

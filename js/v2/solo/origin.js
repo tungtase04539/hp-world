@@ -5,7 +5,7 @@ import { setV2StoryFlag, v2StoryFlags } from '../../shared/v2/story/flags.js';
 import { freezeData } from '../../shared/v2/econ.js';
 import { vnDay } from '../../shared/v2/clock.js';
 import { getV2Enabled, solo } from '../registry.js';
-import { chapterDefinition, chapterStep, chapterZones, firstMeal, mealKey, pendingLegacyHire, pendingChapterClaim, legacyShiftStep, withShiftReceipt, helperForOption, helperAvailable, helperAssignment, preferredHelper } from '../../shared/v2/story/chapter_facts.js';
+import { chapterDefinition, chapterStep, chapterZones, firstMeal, mealKey, pendingLegacyHire, pendingChapterClaim, legacyReceiptStep, withChapterReceipt, helperForOption, helperAvailable, helperAssignment, preferredHelper } from '../../shared/v2/story/chapter_facts.js';
 import regions from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { resolveStoryNpcTarget } from '../../shared/v2/story/npc_targets.js';
 import { triKyEligible } from '../../shared/v2/npc80/tri_ky.js';
@@ -144,7 +144,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
         });
       } catch { return facts; }
     },
-    chapterDefinition, chapterStep, pendingChapterClaim, withShiftReceipt,
+    chapterDefinition, chapterStep, pendingChapterClaim, withChapterReceipt,
     chapterEvent(row, step) {
       const host = hostForStory();
       return host ? soloChapterEvent(host, row, step, adapter.facts(), tables, now()) : null;
@@ -232,12 +232,12 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       if (!api?.observeQuest) return [];
       const results = [];
       for (const quest of quests) {
-        const old = progress().find(p => p.questId === quest.id && legacyShiftStep(p));
+        const old = progress().find(p => p.questId === quest.id && legacyReceiptStep(p));
         if (old) {
-          const proof = adapter.chapterEvent(old, legacyShiftStep(old));
+          const proof = adapter.chapterEvent(old, legacyReceiptStep(old));
           if (proof) {
             const current = getState(), key = quest.id + ':' + old.cycle;
-            const saved = save({...current, quests: {...current.quests, [key]: withShiftReceipt(old, proof)}});
+            const saved = save({...current, quests: {...current.quests, [key]: withChapterReceipt(old, proof)}});
             if (saved.ok) results.push(saved);
           }
           continue;

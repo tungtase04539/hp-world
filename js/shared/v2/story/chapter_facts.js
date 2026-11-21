@@ -58,19 +58,28 @@ export const pendingLegacyHire = Object.freeze(p => p?.questId === helperScene &
   p.choices?.definition?.v2?.source === 'G13b' && !p.choices.definition.steps.some(s => s.id === hireStep.id) &&
   !p.choices.chapterHire && !p.counters?.[hireStep.id]);
 
-// G18 could finish either scene with any job. Preserve the finished dialogue.
-// A matching historical receipt or a newly completed shift releases the claim.
-export const legacyShiftStep = Object.freeze(p => {
-  if (p?.status !== 'done' || p.choices?.chapterShiftReceipt ||
-      !['v2story.ch1.s02', 'v2story.ch2.s02'].includes(p.questId)) return null;
+export const legacyClaimScene = Object.freeze(id => openingRoom.test(id) ||
+  ['v2story.ch1.s02', 'v2story.ch2.s02', helperScene].includes(id));
+
+// A G18 room or job observation could finish the dialogue without satisfying
+// the new condition. Keep the dialogue and reconcile the owner receipt.
+export const legacyReceiptStep = Object.freeze(p => {
+  if (p?.status !== 'done' || !legacyClaimScene(p.questId) || p.questId === helperScene) return null;
   const q = p.choices?.definition;
-  if (q?.v2?.source !== 'G13b' || q.steps.some(s => s.fact?.chapterShift)) return null;
+  if (q?.v2?.source !== 'G13b') return null;
+  if (openingRoom.test(p.questId)) {
+    if (p.choices.chapterLeaseReceipt || !q.steps.some(s => s.kind === 'own' && s.fact?.what === 'room')) return null;
+    return chapterDefinition(q).steps.find(s => s.fact?.what === 'rented_room') ?? null;
+  }
+  if (p.choices.chapterShiftReceipt || q.steps.some(s => s.fact?.chapterShift)) return null;
   return chapterDefinition(q).steps.find(s => s.fact?.chapterShift) ?? null;
 });
-export const pendingChapterClaim = Object.freeze(p => pendingLegacyHire(p) || !!legacyShiftStep(p));
-export const withShiftReceipt = Object.freeze((p, event) => ({...p,
-  choices: {...p.choices, chapterShiftReceipt: event.eventId},
-  eventIds: p.eventIds.includes(event.eventId) ? p.eventIds : [...p.eventIds, event.eventId]}));
+export const pendingChapterClaim = Object.freeze(p => pendingLegacyHire(p) || !!legacyReceiptStep(p));
+export const withChapterReceipt = Object.freeze((p, event) => {
+  const key = event.fact?.what === 'rented_room' ? 'chapterLeaseReceipt' : event.fact?.chapterShift ? 'chapterShiftReceipt' : null;
+  return key ? {...p, choices: {...p.choices, [key]: event.eventId},
+    eventIds: p.eventIds.includes(event.eventId) ? p.eventIds : [...p.eventIds, event.eventId]} : p;
+});
 
 // The G5 policy selects and checks the player's fleet on both offer and accept
 // for these three jobs above apprentice. Their scored task retains the class,

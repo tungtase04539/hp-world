@@ -217,6 +217,25 @@ test('six origin room steps accept a committed G7 room lease; G10 charges only t
     diagnostic(t, q.id, {balances, leases: [0, 1, 1], meal: [mealBefore, after.wallet.balance()], ...claim(t, after, q)});
   }
 });
+test('historic Ch0 apartment progress waits for G7 rent and retains the completed dialogue', t => {
+  const f = session(), q = legacyQuest(quest('ch0_sinh_vien.s03'), pin => {pin.steps.find(s => s.kind === 'own').fact.what = 'room';});
+  const step = q.steps.find(s => s.kind === 'own'), key = q.id + ':once';
+  f.storage.setItem('hp3d.home.solo.v1', JSON.stringify({items: [], layout: [], revision: 1}));
+  assert.equal(f.home.state().active, 'apartment');
+  f.resume(q, step);
+  const old = f.progress(q), choices = {...old.choices, dialogue: {nodeId: null, selected: []}};
+  assert.ok(f.solo.save({...f.solo.state, quests: {...f.solo.state.quests, [key]: {...old, status: 'done', stepId: null, choices}}}).ok);
+  assert.equal(createQuest3Solo({storage: f.storage, now: f.now}).claimQuest(q).ok, false);
+  const reloaded = session(f.data, f.now()), before = reloaded.wallet.balance();
+  reloaded.origin.advanceFacts([q]);
+  assert.equal(reloaded.solo.claimQuest(q).ok, false);
+  const body = {action: 'rent', houseId: 'room', requestId: crypto.randomUUID()};
+  assert.ok(reloaded.home.act(body).ok); assert.ok(reloaded.home.act(body).ok);
+  reloaded.origin.advanceFacts([q]);
+  assert.deepEqual(reloaded.progress(q).choices.dialogue, choices.dialogue);
+  assert.equal(reloaded.wallet.balance(), before);
+  diagnostic(t, q.id, {historicApartment: true, leases: [0, 1, 1], ...claim(t, reloaded, q)});
+});
 test('fresh student plays Ch0 then visits three G16 landmarks and changes job group in Ch1', async t => {
   const f = session(), opening = chapters.find(c => c.id === 'ch0_sinh_vien');
   assert.ok(f.origin.choose(opening.origin).ok);

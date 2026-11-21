@@ -45,7 +45,7 @@ export function createQuestMethods({ getState, save, now, getV2 = () => null }) 
       if (!progress) return { ok: false, reason: 'not_started', state: getState() };
       const definition = pinnedDefinition(progress, q), step = definition.steps.find(s => s.id === progress.stepId);
       const provider = providerFor(definition);
-      if (definition.v2?.source === 'G13b' && (!provider || provider.chapterStep?.(definition, step?.id))) {
+      if (definition.v2?.source === 'G13b' && (!provider?.chapterStep || provider.chapterStep(definition, step?.id))) {
         return { ok: false, reason: 'unverified', state: getState() };
       }
       const context = { state: withV2(definition, { age: ctx.age ?? 18, doneQuests: doneQuests(), flags: story2Flags(Object.values(getState().quests)), features: ctx.features ?? {} }), now: { gameHour: ctx.gameHour ?? 10, utcMs: now() }, serverAt: now() };
@@ -79,15 +79,16 @@ export function createQuestMethods({ getState, save, now, getV2 = () => null }) 
       const definition = pinnedDefinition(progress, q);
       const step = definition.steps.find(s => s.id === progress.stepId);
       const provider = providerFor(definition);
-      if (definition.v2?.source === 'G13b' && !provider) return {ok: false, reason: 'unverified', state: getState()};
-      if (provider?.chapterStep?.(definition, step?.id)) {
+      if (definition.v2?.source === 'G13b' && !provider?.chapterStep) return {ok: false, reason: 'unverified', state: getState()};
+      const protectedStep = provider?.chapterStep?.(definition, step?.id);
+      if (protectedStep) {
         const proof = provider.chapterEvent?.(progress, step);
         if (!proof || proof.eventId !== event.eventId) return {ok: false, reason: 'unverified', state: getState()};
         event = proof;
       }
       const result = advance(definition, progress, event, { state: withV2(definition, { age: ctx.age ?? 18, doneQuests: doneQuests(), features: ctx.features ?? {} }), now: { gameHour: ctx.gameHour ?? 10, utcMs: now() } });
       if (result.progress === progress) return { ok: true, state: getState(), events: [] };
-      const next = step?.fact?.chapterShift ? providerFor(q)?.withShiftReceipt?.(result.progress, event) ?? result.progress : result.progress;
+      const next = protectedStep ? provider.withChapterReceipt?.(result.progress, event) ?? result.progress : result.progress;
       const saved = save({ ...getState(), quests: { ...getState().quests, [key]: next } });
       return { ...saved, events: saved.ok ? result.events : [] };
     },
@@ -97,6 +98,7 @@ export function createQuestMethods({ getState, save, now, getV2 = () => null }) 
       if (!progress || progress.version !== q.version || progress.status !== 'done' || providerFor(q)?.pendingChapterClaim?.(progress)) return { ok: false, reason: 'not_eligible', state: getState() };
       const definition = pinnedDefinition(progress, q);
       const provider = providerFor(definition);
+      if (definition.v2?.source === 'G13b' && !provider?.pendingChapterClaim) return {ok: false, reason: 'not_eligible', state: getState()};
       const rewards = progress.choices?.definition?.rewards ?? q.rewards;
       if (rewards.items?.length || rewards.stamps?.length) return { ok: false, reason: 'service_unavailable', state: getState() };
       const money = provider ? provider.claimMoney(definition) : rewards.money ?? 0;

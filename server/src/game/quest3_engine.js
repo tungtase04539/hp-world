@@ -12,7 +12,7 @@ import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 import { tourSceneAnchor } from '../../../js/shared/tour_anchors.js';
 import { readStoryFacts, loadOriginTables } from './origin.js';
 import { chapterGates, taskPay } from '../../../js/shared/v2/story/gates.js';
-import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyShiftStep, pendingChapterClaim, withShiftReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
+import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyClaimScene, legacyReceiptStep, pendingChapterClaim, withChapterReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
 import {readChapterEvents} from './v2/story_facts.js';
 import zonesExt from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { vnDay } from '../../../js/shared/v2/clock.js';
@@ -207,7 +207,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (current.data.v2) {
         const chapters = [...s.progress];
         for (const h of history) {
-          if (h.status !== 'done' || !['v2story.ch1.s02', 'v2story.ch2.s02', 'v2story.ch5.s03'].includes(h.quest_id) ||
+          if (h.status !== 'done' || !legacyClaimScene(h.quest_id) ||
               chapters.some(p => p.questId === h.quest_id)) continue;
           chapters.push(await tx.one(`SELECT quest_id AS "questId",quest_version AS version,status,cycle,step_id AS "stepId",
             choices,counters,event_ids AS "eventIds",revision FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle='once'`, [account, h.quest_id]));
@@ -225,17 +225,17 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         for (const p of chapters) {
           if (p?.choices?.definition?.v2?.source !== 'G13b') continue;
           const definition = chapterDefinition(p.choices.definition);
-          const historical = legacyShiftStep(p);
+          const historical = legacyReceiptStep(p);
           if (pendingChapterClaim(p)) s.completedQuests = s.completedQuests.filter(id => id !== p.questId);
           const step = historical ?? (p.status === 'active' && chapterStep(definition, p.stepId));
           if (!step || firstMeal(definition, step) || step.fact.what === 'shop_helper') continue;
           const events = await readChapterEvents(tx, account, p, step, s.v2Facts, await v2Tables(), now());
           let changed = p;
           for (const event of events) {
-            if (historical) changed = withShiftReceipt(p, event);
+            if (historical) changed = withChapterReceipt(p, event);
             else {
               changed = advance(definition, changed, event, {state: stateOf(s, {}), now: {utcMs: now()}}).progress;
-              if (changed !== p && step.fact.chapterShift) changed = withShiftReceipt(changed, event);
+              if (changed !== p) changed = withChapterReceipt(changed, event);
             }
             if (changed.stepId !== step.id) break;
           }

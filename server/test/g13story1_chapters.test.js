@@ -349,6 +349,27 @@ for (const chapter of chapters.filter(c => c.chapter === 0)) test(chapter.id + '
   await finishNarrative(f, q);
   diagnostic(t, q.id, {balances, leases: [0, 1, await leaseCount()], meal: [mealBefore, await f.wallet()], ...await claim(f, q)});
 });
+test('historic Ch0 completion waits for a room lease from the same account', async t => {
+  const f = await launch(t), q = structuredClone(quest('ch0_sinh_vien.s03'));
+  const step = q.steps.find(s => s.kind === 'own');
+  step.fact.what = 'room'; q.version = contentVersion(q);
+  await f.completePrior(q);
+  const dialogue = {nodeId: null, selected: []};
+  await f.store.saveProgress(f.account, {questId: q.id, version: q.version, cycle: 'once', status: 'done',
+    stepId: null, choices: {definition: q, dialogue}, counters: {[step.id]: 1}, eventIds: []});
+  await f.reconnect();
+  assert.equal((await f.intent(q, 'claim')).status, 403);
+  const before = await f.wallet(), body = {action: 'rent', houseId: 'room', requestId: crypto.randomUUID()};
+  assert.equal((await f.cmd('/v1/homes/v2/act', body)).status, 200);
+  assert.equal((await f.cmd('/v1/homes/v2/act', body)).status, 200);
+  assert.equal((await f.cmd('/v1/homes/v2/act', {action: 'move_out_rental', requestId: crypto.randomUUID()})).status, 200);
+  assert.equal(await f.db.one("SELECT 1 FROM game.v2_home_owned WHERE account_id=$1 AND house_id='room'", [f.account]), null);
+  await f.get('/v1/quest3/state');
+  assert.deepEqual((await f.row(q)).choices.dialogue, dialogue);
+  assert.equal((await f.row(q)).choices.chapterLeaseReceipt, 'home:' + body.requestId);
+  assert.equal(await f.wallet(), before);
+  diagnostic(t, q.id, {historicRoom: true, movedOut: true, leaseRequests: [0, 1, 1], ...await claim(f, q)});
+});
 for (const owned of [true, false]) test('ch2 uses G9 purchase and a scored G5 task, initially owned = ' + owned, async t => {
   const f = await launch(t), q = structuredClone(quest('ch2.s02')), step = q.steps.find(s => s.kind === 'job');
   f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 8)));
