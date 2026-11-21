@@ -2,7 +2,7 @@ import {icon} from '../ui3/icon.js';
 import {tr} from './social-ui.js';
 import {TOUCH_TABS,touchTabFor} from './touch-tabs.js';
 import {PHONE_APPS,resolvePhoneRoute,phoneRouteController} from './routes.js';
-import {renderStreetNews} from './street_news.js';
+import {renderStreetNews,touchNewsRows} from './street_news.js';
 
 const shortcuts={
   chat:{target:'btnChat',title:{vi:'Trò chuyện',en:'Chat'},icon:'messages'},
@@ -15,8 +15,13 @@ const walletPages={
 const news={id:'street_news',title:{vi:'Tin phố',en:'Street news'},icon:'calendar',solo:true,
   mount(host,ctx){
     const rows=ctx.game?.v2StreetNews?.rows?.(3)||[];
-    if(rows.length)renderStreetNews(host,rows,{lang:ctx.lang,onDirections:p=>ctx.game.v2StreetNews.directions(p)});
-    else host.append(node('p','phoneMuted',tr(ctx,'Chưa có sự kiện đang diễn ra.','No events are taking place.')));
+    const body=node('div');host.append(body);
+    if(!rows.length){body.append(node('p','phoneMuted',tr(ctx,'Chưa có sự kiện đang diễn ra.','No events are taking place.')));return;}
+    touchNewsRows(rows,ctx.lang).then(news=>{
+      if(!body.isConnected)return;
+      if(!news.length)throw Error('phone_news_copy');
+      renderStreetNews(body,news,{lang:ctx.lang,onDirections:p=>ctx.game.v2StreetNews.directions(p)});
+    }).catch(()=>{if(body.isConnected)body.append(node('p','phoneMuted',tr(ctx,'Chưa tải được tin phố.','Could not load street news.')));});
   },
 };
 function node(tag,cls,text){

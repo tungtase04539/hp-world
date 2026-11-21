@@ -55,3 +55,21 @@ test('browser Back first leaves the app then closes, even after closing and reop
   depth=1;sync();depth=0;sync();assert.ok(pending);depth=1;sync();pop();
   assert.equal(depth,1);assert.equal(entries.length,2);assert.equal(backs,2);
 });
+
+test('live street news uses the matching catalog copy for its title, benefit and zone',async t=>{
+  const {readFile}=await import('node:fs/promises');
+  const {touchNewsRows}=await import('../js/phone/street_news.js');
+  const {uiPlain,isUiText}=await import('../js/shared/ui_text.js');
+  const json=async url=>JSON.parse(await readFile(url,'utf8'));
+  t.mock.method(globalThis,'fetch',async url=>({ok:true,json:()=>json(url)}));
+  const copy=await json(new URL('../content/v2/world_copy.json',import.meta.url));
+  const geo=await json(new URL('../content/v2/transit_geo.json',import.meta.url));
+  const variant=copy.variants[0],zone=geo.zones[0];
+  for(const lang of ['vi','en']){
+    const row={type:variant.typeId,zone:zone.id,lead:variant.lead[lang],benefit:variant.benefit[lang],hoursLeft:2};
+    const rows=await touchNewsRows([row,{...row,lead:'unregistered'}],lang);assert.equal(rows.length,1);
+    for(const [field,value] of [['lead',row.lead],['benefit',row.benefit],['zoneLabel',zone.name[lang]]]){
+      assert.ok(isUiText(rows[0][field]));assert.equal(uiPlain(rows[0][field]),value);
+    }
+  }
+});

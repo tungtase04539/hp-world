@@ -1,5 +1,6 @@
 import {gameHourFloat,gameTime} from '../shared/v2/clock.js';
 import {icon} from '../ui3/icon.js';
+import {loadContentTable,contentText,isUiText,setUiText,uiPlain} from '../shared/ui_text.js';
 
 export const PHONE_STREET_NEWS_VERSION=1;
 
@@ -27,7 +28,20 @@ export function streetNewsRows(presentations,options={}){
 
 const EVENT_GLYPH=Object.freeze({'evt-ca-ve-ben':'fishing-boat','evt-chim-meo':'spark','evt-cho-phien':'market','evt-dam-cuoi':'gift','evt-dem-nhac':'speaker','evt-ket-xe':'warning','evt-khach-lac':'compass','evt-le-den-dinh':'temple','evt-mat-dien':'flash-off','evt-mua-rao':'rain','evt-tau-vao-cang':'port','evt-xe-chet-may':'repair'});
 const eventIcon=name=>{for(const n of [name,EVENT_GLYPH[name],'bell']){try{return icon(n,{size:18});}catch{}}};
-const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+const el=(tag,cls,text)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(isUiText(text))setUiText(node,text);else if(text!==undefined)node.textContent=text;return node;};
+
+// The world selects the live occurrence and variant. Recover the canonical
+// JSON fields for its localized lead, benefit and zone before painting the tab.
+export async function touchNewsRows(rows,lang){
+  const [copy,events,geo]=await Promise.all([loadContentTable('content/v2/world_copy.json'),loadContentTable('content/v2/events.json'),loadContentTable('content/v2/transit_geo.json')]);
+  return rows.flatMap(row=>{
+    const zone=geo.zones.find(z=>z.id===row.zone);
+    const variant=(copy.variants.length?copy:events).variants.find(v=>v.typeId===row.type&&v.lead?.[lang]===row.lead&&v.benefit?.[lang]===row.benefit);
+    const fallback=variant?null:events.rows.find(e=>e.id===row.type&&e.title?.[lang]===row.lead);
+    if(!zone||!variant&&!fallback)return [];
+    return [{...row,lead:contentText(variant||fallback,variant?'lead':'title',lang),benefit:variant?contentText(variant,'benefit',lang):undefined,zoneLabel:contentText(zone,'name',lang)}];
+  });
+}
 
 export function renderStreetNews(host,rows,{lang,onDirections}={}){
   if(!Array.isArray(rows)||!rows.length)return;
@@ -49,7 +63,7 @@ export function renderStreetNews(host,rows,{lang,onDirections}={}){
     if(row.position){
       const button=el('button','phoneDirections');button.type='button';
       Object.assign(button.style,{height:'44px',minWidth:'44px',marginLeft:'50px'});
-      button.setAttribute('aria-label',tr('Chỉ đường','Directions')+' · '+row.lead);
+      button.setAttribute('aria-label',tr('Chỉ đường','Directions')+' · '+(isUiText(row.lead)?uiPlain(row.lead):row.lead));
       button.append(icon('navigate',{size:18}),el('span','',tr('Chỉ đường','Directions')));
       button.onclick=()=>onDirections?.(row.position);item.append(button);
     }
