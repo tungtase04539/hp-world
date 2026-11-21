@@ -396,6 +396,26 @@ for (const owned of [true, false]) test('ch2 uses G9 purchase and a scored G5 ta
   await finishNarrative(f, q);
   diagnostic(t, q.id, {owned, vehicles: [initial, 1, await count()], balances, wage, rental, ...await claim(f, q)});
 });
+test('ch2 distinguishes the G5 supplied truck from a matching vehicle owned by this account', async t => {
+  const f = await launch(t), q = quest('ch2.s02'), step = q.steps.find(s => s.kind === 'job');
+  await f.fund(2500000);
+  await f.db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'taxi',10500,10)", [f.account]);
+  const fleet = body => f.cmd('/v1/fleet', body);
+  assert.equal((await fleet({action: 'licence', requestId: 'trike_licence'})).status, 200);
+  assert.equal((await fleet({action: 'buy', kind: 'ba_gac', requestId: 'own_trike'})).status, 200);
+  await f.resume(q, step);
+  const before = await f.wallet(), {jobs, context, drive} = transportEngine(f);
+  const wage = await drive((await jobs.offers(f.account, context)).find(o => o.jobId === 'xe_tai'));
+  await f.get('/v1/quest3/state');
+  assert.equal((await f.row(q)).step_id, step.id);
+  assert.equal((await f.intent(q, 'claim')).status, 403);
+  const holdings = await f.db.query('SELECT kind FROM v2_fleet_vehicles WHERE account_id=$1', [f.account]);
+  assert.deepEqual(holdings.rows.map(v => v.kind), ['ba_gac']);
+  const after = await f.wallet();
+  assert.equal(after - before, wage);
+  diagnostic(t, q.id, {onlyVehicle: 'ba_gac', jobProvided: 'xe_tai', wages: [wage],
+    balances: [before, after], vehicles: [1, 1], claims: [0, 0]});
+});
 for (const legacy of [false, true]) test('ch5 HTTP commits one eligible alternate, historical done = ' + legacy, async t => {
   const f = await launch(t), q = structuredClone(quest('ch5.s03')), prefix = 'ch5.s03.c1.', npc = 'npc.n23_co_thoa';
   const invite = option => f.cmd('/v1/origin/helper', {optionId: prefix + option});

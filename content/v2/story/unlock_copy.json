@@ -114,8 +114,8 @@
       "en": "Open Fleet to buy a vehicle. A fleet licence requires level 10 in a transport job."
     },
     "owned_vehicle": {
-      "vi": "Dùng xe riêng cho một ca vận tải từ bậc Thợ.",
-      "en": "Use your own vehicle on a transport shift at Worker rank or higher."
+      "vi": "Ở bậc Thợ hoặc Thợ cả, dùng xe máy riêng chạy xe ôm hoặc giao hàng, hay dùng ô tô riêng chạy taxi. Ca xe tải hiện dùng xe được cấp.",
+      "en": "At Worker or Foreperson rank, use your motorbike for rides or deliveries, or your car for taxi work. Truck shifts currently supply the vehicle."
     },
     "shop": {
       "vi": "Quản lý chỗ phụ việc trong cửa hàng của bạn.",

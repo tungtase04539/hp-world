@@ -404,6 +404,20 @@ test('ch2 reports the first licence decision from the fleet registered by the so
       ownWage: shift.money, ...claim(t, f, q)});
   }
 });
+test('ch2 keeps an owned cargo tricycle when G5 supplies the vehicle for the shift', t => {
+  const f = session(), q = quest('ch2.s02'), step = q.steps.find(s => s.kind === 'job');
+  fund(f, 2000000);
+  assert.ok(f.fleet.transact({action: 'licence', requestId: 'trike_licence'}).ok);
+  assert.ok(f.fleet.transact({action: 'buy', kind: 'ba_gac', requestId: 'own_trike'}).ok);
+  f.resume(q, step);
+  const before = f.wallet.balance(), paid = drive(f, 'xe_tai');
+  assert.equal(f.origin.advanceFacts([q]).length, 0);
+  assert.deepEqual(f.fleet.state().vehicles.map(v => v.kind), ['ba_gac']);
+  assert.equal(f.progress(q).stepId, step.id);
+  assert.equal(f.solo.claimQuest(q).ok, false);
+  diagnostic(t, q.id, {onlyVehicle: 'ba_gac', jobProvided: 'xe_tai', wages: [paid.money],
+    balances: [before, f.wallet.balance()], vehicles: [1, 1], claims: [0, 0]});
+});
 for (const legacy of [false, true]) test('ch5 preference, refusal and alternate hire, historical done = ' + legacy, async t => {
   const f = session(), original = quest('ch5.s03'), id = 'ch5.s03.c1.', npc = candidates[1];
   const q = legacy ? legacyQuest(original, pin => pin.steps.pop()) : original;
