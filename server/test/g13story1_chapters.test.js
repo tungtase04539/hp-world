@@ -525,7 +525,7 @@ for (const ready of [false, true]) test('ch6 release flag ' + ready + ' uses reg
   const zones = (await state()).v2ChapterZones;
   const owner = f.s.app.get('worldV2');
   const access = await f.db.tx(tx => owner.regionAccess?.(tx, f.account));
-  assert.deepEqual(zones, chapterZones(['ch6'], regions, access, releaseFlags));
+  assert.deepEqual(zones, chapterZones(['ch6'], access?.zonesExt, access, releaseFlags));
   await f.reconnect(); assert.deepEqual((await state()).v2ChapterZones, zones);
   diagnostic(t, q.id, {ready, releaseProvider: !!access, zones, newPlayer: 'dem_nhac unavailable', fixture: 'historical progress', ...claimed});
 });

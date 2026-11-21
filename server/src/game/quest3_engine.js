@@ -14,7 +14,6 @@ import { readStoryFacts, loadOriginTables } from './origin.js';
 import { chapterGates, taskPay } from '../../../js/shared/v2/story/gates.js';
 import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyReceiptStep, pendingChapterClaim, withChapterReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
 import {readChapterEvents} from './v2/story_facts.js';
-import zonesExt from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { vnDay } from '../../../js/shared/v2/clock.js';
 import { setV2StoryFlag, v2StoryFlags } from '../../../js/shared/v2/story/flags.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
@@ -224,7 +223,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         s.v2ChapterZones = [];
         if (complete && s.v2Facts.chaptersDone?.includes('ch6')) {
           const access = await chapterPorts?.regionAccess?.(tx, account);
-          s.v2ChapterZones = chapterZones(s.v2Facts.chaptersDone, zonesExt, access, {doson: config.dosonReady});
+          s.v2ChapterZones = chapterZones(s.v2Facts.chaptersDone, access?.zonesExt, access, {doson: config.dosonReady});
         }
         for (const p of chapters) {
           if (p?.choices?.definition?.v2?.source !== 'G13b') continue;
