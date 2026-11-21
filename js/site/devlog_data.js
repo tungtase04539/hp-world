@@ -32,7 +32,7 @@ export const ENTRIES = [
   { date: '2026-11-21', title: ['Nhẹ hơn, gần nhau hơn', 'Lighter, and closer together'], tags: ['phone', 'account', 'web'], items: [
     ['new', ['Điện thoại trong phố trượt lên từ dưới, bốn thẻ bấm một tay — vừa xem bản đồ vừa đi.', 'The in-city phone now slides up from below with four one-thumb tabs, so you can read the map and walk.']],
     ['smooth', ['Điện thoại và máy yếu dựng phố nhanh hơn, bớt khựng lúc mới vào.', 'Phones and modest devices build the city faster, with fewer hiccups at the start.']],
-    ['fixed', ['Đăng nhập bằng tài khoản đã liên kết chạy ổn định trở lại.', 'Signing in with a linked account works reliably again.']],
+    ['fixed', ['Đăng nhập bằng tài khoản liên kết ổn định trở lại; bàn học trong lớp Ngô Quyền gọn gàng như lớp thật.', 'Signing in with a linked account works reliably again, and the Ngô Quyền classroom desks look like real school desks.']],
     ['new', [`Nút nhóm ${CHAT_APP} ở góc trang — ghé hỏi nhanh, rủ bạn dạo phố.`, `A ${CHAT_APP} group button in the corner: ask a quick question or find someone to stroll with.`]],
     ['new', ['Cẩm nang viết lại, thêm Nhật ký và hộp Góp ý tưởng.', 'A rewritten guide, plus these updates and an ideas box.']],
   ] },

@@ -153,7 +153,7 @@ test('NQ02FU vault normals follow the continuous arch and warm ceiling remains a
 });
 
 test('NQ02FU yard ground has no radial strokes and room calls / triangles stay exactly at the pinned baseline',async()=>{
-  const counts=[[19,4750],[19,4862],[19,7818],[19,7930],[23,8936],[23,10600],[24,13128],[24,13928]];
+  const counts=[[19,4750],[19,4862],[19,7818],[19,7930],[22,8792],[22,10168],[22,12024],[22,12488]];
   for(const [i,mod] of [hall,classroom].entries())for(const tier of [0,1,2,3])await withCanvases(async canvases=>{
     const built=mod.buildCell({tier});await built.ready;
     assert.deepEqual(built.stats(),{calls:counts[i*4+tier][0],triangles:counts[i*4+tier][1]});

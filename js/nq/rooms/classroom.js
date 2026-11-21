@@ -3,13 +3,28 @@ import LOP_IMPORT from '../../../content/nq/rooms/lop_hoc.json' with {type:'json
 import {contentTable,contentText,uiFormat,setUiText} from '../../shared/ui_text.js';
 import {assertCell} from '../contract.js';
 import {createNamesakePanel} from '../tex/namesake_panel.js';
-import {buildCellGroup,canvasTexture,checkTier,createTracker,instanced,measure,mergeParts} from '../kit.js';
+import {buildCellGroup,canvasTexture,checkTier,createTracker,instanced,measure,mergeParts,rectMatrix} from '../kit.js';
 import {createClassroomAudio} from '../tex/classroom_audio.js';
 import {createBlackboard as createChalk} from '../tex/blackboard.js';
 import {createClassroomAtlas,atlasFaces,CLASSROOM_ATLAS_KEYS,CLASSROOM_ATLAS_REGIONS} from '../tex/classroom_atlas.js';
 
 const LOP=contentTable(LOP_IMPORT,'content/nq/rooms/lop_hoc.json');
 const DEG=Math.PI/180;
+
+function twoSeatDesks(rects) {
+  return rects.flatMap(rect => {
+    // The 1.30 m layout already seats two. A 2.30 m solid serves four
+    // positions on one bench, with two desks and a 4 cm gap between them.
+    if (rect.w <= 1.3) return [rect];
+    const width = (rect.w - .04) / 2;
+    const base = rectMatrix(rect);
+    return [0, rect.w - width].map(x => {
+      const local = new THREE.Matrix4().makeScale(width / rect.w, 1, 1);
+      return base.clone().multiply(local.setPosition(x, 0, 0));
+    });
+  });
+}
+
 export function makeClassroom(cfg) {
 const CELL=assertCell(cfg.cell),CELL_ID=cfg.id;
 if(CELL.id!==CELL_ID||!Object.isFrozen(CELL))throw new TypeError('nq_classroom_config');
@@ -44,8 +59,11 @@ function inkFaces() {
     {key:'memory',p:[5.92,.58,6.33],s:[.21,.14,.005],ry:90}
   ];
   for(const frame of CELL.galleryFrames)faces.push({key:frame.key,p:frame.p,s:frame.s,side:-1});
-  for(const r of CELL.rects.filter(r=>['desk','desk_bow','bench'].includes(r.prop))){
-    const windowEnd=r.x<2;faces.push({key:'stencil',p:[windowEnd?r.x-.003:r.x+r.w+.003,r.prop==='bench'?.27:.69,r.z+r.d/2],s:[.20,.08,.005],ry:windowEnd?-90:90});
+  for(const r of CELL.rects.filter(r=>r.prop==='desk'||r.prop==='bench')){
+    const windowEnd=r.x<2,bench=r.prop==='bench';
+    // Mount the mark on the desk end apron or the recessed bench support.
+    const inset = bench ? .0675 * r.w / 2.3 : 0;
+    faces.push({key:'stencil',p:[windowEnd?r.x+inset:r.x+r.w-inset,bench ? .27 : .69,r.z+r.d/2],s:[.20,.08,.002],ry:windowEnd?-90:90});
   }
   return faces;
 }
@@ -53,7 +71,7 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
   checkTier(tier);contentText(LOP,'header',lang);
   if(chalk!==undefined&&(!chalk?.texture?.isTexture||typeof chalk.update!=='function'))throw new TypeError('nq_chalk_required');
   const tracker=createTracker(),group=new THREE.Group();group.name=CELL_ID;
-  const instances=new Set(['desk','desk_bow','bench','fan','door_leaf']);
+  const instances=new Set(['desk','bench','fan','door_leaf']);
   let base,writing,atlas,panel,audio,disposed=false,dialog=null;
   let store=storage;if(store===undefined){try{store=globalThis.localStorage;}catch{store=null;}}
   let memoryDay=null,lastBell=-Infinity,elapsed=0,fanAngle=0,doorAngle=0,doorTarget=0,propSeconds=0,wiping=0;
@@ -155,9 +173,10 @@ function buildCell({tier=1,chalk,lang='vi',now=Date.now,storage,doc=globalThis.d
     // Keep the opaque white/black appliance out of the battens' switched material.
     const dispenser=mergeParts(partsAt('dispenser',tier).map(p=>({...p,m:'emissive'})),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop==='dispenser')});
     dispenser.userData.nqPart='dispenser';dispenser.traverse(o=>{if(o.isMesh)o.material.reflectivity=0;});group.add(dispenser);
-    for(const key of ['desk','desk_bow','bench','fan']){
-      const batch=instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms:CELL.rects.filter(r=>r.prop===key)});batch.userData.nqPart=key;
-      if(key==='desk'||key==='desk_bow'||key==='bench')batch.traverse(o=>{if(o.material?.isMeshStandardMaterial){o.material.roughness=.22;o.material.envMapIntensity=.55;}});
+    for(const key of ['desk','bench','fan']){
+      const rects=CELL.rects.filter(r=>r.prop===key),transforms=key==='desk'?twoSeatDesks(rects):rects;
+      const batch=instanced(partsAt(key,tier),CELL.palette,{tier,tracker,transforms});batch.userData.nqPart=key;
+      if(key==='desk'||key==='bench')batch.traverse(o=>{if(o.material?.isMeshStandardMaterial){o.material.roughness=.22;o.material.envMapIntensity=.55;}});
       group.add(batch);
     }
     const fans=instanced(partsAt('fan_blades',tier),CELL.palette,{tier,tracker,transforms:fanSpots.map(()=>matrix)});fans.userData.nqPart='fan_blades';fanMeshes=fans.children.slice();for(const m of fanMeshes)m.frustumCulled=false;group.add(fans);setInstances(fanMeshes,fanSpots,0);
