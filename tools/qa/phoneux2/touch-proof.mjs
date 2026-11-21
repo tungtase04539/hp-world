@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 
+const upgrades={quest:['jobs4','so'],contact:['npc-contacts'],more:['shop4','fleet','house','album','rep','origin']};
 function inspect(){
   const host=document.getElementById('phone'),screen=document.getElementById('phoneScreen');
   const rect=el=>{const {x,y,width,height,right,bottom}=el.getBoundingClientRect();return {x,y,width,height,right,bottom};};
   const visible=el=>el?.checkVisibility({checkVisibilityCSS:true,checkOpacity:true})&&el.getBoundingClientRect().width>0;
-  const joy=document.getElementById('joystick'),buttons=[...host.querySelectorAll('button,a[href],summary,select')].filter(visible);
-  const undersize=buttons.filter(b=>b.offsetWidth<48||b.offsetHeight<48).map(b=>[b.id||b.className,b.offsetWidth,b.offsetHeight]);
+  const joy=document.getElementById('joystick');
+  const buttons=[...host.querySelectorAll('button,a[href],summary,select,input:not([type=hidden]),textarea,[role=button]')].filter(visible);
+  const targets=buttons.map(b=>b.matches('input[type=radio],input[type=checkbox]')?b.labels?.[0]||b:b);
+  const undersize=targets.filter(b=>b.offsetWidth<48||b.offsetHeight<48).map(b=>[b.id||b.className,b.offsetWidth,b.offsetHeight]);
   return {tab:host.querySelector('.phoneSection[aria-selected=true]')?.dataset.section,detent:host.dataset.detent,
     phone:rect(host),joystick:rect(joy),stickVisible:visible(joy),actionsVisible:visible(document.getElementById('btnJumpT')),
     camera:{x:__hp.camera.view?.offsetX||0,y:__hp.camera.view?.offsetY||0},app:!screen.hidden,
@@ -36,6 +39,7 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
   run.checks={};run.fitErrors=[];
   run.safeComputed=await host.evaluate(el=>Object.fromEntries(['top','right','bottom','left'].map(k=>[k,getComputedStyle(el).getPropertyValue('--phone-safe-'+k).trim()])));
   const half=await record('open');assert.equal(half.tab,'map');assert.equal(half.detent,'half');
+  assert.equal(await page.locator('#phoneDetents').count(),0);
   if(portrait){assert.equal(half.phone.height,height/2);assert.equal(half.camera.y,height/4);assert.ok(half.joystick.bottom<=half.phone.y);assert.ok(half.tabs[0].y>half.phone.y+height*.3);}
   else{assert.equal(half.phone.width,360);assert.equal(half.phone.height,height);assert.equal(half.camera.x,180);assert.ok(half.tabs[0].y<80);}
   assert.ok(half.stickVisible);assert.ok(!half.actionsVisible);
@@ -57,6 +61,7 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
   run.apps={};
   for(const [tab] of primary){
     await root(tab);
+    for(const id of upgrades[tab]||[])assert.equal(await page.locator('#phoneHome [data-app="'+id+'"]').count(),0);
     const ids=await page.locator('#phoneHome [data-app]').evaluateAll(bs=>bs.filter(b=>!b.disabled&&!['chat','feedback'].includes(b.dataset.app)).map(b=>b.dataset.app));
     for(const id of ids){
       await press('#phoneHome [data-app="'+id+'"]');
@@ -83,7 +88,16 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
     const full=await record('full');assert.equal(full.detent,'full');assert.equal(full.phone.y,run.safe.top);assert.ok(!full.stickVisible);await shot('full-night');
     await page.evaluate(async()=>(await import('/js/ui.js')).toast('Thông báo',900,{priority:'safety'}));
     const toast=page.locator('[data-nq-notice="true"][data-hud-priority="100"][data-nq-notice-held="false"]').first();
-    await toast.waitFor({state:'visible'});assert.ok(await toast.evaluate(el=>{const r=el.getBoundingClientRect();return r.top<85&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}));await shot('toast-top');
+    await toast.waitFor({state:'visible'});
+    run.toast=await toast.evaluate(el=>{
+      const r=el.getBoundingClientRect(),prior=el.style.pointerEvents;
+      // The notice lets touches through. Hit-test its paint order for this frame.
+      el.style.setProperty('pointer-events','auto','important');
+      const onTop=el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      el.style.pointerEvents=prior;
+      return {top:r.top,onTop};
+    });
+    assert.ok(run.toast.top<run.safe.top+40&&run.toast.onTop);await shot('toast-top');
     await toast.waitFor({state:'hidden'});
     const y=full.phone.y+22;await swipe(cdp,[width/2,y],[width/2,height-10]);
   }else{
@@ -91,6 +105,26 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
     await swipe(cdp,[header.x+30,header.y+25],[header.x+150,header.y+26]);
   }
   await host.waitFor({state:'hidden'});await shot('closed');
+  await page.emulateMedia({reducedMotion:'reduce'});await press('#phoneLauncher');
+  assert.equal(await host.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
+  await press('#phoneClose');await host.waitFor({state:'hidden'});
+  assert.ok(await page.locator('#btnJumpT').isVisible());assert.ok(await page.locator('#joystick').isVisible());
   assert.deepEqual(run.fitErrors,[]);
   assert.ok(Object.values(run.apps).every(s=>!s.overflow.length&&!s.undersize.length),'app size sweep: '+JSON.stringify(Object.entries(run.apps).filter(([,s])=>s.overflow.length||s.undersize.length)));
+}
+
+export async function checkV2({page,press,run}){
+  run.apps={};
+  for(const [tab,ids] of Object.entries(upgrades)){
+    await press('#phone-section-'+tab);
+    for(const id of ids){
+      const entry=page.locator('#phoneHome [data-app="'+id+'"]');
+      if(id==='rep'){assert.ok(await entry.isDisabled());run.apps[id]={tab,locked:true};continue;}
+      await entry.tap();await page.waitForSelector('#phoneScreen [data-app="'+id+'"]');
+      await page.waitForTimeout(300);const s=await page.evaluate(inspect);
+      run.apps[id]={tab:s.tab,overflow:s.overflow,undersize:s.undersize};
+      assert.equal(s.tab,tab);await press('#phone-section-'+tab);
+    }
+  }
+  assert.ok(Object.values(run.apps).every(r=>r.locked||(!r.overflow.length&&!r.undersize.length)),JSON.stringify(run.apps));
 }

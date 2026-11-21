@@ -167,6 +167,7 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 #phone.phoneNative #phoneHeaderAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #phone.phoneNative #phoneNetwork{gap:var(--space-1);white-space:nowrap;font-size:var(--micro-size)}
 #phone.phoneNative #phoneNetwork::before{display:none}
+#phone.phoneNative #phoneWeather{display:none}
 #phone.phoneNative .phoneBalance{min-width:0;display:flex;gap:var(--space-1);align-items:center;font:700 17px/22px var(--font-data);font-variant-numeric:tabular-nums}
 #phone.phoneNative .phoneBalance svg{color:var(--sun-ink);flex:none}
 #phone.phoneNative .phoneBalance b{overflow-wrap:anywhere}
@@ -330,6 +331,7 @@ body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchButtons{di
 #phone.phoneNative .phoneMoreGrid .phoneLock span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #phone.phoneNative .phoneEntry:disabled{cursor:default;color:var(--ink-2)}
 #phone.phoneNative .phoneContactPreview h2{font:700 var(--title-size)/var(--title-line) var(--font-display);margin:var(--space-2) 0}
+#phone.phoneNative .phoneContactPreview .u3-social{min-height:0;padding:0}
 #phone.phoneNative :where(button,a[href],select,textarea,summary,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio])){min-inline-size:48px!important;min-block-size:48px!important}
 #phone.phoneNative #phoneScreen label:has(input){min-height:48px}
 #phone.phoneNative #phoneScreen :is(img,fieldset,textarea,select){max-width:100%}

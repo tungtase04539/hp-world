@@ -99,11 +99,12 @@ function objectiveCard(ctx){
   card.append(node('div'),go);updateObjectiveCard(card,ctx);return card;
 }
 
-let mapRenderer;
+let mapRenderer,loadingMap;
 export function updateTouchMap(canvas){
   if(!canvas?.isConnected)return;
   if(mapRenderer){mapRenderer(canvas);return;}
-  import('./touch-map.js').then(({drawPreview})=>{mapRenderer=drawPreview;if(canvas.isConnected)drawPreview(canvas);});
+  loadingMap??=import('./touch-map.js').then(({drawPreview})=>mapRenderer=drawPreview).catch(()=>null);
+  loadingMap.then(draw=>{if(draw&&canvas.isConnected)draw(canvas);});
 }
 function mapPreview(host,ctx){
   const wrap=node('div','phoneMapPreview'),open=button('phonePreviewMap',()=>ctx.open('maps'));

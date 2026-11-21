@@ -1,6 +1,7 @@
 import { SPAWNS } from '../shared/spawns.js';
 import { icon } from '../ui3/icon.js';
 import { blurText } from '../ui/soft_focus.js';
+import {loadContentTable,contentText,uiSlice,uiUpper,setUiText} from '../shared/ui_text.js';
 import { tr, add, action, iconButton, avatar, body, tabs, tabCount, heading, status, row, lifecycle } from './social-ui.js';
 
 // Game-specific contact actions are supplied by apps.js, their existing owner.
@@ -11,7 +12,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   const app={id:'friends',title:{vi:'Bạn bè',en:'Friends'},icon:'friends',order:4,solo:true,unified:true,
     mount(node,context,params){app.unmount();host=node;ctx=context;life.mount(ctx);off.push(ctx.net?.social?.on?.('friend',()=>{if(!selected)render();}));app.onParams(params);},
     onParams(params={}){selected=null;current=({contacts:'met',together:'together',classmates:'suggestions',groups:'groups'})[params?.tab]||params?.tab||'friends';if(params?.who){detail(params.who);return true;}render();return true;},
-    preview(node,context){met(node,context,true,person=>context.open('contacts',{who:person}));},
+    preview(node,context){met(body(node),{context,preview:true,openPerson:person=>context.open('contacts',{who:person})});},
     onBack:back,
     unmount(){life.dispose();off.forEach(fn=>fn?.());off=[];groupView?.destroy();groupView=null;clearTimeout(timer);host=null;ctx=null;people=[];prefs={};selected=null;},
   };
@@ -60,18 +61,28 @@ export function registerFriends(registerPhoneApp, contacts) {
       }catch(e){if(life.valid(token)){note.textContent=e.message;action(list,tr(ctx,'Thử lại','Retry'),render);}}
     }
   }
-  function met(parent,context=ctx,showAll=current==='met',openPerson=detail){
+  function met(parent,{context=ctx,preview=false,openPerson=detail}={}){
+    const showAll=preview||current==='met';
     const entries=contacts.entries(context.game,context.solo,[],context.lang),top=add(parent,'div',null,'social-section-head');heading(top,tr(context,'Người đã gặp','People met'));
     const list=add(parent,'div',null,'social-list');
     if(!entries.npcs.length)status(list,tr(context,'Trò chuyện với ai trong phố, người ấy sẽ có tên ở đây.','People you talk to around town will appear here.'));
     if(!showAll&&entries.npcs.length>2)action(top,tr(context,'Xem cả ','See all ')+entries.npcs.length+tr(context,' người',' people'),()=>{current='met';render();}).classList.add('social-link');
     for(const person of showAll?entries.npcs:entries.npcs.slice(0,2)){
-      const item=add(list,'article',null,'social-npc-row'),parts=person.label.split(/\s+[—–·]\s+/),label=parts[0],preview=parts.slice(1).join(' · ')||tr(context,'Cư dân trong phố','City resident');
-      const contact=row(item,label,preview,()=>openPerson(person));contact.classList.add('social-npc');
+      const fromCatalog=preview&&person.data?.quest3, resident=tr(context,'Cư dân trong phố','City resident');
+      const parts=fromCatalog?[resident]:person.label.split(/\s+[—–·]\s+/);
+      const item=add(list,'article',null,'social-npc-row'),contact=row(item,parts[0],parts.slice(1).join(' · ')||resident,()=>openPerson(person));contact.classList.add('social-npc');
+      if(fromCatalog)loadContentTable('content/dot3q/npcs.json').then(table=>{
+        const npc=table.npcs.find(n=>n.id===person.id);
+        if(!npc||!contact.isConnected)return;
+        const name=contentText(npc,'name',context.lang);
+        setUiText(contact.querySelector('strong'),name);
+        setUiText(contact.querySelector('.social-avatar'),uiUpper(uiSlice(name,0,1),context.lang));
+      }).catch(()=>{}); // Keep the localized resident label when the catalog is unavailable.
       const ride=person.id==='tour_lam'||/xe ôm/i.test(person.data?.name?.vi||'');
-      const cta=action(item,ride?tr(context,'Gọi xe','Call a ride'):tr(context,'Hỏi việc','Ask about tasks'),()=>ride?callRide(person,context):context.notify({app:'quests',title:contacts.taskHint(context.game,context.lang)}));cta.insertBefore(icon(ride?'bike':'briefcase',{size:18}),cta.firstChild);cta.dataset.coach=ride?'contact.moto':'contact.'+person.id+'.work';
+      const ask=()=>preview?openPerson(person):context.notify({app:'quests',title:contacts.taskHint(context.game,context.lang)});
+      const cta=action(item,ride?tr(context,'Gọi xe','Call a ride'):tr(context,'Hỏi việc','Ask about tasks'),()=>ride?callRide(person,context):ask());cta.insertBefore(icon(ride?'bike':'briefcase',{size:18}),cta.firstChild);cta.dataset.coach=ride?'contact.moto':'contact.'+person.id+'.work';
     }
-    for(const person of entries.club)row(list,person.label,tr(context,'Thành viên Hội','Club member'),()=>openPerson(person));
+    if(!preview)for(const person of entries.club)row(list,person.label,tr(context,'Thành viên Hội','Club member'),()=>openPerson(person));
     if(!entries.npcs.some(person=>person.id==='tour_lam'||/xe ôm/i.test(person.data?.name?.vi||'')))action(parent,tr(context,'Gọi xe máy gần đây','Call a nearby motorbike'),()=>contacts.callNearbyMoto(context)).dataset.coach='contact.moto';
   }
   function callRide(person,context=ctx){if(person.id==='tour_lam'&&context.game?.tourQuest==='story.5.3'){window.dispatchEvent(new CustomEvent('hp3d:contact:ride',{detail:{npcId:'tour_lam'}}));context.close();}else contacts.callNearbyMoto(context);}
