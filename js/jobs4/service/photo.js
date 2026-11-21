@@ -85,18 +85,23 @@ export function mountPhoto(options) {
   zoom.type = 'range'; zoom.min = String(task.zoom.minMm); zoom.max = String(task.zoom.maxMm); zoom.step = '.1'; zoom.setAttribute('aria-label', copy(PHOTO_COPY.focalLength)); zoom.setAttribute('data-service-action', 'zoom');
   zoomLabel.append(make('span', '', copy(PHOTO_COPY.focalLength)), zoom); gauge.append(light, zoomLabel);
   overlay.append(brief, viewfinder, caption, gauge, strip, poses, controls); frame.body.append(overlay);
-  const log = [], captures = new Map(), ids = new Set(), pointers = new Map(), poseButtons = [];
-  let poseIndex = null, tripod = false, attempts = 0, selected = null, previous = -1, pending = null, completed = false, listenerActive = true, poseRevision = 0, sceneBucket = -1;
+  const saved = options.draft?.data;
+  const log = [...(saved?.events ?? [])], captures = new Map(), ids = new Set(saved?.photoIds), pointers = new Map(), poseButtons = [];
+  let poseIndex = log.findLast(e => e.kind === 'pose')?.payload.i ?? null;
+  let tripod = log.findLast(e => e.kind === 'tripod')?.payload.on === 1;
+  let attempts = ids.size, selected = saved?.selected ?? null, previous = log.at(-1)?.atMs ?? -1;
+  let pending = null, completed = log.at(-1)?.kind === 'deliver', listenerActive = true, poseRevision = 0, sceneBucket = -1;
   const captureTarget = options.captureTarget || doc.defaultView || options.input?.target || root;
   const offCapture = frame.listen(captureTarget, 'hp-photo-shot', receive);
   const stopCapture = () => { if (listenerActive) { offCapture(); listenerActive = false; } pending = null; };
   frame.own(() => { stopCapture(); captures.clear(); ids.clear(); pointers.clear(); });
   for (const id of ['camera_dslr_d4', 'client_n1', 'pose_marks', ...(task.brief.tripod ? ['camera_tripod_d4', 'reflector_disc'] : [])]) frame.own(assets?.acquire?.(id));
-  function record(kind, payload, atMs, scheduledMs) {
+  function record(kind, payload, atMs, scheduledMs, photoId) {
     if (frame.disposed || completed || !Number.isSafeInteger(atMs) || atMs <= previous || atMs < scheduledMs || atMs > task.maxDurationMs) return false;
     const event = { atMs, reactionMs: atMs - scheduledMs, kind, payload };
     if (new TextEncoder().encode(JSON.stringify(event)).length > task.logLimits.eventBytes) return false;
-    runner.record(event); log.push(event); previous = atMs; return true;
+    if (runner.record(event, photoId) === false) return false;
+    log.push(event); previous = atMs; return true;
   }
   const actionOrigin = () => previous < 0 ? task.poseCue.scheduledMs : previous + task.actionDelayMs;
   function choosePose(i) {
@@ -118,6 +123,21 @@ export function mountPhoto(options) {
     tripod = !tripod; poseRevision++; pending = null; updateScene(); update();
   }) : null;
   if (tripodButton) gauge.append(tripodButton);
+  function addShot(ordinal) {
+    strip.append(button(`select-${ordinal}`, 'g6-secondary', copy(PHOTO_COPY.shot, {count: number.format(ordinal)}), () => {
+      selected = ordinal; options.draft?.select(ordinal); update();
+    }));
+  }
+  for (let ordinal = 1; ordinal <= attempts; ordinal++) addShot(ordinal);
+  if (poseIndex !== null) {
+    const shot = log.findLast(e => e.kind === 'shot');
+    const view = structuredClone(task.view);
+    if (shot) {
+      const restored = decodeShot(shot.payload);
+      Object.assign(view, {camera: restored.camera, position: restored.position});
+    }
+    camera?.setPose?.(view);
+  }
   function openCamera() {
     const atMs = Math.round(clock.now());
     if (frame.disposed || completed || poseIndex === null || attempts >= task.maxShots || pending || atMs <= previous + task.actionDelayMs) return;
@@ -142,10 +162,10 @@ export function mountPhoto(options) {
     const converted = clock.captureToElapsedMs(d.capturedAtMs), atMs = Math.round(converted);
     if (!Number.isFinite(converted) || converted < request.requestedAtMs || converted > clock.now() || atMs <= previous || atMs < request.scheduledMs || atMs > task.maxDurationMs) return;
     const payload = encodeShot(d, request.ordinal);
-    if (payload?.ok === false || !record('shot', payload, atMs, request.scheduledMs)) return;
+    if (payload?.ok === false || !record('shot', payload, atMs, request.scheduledMs, d.photoId)) return;
     const capture = Object.freeze({ ...d, camera: Object.freeze({ ...d.camera }), position: Object.freeze({ ...d.position }), tags: Object.freeze([...d.tags]) });
     captures.set(request.ordinal, capture); ids.add(d.photoId); attempts++; selected = request.ordinal; pending = null;
-    const b = button(`select-${attempts}`, 'g6-secondary', copy(PHOTO_COPY.shot, { count: number.format(attempts) }), () => { selected = payload.s; update(); }); strip.append(b);
+    addShot(attempts);
     const metrics = shotMetrics(task, { ...decodeShot(payload), atMs }, { poseIndex, tripod }), grade = gradeBeat(metrics, task.tolerances);
     frame.feedback(grade); frame.setQuality(task.grades[grade]); update();
   }
