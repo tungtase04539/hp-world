@@ -2,7 +2,7 @@
 // HTTP and WS both call command(); neither can submit a completion, wage or position.
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
-import { advance, eligible, validateQuest, chooseDialogue, tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+import { advance, chapterReceiptScene, eligible, validateQuest, chooseDialogue, tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
 import { PASSPORT_IDS, stampFromEvidence } from '../../../js/passport3.js';
 import { createQuest3Store } from './quest3_store.js';
 import { storyIntent, pinStoryDialogues } from '../../../js/shared/story3.js';
@@ -12,7 +12,7 @@ import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 import { tourSceneAnchor } from '../../../js/shared/tour_anchors.js';
 import { readStoryFacts, loadOriginTables } from './origin.js';
 import { chapterGates, taskPay } from '../../../js/shared/v2/story/gates.js';
-import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyClaimScene, legacyReceiptStep, pendingChapterClaim, withChapterReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
+import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyReceiptStep, pendingChapterClaim, withChapterReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
 import {readChapterEvents} from './v2/story_facts.js';
 import zonesExt from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { vnDay } from '../../../js/shared/v2/clock.js';
@@ -207,7 +207,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (current.data.v2) {
         const chapters = [...s.progress];
         for (const h of history) {
-          if (h.status !== 'done' || !legacyClaimScene(h.quest_id) ||
+          if (h.status !== 'done' || !chapterReceiptScene(h.quest_id) ||
               chapters.some(p => p.questId === h.quest_id)) continue;
           chapters.push(await tx.one(`SELECT quest_id AS "questId",quest_version AS version,status,cycle,step_id AS "stepId",
             choices,counters,event_ids AS "eventIds",revision FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle='once'`, [account, h.quest_id]));

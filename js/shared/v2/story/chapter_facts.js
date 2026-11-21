@@ -3,7 +3,7 @@ import {npcId} from '../npc.js';
 import {extZones} from '../zones.js';
 import {SO_PAGE_IDS} from '../ids.js';
 import {validateSoEntry} from '../so.js';
-import {factMatchesEvent} from '../../quest3.js';
+import {chapterReceiptScene, factMatchesEvent} from '../../quest3.js';
 
 const helperScene = 'v2story.ch5.s03';
 const openingRoom = /^v2story\.ch0_[a-z_]+\.s03$/;
@@ -58,13 +58,10 @@ export const pendingLegacyHire = Object.freeze(p => p?.questId === helperScene &
   p.choices?.definition?.v2?.source === 'G13b' && !p.choices.definition.steps.some(s => s.id === hireStep.id) &&
   !p.choices.chapterHire && !p.counters?.[hireStep.id]);
 
-export const legacyClaimScene = Object.freeze(id => openingRoom.test(id) ||
-  ['v2story.ch1.s02', 'v2story.ch2.s02', helperScene].includes(id));
-
 // A G18 room or job observation could finish the dialogue without satisfying
 // the new condition. Keep the dialogue and reconcile the owner receipt.
 export const legacyReceiptStep = Object.freeze(p => {
-  if (p?.status !== 'done' || !legacyClaimScene(p.questId) || p.questId === helperScene) return null;
+  if (p?.status !== 'done' || !chapterReceiptScene(p.questId) || p.questId === helperScene) return null;
   const q = p.choices?.definition;
   if (q?.v2?.source !== 'G13b') return null;
   if (openingRoom.test(p.questId)) {

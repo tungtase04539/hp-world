@@ -20,6 +20,8 @@ const factRanks = Object.freeze(['hoc_viec', 'tho', 'tho_ca', 'chu']);
 const factLevels = Object.freeze(['la', 'biet_mat', 'quen', 'than', 'tri_ky']);
 const factGroups = Object.freeze(['port', 'food', 'transport', 'service']);
 const idList = value => Array.isArray(value) && value.length > 0 && value.every(validId) && new Set(value).size === value.length;
+export const chapterReceiptScene = Object.freeze(id => /^v2story\.ch0_[a-z_]+\.s03$/.test(id) ||
+  ['v2story.ch1.s02', 'v2story.ch2.s02', 'v2story.ch5.s03'].includes(id));
 export const validFact = Object.freeze((kind, fact) => {
   if (!obj(fact)) return false;
   if (kind === 'job' || kind === 'job_rank') {
