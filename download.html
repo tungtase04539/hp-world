@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
 <!-- UI3 foundation: opt-in styles; theme before first paint. -->
 <script src="js/ui3/theme.js"></script>
 <link rel="stylesheet" href="css/ui3/tokens.css">
-<link rel="stylesheet" href="css/ui3/components.css"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tải / Cài trò chơi — Phố Cảng</title>
-<link rel="stylesheet" href="css/demo.css"><link rel="stylesheet" href="css/ui3/tokens.css">
+<link rel="stylesheet" href="css/ui3/components.css">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Hướng dẫn thêm Phố Cảng vào màn hình chính trên điện thoại iOS, Android và máy tính — mở nhanh như một ứng dụng, không cần tải tệp cài đặt.">
+<title>Tải về · Phố Cảng</title>
 <link rel="stylesheet" href="css/ui3/fonts.css">
 <link rel="stylesheet" href="css/ui3/brand.css">
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/site/install.js"></script>
 <link rel="icon" type="image/x-icon" href="assets/brand/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="assets/brand/favicon-16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/brand/favicon-32.png">
@@ -22,7 +27,16 @@
 <meta property="og:image:alt" content="Phố Cảng — Ghé Hải Phòng, dạo một vòng phố">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://phocang.app/assets/brand/og.jpg">
-</head><body class="demo-page"><header><a href="./" aria-label="Phố Cảng — trang đầu"><span class="u3-brand-lockup "><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></span></a></header><main>
-<h1>Tải / Cài trò chơi — Phố Cảng</h1><p>Chơi trực tiếp trên trình duyệt, không cần tải tệp cài đặt. Play in your browser; no installer download is needed.</p>
-<noscript>Cần bật JavaScript để đọc đầy đủ trang này bằng tiếng Việt hoặc tiếng Anh. Please enable JavaScript to read this page in full, in Vietnamese or English.</noscript>
-</main><script type="module">import { renderDemoPage } from './js/demo.js'; renderDemoPage('download');</script></body></html>
+</head>
+<body class="site-page download-page">
+<a class="site-skip" href="#content" data-s="skip">Bỏ qua thanh điều hướng</a>
+<header class="site-top"><a class="logo" href="./" aria-label="Phố Cảng — trang đầu"><span class="u3-brand-lockup "><img src="assets/brand/mark-128.webp" width="72" height="72" alt=""><span class="u3-brand-name">Phố <span>Cảng</span></span></span></a><nav class="site-nav" aria-label="Các trang" data-s-label="nav"><a href="cam-nang/" data-s="guide">Cẩm nang</a><a href="nhat-ky/" data-s="devlog">Nhật ký</a><a href="gop-y/" data-s="ideas">Góp ý</a><a href="download.html" data-s="download" aria-current="page">Tải về</a></nav><a class="site-lang" id="siteLang" href="?lang=en" lang="en">English</a><a class="site-play" href="./" data-s="play">Vào phố</a></header>
+<main class="site-main" id="content">
+<section class="site-hero"><p class="site-eyebrow" id="eyebrow">Tải về</p><h1 id="title">Đưa Phố Cảng ra màn hình chính</h1><p id="intro">Chơi trực tiếp trên trình duyệt, không cần tải tệp cài đặt. Play in your browser; no installer download is needed.</p></section>
+<noscript>Cần bật JavaScript để dùng đầy đủ trang này. Please enable JavaScript to use this page in full.</noscript>
+<section id="install"></section>
+</main>
+<footer class="site-foot"><div class="site-foot-links"><span class="site-foot-mark"><img src="assets/brand/mark-128.webp" width="32" height="32" alt=""><span data-s="age">© Phố Cảng · Từ 16 tuổi</span></span><a href="cam-nang/" data-s="guide">Cẩm nang</a><a href="nhat-ky/" data-s="devlog">Nhật ký</a><a href="gop-y/" data-s="ideas">Góp ý</a><a href="download.html" data-s="download">Tải về</a><a href="https://zalo.me/g/nr7g3gvgb2w59fsbzvia" target="_blank" rel="noopener noreferrer" data-s="group">Nhóm Zalo</a><a href="privacy.html" data-s="privacy">Quyền riêng tư</a><a href="terms.html" data-s="terms">Điều khoản</a></div></footer>
+<a class="zalo-fab" href="https://zalo.me/g/nr7g3gvgb2w59fsbzvia" target="_blank" rel="noopener noreferrer" aria-label="Nhóm Zalo Phố Cảng"><svg class="zalo-fab-icon" aria-hidden="true"><use href="assets/ui3/icons.svg#u3-messages-rounded"></use></svg><span data-s="group">Nhóm Zalo</span></a>
+</body>
+</html>

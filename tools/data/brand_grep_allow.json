@@ -383,5 +383,26 @@
     "category": "platform",
     "reason": "Neutral device name in benchmark platform detection; only the original detection line is allowed",
     "line_sha256": "0f357df82e971e4ed4cb3201ef79414a636fa2c2840640fab9e6baa1e995ac4a"
+  },
+  {
+    "file": "js/site/names.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "SITE1 21/11: tên nền tảng cho hướng dẫn cài đặt/mở trình duyệt và link nhóm cộng đồng chính thức (chủ dự án yêu cầu ZALO1); chỉ khai báo ở tệp này",
+    "line_sha256": "0fb0bd8ebc7b5ca3c014c11ae16b0165bf14e7e7075c44014fe4c3789823e437"
+  },
+  {
+    "file": "js/site/names.js",
+    "token": "zalo",
+    "category": "platform",
+    "reason": "SITE1 21/11: tên nền tảng cho hướng dẫn cài đặt/mở trình duyệt và link nhóm cộng đồng chính thức (chủ dự án yêu cầu ZALO1); chỉ khai báo ở tệp này",
+    "line_sha256": "d6d4d6dd4dade619afb53431c3d0dcdd3e3222c34a3dc042aa1ebded38f572a1"
+  },
+  {
+    "file": "js/site/names.js",
+    "token": "samsung",
+    "category": "platform",
+    "reason": "SITE1 21/11: tên nền tảng cho hướng dẫn cài đặt/mở trình duyệt và link nhóm cộng đồng chính thức (chủ dự án yêu cầu ZALO1); chỉ khai báo ở tệp này",
+    "line_sha256": "c3dfb69ffd3022fcf22da151cdb80eb06668927c462b0e424d7b6a78a7161a94"
   }
 ]
