@@ -166,7 +166,7 @@ export const TOPICS = [
       ['Bảo tàng Hải Phòng', 'Chỗ dừng chân tìm hiểu thành phố.', 'A stop to learn about the city.'],
       ['Ga Hải Phòng', 'Nhà ga của thành phố cảng.', 'The port city’s railway station.'],
       ['Cầu Hoàng Văn Thụ', 'Nhịp cầu vắt qua sông Cấm.', 'The bridge across the Cấm River.'],
-      ['Cảng Hải Phòng', 'Bến cảng bên sông.', 'The riverside port.'],
+      ['Cảng Hải Phòng', 'Mười chín con tàu neo dọc sông Cấm, tối sáng đèn hành trình. Ngắm từ cầu gỗ Bến Bính hoặc lái thuyền ra giữa sông.', 'Nineteen ships moored along the Cấm River, lit up at night. Watch from the Bến Bính wooden pier or take the boat out on the river.'],
     ],
     tip: ['Ghé quảng trường lúc tối: đèn mặt tiền các công trình và quầng đèn đường biến phố thành một bức tranh khác hẳn ban ngày.', 'Visit the square after dark: lit facades and glowing street lamps make the city look nothing like daytime.'],
     image: 'game-3.webp',
