@@ -53,7 +53,11 @@ Không sửa `js/main.js`, không đẩy, không phát hành, không chạm máy
 - Các bài bắt buộc đều xanh: `ld_invite`, `ui3_out`, `ui3_brand`, `zalo1_fab`, `solo_public`, `entry1_fix`, `gpuhelp1_release`, `gpuhelp2_block`, `pubfix1_regressions`, `landing_tri_an`, `j11_phone_fit`, `e10_hermetic_census`, `gfx_patch_audit`. Thêm `d5_brand`, `legal1_pages`, `ui3_fonts`, `ui3_tokens`, `hudfix3_crawlers`, `e11_audio_import`, `gpuhelp1_card`.
 - `entry1_release`: vẫn đúng 1 ca đỏ như trên nền (`existing byte oracles`, băm `tools/build_pages.mjs`), không tệ hơn.
 - `gpuhelp2_provenance`: ca `js/brand.js` đã đỏ trên nền từ ZALO1 và vẫn đỏ. Ca `js/guide.js` đã bỏ ghim byte vì tệp này được viết lại.
-- Quét rộng các bài có nhắc tên tệp đã sửa (không gồm bài mở trình duyệt): __BROAD__
+- Quét rộng các bài có nhắc tên tệp đã sửa (không gồm bài mở trình duyệt): 170 tệp kiểm (mọi bài nhắc `guide.js`, `guide.css`, `brand.js`, `download.html`, `brand_grep_allow.json`, `gpuhelp2_oracles`, `pages_manifest.json`, `index.html`).
+  - 137 bài xanh, 33 bài đỏ.
+  - Cả 33 bài đỏ đã chạy lại trên nền `22997081a` để so: 32 bài cho đúng cùng số ca đỏ, tức là lỗi có sẵn từ trước. Nguyên nhân gồm: thiếu gói `three` ngoài trình nạp, đường dẫn hoặc symlink trên Windows, băm `tools/build_pages.mjs`, manifest bị ghim từ trước LANDING2, và hết giờ 300 s khi dựng.
+  - Bài duy nhất khác nền là `tests/pages/nx17f_text_context`: bài này cần dòng chữ in hoa “CHÀO MỪNG TỚI HẢI PHÒNG” trong HTML cẩm nang. Đã sửa ở commit 8df2879, giờ 4/4 đạt.
+  - Danh sách đầy đủ: `C:/Users/Admin/hp-world-work/jobs-out/SITE1/tests_all_results.txt` (nhánh) và `tests_base.txt` (nền).
 - **SQL**: `tests/site1_sql.test.mjs` chạy tệp SQL 2 lần trên PGlite 0.5.10 (Postgres trong bộ nhớ) với vai `anon` và `authenticated` tự tạo. Đã kiểm:
   - Chạy lại không lỗi.
   - Thêm dòng hợp lệ được. Ký tự điều khiển bị gỡ, giữ xuống dòng.
@@ -66,7 +70,7 @@ Không sửa `js/main.js`, không đẩy, không phát hành, không chạm máy
 
 ## Bản dựng thử
 `HPW_NO_DEPLOY=1 HPW_WRANGLER=/usr/bin/false node tools/deploy_pages.mjs --project phocang --commit HEAD --dry-run --out C:/Users/Admin/hp-world-work/jobs-out/SITE1/dist`
-- Kết quả: __DRYRUN__
+- Kết quả: đã dựng `C:/Users/Admin/hp-world-work/jobs-out/SITE1/dist`, gồm 4678 tệp, 1374,7 MB, ở commit 8df2879. Lưới nội dung, nguồn gốc, chữ biển và thương hiệu đều không báo lỗi.
 - Mã thoát 2 là do bước kiểm đăng nhập wrangler giả (`/usr/bin/false`), xảy ra sau khi dựng xong. Bản dựng có đủ `nhat-ky/index.html`, `gop-y/index.html`, `cam-nang/index.html`, `download.html`, `js/site/*`, `css/site.css`.
 - Bản dựng không sinh sitemap. `robots.txt` là `Allow: /` nên không cần thêm gì.
 - Log nằm ở `C:/Users/Admin/hp-world-work/jobs-out/SITE1/dryrun.log`.
@@ -79,7 +83,10 @@ Không sửa `js/main.js`, không đẩy, không phát hành, không chạm máy
   - nhật ký;
   - tải về (thẻ máy tính; iOS khi giả UA iOS; Android tiếng Anh);
   - góp ý: lúc trống, khi gửi thành công (cả 2 cỡ màn hình), khi lỗi.
-- Kết quả: __SHOTS__
+- Kết quả: có 17 ảnh, **0 lỗi trang** (pageerror), không trang nào tràn ngang. Kiểm thêm:
+  - Bản dựng ngày 01/12 không còn thẻ sự kiện.
+  - UA iOS tự mở thẻ iOS; Android mở thẻ Android; máy tính mở thẻ máy tính.
+  - Gửi góp ý tạo đúng 1 lệnh POST tới `/rest/v1/idea_box` với header `Prefer: return=minimal` và có `apikey`. Body là `{category, body, nickname, lang, page:"gop-y", ua_class}`.
 - Thư mục ảnh: `C:/Users/Admin/hp-world-work/jobs-out/SITE1/shots/` (kèm `report.json`).
 
 ## Việc điều phối phải làm để bật hộp góp ý
