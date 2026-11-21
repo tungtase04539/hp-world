@@ -7,3 +7,13 @@
 h1,h2,.logo{font-family:var(--font-display)}.logo{display:inline-flex;align-items:center;gap:8px}.logo img{width:40px;height:40px;object-fit:contain}.play{background:var(--accent);color:var(--on-accent)}a:focus-visible,input:focus-visible{box-shadow:var(--focus-ring)}
 
 .section .credits{list-style:none;padding-left:0}.section .credits li{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-height:44px;margin:0;padding:4px 0;border-top:1px solid var(--line)}.section .credits li+li{margin-top:0}.section .credits a{display:inline-flex;align-items:center;min-height:44px}
+
+/* ZALO1 (21/11): nút nổi nhóm Zalo ở góc dưới bên phải — chỉ trang ngoài, ẩn cùng #welcome khi vào phố */
+.zalo-fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:40;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px 0 14px;border-radius:999px;background:var(--teal);color:var(--card);font:600 15px/1.2 inherit;text-decoration:none;box-shadow:var(--shadow-2);transition:transform .15s ease,box-shadow .15s ease}
+.zalo-fab:hover,.zalo-fab:focus-visible{transform:translateY(-2px);filter:brightness(1.08)}
+.zalo-fab:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.zalo-fab-icon{width:24px;height:24px;flex:none}
+#welcome a.zalo-fab,#content a.zalo-fab,a.zalo-fab,a.zalo-fab:visited{color:var(--card)!important;text-decoration:none!important}
+.zalo-fab[hidden]{display:none}
+@media(max-width:480px){.zalo-fab{min-height:44px;padding:0 14px 0 12px;font-size:14px}}
+@media print{.zalo-fab{display:none}}
