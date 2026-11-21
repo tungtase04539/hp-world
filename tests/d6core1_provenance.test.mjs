@@ -39,7 +39,9 @@ for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live bas
 });
 test('D6CORE1 leaves the camera solver, main loop and unrelated runtime files exact',async()=>{
   for(const file of ['js/main.js','js/cam_stairs.js','js/world.js','js/n1_character.js','js/npc4.js','js/lm/index.js','js/citygen.js','js/props.js','js/lm/kit.js']){
-    const source=beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(readFileSync(new URL('../'+file,import.meta.url),'utf8'),file),file);
+    let raw=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    if(file==='js/world.js'&&raw.includes('buildPortFleet'))raw=(await import('../tools/qa/portship1/world_delta.mjs')).beforePortFleet(raw); // PORTSHIP1: owner-approved river fleet hunks (21/11)
+    const source=beforeCamkeys1((await import('./spawn1_oracles.mjs')).beforeSPAWN1(raw,file),file);
     assert.equal(source,execFileSync('git',['show',BASE+':'+file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20}),file);
     if(file==='js/main.js')assert.equal(source.split('\n').length-1,1798);
   }
