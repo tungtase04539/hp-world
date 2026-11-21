@@ -1,0 +1,132 @@
+import {icon} from '../ui3/icon.js';
+import {tr} from './social-ui.js';
+import {TOUCH_TABS,touchTabFor} from './touch-tabs.js';
+import {PHONE_APPS,resolvePhoneRoute,phoneRouteController} from './routes.js';
+import {renderStreetNews} from './street_news.js';
+
+const shortcuts={
+  chat:{target:'btnChat',title:{vi:'Trò chuyện',en:'Chat'},icon:'messages'},
+  feedback:{target:'demoFeedbackButton',title:{vi:'Góp ý',en:'Feedback'},icon:'guide'},
+};
+const news={id:'street_news',title:{vi:'Tin phố',en:'Street news'},icon:'calendar',solo:true,
+  mount(host,ctx){
+    const rows=ctx.game?.v2StreetNews?.rows?.(3)||[];
+    if(rows.length)renderStreetNews(host,rows,{lang:ctx.lang,onDirections:p=>ctx.game.v2StreetNews.directions(p)});
+    else host.append(node('p','phoneMuted',tr(ctx,'Chưa có sự kiện đang diễn ra.','No events are taking place.')));
+  },
+};
+function node(tag,cls,text){
+  const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;
+}
+function button(cls,action){
+  const b=node('button',cls);b.type='button';b.onclick=action;return b;
+}
+export function touchRouteController(route,apps,isSolo){
+  if(route.id===news.id)return {app:news,tabs:[]};
+  return phoneRouteController(route,apps,isSolo);
+}
+export function touchEntries(tab,apps,isSolo,lookup=id=>document.getElementById(id)){
+  const ids=new Set(TOUCH_TABS.find(t=>t.id===tab).apps);
+  // Runtime additions (including future registered apps) retain a launcher.
+  for(const id of apps.keys())if(tab==='more'&&touchTabFor(id)==='more')ids.add(id);
+  const rows=[];
+  for(const id of ids){
+    const shortcut=shortcuts[id];
+    if(shortcut){
+      const target=lookup(shortcut.target);if(target)rows.push({id,...shortcut,locked:false});
+      continue;
+    }
+    const route=resolvePhoneRoute(id),online=touchRouteController(route,apps,false);
+    if(!online)continue;
+    const meta=PHONE_APPS.find(app=>app.id===id)||apps.get(id)||online.app;
+    rows.push({id,title:meta.title,icon:typeof meta.icon==='string'&&!meta.icon.includes('/')?meta.icon:'guide',
+      tint:meta.tint||meta.accent||'teal',locked:isSolo&&!touchRouteController(route,apps,true)});
+  }
+  return rows;
+}
+
+export function makeTouchTabs(select){
+  const nav=node('nav','phoneSections');nav.setAttribute('role','tablist');
+  const buttons=TOUCH_TABS.map(({id,icon:glyph},index)=>{
+    const b=button('phoneSection',()=>select(id));b.id='phone-section-'+id;b.dataset.section=id;b.setAttribute('role','tab');
+    const pill=node('span','phoneSectionIcon');pill.append(icon(glyph));const badge=node('b','phoneBadge');badge.setAttribute('aria-hidden','true');pill.append(badge);
+    b.append(pill,node('span'));b.onkeydown=e=>{
+      const target={ArrowLeft:(index+3)%4,ArrowRight:(index+1)%4,Home:0,End:3}[e.key];
+      if(target===undefined)return;e.preventDefault();e.stopPropagation();buttons[target].click();buttons[target].focus();
+    };nav.append(b);return b;
+  });
+  function update(tab,ctx,badges,panel){
+    nav.setAttribute('aria-label',tr(ctx,'Các mục điện thoại','Phone sections'));
+    TOUCH_TABS.forEach(({id,title},i)=>{
+      const b=buttons[i],selected=id===tab,count=badges(id);
+      b.lastElementChild.textContent=title[ctx.lang];
+      b.setAttribute('aria-selected',String(selected));b.setAttribute('aria-controls',panel.id);b.tabIndex=selected?0:-1;
+      const badge=b.querySelector('.phoneBadge');badge.hidden=!count;badge.textContent=count?String(Math.min(99,count)):'';
+      b.setAttribute('aria-label',title[ctx.lang]+(count?' · '+count:''));
+    });
+  }
+  return {nav,update};
+}
+
+function objectiveCard(ctx){
+  const card=node('article','phoneTouchGoal');
+  const copy=node('div'),source=document.querySelector('.hud-objective-open');
+  // The HUD owns localization and formatting of the current live objective.
+  // Clone its rendered copy only. Its controls stay in the city.
+  if(source)for(const child of source.children)copy.append(child.cloneNode(true));
+  else copy.append(node('strong','',tr(ctx,'Khám phá phố Cảng','Explore the port city')));
+  const go=button('phoneTouchDirections',()=>{
+    const destination=ctx.objective.destination||ctx.game?.hudObjectiveTarget;
+    if(destination)ctx.open('maps',{destination});else ctx.open('quests',{story:true});
+  });
+  go.append(icon('navigate',{size:18}),node('span','',tr(ctx,'Chỉ đường','Directions')));card.append(copy,go);return card;
+}
+
+function mapPreview(host,ctx){
+  const wrap=node('div','phoneMapPreview'),open=button('phonePreviewMap',()=>ctx.open('maps'));
+  open.dataset.app='maps';open.dataset.coach='app.maps';open.setAttribute('aria-label',tr(ctx,'Mở bản đồ','Open map'));
+  const canvas=node('canvas');canvas.width=640;canvas.height=290;canvas.setAttribute('aria-hidden','true');
+  open.append(canvas,node('span','phoneLocationDot'),node('span','phonePreviewCaption',tr(ctx,'Bạn ở đây','You are here')));
+  const controls=node('div','phonePreviewControls');
+  for(const [control,glyph,label] of [['map2Locate','locate',tr(ctx,'Về chỗ tôi','My location')],['map2LayerButton','layers',tr(ctx,'Lớp bản đồ','Map layers')]]){
+    const launch=button('',()=>{if(ctx.open('maps'))document.getElementById(control)?.click();});
+    launch.setAttribute('aria-label',label);launch.append(icon(glyph));controls.append(launch);
+  }
+  wrap.append(open,controls);host.append(wrap,objectiveCard(ctx));
+  ctx.apps.get('maps')?.preview?.(canvas);
+}
+
+export function renderTouchHome(host,ctx){
+  const {tab,apps,open}=ctx,entries=touchEntries(tab,apps,ctx.solo);
+  const scroll=host.scrollTop,focus=host.contains(document.activeElement)?document.activeElement.dataset.app:null;
+  host.replaceChildren();host.setAttribute('role','tabpanel');host.setAttribute('aria-labelledby','phone-section-'+tab);
+  if(tab==='map'&&entries.length)mapPreview(host,ctx);
+  else{
+    if(tab==='quest')host.append(objectiveCard(ctx));
+    const menu=node('div',tab==='more'?'phoneMoreGrid':tab==='contact'?'phoneContactLinks':'phoneQuestList');
+    for(const entry of entries){
+      const b=button('phoneEntry',()=>{
+        if(entry.target){ctx.close();document.getElementById(entry.target)?.click();}
+        else open(entry.id);
+      });
+      b.dataset.app=entry.id;b.dataset.coach='app.'+entry.id;b.disabled=entry.locked;
+      const well=node('span','phoneWell phoneTint-'+(entry.tint||'teal'));well.append(icon(entry.icon,{size:22}));
+      b.append(well,node('span','phoneEntryName',entry.title[ctx.lang]||entry.title.vi));
+      if(entry.locked){const tag=node('small','phoneLock');tag.append(icon('lock',{size:14}),node('span','',tr(ctx,'Cần trực tuyến','Online only')));b.append(tag);}
+      else if(tab==='quest')b.append(icon('chevron-right',{size:18}));
+      menu.append(b);
+    }
+    host.append(menu);
+    if(tab==='contact'&&apps.get('contacts')?.preview){
+      const directory=node('div','phoneContactPreview');host.append(directory);
+      apps.get('contacts').preview(directory,ctx);
+    }
+  }
+  // Notices remain actionable on the section that owns the destination.
+  for(const n of ctx.notices.filter(n=>!n.read&&touchTabFor(n.app)===tab).slice(0,3)){
+    const b=button('phoneNotice phoneGlass',()=>{n.read=true;if(n.action)n.action();else if(n.app)open(n.app);ctx.refresh();});
+    b.append(icon('bell',{size:20}),n.copy.cloneNode(true));host.append(b);
+  }
+  host.scrollTop=scroll;
+  if(focus)[...host.querySelectorAll('[data-app]')].find(b=>b.dataset.app===focus)?.focus({preventScroll:true});
+}

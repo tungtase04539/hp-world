@@ -152,45 +152,45 @@ body:has(#phone.phoneNative:not([hidden])) #phoneLauncher{display:none}
 .phoneTrayChrome{display:none}
 #phone{--phone-safe-top:env(safe-area-inset-top,0px);--phone-safe-right:env(safe-area-inset-right,0px);--phone-safe-bottom:env(safe-area-inset-bottom,0px);--phone-safe-left:env(safe-area-inset-left,0px)}
 #phone.phoneNative,#phone.phoneNative.phoneExpanded{inset:auto 0 var(--phone-keyboard-bottom,0px);top:auto;width:100%;height:var(--phone-tray-size);transform:none;max-height:calc(var(--phone-viewport-height,100dvh) - var(--phone-safe-top));container-type:inline-size}
-#phone.phoneNative .phoneShell{border:1px solid var(--line);border-bottom:0;border-radius:var(--radius-panel) var(--radius-panel) 0 0;box-shadow:var(--shadow-2);padding:0 var(--phone-safe-right) max(8px,var(--phone-safe-bottom)) var(--phone-safe-left);animation:none;transition:none}
-#phone.phoneNative .phoneShell::before{display:none}
-#phone.phoneNative .phoneTop,#phone.phoneNative .phoneTop::before{display:none!important}
+#phone.phoneNative .phoneShell{border:0;border-radius:var(--radius-panel) var(--radius-panel) 0 0;box-shadow:var(--shadow-2);padding:0 var(--phone-safe-right) var(--phone-safe-bottom) var(--phone-safe-left);animation:none}
+#phone.phoneNative .phoneShell::before,#phone.phoneNative .phoneShell::after,#phone.phoneNative .phoneTop{display:none!important}
 #phone.phoneNative .phoneTrayChrome{display:flex;flex:none}
-#phone.phoneNative #phoneTrayHandle{position:relative;display:flex;align-items:center;justify-content:center;gap:var(--space-2);width:100%;height:36px;min-height:44px;margin:0;border:0;background:transparent;color:var(--ink-2);padding:0 12px;cursor:ns-resize;touch-action:none;user-select:none;font-size:var(--micro-size)}
-.phoneTrayGrip{height:4px;width:36px;border-radius:var(--radius-pill);background:var(--ink-2);opacity:.5}
-#phone.phoneNative .phoneTrayHomeHeader{align-items:center;justify-content:space-between;gap:var(--space-2);padding:0 var(--space-4) var(--space-2);min-height:44px}
-#phone.phoneNative:not(.phoneAtHome) .phoneTrayHomeHeader{display:none}
-.phoneTrayHomeHeader h1{margin:0;font:800 var(--title-size)/var(--title-line) var(--font-display)}
-#phone.phoneNative .phoneAppHeader,#phone.phoneNative .phoneAppHeader:has(#phoneHeaderAction:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:var(--space-2);min-height:48px;padding:0 var(--space-4) var(--space-2)}
-#phone.phoneNative .phoneAppHeader:not(:has(#phoneHeaderAction:not([hidden]))){grid-template-columns:minmax(0,1fr) 44px}
-#phone.phoneNative .phoneHeading,#phone.phoneNative:has(#map2:not([hidden])) .phoneHeading{position:static;width:auto;height:auto;overflow:visible;clip-path:none;text-align:left;min-width:0}
-#phone.phoneNative #phoneTitle{font-size:calc(var(--title-size) * var(--pc-size-text-scale,1));line-height:calc(var(--title-size) * var(--pc-size-text-scale,1) * 1.5);white-space:normal;overflow:visible;overflow-wrap:anywhere;text-overflow:clip}
-#phone.phoneNative #phoneHeaderAction{width:44px;min-width:44px;height:44px;padding:0;justify-content:center}
+#phone.phoneNative #phoneTrayHandle{align-items:center;justify-content:center;width:100%;height:48px;margin:0;border:0;padding:0;background:transparent;cursor:ns-resize;touch-action:none}
+.phoneTrayGrip{width:44px;height:5px;border-radius:var(--radius-pill);background:var(--ink-2);opacity:.5}
+#phone.phoneNative .phoneTrayHint{display:none}
+#phone.phoneNative .phoneTrayHomeHeader{align-items:center;justify-content:space-between;gap:var(--space-1);padding:0 var(--space-2) var(--space-1) var(--space-4);touch-action:none}
+#phone.phoneNative .phoneTrayHomeHeader .phoneStatus,#phone.phoneNative:has(#map2) .phoneTrayHomeHeader .phoneStatus{
+  flex:1;justify-content:flex-start;min-width:0;height:auto;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#phone.phoneNative #phoneClose,#phone.phoneNative #phoneBack{background:var(--fill-quiet);border:0;box-shadow:none;backdrop-filter:none}
+#phone.phoneNative #phoneClose{width:52px;height:52px}
+#phone.phoneNative #phoneBack,#phone.phoneNative #phoneHeaderAction{width:48px;height:48px;padding:0;justify-content:center}
 #phone.phoneNative #phoneHeaderAction span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#phone.phoneNative:has(#map2:not([hidden])) #phoneClose{grid-column:auto}
-#phone.phoneNative .phoneTrayFooter{align-items:center;gap:var(--space-2);padding:var(--space-1) var(--space-3) 0;border-top:1px solid var(--line);background:var(--bg)}
-#phone.phoneNative #phoneBack{flex:none}
-#phone.phoneNative #phoneDetents{display:flex;align-items:center;justify-content:flex-end;gap:var(--space-1);flex:1;min-width:0}
-#phone.phoneNative #phoneDetents button{min-width:44px;min-height:44px;flex:1;padding:var(--space-1) var(--space-2);border:0;border-radius:var(--radius-pill);background:transparent;font-size:calc(var(--label-size) * var(--pc-size-text-scale,1));font-weight:600}
-#phone.phoneNative #phoneDetents button[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-ink)}
-#phone.phoneNative #phoneHome,#phone.phoneNative #phoneScreen{container:phone-body/inline-size;scrollbar-width:thin}
+#phone.phoneNative #phoneNetwork{gap:var(--space-1);white-space:nowrap;font-size:var(--micro-size)}
+#phone.phoneNative #phoneNetwork::before{display:none}
+#phone.phoneNative .phoneBalance{min-width:0;display:flex;gap:var(--space-1);align-items:center;font:700 17px/22px var(--font-data);font-variant-numeric:tabular-nums}
+#phone.phoneNative .phoneBalance svg{color:var(--sun-ink);flex:none}
+#phone.phoneNative .phoneBalance b{overflow-wrap:anywhere}
+#phone.phoneNative .phoneAppHeader,#phone.phoneNative .phoneAppHeader:has(#phoneHeaderAction:not([hidden])){
+  display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:var(--space-2);padding:var(--space-1) var(--space-3);min-height:52px;border-bottom:1px solid var(--line);touch-action:pan-y}
+#phone.phoneNative .phoneHeading,#phone.phoneNative:has(#map2:not([hidden])) .phoneHeading{position:static;width:auto;height:auto;overflow:visible;clip-path:none;text-align:left;min-width:0}
+#phone.phoneNative #phoneTitle{font-size:var(--title-size);line-height:var(--title-line);white-space:normal;overflow-wrap:anywhere}
+#phone.phoneNative .phoneTrayFooter{border-top:1px solid var(--line);background:var(--glass-solid);padding:var(--space-1) var(--space-2) 0}
+#phone.phoneNative .phoneSections{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-1)}
+#phone.phoneNative .phoneSection{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;padding:0;border:0;background:transparent;color:var(--ink-2);font:600 var(--label-size)/var(--label-line) var(--font-ui)}
+#phone.phoneNative .phoneSectionIcon{display:grid;place-items:center;position:relative;width:min(60px,100%);height:32px;border-radius:var(--radius-pill)}
+#phone.phoneNative .phoneSection[aria-selected=true]{color:var(--accent-ink)}
+#phone.phoneNative .phoneSection[aria-selected=true] .phoneSectionIcon{background:var(--accent-soft)}
+#phone.phoneNative #phoneHome,#phone.phoneNative #phoneScreen{container:phone-body/inline-size;min-width:0;scrollbar-width:thin}
 #phone.phoneNative #phoneDock,#phone.phoneNative #map2Expand{display:none}
 #phone.phoneNative #phoneTabs{margin-bottom:var(--space-2);border-radius:var(--radius-card);max-height:108px}
 #phone.phoneNative #phoneTabs button{white-space:normal;flex:1 0 auto;max-width:100%;line-height:var(--body-s-line)}
-/* Only the idle ring disappears. A live gesture remains attached to its finger. */
-body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not([hidden])) #touchControls #joystick.idle{opacity:0;visibility:hidden}
-#phone.phoneNative[data-phone-layout=landscape],#phone.phoneNative.phoneExpanded[data-phone-layout=landscape]{top:0;bottom:var(--phone-keyboard-bottom,0px);left:auto;right:0;width:var(--phone-tray-size);height:var(--phone-viewport-height,100dvh);max-height:none}
-#phone.phoneNative[data-phone-layout=landscape] .phoneShell{padding-top:var(--phone-safe-top);padding-left:44px;border-bottom:1px solid var(--line);border-radius:var(--radius-panel) 0 0 var(--radius-panel)}
-#phone.phoneNative[data-phone-layout=landscape] #phoneTrayHandle{position:absolute;left:0;top:calc(50% - 48px);width:44px;height:96px;padding:0;cursor:ew-resize;z-index:5}
-#phone.phoneNative[data-phone-layout=landscape] .phoneTrayGrip{width:4px;height:36px}
-#phone.phoneNative[data-phone-layout=landscape] .phoneTrayHint{display:none}
-#phone.phoneNative[data-phone-layout=landscape] :is(.phoneAppHeader,.phoneTrayHomeHeader){padding-top:var(--space-2)}
-#phone.phoneNative[data-phone-layout=landscape] #phoneDetents button{flex:0 1 auto;min-width:70px}
-#phone.phoneNative[data-phone-layout=landscape] .phoneTrayFooter{position:absolute;z-index:4;left:0;top:0;bottom:0;width:44px;padding:var(--space-2) 0 max(var(--space-2),var(--phone-safe-bottom));border:0;flex-direction:column}
-#phone.phoneNative[data-phone-layout=landscape] #phoneDetents{flex:0 0 auto;flex-direction:column;margin-top:auto;gap:var(--space-1)}
-#phone.phoneNative[data-phone-layout=landscape] #phoneDetents button{min-width:44px;width:44px;padding:var(--space-1);font-size:var(--micro-size)}
-/* Map contents stay reachable via their existing expanding sheet. At the short
-   detents only its summary is pinned, leaving actual map pixels to read. */
+body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait][data-detent=half]:not([hidden])) #touchControls #joystick.idle{top:calc(var(--phone-tray-top) - 76px);opacity:1;visibility:inherit}
+body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchButtons{display:none}
+#phone.phoneNative[data-phone-layout=landscape],#phone.phoneNative.phoneExpanded[data-phone-layout=landscape]{top:0;bottom:var(--phone-keyboard-bottom,0px);left:auto;right:0;width:var(--phone-tray-size);height:var(--phone-viewport-height,100dvh);max-height:none;transform:translateX(var(--phone-drag-x,0px))}
+#phone.phoneNative[data-phone-layout=landscape] .phoneShell{padding-top:var(--phone-safe-top);padding-left:0;border-radius:var(--radius-panel) 0 0 var(--radius-panel)}
+#phone.phoneNative[data-phone-layout=landscape] #phoneTrayHandle{display:none}
+#phone.phoneNative[data-phone-layout=landscape] .phoneTrayHomeHeader{padding-top:var(--space-1)}
+#phone.phoneNative[data-phone-layout=landscape] .phoneTrayFooter{border-top:0;border-bottom:1px solid var(--line);padding:0 var(--space-2) var(--space-1)}
 #phone.phoneNative #map2Sheet:not(.expanded) #map2Modes{display:none}
 #phone.phoneNative #map2Sheet{max-height:72%;padding-bottom:var(--space-2)}
 #phone.phoneNative #map2SheetHandle{height:44px;min-height:44px!important}
@@ -294,11 +294,53 @@ body.touch:not(.touch-pc):has(#phone.phoneNative[data-phone-layout=portrait]:is(
 @keyframes phoneIn{from{opacity:.65;transform:translateX(22px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes phoneAppIn{from{opacity:.5;transform:translateY(12px)}to{opacity:1;transform:none}}
 
+/* PHONEUX2: section roots and narrow app canvases share the existing UI3 palette. */
+#phone.phoneNative .phoneMapPreview{position:relative;border-radius:var(--radius-card);overflow:hidden;box-shadow:var(--shadow-1)}
+#phone.phoneNative .phonePreviewMap{position:relative;display:block;width:100%;height:clamp(120px,16vh,160px);border:0;padding:0;background:var(--map-land)}
+#phone.phoneNative[data-detent=full] .phonePreviewMap{height:clamp(160px,32vh,330px)}
+#phone.phoneNative .phonePreviewMap canvas{width:100%;height:100%;object-fit:cover}
+#phone.phoneNative .phoneLocationDot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:50%;border:3px solid var(--card);background:var(--teal);box-shadow:0 0 0 5px var(--teal-soft)}
+#phone.phoneNative .phonePreviewCaption{position:absolute;bottom:var(--space-2);left:var(--space-3);border-radius:var(--radius-pill);padding:var(--space-1) var(--space-2);background:var(--card);font-weight:600}
+#phone.phoneNative .phonePreviewControls{position:absolute;top:var(--space-2);right:var(--space-2);display:grid;gap:var(--space-1)}
+#phone.phoneNative .phonePreviewControls button{display:grid;place-items:center;width:48px;height:48px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--shadow-1)}
+#phone.phoneNative .phoneTouchGoal{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-3);border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow-1)}
+#phone.phoneNative .phoneTouchGoal>div{display:grid;min-width:0;gap:var(--space-1);overflow-wrap:anywhere}
+#phone.phoneNative .phoneTouchGoal strong{display:flex;align-items:center;gap:var(--space-1);font:700 var(--title-size)/var(--title-line) var(--font-display)}
+#phone.phoneNative .phoneTouchGoal strong svg{color:var(--accent);flex:none}
+#phone.phoneNative .phoneTouchGoal :is(small,span){color:var(--ink-2)}
+#phone.phoneNative .phoneTouchDirections{flex:none;display:flex;align-items:center;gap:var(--space-1);border:0;border-radius:var(--radius-pill);padding:0 var(--space-3);background:var(--accent);color:var(--on-accent);font-weight:700}
+#phone.phoneNative .phoneTouchDirections span{color:inherit}
+#phone.phoneNative .phoneMoreGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
+#phone.phoneNative .phoneEntry{min-width:0;display:flex;align-items:center;gap:var(--space-2);padding:var(--space-2);border:0;background:var(--card);font-weight:600;overflow-wrap:anywhere}
+#phone.phoneNative .phoneMoreGrid .phoneEntry{flex-direction:column;justify-content:center;min-height:88px;border-radius:var(--radius-icon);box-shadow:var(--shadow-1);line-height:var(--label-line)}
+#phone.phoneNative .phoneQuestList{overflow:hidden;border-radius:var(--radius-card);box-shadow:var(--shadow-1)}
+#phone.phoneNative .phoneQuestList .phoneEntry{width:100%;min-height:64px;text-align:left;padding-inline:var(--space-3)}
+#phone.phoneNative .phoneQuestList .phoneEntry+.phoneEntry{border-top:1px solid var(--line)}
+#phone.phoneNative .phoneQuestList .phoneEntryName{flex:1}
+#phone.phoneNative .phoneContactLinks{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+#phone.phoneNative .phoneContactLinks .phoneEntry{padding:var(--space-1) var(--space-3);border-radius:var(--radius-pill);background:var(--fill-quiet)}
+#phone.phoneNative .phoneContactLinks .phoneWell{display:none}
+#phone.phoneNative .phoneLock{display:inline-flex;align-items:center;gap:2px;padding:2px var(--space-1);border-radius:var(--radius-key);background:var(--fill-quiet);color:var(--ink-2);font-size:var(--micro-size)}
+#phone.phoneNative .phoneEntry:disabled{cursor:default;color:var(--ink-2)}
+#phone.phoneNative .phoneContactPreview h2{font:700 var(--title-size)/var(--title-line) var(--font-display);margin:var(--space-2) 0}
+#phone.phoneNative :is(button,a[href],select,textarea,summary,[role=button],input:not([type=hidden]):not([type=checkbox]):not([type=radio])){min-inline-size:48px!important;min-block-size:48px!important}
+#phone.phoneNative #phoneScreen label:has(input){min-height:48px}
+#phone.phoneNative #phoneScreen :is(img,fieldset,textarea,select){max-width:100%}
+#phone.phoneNative #phoneScreen :is(.phoneRow,.pc-wallet-tabs,.pc-wallet-tools,.social-tabs){flex-wrap:wrap}
+#phone.phoneNative #phoneScreen:has(>#map2){overflow-y:auto}
+#phone.phoneNative #map2{min-height:320px;flex:none}
+#phone.phoneNative #map2Sheet:not(.expanded){grid-template-columns:48px minmax(0,1fr) auto}
+#phone.phoneNative #map2Filters button::before{margin-block:0}
+@media(prefers-reduced-motion:no-preference){
+  #phone.phoneNative:not(.phoneTrayDragging){transition:height 180ms ease-out,transform 180ms ease-out}
+}
+html[data-motion=reduced] #phone.phoneNative,html[data-motion=reduced] #phone.phoneNative *{transition:none!important;animation:none!important}
+
 /* J11 — leave a clear scroll end above the detent footer and safe area. */
 #phone.phoneNative[data-phone-layout=portrait] :is(#phoneHome,#phoneScreen:not(:has(#map2))){padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom));scroll-padding-bottom:calc(var(--space-6) + var(--phone-safe-bottom))}
 #phone.phoneNative[data-phone-layout=portrait] #phoneScreen>:not(#map2){flex-shrink:0}
 #phone.phoneNative[data-phone-layout=portrait] .phoneTrayFooter{position:relative}
-#phone.phoneNative[data-phone-layout=portrait]:is([data-detent=half],[data-detent=peek]):not(:has(#map2:not([hidden]))) .phoneTrayFooter::before{content:'';position:absolute;left:0;right:0;top:-32px;height:var(--space-8);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg));pointer-events:none}
+#phone.phoneNative[data-phone-layout=portrait][data-detent=half]:not(:has(#map2:not([hidden]))) .phoneTrayFooter::before{content:'';position:absolute;left:0;right:0;top:-32px;height:var(--space-8);background:linear-gradient(color-mix(in srgb,var(--bg) 0%,transparent),var(--bg));pointer-events:none}
 
 [data-pho-clock-well]{background:var(--sun-soft);color:var(--sun-ink)}
 [data-theme=night] [data-pho-clock-well]{background:color-mix(in srgb,var(--sun) 16%,transparent);color:var(--sun)}

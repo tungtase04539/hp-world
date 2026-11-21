@@ -10,7 +10,7 @@ export function registerFriends(registerPhoneApp, contacts) {
   const back=()=>{if(selected||current!=='friends'){selected=null;current='friends';render();return true;}return false;};
   const app={id:'friends',title:{vi:'Bạn bè',en:'Friends'},icon:'friends',order:4,solo:true,unified:true,
     mount(node,context,params){app.unmount();host=node;ctx=context;life.mount(ctx);off.push(ctx.net?.social?.on?.('friend',()=>{if(!selected)render();}));app.onParams(params);},
-    onParams(params={}){selected=null;current=({contacts:'met',together:'together',classmates:'suggestions',groups:'groups'})[params?.tab]||params?.tab||'friends';if(params?.who){detail(params.who);return true;}render();return true;},
+    onParams(params={}){selected=null;current=({contacts:'met',together:'together',classmates:'suggestions',groups:'groups'})[params?.tab]||params?.tab||'friends';if(params?.who){detail(params.who);if(ctx.native&&ctx.solo&&params.call&&params.who.kind==='npc')contacts.callScreen(body(host),ctx,params.who);return true;}render();return true;},
     onBack:back,
     unmount(){life.dispose();off.forEach(fn=>fn?.());off=[];groupView?.destroy();groupView=null;clearTimeout(timer);host=null;ctx=null;people=[];prefs={};selected=null;},
   };
