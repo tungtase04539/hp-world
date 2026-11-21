@@ -17,3 +17,26 @@ h1,h2,.logo{font-family:var(--font-display)}.logo{display:inline-flex;align-item
 .zalo-fab[hidden]{display:none}
 @media(max-width:480px){.zalo-fab{min-height:44px;padding:0 14px 0 12px;font-size:14px}}
 @media print{.zalo-fab{display:none}}
+
+/* SITE1 (21/11): thanh trên chung (css/site.css), bắt đầu 3 bước, phím, mẹo, nhãn */
+.guide-page .layout{padding-top:var(--space-6)}
+.guide-page .side{top:84px;max-height:calc(100vh - 100px)}
+.intro-actions{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-4);align-items:center;margin:var(--space-3) 0}
+.intro-actions .play{margin:0}
+.intro-actions .news{display:inline-flex;align-items:center;font-weight:600}
+.start3{background:var(--teal-soft);border:1px solid var(--line);border-radius:var(--radius-card);padding:clamp(18px,3vw,28px);margin:0 0 var(--space-4)}
+.start3 h2{margin:0 0 var(--space-3);font-size:22px;color:var(--ink)}
+.start-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
+.start-steps li{display:flex;gap:var(--space-3);align-items:flex-start;background:var(--card);border-radius:var(--radius-key);padding:var(--space-3);line-height:1.55}
+.start-n{flex:none;display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:800 17px/1 var(--font-display)}
+.start-more{margin:var(--space-3) 0 0;font-weight:600}
+.section h2{display:flex;align-items:center;gap:var(--space-2)}
+.section h3{font-size:17px;margin:var(--space-4) 0 var(--space-2)}
+.section .steps li::marker{color:var(--accent-ink);font-weight:700}
+.section .keys{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px var(--space-4)}
+.section .keys li{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
+.section kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;background:var(--bg);color:var(--ink);font:var(--keycap-weight) var(--keycap-size)/1 var(--font-ui)}
+.section .site-tip{font-size:15px;line-height:1.6}
+.section details ol{margin-top:var(--space-2)}
+.badge{background:var(--sun-soft);border-color:var(--sun-ink);color:var(--ink)}
+@media(max-width:800px){.guide-page .site-top{position:static}.guide-page .side{top:0}.start-steps{grid-template-columns:1fr}.guide-page .section{scroll-margin-top:200px}}
