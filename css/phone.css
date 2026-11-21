@@ -337,10 +337,14 @@ body.touch:not(.touch-pc):has(#phone.phoneNative:not([hidden])) #touchButtons{di
 #phone.phoneNative #phoneScreen label:has(input){min-height:48px}
 #phone.phoneNative #phoneScreen :is(img,fieldset,textarea,select){max-width:100%}
 #phone.phoneNative #phoneScreen :is(.phoneRow,.pc-wallet-tabs,.pc-wallet-tools,.social-tabs){flex-wrap:wrap}
+#phone.phoneNative .a4-section-heading{flex-wrap:wrap}
+#phone.phoneNative .u3-apps4 .a4-section-heading>.a4-inline-link{width:auto;margin:0}
 #phone.phoneNative #phoneScreen:has(>#map2){overflow-y:auto}
 #phone.phoneNative #map2{min-height:280px;flex:none}
 #phone.phoneNative #map2Sheet:not(.expanded){grid-template-columns:48px minmax(0,1fr) auto}
 #phone.phoneNative #map2Filters button::before{margin-block:0}
+#phone.phoneNative #map2 #map2Filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--space-1);padding:2px var(--space-2);overflow:visible;mask-image:none;-webkit-mask-image:none}
+#phone.phoneNative #map2 #map2Filters button{flex-direction:column;justify-content:center;gap:0;height:auto;padding:2px;white-space:normal;overflow-wrap:anywhere;font-size:var(--micro-size);line-height:var(--micro-line)}
 @media(prefers-reduced-motion:no-preference){
   #phone.phoneNative:not(.phoneTrayDragging){transition:height 180ms ease-out,transform 180ms ease-out}
 }

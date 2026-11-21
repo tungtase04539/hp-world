@@ -9,10 +9,12 @@ function inspect(){
   const buttons=[...host.querySelectorAll('button,a[href],summary,select,input:not([type=hidden]),textarea,[role=button]')].filter(visible);
   const targets=buttons.map(b=>b.matches('input[type=radio],input[type=checkbox]')?b.labels?.[0]||b:b);
   const undersize=targets.filter(b=>b.offsetWidth<48||b.offsetHeight<48).map(b=>[b.id||b.className,b.offsetWidth,b.offsetHeight]);
+  const scrolls=[host,screen,document.getElementById('phoneHome'),...host.querySelectorAll('*')].filter(e=>e.clientWidth&&e.scrollWidth>e.clientWidth+1&&visible(e));
+  const overflow=[...new Set(scrolls)].filter(e=>[host,screen,document.getElementById('phoneHome')].includes(e)||['auto','scroll'].includes(getComputedStyle(e).overflowX)).map(e=>e.id||e.className);
   return {tab:host.querySelector('.phoneSection[aria-selected=true]')?.dataset.section,detent:host.dataset.detent,
     phone:rect(host),joystick:rect(joy),stickVisible:visible(joy),actionsVisible:['btnJumpT','ctxBtn','btnRideT'].some(id=>visible(document.getElementById(id))),
     camera:{x:__hp.camera.view?.offsetX||0,y:__hp.camera.view?.offsetY||0},app:!screen.hidden,
-    overflow:[host,screen,...host.querySelectorAll('#phoneHome')].filter(e=>visible(e)&&e.scrollWidth>e.clientWidth+1).map(e=>e.id),
+    overflow,
     back:rect(document.getElementById('phoneBack')),close:rect(document.getElementById('phoneClose')),tabs:[...host.querySelectorAll('.phoneSection')].map(rect),undersize};
 }
 async function swipe(cdp,start,end){
