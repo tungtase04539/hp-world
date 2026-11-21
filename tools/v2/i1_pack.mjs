@@ -12,7 +12,7 @@ const boot='js/v2/integration/boot.js';
 const bootDir=path.posix.dirname(boot);
 const packFile='content/v2/i1_pack.json';
 const recordingRoot='https://i1.invalid/';
-const resolveFrom=(file,spec)=>path.posix.normalize(spec.startsWith('/')?spec.slice(1):path.posix.join(path.posix.dirname(file),spec));
+const resolveFrom=(file,spec)=>path.posix.resolve('/',path.posix.dirname(file),spec.replaceAll('\\','/')).slice(1);
 
 /** Compile the two consumers against the supplied blob reader too. A checkout of a
  * different revision must never determine which JSON files the build requests. */
@@ -176,7 +176,7 @@ function releaseGraph(files,read,extra){
   }
   const shared=closure(roots,true);
   const exclusive=new Set([...throughBoot].filter(file=>docs.has(file)&&jsFile(file)&&!shared.has(file)));
-  return {resolve,exclusive};
+  return {resolve,exclusive,graph};
 }
 
 /** root is an isolated release export. A Git checkout is read at HEAD through
@@ -193,7 +193,7 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
     if(!sources.has(file))sources.set(file,gitRoot?git(['show',sha+':'+file]):fs.readFileSync(path.join(root,file),'utf8'));
     return sources.get(file);
   };
-  const {resolve,exclusive}=releaseGraph(files,read,externals);
+  const {resolve,exclusive,graph}=releaseGraph(files,read,externals);
   const external=new Set();
   const {outputFiles,metafile}=await requireQA('esbuild').build({
     entryPoints:[boot],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
@@ -213,10 +213,16 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
       build.onLoad({filter:/.*/,namespace:'forward'},()=>({contents:"export * from './boot.js';"}));
     }}],
   });
+  const inputs=Object.keys(metafile.inputs).filter(p=>p.startsWith('i1:')).map(p=>p.slice(3)).sort();
+  // esbuild leaves native URL imports and worker constructors in the output.
+  for(const file of inputs){
+    const info=graph.get(file);
+    for(const edge of info.edges)if(edge.url&&edge.target)external.add(edge.target);
+    for(const spec of info.workers){const target=resolve(file,spec);if(target)external.add(target);}
+  }
   for(const file of external){
     if(gitRoot)git(['cat-file','-e',sha+':'+file]);else fs.accessSync(path.join(root,file));
   }
-  const inputs=Object.keys(metafile.inputs).filter(p=>p.startsWith('i1:')).map(p=>p.slice(3)).sort();
   if(inputs.some(file=>!exclusive.has(file)||external.has(file)))throw Error('i1_bundle_shared_input');
   fs.mkdirSync(path.dirname(outFile),{recursive:true});fs.writeFileSync(outFile,outputFiles[0].contents);
   return {exclusive:inputs,externals:[...external].sort()};
