@@ -12,7 +12,7 @@ function aim(joint,child,target) {
   const turn=new T.Quaternion().setFromUnitVectors(world(child).sub(start).normalize(),target.clone().sub(start).normalize());
   rotateWorld(joint,turn);
 }
-function limb(upper,lower,end,target,pole) {
+export function limb(upper,lower,end,target,pole) {
   const a=world(upper),b=world(lower),c=world(end),orientation=worldQ(end);
   const l1=a.distanceTo(b),l2=b.distanceTo(c),axis=target.clone().sub(a);
   const reach=Math.max(Math.abs(l1-l2)+.001,Math.min(l1+l2-.001,axis.length()));axis.normalize();
@@ -31,7 +31,7 @@ export function actorBlocking(group,bones,model) {
   const get=name=>bones.get(name.replace(/[^a-z0-9]/gi,'').toLowerCase()),head=get('Head'),hips=get('Hips');
   const feet={},palms={},seat=[],rootQ=()=>worldQ(group);
   const bindHips=group.worldToLocal(world(hips)),point=vec();
-  for(const side of ['Left','Right']){feet[side]=[];palms[side]={point:vec(),n:0};}
+  for(const side of ['Left','Right']){feet[side]=[];palms[side]={point:vec(),n:0,surface:[]};}
   model.traverse(m=>{
     if(!m.isSkinnedMesh)return;
     const weights=m.geometry.getAttribute('skinWeight'),joints=m.geometry.getAttribute('skinIndex');
@@ -45,6 +45,7 @@ export function actorBlocking(group,bones,model) {
         const joint=m.skeleton.bones[joints.getComponent(i,k)],name=joint.name;
         if(name!=='LeftHand'&&name!=='RightHand')continue;
         const palm=palms[name.startsWith('Left')?'Left':'Right'];
+        palm.surface.push([m,i]);
         palm.point.add(joint.worldToLocal(group.localToWorld(point.clone())));palm.n++;
       }
     }
@@ -62,6 +63,13 @@ export function actorBlocking(group,bones,model) {
     return y;
   }
   return {
+    surface(side){return sparsify(palms[side].surface).map(([m,i])=>{const v=vec();m.getVertexPosition(i,v);return m.localToWorld(v);});},
+    palm(side){return get(side+'Hand').localToWorld(palms[side].point.clone());},
+    reach(side,target){
+      const hand=get(side+'Hand'),offset=hand.localToWorld(palms[side].point.clone()).sub(world(hand));
+      const pole=new T.Vector3(side==='Left'?.72:-.72,-.78,-.22).applyQuaternion(rootQ());
+      limb(get(side+'Arm'),get(side+'ForeArm'),hand,target.clone().sub(offset),pole);
+    },
     face(yaw,pitch,weight=1){
       const axes=faceAxes(head,get('head_end'),get('headfront'));
       const wanted=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -98,5 +106,41 @@ export function actorBlocking(group,bones,model) {
       }
       return {seatContact:low(chair),leftSole:low(feet.Left),rightSole:low(feet.Right)};
     },
+  };
+}
+
+// The HENFILM1 captain has an eleven-joint city rig and shoes weighted to the shins.
+export function captainSeat(rig){
+  const m=rig.mesh,seat=[],feet=[[],[]],p=vec(),indices=m.geometry.attributes.skinIndex;
+  const count=m.geometry.attributes.position.count;
+  for(let i=0;i<count;i++){
+    const q=p.fromBufferAttribute(m.geometry.attributes.position,i);
+    if(indices.getX(i)===0 && q.y<.9)seat.push(i);
+    if(q.y<.145)feet[q.x>0?0:1].push(i);
+  }
+  if(!seat.length||feet.some(f=>!f.length))throw Error('Captain support surfaces missing');
+  function low(ids){
+    let min=Infinity;
+    for(const i of ids){m.getVertexPosition(i,p);m.localToWorld(p);min=Math.min(min,p.y);}
+    return min;
+  }
+  const legs=[[rig.legL,rig.shinL],[rig.legR,rig.shinR]].map(([thigh,shin])=>{
+    const ankle=shin.children.find(c=>!c.isMesh&&!c.isBone);
+    if(!ankle)throw Error('Missing captain ankle');
+    return [thigh,shin,ankle];
+  });
+  return (x,y,z)=>{
+    const g=rig.group,q=g.getWorldQuaternion(new T.Quaternion());
+    g.position.y+=y-low(seat);g.updateMatrixWorld(true);
+    for(let i=0;i<2;i++){
+      const side=i===0?1:-1,[upper,lower,ankle]=legs[i];
+      const goal=new T.Vector3(side*.17,0,.53).applyQuaternion(q).add(new T.Vector3(x,y,z));
+      const pole=new T.Vector3(side*.25,.98,.38).applyQuaternion(q);
+      for(let j=0;j<7;j++){
+        goal.y=world(ankle).y+y-low(feet[i]);limb(upper,lower,ankle,goal,pole);
+        if(Math.abs(low(feet[i])-y)<.0005)break;
+      }
+    }
+    return {seatContact:low(seat),leftSole:low(feet[0]),rightSole:low(feet[1])};
   };
 }

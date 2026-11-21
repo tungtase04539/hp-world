@@ -77,7 +77,7 @@ export async function loadHen(data,soleSet) {
       mixer.stopAllAction();
       for(const [b,p,q,s] of restBones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
       body.position.x=0;body.position.z=0;cleanHead=null;
-      current=key==='shout'?shoutArms:actions.get(key);current.action.reset().play();
+      current=key==='shout'?shoutArms:actions.get(key);current.action.reset().setEffectiveWeight(1).play();
       if(key==='shout'){shoutBody.action.reset().play();shoutFeet.action.reset().play();}
       mixer.setTime(0);group.updateMatrixWorld(true);
       origin=body.worldToLocal(hips.getWorldPosition(V()));
@@ -101,6 +101,11 @@ export async function loadHen(data,soleSet) {
         time=t<=.20?.05+2.10*t:.47+(t-.2)*.28;
         shoutBody.action.time=1.95+t*.74;
         shoutFeet.action.time=5.1+t*.27;
+      }
+      if(options.clipTime!=null)time=options.clipTime;
+      if(options.settle!=null){
+        const idle=actions.get('breath').action;
+        idle.play();idle.time=.42;idle.setEffectiveWeight(options.settle);current.action.setEffectiveWeight(1-options.settle);
       }
       current.action.time=key==='walk'||key==='wave'?time%dur:Math.min(dur-.001,Math.max(0,time));
       mixer.update(0);body.updateMatrixWorld(true);

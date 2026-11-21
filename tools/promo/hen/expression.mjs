@@ -51,3 +51,58 @@ export function jawPose(model,head) {
   });
   return amount=>{control.value=amount;for(const m of parts)m.morphTargetInfluences[0]=amount;};
 }
+
+// The kit captain has painted vertex colours and no mouth joint. A small expression on
+// his existing face follows its bind coordinates through the same eleven-bone skin.
+export function captainExpression(rig){
+  const material=rig.mesh.material.clone(),amount={value:0};
+  const old=material.onBeforeCompile;
+  material.onBeforeCompile=function(shader,renderer){
+    old.call(this,shader,renderer);shader.uniforms.captainSmile=amount;
+    shader.vertexShader='varying vec3 captainBind;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\ncaptainBind=position;');
+    shader.fragmentShader='varying vec3 captainBind; uniform float captainSmile;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float x=captainBind.x/.027;
+      float lip=1.548+.012*captainSmile*x*x;
+      float w=(1.-smoothstep(.72,1.,abs(x)))*smoothstep(.054,.073,captainBind.z);
+      float crease=1.-smoothstep(.0012,.0035,abs(captainBind.y-lip));
+      diffuseColor.rgb*=1.-.71*crease*w;
+    `);
+  };
+  material.customProgramCacheKey=()=>'hen_captain_expression';rig.mesh.material=material;
+  return smile=>{amount.value=smile;};
+}
+
+// The NPC's twenty-four-joint skeleton ends at the wrist. Apply the live N1
+// cylindrical grip to the right fingers only, around Hến's receiving hand.
+export function motherGrip(model){
+  const parts=[];
+  model.traverse(m=>{
+    if(!m.isSkinnedMesh)return;
+    const g=m.geometry,hand=m.skeleton.bones.findIndex(b=>b.name==='RightHand');
+    if(hand<0)return;
+    const {position,skinIndex,skinWeight}=g.attributes;
+    const into=m.skeleton.boneInverses[hand].clone().multiply(m.bindMatrix),out=into.clone().invert();
+    const scale=m.skeleton.bones[hand].getWorldScale(new T.Vector3()).y,delta=new Float32Array(position.count*3);
+    const p=new T.Vector3(),local=new T.Vector3();
+    for(let i=0;i<position.count;i++){
+      let weight=0;
+      for(let k=0;k<4;k++)if(skinIndex.getComponent(i,k)===hand)weight+=skinWeight.getComponent(i,k);
+      if(weight<.5)continue;
+      local.copy(p.fromBufferAttribute(position,i)).applyMatrix4(into);
+      const length=local.y*scale;
+      if(length<=.070)continue;
+      const angle=Math.min(3,(length-.070)/.026);
+      local.y=(.070+.026*Math.sin(angle))/scale;local.z+=.026*(1-Math.cos(angle))/scale;
+      local.applyMatrix4(out).sub(p).multiplyScalar(weight).toArray(delta,i*3);
+    }
+    if(!delta.some(n=>n!==0))return;
+    g.morphTargetsRelative=true;
+    const morphs=g.morphAttributes.position??=[];
+    const index=morphs.push(new T.Float32BufferAttribute(delta,3))-1;
+    m.updateMorphTargets();parts.push([m,index]);
+  });
+  if(!parts.length)throw Error('Mother has no movable right fingers');
+  return amount=>{for(const [m,i] of parts)m.morphTargetInfluences[i]=amount;};
+}

@@ -6,6 +6,9 @@ import {trienlamParkPlan} from '/js/lm/trienlam_park.js';
 import {makePropMesh} from '/js/rp_props.js';
 import {footSurfaceY,groundHeightNoDeck} from '/js/world.js';
 import {cellData} from '/js/nq/rooms/lop_hoc.js';
+import {captainExpression} from './expression.mjs';
+import {captainSeat} from './blocking.mjs';
+import {residentRig} from './resident.mjs';
 import {dressDouble} from './standin.mjs';
 
 const h=window.__hp;
@@ -14,6 +17,8 @@ const specs = {
   hen:{gender:'male',outfit:37}, girl:{gender:'female',outfit:37}, boy:{gender:'male',outfit:36},
   a:{gender:'female',costume:'nq_hs'}, b:{gender:'male',costume:'nq_hs'}, c:{gender:'male',costume:'nq_hsw'},
   d:{gender:'female',costume:'nq_hsw'}, e:{gender:'female',costume:'nq_hs'},
+  mother:{resident:'P1_l0_f0',height:1.59}, kidA:{resident:'P8_l2_f1',height:1.58},
+  kidB:{resident:'P5_l1_f0',height:1.65}, kidC:{resident:'P5_l2_f1',height:1.65},
   vendor:{npc:'coba'}, elder:{npc:'captain'}, caller:{gender:'male',outfit:37,prop:5}, worker:{outfit:5}, worker2:{outfit:5},
 };
 const castList=[[],['vendor'],['girl','boy'],['caller','worker','worker2'],['hen','a','b','c','d','e'],
@@ -55,7 +60,8 @@ async function actor(id) {
   if (id==='hen' && external) return external;
   if (cast.has(id)) return cast.get(id);
   const s=specs[id];let rig;
-  if(s.npc || s.outfit===5) {
+  if(s.resident)rig=await residentRig(s.resident,s.height);
+  else if(s.npc || s.outfit===5) {
     const base=NPC_DATA.find(n=>n.id===s.npc);
     rig=makeHumanoid(base?.scheme??{backpack:0});
     if(s.outfit)rig.setOutfit(s.outfit);
@@ -70,7 +76,8 @@ async function actor(id) {
   group.userData.dyn=true;group.updateMatrixWorld(true);
   const head=group.getObjectByName('Head')??rig.head;
   if(!head)throw Error('No head: '+id);
-  const a={id,rig,group,head,soles:soleSet(rig),metrics:{}};
+  const a={id,rig,group,head,soles:soleSet(rig),metrics:{},blocking:rig.blocking};
+  if(id==='elder'){a.seatPose=captainSeat(rig);a.expression=captainExpression(rig);}
   if(!a.soles.length)throw Error('No shoe samples: '+id);
   if(id==='hen')a.dress=dressDouble(a);
   if(s.prop && !s.npc) {
@@ -97,7 +104,7 @@ function faceContact(a,gesture,intensity) {
     a.prop.updateMatrixWorld(true);
   }
 }
-function support(a,x,y,z,yaw,style,t,options={}) {
+export function support(a,x,y,z,yaw,style,t,options={}) {
   const {rig,group,head}=a, scale=options.scale??1, seat=options.seat;
   group.scale.setScalar(scale);
   group.position.set(x,y,z);group.rotation.set(0,yaw,0);
@@ -149,6 +156,7 @@ function support(a,x,y,z,yaw,style,t,options={}) {
   // For a seated pose the support is the seat. Feet may hang over the lip of the jetty.
   let seated=null;
   if(a.external && seat!=null)seated=a.blocking.sit(x,y,z,seat);
+  else if(a.seatPose && seat===0)seated=a.seatPose(x,y,z);
   else if(seat==null || options.plant)group.position.y+=y-before;
   group.updateMatrixWorld(true);
   const headWorld=head.getWorldPosition(V).clone(), ndc=headWorld.clone().project(h.camera);
@@ -157,15 +165,7 @@ function support(a,x,y,z,yaw,style,t,options={}) {
 const roles={5:'sit',6:'walk',7:'startled',9:'whistle',10:'breath',11:'shout',13:'wave',14:'sit'};
 export async function prepare(number,rigFiles) {
   shot=number;activeClip=roles[shot];
-  if(!boat){
-    boat=h.vehicles.find(v=>v.type==='boat'&&Math.abs(v.x+24)<.05&&Math.abs(v.z+1019)<.05);
-    if(!boat)throw Error('Bến Bính travel boat missing');
-    boatHome=boat.pos.clone();
-  }
-  waterSample=null;
-  boat.pos.copy(boatHome);boat.mesh.position.copy(boatHome);boat.heading=0;boat.mesh.rotation.y=0;
-  for(const a of [...cast.values(),external].filter(Boolean))a.group.removeFromParent();
-  henStage.action=null;
+  resetCity();
   if(h.nq?.state?.().indoor) {__promoClock.release();await h.nq.qa.leave();__promoClock.engage(30);}
   henStage.roomCapture=number===5;
   if(number===5) {
@@ -176,12 +176,33 @@ export async function prepare(number,rigFiles) {
     if(!henStage.room)throw Error('No live room render');
   }
   stageScene=number===5?henStage.room:h.scene;
-  if(rigFiles && castList[number-1].includes('hen') && !external) {
+  return assemble(castList[number-1],rigFiles);
+}
+function resetCity(){
+  if(!boat){
+    boat=h.vehicles.find(v=>v.type==='boat'&&Math.abs(v.x+24)<.05&&Math.abs(v.z+1019)<.05);
+    if(!boat)throw Error('Bến Bính travel boat missing');
+    boatHome=boat.pos.clone();
+  }
+  waterSample=null;
+  boat.pos.copy(boatHome);boat.mesh.position.copy(boatHome);boat.heading=0;boat.mesh.rotation.y=0;
+  for(const a of [...cast.values(),external].filter(Boolean))a.group.removeFromParent();
+  henStage.action=null;
+}
+
+// The A cut is entirely outdoors and uses the same seated, sole and deck solvers.
+export function prepareCity(mark,rigFiles){
+  resetCity();henStage.roomCapture=false;stageScene=h.scene;
+  shot=mark.key==='4'?4:Number(mark.key);activeClip=mark.clip;
+  return assemble(mark.cast,rigFiles);
+}
+async function assemble(ids,rigFiles){
+  if(rigFiles && ids.includes('hen') && !external) {
     const {loadHen}=await import('./hero.mjs');
     external=await loadHen(rigFiles,soleSet);
   }
   actors={};
-  for(const id of castList[number-1]){
+  for(const id of ids){
     const a=await actor(id);actors[id]=a;stageScene.add(a.group);
     a.group.visible=true;a.rig.setHold(null);a.rig.sit?.(false);
     a.lastT=null;a.metrics={};
@@ -189,25 +210,23 @@ export async function prepare(number,rigFiles) {
     for(const [bone,rest] of a.chestLayer??[])bone.quaternion.copy(rest);
     a.cleanHead=null;a.chestLayer=null;
     if(a.rig.tickN1)for(let i=0;i<16;i++){a.rig.animate(.20,0,i*.20,0);a.rig.tickN1(.20,0);}
-    if(id==='elder')a.rig.setProp(number===14?10:0);
+    if(id==='elder')a.rig.setProp(shot===14?10:0);
     if(id==='c'){
-      if(number===8&&!a.phone){a.phone=makePropMesh(5);a.group.add(a.phone);}
-      if(a.phone)a.phone.visible=number===8;
+      if(shot===8&&!a.phone){a.phone=makePropMesh(5);a.group.add(a.phone);}
+      if(a.phone)a.phone.visible=shot===8;
     }
   }
   if(external && actors.hen)external.start(activeClip);
+  return actors;
 }
-function sail(x,z,yaw) {
+export function sail(x,z,yaw) {
   const bottom=groundHeightNoDeck(x,z);
   if(bottom>-.25)throw Error('Travel boat reached dry ground at '+x+', '+z);
   waterSample={x,z,bottom};
   boat.pos.set(x,boatHome.y,z);boat.heading=yaw;
   boat.mesh.position.copy(boat.pos);boat.mesh.rotation.y=yaw;boat.mesh.updateMatrixWorld(true);
 }
-function board(i,t,start,end,headings,style) {
-  const f=smooth(t,0,end[3]),x=start[0]+f*(end[0]-start[0]),z=start[1]+f*(end[1]-start[1]);
-  const yaw=start[2]+f*(end[2]-start[2]);
-  sail(x,z,yaw);
+export function deckStation(i){
   if(!passengerFeet){
     // Intersect the actual tessellated foredeck and hull, including their
     // transforms. All three stations are in front of the capsule cabin.
@@ -219,7 +238,13 @@ function board(i,t,start,end,headings,style) {
       return boat.mesh.worldToLocal(hit.point);
     });
   }
-  const a=actors[['a','b','c'][i]],pos=boat.mesh.localToWorld(passengerFeet[i].clone());
+  return boat.mesh.localToWorld(passengerFeet[i].clone());
+}
+function board(i,t,start,end,headings,style) {
+  const f=smooth(t,0,end[3]),x=start[0]+f*(end[0]-start[0]),z=start[1]+f*(end[1]-start[1]);
+  const yaw=start[2]+f*(end[2]-start[2]);
+  sail(x,z,yaw);
+  const a=actors[['a','b','c'][i]],pos=deckStation(i);
   const seek=shot===8;
   const holds=seek?[
     {right:[-.11,1.50+.03*Math.sin(t),.24]},
@@ -233,7 +258,7 @@ function board(i,t,start,end,headings,style) {
     a.phone.updateMatrixWorld(true);
   }
 }
-export function stage(t) {
+export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
   const a=actors;
   const H=(x,y,z,yaw,style,o)=>support(a.hen,x,y,z,yaw,style,t,o);
   switch(shot) {
@@ -253,9 +278,9 @@ export function stage(t) {
     break;
   }
   case 4: {
-    const hit=smooth(t,17.30-352/30,17.75-352/30),x=150,z=-985;
-    sail(132.2+.18*t,-1004.5,1.38);
-    support(a.caller,x,floor(x,z),z,.87-.17*hit,'idle',t,{nod:.05+.26*hit,turn:-.33*hit,
+    const hit=smooth(t,phoneHit,phoneHit+.45),x=150,z=-985;
+    if(phoneHit===17.30-352/30)sail(132.2+.18*t,-1004.5,1.38);
+    support(a.caller,x,floor(x,z),z,callYaw-.17*hit,'idle',t,{nod:.05+.26*hit,turn:-.33*hit,
       faceGesture:'phone'});
     [[148.55,-985.85,1.63],[149.49,-986.98,2.83]].forEach(([wx,wz,wy],i)=>
       support(i?a.worker2:a.worker,wx,floor(wx,wz),wz,wy+hit*(Math.atan2(x-wx,z-wz)-wy),'idle',t,{turn:-.21*hit,
@@ -316,6 +341,6 @@ export function stage(t) {
   }
 }
 export function manifest() {
-  return Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,{...a.metrics,kind:a.external?'hen_rigged':a.rig.n1Status?.().override?.key??(a.rig.n1Status?'N1':(specs[id].npc??'docker'))}]));
+  return Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,{...a.metrics,kind:a.external?'hen_rigged':a.rig.n1Status?.().override?.key??(a.rig.n1Status?'N1':(specs[id].resident??specs[id].npc??'docker'))}]));
 }
 export function water(){return waterSample;}

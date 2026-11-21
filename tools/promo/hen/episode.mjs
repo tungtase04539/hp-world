@@ -25,12 +25,12 @@ export const beats = db.map(([hour,grade,anchor,eye0,eye1,look0,look1,fov],i)=>(
   hour,grade,anchor,eye0,eye1,look0,look1,fov,
 }));
 // Keep reactions in place when a horn arrives just before the following cut.
-export function shakeAt(t) {
+export function shakeAt(t, hits=horns) {
   let x=0,y=0,roll=0;
-  for (const hit of horns) {
+  for (const hit of hits) {
     const d=t-hit;
     if (d<0 || d>.56) continue;
-    const a=(hit===17.3?.035:.075)*Math.exp(-d*8);
+    const a=(hit===17.3||hit===21.7?.035:.075)*Math.exp(-d*8);
     x+=a*Math.cos(44*d); y+=a*.46*Math.sin(62*d+.6); roll+=a*.08*Math.cos(50*d);
   }
   return {x,y,roll};
@@ -39,7 +39,7 @@ export function poseAt(shot,frame) {
   const u=Math.max(0,Math.min(1,(frame-shot.start)/(shot.end-shot.start-1)));
   const f=u*u*(3-2*u), mix=(a,b,e)=>a.map((v,i)=>v+(b[i]-v)*e);
   const eye=mix(shot.eye0,shot.eye1,f), look=mix(shot.look0,shot.look1,f);
-  const {x,y,roll}=shakeAt(frame/fps);
+  const {x,y,roll}=shakeAt(frame/fps,shot.horns);
   eye[0]+=x; eye[1]+=y;
   return {eye,look,fov:shot.fov,roll};
 }

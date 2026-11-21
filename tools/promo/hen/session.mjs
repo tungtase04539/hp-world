@@ -13,17 +13,17 @@ import {PW_URL} from '../../qa/pw.mjs';
 export const here = fileURLToPath(new URL('./', import.meta.url));
 export const sharedRoot = path.join(os.homedir(), 'hp-world-work');
 export const actorDir = path.join(sharedRoot, 'promo/hen/3d');
-export const output = path.join(sharedRoot, 'jobs-out/HENFILM1');
+export const output = path.join(sharedRoot, 'jobs-out/HENFILM2');
 export const ffmpeg = path.join(sharedRoot, 'jobs-out/PROMO_SHARED/bin/ffmpeg');
 export const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe');
-export const live = 'e1df8c5b1ca295f2e5616c88a01f8e51e610599d';
+export const live = 'a83588af3768ff11d6dad5cbdcebfac778f8439c';
 const build = path.resolve('E/live');
 
 export async function session(width, height, actorFiles, run) {
   if (!process.env.HPWORLD_GPU_LOCK && !process.env.HPWORLD_GPU_LOCK_DGPU) throw Error('Run via tools/qa/gpulock.mjs run --');
   const version = JSON.parse(fs.readFileSync(path.join(build, 'version.json')));
   if (version.sha !== live) throw Error('Episode requires the pinned live build');
-  const tmp = fs.mkdtempSync(path.join(sharedRoot, 'tmp/HENFILM1-chrome-'));
+  const tmp = fs.mkdtempSync(path.join(sharedRoot, 'tmp/HENFILM2-chrome-'));
   process.env.TMPDIR = tmp;
   const {chromium} = await import(PW_URL);
   const host = await startStaticServer({root:build});
@@ -32,12 +32,13 @@ export async function session(width, height, actorFiles, run) {
     browser = await chromium.launch({...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'}),
       headless:true, timeout:180000, args:[...gpuChromeArgs(), ...chromeArgs(process.platform,{width,height}), '--disable-dev-shm-usage']});
     const ctx = await browser.newContext({viewport:{width,height}, deviceScaleFactor:1, serviceWorkers:'block', locale:'vi-VN'});
-    const shot = {tier:3,time:16,deps:[], flags:{timefreeze:1}};
+    const shot = {tier:3,time:16,deps:[], flags:{timefreeze:1,labels:0}};
     await ctx.addInitScript(installPromoClock, {seed:21112026,timers:false,forceVisible:true,epochMs:Date.UTC(2026,10,21,8)});
     await ctx.addInitScript(entries => {for (const [k,v] of Object.entries(entries)) localStorage.setItem(k,v);}, shotStorage(shot));
     const page = await ctx.newPage(), errors = [];
     page.on('pageerror', err => {errors.push('pageerror: '+err.message); console.error(errors.at(-1));});
-    page.on('crash', () => console.error('Chrome renderer crashed'));
+    page.on('crash', () => errors.push('Chrome renderer crashed'));
+    page.on('console', msg => {if (/WebGLProgram: Shader Error|VALIDATE_STATUS false/.test(msg.text())) errors.push(msg.text().slice(0,500));});
     await ctx.route('**/*', async route => {
       const url = new URL(route.request().url());
       if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
