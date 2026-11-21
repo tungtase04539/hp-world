@@ -1,0 +1,237 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {createRequire,isBuiltin} from 'node:module';
+import {createHash} from 'node:crypto';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {I1_PACK_SCHEMA,readI1Pack} from '../../js/v2/i1_pack.js';
+import {FROZEN_COMPUTED_EDGES} from '../qa/i1_offgraph.mjs';
+
+const requireQA=createRequire(new URL('../qa/package.json',import.meta.url));
+const boot='js/v2/integration/boot.js';
+const bootDir=path.posix.dirname(boot);
+const packFile='content/v2/i1_pack.json';
+const recordingRoot='https://i1.invalid/';
+const resolveFrom=(file,spec)=>path.posix.normalize(spec.startsWith('/')?spec.slice(1):path.posix.join(path.posix.dirname(file),spec));
+
+/** Compile the two consumers against the supplied blob reader too. A checkout of a
+ * different revision must never determine which JSON files the build requests. */
+export async function buildI1Pack({readFile}){
+  const esbuild=requireQA('esbuild');
+  const {outputFiles}=await esbuild.build({
+    stdin:{contents:`export {createI1Content} from './js/v2/integration/ports.js';
+      export {prepareI1JobTables} from './js/v2/integration/jobs.js';`},
+    bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',
+    define:{'import.meta.url':JSON.stringify(recordingRoot+'js/v2/integration/ports.js')},
+    plugins:[{name:'i1-commit-blobs',setup(build){
+      build.onResolve({filter:/.*/},({path:spec,importer})=>{
+        if(isBuiltin(spec))return {path:spec,external:true};
+        let file;
+        if(spec==='three')file='lib/three.module.js';
+        else if(spec.startsWith('three/addons/'))file='lib/jsm/'+spec.slice('three/addons/'.length);
+        else if(/^[./]/.test(spec))file=resolveFrom(importer,spec);
+        else throw Error('i1_pack_unknown_import:'+spec);
+        // Match the existing Node register for the two renderer-only modules.
+        if(file==='js/world.js'||file==='js/device.js')file='tests/net/stubs/'+path.posix.basename(file);
+        return {path:file,namespace:'commit',sideEffects:false};
+      });
+      build.onLoad({filter:/.*/,namespace:'commit'},async({path:file})=>({contents:await readFile(file),loader:file.endsWith('.json')?'json':'js'}));
+    }}],
+  });
+  const runtime=await import('data:text/javascript;base64,'+Buffer.from(outputFiles[0].contents).toString('base64'));
+  const files=new Map();
+  const content=runtime.createI1Content({pack:null,fetch:async url=>{
+    const file=url.href.slice(recordingRoot.length);
+    if(!url.href.startsWith(recordingRoot))throw Error('i1_pack_record_url');
+    const bytes=await readFile(file);
+    files.set(file,JSON.parse(bytes));
+    return new Response(bytes);
+  }});
+  const {tables,soContent}=await content.preflight();
+  await runtime.prepareI1JobTables(tables,content,soContent);
+  const paths=[...files.keys()].sort();
+  return {schema:I1_PACK_SCHEMA,paths,files:Object.fromEntries(paths.map(file=>[file,files.get(file)]))};
+}
+
+const bundleFile=bootDir+'/boot.bundle.js';
+const jsFile=file=>/\.m?js$/.test(file);
+const graphFile=file=>jsFile(file)||file.endsWith('.html');
+function exportedFiles(root){
+  const walk=dir=>fs.readdirSync(path.join(root,dir),{withFileTypes:true}).flatMap(row=>{
+    if(row.name.startsWith('.')||['node_modules','tools','tests'].includes(row.name))return [];
+    const file=path.posix.join(dir,row.name);
+    return row.isDirectory()?walk(file):row.isFile()&&graphFile(file)&&file!==bundleFile?[file]:[];
+  });
+  return walk('');
+}
+
+// Use the same Acorn shipped in Node as i1_offgraph, including import attributes.
+const parser={exports:{}};
+new Function('exports','module',process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'])(parser.exports,parser);
+const literal=node=>node?.type==='Literal'&&typeof node.value==='string'?node.value:
+  node?.type==='TemplateLiteral'&&!node.expressions.length?node.quasis[0].value.cooked:null;
+function prefix(node){
+  if(node?.type==='BinaryExpression'&&node.operator==='+')return prefix(node.left);
+  if(node?.type==='TemplateLiteral')return node.quasis[0].value.cooked;
+  return literal(node);
+}
+const metaUrl=node=>node?.type==='MemberExpression'&&node.object.type==='MetaProperty'&&
+  node.object.meta.name==='import'&&node.property.name==='url';
+const newUrl=node=>node?.type==='NewExpression'&&node.callee.name==='URL'&&metaUrl(node.arguments[1]);
+function moduleInfo(file,source,pinned){
+  const edges=[],workers=[],ast=parser.exports.parse(source,{sourceType:'module',ecmaVersion:'latest'});
+  let movable=true;
+  function visit(node,parent){
+    if(!node?.type)return;
+    if(node.type==='ImportExpression'){
+      const arg=node.source,viaUrl=arg.type==='MemberExpression'&&arg.property.name==='href'&&newUrl(arg.object);
+      const spec=literal(viaUrl?arg.object.arguments[0]:arg);
+      if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl});
+      else{
+        const rule=pinned(file,source.slice(arg.start,arg.end));
+        for(const target of rule.targets)edges.push({spec:'/'+target,dynamic:true,url:true});
+        movable=false;
+      }
+    }else if(['ImportDeclaration','ExportNamedDeclaration','ExportAllDeclaration'].includes(node.type)&&node.source){
+      edges.push({spec:node.source.value});
+    }else if(metaUrl(node)){
+      const rel=newUrl(parent)?prefix(parent.arguments[0]):null;
+      // The literal prefix must resolve to the same directory before any
+      // substitution. A naked import.meta.url identifies the original file.
+      if(rel===null||!rel||resolveFrom(file,rel)!==resolveFrom(boot,rel))movable=false;
+    }else if(newUrl(node)){
+      const spec=literal(node.arguments[0]);
+      if(spec&&jsFile(spec.split(/[?#]/)[0]))workers.push(spec);
+    }else if(node.type==='NewExpression'&&['Worker','SharedWorker'].includes(node.callee.name)){
+      const spec=literal(node.arguments[0]);if(spec)workers.push(spec);
+    }
+    for(const child of Object.values(node)){
+      if(Array.isArray(child)){for(const item of child)if(item?.type)visit(item,node);}
+      else if(child?.type)visit(child,node);
+    }
+  }
+  visit(ast);return {edges,workers,movable};
+}
+
+function releaseGraph(files,read,extra){
+  const docs=new Set(files),graph=new Map(),roots=new Set(extra),maps={},digests=new Map();
+  const pinned=(file,expression)=>{
+    const row=FROZEN_COMPUTED_EDGES.find(r=>r.file===file&&r.expression===expression);
+    if(!row||!Object.entries(row.pins).every(([p,sha])=>{
+      if(!digests.has(p))digests.set(p,createHash('sha256').update(read(p)).digest('hex'));
+      return digests.get(p)===sha;
+    }))throw Error('i1_bundle_unknown_dynamic_import:'+file+':'+expression);
+    return row;
+  };
+  for(const file of files.filter(p=>p.endsWith('.html'))){
+    roots.add(file);const info={edges:[],workers:[],movable:false};
+    for(const script of read(file).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)){
+      const attrs=script[1],type=/\btype\s*=\s*["']?([\w/-]+)/i.exec(attrs)?.[1]?.toLowerCase();
+      if(type==='importmap'){Object.assign(maps,JSON.parse(script[2]).imports);continue;}
+      const src=/\bsrc\s*=\s*(["'])(.*?)\1/i.exec(attrs)?.[2];
+      if(src)info.edges.push({spec:/^(?:[./]|\w+:)/.test(src)?src:'./'+src});
+      if(!src&&type==='module')info.edges.push(...moduleInfo(file,script[2],pinned).edges);
+    }
+    graph.set(file,info);
+  }
+  function resolve(file,spec){
+    if(/^(?:\w+:|\/\/|#)/.test(spec))return null;
+    if(!/^[./]/.test(spec)){
+      const key=Object.keys(maps).filter(k=>k===spec||k.endsWith('/')&&spec.startsWith(k)).sort((a,b)=>b.length-a.length)[0];
+      if(!key)return null;
+      spec=maps[key]+spec.slice(key.length);file='index.html';
+      if(/^\w+:/.test(spec))return null;
+    }
+    const target=resolveFrom(file,spec.split(/[?#]/)[0]);
+    return target===bundleFile?boot:target;
+  }
+  for(const file of files.filter(jsFile)){
+    const info=moduleInfo(file,read(file),pinned);graph.set(file,info);
+    if(file==='js/main.js'||file==='sw.js'||/(?:^|[/_])worker\.m?js$/.test(file))roots.add(file);
+  }
+  for(const [file,info]of graph){
+    for(const spec of info.workers){const target=resolve(file,spec);if(target)roots.add(target);}
+    for(const edge of info.edges)edge.target=resolve(file,edge.spec);
+  }
+  function closure(seeds,cutEntry=false){
+    const seen=new Set(seeds);
+    for(const file of seen)for(const edge of graph.get(file)?.edges??[]){
+      if(!edge.target||cutEntry&&file==='js/v2/registry.js'&&edge.target===boot&&edge.dynamic)continue;
+      seen.add(edge.target);
+    }
+    return seen;
+  }
+  const throughBoot=closure([boot]);
+  for(const [file,info]of graph){
+    if(throughBoot.has(file)&&!info.movable)roots.add(file);
+    for(const edge of info.edges)if(edge.target&&(
+      edge.url||/[?#]/.test(edge.spec)||edge.dynamic&&!throughBoot.has(file)&&!(file==='js/v2/registry.js'&&edge.target===boot)
+    ))roots.add(edge.target);
+  }
+  const shared=closure(roots,true);
+  if(shared.has(boot))throw Error('i1_bundle_boot_has_another_entry');
+  const exclusive=new Set([...throughBoot].filter(file=>docs.has(file)&&jsFile(file)&&!shared.has(file)));
+  return {resolve,exclusive};
+}
+
+/** root is an isolated release export. A Git checkout is read at HEAD through
+ * blobs too, including when the caller has unrelated uncommitted edits. */
+export async function bundleI1Boot({root,outFile,externals=[]}){
+  root=path.resolve(root);
+  const gitRoot=fs.existsSync(path.join(root,'.git'));
+  const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:64*1024*1024});
+  const sha=gitRoot?git(['rev-parse','HEAD']).trim():null;
+  const files=gitRoot?git(['ls-tree','-r','--name-only',sha,'--','js','lib',':(top,glob)*.html','sw.js']).trim().split('\n').filter(graphFile):exportedFiles(root);
+  const sources=new Map();
+  const read=file=>{
+    if(!sources.has(file))sources.set(file,gitRoot?git(['show',sha+':'+file]):fs.readFileSync(path.join(root,file),'utf8'));
+    return sources.get(file);
+  };
+  const {resolve,exclusive}=releaseGraph(files,read,externals);
+  const external=new Set();
+  const {outputFiles,metafile}=await requireQA('esbuild').build({
+    entryPoints:[boot],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
+    plugins:[{name:'i1-original-urls',setup(build){
+      build.onResolve({filter:/.*/},args=>{
+        if(args.kind==='entry-point')return {path:boot,namespace:'i1'};
+        const target=resolve(args.importer,args.path);
+        if(!target)return {path:args.path,external:true};
+        if(exclusive.has(target))return {path:target,namespace:'i1'};
+        external.add(target);
+        let spec=path.posix.relative(bootDir,target);
+        if(!spec.startsWith('.'))spec='./'+spec;
+        return {path:spec+(args.path.match(/[?#].*$/)?.[0]??''),external:true};
+      });
+      build.onLoad({filter:/.*/,namespace:'i1'},args=>({contents:read(args.path),loader:'js'}));
+    }}],
+  });
+  for(const file of external){
+    if(gitRoot)git(['cat-file','-e',sha+':'+file]);else fs.accessSync(path.join(root,file));
+  }
+  const inputs=Object.keys(metafile.inputs).map(p=>p.replace(/^i1:/,'')).sort();
+  if(inputs.some(file=>!exclusive.has(file)||external.has(file)))throw Error('i1_bundle_shared_input');
+  fs.mkdirSync(path.dirname(outFile),{recursive:true});fs.writeFileSync(outFile,outputFiles[0].contents);
+  return {exclusive:inputs,externals:[...external].sort()};
+}
+
+async function main(args){
+  const option=name=>{const i=args.indexOf(name);return i<0?null:args[i+1];};
+  const root=option('--release')??option('--check');
+  const output=option('--out');
+  if(!root&&!output)throw Error('usage: i1_pack.mjs --check <export> | --out <file>');
+  const repo=fileURLToPath(new URL('../../',import.meta.url));
+  const sha=root?null:execFileSync('git',['-C',repo,'rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const readFile=file=>root?fs.readFileSync(path.join(root,file)):execFileSync('git',['-C',repo,'show',sha+':'+file],{maxBuffer:32*1024*1024});
+  const pack=await buildI1Pack({readFile});readI1Pack(pack);
+  const bytes=JSON.stringify(pack)+'\n';
+  if(option('--release')){
+    fs.writeFileSync(path.join(root,packFile),bytes);
+    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile)});
+    fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(meta));
+  }else if(root&&fs.existsSync(path.join(root,packFile))&&fs.readFileSync(path.join(root,packFile),'utf8')!==bytes){
+    throw Error('i1_pack_mismatch');
+  }
+  if(output)fs.writeFileSync(output,bytes);
+  console.log(JSON.stringify({paths:pack.paths.length,bytes:Buffer.byteLength(bytes)}));
+}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url)await main(process.argv.slice(2));

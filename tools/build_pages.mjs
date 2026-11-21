@@ -57,6 +57,45 @@ export function siteEntrySource(file, src, { entryV2 = false } = {}) {
   return file === 'js/entry_flag.js' && entryV2
     ? src.replace('export const ENTRY_V2_DEFAULT = false;', 'export const ENTRY_V2_DEFAULT = true;') : src;
 }
+const i1Outputs = ['content/v2/i1_pack.json', 'js/v2/integration/boot.bundle.js'];
+const i1Edits = new Map([
+  ['js/v2/integration/ports.js', ['export const I1_CONTENT_PACK=null;', `export const I1_CONTENT_PACK='${i1Outputs[0]}';`]],
+  ['js/v2/registry.js', ["import('./integration/boot.js')", "import('./integration/boot.bundle.js')"]],
+]);
+export function i1ReleaseSource(file, src) {
+  if (!i1Edits.has(file)) return src;
+  const [from, to] = i1Edits.get(file);
+  if (src.split(from).length !== 2) throw new Error(file + ': I1 release literal must occur exactly once');
+  return src.replace(from, to);
+}
+
+// planBuild is synchronous. Run the async content consumers and esbuild in a
+// child over a private export of the selected commit and its release edits.
+function buildI1Release(inputs, show) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'hp-pages-i1-'));
+  function write(file, data) {
+    const dst = path.join(root, file);
+    fs.mkdirSync(path.dirname(dst), {recursive: true});
+    fs.writeFileSync(dst, data);
+  }
+  try {
+    for (const [file, src] of inputs) write(file, src);
+    for (const file of ['tools/v2/i1_pack.mjs', 'tools/qa/i1_offgraph.mjs', 'tests/net/stubs/device.js', 'tests/net/stubs/world.js']) {
+      write(file, show(file));
+    }
+    // Only the installed compiler comes from the host's QA dependencies.
+    const qa = path.join(path.dirname(fileURLToPath(import.meta.url)), 'qa');
+    const installed = createRequire(path.join(qa, 'package.json')).resolve('esbuild/package.json');
+    const deps = path.join(root, 'tools/qa/node_modules');
+    fs.mkdirSync(deps);
+    fs.symlinkSync(path.dirname(installed), path.join(deps, 'esbuild'), 'junction');
+    execFileSync(process.execPath, [path.join(root, 'tools/v2/i1_pack.mjs'), '--release', root], {stdio: ['ignore', 'pipe', 'pipe']});
+    return {
+      entries: i1Outputs.map(file => ({path: file, kind: 'code', content: fs.readFileSync(path.join(root, file), 'utf8')})),
+      graph: JSON.parse(fs.readFileSync(path.join(root, 'i1-graph.json'), 'utf8')),
+    };
+  } finally { fs.rmSync(root, {recursive: true, force: true}); }
+}
 const MiB = 1024 * 1024;
 
 // ---------- Glob ----------
@@ -907,6 +946,8 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // 1. mã nguồn
   const blobs = tree.filter((e) => e.type === 'blob' && e.mode !== '120000');   // bỏ symlink
   const { files, refused } = selectFiles(blobs.map((e) => e.path), rules);
+  const i1Inputs = files.includes('js/v2/i1_pack.js') ? new Map() : null;
+  let i1Bundle = null;
   for (const r of refused) errors.push(`${r.path}: khớp include nhưng bị CẤM (${r.why})`);
   // tệp NHỊ PHÂN (phông, PNG…) → kind 'bin': chép NGUYÊN BYTE từ blob git, không qua chuỗi UTF-8 (trước 22/10/2026 mọi tệp
   // không phải GLB là 'code' → toString('utf8') + Buffer.from() thay byte lạ bằng U+FFFD: woff2/PNG trên site hỏng, ~1,8× cỡ)
@@ -1056,6 +1097,12 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       catch (err) { errors.push(err.message); return; }
     }
     src = siteEntrySource(e.path, siteNetworkSource(e.path, src, site), { entryV2 });
+    if (i1Inputs && e.kind === 'code' && !i1Outputs.includes(e.path)) {
+      src = i1ReleaseSource(e.path, src);
+      if (/\.(?:m?js|html)$/.test(e.path) || e.path.startsWith('content/') && e.path.endsWith('.json') || e.path === 'assets/v2/d2-icons.json') {
+        i1Inputs.set(e.path, src);
+      }
+    }
     // 4. mã: GỠ CHÚ THÍCH (esbuild) — bản phát hành là e.content; lưới nội dung chạy trên bản đã gỡ (lib/: gỡ cả giấy phép)
     let check = src;
     const orig = src;
@@ -1092,6 +1139,17 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     inspect(e, raw); inspected++;
   });
   while (inspected < plan.length) inspect(plan[inspected++]);
+  if (i1Inputs) {
+    for (const file of i1Edits.keys()) if (!i1Inputs.has(file)) throw new Error('I1 release input missing: ' + file);
+    if (i1Outputs.some(file => files.includes(file))) throw new Error('I1 generated output collides with a source file');
+    const built = buildI1Release(i1Inputs, show);
+    i1Bundle = built.graph;
+    for (const entry of built.entries) {
+      inspect(entry);
+      plan.push(entry);
+    }
+    i1Inputs.clear();
+  }
   for (const entry of brandAllow) {
     if (brandFiles.has(entry.file) && !brandSeen.has(entry)) errors.push(`brand: ${entry.file}: stale allowlist entry ${entry.token} (${entry.line_sha256 || 'whole file'})`);
   }
@@ -1123,7 +1181,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
   // tệp mã không ai tham chiếu (thông tin — có thể là mã chết hoặc nạp theo cách bộ quét không thấy, vd. register('./sw.js'))
   const unreferenced = plan.filter((e) => e.kind === 'code' && /\.js$/.test(e.path) && !refs.reached.has(e.path)).map((e) => e.path);
 
-  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, skippedRelease, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs, nodeOnly: refs.nodeOnly, pathDataSkipped };
+  return { sha, repo, assetsSha: aFull, plan, errors, skippedIp, skippedRelease, split, partBytes, unreferenced, provenance, provenanceHits, signKnown, signLiterals, rules, assetRefs, nodeOnly: refs.nodeOnly, pathDataSkipped, i1Bundle };
 }
 
 // Kiểm cách chia một blob GLB (Buffer) theo parts = splitPlan(…): các khoảng liền nhau từ 0, tổng = cỡ blob, mỗi phần ≤ maxBytes,
