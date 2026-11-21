@@ -81,6 +81,10 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
   await press('#phoneHome .phoneNotice');assert.equal((await page.evaluate(inspect)).tab,'contact');assert.ok((await page.evaluate(inspect)).app);
   await root('map');await page.keyboard.press('m');await page.waitForSelector('#phoneScreen #map2:not([hidden])');assert.equal((await page.evaluate(inspect)).tab,'map');
   await page.keyboard.press('Escape');await page.waitForSelector('#phoneHome:not([hidden])');
+  await press('#phoneHome [data-app="maps"]');
+  const appBar=await page.locator('.phoneAppHeader .phoneHeading').boundingBox();
+  await swipe(cdp,[appBar.x+10,appBar.y+appBar.height/2],[appBar.x+110,appBar.y+appBar.height/2]);
+  await page.waitForSelector('#phoneHome:not([hidden])');assert.equal((await page.evaluate(inspect)).tab,'map');
   if(portrait){
     await press('#phoneTrayHandle');await page.waitForTimeout(260);assert.equal((await page.evaluate(inspect)).detent,'full');
     await press('#phoneTrayHandle');await page.waitForTimeout(260);assert.equal((await page.evaluate(inspect)).detent,'half');
@@ -116,11 +120,13 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
 
 export async function checkV2({page,press,run}){
   run.apps={};
+  const available=await page.evaluate(async()=>(await import('/js/phone/registry.js')).visiblePhoneApps(true).map(app=>app.id));
   for(const [tab,ids] of Object.entries(upgrades)){
     await press('#phone-section-'+tab);
     for(const id of ids){
       const entry=page.locator('#phoneHome [data-app="'+id+'"]');
-      if(id==='rep'){assert.ok(await entry.isDisabled());run.apps[id]={tab,locked:true};continue;}
+      assert.equal(await entry.isDisabled(),!available.includes(id),id+' solo availability');
+      if(!available.includes(id)){run.apps[id]={tab,locked:true};continue;}
       await entry.tap();await page.waitForSelector('#phoneScreen [data-app="'+id+'"]');
       await page.waitForTimeout(300);const s=await page.evaluate(inspect);
       run.apps[id]={tab:s.tab,overflow:s.overflow,undersize:s.undersize};

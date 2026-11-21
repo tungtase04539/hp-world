@@ -79,7 +79,7 @@ export function registerFriends(registerPhoneApp, contacts) {
         setUiText(contact.querySelector('.social-avatar'),uiUpper(uiSlice(name,0,1),context.lang));
       }).catch(()=>{}); // Keep the localized resident label when the catalog is unavailable.
       const ride=person.id==='tour_lam'||/xe ôm/i.test(person.data?.name?.vi||'');
-      const ask=()=>preview?openPerson(person):context.notify({app:'quests',title:contacts.taskHint(context.game,context.lang)});
+      const ask=()=>preview?context.open('quests'):context.notify({app:'quests',title:contacts.taskHint(context.game,context.lang)});
       const cta=action(item,ride?tr(context,'Gọi xe','Call a ride'):tr(context,'Hỏi việc','Ask about tasks'),()=>ride?callRide(person,context):ask());cta.insertBefore(icon(ride?'bike':'briefcase',{size:18}),cta.firstChild);cta.dataset.coach=ride?'contact.moto':'contact.'+person.id+'.work';
     }
     if(!preview)for(const person of entries.club)row(list,person.label,tr(context,'Thành viên Hội','Club member'),()=>openPerson(person));

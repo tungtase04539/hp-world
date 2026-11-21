@@ -48,6 +48,8 @@ export async function enterCity(page,origin,width,run,{seed,v2=false}={}){
     await picker.waitFor();await press('.v2-origin-layer .v2-origin-footer > button');
     if(await picker.locator('.v2-origin-confirm button').first().isVisible())await press('.v2-origin-confirm button');
     await picker.waitFor({state:'detached'});
+    const story=page.locator('#v2-story-scene');
+    await story.waitFor();await page.keyboard.press('Escape');await story.waitFor({state:'hidden'});
   }
   run.quality=await page.evaluate(async()=>{
     for(const d of document.querySelectorAll('dialog[open]'))d.close();

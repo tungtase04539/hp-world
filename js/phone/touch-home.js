@@ -55,7 +55,7 @@ export function touchEntries(tab,apps,isSolo,lookup=id=>document.getElementById(
     if(!online)continue;
     const meta=PHONE_APPS.find(app=>app.id===id)||apps.get(id)||online.app;
     const title=id==='calls'?{vi:'Cuộc gọi',en:'Calls'}:id==='quests'||id==='tour-stamps'?online.app.title:meta.title;
-    rows.push({id,title,icon:typeof meta.icon==='string'&&!meta.icon.includes('/')?meta.icon:'guide',
+    rows.push({id,title,icon:meta.icon,
       tint:meta.tint||meta.accent||'teal',locked:isSolo&&!touchRouteController(route,apps,true)});
   }
   return rows;
@@ -147,7 +147,9 @@ export function renderTouchHome(host,ctx){
     for(const entry of entries){
       const b=button('phoneEntry',()=>open(entry.id));
       b.dataset.app=entry.id;b.dataset.coach='app.'+entry.id;b.disabled=entry.locked;
-      const well=node('span','phoneWell phoneTint-'+(entry.tint||'teal'));well.append(icon(entry.icon,{size:22}));
+      const well=node('span','phoneWell phoneTint-'+(entry.tint||'teal'));
+      const glyph=entry.icon;
+      well.append(glyph?.cloneNode?glyph.cloneNode(true):icon(typeof glyph==='string'&&!glyph.includes('/')?glyph:'guide',{size:22}));
       b.append(well,node('span','phoneEntryName',entry.title[ctx.lang]||entry.title.vi));
       if(entry.locked){const tag=node('small','phoneLock');tag.append(icon('lock',{size:14}),node('span','',tr(ctx,'Cần trực tuyến','Online only')));b.append(tag);}
       else if(tab==='quest')b.append(icon('chevron-right',{size:18}));

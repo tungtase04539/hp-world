@@ -262,11 +262,14 @@ export function initPhone({game:ctx,keys}={}){
   let lastSolo=solo(),lastOwner=game?.net?.hudIdentity?.().playerId||'solo',lastHour;
   syncStatus=()=>{
     if(host.hidden)return;
-    const time=phoneGameClock(game);host.querySelector('#phoneClock').textContent=time;
+    const time=phoneGameClock(game),clock=host.querySelector('#phoneClock');
+    if(!tray.native||clock.textContent!==time)clock.textContent=time;
     const weather=host.querySelector('#phoneWeather'),wet=(game?.weather?.current?.precipitation||0)>.05;
     const symbol=wet?'rain':document.documentElement.dataset.theme==='night'?'moon':'sun';
     if(weather.dataset.icon!==symbol){weather.dataset.icon=symbol;weather.replaceChildren(icon(symbol,{size:18}));weather.setAttribute('aria-label',wet?tr('Trời mưa','Rain'):symbol==='moon'?tr('Ban đêm','Night'):tr('Trời nắng','Sunny'));}
-    const isSolo=solo(),network=host.querySelector('#phoneNetwork');network.textContent=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');network.dataset.online=String(!isSolo);
+    const isSolo=solo(),network=host.querySelector('#phoneNetwork'),networkLabel=isSolo?tr('Độc lập','Solo'):tr('Trực tuyến','Online');
+    if(!tray.native||network.textContent!==networkLabel)network.textContent=networkLabel;
+    if(!tray.native||network.dataset.online!==String(!isSolo))network.dataset.online=String(!isSolo);
     const summaryLabel=`${tr('Giờ trong game','Game time')} ${time}, ${weather.getAttribute('aria-label')||tr('thời tiết chưa rõ','weather unavailable')}, ${network.textContent.toLowerCase()}`;host.querySelector('.phoneStatus').setAttribute('aria-label',summaryLabel);
     const owner=game?.net?.hudIdentity?.().playerId||'solo';
     if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(tray.native)navigation.reset();if(activeRoute&&!(tray.native?touchRouteController:phoneRouteController)(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
