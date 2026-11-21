@@ -220,7 +220,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         s.v2ChapterZones = [];
         if (complete && s.v2Facts.chaptersDone?.includes('ch6')) {
           const access = await chapterPorts?.regionAccess?.(tx, account);
-          s.v2ChapterZones = chapterZones(s.v2Facts.chaptersDone, zonesExt, access);
+          s.v2ChapterZones = chapterZones(s.v2Facts.chaptersDone, zonesExt, access, {doson: config.dosonReady});
         }
         for (const p of chapters) {
           if (p?.choices?.definition?.v2?.source !== 'G13b') continue;

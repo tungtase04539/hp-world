@@ -499,6 +499,12 @@ for (const ready of [false, true]) test('ch6 release flag ' + ready + ' uses reg
   const q = quest(c.scenes.at(-1).id), world = f.s.app.get('quest3World');
   const authority = await f.s.app.get('quest3Authority').context(f.account);
   assert.equal(authority.features.QUEST3_DOSON_READY, ready);
+  const releaseFlags = {doson: authority.features.QUEST3_DOSON_READY};
+  if (!ready) {
+    const registered = regions.zones.find(zone => zone.flag === 'doson');
+    assert.deepEqual(chapterZones(['ch6'], regions, {flags: {doson: true}, zoneIds: [registered.id]}, releaseFlags), [],
+      'even reported world access cannot open a region disabled in the launcher');
+  }
   assert.equal(world.supportsQuest(q), false, 'the music event has no registered G15 completion');
   const state = () => f.get('/v1/quest3/state?doson=1');
   assert.deepEqual((await state()).v2ChapterZones, []);
@@ -519,7 +525,7 @@ for (const ready of [false, true]) test('ch6 release flag ' + ready + ' uses reg
   const zones = (await state()).v2ChapterZones;
   const owner = f.s.app.get('worldV2');
   const access = await f.db.tx(tx => owner.regionAccess?.(tx, f.account));
-  assert.deepEqual(zones, chapterZones(['ch6'], regions, access));
+  assert.deepEqual(zones, chapterZones(['ch6'], regions, access, releaseFlags));
   await f.reconnect(); assert.deepEqual((await state()).v2ChapterZones, zones);
   diagnostic(t, q.id, {ready, releaseProvider: !!access, zones, newPlayer: 'dem_nhac unavailable', fixture: 'historical progress', ...claimed});
 });

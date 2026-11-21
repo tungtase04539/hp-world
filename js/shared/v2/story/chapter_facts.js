@@ -134,11 +134,11 @@ export const helperAssignment = Object.freeze((lots, account, npc) => {
   return lot ? {lotId: lot.id, npcIds: [...new Set([...(lot.helperNpcIds ?? []), npc])]} : null;
 });
 
-// G0's dictionary identifies extensions. The registered world owner supplies
-// the release flags and the zones where this player has actual gameplay access.
-export const chapterZones = Object.freeze((chaptersDone, registry, access) => {
+// The world owner supplies playable zones. On the server the launcher's
+// release switches also have to be on for each zone it reports.
+export const chapterZones = Object.freeze((chaptersDone, registry, access, releaseFlags = access?.flags) => {
   if (!Array.isArray(chaptersDone) || !chaptersDone.includes('ch6') || !registry ||
       !access?.flags || !Array.isArray(access.zoneIds)) return [];
   const rows = extZones(registry, access.flags);
-  return Array.isArray(rows) ? rows.filter(row => access.zoneIds.includes(row.id)).map(row => row.id) : [];
+  return Array.isArray(rows) ? rows.filter(row => releaseFlags?.[row.flag] === true && access.zoneIds.includes(row.id)).map(row => row.id) : [];
 });
