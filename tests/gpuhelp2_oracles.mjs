@@ -40,21 +40,9 @@ export const GPUHELP2_PINS = {
         "    reloadLoopBody: 'This page has been reloaded several times — your device may be low on memory. Close some tabs and other apps, then try again.',\n    reloadLoopRetry: 'Try again',\n    reloadLoopLite: 'Use Lite quality',\n    // ---- D0-15C: in-game account deletion request (js/net/net.js, js/ui/chat.js) ----\n    delBtn: 'Request account deletion',\n    delTitle: 'Request account deletion',\n"
       ]
     ]
-  },
-  "js/guide.js": {
-    "before": "25a58d2c27068f67a85be011f3f07d382c312c91ebb19dbeb7b1a6f412eff34a",
-    "after": "19153e5ad402ccb24dba78fe532dd7624aa3c69b62eea16cd15e76a0cc8e2c29",
-    "undo": [
-      [
-        "import {pageLanguage,rememberLanguage} from './ui3/outgame.js';\nimport {mountGpuGuide} from './ui3/gpu_help_guide.js'; // GPUHELP1\nimport {mountGpuGuideLink} from './ui3/gpu_help_block.js'; // GPUHELP2\n// Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.\nconst $ = id => document.getElementById(id);\nconst en = pageLanguage() === 'en';\n",
-        "import {pageLanguage,rememberLanguage} from './ui3/outgame.js';\nimport {mountGpuGuide} from './ui3/gpu_help_guide.js'; // GPUHELP1\n// Cẩm nang tonghop sau M-BATCH1 (25/10/2026); phát hành công khai vẫn do C2 quyết định.\nconst $ = id => document.getElementById(id);\nconst en = pageLanguage() === 'en';\n"
-      ],
-      [
-        " if(item.online||item.pending){const badge=create('span',item.pending?pending:online,card);badge.className='badge';}\n create('h2',item.title[en?1:0],card);\n if(lessons[item.id]){const lesson=create('a',en?'Practice this lesson with Linh ↗':'Tập bước này cùng Linh ↗',card);lesson.href='../?lesson='+encodeURIComponent(lessons[item.id])+(en?'&lang=en':'');lesson.dataset.coach='guide.lesson.'+lessons[item.id];}\n for(const [index,pair] of (item.body||[]).entries()){const p=create('p',pair[en?1:0],card);if(item.id==='controls'&&index===2)mountGpuGuideLink(p,lang);} // GPUHELP2\n if(item.list){const ul=create('ul',null,card);for(const [name,vi,english] of item.list){const li=create('li',null,ul);create('strong',name+' — ',li);li.append(document.createTextNode(en?english:vi));}}\n if(item.faq)for(const [index,[qVi,aVi,qEn,aEn]] of item.faq.entries()){const details=create('details',null,card);create('summary',en?qEn:qVi,details);const p=create('p',en?aEn:aVi,details);if(index===3)mountGpuGuideLink(p,lang);} // GPUHELP2\n if(item.image){const figure=create('figure',null,card);const img=create('img',null,figure);img.src='../assets/brand/'+item.image;img.loading='lazy';img.decoding='async';img.width=480;img.height=360;img.alt=ui.photo;create('figcaption',ui.photo,figure);}\n}\n// Ghi công âm thanh (CC0): cùng khung thẻ, mục lục và tìm kiếm với các mục khác; chỉ hiện đúng một ngôn ngữ.\n",
-        " if(item.online||item.pending){const badge=create('span',item.pending?pending:online,card);badge.className='badge';}\n create('h2',item.title[en?1:0],card);\n if(lessons[item.id]){const lesson=create('a',en?'Practice this lesson with Linh ↗':'Tập bước này cùng Linh ↗',card);lesson.href='../?lesson='+encodeURIComponent(lessons[item.id])+(en?'&lang=en':'');lesson.dataset.coach='guide.lesson.'+lessons[item.id];}\n for(const pair of item.body||[])create('p',pair[en?1:0],card);\n if(item.list){const ul=create('ul',null,card);for(const [name,vi,english] of item.list){const li=create('li',null,ul);create('strong',name+' — ',li);li.append(document.createTextNode(en?english:vi));}}\n if(item.faq)for(const [qVi,aVi,qEn,aEn] of item.faq){const details=create('details',null,card);create('summary',en?qEn:qVi,details);create('p',en?aEn:aVi,details);}\n if(item.image){const figure=create('figure',null,card);const img=create('img',null,figure);img.src='../assets/brand/'+item.image;img.loading='lazy';img.decoding='async';img.width=480;img.height=360;img.alt=ui.photo;create('figcaption',ui.photo,figure);}\n}\n// Ghi công âm thanh (CC0): cùng khung thẻ, mục lục và tìm kiếm với các mục khác; chỉ hiện đúng một ngôn ngữ.\n"
-      ]
-    ]
   }
+  // SITE1 21/11/2026: js/guide.js được viết lại theo yêu cầu chủ dự án (cẩm nang mới) nên bỏ ghim byte; tích hợp GPUHELP2
+  // của cẩm nang vẫn được kiểm: tests/gpuhelp2_block (2 liên kết), tests/gpuhelp1_release, tests/site1_pages.
 };
 export function beforeGPUHELP2(source, file) {
   const pin = GPUHELP2_PINS[file];

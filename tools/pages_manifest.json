@@ -384,6 +384,14 @@
       "why": "cẩm nang cư dân mới song ngữ, trang tĩnh dẫn từ trang đầu và điện thoại"
     },
     {
+      "glob": "nhat-ky/index.html",
+      "why": "SITE1 21/11: trang Nhật ký phát triển song ngữ (dữ liệu js/site/devlog_data.js), dẫn từ trang đầu"
+    },
+    {
+      "glob": "gop-y/index.html",
+      "why": "SITE1 21/11: trang Góp ý tưởng song ngữ (gửi vào public.idea_box qua khoá anon, chỉ INSERT; tools/site1/idea_box.sql)"
+    },
+    {
       "glob": "css/**/*.css",
       "why": "css/style.css — index.html <link rel=stylesheet>"
     },
