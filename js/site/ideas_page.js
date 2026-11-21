@@ -128,7 +128,7 @@ form.addEventListener('submit', async event => {
   }
   submit.disabled = false;
   const message = {
-    offline: t('Không có mạng. Kiểm tra kết nối rồi bấm gửi lại — chữ bạn viết vẫn còn đây.', 'You seem to be offline. Check your connection and send again; your text is still here.'),
+    offline: t('Chưa kết nối được tới hộp góp ý. Kiểm tra mạng rồi bấm gửi lại — chữ bạn viết vẫn còn đây.', 'Could not reach the ideas box. Check your connection and send again; your text is still here.'),
     rate: t('Bạn vừa gửi khá nhiều ý trong một giờ qua. Nghỉ tay một lát rồi gửi tiếp nhé.', 'You have sent quite a few ideas in the last hour. Take a short break and try again.'),
     server: t('Hộp góp ý đang bận hoặc chưa mở. Thử lại sau ít phút nhé.', 'The ideas box is busy or not open yet. Please try again in a few minutes.'),
   }[result.kind] || '';

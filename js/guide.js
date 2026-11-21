@@ -28,7 +28,7 @@ for(const item of TOPICS){
  if(item.event&&!eventVisible(clock))continue; // tự ẩn sau 30/11 23:59 giờ Việt Nam
  const c=card(item.id,L(item.title),item.icon);
  if(item.badge)c.insertBefore(el('span',{class:'badge',text:L(UI[item.badge])}),c.firstChild);
- if(item.keys){const ul=el('ul',{class:'keys'});for(const [k,pair] of item.keys){const li=el('li');k.keys.forEach((key,i)=>{if(i)li.append(' ');li.append(el('kbd',{text:key}));});li.append(el('span',{text:' '+L(pair)}));ul.append(li);}c.append(el('h3',{text:t('Bàn phím & chuột','Keyboard and mouse')}),ul);}
+ if(item.keys){const ul=el('ul',{class:'keys'});for(const [k,pair] of item.keys){const keys=el('span',{class:'k'});k.keys.forEach((key,i)=>{if(i)keys.append(' ');keys.append(el('kbd',{text:key}));});ul.append(el('li',null,keys,el('span',{text:L(pair)})));}c.append(el('h3',{text:t('Bàn phím & chuột','Keyboard and mouse')}),ul);}
  if(item.steps){if(item.keys)c.append(el('h3',{text:t('Chuột, hội thoại & cảm ứng','Mouse, conversations and touch')}));const ol=el('ol',{class:'steps'});for(const pair of item.steps)ol.append(el('li',{text:L(pair)}));c.append(ol);}
  if(item.list){const ul=el('ul',{class:'places'});for(const [name,vi,english] of item.list)ul.append(el('li',null,el('strong',{text:name+' — '}),en?english:vi));c.append(ul);}
  if(item.tip)tipBox(item.tip,c);

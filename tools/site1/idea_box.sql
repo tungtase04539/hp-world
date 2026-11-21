@@ -112,3 +112,6 @@ drop trigger if exists idea_box_before_insert on public.idea_box;
 create trigger idea_box_before_insert
   before insert on public.idea_box
   for each row execute function public.idea_box_before_insert();
+
+-- PostgREST đọc lại lược đồ để thấy bảng mới ngay (Supabase thường tự làm; gọi thêm cho chắc).
+notify pgrst, 'reload schema';

@@ -34,7 +34,9 @@ h1,h2,.logo{font-family:var(--font-display)}.logo{display:inline-flex;align-item
 .section h3{font-size:17px;margin:var(--space-4) 0 var(--space-2)}
 .section .steps li::marker{color:var(--accent-ink);font-weight:700}
 .section .keys{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px var(--space-4)}
-.section .keys li{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px;line-height:1.5}
+.section .keys li{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:var(--space-2);line-height:1.5}
+.section .keys .k{display:flex;flex-wrap:wrap;gap:4px}
+.guide-page .intro a.play{color:var(--on-accent)}
 .section kbd{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border:1px solid var(--line);border-bottom-width:3px;border-radius:8px;background:var(--bg);color:var(--ink);font:var(--keycap-weight) var(--keycap-size)/1 var(--font-ui)}
 .section .site-tip{font-size:15px;line-height:1.6}
 .section details ol{margin-top:var(--space-2)}

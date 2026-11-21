@@ -20,7 +20,7 @@
 .site-lang{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-pill);text-decoration:none;font-size:14px;font-weight:600}
 .site-play{display:inline-flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 18px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent)!important;font-weight:700;text-decoration:none}
 @media(max-width:760px){
-  .site-top{gap:var(--space-2);padding:var(--space-2) var(--space-4)}
+  .site-top{position:static;gap:var(--space-2);padding:var(--space-2) var(--space-4)}
   .site-top .u3-brand-name{font-size:19px}
   .site-play{padding:0 14px;font-size:14px}
   .site-nav{order:5;flex-basis:100%;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--space-4));padding:0 var(--space-4)}
@@ -51,6 +51,8 @@
 .site-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:48px;padding:0 22px;border-radius:var(--radius-pill);border:0;background:var(--accent);color:var(--on-accent);font:700 16px/1 var(--font-ui);text-decoration:none;cursor:pointer}
 .site-button.secondary{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .site-button[disabled]{opacity:.55;cursor:not-allowed}
+.site-page a.site-button{color:var(--on-accent)}
+.site-page a.site-button.secondary{color:var(--ink)}
 .site-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:var(--space-3)}
 
 /* Thẻ tab (Tải về) */
