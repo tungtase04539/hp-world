@@ -114,16 +114,34 @@ test('NQCLASS1F high-tier board keeps only eight newest cards and an empty lower
  });
 });
 
-test('NQCLASS1F bow ends have rounded thin lobes and real central slots while retaining six instances',async()=>{
- for(const tier of [0,1,3]){
-  const b=classroom.buildCell({tier});await b.ready;
+test('NQDESK1 every pair has a clear worktop and every seat meets its floor-standing bench',async()=>{
+ const {loadCampusRoom}=await import('../../js/nq/rooms/campus.js');
+ const {CAMPUS_ENTRIES}=await import('../../js/nq/world/interactions.js');
+ const p13=CAMPUS_ENTRIES.find(e=>e.id==='P13');
+ for(const tier of [0,1,2,3])for(const entry of [null,p13]){
+  const room=entry ? await loadCampusRoom(entry,{tier,rooms:{live:new Map()}}) : classroom;
+  const b=await room.buildCell({tier});await b.ready;
   try{
-   const parts=b.cell.parts.desk_bow.filter(p=>p.p[1]>.8&&p.m==='wood');assert.ok(parts.filter(p=>p.t==='cyl').length>=6);
-   assert.ok(parts.every(p=>(p.t==='cyl'?p.s[1]:p.s[0])<=.026),'24mm end boards');
-   const bow=b.group.children.find(g=>g.userData.nqPart==='desk_bow');assert.ok(bow.children.every(o=>o.isInstancedMesh&&o.count===6));
-   const r=b.cell.rects.find(r=>r.prop==='desk_bow'),ray=new THREE.Raycaster(),dir=new THREE.Vector3(1,0,0);
-   ray.set(new THREE.Vector3(.6,1.14,r.z+.225),dir);assert.equal(ray.intersectObject(bow,true).length,0,'central slot is open geometry');
-   ray.set(new THREE.Vector3(.6,1.165,r.z+.08),dir);assert.ok(ray.intersectObject(bow,true).length>0,'rounded upper lobe remains');
+   const furniture=key=>b.group.children.find(g=>g.userData.nqPart===key).children;
+   const desks=furniture('desk'),benches=furniture('bench');
+   for(const [batch,count] of [[desks,entry ? 12 : 24],[benches,12]]){
+    assert.equal(batch.length,1);assert.ok(batch[0].isInstancedMesh);assert.equal(batch[0].count,count);
+    assert.ok(Math.abs(batch[0].boundingBox.min.y)<1e-6,'feet meet the floor');
+   }
+   assert.ok(desks[0].boundingBox.max.y<=.88,'nothing rises more than 8 cm above the 0.80 m top');
+   const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(0,-1,0));
+   function surface(batch,x,z){
+    ray.ray.origin.set(x,1.5,z);
+    return ray.intersectObject(batch[0])[0]?.point.y;
+   }
+   for(const r of b.cell.rects.filter(r=>r.prop==='desk')){
+    const z=r.z+r.d/2;
+    for(const fraction of [.25,.75])assert.ok(Math.abs(surface(desks,r.x+fraction*r.w,z)-.80)<1e-6,r.id);
+    const centre=surface(desks,r.x+r.w/2,z);
+    if(entry)assert.ok(Math.abs(centre-.80)<1e-6,r.id+' has one two-seat top');
+    else assert.equal(centre,undefined,r.id+' has two separate tops');
+   }
+   for(const seat of b.cell.seats)assert.ok(Math.abs(surface(benches,seat.x,seat.z)-seat.y)<1e-6,seat.id);
   }finally{b.dispose();}
  }
 });
