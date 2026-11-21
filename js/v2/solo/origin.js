@@ -159,13 +159,14 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       const key = mealKey(q, step), paid = store.get('v2needs:solo:receipt:' + key);
       if (paid?.intent?.id === foodId && row.eventIds.includes(key)) return {ok: true, replay: true};
       if (row.status !== 'active' || row.stepId !== step.id || !ctx.presence?.verify(ctx.position, step.target)) return {ok: false};
-      const result = store.tx(() => {
+      const purchaseMeal = () => {
         if (paid) return {ok: paid.intent.id === foodId};
         const debit = funds.wallet.debit(key, dish.price, 'story_meal');
         if (!debit.ok) return debit;
         needs.consume({kind: 'food', id: foodId, key});
         return {ok: true};
-      });
+      };
+      const result = store.tx(purchaseMeal);
       if (!result.ok || !store.status().persistent) return {ok: false};
       adapter.advanceFacts([q]);
       return {ok: progress().some(p => p.questId === questId && p.eventIds.includes(key))};
@@ -187,7 +188,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       if (!npc || !store?.status?.().persistent || shop?.store !== store || contacts?.store !== store ||
           contacts.current?.() === false) return {ok: false};
       if (step?.fact?.what !== 'shop_helper') return {ok: store.get('story.ch5.s03.hire')?.npcId === npc, replay: true};
-      const result = store.tx(() => {
+      const assignHelper = () => {
         const prior = store.get('story.ch5.s03.hire');
         if (prior) return {ok: prior.npcId === npc};
         const state = resolveStoryNpcTarget({npcId: npc}, {snapshot: contacts.state?.()});
@@ -202,7 +203,8 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
         if (!hire.ok) return hire;
         store.set('story.ch5.s03.hire', {npcId: npc, lotId: assignment.lotId, requestId, at: now()});
         return {ok: true};
-      });
+      };
+      const result = store.tx(assignHelper);
       if (!store.status().persistent) return {ok: false};
       if (result.ok && pendingLegacyHire(row)) {
         const event = adapter.chapterEvent(row, step);
