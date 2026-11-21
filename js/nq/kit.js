@@ -36,7 +36,7 @@ export function materialFor(cls,{tier=1,tracker}={}) {
   material.userData.nqMaterialClass=cls;material.userData.nqEnvMap=tier>=2;
   return tracker ? tracker.own(material) : material;
 }
-function rectMatrix(r) {
+export function rectMatrix(r) {
   if(r?.isMatrix4)return r.clone();
   if(!r)return new THREE.Matrix4();
   if(![r.x,r.z,r.w,r.d].every(Number.isFinite))throw new TypeError('nq_invalid_transform');

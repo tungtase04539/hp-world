@@ -30580,3 +30580,9 @@ When rebasing a held direction during a drag, retain the unconsumed look offset.
 - Trên điện thoại dọc, tay nắm chuyển giữa nửa chiều cao của vùng nhìn thấy và mở đầy đến mép an toàn trên. Khi ở nửa màn hình, camera dịch lên và cần điều khiển nằm trên bảng. Xoay ngang chuyển sang bảng bên phải rộng 40%, giới hạn 360–480 px. Đóng bảng trả lại góc nhìn trước đó.
 - Bốn thẻ giữ lịch sử ứng dụng riêng trong `js/phone/touch-tabs.js`. Liên kết từ bản đồ, nhiệm vụ, thông báo và các trang trong ví đi qua cùng `openPhone`. Bộ điều khiển và quyền truy cập vẫn thuộc ứng dụng. Việc đăng ký ứng dụng quyết định các mục V2 xuất hiện.
 - Quyết định bố cục dùng `phoneLayout` của khay. Snapshot HTML của màn chính và Bản đồ trên PC được đối chiếu với SHA gốc. Các lượt chụp trong phố và phép đo FPS ghép cặp nằm ở `tools/qa/phoneux2/`.
+
+## §8e · NQDESK1 (21/11/2026) — bàn đôi và băng ghế lớp Ngô Quyền
+
+Trong P-11, hai đầu gỗ cánh bướm và thanh ngang của mẫu `desk_bow` cao tới 1,25 m, trong khi mặt bàn chỉ cao 0,80 m. Góc nhìn từ lối đi khiến cả cụm giống ghế úp. Lớp dùng một mẫu bàn gỗ mặt phẳng. Mỗi vùng va chạm dài 2,30 m chứa hai bàn hai chỗ rộng 1,13 m cách nhau 4 cm, cùng một băng dài. Vùng 1,30 m ở lớp ba dãy chứa một bàn hai chỗ. Nhân ma trận cục bộ của bàn sau ma trận của vùng để dùng chung một lệnh vẽ cho cả lớp.
+
+Khi sửa đồ dùng, kiểm đỉnh mặt bàn và chân chạm sàn trên mesh đã instance. Chiếu tia xuống tại từng tọa độ trong `seats[]` để kiểm mặt băng cao 0,43 m, rồi chụp nghiêng sau khi hoạt cảnh ngồi xuống đã kết thúc. Biến thể phải đi qua `loadCampusRoom` theo ID cửa vì P-11 và ba lớp mang tên danh nhân dùng bố cục riêng.

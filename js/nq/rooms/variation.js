@@ -8,8 +8,8 @@ export function ordinaryCell(base,entry){
   let rects=base.rects.slice(),seats=base.seats;
   if(variant.columns===3){
     const scale=1.3/2.3;
-    for(const key of ['desk','desk_bow','bench'])parts[key]=base.parts[key].map(p=>({...p,p:[p.p[0]*scale,p.p[1],p.p[2]],s:[p.s[0]*scale,p.s[1],p.s[2]]}));
-    rects=rects.filter(r=>!['desk','desk_bow','bench'].includes(r.prop));seats=[];
+    for(const key of ['desk','bench'])parts[key]=base.parts[key].map(p=>({...p,p:[p.p[0]*scale,p.p[1],p.p[2]],s:[p.s[0]*scale,p.s[1],p.s[2]]}));
+    rects=rects.filter(r=>r.prop!=='desk'&&r.prop!=='bench');seats=[];
     for(let row=0;row<4;row++)for(let col=0;col<3;col++){
       const x=.85+col*2.2,z=1.85+row*1.2,id=row+'_'+col;
       rects.push({id:'desk_'+id,prop:'desk',x,z,w:1.3,d:.45,o:{kind:'solid'}},{id:'bench_'+id,prop:'bench',x,z:z+.6,w:1.3,d:.28,o:{kind:'solid'}});

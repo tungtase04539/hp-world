@@ -15,7 +15,7 @@ test('NQCLASS1 owner 16/11: measured shell, board, platform and furniture replac
  const board=c.rects.find(r=>r.key==='blackboard');assert.deepEqual([board.x,board.w],[2.6,3.8]);
  const face=c.parts.blackboard.find(p=>p.m==='matte');assert.deepEqual(face.s.slice(0,2),[3.8,1.25]);assert.equal(face.p[1]-face.s[1]/2,.8);
  const platform=c.rects.find(r=>r.o.kind==='platform');assert.deepEqual([platform.w,platform.d,platform.o.h],[7.4,1,.15]);
- const desks=c.rects.filter(r=>['desk','desk_bow'].includes(r.prop));assert.equal(desks.length,12);assert.equal(desks.filter(r=>r.prop==='desk_bow').length,6);
+ const desks=c.rects.filter(r=>r.prop==='desk');assert.equal(desks.length,12);assert.equal(desks.filter(r=>r.o.col===0).length,6);
  assert.equal(c.rects.filter(r=>r.prop==='bench').length,12);assert.equal(c.seats.length,48);
  for(let row=0;row<6;row++){const ds=desks.filter(r=>r.o.row===row);assert.deepEqual(ds.map(r=>r.x),[1.2,3.7]);assert.ok(ds.every(r=>Math.abs(r.z-(1.6+.9*row))<1e-6&&r.w===2.3&&r.d===.45));}
 });
