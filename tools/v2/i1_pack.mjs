@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {I1_PACK_SCHEMA,readI1Pack} from '../../js/v2/i1_pack.js';
 import {FROZEN_COMPUTED_EDGES} from '../qa/i1_offgraph.mjs';
+import {parse,walk} from '../gfx/patch_audit.mjs';
 
 const requireQA=createRequire(new URL('../qa/package.json',import.meta.url));
 const boot='js/v2/integration/boot.js';
@@ -31,8 +32,8 @@ export async function buildI1Pack({readFile}){
         else if(spec.startsWith('three/addons/'))file='lib/jsm/'+spec.slice('three/addons/'.length);
         else if(/^[./]/.test(spec))file=resolveFrom(importer,spec);
         else throw Error('i1_pack_unknown_import:'+spec);
-        // Match the existing Node register for the two renderer-only modules.
-        if(file==='js/world.js'||file==='js/device.js')file='tests/net/stubs/'+path.posix.basename(file);
+        // Neither renderer participates in the two content consumers.
+        if(file==='js/world.js'||file==='js/device.js')return {path:file,external:true,sideEffects:false};
         return {path:file,namespace:'commit',sideEffects:false};
       });
       build.onLoad({filter:/.*/,namespace:'commit'},async({path:file})=>({contents:await readFile(file),loader:file.endsWith('.json')?'json':'js'}));
@@ -65,9 +66,6 @@ function exportedFiles(root){
   return walk('');
 }
 
-// Use the same Acorn shipped in Node as i1_offgraph, including import attributes.
-const parser={exports:{}};
-new Function('exports','module',process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'])(parser.exports,parser);
 const literal=node=>node?.type==='Literal'&&typeof node.value==='string'?node.value:
   node?.type==='TemplateLiteral'&&!node.expressions.length?node.quasis[0].value.cooked:null;
 function prefix(node){
@@ -79,7 +77,7 @@ const metaUrl=node=>node?.type==='MemberExpression'&&node.object.type==='MetaPro
   node.object.meta.name==='import'&&node.property.name==='url';
 const newUrl=node=>node?.type==='NewExpression'&&node.callee.name==='URL'&&metaUrl(node.arguments[1]);
 function moduleInfo(file,source,pinned){
-  const edges=[],workers=[],ast=parser.exports.parse(source,{sourceType:'module',ecmaVersion:'latest'});
+  const edges=[],workers=[];
   let movable=true;
   function visit(node,parent){
     if(!node?.type)return;
@@ -105,12 +103,8 @@ function moduleInfo(file,source,pinned){
     }else if(node.type==='NewExpression'&&['Worker','SharedWorker'].includes(node.callee.name)){
       const spec=literal(node.arguments[0]);if(spec)workers.push(spec);
     }
-    for(const child of Object.values(node)){
-      if(Array.isArray(child)){for(const item of child)if(item?.type)visit(item,node);}
-      else if(child?.type)visit(child,node);
-    }
   }
-  visit(ast);return {edges,workers,movable};
+  walk(parse(source),visit);return {edges,workers,movable};
 }
 
 function releaseGraph(files,read,extra){
@@ -181,7 +175,8 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
   const gitRoot=fs.existsSync(path.join(root,'.git'));
   const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:64*1024*1024});
   const sha=gitRoot?git(['rev-parse','HEAD']).trim():null;
-  const files=gitRoot?git(['ls-tree','-r','--name-only',sha,'--','js','lib',':(top,glob)*.html','sw.js']).trim().split('\n').filter(graphFile):exportedFiles(root);
+  const files=gitRoot?git(['ls-tree','-r','--name-only',sha]).trim().split('\n')
+    .filter(p=>/^(?:js\/|lib\/|[^/]+$)/.test(p)&&graphFile(p)):exportedFiles(root);
   const sources=new Map();
   const read=file=>{
     if(!sources.has(file))sources.set(file,gitRoot?git(['show',sha+':'+file]):fs.readFileSync(path.join(root,file),'utf8'));
@@ -226,7 +221,11 @@ async function main(args){
   const bytes=JSON.stringify(pack)+'\n';
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
-    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile)});
+    // The release text analyzer follows argument values across local calls.
+    // Keep these physics modules and their large design table at their original
+    // URLs so the existing bounded analysis can verify each module in full.
+    const externals=['js/shared/v2/jobs/port/crane_physics.js','js/shared/v2/jobs/port/pilot.js'];
+    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),externals});
     fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(meta));
   }else if(root&&fs.existsSync(path.join(root,packFile))&&fs.readFileSync(path.join(root,packFile),'utf8')!==bytes){
     throw Error('i1_pack_mismatch');

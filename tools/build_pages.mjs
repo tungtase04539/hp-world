@@ -80,7 +80,7 @@ function buildI1Release(inputs, show) {
   }
   try {
     for (const [file, src] of inputs) write(file, src);
-    for (const file of ['tools/v2/i1_pack.mjs', 'tools/qa/i1_offgraph.mjs', 'tests/net/stubs/device.js', 'tests/net/stubs/world.js']) {
+    for (const file of ['tools/v2/i1_pack.mjs', 'tools/qa/i1_offgraph.mjs', 'tools/gfx/patch_audit.mjs']) {
       write(file, show(file));
     }
     // Only the installed compiler comes from the host's QA dependencies.

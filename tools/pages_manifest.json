@@ -2821,6 +2821,16 @@
       "text": "· NPC",
       "reason": "NPC count suffix in shift UI."
     },
+    {
+      "path": "js/v2/integration/boot.bundle.js",
+      "text": "· NPC",
+      "reason": "NPC count suffix in the bundled port shift UI."
+    },
+    {
+      "path": "js/v2/integration/boot.bundle.js",
+      "text": "G23 / XB3",
+      "reason": "Bundled material integration diagnostic label."
+    },
     "Lịch diễn Nhà hát lớn",
     "Đêm nhạc Giai điệu phố cảng",
     "Tầng 1 — Hải sản",
