@@ -112,6 +112,10 @@ export async function checkTouch({page,context,press,width,height,shot,run}){
     await swipe(cdp,[header.x+30,header.y+25],[header.x+150,header.y+26]);
   }
   await host.waitFor({state:'hidden'});await shot('closed');
+  await page.keyboard.press('m');await page.waitForSelector('#phoneScreen #map2:not([hidden])');
+  assert.equal((await page.evaluate(inspect)).tab,'map');
+  await page.goBack({waitUntil:'commit'});await page.waitForSelector('#phoneHome:not([hidden])');
+  await page.goBack({waitUntil:'commit'});await host.waitFor({state:'hidden'});
   await page.emulateMedia({reducedMotion:'reduce'});await press('#phoneLauncher');
   assert.equal(await host.evaluate(el=>getComputedStyle(el).transitionDuration),'0s');
   await press('#phoneClose');await host.waitFor({state:'hidden'});
