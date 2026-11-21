@@ -11,7 +11,7 @@ test('trang chủ: nút nổi nằm TRONG #welcome (ẩn khi vào phố), chân 
 test('brand.js gán link cho MỌI phần tử data-community, nhãn vi/en', () => {
   const s = read('js/brand.js');
   assert.match(s, /querySelectorAll\(`\[data-community="\$\{key\}"\]`\)/);
-  assert.match(s, /zaloFab:'Nhóm Zalo'/); assert.match(s, /zaloFab:'Zalo group'/);
+  assert.match(s, /community:'Nhóm Zalo'/); assert.match(s, /community:'Zalo group'/);
 });
 test('cẩm nang có nút nổi mở tab mới an toàn', () => {
   assert.match(read('cam-nang/index.html'), new RegExp('class="zalo-fab" href="' + URL_ZALO.replace(/[./]/g, '\$&') + '" target="_blank" rel="noopener noreferrer"'));
