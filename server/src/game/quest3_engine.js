@@ -12,6 +12,9 @@ import { hasStoryDeskNotes } from '../../../js/shared/content4.js';
 import { tourSceneAnchor } from '../../../js/shared/tour_anchors.js';
 import { readStoryFacts, loadOriginTables } from './origin.js';
 import { chapterGates, taskPay } from '../../../js/shared/v2/story/gates.js';
+import {chapterDefinition, chapterStep, firstMeal, helperForOption, chapterZones, legacyShiftStep, pendingChapterClaim, withShiftReceipt} from '../../../js/shared/v2/story/chapter_facts.js';
+import {readChapterEvents} from './v2/story_facts.js';
+import zonesExt from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { vnDay } from '../../../js/shared/v2/clock.js';
 import { setV2StoryFlag, v2StoryFlags } from '../../../js/shared/v2/story/flags.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
@@ -54,6 +57,15 @@ function onboardingState(row) {
 }
 
 export function createQuest3Engine({ store, db, content, config = {}, now = Date.now, resolveTarget = () => null, staging = false, readFacts = readStoryFacts, storyBus = v2bus } = {}) {
+  let chapterPorts;
+  function supported(q, ctx) {
+    if (!ctx.questSupported) return true;
+    if (!q.steps.some(s => firstMeal(q, s))) return ctx.questSupported(q);
+    // The G10 meal port handles consumption. The world still has to support
+    // this exact authored destination and every other step in the scene.
+    return chapterPorts?.canServeMeal() === true && ctx.questSupported({...q,
+      steps: q.steps.map(s => firstMeal(q, s) ? {...s, kind: 'goto'} : s)});
+  }
   if (!store || !content) throw new TypeError('quest3_dependencies');
   let current, closing = false;
   const archive = new Map(), queues = new Map(), rates = new Map(), replies = new Map();
@@ -179,21 +191,60 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
     }
     // All D3 stores lock the account before mutating. Read under that same lock so
     // a snapshot can never pair old rows with a newer revision, even across workers.
-    return db.tx(async tx => {
+    const advanced = [];
+    const result = await db.tx(async tx => {
       const accountRow = await tx.one('SELECT id,status,quest_cache_version FROM accounts WHERE id=$1 FOR UPDATE', [account]);
       if (accountRow?.status !== 'active') fail('not_eligible', 403);
       // Read active-first once: getState used to fetch history first, then this
       // snapshot discarded that progress and issued the same projection again.
-      const s = await createQuest3Store({ ...tx, tx: fn => fn(tx) }).getState(account, { activeFirst: true });
+      const scoped = createQuest3Store({ ...tx, tx: fn => fn(tx) });
+      const s = await scoped.getState(account, { activeFirst: true });
       const history = (await tx.query(`SELECT quest_id,status,updated_at,choices->'definition'->'rewards'->'xp'->>'citizen' AS xp FROM quest_progress WHERE account_id=$1 AND status IN ('done','claimed')`, [account])).rows;
       s.completedQuests = [...new Set(history.map(p => p.quest_id))];
       s.claimedQuests = [...new Set(history.filter(p=>p.status==='claimed').map(p=>p.quest_id))];
       s.citizenXp = history.filter(p => p.status === 'claimed').reduce((n, p) => n + (Number(p.xp) || 0), 0);
       s.cooldowns = Object.fromEntries(history.map(p => [p.quest_id, new Date(p.updated_at).getTime()]).sort((a, b) => a[1] - b[1]));
       if (current.data.v2) {
+        const chapters = [...s.progress];
+        for (const h of history) {
+          if (h.status !== 'done' || !['v2story.ch1.s02', 'v2story.ch2.s02', 'v2story.ch5.s03'].includes(h.quest_id) ||
+              chapters.some(p => p.questId === h.quest_id)) continue;
+          chapters.push(await tx.one(`SELECT quest_id AS "questId",quest_version AS version,status,cycle,step_id AS "stepId",
+            choices,counters,event_ids AS "eventIds",revision FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND cycle='once'`, [account, h.quest_id]));
+        }
         s.v2Facts = frozen(copy(await readFacts(tx, account, current.data.v2)));
         s.v2Origin = s.v2Facts.origin;
         s.v2Gates = chapterGates(current.data.v2.chapters, current.data.v2.sides, s.v2Facts, await v2Tables());
+        const final = current.data.v2.chapters.find(c => c.id === 'ch6');
+        const complete = final?.scenes?.length && final.scenes.every(scene => s.completedQuests.includes('v2story.' + scene.id));
+        s.v2ChapterZones = [];
+        if (complete && s.v2Facts.chaptersDone?.includes('ch6')) {
+          const access = await chapterPorts?.regionAccess?.(tx, account);
+          s.v2ChapterZones = chapterZones(s.v2Facts.chaptersDone, zonesExt, access);
+        }
+        for (const p of chapters) {
+          if (p?.choices?.definition?.v2?.source !== 'G13b') continue;
+          const definition = chapterDefinition(p.choices.definition);
+          const historical = legacyShiftStep(p);
+          if (pendingChapterClaim(p)) s.completedQuests = s.completedQuests.filter(id => id !== p.questId);
+          const step = historical ?? (p.status === 'active' && chapterStep(definition, p.stepId));
+          if (!step || firstMeal(definition, step) || step.fact.what === 'shop_helper') continue;
+          const events = await readChapterEvents(tx, account, p, step, s.v2Facts, await v2Tables(), now());
+          let changed = p;
+          for (const event of events) {
+            if (historical) changed = withShiftReceipt(p, event);
+            else {
+              changed = advance(definition, changed, event, {state: stateOf(s, {}), now: {utcMs: now()}}).progress;
+              if (changed !== p && step.fact.chapterShift) changed = withShiftReceipt(changed, event);
+            }
+            if (changed.stepId !== step.id) break;
+          }
+          if (changed === p) continue;
+          const saved = await scoped.saveProgress(account, changed, {cycle: p.cycle, expectedRevision: Number(p.revision)});
+          Object.assign(p, changed, {revision: saved.revision, updatedAt: saved.updated_at});
+          if (p.status === 'done') s.completedQuests.push(p.questId);
+          advanced.push([definition, step.id]);
+        }
         // getState is bounded/active-first. Story choices must survive that
         // window and resolve oldest-to-newest, as required by v2StoryFlags.
         s.v2Flags = v2StoryFlags((await tx.query(`SELECT quest_id AS "questId",choices
@@ -204,10 +255,12 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
         + COALESCE((SELECT revision FROM onboarding WHERE account_id=$1),0)
         + (SELECT COUNT(*) FROM passport_stamps WHERE account_id=$1)
         + COALESCE((SELECT MAX(balance_version) FROM wallet_ledger WHERE account_id=$1),0)) AS revision`, [account]);
-      return { ...s, revision: Number(row.revision), catalogVersion: current.version, [GENERATION]: Number(accountRow.quest_cache_version) };
+      return { ...s, revision: Number(row.revision), catalogVersion: current.version, [GENERATION]: Number(accountRow.quest_cache_version) + advanced.length };
     });
+    for (const [definition, stepId] of advanced) storyProgressed(account, definition, stepId);
+    return result;
   }
-  const find = p => p.choices?.definition ?? archive.get(`${p.questId}:${p.version}`);
+  const find = p => chapterDefinition(p.choices?.definition ?? archive.get(`${p.questId}:${p.version}`));
   const stateOf = (s, ctx) => ({ flags: story2Flags(s.progress), doneQuests: s.completedQuests ?? s.progress.filter(p => ['done', 'claimed'].includes(p.status)).map(p => p.questId), jobLevels: Object.fromEntries(s.jobs.map(j => [j.job_id, j.level])), age: ctx.age, features: ctx.features ?? {},
     ...(current.data.v2 ? { flags: { ...story2Flags(s.progress), ...(s.v2Flags ?? v2StoryFlags(s.progress)) }, v2Origin: s.v2Origin, v2Gates: s.v2Gates } : {}) });
   function storyProgressed(account, q, stepId) {
@@ -307,6 +360,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const q = find(p);
       if (!q) fail('service_unavailable', 503); // Missing historical content must never silently upgrade an active quest.
       const step = q.steps.find(t => t.id === p.stepId);
+      if (chapterStep(q, p.stepId)) continue; // Only the locked chapter owner can attest these steps.
       // Legacy NPC interactions cannot finish a pinned story conversation.
       // Its tree, selected node and handoff inventory are committed together
       // by the story command path, including alternative talk branches.
@@ -407,7 +461,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (intent.kind === 'start') {
         const q = current.quests.find(q => q.id === intent.targetId);
         if (!q || oldDaily(q) || !eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() })) fail('not_eligible', 403);
-        if (ctx.questSupported && !ctx.questSupported(q)) fail('service_unavailable', 503);
+        if (!supported(q, ctx)) fail('service_unavailable', 503);
         if (cycleProgress(s, q)) fail('not_eligible', 403);
         if (s.progress.some(p => p.questId === q.id && p.status === 'active')) fail('not_eligible', 403);
         if (q.repeat.mode === 'cooldown' && now() - (s.cooldowns?.[q.id] ?? -Infinity) < q.repeat.cooldownS * 1000) fail('not_eligible', 403);
@@ -424,7 +478,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       if (intent.kind === 'claim') {
         const p = s.progress.find(p => p.questId === intent.targetId && p.status === 'done') ?? await store.getClaimable?.(account, intent.targetId);
         const q = p && find(p);
-        if (!q) fail('not_eligible', 403);
+        if (!q || pendingChapterClaim(p)) fail('not_eligible', 403);
         // Rewards are read from the pinned server definition, never from intent fields.
         if (q.rewards.items?.length || Object.keys(q.rewards.xp ?? {}).some(k => k !== 'citizen')) fail('service_unavailable', 503);
         const rewards = Object.fromEntries(Object.entries(q.rewards).filter(([k]) => ['money', 'entitlements', 'stamps'].includes(k)));
@@ -455,6 +509,8 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
           if (option?.effect?.type === 'setLocalFlag') action.choices.flags = setV2StoryFlag(action.choices.flags, option.effect.value,
             Object.values(action.choices.dialogueDefinitions ?? {}));
           const effects = q.v2.effects?.[option?.id];
+          const preferred = helperForOption(q, option?.id);
+          if (preferred) action.choices.preferredHelper = preferred;
           if (effects?.length && !(action.choices.v2Effects ?? []).some(record => record.optionId === option.id))
             action.choices.v2Effects = [...(action.choices.v2Effects ?? []), { optionId: option.id, effects: copy(effects), status: 'pending' }];
         }
@@ -508,6 +564,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const failure = results.find(result => result.status === 'rejected');
       if (failure) throw failure.reason;
     },
+    bindChapterPorts(ports) { chapterPorts = ports; },
     async state(account, ctx) { guard(ctx); return serial(account, async () => { await release(account); await store.enterOnboarding?.(account); return snapshot(account); }); },
     observe(account, event, ctx) {
       guard(ctx);
@@ -552,7 +609,7 @@ export function createQuest3Engine({ store, db, content, config = {}, now = Date
       const s = await snapshot(account), active = new Set(s.progress.filter(p => ['active', 'done'].includes(p.status)).map(p => `${p.questId}:${p.version}`));
       const definitions = new Map([...archive.values(), ...s.progress.filter(p => ['active', 'done'].includes(p.status)).map(find)].filter(Boolean).map(q => [`${q.id}:${q.version}`, q]));
       const quests = [...definitions.values()].filter(q => active.has(`${q.id}:${q.version}`) ||
-        !oldDaily(q) && (!ctx.questSupported || ctx.questSupported(q)) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() }) && (q.kind === 'main' || q.deskFallback === true || distance(ctx.position, targetPoint(q.giver, ctx)) <= 50));
+        !oldDaily(q) && supported(q, ctx) && current.quests.some(c => c.id === q.id && c.version === q.version) && eligible(q, stateOf(s, ctx), { gameHour: Math.floor(ctx.gameHour), utcMs: now() }) && (q.kind === 'main' || q.deskFallback === true || distance(ctx.position, targetPoint(q.giver, ctx)) <= 50));
       const result = { version: current.version, quests: copy(quests), tutorial: copy(current.data.tutorial?.steps ?? []) };
       return { ...result, etag: `"${createHash('sha256').update(JSON.stringify(result)).digest('hex')}"` };
     },

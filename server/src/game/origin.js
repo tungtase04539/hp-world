@@ -1,10 +1,12 @@
+import recipes from '../../../content/v2/recipes.json' with {type: 'json'};
 // Opt-in G18 authority. No storage, timer or subscription is touched on import.
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { parseBool } from './v2/registry.js';
-import { createQuest3Store } from './quest3_store.js';
+import { createQuest3Store, ledger } from './quest3_store.js';
 import { httpError } from '../http/router.js';
 import { isUuid } from '../chat/util.js';
-import { tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
+import { advance, tutorialTransition, TUTORIAL_STEPS } from '../../../js/shared/quest3.js';
 import { freezeData, rankOf } from '../../../js/shared/v2/econ.js';
 import { vnDay } from '../../../js/shared/v2/clock.js';
 import { LEGACY_MAPS } from '../../../js/shared/v2/ids.js';
@@ -12,6 +14,9 @@ import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
 import { originRow, bonusGroups, starterItems, originBonusActive } from '../../../js/shared/v2/story/origins.js';
 import { chapterClaims } from '../../../js/shared/v2/story/side_arcs.js';
 import { factMet, stateEventForStep, busEventForStep } from '../../../js/shared/v2/story/gates.js';
+import {chapterDefinition, chapterStep, firstMeal, firstMealMenu, mealKey, pendingLegacyHire, helperAvailable, helperAssignment, helperForOption, preferredHelper} from '../../../js/shared/v2/story/chapter_facts.js';
+import {applyShopIntent, shopView} from '../../../js/shared/v2/shop_sim.js';
+import {triKyEligible} from '../../../js/shared/v2/npc80/tri_ky.js';
 import { readV2StoryFacts } from './v2/story_facts.js';
 import { readVenues } from './v2/venues.js';
 
@@ -21,6 +26,7 @@ export function v2On(app) {
   return (app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) === true;
 }
 
+const breakfastMenu = firstMealMenu(recipes);
 const root = new URL('../../../', import.meta.url);
 const json = async path => JSON.parse(await readFile(new URL(path, root), 'utf8'));
 let tablesPromise, sourcesPromise;
@@ -92,7 +98,7 @@ async function legacy(q, account) {
     OR EXISTS(SELECT 1 FROM job_levels WHERE account_id=$1 AND level>1) AS legacy`, [account])).legacy;
 }
 
-export function createOrigin({ db, tables, playtime, quest3, authority, bus, now = Date.now } = {}) {
+export function createOrigin({ db, tables, playtime, quest3, authority, bus, shop4, npcRel, needs, now = Date.now } = {}) {
   if (!db || !tables) throw new TypeError('origin_dependencies');
   const clockChanged = Symbol('origin-day-changed');
   async function clockFor(account) {
@@ -168,7 +174,9 @@ export function createOrigin({ db, tables, playtime, quest3, authority, bus, now
       for (let i = 0; i < initial.choices.definition.steps.length; i++) {
         const p = snapshot.progress.find(p => p.questId === initial.questId && p.cycle === initial.cycle);
         if (p?.status !== 'active') break;
-        const step = p.choices.definition.steps.find(step => step.id === p.stepId);
+        const definition = chapterDefinition(p.choices.definition);
+        if (chapterStep(definition, p.stepId)) break;
+        const step = definition.steps.find(step => step.id === p.stepId);
         const branch = [step, ...(step?.anyOf ?? [])].find(step =>
           ['job_rank', 'own', 'npc_level', 'quality_streak'].includes(step?.kind) && factMet(step.fact, facts, tables));
         const fragment = stateEventForStep(branch, facts, tables);
@@ -191,12 +199,93 @@ export function createOrigin({ db, tables, playtime, quest3, authority, bus, now
     const id = payload.offerId ?? payload.shiftId ?? payload.requestId ?? payload.entryId;
     const eventId = `bus:${kind}:${id}`;
     if (eventKey.test(eventId)) for (const p of snapshot.progress.filter(p => p.status === 'active' && p.choices?.definition?.v2)) {
-      const step = p.choices.definition.steps.find(step => step.id === p.stepId);
+      const definition = chapterDefinition(p.choices.definition);
+      if (chapterStep(definition, p.stepId)) continue;
+      const step = definition.steps.find(step => step.id === p.stepId);
       const fragment = [step, ...(step?.anyOf ?? [])].map(step => busEventForStep(step, kind, payload, facts, tables)).find(Boolean);
       if (fragment) await engine.observe(payload.accountId, { ...fragment, kind: fragment.kind === 'job' ? 'job_done' : fragment.kind, eventId, accountId: payload.accountId,
         serverAt: Math.floor(now()), verified: true }, ctx);
     }
     await advanceFacts(payload.accountId);
+  }
+  const savedScene = (tx, account, id) => tx.one(`SELECT quest_id AS "questId", quest_version AS version, cycle, status,
+    step_id AS "stepId", counters, choices, event_ids AS "eventIds", revision FROM quest_progress
+    WHERE account_id=$1 AND quest_id=$2 AND cycle='once' FOR UPDATE`, [account, id]);
+  async function settleChapterStep(tx, account, definition, row, event, changes) {
+    const prior = await tx.one("SELECT 1 FROM quest_progress WHERE account_id=$1 AND quest_id=$2 AND status IN ('done','claimed')", [account, definition.requires.questDone]);
+    const next = advance(definition, row, event, {state: {doneQuests: prior ? [definition.requires.questDone] : []}, now: {utcMs: event.serverAt}});
+    if (next.progress === row) throw httpError(403, 'not_eligible');
+    Object.assign(next.progress.choices, changes);
+    const store = createQuest3Store({...tx, tx: fn => fn(tx)});
+    await store.saveProgress(account, next.progress, {cycle: row.cycle, expectedRevision: Number(row.revision)});
+  }
+  async function eatMeal(account, body, ctx) {
+    if (!body || Object.keys(body).length !== 2 || typeof body.questId !== 'string' || !/^v2story\.ch0_[a-z_]+\.s03$/.test(body.questId)) throw httpError(400, 'bad_request');
+    const dish = breakfastMenu.find(d => d.foodId === body.foodId);
+    if (!dish) throw httpError(400, 'bad_request');
+    if (!playable(ctx)) throw httpError(403, 'not_eligible');
+    const health = service(needs);
+    if (!health?.consumeTx) throw httpError(503, 'service_unavailable');
+    const result = await db.tx(async tx => {
+      await lock(tx, account);
+      const row = await savedScene(tx, account, body.questId);
+      const q = row?.choices?.definition, step = q?.steps.find(s => firstMeal(q, s));
+      if (!step) throw httpError(403, 'not_eligible');
+      const key = mealKey(q, step);
+      if (row.eventIds.includes(key) && row.choices.firstMeal === dish.foodId) return {ok: true, replay: true};
+      if (row.stepId !== step.id || row.status !== 'active') throw httpError(403, 'not_eligible');
+      const proof = await ctx.perform?.({kind: 'consume', targetId: q.id}, null,
+        {quest: q, progress: row, action: {kind: 'consume', target: step.target, branch: step}});
+      if (proof?.accountId !== account || proof.storyVerified !== true) throw httpError(403, 'not_eligible');
+      await ledger(tx, account, account + ':' + key, 'story_meal', -dish.price, 'none', 'expense');
+      await health.consumeTx(tx, account, {kind: 'food', id: dish.foodId, key});
+      await settleChapterStep(tx, account, q, row, {kind: 'consume', target: step.target, serverAt: proof.serverAt, eventId: key}, {firstMeal: dish.foodId});
+      return {ok: true, chapterId: q.v2.chapter, stepId: step.id};
+    });
+    if (!result.replay) service(bus)?.emit('v2.story.progress', {accountId: account, chapterId: result.chapterId, stepId: result.stepId});
+    return result;
+  }
+  async function hireHelper(account, body, ctx) {
+    if (!body || Object.keys(body).length !== 1 || typeof body.optionId !== 'string') throw httpError(400, 'bad_request');
+    if (!playable(ctx)) throw httpError(403, 'not_eligible');
+    const shop = service(shop4), contacts = service(npcRel);
+    if (!shop || !contacts) throw httpError(503, 'service_unavailable');
+    // Shop4's account/lot lock also serializes invitations with phone commands,
+    // release/reclaim and quest claims. The assignment and story receipt commit together.
+    return shop.locked([account], async (tx, emits) => {
+      const row = await savedScene(tx, account, 'v2story.ch5.s03');
+      const definition = chapterDefinition(row?.choices?.definition), npc = helperForOption(definition, body.optionId);
+      if (!npc) throw httpError(403, 'not_eligible');
+      const previous = row.choices.chapterHire;
+      if (previous && previous.npcId === npc) return {ok: true, replay: true, ...previous};
+      const legacyHire = pendingLegacyHire(row);
+      const step = legacyHire ? definition.steps.at(-1) : chapterStep(definition, row.stepId);
+      if ((!legacyHire && row.status !== 'active') || step?.fact.what !== 'shop_helper') throw httpError(403, 'not_eligible');
+      const at = Math.floor(now());
+      if (!helperAvailable(contacts.npcState(npc, at))) throw httpError(409, 'helper_unavailable');
+      const triKyNpcIds = (await tx.query('SELECT npc_id,points FROM v2_npc_rel WHERE account_id=$1', [account])).rows
+        .filter(r => triKyEligible(r.points)).map(r => r.npc_id);
+      if (!triKyNpcIds.includes(npc)) throw httpError(409, 'helper_not_tri_ky');
+      await shop.flush(tx, account);
+      const before = await shop.accrue(tx, account, await shop.read(tx, account), at, emits);
+      const assignment = helperAssignment(Object.values(before.lots), account, npc);
+      if (!assignment) throw httpError(409, 'helper_limit');
+      const intent = {kind: 'helper_npcs', requestId: randomUUID(), ...assignment};
+      await tx.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['shop4:' + assignment.lotId]);
+      const change = applyShopIntent(shop.tables, before, account, intent, {now: at, triKyNpcIds});
+      if (!change.ok) throw httpError(409, change.code);
+      const hire = {npcId: npc, lotId: change.lotId, requestId: intent.requestId};
+      await shop.pay(tx, change.moves);
+      await shop.save(tx, before, change.state);
+      await shop.flush(tx, account);
+      const result = {ok: true, kind: intent.kind, lotId: change.lotId, state: {...shopView(shop.tables, change.state, account, at), helperCandidates: triKyNpcIds}};
+      await tx.query('INSERT INTO v2_shop4_commands(account_id,request_id,intent,result) VALUES($1,$2,$3,$4)', [account, intent.requestId, intent, result]);
+      const event = {kind: 'own', fact: step.fact, serverAt: at, eventId: 'hire:' + intent.requestId};
+      const active = legacyHire ? {...row, status: 'active', stepId: step.id} : row;
+      await settleChapterStep(tx, account, definition, active, event, {chapterHire: hire, preferredHelper: preferredHelper(definition, row)});
+      emits.push(['v2.story.progress', {accountId: account, chapterId: definition.v2.chapter, stepId: step.id}]);
+      return {ok: true, ...hire};
+    });
   }
   async function choose(account, body, ctx) {
     if (!validChoice(body, tables)) throw httpError(400, 'bad_request');
@@ -245,7 +334,7 @@ export function createOrigin({ db, tables, playtime, quest3, authority, bus, now
     });
   }
   return Object.freeze({ async state(account) { await advanceFacts(account); return view(account); },
-    choose, originBonus, advanceFacts, consumeEvent, rollDays });
+    choose, eatMeal, hireHelper, originBonus, advanceFacts, consumeEvent, rollDays });
 }
 
 export const ORIGIN_BUS_KINDS = Object.freeze(['v2.legacy.jobs3.shift_paid', 'v2.shift.done',
@@ -256,11 +345,16 @@ export async function registerOrigin(app) {
   if (app.has('v2origin')) return app.get('v2origin');
   const get = name => app.has(name) ? app.get(name) : null;
   const svc = createOrigin({ db: app.db, tables: await loadOriginTables(), playtime: () => get('playtime'),
-    quest3: () => get('quest3'), authority: () => get('quest3Authority'), bus: () => get('v2bus'), now: () => app.nowMs?.() ?? Date.now() });
+    quest3: () => get('quest3'), needs: () => get('needs'), shop4: () => get('shop4'), npcRel: () => get('npcRel'), authority: () => get('quest3Authority'), bus: () => get('v2bus'), now: () => app.nowMs?.() ?? Date.now() });
   let attached = false, stopped = false, attempts = 0, retry;
   const off = [];
   const warn = () => app.log?.warn?.('v2 origin service unavailable');
+  const chapterPorts = Object.freeze({
+    canServeMeal: () => typeof get('needs')?.consumeTx === 'function',
+    regionAccess: (tx, account) => get('worldV2')?.regionAccess?.(tx, account),
+  });
   function attach() {
+    if (!stopped) get('quest3')?.bindChapterPorts?.(chapterPorts);
     if (stopped || attached || !app.has('v2bus')) return attached;
     const bus = app.get('v2bus');
     for (const kind of ORIGIN_BUS_KINDS) off.push(bus.on(kind, payload => { svc.consumeEvent(kind, payload).catch(warn); }));
@@ -300,6 +394,7 @@ export async function registerOrigin(app) {
     catch (error) {
       if (error.status) throw error;
       if (error.message === 'stale_revision') throw httpError(409, 'stale_revision');
+      if (error.message === 'insufficient_funds') throw httpError(409, 'insufficient_funds');
       if (['account_unavailable', 'not_eligible'].includes(error.message)) throw httpError(403, 'not_eligible');
       throw httpError(503, 'service_unavailable');
     }
@@ -312,5 +407,13 @@ export async function registerOrigin(app) {
     const { account, ctx } = await identity(req);
     return publicService.choose(account, req.json, ctx);
   }), { bodyLimit: 512 });
+  app.http.post('/v1/origin/helper', req => safely(async () => {
+    const {account, ctx} = await identity(req);
+    return publicService.hireHelper(account, req.json, ctx);
+  }), {bodyLimit: 512});
+  app.http.post('/v1/origin/meal', req => safely(async () => {
+    const {account, ctx} = await identity(req);
+    return publicService.eatMeal(account, req.json, ctx);
+  }), {bodyLimit: 512});
   return publicService;
 }
