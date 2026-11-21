@@ -255,7 +255,8 @@ async function runShellSmoke({browser, base, out, report, save}) {
         for (const theme of ['day','night']) {
           await page.evaluate(theme => hp3dTheme.setMode(theme), theme);
           for (const detent of ['half','full']) {
-            await page.locator(`#phoneDetents [data-detent=${detent}]`).click();
+            // owner 21/11: bỏ nấc liếc. The grab handle toggles the two heights.
+            if (await page.locator('#phone').getAttribute('data-detent') !== detent) await page.locator('#phoneTrayHandle').click();
             const state = await page.evaluate(auditFleetPhone);
             state.contrast=await page.evaluate(contrastAudit);
             assert.ok(state.contrast.checked>0);assert.deepEqual(state.contrast.failures,[],`${lang}/${theme}/${detent}: contrast including disabled controls`);

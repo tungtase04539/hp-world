@@ -1,8 +1,7 @@
 import { mountQuests } from './quests.js';
 import { registerPhoneApp } from './registry.js';
 import { installPostcard } from '../ui/tour-postcard.js';
-import {drawBase} from '../map2/render.js';
-import { mountMap, closeMap, setDestination, getMapInfo } from '../map2/index.js';
+import { mountMap, closeMap, setDestination } from '../map2/index.js';
 import { NPC_DATA } from '../npcs.js';
 import { LANDMARKS } from '../landmarks.js';
 import { quests } from '../quests.js';
@@ -108,7 +107,7 @@ function contacts(host,ctx,onlineFriends=null) {
   for(const [key,titleVi,titleEn] of [['friends','Bạn bè','Friends'],['club','Hội','Club'],['npcs','Người đã gặp','People met']]) {
     if(ctx.solo&&key!=='npcs')continue;
     add(host,'h2',tr(ctx,titleVi,titleEn));const people=groups[key];if(!people.length)add(host,'p',key==='npcs'?tr(ctx,'Trò chuyện với ai trong phố, người ấy sẽ có tên ở đây.','People you talk to around town will appear here.'):tr(ctx,'Chưa có liên hệ.','No contacts yet.'),'phoneMuted');
-    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?tr(ctx,'Đang online','Online'):tr(ctx,'Ngoại tuyến','Offline'),'phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,tr(ctx,'Gọi','Call'),()=>{ctx.game?.resident?.signal('call:'+person.id);return ctx.solo?(ctx.openCall?ctx.openCall(person):callScreen(host,ctx,person)):ctx.openApp('calls',{who:person});}).dataset.coach='contact.'+person.id+'.call';if(!ctx.solo)button(actions,tr(ctx,'Nhắn','Message'),()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
+    for(const person of people){const card=add(host,'article',null,'phoneCard');if(person.kind==='npc'){const portrait=cdeImage('portrait',person.id);if(portrait)card.append(portrait);}add(card,'strong',person.label);if(person.kind==='player'&&typeof person.data.online==='boolean')add(card,'small',person.data.online?tr(ctx,'Đang online','Online'):tr(ctx,'Ngoại tuyến','Offline'),'phoneMuted');const actions=add(card,'div',null,'phoneRow');button(actions,tr(ctx,'Gọi','Call'),()=>{ctx.game?.resident?.signal('call:'+person.id);return ctx.solo?callScreen(host,ctx,person):ctx.openApp('calls',{who:person});}).dataset.coach='contact.'+person.id+'.call';if(!ctx.solo)button(actions,tr(ctx,'Nhắn','Message'),()=>ctx.openApp('messages',{who:person}));if(Number.isFinite(person.x))button(actions,tr(ctx,'Chỉ đường','Directions'),()=>{setDestination({...person,label:person.label});ctx.openApp('maps');});
       if(person.kind!=='npc'&&!ctx.solo){
         const target=person.kind==='player'?{friendNo:person.id}:{target:person.id};
         button(actions,tr(ctx,'Ghé nhà','Visit home'),()=>ctx.game.home?.enter(target));
@@ -151,16 +150,11 @@ export function installPhoneApps(v2) {
   const cameraLauncher=createCameraLauncher();
   registerPhoneApp({id:'photo',title:{vi:'Máy ảnh',en:'Camera'},icon:icon('camera'),order:10,solo:true,mount(host,ctx,params){postcardGame=ctx.game;cameraLauncher(host,ctx,params);}});
   registerPhoneApp({id:'guide',title:{vi:'Cẩm nang',en:'Guide'},icon:icon('guide'),order:0,solo:true,mount:mountGuide});
-  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,
-    preview(canvas){
-      const {position}=getMapInfo();
-      drawBase(canvas.getContext('2d'),canvas.width,canvas.height,position.x,position.z,340,Math.PI,true,'clean',document.documentElement.dataset.theme==='night');
-    },
-    mount(host,ctx,params){
+  registerPhoneApp({id:'maps',title:{vi:'Bản đồ',en:'Map'},icon:icon('map'),order:1,solo:true,mount(host,ctx,params){
     mountMap(host,ctx);
     // C1 opens moving map at Nửa/Hẹp. Keep the existing map body and controls,
     // but start its secondary place sheet collapsed so the city remains legible.
-    if(host.closest('#phone')?.dataset.detent==='half'){
+    if(['half','peek'].includes(host.closest('#phone')?.dataset.detent)){
       const sheet=host.querySelector('#map2Sheet'),handle=host.querySelector('#map2SheetHandle');
       sheet?.classList.remove('expanded');handle?.setAttribute('aria-expanded','false');
     }
@@ -178,7 +172,7 @@ export function installPhoneApps(v2) {
   },onParams:mapDestination,unmount(){closeMap();}});
   configurePhoneCalls(callScreen);
   registerFriends(registerPhoneApp,{entries,taskHint,callNearbyMoto,setDestination,callScreen});
-  registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('user'),order:2,solo:true,mount:contacts,preview:(host,ctx)=>contacts(host,{...ctx,openApp:ctx.open,openCall:who=>ctx.open('contacts',{who,call:true})})});
+  registerPhoneApp({id:'contacts',title:{vi:'Danh bạ',en:'Contacts'},icon:icon('user'),order:2,solo:true,mount:contacts});
   registerPhoneApp({id:'community',title:{vi:'Chơi cùng bạn',en:'Play together'},icon:icon('chat-pair'),order:3,solo:false,mount(host,ctx){
     host.replaceChildren();add(host,'h2',tr(ctx,'Chơi cùng bạn','Play together'));
     for(const [selector,vi,en] of [['.pc-platform-launch','Nhóm, thư & tin mới','Party, mail & news'],['#voiceToggle','Trò chuyện bằng giọng nói','Voice chat']]){

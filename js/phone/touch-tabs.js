@@ -3,7 +3,7 @@ export const TOUCH_TABS = Object.freeze([
   {id:'map', title:{vi:'Bản đồ',en:'Map'}, icon:'map', apps:['maps']},
   {id:'quest', title:{vi:'Nhiệm vụ',en:'Quests'}, icon:'flag', apps:['quests','resident-guide','tour-stamps','street_news','jobs4','so']},
   {id:'contact', title:{vi:'Liên lạc',en:'Contacts'}, icon:'messages', apps:['contacts','messages','friends','club','calls','groups','chat','npc-contacts']},
-  {id:'more', title:{vi:'Thêm',en:'More'}, icon:'grid', apps:['wallet','wardrobe','home','quan','activities','photo','talents','guide','settings','feedback','shop4','fleet','house','album','rep','origin']},
+  {id:'more', title:{vi:'Thêm',en:'More'}, icon:'grid', apps:['wallet','wheel','garage','wardrobe','home','quan','activities','photo','talents','guide','feedback','settings','shop4','fleet','house','album','rep','origin']},
 ]);
 const primary=new Map(TOUCH_TABS.flatMap(tab=>tab.apps.map(id=>[id,tab.id])));
 const aliases={map:'maps',story:'quests','story-messages':'messages',community:'friends','resident-social':'friends','thu-vui':'activities',wheel:'wallet',garage:'wallet'};

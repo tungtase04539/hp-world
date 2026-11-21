@@ -6,7 +6,11 @@ import {renderStreetNews} from './street_news.js';
 
 const shortcuts={
   chat:{target:'btnChat',title:{vi:'Trò chuyện',en:'Chat'},icon:'messages'},
-  feedback:{target:'demoFeedbackButton',title:{vi:'Góp ý',en:'Feedback'},icon:'guide'},
+  feedback:{target:'demoFeedbackButton',title:{vi:'Góp ý',en:'Feedback'},icon:'lightbulb',tint:'sun'},
+};
+const walletPages={
+  wheel:{title:{vi:'Vòng quay chủ đề',en:'Theme wheel'},icon:'wheel',tint:'accent'},
+  garage:{title:{vi:'Gara',en:'Garage'},icon:'motorcycle',tint:'teal'},
 };
 const news={id:'street_news',title:{vi:'Tin phố',en:'Street news'},icon:'calendar',solo:true,
   mount(host,ctx){
@@ -21,6 +25,7 @@ function node(tag,cls,text){
 function button(cls,action){
   const b=node('button',cls);b.type='button';b.onclick=action;return b;
 }
+export function touchShortcut(id){return Object.hasOwn(shortcuts,id)?shortcuts[id].target:null;}
 export function touchRouteController(route,apps,isSolo){
   if(route.id===news.id)return {app:news,tabs:[]};
   return phoneRouteController(route,apps,isSolo);
@@ -31,15 +36,20 @@ export function touchEntries(tab,apps,isSolo,lookup=id=>document.getElementById(
   for(const id of apps.keys())if(tab==='more'&&touchTabFor(id)==='more')ids.add(id);
   const rows=[];
   for(const id of ids){
+    if(Object.hasOwn(walletPages,id)){
+      if(apps.has('wallet'))rows.push({id,...walletPages[id],locked:isSolo});
+      continue;
+    }
     const shortcut=shortcuts[id];
     if(shortcut){
-      const target=lookup(shortcut.target);if(target)rows.push({id,...shortcut,locked:false});
+      if(isSolo||lookup(shortcut.target))rows.push({id,...shortcut,locked:isSolo});
       continue;
     }
     const route=resolvePhoneRoute(id),online=touchRouteController(route,apps,false);
     if(!online)continue;
     const meta=PHONE_APPS.find(app=>app.id===id)||apps.get(id)||online.app;
-    rows.push({id,title:meta.title,icon:typeof meta.icon==='string'&&!meta.icon.includes('/')?meta.icon:'guide',
+    const title=id==='calls'?{vi:'Cuộc gọi',en:'Calls'}:id==='quests'||id==='tour-stamps'?online.app.title:meta.title;
+    rows.push({id,title,icon:typeof meta.icon==='string'&&!meta.icon.includes('/')?meta.icon:'guide',
       tint:meta.tint||meta.accent||'teal',locked:isSolo&&!touchRouteController(route,apps,true)});
   }
   return rows;
@@ -68,20 +78,33 @@ export function makeTouchTabs(select){
   return {nav,update};
 }
 
-function objectiveCard(ctx){
-  const card=node('article','phoneTouchGoal');
-  const copy=node('div'),source=document.querySelector('.hud-objective-open');
+export function updateObjectiveCard(card,ctx){
+  const copy=card.firstChild,source=document.querySelector('.hud-objective-open');
+  const content=[];
   // The HUD owns localization and formatting of the current live objective.
   // Clone its rendered copy only. Its controls stay in the city.
-  if(source)for(const child of source.children)copy.append(child.cloneNode(true));
-  else copy.append(node('strong','',tr(ctx,'Khám phá phố Cảng','Explore the port city')));
-  const go=button('phoneTouchDirections',()=>{
+  if(source)for(const child of source.querySelectorAll(':scope > strong, :scope > span:not(.lean-guide), :scope > small')){
+    const item=child.cloneNode(true);item.querySelector('.u3-pc-stamp-count')?.remove();content.push(item);
+  }
+  else content.push(node('strong','',tr(ctx,'Khám phá phố Cảng','Explore the port city')));
+  if(copy.children.length!==content.length||content.some((n,i)=>!n.isEqualNode?.(copy.children[i])))copy.replaceChildren(...content);
+  card.lastElementChild.onclick=()=>{
     const destination=ctx.objective.destination||ctx.game?.hudObjectiveTarget;
-    if(destination)ctx.open('maps',{destination});else ctx.open('quests',{story:true});
-  });
-  go.append(icon('navigate',{size:18}),node('span','',tr(ctx,'Chỉ đường','Directions')));card.append(copy,go);return card;
+    ctx.open('maps',destination?{destination}:undefined);
+  };
+}
+function objectiveCard(ctx){
+  const card=node('article','phoneTouchGoal'),go=button('phoneTouchDirections');
+  go.append(icon('navigate',{size:18}),node('span','',tr(ctx,'Chỉ đường','Directions')));
+  card.append(node('div'),go);updateObjectiveCard(card,ctx);return card;
 }
 
+let mapRenderer;
+export function updateTouchMap(canvas){
+  if(!canvas?.isConnected)return;
+  if(mapRenderer){mapRenderer(canvas);return;}
+  import('./touch-map.js').then(({drawPreview})=>{mapRenderer=drawPreview;if(canvas.isConnected)drawPreview(canvas);});
+}
 function mapPreview(host,ctx){
   const wrap=node('div','phoneMapPreview'),open=button('phonePreviewMap',()=>ctx.open('maps'));
   open.dataset.app='maps';open.dataset.coach='app.maps';open.setAttribute('aria-label',tr(ctx,'Mở bản đồ','Open map'));
@@ -93,7 +116,7 @@ function mapPreview(host,ctx){
     launch.setAttribute('aria-label',label);launch.append(icon(glyph));controls.append(launch);
   }
   wrap.append(open,controls);host.append(wrap,objectiveCard(ctx));
-  ctx.apps.get('maps')?.preview?.(canvas);
+  updateTouchMap(canvas);
 }
 
 export function renderTouchHome(host,ctx){
@@ -102,25 +125,33 @@ export function renderTouchHome(host,ctx){
   host.replaceChildren();host.setAttribute('role','tabpanel');host.setAttribute('aria-labelledby','phone-section-'+tab);
   if(tab==='map'&&entries.length)mapPreview(host,ctx);
   else{
-    if(tab==='quest')host.append(objectiveCard(ctx));
+    if(tab==='quest'){
+      const card=objectiveCard(ctx);card.classList.add('phoneQuestGoal');host.append(card);
+      if(entries.some(entry=>entry.id==='quests')){
+        const choices=node('div','phoneContactLinks');
+        for(const [id,label] of [['tour',tr(ctx,'Chuyến làm quen','City tour')],['daily',tr(ctx,'Hằng ngày','Daily')],['optional',tr(ctx,'Tuỳ chọn','Optional')]]){
+          const choice=button('phoneEntry',()=>open('quests',{tab:id}));choice.textContent=label;choices.append(choice);
+        }
+        host.append(choices);
+      }
+    }
     const menu=node('div',tab==='more'?'phoneMoreGrid':tab==='contact'?'phoneContactLinks':'phoneQuestList');
+    const otherContacts=node('div','phoneQuestList');
     for(const entry of entries){
-      const b=button('phoneEntry',()=>{
-        if(entry.target){ctx.close();document.getElementById(entry.target)?.click();}
-        else open(entry.id);
-      });
+      const b=button('phoneEntry',()=>open(entry.id));
       b.dataset.app=entry.id;b.dataset.coach='app.'+entry.id;b.disabled=entry.locked;
       const well=node('span','phoneWell phoneTint-'+(entry.tint||'teal'));well.append(icon(entry.icon,{size:22}));
       b.append(well,node('span','phoneEntryName',entry.title[ctx.lang]||entry.title.vi));
       if(entry.locked){const tag=node('small','phoneLock');tag.append(icon('lock',{size:14}),node('span','',tr(ctx,'Cần trực tuyến','Online only')));b.append(tag);}
       else if(tab==='quest')b.append(icon('chevron-right',{size:18}));
-      menu.append(b);
+      if(tab==='contact'&&!['contacts','messages','friends'].includes(entry.id))otherContacts.append(b);else menu.append(b);
     }
     host.append(menu);
-    if(tab==='contact'&&apps.get('contacts')?.preview){
+    if(tab==='contact'&&apps.get('friends')?.preview){
       const directory=node('div','phoneContactPreview');host.append(directory);
-      apps.get('contacts').preview(directory,ctx);
+      apps.get('friends').preview(directory,ctx);
     }
+    if(otherContacts.childElementCount)host.append(otherContacts);
   }
   // Notices remain actionable on the section that owns the destination.
   for(const n of ctx.notices.filter(n=>!n.read&&touchTabFor(n.app)===tab).slice(0,3)){

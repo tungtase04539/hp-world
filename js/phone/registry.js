@@ -6,7 +6,7 @@ import {renderPhoneHome,phoneGameClock} from './home.js';
 import {readPhoneSummary} from './summary.js';
 import {createPhoneTray} from './tray.js';
 import {createTouchNavigation,bindTouchHistory,touchTabFor} from './touch-tabs.js';
-import {makeTouchTabs,renderTouchHome,touchRouteController} from './touch-home.js';
+import {makeTouchTabs,renderTouchHome,touchRouteController,touchShortcut,updateObjectiveCard,updateTouchMap} from './touch-home.js';
 import {readSoloFunds} from '../interior/solo-shop.js';
 import {isPhoneKeyBlocked} from '../ui/phone_key_guard.js';
 const apps=new Map(),pendingBadges=new Map(),listeners=new Map(),notices=[],lastTabs=new Map();
@@ -143,6 +143,11 @@ function compatibilityTabs(resolved,route){
 export function openPhone(appId,params){return presentPhone(appId,params,true);}
 function presentPhone(appId,params,record){
   if(!host)return false;
+  const shortcut=tray.native&&touchShortcut(appId);
+  if(shortcut){
+    const control=document.getElementById(shortcut);if(solo()||!control)return false;
+    closePhone();control.click();return true;
+  }
   if(tray.native&&['wheel','garage'].includes(appId)){
     if(solo())return false;
     params={...params,page:appId};appId='wallet';
@@ -267,8 +272,11 @@ export function initPhone({game:ctx,keys}={}){
     if(lastSolo!==isSolo||lastOwner!==owner){lastSolo=isSolo;lastOwner=owner;stampTotal=null;talent=null;summary={};summaryAt=0;summaryVersion++;summaryPending=false;notices.length=0;pendingBadges.clear();lastTabs.clear();if(tray.native)navigation.reset();if(activeRoute&&!(tray.native?touchRouteController:phoneRouteController)(activeRoute,apps,isSolo))openPhone();else if(activeRoute){const previous=activeRoute;unmount();openPhone(previous.sourceId,previous.params);}else renderHome();}
     if(tray.native&&walletValue){
       const balance=isSolo?readSoloFunds().balance:summary.balance;
-      const formatted=Number.isFinite(balance)?balance.toLocaleString(lang()==='en'?'en-US':'vi-VN')+' đ':'—';
+      const formatted=Number.isFinite(balance)?balance.toLocaleString(lang()==='en'?'en-US':'vi-VN',{style:'currency',currency:'VND',currencyDisplay:'narrowSymbol'}):'—';
       if(walletValue.textContent!==formatted)walletValue.textContent=formatted;
+    }
+    if(tray.native&&!active&&navigation.tab==='map'){
+      updateTouchMap(home.querySelector('canvas'));
     }
     if(!active||tray.native)refreshSummary();
     if(time.split(':')[0]!==lastHour){lastHour=time.split(':')[0];scheduleHome();}
@@ -276,7 +284,13 @@ export function initPhone({game:ctx,keys}={}){
   setInterval(syncStatus,1000);
   const translate=()=>{host.setAttribute('aria-label',tr('Điện thoại Phố Cảng','Phố Cảng phone'));back.setAttribute('aria-label',tr('Lùi','Back'));close.setAttribute('aria-label',tr('Cất điện thoại','Put phone away'));host.querySelector('#phoneDock').setAttribute('aria-label',tr('Ứng dụng nhanh','Quick apps'));if(active)title.textContent=label(PHONE_APPS.find(a=>a.id===activeRoute.id)||active);renderHome();syncStatus();updateLauncher();};
   new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-  document.addEventListener('hp:hud-objective',e=>{objective={...objective,...e.detail};scheduleHome();});
+  document.addEventListener('hp:hud-objective',e=>{
+    objective={...objective,...e.detail};
+    if(tray.native){
+      const card=!host.hidden&&!active&&home.querySelector('.phoneTouchGoal');
+      if(card)updateObjectiveCard(card,{game,lang:lang(),objective,open:openPhone});
+    }else scheduleHome();
+  });
   window.addEventListener('hp3d:talent-state',e=>{talent=e.detail?.snapshot;scheduleHome();});
   window.addEventListener('hp3d:stamp-added',e=>{stampTotal=e.detail?.total;scheduleHome();});
   window.addEventListener('weatherchange',scheduleHome);
