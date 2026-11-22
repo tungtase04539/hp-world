@@ -1,4 +1,5 @@
 import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';
+import { crowdStandingClips } from './npc_standing.js';
 import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -724,6 +725,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if (source.animations.length) {
       a.mixer = new THREE.AnimationMixer(model);
       a.clips = source.animations;
+      a.standingClips = source.standingClips ??= crowdStandingClips(source);
       playWorkClip(a);
     }
     if (a.role.loop === 'ride') {
@@ -1347,7 +1349,7 @@ function releaseActor(a, root) {
   a.trafficHelmet?.dispose(); a.trafficHelmet = null; a.rig?.disposeHelmet?.();
   a.ridePoseState=null;a.rideRest=null;
   a.modelSourceKey=null;a.meshFade=null;
-  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.headPose=null; a.maleIdlePose=null; a.maleIdleClip=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
+  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.standingClips=null; a.modelBones=null; a.headPose=null; a.maleIdlePose=null; a.maleIdleClip=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }
   if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }
   if (a.prop) { disposeTemplate(a.prop); a.prop = null; }
   if (a.modelProp) { disposeTemplate(a.modelProp); a.modelProp = null; }
@@ -1360,10 +1362,11 @@ function releaseActor(a, root) {
 function playWorkClip(a) {
   const preferred = { pour: 'Serve', serve: 'Serve', arrange: 'Serve', deliver: 'Deliver', carry: 'Carry', net: 'Idle', exercise: 'Exercise',
     student: 'StudentWalk', run: 'Run|Walk', guitar: 'Guitar', commute: 'Walk', patrol: 'Walk' };
+  const clips = !a.sit && !a.walking && a.role.loop !== 'ride' ? a.standingClips ?? a.clips : a.clips;
   const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)
     : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i
     : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');
-  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (a.clips.find(c => wanted.test(c.name)) ?? a.clips.find(c => /idle|rest/i.test(c.name)));
+  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (clips.find(c => wanted.test(c.name)) ?? clips.find(c => /idle|rest/i.test(c.name)));
   if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }
   a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);
   const rate=a.walking?(a.speed??1.25)/(['P4','P7'].includes(a.role.base)?.65:['P5','P8'].includes(a.role.base)?1.1:1.25):1;
@@ -1443,7 +1446,7 @@ function workPose(a, time) {
   else if (/exercise/.test(work)) { rig.armL.rotation.x = -.35 - Math.sin(phase) * .2; rig.armR.rotation.x = -.35 - Math.sin(phase) * .2; rig.armL.rotation.z = .2 + Math.sin(phase) * .15; rig.armR.rotation.z = -.2 - Math.sin(phase) * .15; }
   else if (/guitar|nhạc|music|play/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase * 4) * .12; }
   else if (/net/.test(work)) {rig.armL.rotation.x=-.7+Math.sin(phase)*.2;rig.armR.rotation.x=-.7-Math.sin(phase)*.2;rig.torso.rotation.x=.05+Math.sin(phase)*.04;}
-  else if (/sweep|quét|water|tưới|repair|sửa|sew/.test(work)) { rig.armR.rotation.x = -.6 + Math.sin(phase) * .35; rig.torso.rotation.y = Math.sin(phase) * .08; }
+  else if (/sweep|quét|water|tưới|repair|sửa|sew/.test(work)) { rig.armR.rotation.x = -.6 + Math.sin(phase) * .35; rig.torso.rotation.x = .05 + Math.sin(phase) * .03; }
   else if (/carry|mang|pour|rót|serve|múc|food|read|photo|point|arrange|sort|phone/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase) * .15; }
-  else { rig.head.rotation.y = Math.sin(phase * .3) * .08; }
+  else { rig.head.rotation.x = Math.sin(phase * .3) * .012; }
 }

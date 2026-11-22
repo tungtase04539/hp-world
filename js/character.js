@@ -337,7 +337,7 @@ export function makeHumanoid(scheme = {}) {
         B.armL.rotation.set(Math.sin(time * 1.6) * 0.04, 0, 0.07); B.armR.rotation.set(-Math.sin(time * 1.6) * 0.04, 0, -0.07);
         B.foreL.rotation.x = -0.14; B.foreR.rotation.x = -0.14;
         B.head.rotation.x = Math.sin(time * 1.1) * 0.01;
-        B.head.rotation.y = Math.sin(time * 0.37) * 0.03;
+        B.head.rotation.y = 0;
       }
       if(hold)holdPose.apply(hold); else poseHold();
     },

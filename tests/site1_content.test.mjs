@@ -93,7 +93,7 @@ test('SITE1 devlog: 8–12 short teaser entries, newest first, 28/10–21/11, va
   const dates = ENTRIES.map(e => e.date);
   assert.deepEqual([...dates].sort().reverse(), dates, 'newest first');
   assert.equal(new Set(dates).size, dates.length, 'same-day fixes are collapsed into one entry');
-  assert.equal(dates.at(-1), '2026-10-28'); assert.equal(dates[0], '2026-11-21');
+  assert.equal(dates.at(-1), '2026-10-28'); assert.ok(dates[0] >= '2026-11-21', dates[0]); // 22/11: mục mới tự thêm sau mỗi bản vá
   for (const e of ENTRIES) {
     assert.match(e.date, /^2026-1[01]-\d\d$/);
     assert.ok(e.items.length >= 2 && e.items.length <= 5, e.date);

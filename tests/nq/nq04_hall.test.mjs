@@ -239,7 +239,7 @@ test('NQ04 six deterministic dancers enter, dance and exit within the stage', as
     assert.ok(pose.y>=.8 && pose.y<=.85);
     if(tick%100===0)frames.push(pose);
   }
-  assert.equal(digest(frames),'fb1353fdd9afa9ed8e55adc37019e55609e6c4464a20dfd1c9023ab5cac0edc1');
+  assert.equal(digest(frames),'ce753a470d678686b70e1c380caa59dde6c906c4288287cb7e2b0a6d3002c1dc');
   assert.equal(poseAt(0,0).x,.9);assert.equal(poseAt(0,0).z,2.65);
   assert.equal(poseAt(0,60).x,3);assert.equal(poseAt(0,60).z,2.65);
   assert.notDeepEqual(poseAt(0,0),poseAt(0,30));

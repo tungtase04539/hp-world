@@ -2,6 +2,7 @@ import {buildClubFurniture} from './club-furniture.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { prepareRoomResident } from '../npc_standing.js';
 import { makeHumanoid } from '../character.js';
 import {ROOM_BUDGETS} from '../shared/interior.js';
 import {PLACE_TEXT,placeLabel} from './place_text.js';
@@ -19,7 +20,7 @@ export function createRoomScene(place,tier=1){
   const fallback=makeHumanoid({shirt:color,shorts:0x394954,hair:0x292622,backpack:0});
   fallback.group.position.set(x,0,z);group.add(fallback.group);npcFallbacks.push(fallback);
   let source=npcSources.get(base);
-  if(!source){source=import('../assets.js').then(({assetURL})=>npcLoader.loadAsync(assetURL(`${tier<=1?'assets_lite':'assets'}/npc4_${base}_l0_f0.glb`)));npcSources.set(base,source);}
+  if(!source){source=import('../assets.js').then(({assetURL})=>npcLoader.loadAsync(assetURL(`${tier<=1?'assets_lite':'assets'}/npc4_${base}_l0_f0.glb`))).then(prepareRoomResident);npcSources.set(base,source);}
   source.then(gltf=>{
     if(disposed)return;
     const model=cloneRig(gltf.scene),box=new THREE.Box3().setFromObject(model),size=box.getSize(new THREE.Vector3());
