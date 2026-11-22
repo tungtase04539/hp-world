@@ -13,7 +13,7 @@ test('bảng hằng số §2.11 đúng nguyên văn và đóng băng', () => {
   // XE V2 (24/10/2026, chủ dự án): đổi hợp đồng CÓ CHỦ Ý — leanMax 0,62 → 0,75 (R ở 16 m/s ≈ 28 m)
   assert.equal(FEEL.moto.leanMax, 0.75);
   assert.equal(FEEL.moto.counterMs, 140);
-  assert.equal(FEEL.moto.counterGain, 0.35);
+  assert.equal(FEEL.moto.counterGain, 0);
   assert.equal(FEEL.moto.minLeanSpeed, 3);
   assert.equal(FEEL.moto.wheelbase, 1.25);
   assert.equal(FEEL.moto.wetGripMul, 0.75);
@@ -43,11 +43,11 @@ test('gripMul: khô 1, ướt ×0,75, thuyền không trơn, kẹp 0..1 và ch�
   assert.equal(gripMul(NaN), 1);
 });
 
-test('xe máy: nghiêng dẫn lái + đánh lái nghịch rồi vào cua đúng dấu', () => {
+test('xe máy: nghiêng dẫn lái và vào cua ngay đúng dấu', () => {
   const st = createFeel('moto');
   stepFeel(st, { vel: 16, steer: 1, wet: 0 }, DT);
   assert.ok(st.lean < 0, `rẽ phải → lean âm (${st.lean})`);
-  assert.ok(st.yawRate < -0.03, `bước đầu phải lệch NGƯỢC chiều cua (yaw ${st.yawRate})`);
+  assert.ok(st.yawRate > 0, `bước đầu cùng chiều cua (yaw ${st.yawRate})`);
   run(st, { vel: 16, steer: 1, wet: 0 }, 150);
   assert.ok(st.lean < -0.5, `nghiêng dẫn lái tới gần leanMax (${st.lean})`);
   assert.ok(st.yawRate > 0.3, `sau đó rẽ phải (yaw ${st.yawRate})`);

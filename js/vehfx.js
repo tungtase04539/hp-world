@@ -1,4 +1,6 @@
 // js/vehfx.js — D1-23: phản hồi xe (máy/rít lốp vào audio, rung khi xóc, FOV theo tốc độ, độ ướt).
+import { HP_DRIVE2 } from './drive2/flag.js';
+import { portraitDriveFov } from './drive2/chase.js';
 import { on } from './gamehooks.js';
 import * as audio from './audio.js';
 import * as install from './ui/install.js';
@@ -60,6 +62,7 @@ export function init(ctx) {
     if (!base) { base = cam.fov; fov = base; }
     const tgt = base + (v?.type === 'motorbike' ? 8 * Math.min(1, Math.max(0, (Math.abs(v.vel || 0) - 8) / 8)) : 0);
     fov += (tgt - fov) * (1 - Math.exp(-dt / 0.3));
-    if (Math.abs(fov - cam.fov) > 0.01) { cam.fov = fov; cam.updateProjectionMatrix(); }
+    const lens = HP_DRIVE2 && v ? portraitDriveFov(fov, cam.aspect) : fov;
+    if (Math.abs(lens - cam.fov) > 0.01) { cam.fov = lens; cam.updateProjectionMatrix(); }
   });
 }

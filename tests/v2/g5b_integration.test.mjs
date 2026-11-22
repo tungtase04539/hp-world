@@ -70,13 +70,13 @@ test('G5b registration: refuses base/duplicate kinds and preserves the injected 
   assert.equal(v.v2after,tpl.v2after);
 });
 
-test('G5b collision callback observes impact before the legacy 0.4 damping',()=>{
+test('G5b collision callback observes normal impact speed before tangential projection',()=>{
   let collision=false,observed=null;
-  const api=vehicles.createVehicles(new THREE.Scene(),()=>2,()=>-2,[],p=>{if(collision)p.x+=.02;});
+  const api=vehicles.createVehicles(new THREE.Scene(),()=>2,()=>-2,[],p=>{if(collision)p.z=Math.min(0,p.z);});
   const tpl={maker:()=>({mesh:new THREE.Group()}),speed:8,accel:1,brake:3,rev:2,wb:4,steer:.2,yawCap:.3,land:true,r:1,feel:'car',v2kind:'test',v2onBump(s){observed={speed:s,thisVel:this.vel};}};
   assert.equal(vehicles.registerVehicleTemplate('g5b_bump',tpl),true);
   const v=api.spawn('g5b_bump',0,0);v.vel=5;collision=true;api.update(v,.05,0,0,0);
-  assert.ok(observed);assert.equal(observed.speed,observed.thisVel);assert.ok(observed.speed>4.9);assert.ok(Math.abs(v.vel-observed.speed*.4)<1e-12);
+  assert.ok(observed);assert.equal(observed.speed,observed.thisVel);assert.ok(observed.speed>4.9);assert.equal(v.vel,0);
 });
 
 test('G5b installer: only three powered wire kinds, five visual variants, explicit profile and independent resources',async()=>{
@@ -128,6 +128,7 @@ test('G5b installer: only three powered wire kinds, five visual variants, explic
 
 // This function is run against BOTH actual source trees with the same loader/normalizer.
 async function snapshot(){
+  globalThis.location.search='?drive2=0'; // DRIVE1 rollback must still replay the pinned legacy frames.
   let seed=23051;Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   const {pathToFileURL}=await import('node:url');
   const T=await import('three');

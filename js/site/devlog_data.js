@@ -29,7 +29,10 @@ export const WEEK = {
 };
 
 export const ENTRIES = [
-  { date: '2026-11-22', title: ['Phố tự nhiên hơn', 'A more natural street'], tags: ['life'], items: [
+  { date: '2026-11-22', title: ['Phố tự nhiên hơn', 'A more natural street'], tags: ['life', 'traffic'], items: [
+    ['smooth', ['Lái xe dễ hơn hẳn: quệt tường thì trượt theo, cua mượt, camera bám kịp; trên điện thoại giữ cần gạt ngang vẫn đủ ga.', 'Driving feels much easier: you slide along walls, corners are smooth, the camera keeps up, and on phones a sideways stick keeps full throttle.']],
+    ['new', ['Sông Cấm đông tàu hơn hẳn: tàu neo kín giữa dòng, cần cẩu bến Hoàng Diệu nối dài. Hoàng hôn từ Bến Bính là đẹp nhất.', 'The Cấm River is far busier: ships anchored across the channel and more cranes along Hoàng Diệu. Sunset from Bến Bính is the best view.']],
+    ['new', ['Ba sạp hải sản mới bày trên vỉa hè Chợ Sắt: cá nục, cá hồng, tôm cua nằm trong thau đá. Sáng sớm ghé xem nhé.', 'Three new seafood stalls line the Chợ Sắt pavement: mackerel, red snapper, shrimp and crab on ice. Drop by in the morning.']],
     ['smooth', ['Người bán hàng và người qua đường đứng thong thả, không còn ngó nghiêng trái phải.', 'Shopkeepers and passers-by now stand at ease instead of glancing left and right.']],
     ['smooth', ['Bạn thả diều trên bãi giờ ngẩng nhìn cánh diều thay vì lắc đầu.', 'Kite flyers on the field now look up at their kites instead of shaking their heads.']],
   ] },

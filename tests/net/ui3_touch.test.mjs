@@ -110,3 +110,13 @@ test('lean touch: production game context supplies speed and an independent vehi
   pressInteract(true);releaseKeys();assert.equal(consumeInteract(true),null,'modal input cancellation clears its target too');
   ctx.touchVehicleAction=()=>null;tick();assert.equal(byId('btnRideT').dataset.vehicleState,'call');
 });
+
+test('mounted touch ride button requires a continuous 300 ms press',t=>{
+  t.mock.timers.enable({apis:['setTimeout']});emit('mount',true);
+  const el=byId('btnRideT');
+  const pointer=type=>{for(const fn of el._listeners.get(type)||[])fn({pointerId:27,pointerType:'touch',preventDefault(){}});};
+  pointer('pointerdown');t.mock.timers.tick(299);assert.equal(consumeInteract(),false);
+  pointer('pointerup');t.mock.timers.tick(50);assert.equal(consumeInteract(),false);
+  pointer('pointerdown');t.mock.timers.tick(300);assert.equal(consumeInteract(true),'vehicle');
+  pointer('pointerup');emit('mount',false);
+});

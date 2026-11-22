@@ -11,6 +11,7 @@ import {host,template,resources,kinds,errorsOf,deferred,chipDocument,worldHarnes
 import {emit} from '../../js/gamehooks.js';
 import * as v2 from '../../js/v2/registry.js';
 import {envSkip} from '../helpers/env_gate.mjs';
+import {beforeDriveVehicles} from '../../tools/qa/drive2/vehicles_delta.mjs';
 
 test('NX34b real registry + I1 A → reused A → NEW vehicleApi B relinquishes canonical templates',()=>{
   const a=host();
@@ -467,8 +468,9 @@ test('NX34b default v2 OFF gate performs no transport registration, geometry, ho
 
 test('NX34b pinned-base legacy and active transport geometry, materials, handling and sockets are identical excluding UUIDs',()=>{
   const snapshots={};
+  const rollback='data:text/javascript,'+encodeURIComponent("location.search='?drive2=0'");
   for(const mode of ['base','current']){
-    const run=spawnSync(process.execPath,['--import','./tests/net/register.mjs','tests/v2/fixtures/nx34b/parity.mjs',mode],
+    const run=spawnSync(process.execPath,['--import','./tests/net/register.mjs','--import',rollback,'tests/v2/fixtures/nx34b/parity.mjs',mode],
       {cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8',timeout:60000,maxBuffer:32*1024*1024});
     const environment=mode==='base'&&envSkip('NX34b pinned source',{missing:run.status===0?[]:['pinned Git source or Node loader'],owner:'NX34b',hint:'provide repository history at 60351fe1b63ffe550d243cd8e40ca925f8bc1599'});
     // Pinned parity is mandatory for NX34b: an unavailable input still fails.
@@ -520,7 +522,7 @@ test('NX34b render builders, legacy physics, street shader sharing and import gr
     assert.equal(run.status,0,environment||run.stderr);return run.stdout;
   };
   const read=file=>fs.readFileSync(new URL('../../'+file,import.meta.url),'utf8');
-  const oldVehicles=base('js/vehicles.js'),vehicles=read('js/vehicles.js');
+  const oldVehicles=base('js/vehicles.js'),vehicles=beforeDriveVehicles(read('js/vehicles.js'));
   assert.equal(vehicles.split('const V2_TEMPLATES')[0],oldVehicles.split('const V2_TEMPLATES')[0]);
   assert.equal(vehicles.slice(vehicles.indexOf('export function createVehicles')).replace('V2_TEMPLATES.get(type)?.tpl','V2_TEMPLATES.get(type)'),oldVehicles.slice(oldVehicles.indexOf('export function createVehicles')));
   const kit=read('js/v2/vehicle_kit.js'),oldKit=base('js/v2/vehicle_kit.js');

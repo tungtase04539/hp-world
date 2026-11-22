@@ -108,3 +108,18 @@ export function throttleFromSlider(dy, H) {
   const out = dy < 0 ? f : -f;
   return out === 0 ? 0 : out;   // tránh -0 (deepStrictEqual phân biệt -0 với 0)
 }
+
+// Mounted stick. The knob follows the thumb; throttle is neutral only at rest or on release.
+export function driveStick(ox, oy, px, py, out) {
+  const x = Math.max(-1, Math.min(1, (px - ox) / TOUCH.JOY_R));
+  const y = Math.max(-1, Math.min(1, (oy - py) / TOUCH.JOY_R));
+  out.x = x; out.y = y;
+  out.steer = Math.abs(x) <= .10 ? 0 : x * Math.sqrt(Math.abs(x));
+  out.throttle = y < -.35 ? y : out.steer || Math.abs(y) > .20 ? 1 : 0;
+  return out;
+}
+
+// Until the drag starts, x/y are the original touch position, not the previous event.
+export function driveDrag(pointer, dx, dy) {
+  return pointer.dragging || (pointer.dragging = dx * dx + dy * dy >= 64);
+}

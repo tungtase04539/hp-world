@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { HP_DRIVE2 } from './drive2/flag.js';
+import { createDriveMotion } from './drive2/contact.js';
 import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
@@ -273,13 +275,12 @@ function probeOf() {
   return _probe;
 }
 // FEEL: pitch dương = NGÓC đầu; Euler X của three (mũi +Z) dương = CHÚI → đảo dấu.
-export function vehicleEuler(pitch, heading, lean) {
-  return {
-    order: 'YXZ',
-    x: Number.isFinite(pitch) && pitch !== 0 ? -pitch : 0,
-    y: Number.isFinite(heading) ? heading : 0,
-    z: Number.isFinite(lean) ? lean : 0,
-  };
+export function vehicleEuler(pitch, heading, lean, out = {}) {
+  out.order = 'YXZ';
+  out.x = Number.isFinite(pitch) && pitch !== 0 ? -pitch : 0;
+  out.y = Number.isFinite(heading) ? heading : 0;
+  out.z = Number.isFinite(lean) ? lean : 0;
+  return out;
 }
 const feelTypeOf = (type) => (type === 'cyclo' || type === 'boat' || type === 'car' || type === 'bike' ? type : 'moto');
 // 0 = sông nội đô (sóng nhỏ) → 1 = gần cửa sông/biển (bán kính thành phố 1,2–1,8 km).
@@ -297,6 +298,12 @@ const TEMPLATES = {
   bike: { maker: makeBike, speed: 5, accel: 1.3, brake: 4, rev: 1.0, wb: 1.05, steer: 0.6, yawCap: 2.5, nameKey: 'vBike', land: true, r: 0.6 },
   car: { maker: makeCar, speed: 13.89, accel: 2.6, brake: 6.5, rev: 3, wb: 2.6, steer: 0.41, yawCap: 1.2, nameKey: 'vCar', land: true, r: 1.25 },
 };
+if (HP_DRIVE2) {
+  // One centre disc and two end discs. halfLen is the occupied distance from the centre to each tip.
+  for (const [type, radius, offset] of [['car',.9,1.3],['motorbike',.45,.5],['bike',.4,.4],['boat',1.2,2]]) {
+    Object.assign(TEMPLATES[type], { r: radius, contactOffset: offset, halfLen: radius + offset });
+  }
+}
 const V2_TEMPLATES = new Map();
 export const VEHICLE_TEMPLATE_LEASE_VERSION = 1;
 export function registerVehicleTemplate(type, tpl) {
@@ -319,7 +326,16 @@ export function unregisterVehicleTemplate(type, tpl) {
   const entry = V2_TEMPLATES.get(type);
   return !!entry && entry.tpl === tpl && V2_TEMPLATES.delete(type);
 }
+export function requestDismount(vehicle, dismount) {
+  if (HP_DRIVE2 && vehicle && (vehicle.stopToLeave || Math.abs(vehicle.vel) * 3.6 > 3)) {
+    vehicle.stopToLeave = true;
+    return false;
+  }
+  return dismount();
+}
+
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
+  const feelInput = {}, euler = {};
   const R = opts.playRadius || Infinity;
   // phương tiện ngoài vùng chơi (thuyền Bến Nghiêng Đồ Sơn cách 20 km) không dựng — không tới được
   const defs = spawns.filter((s) => Math.hypot(s.x, s.z) <= R - 4)
@@ -338,6 +354,8 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     };
   });
   for (const v of vehicles) if (v.type === 'car') syncCar(v);
+
+  const move = HP_DRIVE2 && createDriveMotion(groundHeight, waterHeight, resolveCollisions, opts, WORLD_BOUNDS);
 
   function blockedAt(v, nx, nz) {
     if (v.land) {
@@ -361,7 +379,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     return Math.max(-cap, Math.min(cap, yaw));
   }
 
-  function update(v, dt, fwdInput, turnInput, time) {
+  function update(v, dt, fwdInput, turnInput, time, touchBrake = false) {
     if (v.steering) {
       v.steerAngle = turnInput * .62 / (1 + Math.abs(v.vel) / 9);
       v.steering.rotation.y = v.steerAngle;
@@ -371,7 +389,11 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     // --- dọc: ga / phanh / lùi / trôi (tốc độ tối đa + tăng tốc giữ nguyên; ướt kẹp phanh còn brakeMax) ---
     const brakeCap = v.brake * gripMul(_envWet, st.type);
     const vel0 = v.vel;
-    if (fwdInput > 0.05) {
+    const holdBrake = HP_DRIVE2 && touchBrake && fwdInput < -.05;
+    if (v.brakeHold && !holdBrake) v.brakeHold = 0;
+    if (HP_DRIVE2 && v.stopToLeave) {
+      v.vel = Math.sign(v.vel) * Math.max(0, Math.abs(v.vel) - brakeCap * step);
+    } else if (fwdInput > 0.05) {
       if (v.vel < -0.05) v.vel = Math.min(0, v.vel + brakeCap * step);
       else {
         const vmax = v.speed * fwdInput;
@@ -379,7 +401,10 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
         else v.vel = Math.max(vmax, v.vel - (0.8 + 0.02 * v.vel * v.vel) * step);
       }
     } else if (fwdInput < -0.05) {
-      if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH
+      if (holdBrake && v.vel >= 0 && !(v.brakeHold >= .4 - 1e-9)) {
+        v.brakeHold = v.vel === 0 ? Math.min(.4, (v.brakeHold || 0) + step) : 0;
+        v.vel = Math.max(0, v.vel - brakeCap * step);
+      } else if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH
       else v.vel = Math.max(-v.rev * -fwdInput, v.vel - v.accel * 0.6 * step);   // dừng rồi mới lùi (chậm)
     } else {
       const drag = (v.land ? 0.7 : 0.35) + 0.02 * v.vel * v.vel;           // ma sát lăn + gió (nước: trôi xa hơn)
@@ -389,6 +414,8 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
 
     // --- VL-A (D1-22): cảm giác trước khi đổi hướng ---
     let yaw;
+    feelInput.vel = v.vel; feelInput.accel = accel; feelInput.steer = turnInput; feelInput.wet = _envWet;
+    feelInput.transport = !!v.v2kind;
     if (v.land) {
       let hF = 0, hR = 0;
       const probe = probeOf();
@@ -405,43 +432,48 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
         hF = groundHeight(fx, fz) + (af && Number.isFinite(af.top) ? af.top : 0) - (pot ? pot(fx, fz) : 0) - base;
         hR = groundHeight(rx, rz) + (ar && Number.isFinite(ar.top) ? ar.top : 0) - (pot ? pot(rx, rz) : 0) - base;
       }
-      stepFeel(st, { vel: v.vel, accel, steer: turnInput, wet: _envWet, hF, hR }, step);
+      feelInput.hF = hF; feelInput.hR = hR;
+      stepFeel(st, feelInput, step);
       // Xe máy: mô hình nghiêng dẫn lái (đánh lái nghịch + trần gia tốc ngang). Xích lô: lái xe đạp cũ.
       // XE V2: xe đạp cũng nghiêng dẫn lái; ô tô = Ackermann đơn giản trong vehfeel (FEEL.car, không nghiêng)
       yaw = v.type === 'motorbike' || v.type === 'bike' || v.type === 'car' || v.v2kind ? st.yawRate : legacyYaw(v, turnInput);
     } else {
-      stepFeel(st, {
-        vel: v.vel, accel, steer: turnInput, wet: _envWet,
-        x: v.pos.x, z: v.pos.z, heading: v.heading, t: time, open: openFactor(v.pos.x, v.pos.z),
-      }, step);
+      feelInput.x = v.pos.x; feelInput.z = v.pos.z; feelInput.heading = v.heading;
+      feelInput.t = time; feelInput.open = openFactor(v.pos.x, v.pos.z);
+      stepFeel(st, feelInput, step);
       yaw = legacyYaw(v, turnInput);
     }
     if (!Number.isFinite(yaw)) yaw = 0;
-    v.heading -= yaw * step;
+    if (move && (v.type === 'boat' || v.type === 'motorbike') && v.vel === 0) yaw = .25 * turnInput;
     // --- tiến theo bước con ≤ 0,4 m (16 m/s × 50 ms = 0,8 m: không xuyên cột/tường mỏng) ---
-    const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
-    const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
-    for (let k = 0; k < n; k++) {
-      const ox = v.pos.x, oz = v.pos.z;
-      const nx = ox + sx, nz = oz + sz;
-      if (blockedAt(v, nx, nz)) { v.vel = 0; break; }
-      v.pos.x = nx; v.pos.z = nz;
-      // không xuyên nhà cửa / cột / NPC / đảo đá
-      if (resolveCollisions) {
-        const bx = v.pos.x, bz = v.pos.z;
-        resolveCollisions(v.pos, v.r || (v.land ? 0.8 : 1.6));
-        if (Math.hypot(v.pos.x - bx, v.pos.z - bz) > 0.01) {
-          // cú ĐẨY ra khỏi vật cản không được đưa xe qua mép mặt cầu (riders fixer 15/10/2026: xe kẹt sát lan can nhịp cầu
-          // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
-          // vòng xoắn và kẹt luôn): đẩy mà rơi xuống tầng thấp hơn → về chỗ cũ, dừng xe
-          if (v.mounted && blockedAt(v, v.pos.x, v.pos.z)) { v.pos.x = ox; v.pos.z = oz; v.vel = 0; break; }
-          v.v2onBump?.(Math.abs(v.vel)); v.vel *= 0.4; break;
+    if (move) {
+      if (v.mounted || v.vel || turnInput) move(v, step, yaw);
+    } else {
+      v.heading -= yaw * step;
+      const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
+      const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
+      for (let k = 0; k < n; k++) {
+        const ox = v.pos.x, oz = v.pos.z;
+        const nx = ox + sx, nz = oz + sz;
+        if (blockedAt(v, nx, nz)) { v.vel = 0; break; }
+        v.pos.x = nx; v.pos.z = nz;
+        // không xuyên nhà cửa / cột / NPC / đảo đá
+        if (resolveCollisions) {
+          const bx = v.pos.x, bz = v.pos.z;
+          resolveCollisions(v.pos, v.r || (v.land ? 0.8 : 1.6));
+          if (Math.hypot(v.pos.x - bx, v.pos.z - bz) > 0.01) {
+            // cú ĐẨY ra khỏi vật cản không được đưa xe qua mép mặt cầu (riders fixer 15/10/2026: xe kẹt sát lan can nhịp cầu
+            // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
+            // vòng xoắn và kẹt luôn): đẩy mà rơi xuống tầng thấp hơn → về chỗ cũ, dừng xe
+            if (v.mounted && blockedAt(v, v.pos.x, v.pos.z)) { v.pos.x = ox; v.pos.z = oz; v.vel = 0; break; }
+            v.v2onBump?.(Math.abs(v.vel)); v.vel *= 0.4; break;
+          }
         }
       }
     }
     // --- hình (VL-A): heave cộng vào v.pos.y (người lái theo v.pos), Euler YXZ, KHÔNG rotateZ thêm ---
     const roll = v.land ? st.lean : st.roll;
-    const e = vehicleEuler(st.pitch, v.heading, roll);
+    const e = vehicleEuler(st.pitch, v.heading, roll, euler);
     v.pitch = e.x;          // góc Euler X cho main.js (dương = chúi); v.feel.pitch dương = ngóc
     v.lean = roll;          // z của Euler (lean xe máy / roll thuyền)
     v.heave = st.heave;

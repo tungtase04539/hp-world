@@ -15,6 +15,8 @@ const { groundHeightNoDeck } = await import('../js/terrain.js');
 const stadium = await import('../js/lm/svd_lachtray.js');
 const i18n = await import('../js/i18n.js');
 const inputModule = await import('../js/input.js');
+const {HP_DRIVE2} = await import('../js/drive2/flag.js');
+const {driveDrag} = await import('../js/ui/touchmath.js');
 
 const originalDocument = globalThis.document;
 // A small event propagation boundary: real production listeners are installed
@@ -83,7 +85,7 @@ function fixture({ install = true, realInput = false, list = stadium.seats } = {
   const applyPose = new Function('pState', 'player', 'surfaceY', 'footSurfaceY', 'seatFromPose', `let _poseActive=false,_poseOwnY=false; ${poseSource};return applyPose;`)(pState, player, surfaceY, surfaceY, seatFromPose);
   // HOTFIX-K2 (18/11, c69c286cf): the pointer block reads main.js's TIER import for the phone zoom-out cap
   // (CAM_MAX = TIER <= 1 ? 90 : 640). This fixture is the desktop host, as before the hotfix: TIER 3 ⇒ 640.
-  new Function('canvas', 'window', 'cam', 'TIER', pointerSource)(canvas, win, cam, 3);
+  new Function('canvas','window','cam','TIER','pState','HP_DRIVE2','IS_MOBILE','driveDrag',pointerSource)(canvas,win,cam,3,pState,HP_DRIVE2,false,driveDrag);
   const stopInput = realInput ? inputModule.initInput() : () => {};
   const stop = install ? init(ctx) : () => {};
   function tick() {
