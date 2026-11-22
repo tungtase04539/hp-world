@@ -27,10 +27,28 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
     z < bounds.minZ + 40 || z > bounds.maxZ - 40;
   const disc = {x: 0, y: 0, z: 0};
   const hit = { x: 0, z: 0, nx: 0, nz: 0 };
+  let oldSin = 0, oldCos = 1;
+  function beyond(v, x, z, dx, dz) {
+    if (!v.land) return bed(x + dx, z + dz) > -.6;
+    return ground(x + dx, z + dz) < v.pos.y - 1.2 ||
+      opts.moveBlock?.(x, z, x + dx, z + dz, v.pos.y);
+  }
+  function blocksEnd(v, ox, oz, x, z, oldX, oldZ, endX, endZ) {
+    if (!beyond(v, x, z, endX, endZ)) return false;
+    if (!beyond(v, ox, oz, oldX, oldZ)) return true;
+    // A saved or parked pose can already overhang. Allow movement back toward support.
+    // Compare the supported part of the original arm with the same fraction at the next pose.
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 9; i++) {
+      const mid = (lo + hi) * .5;
+      if (beyond(v, ox, oz, oldX * mid, oldZ * mid)) hi = mid;
+      else lo = mid;
+    }
+    return beyond(v, x, z, endX * lo, endZ * lo);
+  }
   function forbidden(v, ox, oz, x, z) {
-    const dx = x - ox, dz = z - oz;
     if (!v.land) return bed(x, z) > -.6 ||
-      bed(x + 3 * Math.sin(v.heading), z + 3 * Math.cos(v.heading)) > -.6;
+      blocksEnd(v, ox, oz, x, z, 3*oldSin, 3*oldCos, 3*Math.sin(v.heading), 3*Math.cos(v.heading));
     const y = v.pos.y, h = ground(x, z);
     if (h < .3) return true;
     if (!v.mounted) return false;
@@ -42,8 +60,8 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
     for (let i = 0; i < 4; i++) {
       const u = i === 0 ? end : i === 1 ? -end : 0;
       const w = i === 2 ? .6 : i === 3 ? -.6 : 0;
-      const px = x + u * sh + w * ch, pz = z + u * ch - w * sh;
-      if (ground(px, pz) < y - 1.2 || opts.moveBlock?.(px - dx, pz - dz, px, pz, y)) return true;
+      if (blocksEnd(v, ox, oz, x, z, u*oldSin+w*oldCos, u*oldCos-w*oldSin,
+        u*sh+w*ch, u*ch-w*sh)) return true;
     }
     return false;
   }
@@ -79,6 +97,7 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
       v.contactTime = Math.max(0, (v.contactTime || 0) - h);
       const ox = v.pos.x, oz = v.pos.z, distance = v.vel * h;
       const oldHeading = v.heading, turn = -yaw * h;
+      oldSin = Math.sin(oldHeading); oldCos = Math.cos(oldHeading);
       v.heading += turn;
       let x, z;
       if (axle && turn) {
@@ -91,6 +110,7 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
       }
       if (outside(x, z)) { v.vel = 0; return; }
       v.trafficContact = false;
+      v.hitNPC = null;
       if (edge(v, ox, oz, x, z)) slide(v, hit.nx, hit.nz, h, opts.onImpact);
       v.pos.x = hit.x; v.pos.z = hit.z;
       if (!resolve) continue;

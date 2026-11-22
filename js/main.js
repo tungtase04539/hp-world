@@ -17,7 +17,7 @@ import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
 import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
-import { buildNPCs, questNpcEntries } from './npcs.js';
+import { buildNPCs, questNpcEntries, announceNPCHit } from './npcs.js';
 import { createNpc4 } from './npc4.js';
 import { setNpcTalkContext } from './npc_talk_runtime.js';
 import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js'; import { installPlaceSigns } from './lm/place_signs.js'; // LMSIGN1
@@ -368,7 +368,7 @@ let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe m�
 addRideSpawns(world);
 const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
-  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },
+  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (v.hitNPC) announceNPCHit(v.hitNPC); else if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe

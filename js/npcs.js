@@ -286,11 +286,18 @@ export function buildNPCs(scene, world, playRadius = Infinity, questEntries = []
         const safeD = d > 1e-3 ? d : 1;
         const nx = d > 1e-3 ? dx / safeD : (n.data.id.length & 1 ? 1 : -1);
         const nz = d > 1e-3 ? dz / safeD : (n.data.id.length & 1 ? 0 : 1);
-        if (!vehicle) { audio.say({ ideaId: 'traffic_collision', role:n.data.voiceRole }, { x:n.data.x, z:n.data.z }, n.data.id, 1); audio.event('collision.pedestrian', { x:n.data.x, z:n.data.z }); }
+        if (vehicle) vehicle.hitNPC = n.data;
+        else announceNPCHit(n.data);
         p.x = n.data.x + nx * min; p.z = n.data.z + nz * min;
       }
     }
   }
 
   return { npcs, update, pushOut };
+}
+
+export function announceNPCHit(npc) {
+  const position = {x:npc.x, z:npc.z};
+  audio.say({ideaId:'traffic_collision', role:npc.voiceRole}, position, npc.id, 1);
+  audio.event('collision.pedestrian', position);
 }

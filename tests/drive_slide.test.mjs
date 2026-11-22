@@ -52,6 +52,16 @@ test('10 degree deck approach keeps speed and the vehicle on the upper level',()
   const r=rig({x:1.6,angle:-10,ground:x=>x<0?2:12,speed:11});r.run(1);
   assert.ok(r.v.vel>=7);assert.ok(r.v.pos.z>7);assert.ok(r.v.pos.x>=.58);
 });
+test('a car and boat can back out of an existing overhang, and a fresh approach keeps the inset',()=>{
+  const car=rig({type:'car',z:4,ground:(_,z)=>z<=6?12:2,speed:-2});
+  car.run(1,1/60,-1);
+  assert.ok(car.v.pos.z<2);
+  car.run(3,1/60,1);
+  assert.ok(car.v.pos.z+car.v.halfLen+.6<=6.01);
+  const boat=rig({type:'boat',z:4,bed:(_,z)=>z<=6?-2:0,speed:-2});
+  boat.run(1,1/60,-1);
+  assert.ok(boat.v.pos.z+3<6);
+});
 test('a boat checks its bow, stays afloat, and both boat and moto can pivot at rest',()=>{
   const r=rig({type:'boat',speed:4,bed:(x,z)=>z>6?0:-2});r.run(2);
   assert.ok(r.v.pos.z<=3.01);

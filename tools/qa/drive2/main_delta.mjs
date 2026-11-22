@@ -7,6 +7,10 @@ const hunks = [
     "import { createVehicles } from './vehicles.js';\n"
   ],
   [
+    "import { buildNPCs, questNpcEntries, announceNPCHit } from './npcs.js';\n",
+    "import { buildNPCs, questNpcEntries } from './npcs.js';\n"
+  ],
+  [
     "import { initInput, input, mountedSteer, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';\n",
     "import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';\n"
   ],
@@ -15,7 +19,7 @@ const hunks = [
     "const resolveAll = (p, r = 0.45) => {\n  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }\n  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3\n"
   ],
   [
-    "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },\n",
+    "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (v.hitNPC) announceNPCHit(v.hitNPC); else if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },\n",
     "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,\n"
   ],
   [

@@ -3,7 +3,6 @@ import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
-import { HP_DRIVE2 } from './drive2/flag.js';
 import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
 import { TIER } from './device.js';
@@ -1390,11 +1389,12 @@ export function createTraffic(scene, world, opts = {}) {
           const pvz = vehicle ? vehicle.vel * Math.cos(vehicle.heading) : 0;
           const closing = ((b.v || 0)*fx-pvx)*nx + ((b.v || 0)*fz-pvz)*nz;
           if (vehicle) vehicle.trafficContact = true;
-          if (!HP_DRIVE2 || closing > 1 && !(logicMs < b.hitQuietUntil)) {
-            audio.event('collision.vehicle', b);
-            audio.say({ideaId:'traffic_collision',role:b.audioRole}, b, 'traffic-'+b.audioId, 1);
+          if (!vehicle || closing > 1 && !(logicMs < b.hitQuietUntil)) {
+            const position = {x:b.x, y:b.y, z:b.z};
+            audio.event('collision.vehicle', position);
+            audio.say({ideaId:'traffic_collision',role:b.audioRole}, position, 'traffic-'+b.audioId, 1);
           }
-          if (HP_DRIVE2 && closing > 1) b.hitQuietUntil = logicMs + 250;
+          if (vehicle && closing > 1) b.hitQuietUntil = logicMs + 250;
           p.x = cx + nx * min; p.z = cz + nz * min;
         }
       }
