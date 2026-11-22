@@ -1,3 +1,5 @@
+import { HP_DRIVE2 } from './drive2/flag.js';
+import { facadeColliders, clearPavedProxies } from './drive2/landmark.js';
 import { localRandom } from './rng_local.js';
 import { cvh2Enabled } from './lm/cvh2_flag.js';
 const CVH2_ON = cvh2Enabled();
@@ -2242,12 +2244,13 @@ export async function buildWorld(scene, prog = () => {}) {
       sign.position.set(0, H - 0.2 + (k % 2 === 0 ? 1.2 : 0.9), D / 2 + 0.1); g.add(sign);
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       g.name = 'hd_showroom'; scene.add(g);
-      addCollider(x, z, Math.max(W, D) * 0.5 + 0.5);
+      if (HP_DRIVE2) facadeColliders(addCollider, x, z, W, D, g.rotation.y);
+      else addCollider(x, z, Math.max(W, D) * 0.5 + 0.5);
       FEATURED_CLEAR.push([x, z, Math.max(W, D) / 2 + 8]);   // shophouse/OSM/nhà rời tự né
     }
 
     // 3) CÔNG TRÌNH ĐÍCH DANH khu này (tọa độ đã dời khỏi tim đường theo catalog):
-    const bandTower = (x, z, W, D, FL, FH, wallHex, name, signTxt, signBg) => {
+    const bandTower = (x, z, W, D, FL, FH, wallHex, name, signTxt, signBg, yaw) => {
       if (Math.abs(groundHeightNoDeck(x, z) - LAND_H) > 0.4 || isWater(x, z)) return null;
       const g = new THREE.Group(); g.position.set(x, groundHeight(x, z), z);
       const H = FL * FH;
@@ -2268,12 +2271,13 @@ export async function buildWorld(scene, prog = () => {}) {
       }
       g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
       g.name = name; scene.add(g);
-      addCollider(x, z, Math.max(W, D) * 0.52);
+      if (HP_DRIVE2) facadeColliders(addCollider, x, z, W, D, yaw);
+      else addCollider(x, z, Math.max(W, D) * 0.52);
       FEATURED_CLEAR.push([x, z, Math.max(W, D) / 2 + 10]);
       return g;
     };
     // KHÁCH SẠN (pano_018 h180): 5 tầng kính xanh-trắng, W~15
-    { const g = bandTower(424.5, -815.4, 15, 13, 5, 3.3, 0xeef2f4, 'hotel_hvd', 'KHÁCH SẠN', '#99573a');
+    { const g = bandTower(424.5, -815.4, 15, 13, 5, 3.3, 0xeef2f4, 'hotel_hvd', 'KHÁCH SẠN', '#99573a', ang + Math.PI / 2);
       if (g) g.rotation.y = ang + Math.PI / 2; }
     // Trung tâm Hội nghị TP (pano_020 h0): 3 tầng vàng kem mái xanh W~70 + đài phun tròn trước sân
     {
@@ -2285,7 +2289,8 @@ export async function buildWorld(scene, prog = () => {}) {
         const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 2, 1.1, D + 2), mat(0x2e6e56)); roof.position.y = H + 0.55; g.add(roof);
         for (let c = -4; c <= 4; c++) { const col = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.45, 4.4, 10), mat(0xf6f1e0)); col.position.set(c * 6.2, 2.2, D / 2 + 0.6); g.add(col); }
         g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'tt_hoinghi'; scene.add(g);
-        for (const lx of [-24, 0, 24]) { const [ccx, ccz] = localPt(cx0, cz0, lx, 0, ang - Math.PI / 2); addCollider(ccx, ccz, 11); }
+        if (HP_DRIVE2) facadeColliders(addCollider, cx0, cz0, W, D, g.rotation.y);
+        else for (const lx of [-24, 0, 24]) { const [ccx, ccz] = localPt(cx0, cz0, lx, 0, ang - Math.PI / 2); addCollider(ccx, ccz, 11); }
         FEATURED_CLEAR.push([cx0, cz0, 44]);
         // đài phun tròn trước sân (phía đường)
         const fx = cx0 - HD_N[0] * 24, fz = cz0 - HD_N[1] * 24;
@@ -2297,15 +2302,15 @@ export async function buildWorld(scene, prog = () => {}) {
       }
     }
     // Biệt thự NGÂN HÀNG (pano_020 h180): 2 tầng + trụ cổng + rào sắt
-    { const g = bandTower(300.5, -783.5, 16, 12, 2, 3.6, 0xf2ead2, 'congty_taichinh_hd_villa', 'NGÂN HÀNG', '#244e45');
+    { const g = bandTower(300.5, -783.5, 16, 12, 2, 3.6, 0xf2ead2, 'congty_taichinh_hd_villa', 'NGÂN HÀNG', '#244e45', ang - Math.PI / 2);
       if (g) g.rotation.y = ang - Math.PI / 2; }
     // Nút giao Minh Khai–Trần Phú (pano_021): tháp ngân hàng 12 tầng + cao ốc kính 15 tầng
     // (21/10/2026, chủ dự án: nhà mọc trên dải vườn hoa) tháp ngân hàng từng đứng ở (391.9, −40.3) = mũi đông Vườn hoa Nguyễn
     // Bỉnh Khiêm (pano_021 h225/h270/h315: ảnh là bãi cỏ + ki-ốt 1 T mái ngói). Ảnh pano_021 h135/h180 thấy tháp ở góc ĐÔNG-NAM
     // nút giao (la bàn ~150-178°, 20-45 m) = đúng footprint OSM rb21260 (bản 8a6f18a) → dời vào footprint đó (mặt tiền nhìn
     // tây-bắc ra nút giao); claim 'landmark' bank_minhkhai ở khối claims giết footprint 2 T cũ.
-    { const g = bandTower(BANK_TOWER.x, BANK_TOWER.z, BANK_TOWER.w, BANK_TOWER.d, 12, 3.3, 0xdfe4e8, 'bank_minhkhai', 'NGÂN HÀNG', '#3d5c77'); if (g) g.rotation.y = BANK_TOWER.rot; }
-    { const g = bandTower(428.2, -61.4, 26, 18, 15, 3.3, 0xc9d4dc, 'caooc_minhkhai', null, null); if (g) g.rotation.y = 0.2; }
+    { const g = bandTower(BANK_TOWER.x, BANK_TOWER.z, BANK_TOWER.w, BANK_TOWER.d, 12, 3.3, 0xdfe4e8, 'bank_minhkhai', 'NGÂN HÀNG', '#3d5c77', BANK_TOWER.rot); if (g) g.rotation.y = BANK_TOWER.rot; }
+    { const g = bandTower(428.2, -61.4, 26, 18, 15, 3.3, 0xc9d4dc, 'caooc_minhkhai', null, null, 0.2); if (g) g.rotation.y = 0.2; }
   }
   // texture mặt tiền TT Hội nghị (vàng kem cửa vòm) — helper nhỏ dùng 1 lần
   function grandFacadeReady() {
@@ -2349,7 +2354,8 @@ export async function buildWorld(scene, prog = () => {}) {
         const balMesh = new THREE.Mesh(mergeGeometries(balG), mat(0xd9d0bd)); balG.forEach((g) => g.dispose()); grp.add(balMesh);
         const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1, 1, D + 1), mat(0xbfb6a2)); roof.position.set(0, 4.4 + H + 0.5, 0); grp.add(roof);
         grp.traverse((o) => { if (o.isMesh) o.castShadow = true; }); grp.name = 'ks_huunghi'; scene.add(grp);
-        addCollider(hx, hz, Math.max(W, D) / 2 + 1);
+        if (HP_DRIVE2) facadeColliders(addCollider, hx, hz, W, D, grp.rotation.y);
+        else addCollider(hx, hz, Math.max(W, D) / 2 + 1);
       }
     }
 
@@ -2396,7 +2402,8 @@ export async function buildWorld(scene, prog = () => {}) {
         grp.add(new THREE.Mesh(mergeGeometries(archG), mat(0xefe6cf))); archG.forEach((g) => g.dispose());
         const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1.4, 0.8, D + 1.4), mat(0x7a3b2a)); roof.position.set(0, H + 0.4, 0); grp.add(roof);
         grp.traverse((o) => { if (o.isMesh) o.castShadow = true; }); grp.name = 'nha_phap_arcade'; scene.add(grp);
-        addCollider(bx, bz, Math.max(W, D) / 2 + 1);
+        if (HP_DRIVE2) facadeColliders(addCollider, bx, bz, W, D, grp.rotation.y);
+        else addCollider(bx, bz, Math.max(W, D) / 2 + 1);
       }
     }
 
@@ -2558,7 +2565,8 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     body.position.y = H / 2; g.add(body);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.8, D + 1.2), mat(0xb8b2a2)); roof.position.y = H + 0.4; g.add(roof);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'skyline_congso6'; scene.add(g);
-    for (const lx of [-12, 12]) { const [cx, cz] = localPt(bx, bz, lx, 0, Math.PI / 2); addCollider(cx, cz, 10); }
+    if (HP_DRIVE2) facadeColliders(addCollider, bx, bz, W, D, g.rotation.y);
+    else for (const lx of [-12, 12]) { const [cx, cz] = localPt(bx, bz, lx, 0, Math.PI / 2); addCollider(cx, cz, 10); }
     FEATURED_CLEAR.push([bx, bz, W / 2 + 10]);
   }
 }
@@ -2729,7 +2737,8 @@ const lmTower = (x, z, ry, W, D, FL, FH, wallMat, name) => {
     const s = new THREE.Mesh(new THREE.PlaneGeometry(10, 1.5), lmSign('THIẾT BỊ Y TẾ', '#c1201a'));
     s.position.set(0, 6.4, DP / 2 + 0.1); g.add(s);
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.name = 'toa_yte_ndc'; scene.add(g);
-    for (const lx of [-16, 0, 16]) { const [cx, cz] = localPt(bx, bz, lx, 0, ry); addCollider(cx, cz, 11); }
+    if (HP_DRIVE2) facadeColliders(addCollider, bx, bz, W, DP, ry);
+    else for (const lx of [-16, 0, 16]) { const [cx, cz] = localPt(bx, bz, lx, 0, ry); addCollider(cx, cz, 11); }
     FEATURED_CLEAR.push([bx, bz, W / 2 + 10]);
   }
 }
@@ -22480,6 +22489,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   const strip = buildCentralStrip(scene, { world, groundHeightNoDeck, addCollider, plan: stripPlan });
   strip.queuedTrees = stripQueued;
 
+  if (HP_DRIVE2 && clearPavedProxies(colliders, world.roadNet?.surfaceAt, groundHeightNoDeck)) colIdx = null;
   releaseClearance();   // W2-A: nhả bộ đệm khoảng trống (ô lòng đường ≤ 6 MB + độ cao nền) — props/cây đã đặt xong
   world.flowerbeds = buildFlowerBeds({ scene, beds: proceduralBeds });   // A5: 1 draw call mỗi loại phần, LOD 48–60 m
   // LƯU Ý: KHÔNG gọi veg.plant/streetTree sau buildTrees() — cây sẽ không được dựng (chỉ còn collider ma).

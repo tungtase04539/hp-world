@@ -368,7 +368,7 @@ let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe m�
 addRideSpawns(world);
 const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
-  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => audio.event('collision.vehicle', v.pos),
+  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
@@ -1305,7 +1305,7 @@ function animate(ts) {
       try { npc4.prepareRiders(traffic.agents, trafficView); }
       catch (error) { console.warn('[npc4] rider preparation failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
-    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);   // LOD/recovery follow the camera actually rendered.
+    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt, HP_DRIVE2 ? pState.mounted : null);   // LOD/recovery follow the camera actually rendered.
     if (npc4?.isEnabled()) {
       try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
       catch (error) { console.warn('[npc4] walker rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }

@@ -15,7 +15,7 @@ const hunks = [
     "const resolveAll = (p, r = 0.45) => {\n  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }\n  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3\n"
   ],
   [
-    "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => audio.event('collision.vehicle', v.pos),\n",
+    "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },\n",
     "  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,\n"
   ],
   [
@@ -33,6 +33,10 @@ const hunks = [
   [
     "  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake);\n",
     "  updateVehicle(v, dt, input.forward, input.right, time);\n"
+  ],
+  [
+    "    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt, HP_DRIVE2 ? pState.mounted : null);   // LOD/recovery follow the camera actually rendered.\n",
+    "    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);   // LOD/recovery follow the camera actually rendered.\n"
   ],
   [
     "    else if (cine.active) cine.update(dt); else if (driveChase && pState.mounted) driveChase.update(pState.mounted, dt, performance.now()); else updateCamera(dt);   // đạo diễn lo camera khi bật\n",

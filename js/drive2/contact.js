@@ -25,6 +25,7 @@ function slide(v, nx, nz, dt, impact) {
 export function createDriveMotion(ground, bed, resolve, opts, bounds) {
   const outside = (x, z) => x < bounds.minX + 40 || x > bounds.maxX - 40 ||
     z < bounds.minZ + 40 || z > bounds.maxZ - 40;
+  const disc = {x: 0, y: 0, z: 0};
   const hit = { x: 0, z: 0, nx: 0, nz: 0 };
   function forbidden(v, ox, oz, x, z) {
     const dx = x - ox, dz = z - oz;
@@ -37,7 +38,7 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
     // The normal street surface is 2 m. On elevated decks keep the body inside the rail.
     if (y <= 3.2) return false;
     const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
-    const end = v.type === 'car' ? 1.6 : .6;
+    const end = (v.halfLen || v.r || .6) + .6;
     for (let i = 0; i < 4; i++) {
       const u = i === 0 ? end : i === 1 ? -end : 0;
       const w = i === 2 ? .6 : i === 3 ? -.6 : 0;
@@ -89,14 +90,25 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
         x = ox + Math.sin(v.heading) * distance; z = oz + Math.cos(v.heading) * distance;
       }
       if (outside(x, z)) { v.vel = 0; return; }
+      v.trafficContact = false;
       if (edge(v, ox, oz, x, z)) slide(v, hit.nx, hit.nz, h, opts.onImpact);
       v.pos.x = hit.x; v.pos.z = hit.z;
       if (!resolve) continue;
       const bx = v.pos.x, bz = v.pos.z;
+      const offset = v.contactOffset || 0, radius = v.r || (v.land ? .8 : 1.6);
+      const endX = offset * Math.sin(v.heading), endZ = offset * Math.cos(v.heading);
+      disc.y = v.pos.y;
       for (let pass = 0; pass < 3; pass++) {
-        const px = v.pos.x, pz = v.pos.z;
-        resolve(v.pos, v.r || (v.land ? .8 : 1.6), v);
-        if (Math.hypot(v.pos.x - px, v.pos.z - pz) <= EPS) break;
+        let largest = 0;
+        for (let end = offset ? -1 : 0; end <= (offset ? 1 : 0); end++) {
+          const px = v.pos.x + end * endX, pz = v.pos.z + end * endZ;
+          disc.x = px; disc.z = pz;
+          resolve(disc, radius, v);
+          const dx = disc.x - px, dz = disc.z - pz;
+          v.pos.x += dx; v.pos.z += dz;
+          largest = Math.max(largest, dx*dx + dz*dz);
+        }
+        if (largest <= EPS*EPS) break;
       }
       const dx = v.pos.x - bx, dz = v.pos.z - bz, push = Math.hypot(dx, dz);
       if (push < 1e-8) continue;

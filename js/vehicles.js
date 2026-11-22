@@ -275,13 +275,12 @@ function probeOf() {
   return _probe;
 }
 // FEEL: pitch dương = NGÓC đầu; Euler X của three (mũi +Z) dương = CHÚI → đảo dấu.
-export function vehicleEuler(pitch, heading, lean) {
-  return {
-    order: 'YXZ',
-    x: Number.isFinite(pitch) && pitch !== 0 ? -pitch : 0,
-    y: Number.isFinite(heading) ? heading : 0,
-    z: Number.isFinite(lean) ? lean : 0,
-  };
+export function vehicleEuler(pitch, heading, lean, out = {}) {
+  out.order = 'YXZ';
+  out.x = Number.isFinite(pitch) && pitch !== 0 ? -pitch : 0;
+  out.y = Number.isFinite(heading) ? heading : 0;
+  out.z = Number.isFinite(lean) ? lean : 0;
+  return out;
 }
 const feelTypeOf = (type) => (type === 'cyclo' || type === 'boat' || type === 'car' || type === 'bike' ? type : 'moto');
 // 0 = sông nội đô (sóng nhỏ) → 1 = gần cửa sông/biển (bán kính thành phố 1,2–1,8 km).
@@ -299,6 +298,12 @@ const TEMPLATES = {
   bike: { maker: makeBike, speed: 5, accel: 1.3, brake: 4, rev: 1.0, wb: 1.05, steer: 0.6, yawCap: 2.5, nameKey: 'vBike', land: true, r: 0.6 },
   car: { maker: makeCar, speed: 13.89, accel: 2.6, brake: 6.5, rev: 3, wb: 2.6, steer: 0.41, yawCap: 1.2, nameKey: 'vCar', land: true, r: 1.25 },
 };
+if (HP_DRIVE2) {
+  // One centre disc and two end discs. halfLen is the occupied distance from the centre to each tip.
+  for (const [type, radius, offset] of [['car',.9,1.3],['motorbike',.45,.5],['bike',.4,.4],['boat',1.2,2]]) {
+    Object.assign(TEMPLATES[type], { r: radius, contactOffset: offset, halfLen: radius + offset });
+  }
+}
 const V2_TEMPLATES = new Map();
 export const VEHICLE_TEMPLATE_LEASE_VERSION = 1;
 export function registerVehicleTemplate(type, tpl) {
@@ -322,6 +327,7 @@ export function unregisterVehicleTemplate(type, tpl) {
   return !!entry && entry.tpl === tpl && V2_TEMPLATES.delete(type);
 }
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
+  const feelInput = {}, euler = {};
   const R = opts.playRadius || Infinity;
   // phương tiện ngoài vùng chơi (thuyền Bến Nghiêng Đồ Sơn cách 20 km) không dựng — không tới được
   const defs = spawns.filter((s) => Math.hypot(s.x, s.z) <= R - 4)
@@ -398,6 +404,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
 
     // --- VL-A (D1-22): cảm giác trước khi đổi hướng ---
     let yaw;
+    feelInput.vel = v.vel; feelInput.accel = accel; feelInput.steer = turnInput; feelInput.wet = _envWet;
     if (v.land) {
       let hF = 0, hR = 0;
       const probe = probeOf();
@@ -414,15 +421,15 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
         hF = groundHeight(fx, fz) + (af && Number.isFinite(af.top) ? af.top : 0) - (pot ? pot(fx, fz) : 0) - base;
         hR = groundHeight(rx, rz) + (ar && Number.isFinite(ar.top) ? ar.top : 0) - (pot ? pot(rx, rz) : 0) - base;
       }
-      stepFeel(st, { vel: v.vel, accel, steer: turnInput, wet: _envWet, hF, hR }, step);
+      feelInput.hF = hF; feelInput.hR = hR;
+      stepFeel(st, feelInput, step);
       // Xe máy: mô hình nghiêng dẫn lái (đánh lái nghịch + trần gia tốc ngang). Xích lô: lái xe đạp cũ.
       // XE V2: xe đạp cũng nghiêng dẫn lái; ô tô = Ackermann đơn giản trong vehfeel (FEEL.car, không nghiêng)
       yaw = v.type === 'motorbike' || v.type === 'bike' || v.type === 'car' || v.v2kind ? st.yawRate : legacyYaw(v, turnInput);
     } else {
-      stepFeel(st, {
-        vel: v.vel, accel, steer: turnInput, wet: _envWet,
-        x: v.pos.x, z: v.pos.z, heading: v.heading, t: time, open: openFactor(v.pos.x, v.pos.z),
-      }, step);
+      feelInput.x = v.pos.x; feelInput.z = v.pos.z; feelInput.heading = v.heading;
+      feelInput.t = time; feelInput.open = openFactor(v.pos.x, v.pos.z);
+      stepFeel(st, feelInput, step);
       yaw = legacyYaw(v, turnInput);
     }
     if (!Number.isFinite(yaw)) yaw = 0;
@@ -455,7 +462,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     }
     // --- hình (VL-A): heave cộng vào v.pos.y (người lái theo v.pos), Euler YXZ, KHÔNG rotateZ thêm ---
     const roll = v.land ? st.lean : st.roll;
-    const e = vehicleEuler(st.pitch, v.heading, roll);
+    const e = vehicleEuler(st.pitch, v.heading, roll, euler);
     v.pitch = e.x;          // góc Euler X cho main.js (dương = chúi); v.feel.pitch dương = ngóc
     v.lean = roll;          // z của Euler (lean xe máy / roll thuyền)
     v.heave = st.heave;

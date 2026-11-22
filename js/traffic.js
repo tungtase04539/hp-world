@@ -3,6 +3,7 @@ import { laneTurnPoint, lanePoint } from './traffic_path.js';
 import { createJunctionControl } from './traffic_control.js';
 import { followingSpeed, turnAllowed, directionAllowed, signalPhase, signalState, yieldsTo, vehicleOverlap, vehicleHalfLength, trafficNow } from './traffic_rules.js';
 import * as audio from './audio.js';
+import { HP_DRIVE2 } from './drive2/flag.js';
 import * as THREE from 'three';
 import { ROADS_DT } from './terrain.js';
 import { TIER } from './device.js';
@@ -687,16 +688,19 @@ export function createTraffic(scene, world, opts = {}) {
   // Áp cho cả tác tử đang "thoát kẹt" (ghostT) — trước đây nhánh đó bỏ qua người chơi, xe chạy xuyên qua người.
   const CLEAR = { bike: 2.0, car: 2.7, walk: 1.0 };      // khoảng cách tâm–người chơi khi lách qua (m)
   const STOPW = { bike: 1.35, car: 2.1, walk: 0.6 };     // hở ngang nhỏ hơn mức này mà vẫn tới gần → dừng
-  function avoidPlayer(a, px, pz, py) {
+  function avoidPlayer(a, px, pz, py, vehicle) {
     if (py != null && a.y != null && Math.abs(py - a.y) > 3) { a.avT = 0; a.blockedT = 0; return 1e9; }   // W3-F: khác tầng
     const fx = Math.sin(a.h), fz = Math.cos(a.h);
     const dx = px - a.x, dz = pz - a.z, ahead = dx * fx + dz * fz;
     const look = a.type === 'car' ? 11 : a.type === 'bike' ? 6.5 : 2.5;
     // lệch ngang của người chơi so với QUỸ ĐẠO GỐC (chưa lách): bên phải hướng đi = (−fz, fx)
     const plBase = -dx * fz + dz * fx + (a.avoid || 0);
-    const clr = CLEAR[a.type];
+    const extraLength = vehicle ? vehicle.halfLen || vehicle.r || 0 : 0;
+    const width = vehicle ? vehicle.r + (vehicle.contactOffset || 0) * Math.abs(Math.sin(vehicle.heading-a.h)) : .45;
+    const extraWidth = Math.max(0, width - .45);
+    const clr = CLEAR[a.type] + extraWidth;
     let avT = 0;
-    if (ahead > -2 && ahead < look + (a.type === 'walk' ? 3 : 14) && Math.abs(plBase) < clr) {
+    if (ahead > -2 - extraLength && ahead < look + extraLength + (a.type === 'walk' ? 3 : 14) && Math.abs(plBase) < clr) {
       avT = plBase > 0 ? plBase - clr : plBase + clr;
       // Giới hạn trong mặt cắt và chiều xe đang đi; người đi bộ giữ vỉa hè.
       const e = edges[a.e], hw = e.hw;
@@ -714,8 +718,8 @@ export function createTraffic(scene, world, opts = {}) {
     if (Math.abs(avT) > .5 && ahead > 0 && ahead < 3) audio.say({ ideaId: 'traffic_near_miss', role:a.audioRole }, {x:a.x,y:a.y,z:a.z}, 'traffic-'+a.audioId, 1);
     a.avT = avT;
     let lim = 1e9;
-    if (ahead > 0 && ahead < look + 4 && Math.abs(plBase - avT) < STOPW[a.type]) {
-      lim = Math.max(0, (ahead - (a.type === 'walk' ? 0.9 : 3)) * 0.8);
+    if (ahead > 0 && ahead < look + 4 + extraLength && (Math.abs(plBase - avT) < STOPW[a.type] + extraWidth || vehicle && Math.abs(plBase - (a.avoid || 0)) < STOPW[a.type] + extraWidth)) {
+      lim = Math.max(0, (ahead - (a.type === 'walk' ? 0.9 : 3) - extraLength) * 0.8);
       if (a.type !== 'walk' && lim < 0.5) { a.blockedT += 0.1; if (a.blockedT > 1.2 && rnd() < 0.08) { honk++; audio.event(a.type === 'car' ? 'vehicle.horn:car' : 'vehicle.horn:motorcycle', { x:a.x,y:a.y,z:a.z }); audio.say({ ideaId: 'traffic_blocked', role:a.audioRole }, { x:a.x,y:a.y,z:a.z }, 'traffic-'+a.audioId, 1); } }
     } else a.blockedT = 0;
     return lim;
@@ -1227,7 +1231,7 @@ export function createTraffic(scene, world, opts = {}) {
     shMesh.visible = enabled;
   }
   // camPos (tuỳ chọn, main.js: camera.position): tâm chọn LOD gần/xa; thiếu → dùng người chơi
-  function update(dt, time, playerPos, camPos, viewCamera, rawDt = dt) {
+  function update(dt, time, playerPos, camPos, viewCamera, rawDt = dt, vehicle = null) {
     if (!enabled) return stats;
     const elapsed=dt>0?(TIER>=3?Math.min(Math.max(rawDt,0),.1):Math.min(dt,.05)):0;
     const substeps=Math.max(1,Math.min(TIER>=3?2:1,Math.ceil(elapsed/.05)));
@@ -1255,7 +1259,7 @@ export function createTraffic(scene, world, opts = {}) {
       lastHash = logicMs; rebuildHash(); junctionControl.prepare(agents);
       for (const a of agents) {
         if(a.retire?.end<0)continue;
-        a.lim = Math.min(a.type === 'walk' ? a.walkV : followLimit(a, px, pz), avoidPlayer(a, px, pz, playerPos.y));
+        a.lim = Math.min(a.type === 'walk' ? a.walkV : followLimit(a, px, pz), avoidPlayer(a, vehicle?.pos.x ?? px, vehicle?.pos.z ?? pz, vehicle?.pos.y ?? playerPos.y, vehicle));
         if(!a.next&&!a.retire?.anchor&&edges[a.e].L-a.s<70){
           a.next=chooseNext(a);const e=edges[a.e],en=edges[a.next.e];
           a.rb=a.next.radius??Math.max(1.5,Math.min(Math.max(6,Math.abs(a.latCur)+4,Math.abs(latFor(a,en,0,a.next.dir))+4),e.L*.4,en.L*.4));
@@ -1369,6 +1373,7 @@ export function createTraffic(scene, world, opts = {}) {
   // Người chơi (đi bộ/lái xe) không xuyên qua xe đang chạy: xe máy = 1 vòng 0,55 m, ô tô = 3 vòng dọc thân.
   const OFF_CAR = [-1.5, 0, 1.5], OFF_BIKE = [0];   // hằng — pushOut chạy mỗi bước con của người chơi (không cấp phát)
   function pushOut(p, r = 0.45, vehicle) {
+    const ox = p.x, oz = p.z;
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const l = hmap.get(hk(p.x + i * HC, p.z + j * HC)); if (!l) continue;
       for (const b of l) {
@@ -1379,10 +1384,22 @@ export function createTraffic(scene, world, opts = {}) {
         for (const o of offs) {
           const cx = b.x + fx * o, cz = b.z + fz * o;
           const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), min = rr + r;
-          if (d < min) { const safeD=d>1e-3?d:1, nx=d>1e-3?dx/safeD:1, nz=d>1e-3?dz/safeD:0; if (!vehicle) { audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); } p.x = cx + nx * min; p.z = cz + nz * min; }
+          if (d >= min) continue;
+          const nx = d > .001 ? dx/d : 1, nz = d > .001 ? dz/d : 0;
+          const pvx = vehicle ? vehicle.vel * Math.sin(vehicle.heading) : 0;
+          const pvz = vehicle ? vehicle.vel * Math.cos(vehicle.heading) : 0;
+          const closing = ((b.v || 0)*fx-pvx)*nx + ((b.v || 0)*fz-pvz)*nz;
+          if (vehicle) vehicle.trafficContact = true;
+          if (!HP_DRIVE2 || closing > 1 && !(logicMs < b.hitQuietUntil)) {
+            audio.event('collision.vehicle', b);
+            audio.say({ideaId:'traffic_collision',role:b.audioRole}, b, 'traffic-'+b.audioId, 1);
+          }
+          if (HP_DRIVE2 && closing > 1) b.hitQuietUntil = logicMs + 250;
+          p.x = cx + nx * min; p.z = cz + nz * min;
         }
       }
     }
+    return Math.hypot(p.x - ox, p.z - oz);
   }
 
   console.info('[traffic] đồ thị:', nodes.length, 'nút,', edges.length, 'cạnh,', G.ms, 'ms — bóng', RB, 'm, trần', JSON.stringify(CAP));
