@@ -83,7 +83,7 @@ export function createFeel(type, opts = {}) {
     heave: 0, heaveVel: 0, roll: 0,
     gear: 1, rpm: typeof C.rpmIdle === 'number' ? C.rpmIdle : 0.18, shift: false,
     slip: 0, bump: 0,
-    latMax: latDry(C),
+    latMax: o.transport && kind === 'car' ? 5.5 : latDry(C),
     brakeMax: brake,
     _steerAbs: 0, _counterT: -1, _counterSign: 0,
     _hF: 0, _hR: 0, _hasRoad: false,
@@ -106,7 +106,8 @@ export function stepFeel(st, i, dt) {
   const wet = clamp(num(inp.wet, 0), 0, 1);
   const gm = gripMul(wet, st.type || 'moto');
   const brakeBase = typeof C.brakeDecel === 'number' ? C.brakeDecel : 2.2;
-  const latMax = latDry(C) * gm;   // trần gia tốc ngang (m/s²)
+  const transport = inp.transport && st.type === 'car';
+  const latMax = (transport ? 5.5 : latDry(C)) * gm;   // Job trucks retain their authored handling.
   const brakeMax = brakeBase * gm;                 // trần phanh (m/s²)
   st.latMax = latMax;
   st.brakeMax = brakeMax;
@@ -141,7 +142,7 @@ export function stepFeel(st, i, dt) {
   // Nhờ vậy xe vẫn bẻ lái được ở 2–4 m/s (nếu trộn theo v/minLeanSpeed thì đúng ngưỡng 3 m/s
   // lean = 0 mà lái xe đạp cũng đã tắt → xe không cua được — lỗi cảm giác).
   let bikeSteer = steer * (C.steerLow || 0.62) / (1 + av / (C.steerFall || 9));
-  if (HP_DRIVE2 && st.type === 'car') {
+  if (HP_DRIVE2 && st.type === 'car' && !transport) {
     const prior = st.wheelAngle || 0;
     bikeSteer = st.wheelAngle = prior + clamp(bikeSteer - prior, -2.5 * h, 2.5 * h);
   }

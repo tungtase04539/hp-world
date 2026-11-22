@@ -47,7 +47,7 @@ test('preship touch: pointerdown activates while another pointer is held and sup
 test('preship touch: all action buttons have press activation and disabled context remains inert', () => {
   const source = fs.readFileSync('js/ui/touch.js', 'utf8');
   for (const id of ['ctx', 'jump', 'horn', 'ride']) assert.match(source, new RegExp(`press\\(els\\.${id}\\s*,`));
-  assert.match(source, /e\.preventDefault\(\); suppressed\.add\(el\); act\(\)/);
+  assert.match(source, /e\.preventDefault\(\); suppressed\.add\(el\);\s*if \(HP_DRIVE2 && mounted && el === els\.ride && e\.pointerType === 'touch'\) \{[\s\S]*?\}, 300\);\s*\} else act\(\)/);
   assert.match(source, /if \(suppressed\.has\(el\)\)[\s\S]*e\.detail !== 0/);
   assert.match(source, /press\(els\.ctx, pressInteract, \(\) => !els\.ctx\.disabled\)/);
 });

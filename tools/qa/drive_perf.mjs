@@ -37,6 +37,9 @@ for (const tier of [1, 3]) {
       h.input.forward = 1;
     });
     await game.pg.waitForTimeout(3500);
+    await game.pg.locator('[aria-labelledby="nq-role-title"] [data-action="close"]').evaluateAll(
+      buttons => buttons.forEach(button => button.click())
+    );
     const result = await game.pg.evaluate(() => new Promise((resolve, reject) => {
       const h = window.__hp, bike = h.vehicle();
       const x = bike.pos.x, z = bike.pos.z, start = performance.now(), intervals = [];

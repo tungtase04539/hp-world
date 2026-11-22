@@ -415,6 +415,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     // --- VL-A (D1-22): cảm giác trước khi đổi hướng ---
     let yaw;
     feelInput.vel = v.vel; feelInput.accel = accel; feelInput.steer = turnInput; feelInput.wet = _envWet;
+    feelInput.transport = !!v.v2kind;
     if (v.land) {
       let hF = 0, hR = 0;
       const probe = probeOf();
@@ -502,7 +503,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     const v = {
       ...t, type, x, z, heading, ...built,
       pos: new THREE.Vector3(x, y, z), vel: 0, mounted: false,
-      feel: createFeel(t.feel || feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
+      feel: createFeel(t.feel || feelTypeOf(type), t.v2kind ? {transport:true} : undefined), pitch: 0, lean: 0, heave: 0,
     };
     vehicles.push(v);
     if (type === 'car') syncCar(v);

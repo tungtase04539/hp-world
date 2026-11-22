@@ -39,7 +39,7 @@ const hunks = [
     "      if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH\n"
   ],
   [
-    "    feelInput.vel = v.vel; feelInput.accel = accel; feelInput.steer = turnInput; feelInput.wet = _envWet;\n",
+    "    feelInput.vel = v.vel; feelInput.accel = accel; feelInput.steer = turnInput; feelInput.wet = _envWet;\n    feelInput.transport = !!v.v2kind;\n",
     ""
   ],
   [
@@ -61,6 +61,10 @@ const hunks = [
   [
     "    const e = vehicleEuler(st.pitch, v.heading, roll, euler);\n",
     "    const e = vehicleEuler(st.pitch, v.heading, roll);\n"
+  ],
+  [
+    "      feel: createFeel(t.feel || feelTypeOf(type), t.v2kind ? {transport:true} : undefined), pitch: 0, lean: 0, heave: 0,\n",
+    "      feel: createFeel(t.feel || feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,\n"
   ]
 ];
 
