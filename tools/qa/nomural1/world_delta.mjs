@@ -1,0 +1,9 @@
+// Inverse of the NOMURAL1 world.js hunk (owner 22/11/2026: remove the red propaganda mural at the Triển lãm square),
+// for the whole-file provenance chain in tests/d6core1_provenance.test.mjs.
+import assert from 'node:assert/strict';
+export const NOMURAL1_MARKER = "  // NOMURAL1 (chủ dự án 22/11/2026): bỏ mảng tranh cổ động đỏ 10 m ở mép quảng trường cạnh Triển lãm.\n";
+const removed = "  // mural cờ Đảng (canvas: nền đỏ + sao vàng + búa liềm cách điệu)\n  const muralMat = new THREE.MeshLambertMaterial({ map: makeTex(512, 200, (g, w, h) => {\n    g.fillStyle = '#c1201a'; g.fillRect(0, 0, w, h);\n    g.fillStyle = '#f2c200';                                   // sao vàng 5 cánh (xấp xỉ)\n    g.beginPath(); const cx0 = w * 0.22, cy0 = h * 0.42, R = 46;\n    for (let i = 0; i < 10; i++) { const rr = i % 2 ? R * 0.42 : R, a = -Math.PI / 2 + i * Math.PI / 5; const px = cx0 + Math.cos(a) * rr, py = cy0 + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); }\n    g.closePath(); g.fill();\n    g.strokeStyle = '#f2c200'; g.lineWidth = 8;                // búa liềm cách điệu\n    g.beginPath(); g.arc(cx0, cy0, 22, 0.2, Math.PI * 1.2); g.stroke();\n    g.fillStyle = '#ffe066'; g.font = 'bold 30px system-ui'; g.textAlign = 'center';\n    g.fillText('ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM', w / 2 + 40, h * 0.82, w - 40);\n  }) });\n  const mbx = qx + nx * off + ux * 4, mbz = qz + nz * off + uz * 4;\n  if (w3OK(mbx, mbz)) {\n    const mu = new THREE.Mesh(new THREE.BoxGeometry(10, 3.6, 0.4), muralMat);\n    mu.position.set(mbx, groundHeight(mbx, mbz) + 1.9, mbz); mu.rotation.y = Math.atan2(-nx, -nz); mu.castShadow = true; scene.add(mu);\n    addCollider(mbx, mbz, 5); FEATURED_CLEAR.push([mbx, mbz, 8]);\n  }\n";
+export function beforeNoMural1(source) {
+  assert.equal(source.split(NOMURAL1_MARKER).length, 2, 'exactly one reviewed NOMURAL1 hunk');
+  return source.replace(NOMURAL1_MARKER, removed);
+}
