@@ -189,7 +189,7 @@ export async function createInstallation(game, opts={}) {
   const gateSpot={x:layout.stalls[0].x+Math.sin(layout.stalls[0].yaw*Math.PI/180)*1.65,y:2,z:layout.stalls[0].z+Math.cos(layout.stalls[0].yaw*Math.PI/180)*1.65,yaw:layout.stalls[0].yaw*Math.PI/180};
   // TEACHER1: cô giáo áo dài (nq_t03) đứng trước quầy hoa tri ân nhận hoa; bác bảo vệ lùi sang đầu quầy phía cổng.
   const guardSpot={...gateSpot,x:gateSpot.x+Math.cos(gateSpot.yaw)*STALL_GUARD_SIDE,z:gateSpot.z-Math.sin(gateSpot.yaw)*STALL_GUARD_SIDE};
-  const gateRoster=createTeacherRoster({makeHumanoid,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'||t.id===STALL_TEACHER_ID),spots:{nq_t04:guardSpot,[STALL_TEACHER_ID]:gateSpot},parent:worldRoot,focus:()=>game.pState.pos});
+  const gateRoster=createTeacherRoster({makeHumanoid,tier,teachers:tables.teachers.teachers.filter(t=>t.id==='nq_t04'||t.id===STALL_TEACHER_ID),spots:{nq_t04:guardSpot,[STALL_TEACHER_ID]:gateSpot},parent:worldRoot,focus:()=>game.pState.pos});
   const stallTeacher=gateRoster.teachers.find(row=>row.id===STALL_TEACHER_ID)??null;
   const uniform=game.player?.group ? createNqUniform({rig:game.player,getRole:()=>identity.get()?.role,getPlayer:()=>({...game.pState.pos,mounted:game.pState.mounted||game.pState.ride}),inSchool:(x,z)=>controller.active||inSite(x,z),storage,makeCanvas:()=>doc.createElement('canvas')}) : null;
   const nametag=game.player?.group ? createNqNametag({THREE,parent:game.player.group,lang,night:()=>game.dayNight?.night??0,now:effectiveNow,hidden:()=>!!game.photoMode,makeCanvas:()=>doc.createElement('canvas')}) : null;

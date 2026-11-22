@@ -1,3 +1,4 @@
+import {roomResidents} from './cast_residents.js';
 // G8 GREY-BOX placeholders per shop type. DESIGN D3 replaces these templates.
 // Original neutral boxes, material batching and TIER budgets; no external art.
 import * as THREE from 'three';
@@ -64,7 +65,9 @@ export function createShop4Scene(place,tier=1){
   lampMat.emissiveIntensity=.15+.2*night;lampLight.intensity=28*night;
  };
  mood();
- const update=snapshot=>{if(disposed)return;if(snapshot.place){place=snapshot.place;if(uiPlain(roomText())!==sign.userData.text)paintLabel();}let n=0;for(const p of snapshot.people??[]){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
- const render=renderer=>{if(disposed)return;mood();const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;sign.scale.setScalar(camera.aspect<.8?1.4:1);const k=Math.max(1,.9/camera.aspect);const wide=camera.aspect>2,kk=wide?k*.8:k;camera.position.set(28*kk,26*kk,32*kk);camera.lookAt(wide?14:11.5,0,wide?5:7.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);};
- return {scene,camera,update,render,budget,counts:{calls:calls+1,triangles:triangles+48*12},dispose(){if(disposed)return;disposed=true;for(const resource of resources)resource.dispose();scene.clear();}};
+ let lastSnapshot={};
+ const residents=roomResidents(actors,tier,16,{onChange:()=>update(lastSnapshot)});
+ const update=snapshot=>{if(disposed)return;lastSnapshot=snapshot;if(snapshot.place){place=snapshot.place;if(uiPlain(roomText())!==sign.userData.text)paintLabel();}let n=0;for(const p of residents.sync(snapshot.people??[])){if(n>=48)break;for(const [y,w,h,d]of [[.4,.3,.8,.3],[1.1,.5,.6,.35],[1.65,.35,.4,.35]]){dummy.position.set(p.x,y,p.z);dummy.scale.set(w,h,d);dummy.updateMatrix();actors.setMatrixAt(n++,dummy.matrix);}}actors.count=n;actors.instanceMatrix.needsUpdate=true;actors.computeBoundingSphere();};
+ const render=renderer=>{if(disposed)return;residents.frame();mood();const size=renderer.getSize(new THREE.Vector2());camera.aspect=size.x/size.y;sign.scale.setScalar(camera.aspect<.8?1.4:1);const k=Math.max(1,.9/camera.aspect);const wide=camera.aspect>2,kk=wide?k*.8:k;camera.position.set(28*kk,26*kk,32*kk);camera.lookAt(wide?14:11.5,0,wide?5:7.5);camera.updateProjectionMatrix();renderer.setRenderTarget(null);renderer.render(scene,camera);};
+ return {scene,camera,update,render,budget,counts:{calls:calls+1,triangles:triangles+48*12},dispose(){if(disposed)return;disposed=true;residents.dispose();for(const resource of resources)resource.dispose();scene.clear();}};
 }

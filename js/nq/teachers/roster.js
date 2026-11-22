@@ -1,3 +1,4 @@
+import {nearbyCast} from '../../cast/nearby.js';
 import { loadAodaiActor } from './aodai.js';
 
 const finiteSpot = spot => spot && ['x', 'y', 'z', 'yaw'].every(key => Number.isFinite(spot[key]));
@@ -6,8 +7,9 @@ const talkOpenDefault = id => typeof document !== 'undefined' && !!document.quer
 // TEACHER1: `focus()` = the player in the roster's own coordinates (optional: the áo dài teachers turn and nod);
 // `actorFor(id, yaw)` resolves to an animated model or null. The procedural figure is always built first and is only
 // hidden once the model is ready, so a failed or slow download leaves the old teacher standing.
-export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, focus = null, actorFor = loadAodaiActor, talkOpen = talkOpenDefault }) {
+export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, tier = 1, focus = null, actorFor = loadAodaiActor, talkOpen = talkOpenDefault }) {
   const built = [], missing = [], idle = [], actors = new Map();
+  const staff=new Map();
   let disposed = false, elapsed = 0, talkClock = 0, talking = new Set();
   function dropActor(id) {
     const entry = actors.get(id);
@@ -46,7 +48,10 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, foc
     rig.group.rotation.y = spot.yaw;
     parent.add(rig.group);
     built.push(Object.freeze({ id: teacher.id, cell: teacher.cell, rig }));
-    attach(built[built.length - 1], spot.yaw);
+    if(actorFor===loadAodaiActor&&['nq_t02','nq_t04'].includes(teacher.id)){
+      const resident=nearbyCast(rig.group,'P15',tier,{standIn:rig.mesh,guard:teacher.id==='nq_t04'});
+      staff.set(teacher.id,{resident,rig});if(!focus)resident.update(0);
+    }else attach(built[built.length - 1], spot.yaw);
     idle.push({ bone: rig.torso, rotation: rig.torso?.rotation.x ?? 0, scale: rig.torso?.scale.y ?? 1 });
   }
   function nearest(pos, radius) {
@@ -69,6 +74,12 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, foc
       pose.bone.rotation.x = pose.rotation + breath * .007;
       pose.bone.scale.y = pose.scale * (1 + breath * .004);
     }
+    for(const [id,{resident,rig}] of staff){
+      const target=focus?.(),p=rig.group.position;
+      const d=target?Math.hypot(target.x-p.x,target.z-p.z):0;
+      resident.update(dt,parent.visible?d:Infinity,globalThis.__hp?.camera);
+      if(resident.loaded)resident.play(talkOpen(id)?'Serve':'Idle');
+    }
     if (!actors.size) return;
     const step = Number.isFinite(dt) ? Math.max(0, Math.min(.1, dt)) : 0;
     talkClock -= step;
@@ -89,7 +100,7 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, foc
     let meshes = 0, tris = 0;
     if (!disposed) for (const { id, rig } of built) {
       rig.group.traverse(node => { if (node.isMesh) meshes++; });
-      tris += actors.get(id)?.actor.tris ?? rig.tris;
+      tris += staff.get(id)?.resident.tris ?? actors.get(id)?.actor.tris ?? rig.tris;
     }
     return { meshes, tris };
   }
@@ -97,6 +108,7 @@ export function createTeacherRoster({ makeHumanoid, teachers, spots, parent, foc
     if (disposed) return;
     disposed = true;
     try { globalThis.removeEventListener?.('hp3d:nq', onNq); } catch { /* headless */ }
+    for(const {resident} of staff.values())resident.dispose();staff.clear();
     for (const id of [...actors.keys()]) dropActor(id);
     for (const { rig } of built) {
       rig.group.parent?.remove(rig.group);

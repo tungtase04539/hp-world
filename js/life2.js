@@ -13,6 +13,7 @@ import {TIER} from './device.js';
 import {PUBLIC_SOLO_SITE} from './site_mode.js';
 import {mountGearBag} from './hobby/gear_bag.js';
 import {NIGHT_U} from './daynight.js';
+import {nearbyCast} from './cast/nearby.js';
 import {makeHumanoid} from './character.js';
 import {waterLevelAt} from './terrain.js';
 import {event as audioEvent} from './audio.js';
@@ -234,10 +235,41 @@ export function initLife2(game){
   sound();saveLocal();render();if(['stamp','cast'].includes(action))document.dispatchEvent(new CustomEvent('hp3d:experience-complete',{detail:{source:item}}));if(action==='stamp')game.resident?.signal('life:checkin');if(action==='reel'&&out.caught)game.resident?.signal('life:activity');return out;
  }
  const kiteGroup=new THREE.Group();kiteGroup.name='life2_kites';game.scene.add(kiteGroup);
- // Small ambient company uses the same humanoid rig as the local crowd; poses are authored here.
+ // The kite companion stands on a raised grass bed over the square's paving.
+ function companionGround(x,z){
+   const floor=game.world?.footSurfaceY?.(x,z,game.surfaceY(x,z))??game.surfaceY(x,z);
+   if(!game.scene?.isScene)return floor;
+   const lawns=game.scene.getObjectsByProperty('name','garden_lawn');
+   for(const lawn of lawns)lawn.updateWorldMatrix(true,false);
+   const ray=new THREE.Raycaster(new THREE.Vector3(x,floor+.35,z),new THREE.Vector3(0,-1,0),0,.36);
+   const hit=ray.intersectObjects(lawns,false)[0];
+   return hit?Math.max(floor,hit.point.y):floor;
+ }
  const company=[
   {site:KITE_FIELDS[0],dx:7,dz:1,shirt:0xd1684a,kind:'kite'},
- ].map(spec=>{const rig=makeHumanoid({shirt:spec.shirt,shorts:0x343d4d,hat:'cap'});const x=spec.site.x+spec.dx,z=spec.site.z+spec.dz;rig.group.position.set(x,game.surfaceY(x,z),z);rig.group.rotation.y=spec.kind==='fish'?.2:1.1;rig.armL.rotation.x=-.65;rig.armR.rotation.x=-.9;rig.foreL.rotation.x=-.4;rig.foreR.rotation.x=-.25;rig.group.visible=false;game.scene.add(rig.group);return {...spec,rig,x,z};});
+ ].map(spec=>{const rig=makeHumanoid({shirt:spec.shirt,shorts:0x343d4d,hat:'cap'});const x=spec.site.x+spec.dx,z=spec.site.z+spec.dz;rig.group.position.set(x,companionGround(x,z),z);rig.group.rotation.y=spec.kind==='fish'?.2:1.1;rig.armL.rotation.x=-.65;rig.armR.rotation.x=-.9;rig.foreL.rotation.x=-.4;rig.foreR.rotation.x=-.25;rig.group.visible=false;game.scene.add(rig.group);const resident=game.scene?.isScene?nearbyCast(rig.group,'P12',game.tier??TIER,{standIn:rig.mesh}):null;return {...spec,rig,x,z,resident};});
+ const kiteCompanion=company[0];
+ let companionKite=null,companionString=null,kiteParts=null,buildingCompanion=false;
+ function updateCompanionKite(distance,time){
+   if(distance>55||!kiteCompanion.resident?.loaded){if(companionKite){companionKite.mesh.visible=false;companionString.line.visible=false;}return;}
+   if(!companionKite){
+     if(!buildingCompanion){buildingCompanion=true;import('./hobby/kite_mesh.js').then(async kit=>{
+       const kite=await kit.createKiteMesh('life2_kite_sao',game.tier??TIER);
+       if(destroyed){kite.geometry.dispose();kite.material.dispose();kite.map.dispose();return;}
+       kiteParts=kit;companionKite=kite;companionString=kit.createKiteString();kiteCompanion.rig.group.add(kite.mesh,companionString.line);
+       kite.mesh.scale.setScalar(.6);kite.mesh.rotation.set(-.15,-.35,.12);
+     }).catch(()=>{buildingCompanion=false;});}
+     return;
+   }
+   const group=kiteCompanion.rig.group,hand=kiteCompanion.resident.group.getObjectByName('RightHand');
+   if(!hand)return;
+   companionKite.mesh.visible=companionString.line.visible=true;
+   const tip=companionKite.mesh.position;tip.set(-1.1+.13*Math.sin(time),2.7+.10*Math.sin(time*.8),-1.35);
+   const palm=group.worldToLocal(hand.getWorldPosition(companionPalm));
+   kiteParts.updateKiteString(companionString.points,0,palm,tip.x,tip.y,tip.z,3,.7);
+   companionString.line.geometry.attributes.position.needsUpdate=true;
+ }
+ const companionPalm=new THREE.Vector3();
  function line(group,a,b,color){const geo=new THREE.BufferGeometry().setFromPoints([a,b]),mat=new THREE.LineBasicMaterial({color});const obj=new THREE.Line(geo,mat);group.add(obj);return obj;}
  function clearGroup(group){for(const child of [...group.children]){child.geometry?.dispose();child.material?.dispose?.();group.remove(child);}}
  function paintKites(){if(kiteProvider)return;clearGroup(kiteGroup);const list=[];
@@ -346,10 +378,10 @@ export function initLife2(game){
  let fishPrompt='',fishPromptTitle='',fishPromptBefore=null;
  const offFishPrompt=on('prompt',act=>{if(!game.isTouch?.())return;const b=document.getElementById('ctxBtn');if(!b)return;if(act?.kind==='life2-fish'||act?.kind==='gearshop'){if(act.label===fishPrompt)return;if(!fishPrompt)fishPromptBefore={label:b.dataset.label,title:b.title,aria:b.getAttribute('aria-label')};fishPrompt=act.label;fishPromptTitle=act.label.replace(/<[^>]*>/g,'').replace(/^E\s*—\s*/,'');b.dataset.label=act.kind==='gearshop'?tr('Xem hàng','Browse'):tr('Câu cá','Fish');b.title=fishPromptTitle;b.setAttribute('aria-label',fishPromptTitle);}else if(fishPrompt){if(b.title===fishPromptTitle&&fishPromptBefore){b.dataset.label=fishPromptBefore.label;b.title=fishPromptBefore.title;b.setAttribute('aria-label',fishPromptBefore.aria);}fishPrompt='';fishPromptBefore=null;}});
  const offPose=addPose(()=>fishWorld?.pose()||null);
- const offFrame=on('frame',(dt,time)=>{stallWorld?.update(p().x,p().z);warmNearbyFish();fishWorld?.frame(dt,time);fishRemote?.update(time,now(),NIGHT_U.value>.5);if(mapCityx!==!!game.world?.cityx)refreshFishingLayer();if(cast&&Number.isFinite(now())&&now()>Date.parse(cast.expiresAt)+8000)cast=null;if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Trời đổi, thu diều nhé.','Weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){actor.rig.group.visible=Math.hypot(p().x-actor.x,actor.z-p().z)<110;if(actor.rig.group.visible)actor.rig.head.rotation.x=-.16+Math.sin(performance.now()*.0007+actor.x)*.12;}
+ const offFrame=on('frame',(dt,time)=>{stallWorld?.update(p().x,p().z);warmNearbyFish();fishWorld?.frame(dt,time);fishRemote?.update(time,now(),NIGHT_U.value>.5);if(mapCityx!==!!game.world?.cityx)refreshFishingLayer();if(cast&&Number.isFinite(now())&&now()>Date.parse(cast.expiresAt)+8000)cast=null;if(kiteId){const field=KITE_FIELDS.find(s=>s.id===kiteField);if(!field||!near(p(),field,85)||!canFly()){stopKite();if(field&&near(p(),field,85))issue(tr('Trời đổi, thu diều nhé.','Weather changed; kite reeled in.'));}else{flyingLine+=(windLine-flyingLine)*Math.min(1,dt*.8)*Math.max(.2,wind());if(Math.random()<.02)paintKites();}}for(const actor of company){const distance=Math.hypot(p().x-actor.x,actor.z-p().z);actor.resident?.update(dt,distance,game.camera);updateCompanionKite(distance,time);actor.rig.group.visible=distance<110;if(actor.rig.group.visible)actor.rig.head.rotation.x=-.16+Math.sin(performance.now()*.0007+actor.x)*.12;}
   if(holdingKite&&kiteId)windLine=Math.min(45,windLine+dt*8);
   if(root?.isConnected){if(kiteId){const rounded=Math.round(flyingLine);if(lineReadout&&rounded!==shownLine){shownLine=rounded;lineReadout.textContent=`${rounded} m`;}const roundedTarget=Math.round(windLine);if(lineSlider&&roundedTarget!==shownWind){shownWind=roundedTarget;lineSlider.value=String(roundedTarget);}}const key=[nearest([MARKET],60)?.id,nearest(FISHING_SPOTS,22)?.id,nearest(KITE_FIELDS,85)?.id,nearest(CHECKINS,12)?.id].join('|');if(key!==lastLocationKey){lastLocationKey=key;render();}}
  });
  const poll=setInterval(async()=>{if(game.net?.online){online=true;const r=await game.net.life2();if(r.ok){serverState=r.data;syncRemote(r.data);const c=r.data.cast;if(c&&(!Number.isFinite(now())||Date.parse(c.expires_at)>now())){cast={spotId:c.spot_id,castAt:c.cast_at,biteAt:c.bite_at,expiresAt:c.expires_at};}else cast=null;if(!kiteProvider&&kiteId&&kiteField){const flown=await game.net.life2({action:'kite',item:kiteField,kiteId,line:windLine,requestId:crypto.randomUUID()});if(!flown.ok){stopKite();issue(tr('Không giữ được diều trên trời.','Could not keep the kite flying.'));}}paintKites();if(root?.isConnected)render();}}else{kiteProvider?.setRemote([]);fishRemote?.setRemote([]);if(online){online=false;syncRemote(null);paintKites();render();}}},3500);
- return {destroy(){destroyed=true;unbindShuttleGear();stallWorld?.dispose();if(stallsLive)unregisterLayer('gearshop');gearHint?.dispose();gearView?.dispose();if(fishWarmTimer){if(fishWarmIdle)globalThis.cancelIdleCallback?.(fishWarmTimer);else clearTimeout(fishWarmTimer);}fishWorld?.destroy();fishRemote?.destroy();unregisterLayer('fishing');kiteProvider?.stop('unmount');releaseHold();window.removeEventListener('keyup',releaseKey);window.removeEventListener('pointerup',releaseHold);window.removeEventListener('pointercancel',releaseHold);window.removeEventListener('blur',releaseHold);hobbySound.destroy();languageObserver.disconnect();clearInterval(poll);offInteract();offFishPrompt();offPose();offFrame();game.scene.remove(kiteGroup);for(const actor of company){game.scene.remove(actor.rig.group);actor.rig.mesh.geometry.dispose();}style.remove();}};
+ return {destroy(){destroyed=true;unbindShuttleGear();stallWorld?.dispose();if(stallsLive)unregisterLayer('gearshop');gearHint?.dispose();gearView?.dispose();if(fishWarmTimer){if(fishWarmIdle)globalThis.cancelIdleCallback?.(fishWarmTimer);else clearTimeout(fishWarmTimer);}fishWorld?.destroy();fishRemote?.destroy();unregisterLayer('fishing');kiteProvider?.stop('unmount');releaseHold();window.removeEventListener('keyup',releaseKey);window.removeEventListener('pointerup',releaseHold);window.removeEventListener('pointercancel',releaseHold);window.removeEventListener('blur',releaseHold);hobbySound.destroy();languageObserver.disconnect();clearInterval(poll);offInteract();offFishPrompt();offPose();offFrame();game.scene.remove(kiteGroup);if(companionKite){companionKite.geometry.dispose();companionKite.material.dispose();companionKite.map.dispose();companionString.geometry.dispose();companionString.material.dispose();}for(const actor of company){actor.resident?.dispose();game.scene.remove(actor.rig.group);actor.rig.mesh.geometry.dispose();}style.remove();}};
 }

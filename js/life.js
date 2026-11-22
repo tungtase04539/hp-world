@@ -10,6 +10,7 @@ import { initialBoard as initialPosition,side } from './shared/xiangqi.js';
 import { BENCHES } from './shared/benches.js';
 import { seatCafe } from './life_transport.js';
 import { sitAt,standUp } from './ui/bench.js';
+import { nearbyCast } from './cast/nearby.js';
 import { makeHumanoid } from './character.js';
 import { createSoloLife } from './life_solo.js';
 import {CHECKINS} from './shared/life2.js';
@@ -92,9 +93,10 @@ export function initLife(ctx) {
   on('frame',(dt,time)=>{
     const hour=ctx.dayNight.activityHour(activityNow()),t=activityNow();
     for(const [id,m] of models){const p=LIFE_POINTS.find(p=>p.id===id),dist=Math.hypot(ctx.pState.pos.x-p.x,ctx.pState.pos.z-p.z);m.root.visible=dist<120&&!api.suppressAmbient.has(id);
+      for(const person of m.people)person.cityCast?.update(dt,m.root.visible?dist:Infinity,ctx.camera);
       if(!m.root.visible)continue;const morningOn=morning(hour);
       if(p.kind==='exercise'){m.root.visible=morningOn;m.people.forEach((person,i)=>{person.animate(dt,i===4?.5:.1,time,.5);if(i===4){const phase=time*.12;person.group.position.set(Math.cos(phase)*4,0,Math.sin(phase)*2.5+4);person.group.rotation.y=-phase;return;}person.armL.rotation.z=.7+Math.sin(time*6.283+i*.1)*.5;person.armR.rotation.z=-person.armL.rotation.z;});}
-      if(p.kind==='shuttle'){const visualNow=performance.now(),s=states.get(id),phase=Math.floor(visualNow/1600),f=visualFlights.get(id)||{at:phase*1600,from:phase%2,to:1-phase%2},a=shuttleAt(f,visualNow,Math.max(2,s?.players||2));m.ball.position.set(a.x,a.y,a.z);m.people.forEach((person,i)=>{person.group.visible=!s||s.players<2;person.animate(dt,0,visualNow/1000,0);if(f.to===i&&visualNow-f.at>=1520&&person.shuttleKickAt!==f.at){person.shuttleKickAt=f.at;person.playClip(shuttleClip('inside',ctx.tier));}person.tickEmote(dt);});}
+      if(p.kind==='shuttle'){const visualNow=performance.now(),s=states.get(id),phase=Math.floor(visualNow/1600),f=visualFlights.get(id)||{at:phase*1600,from:phase%2,to:1-phase%2},a=shuttleAt(f,visualNow,Math.max(2,s?.players||2));m.ball.position.set(a.x,a.y,a.z);m.people.forEach((person,i)=>{person.group.visible=!s||s.players<2;person.animate(dt,0,visualNow/1000,0);if(f.to===i&&visualNow-f.at>=1520&&person.shuttleKickAt!==f.at){person.shuttleKickAt=f.at;person.playClip(shuttleClip('inside',ctx.tier));person.cityCast?.play('Kick',true);}person.tickEmote(dt);});}
     }
     if(active&&near(ctx.pState.pos,active,9)&&t-lastPoll>900&&!busy&&!pending&&!seating){lastPoll=t;command(active,'poll');}
     if(walking&&morning(hour)&&!busy&&!pending&&t-lastWalk>1000){
@@ -404,7 +406,10 @@ export function initLife(ctx) {
     for(const p of LIFE_POINTS){
       const root=new THREE.Group();root.name='life_'+p.id;root.position.set(p.x,ctx.world.footSurfaceY?.(p.x,p.z,ctx.pState.pos.y)??ctx.surfaceY(p.x,p.z),p.z);ctx.scene.add(root);
       const people=[],m={root,people};models.set(p.id,m);
-      const person=(x,z,kind='idle',age=false)=>{const n=makeHumanoid({shirt:age?0x8c8276:people.length%2?0xc18a79:0x729c9b,shorts:0x334556,hair:age?0xaaa9a1:0x282322,longHair:!age&&people.length%2===1,backpack:0});n.group.position.set(x,0,z);n.group.rotation.y=Math.atan2(-x,-z);if(kind==='sit'){n.sit(true);n.group.position.y=-.44;}root.add(n.group);people.push(n);return n;};
+      const person=(x,z,kind='idle',age=false)=>{const n=makeHumanoid({shirt:age?0x8c8276:people.length%2?0xc18a79:0x729c9b,shorts:0x334556,hair:age?0xaaa9a1:0x282322,longHair:!age&&people.length%2===1,backpack:0});n.group.position.set(x,0,z);n.group.rotation.y=Math.atan2(-x,-z);if(kind==='sit'){n.sit(true);n.group.position.y=-.44;}root.add(n.group);
+        const base=kind==='sit'?(p.kind==='cafe'&&['tambac-tea','ga-tea','nhatho-tea','buudien-tea'].includes(p.id)?'P10':'P9'):p.kind==='shuttle'&&people.length===1?'P13':null;
+        if(base){n.cityCast=nearbyCast(n.group,base,ctx.tier,{pose:kind==='sit'?'Sit':'Idle',standIn:n.mesh,seatTop:kind==='sit'?.42:null});if(kind==='sit')n.cityCast.group.position.y=.44;}
+        people.push(n);return n;};
       if(p.kind==='cafe'){
         // Existing D1 table/chairs are the shared interaction and chat anchors.
         person(-1.5,-.6,'sit',true);box(root,.32,.42,.32,-1.5,.21,-.6,red);

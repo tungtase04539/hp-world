@@ -355,8 +355,9 @@ test('NPCQFIXF warm sources use full only for the measured T3 shader tier',async
     const api=new Function('tier','deps','const {decoder,assetURL,disposeTemplate,templates,setModel}=deps;const roles=[],dead=false;'+prefetch+';return {'+warm+'};')
       (tier,{decoder,assetURL:x=>x,disposeTemplate(){},templates,setModel});
     await api.warmupVariants({frame:async()=>{}});
-    assert.deepEqual(urls,['P1','P2'].map(base=>(tier===3?'assets/':'assets_lite/')+'npc4_'+base+'_l0_f0.glb'));
-    assert.ok(clones.length&&clones.every(useLite=>useLite===(tier!==3)));
+    assert.deepEqual(urls,(tier<2?[]:['P1','P2']).map(base=>(tier===3?'assets/':'assets_lite/')+'npc4_'+base+'_l0_f0.glb'));
+    if(tier<2)assert.equal(clones.length,0,'low tiers stream only bodies present nearby');
+    else assert.ok(clones.length&&clones.every(useLite=>useLite===(tier!==3)));
     assert.equal(templates.size,0,'warm ownership stays temporary');
   }
 });
