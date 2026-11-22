@@ -1,6 +1,9 @@
 // Heading points along +Z. A contact normal always points into the playable space.
 const EPS = .01;
 function slide(v, nx, nz, dt, impact) {
+  // Keep a settled head-on normal while the driver holds pressure. Adjacent deck
+  // samples can alternate between an axis and a diagonal at the very same rail.
+  if (v.stopNX * nx + v.stopNZ * nz > .5) { nx = v.stopNX; nz = v.stopNZ; }
   const sh = Math.sin(v.heading), ch = Math.cos(v.heading);
   const dot = sh * nx + ch * nz;
   const normalSpeed = -v.vel * dot;
@@ -14,7 +17,7 @@ function slide(v, nx, nz, dt, impact) {
     }
     v.vel *= tangent * Math.max(.7, 1 - .6 * Math.abs(dot));
   }
-  if (tangent < .02) v.vel = 0;
+  if (tangent < .02) { v.vel = 0; v.stopNX = nx; v.stopNZ = nz; }
   v.contactTime = .18;
   if (tangent > .02) {
     const angle = Math.atan2(tx * ch - tz * sh, tx * sh + tz * ch);
@@ -76,6 +79,7 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
     if (!nx && !nz) { nx = -dx; nz = -dz; }
     const length = Math.hypot(nx, nz) || 1;
     nx /= length; nz /= length;
+    if (v.stopNX * nx + v.stopNZ * nz > .5) { nx = v.stopNX; nz = v.stopNZ; }
     hit.nx = nx; hit.nz = nz;
     let lo = 0, hi = 1;
     for (let i = 0; i < 6; i++) {
@@ -98,6 +102,9 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
       const ox = v.pos.x, oz = v.pos.z, distance = v.vel * h;
       const oldHeading = v.heading, turn = -yaw * h;
       oldSin = Math.sin(oldHeading); oldCos = Math.cos(oldHeading);
+      if (!v.contactTime || Math.abs(yaw) > .0001 || v.vel * (oldSin*v.stopNX + oldCos*v.stopNZ) >= 0) {
+        v.stopNX = 0; v.stopNZ = 0;
+      }
       v.heading += turn;
       let x, z;
       if (axle && turn) {
