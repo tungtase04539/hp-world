@@ -131,3 +131,31 @@ export async function sampleCrossing(pg,tier,out){
   }
   return results;
 }
+
+export async function checkMarketStalls(page){
+  return page.evaluate(async()=>{
+    const {createChosatScene}=await import('/js/interior/special/chosat.js');
+    const {V2_CLOCK_EPOCH_MS,GAME_DAY_S}=await import('/js/shared/v2/clock.js');
+    const {castResidency}=await import('/js/cast/skin.js');
+    const refs=()=>castResidency().filter(s=>s.url.endsWith('/npc4_P11_l0_f0.glb')).reduce((n,s)=>n+s.refs,0);
+    const view=createChosatScene({tier:__hp.tier,cell:'chosat_1A',now:V2_CLOCK_EPOCH_MS+GAME_DAY_S*1000/3});
+    try{
+      const cell=view.current.group,batch=cell.getObjectByName('d3:b:matte'),initial=batch.count;
+      const sellers=view.stats().npcSellers,deadline=performance.now()+45000;
+      let skins=0;
+      while(performance.now()<deadline){
+        const root=cell.getObjectByName('shop-residents');
+        if(root?.visible){
+          skins=root.children.filter(person=>person.getObjectByProperty('isSkinnedMesh',true)).length;
+          if(skins===sellers)break;
+        }
+        await new Promise(requestAnimationFrame);
+      }
+      const removedBoxes=initial-batch.count,liveRefs=refs();
+      view.dispose();
+      const releasedRefs=liveRefs-refs();
+      if(!sellers||skins!==sellers||removedBoxes!==3*sellers||releasedRefs!==sellers)throw Error('Market sellers failed '+JSON.stringify({sellers,skins,removedBoxes,releasedRefs}));
+      return {sellers,skins,removedBoxes,releasedRefs};
+    }finally{view.dispose();}
+  });
+}

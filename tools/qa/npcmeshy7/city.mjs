@@ -5,7 +5,7 @@ import { gpuChromeArgs } from '../gpulock.mjs';
 import {trackTextureStorage} from './gpu_memory.mjs';
 import { reviewHost, dispatch } from './host.mjs';
 const [mode, out, temp, ...tiers] = process.argv.slice(2);
-if (!['base','after','shots','field','stream','crossings'].includes(mode) || !out || !temp) throw Error('city.mjs base|after|shots OUTPUT TEMP [3 1]');
+if (!['base','after','shots','field','stream','crossings','stalls'].includes(mode) || !out || !temp) throw Error('city.mjs base|after|shots|field|stream|crossings|stalls OUTPUT TEMP [3 1]');
 const host=await reviewHost(mode), tmp=fs.mkdtempSync(path.join(temp,'npcmeshy7-chrome-'));
 process.env.TMPDIR=tmp;
 const {chromium}=await import(PW_URL);
@@ -68,7 +68,7 @@ try{
     if(row.tier!==tier||row.lite!==mobile||!/Metal|Apple/.test(row.gpu)||/SwiftShader/.test(row.gpu))throw Error('Unexpected profile '+JSON.stringify(row));
     if(mode==='after'||mode==='stream')await pg.evaluate(async()=>{__hp.castResidency=(await import('/js/cast/skin.js')).castResidency;});
     await pg.addStyleTag({content:'body > :not(#scene){visibility:hidden!important} #scene{visibility:visible!important}'});
-    for(const s of ['shots','field','stream','crossings'].includes(mode)?[]:scenes){
+    for(const s of ['base','after'].includes(mode)?scenes:[]){
       await pose(pg,s);await pg.waitForTimeout(4500);await measure(pg,60);const m=await measure(pg,sampleFrames);
       row.scenes.push({key:s.key,...m});save();console.log(mode,tier,s.key,m.fps,m.stats?.residentTextureBytes);
     }
@@ -82,6 +82,7 @@ try{
     }
     if(mode==='crossings'){const {captureRoles,sampleCrossing}=await import('./roles.mjs');await captureRoles(pg,tier,out,[]);row.crossing=await sampleCrossing(pg,tier,out);save();}
     if(mode==='field'){const {captureRoles}=await import('./roles.mjs');row.shots=await captureRoles(pg,tier,out,['kite']);save();}
+    if(mode==='stalls'){const {checkMarketStalls}=await import('./roles.mjs');row.marketRoom=await checkMarketStalls(pg);save();}
     if(mode==='shots'){const {captureRoles,sampleCrossing}=await import('./roles.mjs');row.shots=await captureRoles(pg,tier,out);row.crossing=await sampleCrossing(pg,tier,out);save();}
     await ctx.close();
   }

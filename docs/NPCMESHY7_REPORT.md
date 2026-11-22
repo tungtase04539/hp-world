@@ -18,7 +18,7 @@ Số dưới đây đếm các vị trí đăng ký trong NPC4 của phiên đo.
 
 Tổng registry trước và sau bằng nhau ở từng cấp (3.628 ở TIER 3 và 1.558 ở TIER 1). Giới hạn đồng thời vẫn là 24 / 56 / 112 / 176 ở TIER 0 / 1 / 2 / 3. Ba người bán dùng đúng ghế của ba sạp. Hai vai cảng dùng lại slot công nhân và thủy thủ. Hai trẻ quanh quảng trường dùng lại chỗ của người đi bộ hoặc người đứng. Khi phố thiếu người đứng trong 35 m, bộ kiểm tra va chạm hiện có chọn vị trí khô trên quảng trường. Bé Na trên sân tương tác và bé Na ở hoạt cảnh là cùng vai. Áo của bác bảo vệ có biến thể ở cả lưới gần và atlas.
 
-Trong phòng, người bán và khách dùng các thân P15, P10, P9. Snapshot của người trong cửa hàng vẫn quyết định số lượng, tọa độ và tư thế. Sạp Chợ Sắt trong nhà dùng P11. Học sinh NQ, các cầu thủ, người lái xe và atlas P1–P8 giữ cơ chế của nhóm tương ứng trong kế hoạch.
+Trong phòng, người bán và khách dùng các thân P15, P10, P9. Snapshot của người trong cửa hàng vẫn quyết định số lượng, tọa độ và tư thế. Ở gian 1A trong Chợ Sắt, cả TIER 1 và TIER 3 thay 45 khối tạm bằng đúng 15 người bán P11 khi thân dùng chung đã nạp. Rời gian giải phóng đủ 15 tham chiếu. Kết quả nằm trong `stalls.json`. Cả 17 phép thử `rgclean3k_slice` giữ nguyên snapshot gốc và đều đạt. Học sinh NQ, các cầu thủ, người lái xe và atlas P1–P8 giữ cơ chế của nhóm tương ứng trong kế hoạch.
 
 ## Tài nguyên
 
@@ -38,7 +38,7 @@ Mỗi texture full là 2048², lite là 1024². Dáng nghỉ lấy một mẫu �
 
 Tổng dung lượng bảy thân và atlas là 46.65 MiB full và 16.46 MiB lite.
 
-Hai atlas `npc4_cast_atlas.glb` chứa 8 hàng × 3 tư thế × 8 góc. Hàng thứ tám là áo bảo vệ. Bản full 1536 × 1024, lite 768 × 512. NPC4 ghép ảnh vào atlas instanced hiện có. Ở các điểm hoạt động, mesh và billboard dùng chung nguồn ảnh và chuyển trong 0,18 giây. Lượt đo ở TIER 3 thấy người bán vẫn có lưới ở 58 m khi đi ra, dùng ô ngồi P11 ở 61 m rồi trở lại lưới ở 47 m. Ngưỡng có hysteresis 4 m quanh mốc 55 m. Mười khung rAF liên tiếp ở từng bước cho thấy lưới và billboard cùng hiện trong lúc đổi. Tổng trọng số bằng 1 trong cả 120 mẫu của TIER 3 và TIER 1. Hai lượt TIER và tọa độ ô nằm trong `lod-t3.json`, `lod-t1.json`.
+Hai atlas `npc4_cast_atlas.glb` chứa 8 hàng × 3 tư thế × 8 góc. Hàng thứ tám là áo bảo vệ. Bản full 1536 × 1024, lite 768 × 512. NPC4 ghép ảnh vào atlas instanced hiện có. Hình vẽ xa P1–P8 dùng lại nét cũ và giảm một nửa kích thước ô theo mỗi chiều để giữ kích thước texture chung. Atlas người lái xe vẫn dùng ô cũ. Ở các điểm hoạt động, mesh và billboard dùng chung nguồn ảnh và chuyển trong 0,18 giây. Lượt đo ở TIER 3 thấy người bán vẫn có lưới ở 58 m khi đi ra, dùng ô ngồi P11 ở 61 m rồi trở lại lưới ở 47 m. Ngưỡng có hysteresis 4 m quanh mốc 55 m. Mười khung rAF liên tiếp ở từng bước cho thấy lưới và billboard cùng hiện trong lúc đổi. Tổng trọng số bằng 1 trong cả 120 mẫu của TIER 3 và TIER 1. Hai lượt TIER và tọa độ ô nằm trong `lod-t3.json`, `lod-t1.json`.
 
 ## Ảnh và hiệu năng
 
