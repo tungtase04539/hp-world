@@ -215,26 +215,6 @@
     "vi": "CHUYỂN PHÁT NHANH",
     "en": "EXPRESS DELIVERY"
   },
-  "cell_0055": {
-    "vi": "CHÀO MỪNG NĂM HỌC MỚI",
-    "en": "WELCOME TO THE NEW SCHOOL YEAR"
-  },
-  "cell_0056": {
-    "vi": "CHÀO MỪNG QUỐC KHÁNH 2 · 9",
-    "en": "HAPPY NATIONAL DAY 2 · 9"
-  },
-  "cell_0057": {
-    "vi": "CHÀO MỪNG · TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HOÁ",
-    "en": "WELCOME · TOGETHER FOR A CULTURED COMMUNITY"
-  },
-  "cell_0058": {
-    "vi": "CHÀO MỪNG — CÁCH MẠNG THÁNG TÁM",
-    "en": "WELCOME — AUGUST REVOLUTION"
-  },
-  "cell_0059": {
-    "vi": "CHÀO MỪNG — KỶ NIỆM",
-    "en": "WELCOME — ANNIVERSARY"
-  },
   "cell_0060": {
     "vi": "CHÁO",
     "en": "CONGEE"
@@ -671,14 +651,6 @@
     "vi": "MỚI",
     "en": "NEW"
   },
-  "cell_0169": {
-    "vi": "MỪNG ĐẢNG MỪNG XUÂN",
-    "en": "CELEBRATE THE PARTY AND SPRING"
-  },
-  "cell_0170": {
-    "vi": "MỪNG ĐẢNG · MỪNG XUÂN · MỪNG ĐẤT NƯỚC ĐỔI MỚI",
-    "en": "CELEBRATE THE PARTY · SPRING · NATIONAL RENEWAL"
-  },
   "cell_0171": {
     "vi": "MỸ PHẨM",
     "en": "COSMETICS"
@@ -979,14 +951,6 @@
     "vi": "SỐ 234",
     "en": "NO. 234"
   },
-  "cell_0246": {
-    "vi": "SỐNG VÀ LÀM VIỆC THEO HIẾN PHÁP VÀ PHÁP LUẬT",
-    "en": "LIVE AND WORK ACCORDING TO THE CONSTITUTION AND LAW"
-  },
-  "cell_0247": {
-    "vi": "SỐNG VÀ LÀM VIỆC THEO PHÁP LUẬT",
-    "en": "LIVE AND WORK ACCORDING TO THE LAW"
-  },
   "cell_0248": {
     "vi": "SỐT VANG",
     "en": "BEEF IN WINE SAUCE"
@@ -1023,10 +987,6 @@
     "vi": "TH NGUYỄN VĂN TỐ",
     "en": "NGUYEN VAN TO PRIMARY SCHOOL"
   },
-  "cell_0259": {
-    "vi": "THI ĐUA DẠY TỐT",
-    "en": "STRIVE FOR GOOD TEACHING"
-  },
   "cell_0260": {
     "vi": "THIẾT BỊ NHÀ BẾP",
     "en": "KITCHEN EQUIPMENT"
@@ -1042,10 +1002,6 @@
   "cell_0263": {
     "vi": "THPT LƯƠNG KHÁNH THIỆN — SỞ GD&ĐT HP",
     "en": "LUONG KHANH THIEN HIGH SCHOOL — HAI PHONG EDUCATION DEPARTMENT"
-  },
-  "cell_0264": {
-    "vi": "THÀNH PHỐ HOA PHƯỢNG ĐỎ",
-    "en": "CITY OF RED FLAMBOYANT FLOWERS"
   },
   "cell_0265": {
     "vi": "THÁNG",
@@ -1087,10 +1043,6 @@
     "vi": "THỪA PHÁT LẠI",
     "en": "BAILIFF"
   },
-  "cell_0275": {
-    "vi": "THỰC HIỆN TỐT LUẬT PHÒNG CHÁY CHỮA CHÁY",
-    "en": "FOLLOW FIRE SAFETY REGULATIONS"
-  },
   "cell_0276": {
     "vi": "THỰC PHẨM TƯƠI",
     "en": "FRESH FOOD"
@@ -1110,14 +1062,6 @@
   "cell_0280": {
     "vi": "TIỆM VÀNG — KIM HOÀN",
     "en": "GOLD SHOP — JEWELLERY"
-  },
-  "cell_0281": {
-    "vi": "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA",
-    "en": "TOGETHER FOR A CULTURED COMMUNITY"
-  },
-  "cell_0282": {
-    "vi": "TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA, ĐÔ THỊ VĂN MINH",
-    "en": "TOGETHER FOR A CULTURED COMMUNITY AND CIVILISED CITY"
   },
   "cell_0283": {
     "vi": "TRANG SỨC",
@@ -1251,10 +1195,6 @@
     "vi": "TUỔI TRẺ KHỐI DOANH NGHIỆP",
     "en": "ENTERPRISE YOUTH"
   },
-  "cell_0316": {
-    "vi": "TÍCH CỰC THAM GIA PHONG TRÀO TOÀN DÂN PHÒNG CHÁY VÀ CHỮA CHÁY",
-    "en": "ACTIVELY JOIN THE COMMUNITY FIRE PREVENTION AND FIREFIGHTING MOVEMENT"
-  },
   "cell_0317": {
     "vi": "TÒA NHÀ THƯƠNG MẠI",
     "en": "COMMERCIAL BUILDING"
@@ -1327,10 +1267,6 @@
     "vi": "VIỆN NGHIÊN CỨU DA - GIÀY",
     "en": "LEATHER AND FOOTWEAR RESEARCH INSTITUTE"
   },
-  "cell_0335": {
-    "vi": "VIỆT NAM TIẾN LÊN",
-    "en": "VIET NAM MOVES FORWARD"
-  },
   "cell_0336": {
     "vi": "VÀNG 9999",
     "en": "9999 GOLD"
@@ -1338,14 +1274,6 @@
   "cell_0337": {
     "vi": "VÀNG BẠC",
     "en": "GOLD AND SILVER"
-  },
-  "cell_0338": {
-    "vi": "VÌ LỢI ÍCH MƯỜI NĂM THÌ PHẢI TRỒNG CÂY — VÌ LỢI ÍCH TRĂM NĂM THÌ PHẢI TRỒNG NGƯỜI",
-    "en": "FOR TEN YEARS, GROW TREES — FOR A HUNDRED YEARS, EDUCATE PEOPLE"
-  },
-  "cell_0339": {
-    "vi": "VÌ LỢI ÍCH TRĂM NĂM PHẢI TRỒNG NGƯỜI",
-    "en": "FOR A HUNDRED YEARS, EDUCATE PEOPLE"
   },
   "cell_0340": {
     "vi": "VĂN PHÒNG CHO THUÊ",
@@ -1474,14 +1402,6 @@
   "cell_0371": {
     "vi": "ĐẢM BẢO NGÂN SÁCH NHÀ NƯỚC",
     "en": "SAFEGUARD THE STATE BUDGET"
-  },
-  "cell_0372": {
-    "vi": "ĐẢNG BỘ • CHÍNH QUYỀN • QUÂN & DÂN QUẬN LÊ CHÂN",
-    "en": "LE CHAN DISTRICT PARTY ORGANISATION • GOVERNMENT • ARMED FORCES & PEOPLE"
-  },
-  "cell_0373": {
-    "vi": "ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM",
-    "en": "LONG LIVE THE GLORIOUS COMMUNIST PARTY OF VIET NAM"
   },
   "cell_0374": {
     "vi": "ĐẢNG ỦY KHU KINH TẾ HẢI PHÒNG",

@@ -8,6 +8,7 @@ const { fileURLToPath } = await import('node:url');
 const { parse, walk } = await import('../../tools/gfx/patch_audit.mjs');
 const api = await import('../../js/npc_idle_variant.js');
 const { SHUTTLE_PLAY_CLIP, withShuttlePlayClip } = await import('./cifix124_character_pin.mjs');
+const { beforeNpcMeshy7 } = await import('../../tools/qa/npcmeshy7/provenance.mjs');
 const root = new URL('../../', import.meta.url);
 const read = file => fs.readFileSync(new URL(file, root), 'utf8');
 const hash = source => createHash('sha256').update(source).digest('hex');
@@ -33,11 +34,11 @@ for (const [file, prefix, commit] of [
   });
   assert.equal(callbacks.length, 1, file);
   const callback = callbacks[0];
-  const run = Function('assert', 'read', 'source', 'base', 'hash', 'api', 'withShuttlePlayClip',
+  const run = Function('assert', 'read', 'source', 'base', 'hash', 'api', 'withShuttlePlayClip', 'beforeNpcMeshy7',
     'return (' + source.slice(callback.start, callback.end) + ')();');
   const replay = (changed = new Map()) => {
     const input = path => changed.has(path) ? changed.get(path) : read(path);
-    return run(assert, input, input, path => historical(commit, path), hash, api, withShuttlePlayClip);
+    return run(assert, input, input, path => historical(commit, path), hash, api, withShuttlePlayClip, beforeNpcMeshy7);
   };
   replay();
 

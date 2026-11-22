@@ -1,4 +1,8 @@
 import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';
+import { assignCityCast } from './cast/placement.js';
+import { acquireCast, castHeights, guardShirt } from './cast/skin.js';
+import { castSheet } from './cast/sprites.js';
+import { cityStandingClips } from './cast/standing.js';
 import { crowdStandingClips } from './npc_standing.js';
 import { actorMaterial } from './actor_material.js';
 import * as THREE from 'three';
@@ -36,6 +40,7 @@ function alignSoles(a) {
       const limit = g.boundingBox.min.y + Math.min(.35, (g.boundingBox.max.y - g.boundingBox.min.y) * .2);
       samples = [];
       for (let i = 0; i < position.count; i += 3) if (position.getY(i) <= limit) samples.push(i);
+      if(a.cast&&samples.length>48)samples=Array.from({length:48},(_,i)=>samples[Math.floor(i*samples.length/48)]);
       soleCache.set(g, samples);
     }
     for (const i of samples) {
@@ -90,7 +95,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   const atlasScale=tier<=1?.5:1;
   const canvas=document.createElement('canvas');canvas.width=2048*atlasScale;canvas.height=2048*atlasScale;
   const cx=canvas.getContext('2d'),skins=['#d2ad8d','#c6a17c','#bb9470','#cfa98a','#d1ae8e','#c7a585','#cda98b','#d2ae8d'];
-  cx.scale(atlasScale,atlasScale);
+  cx.translate(0,1024*atlasScale);cx.scale(atlasScale*.5,atlasScale*.5);
   for(let base=0;base<8;base++)for(let pose=0;pose<2;pose++)for(let view=0;view<8;view++){
     cx.save();cx.translate((view+pose*8)*128,base*256);cx.scale(2,2);
     const angle=view*Math.PI/4,profile=.5+.5*Math.abs(Math.cos(angle));
@@ -110,6 +115,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     cx.strokeStyle='#394450';cx.lineWidth=6;const step=pose?5:0;cx.beginPath();cx.moveTo(28,bodyEnd);cx.lineTo(27-step,119-step*.4);cx.moveTo(36,bodyEnd);cx.lineTo(37+step,119);cx.stroke();
     cx.strokeStyle='#272a2b';cx.lineWidth=4;cx.beginPath();cx.moveTo(23-step,121-step*.4);cx.lineTo(30-step,121-step*.4);cx.moveTo(34+step,121);cx.lineTo(41+step,121);cx.stroke();cx.restore();
   }
+  if(catalog.castAtlas){
+    const sheet=await castSheet(tier);
+    try{cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(sheet.texture.image,0,0,1536*atlasScale,1024*atlasScale);cx.restore();}
+    finally{sheet.release();}
+  }
   const atlas=new THREE.CanvasTexture(canvas);atlas.colorSpace=THREE.SRGBColorSpace;
   const farGeometry=new THREE.PlaneGeometry(.85,1.72).translate(0,.86,0);
   const atlasCells=new THREE.InstancedBufferAttribute(new Float32Array(budget.total*2),2);atlasCells.setUsage(THREE.DynamicDrawUsage);farGeometry.setAttribute('aNpcAtlasCell',atlasCells);
@@ -119,10 +129,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   farMaterial.onBeforeCompile=shader=>{
     shader.uniforms.uNpcAtlasNight={value:farMaterial.userData.hpNight??0};
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aNpcAtlasCell; attribute float aNpcAtlasAlpha; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\nvNpcAtlasCell=aNpcAtlasCell; vNpcAtlasAlpha=aNpcAtlasAlpha;');
-    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcAtlasNight; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/16.0,(vMapUv.y+vNpcAtlasCell.y)/8.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) < 1.0-vNpcAtlasAlpha) discard;\n#include <color_fragment>');
+    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\nuniform float uNpcAtlasNight; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/32.0,(vMapUv.y+vNpcAtlasCell.y)/16.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) < 1.0-vNpcAtlasAlpha) discard;\n#include <color_fragment>');
     atlasShaders.push(shader);
   };
-  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_v2';
+  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_cast_v1';
   const far=new THREE.InstancedMesh(farGeometry,farMaterial,budget.total);
   far.name='npc4_impostor';far.count=0;far.frustumCulled=false;far.userData.noCull=true;root.add(far);
   // Compact eight-view seated silhouettes for traffic beyond the near bike LOD.
@@ -287,6 +297,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.y=world.footSurfaceY(a.x,a.z,world.groundHeight(a.x,a.z));ambientSnapped++;
     if(a.mobile){a.route=activityLoop(a.home,a.yaw,(x,z)=>safeNpcPoint(x,z,{...safety,occupied}));a.routeDistance=0;}
   }
+  if(catalog.cityCast)assignCityCast(actors,authored,world,radius,world.props?.stats?.life?.fishStalls,safePlacement);
   const actorCells = new Map(), actorCell = 64, namedActors = actors.filter(a => a.namedRef);
   const cellId = (x,z) => `${Math.floor(x/actorCell)}:${Math.floor(z/actorCell)}`;
   for (const a of actors) if (!a.namedRef) {
@@ -334,6 +345,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   let idleSource;
   const idlePrepared = new WeakSet();
   async function prepareNpc4Idle(gltf) {
+    if(gltf.authoredCastIdle)return;
     if (idlePrepared.has(gltf) || !gltf.animations.some(c => /^idle$/i.test(c.name))) return gltf;
     const data = await (idleSource ??= import('../content/npc4/idle_n1.json', { with: { type: 'json' } })
       .then(module => module.default)
@@ -500,11 +512,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   function templateBytes(scene) {
     const textures=new Set(), geometries=new Set();let texture=0,geometry=0;
     scene.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);for(const a of Object.values(o.geometry.attributes))geometry+=a.array.byteLength;geometry+=o.geometry.index?.array.byteLength??0;}
-      for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});
+      for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=v.isCompressedTexture?v.mipmaps.reduce((n,m)=>n+m.data.byteLength,0):(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});
     return {texture:Math.ceil(texture),geometry};
   }
   const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});
-  const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
+  const templateKey = a => a.cast ? a.role.base+':0:0:'+(a.useLite?1:0) : a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);
   const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);
   async function requestBase(a) {
     if (tier >= 2 && !a.namedRef && a.npc4QualityLod && !a.npc4VariantOnly) {
@@ -556,10 +568,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     fetching = true;
     npc4PendingTemplates.set(base, (a.useLite ? 1 : 4) * ((a.preset?.look ?? 0) ? 4 : 2) * 1024 * 1024);
     try {
-      const entry = catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];
+      const entry = catalog.cityCast?.[a.role.base] ?? catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];
       const source = entry?.variants?.find(v => v.look === (a.preset?.look ?? 0) && v.face === (a.namedRef ? 1 : 0)) ?? entry;
       const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];
-      const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
+      const gltf = a.cast ? await acquireCast(assetURL(url)) : await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));
       if (dead) { disposeTemplate(gltf.scene); return; }
       try {
         if (gltf.animations.some(c => /^idle$/i.test(c.name))) await prepareNpc4Idle(gltf);
@@ -627,7 +639,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
     if (!(size.y > .1)) return;
     const heights = { P1: 1.59, P2: 1.64, P3: 1.84, P4: 1.67, P5: 1.65, P6: 1.75, P7: 1.54, P8: 1.58 };
-    const targetHeight=a.role.base==='P3'&&a.role.id!=='17'?1.73:heights[a.role.base]??1.7;
+    const targetHeight=a.cast?castHeights[a.role.base]:a.role.base==='P3'&&a.role.id!=='17'?1.73:heights[a.role.base]??1.7;
     const scale = targetHeight / size.y;
     model.scale.multiplyScalar(scale * (a.scale || 1)); if(a.role.base==='P3' && a.role.id!=='17')model.scale.x*=.93; model.position.set(-((box.min.x + box.max.x) / 2) * scale * (a.scale || 1), -box.min.y * scale * (a.scale || 1), -((box.min.z + box.max.z) / 2) * scale * (a.scale || 1));
     const group = new THREE.Group(); group.add(model); group.name = `${a.id}:mesh`; root.add(group); a.model = group;
@@ -661,7 +673,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       if(a.role.prop==='guitar')prop.rotation.z=Math.PI/2-.12;
       if(a.role.prop==='parcel'&&a.modelBones.handL&&a.modelBones.handR){a.model.add(prop);prop.scale.setScalar(1);a.twoHandProp=true;}
       a.modelProp = prop;
-      if(a.role.id==='17'&&a.modelBones.head){a.hardhat=makeWorkProp('helmet');a.hardhat.scale.setScalar(1/scale);model.updateMatrixWorld(true);const top=a.modelBones.head.getWorldPosition(new THREE.Vector3());top.y=targetHeight-.09;a.modelBones.head.worldToLocal(top);a.hardhat.position.copy(top);a.modelBones.head.add(a.hardhat);}
+      if(!a.cast&&a.role.id==='17'&&a.modelBones.head){a.hardhat=makeWorkProp('helmet');a.hardhat.scale.setScalar(1/scale);model.updateMatrixWorld(true);const top=a.modelBones.head.getWorldPosition(new THREE.Vector3());top.y=targetHeight-.09;a.modelBones.head.worldToLocal(top);a.hardhat.position.copy(top);a.modelBones.head.add(a.hardhat);}
     }
     const leftKind=a.role.prop==='ladle'?'bowl':a.role.prop==='kettle'||a.role.id==='08'?'cup':null;
     if(leftKind&&a.modelBones.handL){a.modelLeftProp=makeWorkProp(leftKind);a.modelLeftProp.scale.setScalar(1/scale);a.modelLeftProp.position.set(0,0,0);a.modelBones.handL.add(a.modelLeftProp);}
@@ -670,6 +682,10 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     a.ownedGeometries = lodGeometries; a.ownedMaterials = [];
     model.traverse(o => {
       if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;
+      if(a.cast){
+        if(a.role.base==='P15'&&a.role.id==='25'){o.material=guardShirt(o.material,o.geometry);a.ownedMaterials.push(o.material);}
+        return;
+      }
       const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
       g.computeBoundingBox(); const box = g.boundingBox, h = box.max.y - box.min.y, center = (box.min.x + box.max.x) / 2;
       const mask = new Float32Array(pos.count), channels = ['getX', 'getY', 'getZ', 'getW'];
@@ -725,7 +741,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     if (source.animations.length) {
       a.mixer = new THREE.AnimationMixer(model);
       a.clips = source.animations;
-      a.standingClips = source.standingClips ??= crowdStandingClips(source);
+      a.standingClips = source.standingClips ??= a.cast ? cityStandingClips(source) : crowdStandingClips(source);
       playWorkClip(a);
     }
     if (a.role.loop === 'ride') {
@@ -755,6 +771,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     requestBase(a); if (!a.model) setModel(a, lod); if (a.model) a.modelLod = lod;
     if (!a.model) return false; // async source is still loading; never show a different family
     const target = a.model;
+    if(a.cast)target.userData.castBase=a.role.base;
     target.visible = true;
     target.position.set(a.x, a.y, a.z);
     target.rotation.order = 'YZX';
@@ -1111,9 +1128,11 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
     const selected = new Set(candidates); let nn = 0, nm = 0, nf = 0, atlasCount = 0;
     const drawAtlas=(a,alpha)=>{
       if(alpha<=0||atlasCount>=budget.total)return;
-      v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(viewPos.x-a.x,viewPos.z-a.z),0);v.scale.setScalar(a.scale);v.updateMatrix();far.setMatrixAt(atlasCount,v.matrix);
+      v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(viewPos.x-a.x,viewPos.z-a.z),0);v.scale.setScalar(a.scale);if(a.cast){v.scale.x*=1.1/.85;v.scale.y*=2/1.72;}v.updateMatrix();far.setMatrixAt(atlasCount,v.matrix);
       const relative=Math.atan2(viewPos.x-a.x,viewPos.z-a.z)-a.yaw,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;
-      atlasCells.setXY(atlasCount,view+(a.walking?(Math.floor(time*3)%2)*8:0),7-(Number(a.role.base.slice(1))-1));atlasAlpha.setX(atlasCount,alpha);atlasCount++;
+      if(a.cast){const row=a.role.base==='P15'&&a.role.id==='25'?7:Number(a.role.base.slice(1))-9;
+        atlasCells.setXY(atlasCount,view+(a.sit?16:a.walking?8:0),15-row);}
+      else atlasCells.setXY(atlasCount,view+(a.walking?(Math.floor(time*3)%2)*8:0),7-(Number(a.role.base.slice(1))-1));atlasAlpha.setX(atlasCount,alpha);atlasCount++;
     };
     // Bound the high-frequency animation ring; overflow keeps the same Meshy
     // skin and identity with the slower mid animation cadence.
@@ -1175,7 +1194,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
       facePlayer(a, player, Math.max(0, dt));
       const previousLod = a.renderedLod;
-      if (a.meshWeight === undefined) a.meshWeight = lod === 'far' || previousLod === 'far' ? 0 : 1;
+      if (a.meshWeight === undefined) a.meshWeight = a.cast || lod === 'far' || previousLod === 'far' ? 0 : 1;
       a.renderedLod = lod;
       if (lod === 'near' || lod === 'mid') {
         if(a.role.loop==='guitar'&&!a.station&&sessionFallback){a.station=makeWorkProp('seat');a.station.position.set(a.home.x,a.y,a.home.z);a.station.rotation.y=a.yaw;root.add(a.station);}
@@ -1205,6 +1224,12 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
     }
     far.count = atlasCount; atlasCells.needsUpdate=true; atlasAlpha.needsUpdate=true;far.instanceMatrix.needsUpdate=true;
+    if(tier<=1&&catalog.cityCast){
+      const nearby=new Set(pool.filter(a=>a.cast&&(a.lod==='near'||a.lod==='mid'||a.model)).map(a=>a.role.base));
+      for(const [key,source] of templates)if(catalog.cityCast[key.split(':')[0]]&&!nearby.has(key.split(':')[0])){
+        disposeTemplate(source.scene);templates.delete(key);npc4LoadedAt.delete(key);
+      }
+    }
     previousActive=new Set(pool.filter(a=>a.lod!=='hidden'));
     const states={};for(const a of pool)states[a.state]=(states[a.state]??0)+1;
     Object.assign(stats, { near: nn, mid: nm, far: nf, active: nn + nm + nf, named: candidates.filter(a => a.namedRef && a.lod !== 'hidden').length, total: nn + nm + nf,
@@ -1218,6 +1243,7 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
   function prefetchWarmup() {
     // Resolve failures as data immediately: boot does not wait for this optional
     // cache, and a rejected fetch must not become an unhandled rejection.
+    if(tier<=1)return Promise.resolve([]);
     return warmSources ??= Promise.all(['P1', 'P2'].map(base =>
       decoder.loadAsync(assetURL(`${tier === 3 ? 'assets' : 'assets_lite'}/npc4_${base}_l0_f0.glb`))
         .then(async value => {
@@ -1250,12 +1276,13 @@ export async function createNpc4({ scene, world, footprints, points, named, tier
       }
       return true;
     },
-    stats: () => ({ ...stats, enabled }), actors, catalog, budget,
+    stats: () => ({ ...stats, enabled, castSources:[...templates.keys()].filter(k=>catalog.cityCast?.[k.split(':')[0]]) }), actors, catalog, budget,
     prefetchWarmup,
     async warmupVariants({ signal, active = () => !signal?.aborted, sync = fn => fn(), frame = () => new Promise(resolve => requestAnimationFrame(resolve)) } = {}) {
       // All catalogue Meshy bodies share one PBR layout. Build real actors for
       // each prop/pose through setModel; never enter population or traffic maps.
       const loaded = await prefetchWarmup();
+      if(!loaded.length)return [];
       if (loaded.some(entry => entry.error)) {
         // Released ImageBitmaps must not remain in the prefetch Promise. A
         // later owner (the kit warm barrier) needs live sources, not width=0
@@ -1365,7 +1392,7 @@ function playWorkClip(a) {
   const clips = !a.sit && !a.walking && a.role.loop !== 'ride' ? a.standingClips ?? a.clips : a.clips;
   const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)
     : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i
-    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');
+    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(a.cast&&a.role.loop==='phone'?'Phone':preferred[a.role.loop] ?? 'idle', 'i');
   const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (clips.find(c => wanted.test(c.name)) ?? clips.find(c => /idle|rest/i.test(c.name)));
   if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }
   a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);
@@ -1379,6 +1406,7 @@ function playWorkClip(a) {
   a.action=action; a.clip = clip;
 }
 function disposeTemplate(scene) {
+  if(scene.userData?.releaseCastTemplate){scene.userData.releaseCastTemplate();return;}
   const geometries=new Set(),materials=new Set(),textures=new Set();
   scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});
   for(const t of textures){t.dispose();t.image?.close?.();}for(const m of materials)m.dispose();for(const g of geometries)g.dispose();
@@ -1420,6 +1448,7 @@ function makeWorkProp(kind) {
   else if (text === 'book' || text === 'map' || text === 'cloth') { box(.19, .26, .025, [0, -.09, 0], 0x758b91); box(.17, .24, .028, [0, -.09, .004], 0xd3ceb4); }
   else if (text === 'ladle' || text === 'tongs' || text === 'wrench' || text === 'key') { cyl(.012, .24, [0, -.1, 0], 0xa5aaab); if (text === 'ladle') part(new THREE.SphereGeometry(.04, 6, 4), [0, -.24, 0], 0xb6bbbc); else box(.065, .025, .025, [0, -.23, 0], 0xa7acae); }
   else if (text === 'bottle') { cyl(.035, .17, [0, -.06, 0], 0x728e91); cyl(.018, .035, [0, .04, 0], 0xd9dbcc); }
+  else if (text === 'rod') { part(new THREE.CylinderGeometry(.004,.012,1.7,6),[0,.58,.62],0x92774f,.81); }
   else if (text === 'rope') part(new THREE.TorusGeometry(.12, .025, 5, 12), [0, -.1, 0], 0xb69e74);
   else if (text === 'phone' || text === 'radio') { box(.065, .125, .023, [0, -.04, 0], 0x343d43); box(.05, .09, .025, [0, -.03, .002], 0x7b9298); }
   else { box(text === 'parcel' ? .3 : .24, .22, .16, [0, -.1, 0], text === 'parcel' ? 0xaa8e62 : 0x677a76); if (text !== 'parcel') part(new THREE.TorusGeometry(.07, .012, 4, 8), [0, .055, 0], 0x3d4849); }

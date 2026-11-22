@@ -4132,5 +4132,43 @@
     "tour_lam": "P2",
     "tour_thoa": "P1",
     "tour_bay": "P3"
+  },
+  "castAtlas": "assets/npc4_cast_atlas.glb",
+  "cityCast": {
+    "P9": {
+      "actor": "ong",
+      "full": "assets/npc4_P9_l0_f0.glb",
+      "lite": "assets_lite/npc4_P9_l0_f0.glb"
+    },
+    "P10": {
+      "actor": "me",
+      "full": "assets/npc4_P10_l0_f0.glb",
+      "lite": "assets_lite/npc4_P10_l0_f0.glb"
+    },
+    "P11": {
+      "actor": "ban_ca",
+      "full": "assets/npc4_P11_l0_f0.glb",
+      "lite": "assets_lite/npc4_P11_l0_f0.glb"
+    },
+    "P12": {
+      "actor": "be_trai",
+      "full": "assets/npc4_P12_l0_f0.glb",
+      "lite": "assets_lite/npc4_P12_l0_f0.glb"
+    },
+    "P13": {
+      "actor": "be_gai",
+      "full": "assets/npc4_P13_l0_f0.glb",
+      "lite": "assets_lite/npc4_P13_l0_f0.glb"
+    },
+    "P14": {
+      "actor": "cong_nhan",
+      "full": "assets/npc4_P14_l0_f0.glb",
+      "lite": "assets_lite/npc4_P14_l0_f0.glb"
+    },
+    "P15": {
+      "actor": "so_mi",
+      "full": "assets/npc4_P15_l0_f0.glb",
+      "lite": "assets_lite/npc4_P15_l0_f0.glb"
+    }
   }
 }

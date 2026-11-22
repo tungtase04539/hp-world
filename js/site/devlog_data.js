@@ -33,8 +33,8 @@ export const ENTRIES = [
     ['smooth', ['Lái xe dễ hơn hẳn: quệt tường thì trượt theo, cua mượt, camera bám kịp; trên điện thoại giữ cần gạt ngang vẫn đủ ga.', 'Driving feels much easier: you slide along walls, corners are smooth, the camera keeps up, and on phones a sideways stick keeps full throttle.']],
     ['new', ['Sông Cấm đông tàu hơn hẳn: tàu neo kín giữa dòng, cần cẩu bến Hoàng Diệu nối dài. Hoàng hôn từ Bến Bính là đẹp nhất.', 'The Cấm River is far busier: ships anchored across the channel and more cranes along Hoàng Diệu. Sunset from Bến Bính is the best view.']],
     ['new', ['Ba sạp hải sản mới bày trên vỉa hè Chợ Sắt: cá nục, cá hồng, tôm cua nằm trong thau đá. Sáng sớm ghé xem nhé.', 'Three new seafood stalls line the Chợ Sắt pavement: mackerel, red snapper, shrimp and crab on ice. Drop by in the morning.']],
-    ['smooth', ['Người bán hàng và người qua đường đứng thong thả, không còn ngó nghiêng trái phải.', 'Shopkeepers and passers-by now stand at ease instead of glancing left and right.']],
-    ['smooth', ['Bạn thả diều trên bãi giờ ngẩng nhìn cánh diều thay vì lắc đầu.', 'Kite flyers on the field now look up at their kites instead of shaking their heads.']],
+    ['new', ['Phố thêm cư dân mới: ông ngồi quán trà, cô bán cá Chợ Sắt, công nhân Bến Bính, chủ tiệm, và lần đầu có trẻ con thả diều, đá cầu.', 'New residents around town: an old man at the tea stall, fish sellers at Chợ Sắt, dock workers at Bến Bính, a gate guard, shopkeepers, and for the first time kids flying kites and kicking shuttlecocks. Say hello.']],
+    ['smooth', ['Người bán hàng, người qua đường đứng thong thả; bạn thả diều ngẩng nhìn cánh diều thay vì ngó nghiêng.', 'Shopkeepers and passers-by stand at ease, and kite flyers look up at their kites instead of glancing around.']],
   ] },
   { date: '2026-11-21', title: ['Nhẹ hơn, gần nhau hơn', 'Lighter, and closer together'], tags: ['phone', 'account', 'web'], items: [
     ['new', ['Điện thoại trong phố trượt lên từ dưới, bốn thẻ bấm một tay — vừa xem bản đồ vừa đi.', 'The in-city phone now slides up from below with four one-thumb tabs, so you can read the map and walk.']],

@@ -1,3 +1,4 @@
+import {roomResidents} from './cast_residents.js';
 // D3 kit consumer. Builders own detached geometry; this view owns presentation.
 import * as THREE from 'three';
 import {createShopKit as foodKit} from './shop4_food.js';
@@ -36,8 +37,9 @@ export function createShop4View(place,tier=1){
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(43,1,.1,180);
  const resources=new Set();let kit,disposed=false;
  const own=resource=>{resources.add(resource);return resource;};
+ let residents,lastSnapshot={};
  function dispose(){
-  if(disposed)return;disposed=true;let failure;
+  if(disposed)return;disposed=true;residents?.dispose();let failure;
   try{kit?.dispose();}catch(error){failure=error;}
   for(const resource of resources)try{resource.dispose();}catch(error){failure??=error;}
   resources.clear();scene.clear();if(failure)throw failure;
@@ -129,14 +131,15 @@ export function createShop4View(place,tier=1){
    camera.position.set(W/2+1.15*W*k,1.08*W*k,D/2+1.33*W*k);
    camera.lookAt(W/2,0,D/2);camera.updateProjectionMatrix();
   }
+  residents=roomResidents(actors,tier,16,{onChange:()=>update(lastSnapshot)});
   function update(snapshot){
+   lastSnapshot=snapshot;
    if(disposed)return;
    if(snapshot.place){const next=metadata(snapshot.place);if(next.shopType!==meta.shopType||next.level!==meta.level)throw TypeError('shop_kit_changed');place=snapshot.place;}
    if(text()!==sign.userData.text)paintSign();
    let count=0;
-   for(const person of snapshot.people??[]){
+   for(const person of residents.sync((snapshot.people??[]).filter(p=>p.pose&&[p.pose.x,p.pose.y,p.pose.z,p.pose.yaw].every(Number.isFinite)))){
     if(count>=48)break;const pose=person.pose;
-    if(!pose||![pose.x,pose.y,pose.z,pose.yaw].every(Number.isFinite))continue;
     const yaw=pose.yaw*DEG,parts=pose.seatId?sitting:standing;
     for(let i=0;i<parts.length;i++){
      const [y,w,h,d,z]=parts[i];dummy.position.set(pose.x+Math.sin(yaw)*z,pose.y+y,pose.z+Math.cos(yaw)*z);
@@ -146,7 +149,7 @@ export function createShop4View(place,tier=1){
    actors.count=count;actors.instanceMatrix.needsUpdate=true;
   }
   function render(renderer){
-   if(disposed)return;mood();renderer.getSize(size);const aspect=size.x/size.y;
+   if(disposed)return;residents.frame();mood();renderer.getSize(size);const aspect=size.x/size.y;
    if(aspect>0&&Number.isFinite(aspect)&&aspect!==camera.aspect)frame(aspect);
    renderer.setRenderTarget(null);renderer.render(scene,camera);
   }

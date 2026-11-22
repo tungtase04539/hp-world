@@ -1,3 +1,4 @@
+import {roomResidents} from '../cast_residents.js';
 // G23: Chợ Sắt, exactly one D3 wing/floor cell at a time.
 import * as THREE from 'three';
 import {DATA} from './data_chosat.js';
@@ -14,6 +15,33 @@ const TEXT=contentTable(LABELS,'content/v2/ui/interior_labels.json');
 
 // Registered projections preserve every authored cell and point caption.
 const MARKET_SIGN=TEXT.market,POINT_SIGN=TEXT.points;
+
+const SELLER_FALLBACK=[
+  [.4,.3,.8,.28,'fb.indigo'],
+  [1.06,.48,.56,.3,'fb.teal'],
+  [1.53,.3,.36,.3,'wd.light']
+];
+
+function fillSellerSlots(group,tier,sellers){
+  if(!sellers.length)return null;
+  const people=sellers.map(s=>({id:s.slotId,...s.owner}));
+  // Seller boxes are appended last to this existing batch. Keep the occupied
+  // stalls visible while the shared skin loads, then switch the whole row.
+  const batch=group.getObjectByName('d3:b:matte');
+  const propsOnly=batch.count-people.length*SELLER_FALLBACK.length;
+  let residents,closed=false;
+  queueMicrotask(()=>{
+    if(closed)return;
+    residents=roomResidents(group,tier,people.length,{baseFor:()=> 'P11',onChange(){
+      if(residents.sync(people).length)return;
+      batch.count=propsOnly;
+      residents.root.visible=true;
+    }});
+    residents.root.visible=false;
+    residents.sync(people);
+  });
+  return {frame(){residents?.frame();},dispose(){closed=true;residents?.dispose();}};
+}
 
 export const stallPlate=Object.freeze((slotId,name)=>{
   const clean=cleanQuanName(name),number=slotId.slice(3);
@@ -87,8 +115,9 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     for(const wall of c.walls??[])if(wall[0].startsWith('sign'))kit.sign([21.6,.6])(contentText(MARKET_SIGN,c.id),[14.8,3.5,.16],{},{bg:'m.iron_green',ink:'paper',font:'Baloo 2'});
     kit.sign('CHỢ SẮT',[1.8,2.2,.15],[2.8,.6],{},{bg:'m.iron_green',ink:'paper'});
     for(const p of c.pointsOut.filter(p=>['cell_link','floor_up','floor_down'].includes(p.act)))kit.sign([1.5,.35])(contentText(POINT_SIGN,p.act==='cell_link'?p.o.to:p.act),[p.x,1.5,p.z],{},{bg:'m.iron_green',ink:'paper'});
-    // Sellers share the fixture's primitive/material batch; no draw per NPC.
-    for(const s of sellers){const p=s.owner;for(const [y,w,h,d,colour]of [[.4,.3,.8,.28,'fb.indigo'],[1.06,.48,.56,.3,'fb.teal'],[1.53,.3,.36,.3,'wd.light']])kit.box([p.x,y,p.z],[w,h,d],'matte',colour);}
+    for(const seller of sellers)for(const [y,w,h,d,colour] of SELLER_FALLBACK){
+      kit.box([seller.owner.x,y,seller.owner.z],[w,h,d],'matte',colour);
+    }
     kit.build(group);
     if(pools.length){const lights=kit.lightPools(pools,{opacity:hours.state==='early'?.6:.5});lights.name='special-stall-pools';group.add(lights);}
     const fade=[];for(const [p,s]of [[[c.W,.15,c.D/2],[.18,.3,c.D]],[[c.W/2,.15,c.D],[c.W,.3,.18]]]){
@@ -96,8 +125,9 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     }
     const pointPositions=[[9,4,4],[21,4,11],[3,4,16],[27,4,16]].slice(0,DATA.lights.points['T'+t]);
     for(const p of pointPositions){const l=new THREE.PointLight(kit.colour(hours.bulbs?'l.warm':'l.tube'),1.2,7,2);l.position.set(...p);group.add(l);}
-    const staticStats=measure(group);staticStats.triangles-=sellers.length*36;
-    return {cell:c,group,fade,occlude:kit.occlude,occluders:kit.occluders,labels:kit.labels,staticStats,stats:()=>({...materialPort?kit.stats():{},stalls:states,npcSellers:sellers.length,hours:hours.state,poolStalls:pools.length/2,occlusion:Object.fromEntries(['column','truss'].map(kind=>[kind,kit.occluders.reduce((n,o)=>n+o.kinds.filter((k,i)=>k===kind&&o.opacity.getX(i)===.25).length,0)]))}),dispose(){try{kit.dispose();}finally{group.clear();}}};
+    const staticStats=measure(group);staticStats.triangles-=sellers.length*SELLER_FALLBACK.length*12;
+    const residents=fillSellerSlots(group,t,sellers);
+    return {cell:c,group,fade,tickResidents:()=>residents?.frame(),occlude:kit.occlude,occluders:kit.occluders,labels:kit.labels,staticStats,stats:()=>({...materialPort?kit.stats():{},stalls:states,npcSellers:sellers.length,hours:hours.state,poolStalls:pools.length/2,occlusion:Object.fromEntries(['column','truss'].map(kind=>[kind,kit.occluders.reduce((n,o)=>n+o.kinds.filter((k,i)=>k===kind&&o.opacity.getX(i)===.25).length,0)]))}),dispose(){try{residents?.dispose();kit.dispose();}finally{group.clear();}}};
     }catch(error){try{kit.dispose();}finally{group.clear();}throw error;}
   }
   const view=createView(DATA,{tier,cell,now,materialPort},build),baseUpdate=view.update;
@@ -106,7 +136,7 @@ export function createChosatScene({tier=1,cell='chosat_1A',lots={},now=0,npcFill
     if(Number.isFinite(state?.now))clock=state.now;
     const h=marketHoursState(gameHourFloat(clock));if(h.state!==lastHours){lastHours=h.state;view.rebuild();}
     const rig=h.state==='closed'?DATA.lights.night:DATA.lights.day;view.hemi.color.set(rig.hemi[0]);view.hemi.groundColor.set(rig.hemi[1]);view.hemi.intensity=rig.hemi[2];view.sun.intensity=h.state==='closed'?0:1;
-    baseUpdate(state);
+    baseUpdate(state);view.current?.tickResidents();
   };
   view.update({now});return view;
 }

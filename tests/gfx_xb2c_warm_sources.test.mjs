@@ -17,7 +17,7 @@ function controller({failFirst=false}={}){
   const source=templates.get('P1:0:0:1');used.push(source.scene.image.width);
   a.ownedGeometries=[];a.model={userData:{},position:{set(){}},updateMatrixWorld(){},removeFromParent(){},traverse(){}};
  };
- const api=new Function('deps',`const {decoder,assetURL,disposeTemplate,templates,setModel}=deps;const roles=[],tier=1,dead=false;
+ const api=new Function('deps',`const {decoder,assetURL,disposeTemplate,templates,setModel}=deps;const roles=[],tier=2,dead=false;
  ${prefetch}
  return {${warm}};`)({decoder,assetURL:x=>x,disposeTemplate:scene=>scene.image.close(),templates,setModel});
  return {api,used,get loads(){return loads;},get closed(){return closed;}};
