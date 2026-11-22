@@ -37,10 +37,22 @@ for(const row of proof.files)test('D6CORE1 exact reviewed hunks recover live bas
   assert.equal(beforeD6CORE1(live,row.file),old);
   const h=row.blocks[0];assert.throws(()=>beforeD6CORE1(live.replace(h.after,h.after.replace(/\S/,'!')),row.file),{code:'ERR_ASSERTION'});
 });
+test('NOSLOGAN1 khôi phục chính xác hai tệp dựng cảnh ở bản live ngày 22/11',async()=>{
+  const base='4ae890b1e3a1a6842d6930f15ede156768ace7f9';
+  const {beforeNoSlogan1}=await import('../tools/qa/noslogan1/world_delta.mjs');
+  const {beforeNoSloganStreetLife}=await import('../tools/qa/noslogan1/streetlife_delta.mjs');
+  for(const [file,restore] of [['js/world.js',beforeNoSlogan1],['js/streetlife.js',beforeNoSloganStreetLife]]){
+    const source=readFileSync(new URL('../'+file,import.meta.url),'utf8');
+    const old=execFileSync('git',['show',base+':'+file],{encoding:'utf8',timeout:30000,maxBuffer:4<<20});
+    assert.equal(restore(source),old,file);
+    assert.throws(()=>restore(source.replace('// NOSLOGAN1','// ?')),{code:'ERR_ASSERTION'});
+  }
+});
 test('D6CORE1 leaves the camera solver, main loop and unrelated runtime files exact',async()=>{
   for(const file of ['js/main.js','js/cam_stairs.js','js/world.js','js/n1_character.js','js/npc4.js','js/lm/index.js','js/citygen.js','js/props.js','js/lm/kit.js']){
     let raw=readFileSync(new URL('../'+file,import.meta.url),'utf8');
     if(file==='js/main.js')raw=(await import('../tools/qa/drive2/main_delta.mjs')).beforeDriveMain(raw); // DRIVE1, owner 22/11.
+    if(file==='js/world.js')raw=(await import('../tools/qa/noslogan1/world_delta.mjs')).beforeNoSlogan1(raw); // NOSLOGAN1, chủ dự án 22/11.
     if(file==='js/world.js'&&raw.includes('// NOMURAL1 '))raw=(await import('../tools/qa/nomural1/world_delta.mjs')).beforeNoMural1(raw); // NOMURAL1, owner 22/11.
     if(file==='js/world.js')raw=(await import('../tools/qa/drive2/world_delta.mjs')).beforeDriveWorld(raw); // DRIVE1 facade colliders.
     if(file==='js/world.js'&&raw.includes('buildPortFleet'))raw=(await import('../tools/qa/portship1/world_delta.mjs')).beforePortFleet(raw); // PORTSHIP1: owner-approved river fleet hunks (21/11)

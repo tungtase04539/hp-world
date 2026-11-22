@@ -178,8 +178,8 @@ const OWNED_ROWS = [
     "column": 85
   }
 ];
-const CATALOGUE_SHA = "90c49bc065d0b7b7db52f16dcecb011fd7d14cd8bc63c7ff7dd480cbc5a26089";
-const CELL_COPY_SHA = "a501fc3b33dd4dfe50b6acee15255aa13aa0a4584cc8335684f913c7d7ea0695";
+const CATALOGUE_SHA = "a2a1f4b5268a45a5d31939181c3765ff5653ac3037f50a906aae0f36a9e9fd5c";
+const CELL_COPY_SHA = "17c7c6b99870a9cf1154872775448b21f29bbcaae1662af188bd747e7be6d43b";
 const DISPATCH_JS_FINDINGS = [
   {
     "path": "js/cellsink.js",
@@ -287,7 +287,7 @@ function catalogue(){
   return [...coveredCatalogue].filter(text=>live.has(text)).sort();
 }
 function assertCatalogue(independent){
-  assert.ok(independent.length<=391,'live catalogue is bounded by dispatch');
+  assert.ok(independent.length<=371,'live catalogue is bounded by dispatch');
   for(const text of independent)assert.ok(coveredCatalogue.has(text),'unowned catalogue text: '+text);
 }
 test('RGCLEAN3n complete independent authored catalogue: stable paired JSON, canonical reuse, no JS copy allowance',()=>{
@@ -305,8 +305,8 @@ test('RGCLEAN3n complete independent authored catalogue: stable paired JSON, can
   for(const text of ['UNOWNED_SIBLING_LABEL',DISPATCH_CATALOGUE[0]+' changed']){
     assert.throws(()=>assertCatalogue([text]),{code:'ERR_ASSERTION'});
   }
-  assert.throws(()=>assertCatalogue([...coveredCatalogue].slice(0,392)),{code:'ERR_ASSERTION'});
-  assert.equal(Object.keys(ownCopy).length,389);
+  assert.throws(()=>assertCatalogue([...coveredCatalogue].slice(0,372)),{code:'ERR_ASSERTION'});
+  assert.equal(Object.keys(ownCopy).length,369);
   assert.ok(Object.keys(ownCopy).every(key=>/^cell_\d{4}$/.test(key)));
   for(const p of REGISTERED){
     assert.ok(selectFiles([p],rules).files.includes(p),p+' shipped');

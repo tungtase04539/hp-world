@@ -443,8 +443,10 @@ test('SC07R keeps the procedural streaming root dynamic across world freeze and 
   assert.equal(later.userData.dyn,undefined,'one-shot listener releases after the school root arrives');
 });
 
-test('SC07R fixture producers are unique and cover target schools plus historical neighbours', () => {
-  for(const row of FIXTURE) assert.equal(source.split(row.src).length-1,1,row.src);
+test('SC07R fixture producers match the target schools and historical neighbours', () => {
+  // NOSLOGAN1, 22/11: hai bảng trụ cổng, dòng chào năm học và băng ở Phạm Phú Thứ đã gỡ.
+  const retired = new Set([800, 802, 804, 940]);
+  for(const row of FIXTURE) assert.equal(source.split(row.src).length-1,retired.has(row.seq) ? 0 : 1,row.src);
   for(const id of ['w241574815','w241574835','w241574834','w242055607','w1124706317','n6953632305','n6959335300','w242192608'])
     assert.ok(FIXTURE.some(r=>r.school===id||r.schools.includes(id)),'snapshot '+id);
   assert.ok(FIXTURE.some(r=>r.kind==='rec'&&r.position.every(v=>v===0)&&r.decision==='REMOVE'),'merged world geometry at origin');

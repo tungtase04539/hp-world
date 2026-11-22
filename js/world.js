@@ -84,7 +84,7 @@ function propLineShift(x, z, front = 0.5) {
 import { claimPoly, claimBox, claimCircle, claimAt } from './claims.js';
 import { LM_POLY, LM_CENTROID, LM_PARTS, LM_LOTS } from './landmark_polys.js';
 import { buildProps, layRoadSurfaceY } from './props.js';                 // Đợt 3 WP7: đồ đạc phố (xe máy/ô tô/cột điện/đèn/người)
-import { furnitureLine } from './xsection.js';
+// NOSLOGAN1 — bỏ phép đặt cột dọc phố.
 // Mạng đường thật (Đợt 3 WP6): đồ thị nút giao + dải + vỉa hè/bó vỉa + vạch kẻ trong shader
 import { buildRoadNet } from './roadnet.js';
 import { buildLakeRibbon, lakeCornerConnectors, walkPolyline, LAKE_KERB } from './paving.js';
@@ -1774,7 +1774,8 @@ export async function buildWorld(scene, prog = () => {}) {
       const roadClear = (x, z) => { for (const s of parSegs) if (_sd(x, z, s[0], s[1], s[2], s[3]) < s[4] + 1.0) return false; return true; };
       const okSpot = (x, z) => dryLand(x, z) && lakeSD(x, z) > 0.8 && roadClear(x, z);
       const SLAB = 0.27;                                              // vật đứng TRÊN mặt lát caro kè (PAVE_Y − nền)
-      const perG = [], binGreen = [], binBlue = [], bikeG = [], postRed = [], postWhite = [];
+      // NOSLOGAN1 — bộ hình ven hồ sau khi gỡ khung áp phích.
+      const perG = [], binGreen = [], binBlue = [], bikeG = [];
       // pergola 10×3m gỗ đỏ: 4 cột + 2 dầm dọc + thanh chớp — tâm cách đèn ≥13m (chu kỳ 31, tâm ≡15.5 mod 124)
       const pergolaAt = (cx, cz, barAng, ux, uz, nx2, nz2) => {
         const gy = groundHeight(cx, cz) + SLAB;
@@ -1855,22 +1856,13 @@ export async function buildWorld(scene, prog = () => {}) {
           }
           addCollider(p.x, p.z, 1.6);
         } }
-      // CỘT ÁP PHÍCH khung đỏ ven hồ (pano_012 bờ bắc x≈-957; pano_032 bờ nam x≈-576)
-      for (const [axp, azp] of [[-957, 250], [-576, 300]]) {
-        const p = projQuay(axp, azp, 2.8);
-        if (!p || !okSpot(p.x, p.z)) continue;
-        const gy = groundHeight(p.x, p.z) + SLAB;
-        for (const s of [-0.75, 0.75]) { const c = new THREE.BoxGeometry(0.1, 2.6, 0.1); c.translate(p.x + p.ux * s, gy + 1.3, p.z + p.uz * s); postRed.push(c); }
-        const fr = new THREE.BoxGeometry(1.8, 1.3, 0.1); fr.rotateY(p.barAng); fr.translate(p.x, gy + 1.9, p.z); postRed.push(fr);
-        const pn = new THREE.BoxGeometry(1.62, 1.12, 0.12); pn.rotateY(p.barAng); pn.translate(p.x, gy + 1.9, p.z); postWhite.push(pn);
-      }
+      // NOSLOGAN1 — gỡ hai cụm áp phích ven hồ Tam Bạc.
       // (cây đa quảng trường ven hồ: đã có banyanTree(-383,245) ở khối cây đa phía dưới)
       if (perG.length) addMerged(perG, mat(0xa63c28), 'lake_pergolas');            // gỗ sơn đỏ-cam
       if (binGreen.length) addMerged(binGreen, mat(0x2f8a4c), 'lake_bins_g');      // thùng rác xanh lá
       if (binBlue.length) addMerged(binBlue, mat(0x2668b8), 'lake_bins_b');        // thùng rác xanh dương
       if (bikeG.length) addMerged(bikeG, mat(0x2e6fd0), 'lake_bikestation');       // trạm xe đạp công cộng
-      if (postRed.length) addMerged(postRed, mat(0xb32424), 'lake_posters');       // khung áp phích đỏ
-      if (postWhite.length) addMerged(postWhite, mat(0xf1ece0), 'lake_posterpanels');
+      // NOSLOGAN1 — gỡ lưới khung và mặt áp phích.
     }
   }
 
@@ -1878,56 +1870,8 @@ export async function buildWorld(scene, prog = () => {}) {
   // Đèn gang 3 cầu (nay CHỈ ở dải vườn hoa / quanh hồ / quảng trường Nhà hát), cờ (treo trên cột đèn đại lộ), cột điện
   // + búi dây, xe đẩy/thùng rác, xe máy đỗ, quán vỉa hè (FOOD), ô tô đỗ, người đi bộ (cell_dens) và dây đèn quảng trường
   // đều dựng bởi buildProps(...) ở CUỐI buildWorld (sau cây/công trình → né được collider). Các khối cũ đã xoá.
-  // propReserved: cột dựng sớm ở đây (băng rôn) → xe máy/cột điện của props.js né.
+  // NOSLOGAN1 — gỡ ba mẫu băng dọc phố và hai cột ở mỗi vị trí.
   const propReserved = [];
-
-  // ---------- BĂNG RÔN CỔ ĐỘNG đỏ chữ vàng căng dọc phố (rất thân thuộc, hợp 2/9) ----------
-  {
-    const slogans = ['CHÀO MỪNG QUỐC KHÁNH 2 · 9', 'MỪNG ĐẢNG · MỪNG XUÂN · MỪNG ĐẤT NƯỚC ĐỔI MỚI', 'THÀNH PHỐ HOA PHƯỢNG ĐỎ'];
-    const banMats = slogans.map((s) => {
-      const tex = makeTex(512, 72, (g, w, h) => {
-        g.fillStyle = '#c8102e'; g.fillRect(0, 0, w, h);
-        g.strokeStyle = '#ffdd00'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
-        g.fillStyle = '#ffdd00'; g.font = "bold 34px 'Arial', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(s, w / 2, h / 2 + 2);
-      });
-      return new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
-    });
-    const banGeos = [[], [], []], banPoles = [];
-    let bs = 4242; const brnd = () => { bs = (bs * 1103515245 + 12345) & 0x7fffffff; return bs / 0x7fffffff; };
-    let bi = 0;
-    for (let ri = 0; ri < ROADS_DT.length; ri++) {
-      const r = ROADS_DT[ri];
-      if (r.c !== 'p') continue;
-      for (let i = 0; i < r.pts.length - 1; i++) {
-        const [x1, z1] = r.pts[i], [x2, z2] = r.pts[i + 1];
-        const segLen = Math.hypot(x2 - x1, z2 - z1);
-        if (segLen < 40) continue;
-        const dxn = (x2 - x1) / segLen, dzn = (z2 - z1) / segLen;
-        const rotY = Math.atan2(x2 - x1, z2 - z1);
-        const px = Math.cos(rotY), pz = -Math.sin(rotY);
-        for (let d = 30; d < segLen - 30; d += 68) {   // băng rôn cách ~68m
-          const mx = x1 + dxn * d, mz = z1 + dzn * d;
-          if (mx * mx + mz * mz > 1300 * 1300) continue;
-          const side = brnd() < 0.5 ? 1 : -1;
-          const off = side * furnitureLine(r);            // dải cột/biển sát bó vỉa (xsection, lòng riêng phố) — không chắn hàng xe máy
-          const cx = mx + off * px, cz = mz + off * pz;
-          const gy = groundHeight(cx, cz);
-          if (gy < LAND_H - 0.5 || isWater(cx, cz)) continue;
-          const BW = 6, BH = 0.85, PH = 4.6;
-          if ([-1,1].some(e => onCarriageDisc(cx+dxn*BW/2*e,cz+dzn*BW/2*e,.6))) continue;
-          // 2 cột 2 đầu băng rôn
-          for (const e2 of [-1, 1]) { const ex = cx + dxn * (BW / 2) * e2, ez = cz + dzn * (BW / 2) * e2; const pole = new THREE.CylinderGeometry(0.07, 0.09, PH, 6); pole.translate(ex, gy + PH / 2, ez); banPoles.push(pole); propReserved.push([ex, ez, 0.25]); }
-          const pl = new THREE.PlaneGeometry(BW, BH);
-          const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rotY, 0));
-          pl.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(cx, gy + PH - 0.7, cz), q, new THREE.Vector3(1, 1, 1)));
-          banGeos[bi % 3].push(pl); bi++;
-        }
-      }
-    }
-    if (banPoles.length) addMerged(banPoles, mat(0x9aa0a6), 'bannerpoles');
-    banGeos.forEach((geos, k) => { if (!geos.length) return; const m = mergeGeometries(geos); geos.forEach((g) => g.dispose()); const mesh = new THREE.Mesh(m, banMats[k]); mesh.name = 'banner' + k; scene.add(mesh); });
-  }
 
   // ---------- XÍCH LÔ (biểu tượng du lịch) gần các điểm trung tâm — 2 InstancedMesh ----------
   {
@@ -3585,8 +3529,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
       addCollider(px, pz, 0.2);
     }
     const [bx, bz] = hbPt(316.5, -6);
-    const b1 = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 0.8), hbSign('TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA, ĐÔ THỊ VĂN MINH', '#c62828', '#ffe066', 26));
-    b1.position.set(bx, groundHeight(bx, bz) + 4.1, bz); b1.rotation.y = HB_RYN; g.add(b1); // +Z quay RA PHỐ (nam) — chữ không ngược
+    // NOSLOGAN1 — gỡ băng trên biển tên tổ dân phố ở cổng chợ Kỳ Đồng.
     const b2 = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.7), hbSign('UBND PHƯỜNG CÁT DÀI — TỔ DÂN PHỐ SỐ 3-5-8', '#c62828', '#ffffff', 28));
     b2.position.set(bx, groundHeight(bx, bz) + 3.2, bz); b2.rotation.y = HB_RYN; g.add(b2);
     // trong ngõ: 2 quầy bạt sọc xanh-trắng + ô dù đỏ-trắng + 2 biển hàng ăn
@@ -3679,8 +3622,7 @@ const hbShop = (s, side, W, D, FL, wallHex, sign, name) => {
     const W = 22, D = 12, H = 7.6;
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), hbFacade('#e8c86a', '#6b5a33', 8, 2)); body.position.y = H / 2; g.add(body);
     const roof = new THREE.Mesh(new THREE.BoxGeometry(W + 1.2, 0.7, D + 1.2), mat(0x8a6a4a)); roof.position.y = H + 0.35; g.add(roof);
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(15, 0.8), hbSign('TÍCH CỰC THAM GIA PHONG TRÀO TOÀN DÂN PHÒNG CHÁY VÀ CHỮA CHÁY', '#c62828', '#ffe066', 24));
-    ban.position.set(0, H - 0.9, D / 2 + 0.1); g.add(ban);
+    // NOSLOGAN1 — gỡ băng phòng cháy trên mặt nhà ở Hai Bà Trưng.
     // rào sắt + tường thấp chạy sát vỉa hè (local +Z = 9.7 trước mặt nhà)
     const wall = new THREE.Mesh(new THREE.BoxGeometry(24, 0.5, 0.25), mat(0xcfc7b0)); wall.position.set(0, 0.25, 9.7); g.add(wall);
     const fence = new THREE.Mesh(new THREE.BoxGeometry(24, 1.0, 0.07), mat(0x2f3438)); fence.position.set(0, 1.0, 9.7); g.add(fence);
@@ -5673,13 +5615,11 @@ const tbHut = (x, z, ry, wallHex, roofHex) => {
     for (const dz of [-2.8, 2.8]) {                            // trụ cổng + khẩu hiệu đỏ
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3.1, 0.8), mat(0xeed9a0));
       p.position.set(26.5, gy + 1.55, -301 + dz); p.castShadow = true; scene.add(p);
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 2.4), tbSign('THI ĐUA DẠY TỐT', '#c22a1e', '#ffe9b0', 30));
-      bn.position.set(26.95, gy + 1.7, -301 + dz); bn.rotation.y = Math.PI / 2; scene.add(bn);
+      // NOSLOGAN1 — gỡ bảng dọc trên trụ cổng Đinh Tiên Hoàng.
     }
     const arc = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.2, 8, 14, Math.PI), mat(0x2f6fa8));
     arc.position.set(26.5, gy + 3.1, -301); arc.rotation.y = Math.PI / 2; arc.castShadow = true; scene.add(arc);
-    const led = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), tbSign('CHÀO MỪNG NĂM HỌC MỚI', '#101418', '#ff4040', 26));
-    led.position.set(26.9, gy + 2.4, -301); led.rotation.y = Math.PI / 2; scene.add(led);
+    // NOSLOGAN1 — gỡ dòng chào năm học cố định ở cổng Đinh Tiên Hoàng.
     scene.add(tbFence(26.5, -283, 26.5, -298, 1.6, 0x3f5d4e)); // rào dọc tây ĐTH (fix h0 rail)
     scene.add(tbFence(26.5, -304, 26.5, -322, 1.6, 0x3f5d4e));
     FEATURED_CLEAR.push([20, -305, 14]);                       // giữ sân trường quang
@@ -6047,8 +5987,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9.4, 1.1),
       twSign('TRƯỜNG THPT LÊ HỒNG PHONG', '#a5231f', '#ffd54a', 40));
     s.position.set(0, 3.68, 0.75); s.rotation.y = 0; g.add(s); // biển đỏ chữ vàng (mặt +Z)
-    const led = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 0.62), twSign('CHÀO MỪNG NĂM HỌC MỚI', '#131313', '#ff5533', 30));
-    led.position.set(0, 2.85, 0.72); g.add(led);              // bảng LED đen
+    // NOSLOGAN1 — gỡ dòng chào năm học cố định ở cổng Lê Hồng Phong.
     twBox(g, 9.4, 2.0, 0.1, mat(0x5b4634), 0, 1.0, 0.1);      // cổng sắt nâu (đóng)
     twDone(g, fx, -234, 7);
     // nhà thường trực + khối trường 3T vàng kem hành lang (sân lùi 8m)
@@ -6067,10 +6006,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
 }
 
 // === (2) KHU MÁI TÔN ĐỎ + RÀO SẮT XANH (mầm non/chợ) — TÂY PPT z -258..-291
-//     (pano_096 h270 score 1.0 sev3: "chợ 1 tầng mái tôn đỏ dài, rào sắt xanh,
-//     băng rôn khẩu hiệu, bạt che, trạm điện"; ảnh 096_h270: 2 khối mái tôn đỏ
-//     dốc + tường thấp vàng + song sắt XANH DƯƠNG + cổng xanh lá + băng rôn đỏ
-//     'VÌ LỢI ÍCH TRĂM NĂM PHẢI TRỒNG NGƯỜI' + phượng lớn nhiều thân) ===
+// NOSLOGAN1 — dãy nhà mái tôn đỏ, rào xanh và trạm điện ở Phạm Phú Thứ.
 {
   const fx = -832.5;
   if (twOK(fx, -275)) {
@@ -6088,9 +6024,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     twBox(B, 11, 3.0, 7, mat(0xdfd3ae), 0, 1.5, 0);
     twGable(B, 11, 7, 3.0, 1.6, mat(0xb03a2a));
     twDone(B, -841, -282, 7);
-    const br = new THREE.Mesh(new THREE.PlaneGeometry(11, 0.95),
-      twSign('VÌ LỢI ÍCH TRĂM NĂM PHẢI TRỒNG NGƯỜI', '#b91c1c', '#ffe08a', 30));
-    br.position.set(-836.2, groundHeight(-836.2, -267) + 4.6, -267); br.rotation.y = Math.PI / 2; scene.add(br);
+    // NOSLOGAN1 — gỡ băng giáo dục ở dãy mái tôn Phạm Phú Thứ.
     const bat = new THREE.Mesh(new THREE.PlaneGeometry(8, 2.2), mat(0x2a5fa8)); // bạt xanh nghiêng dọc rào
     bat.position.set(-834.2, groundHeight(-834, -273) + 2.1, -273);
     bat.rotation.set(0, Math.PI / 2, 0.5); scene.add(bat);
@@ -6117,8 +6051,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     s1.position.set(-4, 5.0, 5.12); g.add(s1);
     const s2 = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 0.7), twSign('TRUNG TÂM Y TẾ QUẬN HỒNG BÀNG', '#f5f2ea', '#b31d1d', 30));
     s2.position.set(4.2, 4.1, 5.12); g.add(s2);
-    const br = new THREE.Mesh(new THREE.PlaneGeometry(15, 0.7), twSign('SỐNG VÀ LÀM VIỆC THEO PHÁP LUẬT', '#b91c1c', '#ffe08a', 28));
-    br.position.set(0, 6.9, 5.14); g.add(br);
+    // NOSLOGAN1 — gỡ băng trên trạm y tế Hạ Lý.
     const cross = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.8), twSign('+', '#ffffff', '#c01f1f', 64));
     cross.position.set(-8.6, 3.2, 5.1); g.add(cross);          // logo chữ thập
     twDone(g, bx, bz, 12);
@@ -6427,10 +6360,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     twBox(g, 0.35, 4.0, 0.35, mat(0x2e3438), 3, 2, 9.8);
     const s = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 0.8), twSign('BỘ PHẬN TIẾP NHẬN VÀ TRẢ KẾT QUẢ', '#1257a5', '#ffffff', 26));
     s.position.set(0, 3.4, 7.12); g.add(s);
-    for (const lx of [-5, 5]) {                                // băng rôn đỏ dọc
-      const b = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 4.2), twSign('MỪNG ĐẢNG MỪNG XUÂN', '#c01f1f', '#ffe08a', 30));
-      b.position.set(lx, 4.4, 7.1); b.rotation.z = Math.PI / 2; g.add(b);
-    }
+    // NOSLOGAN1 — gỡ hai băng dọc cạnh biển tiếp nhận hồ sơ.
     twDone(g, bx, bz, 0);
     addCollider(bx - 13, bz, 9); addCollider(bx, bz, 9); addCollider(bx + 13, bz, 9);
     FEATURED_CLEAR.push([bx - 12, bz, 17], [bx + 12, bz, 17]);
@@ -6446,7 +6376,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
   }
 }
 
-// === (11) NHÀ HÀNG DÂN CHỦ (góc bo) + BILLBOARD 'VIỆT NAM TIẾN LÊN' + KHO TÔN
+// NOSLOGAN1 — nhà hàng Dân Chủ ở góc phố và kho tôn kế bên.
 //     + KÈ THẾ LỮ (pano_287 score 2.1: h0 sev3 "Dân Chủ 3T góc bo tròn vàng
 //     kem + billboard mái"; h180 sev3 "lớp kè promenade→lan can→sông"; h270
 //     "kho mái tôn trắng + tủ THỜI TRANG + vỉa hè caro"; pano_212 h0/h270 phần khô:
@@ -6466,11 +6396,7 @@ const twBDz = (x) => -470 + 7 * (x + 541) / 561;              // tim Bạch Đ�
     const dc = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 0.95), twSign('DÂN CHỦ', '#1c6b39', '#ffd54a', 48));
     dc.position.set(7.6, 6.8, 6.2); dc.rotation.y = -0.7; g.add(dc); // biển xanh lá trên góc bo
     twBox(g, 14.6, 0.5, 12.6, mat(0xd9c489), 0, 10.2, 0);      // viền sân thượng
-    const bbP = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 4.4),
-      twSign('VIỆT NAM TIẾN LÊN', '#bcd7e8', '#c01f1f', 56));
-    bbP.position.set(2, 12.6, 1.5); bbP.rotation.x = -0.06; g.add(bbP); // billboard cổ động trên nóc
-    twBox(g, 0.3, 4.4, 0.3, mat(0x6a7176), -2.5, 12.4, 0.6);
-    twBox(g, 0.3, 4.4, 0.3, mat(0x6a7176), 6.5, 12.4, 0.6);
+    // NOSLOGAN1 — gỡ bảng và chân đỡ trên sân thượng Dân Chủ.
     twDone(g, -1083.4, -11.2, 10);
     // kho tôn trắng + container THỜI TRANG + tường hông xám 5T không cửa sổ (tây)
     const kh = twGrp(-1109.3, -0.2, ryTL, 'kho_theLu');
@@ -7064,8 +6990,7 @@ const dlUmb = (x, z, hex) => {
     }
     const truss = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 10.6), mat(0x8a8f92));
     truss.position.set(gX, gy + 4.8, -160); scene.add(truss);
-    const bn = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 1.0), dlSign('THỰC HIỆN TỐT LUẬT PHÒNG CHÁY CHỮA CHÁY', '#b3241c', '#ffe9b0', 24));
-    bn.position.set(gX + 0.15, gy + 3.7, -160); bn.rotation.y = Math.PI / 2; scene.add(bn);
+    // NOSLOGAN1 — gỡ băng phòng cháy trên cổng Điện lực Minh Khai.
     const gate = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.7), mat(0xc9ced2));
     gate.position.set(gX + 0.05, gy + 0.9, -160); gate.rotation.y = Math.PI / 2; scene.add(gate); // cổng xếp inox
     scene.add(dlFence(gX, -180, gX, -166, 1.6, 0x3a3f45));
@@ -7420,8 +7345,7 @@ const dlUmb = (x, z, hex) => {
       const g = new THREE.Group(); g.position.set(sx, groundHeight(sx, sz), sz); g.rotation.y = thFace + Math.PI;
       const body = new THREE.Mesh(new THREE.BoxGeometry(55, 10.8, 13), dlFacade('#eed9a0', '#57646b', 14, 3));
       body.position.y = 5.4; g.add(body);
-      const bn = new THREE.Mesh(new THREE.PlaneGeometry(26, 1.0), dlSign('VÌ LỢI ÍCH MƯỜI NĂM THÌ PHẢI TRỒNG CÂY — VÌ LỢI ÍCH TRĂM NĂM THÌ PHẢI TRỒNG NGƯỜI', '#eed9a0', '#b3241c', 18));
-      bn.position.set(0, 10.2, 6.7); g.add(bn);          // ry nhóm = thFace+π → local +Z quay ĐB ra phố
+      // NOSLOGAN1 — gỡ băng chữ đỏ trên trường học Lạch Tray.
       g.name = 'dl_truong_lt'; dlDone(g, sx, sz, 0, 0);
       for (const dl of [-18, 0, 18]) { const [cx, cz] = localPt(sx, sz, dl, 0, thFace); addCollider(cx, cz, 8); }
       FEATURED_CLEAR.push([sx, sz, 20]); FEATURED_CLEAR.push([610, 760, 14]);
@@ -11881,8 +11805,7 @@ const P542 = { cx: 183.7, cz: 91.4, ux: 0.917, uz: -0.398, half: 5 };       // T
     // biển xanh dài (2 dòng) trên tầng 2 + băng rôn đỏ dưới
     const s1 = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.9, 1.5), v5Sign('TRUNG TÂM Y TẾ QUẬN HỒNG BÀNG', '#1c56a0', '#ffffff', 26));
     s1.position.set(0, H - 1.4, D / 2 + 0.08); g.add(s1);
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.82, 1.0), v5Sign('SỐNG VÀ LÀM VIỆC THEO HIẾN PHÁP VÀ PHÁP LUẬT', '#c1201a', '#ffe08a', 22));
-    ban.position.set(0, H - 3.2, D / 2 + 0.09); g.add(ban);
+    // NOSLOGAN1 — gỡ băng trên Trung tâm Y tế quận Hồng Bàng.
     // chữ thập đỏ (khối +) cạnh phải
     for (const part of [[1.1, 0.34], [0.34, 1.1]]) { const cr = new THREE.Mesh(new THREE.BoxGeometry(part[0], part[1], 0.12), mat(0xd11a1a)); cr.position.set(W / 2 - 1.4, H - 5.2, D / 2 + 0.1); g.add(cr); }
     v5Done(g, 'v5_ytehongbang', b.bx, b.bz, 11, D / 2 + 9);
@@ -12314,7 +12237,7 @@ const v4Box = (cx, cz, ry, W, D, FL, FH, wallMat, name, para = true) => {
     const roof = new THREE.Mesh(new THREE.BoxGeometry(25, 0.6, 10), mat(0xbfb6a2)); roof.position.y = 4.2 + 0.3; g.add(roof);
     for (let d = 0; d < 5; d++) { const door = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 0.14), mat(0x6a4a30)); door.position.set(-9 + d * 4.6, 1.6, 9 / 2 + 0.08); g.add(door); } // cửa xếp nâu
     const step = new THREE.Mesh(new THREE.BoxGeometry(25, 0.4, 1.6), mat(0xd6cdb8)); step.position.set(0, 0.2, 9 / 2 + 1.0); g.add(step); // bậc thềm
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(20, 1.2), v4Sign('CHÀO MỪNG — CÁCH MẠNG THÁNG TÁM', '#c01a1a', '#ffe14a', 30)); ban.position.set(0, 4.2 - 0.3, 9 / 2 + 0.12); g.add(ban);
+    // NOSLOGAN1 — gỡ băng tháng Tám trên công sở Phan Chu Trinh.
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   }
 }
@@ -13385,24 +13308,14 @@ const v1House = (cx, cz, ry, W, D, FL, facMat, name, roofHex = 0xb8b2a2) => {
   addM(bougG, bougMat, 'v1_tambac_bougain');
 }
 
-// === (V1-2) NỘI THẤT KÈ BỜ ĐÔNG — cột áp phích ĐỎ tuyên truyền + tủ điện xám +
-//     trạm xe đạp công cộng + thùng rác đôi (pano_200 h0/h180: "bảng tuyên truyền
-//     đỏ ĐẢNG CỘNG SẢN VN QUANG VINH MUÔN NĂM, tủ điện, trạm xe đạp, cọc đỏ-trắng").
+// NOSLOGAN1 — kè bờ đông ở pano_200, với tủ điện, trạm xe đạp và thùng rác đôi.
 //     Đặt trên caro bờ đông sát lan can, d≈8 từ tim #200. ===
 {
   const bx0 = -253.9, bz0 = -291.6, ux = -0.059, uz = 0.998, snx = -1.00, snz = -0.06;
   const put = (along, dOut) => { const x = bx0 + ux * along + snx * dOut, z = bz0 + uz * along + snz * dOut; return v1dry(x, z) ? [x, z, groundHeight(x, z)] : null; };
-  // cột áp phích đỏ 2 mặt
-  let p = put(-6, 5);
-  if (p) {
-    const g = new THREE.Group(); g.name = 'v1_kedong_board';
-    const post = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), mat(0x9a2018)); post.position.set(p[0], p[2] + 1.7, p[1]); g.add(post);
-    const bd = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.0, 0.18), v1Sign('ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM', '#c0201a', '#ffe066', 34));
-    bd.position.set(p[0], p[2] + 3.4, p[1]); bd.rotation.y = Math.atan2(-snx, -snz); g.add(bd);
-    g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); addCollider(p[0], p[1], 0.5);
-  }
+  // NOSLOGAN1 — gỡ bảng hai mặt, trụ và vật cản ở kè bờ đông.
   // tủ điện xám lớn
-  p = put(2, 6);
+  let p = put(2, 6);
   if (p) { const c = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 1.4), mat(0x9a9d9f)); c.position.set(p[0], p[2] + 1.2, p[1]); c.rotation.y = Math.atan2(ux, uz); c.castShadow = true; c.name = 'v1_kedong_cabinet'; scene.add(c); addCollider(p[0], p[1], 1.3); }
   // trạm xe đạp công cộng (thanh xanh + 4 xe cọc)
   p = put(12, 5.5);
@@ -13815,8 +13728,7 @@ const w2Umb = (x, z, hex) => {
     const g = w2Tower(cx, cz, ry, 16, 12, 5, 0x334d63, 'bank_ngo125');
     if (g) { const base = new THREE.Mesh(new THREE.BoxGeometry(16, 4.2, 12.4), sharedMats.window); base.position.y = 2.1; g.add(base);
       const s = new THREE.Mesh(new THREE.PlaneGeometry(12, 2.0), w2Sign('NGÂN HÀNG', '#334d63', '#f6e7c1', 30)); s.position.set(0, 5.0, 6.2); g.add(s); } }
-  // cổng Ngõ 125 (banner đỏ khẩu hiệu bắc ngang miệng ngõ, đặt tại tim ngõ)
-  { const cx = px + ux * 0 + nx * 4.6, cz = pz + uz * 0 + nz * 4.6; w2Banner(cx, cz, ry, 'TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HÓA', 6); }
+  // NOSLOGAN1 — gỡ băng và hai cột ở miệng Ngõ 125.
   // Arigatou (kem) + MAN BASIC + LEIKA — góc đông Ngõ 125
   w2Row(px, pz, ux, uz, nx, nz, 4.5, ry, [
     { a: 10, W: 9, FL: 4, D: 10, wallHex: 0xe9e2d0, name: 'KEM', bg: '#e9e2d0', fg: '#8a1c14', px: 34, id: 'arigatou' },
@@ -14117,16 +14029,7 @@ const w3Pole = (x, z) => {
   for (const [al, W, D, FL, fb, fw, txt, sbg, sfg, opt] of ROW) w3Shop(qx, qz, ux, uz, nx, nz, half, al, W, D, FL, w3Fac(fb, fw, 3, FL), txt, sbg, sfg, opt);
   // nền ANH NGỮ 5T (lùi sâu D lớn, sau dãy shophouse — chỉ hiện phần trên)
   w3Shop(qx, qz, ux, uz, nx, nz, half, -37, 20, 16, 5, w3Fac('#eef0f2', '#6f7d86', 6, 5), 'ANH NGỮ QUỐC TẾ', '#0e4c8a', '#ffffff', { nm: 'scots', setback: 7, px: 40 });
-  // tranh cổ động ĐỎ (bảng tuyên truyền dựng đứng cạnh Môi trường, quay ra phố)
-  {
-    const off = half + 2.3 + 1.2, bx = qx + nx * off + ux * 9, bz = qz + nz * off + uz * 9;
-    if (w3OK(bx, bz)) {
-      const bd = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.2, 0.2), w3Sign('ĐẢNG BỘ • CHÍNH QUYỀN • QUÂN & DÂN QUẬN LÊ CHÂN', '#c1201a', '#ffe066', 22));
-      bd.position.set(bx, groundHeight(bx, bz) + 2.4, bz); bd.rotation.y = Math.atan2(-nx, -nz); bd.castShadow = true; scene.add(bd);
-      for (const s of [-1.5, 1.5]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.4, 0.18), mat(0x9a2018)); p.position.set(bx + ux * s, groundHeight(bx, bz) + 1.7, bz + uz * s); scene.add(p); }
-      addCollider(bx, bz, 1.8);
-    }
-  }
+  // NOSLOGAN1 — gỡ bảng, hai chân và vật cản cạnh Trung tâm Dịch vụ Môi trường.
 }
 
 // === (w3-036B) DÃY BẮC = quảng trường: mảng tranh cổ động lớn cờ Đảng/búa liềm/sao
@@ -14551,9 +14454,7 @@ const w4Pole = (x, z, wireTo) => {
     const [sx, sz] = localPt(bx, bz, -6, 9.6, ry);
     const s = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.7), w4Sign('TRỤ SỞ ĐẢNG UỶ · HĐND · UBND PHƯỜNG LÊ LỢI', '#a3121a', '#ffe14d', 24));
     s.position.set(sx, groundHeight(sx, sz) + 1.6, sz); s.rotation.y = ry; scene.add(s);
-    const [bxr, bzr] = localPt(bx, bz, 7, 9.6, ry);
-    const bn = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), w4Sign('CHÀO MỪNG · TOÀN DÂN ĐOÀN KẾT XÂY DỰNG ĐỜI SỐNG VĂN HOÁ', '#c62828', '#ffffff', 22));
-    bn.position.set(bxr, groundHeight(bxr, bzr) + 1.7, bzr); bn.rotation.y = ry; scene.add(bn);
+    // NOSLOGAN1 — gỡ băng cạnh biển tên trụ sở phường Lê Lợi.
     for (const lx of [-11, 0, 11]) { const [cx, cz] = localPt(bx, bz, lx, 4, ry); w4Tree(cx, cz, 3.6, 5.8); }  // cây sân
   }
   // Đại Thắng 3T + quán giải khát 2T (bờ SE)
@@ -17336,8 +17237,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
     const gg = new THREE.Group(); gg.position.set(cx, groundHeight(cx, cz), cz); gg.rotation.y = s4Ry(180);
     const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), mat(0xe8d9a8)); body.position.y = H / 2; gg.add(body);     // vàng kem 1T
     const door = new THREE.Mesh(new THREE.BoxGeometry(W * 0.7, 2.6, 0.12), mat(0x6b4a2e)); door.position.set(0, 1.4, D / 2 + 0.06); gg.add(door); // cửa xếp gỗ nâu
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(W * 0.8, 0.9), s4Sign('CHÀO MỪNG — KỶ NIỆM', '#b91c1c', '#ffe066', 34));
-    ban.position.set(0, H - 0.7, D / 2 + 0.09); gg.add(ban);
+    // NOSLOGAN1 — gỡ băng kỷ niệm trên công sở gần Lê Đại Hành.
     gg.traverse((o) => { if (o.isMesh) o.castShadow = true; }); gg.name = 's4_congso1t_ldh'; scene.add(gg);
     addCollider(cx, cz, Math.max(W, D) * 0.5);
     FEATURED_CLEAR.push([cx, cz, Math.max(W, D) / 2 + 8]);
@@ -17495,15 +17395,9 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
   // ---------- PANÔ CỔ ĐỘNG đỏ sao vàng + HÀNG RÀO CÔNG SỞ + CỘT CỜ (rất thân thuộc VN, theo pano) ----------
   {
     const faceRoadM = (x, z) => { let bd = 1e9, ry = 0; for (const r of ROADS_DT) { if (r.c !== 'p' && r.c !== 's' && r.c !== 't') continue; for (let i = 0; i < r.pts.length - 1; i++) { const mx = (r.pts[i][0] + r.pts[i + 1][0]) / 2, mz = (r.pts[i][1] + r.pts[i + 1][1]) / 2, d = Math.hypot(mx - x, mz - z); if (d < bd) { bd = d; ry = Math.atan2(mx - x, mz - z); } } } return ry; };
-    const MURALS = [[616.2,-869.1],[498.1,-844.5],[-575.9,281],[-300.7,224.1],[-429.1,73.9],[-129.7,683.5],[-187.8,201.6],[-119.7,97.5],[-256,-291.7],[387.1,-135.3],[68.3,-616.8],[-45.6,-319.3]];
+    // NOSLOGAN1 — gỡ danh sách vị trí panô sao vàng.
     const CIVIC = [[-556.3,436.6],[763.8,253.2]]; // SENS1 I059: no former frontage flags
-    const muralTex = makeTex(256, 160, (g, w, h) => {
-      g.fillStyle = '#c1201a'; g.fillRect(0, 0, w, h);
-      g.fillStyle = '#ffd21a'; const cx = w * 0.22, cy = h * 0.5, R = h * 0.32, r = R * 0.42; g.beginPath();
-      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R, px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill();
-      g.fillStyle = '#ffe9a8'; for (let i = 0; i < 3; i++) g.fillRect(w * 0.42, h * (0.3 + i * 0.2), w * 0.5, h * 0.09);
-    });
-    const muralMat = new THREE.MeshLambertMaterial({ map: muralTex });
+    // NOSLOGAN1 — gỡ vật liệu mặt panô.
     // KHÔNG đặt panô/hàng rào GIỮA ĐƯỜNG (user: "biển sao vàng giữa đường dẹp hết") — tọa độ
     // hardcode từ trước giờ rơi vào lòng đường sau các đợt chỉnh map
     const onRoadM = (x, z) => {
@@ -17514,16 +17408,7 @@ const s4Tower = (x, z, ry, W, D, FL, wallHex, name, signTxt, signBg) => {
           if (Math.hypot(x - (x1 + ddx * t), z - (z1 + ddz * t)) < hw) return true; } }
       return false;
     };
-    const postG = [];
-    for (const [x, z] of MURALS) { const gy = groundHeight(x, z); if (gy < LAND_H - 0.5 || isWater(x, z) || onRoadM(x, z) || lakeSD(x, z) < 18) continue;
-      const ry = faceRoadM(x, z);
-      const panel = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 0.2), [mat(0x9a1c17), mat(0x9a1c17), mat(0x9a1c17), mat(0x9a1c17), muralMat, muralMat]);
-      panel.position.set(x, gy + 3.0, z); panel.rotation.y = ry; panel.name = 'mural'; scene.add(panel);
-      const dx = Math.sin(ry + Math.PI / 2), dz = Math.cos(ry + Math.PI / 2);
-      for (const s of [-1, 1]) { const p = new THREE.CylinderGeometry(0.1, 0.12, 3.6, 6); p.translate(x + dx * 1.7 * s, gy + 1.8, z + dz * 1.7 * s); postG.push(p); }
-      addCollider(x, z, 0.6);
-    }
-    if (postG.length) addMerged(postG, mat(0x8a8f92), 'mural_posts');
+    // NOSLOGAN1 — gỡ panô sao vàng, cột và vật cản.
     const fenceG = [];
     const flagTex = makeTex(80, 54, (g, w, h) => { g.fillStyle = '#da251d'; g.fillRect(0, 0, w, h); g.fillStyle = '#ffdd00'; const cx = w / 2, cy = h / 2, R = h * 0.34, r = R * 0.42; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R, px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad; i ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); g.fill(); });
     for (const [x, z] of CIVIC) { const gy = groundHeight(x, z); if (gy < LAND_H - 0.5 || isWater(x, z) || onRoadM(x, z)) continue;
