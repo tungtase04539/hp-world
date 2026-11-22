@@ -70,6 +70,10 @@ export function yawTable(beats,read){
   return {table:lines.join('\n'),pass};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  if(process.argv.includes('--light')){
+    const {lightYaw}=await import('./light_yaw.mjs');
+    console.log(lightYaw(yawTable));process.exit(0);
+  }
   const story=process.argv.includes('--only-lamp'),episodeTwo=story||process.argv.includes('--ep2');
   const i=process.argv.indexOf('--input'),dir=i<0?(story?'E/only-lamp/edit':episodeTwo?'E/master':'E/motion-hen'):process.argv[i+1];
   if(i<0&&!episodeTwo){

@@ -6,14 +6,16 @@ import {spawn,execFileSync} from 'node:child_process';
 import {inputs,destination} from './session_b.mjs';
 import {makeCut,retakeKeys} from './edition_b.mjs';
 import {onlyLampCut} from './only_lamp_cut.mjs';
+import {timelineShots} from './light_cut.mjs';
 import {ffmpeg} from './session.mjs';
 const preview=process.argv.includes('--preview');
 const retake=process.argv.includes('--retake');
 const story=process.argv.includes('--only-lamp');
+const light=process.argv.includes('--light');
 if(retake&&preview)throw Error('HENEP2F is picture-only');
-const movieDir=story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
+const movieDir=light?path.join(path.dirname(destination),'HENEP2C'):story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
 const movie=path.join(movieDir,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
-const beats=(story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
+const beats=(light?timelineShots:story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,light?'v4':'','timeline.json'))));
 const w=360,h=640,ratio=3,nativeWidth=w*ratio,nativeHeight=h*ratio;
 const size=w*h,mask=new Uint8Array(size),visited=new Uint8Array(size),queue=new Int32Array(size);
 function boxes(rgb){
@@ -81,9 +83,10 @@ for await(const chunk of decoder.stdout){
     frame++;used=0;
   }
 }
-const expected=beats.at(-1).end+(preview&&!story?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
+const expected=beats.at(-1).end+(preview&&!story&&!light?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
 if(await done!==0||used||frame!==expected)throw Error('Incomplete image audit '+frame);
-const out=path.resolve(retake?'E/retake/sign-review':preview?'E/preview-sign-review':'E/sign-review');fs.mkdirSync(out,{recursive:true});
+const reviewRoot=light?'E/light':'E';
+const out=path.resolve(reviewRoot,retake?'retake/sign-review':preview?'preview-sign-review':'sign-review');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'tracks.json'),JSON.stringify({frames:frame,width:w,height:h,nativeWidth,nativeHeight,tracks},null,2));
 const reviewed=retake?beats.filter(s=>retakeKeys.includes(s.key)).reduce((n,s)=>n+s.end-s.start,0):frame;
 console.log(reviewed+' frames; '+tracks.length+' red-region tracks');
@@ -141,7 +144,7 @@ gallery(panels.map(g=>g.first),'lettering-');
 fs.writeFileSync(path.join(out,'panels.json'),JSON.stringify(panels.map(g=>g.first)));
 console.log(groups.length+' distinct candidate views');
 if(preview){
-  const other=JSON.parse(fs.readFileSync(path.resolve('E/sign-review/tracks.json'))).tracks,byBeat=new Map();
+  const other=JSON.parse(fs.readFileSync(path.resolve(reviewRoot,'sign-review/tracks.json'))).tracks,byBeat=new Map();
   for(const t of other){if(!byBeat.has(t.beat))byBeat.set(t.beat,[]);byBeat.get(t.beat).push(t);}
   const unmatched=new Set();
   for(const t of tracks){

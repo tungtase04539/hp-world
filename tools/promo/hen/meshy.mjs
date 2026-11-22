@@ -29,10 +29,11 @@ function tintShirt(mesh,height){
   mat.customProgramCacheKey=()=>key+'-boat-blue-shirt';
 }
 
-export async function loadPlayer(id,spec,entry){
+export async function loadPlayer(id,spec,entry,sourceLoader=loader){
   if(cast.has(id))return cast.get(id);
-  if(!sources.has(entry.file))sources.set(entry.file,loader.loadAsync('/__cast/'+entry.file));
-  const gltf=await sources.get(entry.file),model=clone(gltf.scene),group=new T.Group(),body=new T.Group();
+  const url=entry.url??('/__cast/'+entry.file);
+  if(!sources.has(url))sources.set(url,sourceLoader.loadAsync(url));
+  const gltf=await sources.get(url),model=clone(gltf.scene),group=new T.Group(),body=new T.Group();
   group.name=spec.name+'-'+id;group.userData.dyn=true;group.add(body);body.add(model);
   const bones=new Map(),meshes=[];
   model.traverse(o=>{

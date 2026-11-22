@@ -6,6 +6,7 @@ const landmarks={hen:[.000,.116,.061,.032],me:[-.005,.125,.063,.031],be_gai:[0,.
 const declarations=`
 varying vec3 facePoint;
 uniform vec4 faceMarks;
+uniform float speechOpening;
 uniform vec4 expression; // closed lids, smile, tears, time
 float eyelid() {
   vec2 eye=vec2((abs(facePoint.x-faceMarks.x)-faceMarks.w)/.018,(facePoint.y-faceMarks.y)/.009);
@@ -25,6 +26,8 @@ vec2 faceUV(vec2 uv) {
 const highlights=`
   vec2 fp=facePoint.xy-vec2(faceMarks.x,0.);
   float frontMask=smoothstep(.045,.072,facePoint.z);
+  vec2 lip=vec2(fp.x/.033,(fp.y-faceMarks.z-.003-3.*fp.x*fp.x)/(.001+.008*speechOpening));
+  outgoingLight*=1.-.78*frontMask*speechOpening*(1.-smoothstep(.62,1.,length(lip)));
   float ex=abs(fp.x)-faceMarks.w;
   float lid=(1.-smoothstep(.011,.018,abs(ex)))*(1.-smoothstep(.0003,.0014,abs(fp.y-faceMarks.y+.0025-10.*ex*ex)));
   outgoingLight*=1.-.69*lid*eyelid();
@@ -36,10 +39,10 @@ const highlights=`
   float drop=1.-smoothstep(.0007,.0021,length(vec2(abs(fp.x)-lineX,(down-travel)*.72)));
   outgoingLight+=vec3(.57,.72,.84)*frontMask*expression.z*(.11*thin+.26*drop)*(.55+.45*side);
 `;
-export function expression(a,id,m,time){
-  if(!landmarks[id])return;
+export function expression(a,id,m,time,points=landmarks[id]){
+  if(!points)return;
   if(!rigs.has(a)){
-    const uni={value:new T.Vector4()},marks={value:new T.Vector4(...landmarks[id])};
+    const uni={value:new T.Vector4()},opening={value:0},marks={value:new T.Vector4(...points)};
     const head=a.head,world=b=>b.getWorldPosition(new T.Vector3()),o=world(head);
     const up=world(head.getObjectByName('head_end')).sub(o).normalize();
     const face=world(head.getObjectByName('headfront')).sub(o).projectOnPlane(up).normalize();
@@ -57,7 +60,7 @@ export function expression(a,id,m,time){
         mat.customProgramCacheKey=()=>cache+'-only-lamp-expression';
         mat.onBeforeCompile=function(shader,renderer){
           before.call(this,shader,renderer);
-          shader.uniforms.expression=uni;shader.uniforms.faceMarks=marks;
+          shader.uniforms.expression=uni;shader.uniforms.faceMarks=marks;shader.uniforms.speechOpening=opening;
           shader.vertexShader='attribute vec3 filmFace; varying vec3 facePoint;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfacePoint=filmFace;');
           // actorMaterial expands its LOD-clamped texture chunks before this hook.
           shader.fragmentShader=declarations+'\n'+shader.fragmentShader
@@ -68,7 +71,7 @@ export function expression(a,id,m,time){
         };mat.needsUpdate=true;
       }
     });
-    rigs.set(a,uni);
+    rigs.set(a,{uni,opening});
   }
-  rigs.get(a).value.set(m.blink??0,m.smile??0,m.sob??0,time);
+  const {uni,opening}=rigs.get(a);uni.value.set(m.blink??0,m.smile??0,m.sob??0,time);opening.value=m.voice??0;
 }
