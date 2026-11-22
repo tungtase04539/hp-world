@@ -70,6 +70,8 @@ Trong lượt 600 khung, chênh lệch TIER 3 so với live nằm trong -0.51 đ
 - `tests/gfx_xb2c_warm_sources.test.mjs:20` đổi tier của fixture từ 1 sang 2 để vẫn chạy đường nạp trước bản lite, đúng quyết định 22/11 giới hạn TIER 0–1. Hai phép thử tiếp tục kiểm từng lần đóng ImageBitmap, tải lại và hủy khi nguồn phụ lỗi.
 
 - `tests/npcidle3.test.mjs:135` và `tests/npcidle4.test.mjs:76` giữ nguyên SHA-256 `4dcc396e…27a5d3`. Trước đây hai test băm trực tiếp NPC4, nay mỗi test hoàn tác đúng các hunk P9–P15 đã rà soát trước khi băm. Đây là chuỗi provenance theo quyết định 22/11, vẫn phát hiện mọi thay đổi ngoài các hunk đó.
+- `tests/shuttle/cifix124_compat.test.mjs:11`, `37`, `41` truyền cùng hàm hoàn tác vào hai callback NPCIDLE tách riêng để chạy lại. Trước đó bộ chạy chỉ truyền hàm thêm `playClip`. Các phép thử sửa sai một byte vẫn phải bị từ chối. Đây là bản chạy lại của hai oracle NPC4 theo yêu cầu provenance ngày 22/11.
+- `tests/nq/nq14_tour.test.mjs:47`–`52` trước đây chỉ chấp nhận các dòng thêm GLB NQ từ pin ảnh gốc. Theo quy trình tài nguyên chủ dự án yêu cầu ngày 22/11, phép thử nay đòi hỏi thêm đúng 16 đường dẫn P9–P15 và atlas full/lite với trạng thái `A`. Ancestry, quy tắc NQ, dữ liệu và ảnh golden vẫn được kiểm như cũ.
 
 ## Tái lập
 

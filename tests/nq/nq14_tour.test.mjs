@@ -27,7 +27,7 @@ test('NQ14R goldens recorded on clean boots with exact assets', () => {
     assert.equal(entry.bootErrors,0,`${entry.variant}/${entry.scene} clean boot`);
   }
   // Historical image metadata stays frozen. The separate storage guard below
-  // allows only the release-1 NQ additions between that pin and the live pin.
+  // checks the reviewed NQ and city cast additions between that pin and the live pin.
   const liveManifest=manifest.map(entry=>({...entry,assetsSha}));
   assert.deepEqual(lib.manifestCheck(liveManifest).errors, []);
   for(const patch of [{bootErrors:1},{assetsSha:'0'.repeat(40)}]) {
@@ -37,16 +37,19 @@ test('NQ14R goldens recorded on clean boots with exact assets', () => {
 
 const goldenPin='0120be106238e95d8db230ce960061a1defa15ec';
 const livePin=readFileSync(new URL('../../js/assets.js',import.meta.url),'utf8').match(/^export const ASSETS_SHA = '([a-f0-9]{40})';$/m)?.[1];
-test('NQ14 live pin descends from the golden pin with only NQ asset additions', {
+test('NQ14 live pin descends from the golden pin with only NQ and reviewed city cast additions', {
   skip:envSkip('NQOE3F-golden-storage', {missing:[goldenPin,livePin].filter(pin=>!gitHas(pin)),
     owner:'NQOE3F',hint:'provide the local golden and live asset-storage objects; no network fetch'})
 }, () => {
   const cwd=new URL('../../',import.meta.url);
   execFileSync('git',['merge-base','--is-ancestor',goldenPin,livePin],{cwd,stdio:'pipe',timeout:30000});
   const diff=execFileSync('git',['diff','--name-status',goldenPin,livePin,'--','assets','assets_lite'],{cwd,encoding:'utf8',timeout:30000}).trim();
+  const castNames=['npc4_cast_atlas.glb',...Array.from({length:7},(_,i)=>`npc4_P${i+9}_l0_f0.glb`)];
+  const castRows=new Set(['assets','assets_lite'].flatMap(folder=>castNames.map(name=>'A\t'+folder+'/'+name)));
   for(const row of diff ? diff.split('\n') : []) {
-    assert.match(row,/^A\tassets(?:_lite)?\/n2\/nq_[^/]+\.glb$/, 'only new NQ GLBs may differ from the frozen goldens');
+    if(!castRows.delete(row))assert.match(row,/^A\tassets(?:_lite)?\/n2\/nq_[^/]+\.glb$/, 'unexpected change outside the reviewed additions');
   }
+  assert.deepEqual([...castRows],[], 'both qualities of all seven bodies and their atlas must ship together');
 });
 
 test('NQ14 tour covers every nq cell and yard phase', () => {
