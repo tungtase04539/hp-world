@@ -17,6 +17,9 @@
 // giao lộ); hàng lấn lòng đường CHÍNH chỉ ở mức 3, dải 1,1 m sát bó vỉa, cách nút giao ≥ 4 m — xuất `stallsRoad` để giao
 // thông (traffic.js) lách như xe đỗ.
 import * as THREE from 'three';
+import {TIER} from './device.js';
+import {reserveFishStalls} from './lm/fish_stall_site.js';
+import {buildFishStallMeshes} from './lm/fish_stalls.js';
 import { CLEAR, panosNear } from './clearance.js';
 import { evShrub, evShrubGroups } from './viewev.js';   // Đợt 7 phần còn lại: bụi/chậu cây theo ảnh đọc từng view
 
@@ -700,6 +703,7 @@ export function placeStreetLife(P) {
   };
   const T0 = performance.now();
   const st = P.st;
+  st.fishStalls = reserveFishStalls(P);
   const overI = [];    // ô dù tròn (v0) / ô vuông (v1) / bạt (v2) / bạt sọc (v3) / ô vuông MỘT MÀU hiên quán (v4 — Đ3-W5-C)
   const groundI = [];  // sạp (0) mẹt (1) sọt (2) bạt đất (3) bao tải (4) ghế đẩu (5)
   const spillI = [];   // giá áo (0) hoa (1) [2 bỏ — chậu cây sang greenI] nội thất (3) bàn thờ+két (4) đồ chơi (5) hàng chồng (6)
@@ -1437,6 +1441,13 @@ export function buildStreetLifeMeshes(B, L) {
   // A/B pano_446_h090: +17% tam giác trước khi thu)
   const NEAR_OVER = LITE ? 160 : 300, NEAR_GROUND = LITE ? 70 : 80;
   const out = [];
+  // Incremental legacy flushes have their own empty stats and add only their new rows.
+  if (L.stats.fishStalls?.length) {
+    const sites = L.stats.fishStalls, anchor = sites[0];
+    for (const mesh of buildFishStallMeshes(sites, TIER)) {
+      out.push(inst(mesh.name, mesh.geometry, mesh.material, [anchor], { rMax: 110, cast: false }));
+    }
+  }
   if (L.overI.length) out.push(inst('props_market_over', G.variants([modelUmbrella(G), modelUmbrellaSq(G), modelTarp(G), modelTarpStriped(G), modelUmbrellaSq(G, true)]), matMkt, L.overI, { rMax: NEAR_OVER, keepBehind: 30, color: (it) => it.col }));
   // 2 nhóm (sạp+mẹt ~510 tam giác · sọt/bạt đất/bao tải/ghế ~390) thay 1 nhóm 6 biến thể ~900: mỗi instance chỉ gánh đỉnh suy
   // biến của nhóm mình (−50% đỉnh, +1 draw call)

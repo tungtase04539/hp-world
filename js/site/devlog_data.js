@@ -30,6 +30,7 @@ export const WEEK = {
 
 export const ENTRIES = [
   { date: '2026-11-22', title: ['Phố tự nhiên hơn', 'A more natural street'], tags: ['life'], items: [
+    ['new', ['Ba sạp hải sản mới bày trên vỉa hè Chợ Sắt: cá nục, cá hồng, tôm cua nằm trong thau đá. Sáng sớm ghé xem nhé.', 'Three new seafood stalls line the Chợ Sắt pavement: mackerel, red snapper, shrimp and crab on ice. Drop by in the morning.']],
     ['smooth', ['Người bán hàng và người qua đường đứng thong thả, không còn ngó nghiêng trái phải.', 'Shopkeepers and passers-by now stand at ease instead of glancing left and right.']],
     ['smooth', ['Bạn thả diều trên bãi giờ ngẩng nhìn cánh diều thay vì lắc đầu.', 'Kite flyers on the field now look up at their kites instead of shaking their heads.']],
   ] },

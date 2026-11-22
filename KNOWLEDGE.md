@@ -30592,3 +30592,4 @@ Trong P-11, hai đầu gỗ cánh bướm và thanh ngang của mẫu `desk_bow`
 
 Khi sửa đồ dùng, kiểm đỉnh mặt bàn và chân chạm sàn trên mesh đã instance. Chiếu tia xuống tại từng tọa độ trong `seats[]` để kiểm mặt băng cao 0,43 m, rồi chụp nghiêng sau khi hoạt cảnh ngồi xuống đã kết thúc. Biến thể phải đi qua `loadCampusRoom` theo ID cửa vì P-11 và ba lớp mang tên danh nhân dùng bố cục riêng.
 - §8e · NPCLOOK1 (22/11/2026). Chỉ cảnh trộm mới dùng dáng đứng đảo đầu hoặc người trái–phải. NPC thành phố đứng thở, chuyển trọng lượng hoặc gật nhẹ. Đo góc đầu và cổ so với hông, cùng góc hông và gốc qua mối nối vòng, cấm vòng có hơn một lần đảo chiều với biên độ trên 6°. Vẫn cho phép quay một lần về phía người chơi trong 8 m.
+- §8e · FISHSTALL1 (22/11/2026). Ba sạp hải sản ngoài trời nằm trên vỉa hè Quang Trung phía nam Chợ Sắt, về phía tây quầy bán cá life2. Chỗ đứng, ghế và thau của cảnh phim dùng chung tọa độ với sạp trong thành phố ở `js/lm/fish_stall_site.js`.
