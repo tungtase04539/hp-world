@@ -16,7 +16,7 @@ export const actorDir = path.join(sharedRoot, 'promo/hen/3d');
 export const output = path.join(sharedRoot, 'jobs-out/HENFILM3');
 export const ffmpeg = path.join(sharedRoot, 'jobs-out/PROMO_SHARED/bin/ffmpeg');
 export const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe');
-export const live = '205c67f63d478915c091b52b87b4a08ae38cac8a';
+export const live = '5bc7978262fac09cc699c4265117488cb55000cc';
 const build = path.resolve('E/live');
 
 export async function session(width, height, actorFiles, run) {
