@@ -2,6 +2,8 @@
 
 Bản xem trước cho chủ dự án duyệt, từ `hotfix/rel2-live@26abeebb9`. Nhánh mã nguồn `fix/NPCMESHY7`. Pin tài nguyên cục bộ `0144dc157453c31ebe43dc255989ce7d12d38fad` trên `fix/NPCMESHY7-assets`, xuất phát từ pin live `76247b71f3fe1efbebd1c60a36cace698ab9333a`.
 
+**Cổng duyệt hiệu năng điện thoại ở trạng thái NO_GO.** Ba cảnh ở TIER 1 đạt 58,37–58,42 FPS trong lượt 600 khung với cấu hình điện thoại trên Mac. Bản live đạt 58,03–58,24 FPS cùng điều kiện. Mục tiêu 60 FPS trên điện thoại thật còn chờ xác nhận. Bản ghép `preview_city.jpg` và số liệu `perf.md` đã sẵn sàng cho chủ dự án duyệt tại `jobs-out/NPCMESHY7/`.
+
 ## Vai và số chỗ
 
 Số dưới đây đếm các vị trí đăng ký trong NPC4 của phiên đo. Quán, bãi diều, sân cầu, nhà trường và nội thất còn dùng các chỗ do hoạt động tương ứng quản lý, nên được mô tả ở cột vai. Từng vị trí của NPC4 vẫn tuân theo giờ làm và vùng chơi của chính nó.
@@ -58,9 +60,18 @@ Trong lượt 600 khung, chênh lệch TIER 3 so với live nằm trong -0.51 đ
 
 - `node tools/check_assets.mjs` đạt tại pin nêu trên. Cảnh báo pin khác remote là kết quả dự kiến của một nhánh tài nguyên chỉ ở máy này.
 - Bộ chọn tệp hiện có nhận đủ mười tệp runtime được kiểm, gồm module mới, danh mục và transcoder KTX2.
-- Test NPCMESHY7 kiểm 14 GLB, 384 ô của hai atlas, 24 khớp, quy tắc không đảo đầu ở Idle/Sit, slot tái sử dụng và inverse của NPC4. Test có thể chạy bằng Node thuần và với `--import ./tests/net/register.mjs`.
+- Test NPCMESHY7 kiểm 14 GLB, 384 ô của hai atlas, 24 khớp, quy tắc không đảo đầu ở Idle/Sit, slot tái sử dụng và inverse của NPC4. Mỗi bộ thân, tư thế và cấp texture có đủ tám ảnh góc khác nhau. Test đạt bằng Node thuần và với `--import ./tests/net/register.mjs`.
 - Guard D6 lần lượt hoàn tác các hunk NPCMESHY7 rồi áp các inverse cũ. Kết quả khớp từng byte của NPC4 tại base. `tests/roadclear1_provenance.test.mjs` đạt. Các tệp khác trong danh sách guard giữ nguyên. `js/main.js` có 1798 dòng, `js/mapdata.js` giữ nguyên.
+- Nhóm kiểm tra thân người, mắt, tài nguyên và provenance đạt 260/260. Riêng bộ mới NPCMESHY7 đạt 11/11 ở mỗi chế độ Node. Các bộ NQ14 và CIFIX124 đạt lần lượt 12/12 và 2/2 ở cả hai chế độ. 17 kiểm tra đóng gói REL2 đạt khi chạy riêng.
 - Dữ liệu đo, ảnh, log kiểm tra và kết quả chọn hồi quy được lưu tại `~/hp-world-work/jobs-out/NPCMESHY7/`.
+
+### Hồi quy do bộ chọn chỉ định
+
+`test_select` chọn 1.160 trong 2.326 tệp. Lượt đầu chạy 1.157 tệp trên Linux ARM64 cô lập, dùng Chromium headless cho các test trình duyệt. Kết quả ban đầu là 11.462 đạt, 140 lỗi và 100 bỏ qua. Ba tệp được chọn thêm sau khi nối guard có năm phép thử, đều đạt. Hai phép đo Metal và ảnh duyệt dùng Chrome cửa sổ thật, tách khỏi lượt hồi quy này.
+
+Chạy lại đủ 79 tệp báo lỗi trên commit live cho kết quả 613 đạt, 107 lỗi và bốn bỏ qua. Đối chiếu từng tên phép thử, sau đó chạy lại 18 tệp trên mã cuối của bản xem trước được 308 đạt và hai lỗi. Một lỗi timeout NX83 lặp ở cả hai bản. Bộ đóng gói REL2 hết heap khi chạy chung, đạt 17/17 trên Mac và đạt 17/17 ở cả hai bản khi chạy riêng trong cùng container 3 GiB với giới hạn heap 1.536 MiB. Hai lượt Linux đều mất khoảng 64 giây.
+
+Trong 79 tệp ban đầu, 63 tệp có lỗi cũng xuất hiện trên live và 16 tệp đạt khi chạy lại. Toàn bộ lỗi chỉ thấy ở bản xem trước đã được kiểm tra lại thành công. Xem `regression-comparison.json` để tra từng tệp và tên assertion, `isolated-release-result.json` cho đối chiếu REL2. Bộ chọn dừng ở 1.160 tệp.
 
 ## Test oracles updated
 
