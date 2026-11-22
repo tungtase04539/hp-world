@@ -1,4 +1,5 @@
 // Inverse of the two PORTSHIP1 world.js hunks, for the existing whole-file provenance chain.
+import { beforeDriveWorld } from '../drive2/world_delta.mjs';
 import assert from 'node:assert/strict';
 
 const fleetImport = "import { buildPortFleet } from './lm/port_fleet.js';\n";
@@ -17,6 +18,7 @@ const oldBerths = `  {
 `;
 
 export function beforePortFleet(source) {
+  if (source.includes('import { facadeColliders, clearPavedProxies }')) source = beforeDriveWorld(source);
   for (const [added, old] of [[fleetImport, ''], [fleetCall, oldBerths]]) {
     assert.equal(source.split(added).length, 2, 'exactly one reviewed PORTSHIP1 hunk');
     source = source.replace(added, old);

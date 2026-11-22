@@ -6,13 +6,15 @@
 // Quy ước dấu (theo vehicles.js): steer phải = +; rẽ phải → lean ÂM, yawRate DƯƠNG (heading -= yaw·dt);
 //   ngóc đầu → pitch DƯƠNG (phanh → accel âm → pitch âm = chúi).
 
+import { HP_DRIVE2 } from './drive2/flag.js';
+
 export const FEEL = Object.freeze({
   // XE V2 (24/10/2026): leanMax 0,62 → 0,75 = bán kính cua R = v²/(g·tan leanMax) ≈ 28 m ở 16 m/s (phương án dự phòng chủ dự
   // án duyệt ở Đợt 1); leanK 38 → 50 (vào cua nhanh hơn); lái xe đạp tốc độ thấp steerLow 0,62 → 0,7, giảm theo
   // 1 + v/steerFall (9 → 12) = bẻ lái nhạy hơn khi chậm. Số 4 cấp theo trần 40 km/h (11,1 m/s): vTop 12.
-  moto: Object.freeze({ leanMax: 0.75, leanK: 50, leanZeta: 0.75, counterMs: 140, counterGain: 0.35, minLeanSpeed: 3,
+  moto: Object.freeze({ leanMax: 0.75, leanK: HP_DRIVE2 ? 2304 : 50, leanZeta: HP_DRIVE2 ? 1 : 0.75, counterMs: 140, counterGain: HP_DRIVE2 ? 0 : 0.35, minLeanSpeed: 3,
     pitchPerAccel: 0.0085, pitchDownMax: 0.08, pitchUpMax: 0.05, pitchK: 55, pitchZeta: 0.55,
-    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8, steerLow: 0.7, steerFall: 12,
+    wheelbase: 1.25, susK: 220, susZeta: 0.45, wetGripMul: 0.75, brakeDecel: 8, g: 9.8, steerLow: HP_DRIVE2 ? Math.atan(1.25 / 3) : 0.7, steerFall: 12,
     gears: Object.freeze([0, 3.5, 6.5, 9]), vTop: 12, gearDownHyst: 0.6, rpmIdle: 0.18, rpmShiftDrop: 0.3 }),
   // XE V2: xe đạp — nghiêng nhẹ, không số; ô tô — không nghiêng (lăn thân rất nhỏ), lái Ackermann đơn giản:
   // ω = v/L·tan δ, δ = steerLow/(1 + v/steerFall) ⇒ bán kính nhỏ nhất L/tan(0,41) ≈ 6 m khi chậm; trần gia tốc ngang latCap.
@@ -22,7 +24,7 @@ export const FEEL = Object.freeze({
   car: Object.freeze({ leanMax: 0.03, leanK: 30, leanZeta: 0.9, counterMs: 0, counterGain: 0, minLeanSpeed: 99,
     pitchPerAccel: 0.006, pitchDownMax: 0.04, pitchUpMax: 0.03, pitchK: 40, pitchZeta: 0.7,
     wheelbase: 2.6, susK: 120, susZeta: 0.6, wetGripMul: 0.8, brakeDecel: 6.5, g: 9.8, steerLow: 0.41, steerFall: 15,
-    latCap: 5.5, gears: null }),
+    latCap: HP_DRIVE2 ? 9.7 : 5.5, gears: null }),
   cyclo: Object.freeze({ leanMax: 0.04, leanK: 30, leanZeta: 0.9, counterMs: 0, counterGain: 0, minLeanSpeed: 99,
     pitchPerAccel: 0.006, pitchDownMax: 0.05, pitchUpMax: 0.03, pitchK: 45, pitchZeta: 0.6,
     wheelbase: 1.5, susK: 160, susZeta: 0.5, wetGripMul: 0.75, brakeDecel: 3, g: 9.8, gears: null }),
@@ -104,7 +106,8 @@ export function stepFeel(st, i, dt) {
   const wet = clamp(num(inp.wet, 0), 0, 1);
   const gm = gripMul(wet, st.type || 'moto');
   const brakeBase = typeof C.brakeDecel === 'number' ? C.brakeDecel : 2.2;
-  const latMax = latDry(C) * gm;   // trần gia tốc ngang (m/s²)
+  const transport = inp.transport && st.type === 'car';
+  const latMax = latDry(C) * gm;
   const brakeMax = brakeBase * gm;                 // trần phanh (m/s²)
   st.latMax = latMax;
   st.brakeMax = brakeMax;
@@ -119,8 +122,16 @@ export function stepFeel(st, i, dt) {
   let lean = num(st.lean, 0);
   let leanVel = num(st.leanVel, 0);
   const wLean = Math.sqrt(C.leanK);
-  leanVel += (C.leanK * (targetLean - lean) - 2 * C.leanZeta * wLean * leanVel) * h;
-  lean += leanVel * h;
+  const driveMoto = HP_DRIVE2 && st.type === 'moto';
+  if (driveMoto) {
+    // Closed-form critically damped spring, stable even at the 50 ms physics cap.
+    const offset = lean - targetLean, c = leanVel + wLean * offset, decay = Math.exp(-wLean * h);
+    lean = targetLean + (offset + c * h) * decay;
+    leanVel = (leanVel - wLean * c * h) * decay;
+  } else {
+    leanVel += (C.leanK * (targetLean - lean) - 2 * C.leanZeta * wLean * leanVel) * h;
+    lean += leanVel * h;
+  }
   if (lean > leanCap) { lean = leanCap; if (leanVel > 0) leanVel = 0; }
   else if (lean < -leanCap) { lean = -leanCap; if (leanVel < 0) leanVel = 0; }
   st.lean = lean;
@@ -130,10 +141,23 @@ export function stepFeel(st, i, dt) {
   // Trọng số trộn = s(v) (0 dưới minLeanSpeed → thuần xe đạp; 1 từ 8 m/s → thuần mô hình nghiêng).
   // Nhờ vậy xe vẫn bẻ lái được ở 2–4 m/s (nếu trộn theo v/minLeanSpeed thì đúng ngưỡng 3 m/s
   // lean = 0 mà lái xe đạp cũng đã tắt → xe không cua được — lỗi cảm giác).
-  const bikeSteer = steer * (C.steerLow || 0.62) / (1 + av / (C.steerFall || 9));
+  let bikeSteer = steer * (C.steerLow || 0.62) / (1 + av / (C.steerFall || 9));
+  if (HP_DRIVE2 && st.type === 'car' && !transport) {
+    const prior = st.wheelAngle || 0;
+    bikeSteer = st.wheelAngle = prior + clamp(bikeSteer - prior, -2.5 * h, 2.5 * h);
+  }
   const bikeYaw = av > 1e-6 ? (vel / C.wheelbase) * Math.tan(bikeSteer) : 0;
   const leanYaw = av > 1e-6 ? -C.g * Math.tan(lean) / av : 0;
   let omega = sv * leanYaw + (1 - sv) * bikeYaw;
+
+  if (driveMoto) {
+    // Blend immediate low-speed steering with measured lean. At 8 m/s both limits meet.
+    const lock = clamp(steer * (1 - sv) - lean / C.leanMax, -1, 1);
+    const wheel = lock * C.steerLow / (1 + av / C.steerFall);
+    const wheelRate = av / C.wheelbase * Math.tan(Math.abs(wheel));
+    const leanRate = C.g * Math.tan(Math.abs(lock) * C.leanMax) / Math.max(8, av);
+    omega = Math.sign(vel * lock) * Math.min(wheelRate, leanRate);
+  }
 
   // ——— Đánh lái nghịch: ~140 ms đầu kể từ lúc |steer| vượt 0,1 (hoặc đổi chiều) ———
   const sgn = steer > 0 ? 1 : -1;
@@ -159,8 +183,9 @@ export function stepFeel(st, i, dt) {
   }
 
   // ——— Trần gia tốc ngang chỉ áp cho mô hình nghiêng (xe đạp ở tốc độ rất thấp / xích lô không bị trần này) ———
-  if ((av >= C.minLeanSpeed || C.latCap) && av > 0.05) {
-    const cap = (C.latCap ? C.latCap * gm : latMax) / av;
+  const latCap = transport ? 5.5 : C.latCap;
+  if ((av >= C.minLeanSpeed || latCap) && av > 0.05) {
+    const cap = (latCap ? latCap * gm : latMax) / av;
     if (omega > cap) omega = cap;
     else if (omega < -cap) omega = -cap;
   }

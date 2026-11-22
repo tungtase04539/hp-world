@@ -15,15 +15,15 @@ import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import {
 import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
-import { createVehicles } from './vehicles.js';
+import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2, drivingFrameCap } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
-import { buildNPCs, questNpcEntries } from './npcs.js';
+import { buildNPCs, questNpcEntries, announceNPCHit } from './npcs.js';
 import { createNpc4 } from './npc4.js';
 import { setNpcTalkContext } from './npc_talk_runtime.js';
 import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js'; import { installPlaceSigns } from './lm/place_signs.js'; // LMSIGN1
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
-import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
+import { initInput, input, mountedSteer, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
 import { createBoot } from './boot.js';
 import { footprintIndex } from './footprints.js';
 import { t, tx, tf, setLang, onLangChange } from './i18n.js';
@@ -359,16 +359,16 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 // W3-F r4: đang ĐỨNG/CHẠY trên mặt cầu nâng (mặt cầu dưới chân cao hơn đất > 2,5 m — nhịp HVT, nút xoắn) → collider 2D của
 // thế giới/NPC (cây, cột đèn, nhà… ở MẶT ĐẤT dưới gầm) không áp (từng chặn xe/người trên vòng xoắn); xe giao thông lọc theo y.
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
-const resolveAll = (p, r = 0.45) => {
-  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
-  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3
+const resolveAll = (p, r = 0.45, vehicle) => {
+  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r, vehicle); }
+  if (_trafficRef) _trafficRef.pushOut(p, r, vehicle); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
 addRideSpawns(world);
 const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
-  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
+  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => { if (v.hitNPC) announceNPCHit(v.hitNPC); else if (!v.trafficContact) audio.event('collision.vehicle', v.pos); },
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
@@ -469,7 +469,7 @@ function updatePlayerShadow(dt) {
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true, head: Infinity };
 const CAM_MIN = 3, CAM_MAX = TIER <= 1 ? 90 : 640;   // 18/11 chủ dự án: điện thoại có trần zoom out (90 m); PC giữ 640
-const _ptrs = new Map();   // pointerId → {x, y}
+const zoomMax = () => HP_DRIVE2 && pState.mounted ? (IS_MOBILE ? 25 : 640) : CAM_MAX; const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', (e) => {
@@ -480,10 +480,10 @@ window.addEventListener('pointermove', (e) => {
   const p = _ptrs.get(e.pointerId);
   if (!p) return;                                   // ngón trên joystick/nút: không phải của camera
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY;
+  if (HP_DRIVE2 && pState.mounted && _ptrs.size === 1 && !driveDrag(p, dx, dy)) return; p.x = e.clientX; p.y = e.clientY;
   if (_ptrs.size >= 2) {                            // 2 ngón: chỉ zoom
     const d = _pinchDist();
-    if (_pinch0 > 20 && d > 20) cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist * _pinch0 / d));
+    if (_pinch0 > 20 && d > 20) cam.dist = Math.min(zoomMax(), Math.max(CAM_MIN, cam.dist * _pinch0 / d));
     _pinch0 = d;
     return;
   }
@@ -495,7 +495,7 @@ const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 =
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
-  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
+  cam.dist = Math.min(zoomMax(), Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
 // vector tạm dùng lại mỗi khung hình (tránh cấp phát → GC giật)
@@ -541,7 +541,7 @@ function updateCamera(dt) {
   gamehooks.emit('camera', camera, pState.mounted, dt);
 }
 camera.position.set(SPAWN.x, 10, SPAWN.z + 14);
-updateCamera(1);
+updateCamera(1); const driveChase = HP_DRIVE2 && createChase(cam, camera, _tgtS, fp, surfaceY, gamehooks, player, scene);
 
 // ============ Di chuyển nhân vật ============
 // TỐC ĐỘ "THẬT MÀ CHƠI ĐƯỢC" (Đợt 3; trước: đi 5, chạy 11 = nước rút Olympic, xe máy 23 m/s = 83 km/h nội đô):
@@ -625,7 +625,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 }
 function mount(v) {
   pState.mounted = v;
-  v.mounted = true;
+  v.mounted = true; if (HP_DRIVE2) { v.keySteer = v.brakeHold = 0; v.stopToLeave = false; }
   player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
@@ -720,7 +720,7 @@ function placePlayer(x, z, yaw) {
 // ============ Nút "Gọi xe máy" ============
 let personalMoto = null;
 function callMoto(fromPhone=false) {
-  if (pState.mounted) { if(!fromPhone){dismount();return {ok:false,reason:'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
+  if (pState.mounted) { if(!fromPhone){requestDismount(pState.mounted, dismount);return {ok:false,reason:pState.mounted?.stopToLeave?'Đang phanh để xuống xe.':'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
   if (spotY(pState.pos.x, pState.pos.z, pState.pos.y) < 0.35) {   // đang trên nước/thuyền (mặt cầu nâng = trên cạn)
     ui.toast(tx({ vi: '🏍️ Cần đứng trên bờ mới gọi được xe máy!', en: '🏍️ Stand on land to call a motorbike!' }));
     return {ok:false,reason:'Cần đứng trên bờ mới gọi được xe máy.'};
@@ -767,7 +767,7 @@ function updateMounted(dt, time) {
     const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
     if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
   }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
-  updateVehicle(v, dt, input.forward, input.right, time);
+  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake); if (v.stopToLeave && v.vel === 0) { v.stopToLeave = false; if (dismount()) return; }
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
   _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
@@ -882,7 +882,7 @@ function handleInteract(vehicleOnly = false) {
     try { act.run(gameCtx); } catch (err) { console.warn('[interact] mục tương tác Đợt 1 lỗi:', err); }
     return;
   }
-  if (act.kind === 'dismount') dismount();
+  if (act.kind === 'dismount') requestDismount(pState.mounted, dismount);
   else if (act.kind === 'mount') mount(act.v);
   else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
@@ -1035,7 +1035,7 @@ function autoQuality() {
   const fps = _fpsN * 1000 / (now - _fpsT0);
   _fpsT0 = now; _fpsN = 0; _qChecks++;
   // Mục tiêu TUYỆT ĐỐI tối đa 60 fps: màn 120/144 Hz từng bị coi là "chậm" ở 80 fps rồi hạ cấp oan (§3 #39).
-  const target = Math.min(REFRESH_HZ, FRAME_CAP);
+  const target = Math.min(REFRESH_HZ, currentFrameCap());
   // MÁY NGHẼN CPU (đo 2026-09-05 trên Radeon 890M: tắt bóng + bloom + hạ PR đều không đổi fps): hạ cấp chỉ
   // mất đẹp mà không mượt hơn → mỗi bước hạ phải CHỨNG MINH tăng ≥20% fps ở cửa sổ 4 s sau (nhiễu fps khi
   // di chuyển ±10%), không thì HOÀN TÁC và khoá không hạ tiếp (trừ khi fps tụt dưới 30% nhịp màn = quá tải thật).
@@ -1076,7 +1076,7 @@ let _qPending = null, _qLocked = false;
 // quanh người chơi (tile 450m đã tách sẵn — chỉ bật/tắt visible, không đổi nội dung).
 let _ctxLost = false;
 // Lịch theo timestamp RAF: trên màn 90/144 Hz, mức 60 fps phải đạt trung bình 60, không bị chia nguyên còn 45/48.
-let FRAME_CAP = 60;
+let FRAME_CAP = 60; const currentFrameCap = () => drivingFrameCap(FRAME_CAP, IS_MOBILE, pState.mounted, GRAPHICS);
 const _frameState = { lastTs: null, credit: 0 };
 function updateFrameCap() {
   FRAME_CAP = _gfx.core ? _gfx.frameCap(GRAPHICS, REFRESH_HZ) : GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
@@ -1197,7 +1197,7 @@ window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHIC
 function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
-  if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
+  if (!frameDue(_frameState, ts ?? performance.now(), currentFrameCap(), REFRESH_HZ)) return;
   _gfx.frameBegin(ts);
   gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)
@@ -1305,7 +1305,7 @@ function animate(ts) {
       try { npc4.prepareRiders(traffic.agents, trafficView); }
       catch (error) { console.warn('[npc4] rider preparation failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
-    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt);   // LOD/recovery follow the camera actually rendered.
+    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt, HP_DRIVE2 ? pState.mounted : null);   // LOD/recovery follow the camera actually rendered.
     if (npc4?.isEnabled()) {
       try { npc4.updateTrafficWalkers(traffic.agents, trafficView, sceneDt, time, pState.pos); }
       catch (error) { console.warn('[npc4] walker rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
@@ -1315,7 +1315,7 @@ function animate(ts) {
       catch (error) { console.warn('[npc4] rider rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
-    else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
+    else if (cine.active) cine.update(dt); else if (driveChase && pState.mounted) driveChase.update(pState.mounted, dt, performance.now()); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
     const weatherState = weather.update();
     weather.visuals(camera);
@@ -1540,7 +1540,7 @@ window.__hp = {
     // MULTIPLAYER: người chơi thật không dùng được nút dịch chuyển gỡ lỗi khi đang online (chỉ localhost / ?qa=1 —
     // js/qagate.js; máy chủ vẫn kéo về nếu ai đó tự sửa vị trí). Chơi một mình: giữ nguyên như cũ.
     if (net && net.online && !net.qaOn) { console.warn('[hp] __hp.teleport tắt khi chơi online (cần ?qa=1)'); return false; }
-    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
+    if (pState.mounted) { if (driveChase) driveChase.mount(null); pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
     x = Math.max(WORLD_BOUNDS.minX + 31, Math.min(WORLD_BOUNDS.maxX - 31, x));   // clamp vào biên đi-được (tránh kẹt ngoài map — tryMove chặn mọi bước khi ở ngoài)
     z = Math.max(WORLD_BOUNDS.minZ + 31, Math.min(WORLD_BOUNDS.maxZ - 31, z));
     pState.pos.set(x, Math.max(spawnY(x, z), 0), z);   // W3-F: pano trên mặt cầu (285) đứng TRÊN cầu

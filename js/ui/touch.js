@@ -8,6 +8,8 @@
 // - Chống cử chỉ hệ thống: touch-action:none + preventDefault (css/touch.css) + chặn gesturestart/gesturechange
 //   của Safari iOS (user-scalable=no bị bỏ qua → chụm 2 ngón trên HTML sẽ phóng cả trang).
 // Khởi động ở `early` (đăng ký worldReady): chỉ cần DOM + input, không đợi ctx đầy đủ của thế giới.
+import { HP_DRIVE2 } from '../drive2/flag.js';
+import { driveStick } from './touchmath.js';
 import { on } from '../gamehooks.js';
 import { t, onLangChange } from '../i18n.js';
 import {
@@ -119,6 +121,10 @@ function ensureEls() {
   return true;
 }
 
+let rideTimer = 0, ridePointer = null;
+function cancelRideHold() {
+  clearTimeout(rideTimer); ridePointer = null;
+}
 function bindUi() {
   if (bound) return;
   bound = true;
@@ -151,7 +157,13 @@ function bindUi() {
   const press = (el, act, enabled = () => true) => {
     el.addEventListener('pointerdown', e => {
       if (!enabled()) return;
-      firstLabel(el); e.preventDefault(); suppressed.add(el); act();
+      firstLabel(el); e.preventDefault(); suppressed.add(el);
+      if (HP_DRIVE2 && mounted && el === els.ride && e.pointerType === 'touch') {
+        if (ridePointer !== null) return;
+        ridePointer = e.pointerId;
+        el.setPointerCapture?.(e.pointerId);
+        rideTimer = setTimeout(() => { if (mounted && slot === 'leave') act(); }, 300);
+      } else act();
     }, { passive: false });
     el.addEventListener('pointercancel', () => { suppressed.delete(el); });
     el.addEventListener('click', e => {
@@ -162,6 +174,8 @@ function bindUi() {
       if (enabled()) { firstLabel(el); act(); }
     });
   };
+  const endRide = e => { if (e.pointerId === ridePointer) cancelRideHold(); };
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) els.ride.addEventListener(event,endRide);
   press(els.ctx, pressInteract, () => !els.ctx.disabled);
   press(els.jump, pressJump);
   press(els.horn, pressJump);
@@ -184,6 +198,7 @@ function bindUi() {
 }
 
 function cancelGestures() {
+  cancelRideHold();
   clearTimeout(runTimer);
   joyId = thrId = null; joyFwd = 0;
   setJoystick(0, 0); setThrottle(0); cancelAutoRun();
@@ -211,8 +226,16 @@ function hideJoystick() {
   }, 150);
 }
 
+const driveAxes = { x: 0, y: 0, steer: 0, throttle: 0 };
 function applyJoy(px, py) {
   if (joyId === null) return;
+  if (mounted && HP_DRIVE2) {
+    driveStick(joyOx, joyOy, px, py, driveAxes);
+    setKnob(driveAxes.x * TOUCH.JOY_R, -driveAxes.y * TOUCH.JOY_R);
+    setJoystick(driveAxes.steer, 0);
+    setThrottle(driveAxes.throttle);
+    return;
+  }
   const v = joyVector(joyOx, joyOy, px, py);
   if (mounted) {                                        // trên xe: trục ngang CHỈ lái
     setKnob(v.x * TOUCH.JOY_R, -v.y * TOUCH.JOY_R);
@@ -374,7 +397,7 @@ function applyLabels() {
   label(els.quick, langText('Câu nói nhanh và động tác', 'Quick phrases and gestures'));
   els.chatText.textContent = '';
   label(els.chat, langText('Trò chuyện · giữ để mở câu nói nhanh', 'Chat · hold for quick phrases'));
-  label(els.ride, slot === 'leave' ? langText('Xuống xe', 'Dismount') : slot === 'enter' ? langText('Lên xe', 'Mount') : langText('Gọi xe', 'Call vehicle'));
+  label(els.ride, slot === 'leave' ? (HP_DRIVE2 ? langText('Giữ để xuống xe', 'Hold to dismount') : langText('Xuống xe', 'Dismount')) : slot === 'enter' ? langText('Lên xe', 'Mount') : langText('Gọi xe', 'Call vehicle'));
   els.ride.dataset.vehicleState = slot;
   label(els.jump, t('touchJump')); label(els.horn, t('touchHorn'));
   els.jump.title = t('touchJump');

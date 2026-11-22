@@ -161,3 +161,21 @@ test('index.html + css/touch.css + js/ui/touch.js: đủ khối điều khiển 
   assert.ok(js.includes('#chatBox, #chatForm'), 'thiếu danh sách HUD bỏ qua của §D1-14');
   assert.match(js, /export function init\(\)\s*\{\s*\}/);   // giữ hợp đồng khung §2.9
 });
+
+test('mounted square axes hold throttle through full steering and have independent dead zones', async () => {
+  const { driveStick, driveDrag } = await import('../../js/ui/touchmath.js');
+  const out = {};
+  const at = (x,y) => driveStick(0,0,x*60,-y*60,out);
+  const rad = d => d*Math.PI/180;
+  for(const angle of [10,-5]){
+    const v = at(Math.cos(rad(angle)),Math.sin(rad(angle)));
+    assert.ok(v.steer>=.9);assert.equal(v.throttle,1);
+  }
+  assert.equal(at(5/60,1).steer,0);assert.equal(out.throttle,1);
+  assert.equal(at(.1,.2).throttle,0);assert.equal(at(.101,0).throttle,1);
+  assert.equal(at(1,-.35).throttle,1);assert.ok(at(1,-.351).throttle<0);
+  assert.equal(at(0,0).throttle,0);
+  const pointer={};
+  for(const dx of [5,-7,3,7])assert.equal(driveDrag(pointer,dx,0),false);
+  assert.equal(driveDrag(pointer,8,0),true);assert.equal(driveDrag(pointer,1,0),true);
+});
