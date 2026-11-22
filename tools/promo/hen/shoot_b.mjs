@@ -5,16 +5,21 @@ import {actorDir,sharedRoot,ffmpeg} from './session.mjs';
 import {openCity,inputs,destination,liveSha} from './session_b.mjs';
 import {readHandoff,glbClips} from './handoff.mjs';
 import {servePlayers} from './recast_handoff.mjs';
-import {makeCut,flashback,frameAt} from './edition_b.mjs';
+import {makeCut,flashback,frameAt,retakeKeys,retakeRevision} from './edition_b.mjs';
 import {buildFfmpegArgs,openEncoder,pngSize} from '../ffmpeg.mjs';
 const argv=process.argv.slice(2),mode=argv.includes('--master')?'master':argv.includes('--contacts')?'contacts':'stills';
-const selected=argv.find(a=>a.startsWith('--beats='))?.slice(8).split(',')??(mode==='contacts'?['11','18b','19','19b']:null);
+const retake=argv.includes('--retake');
+const selected=argv.find(a=>a.startsWith('--beats='))?.slice(8).split(',')??(retake?retakeKeys:mode==='contacts'?['11','18b','19','19b']:null);
 const [width,height]=mode==='master'?[1080,1920]:[360,640];
-const dir=path.resolve('E',mode),take=f=>path.join(dir,f);
+const dir=path.resolve('E',retake?'retake':'.',mode),take=f=>path.join(dir,f);
 const timeline=JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json')));
 const kerb=JSON.parse(fs.readFileSync(path.join(destination,'probe/kerb.json')));
 const cut=makeCut(timeline),shots=cut.filter(s=>!selected||selected.includes(s.key));
 if(!shots.length||selected?.some(id=>!shots.some(s=>s.key===id)))throw Error('Unknown beat');
+if(retake){
+  if(shots.some(s=>!retakeKeys.includes(s.key)))throw Error('Beat outside reshoot');
+  for(const s of shots)s.retake=true;
+}
 const hero=readHandoff(actorDir),files=new Map();
 for(const id of ['ong','me','ban_ca','be_gai','be_trai','so_mi','cong_nhan']){
   const file=id+'_anim_all.glb',disk=path.join(sharedRoot,'promo/cast',id,file);
@@ -25,9 +30,14 @@ const recollection=path.resolve('E','memory-'+mode);fs.mkdirSync(recollection,{r
 const sampleTimes={'1':[2.5,4.95,5.03,5.23,5.84],'2':[7.8,9.88,11.5],'3':[20.0],'4':[27.48,29.18],'5':[39.02,41.43],
  '7':[50.9,51.40,51.44],'10':[67.65],'12':[72.77,75.06],'14':[82.35,84.04,86.8],'16':[93.59,93.84,94.23,94.63],
  '17':[107.51,109.1],'18':[113.18,114.6],'18b':[116.7,119.1,122.22],'19':[125.40,126.9],'20b':[135.23,137.26]};
+if(retake)Object.assign(sampleTimes,{
+ '1':[.2,3,4.65,4.95,5.07,5.5,5.9,6.24],'7':[51.40,51.44,52.2],
+ '18b':[116.24,117.6,118.4,119.4,120.5,124.6],'19':[124.74,127.0,129.12],
+ '19b':[129.20,129.96,130.43],'20':[130.5,131.2,132.2,132.74,133.9]
+});
 const checksum=b=>createHash('sha256').update(b).digest('hex');
 await openCity(width,height,new Set(hero.files),async(page,gpu,errors)=>{
-  if(mode==='master'&&gpu.revision!==liveSha())throw Error('Master needs latest merged live package');
+  if(mode==='master'&&gpu.revision!==(retake?retakeRevision:liveSha()))throw Error('Master needs latest merged live package');
   await servePlayers(page,files);
   await page.evaluate(async()=>{
     window.film=await import('/__hen/cast_b.mjs');
@@ -88,6 +98,7 @@ await openCity(width,height,new Set(hero.files),async(page,gpu,errors)=>{
           }
         }
         if(encoder)await encoder.write(png);
+        if(retake)(meta.framing??=[]).push({frame,...result.framing,people:result.people});
         if(png&&(samples.has(frame)||mode==='stills')){
           fs.writeFileSync(take(shot.id+'-'+frame+'.png'),png);
           meta.samples.push({frame,people:result.people});

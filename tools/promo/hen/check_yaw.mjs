@@ -76,7 +76,10 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
     execFileSync(process.execPath,[shoot,'--mode','motion','--out',dir],{stdio:'inherit'});
   }
   const timeline=JSON.parse(fs.readFileSync(path.join(os.homedir(),'hp-world-work/promo/hen',episodeTwo?'ep2':'ep1b','timeline.json')));
-  const beats=episodeTwo?episodeTwoCut(timeline).map(s=>({...s,castAt:f=>castAtFrame(s,f)})):makeCut(timeline);
+  const cut=episodeTwo?episodeTwoCut(timeline).map(s=>({...s,castAt:f=>castAtFrame(s,f)})):makeCut(timeline);
+  const select=process.argv.find(a=>a.startsWith('--beats='))?.slice(8).split(',');
+  if(select?.some(key=>!cut.some(s=>s.key===key)))throw Error('Unknown beat selection');
+  const beats=select?cut.filter(s=>select.includes(s.key)):cut;
   const {table,pass}=yawTable(beats,s=>JSON.parse(fs.readFileSync(path.join(dir,s.id+'.json'))));
   console.log(table);
   if(!pass)process.exitCode=1;

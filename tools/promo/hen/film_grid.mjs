@@ -25,6 +25,11 @@ export function createLightGrid(options) {
       lamp.color=local?.color??warmed[i].color;
     }
     for(const shop of shops)shop.intensity=filmPower.W;
+    if(filmPower.distantTraffic&&frame.headlights){
+      const [x,z,radius]=filmPower.distantTraffic;
+      const sources=frame.headlights.sources.filter(p=>Math.hypot(p.x-x,p.z-z)>=radius);
+      return update({...frame,headlights:{sources}});
+    }
     return update(frame);
   };
   gridEvidence={lights:()=>lights, shops:()=>shops, sample:(x,y,z)=>grid.sample(x,y,z),info:grid.info};

@@ -1,5 +1,7 @@
 // Editorial time is in seconds from the supplied recording, never from the old notes.
 export const fps=30;
+export const retakeKeys=['1','7','18b','19','19b','20'];
+export const retakeRevision='e575d408f2437135ca8c08ccea98d34ef5f4a406';
 export const frameAt=t=>Math.ceil(t*fps-1e-7);
 export const families=['me','ong','ban_ca','cong_nhan','so_mi','be_trai','be_gai','dan1','dan2','dan3'];
 const gathering=['hen',...families];

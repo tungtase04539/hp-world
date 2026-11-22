@@ -4,10 +4,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
 import {inputs,destination} from './session_b.mjs';
-import {makeCut} from './edition_b.mjs';
+import {makeCut,retakeKeys} from './edition_b.mjs';
 import {ffmpeg} from './session.mjs';
 const preview=process.argv.includes('--preview');
-const movie=path.join(destination,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
+const retake=process.argv.includes('--retake');
+if(retake&&preview)throw Error('HENEP2F is picture-only');
+const movieDir=retake?path.join(path.dirname(destination),'HENEP2F'):destination;
+const movie=path.join(movieDir,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
 const beats=makeCut(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
 const w=360,h=640,ratio=3,nativeWidth=w*ratio,nativeHeight=h*ratio;
 const size=w*h,mask=new Uint8Array(size),visited=new Uint8Array(size),queue=new Int32Array(size);
@@ -65,6 +68,7 @@ for await(const chunk of decoder.stdout){
     const len=Math.min(chunk.length-start,raw.length-used);chunk.copy(raw,used,start,start+len);used+=len;start+=len;
     if(used!==raw.length)continue;
     if(frame===beats[beat].end&&beat<beats.length-1){beat++;active=[];}
+    if(retake&&!retakeKeys.includes(beats[beat].key)){frame++;used=0;continue;}
     active=active.filter(t=>frame-t.last<=3);
     for(const box of boxes(raw)){
       let match=active.find(t=>t.last!==frame&&overlap(t.box,box)>.53);
@@ -77,9 +81,10 @@ for await(const chunk of decoder.stdout){
 }
 const expected=beats.at(-1).end+(preview?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
 if(await done!==0||used||frame!==expected)throw Error('Incomplete image audit '+frame);
-const out=path.resolve(preview?'E/preview-sign-review':'E/sign-review');fs.mkdirSync(out,{recursive:true});
+const out=path.resolve(retake?'E/retake/sign-review':preview?'E/preview-sign-review':'E/sign-review');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'tracks.json'),JSON.stringify({frames:frame,width:w,height:h,nativeWidth,nativeHeight,tracks},null,2));
-console.log(frame+' frames; '+tracks.length+' red-region tracks');
+const reviewed=retake?beats.filter(s=>retakeKeys.includes(s.key)).reduce((n,s)=>n+s.end-s.start,0):frame;
+console.log(reviewed+' frames; '+tracks.length+' red-region tracks');
 
 // Rows follow track ID. Margins include the sign mount, surrounding scene and
 // actor costume so that isolated reds can be identified on the review sheet.

@@ -111,9 +111,9 @@ export function refreshMaterials(){
     if(u&&u.uPlaceNight!==publicNight){u.uPlaceNight=publicNight;mat.needsUpdate=true;}
   }});
 }
-export function power({L=1,W=1,waves=[W,W,W],lamps=[]}={}){
+export function power({L=1,W=1,waves=[W,W,W],lamps=[],distantTraffic=null}={}){
   if(lamps.length>n)throw Error('Exceeded eight individually addressed lamps');
-  Object.assign(filmPower,{L,W,lamps});level.value=L;
+  Object.assign(filmPower,{L,W,lamps,distantTraffic});level.value=L;
   for(let i=0;i<3;i++)groups[i]=waves[i];
   for(let i=0;i<n;i++){
     const p=lamps[i];locations[i].set(p?.x??1e6,p?.y??1e6,p?.z??1e6,p?.k??1);

@@ -19,7 +19,14 @@ const locals={dan1:'P8_l2_f1',dan2:'P5_l1_f0',dan3:'P5_l2_f1'};
 const red=new T.Color(0xff5a1e),amber=new T.Color(0xffc070);
 let shot,B,actors={},active={},positions={},lens,contact=null,coatPoints,coatGap,intersection;
 const boards=new Set();
-let kerbRow;
+let kerbRow,retake,power;
+function castMarks(s,t){
+  const a=marks(s,t,P,B);
+  return s.retake?retake.block(s,t,P,a):a;
+}
+function shotCamera(s,t,a){
+  return s.retake?retake.camera(s,t,P,a):camera(s,t,P,a,B);
+}
 export function refresh(){
   // Include streamed school furniture and the merged street and lake sign passes.
   h.scene.traverse(o=>{
@@ -48,6 +55,8 @@ async function rig(id,descriptor){
 }
 export async function prepare(s,descriptor,bollard){
   if(!pool.size)install();
+  if(s.retake)retake??=await import('./retake_b.mjs');
+  retake?.reset();
   for(const a of Object.values(actors))a.group.removeFromParent();
   actors={};active={};shot=s;
   if(bollard){
@@ -65,11 +74,11 @@ export async function prepare(s,descriptor,bollard){
   if(s.key==='7')h.traffic.setNight(true);
   henStage.steadyWalkers=false;
   const background=h.scene.getObjectByName('npc4_local');if(background)background.visible=false;
-  const b=marks(s,s.time,P,B),l=camera(s,s.time,P,b,B);
+  const b=castMarks(s,s.time),l=shotCamera(s,s.time,b);
   const partner=s.key==='11'?'be_gai':['18b','19','19b'].includes(s.key)?'me':null;
   contact=null;
   if(partner){
-    const together=s.key==='18b'?marks(s,(s.end-1)/30,P,B):b;
+    const together=s.key==='18b'?castMarks(s,(s.end-1)/30):b;
     const dx=together[partner].x-together.hen.x,dz=together[partner].z-together.hen.z;
     contact=bodyIntersection(actors.hen.group,actors[partner].group,new T.Vector3(dx,0,dz).normalize());
   }
@@ -90,6 +99,7 @@ function place(id,a,m,t){
   if(id==='hen'){
     if(a.lastClip!==m.clip||shot.key==='11'){a.start(m.clip);a.lastClip=m.clip;}
     const opt={bodyBearing:m.yaw};
+    if(m.settle!=null&&m.clip==='walk')opt.settle=m.settle;
     if(m.clip==='whistle')opt.clipTime=2.9;
     if(m.clip==='breath')opt.clipTime=.78;
     a.sample(m.clip,clock,opt);
@@ -98,7 +108,9 @@ function place(id,a,m,t){
     const animate=walk||m.anim!=null||['Catching_Breath','Talk_with_Hands_Open'].includes(m.clip);
     a.sample(animate?(clock*(walk?1:.68))%duration:.65);
   }else{if(walk)a.stride(clock);else a.animate();}
-  a.blocking.steadyBody(m.yaw);a.blocking.face(m.yaw,m.pitch);
+  a.blocking.steadyBody(m.yaw);
+  if(shot.retake&&id==='me')retake.lowerShoulders(a,m.yaw);
+  a.blocking.face(m.yaw,m.pitch);
   if(m.gesture==='shout'||m.gesture==='whistle')a.blocking.mouth(m.gesture==='shout'?'shout':'whistle',1);
   if(m.gesture==='whistleAtChest')a.blocking.reach('Right',g.localToWorld(new T.Vector3(-.09,1.03,.30)));
   if(m.gesture==='chest'){
@@ -139,15 +151,16 @@ function catchCoat(){
   coatGap=girl.blocking.handEdge(side,toward).distanceTo(cloth);
 }
 export function cue(t,orbit=0){
-  positions=marks(shot,t,P,B);lens=camera(shot,t,P,positions,B);
+  positions=castMarks(shot,t);lens=shotCamera(shot,t,positions);
   if(orbit){
     const [x,y,z]=lens.look,dx=lens.eye[0]-x,dz=lens.eye[2]-z;
     lens={...lens,eye:[x+Math.cos(orbit)*dx+Math.sin(orbit)*dz,lens.eye[1],z-Math.sin(orbit)*dx+Math.cos(orbit)*dz]};
   }
   h.camera.clearViewOffset();henStage.pose=lens;
   const occupied=shot.key==='16c'?[P.worker]:shot.key==='16'||shot.key==='16b'?[P.fish,P.home]:[P.home,P.fish];
-  const power=powerAt(shot,t,P,occupied);
+  power=powerAt(shot,t,P,occupied);
   for(const p of power.lamps)if(p.heat!=null)p.color=red.clone().lerp(amber,p.heat).toArray();
+  if(shot.retake&&shot.key==='7')power.distantTraffic=[lens.eye[0],lens.eye[2],50];
   lights.power(power);
 }
 function compose(){
@@ -169,6 +182,7 @@ export function play(t){
   if(positions.be_gai?.coat)catchCoat();
   if(h.bloomPass)h.bloomPass.strength=.19;
   compose();
+  if(shot.retake)retake.light(shot,P,power);
 }
 export function audit(exact=false){
   if(exact&&contact)intersection=contact();
@@ -181,6 +195,7 @@ export function audit(exact=false){
     people[id]={head:[(head.x+1)*.5,(1-head.y)*.5],bottom,footError:a.error,place:[p.x,p.y,p.z]};
   }
   return {actors:sampleYaw(active,h.scene,cam),people,coatGap,intersection,
+    ...(shot.retake?{framing:retake.measure(shot,active,P)}:{}),
     forbiddenDraws:[...boards].filter(o=>o.layers.test(cam.layers)).length};
 }
 export {P as locations};
