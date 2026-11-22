@@ -12,9 +12,9 @@ export const SHIP_TYPES = {
 
 // Degrees counterclockwise from east. The straight berths follow the surveyed south bank.
 const berths = [
-  ['feeder', 144, 203, -1021, 192, 0x233f51],
-  ['cargo',  122, 366, -1054,  12, 0x3e5556],
-  ['feeder', 132, 536, -1091,  12, 0x304858],
+  ['feeder', 144, 203, -1021, 192, 0x233f51, true],
+  ['cargo',  122, 366, -1054,  12, 0x3e5556, true],
+  ['feeder', 132, 536, -1091,  12, 0x304858, true],
   ['cargo',  119, 104, -1174, 171, 0x394c56],
   ['feeder', 152, 380, -1257,  18, 0x384a53],
   ['cargo',  106,-165, -1047, 176, 0x3e494d],
@@ -31,9 +31,28 @@ const berths = [
   ['barge',   58,-478, -1016, 175, 0x534b43],
   ['fishing', 14, 590, -1126,  26, 0x315657],
   ['ferry',   29, 598, -1335, 199, 0x394e62],
+  // Outside the two bends of the Bến Bính fairway, working boats wait in staggered rows.
+  ['fishing', 15,  77, -1044, 164, 0x557b72],
+  ['pilot',   19, 123, -1054,  14, 0x314d64],
+  ['barge',   45, 184, -1055, 170, 0x795b48],
+  ['ferry',   29, 145, -1079,   7, 0x447066],
+  ['tug',     24, 226, -1097, 157, 0x4f615b],
+  ['fishing', 16, 197, -1108,   5, 0x8a5745],
+  ['cargo',   86, 297, -1092,  11, 0x47586a],
+  ['ferry',   34, 347, -1142,  10, 0x664f46],
+  ['tug',     32, 445, -1235, 169, 0x36565b],
+  ['barge',   65, 511, -1224,  16, 0x5c5551],
+  ['cargo',  110, 500, -1321, 196, 0x534e5b],
+  // Along the continuing Hoàng Diệu quay. Fairleads run to bollards on the dry bank.
+  ['cargo',  102, 661, -1139,  20, 0x49605c, true],
+  ['barge',   56, 770, -1169, 200, 0x705341, true],
+  // Downstream roadstead, still inside the navigable play disc.
+  ['feeder', 116, 710, -1364, 189, 0x344b61],
+  ['cargo',   96, 805, -1304,  15, 0x604843],
+  ['tug',     31, 848, -1210, 157, 0x3e626b],
 ];
-export const PORT_FLEET = berths.map(([type,length,x,z,deg,color], index) => ({
-  ...SHIP_TYPES[type], type,length,x,z,deg,color,index, yaw:deg*Math.PI/180,
+export const PORT_FLEET = berths.map(([type,length,x,z,deg,color,atQuay=false], index) => ({
+  ...SHIP_TYPES[type], type,length,x,z,deg,color,atQuay,index, yaw:deg*Math.PI/180,
   id:'C'+String(index+1).padStart(2,'0'),
 }));
 
@@ -87,7 +106,7 @@ export function berthDepth(ship, ground, level) {
   return clearance;
 }
 
-export const QUAY_CRANES = [[221,-993],[375,-1026]];
+export const QUAY_CRANES = [[221,-993],[375,-1026],[527,-1062],[654,-1102],[757,-1139]];
 
 // Open passage from the playable Bến Bính berth to the anchorage east of Hoàng Diệu.
 export const BEN_BINH_PASSAGE = [
@@ -97,5 +116,5 @@ export const BEN_BINH_PASSAGE = [
 // Per-sector hulls are merged. Distance LOD uses the city's existing half-second farHide tick.
 export const FLEET_SECTORS = [
   {x:-384,z:-1090, end:-240}, {x:-55,z:-1080,end:54},
-  {x:185,z:-1100,end:310}, {x:505,z:-1175,end:Infinity},
+  {x:185,z:-1100,end:310}, {x:465,z:-1190,end:610}, {x:745,z:-1245,end:Infinity},
 ];
