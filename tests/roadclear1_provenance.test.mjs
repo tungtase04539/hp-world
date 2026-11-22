@@ -21,7 +21,9 @@ test('ROADCLEAR1 bake registry adds only the newly reachable static source',()=>
  // Undo each exact row once; the same pinned hash must remain underneath.
  let rest=source.replace(line,'');
  const fleetPaths=['content/v2/ui/port_ship_names.json','js/lm/port_fleet.js','js/lm/port_fleet_layout.js',
-  'js/lm/port_fleet_paint.js','js/lm/port_ship_kit.js','js/sharp.js'];
+  'js/lm/port_fleet_paint.js','js/lm/port_ship_kit.js','js/sharp.js',
+  // FISHSTALL1 (22/11, chủ dự án duyệt): ba sạp hải sản Chợ Sắt.
+  'js/lm/fish_stall_paint.js','js/lm/fish_stall_site.js','js/lm/fish_stalls.js'];
  const fleetRows=fleetPaths.map(name=>'  "'+name+'",\n');
  for(const row of [NQFENCE1_REGISTRY_ROW,STAIRCAM1_REGISTRY_ROW,...fleetRows]){assert.equal(rest.split(row).length,2,'one reviewed registry row of another branch');rest=rest.replace(row,'');}
  assert.equal(hash(rest),'b0f304678f551c9a3bfb09daa9975f131c3414be7dcd2d3451c93e537942ee8e');
