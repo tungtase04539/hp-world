@@ -24,6 +24,13 @@ function pinnedCommit(ref, hint){
 }
 const assets=pinnedCommit(pin,'make fix/NPCMESHY7-assets available locally');
 const blob=file=>execFileSync('git',['show',pin+':'+file],{cwd:root,timeout:30000,maxBuffer:28<<20});
+// Exercise the shipped decoder and skin without raster decoding in Node.
+function decodeBody(g){
+  const input=structuredClone(g.json);input.materials=[{}];delete input.images;delete input.textures;
+  input.extensionsRequired=input.extensionsRequired.filter(x=>x!=='KHR_texture_basisu');
+  const b=writeGlb({json:input,bin:g.bin});
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+}
 for(const [base,entry] of Object.entries(catalog.cityCast))test(base+' '+entry.actor+' has matching near/far identity and safe full/lite clips',assets,async()=>{
   let fullClips,fullTris;
   for(const [quality,size] of [['full',2048],['lite',1024]]){
@@ -37,16 +44,37 @@ for(const [base,entry] of Object.entries(catalog.cityCast))test(base+' '+entry.a
       'Hips Spine Spine01 Spine02 neck Head head_end headfront LeftShoulder LeftArm LeftForeArm LeftHand RightShoulder RightArm RightForeArm RightHand LeftUpLeg LeftLeg LeftFoot LeftToeBase RightUpLeg RightLeg RightFoot RightToeBase'.split(' ').sort());
     const names=j.animations.map(a=>a.name);assert.ok(names.includes('Idle')&&names.includes('Walk'));
     assert.ok(!names.some(n=>/look|scan|turn/i.test(n)));if(fullClips)assert.deepEqual(names,fullClips);else fullClips=names;
-    // Exercise the shipped decoder and skin. The Node gate omits raster decoding only.
-    const input=structuredClone(j);input.materials=[{}];delete input.images;delete input.textures;
-    input.extensionsRequired=input.extensionsRequired.filter(x=>x!=='KHR_texture_basisu');
-    const b=writeGlb({json:input,bin:g.bin}),source=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),'');
+    const source=await decodeBody(g);
     const box=new THREE.Box3().setFromObject(source.scene),height=box.max.y-box.min.y;
     assert.ok(height>1.2&&height<1.95,'metre-space mesh after cloning, height '+height);
     for(const clip of [...cityStandingClips(source),...source.animations.filter(c=>c.name==='Sit')]){
       const yaw=clipYaw(source.scene,clip);assert.ok(Object.values(yaw).every(axis=>axis.turns<=1),clip.name+' scans');
     }
   }
+});
+test('shop keeps the snapshot fallback until its resident loads and releases the last body on exit',{...assets,timeout:15000},async t=>{
+  t.mock.method(MeshoptDecoder,'useWorkers',()=>{}); // Decode on the Node thread.
+  const {roomResidents}=await import('../js/interior/cast_residents.js');
+  const {castURL,castResidency}=await import('../js/cast/skin.js');
+  const body=Promise.withResolvers(),ready=Promise.withResolvers();
+  const request=t.mock.method(GLTFLoader.prototype,'loadAsync',()=>body.promise);
+  const parent=new THREE.Group(),person={id:'owner',x:2,z:3};
+  const room=roomResidents(parent,1,16,{onChange:ready.resolve});
+  try{
+    assert.deepEqual(room.sync([person]),[person]);
+    assert.equal(parent.children.length,0);
+    body.resolve(await decodeBody(readGlb(blob(catalog.cityCast.P15.lite))));
+    await ready.promise;
+    const url=castURL('P15',1);
+    assert.deepEqual(request.mock.calls.map(call=>call.arguments[0]),[url]);
+    assert.deepEqual(room.sync([person]),[]);
+    const resident=parent.getObjectByName('resident:P15');
+    assert.ok(resident.getObjectByProperty('isSkinnedMesh',true));
+    assert.deepEqual(resident.position.toArray(),[2,0,3]);
+    room.sync([]);
+    assert.equal(parent.children.length,0);
+    assert.ok(!castResidency().some(source=>source.url===url));
+  }finally{room.dispose();}
 });
 test('all 192 baked cells in both atlas variants have an upright, directional alpha silhouette',assets,async()=>{
   const sharp=createRequire(new URL('../server/package.json',import.meta.url))('sharp');
