@@ -14134,24 +14134,7 @@ const w3Pole = (x, z) => {
 {
   const qx = -301.5, qz = 220.5, ux = 0.979, uz = -0.203, nx = -0.203, nz = -0.979, half = 5;
   const off = half + 2.3 + 1.5;
-  // mural cờ Đảng (canvas: nền đỏ + sao vàng + búa liềm cách điệu)
-  const muralMat = new THREE.MeshLambertMaterial({ map: makeTex(512, 200, (g, w, h) => {
-    g.fillStyle = '#c1201a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f2c200';                                   // sao vàng 5 cánh (xấp xỉ)
-    g.beginPath(); const cx0 = w * 0.22, cy0 = h * 0.42, R = 46;
-    for (let i = 0; i < 10; i++) { const rr = i % 2 ? R * 0.42 : R, a = -Math.PI / 2 + i * Math.PI / 5; const px = cx0 + Math.cos(a) * rr, py = cy0 + Math.sin(a) * rr; i ? g.lineTo(px, py) : g.moveTo(px, py); }
-    g.closePath(); g.fill();
-    g.strokeStyle = '#f2c200'; g.lineWidth = 8;                // búa liềm cách điệu
-    g.beginPath(); g.arc(cx0, cy0, 22, 0.2, Math.PI * 1.2); g.stroke();
-    g.fillStyle = '#ffe066'; g.font = 'bold 30px system-ui'; g.textAlign = 'center';
-    g.fillText('ĐẢNG CỘNG SẢN VIỆT NAM QUANG VINH MUÔN NĂM', w / 2 + 40, h * 0.82, w - 40);
-  }) });
-  const mbx = qx + nx * off + ux * 4, mbz = qz + nz * off + uz * 4;
-  if (w3OK(mbx, mbz)) {
-    const mu = new THREE.Mesh(new THREE.BoxGeometry(10, 3.6, 0.4), muralMat);
-    mu.position.set(mbx, groundHeight(mbx, mbz) + 1.9, mbz); mu.rotation.y = Math.atan2(-nx, -nz); mu.castShadow = true; scene.add(mu);
-    addCollider(mbx, mbz, 5); FEATURED_CLEAR.push([mbx, mbz, 8]);
-  }
+  // NOMURAL1 (chủ dự án 22/11/2026): bỏ mảng tranh cổ động đỏ 10 m ở mép quảng trường cạnh Triển lãm.
   // hàng cọ + cây tán xanh mép quảng trường (không chặn quảng trường mở)
   for (const al of [-14, -2, 12, 24]) { const px = qx + nx * (off + 4) + ux * al, pz = qz + nz * (off + 4) + uz * al; w3Palm(px, pz, 7); }
   // (W2-E: bỏ điểm rơi TRONG footprint Triển lãm — cây (-287,200) từng mọc xuyên mũi bắc nhà triển lãm)
