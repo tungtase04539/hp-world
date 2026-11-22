@@ -6,24 +6,33 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {ffmpeg} from './session.mjs';
-import {previous,scratch} from './light_inputs.mjs';
+import {job,previous,scratch} from './light_inputs.mjs';
 import {parentPictureHash} from './light_cut.mjs';
 if(!process.env.HPWORLD_GPU_LOCK)throw Error('Vision cần gpulock');
-const sharp=createRequire(path.resolve('server/package.json'))('sharp'),dir=path.join(scratch,'actor');
-const src=path.join(previous,'hen_tap2_picture_1080x1920.mp4');
-if(createHash('sha256').update(fs.readFileSync(src)).digest('hex')!==parentPictureHash)throw Error('Sai cuộn B');
+// The C master contains the same decoded B takes. Keep the original geometry
+// and foot samples when preparing replacement head textures for the repair.
+const repair=process.argv.includes('--from-light'),work=repair?path.resolve('E/repair'):scratch;
+const sharp=createRequire(path.resolve('server/package.json'))('sharp'),dir=path.join(work,'actor');
+const src=path.join(repair?job:previous,'hen_tap2_picture_1080x1920.mp4');
+const expected=repair?'bf2e32d3d636db95dad74319a705873b4d88ce7a01bb5b5684c2cb591d07884c':parentPictureHash;
+if(createHash('sha256').update(fs.readFileSync(src)).digest('hex')!==expected)throw Error('Sai cuộn nguồn');
 fs.mkdirSync(dir,{recursive:true});
 const tool=path.join(dir,'matte');
-execFileSync('xcrun',['swiftc','-module-cache-path',path.join(scratch,'swift-cache'),fileURLToPath(new URL('./light_matte.swift',import.meta.url)),'-o',tool]);
+execFileSync('xcrun',['swiftc','-module-cache-path',path.join(work,'swift-cache'),fileURLToPath(new URL('./light_matte.swift',import.meta.url)),'-o',tool]);
 const rows=[
   ...Array.from({length:38},(_,i)=>({name:'walk'+i,frame:1333+i,x:.417,y:.47})),
   {name:'standing',frame:3010,x:.36,y:.43},{name:'side',frame:2889,x:.285,y:.525},{name:'portrait',frame:3794,x:.51,y:.64},
 ];
+if(repair)for(const a of rows){
+  if(a.name==='portrait')Object.assign(a,{frame:4017,x:.55,y:.36});
+  else a.frame-=55;
+}
 // In the two-shot the silhouettes touch at the cuff and shoe. This holdout follows
 // the seam in that source frame. Coordinates are full-resolution source pixels.
 for(const a of rows){
   const name=path.join(dir,a.name+'.png'),raw=path.join(dir,'source.png'),mask=path.join(dir,'mask.png');
-  if(fs.existsSync(name)&&fs.existsSync(name+'.json')&&JSON.parse(fs.readFileSync(name+'.json')).feet)continue;
+  const rgbName=path.join(dir,a.name+'-rgb.png');
+  if(fs.existsSync(name)&&fs.existsSync(name+'.json')&&(!repair||fs.existsSync(rgbName))&&JSON.parse(fs.readFileSync(name+'.json')).feet)continue;
   execFileSync(ffmpeg,['-v','error','-y','-threads','2','-ss',String((a.frame-.02)/30),'-i',src,'-frames:v','1',raw]);
   execFileSync(tool,[raw,mask,String(a.x),String(a.y)],{stdio:['ignore','ignore','inherit']});
   const {data,info}=await sharp(mask).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -52,6 +61,7 @@ for(const a of rows){
     }
   }
   await sharp(data,{raw:{width:info.width,height:info.height,channels:4}}).extract(crop).png().toFile(name);
+  if(repair)await sharp(raw).extract(crop).png().toFile(rgbName);
   fs.writeFileSync(name+'.json',JSON.stringify({...a,crop,feet}));
 }
 fs.writeFileSync(path.join(dir,'plates.json'),JSON.stringify(rows.map(a=>JSON.parse(fs.readFileSync(path.join(dir,a.name+'.png.json'))))));

@@ -70,6 +70,10 @@ export function yawTable(beats,read){
   return {table:lines.join('\n'),pass};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  if(process.argv.includes('--repair')){
+    const {repairYaw}=await import('./repair_yaw.mjs');
+    console.log(repairYaw(yawTable));process.exit(0);
+  }
   if(process.argv.includes('--light')){
     const {lightYaw}=await import('./light_yaw.mjs');
     console.log(lightYaw(yawTable));process.exit(0);

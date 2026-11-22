@@ -11,9 +11,9 @@ import {ffmpeg} from './session.mjs';
 const preview=process.argv.includes('--preview');
 const retake=process.argv.includes('--retake');
 const story=process.argv.includes('--only-lamp');
-const light=process.argv.includes('--light');
+const repair=process.argv.includes('--repair'),light=repair||process.argv.includes('--light');
 if(retake&&preview)throw Error('HENEP2F is picture-only');
-const movieDir=light?path.join(path.dirname(destination),'HENEP2C'):story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
+const movieDir=light?path.join(path.dirname(destination),repair?'HENEP2D':'HENEP2C'):story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
 const movie=path.join(movieDir,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
 const beats=(light?timelineShots:story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,light?'v4':'','timeline.json'))));
 const w=360,h=640,ratio=3,nativeWidth=w*ratio,nativeHeight=h*ratio;
@@ -85,7 +85,7 @@ for await(const chunk of decoder.stdout){
 }
 const expected=beats.at(-1).end+(preview&&!story&&!light?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
 if(await done!==0||used||frame!==expected)throw Error('Incomplete image audit '+frame);
-const reviewRoot=light?'E/light':'E';
+const reviewRoot=repair?'E/repair':light?'E/light':'E';
 const out=path.resolve(reviewRoot,retake?'retake/sign-review':preview?'preview-sign-review':'sign-review');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'tracks.json'),JSON.stringify({frames:frame,width:w,height:h,nativeWidth,nativeHeight,tracks},null,2));
 const reviewed=retake?beats.filter(s=>retakeKeys.includes(s.key)).reduce((n,s)=>n+s.end-s.start,0):frame;

@@ -15,7 +15,7 @@ export async function plateActor(entries){
   const loader=new T.TextureLoader(),photos=new Map();
   for(const row of entries){
     const texture=await loader.loadAsync('/__plates/'+row.name+'.png');
-    texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
+    texture.name=row.name;texture.colorSpace=T.SRGBColorSpace;texture.anisotropy=4;
     photos.set(row.name,{...row,texture});
   }
   const geometry=new T.PlaneGeometry(1,1,56,94);
@@ -38,7 +38,7 @@ export async function plateActor(entries){
     `);
   };
   material.customProgramCacheKey=()=>'hen-light-v4-plate';
-  const mesh=new T.Mesh(geometry,material);mesh.frustumCulled=false;group.add(mesh);
+  const mesh=new T.Mesh(geometry,material);mesh.name='hen-light-performance';mesh.frustumCulled=false;group.add(mesh);
   const pos=geometry.attributes.position,uv=geometry.attributes.uv,point=V(),foot=[],right=V(),front=V(),modelFront=V();
   let photo,seat=0,portrait=false,mirror=1,pitch=0,lean=0,capturedPitch=0,turn=0;
   function deform(u,v,out){
@@ -67,16 +67,21 @@ export async function plateActor(entries){
   }
   const a={id:'hen',group,hips,head,soles:[],photo:true,hide:()=>{legs.group.visible=false;},footPoints:()=>foot,pose(m,t,s){
     const walk=m.clip==='Walk',index=Math.floor(((m.clock??0)*30)%38+38)%38;
-    portrait=s.key==='16b';photo=photos.get(portrait?'portrait':walk?'walk'+index:s.key==='17'?'side':'standing');
+    const replacement=s.repair?.[Math.round(t*30)-s.start];
+    portrait=s.key==='16b';photo=photos.get(replacement?.name??(portrait?'portrait':walk?'walk'+index:s.key==='17'?'side':'standing'));
     capturedPitch=portrait?-.15:walk?-.41:-.51;
     seat=m.seat??0;pitch=m.pitch;lean=m.lean??0;turn=m.yaw;
     const useLegs=!walk;legs.group.visible=useLegs&&!portrait;
     const native=useLegs?legs.pose(m.x,m.z,m.yaw,seat):null;
     uniform.cut.value=useLegs&&!portrait?.445:-1;
     group.rotation.y=turn;group.position.set(m.x,floor(m.x,m.z),m.z);
-    hips.position.y=.86-.413*seat;head.rotation.x=-pitch;
+    hips.position.y=.86-.413*seat;head.rotation.set(-pitch,0,0,'YXZ');
     group.updateMatrixWorld(true);
     const cam=window.__hp.camera,look=group.worldToLocal(cam.getWorldPosition(V())).setY(0).normalize();
+    if(replacement?.viewYaw!=null){
+      head.rotation.y=Math.atan2(look.x,look.z)+T.MathUtils.degToRad(replacement.viewYaw);
+      head.updateMatrixWorld(true);
+    }
     front.copy(look);right.copy(V(0,1,0).cross(front).normalize());modelFront.set(0,0,1);
     mirror=right.z>=0?1:-1;
     // The portrait source faces screen-left and the walking source faces screen-right.

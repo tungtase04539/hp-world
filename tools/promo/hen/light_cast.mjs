@@ -104,7 +104,7 @@ export function play(t){
   compose();set.expose(state,marks.focus,marks.camera.portrait);if(state.atTable)set.playPiece(marks.rows.ong?.move??0);
 }
 let graded;
-export function still(){
+export function still(processFrame){
   return henStage.still(image=>{
     if(!graded){graded=document.createElement('canvas');graded.width=image.width;graded.height=image.height;}
     const g=graded.getContext('2d'),w=image.width,hh=image.height;
@@ -125,7 +125,8 @@ export function still(){
     }
     const shade=g.createLinearGradient(0,hh*.65,0,hh);
     shade.addColorStop(0,'rgba(4,9,17,0)');shade.addColorStop(1,'rgba(4,9,17,'+(shot.key==='16b'?'.78':'.48')+')');
-    g.fillStyle=shade;g.fillRect(0,hh*.65,w,hh*.35);return graded;
+    g.fillStyle=shade;g.fillRect(0,hh*.65,w,hh*.35);
+    return processFrame?processFrame(graded,image):graded;
   });
 }
 export function audit(){
