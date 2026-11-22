@@ -3,7 +3,7 @@ import { PORT_FLEET, FLEET_SECTORS, QUAY_CRANES, berthDepth, hullParts, hullRing
 import { makeShipPaint, panelUV, TILE } from './port_fleet_paint.js';
 import { shipBuilder, drawPortShip, finishShipBatch } from './port_ship_kit.js';
 
-// Two portal cranes on the dry working edge of Hoàng Diệu. Their jibs reach across the moored hatches.
+// Portal cranes on the dry working edge of Hoàng Diệu. Their jibs reach across the moored hatches.
 function quayCrane(b,detail){
   const frame=0x516f78, pale=0x839c9b, ochre=0xb18b55;
   const bar=(a,c,r,color=frame)=>b.mat('solid').color(color).tube([a,c],r,4,{cap:false});
@@ -67,12 +67,25 @@ export function buildPortFleet(parent,{tier,ground,level,night,solid}){
     // The player's 6.8 m boat tests a 1.6 m disc. Reserve its remaining 1.8 m overhang at the fenders.
     for(const p of hullParts(s))solid(hullRing(s,p,1.85),'port_ship_'+s.id);
   }
-  const lines=placed.filter(s=>s.index<3).flatMap(s=>mooringLines(s,ground,level));
+  const lines=placed.filter(s=>s.atQuay).flatMap(s=>mooringLines(s,ground,level));
   for(const {bx,bz} of lines)solid([[bx-.4,bz-.4],[bx+.4,bz-.4],[bx+.4,bz+.4],[bx-.4,bz+.4]],'port_bollard');
-  for(const [x,z] of QUAY_CRANES)for(const dx of [-4.8,4.8])for(const dz of [-3.1,3.1]){
-    const c=Math.cos(.21),sn=Math.sin(.21),cx=x+dx*c+dz*sn,cz=z-dx*sn+dz*c;
-    solid([[cx-.9,cz-1.2],[cx+.9,cz-1.2],[cx+.9,cz+1.2],[cx-.9,cz+1.2]],'port_quay_foot');
+  // One shared crane mesh, including the lamps. The same transforms place its four solid feet.
+  const craneBuilder=shipBuilder(paint);
+  quayCrane(craneBuilder,tier>=2);
+  const crane=finishShipBatch(craneBuilder,paint,'port_quay_cranes');
+  const cranes=new THREE.InstancedMesh(crane.geometry,paint,QUAY_CRANES.length);
+  cranes.name=crane.name;cranes.receiveShadow=true;
+  for(const [index,[x,z]] of QUAY_CRANES.entries()){
+    const matrix=new THREE.Matrix4().makeRotationY(.21).setPosition(x,ground(x,z),z);
+    cranes.setMatrixAt(index,matrix);
+    for(const dx of [-4.8,4.8])for(const dz of [-3.1,3.1]){
+      const foot=new THREE.Vector3(dx,0,dz).applyMatrix4(matrix);
+      solid([[foot.x-.9,foot.z-1.2],[foot.x+.9,foot.z-1.2],
+        [foot.x+.9,foot.z+1.2],[foot.x-.9,foot.z+1.2]],'port_quay_foot');
+    }
   }
+  cranes.computeBoundingSphere();
+  fleet.add(cranes);
   for(let i=0;i<FLEET_SECTORS.length;i++){
     const sector=FLEET_SECTORS[i], start=FLEET_SECTORS[i-1]?.end??-Infinity;
     const ships=placed.filter(s=>s.x>start&&s.x<=sector.end);
@@ -85,10 +98,6 @@ export function buildPortFleet(parent,{tier,ground,level,night,solid}){
         if(bx<=start||bx>sector.end)continue;
         b.mat('solid').color(0x776754).tube(points,.105,4,{cap:false});
         b.color(0x494d46).lathe(bx,bz,[[.43,by-.53],[.30,by-.11],[.45,by],[.39,by+.10]],6,{cap:true});
-      }
-      for(const [x,z] of QUAY_CRANES){
-        if(x<=start||x>sector.end)continue;
-        b.push().translate(x,ground(x,z),z).rotateY(.21);quayCrane(b,detail);b.pop();
       }
       if(!b.tris)continue;
       const m=finishShipBatch(b,paint,'port_sector_'+i+(far?'_far':'_near'));

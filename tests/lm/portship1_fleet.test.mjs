@@ -7,7 +7,7 @@ const THREE=await import('three');
 const { groundHeightNoDeck:ground, waterLevelAt:level, BRIDGE_WAYS }=await import('../../js/terrain.js');
 const { PLAY_RADIUS }=await import('../../js/shared/constants.js');
 const { segDist }=await import('../../js/shared/move.js');
-const { PORT_FLEET, SHIP_TYPES, hullParts, hullRing, shipPoint, berthDepth, QUAY_CRANES, BEN_BINH_PASSAGE }=await import('../../js/lm/port_fleet_layout.js');
+const { PORT_FLEET, SHIP_TYPES, FLEET_SECTORS, hullParts, hullRing, shipPoint, berthDepth, QUAY_CRANES, BEN_BINH_PASSAGE }=await import('../../js/lm/port_fleet_layout.js');
 const { makeShipPaint, TILE }=await import('../../js/lm/port_fleet_paint.js');
 const { shipBuilder, drawPortShip, finishShipBatch }=await import('../../js/lm/port_ship_kit.js');
 const { buildPortFleet }=await import('../../js/lm/port_fleet.js');
@@ -30,9 +30,15 @@ function sampleLine(a,b,visit){
 
 test('berths fit the navigable depth, play disc, bridge, ferry crossing and Bến Bính fairway',t=>{
   assert.equal(Object.keys(SHIP_TYPES).length,7);
-  assert.equal(PORT_FLEET.filter(s=>s.length>=100).length,8);
-  assert.equal(PORT_FLEET.filter(s=>s.length<100).length,11);
-  assert.equal(PORT_FLEET.filter(s=>s.type==='fishing').length,3);
+  assert.equal(PORT_FLEET.length,35);
+  assert.equal(PORT_FLEET.filter(s=>s.length>=100).length,11);
+  assert.equal(PORT_FLEET.filter(s=>s.length<100).length,24);
+  assert.equal(PORT_FLEET.filter(s=>s.type==='fishing').length,5);
+  const names=JSON.parse(read('content/v2/ui/port_ship_names.json'));
+  assert.deepEqual(Object.keys(names),PORT_FLEET.map(s=>s.id));
+  assert.equal(new Set(Object.values(names)).size,PORT_FLEET.length);
+  assert.ok(TILE.name+PORT_FLEET.length-1<TILE.red,'name tiles clear the navigation lamps');
+  assert.deepEqual(PORT_FLEET.filter(s=>s.atQuay).map(s=>s.id),['C01','C02','C03','C31','C32']);
   const keel=Math.min(...PORT_FLEET.map(s=>berthDepth(s,ground,level)));
   assert.ok(keel>=.44,'clearance under the keel');
   const outerRadius=Math.max(...rings.flatMap(({r})=>r.map(p=>Math.hypot(...p))));
@@ -93,10 +99,17 @@ test('near and silhouette batches share one material and obey the full-field cal
     const fleet=buildPortFleet(scene,{tier,ground,level,night:{value:0},solid:(r,key)=>col.push({r,key})});
     assert.equal(col.filter(c=>c.key.startsWith('port_ship_')).length,rings.length);
     assert.equal(new Set(fleet.children.map(m=>m.material)).size,1);
-    const near=fleet.children.filter(m=>!m.userData.farHide.far),far=fleet.children.filter(m=>m.userData.farHide.far);
-    assert.equal(near.length,4);assert.equal(far.length,4);
-    const calls=near.reduce((n,m,i)=>n+1+Number(m.castShadow||far[i].castShadow),0);
+    assert.equal(col.filter(c=>c.key==='port_quay_foot').length,4*QUAY_CRANES.length);
+    const crane=fleet.getObjectByName('port_quay_cranes');
+    assert.ok(crane.isInstancedMesh);
+    assert.equal(crane.count,5);
+    const sectors=fleet.children.filter(m=>m.userData.farHide);
+    const near=sectors.filter(m=>!m.userData.farHide.far),far=sectors.filter(m=>m.userData.farHide.far);
+    assert.equal(near.length,5);assert.equal(far.length,near.length);
+    assert.equal(near.length,FLEET_SECTORS.length);
+    const calls=1+near.reduce((n,m,i)=>n+1+Number(m.castShadow||far[i].castShadow),0);
     assert.ok(calls<=(tier===3?30:10));
+    assert.ok(calls-4<=(tier===3?10:5),'increment over the original four sector draws');
     for(let i=0;i<near.length;i++){
       assert.equal(near[i].userData.farHide.r,far[i].userData.farHide.r);
       assert.ok(far[i].geometry.index.count<near[i].geometry.index.count*.5);
