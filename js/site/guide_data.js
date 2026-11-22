@@ -159,7 +159,7 @@ export const TOPICS = [
       ['Tượng đài Nữ tướng Lê Chân', 'Điểm hẹn quen gần Nhà hát.', 'A familiar meeting point near the Opera House.'],
       ['Quán hoa', 'Dãy ki-ốt hoa bên vườn hoa trung tâm.', 'Flower kiosks by the central garden.'],
       ['Hồ Tam Bạc', 'Lối dạo ven hồ, có bàn cờ cho ai muốn ngồi.', 'A lakeside walk with a chessboard for those who stay.'],
-      ['Chợ Sắt', 'Khu chợ quen, nơi dựng xe đẩy bán hàng.', 'The old market, where food carts set up.'],
+      ['Chợ Sắt', 'Khu chợ quen, nơi dựng xe đẩy bán hàng. Vỉa hè có ba sạp hải sản bày cá tươi.', 'The old market, where food carts set up. Three seafood stalls line the pavement.'],
       ['Trường THPT Ngô Quyền', 'Ngôi trường trăm tuổi, có cột cờ và trống trường.', 'A century-old school with its flagpole and drum.'],
       ['Nhà thờ chính tòa', 'Nằm giữa khu phố cũ.', 'In the middle of the old quarter.'],
       ['Bưu điện thành phố', 'Mặt tiền dễ nhận ra giữa phố.', 'A facade you will recognise at once.'],
