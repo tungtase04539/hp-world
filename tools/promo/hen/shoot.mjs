@@ -16,8 +16,8 @@ const dir=path.resolve(arg('--out','E/'+mode+'-'+cast));fs.mkdirSync(dir,{recurs
 const only=arg('--only','').split(',').filter(Boolean);
 const selected=beats.filter(b=>!only.length||only.includes(b.key));
 if(!selected.length || only.some(k=>!selected.some(s=>s.key===k)))throw Error('Unknown beat selection');
-const descriptor=readHandoff(actorDir),files=new Set(descriptor.files);
-descriptor.shoutEnvelope=shoutEnvelope(beats.find(s=>s.key==='11'),path.join(inputs,'mix.wav'));
+const descriptor=selected.some(s=>s.cast.includes('hen'))?readHandoff(actorDir):{},files=new Set(descriptor.files);
+if(selected.some(s=>s.key==='11'))descriptor.shoutEnvelope=shoutEnvelope(beats.find(s=>s.key==='11'),path.join(inputs,'mix.wav'));
 await session(width,height,files,async(page,gpu,errors)=>{
   await page.evaluate(async()=>{window.henFilm=await import('/__hen/cast_a.mjs');window.henCut=await import('/__hen/edition_a.mjs');__promoClock.engage(30);});
   for(const shot of selected){
@@ -105,6 +105,7 @@ await session(width,height,files,async(page,gpu,errors)=>{
         for(let frame=shot.start;frame<shot.end;frame+=step){
           const {png,night,actors,yaw,water,fleet,hulls}=await capture(frame);measure(actors,water,fleet,hulls);
           if(encoder)await encoder.write(png);
+          if(actors.vendor?.market)(data.market??=[]).push({frame,...actors.vendor.market});
           data.yaw.push({frame,actors:yaw});data.frames++;
           if(frame===shot.start||frame===shot.start+Math.floor((stamp-shot.start)/step)*step||frame+step>=shot.end){
             data.samples.push({frame,night,actors,water,fleet,hulls});

@@ -1,4 +1,5 @@
 import {LM, groundHeightNoDeck, footSurfaceY} from '/js/world.js';
+import {FISH_STALLS} from '/js/lm/fish_stall_site.js';
 import {streetWalkers} from './blocking.mjs';
 const h = window.__hp, T = h.THREE;
 const clock = window.__promoClock;
@@ -72,10 +73,10 @@ function stepPose() {
   if(poses!==before+1)throw Error('Missing or repeated actor pose');
 }
 function survey() {
-  const port=h.world.portAnchor,boat=h.vehicles.find(v=>v.type==='boat'),quay=[245,-951],marketSquare=[-580.5,26.5];
-  const sites=[quay,marketSquare,[-360.82,177.88],[-24,-1009],[-24,-1001],[-26.93,-1007.8],[150,-985]];
+  const port=h.world.portAnchor,boat=h.vehicles.find(v=>v.type==='boat'),quay=[245,-951],fishMarket=[FISH_STALLS[0].x,FISH_STALLS[0].z];
+  const sites=[quay,fishMarket,[-360.82,177.88],[-24,-1009],[-24,-1001],[-26.93,-1007.8],[150,-985]];
   const water=[[145,-1026.55],[150,-1027.5],[132.2,-1004.5],[-30.9,-1047.7],[-29.75,-1046.2],[-26.8,-1023.9],[-24.8,-1017.45]];
-  return {quay,pier:[boat.x,boat.z+9],marketSquare,boat:{x:boat.x,z:boat.z,y:boat.pos.y},bridge:LM.bridge_hvt,
+  return {quay,pier:[boat.x,boat.z+9],fishMarket,boat:{x:boat.x,z:boat.z,y:boat.pos.y},bridge:LM.bridge_hvt,
     unusedPortAnchor:port,limit:h.PLAY_RADIUS,npc:h.world.npcSpots,nq:!!h.nq?.qa,
     sites:sites.map(([x,z])=>({x,z,feet:footSurfaceY(x,z,2),bare:groundHeightNoDeck(x,z)})),
     water:water.map(([x,z])=>({x,z,bottom:groundHeightNoDeck(x,z)}))};

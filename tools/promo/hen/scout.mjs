@@ -6,8 +6,8 @@ fs.mkdirSync(dir,{recursive:true});
 await session(360,640,new Set(),async page=>{
   const world = await page.evaluate(()=>henStage.survey());
   fs.writeFileSync(path.join(dir,'world.json'),JSON.stringify(world,null,2));
-  console.log(JSON.stringify({quay:world.quay,pier:world.pier,market:world.marketSquare,nq:world.nq}));
-  const [x,z]=world.quay, [bx,bz]=world.pier, [mx,mz]=world.marketSquare;
+  console.log(JSON.stringify({quay:world.quay,pier:world.pier,market:world.fishMarket,nq:world.nq}));
+  const [x,z]=world.quay, [bx,bz]=world.pier, [mx,mz]=world.fishMarket;
   const shots = [
     ['night_bow',[97,44,-1061],[400,12,-1128],19.0,56],
     ['night_row',[37,32,-1036],[335,13,-1111],19.1,57],

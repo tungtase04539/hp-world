@@ -50,7 +50,7 @@ function soleSet(rig) {
   });
   return points;
 }
-function lowest(actor) {
+export function lowest(actor) {
   let min=Infinity;
   for(const [m,i] of actor.soles) {
     m.getVertexPosition(i,V);m.localToWorld(V);min=Math.min(min,V.y);

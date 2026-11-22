@@ -3,6 +3,7 @@ import {footSurfaceY} from '/js/world.js';
 import {PORT_FLEET,hullParts,hullRing} from '/js/lm/port_fleet_layout.js';
 import {prepareCity,support,stage as originalStage,manifest,water,sail,deckStation} from './cast.mjs';
 import {railMark} from './edition_a.mjs';
+import {marketPerformance} from './market_vendor.mjs';
 import {bodyIntersection} from './contact.mjs';
 export {manifest,water};
 export {yaw} from './cast.mjs';
@@ -13,10 +14,14 @@ const toChild=vec(child[0]-mother[0],0,child[1]-mother[1]).normalize(),toMother=
 // Contact normals measured in each skin's wrist coordinates.
 const childPalm=vec(-.969,.208,.136).normalize(),motherPalm=vec(.771,.208,-.602).normalize();
 const screen=p=>{const v=p.clone().project(__hp.camera);return [(1+v.x)/2,(1-v.y)/2];};
-let a,shot,intersect;
+let a,shot,intersect,vendor;
 export async function prepare(mark,files){
   shot=mark;a=await prepareCity(mark,files);
   intersect=['15','15b'].includes(mark.key)?bodyIntersection(a.mother.group,a.hen.group,toChild):null;
+  if(mark.key==='2'){
+    henStage.step();
+    vendor=marketPerformance(a.vendor);
+  }
   henStage.steadyWalkers=true;
   if(a.elder && !a.elder.rig.setProp(10))throw Error('Missing live fishing rod');
 }
@@ -111,7 +116,8 @@ function holdHands(t,joined){
 }
 export function stage(t){
   switch(shot.key){
-  case '2': case '3': case '4': originalStage(t,5.5,1.92);break;
+  case '2': vendor(t);break;
+  case '3': case '4': originalStage(t,5.5,1.92);break;
   case '5': fisherman(t,true);break;
   case '6': neighbours(t);break;
   case '7': case '7b': {

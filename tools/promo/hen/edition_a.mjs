@@ -1,5 +1,6 @@
 // Camera marks in metres in the live city. Times for the numbered cuts come from the delivered timeline.
 import {beats as firstFilm, fps, poseAt as interpolate, gradeFilter as firstGrade} from './episode.mjs';
+import {FISH_STALLS,stallPoint} from '../../../js/lm/fish_stall_site.js';
 export {fps};
 export const pictureSeconds=120.5, fadeStart=119.5;
 const pier=[-24,-1008], quay=[150,-985], bridge=[-44,-1046.57];
@@ -7,9 +8,13 @@ const castAtPier=['hen','mother'], neighbours=['kidA','kidB','kidC'];
 const bridgeY=19.64;
 const M=(key,anchor,hour,grade,eye0,look0,fov,eye1=eye0,look1=look0)=>({key,anchor,hour,grade,eye0,look0,fov,eye1,look1});
 const old=(key,n)=>({...firstFilm[n-1],key});
+const stand=FISH_STALLS[0];
+const atStand=(u,y,v)=>{const p=stallPoint(stand,u,v);return [p.x,y,p.z];};
 const marks=[
   M('1',[153,-1120],20.25,'night',[4,37,-1210],[320,18,-1108],54,[12,38,-1207],[330,19,-1106]),
-  old('2',2),old('3',3),
+  M('2',[stand.x,stand.z],8.25,'morning',atStand(-.70,3.56,1.85),atStand(-.105,2.96,-.18),46,
+    atStand(-.67,3.54,1.75),atStand(-.11,2.965,-.18)),
+  old('3',3),
   M('4',quay,10.0,'day',[152.72,3.61,-980.56],[149.70,3.01,-985.3],50,[152.24,3.55,-981.08],[149.78,3.08,-985.23]),
   M('5',pier,12.2,'noon',[-30.0,3.12,-999.5],[-26.66,2.63,-1001.55],39,[-29.83,3.04,-999.85],[-26.66,2.65,-1001.55]),
   M('6',[146,-984],16.0,'day',[150.65,3.81,-974.8],[146.82,2.60,-983.87],47,[149.4,3.76,-973.3],[146.25,2.61,-983.34]),
