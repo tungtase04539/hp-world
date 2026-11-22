@@ -1,5 +1,5 @@
 // streetlife.js — ĐỜI SỐNG PHỐ (Đợt 3 wave 3 W3-E, AUDIT3 FP-5): CHỢ DÂN SINH, hàng hoá tràn hè theo loại cửa hàng, cờ
-// treo nhà, băng rôn căng ngang phố, cổng chào. Gọi TỪ js/props.js (buildProps) — dùng chung lưới ô vỉa hè 3 m (`sides`),
+// NOSLOGAN1 — cờ treo nhà. Gọi từ js/props.js (buildProps), dùng chung lưới ô vỉa hè 3 m (sides),
 // bằng chứng pano (props_evidence.js cột 7-9), vật liệu/bộ dựng hình của props (truyền qua `G`) → không tạo program mới.
 //
 // Ảnh pano thật tháng 10/2024 (446/450/460/124/184/180/492…): phố chợ = RỪNG Ô DÙ lớn 2,5-3 m nhiều màu (đỏ-trắng-xanh
@@ -524,35 +524,7 @@ function modelVine(G) {
   F.forEach(([x, y], i) => P.push(G.finish(blob(0.17 + (i % 3) * 0.04, x, y, 0.3 + (i % 2) * 0.08, 0.6), 0xffffff, 1)));
   return G.mergeParts(P);
 }
-// CỔNG CHÀO khu dân cư (2 trụ + dầm; chữ = tấm băng rôn riêng) — local X = ngang ngõ (scale x = bề rộng/4), +Z ra phố
-function modelGate(G) {
-  const P = [];
-  for (const s of [-1, 1]) {
-    P.push(G.finish(G.box(0.42, 4.7, 0.42, s * 2.15, 2.35, 0), 0xe8dcc0));
-    P.push(G.finish(G.box(0.55, 0.3, 0.55, s * 2.15, 0.15, 0), 0xb8ae98));
-  }
-  P.push(G.finish(G.box(4.8, 1.0, 0.3, 0, 4.4, 0), 0xc0281e));
-  P.push(G.finish(G.box(5.0, 0.12, 0.6, 0, 4.98, 0), 0x8a3a24));
-  return G.mergeParts(P);
-}
-
-// atlas chữ băng rôn (đỏ chữ vàng — khẩu hiệu CHUNG, không thương hiệu): 4 ô ngang 1024×64 mỗi ô
-const BANNER_TXT = ['NHIỆT LIỆT CHÀO MỪNG NGÀY GIẢI PHÓNG HẢI PHÒNG', 'AN TOÀN GIAO THÔNG LÀ HẠNH PHÚC CỦA MỌI NHÀ',
-  'XÂY DỰNG NẾP SỐNG VĂN MINH ĐÔ THỊ', 'KHU DÂN CƯ VĂN HOÁ'];
-function bannerTexture() {
-  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 256;
-  const g = cv.getContext('2d');
-  for (let k = 0; k < 4; k++) {
-    const y0 = k * 64;
-    g.fillStyle = '#c4231c'; g.fillRect(0, y0, 1024, 64);
-    g.fillStyle = '#ffd83a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    let fs = 40; g.font = `bold ${fs}px Arial, sans-serif`;
-    while (g.measureText(BANNER_TXT[k]).width > 980 && fs > 18) { fs -= 2; g.font = `bold ${fs}px Arial, sans-serif`; }
-    g.fillText(BANNER_TXT[k], 512, y0 + 33);
-  }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return t;
-}
+// NOSLOGAN1 — gỡ mô hình cổng cùng atlas khẩu hiệu.
 // cờ treo nhà: cán 1,5 m chếch lên từ tường + lá cờ 1,05×0,7 (cột trái canvas xám = cán)
 function houseFlagTexture() {
   const cv = document.createElement('canvas'); cv.width = 132; cv.height = 86;
@@ -1348,10 +1320,11 @@ export function placeStreetLife(P) {
     }
   }
   st.vines = vines.length;
-  // ---- BĂNG RÔN căng ngang phố + CỔNG CHÀO (pano nhắc) ----
+  // NOSLOGAN1 — các điểm pano còn đặt xe ba gác.
   const evRows = P.evidence || [];
   for (const e of evRows) {
-    if (!(e[9] & (2 | 4 | 128))) continue;   // băng rôn · cổng chào · xe ba gác
+    // NOSLOGAN1 — chỉ xét dấu vết xe ba gác.
+    if (!(e[9] & 128)) continue;
     if (Math.hypot(e[0], e[1]) > P.R_MAX) continue;
     // đoạn phố gần camera nhất (cả 2 bên cùng ri/si)
     let best = null, bd = 12 * 12;
@@ -1362,66 +1335,20 @@ export function placeStreetLife(P) {
     }
     if (!best) continue;
     const { S, t } = best; const X = XS(S);
-    if (e[9] & 2) {
-      for (const dt of [16, -16, 24, -24]) {
-        const s = t + dt; if (s < 2 || s > S.L - 2) continue;
-        const cx = S.ax + S.ux * s, cz = S.az + S.uz * s;
-        if (roadIdx.blocked(cx, cz, S.ri, S.si, 2, false)) continue;
-        const half = X.furn - 0.1;
-        const ends = [[cx + S.nx * X.furn, cz + S.nz * X.furn], [cx - S.nx * X.furn, cz - S.nz * X.furn]];
-        if (ends.some(([px, pz]) => inBuilding(px, pz) || onCarriage(px, pz) || obst.hit(px, pz, 0.3))) continue;
-        banners.push({ x: cx, z: cz, heading: Math.atan2(S.nz, -S.nx), cell: (hash3(cx, cz, 401) * 3) | 0, sc: [half * 2, 1, 1], yo: 5.2 });
-        for (const [px, pz] of ends) { posts.push({ x: px, z: pz, heading: 0, sc: [1, 1.6, 1] }); obst.add(px, pz, 0.3); P.addCollider(px, pz, 0.12); }
-        st.banners++; break;
-      }
+    // NOSLOGAN1 — gỡ băng ngang đường, cột và vật cản.
+    // xe ba gác đỗ sát mép lòng đường (dải đỗ ô tô) 7-14 m trước/sau camera — giao thông lách như xe đỗ
+    for (const dt of [9, -9, 13, -13]) {
+      const s = t + dt; if (s < 2 || s > S.L - 2) continue;
+      const lat = X.hw - 0.85;
+      const x = S.ax + S.ux * s + S.nx * lat, z = S.az + S.uz * s + S.nz * lat;
+      if (P.onCarriageFast(x, z) || nearPano(x, z, CAM_R + 1.6) || roadIdx.nearCross?.(x, z, S.ri, 6, 3) || obst.hit(x, z, 1.4) || inBuilding(x, z)) continue;
+      const hd = Math.atan2(S.ux * (S.side > 0 ? -1 : 1), S.uz * (S.side > 0 ? -1 : 1));   // xuôi chiều làn bên phải
+      spillI.push({ x, z, heading: hd, v: 7, col: pick([0x2f5a90, 0x3f7a4a, 0x7a7e82, 0x8a3a2a], hash3(x, z, 411)), road: 1 });
+      stallsRoad.push({ x, z, heading: Math.atan2(S.ux, S.uz), len: 2.9, hw: 0.7, kind: 'bagac' });
+      obst.add(x, z, 1.5); P.addCollider(x, z, 0.7); st.bagac = (st.bagac || 0) + 1;
+      break;
     }
-    if (e[9] & 128) {
-      // xe ba gác đỗ sát mép lòng đường (dải đỗ ô tô) 7-14 m trước/sau camera — giao thông lách như xe đỗ
-      for (const dt of [9, -9, 13, -13]) {
-        const s = t + dt; if (s < 2 || s > S.L - 2) continue;
-        const lat = X.hw - 0.85;
-        const x = S.ax + S.ux * s + S.nx * lat, z = S.az + S.uz * s + S.nz * lat;
-        if (P.onCarriageFast(x, z) || nearPano(x, z, CAM_R + 1.6) || roadIdx.nearCross?.(x, z, S.ri, 6, 3) || obst.hit(x, z, 1.4) || inBuilding(x, z)) continue;
-        const hd = Math.atan2(S.ux * (S.side > 0 ? -1 : 1), S.uz * (S.side > 0 ? -1 : 1));   // xuôi chiều làn bên phải
-        spillI.push({ x, z, heading: hd, v: 7, col: pick([0x2f5a90, 0x3f7a4a, 0x7a7e82, 0x8a3a2a], hash3(x, z, 411)), road: 1 });
-        stallsRoad.push({ x, z, heading: Math.atan2(S.ux, S.uz), len: 2.9, hw: 0.7, kind: 'bagac' });
-        obst.add(x, z, 1.5); P.addCollider(x, z, 0.7); st.bagac = (st.bagac || 0) + 1;
-        break;
-      }
-    }
-    if (e[9] & 4) {
-      // cổng chào NGÕ (097/113/277/366/495/505: "cổng chào băng rôn đỏ vắt ngang lối vào khu dân cư/ngõ"): miệng ngõ h/w/r gần
-      // camera nhất ≤ 40 m (đầu mút way không phải phố của camera), cổng lùi 3,5 m vào trong ngõ, 2 trụ ở mép ngõ + 0,4 m
-      let bestG = null, bg = 40 * 40;
-      for (let ri = 0; ri < P.ROADS_DT.length; ri++) {
-        const R = P.ROADS_DT[ri];
-        if (ri === S.ri || !(R.c === 'h' || R.c === 'w' || R.c === 'r') || R.pts.length < 2) continue;
-        for (const end of [0, 1]) {
-          const p0 = end ? R.pts[R.pts.length - 1] : R.pts[0], p1 = end ? R.pts[R.pts.length - 2] : R.pts[1];
-          const d2 = (p0[0] - e[0]) ** 2 + (p0[1] - e[1]) ** 2; if (d2 >= bg) continue;
-          // đầu mút phải chạm phố của camera (miệng ngõ): cách tim phố camera ≤ hw + vỉa + 3 m
-          const ddx = p0[0] - S.ax, ddz = p0[1] - S.az, lat = Math.abs(ddx * S.nx + ddz * S.nz), tt = ddx * S.ux + ddz * S.uz;
-          if (lat > X.fac + 3 || tt < -5 || tt > S.L + 5) continue;
-          bg = d2; bestG = { R, p0, p1 };
-        }
-      }
-      if (bestG) {
-        const { R, p0, p1 } = bestG;
-        const L0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1, ax = (p1[0] - p0[0]) / L0, az = (p1[1] - p0[1]) / L0;
-        // điểm cổng: từ miệng ngõ (mép mặt tiền phố chính) lùi vào trong ngõ 3,5 m
-        const ddx = p0[0] - S.ax, ddz = p0[1] - S.az, lat0 = Math.abs(ddx * S.nx + ddz * S.nz);
-        const inA = Math.max(0, X.fac - lat0) + 3.5;
-        const cx = p0[0] + ax * inA, cz = p0[1] + az * inA;
-        const ahw = (R.c === 'r' ? 2.75 : R.c === 'w' ? 1.75 : 1.5), half = ahw + 0.4;
-        const nx = -az, nz = ax;
-        const q1 = [cx + nx * half, cz + nz * half], q2 = [cx - nx * half, cz - nz * half];
-        if (inA < L0 && !nearPano(cx, cz, 6) && flat(cx, cz) && flat(q1[0], q1[1]) && flat(q2[0], q2[1])) {
-          gates.push({ x: cx, z: cz, heading: Math.atan2(ax, az), sc: [half / 2.15, 0.85, 1], w: half * 2, ux: ax, uz: az });
-          P.addCollider(q1[0], q1[1], 0.3); P.addCollider(q2[0], q2[1], 0.3);
-          st.gates++;
-        }
-      }
-    }
+    // NOSLOGAN1 — gỡ cổng mang khẩu hiệu và vật cản hai chân cổng.
   }
   st.ms = Math.round(performance.now() - T0);
   return { overI, groundI, spillI, greenI, stallsRoad, flagsHouse, banners, gates, posts, mkBikes, vines, stats: st };
@@ -1484,26 +1411,6 @@ export function buildStreetLifeMeshes(B, L) {
     const geo = G.mergeGeometriesRaw(houseFlagGeometry());
     out.push(inst('props_flags_house', geo, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide }), L.flagsHouse.map((f) => ({ ...f, y: (f.y || 0) + f.yo, yo: 0 })), { rMax: LITE ? 160 : 260, cast: false }));
   }
-  if (L.banners.length || L.gates.length) {
-    const tex = bannerTexture();
-    const bm = new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide });
-    bm.onBeforeCompile = (sh) => {
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aCell;')
-        .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\n vMapUv = vec2(vMapUv.x, (3.0 - aCell + vMapUv.y) * 0.25);\n#endif');
-      // mặt SAU của tấm 2 mặt lật U → chữ đọc xuôi từ cả hai phía (phản biện W3-E: 248 h090 đọc ngược "IHT ỚƠ HNIM…")
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
-        '#ifdef USE_MAP\n diffuseColor *= texture2D(map, vec2(gl_FrontFacing ? vMapUv.x : 1.0 - vMapUv.x, vMapUv.y));\n#endif');
-    };
-    bm.customProgramCacheKey = () => 'hp_props_banner_v2';
-    const bg = new THREE.PlaneGeometry(1, 0.9);   // scale x = bề rộng phố
-    // cổng chào: tấm chữ 2 mặt, nhô 0,17 m trước/sau dầm (dầm dày 0,3 m — tấm ở tâm sẽ bị dầm che)
-    const list = [...L.banners.map((b) => ({ x: b.x, z: b.z, heading: b.heading, y: b.y, yo: b.yo, cell: b.cell, sc: b.sc })),
-      ...L.gates.flatMap((g) => [1, -1].map((s) => ({ x: g.x + g.ux * 0.17 * s, z: g.z + g.uz * 0.17 * s, heading: g.heading, y: g.y, yo: 4.4 * g.sc[1], cell: 3, sc: [g.w - 0.9, g.sc[1], 1] })))];
-    out.push(inst('props_banners', bg, bm, list, { rMax: LITE ? 200 : 380, cast: false, extra: (m, l) => {
-      const a = new Float32Array(l.length); l.forEach((it, i) => { a[i] = it.cell; });
-      m.geometry.setAttribute('aCell', new THREE.InstancedBufferAttribute(a, 1));
-    } }));
-    if (L.gates.length) out.push(inst('props_gates', modelGate(G), matMkt, L.gates, { rMax: LITE ? 200 : 380, color: () => 0xffffff }));
-  }
+  // NOSLOGAN1 — gỡ các lưới chữ và cổng khỏi lô dựng cảnh.
   return out;
 }
