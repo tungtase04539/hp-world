@@ -188,9 +188,9 @@ test('NPCIDLE1 work/idle switch crossfades over 0.25s on the posed Head', () => 
   assert.ok(Math.abs(head.quaternion.angleTo(new THREE.Quaternion()) - .8) < .001, 'complete blend');
 });
 
-test('NPCIDLE1 fallback sway keeps periods with 0.03 yaw and 0.01 pitch', async () => {
+test('NPCIDLE1 fallback keeps the 0.01 pitch nod with a steady heading', async () => {
   const source = readSource('js/character.js');
-  assert.match(source, /B\.head\.rotation\.y = Math\.sin\(time \* 0\.37\) \* 0\.03;/);
+  assert.match(source, /B\.head\.rotation\.y = 0;/);
   assert.match(source, /B\.head\.rotation\.x = Math\.sin\(time \* 1\.1\) \* 0\.01;/);
 });
 

@@ -279,8 +279,6 @@ export function createMaleIdlePose(root, seed = 0, variant = MALE_IDLE_VARIANT) 
         c.copy(up).multiplyScalar(-1).addScaledVector(right, sideSign * Math.sin(21 * D)).addScaledVector(forward, Math.sin(10 * D)).normalize();
         c.lerpVectors(b.normalize(), c, weight); orient(hand, b, c);
       }
-      const glanceTime = time % 11;
-      if (glanceTime < 3) rotate(bones[5], up, Math.sin(Math.PI * glanceTime / 3) ** 2 * 2.5 * D * weight * (Math.floor(time / 11) % 2 ? -1 : 1));
     }
     for (const leg of legs) solve(leg);
     if (weight < 1) {

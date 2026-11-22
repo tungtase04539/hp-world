@@ -2,6 +2,8 @@
 // KNOWLEDGE "TEACHER1") phủ lên hình nhân thủ tục của roster. Hình nhân cũ LUÔN được dựng trước và chỉ ẩn khi mô
 // hình nạp xong; nạp hỏng/đang nạp ⇒ hình nhân cũ vẫn đứng đó, không ném lỗi vào khởi động hay vòng khung hình.
 // Tệp nằm trên nhánh mã (đuôi .bin để bản dựng chép nguyên byte): bản đầy đủ TIER ≥ 2, bản nhẹ TIER ≤ 1.
+import { standingGesture } from '../../npc_standing.js';
+
 const FILE = 'nq/teacher/co_giao_aodai.glb.bin';
 export const AODAI_FULL = 'assets/' + FILE, AODAI_LITE = 'assets_lite/' + FILE;
 export const AODAI_CLIPS = Object.freeze(['Idle', 'Nod', 'Talk', 'Receive', 'Clap', 'Wave']);
@@ -43,8 +45,11 @@ export function createAodaiActor({THREE, source, teacherId, baseYaw = 0}) {
   group.name = 'nq_teacher_aodai:' + teacherId;
   group.add(source.scene);
   const mixer = new THREE.AnimationMixer(source.scene), actions = new Map();
-  for (const clip of source.animations) if (AODAI_CLIPS.includes(clip.name)) actions.set(clip.name, mixer.clipAction(clip));
-  if (!actions.has('Idle')) throw Error('AODAI_NO_IDLE');
+  const idle = source.animations.find(clip => clip.name === 'Idle');
+  if (!idle) throw Error('AODAI_NO_IDLE');
+  for (const clip of source.animations) if (AODAI_CLIPS.includes(clip.name)) {
+    actions.set(clip.name, mixer.clipAction(clip.name === 'Talk' ? standingGesture(clip, idle) : clip));
+  }
   let current = null, queue = [], greeted = false, yaw = 0, dead = false, talking = false, tris = 0, meshes = 0, driven = false;
   const handL = source.scene.getObjectByName('LeftHand'), handR = source.scene.getObjectByName('RightHand');
   const wristL = new THREE.Vector3(), wristR = new THREE.Vector3(), facing = new THREE.Vector3(), turn = new THREE.Quaternion();
