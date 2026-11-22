@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+const {beforeNpcMeshy7}=await import('../tools/qa/npcmeshy7/provenance.mjs');
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -131,7 +132,7 @@ test('NPCIDLE3 female runtime and legacy numeric source retain dispatch bytes ou
     .replace('material.onBeforeCompile=shader=>{\n          compile.call(material,shader);', 'material.onBeforeCompile=function(shader,renderer){\n          compile.call(this,shader,renderer);');
   // NPCLOOK1 (22/11): keep the shader-chain baseline and pin the new standing dispatch byte-for-byte.
   assert.equal(hash(npcBefore), 'f71db8f8df43e83f119739bbd1a0ff2a5c3be273a845e279876b982e0c3e644e');
-  assert.equal(hash(read('js/npc4.js')), '4dcc396e2dcfbbaf545cea4d91e680d53adf20dc1b630fabcc9e23079227a5d3');
+  assert.equal(hash(beforeNpcMeshy7(read('js/npc4.js'))), '4dcc396e2dcfbbaf545cea4d91e680d53adf20dc1b630fabcc9e23079227a5d3');
   assert.deepEqual(['P1', 'P2', 'P6', 'P7', 'P8'].filter(api.maleNpcBase), []);
 });
 

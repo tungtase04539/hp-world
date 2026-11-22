@@ -1,0 +1,76 @@
+# NPCMESHY7 · Bảy cư dân Meshy trong Phố Cảng
+
+Bản xem trước cho chủ dự án duyệt, từ `hotfix/rel2-live@26abeebb9`. Nhánh mã nguồn `fix/NPCMESHY7`. Pin tài nguyên cục bộ `0144dc157453c31ebe43dc255989ce7d12d38fad` trên `fix/NPCMESHY7-assets`, xuất phát từ pin live `76247b71f3fe1efbebd1c60a36cace698ab9333a`.
+
+## Vai và số chỗ
+
+Số dưới đây đếm các vị trí đăng ký trong NPC4 của phiên đo. Quán, bãi diều, sân cầu, nhà trường và nội thất còn dùng các chỗ do hoạt động tương ứng quản lý, nên được mô tả ở cột vai. Từng vị trí của NPC4 vẫn tuân theo giờ làm và vùng chơi của chính nó.
+
+| Thân | Nhân vật | TIER 3 | TIER 1 | Vị trí và vai |
+|---|---|---:|---:|---|
+| P9 | Ông | 294 | 134 | Cụ quán trà và bàn cờ, người câu trên kè Tam Bạc, ngư dân, Chú Lộc, Bác Trực, Bác Toàn. |
+| P10 | Mẹ | 658 | 252 | Khách nữ ở quán cà phê, bán trà, thợ may, Cô Mận, Chị Yến, Cô Nụ. |
+| P11 | Cô bán cá | 720 | 326 | Sạp thực phẩm, ba ghế FISHSTALL1 tại Chợ Sắt, người bán trong nội thất chợ, Cô Ba, Chị Thảo, Cô Thoa. |
+| P12 | Bé trai | 1 | 1 | Bạn thả diều và một chỗ bên quảng trường Lê Chân. |
+| P13 | Bé gái | 1 | 1 | Bé Na trong vòng cầu và trận cầu tương tác, một chỗ quanh quảng trường Nhà hát. |
+| P14 | Công nhân | 26 | 26 | Công nhân, thủy thủ và thuyền trưởng, hai chỗ bên đội tàu Bến Bính, Chú Thắng và Bác Bảy. |
+| P15 | Người mặc sơ mi | 26 | 26 | Thầy Sử nq_t02, bác bảo vệ nq_t04 với áo xanh, nhân viên văn phòng, chủ cửa hàng, Bác Nghiêm, Anh Hiền. |
+
+Tổng registry trước và sau bằng nhau ở từng cấp (3.628 ở TIER 3 và 1.558 ở TIER 1). Giới hạn đồng thời vẫn là 24 / 56 / 112 / 176 ở TIER 0 / 1 / 2 / 3. Ba người bán dùng đúng ghế của ba sạp. Hai vai cảng dùng lại slot công nhân và thủy thủ. Hai trẻ quanh quảng trường dùng lại chỗ của người đi bộ hoặc người đứng. Khi phố thiếu người đứng trong 35 m, bộ kiểm tra va chạm hiện có chọn vị trí khô trên quảng trường. Bé Na trên sân tương tác và bé Na ở hoạt cảnh là cùng vai. Áo của bác bảo vệ có biến thể ở cả lưới gần và atlas.
+
+Trong phòng, người bán và khách dùng các thân P15, P10, P9. Snapshot của người trong cửa hàng vẫn quyết định số lượng, tọa độ và tư thế. Sạp Chợ Sắt trong nhà dùng P11. Học sinh NQ, các cầu thủ, người lái xe và atlas P1–P8 giữ cơ chế của nhóm tương ứng trong kế hoạch.
+
+## Tài nguyên
+
+Bảy GLB mỗi cấp và một atlas mỗi cấp, tổng cộng 16 tệp mới trong kho asset. Mỗi GLB có 24 khớp, geometry meshopt và ba bản đồ KTX2 có mipmap. Albedo và metallic/roughness dùng ETC1S, normal dùng UASTC. Cột dung lượng là kích thước tệp GLB, đơn vị MiB.
+
+| Thân | Tam giác full / lite | MiB full / lite | Clip đóng gói |
+|---|---:|---:|---|
+| P9 | 11,000 / 9,657 | 6.63 / 2.27 | Idle, Walk, Sit, Serve |
+| P10 | 11,000 / 9,786 | 6.36 / 2.22 | Idle, Walk, Sit, Serve |
+| P11 | 11,000 / 10,428 | 6.90 / 2.47 | Idle, Walk, Sit, Serve |
+| P12 | 11,635 / 11,607 | 6.51 / 2.34 | Idle, Walk, Wave |
+| P13 | 12,301 / 12,269 | 6.50 / 2.38 | Idle, Walk, Kick |
+| P14 | 10,998 / 8,458 | 6.40 / 2.17 | Idle, Walk, Carry |
+| P15 | 10,999 / 9,042 | 6.40 / 2.27 | Idle, Walk, Serve, Phone, Sit |
+
+Mỗi texture full là 2048², lite là 1024². Dáng nghỉ lấy một mẫu đứng của chính nhân vật và thêm nhịp thở ở cột sống. Tư thế ngồi lấy một mẫu ghế cố định. Walk giữ chuyển động di chuyển trên mặt phẳng dưới quyền của thành phố. Vai bảo vệ đổi riêng vùng áo, dùng chung texture với thầy Sử.
+
+Tổng dung lượng bảy thân và atlas là 46.65 MiB full và 16.46 MiB lite.
+
+Hai atlas `npc4_cast_atlas.glb` chứa 8 hàng × 3 tư thế × 8 góc. Hàng thứ tám là áo bảo vệ. Bản full 1536 × 1024, lite 768 × 512. NPC4 ghép ảnh vào atlas instanced hiện có. Ở các điểm hoạt động, mesh và billboard dùng chung nguồn ảnh và chuyển trong 0,18 giây. Lượt đo ở TIER 3 thấy người bán vẫn có lưới ở 58 m khi đi ra, dùng ô ngồi P11 ở 61 m rồi trở lại lưới ở 47 m. Ngưỡng có hysteresis 4 m quanh mốc 55 m. Mười khung rAF liên tiếp ở từng bước cho thấy lưới và billboard cùng hiện trong lúc đổi. Tổng trọng số bằng 1 trong cả 120 mẫu của TIER 3 và TIER 1. Hai lượt TIER và tọa độ ô nằm trong `lod-t3.json`, `lod-t1.json`.
+
+## Ảnh và hiệu năng
+
+`preview_city.jpg` có chín ảnh TIER 3 và hai ảnh TIER 1. Mỗi ảnh kiểm tra scene đang có SkinnedMesh của vai đó. Thầy Sử và chủ cửa hàng được chụp sau khi vào phòng qua cơ chế game. Bãi diều dùng mặt cỏ đang vẽ dưới chân (cao hơn nền lát 0,075 m). Các ảnh đơn, vị trí máy và biên bản mesh theo vai nằm trong thư mục bằng chứng.
+
+- TIER 3, phố / chợ / bến, 180 khung mỗi điểm. FPS trước 58.80 / 59.21 / 58.82, sau 58.84 / 58.25 / 58.44.
+
+- TIER 1, phố / chợ / bến, 180 khung mỗi điểm. FPS trước 59.21 / 59.21 / 59.21, sau 58.44 / 58.46 / 58.43.
+
+`perf.md` ghi kích thước framebuffer, p50/p95, số lệnh vẽ, tam giác và dung lượng texture GPU. TIER 1 chỉ giữ thân mới có mặt quanh người chơi. Tour riêng ở TIER 0 và 1 ghi đúng cùng chuỗi P9/P13 → P11 → P14 → rỗng khi đi từ phố sang chợ, bến rồi vùng không có người. Mọi URL của tour là assets_lite. Chi tiết trong `stream.json`. Phép đo dùng Chrome cửa sổ thật trên Apple M5 Ultra với cấu hình đồ họa và nhận diện điện thoại ở TIER 1. Đo 60 FPS trên điện thoại vật lý còn chờ thiết bị.
+
+Lượt đảo thứ tự lấy 600 khung mỗi điểm. TIER 3 trước 58.70 / 58.38 / 58.25, sau 58.19 / 58.36 / 58.32 FPS. TIER 1 trước 58.20 / 58.03 / 58.24, sau 58.42 / 58.42 / 58.37 FPS. Xem bảng lần hai trong `perf.md`.
+
+Trong lượt 600 khung, chênh lệch TIER 3 so với live nằm trong -0.51 đến +0.06 FPS. Bộ nhớ texture của bảy thân thực sự được giữ ở TIER 1 là 5,33 MiB trên phố, 2,67 MiB ở chợ và 2,67 MiB ở bến.
+
+## Kiểm tra và nguồn gốc
+
+- `node tools/check_assets.mjs` đạt tại pin nêu trên. Cảnh báo pin khác remote là kết quả dự kiến của một nhánh tài nguyên chỉ ở máy này.
+- Bộ chọn tệp hiện có nhận đủ mười tệp runtime được kiểm, gồm module mới, danh mục và transcoder KTX2.
+- Test NPCMESHY7 kiểm 14 GLB, 384 ô của hai atlas, 24 khớp, quy tắc không đảo đầu ở Idle/Sit, slot tái sử dụng và inverse của NPC4. Test có thể chạy bằng Node thuần và với `--import ./tests/net/register.mjs`.
+- Guard D6 lần lượt hoàn tác các hunk NPCMESHY7 rồi áp các inverse cũ. Kết quả khớp từng byte của NPC4 tại base. `tests/roadclear1_provenance.test.mjs` đạt. Các tệp khác trong danh sách guard giữ nguyên. `js/main.js` có 1798 dòng, `js/mapdata.js` giữ nguyên.
+- Dữ liệu đo, ảnh, log kiểm tra và kết quả chọn hồi quy được lưu tại `~/hp-world-work/jobs-out/NPCMESHY7/`.
+
+## Test oracles updated
+
+- `tests/npclook1.test.mjs:103` đổi ba thân được kiểm trong phòng từ P1/P2/P4 sang P15/P10/P9 ở cả hai cấp. Các phép đo xoay đầu và hướng nhìn giữ nguyên. Quyết định chủ dự án 22/11 yêu cầu thay chủ và khách trong cửa hàng bằng cư dân mới.
+- `tests/npc4_npcqfix.test.mjs:358`–`360` đổi kỳ vọng tải và tạo clone P1/P2 trước khi có người ở TIER 0–1 thành không tải và không clone. TIER 2 vẫn kiểm hai lite, TIER 3 vẫn kiểm hai full. Quyết định chủ dự án 22/11 yêu cầu cấp thấp chỉ nạp thân có mặt gần người chơi.
+
+- `tests/gfx_xb2c_warm_sources.test.mjs:20` đổi tier của fixture từ 1 sang 2 để vẫn chạy đường nạp trước bản lite, đúng quyết định 22/11 giới hạn TIER 0–1. Hai phép thử tiếp tục kiểm từng lần đóng ImageBitmap, tải lại và hủy khi nguồn phụ lỗi.
+
+- `tests/npcidle3.test.mjs:135` và `tests/npcidle4.test.mjs:76` giữ nguyên SHA-256 `4dcc396e…27a5d3`. Trước đây hai test băm trực tiếp NPC4, nay mỗi test hoàn tác đúng các hunk P9–P15 đã rà soát trước khi băm. Đây là chuỗi provenance theo quyết định 22/11, vẫn phát hiện mọi thay đổi ngoài các hunk đó.
+
+## Tái lập
+
+Dựng bằng `tools/npcmeshy7/build.mjs CAST_DIR WORKTREE SCRATCH` với meshoptimizer 1.0.1 và basisu ARM64 1.16.3. Các tham số `MESHOPT_MODULE` và `BASISU` trỏ vào công cụ đã cài riêng. Bake bằng `tools/npcmeshy7/bake.mjs` qua gpulock. Chụp với `tools/qa/npcmeshy7/city.mjs shots OUT TMP`, ghép bằng `tools/qa/npcmeshy7/sheet.mjs OUT`. Cấu hình và lệnh đo nằm trong `perf.md`.

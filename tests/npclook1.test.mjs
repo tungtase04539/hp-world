@@ -100,7 +100,7 @@ test('shop and mall residents hand a measured calm clip to the actual room mixer
       try {
         room.update({cell:0});
         const folder=tier===1?'assets_lite':'assets';
-        const files=['P1','P2','P4'].map(base=>folder+'/npc4_'+base+'_l0_f0.glb');
+        const files=['P15','P10','P9'].map(base=>folder+'/npc4_'+base+'_l0_f0.glb');
         const deadline=Date.now()+10000;
         while(!files.every(f=>bound.has(f)) && Date.now()<deadline) await new Promise(r=>setTimeout(r,10));
         for(const file of files) {

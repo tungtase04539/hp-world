@@ -1,0 +1,98 @@
+[
+  {
+    "before": "import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';\nimport { crowdStandingClips } from './npc_standing.js';\n",
+    "after": "import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';\nimport { assignCityCast } from './cast/placement.js';\nimport { acquireCast, castHeights, guardShirt } from './cast/skin.js';\nimport { castSheet } from './cast/sprites.js';\nimport { cityStandingClips } from './cast/standing.js';\nimport { crowdStandingClips } from './npc_standing.js';\n"
+  },
+  {
+    "before": "      for (let i = 0; i < position.count; i += 3) if (position.getY(i) <= limit) samples.push(i);\n      soleCache.set(g, samples);\n",
+    "after": "      for (let i = 0; i < position.count; i += 3) if (position.getY(i) <= limit) samples.push(i);\n      if(a.cast&&samples.length>48)samples=Array.from({length:48},(_,i)=>samples[Math.floor(i*samples.length/48)]);\n      soleCache.set(g, samples);\n"
+  },
+  {
+    "before": "  const cx=canvas.getContext('2d'),skins=['#d2ad8d','#c6a17c','#bb9470','#cfa98a','#d1ae8e','#c7a585','#cda98b','#d2ae8d'];\n  cx.scale(atlasScale,atlasScale);\n  for(let base=0;base<8;base++)for(let pose=0;pose<2;pose++)for(let view=0;view<8;view++){\n",
+    "after": "  const cx=canvas.getContext('2d'),skins=['#d2ad8d','#c6a17c','#bb9470','#cfa98a','#d1ae8e','#c7a585','#cda98b','#d2ae8d'];\n  cx.translate(0,1024*atlasScale);cx.scale(atlasScale*.5,atlasScale*.5);\n  for(let base=0;base<8;base++)for(let pose=0;pose<2;pose++)for(let view=0;view<8;view++){\n"
+  },
+  {
+    "before": "  }\n  const atlas=new THREE.CanvasTexture(canvas);atlas.colorSpace=THREE.SRGBColorSpace;\n",
+    "after": "  }\n  if(catalog.castAtlas){\n    const sheet=await castSheet(tier);\n    try{cx.save();cx.setTransform(1,0,0,1,0,0);cx.drawImage(sheet.texture.image,0,0,1536*atlasScale,1024*atlasScale);cx.restore();}\n    finally{sheet.release();}\n  }\n  const atlas=new THREE.CanvasTexture(canvas);atlas.colorSpace=THREE.SRGBColorSpace;\n"
+  },
+  {
+    "before": "    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nattribute vec2 aNpcAtlasCell; attribute float aNpcAtlasAlpha; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvNpcAtlasCell=aNpcAtlasCell; vNpcAtlasAlpha=aNpcAtlasAlpha;');\n    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform float uNpcAtlasNight; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/16.0,(vMapUv.y+vNpcAtlasCell.y)/8.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) < 1.0-vNpcAtlasAlpha) discard;\\n#include <color_fragment>');\n    atlasShaders.push(shader);\n  };\n  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_v2';\n  const far=new THREE.InstancedMesh(farGeometry,farMaterial,budget.total);\n",
+    "after": "    shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\\nattribute vec2 aNpcAtlasCell; attribute float aNpcAtlasAlpha; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <begin_vertex>','#include <begin_vertex>\\nvNpcAtlasCell=aNpcAtlasCell; vNpcAtlasAlpha=aNpcAtlasAlpha;');\n    shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\\nuniform float uNpcAtlasNight; varying vec2 vNpcAtlasCell; varying float vNpcAtlasAlpha;').replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('vMapUv','vec2((vMapUv.x+vNpcAtlasCell.x)/32.0,(vMapUv.y+vNpcAtlasCell.y)/16.0)')).replace('#include <color_fragment>','diffuseColor.rgb*=mix(vec3(1.0),vec3(.62,.68,.78),uNpcAtlasNight);\\nif(fract(dot(floor(gl_FragCoord.xy),vec2(.75487766,.56984029))) < 1.0-vNpcAtlasAlpha) discard;\\n#include <color_fragment>');\n    atlasShaders.push(shader);\n  };\n  farMaterial.customProgramCacheKey=()=> 'npc4_directional_atlas_cast_v1';\n  const far=new THREE.InstancedMesh(farGeometry,farMaterial,budget.total);\n"
+  },
+  {
+    "before": "  }\n  const actorCells = new Map(), actorCell = 64, namedActors = actors.filter(a => a.namedRef);\n",
+    "after": "  }\n  if(catalog.cityCast)assignCityCast(actors,authored,world,radius,world.props?.stats?.life?.fishStalls,safePlacement);\n  const actorCells = new Map(), actorCell = 64, namedActors = actors.filter(a => a.namedRef);\n"
+  },
+  {
+    "before": "  async function prepareNpc4Idle(gltf) {\n    if (idlePrepared.has(gltf) || !gltf.animations.some(c => /^idle$/i.test(c.name))) return gltf;\n",
+    "after": "  async function prepareNpc4Idle(gltf) {\n    if(gltf.authoredCastIdle)return;\n    if (idlePrepared.has(gltf) || !gltf.animations.some(c => /^idle$/i.test(c.name))) return gltf;\n"
+  },
+  {
+    "before": "    scene.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);for(const a of Object.values(o.geometry.attributes))geometry+=a.array.byteLength;geometry+=o.geometry.index?.array.byteLength??0;}\n      for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});\n    return {texture:Math.ceil(texture),geometry};\n",
+    "after": "    scene.traverse(o=>{if(o.geometry&&!geometries.has(o.geometry)){geometries.add(o.geometry);for(const a of Object.values(o.geometry.attributes))geometry+=a.array.byteLength;geometry+=o.geometry.index?.array.byteLength??0;}\n      for(const m of Array.isArray(o.material)?o.material:o.material?[o.material]:[])for(const v of Object.values(m))if(v?.isTexture&&!textures.has(v)){textures.add(v);const im=v.image;texture+=v.isCompressedTexture?v.mipmaps.reduce((n,m)=>n+m.data.byteLength,0):(im?.width??0)*(im?.height??0)*4*(v.generateMipmaps?4/3:1);}});\n    return {texture:Math.ceil(texture),geometry};\n"
+  },
+  {
+    "before": "  const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});\n  const templateKey = a => a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);\n  const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);\n",
+    "after": "  const resident = () => [...templates.values()].reduce((a,v)=>({texture:a.texture+v.npcMemory.texture,geometry:a.geometry+v.npcMemory.geometry}),{texture:Math.ceil((canvas.width*canvas.height+riderCanvas.width*riderCanvas.height)*4*4/3),geometry:0});\n  const templateKey = a => a.cast ? a.role.base+':0:0:'+(a.useLite?1:0) : a.role.base + ':' + (a.preset?.look ?? 0) + ':' + (a.namedRef ? 1 : 0) + ':' + (a.useLite ? 1 : 0);\n  const sourceInUse=key=>actors.some(other=>other.modelSourceKey===key&&other.model)||[...riderActors.values(),...riderPassengers.values(),...trafficWalkers.values()].some(other=>other.modelSourceKey===key&&other.model);\n"
+  },
+  {
+    "before": "    try {\n      const entry = catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];\n      const source = entry?.variants?.find(v => v.look === (a.preset?.look ?? 0) && v.face === (a.namedRef ? 1 : 0)) ?? entry;\n      const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];\n      const gltf = await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));\n      if (dead) { disposeTemplate(gltf.scene); return; }\n",
+    "after": "    try {\n      const entry = catalog.cityCast?.[a.role.base] ?? catalog.assets?.[a.role.base] ?? catalog.assetSource?.[a.role.base];\n      const source = entry?.variants?.find(v => v.look === (a.preset?.look ?? 0) && v.face === (a.namedRef ? 1 : 0)) ?? entry;\n      const url = typeof source === 'string' ? source : source?.[tier <= 1 || a.useLite ? 'lite' : 'full'];\n      const gltf = a.cast ? await acquireCast(assetURL(url)) : await decoder.loadAsync(assetURL(url ?? `assets/npc4_${a.role.base}_l0_f0.glb`));\n      if (dead) { disposeTemplate(gltf.scene); return; }\n"
+  },
+  {
+    "before": "    const heights = { P1: 1.59, P2: 1.64, P3: 1.84, P4: 1.67, P5: 1.65, P6: 1.75, P7: 1.54, P8: 1.58 };\n    const targetHeight=a.role.base==='P3'&&a.role.id!=='17'?1.73:heights[a.role.base]??1.7;\n    const scale = targetHeight / size.y;\n",
+    "after": "    const heights = { P1: 1.59, P2: 1.64, P3: 1.84, P4: 1.67, P5: 1.65, P6: 1.75, P7: 1.54, P8: 1.58 };\n    const targetHeight=a.cast?castHeights[a.role.base]:a.role.base==='P3'&&a.role.id!=='17'?1.73:heights[a.role.base]??1.7;\n    const scale = targetHeight / size.y;\n"
+  },
+  {
+    "before": "      a.modelProp = prop;\n      if(a.role.id==='17'&&a.modelBones.head){a.hardhat=makeWorkProp('helmet');a.hardhat.scale.setScalar(1/scale);model.updateMatrixWorld(true);const top=a.modelBones.head.getWorldPosition(new THREE.Vector3());top.y=targetHeight-.09;a.modelBones.head.worldToLocal(top);a.hardhat.position.copy(top);a.modelBones.head.add(a.hardhat);}\n    }\n",
+    "after": "      a.modelProp = prop;\n      if(!a.cast&&a.role.id==='17'&&a.modelBones.head){a.hardhat=makeWorkProp('helmet');a.hardhat.scale.setScalar(1/scale);model.updateMatrixWorld(true);const top=a.modelBones.head.getWorldPosition(new THREE.Vector3());top.y=targetHeight-.09;a.modelBones.head.worldToLocal(top);a.hardhat.position.copy(top);a.modelBones.head.add(a.hardhat);}\n    }\n"
+  },
+  {
+    "before": "      if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;\n      const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;\n",
+    "after": "      if (!o.isSkinnedMesh || !o.geometry.attributes.skinIndex) return;\n      if(a.cast){\n        if(a.role.base==='P15'&&a.role.id==='25'){o.material=guardShirt(o.material,o.geometry);a.ownedMaterials.push(o.material);}\n        return;\n      }\n      const g = o.geometry.clone(), pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;\n"
+  },
+  {
+    "before": "      a.clips = source.animations;\n      a.standingClips = source.standingClips ??= crowdStandingClips(source);\n      playWorkClip(a);\n",
+    "after": "      a.clips = source.animations;\n      a.standingClips = source.standingClips ??= a.cast ? cityStandingClips(source) : crowdStandingClips(source);\n      playWorkClip(a);\n"
+  },
+  {
+    "before": "    const target = a.model;\n    target.visible = true;\n",
+    "after": "    const target = a.model;\n    if(a.cast)target.userData.castBase=a.role.base;\n    target.visible = true;\n"
+  },
+  {
+    "before": "      if(alpha<=0||atlasCount>=budget.total)return;\n      v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(viewPos.x-a.x,viewPos.z-a.z),0);v.scale.setScalar(a.scale);v.updateMatrix();far.setMatrixAt(atlasCount,v.matrix);\n      const relative=Math.atan2(viewPos.x-a.x,viewPos.z-a.z)-a.yaw,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;\n      atlasCells.setXY(atlasCount,view+(a.walking?(Math.floor(time*3)%2)*8:0),7-(Number(a.role.base.slice(1))-1));atlasAlpha.setX(atlasCount,alpha);atlasCount++;\n    };\n",
+    "after": "      if(alpha<=0||atlasCount>=budget.total)return;\n      v.position.set(a.x,a.y,a.z);v.rotation.set(0,Math.atan2(viewPos.x-a.x,viewPos.z-a.z),0);v.scale.setScalar(a.scale);if(a.cast){v.scale.x*=1.1/.85;v.scale.y*=2/1.72;}v.updateMatrix();far.setMatrixAt(atlasCount,v.matrix);\n      const relative=Math.atan2(viewPos.x-a.x,viewPos.z-a.z)-a.yaw,view=((Math.round(relative/(Math.PI/4))%8)+8)%8;\n      if(a.cast){const row=a.role.base==='P15'&&a.role.id==='25'?7:Number(a.role.base.slice(1))-9;\n        atlasCells.setXY(atlasCount,view+(a.sit?16:a.walking?8:0),15-row);}\n      else atlasCells.setXY(atlasCount,view+(a.walking?(Math.floor(time*3)%2)*8:0),7-(Number(a.role.base.slice(1))-1));atlasAlpha.setX(atlasCount,alpha);atlasCount++;\n    };\n"
+  },
+  {
+    "before": "      const previousLod = a.renderedLod;\n      if (a.meshWeight === undefined) a.meshWeight = lod === 'far' || previousLod === 'far' ? 0 : 1;\n      a.renderedLod = lod;\n",
+    "after": "      const previousLod = a.renderedLod;\n      if (a.meshWeight === undefined) a.meshWeight = a.cast || lod === 'far' || previousLod === 'far' ? 0 : 1;\n      a.renderedLod = lod;\n"
+  },
+  {
+    "before": "    far.count = atlasCount; atlasCells.needsUpdate=true; atlasAlpha.needsUpdate=true;far.instanceMatrix.needsUpdate=true;\n    previousActive=new Set(pool.filter(a=>a.lod!=='hidden'));\n",
+    "after": "    far.count = atlasCount; atlasCells.needsUpdate=true; atlasAlpha.needsUpdate=true;far.instanceMatrix.needsUpdate=true;\n    if(tier<=1&&catalog.cityCast){\n      const nearby=new Set(pool.filter(a=>a.cast&&(a.lod==='near'||a.lod==='mid'||a.model)).map(a=>a.role.base));\n      for(const [key,source] of templates)if(catalog.cityCast[key.split(':')[0]]&&!nearby.has(key.split(':')[0])){\n        disposeTemplate(source.scene);templates.delete(key);npc4LoadedAt.delete(key);\n      }\n    }\n    previousActive=new Set(pool.filter(a=>a.lod!=='hidden'));\n"
+  },
+  {
+    "before": "    // cache, and a rejected fetch must not become an unhandled rejection.\n    return warmSources ??= Promise.all(['P1', 'P2'].map(base =>\n",
+    "after": "    // cache, and a rejected fetch must not become an unhandled rejection.\n    if(tier<=1)return Promise.resolve([]);\n    return warmSources ??= Promise.all(['P1', 'P2'].map(base =>\n"
+  },
+  {
+    "before": "    },\n    stats: () => ({ ...stats, enabled }), actors, catalog, budget,\n    prefetchWarmup,\n",
+    "after": "    },\n    stats: () => ({ ...stats, enabled, castSources:[...templates.keys()].filter(k=>catalog.cityCast?.[k.split(':')[0]]) }), actors, catalog, budget,\n    prefetchWarmup,\n"
+  },
+  {
+    "before": "      const loaded = await prefetchWarmup();\n      if (loaded.some(entry => entry.error)) {\n",
+    "after": "      const loaded = await prefetchWarmup();\n      if(!loaded.length)return [];\n      if (loaded.some(entry => entry.error)) {\n"
+  },
+  {
+    "before": "    : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i\n    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');\n  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (clips.find(c => wanted.test(c.name)) ?? clips.find(c => /idle|rest/i.test(c.name)));\n",
+    "after": "    : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i\n    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(a.cast&&a.role.loop==='phone'?'Phone':preferred[a.role.loop] ?? 'idle', 'i');\n  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (clips.find(c => wanted.test(c.name)) ?? clips.find(c => /idle|rest/i.test(c.name)));\n"
+  },
+  {
+    "before": "function disposeTemplate(scene) {\n  const geometries=new Set(),materials=new Set(),textures=new Set();\n",
+    "after": "function disposeTemplate(scene) {\n  if(scene.userData?.releaseCastTemplate){scene.userData.releaseCastTemplate();return;}\n  const geometries=new Set(),materials=new Set(),textures=new Set();\n"
+  },
+  {
+    "before": "  else if (text === 'bottle') { cyl(.035, .17, [0, -.06, 0], 0x728e91); cyl(.018, .035, [0, .04, 0], 0xd9dbcc); }\n  else if (text === 'rope') part(new THREE.TorusGeometry(.12, .025, 5, 12), [0, -.1, 0], 0xb69e74);\n",
+    "after": "  else if (text === 'bottle') { cyl(.035, .17, [0, -.06, 0], 0x728e91); cyl(.018, .035, [0, .04, 0], 0xd9dbcc); }\n  else if (text === 'rod') { part(new THREE.CylinderGeometry(.004,.012,1.7,6),[0,.58,.62],0x92774f,.81); }\n  else if (text === 'rope') part(new THREE.TorusGeometry(.12, .025, 5, 12), [0, -.1, 0], 0xb69e74);\n"
+  }
+]

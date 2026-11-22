@@ -30596,3 +30596,10 @@ Khi sửa đồ dùng, kiểm đỉnh mặt bàn và chân chạm sàn trên mes
 - §8e · FISHSTALL1 (22/11/2026). Ba sạp hải sản ngoài trời nằm trên vỉa hè Quang Trung phía nam Chợ Sắt, về phía tây quầy bán cá life2. Chỗ đứng, ghế và thau của cảnh phim dùng chung tọa độ với sạp trong thành phố ở `js/lm/fish_stall_site.js`.
 - §8e · DRIVE1 (22/11/2026). Khi lái, chiếu vận tốc lên tiếp tuyến va chạm, nhân phần còn lại với `max(0.7, 1 − 0.6 × |hướng xe · pháp tuyến|)` khi bắt đầu chạm và xoay tối đa 1,5 rad/s. Camera cộng độ đổi hướng thực của xe rồi hiệu chỉnh bằng `1 − exp(−6 × dt)`, kiểm cần máy một lần mỗi khung. Dùng `?drive2=0` để khôi phục cách lái cũ.
 - Chế độ FAST của `ship_hotfix.sh` nay còn chạy tối đa 30 tệp kiểm thử có tham chiếu tới các tệp thay đổi trong lần gộp.
+
+
+## 22/11/2026 — NPCMESHY7 · bảy cư dân Meshy, bản xem trước
+
+- Bảy thân P9–P15 và atlas tám hướng ở pin cục bộ `0144dc157453c31ebe43dc255989ce7d12d38fad`. GLB dùng meshopt và ba bản đồ KTX2 2048/1024 có mipmap. Gốc lưới skinned là một node ngang hàng với armature centimet để bounds trong Three tính theo mét.
+- NPC4 giữ số chỗ theo TIER. Cư dân trên sân chơi, trong trường và ở cửa hàng dùng chung template với phố. Ở TIER 0–1, vào/ra vùng mesh mới giữ/thả thân tương ứng. Atlas phân biệt đứng, đi, ngồi và sơ mi bảo vệ.
+- Công cụ dựng và chụp ở `tools/npcmeshy7/` và `tools/qa/npcmeshy7/`. So FPS qua cửa sổ Chrome thật dưới gpulock. Số liệu, phạm vi và điều kiện duyệt của chủ dự án ở `docs/NPCMESHY7_REPORT.md`.
