@@ -34,14 +34,30 @@ test('tín hiệu còi và hai khoảng lặng của bản A',()=>{
   assert.deepEqual(byKey('8').cast,['kidA','kidB','kidC']);
   for(const key of ['7','7b','13b','14','15','15b'])assert.ok(byKey(key).cast.includes('mother'));
 });
-test('toàn bộ biên 19 vỏ tàu nằm trong khung dọc ở cả 348 hình của cú nâng',()=>{
+test('toàn bộ biên 35 vỏ tàu nằm trong khung dọc ở cả 348 hình của cú nâng',()=>{
   const shot=byKey('12'),c=new T.PerspectiveCamera(shot.fov,9/16,.1,6000),v=new T.Vector3();
-  assert.equal(PORT_FLEET.length,19);
+  assert.equal(PORT_FLEET.length,35);
   const hulls=PORT_FLEET.flatMap(s=>hullParts(s).flatMap(p=>hullRing(s,p).map(([x,z])=>new T.Vector3(x,p.freeboard,z))));
   for(let frame=shot.start;frame<shot.end;frame++){
     const p=poseAt(shot,frame);c.position.fromArray(p.eye);c.lookAt(...p.look);c.rotateZ(p.roll);c.updateMatrixWorld(true);
     for(const pt of hulls){
       v.copy(pt).project(c);assert.ok(Math.max(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z))<=1,'frame '+frame);
+    }
+  }
+});
+
+test('các góc cuối giữ đội tàu trải ngang sông và chỉ C16 ở nhịp còi xa',()=>{
+  for(const key of ['14','14b','15b']){
+    const shot=byKey(key),camera=new T.PerspectiveCamera(shot.fov,9/16,.1,6000);
+    for(let frame=shot.start;frame<shot.end;frame++){
+      const p=poseAt(shot,frame);camera.position.fromArray(p.eye);camera.lookAt(...p.look);camera.updateMatrixWorld(true);
+      const visible=PORT_FLEET.map(s=>({id:s.id,v:new T.Vector3(s.x,s.freeboard,s.z).project(camera)}))
+        .filter(({v})=>Math.max(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z))<=1);
+      if(key==='14b')assert.deepEqual(visible.map(s=>s.id),['C16']);
+      else{
+        assert.ok(visible.length>=12);
+        for(const min of [-1,-.5,0,.5])assert.ok(visible.some(({v})=>v.x>=min&&v.x<=min+.5));
+      }
     }
   }
 });

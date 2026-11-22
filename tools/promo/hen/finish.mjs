@@ -60,7 +60,7 @@ try{
           if(Math.max(Math.abs(a.leftSole-a.base[1]),Math.abs(a.rightSole-a.base[1]),Math.abs(a.seatContact-a.base[1]-a.seat))>.006)
             throw Error(s.id+' seated support');
         }
-        if(s.key==='12' && (record.minShips!==19||record.minCompleteHulls!==19))throw Error('Full fleet outside the crane frame');
+        if(s.key==='12' && (record.minShips!==(record.fleetSize??19)||record.minCompleteHulls!==(record.fleetSize??19)))throw Error('Full fleet outside the crane frame');
         if(s.key==='9' && !(hero.railGap<.025))throw Error('Rail out of reach');
         if(['15','15b'].includes(s.key) && !(hero.crossingFrames===0 && hero.joinedGap<.045 && hero.surfaceGap<.01 &&
           hero.handX[0]>=.2 && hero.handX[1]<=.8 && hero.handY[0]>=0 && hero.handY[1]<=.70))throw Error(s.id+' hand contact');

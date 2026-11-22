@@ -16,13 +16,13 @@ export const actorDir = path.join(sharedRoot, 'promo/hen/3d');
 export const output = path.join(sharedRoot, 'jobs-out/HENFILM3');
 export const ffmpeg = path.join(sharedRoot, 'jobs-out/PROMO_SHARED/bin/ffmpeg');
 export const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe');
-export const live = '5bc7978262fac09cc699c4265117488cb55000cc';
-const build = path.resolve('E/live');
+export const live = '910876ac5eef80fc89fa87f28177de8fce81fdd2';
+export const marketReplay = {revision:'5bc7978262fac09cc699c4265117488cb55000cc', build:path.resolve('E/h4')};
 
-export async function session(width, height, actorFiles, run) {
+export async function session(width, height, actorFiles, run, {revision=live,build=path.resolve('E/fleet-city')}={}) {
   if (!process.env.HPWORLD_GPU_LOCK && !process.env.HPWORLD_GPU_LOCK_DGPU) throw Error('Run via tools/qa/gpulock.mjs run --');
   const version = JSON.parse(fs.readFileSync(path.join(build, 'version.json')));
-  if (version.sha !== live) throw Error('Episode requires the pinned live build');
+  if (version.sha !== revision) throw Error('Episode requires the pinned live build');
   const tmp = fs.mkdtempSync(path.join(sharedRoot, 'tmp/hen-camera-'));
   process.env.TMPDIR = tmp;
   const {chromium} = await import(PW_URL);
@@ -64,6 +64,7 @@ export async function session(width, height, actorFiles, run) {
     });
     const gpu = await page.evaluate(() => ({tier:__hp.tier,gpu:__hp.gpu,canvas:[__hp.renderer.domElement.width,__hp.renderer.domElement.height]}));
     if (gpu.tier !== 3 || !gpu.gpu || /swiftshader|software|llvmpipe/i.test(gpu.gpu) || gpu.canvas[0] !== width || gpu.canvas[1] !== height) throw Error(JSON.stringify(gpu));
+    gpu.revision=version.sha;
     console.log(JSON.stringify(gpu));
     return await run(page,gpu,errors);
   } finally {

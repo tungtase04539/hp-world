@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import {session,ffmpeg,actorDir,sharedRoot} from './session.mjs';
-import {makeCut,gradeFilter,fadeStart} from './edition_a.mjs';
+import {session,ffmpeg,actorDir,sharedRoot,marketReplay} from './session.mjs';
+import {makeCut,gradeFilter,fadeStart,plateHour} from './edition_a.mjs';
 import {buildFfmpegArgs,openEncoder,looksBlank,pngSize} from '../ffmpeg.mjs';
 import {readHandoff} from './handoff.mjs';
 import {shoutEnvelope} from './voice.mjs';
@@ -16,10 +16,13 @@ const dir=path.resolve(arg('--out','E/'+mode+'-'+cast));fs.mkdirSync(dir,{recurs
 const only=arg('--only','').split(',').filter(Boolean);
 const selected=beats.filter(b=>!only.length||only.includes(b.key));
 if(!selected.length || only.some(k=>!selected.some(s=>s.key===k)))throw Error('Unknown beat selection');
+const replay=argv.includes('--replay-h4');
+if(replay&&(mode!=='motion'||selected.some(s=>s.start>=3174)))throw Error('HENFILM4 replay is for the copied prefix');
 const descriptor=selected.some(s=>s.cast.includes('hen'))?readHandoff(actorDir):{},files=new Set(descriptor.files);
 if(selected.some(s=>s.key==='11'))descriptor.shoutEnvelope=shoutEnvelope(beats.find(s=>s.key==='11'),path.join(inputs,'mix.wav'));
 await session(width,height,files,async(page,gpu,errors)=>{
   await page.evaluate(async()=>{window.henFilm=await import('/__hen/cast_a.mjs');window.henCut=await import('/__hen/edition_a.mjs');__promoClock.engage(30);});
+  const fleetSize=await page.evaluate(async()=>(await import('/js/lm/port_fleet_layout.js')).PORT_FLEET.length);
   for(const shot of selected){
     const start=Date.now(), img=path.join(dir,shot.id+'.png'), meta=path.join(dir,shot.id+'.json');
     const mp4=path.join(dir,shot.id+'.mp4'), partial=path.join(dir,shot.id+'.partial.mp4');
@@ -49,21 +52,30 @@ await session(width,height,files,async(page,gpu,errors)=>{
       const payload=await page.evaluate(({shot,frame,mode})=>{
         filmTime=(frame-shot.start)/30;
         henStage.pose=henCut.poseAt(shot,frame);
+        if(shot.key==='15b')__hp.setTime(henCut.hourAt(shot,frame)/24);
         let image;
         if(mode==='motion')henStage.stepPose();else image=henStage.still();
         return {image,night:__hp.dayNight.night,actors:henFilm.manifest(),yaw:henFilm.yaw(),water:henFilm.water(),fleet:henFilm.fleetInFrame(),hulls:henFilm.completeHulls()};
       },{shot,frame,mode});
+      if(shot.start>=3174 && ['master','probe'].includes(mode)){
+        const evidence=await page.evaluate(async()=>{
+          const {visibleFleet,readable}=await import('/__hen/fleet_visibility.mjs');
+          const boxes=visibleFleet();
+          return {boxes,readable:boxes.filter(readable).map(b=>b.id),bottom:henFilm.castBottom()};
+        });
+        payload.evidence=evidence;
+      }
       const {image,...metrics}=payload;
       if(mode==='motion')return metrics;
       const png=Buffer.from(image,'base64'),size=pngSize(png);
       if(size.width!==width||size.height!==height||looksBlank(png,width,height))throw Error('Invalid canvas '+shot.id+' frame '+frame);
       return {png,...metrics};
     };
-    const data={...gpu,cast,beat:shot.key,number:shot.number,start:shot.start,end:shot.end,grade:shot.grade,hour:shot.hour,
+    const data={...gpu,fleetSize,cast,beat:shot.key,number:shot.number,start:shot.start,end:shot.end,grade:shot.grade,hour:shot.hour,
       sampleFrame:stamp,frames:0,samples:[],subjects:{},pageErrors:[],mode,yaw:[]};
     function measure(actors,water,fleet,hulls){
-      if(hulls!=null)data.minCompleteHulls=Math.min(data.minCompleteHulls??19,hulls);
-      data.minShips=Math.min(data.minShips??19,fleet.length);
+      if(hulls!=null)data.minCompleteHulls=Math.min(data.minCompleteHulls??Infinity,hulls);
+      data.minShips=Math.min(data.minShips??Infinity,fleet.length);
       if(water)data.shallowestBottom=Math.max(data.shallowestBottom??-Infinity,water.bottom);
       for(const [id,a] of Object.entries(actors)){
         const [x,y]=a.screen;
@@ -86,9 +98,9 @@ await session(width,height,files,async(page,gpu,errors)=>{
     }
     if(mode==='probe'){
       for (const [tag,frame] of [['start',shot.start],['mid',stamp],['end',shot.end-1]]) {
-        const {png,night,actors,water,fleet,hulls}=await capture(frame);measure(actors,water,fleet,hulls);
+        const {png,night,actors,water,fleet,hulls,evidence}=await capture(frame);measure(actors,water,fleet,hulls);
         fs.writeFileSync(tag==='mid'?img:img.replace('.png','-'+tag+'.png'),png);
-        data.samples.push({frame,night,actors,water,fleet,hulls});
+        data.samples.push({frame,night,actors,water,fleet,hulls,evidence});
       }
     }else{
       const args=buildFfmpegArgs({fps:recordFps,width,height,crf:mode==='master'?15:16,preset:'fast',out:partial});
@@ -103,20 +115,38 @@ await session(width,height,files,async(page,gpu,errors)=>{
       const encoder=mode==='motion'?null:openEncoder(args,{bin:ffmpeg});
       try {
         for(let frame=shot.start;frame<shot.end;frame+=step){
-          const {png,night,actors,yaw,water,fleet,hulls}=await capture(frame);measure(actors,water,fleet,hulls);
+          const {png,night,actors,yaw,water,fleet,hulls,evidence}=await capture(frame);measure(actors,water,fleet,hulls);
           if(encoder)await encoder.write(png);
+          if(evidence)(data.visibility??=[]).push({frame,ships:evidence.readable,bottom:evidence.bottom});
           if(actors.vendor?.market)(data.market??=[]).push({frame,...actors.vendor.market});
           data.yaw.push({frame,actors:yaw});data.frames++;
           if(frame===shot.start||frame===shot.start+Math.floor((stamp-shot.start)/step)*step||frame+step>=shot.end){
-            data.samples.push({frame,night,actors,water,fleet,hulls});
+            data.samples.push({frame,night,actors,water,fleet,hulls,evidence});
           }
         }
       }finally{await encoder?.finish();}
       if(encoder)fs.renameSync(partial,mp4);
+    }
+    if(mode==='master'&&shot.key==='15b'){
+      const plate=await page.evaluate(async({shot,plateHour})=>{
+        henStage.action=null;
+        await henFilm.prepare({...shot,key:'endbg',cast:[]},{});
+        __hp.setTime(plateHour/24);
+        henStage.pose=henCut.poseAt(shot,shot.end-1);
+        const image=henStage.still();
+        const {visibleFleet,readable}=await import('/__hen/fleet_visibility.mjs');
+        return {image,cast:Object.keys(henFilm.manifest()),ships:visibleFleet().filter(readable).map(b=>b.id),
+          night:__hp.dayNight.night,hour:__hp.dayNight.hours};
+      },{shot,plateHour});
+      const {image,...metrics}=plate;
+      const png=Buffer.from(image,'base64'),size=pngSize(png);
+      if(size.width!==width||size.height!==height||looksBlank(png,width,height)||metrics.cast.length||metrics.ships.length<12)
+        throw Error('Invalid endcard plate');
+      fs.writeFileSync(path.join(dir,'endbg-raw.png'),png);data.plate=metrics;
     }
     data.pageErrors=errors.splice(0);data.seconds=(Date.now()-start)/1000;
     if(data.pageErrors.length)throw Error(shot.id+' '+data.pageErrors.join('\n'));
     fs.writeFileSync(meta,JSON.stringify(data,null,2));
     console.log(shot.id,'done',data.frames,data.seconds+'s');
   }
-});
+},replay?marketReplay:undefined);

@@ -28,10 +28,13 @@ const marks=[
   M('12',[-252,-1084],20.8,'night',[-670,166,-1085],[-340,-40,-1109],76,[-622,271,-1092],[-292,-54,-1109]),
   M('13',pier,8.13,'morning',[-29.68,3.00,-998.44],[-26.77,2.40,-1001.16],36,[-29.25,2.91,-998.78],[-26.72,2.43,-1001.15]),
   M('13b',pier,8.13,'morning',[-27.23,3.18,-997.20],[-26.42,2.54,-1001.65],46,[-27.35,3.24,-997.43],[-25.78,2.67,-1005.42]),
-  M('14',pier,17.92,'gold',[-30.70,4.31,-1003.15],[-23.85,2.82,-1008.48],51,[-28.95,3.94,-1005.28],[-24.22,2.94,-1009.57]),
-  M('14b',pier,18.13,'afterglow',[-14.12,3.87,-999.86],[-159,4.5,-1148],15),
-  M('15',pier,18.13,'afterglow',[-21.70,3.34,-1008.15],[-24.11,3.05,-1009.54],30,[-21.78,3.32,-1008.20],[-24.11,3.04,-1009.54]),
-  M('15b',pier,18.13,'afterglow',[-38.3,5.55,-998.2],[-22.2,3.4,-1010.9],39),
+  // Push along one bearing through the two pier marks. The downstream hulls stay on their bearings.
+  M('14',pier,17.92,'gold',[-35.80,3.78,-1004.03],[-23.60,2.91,-1008.79],38,
+    [-35.25,3.70,-1004.25],[-23.60,2.87,-1008.79]),
+  M('14b',pier,18.13,'afterglow',[-14.12,2.76,-999.86],[-159,1.48,-1148],14.5),
+  M('15',pier,18.13,'afterglow',[-17.99,3.17,-1009.46],[-24.14,2.49,-1009.46],25.5,
+    [-18.10,3.15,-1009.46],[-24.14,2.48,-1009.46]),
+  M('15b',pier,18.13,'afterglow',[-44.80,4.55,-1000.70],[-23.20,2.87,-1009.15],37),
 ];
 const casts={
   '2':['vendor'],'3':['girl','boy'],'4':['caller','worker','worker2'],'5':['elder'],'6':['hen',...neighbours],
@@ -51,6 +54,13 @@ export function makeCut(timeline){
     return {...mark,number:i+1,id:'f'+String(i+1).padStart(2,'0'),start,end,cast:casts[mark.key]??[],clip:clips[mark.key],
       horns:[0,21.7,times.get('12')],sampleFrame:start+Math.floor((end-start)*({'4':.78,'10':.84,'11':.23,'13b':.60,'15':.86,'15b':.36}[mark.key]??.52))};
   });
+}
+// Hold the locked composition through blue hour, then let the existing final-second fade take it out.
+export const plateHour=18.43;
+export function hourAt(shot,frame){
+  if(shot.key!=='15b')return shot.hour;
+  const t=Math.max(0,Math.min(1,(frame-shot.start)/(fadeStart*fps-shot.start-1)));
+  return shot.hour+(plateHour-shot.hour)*t*t*(3-2*t);
 }
 export const poseAt=interpolate;
 export const gradeFilter={...firstGrade,

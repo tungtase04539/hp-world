@@ -159,3 +159,20 @@ function inside(point){
 export function completeHulls(){
   return shot.key==='12'?fleetBounds.filter(s=>s.ring.every(inside)).length:null;
 }
+
+// Lowest on-screen vertex of the deformed city cast, including shoes, clothing and hands.
+export function castBottom(){
+  const v=new T.Vector3(),bottom={};
+  for(const [id,actor] of Object.entries(a)){
+    let y=-Infinity;
+    actor.group.traverseVisible(mesh=>{
+      if(!mesh.isMesh)return;
+      for(let i=0;i<mesh.geometry.attributes.position.count;i++){
+        mesh.getVertexPosition(i,v).applyMatrix4(mesh.matrixWorld).project(__hp.camera);
+        if(Math.abs(v.x)<=1&&Math.abs(v.z)<=1)y=Math.max(y,(1-v.y)/2);
+      }
+    });
+    if(Number.isFinite(y))bottom[id]=y;
+  }
+  return bottom;
+}
