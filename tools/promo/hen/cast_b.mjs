@@ -19,12 +19,14 @@ const locals={dan1:'P8_l2_f1',dan2:'P5_l1_f0',dan3:'P5_l2_f1'};
 const red=new T.Color(0xff5a1e),amber=new T.Color(0xffc070);
 let shot,B,actors={},active={},positions={},lens,contact=null,coatPoints,coatGap,intersection;
 const boards=new Set();
-let kerbRow,retake,power;
+let kerbRow,retake,power,story,practicals;
 function castMarks(s,t){
+  if(s.story)return story.marks(s,t,P);
   const a=marks(s,t,P,B);
   return s.retake?retake.block(s,t,P,a):a;
 }
 function shotCamera(s,t,a){
+  if(s.story)return story.camera(s,t,P,a);
   return s.retake?retake.camera(s,t,P,a):camera(s,t,P,a,B);
 }
 export function refresh(){
@@ -55,8 +57,14 @@ async function rig(id,descriptor){
 }
 export async function prepare(s,descriptor,bollard){
   if(!pool.size)install();
-  if(s.retake)retake??=await import('./retake_b.mjs');
+  if(s.retake||s.story)retake??=await import('./retake_b.mjs');
   retake?.reset();
+  practicals?.reset();
+  if(s.story){
+    story??=await import('./only_lamp_stage.mjs');
+    practicals??=await import('./only_lamp_light.mjs');
+    practicals.prepare();
+  }
   for(const a of Object.values(actors))a.group.removeFromParent();
   actors={};active={};shot=s;
   if(bollard){
@@ -75,10 +83,11 @@ export async function prepare(s,descriptor,bollard){
   henStage.steadyWalkers=false;
   const background=h.scene.getObjectByName('npc4_local');if(background)background.visible=false;
   const b=castMarks(s,s.time),l=shotCamera(s,s.time,b);
-  const partner=s.key==='11'?'be_gai':['18b','19','19b'].includes(s.key)?'me':null;
+  const partner=s.story?(['15','15b','16'].includes(s.key)?'me':null):
+    s.key==='11'?'be_gai':['18b','19','19b'].includes(s.key)?'me':null;
   contact=null;
   if(partner){
-    const together=s.key==='18b'?castMarks(s,(s.end-1)/30):b;
+    const together=s.key==='18b'||s.story?castMarks(s,(s.end-1)/30):b;
     const dx=together[partner].x-together.hen.x,dz=together[partner].z-together.hen.z;
     contact=bodyIntersection(actors.hen.group,actors[partner].group,new T.Vector3(dx,0,dz).normalize());
   }
@@ -97,7 +106,7 @@ function place(id,a,m,t){
   const u=t-shot.time,g=a.group,clock=m.anim??(u+(m.phase??0)),walk=m.style==='walk';
   g.visible=true;g.position.set(m.x,footSurfaceY(m.x,m.z,2),m.z);g.rotation.set(0,m.yaw,0);g.updateMatrixWorld(true);
   if(id==='hen'){
-    if(a.lastClip!==m.clip||shot.key==='11'){a.start(m.clip);a.lastClip=m.clip;}
+    if(a.lastClip!==m.clip||(!shot.story&&shot.key==='11')){a.start(m.clip);a.lastClip=m.clip;}
     const opt={bodyBearing:m.yaw};
     if(m.settle!=null&&m.clip==='walk')opt.settle=m.settle;
     if(m.clip==='whistle')opt.clipTime=2.9;
@@ -106,11 +115,13 @@ function place(id,a,m,t){
   }else if(a.select){
     const duration=a.select(m.clip,m.borrow?actors[m.borrow].animations:undefined);
     const animate=walk||m.anim!=null||['Catching_Breath','Talk_with_Hands_Open'].includes(m.clip);
-    a.sample(animate?(clock*(walk?1:.68))%duration:.65);
+    a.sample(m.freeze??(animate?(clock*(walk?1:.68))%duration:.65));
   }else{if(walk)a.stride(clock);else a.animate();}
   a.blocking.steadyBody(m.yaw);
   if(shot.retake&&id==='me')retake.lowerShoulders(a,m.yaw);
+  if(shot.story)practicals.pose(a,m);
   a.blocking.face(m.yaw,m.pitch);
+  if(shot.story)practicals.gesture(a,id,m,t);
   if(m.gesture==='shout'||m.gesture==='whistle')a.blocking.mouth(m.gesture==='shout'?'shout':'whistle',1);
   if(m.gesture==='whistleAtChest')a.blocking.reach('Right',g.localToWorld(new T.Vector3(-.09,1.03,.30)));
   if(m.gesture==='chest'){
@@ -119,6 +130,7 @@ function place(id,a,m,t){
     a.blocking.reach('Right',target);
   }
   g.updateMatrixWorld(true);
+  if(m.plant)a.blocking.plantFeet((x,z)=>footSurfaceY(x,z,2));
   const correction=soleContact(a);g.position.y-=correction;g.updateMatrixWorld(true);
   a.error=Math.abs(soleContact(a));
 }
@@ -158,13 +170,14 @@ export function cue(t,orbit=0){
   }
   h.camera.clearViewOffset();henStage.pose=lens;
   const occupied=shot.key==='16c'?[P.worker]:shot.key==='16'||shot.key==='16b'?[P.fish,P.home]:[P.home,P.fish];
-  power=powerAt(shot,t,P,occupied);
-  for(const p of power.lamps)if(p.heat!=null)p.color=red.clone().lerp(amber,p.heat).toArray();
+  power=shot.story?story.power(shot,t,P):powerAt(shot,t,P,occupied);
+  if(!shot.story)for(const p of power.lamps)if(p.heat!=null)p.color=red.clone().lerp(amber,p.heat).toArray();
   if(shot.retake&&shot.key==='7')power.distantTraffic=[lens.eye[0],lens.eye[2],50];
   lights.power(power);
 }
 function compose(){
   const c=h.camera;c.clearViewOffset();c.updateMatrixWorld(true);
+  if(lens.fixed||lens.portrait)return;
   let bottom=.665;
   for(const [id,a] of Object.entries(active)){
     for(const [m,i] of a.soles){m.getVertexPosition(i,v);m.localToWorld(v);v.project(c);
@@ -183,6 +196,7 @@ export function play(t){
   if(h.bloomPass)h.bloomPass.strength=.19;
   compose();
   if(shot.retake)retake.light(shot,P,power);
+  if(shot.story)practicals.illuminate(shot,power,positions,active);
 }
 export function audit(exact=false){
   if(exact&&contact)intersection=contact();
@@ -195,7 +209,11 @@ export function audit(exact=false){
     people[id]={head:[(head.x+1)*.5,(1-head.y)*.5],bottom,footError:a.error,place:[p.x,p.y,p.z]};
   }
   return {actors:sampleYaw(active,h.scene,cam),people,coatGap,intersection,
+    ...(shot.story?{framing:practicals.evidence(power.lamps[0],active)}:{}),
     ...(shot.retake?{framing:retake.measure(shot,active,P)}:{}),
     forbiddenDraws:[...boards].filter(o=>o.layers.test(cam.layers)).length};
 }
 export {P as locations};
+export function still(t){
+  return henStage.still(shot.story?canvas=>practicals.grade(canvas,shot,t,P):undefined);
+}

@@ -16,7 +16,7 @@ const signPower={value:1};
 const treeCircle={value:new T.Vector3(0,0,0)},treeMats=new WeakSet();
 // Reserve the camera's sightline on the film layer. The live tree culler keeps
 // packing instances, so match root coordinates rather than transient draw indices.
-function clearSightline(x,z,radius){
+export function clearSightline(x,z,radius){
   treeCircle.value.set(x,z,radius);
   for(const o of h.scene.children){
     if(!o.isInstancedMesh||!/^trees_/.test(o.name)||o.name==='trees_far_imp')continue;
@@ -155,18 +155,30 @@ function lampPart(name,variant){
   for(const k of ['position','normal','color'])g.setAttribute(k,attrs[k]);
   g.setIndex(indices);return g;
 }
-function foregroundLamp(P){
+export function foregroundLamp(P,{x=-.28,y=.76,size=.235,circuit}={}){
   if(!insert){
     const metal=new T.Mesh(lampPart('props_furniture',3),new T.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:.18}));
     const glass=new T.Mesh(lampPart('props_lamp_glow',0),new T.MeshStandardMaterial({roughness:.42}));
     insert=new T.Group();insert.add(metal,glass);h.scene.add(insert);
+    insert.userData.native=[metal.material,glass.material];
+  }
+  // The split-focus fixture sits between the lens and the actors. Isolate its
+  // exposure from the close portrait bounce and drive the glass by its circuit.
+  const materials=circuit?(insert.userData.plate??=[
+    new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),new T.MeshBasicMaterial({toneMapped:false})
+  ]):insert.userData.native;
+  insert.children.forEach((part,i)=>{part.material=materials[i];});
+  if(circuit){
+    const k=Math.min(1,circuit.k),tint=new T.Color(...circuit.color);
+    materials[0].color.setHex(0x535b64).lerp(new T.Color(0xa99a80),k);
+    materials[1].color.setHex(0x242932).lerp(tint.lerp(new T.Color(0xffffff),.47*k),k);
   }
   insert.visible=true;
   const cam=h.camera,depth=1.35,height=2*depth*Math.tan(T.MathUtils.degToRad(cam.fov/2));
-  const dir=new T.Vector3(-.28,.76,0).unproject(cam).sub(cam.position);
+  const dir=new T.Vector3(x,y,0).unproject(cam).sub(cam.position);
   dir.multiplyScalar(depth/dir.dot(cam.getWorldDirection(new T.Vector3())));
   const glassCentre=new T.Vector3(2.17,9.32,0);
-  const scale=height*.235;
+  const scale=height*size;
   const localHead=new T.Vector3(P.home.x-P.home.base[0],0,P.home.z-P.home.base[2]);
   insert.rotation.y=Math.atan2(-localHead.z,localHead.x);
   insert.scale.setScalar(scale);
@@ -179,6 +191,9 @@ export function reset(){
   if(ambience){h.dayNight.hemi.intensity=ambience.hemi;h.scene.environmentIntensity=ambience.env;h.renderer.toneMappingExposure=ambience.exposure;
     if(ambience.signals)ambience.signals.visible=true;ambience=null;}
   signPower.value=h.dayNight.night;
+}
+export function shopPower(k){
+  shopCircuit();wireFacades();signPower.value=h.dayNight.night*k;
 }
 export function light(s,P,state){
   const k=s.key;

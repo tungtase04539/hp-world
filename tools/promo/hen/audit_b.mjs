@@ -5,13 +5,15 @@ import path from 'node:path';
 import {spawn,execFileSync} from 'node:child_process';
 import {inputs,destination} from './session_b.mjs';
 import {makeCut,retakeKeys} from './edition_b.mjs';
+import {onlyLampCut} from './only_lamp_cut.mjs';
 import {ffmpeg} from './session.mjs';
 const preview=process.argv.includes('--preview');
 const retake=process.argv.includes('--retake');
+const story=process.argv.includes('--only-lamp');
 if(retake&&preview)throw Error('HENEP2F is picture-only');
-const movieDir=retake?path.join(path.dirname(destination),'HENEP2F'):destination;
+const movieDir=story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
 const movie=path.join(movieDir,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
-const beats=makeCut(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
+const beats=(story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
 const w=360,h=640,ratio=3,nativeWidth=w*ratio,nativeHeight=h*ratio;
 const size=w*h,mask=new Uint8Array(size),visited=new Uint8Array(size),queue=new Int32Array(size);
 function boxes(rgb){
@@ -79,7 +81,7 @@ for await(const chunk of decoder.stdout){
     frame++;used=0;
   }
 }
-const expected=beats.at(-1).end+(preview?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
+const expected=beats.at(-1).end+(preview&&!story?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
 if(await done!==0||used||frame!==expected)throw Error('Incomplete image audit '+frame);
 const out=path.resolve(retake?'E/retake/sign-review':preview?'E/preview-sign-review':'E/sign-review');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'tracks.json'),JSON.stringify({frames:frame,width:w,height:h,nativeWidth,nativeHeight,tracks},null,2));

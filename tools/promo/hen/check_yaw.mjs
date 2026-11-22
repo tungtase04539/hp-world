@@ -8,6 +8,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {makeCut} from './edition_a.mjs';
 import {makeCut as episodeTwoCut,castAtFrame} from './edition_b.mjs';
+import {onlyLampCut,expectedCast} from './only_lamp_cut.mjs';
 
 // Follow running extrema. Small steps accumulate, but jitter at a held angle
 // cannot become a reversal until it retreats more than six degrees from a peak.
@@ -69,14 +70,15 @@ export function yawTable(beats,read){
   return {table:lines.join('\n'),pass};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const episodeTwo=process.argv.includes('--ep2');
-  const i=process.argv.indexOf('--input'),dir=i<0?(episodeTwo?'E/master':'E/motion-hen'):process.argv[i+1];
+  const story=process.argv.includes('--only-lamp'),episodeTwo=story||process.argv.includes('--ep2');
+  const i=process.argv.indexOf('--input'),dir=i<0?(story?'E/only-lamp/edit':episodeTwo?'E/master':'E/motion-hen'):process.argv[i+1];
   if(i<0&&!episodeTwo){
     const shoot=fileURLToPath(new URL('shoot.mjs',import.meta.url));
     execFileSync(process.execPath,[shoot,'--mode','motion','--out',dir],{stdio:'inherit'});
   }
   const timeline=JSON.parse(fs.readFileSync(path.join(os.homedir(),'hp-world-work/promo/hen',episodeTwo?'ep2':'ep1b','timeline.json')));
-  const cut=episodeTwo?episodeTwoCut(timeline).map(s=>({...s,castAt:f=>castAtFrame(s,f)})):makeCut(timeline);
+  const cut=story?onlyLampCut(timeline):episodeTwo?episodeTwoCut(timeline).map(s=>({...s,castAt:f=>castAtFrame(s,f)})):makeCut(timeline);
+  if(story)for(const s of cut)s.castAt=f=>expectedCast(s,f,cut);
   const select=process.argv.find(a=>a.startsWith('--beats='))?.slice(8).split(',');
   if(select?.some(key=>!cut.some(s=>s.key===key)))throw Error('Unknown beat selection');
   const beats=select?cut.filter(s=>select.includes(s.key)):cut;

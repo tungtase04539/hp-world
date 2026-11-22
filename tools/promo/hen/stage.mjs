@@ -60,11 +60,12 @@ function step() {
   if (h.renderer.getContext().isContextLost()) throw Error('WebGL context lost');
   return n !== h.renderer.info.render.frame;
 }
-function still() {
+function still(processImage) {
   const before=poses;
   if (!step()) throw Error('Capture clock missed a frame');
   if(beforeRender && !grabRoom && poses!==before+1)throw Error('Missing or repeated actor pose');
-  return h.renderer.domElement.toDataURL('image/png').split(',')[1];
+  const canvas=h.renderer.domElement;
+  return (processImage?processImage(canvas):canvas).toDataURL('image/png').split(',')[1];
 }
 function stepPose() {
   // Advance the same game and cast frame without rasterizing a replacement take.
