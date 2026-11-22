@@ -29,6 +29,9 @@ export const WEEK = {
 };
 
 export const ENTRIES = [
+  { date: '2026-11-22', title: ['Phố tự nhiên hơn', 'A more natural street'], tags: ['life'], items: [
+    ['smooth', ['Người bán hàng và người qua đường đứng thong thả, không còn ngó nghiêng trái phải.', 'Shopkeepers and passers-by now stand at ease instead of glancing left and right.']],
+  ] },
   { date: '2026-11-21', title: ['Nhẹ hơn, gần nhau hơn', 'Lighter, and closer together'], tags: ['phone', 'account', 'web'], items: [
     ['new', ['Điện thoại trong phố trượt lên từ dưới, bốn thẻ bấm một tay — vừa xem bản đồ vừa đi.', 'The in-city phone now slides up from below with four one-thumb tabs, so you can read the map and walk.']],
     ['smooth', ['Điện thoại và máy yếu dựng phố nhanh hơn, bớt khựng lúc mới vào.', 'Phones and modest devices build the city faster, with fewer hiccups at the start.']],
