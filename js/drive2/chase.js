@@ -1,6 +1,11 @@
 // One heading delta per physics frame includes steering, sliding and replicated corrections.
 const angle = a => Math.atan2(Math.sin(a), Math.cos(a));
 
+export function portraitDriveFov(fov, aspect) {
+  if (!(aspect > 0 && aspect < 1)) return fov;
+  return Math.min(90, Math.max(fov, 360 / Math.PI * Math.atan(Math.tan(Math.PI / 6) / aspect)));
+}
+
 export function createChase(cam, camera, target, fp, surfaceY, hooks, player, scene) {
   let vehicle = null, previous = 0, mountTime = 0, blockedFrames = 0;
   let walkYaw, walkPitch, walkDist, walkCur, walkDrag;

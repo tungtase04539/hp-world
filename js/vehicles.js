@@ -326,6 +326,14 @@ export function unregisterVehicleTemplate(type, tpl) {
   const entry = V2_TEMPLATES.get(type);
   return !!entry && entry.tpl === tpl && V2_TEMPLATES.delete(type);
 }
+export function requestDismount(vehicle, dismount) {
+  if (HP_DRIVE2 && vehicle && (vehicle.stopToLeave || Math.abs(vehicle.vel) * 3.6 > 3)) {
+    vehicle.stopToLeave = true;
+    return false;
+  }
+  return dismount();
+}
+
 export function createVehicles(scene, groundHeight, waterHeight, spawns, resolveCollisions, opts = {}) {
   const feelInput = {}, euler = {};
   const R = opts.playRadius || Infinity;
@@ -383,7 +391,9 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     const vel0 = v.vel;
     const holdBrake = HP_DRIVE2 && touchBrake && fwdInput < -.05;
     if (v.brakeHold && !holdBrake) v.brakeHold = 0;
-    if (fwdInput > 0.05) {
+    if (HP_DRIVE2 && v.stopToLeave) {
+      v.vel = Math.sign(v.vel) * Math.max(0, Math.abs(v.vel) - brakeCap * step);
+    } else if (fwdInput > 0.05) {
       if (v.vel < -0.05) v.vel = Math.min(0, v.vel + brakeCap * step);
       else {
         const vmax = v.speed * fwdInput;

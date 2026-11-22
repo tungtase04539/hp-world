@@ -121,6 +121,10 @@ function ensureEls() {
   return true;
 }
 
+let rideTimer = 0, ridePointer = null;
+function cancelRideHold() {
+  clearTimeout(rideTimer); ridePointer = null;
+}
 function bindUi() {
   if (bound) return;
   bound = true;
@@ -153,7 +157,13 @@ function bindUi() {
   const press = (el, act, enabled = () => true) => {
     el.addEventListener('pointerdown', e => {
       if (!enabled()) return;
-      firstLabel(el); e.preventDefault(); suppressed.add(el); act();
+      firstLabel(el); e.preventDefault(); suppressed.add(el);
+      if (HP_DRIVE2 && mounted && el === els.ride && e.pointerType === 'touch') {
+        if (ridePointer !== null) return;
+        ridePointer = e.pointerId;
+        el.setPointerCapture?.(e.pointerId);
+        rideTimer = setTimeout(() => { if (mounted && slot === 'leave') act(); }, 300);
+      } else act();
     }, { passive: false });
     el.addEventListener('pointercancel', () => { suppressed.delete(el); });
     el.addEventListener('click', e => {
@@ -164,6 +174,8 @@ function bindUi() {
       if (enabled()) { firstLabel(el); act(); }
     });
   };
+  const endRide = e => { if (e.pointerId === ridePointer) cancelRideHold(); };
+  for (const event of ['pointerup','pointercancel','lostpointercapture']) els.ride.addEventListener(event,endRide);
   press(els.ctx, pressInteract, () => !els.ctx.disabled);
   press(els.jump, pressJump);
   press(els.horn, pressJump);
@@ -186,6 +198,7 @@ function bindUi() {
 }
 
 function cancelGestures() {
+  cancelRideHold();
   clearTimeout(runTimer);
   joyId = thrId = null; joyFwd = 0;
   setJoystick(0, 0); setThrottle(0); cancelAutoRun();
@@ -384,7 +397,7 @@ function applyLabels() {
   label(els.quick, langText('Câu nói nhanh và động tác', 'Quick phrases and gestures'));
   els.chatText.textContent = '';
   label(els.chat, langText('Trò chuyện · giữ để mở câu nói nhanh', 'Chat · hold for quick phrases'));
-  label(els.ride, slot === 'leave' ? langText('Xuống xe', 'Dismount') : slot === 'enter' ? langText('Lên xe', 'Mount') : langText('Gọi xe', 'Call vehicle'));
+  label(els.ride, slot === 'leave' ? (HP_DRIVE2 ? langText('Giữ để xuống xe', 'Hold to dismount') : langText('Xuống xe', 'Dismount')) : slot === 'enter' ? langText('Lên xe', 'Mount') : langText('Gọi xe', 'Call vehicle'));
   els.ride.dataset.vehicleState = slot;
   label(els.jump, t('touchJump')); label(els.horn, t('touchHorn'));
   els.jump.title = t('touchJump');

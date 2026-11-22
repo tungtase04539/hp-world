@@ -67,3 +67,20 @@ test('touch brake comes to a full stop and waits 0.4 s before reversing',()=>{
   update(v,dt,-1,0,0,true);assert.ok(v.vel<0);
   v.vel=0;update(v,dt,0,0,0,false);update(v,dt,-1,0,0,true);assert.equal(v.vel,0);
 });
+
+test('interact at 11 m/s brakes before dismounting and cannot cross into reverse',async()=>{
+  const {requestDismount}=await import('../js/vehicles.js');
+  const {readFileSync}=await import('node:fs');
+  const main=readFileSync(new URL('../js/main.js',import.meta.url),'utf8');
+  const handler=main.slice(main.indexOf('function handleInteract('),main.indexOf('// MP-2: nối mạng'));
+  let leaves=0;
+  const quit=()=>{leaves++;return true;};
+  const api=createVehicles(new Scene(),()=>2,()=>-2,[{type:'motorbike',x:0,z:0}],null);
+  const v=api.vehicles[0];v.vel=11;v.mounted=true;
+  const use=new Function('pState','requestDismount','dismount','gameCtx','ui','isMinigameOpen','nearestInteraction',
+    handler+';return handleInteract;')({mounted:v},requestDismount,quit,{}, {isDialogueOpen:()=>false,isInfoOpen:()=>false,isHelpOpen:()=>false},()=>false,()=>({kind:'dismount'}));
+  use();assert.equal(leaves,0);assert.equal(v.vel,11);assert.equal(v.pos.z,0);
+  for(let i=0;i<100;i++){api.update(v,1/60,1,0,0);assert.ok(v.vel>=0);}
+  assert.equal(v.vel,0);assert.ok(v.pos.z>6&&v.pos.z<9);
+  assert.match(main,/v\.stopToLeave && v\.vel === 0\) \{ v\.stopToLeave = false; if \(dismount\(\)\) return;/);
+});

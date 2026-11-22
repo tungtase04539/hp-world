@@ -15,7 +15,7 @@ import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import {
 import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
-import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
+import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
@@ -469,7 +469,7 @@ function updatePlayerShadow(dt) {
 // góc "drone" của __hp.teleport (dist 120-160) giữ nguyên để ảnh QA so sánh được.
 const cam = { yaw: 0, pitch: 0.34, dist: 13, cur: 13, lastDrag: -1e9, occlude: true, snap: true, head: Infinity };
 const CAM_MIN = 3, CAM_MAX = TIER <= 1 ? 90 : 640;   // 18/11 chủ dự án: điện thoại có trần zoom out (90 m); PC giữ 640
-const _ptrs = new Map();   // pointerId → {x, y}
+const zoomMax = () => HP_DRIVE2 && pState.mounted ? (IS_MOBILE ? 25 : 640) : CAM_MAX; const _ptrs = new Map();   // pointerId → {x, y}
 let _pinch0 = 0;
 const _pinchDist = () => { const [a, b] = [..._ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener('pointerdown', (e) => {
@@ -483,7 +483,7 @@ window.addEventListener('pointermove', (e) => {
   if (HP_DRIVE2 && pState.mounted && _ptrs.size === 1 && !driveDrag(p, dx, dy)) return; p.x = e.clientX; p.y = e.clientY;
   if (_ptrs.size >= 2) {                            // 2 ngón: chỉ zoom
     const d = _pinchDist();
-    if (_pinch0 > 20 && d > 20) cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist * _pinch0 / d));
+    if (_pinch0 > 20 && d > 20) cam.dist = Math.min(zoomMax(), Math.max(CAM_MIN, cam.dist * _pinch0 / d));
     _pinch0 = d;
     return;
   }
@@ -495,7 +495,7 @@ const _ptrUp = (e) => { _ptrs.delete(e.pointerId); if (_ptrs.size < 2) _pinch0 =
 window.addEventListener('pointerup', _ptrUp);
 window.addEventListener('pointercancel', _ptrUp);
 canvas.addEventListener('wheel', (e) => {
-  cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
+  cam.dist = Math.min(zoomMax(), Math.max(CAM_MIN, cam.dist + e.deltaY * 0.012 * Math.max(1, cam.dist / 24)));
 }, { passive: true });
 
 // vector tạm dùng lại mỗi khung hình (tránh cấp phát → GC giật)
@@ -625,7 +625,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 }
 function mount(v) {
   pState.mounted = v;
-  v.mounted = true; if (HP_DRIVE2) v.keySteer = v.brakeHold = 0;
+  v.mounted = true; if (HP_DRIVE2) { v.keySteer = v.brakeHold = 0; v.stopToLeave = false; }
   player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
@@ -720,7 +720,7 @@ function placePlayer(x, z, yaw) {
 // ============ Nút "Gọi xe máy" ============
 let personalMoto = null;
 function callMoto(fromPhone=false) {
-  if (pState.mounted) { if(!fromPhone){dismount();return {ok:false,reason:'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
+  if (pState.mounted) { if(!fromPhone){requestDismount(pState.mounted, dismount);return {ok:false,reason:pState.mounted?.stopToLeave?'Đang phanh để xuống xe.':'Đã xuống xe.'};} return {ok:false,reason:'Bạn đang ở trên xe. Xuống xe trước khi gọi xe mới.'}; }
   if (spotY(pState.pos.x, pState.pos.z, pState.pos.y) < 0.35) {   // đang trên nước/thuyền (mặt cầu nâng = trên cạn)
     ui.toast(tx({ vi: '🏍️ Cần đứng trên bờ mới gọi được xe máy!', en: '🏍️ Stand on land to call a motorbike!' }));
     return {ok:false,reason:'Cần đứng trên bờ mới gọi được xe máy.'};
@@ -767,7 +767,7 @@ function updateMounted(dt, time) {
     const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
     if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
   }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
-  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake);
+  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake); if (v.stopToLeave && v.vel === 0) { v.stopToLeave = false; if (dismount()) return; }
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
   _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);
@@ -882,7 +882,7 @@ function handleInteract(vehicleOnly = false) {
     try { act.run(gameCtx); } catch (err) { console.warn('[interact] mục tương tác Đợt 1 lỗi:', err); }
     return;
   }
-  if (act.kind === 'dismount') dismount();
+  if (act.kind === 'dismount') requestDismount(pState.mounted, dismount);
   else if (act.kind === 'mount') mount(act.v);
   else if (act.kind === 'info') { ui.showInfo(act.lm); quests.discoverLandmark(act.lm); gamehooks.emit('questBoard', act.lm); }
   else if (act.kind === 'npc') {
