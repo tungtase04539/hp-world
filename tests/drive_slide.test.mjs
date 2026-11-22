@@ -60,3 +60,10 @@ test('a boat checks its bow, stays afloat, and both boat and moto can pivot at r
     assert.ok(Math.abs(parked.v.heading)>=.249);assert.equal(parked.v.pos.z,0);
   }
 });
+test('touch brake comes to a full stop and waits 0.4 s before reversing',()=>{
+  const {vehicles:[v],update}=createVehicles(new Scene(),()=>2,()=>-2,[{type:'motorbike',x:0,z:0}],null);
+  const dt=.05;v.vel=.15;update(v,dt,-1,0,0,true);assert.equal(v.vel,0);
+  for(let i=0;i<8;i++){update(v,dt,-1,0,0,true);assert.equal(v.vel,0);}
+  update(v,dt,-1,0,0,true);assert.ok(v.vel<0);
+  v.vel=0;update(v,dt,0,0,0,false);update(v,dt,-1,0,0,true);assert.equal(v.vel,0);
+});

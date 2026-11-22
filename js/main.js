@@ -15,7 +15,7 @@ import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import {
 import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
-import { createVehicles } from './vehicles.js';
+import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
@@ -480,7 +480,7 @@ window.addEventListener('pointermove', (e) => {
   const p = _ptrs.get(e.pointerId);
   if (!p) return;                                   // ngón trên joystick/nút: không phải của camera
   const dx = e.clientX - p.x, dy = e.clientY - p.y;
-  p.x = e.clientX; p.y = e.clientY;
+  if (HP_DRIVE2 && pState.mounted && _ptrs.size === 1 && !driveDrag(p, dx, dy)) return; p.x = e.clientX; p.y = e.clientY;
   if (_ptrs.size >= 2) {                            // 2 ngón: chỉ zoom
     const d = _pinchDist();
     if (_pinch0 > 20 && d > 20) cam.dist = Math.min(CAM_MAX, Math.max(CAM_MIN, cam.dist * _pinch0 / d));
@@ -512,7 +512,7 @@ function updateCamera(dt) {
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
   else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.look ? ci.look(cam, ceil - pState.pos.y, dt) : ci.targetHeight(ceil - pState.pos.y) : 2.2));
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
-  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
+  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > (HP_DRIVE2 ? 600 : 1500)) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
   }
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
@@ -625,7 +625,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 }
 function mount(v) {
   pState.mounted = v;
-  v.mounted = true;
+  v.mounted = true; if (HP_DRIVE2) v.brakeHold = 0;
   player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
@@ -767,7 +767,7 @@ function updateMounted(dt, time) {
     const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
     if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
   }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
-  updateVehicle(v, dt, input.forward, input.right, time);
+  updateVehicle(v, dt, input.forward, input.right, time, input.touchBrake);
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
   _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);

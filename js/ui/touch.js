@@ -8,6 +8,8 @@
 // - Chống cử chỉ hệ thống: touch-action:none + preventDefault (css/touch.css) + chặn gesturestart/gesturechange
 //   của Safari iOS (user-scalable=no bị bỏ qua → chụm 2 ngón trên HTML sẽ phóng cả trang).
 // Khởi động ở `early` (đăng ký worldReady): chỉ cần DOM + input, không đợi ctx đầy đủ của thế giới.
+import { HP_DRIVE2 } from '../drive2/flag.js';
+import { driveStick } from './touchmath.js';
 import { on } from '../gamehooks.js';
 import { t, onLangChange } from '../i18n.js';
 import {
@@ -211,8 +213,16 @@ function hideJoystick() {
   }, 150);
 }
 
+const driveAxes = { x: 0, y: 0, steer: 0, throttle: 0 };
 function applyJoy(px, py) {
   if (joyId === null) return;
+  if (mounted && HP_DRIVE2) {
+    driveStick(joyOx, joyOy, px, py, driveAxes);
+    setKnob(driveAxes.x * TOUCH.JOY_R, -driveAxes.y * TOUCH.JOY_R);
+    setJoystick(driveAxes.steer, 0);
+    setThrottle(driveAxes.throttle);
+    return;
+  }
   const v = joyVector(joyOx, joyOy, px, py);
   if (mounted) {                                        // trên xe: trục ngang CHỈ lái
     setKnob(v.x * TOUCH.JOY_R, -v.y * TOUCH.JOY_R);

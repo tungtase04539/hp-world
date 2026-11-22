@@ -365,7 +365,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     return Math.max(-cap, Math.min(cap, yaw));
   }
 
-  function update(v, dt, fwdInput, turnInput, time) {
+  function update(v, dt, fwdInput, turnInput, time, touchBrake = false) {
     if (v.steering) {
       v.steerAngle = turnInput * .62 / (1 + Math.abs(v.vel) / 9);
       v.steering.rotation.y = v.steerAngle;
@@ -375,6 +375,8 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     // --- dọc: ga / phanh / lùi / trôi (tốc độ tối đa + tăng tốc giữ nguyên; ướt kẹp phanh còn brakeMax) ---
     const brakeCap = v.brake * gripMul(_envWet, st.type);
     const vel0 = v.vel;
+    const holdBrake = HP_DRIVE2 && touchBrake && fwdInput < -.05;
+    if (v.brakeHold && !holdBrake) v.brakeHold = 0;
     if (fwdInput > 0.05) {
       if (v.vel < -0.05) v.vel = Math.min(0, v.vel + brakeCap * step);
       else {
@@ -383,7 +385,10 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
         else v.vel = Math.max(vmax, v.vel - (0.8 + 0.02 * v.vel * v.vel) * step);
       }
     } else if (fwdInput < -0.05) {
-      if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH
+      if (holdBrake && v.vel >= 0 && !(v.brakeHold >= .4 - 1e-9)) {
+        v.brakeHold = v.vel === 0 ? Math.min(.4, (v.brakeHold || 0) + step) : 0;
+        v.vel = Math.max(0, v.vel - brakeCap * step);
+      } else if (v.vel > 0.3) v.vel = Math.max(0, v.vel - brakeCap * step);          // S khi đang tiến = PHANH
       else v.vel = Math.max(-v.rev * -fwdInput, v.vel - v.accel * 0.6 * step);   // dừng rồi mới lùi (chậm)
     } else {
       const drag = (v.land ? 0.7 : 0.35) + 0.02 * v.vel * v.vel;           // ma sát lăn + gió (nước: trôi xa hơn)

@@ -11,6 +11,7 @@ export const input = {
   escape: false,             // edge-triggered (Esc), tiêu thụ bằng consumeEscape()
   isTouch: false,
   claimContextActions,
+  get touchBrake() { return throttle < -.05; },
 };
 
 // Only contextual actions are leased. The G5 document-capture handler remains
