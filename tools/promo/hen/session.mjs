@@ -19,7 +19,7 @@ export const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe');
 export const live = '910876ac5eef80fc89fa87f28177de8fce81fdd2';
 export const marketReplay = {revision:'5bc7978262fac09cc699c4265117488cb55000cc', build:path.resolve('E/h4')};
 
-export async function session(width, height, actorFiles, run, {revision=live,build=path.resolve('E/fleet-city')}={}) {
+export async function session(width, height, actorFiles, run, {revision=live,build=path.resolve('E/fleet-city'),flags={},filmImports={}}={}) {
   if (!process.env.HPWORLD_GPU_LOCK && !process.env.HPWORLD_GPU_LOCK_DGPU) throw Error('Run via tools/qa/gpulock.mjs run --');
   const version = JSON.parse(fs.readFileSync(path.join(build, 'version.json')));
   if (version.sha !== revision) throw Error('Episode requires the pinned live build');
@@ -32,7 +32,7 @@ export async function session(width, height, actorFiles, run, {revision=live,bui
     browser = await chromium.launch({...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:'chrome'}),
       headless:true, timeout:180000, args:[...gpuChromeArgs(), ...chromeArgs(process.platform,{width,height}), '--disable-dev-shm-usage']});
     const ctx = await browser.newContext({viewport:{width,height}, deviceScaleFactor:1, serviceWorkers:'block', locale:'vi-VN'});
-    const shot = {tier:3,time:16,deps:[], flags:{timefreeze:1,labels:0}};
+    const shot = {tier:3,time:16,deps:[], flags:{timefreeze:1,labels:0,...flags}};
     await ctx.addInitScript(installPromoClock, {seed:21112026,timers:false,forceVisible:true,epochMs:Date.UTC(2026,10,21,8)});
     await ctx.addInitScript(entries => {for (const [k,v] of Object.entries(entries)) localStorage.setItem(k,v);}, shotStorage(shot));
     const page = await ctx.newPage(), errors = [];
@@ -43,7 +43,12 @@ export async function session(width, height, actorFiles, run, {revision=live,bui
       const url = new URL(route.request().url());
       if (url.protocol === 'data:' || url.protocol === 'blob:') return route.continue();
       if (url.origin !== host.origin) return route.abort();
-      if (url.pathname === '/index.html') return route.fulfill({contentType:'text/html', body:bootstrapHtml(fs.readFileSync(path.join(build,'index.html'),'utf8'))});
+      if (url.pathname === '/index.html') {
+        let html = fs.readFileSync(path.join(build,'index.html'),'utf8');
+        if (Object.keys(filmImports).length) html = html.replace(/(<script type="importmap">)([\s\S]*?)(<\/script>)/,
+          (_,open,json,close) => {const map=JSON.parse(json);Object.assign(map.imports,filmImports);return open+JSON.stringify(map)+close;});
+        return route.fulfill({contentType:'text/html',body:bootstrapHtml(html)});
+      }
       if (/^\/__hen\/[a-z_]+\.mjs$/.test(url.pathname)) return route.fulfill({contentType:'text/javascript',path:path.join(here,url.pathname.slice(7))});
       if (url.pathname.startsWith('/__cast/')) {
         const file = decodeURIComponent(url.pathname.slice(8));

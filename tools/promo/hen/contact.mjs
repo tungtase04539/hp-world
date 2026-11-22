@@ -46,14 +46,32 @@ function edgeCrosses(vertices,other){
   }
   return false;
 }
+// A separated pair can still have thousands of triangles whose lateral
+// projections overlap. Partition their posed bounding boxes before testing edges.
+function boundsTree(faces){
+  const box=new T.Box3();
+  for(const f of faces)box.union(f.box);
+  if(faces.length<=12)return {box,faces};
+  const size=box.getSize(new T.Vector3());
+  const axis=size.x>=size.y&&size.x>=size.z?'x':size.y>=size.z?'y':'z';
+  faces.sort((a,b)=>(a.box.min[axis]+a.box.max[axis])-(b.box.min[axis]+b.box.max[axis]));
+  const mid=faces.length>>1;
+  return {box,left:boundsTree(faces.slice(0,mid)),right:boundsTree(faces.slice(mid))};
+}
+function crossesTree(face,node){
+  if(!face.box.intersectsBox(node.box))return false;
+  if(node.faces)return node.faces.some(f=>face.box.intersectsBox(f.box)&&
+    (edgeCrosses(face.vertices,f.vertices)||edgeCrosses(f.vertices,face.vertices)));
+  return crossesTree(face,node.left)||crossesTree(face,node.right);
+}
 export function bodyIntersection(mother,child,toChild){
   const a=skin(mother,toChild),b=skin(child,toChild.clone().negate());
   return ()=>{
     const left=a.sample(),right=b.sample();
     if(left+right<=0)return false;
     const nearA=a.beyond(-right),nearB=b.beyond(-left);
-    return nearA.some(m=>nearB.some(h=>m.box.intersectsBox(h.box)&&
-      (edgeCrosses(m.vertices,h.vertices)||edgeCrosses(h.vertices,m.vertices))));
+    const tree=boundsTree(nearB);
+    return nearA.some(face=>crossesTree(face,tree));
   };
 }
 

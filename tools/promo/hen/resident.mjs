@@ -12,7 +12,7 @@ export async function residentRig(variant,height){
   const group=new T.Group(),body=new T.Group(),bones=new Map();
   group.add(body);body.add(model);
   model.traverse(o=>{
-    if(o.isBone)bones.set(o.name.toLowerCase(),o);
+    if(o.isBone)bones.set(o.name.replace(/[^a-z0-9]/gi,'').toLowerCase(),o);
     if(o.isMesh){
       o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;
       for(const m of [o.material].flat())actorMaterial(m);
@@ -26,12 +26,17 @@ export async function residentRig(variant,height){
   const mother=variant==='P1_l0_f0',mixer=new T.AnimationMixer(model);
   const clip=T.AnimationClip.findByName(animations,mother?'Serve':'Idle');
   if(!clip)throw Error('Missing standing pose for '+variant);
-  mixer.clipAction(clip).play();
+  const idle=mixer.clipAction(clip).play();
   // Before Serve raises her arms the mother's shoes are level, 27 cm apart.
   mixer.setTime(mother ? .10 : 1.60);
   const stance=[...bones.values()].map(b=>[b,b.quaternion.clone()]);
   const grip=mother?motherGrip(model):null;
-  return {group,head,blocking,grip,sit(){},animate(){
+  const walk=animations.find(a=>/^walk$/i.test(a.name));
+  return {group,head,blocking,grip,sit(){},stride(t){
+      if(!walk)throw Error('No city walking clip for '+variant);
+      idle.stop();const action=mixer.clipAction(walk).play();
+      action.time=t%walk.duration;mixer.update(0);group.updateMatrixWorld(true);
+    },animate(){
       for(const [bone,q] of stance)bone.quaternion.copy(q);
       group.updateMatrixWorld(true);
     },

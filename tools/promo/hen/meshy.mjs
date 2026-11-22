@@ -58,9 +58,10 @@ export async function loadPlayer(id,spec,entry){
     }
   }
   if(!soles.length)throw Error('Missing shoe skin for '+id);
-  const clip=T.AnimationClip.findByName(gltf.animations,entry.animation);
+  let clip=T.AnimationClip.findByName(gltf.animations,entry.animation);
   if(!clip)throw Error('Missing '+entry.animation+' on '+id);
-  const mixer=new T.AnimationMixer(model),action=mixer.clipAction(clip).play();
+  const mixer=new T.AnimationMixer(model);
+  let action=mixer.clipAction(clip).play();
   // Restore the sampled skin before every IK pass, even when two frames hold
   // the same key. The mixer optimises away tracks whose values have not changed.
   const joints=[...bones.values()].map(b=>({b,p:b.position.clone(),q:b.quaternion.clone(),s:b.scale.clone()}));
@@ -74,7 +75,16 @@ export async function loadPlayer(id,spec,entry){
     body.position.x=bind.x-root.x;body.position.z=bind.z-root.z;group.updateMatrixWorld(true);
   }
   const grip=id==='mother'?motherGrip(model,new T.Vector3(-.574,-.165,-.802)):null;
-  const actor={id,grip,meshy:spec.name,clip:entry.animation,group,head,hips,bones,blocking,soles,sample,metrics:{}};
+  function select(name,source=gltf.animations){
+    if(clip.name!==name){
+      const next=T.AnimationClip.findByName(source,name);
+      if(!next)throw Error('Missing '+name+' on '+id);
+      action.stop();clip=next;action=mixer.clipAction(clip).reset().play();
+      actor.clip=clip.name;
+    }
+    return clip.duration;
+  }
+  const actor={id,grip,meshy:spec.name,clip:entry.animation,group,head,hips,bones,blocking,soles,sample,select,animations:gltf.animations,metrics:{}};
   cast.set(id,actor);
   return actor;
 }

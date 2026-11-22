@@ -30,7 +30,7 @@ const floor = (x,z)=>footSurfaceY(x,z,2);
 const V=new T.Vector3();
 let external=null, boat,boatHome,shot,actors,stageScene,activeClip,passengerFeet,waterSample;
 function visibility(o){for(;o;o=o.parent)if(!o.visible)return false;return true;}
-function soleSet(rig) {
+export function soleSet(rig) {
   // Sample the actual skinned shoes in their authored rest coordinate system.
   const points=[];
   rig.group.updateMatrixWorld(true);

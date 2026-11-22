@@ -7,6 +7,7 @@ import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {makeCut} from './edition_a.mjs';
+import {makeCut as episodeTwoCut,castAtFrame} from './edition_b.mjs';
 
 // Follow running extrema. Small steps accumulate, but jitter at a held angle
 // cannot become a reversal until it retreats more than six degrees from a peak.
@@ -31,7 +32,8 @@ export function checkBeat(shot,record){
      record.yaw?.length!==shot.end-shot.start)throw Error(shot.key+' missing frames');
   const byActor=new Map();
   for(const [index,{frame,actors}] of record.yaw.entries()){
-    if(frame!==shot.start+index||!actors||shot.cast.some(id=>!Object.hasOwn(actors,id)))
+    const expected=shot.castAt?.(frame)??shot.cast;
+    if(frame!==shot.start+index||!actors||expected.some(id=>!Object.hasOwn(actors,id)))
       throw Error(shot.key+' incomplete cast or frame '+frame);
     for(const [id,angles] of Object.entries(actors)){
       if(!Array.isArray(angles)||angles.length!==3||!angles.every(Number.isFinite))throw Error(shot.key+' invalid bearings for '+id);
@@ -67,13 +69,15 @@ export function yawTable(beats,read){
   return {table:lines.join('\n'),pass};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  const i=process.argv.indexOf('--input'),dir=i<0?'E/motion-hen':process.argv[i+1];
-  if(i<0){
+  const episodeTwo=process.argv.includes('--ep2');
+  const i=process.argv.indexOf('--input'),dir=i<0?(episodeTwo?'E/master':'E/motion-hen'):process.argv[i+1];
+  if(i<0&&!episodeTwo){
     const shoot=fileURLToPath(new URL('shoot.mjs',import.meta.url));
     execFileSync(process.execPath,[shoot,'--mode','motion','--out',dir],{stdio:'inherit'});
   }
-  const timeline=JSON.parse(fs.readFileSync(path.join(os.homedir(),'hp-world-work/promo/hen/ep1b/timeline.json')));
-  const {table,pass}=yawTable(makeCut(timeline),s=>JSON.parse(fs.readFileSync(path.join(dir,s.id+'.json'))));
+  const timeline=JSON.parse(fs.readFileSync(path.join(os.homedir(),'hp-world-work/promo/hen',episodeTwo?'ep2':'ep1b','timeline.json')));
+  const beats=episodeTwo?episodeTwoCut(timeline).map(s=>({...s,castAt:f=>castAtFrame(s,f)})):makeCut(timeline);
+  const {table,pass}=yawTable(beats,s=>JSON.parse(fs.readFileSync(path.join(dir,s.id+'.json'))));
   console.log(table);
   if(!pass)process.exitCode=1;
 }
