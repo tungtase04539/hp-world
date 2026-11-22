@@ -1,0 +1,32 @@
+// NPCLOOK1 (chủ dự án 22/11: bỏ dáng đứng quay trái quay phải): nghịch đảo các khối đã duyệt trong js/npc4.js
+// cho chuỗi đối chiếu nguyên tệp của tests/d6core1_provenance.test.mjs.
+import assert from "node:assert/strict";
+const HUNKS = [
+ [
+  "import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';\nimport { crowdStandingClips } from './npc_standing.js';\nimport { actorMaterial } from './actor_material.js';\nimport * as THREE from 'three';\n",
+  "import { MALE_IDLE_VARIANT, maleNpcBase, prepareMaleIdle } from './npc_idle_variant.js';\nimport { actorMaterial } from './actor_material.js';\nimport * as THREE from 'three';\n"
+ ],
+ [
+  "      a.mixer = new THREE.AnimationMixer(model);\n      a.clips = source.animations;\n      a.standingClips = source.standingClips ??= crowdStandingClips(source);\n      playWorkClip(a);\n    }\n",
+  "      a.mixer = new THREE.AnimationMixer(model);\n      a.clips = source.animations;\n      playWorkClip(a);\n    }\n"
+ ],
+ [
+  "  a.ridePoseState=null;a.rideRest=null;\n  a.modelSourceKey=null;a.meshFade=null;\n  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.standingClips=null; a.modelBones=null; a.headPose=null; a.maleIdlePose=null; a.maleIdleClip=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }\n  if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }\n  if (a.prop) { disposeTemplate(a.prop); a.prop = null; }\n",
+  "  a.ridePoseState=null;a.rideRest=null;\n  a.modelSourceKey=null;a.meshFade=null;\n  if (a.model) { a.mixer?.stopAllAction(); if(a.mixer)a.mixer.uncacheRoot(a.mixer.getRoot()); a.action=null; a.clips=null; a.modelBones=null; a.headPose=null; a.maleIdlePose=null; a.maleIdleClip=null; a.faceRest=null; a.model.traverse(o => o.skeleton?.dispose()); for(const g of a.ownedGeometries??[])g.dispose(); for(const m of a.ownedMaterials??[])m.dispose(); a.ownedGeometries=null; a.ownedMaterials=null; root.remove(a.model); a.model = null; a.modelLod = null; a.mixer = null; a.clip = null; }\n  if (a.rig && !a.borrowedRig) { root.remove(a.rig.group); a.rig.mesh.geometry.dispose(); a.rig.mesh.skeleton.dispose(); a.rig.blob?.geometry.dispose(); a.rig.blob?.material.dispose(); a.rig = null; }\n  if (a.prop) { disposeTemplate(a.prop); a.prop = null; }\n"
+ ],
+ [
+  "  const preferred = { pour: 'Serve', serve: 'Serve', arrange: 'Serve', deliver: 'Deliver', carry: 'Carry', net: 'Idle', exercise: 'Exercise',\n    student: 'StudentWalk', run: 'Run|Walk', guitar: 'Guitar', commute: 'Walk', patrol: 'Walk' };\n  const clips = !a.sit && !a.walking && a.role.loop !== 'ride' ? a.standingClips ?? a.clips : a.clips;\n  const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)\n    : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i\n    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');\n  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (clips.find(c => wanted.test(c.name)) ?? clips.find(c => /idle|rest/i.test(c.name)));\n  if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }\n  a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);\n",
+  "  const preferred = { pour: 'Serve', serve: 'Serve', arrange: 'Serve', deliver: 'Deliver', carry: 'Carry', net: 'Idle', exercise: 'Exercise',\n    student: 'StudentWalk', run: 'Run|Walk', guitar: 'Guitar', commute: 'Walk', patrol: 'Walk' };\n  const wanted = a.sit ? (a.clips.some(c=>/^sit$/i.test(c.name)) ? /^sit$/i : /idle|rest/i)\n    : a.state === 'BREAK' || a.state === 'INTERACT' || a.mobile&&!a.walking ? /idle|rest/i : a.state === 'GREET' ? /wave|greet/i\n    : a.walking ? (a.role.prop==='parcel'?/carry/i:/walk/i) : new RegExp(preferred[a.role.loop] ?? 'idle', 'i');\n  const clip = (!a.sit && a.role.loop !== 'ride' && /idle|rest/i.test(wanted.source) && a.maleIdleClip) || (a.clips.find(c => wanted.test(c.name)) ?? a.clips.find(c => /idle|rest/i.test(c.name)));\n  if (!clip) { a.mixer.stopAllAction(); a.usingWorkClip = false; a.clip = null; return; }\n  a.usingWorkClip = wanted.source !== 'idle' && wanted.test(clip.name);\n"
+ ],
+ [
+  "  else if (/guitar|nhạc|music|play/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase * 4) * .12; }\n  else if (/net/.test(work)) {rig.armL.rotation.x=-.7+Math.sin(phase)*.2;rig.armR.rotation.x=-.7-Math.sin(phase)*.2;rig.torso.rotation.x=.05+Math.sin(phase)*.04;}\n  else if (/sweep|quét|water|tưới|repair|sửa|sew/.test(work)) { rig.armR.rotation.x = -.6 + Math.sin(phase) * .35; rig.torso.rotation.x = .05 + Math.sin(phase) * .03; }\n  else if (/carry|mang|pour|rót|serve|múc|food|read|photo|point|arrange|sort|phone/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase) * .15; }\n  else { rig.head.rotation.x = Math.sin(phase * .3) * .012; }\n}\n",
+  "  else if (/guitar|nhạc|music|play/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase * 4) * .12; }\n  else if (/net/.test(work)) {rig.armL.rotation.x=-.7+Math.sin(phase)*.2;rig.armR.rotation.x=-.7-Math.sin(phase)*.2;rig.torso.rotation.x=.05+Math.sin(phase)*.04;}\n  else if (/sweep|quét|water|tưới|repair|sửa|sew/.test(work)) { rig.armR.rotation.x = -.6 + Math.sin(phase) * .35; rig.torso.rotation.y = Math.sin(phase) * .08; }\n  else if (/carry|mang|pour|rót|serve|múc|food|read|photo|point|arrange|sort|phone/.test(work)) { rig.armL.rotation.x = -.8; rig.armR.rotation.x = -.7 + Math.sin(phase) * .15; }\n  else { rig.head.rotation.y = Math.sin(phase * .3) * .08; }\n}\n"
+ ]
+];
+export function beforeNpcLook1(source) {
+  for (const [added, old] of HUNKS) {
+    assert.equal(source.split(added).length, 2, "exactly one reviewed NPCLOOK1 hunk");
+    source = source.replace(added, old);
+  }
+  return source;
+}
