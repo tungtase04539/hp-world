@@ -7,6 +7,10 @@ const hunks = [
     "import { createVehicles } from './vehicles.js';\n"
   ],
   [
+    "import { initInput, input, mountedSteer, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';\n",
+    "import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';\n"
+  ],
+  [
     "const resolveAll = (p, r = 0.45, vehicle) => {\n  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r, vehicle); }\n  if (_trafficRef) _trafficRef.pushOut(p, r, vehicle); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3\n",
     "const resolveAll = (p, r = 0.45) => {\n  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }\n  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3\n"
   ],
@@ -23,11 +27,11 @@ const hunks = [
     "updateCamera(1);\n"
   ],
   [
-    "  v.mounted = true; if (HP_DRIVE2) v.brakeHold = 0;\n",
+    "  v.mounted = true; if (HP_DRIVE2) v.keySteer = v.brakeHold = 0;\n",
     "  v.mounted = true;\n"
   ],
   [
-    "  updateVehicle(v, dt, input.forward, input.right, time, input.touchBrake);\n",
+    "  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake);\n",
     "  updateVehicle(v, dt, input.forward, input.right, time);\n"
   ],
   [

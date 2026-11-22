@@ -70,13 +70,24 @@ export function createDriveMotion(ground, bed, resolve, opts, bounds) {
     else { hit.x = ox + dx * lo; hit.z = oz + dz * lo; }
     return true;
   }
-  return function move(v, dt) {
-    const steps = Math.max(1, Math.ceil(Math.abs(v.vel * dt) / .4));
+  return function move(v, dt, yaw) {
+    const axle = v.type === 'car' ? v.wb * .5 : 0;
+    const steps = Math.max(1, Math.ceil((Math.abs(v.vel) + axle * Math.abs(yaw)) * dt / .4));
     const h = dt / steps;
     for (let i = 0; i < steps; i++) {
       v.contactTime = Math.max(0, (v.contactTime || 0) - h);
       const ox = v.pos.x, oz = v.pos.z, distance = v.vel * h;
-      const x = ox + Math.sin(v.heading) * distance, z = oz + Math.cos(v.heading) * distance;
+      const oldHeading = v.heading, turn = -yaw * h;
+      v.heading += turn;
+      let x, z;
+      if (axle && turn) {
+        // Move the rear contact along its arc, then rotate the centre about that contact.
+        const mid = oldHeading + turn * .5, chord = distance * Math.sin(turn * .5) / (turn * .5);
+        x = ox + Math.sin(mid) * chord + axle * (Math.sin(v.heading) - Math.sin(oldHeading));
+        z = oz + Math.cos(mid) * chord + axle * (Math.cos(v.heading) - Math.cos(oldHeading));
+      } else {
+        x = ox + Math.sin(v.heading) * distance; z = oz + Math.cos(v.heading) * distance;
+      }
       if (outside(x, z)) { v.vel = 0; return; }
       if (edge(v, ox, oz, x, z)) slide(v, hit.nx, hit.nz, h, opts.onImpact);
       v.pos.x = hit.x; v.pos.z = hit.z;

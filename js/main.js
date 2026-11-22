@@ -23,7 +23,7 @@ import { setNpcTalkContext } from './npc_talk_runtime.js';
 import { buildLandmarkSigns, updateLandmarkLabels } from './landmarks.js'; import { installPlaceSigns } from './lm/place_signs.js'; // LMSIGN1
 import { createDayNight, attachSkyRenderer } from './daynight.js';
 import { createPetals } from './petals.js';
-import { initInput, input, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
+import { initInput, input, mountedSteer, consumeInteract, consumeJump, consumeEscape, onChatKey, releaseKeys } from './input.js';
 import { createBoot } from './boot.js';
 import { footprintIndex } from './footprints.js';
 import { t, tx, tf, setLang, onLangChange } from './i18n.js';
@@ -625,7 +625,7 @@ function freeSpot(x, z, r = 0.45, ref = pState.pos.y) {
 }
 function mount(v) {
   pState.mounted = v;
-  v.mounted = true; if (HP_DRIVE2) v.brakeHold = 0;
+  v.mounted = true; if (HP_DRIVE2) v.keySteer = v.brakeHold = 0;
   player.ride?.(v.type === 'motorbike' || v.type === 'bike', { type: v.type === 'bike' ? 'bike' : 'scooter' });
   v.mesh.traverse((o) => { o.frustumCulled = false; });   // xe đang cưỡi không được cull (nhấp nháy khi lái)
   player.sit(true);
@@ -767,7 +767,7 @@ function updateMounted(dt, time) {
     const near = npcs.find(n => Math.hypot(n.data.x-pState.pos.x,n.data.z-pState.pos.z) < 14);
     if (near) audio.say({ideaId:'traffic_horn',role:near.data.voiceRole}, {x:near.data.x,z:near.data.z}, near.data.id, 1);
   }   // Space khi lái = bấm còi (không để dồn thành cú nhảy lúc xuống)
-  updateVehicle(v, dt, input.forward, input.right, time, input.touchBrake);
+  updateVehicle(v, dt, input.forward, HP_DRIVE2 ? mountedSteer(v, dt) : input.right, time, input.touchBrake);
   // xe cũng bị giữ trong vùng chơi (trước: chỉ kẹp pState.pos SAU khi xe đã chạy ra ngoài → xe đi tiếp, người trôi theo)
   if (clampToPlayArea(v.pos)) { v.vel *= 0.6; v.mesh.position.copy(v.pos); }
   _seat.set(v.seatX || 0, v.seatY, v.seatZ).applyAxisAngle(UP, v.heading);

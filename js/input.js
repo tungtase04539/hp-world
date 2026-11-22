@@ -142,12 +142,20 @@ function hideTouchUIOnPCInput(event) {
   input.isTouch = false;
 }
 
+let keyTurn = 0;
+export function mountedSteer(vehicle, dt) {
+  const old = vehicle.keySteer || 0, delta = 6 * dt;
+  vehicle.keySteer = old + Math.max(-delta, Math.min(delta, keyTurn - old));
+  return keyTurn || old ? clamp1(vehicle.keySteer + joyX) : input.right;
+}
+
 function recompute() {
   let f = 0, r = 0;
   if (keys[bindings.forward] || keys['ArrowUp']) f += 1;
   if (keys[bindings.back] || keys['ArrowDown']) f -= 1;
   if (keys[bindings.right] || keys['ArrowRight']) r += 1;
   if (keys[bindings.left] || keys['ArrowLeft']) r -= 1;
+  keyTurn = r;
   f += joyY + throttle; r += joyX;
   if (autoRun) f += 1;      // tự chạy: thả tay vẫn tiến (chạm lại nửa trái = touch.js tắt cờ này)
   input.forward = Math.max(-1, Math.min(1, f));

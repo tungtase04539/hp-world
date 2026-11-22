@@ -426,15 +426,12 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       yaw = legacyYaw(v, turnInput);
     }
     if (!Number.isFinite(yaw)) yaw = 0;
-    if (move && (v.type === 'boat' || v.type === 'motorbike') && Math.abs(v.vel) < 1) {
-      const pivot = .25 * turnInput * (v.vel < 0 ? -1 : 1);
-      yaw += pivot * (1 - Math.abs(v.vel));
-    }
-    v.heading -= yaw * step;
+    if (move && (v.type === 'boat' || v.type === 'motorbike') && v.vel === 0) yaw = .25 * turnInput;
     // --- tiến theo bước con ≤ 0,4 m (16 m/s × 50 ms = 0,8 m: không xuyên cột/tường mỏng) ---
     if (move) {
-      if (v.mounted || v.vel || turnInput) move(v, step);
+      if (v.mounted || v.vel || turnInput) move(v, step, yaw);
     } else {
+      v.heading -= yaw * step;
       const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
       const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
       for (let k = 0; k < n; k++) {
