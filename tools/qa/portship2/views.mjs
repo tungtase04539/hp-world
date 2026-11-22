@@ -17,7 +17,7 @@ fs.mkdirSync(frames,{recursive:true});
 const sunset=17.92;
 const pier={key:'pier',eye:[-24,3.8,-1008],target:[270,5.4,-1130],fov:33};
 const bank={key:'quay',eye:[310,5.8,-1012],target:[600,6.7,-1167],fov:49};
-const aerial={key:'aerial',eye:[245,575,-654],target:[240,0,-1154],fov:58};
+const aerial={key:'aerial',eye:[175,610,-730],target:[175,0,-1165],span:1650};
 
 async function capture(browser,origin,tier){
   const context=await browser.newContext({viewport:{width:1200,height:700},deviceScaleFactor:1,serviceWorkers:'block'});
@@ -46,10 +46,12 @@ async function capture(browser,origin,tier){
       return {tier:h.tier,gpu:h.gpu,canvas:[h.renderer.domElement.width,h.renderer.domElement.height]};
     });
     if(profile.tier!==tier||!/Apple.*Metal/.test(profile.gpu)||profile.canvas.join('x')!=='1200x700')throw Error(JSON.stringify(profile));
-    let perf;
-    for(const [v,hour] of [[pier,sunset],...(tier===3?[[pier,21]]:[]),...(tier===3&&tag==='after'?[[bank,sunset],[aerial,sunset]]:[])]){
+    let perf,aerialHulls;
+    for(const [v,hour] of [[pier,sunset],...(tier===3?[[pier,21]]:[]),...(tier===3&&tag==='after'?[[bank,sunset],[aerial,15.6]]:[])]){
       await page.evaluate(({v,hour})=>{
-        const h=__hp,cam=new h.THREE.PerspectiveCamera(v.fov,1200/700,.15,6000);
+        const h=__hp,aspect=1200/700;
+        const cam=v.span?new h.THREE.OrthographicCamera(-v.span/2,v.span/2,v.span/(2*aspect),-v.span/(2*aspect),.15,6000):
+          new h.THREE.PerspectiveCamera(v.fov,aspect,.15,6000);
         h.teleport(v.key==='aerial'?v.target[0]:v.eye[0],v.key==='aerial'?v.target[2]:v.eye[2]);h.setTime(hour/24);
         cam.position.fromArray(v.eye);cam.lookAt(...v.target);cam.updateMatrixWorld(true);
         h._aerialCam=cam;h.dayNight.update(0,h.pState.pos,cam);
@@ -73,7 +75,7 @@ async function capture(browser,origin,tier){
               };
             });
           }finally{scene.onAfterRender=after;}
-          // Freeze the simulation between these two draws. Count even fleet fragments that the camera culls.
+          // Both draws see the same simulation frame and use the normal frustum and distance culling.
           const layers=meshes.map(m=>m.layers.mask);
           let off,on;
           try{
@@ -85,14 +87,25 @@ async function capture(browser,origin,tier){
             active:meshes.filter(m=>m.visible&&cam.layers.test(m.layers)).map(m=>m.name)};
         });
       }
+      if(v.key==='aerial'){
+        aerialHulls=await page.evaluate(async()=>{
+          const {PORT_FLEET,hullParts,hullRing}=await import('/js/lm/port_fleet_layout.js');
+          const h=__hp,p=new h.THREE.Vector3();
+          return PORT_FLEET.filter(s=>hullParts(s).every(part=>hullRing(s,part).every(([x,z])=>{
+            p.set(x,part.freeboard,z).project(h._aerialCam);
+            return Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<1;
+          }))).map(s=>s.id);
+        });
+        if(aerialHulls.length!==35)throw Error('Incomplete aerial coverage');
+      }
       const image=await page.evaluate(()=>{
         const h=__hp;h.renderer.render(h.scene,h._aerialCam);return h.renderer.domElement.toDataURL('image/jpeg',.96).split(',')[1];
       });
-      const file=[tag,tier,v.key,hour===sunset?'sunset':'night'].join('-')+'.jpg';
+      const file=[tag,tier,v.key,hour===21?'night':hour===sunset?'sunset':'day'].join('-')+'.jpg';
       fs.writeFileSync(path.join(frames,file),Buffer.from(image,'base64'));
     }
     if(errors.length)throw Error(errors.join('\n'));
-    const record={revision,...profile,...perf,pier};
+    const record={revision,...profile,...perf,pier,aerialHulls};
     fs.writeFileSync(path.join(frames,tag+'-'+tier+'.json'),JSON.stringify(record,null,2));
     console.log(tag,tier,perf.sameFrame,perf.fps.toFixed(2));
   }finally{await context.close();}
@@ -102,7 +115,7 @@ function makeSheet(){
   const cells=[
     ['before-3-pier-sunset','Bến Bính   /   Hoàng hôn   /   Trước'],['after-3-pier-sunset','Bến Bính   /   Hoàng hôn   /   Sau'],
     ['before-3-pier-night','Bến Bính   /   Đêm   /   Trước'],['after-3-pier-night','Bến Bính   /   Đêm   /   Sau'],
-    ['after-3-quay-sunset','Kè Hoàng Diệu   /   Sau'],['after-3-aerial-sunset','Toàn cảnh sông Cấm   /   Sau'],
+    ['after-3-quay-sunset','Kè Hoàng Diệu   /   Sau'],['after-3-aerial-day','Toàn cảnh sông Cấm   /   15 giờ 36   /   Sau'],
     ['before-1-pier-sunset','Bến Bính   /   TIER 1   /   Trước'],['after-1-pier-sunset','Bến Bính   /   TIER 1   /   Sau'],
   ];
   const ffmpeg=path.join(work,'jobs-out/PROMO_SHARED/bin/ffmpeg');
