@@ -83,7 +83,7 @@ export function createFeel(type, opts = {}) {
     heave: 0, heaveVel: 0, roll: 0,
     gear: 1, rpm: typeof C.rpmIdle === 'number' ? C.rpmIdle : 0.18, shift: false,
     slip: 0, bump: 0,
-    latMax: o.transport && kind === 'car' ? 5.5 : latDry(C),
+    latMax: latDry(C),
     brakeMax: brake,
     _steerAbs: 0, _counterT: -1, _counterSign: 0,
     _hF: 0, _hR: 0, _hasRoad: false,
@@ -107,7 +107,7 @@ export function stepFeel(st, i, dt) {
   const gm = gripMul(wet, st.type || 'moto');
   const brakeBase = typeof C.brakeDecel === 'number' ? C.brakeDecel : 2.2;
   const transport = inp.transport && st.type === 'car';
-  const latMax = (transport ? 5.5 : latDry(C)) * gm;   // Job trucks retain their authored handling.
+  const latMax = latDry(C) * gm;
   const brakeMax = brakeBase * gm;                 // trần phanh (m/s²)
   st.latMax = latMax;
   st.brakeMax = brakeMax;
@@ -183,8 +183,9 @@ export function stepFeel(st, i, dt) {
   }
 
   // ——— Trần gia tốc ngang chỉ áp cho mô hình nghiêng (xe đạp ở tốc độ rất thấp / xích lô không bị trần này) ———
-  if ((av >= C.minLeanSpeed || C.latCap) && av > 0.05) {
-    const cap = (C.latCap ? C.latCap * gm : latMax) / av;
+  const latCap = transport ? 5.5 : C.latCap;
+  if ((av >= C.minLeanSpeed || latCap) && av > 0.05) {
+    const cap = (latCap ? latCap * gm : latMax) / av;
     if (omega > cap) omega = cap;
     else if (omega < -cap) omega = -cap;
   }

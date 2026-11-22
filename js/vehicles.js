@@ -503,7 +503,7 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
     const v = {
       ...t, type, x, z, heading, ...built,
       pos: new THREE.Vector3(x, y, z), vel: 0, mounted: false,
-      feel: createFeel(t.feel || feelTypeOf(type), t.v2kind ? {transport:true} : undefined), pitch: 0, lean: 0, heave: 0,
+      feel: createFeel(t.feel || feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,
     };
     vehicles.push(v);
     if (type === 'car') syncCar(v);

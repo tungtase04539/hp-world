@@ -61,10 +61,6 @@ const hunks = [
   [
     "    const e = vehicleEuler(st.pitch, v.heading, roll, euler);\n",
     "    const e = vehicleEuler(st.pitch, v.heading, roll);\n"
-  ],
-  [
-    "      feel: createFeel(t.feel || feelTypeOf(type), t.v2kind ? {transport:true} : undefined), pitch: 0, lean: 0, heave: 0,\n",
-    "      feel: createFeel(t.feel || feelTypeOf(type)), pitch: 0, lean: 0, heave: 0,\n"
   ]
 ];
 
