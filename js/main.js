@@ -359,16 +359,16 @@ let _trafficRef = null;   // xe đang chạy cũng là vật cản (gán sau khi
 // W3-F r4: đang ĐỨNG/CHẠY trên mặt cầu nâng (mặt cầu dưới chân cao hơn đất > 2,5 m — nhịp HVT, nút xoắn) → collider 2D của
 // thế giới/NPC (cây, cột đèn, nhà… ở MẶT ĐẤT dưới gầm) không áp (từng chặn xe/người trên vòng xoắn); xe giao thông lọc theo y.
 const onHighDeck = (p) => p.y != null && world.decks && world.decks.yAt(p.x, p.z, p.y + 0.3) > groundHeight(p.x, p.z) + 2.5;
-const resolveAll = (p, r = 0.45) => {
-  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r); }
-  if (_trafficRef) _trafficRef.pushOut(p, r); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3
+const resolveAll = (p, r = 0.45, vehicle) => {
+  if (!onHighDeck(p)) { world.resolveCollisions(p, r); pushOutNPCs(p, r, vehicle); }
+  if (_trafficRef) _trafficRef.pushOut(p, r, vehicle); world.decks?.pushOutBelow(p, r); world.landmarkCollision?.pushOut(p, r); // NQCOLLIDE3
 };
 let _vehRefY = () => 2;   // W3-F: gán lại sau khi có pState
 let _vehRefOverride = null;   // W3-F r4: cao độ tham chiếu khi GỌI xe máy (xe mọc trên mặt cầu người đang đứng, không dưới gầm)
 addRideSpawns(world);
 const { vehicles, update: updateVehicle, spawn: spawnVehicle, cosmetic: cosmeticVehicle, remove: removeVehicle } = createVehicles(
   // W3-F: xe đang lái theo mặt cầu nâng (tham chiếu = cao độ xe); xe đỗ/không lái ở mặt đất (gọi ngay lúc tạo → _vehRefY)
-  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS,
+  scene, (x, z) => surfaceY(x, z, _vehRefY()), groundHeightNoDeck, world.vehicleSpawns, resolveAll, { playRadius: PLAY_RADIUS, onImpact: v => audio.event('collision.vehicle', v.pos),
     moveBlock: (x0, z0, x1, z1, y) => !!(world.decks && world.decks.crossesParapet(x0, z0, x1, z1, y)) });   // W3-F r5: gờ giữa 2 nhịp
 const fp = footprintIndex(world);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe
 const weather = createWeather(scene, world, dayNight, net, fp);   // footprint nhà ĐANG VẼ (world.rbData của WP2; chưa có → chỉ địa danh) → camera, người đi bộ, chỗ xuống xe

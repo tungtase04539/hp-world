@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { HP_DRIVE2 } from './drive2/flag.js';
+import { createDriveMotion } from './drive2/contact.js';
 import { WORLD_BOUNDS, waterLevelAt, ROADS_DT, ELEVATED_RI } from './terrain.js';
 import { createFeel, stepFeel, gripMul } from './vehfeel.js';
 import { createRoadProbe } from './roadprobe.js';
@@ -339,6 +341,8 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
   });
   for (const v of vehicles) if (v.type === 'car') syncCar(v);
 
+  const move = HP_DRIVE2 && createDriveMotion(groundHeight, waterHeight, resolveCollisions, opts, WORLD_BOUNDS);
+
   function blockedAt(v, nx, nz) {
     if (v.land) {
       const h = groundHeight(nx, nz);
@@ -417,25 +421,33 @@ export function createVehicles(scene, groundHeight, waterHeight, spawns, resolve
       yaw = legacyYaw(v, turnInput);
     }
     if (!Number.isFinite(yaw)) yaw = 0;
+    if (move && (v.type === 'boat' || v.type === 'motorbike') && Math.abs(v.vel) < 1) {
+      const pivot = .25 * turnInput * (v.vel < 0 ? -1 : 1);
+      yaw += pivot * (1 - Math.abs(v.vel));
+    }
     v.heading -= yaw * step;
     // --- tiến theo bước con ≤ 0,4 m (16 m/s × 50 ms = 0,8 m: không xuyên cột/tường mỏng) ---
-    const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
-    const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
-    for (let k = 0; k < n; k++) {
-      const ox = v.pos.x, oz = v.pos.z;
-      const nx = ox + sx, nz = oz + sz;
-      if (blockedAt(v, nx, nz)) { v.vel = 0; break; }
-      v.pos.x = nx; v.pos.z = nz;
-      // không xuyên nhà cửa / cột / NPC / đảo đá
-      if (resolveCollisions) {
-        const bx = v.pos.x, bz = v.pos.z;
-        resolveCollisions(v.pos, v.r || (v.land ? 0.8 : 1.6));
-        if (Math.hypot(v.pos.x - bx, v.pos.z - bz) > 0.01) {
-          // cú ĐẨY ra khỏi vật cản không được đưa xe qua mép mặt cầu (riders fixer 15/10/2026: xe kẹt sát lan can nhịp cầu
-          // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
-          // vòng xoắn và kẹt luôn): đẩy mà rơi xuống tầng thấp hơn → về chỗ cũ, dừng xe
-          if (v.mounted && blockedAt(v, v.pos.x, v.pos.z)) { v.pos.x = ox; v.pos.z = oz; v.vel = 0; break; }
-          v.v2onBump?.(Math.abs(v.vel)); v.vel *= 0.4; break;
+    if (move) {
+      if (v.mounted || v.vel || turnInput) move(v, step);
+    } else {
+      const dist = v.vel * step, n = Math.max(1, Math.ceil(Math.abs(dist) / 0.4));
+      const sx = Math.sin(v.heading) * dist / n, sz = Math.cos(v.heading) * dist / n;
+      for (let k = 0; k < n; k++) {
+        const ox = v.pos.x, oz = v.pos.z;
+        const nx = ox + sx, nz = oz + sz;
+        if (blockedAt(v, nx, nz)) { v.vel = 0; break; }
+        v.pos.x = nx; v.pos.z = nz;
+        // không xuyên nhà cửa / cột / NPC / đảo đá
+        if (resolveCollisions) {
+          const bx = v.pos.x, bz = v.pos.z;
+          resolveCollisions(v.pos, v.r || (v.land ? 0.8 : 1.6));
+          if (Math.hypot(v.pos.x - bx, v.pos.z - bz) > 0.01) {
+            // cú ĐẨY ra khỏi vật cản không được đưa xe qua mép mặt cầu (riders fixer 15/10/2026: xe kẹt sát lan can nhịp cầu
+            // HVT chỗ dốc xoắn gặp nhịp chính (−48, −905), lùi–tiến nhiều lần → bị đẩy ra ngoài mép, rơi 14,5 m xuống đất dưới
+            // vòng xoắn và kẹt luôn): đẩy mà rơi xuống tầng thấp hơn → về chỗ cũ, dừng xe
+            if (v.mounted && blockedAt(v, v.pos.x, v.pos.z)) { v.pos.x = ox; v.pos.z = oz; v.vel = 0; break; }
+            v.v2onBump?.(Math.abs(v.vel)); v.vel *= 0.4; break;
+          }
         }
       }
     }

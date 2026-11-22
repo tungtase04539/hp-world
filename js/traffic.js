@@ -1368,7 +1368,7 @@ export function createTraffic(scene, world, opts = {}) {
 
   // Người chơi (đi bộ/lái xe) không xuyên qua xe đang chạy: xe máy = 1 vòng 0,55 m, ô tô = 3 vòng dọc thân.
   const OFF_CAR = [-1.5, 0, 1.5], OFF_BIKE = [0];   // hằng — pushOut chạy mỗi bước con của người chơi (không cấp phát)
-  function pushOut(p, r = 0.45) {
+  function pushOut(p, r = 0.45, vehicle) {
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
       const l = hmap.get(hk(p.x + i * HC, p.z + j * HC)); if (!l) continue;
       for (const b of l) {
@@ -1379,7 +1379,7 @@ export function createTraffic(scene, world, opts = {}) {
         for (const o of offs) {
           const cx = b.x + fx * o, cz = b.z + fz * o;
           const dx = p.x - cx, dz = p.z - cz, d = Math.hypot(dx, dz), min = rr + r;
-          if (d < min) { const safeD=d>1e-3?d:1, nx=d>1e-3?dx/safeD:1, nz=d>1e-3?dz/safeD:0; audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); p.x = cx + nx * min; p.z = cz + nz * min; }
+          if (d < min) { const safeD=d>1e-3?d:1, nx=d>1e-3?dx/safeD:1, nz=d>1e-3?dz/safeD:0; if (!vehicle) { audio.event('collision.vehicle', {x:b.x,y:b.y,z:b.z}); audio.say({ideaId:'traffic_collision',role:b.audioRole}, {x:b.x,y:b.y,z:b.z}, 'traffic-'+b.audioId, 1); } p.x = cx + nx * min; p.z = cz + nz * min; }
         }
       }
     }
