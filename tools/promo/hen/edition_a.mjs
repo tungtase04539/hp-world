@@ -33,7 +33,7 @@ const casts={
   '7':castAtPier,'7b':castAtPier,'8':neighbours,'9':['hen'],'10':['hen'],'11':['hen'],'13':['hen','elder'],
   '13b':['hen','elder','mother'],'14':castAtPier,'14b':castAtPier,'15':castAtPier,'15b':castAtPier,
 };
-const clips={'6':'walk','7':'startled','7b':'startled','9':'nervous','10':'breath','11':'shout','13':'sit','13b':'sit',
+const clips={'6':'walk','7':'breath','7b':'breath','9':'nervous','10':'breath','11':'shout','13':'sit','13b':'sit',
   '14':'walk','14b':'breath','15':'breath','15b':'breath'};
 export function makeCut(timeline){
   const times=new Map(timeline.beats.map(({desc,t})=>[desc.split(' ')[0],t]));

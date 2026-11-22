@@ -13,7 +13,7 @@ import {PW_URL} from '../../qa/pw.mjs';
 export const here = fileURLToPath(new URL('./', import.meta.url));
 export const sharedRoot = path.join(os.homedir(), 'hp-world-work');
 export const actorDir = path.join(sharedRoot, 'promo/hen/3d');
-export const output = path.join(sharedRoot, 'jobs-out/HENFILM2');
+export const output = path.join(sharedRoot, 'jobs-out/HENFILM3');
 export const ffmpeg = path.join(sharedRoot, 'jobs-out/PROMO_SHARED/bin/ffmpeg');
 export const ffprobe = path.join(path.dirname(ffmpeg), 'ffprobe');
 export const live = 'a83588af3768ff11d6dad5cbdcebfac778f8439c';
@@ -23,7 +23,7 @@ export async function session(width, height, actorFiles, run) {
   if (!process.env.HPWORLD_GPU_LOCK && !process.env.HPWORLD_GPU_LOCK_DGPU) throw Error('Run via tools/qa/gpulock.mjs run --');
   const version = JSON.parse(fs.readFileSync(path.join(build, 'version.json')));
   if (version.sha !== live) throw Error('Episode requires the pinned live build');
-  const tmp = fs.mkdtempSync(path.join(sharedRoot, 'tmp/HENFILM2-chrome-'));
+  const tmp = fs.mkdtempSync(path.join(sharedRoot, 'tmp/HENFILM3-chrome-'));
   process.env.TMPDIR = tmp;
   const {chromium} = await import(PW_URL);
   const host = await startStaticServer({root:build});

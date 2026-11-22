@@ -10,8 +10,8 @@ const beats=makeCut(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json')
 
 const argv=process.argv.slice(2), arg=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
 const mode=arg('--mode','probe'), cast=arg('--cast','hen');
-if(!['probe','draft','master'].includes(mode)||cast!=='hen')throw Error('Unexpected capture mode or cast');
-const [width,height]=mode==='master'?[1080,1920]:mode==='draft'?[288,512]:[360,640];
+if(!['probe','draft','master','motion'].includes(mode)||cast!=='hen')throw Error('Unexpected capture mode or cast');
+const [width,height]=['motion','master'].includes(mode)?[1080,1920]:mode==='draft'?[288,512]:[360,640];
 const dir=path.resolve(arg('--out','E/'+mode+'-'+cast));fs.mkdirSync(dir,{recursive:true});
 const only=arg('--only','').split(',').filter(Boolean);
 const selected=beats.filter(b=>!only.length||only.includes(b.key));
@@ -46,18 +46,21 @@ await session(width,height,files,async(page,gpu,errors)=>{
     }
     await page.evaluate(()=>henStage.hideLabels());
     const capture=async frame=>{
-      const payload=await page.evaluate(({shot,frame})=>{
+      const payload=await page.evaluate(({shot,frame,mode})=>{
         filmTime=(frame-shot.start)/30;
         henStage.pose=henCut.poseAt(shot,frame);
-        const image=henStage.still();
-        return {image,night:__hp.dayNight.night,actors:henFilm.manifest(),water:henFilm.water(),fleet:henFilm.fleetInFrame(),hulls:henFilm.completeHulls()};
-      },{shot,frame});
-      const png=Buffer.from(payload.image,'base64'),size=pngSize(png);
+        let image;
+        if(mode==='motion')henStage.stepPose();else image=henStage.still();
+        return {image,night:__hp.dayNight.night,actors:henFilm.manifest(),yaw:henFilm.yaw(),water:henFilm.water(),fleet:henFilm.fleetInFrame(),hulls:henFilm.completeHulls()};
+      },{shot,frame,mode});
+      const {image,...metrics}=payload;
+      if(mode==='motion')return metrics;
+      const png=Buffer.from(image,'base64'),size=pngSize(png);
       if(size.width!==width||size.height!==height||looksBlank(png,width,height))throw Error('Invalid canvas '+shot.id+' frame '+frame);
-      return {png,night:payload.night,actors:payload.actors,water:payload.water,fleet:payload.fleet,hulls:payload.hulls};
+      return {png,...metrics};
     };
     const data={...gpu,cast,beat:shot.key,number:shot.number,start:shot.start,end:shot.end,grade:shot.grade,hour:shot.hour,
-      sampleFrame:stamp,frames:0,samples:[],subjects:{},pageErrors:[]};
+      sampleFrame:stamp,frames:0,samples:[],subjects:{},pageErrors:[],mode,yaw:[]};
     function measure(actors,water,fleet,hulls){
       if(hulls!=null)data.minCompleteHulls=Math.min(data.minCompleteHulls??19,hulls);
       data.minShips=Math.min(data.minShips??19,fleet.length);
@@ -68,6 +71,7 @@ await session(width,height,files,async(page,gpu,errors)=>{
         summary.x=[Math.min(summary.x[0],x),Math.max(summary.x[1],x)];
         summary.y=[Math.min(summary.y[0],y),Math.max(summary.y[1],y)];
         summary.soleError=Math.max(summary.soleError,Math.abs(a.sole-a.base[1]));
+        if(a.hands)summary.crossingFrames=(summary.crossingFrames??0)+Number(a.hands.intersect);
         if(a.hands?.joined){
           summary.joinedGap=Math.max(summary.joinedGap??0,a.hands.gap);
           summary.surfaceGap=Math.max(summary.surfaceGap??0,a.hands.surfaceGap);
@@ -96,17 +100,18 @@ await session(width,height,files,async(page,gpu,errors)=>{
         const last=Math.ceil((shot.end-shot.start)/step)-1;
         args.splice(args.length-1,0,'-force_key_frames','expr:eq(n,'+last+')');
       }
-      const encoder=openEncoder(args,{bin:ffmpeg});
+      const encoder=mode==='motion'?null:openEncoder(args,{bin:ffmpeg});
       try {
         for(let frame=shot.start;frame<shot.end;frame+=step){
-          const {png,night,actors,water,fleet,hulls}=await capture(frame);measure(actors,water,fleet,hulls);
-          await encoder.write(png);data.frames++;
+          const {png,night,actors,yaw,water,fleet,hulls}=await capture(frame);measure(actors,water,fleet,hulls);
+          if(encoder)await encoder.write(png);
+          data.yaw.push({frame,actors:yaw});data.frames++;
           if(frame===shot.start||frame===shot.start+Math.floor((stamp-shot.start)/step)*step||frame+step>=shot.end){
             data.samples.push({frame,night,actors,water,fleet,hulls});
           }
         }
-      }finally{await encoder.finish();}
-      fs.renameSync(partial,mp4);
+      }finally{await encoder?.finish();}
+      if(encoder)fs.renameSync(partial,mp4);
     }
     data.pageErrors=errors.splice(0);data.seconds=(Date.now()-start)/1000;
     if(data.pageErrors.length)throw Error(shot.id+' '+data.pageErrors.join('\n'));

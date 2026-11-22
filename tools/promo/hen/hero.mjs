@@ -69,14 +69,15 @@ export async function loadHen(data,soleSet) {
   const lower=tr=>/^(?:Hips|(?:Left|Right)(?:UpLeg|Leg|Foot|ToeBase))\./.test(tr.name);
   const shoutBody=partial('shout standing body','standing',t=>!armTrack(t)&&!lower(t));
   const shoutFeet=partial('shout planted stance','breath',lower);
-  let current,origin,cleanHead;
+  const chest=bones.get('spine02'),hipPose=new T.Quaternion(),chestPose=new T.Quaternion();
+  let current,origin,cleanHead,bodyAimed;
   return {id:'hen',external:true,rig,group,head,hips,blocking,soles,metrics:{},
     start(key){
       setJaw(0);
       if(!actions.has(key))throw Error('Hến handoff lacks '+key);
       mixer.stopAllAction();
       for(const [b,p,q,s] of restBones){b.position.copy(p);b.quaternion.copy(q);b.scale.copy(s);}
-      body.position.x=0;body.position.z=0;cleanHead=null;
+      body.position.x=0;body.position.z=0;cleanHead=null;bodyAimed=false;
       current=key==='shout'?shoutArms:actions.get(key);current.action.reset().setEffectiveWeight(1).play();
       if(key==='shout'){shoutBody.action.reset().play();shoutFeet.action.reset().play();}
       mixer.setTime(0);group.updateMatrixWorld(true);
@@ -90,11 +91,11 @@ export async function loadHen(data,soleSet) {
       }
       body.position.x=0;body.position.z=0;
       if(cleanHead)head.quaternion.copy(cleanHead);
+      if(bodyAimed){hips.quaternion.copy(hipPose);chest.quaternion.copy(chestPose);}
       const dur=current.clip.duration;
       let time=t;
       if(key==='sit')time=3.5+t*.63;
       if(key==='nervous')time=.32+t*.40;
-      if(key==='startled')time=1.2+t*.30;
       if(key==='whistle')time=1.36+Math.min(t,1.8)*1.30;
       if(key==='breath')time=.70+t*1.59;
       if(key==='shout'){
@@ -115,5 +116,10 @@ export async function loadHen(data,soleSet) {
       cleanHead??=new T.Quaternion();cleanHead.copy(head.quaternion);
       if(options.nod && (key==='walk'||key==='sit'))head.rotateX(options.nod*.40);
       group.updateMatrixWorld(true);
+      bodyAimed=options.bodyBearing!=null;
+      if(bodyAimed){
+        hipPose.copy(hips.quaternion);chestPose.copy(chest.quaternion);
+        blocking.steadyBody(options.bodyBearing);
+      }
     }};
 }

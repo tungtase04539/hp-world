@@ -7,6 +7,48 @@ function rotateWorld(joint,rotation) {
   const parent=worldQ(joint.parent);
   joint.quaternion.premultiply(parent.clone().invert().multiply(rotation).multiply(parent));joint.updateMatrixWorld(true);
 }
+const forward=new T.Vector3(0,0,1),upAxis=new T.Vector3(0,1,0);
+function limitYaw(joint,yaw,axis=forward){
+  const f=axis.clone().applyQuaternion(worldQ(joint)),limit=T.MathUtils.degToRad(1.25);
+  const delta=Math.atan2(f.x,f.z)-yaw,offset=Math.atan2(Math.sin(delta),Math.cos(delta));
+  const correction=T.MathUtils.clamp(offset,-limit,limit)-offset;
+  if(correction)rotateWorld(joint,new T.Quaternion().setFromAxisAngle(upAxis,correction));
+}
+export function steadyTorso(hips,chest,yaw){
+  for(const joint of [hips,chest])limitYaw(joint,yaw);
+}
+
+// The city's commute clip twists the pelvis on every step. Keep on-camera walkers
+// facing their route and restore their animation before the next live mixer tick.
+export function streetWalkers(scene,camera){
+  let crowd;
+  const saved=[];
+  const view=new T.Frustum(),vp=new T.Matrix4(),bounds=new T.Sphere();
+  return {
+    pose(){
+      crowd??=scene.getObjectByName('npc4_local');
+      view.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+      for(const group of crowd?.children??[]){
+        if(!group.visible||!/^traffic:\d+(?::mesh)?$/.test(group.name))continue;
+        const hips=group.getObjectByName('Hips')??group.getObjectByName('hips');
+        const chest=group.getObjectByName('Spine02')??group.getObjectByName('torso');
+        const head=group.getObjectByName('Head')??group.getObjectByName('head');
+        if(!hips||!chest||!head)throw Error('Incomplete background walker '+group.name);
+        hips.getWorldPosition(bounds.center);
+        bounds.radius=Math.max(1.2,world(head).distanceTo(bounds.center)*1.8);
+        if(!view.intersectsSphere(bounds))continue;
+        const front=head.getObjectByName('headfront'),crown=head.getObjectByName('head_end');
+        const axis=front&&crown?front.position.clone().projectOnPlane(crown.position.clone().normalize()).normalize():forward;
+        const heading=forward.clone().applyQuaternion(worldQ(group)),yaw=Math.atan2(heading.x,heading.z);
+        for(const joint of [hips,chest,head]){
+          saved.push([joint,joint.quaternion.clone()]);
+          limitYaw(joint,yaw,joint===head?axis:forward);
+        }
+      }
+    },
+    restore(){for(const [joint,q] of saved)joint.quaternion.copy(q);saved.length=0;},
+  };
+}
 function aim(joint,child,target) {
   const start=world(joint);
   const turn=new T.Quaternion().setFromUnitVectors(world(child).sub(start).normalize(),target.clone().sub(start).normalize());
@@ -63,7 +105,38 @@ export function actorBlocking(group,bones,model) {
     return y;
   }
   return {
-    surface(side){return sparsify(palms[side].surface).map(([m,i])=>{const v=vec();m.getVertexPosition(i,v);return m.localToWorld(v);});},
+    steadyBody(yaw){
+      // Keep the clip's pitch, roll and stride. Allow 1.25 degrees of hip and
+      // upper-spine yaw either side of the mark, before aiming the face and hands.
+      steadyTorso(hips,get('Spine02'),yaw);
+    },
+    restHand(side){
+      const sign=side==='Left'?1:-1,hand=get(side+'Hand');
+      const fingers=this.palm(side).sub(world(hand)).normalize(),down=new T.Vector3(-sign*.06,-1,.07).normalize().applyQuaternion(rootQ());
+      rotateWorld(hand,new T.Quaternion().setFromUnitVectors(fingers,down));
+      this.reach(side,group.localToWorld(new T.Vector3(sign*.255,.68,.055)));
+    },
+    facePalm(side,localNormal,normal,weight=1){
+      const down=new T.Vector3(0,-1,0),across=down.clone().cross(normal).normalize();
+      const facing=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(across,down,normal));
+      const localX=new T.Vector3(0,1,0).cross(localNormal).normalize(),localY=localNormal.clone().cross(localX);
+      const bind=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(localX,localY,localNormal));
+      facing.multiply(bind.invert());
+      const hand=get(side+'Hand');
+      hand.quaternion.slerp(worldQ(hand.parent).invert().multiply(facing),weight);
+      hand.updateMatrixWorld(true);
+    },
+    handEdge(side,direction){
+      let furthest=-Infinity;
+      const edge=vec();
+      for(const [m,i] of palms[side].surface){
+        m.getVertexPosition(i,point);m.localToWorld(point);
+        const d=point.dot(direction);
+        if(d>furthest){furthest=d;edge.copy(point);}
+      }
+      return edge;
+    },
+    surface(side){return palms[side].surface.map(([m,i])=>{const v=vec();m.getVertexPosition(i,v);return m.localToWorld(v);});},
     palm(side){return get(side+'Hand').localToWorld(palms[side].point.clone());},
     reach(side,target){
       const hand=get(side+'Hand'),offset=hand.localToWorld(palms[side].point.clone()).sub(world(hand));

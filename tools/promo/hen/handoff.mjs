@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const rolesByKey={
-  walk:'walk', nervous:'idle_nervous', startled:'look_around', whistle:'hand_to_mouth',
+  walk:'walk', nervous:'idle_nervous', whistle:'hand_to_mouth',
   sit:'sit_ledge', crouch:'crouch', wave:'wave', breath:'deep_breath',
   shout:'shout_cupped_seated', standing:'shout_standing',
 };

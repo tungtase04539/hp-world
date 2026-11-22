@@ -1,4 +1,4 @@
-// Use the shipped full NPC4 skins and their own Idle animation. The wardrobe and face are baked together.
+// Hold an authored stance on the original full NPC4 skin, before individual arm blocking.
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
@@ -23,11 +23,18 @@ export async function residentRig(variant,height){
   const box=new T.Box3().setFromObject(body,true);body.scale.setScalar(height/(box.max.y-box.min.y));
   const rest=new T.Box3().setFromObject(body,true);body.position.y=-rest.min.y;group.updateMatrixWorld(true);
   const blocking=actorBlocking(group,bones,model);
-  const mixer=new T.AnimationMixer(model),clip=T.AnimationClip.findByName(animations,'Idle');
-  if(!clip)throw Error('Missing live idle for '+variant);
+  const mother=variant==='P1_l0_f0',mixer=new T.AnimationMixer(model);
+  const clip=T.AnimationClip.findByName(animations,mother?'Serve':'Idle');
+  if(!clip)throw Error('Missing standing pose for '+variant);
   mixer.clipAction(clip).play();
-  const grip=variant==='P1_l0_f0'?motherGrip(model):null;
-  return {group,head,blocking,grip,sit(){},animate(_dt,_speed,t){mixer.setTime(t%clip.duration);group.updateMatrixWorld(true);},
+  // Before Serve raises her arms the mother's shoes are level, 27 cm apart.
+  mixer.setTime(mother ? .10 : 1.60);
+  const stance=[...bones.values()].map(b=>[b,b.quaternion.clone()]);
+  const grip=mother?motherGrip(model):null;
+  return {group,head,blocking,grip,sit(){},animate(){
+      for(const [bone,q] of stance)bone.quaternion.copy(q);
+      group.updateMatrixWorld(true);
+    },
     setHold(hold){
       if(!hold)return;
       for(const [key,side] of [['left','Left'],['right','Right']]){

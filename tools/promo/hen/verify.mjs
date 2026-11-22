@@ -39,7 +39,12 @@ function inspectFade(file) {
     throw Error('Final full-resolution frame is not black');
   return {firstFrame:fadeStart*fps,lastFrame:pictureSeconds*fps-1,meanLuma:means.slice(1),finalYUV:[16,128,128]};
 }
-export function verifyMasters(beats,clipPath,picture,preview,audio) {
+function packetHashes(file) {
+  const info=JSON.parse(execFileSync(ffprobe,['-v','error','-select_streams','v:0','-show_packets','-show_data_hash','sha256',
+    '-show_entries','packet=pts,data_hash','-of','json',file],{maxBuffer:2*1024*1024}));
+  return info.packets.sort((a,b)=>Number(a.pts)-Number(b.pts)).map(p=>p.data_hash);
+}
+export function verifyMasters(beats,clipPath,picture,preview,audio,splice) {
   const frames=[...beats.map(s=>s.start),beats.at(-1).end],total=pictureSeconds*fps;
   const expected=[];
   for (const s of beats){
@@ -51,6 +56,17 @@ export function verifyMasters(beats,clipPath,picture,preview,audio) {
     expected.push(...clip);
   }
   const cuts=new Set(frames.slice(0,-1));
+  let copiedFrames=0;
+  if(splice){
+    const source=packetHashes(splice.original),master=packetHashes(picture);
+    if(source.length!==total||master.length!==total)throw Error('Wrong length for splice comparison');
+    for(const shot of beats.filter(s=>splice.reuse.has(s.key))){
+      for(let i=shot.start;i<shot.end;i++){
+        if(source[i]!==master[i])throw Error('Copied video packet differs at frame '+i);
+        copiedFrames++;
+      }
+    }
+  }
   for (const [file,tracks] of [[picture,1],[preview,2]]){
     const info=inspect(file),v=info.streams.find(s=>s.codec_type==='video'),p=timedPackets(file);
     if(info.streams.length!==tracks||v?.codec_name!=='h264'||v.width!==1080||v.height!==1920||v.pix_fmt!=='yuv420p'||
@@ -66,7 +82,7 @@ export function verifyMasters(beats,clipPath,picture,preview,audio) {
     throw Error('Lossless audio duration or format differs');
   const pcm=hashes(audio,true);
   if(hashes(preview,true)!==pcm)throw Error('Preview differs from the approved stereo PCM');
-  return {frames,checkedPictures:expected.length,verifiedCuts:cuts.size,crf:15,fade:inspectFade(picture),
+  return {frames,checkedPictures:expected.length,verifiedCuts:cuts.size,copiedFrames,crf:15,fade:inspectFade(picture),
     decodedSequenceSHA256:createHash('sha256').update(expected.join('\n')).digest('hex'),
     mixSHA256:createHash('sha256').update(fs.readFileSync(audio)).digest('hex'),pcmThroughPictureEnd:pcm,
     picture:inspect(picture),preview:inspect(preview)};

@@ -7,9 +7,10 @@ import {makePropMesh} from '/js/rp_props.js';
 import {footSurfaceY,groundHeightNoDeck} from '/js/world.js';
 import {cellData} from '/js/nq/rooms/lop_hoc.js';
 import {captainExpression} from './expression.mjs';
-import {captainSeat} from './blocking.mjs';
+import {captainSeat,steadyTorso} from './blocking.mjs';
 import {residentRig} from './resident.mjs';
 import {dressDouble} from './standin.mjs';
+import {sampleYaw} from './yaw.mjs';
 
 const h=window.__hp;
 const cast = new Map();
@@ -122,6 +123,7 @@ export function support(a,x,y,z,yaw,style,t,options={}) {
     if(seat!=null)rig.sit(true,{seatTop:seat/scale});else rig.sit(false);
     rig.animate(dt,style==='walk'?.31:0,t+(options.phase??0),style==='walk'?1.22:0);
     rig.tickN1?.(dt,0);
+    if(head===rig.head)head.rotation.y=0; // The city kit adds a periodic idle yaw.
     a.chestLayer=null;
     if(options.breathing!=null){
       const intake=options.breathing, tremor=(1-intake)*Math.sin(t*19)*.039;
@@ -131,6 +133,10 @@ export function support(a,x,y,z,yaw,style,t,options={}) {
         else b.rotateZ((b.name==='LeftShoulder'?1:-1)*(.12*intake+tremor));
       }
       group.updateMatrixWorld(true);
+    }else if(a.id==='caller'){
+      const hips=group.getObjectByName('Hips'),chest=group.getObjectByName('Spine02');
+      a.chestLayer=[[hips,hips.quaternion.clone()],[chest,chest.quaternion.clone()]];
+      steadyTorso(hips,chest,yaw);
     }
     a.cleanHead??=new T.Quaternion();a.cleanHead.copy(head.quaternion);
     if(a.id==='hen'||a.id==='caller'||options.gaze) {
@@ -162,9 +168,10 @@ export function support(a,x,y,z,yaw,style,t,options={}) {
   const headWorld=head.getWorldPosition(V).clone(), ndc=headWorld.clone().project(h.camera);
   a.metrics={base:[x,y,z],sole:lowest(a),seat:seat??null,...seated,head:headWorld.toArray(),screen:[(ndc.x+1)/2,(1-ndc.y)/2]};
 }
-const roles={5:'sit',6:'walk',7:'startled',9:'whistle',10:'breath',11:'shout',13:'wave',14:'sit'};
+const roles={5:'sit',6:'walk',7:'breath',9:'whistle',10:'breath',11:'shout',13:'wave',14:'sit'};
 export async function prepare(number,rigFiles) {
   shot=number;activeClip=roles[shot];
+  henStage.steadyWalkers=false;
   resetCity();
   if(h.nq?.state?.().indoor) {__promoClock.release();await h.nq.qa.leave();__promoClock.engage(30);}
   henStage.roomCapture=number===5;
@@ -251,7 +258,7 @@ function board(i,t,start,end,headings,style) {
     {left:[.35,1.17,.39],right:[-.20,1.04,.24]},
     {left:[.16,1.14,.32],right:[-.095,1.17,.39]},
   ]:[{left:[.32,1.60+.05*Math.sin(t*5),.18]},null,{right:[-.22,.99,.31]}];
-  support(a,pos.x,pos.y,pos.z,yaw+headings[i],style,t,{scale:.87,nod:.10,turn:.23*Math.sin(t*.85+i),hold:holds[i]});
+  support(a,pos.x,pos.y,pos.z,yaw+headings[i],style,t,{scale:.87,nod:.10,gaze:true,hold:holds[i]});
   if(seek&&i===2){
     const hand=a.rig.palmWorld('R',new T.Vector3());
     a.phone.position.copy(a.group.worldToLocal(hand));a.phone.rotation.set(-.46,.38,.02);
@@ -273,7 +280,7 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
     for(const [i,k] of ['girl','boy'].entries()){
       const dx=i?.44:-.44, x=bench.point[0]+dx*Math.cos(bench.yaw),z=bench.point[1]-dx*Math.sin(bench.yaw);
       support(a[k],x,floor(x,z),z,bench.yaw+(i?-.29:.34),'sit',t,{seat:.53,plant:true,
-        turn:(i?-.38:.40)+.07*Math.sin(t+i),hold:{right:[-.22,.61,.38],left:[.21,.61,.38]}});
+        turn:i?-.38:.40,hold:{right:[-.22,.61,.38],left:[.21,.61,.38]}});
     }
     break;
   }
@@ -293,11 +300,11 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
       const p=cellData().seats[n-1], quiet=id==='hen',wave=.5+.5*Math.sin(2.6*t+n);
       if(id==='b' || id==='c'){
         const x=id==='b'?3.61:3.65, z=id==='b'?5.25:6.02;
-        support(a[id],x,0,z,id==='b'?.26:-2.88,'idle',t,{scale:.97,turn:.27*Math.sin(t+n),
+        support(a[id],x,0,z,id==='b'?.26:-2.88,'idle',t,{scale:.97,gaze:true,
           hold:{left:[.22,.93,.29],right:[-.22,1.13+.17*wave,.36]}});continue;
       }
       support(a[id],p.x,0,p.z,Math.PI+(quiet?.08:.20*Math.sin(n)),'sit',t,{seat:p.y,plant:true,scale:quiet?1:.97,
-        nod:quiet?.42:.08*Math.sin(t+n),turn:quiet?-.13:.46*Math.sin(n+t*.43),
+        nod:quiet?.42:.08*Math.sin(t+n),turn:quiet?-.13:0,gaze:true,
         hold:quiet?{left:[.14,.68,.39],right:[-.12,.69,.38]}:{left:[.18,.79,.39],right:[-.18,.94+.27*wave,.36]}});
     }
     break;
@@ -305,7 +312,7 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
   case 6: H(-24.65,2.05,-1009.6+1.0*t,-.18,'walk',{nod:.30,turn:-.08,facePitch:-.25,gazeWeight:.55});break;
   case 7: {
     const give=smooth(t,.78,3.18)*(1-.82*smooth(t,4.4,5.9));
-    H(-24.18,2.05,-1005.65,-.1,'idle',{nod:.26,turn:-.10,facePitch:-.18+.24*give,hold:{right:[-.13,1.06+.17*give,.29]}});
+    H(-24.18,2.05,-1005.65,-.1,'idle',{clipTime:.42,nod:.26,turn:-.10,facePitch:-.18+.24*give,hold:{right:[-.13,1.06+.17*give,.29]}});
     support(a.elder,-24.28,2.05,-1005.02,-3.06,'idle',t,{nod:-.05,hold:{right:[-.16,1.06+.27*give,.26+.25*give],left:[.18,.91+.12*give,.20+.13*give]}});
     break;
   }
@@ -313,7 +320,7 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
   case 9: H(-24.8,2.05,-1007.4,-1.79,'idle',{nod:.12,turn:-.05,facePitch:-.045,faceGesture:'whistle',intensity:smooth(t,.10,.93)});break;
   case 10: {
     const inhale=smooth(t,1.1,4.8);
-    H(-24.8,2.05,-1007.4,-2.52,'idle',{nod:.20-.42*inhale,turn:.09*Math.sin(t*5)*(1-inhale),facePitch:-.10+.30*inhale,
+    H(-24.8,2.05,-1007.4,-2.52,'idle',{nod:.20-.42*inhale,facePitch:-.10+.30*inhale,
       breathing:inhale,hold:{right:[-.21,.69+.045*inhale,.135],left:[.21,.68+.05*inhale,.14],bend:[.48,-.9,-.3]}});
     break;
   }
@@ -334,7 +341,7 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
       hold:{right:[-.14,.62,.39],left:[.18,.65,.40]}});
     [['a',-26.17,-1009.10],['b',-25.60,-1009.42],['c',-24.83,-1009.32],['elder',-25.20,-1008.49]].forEach(([id,x,z],i)=>{
       support(a[id],x,2.05,z,Math.atan2(-26.93-x,-1007.8-z),'idle',t,{scale:i===3?1:.88,nod:i===3?.10:.29,
-        turn:.08*Math.sin(t+i),gaze:i!==3,
+        gaze:i!==3,
         hold:i===3?{right:[-.24,1.04,.29]}:i===0?{right:[-.20,.91,.33]}:i===2?{left:[.09,1.16,.24]}:null});
     });break;
   }
@@ -344,3 +351,4 @@ export function manifest() {
   return Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,{...a.metrics,kind:a.external?'hen_rigged':a.rig.n1Status?.().override?.key??(a.rig.n1Status?'N1':(specs[id].resident??specs[id].npc??'docker'))}]));
 }
 export function water(){return waterSample;}
+export function yaw(){return sampleYaw(actors,stageScene,h.camera);}
