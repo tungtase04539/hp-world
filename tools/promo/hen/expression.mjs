@@ -76,8 +76,10 @@ export function captainExpression(rig){
 
 // The NPC's twenty-four-joint skeleton ends at the wrist. Apply the live N1
 // cylindrical grip to the right fingers only, around Hến's receiving hand.
-export function motherGrip(model){
+export function motherGrip(model,palmNormal){
   const parts=[];
+  const curl=palmNormal?.clone().setY(0).normalize()??new T.Vector3(0,0,1);
+  const knuckle=palmNormal ? .088 : .070,radius=palmNormal ? .034 : .026;
   model.traverse(m=>{
     if(!m.isSkinnedMesh)return;
     const g=m.geometry,hand=m.skeleton.bones.findIndex(b=>b.name==='RightHand');
@@ -92,9 +94,13 @@ export function motherGrip(model){
       if(weight<.5)continue;
       local.copy(p.fromBufferAttribute(position,i)).applyMatrix4(into);
       const length=local.y*scale;
-      if(length<=.070)continue;
-      const angle=Math.min(3,(length-.070)/.026);
-      local.y=(.070+.026*Math.sin(angle))/scale;local.z+=.026*(1-Math.cos(angle))/scale;
+      if(length<=knuckle)continue;
+      const angle=Math.min(3,(length-knuckle)/radius);
+      // The Meshy palm is oblique in wrist space. Rotate the finger pad and
+      // its back around the knuckle together to preserve the finger thickness.
+      const r=radius-(palmNormal?local.dot(curl)*scale:0);
+      local.y=(knuckle+r*Math.sin(angle))/scale;
+      local.addScaledVector(curl,r*(1-Math.cos(angle))/scale);
       local.applyMatrix4(out).sub(p).multiplyScalar(weight).toArray(delta,i*3);
     }
     if(!delta.some(n=>n!==0))return;

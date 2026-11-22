@@ -3,24 +3,37 @@ import path from 'node:path';
 import {session,ffmpeg,actorDir,sharedRoot,marketReplay} from './session.mjs';
 import {makeCut,gradeFilter,fadeStart,plateHour} from './edition_a.mjs';
 import {buildFfmpegArgs,openEncoder,looksBlank,pngSize} from '../ffmpeg.mjs';
+import {players,rolesFor,recastCut} from './recast_cut.mjs';
 import {readHandoff} from './handoff.mjs';
+import {readPlayers,servePlayers} from './recast_handoff.mjs';
 import {shoutEnvelope} from './voice.mjs';
 const inputs=path.join(sharedRoot,'promo/hen/ep1b');
-const beats=makeCut(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
+const baseCut=makeCut(JSON.parse(fs.readFileSync(path.join(inputs,'timeline.json'))));
 
 const argv=process.argv.slice(2), arg=(k,d)=>argv.includes(k)?argv[argv.indexOf(k)+1]:d;
 const mode=arg('--mode','probe'), cast=arg('--cast','hen');
-if(!['probe','draft','master','motion'].includes(mode)||cast!=='hen')throw Error('Unexpected capture mode or cast');
-const [width,height]=['motion','master'].includes(mode)?[1080,1920]:mode==='draft'?[288,512]:[360,640];
+if(!['probe','draft','master','motion','portraits'].includes(mode)||!['hen','meshy'].includes(cast))throw Error('Unexpected capture mode or cast');
+if(mode==='portraits'&&cast!=='meshy')throw Error('Cast portraits require the Meshy edition');
+const [width,height]=['motion','master','portraits'].includes(mode)?[1080,1920]:mode==='draft'?[288,512]:[360,640];
 const dir=path.resolve(arg('--out','E/'+mode+'-'+cast));fs.mkdirSync(dir,{recursive:true});
 const only=arg('--only','').split(',').filter(Boolean);
-const selected=beats.filter(b=>!only.length||only.includes(b.key));
-if(!selected.length || only.some(k=>!selected.some(s=>s.key===k)))throw Error('Unknown beat selection');
+const beats=cast==='meshy'?recastCut(baseCut):baseCut;
+const eligible=cast==='meshy'&&mode==='master'?beats.filter(b=>rolesFor(b).length):beats;
+const selected=eligible.filter(b=>!only.length||only.includes(b.key));
+if(!selected.length || only.some(k=>!selected.some(s=>s.key===k)))throw Error('Unavailable beat for this cast and mode');
 const replay=argv.includes('--replay-h4');
 if(replay&&(mode!=='motion'||selected.some(s=>s.start>=3174)))throw Error('HENFILM4 replay is for the copied prefix');
-const descriptor=selected.some(s=>s.cast.includes('hen'))?readHandoff(actorDir):{},files=new Set(descriptor.files);
+const descriptor=selected.some(s=>s.cast.includes('hen'))?readHandoff(actorDir):{};
+const files=new Set(descriptor.files);
+let playerFiles;
+if(cast==='meshy'){
+  const handoff=readPlayers(path.join(sharedRoot,'promo/cast'),selected.flatMap(s=>rolesFor(s).map(id=>players[id])));
+  descriptor.players=handoff.descriptors;
+  playerFiles=handoff.files;
+}
 if(selected.some(s=>s.key==='11'))descriptor.shoutEnvelope=shoutEnvelope(beats.find(s=>s.key==='11'),path.join(inputs,'mix.wav'));
 await session(width,height,files,async(page,gpu,errors)=>{
+  if(playerFiles)await servePlayers(page,playerFiles);
   await page.evaluate(async()=>{window.henFilm=await import('/__hen/cast_a.mjs');window.henCut=await import('/__hen/edition_a.mjs');__promoClock.engage(30);});
   const fleetSize=await page.evaluate(async()=>(await import('/js/lm/port_fleet_layout.js')).PORT_FLEET.length);
   for(const shot of selected){
@@ -48,6 +61,16 @@ await session(width,height,files,async(page,gpu,errors)=>{
       if(j>=25 && quiet>=8)break;
     }
     await page.evaluate(()=>henStage.hideLabels());
+    if(mode==='portraits'){
+      const photos=await page.evaluate(async ({shot,stamp})=>{
+        filmTime=(stamp-shot.start)/30;
+        const pose=henCut.poseAt(shot,stamp);henStage.pose=pose;henStage.stepPose();
+        return henFilm.portraits(pose.eye);
+      },{shot,stamp});
+      for(const [id,png] of Object.entries(photos))fs.writeFileSync(path.join(dir,id+'.png'),Buffer.from(png,'base64'));
+      if(errors.length)throw Error(errors.join('\n'));
+      continue;
+    }
     const capture=async frame=>{
       const payload=await page.evaluate(({shot,frame,mode})=>{
         filmTime=(frame-shot.start)/30;
@@ -55,14 +78,20 @@ await session(width,height,files,async(page,gpu,errors)=>{
         if(shot.key==='15b')__hp.setTime(henCut.hourAt(shot,frame)/24);
         let image;
         if(mode==='motion')henStage.stepPose();else image=henStage.still();
-        return {image,night:__hp.dayNight.night,actors:henFilm.manifest(),yaw:henFilm.yaw(),water:henFilm.water(),fleet:henFilm.fleetInFrame(),hulls:henFilm.completeHulls()};
+        const actors=henFilm.manifest();
+        if(mode!=='motion'&&Object.values(actors).some(a=>a.clip)){
+          const bottom=henFilm.castBottom();
+          for(const [id,y] of Object.entries(bottom))actors[id].bottom=y;
+        }
+        return {image,night:__hp.dayNight.night,actors,yaw:henFilm.yaw(),water:henFilm.water(),fleet:henFilm.fleetInFrame(),hulls:henFilm.completeHulls()};
       },{shot,frame,mode});
       if(shot.start>=3174 && ['master','probe'].includes(mode)){
-        const evidence=await page.evaluate(async()=>{
+        const capturedBottom=Object.fromEntries(Object.entries(payload.actors).filter(([,a])=>a.bottom!=null).map(([id,a])=>[id,a.bottom]));
+        const evidence=await page.evaluate(async castBottom=>{
           const {visibleFleet,readable}=await import('/__hen/fleet_visibility.mjs');
           const boxes=visibleFleet();
-          return {boxes,readable:boxes.filter(readable).map(b=>b.id),bottom:henFilm.castBottom()};
-        });
+          return {boxes,readable:boxes.filter(readable).map(b=>b.id),bottom:Object.keys(castBottom).length?castBottom:henFilm.castBottom()};
+        },capturedBottom);
         payload.evidence=evidence;
       }
       const {image,...metrics}=payload;
@@ -82,7 +111,15 @@ await session(width,height,files,async(page,gpu,errors)=>{
         const summary=data.subjects[id]??={x:[1,0],y:[1,0],soleError:0};
         summary.x=[Math.min(summary.x[0],x),Math.max(summary.x[1],x)];
         summary.y=[Math.min(summary.y[0],y),Math.max(summary.y[1],y)];
-        summary.soleError=Math.max(summary.soleError,Math.abs(a.sole-a.base[1]));
+        if(a.bottom!=null)summary.bottom=Math.max(summary.bottom??0,a.bottom);
+        if(a.hands?.bodyGap!=null){
+          const g=a.hands.bodyGap;
+          summary.bodyGap=[Math.min(summary.bodyGap?.[0]??Infinity,g),Math.max(summary.bodyGap?.[1]??-Infinity,g)];
+        }
+        if(a.handleGap!=null)summary.handleGap=Math.max(summary.handleGap??0,a.handleGap);
+        const soleError=a.footGaps?Math.max(...Object.values(a.footGaps).map(Math.abs)):Math.abs(a.sole-a.base[1]);
+        summary.soleError=Math.max(summary.soleError,soleError);
+        if(a.intersectsMother!=null)summary.crossingFrames=(summary.crossingFrames??0)+Number(a.intersectsMother);
         if(a.hands)summary.crossingFrames=(summary.crossingFrames??0)+Number(a.hands.intersect);
         if(a.hands?.joined){
           summary.joinedGap=Math.max(summary.joinedGap??0,a.hands.gap);
@@ -92,7 +129,7 @@ await session(width,height,files,async(page,gpu,errors)=>{
           summary.handY=[Math.min(summary.handY?.[0]??1,hy),Math.max(summary.handY?.[1]??0,hy)];
         }
         if(a.railGap!=null)summary.railGap=Math.max(summary.railGap??0,a.railGap);
-        if(a.seatContact!=null)summary.seatedError=Math.max(summary.seatedError??0,...[a.leftSole,a.rightSole,a.seatContact].map(v=>Math.abs(v-a.base[1])));
+        if(a.seatContact!=null)summary.seatedError=Math.max(summary.seatedError??0,...[a.leftSole,a.rightSole,a.seatContact-(a.seat??0)].map(v=>Math.abs(v-a.base[1])));
         if(![x,y,summary.soleError].every(Number.isFinite))throw Error(shot.id+' invalid '+id+' placement');
       }
     }
@@ -127,7 +164,7 @@ await session(width,height,files,async(page,gpu,errors)=>{
       }finally{await encoder?.finish();}
       if(encoder)fs.renameSync(partial,mp4);
     }
-    if(mode==='master'&&shot.key==='15b'){
+    if(mode==='master'&&shot.key==='15b'&&cast!=='meshy'){
       const plate=await page.evaluate(async({shot,plateHour})=>{
         henStage.action=null;
         await henFilm.prepare({...shot,key:'endbg',cast:[]},{});

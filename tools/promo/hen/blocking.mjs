@@ -69,7 +69,7 @@ function faceAxes(head,crown,front) {
   forward.addScaledVector(up,-up.dot(forward)).normalize();
   return {origin,up,forward,right:up.clone().cross(forward).normalize()};
 }
-export function actorBlocking(group,bones,model) {
+export function actorBlocking(group,bones,model,{dense=false}={}) {
   const get=name=>bones.get(name.replace(/[^a-z0-9]/gi,'').toLowerCase()),head=get('Head'),hips=get('Hips');
   const feet={},palms={},seat=[],rootQ=()=>worldQ(group);
   const bindHips=group.worldToLocal(world(hips)),point=vec();
@@ -97,7 +97,7 @@ export function actorBlocking(group,bones,model) {
     palms[side].point.divideScalar(palms[side].n);
   }
   if(!seat.length)throw Error('Missing seated contact surface');
-  const sparsify=rows=>rows.filter((_,i)=>i%Math.max(1,Math.floor(rows.length/65))===0);
+  const sparsify=rows=>dense?rows:rows.filter((_,i)=>i%Math.max(1,Math.floor(rows.length/65))===0);
   const chair=sparsify(seat);for(const side of ['Left','Right'])feet[side]=sparsify(feet[side]);
   function low(points) {
     let y=Infinity;
@@ -110,15 +110,42 @@ export function actorBlocking(group,bones,model) {
       // upper-spine yaw either side of the mark, before aiming the face and hands.
       steadyTorso(hips,get('Spine02'),yaw);
     },
+    plantFeet(heightAt){
+      const gaps={},sides=['Left','Right'];
+      const gap=side=>{
+        let min=Infinity;
+        for(const [m,i] of feet[side]){
+          m.getVertexPosition(i,point);m.localToWorld(point);
+          min=Math.min(min,point.y-heightAt(point.x,point.z));
+        }
+        return min;
+      };
+      for(let pass=0;pass<5;pass++){
+        for(const side of sides){
+          const error=gap(side);
+          if(Math.abs(error)>.00025){
+            const upper=get(side+'UpLeg'),knee=get(side+'Leg'),ankle=get(side+'Foot');
+            const pole=world(knee).sub(world(upper)),target=world(ankle);
+            target.y-=error;limb(upper,knee,ankle,target,pole);
+          }
+          gaps[side]=gap(side);
+        }
+        if(Math.max(...Object.values(gaps).map(Math.abs))<.0006)break;
+        const high=Math.max(gaps.Left,gaps.Right);
+        if(pass<4&&high>.0006){group.position.y-=high+.0005;group.updateMatrixWorld(true);}
+      }
+      return gaps;
+    },
     restHand(side){
       const sign=side==='Left'?1:-1,hand=get(side+'Hand');
       const fingers=this.palm(side).sub(world(hand)).normalize(),down=new T.Vector3(-sign*.06,-1,.07).normalize().applyQuaternion(rootQ());
       rotateWorld(hand,new T.Quaternion().setFromUnitVectors(fingers,down));
       this.reach(side,group.localToWorld(new T.Vector3(sign*.255,.68,.055)));
     },
-    facePalm(side,localNormal,normal,weight=1){
+    facePalm(side,localNormal,normal,weight=1,inward=0){
       const down=new T.Vector3(0,-1,0),across=down.clone().cross(normal).normalize();
       const facing=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(across,down,normal));
+      if(inward)facing.premultiply(new T.Quaternion().setFromAxisAngle(across,inward));
       const localX=new T.Vector3(0,1,0).cross(localNormal).normalize(),localY=localNormal.clone().cross(localX);
       const bind=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(localX,localY,localNormal));
       facing.multiply(bind.invert());
@@ -138,9 +165,9 @@ export function actorBlocking(group,bones,model) {
     },
     surface(side){return palms[side].surface.map(([m,i])=>{const v=vec();m.getVertexPosition(i,v);return m.localToWorld(v);});},
     palm(side){return get(side+'Hand').localToWorld(palms[side].point.clone());},
-    reach(side,target){
+    reach(side,target,bend){
       const hand=get(side+'Hand'),offset=hand.localToWorld(palms[side].point.clone()).sub(world(hand));
-      const pole=new T.Vector3(side==='Left'?.72:-.72,-.78,-.22).applyQuaternion(rootQ());
+      const pole=(bend?new T.Vector3().fromArray(bend):new T.Vector3(side==='Left'?.72:-.72,-.78,-.22)).applyQuaternion(rootQ());
       limb(get(side+'Arm'),get(side+'ForeArm'),hand,target.clone().sub(offset),pole);
     },
     face(yaw,pitch,weight=1){

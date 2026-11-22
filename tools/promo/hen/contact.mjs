@@ -56,3 +56,53 @@ export function bodyIntersection(mother,child,toChild){
       (edgeCrosses(m.vertices,h.vertices)||edgeCrosses(h.vertices,m.vertices))));
   };
 }
+
+// Measure the closest posed vertex to an opposing hand triangle, in metres.
+// The result bounds the skin gap from above, including contact inside a face.
+export function handClearance(first,boneA,second,boneB){
+  function patch(group,name){
+    const verts=[],faces=[];
+    group.traverse(m=>{
+      if(!m.isSkinnedMesh)return;
+      const {position,skinIndex,skinWeight}=m.geometry.attributes,j=m.skeleton.bones.findIndex(b=>b.name===name);
+      if(j<0)return;
+      const points=new Map();
+      for(let i=0;i<position.count;i++){
+        let weight=0;for(let k=0;k<4;k++)if(skinIndex.getComponent(i,k)===j)weight+=skinWeight.getComponent(i,k);
+        if(weight<.5)continue;
+        const p=new T.Vector3();points.set(i,p);verts.push({m,i,p});
+      }
+      const ix=m.geometry.index;
+      for(let t=0;t<(ix?.count??position.count);t+=3){
+        const a=points.get(ix?ix.getX(t):t),b=points.get(ix?ix.getX(t+1):t+1),c=points.get(ix?ix.getX(t+2):t+2);
+        if(a&&b&&c)faces.push(new T.Triangle(a,b,c));
+      }
+    });
+    if(!faces.length)throw Error('Missing hand triangles for '+name);
+    return {verts,faces};
+  }
+  const a=patch(first,boneA),b=patch(second,boneB),nearest=new T.Vector3();
+  function sample({verts}){
+    for(const {m,i,p} of verts)m.localToWorld(m.getVertexPosition(i,p));
+    verts.sort((l,r)=>l.p.x-r.p.x);
+  }
+  function distance(verts,faces,best){
+    for(const tri of faces){
+      const {a,b,c}=tri,minX=Math.min(a.x,b.x,c.x)-best,maxX=Math.max(a.x,b.x,c.x)+best;
+      const minY=Math.min(a.y,b.y,c.y)-best,maxY=Math.max(a.y,b.y,c.y)+best;
+      const minZ=Math.min(a.z,b.z,c.z)-best,maxZ=Math.max(a.z,b.z,c.z)+best;
+      let lo=0,hi=verts.length;
+      while(lo<hi){const mid=(lo+hi)>>>1;if(verts[mid].p.x<minX)lo=mid+1;else hi=mid;}
+      for(let i=lo;i<verts.length&&verts[i].p.x<=maxX;i++){
+        const {p}=verts[i];if(p.y<minY||p.y>maxY||p.z<minZ||p.z>maxZ)continue;
+        best=Math.min(best,tri.closestPointToPoint(p,nearest).distanceTo(p));
+      }
+    }
+    return best;
+  }
+  return ()=>{
+    sample(a);sample(b);
+    const upper=a.verts[0].p.distanceTo(b.verts[0].p);
+    return distance(a.verts,b.faces,distance(b.verts,a.faces,upper));
+  };
+}

@@ -193,24 +193,25 @@ function resetCity(){
   }
   waterSample=null;
   boat.pos.copy(boatHome);boat.mesh.position.copy(boatHome);boat.heading=0;boat.mesh.rotation.y=0;
-  for(const a of [...cast.values(),external].filter(Boolean))a.group.removeFromParent();
+  for(const a of [...cast.values(),...Object.values(actors??{}),external].filter(Boolean))a.group.removeFromParent();
   henStage.action=null;
 }
 
 // The A cut is entirely outdoors and uses the same seated, sole and deck solvers.
-export function prepareCity(mark,rigFiles){
+export function prepareCity(mark,rigFiles,replacements){
   resetCity();henStage.roomCapture=false;stageScene=h.scene;
   shot=mark.key==='4'?4:Number(mark.key);activeClip=mark.clip;
-  return assemble(mark.cast,rigFiles);
+  return assemble(mark.cast,rigFiles,replacements);
 }
-async function assemble(ids,rigFiles){
+async function assemble(ids,rigFiles,replacements={}){
   if(rigFiles && ids.includes('hen') && !external) {
     const {loadHen}=await import('./hero.mjs');
     external=await loadHen(rigFiles,soleSet);
   }
   actors={};
   for(const id of ids){
-    const a=await actor(id);actors[id]=a;stageScene.add(a.group);
+    const a=replacements[id]??await actor(id);actors[id]=a;stageScene.add(a.group);
+    if(a.meshy){a.metrics={};continue;}
     a.group.visible=true;a.rig.setHold(null);a.rig.sit?.(false);
     a.lastT=null;a.metrics={};
     if(a.cleanHead)a.head.quaternion.copy(a.cleanHead);
@@ -246,6 +247,21 @@ export function deckStation(i){
     });
   }
   return boat.mesh.localToWorld(passengerFeet[i].clone());
+}
+// The blue hull rises slightly through the flat foredeck. Resolve both shoes
+// against the highest actual triangle under each sole on the moving vessel.
+const deckHeights=new Map(),deckRay=new T.Raycaster(),deckPoint=new T.Vector3(),down=new T.Vector3(0,-1,0);
+export function passengerSurface(x,z){
+  const p=boat.mesh.worldToLocal(deckPoint.set(x,boat.mesh.position.y+3,z));
+  const key=Math.round(p.x*4000)+','+Math.round(p.z*4000);
+  if(!deckHeights.has(key)){
+    deckRay.set(new T.Vector3(x,boat.mesh.position.y+3,z),down);
+    const hit=deckRay.intersectObjects(boat.mesh.children.slice(0,3),false)[0];
+    if(!hit)throw Error('Shoe outside travel boat foredeck');
+    deckHeights.set(key,boat.mesh.worldToLocal(hit.point).y);
+  }
+  p.y=deckHeights.get(key);
+  return boat.mesh.localToWorld(p).y;
 }
 function board(i,t,start,end,headings,style) {
   const f=smooth(t,0,end[3]),x=start[0]+f*(end[0]-start[0]),z=start[1]+f*(end[1]-start[1]);
@@ -348,7 +364,12 @@ export function stage(t,phoneHit=17.30-352/30,callYaw=.87) {
   }
 }
 export function manifest() {
-  return Object.fromEntries(Object.entries(actors).map(([id,a])=>[id,{...a.metrics,kind:a.external?'hen_rigged':a.rig.n1Status?.().override?.key??(a.rig.n1Status?'N1':(specs[id].resident??specs[id].npc??'docker'))}]));
+  const entries=Object.entries(actors).map(([id,a])=>{
+    let kind=a.meshy??(a.external?'hen_rigged':null);
+    if(!kind)kind=a.rig.n1Status ? a.rig.n1Status()?.override?.key??'N1' : specs[id].resident??specs[id].npc??'docker';
+    return [id,{...a.metrics,kind}];
+  });
+  return Object.fromEntries(entries);
 }
 export function water(){return waterSample;}
 export function yaw(){return sampleYaw(actors,stageScene,h.camera);}
