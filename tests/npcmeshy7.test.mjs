@@ -3,6 +3,7 @@ const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
 const {execFileSync}=await import('node:child_process');
+const {createHash}=await import('node:crypto');
 const {createRequire}=await import('node:module');
 const THREE=await import('../lib/three.module.js');
 const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
@@ -46,10 +47,19 @@ test('all 192 baked cells in both atlas variants have an upright, directional al
     const b=imageBytes(readGlb(blob(folder+'/npc4_cast_atlas.glb')),0);
     const {data,info}=await sharp(b).ensureAlpha().raw().toBuffer({resolveWithObject:true});
     const w=width/24,h=w*2;assert.deepEqual([info.width,info.height],[width,8*h]);
-    for(let y=0;y<8;y++)for(let x=0;x<24;x++){
-      let pixels=0,top=h,bottom=-1;
-      for(let v=0;v<h;v++)for(let u=0;u<w;u++)if(data[((y*h+v)*width+x*w+u)*4+3]>127){pixels++;top=Math.min(top,v);bottom=Math.max(bottom,v);}
-      assert.ok(pixels>w*h*.065&&pixels<w*h*.70&&bottom-top>h*.39,'cell '+[folder,x,y,top,bottom,pixels]);
+    for(let y=0;y<8;y++)for(let pose=0;pose<3;pose++){
+      const directions=new Set();
+      for(let angle=0;angle<8;angle++){
+        const x=pose*8+angle,hash=createHash('sha256');let pixels=0,top=h,bottom=-1;
+        for(let v=0;v<h;v++){
+          const start=((y*h+v)*width+x*w)*4,row=data.subarray(start,start+w*4);
+          hash.update(row);
+          for(let u=0;u<w;u++)if(row[u*4+3]>127){pixels++;top=Math.min(top,v);bottom=Math.max(bottom,v);}
+        }
+        assert.ok(pixels>w*h*.065&&pixels<w*h*.70&&bottom-top>h*.39,'cell '+[folder,x,y,top,bottom,pixels]);
+        directions.add(hash.digest('hex'));
+      }
+      assert.equal(directions.size,8,'eight distinct views of '+[folder,y,pose]);
     }
   }
 });
