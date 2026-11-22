@@ -15,7 +15,7 @@ import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import {
 import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
-import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
+import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2, drivingFrameCap } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries, announceNPCHit } from './npcs.js';
 import { createNpc4 } from './npc4.js';
@@ -1035,7 +1035,7 @@ function autoQuality() {
   const fps = _fpsN * 1000 / (now - _fpsT0);
   _fpsT0 = now; _fpsN = 0; _qChecks++;
   // Mục tiêu TUYỆT ĐỐI tối đa 60 fps: màn 120/144 Hz từng bị coi là "chậm" ở 80 fps rồi hạ cấp oan (§3 #39).
-  const target = Math.min(REFRESH_HZ, FRAME_CAP);
+  const target = Math.min(REFRESH_HZ, currentFrameCap());
   // MÁY NGHẼN CPU (đo 2026-09-05 trên Radeon 890M: tắt bóng + bloom + hạ PR đều không đổi fps): hạ cấp chỉ
   // mất đẹp mà không mượt hơn → mỗi bước hạ phải CHỨNG MINH tăng ≥20% fps ở cửa sổ 4 s sau (nhiễu fps khi
   // di chuyển ±10%), không thì HOÀN TÁC và khoá không hạ tiếp (trừ khi fps tụt dưới 30% nhịp màn = quá tải thật).
@@ -1076,7 +1076,7 @@ let _qPending = null, _qLocked = false;
 // quanh người chơi (tile 450m đã tách sẵn — chỉ bật/tắt visible, không đổi nội dung).
 let _ctxLost = false;
 // Lịch theo timestamp RAF: trên màn 90/144 Hz, mức 60 fps phải đạt trung bình 60, không bị chia nguyên còn 45/48.
-let FRAME_CAP = 60;
+let FRAME_CAP = 60; const currentFrameCap = () => drivingFrameCap(FRAME_CAP, IS_MOBILE, pState.mounted, GRAPHICS);
 const _frameState = { lastTs: null, credit: 0 };
 function updateFrameCap() {
   FRAME_CAP = _gfx.core ? _gfx.frameCap(GRAPHICS, REFRESH_HZ) : GRAPHICS.battery || GRAPHICS.fps === '30' || (GRAPHICS.fps === 'auto' && IS_MOBILE) ? 30 : 60;
@@ -1197,7 +1197,7 @@ window.addEventListener('hp-graphics-change', (event) => { Object.assign(GRAPHIC
 function animate(ts) {
   requestAnimationFrame(animate);
   if (_ctxLost) return;                       // GPU đang mất ngữ cảnh: vẽ lúc này chỉ gây lỗi tràn console
-  if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;
+  if (!frameDue(_frameState, ts ?? performance.now(), currentFrameCap(), REFRESH_HZ)) return;
   _gfx.frameBegin(ts);
   gfxPerfFrameBegin(ts);
   pumpAssetUploads(started ? 0 : 32);         // hiện model GLB đã tải: 1 texture/khung (chưa Bắt đầu: ngân sách 32 ms/khung — W2-F)

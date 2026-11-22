@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const hunks = [
   [
-    "import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';\n",
+    "import { createVehicles, requestDismount } from './vehicles.js'; import { HP_DRIVE2, drivingFrameCap } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';\n",
     "import { createVehicles } from './vehicles.js';\n"
   ],
   [
@@ -57,6 +57,18 @@ const hunks = [
   [
     "  if (act.kind === 'dismount') requestDismount(pState.mounted, dismount);\n",
     "  if (act.kind === 'dismount') dismount();\n"
+  ],
+  [
+    "  const target = Math.min(REFRESH_HZ, currentFrameCap());\n",
+    "  const target = Math.min(REFRESH_HZ, FRAME_CAP);\n"
+  ],
+  [
+    "let FRAME_CAP = 60; const currentFrameCap = () => drivingFrameCap(FRAME_CAP, IS_MOBILE, pState.mounted, GRAPHICS);\n",
+    "let FRAME_CAP = 60;\n"
+  ],
+  [
+    "  if (!frameDue(_frameState, ts ?? performance.now(), currentFrameCap(), REFRESH_HZ)) return;\n",
+    "  if (!frameDue(_frameState, ts ?? performance.now(), FRAME_CAP, REFRESH_HZ)) return;\n"
   ],
   [
     "    const tStat = traffic.update(sceneDt, time, pState.pos, trafficView.position, trafficView, rawDt, HP_DRIVE2 ? pState.mounted : null);   // LOD/recovery follow the camera actually rendered.\n",

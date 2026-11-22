@@ -10,7 +10,7 @@ for (const tier of [1, 3]) {
     port, mobile, seed:22011, quality:mobile ? 'lite' : 'full', blockServiceWorkers:true,
     viewport:mobile ? {width:740,height:430} : {width:1280,height:720}, deviceScaleFactor:mobile ? 2 : 1,
     extra:'&aq=0&drive2=' + (options.has('legacy') ? 0 : 1),
-    initialStorage:mobile ? {'hp3d.graphics.v1':JSON.stringify({fps:'60'})} : null,
+    initialStorage:mobile && !options.has('auto') ? {'hp3d.graphics.v1':JSON.stringify({fps:'60'})} : null,
     async beforeNavigate(page) {
       if (mobile) await page.context().addInitScript(() => Object.defineProperty(navigator, 'userAgent', {
         get:() => 'Mozilla/5.0 (Linux; Android 14; Pixel) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0 Mobile Safari/537.36'
@@ -63,7 +63,11 @@ for (const tier of [1, 3]) {
       });
     }));
     if (result.tier !== tier) throw Error('Unexpected renderer tier ' + result.tier);
-    console.log(JSON.stringify(result));
+    const settings = await game.pg.evaluate(async () => {
+      const { GRAPHICS, IS_MOBILE } = await import('/js/device.js');
+      return { fpsSetting: GRAPHICS.fps, batterySaver: GRAPHICS.battery, mobile: IS_MOBILE };
+    });
+    console.log(JSON.stringify({ ...result, ...settings }));
   } finally {
     await game.close();
   }

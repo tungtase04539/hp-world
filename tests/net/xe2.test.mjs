@@ -4,12 +4,23 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { createFeel, stepFeel, FEEL } from '../../js/vehfeel.js';
+import { HP_DRIVE2, drivingFrameCap } from '../../js/drive2/flag.js';
 import { SEAT_POS, seatWorld, kindOfVmode } from '../../js/vehseats.js';
 import { SEATS, SPEED, VMODE, MODE } from '../../js/shared/constants.js';
 import { RIDE_KIND, RIDE_END } from '../../js/shared/protocol.js';
 import { createRideState, applyRideEvent } from '../../js/ride.js';
 
 const { createVehicles } = await import('../../js/vehicles.js');
+
+test('mounted mobile auto requests 60 fps while walking and explicit power limits keep their cadence', () => {
+  const auto = { fps: 'auto', battery: false };
+  assert.equal(drivingFrameCap(30, true, {}, auto), HP_DRIVE2 ? 60 : 30);
+  assert.equal(drivingFrameCap(30, true, null, auto), 30);
+  assert.equal(drivingFrameCap(30, true, {}, { ...auto, battery: true }), 30);
+  assert.equal(drivingFrameCap(30, true, {}, { ...auto, fps: '30' }), 30);
+  assert.equal(drivingFrameCap(30, false, {}, auto), 30);
+  assert.equal(drivingFrameCap(120, false, {}, auto), 120);
+});
 
 function radius(type, v, steer = 1) {
   const st = createFeel(type);
@@ -21,8 +32,10 @@ test('xe máy: bán kính cua ở 16 m/s ≈ 28 m (leanMax nới), chậm thì b
   const r16 = radius('moto', 16);
   assert.ok(r16 > 26.5 && r16 < 29.5, `R(16) = ${r16}`);
   assert.ok(Math.abs(FEEL.moto.leanMax - Math.atan(16 * 16 / (9.8 * 28))) < 0.01);
-  // bản cũ (leanMax 0,62, lái thấp 0,62/(1+v/9)) ở 6 m/s: ~5,4 m → giờ nhỏ hơn
-  assert.ok(radius('moto', 6) < 5.0, `R(6) = ${radius('moto', 6)}`);
+  // DRIVE1 (22/11): yaw tăng tới 8 m/s. Giới hạn nghiêng tại 8 m/s cho R(6) tối thiểu 5,26 m.
+  const r6 = radius('moto', 6);
+  if (HP_DRIVE2) assert.ok(r6 >= 5.25 && r6 < 5.30, `R(6) = ${r6}`);
+  else assert.ok(r6 < 5.0, `R(6) = ${r6}`);
   assert.ok(radius('moto', 11.11) < 15, 'trần 40 km/h vẫn cua gọn');
 });
 
