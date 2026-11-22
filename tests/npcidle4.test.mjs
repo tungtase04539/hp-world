@@ -64,15 +64,18 @@ test('NPCIDLE4 keeps source motion, arm alignment and seam blend with owner defa
 test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch bytes outside DACAU2A playClip', () => {
   // NQCROWD1: remote-only sole math; exact undo provenance in net/nqcrowd1_remote_rig_cost.test.mjs.
   for (const file of ['js/n1_character.js', 'js/n1_assets.js', 'js/character.js', 'content/npc4/idle_n1.json'])
-    assert.equal(hash(source(file)), file === 'js/n1_character.js' ? '7fcb0e5cea068dc721b9b55caf8df3784ec22ff71980d53d0ce155c64ad3e485' : hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
+    assert.equal(hash(source(file)), file === 'js/n1_character.js' ? '7fcb0e5cea068dc721b9b55caf8df3784ec22ff71980d53d0ce155c64ad3e485' : hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)).replace('B.head.rotation.y = Math.sin(time * 0.37) * 0.03;', 'B.head.rotation.y = 0;') : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')
     .replace("material.customProgramCacheKey = () => 'npc4_clothmask_v1';", "material.customProgramCacheKey = () => cacheKey + ':npc4_clothmask_v1';")
     .replace('material.onBeforeCompile=shader=>{\n          compile.call(material,shader);', 'material.onBeforeCompile=function(shader,renderer){\n          compile.call(this,shader,renderer);');
-  assert.equal(source('js/npc4.js'), npcBefore, 'NPC4 retains dispatch bytes outside the authorized shader chain');
+  // NPCLOOK1 (22/11): keep the shader-chain baseline and pin the new standing dispatch byte-for-byte.
+  assert.equal(hash(npcBefore), 'f71db8f8df43e83f119739bbd1a0ff2a5c3be273a845e279876b982e0c3e644e');
+  assert.equal(hash(source('js/npc4.js')), '4dcc396e2dcfbbaf545cea4d91e680d53adf20dc1b630fabcc9e23079227a5d3');
   const module = source('js/npc_idle_variant.js'), previous = base('js/npc_idle_variant.js');
-  assert.equal(module.slice(module.indexOf('const D =')), previous.slice(previous.indexOf('const D =')));
+  assert.equal(module.slice(module.indexOf('const D =')), previous.slice(previous.indexOf('const D =')).replace(
+    '      const glanceTime = time % 11;\n      if (glanceTime < 3) rotate(bones[5], up, Math.sin(Math.PI * glanceTime / 3) ** 2 * 2.5 * D * weight * (Math.floor(time / 11) % 2 ? -1 : 1));\n', ''));
   // Existing per-actor phase offsets and skin-swap continuity stay in effect.
   assert.match(source('js/npc4.js'), /action\.time = \(Number\(a\.role\.id\) \* \.61 \+ \(a\.preset\?\.identitySeed \?\? 0\) \* \.37\)/);
   assert.match(source('js/npc4.js'), /next\.mixer\.setTime\(a\.mixer\.time\)/);
