@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const hunks = [
   [
-    "import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js';\n",
+    "import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';\n",
     "import { createVehicles } from './vehicles.js';\n"
   ],
   [
@@ -19,8 +19,8 @@ const hunks = [
     "  p.x = e.clientX; p.y = e.clientY;\n"
   ],
   [
-    "  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > (HP_DRIVE2 ? 600 : 1500)) {\n",
-    "  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {\n"
+    "updateCamera(1); const driveChase = HP_DRIVE2 && createChase(cam, camera, _tgtS, fp, surfaceY, gamehooks, player, scene);\n",
+    "updateCamera(1);\n"
   ],
   [
     "  v.mounted = true; if (HP_DRIVE2) v.brakeHold = 0;\n",
@@ -29,6 +29,14 @@ const hunks = [
   [
     "  updateVehicle(v, dt, input.forward, input.right, time, input.touchBrake);\n",
     "  updateVehicle(v, dt, input.forward, input.right, time);\n"
+  ],
+  [
+    "    else if (cine.active) cine.update(dt); else if (driveChase && pState.mounted) driveChase.update(pState.mounted, dt, performance.now()); else updateCamera(dt);   // đạo diễn lo camera khi bật\n",
+    "    else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật\n"
+  ],
+  [
+    "    if (pState.mounted) { if (driveChase) driveChase.mount(null); pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }\n",
+    "    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }\n"
   ]
 ];
 

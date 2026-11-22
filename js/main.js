@@ -15,7 +15,7 @@ import { makeN1Player, preloadN1, waitForN1 } from './n1_character.js'; import {
 import { outfitById } from './shared/roleplay.js'; import { readSavedNqLook, nqCostumeKey } from './shared/nq_looks.js'; import { nqEnabled } from './nq/flag.js';
 import { initAppearance } from './ui/appearance.js';
 import { createWeather } from './weatherfx.js';
-import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js';
+import { createVehicles } from './vehicles.js'; import { HP_DRIVE2 } from './drive2/flag.js'; import { driveDrag } from './ui/touchmath.js'; import { createChase } from './drive2/chase.js';
 import { addRideSpawns } from './vehspots.js';   // XE V2: xe đạp/xe máy ở điểm gửi xe, ô tô ở dải đỗ ven đường lớn
 import { buildNPCs, questNpcEntries } from './npcs.js';
 import { createNpc4 } from './npc4.js';
@@ -512,7 +512,7 @@ function updateCamera(dt) {
   if (v) _tgt.copy(v.pos).setY(v.pos.y + 3);
   else _tgt.copy(pState.pos).setY(pState.pos.y + (ci ? ci.look ? ci.look(cam, ceil - pState.pos.y, dt) : ci.targetHeight(ceil - pState.pos.y) : 2.2));
   // tự vòng ra sau xe đang chạy (không giành quyền khi người chơi vừa kéo camera)
-  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > (HP_DRIVE2 ? 600 : 1500)) {
+  if (v && Math.abs(v.vel) > 1.5 && performance.now() - cam.lastDrag > 1500) {
     cam.yaw += wrapPI(v.heading + Math.PI - cam.yaw) * (1 - Math.exp(-2.2 * dt));
   }
   // bám mục tiêu có trễ nhẹ (thay cho lerp vị trí camera cũ: lerp vị trí làm camera "cắt góc" xuyên tường khi xoay)
@@ -541,7 +541,7 @@ function updateCamera(dt) {
   gamehooks.emit('camera', camera, pState.mounted, dt);
 }
 camera.position.set(SPAWN.x, 10, SPAWN.z + 14);
-updateCamera(1);
+updateCamera(1); const driveChase = HP_DRIVE2 && createChase(cam, camera, _tgtS, fp, surfaceY, gamehooks, player, scene);
 
 // ============ Di chuyển nhân vật ============
 // TỐC ĐỘ "THẬT MÀ CHƠI ĐƯỢC" (Đợt 3; trước: đi 5, chạy 11 = nước rút Olympic, xe máy 23 m/s = 83 km/h nội đô):
@@ -1315,7 +1315,7 @@ function animate(ts) {
       catch (error) { console.warn('[npc4] rider rendering failed; retaining the active NPC4 session', error); npc4.reportFault?.(error); }
     }
     if (window.__hp && window.__hp._aerialCam) { /* chế độ vệ tinh: giữ camera top-down, không cập nhật */ }
-    else if (cine.active) cine.update(dt); else updateCamera(dt);   // đạo diễn lo camera khi bật
+    else if (cine.active) cine.update(dt); else if (driveChase && pState.mounted) driveChase.update(pState.mounted, dt, performance.now()); else updateCamera(dt);   // đạo diễn lo camera khi bật
     if (net) net.frame(dt, camera.position);   // MP-2: người chơi khác (nội suy) + ngày/đêm chung + trạng thái HUD
     const weatherState = weather.update();
     weather.visuals(camera);
@@ -1540,7 +1540,7 @@ window.__hp = {
     // MULTIPLAYER: người chơi thật không dùng được nút dịch chuyển gỡ lỗi khi đang online (chỉ localhost / ?qa=1 —
     // js/qagate.js; máy chủ vẫn kéo về nếu ai đó tự sửa vị trí). Chơi một mình: giữ nguyên như cũ.
     if (net && net.online && !net.qaOn) { console.warn('[hp] __hp.teleport tắt khi chơi online (cần ?qa=1)'); return false; }
-    if (pState.mounted) { pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
+    if (pState.mounted) { if (driveChase) driveChase.mount(null); pState.mounted.mounted = false; pState.mounted = null; player.ride?.(false); player.sit(false); }
     x = Math.max(WORLD_BOUNDS.minX + 31, Math.min(WORLD_BOUNDS.maxX - 31, x));   // clamp vào biên đi-được (tránh kẹt ngoài map — tryMove chặn mọi bước khi ở ngoài)
     z = Math.max(WORLD_BOUNDS.minZ + 31, Math.min(WORLD_BOUNDS.maxZ - 31, z));
     pState.pos.set(x, Math.max(spawnY(x, z), 0), z);   // W3-F: pano trên mặt cầu (285) đứng TRÊN cầu
