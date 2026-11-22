@@ -6,8 +6,6 @@ import { contentTable, contentText, drawUiText, uiPlain } from '../shared/ui_tex
 import { recoverFaces } from '../shared/font_guard.js';
 
 const T = contentTable(XQ_LABELS, 'content/act3d/xiangqi_labels.json');
-// Fonts (all SIL OFL 1.1, already bundled in assets/fonts): 'Noto Serif TC Chess' 900 (14 glyphs),
-// 'Be Vietnam Pro' 700, 'Saira Condensed' 700. Await document.fonts.load(...) before drawing.
 
 const SIDE = { red: '#A8261B', black: '#1E1A18' };
 const FACE_WOOD = ['#F1DFB6', '#E8D2A2', '#D9BC86'];
@@ -16,21 +14,29 @@ const LABEL = { red: '#7C0A04', black: '#1E1A18' };
 
 function rng(seed) { let s = seed % 2147483647 || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
+function circle(ctx, x, y, radius) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+}
+
 export function drawXiangqiFace(ctx, size, opts) {
   if (!opts || !FACE_KEYS.includes(opts.piece)) throw new TypeError('xiangqi_piece');
   const R = size / 2, c = R, col = opts.night && opts.side === 'red' ? '#C23A2A' : SIDE[opts.side] || SIDE.red;
   ctx.save();
   const g = ctx.createRadialGradient(c - R * .3, c - R * .35, R * .1, c, c, R);
   g.addColorStop(0, FACE_WOOD[0]); g.addColorStop(.7, FACE_WOOD[1]); g.addColorStop(1, FACE_WOOD[2]);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill(); ctx.save(); ctx.clip();
+  ctx.fillStyle = g; circle(ctx, c, c, R); ctx.fill(); ctx.save(); ctx.clip();
   const r = rng(GLYPHS[opts.piece].charCodeAt(0));
   ctx.strokeStyle = 'rgba(140,100,50,.18)'; ctx.lineWidth = Math.max(1, size / 200);
   for (let i = 0; i < 6; i++) { const y = c - R + R * 2 * (i + .5) / 6 + (r() - .5) * R * .2; ctx.beginPath(); ctx.moveTo(c - R, y); ctx.bezierCurveTo(c - R * .3, y + R * .08, c + R * .3, y - R * .08, c + R, y + (r() - .5) * R * .1); ctx.stroke(); }
   ctx.restore();
-  // carved groove, outer ring, inner ring
-  ctx.lineWidth = R * .02; ctx.strokeStyle = '#8E6A3E'; ctx.beginPath(); ctx.arc(c, c, R * .965, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = col; ctx.lineWidth = R * .035; ctx.beginPath(); ctx.arc(c, c, R * .93 - R * .0175, 0, Math.PI * 2); ctx.stroke();
-  if (opts.label !== 'viet') { ctx.globalAlpha = .8; ctx.lineWidth = R * .018; ctx.beginPath(); ctx.arc(c, c, R * .8, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+  function rim(radius, width, color) {
+    ctx.lineWidth = R * width; ctx.strokeStyle = color;
+    circle(ctx, c, c, radius); ctx.stroke();
+  }
+  rim(R * .965, .02, '#8E6A3E');
+  rim(R * .93 - R * .0175, .035, col);
+  if (opts.label !== 'viet') { ctx.globalAlpha = .8; rim(R * .8, .018, col); ctx.globalAlpha = 1; }
   const ink = LABEL[opts.side] || LABEL.red;
   ctx.fillStyle = ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.strokeStyle = ink; ctx.lineWidth = R * .035;
@@ -51,7 +57,7 @@ export function drawXiangqiFace(ctx, size, opts) {
     drawUiText(ctx, t, c, y, undefined, {stroke:true});
     drawUiText(ctx, t, c, y);
   }
-  if (opts.general) { ctx.strokeStyle='#C9A23A'; ctx.lineWidth=R*.026; ctx.beginPath(); ctx.arc(c,c,R*.985,0,Math.PI*2); ctx.stroke(); }
+  if (opts.general) rim(R * .985, .026, '#C9A23A');
   ctx.restore();
 }
 
@@ -75,10 +81,16 @@ export function drawXiangqiBoard(ctx, w, opts = {}) {
   ctx.fillStyle = 'rgba(70,64,54,.10)'; ctx.fillRect(w / 2 - .37 * m, h / 2 - .41 * m, .74 * m, .82 * m);
   carved(ctx, () => { ctx.strokeRect(X(0) - p * .25, Y(0) - p * .25, p * 8.5, p * 9.5); }, lw * 1.6);
   carved(ctx, () => {
+    function line(f, r, endFile, endRank) {
+      ctx.moveTo(X(f), Y(r)); ctx.lineTo(X(endFile), Y(endRank));
+    }
     ctx.beginPath();
-    for (let r = 0; r < 10; r++) { ctx.moveTo(X(0), Y(r)); ctx.lineTo(X(8), Y(r)); }
-    for (let f = 0; f < 9; f++) { if (f === 0 || f === 8) { ctx.moveTo(X(f), Y(0)); ctx.lineTo(X(f), Y(9)); } else { ctx.moveTo(X(f), Y(0)); ctx.lineTo(X(f), Y(4)); ctx.moveTo(X(f), Y(5)); ctx.lineTo(X(f), Y(9)); } }
-    for (const r of [0, 7]) { ctx.moveTo(X(3), Y(r)); ctx.lineTo(X(5), Y(r + 2)); ctx.moveTo(X(5), Y(r)); ctx.lineTo(X(3), Y(r + 2)); }
+    for (let r = 0; r < 10; r++) line(0, r, 8, r);
+    for (let f = 0; f < 9; f++) {
+      if (f === 0 || f === 8) line(f, 0, f, 9);
+      else { line(f, 0, f, 4); line(f, 5, f, 9); }
+    }
+    for (const r of [0, 7]) { line(3, r, 5, r + 2); line(5, r, 3, r + 2); }
     const t = p * .1, l = p * .2;
     for (const [f, r] of [[1, 2], [7, 2], [1, 7], [7, 7], [0, 3], [2, 3], [4, 3], [6, 3], [8, 3], [0, 6], [2, 6], [4, 6], [6, 6], [8, 6]]) for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
       if ((f === 0 && sx < 0) || (f === 8 && sx > 0)) continue; const x = X(f) + sx * t, y = Y(r) + sy * t; ctx.moveTo(x + sx * l, y); ctx.lineTo(x, y); ctx.lineTo(x, y + sy * l);
@@ -102,22 +114,23 @@ export function drawChessBoard(ctx, s) {
 }
 
 // Board marks: transparent decals, depthWrite false, y + 1 mm.
-// theme: 'day'|'night'. kind: 'select'|'legal'|'capture'|'last-from'|'last-to'|'check'
 export const MARK_COLORS = { day: { select: '#CF2B1B', legal: '#1B7A80', capture: '#CF2B1B', last: '#F6B93B', check: '#B3261E', halo: '#FFF6E6' }, night: { select: '#FFB347', legal: '#3DD6C6', capture: '#FFB347', last: '#FFD27A', check: '#FF5A4D', halo: '#0E1B2A' } };
 export function drawMark(ctx, s, kind, theme = 'day', disc = false) {
   const C = MARK_COLORS[theme], c = s / 2;
   ctx.clearRect(0, 0, s, s); ctx.lineCap = 'round';
-  const ring = (rad, wdt, col, dash) => { ctx.setLineDash(dash || []); ctx.lineWidth = wdt + 4; ctx.strokeStyle = C.halo; ctx.globalAlpha = .7; ctx.beginPath(); ctx.arc(c, c, rad, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = wdt; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
-  if (kind === 'legal') { ctx.fillStyle = C.halo; ctx.beginPath(); ctx.arc(c, c, s * .16, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = C.legal; ctx.beginPath(); ctx.arc(c, c, s * .12, 0, Math.PI * 2); ctx.fill(); }
+  const ring = (rad, wdt, col, dash) => { ctx.setLineDash(dash || []); ctx.lineWidth = wdt + 4; ctx.strokeStyle = C.halo; ctx.globalAlpha = .7; circle(ctx, c, c, rad); ctx.stroke(); ctx.globalAlpha = 1; ctx.lineWidth = wdt; ctx.strokeStyle = col; ctx.stroke(); ctx.setLineDash([]); };
+  function dot(color, radius, x = c, y = c) {
+    ctx.fillStyle = color; circle(ctx, x, y, radius); ctx.fill();
+  }
+  if (kind === 'legal') { dot(C.halo, s * .16); dot(C.legal, s * .12); }
   else if (kind === 'select') ring(s * (disc?.45:.44), s * (disc?.09:.06), C.select);
-  else if (kind === 'capture') { ring(s * (disc?.45:.44), s * (disc?.09:.08), C.capture); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; ctx.fillStyle = C.capture; ctx.beginPath(); ctx.arc(c + Math.cos(a) * s * .44, c + Math.sin(a) * s * .44, s * .05, 0, Math.PI * 2); ctx.fill(); } }
+  else if (kind === 'capture') { ring(s * (disc?.45:.44), s * (disc?.09:.08), C.capture); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; dot(C.capture, s * .05, c + Math.cos(a) * s * .44, c + Math.sin(a) * s * .44); } }
   else if (kind === 'last-from') ring(s * .36, s * .04, C.last, [s * .07, s * .06]);
-  else if (kind === 'last-to') { ctx.fillStyle = C.last; ctx.globalAlpha = .28; ctx.beginPath(); ctx.arc(c, c, s * .47, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1; }
+  else if (kind === 'last-to') { ctx.globalAlpha = .28; dot(C.last, s * .47); ctx.globalAlpha = 1; }
   else if (kind === 'check') ring(s * .45, s * (disc?.09:.07), C.check);
 }
 
-// UiText effect word on a paper slip; returns canvas.
-// style: check, win, lose or draw.
+// UiText effect word on a paper slip.
 export function drawEffectWord(t, style, scale = 1) {
   const cv = document.createElement('canvas'), W = Math.round(512 * scale), H = Math.round(200 * scale); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
@@ -134,19 +147,18 @@ export function drawEffectWord(t, style, scale = 1) {
 
 const textures = new Map(), redraws = new Set();
 let fontsReady = null, fontsRecovery = null;
-// FONT2 19/11: font failure must degrade, not reject (NQVERIFY4 H1): warn once, paint with the fallback,
-// and let the next seat ask again. NQV5FIX (NQVERIFY5 M1): the shared retry reloads the failed faces and
-// redraws every board texture once (800 Be Vietnam Pro resolves to the declared 700 face).
+// A failed seat can retry. Repaint cached boards when the declared faces recover.
+function redrawTextures() { for (const draw of redraws) draw(); }
 export function loadBoardFonts() {
   if (!fontsReady) fontsReady = Promise.all([
     document.fonts.load('900 64px "Noto Serif TC Chess"', '帥將仕士相象俥車炮砲傌馬兵卒'),
     document.fonts.load('800 32px "Be Vietnam Pro"'), document.fonts.load('700 32px "Saira Condensed"'),
     document.fonts.load('800 64px "Baloo 2"'),
-  ]).then(() => { document.fonts.addEventListener('loadingdone', () => { for (const draw of redraws) draw(); }); }, error => {
+  ]).then(() => { document.fonts.addEventListener('loadingdone', redrawTextures); }, error => {
     fontsReady = null;
     fontsRecovery ??= recoverFaces({ set: document.fonts, tag: 'board', failed: error,
       faces: [['Noto Serif TC Chess', 900], ['Be Vietnam Pro', 700], ['Saira Condensed', 700], ['Baloo 2', 800]],
-      onReady: () => { for (const draw of redraws) draw(); } });
+      onReady: redrawTextures });
   });
   return fontsReady;
 }
@@ -174,7 +186,7 @@ export function markAtlas(night=false,disc=true) {
       if(kind==='shadow'){const grad=g.createRadialGradient(64,64,24,64,64,62);grad.addColorStop(0,'rgba(20,14,9,.28)');grad.addColorStop(1,'rgba(20,14,9,0)');g.fillStyle=grad;g.fillRect(0,0,128,128);}
       else if(kind==='cursor'){g.strokeStyle=C.teal||C.legal;g.lineWidth=5;g.setLineDash([12,6]);g.strokeRect(10,10,108,108);}
       else if(kind==='last-square'||kind==='to-square'){g.fillStyle=C.last;g.globalAlpha=kind==='last-square'?.35:.28;g.fillRect(0,0,128,128);}
-      else if(kind==='calm'){g.strokeStyle=C.legal;g.lineWidth=disc?128*.09:7;g.beginPath();g.arc(64,64,disc?128*.45:56,0,Math.PI*2);g.stroke();}
+      else if(kind==='calm'){g.strokeStyle=C.legal;g.lineWidth=disc?128*.09:7;circle(g,64,64,disc?128*.45:56);g.stroke();}
       else drawMark(g,128,kind==='impact'?'select':kind,night?'night':'day',disc);
       ctx.drawImage(tile,i%4*128,Math.floor(i/4)*128);
     }

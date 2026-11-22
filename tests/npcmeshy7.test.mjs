@@ -1,4 +1,5 @@
 await import('./net/register.mjs');
+import { envSkip, gitHas } from './helpers/env_gate.mjs';
 const {default:test}=await import('node:test');
 const {default:assert}=await import('node:assert/strict');
 const {readFileSync}=await import('node:fs');
@@ -16,9 +17,14 @@ const {assignCityCast}=await import('../js/cast/placement.js');
 const {NPC4_BUDGETS,chooseLOD}=await import('../js/npc4_policy.js');
 const catalog=JSON.parse(readFileSync(new URL('../content/npc4/expand.json',import.meta.url)));
 const pin=readFileSync(new URL('../js/assets.js',import.meta.url),'utf8').match(/ASSETS_SHA = '([a-f0-9]+)'/)[1];
-const blob=file=>execFileSync('git',['show',pin+':'+file],{maxBuffer:28<<20});
-const sharp=createRequire(new URL('../server/package.json',import.meta.url))('sharp');
-for(const [base,entry] of Object.entries(catalog.cityCast))test(base+' '+entry.actor+' has matching near/far identity and safe full/lite clips',async()=>{
+const dispatch='26abeebb9f292c38958843524a67f59da08536f1';
+const root=new URL('../',import.meta.url);
+function pinnedCommit(ref, hint){
+  return {skip:envSkip('NPCMESHY7',{missing:gitHas(ref+'^{commit}')?[]:[ref],owner:'NPCMESHY7',hint})};
+}
+const assets=pinnedCommit(pin,'make fix/NPCMESHY7-assets available locally');
+const blob=file=>execFileSync('git',['show',pin+':'+file],{cwd:root,timeout:30000,maxBuffer:28<<20});
+for(const [base,entry] of Object.entries(catalog.cityCast))test(base+' '+entry.actor+' has matching near/far identity and safe full/lite clips',assets,async()=>{
   let fullClips,fullTris;
   for(const [quality,size] of [['full',2048],['lite',1024]]){
     const g=readGlb(blob(entry[quality])),j=g.json;
@@ -42,7 +48,8 @@ for(const [base,entry] of Object.entries(catalog.cityCast))test(base+' '+entry.a
     }
   }
 });
-test('all 192 baked cells in both atlas variants have an upright, directional alpha silhouette',async()=>{
+test('all 192 baked cells in both atlas variants have an upright, directional alpha silhouette',assets,async()=>{
+  const sharp=createRequire(new URL('../server/package.json',import.meta.url))('sharp');
   for(const [folder,width] of [['assets',1536],['assets_lite',768]]){
     const b=imageBytes(readGlb(blob(folder+'/npc4_cast_atlas.glb')),0);
     const {data,info}=await sharp(b).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -82,8 +89,8 @@ test('sparse low-tier registry reuses two existing positions and preserves the r
  assert.deepEqual(actors.map(a=>a.role.base),['P12','P13']);
  assert.ok(actors.every((a,i)=>a.home===homes[i]&&a.castSite==='square'));
 });
-test('reviewed NPC4 inverse recovers dispatch and rejects an unrelated mutation',()=>{
- const s=readFileSync(new URL('../js/npc4.js',import.meta.url),'utf8'),prior=execFileSync('git',['show','26abeebb9:js/npc4.js'],{encoding:'utf8'});
+test('reviewed NPC4 inverse recovers dispatch and rejects an unrelated mutation',pinnedCommit(dispatch,'make the dispatch commit available locally'),()=>{
+ const s=readFileSync(new URL('../js/npc4.js',import.meta.url),'utf8'),prior=execFileSync('git',['show',dispatch+':js/npc4.js'],{cwd:root,timeout:30000,encoding:'utf8'});
  assert.equal(beforeNpcMeshy7(s),prior);assert.notEqual(beforeNpcMeshy7(s+'\n// unrelated change\n'),prior);
  assert.throws(()=>beforeNpcMeshy7(s.replace('if(a.cast){const row=','if(false){const row=')));
 });

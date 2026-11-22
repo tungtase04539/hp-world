@@ -1,5 +1,6 @@
 await import('../net/register.mjs');
 import { gitHas } from '../helpers/env_gate.mjs';
+const { SHUTTLE_PLAY_CLIP } = await import('./cifix124_character_pin.mjs');
 const {test}=await import('node:test');
 const assert=(await import('node:assert/strict')).default;
 const fs=await import('node:fs');
@@ -66,7 +67,17 @@ test('legacy mount outside the reviewed circle hooks and emotes remain byte-iden
   ["        if(joined&&!you){seat.dataset.receiver=i;seat.onpointerdown=event=>{if(event.button!==0)return;event.preventDefault();event.stopPropagation();shuttleReceiver=i;for(let n=0;n<seats.length;n++)seats[n].classList.toggle('is-selected',n===i);};}\n",''],
   ["        ring.className='act-life-ring kind-'+(['outside','heel'].includes(f?.kind)?f.kind:'inside');\n",'']
  ]; // DACAU2B Task 6/R16 explicitly owns only receiver aim and the kick-kind icon.
- let currentMount=mount(source);for(const [after,before]of circleB){assert.equal(currentMount.split(after).length,2,'exactly one reviewed circle hook');currentMount=currentMount.replace(after,before);}assert.equal(currentMount,mount(old));const character=read('js/character.js'),withoutClip=character.slice(0,character.indexOf('    playClip(clip) {'))+character.slice(character.indexOf('    stopEmote()',character.indexOf('    playClip(clip) {')));assert.equal(withoutClip,execFileSync('git',['show',base+':js/character.js'],{encoding:'utf8',timeout:10000}));assert.equal(read('js/emote_anim.js'),execFileSync('git',['show',base+':js/emote_anim.js'],{encoding:'utf8',timeout:10000}));
+ let currentMount=mount(source);for(const [after,before]of circleB){assert.equal(currentMount.split(after).length,2,'exactly one reviewed circle hook');currentMount=currentMount.replace(after,before);}assert.equal(currentMount,mount(old));
+ let character=read('js/character.js');
+ for(const [after,before] of [
+   ['        B.head.rotation.y = 0;\n','        B.head.rotation.y = Math.sin(time * 0.37) * 0.03;\n'], // NPCLOOK1, owner 22/11
+   [SHUTTLE_PLAY_CLIP,''], // DACAU2A
+ ]){
+   assert.equal(character.split(after).length,2,'exactly one reviewed character hunk');
+   character=character.replace(after,before);
+ }
+ assert.equal(character,execFileSync('git',['show',base+':js/character.js'],{encoding:'utf8',timeout:10000}));
+ assert.equal(read('js/emote_anim.js'),execFileSync('git',['show',base+':js/emote_anim.js'],{encoding:'utf8',timeout:10000}));
 });
 test('every owned player-text module passes the release UiText provenance gate',async()=>{
  const {compileRules,checkContent,releaseText,parseSignBaseline}=await import('../../tools/build_pages.mjs');
