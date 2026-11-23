@@ -90,9 +90,14 @@ function buildI1Release(inputs, show) {
     fs.mkdirSync(deps);
     fs.symlinkSync(path.dirname(installed), path.join(deps, 'esbuild'), 'junction');
     execFileSync(process.execPath, [path.join(root, 'tools/v2/i1_pack.mjs'), '--release', root], {stdio: ['ignore', 'pipe', 'pipe']});
+    const graph=JSON.parse(fs.readFileSync(path.join(root,'i1-graph.json'),'utf8'));
+    const callers=new Map((graph.callers??[]).map(file=>{
+      if(!inputs.has(file))throw Error('Unknown I1 caller: '+file);
+      return [file,fs.readFileSync(path.join(root,file),'utf8')];
+    }));
     return {
       entries: i1Outputs.map(file => ({path: file, kind: 'code', content: fs.readFileSync(path.join(root, file), 'utf8')})),
-      graph: JSON.parse(fs.readFileSync(path.join(root, 'i1-graph.json'), 'utf8')),
+      graph, callers,
     };
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 }
@@ -389,6 +394,9 @@ export function signFindings(p, src, rules, shipped = null, context = null) {
 // p: đường dẫn, src: nội dung văn bản → { errors: [], provenance: số lần nhắc (tệp đã duyệt) | 0, signKnown: số chữ biển đã biết }
 // src: bản PHÁT HÀNH (đã gỡ chú thích); orig: mã gốc (quét chữ biển theo dòng, lọc theo src) — mặc định = src
 export function checkContent(p, src, rules, orig = null) {
+  return checkReleaseContent(p, src, rules, orig, false);
+}
+function checkReleaseContent(p, src, rules, orig, sourcesChecked) {
   const errors = [];
 
 
@@ -426,7 +434,7 @@ export function checkContent(p, src, rules, orig = null) {
     }
   }
   let signKnown = 0;
-  if (/\.(js|html)$/.test(p)) {
+  if (!sourcesChecked && /\.(js|html)$/.test(p)) {
     const source = orig ?? src;
     const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
     const sf = signFindings(p, source, rules, orig != null ? src : null, context);
@@ -1065,7 +1073,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {}, pathDataSkipped = {};
-  const inspect = (e, raw) => {
+  const inspect = (e, raw, { sourcesChecked = false, rewritten = false } = {}) => {
     if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') return;
     if (e.kind === 'bin') {
       // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
@@ -1097,7 +1105,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       catch (err) { errors.push(err.message); return; }
     }
     src = siteEntrySource(e.path, siteNetworkSource(e.path, src, site), { entryV2 });
-    if (i1Inputs && e.kind === 'code' && !i1Outputs.includes(e.path)) {
+    if (!rewritten && i1Inputs && e.kind === 'code' && !i1Outputs.includes(e.path)) {
       src = i1ReleaseSource(e.path, src);
       if (/\.(?:m?js|html)$/.test(e.path) || e.path.startsWith('content/') && e.path.endsWith('.json') || e.path === 'assets/v2/d2-icons.json') {
         i1Inputs.set(e.path, src);
@@ -1121,11 +1129,11 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
     if (/\.(js|json|css|html)$/.test(e.path)) assetText.set(e.path, src);
     // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
-    const c = checkContent(e.path, check, rules, e.kind === 'code' ? orig : null);
+    const c = checkReleaseContent(e.path, check, rules, e.kind === 'code' ? orig : null, sourcesChecked);
     errors.push(...c.errors);
     if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
     if (c.signKnown) signKnown[e.path] = c.signKnown;
-    if (/\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
+    if (!sourcesChecked && /\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
     if (/\.(js|html)$/.test(e.path)) {
       const skipped = pathDataLiterals(orig, e.kind === 'code' ? check : null).length;
       if (skipped) pathDataSkipped[e.path] = skipped;
@@ -1144,8 +1152,26 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (i1Outputs.some(file => files.includes(file))) throw new Error('I1 generated output collides with a source file');
     const built = buildI1Release(i1Inputs, show);
     i1Bundle = built.graph;
+    for (const [file, content] of built.callers) {
+      const entry=plan.find(e=>e.path===file);
+      entry.content=content;
+      inspect(entry, null, {rewritten:true});
+    }
     for (const entry of built.entries) {
-      inspect(entry);
+      let sourcesChecked=false;
+      if (entry.path===i1Outputs[1] && i1Bundle.sources) {
+        const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+        const sources=Object.entries(i1Bundle.sources);
+        if (!sources.length || sources.length!==i1Bundle.exclusive.length ||
+            i1Bundle.exclusive.some(p=>!Object.hasOwn(i1Bundle.sources,p)) ||
+            sources.some(([p,digest])=>!text.has(p)||hash(i1Inputs.get(p))!==digest) ||
+            hash(entry.content)!==i1Bundle.outputHash) throw Error('I1 bundle source manifest mismatch');
+        // inspect() already checked every contributing module at its committed
+        // path with the full source-module resolver. Keep byte-level policies,
+        // brand checks, stripping and reference checks on the linked output.
+        sourcesChecked=true;
+      }
+      inspect(entry, null, {sourcesChecked});
       plan.push(entry);
     }
     i1Inputs.clear();

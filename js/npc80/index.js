@@ -151,15 +151,20 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
   bridge?.endFrame(slots);
   stats.visible=near+mid;stats.near=near;stats.mid=mid;stats.selectionCpuMs=performance.now()-tick;
  }
- const ready=(async()=>{
-  try {
+ async function readNpcContent(){
    const read=async f=>{const res=await (options.fetch??globalThis.fetch)(new URL('../../'+f,import.meta.url),{signal:abort.signal});if(!res.ok)throw Error('NPC80_CONTENT_UNAVAILABLE');return res.json();};
    const [index,a,p,events,world_v2]=await Promise.all([read('content/v2/npc_index.json'),read('content/v2/npc80/anchors.json'),read('content/v2/npc80/paths.json'),read('content/v2/events.json'),read('content/v2/world_v2.json')]);
-   const source=createStreetShelter({events,world_v2});
    const author=await Promise.all(index.rows.map(row=>read(row.interimFile)));
    const converted=author.map((profile,i)=>fromInterim(profile,index.rows[i]));
    if(converted.length!==80||converted.some(r=>r.error))throw Error('NPC80_CONVERSION_UNAVAILABLE');
-   if(disposed)return;records=converted;profiles=author;anchors=a;paths=p;shelter=source;status='ready';
+   return {npc:{records:converted,profiles:author,anchors:a,paths:p},tables:{events,world_v2}};
+ }
+ const ready=(async()=>{
+  try {
+   const {npc,tables}=await (options.loadNpcContent?.()??readNpcContent());
+   if(disposed)return;
+   records=npc.records;profiles=npc.profiles;anchors=npc.anchors;paths=npc.paths;
+   shelter=createStreetShelter(tables);status='ready';
    if(npcm){
     void Promise.resolve().then(()=> (options.npcmImport??(()=>import('./npcm_bridge.js')))()).then(m=>{
      if(disposed)return;const created=m.createNpcmBridge({game,scene,slots,options});bridge=created;

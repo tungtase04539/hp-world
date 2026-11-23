@@ -56,6 +56,11 @@ export const init=Object.freeze(gameCtx=>{
       return npc80Options.fetch(...args);
     };
     npc80Options.fetch=waitForBoot;
+    npc80Options.loadNpcContent=async()=>{
+      const client=await pending;
+      if(client.current?.()!==true)throw new Error('i1_session_unavailable');
+      return client.content;
+    };
     const restoreNpc80Options=()=>{
       if(gameCtx.npc80Options!==npc80Options)return;
       if(prior)Object.defineProperty(gameCtx,'npc80Options',prior);else delete gameCtx.npc80Options;

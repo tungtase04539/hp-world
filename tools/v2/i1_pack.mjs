@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {createRequire,isBuiltin} from 'node:module';
 import {createHash} from 'node:crypto';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {FROZEN_COMPUTED_EDGES} from '../qa/i1_offgraph.mjs';
+import {FROZEN_COMPUTED_EDGES,V2_GATED_EDGES} from '../qa/i1_offgraph.mjs';
 import {parse,walk} from '../gfx/patch_audit.mjs';
 
 const requireQA=createRequire(new URL('../qa/package.json',import.meta.url));
@@ -79,21 +79,24 @@ const metaUrl=node=>node?.type==='MemberExpression'&&node.object.type==='MetaPro
   node.object.meta.name==='import'&&node.property.name==='url';
 const newUrl=node=>node?.type==='NewExpression'&&node.callee.name==='URL'&&metaUrl(node.arguments[1]);
 function moduleInfo(file,source,dynamicTargets){
-  const edges=[],workers=[];
+  const edges=[],workers=[],importUrls=new Set();
   let movable=true;
   function visit(node,parent){
     if(!node?.type)return;
     if(node.type==='ImportExpression'){
       const arg=node.source,viaUrl=arg.type==='MemberExpression'&&arg.property.name==='href'&&newUrl(arg.object);
+      if(viaUrl)importUrls.add(arg.object);
       const spec=literal(viaUrl?arg.object.arguments[0]:arg);
-      if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl});
+      if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl,rewritable:true,start:node.start,end:node.end});
       else{
         const target=viaUrl?arg.object.arguments[0]:arg;
         const alternatives=target.type==='ConditionalExpression'?[literal(target.consequent),literal(target.alternate)]:[];
         if(alternatives.length&&alternatives.every(s=>s!==null)){
-          for(const spec of alternatives)edges.push({spec,dynamic:true,url:true});
+          for(const spec of alternatives)edges.push({spec,dynamic:true,url:true,rewritable:true,start:node.start,end:node.end,choice:target});
         }else{
-          for(const filePath of dynamicTargets(file,source.slice(arg.start,arg.end)))edges.push({spec:'/'+filePath,dynamic:true,url:true});
+          const expr=source.slice(arg.start,arg.end),targets=dynamicTargets(file,expr);
+          const phone=file===phoneApps.file&&expr===phoneApps.expression&&targets===phoneApps.targets;
+          for(const filePath of targets)edges.push({spec:'/'+filePath,dynamic:true,url:true,rewritable:phone,phone,start:node.start,end:node.end});
         }
         movable=false;
       }
@@ -106,7 +109,7 @@ function moduleInfo(file,source,dynamicTargets){
       if(rel===null||!rel||resolveFrom(file,rel)!==resolveFrom(boot,rel))movable=false;
     }else if(newUrl(node)){
       const spec=literal(node.arguments[0]);
-      if(spec&&jsFile(spec.split(/[?#]/)[0]))workers.push(spec);
+      if(!importUrls.has(node)&&spec&&jsFile(spec.split(/[?#]/)[0]))workers.push(spec);
     }else if(node.type==='NewExpression'&&['Worker','SharedWorker'].includes(node.callee.name)){
       const spec=literal(node.arguments[0]);if(spec)workers.push(spec);
     }
@@ -114,7 +117,21 @@ function moduleInfo(file,source,dynamicTargets){
   walk(parse(source),visit);return {edges,workers,movable};
 }
 
-function releaseGraph(files,read,extra){
+// Every caller of an entry uses the same lazy ESM namespace. The normal
+// page, worker and import-map roots still own their static dependencies.
+const phoneApps=FROZEN_COMPUTED_EDGES.find(row=>row.file==='js/phone/apps.js');
+const clientEntries=[...new Set([...V2_GATED_EDGES.map(row=>resolveFrom(row.file,row.specifier)),
+  ...phoneApps.targets,'js/ui/photo4.js','js/v2/i1_pack.js'])];
+function relativeModule(from,to){
+  const rel=path.posix.relative(path.posix.dirname(from),to);
+  return rel.startsWith('.')?rel:'./'+rel;
+}
+function replaceRanges(source,edits){
+  for(const {start,end,text} of edits.sort((a,b)=>b.start-a.start))source=source.slice(0,start)+text+source.slice(end);
+  return source;
+}
+
+function releaseGraph(files,read,extra,entries){
   const docs=new Set(files),graph=new Map(),roots=new Set(extra),maps={},digests=new Map();
   const dynamicTargets=(file,expression)=>{
     const row=FROZEN_COMPUTED_EDGES.find(r=>r.file===file&&r.expression===expression);
@@ -162,16 +179,18 @@ function releaseGraph(files,read,extra){
   function closure(seeds,cutEntry=false){
     const seen=new Set(seeds);
     for(const file of seen)for(const edge of graph.get(file)?.edges??[]){
-      if(!edge.target||cutEntry&&file==='js/v2/registry.js'&&edge.target===boot&&edge.dynamic)continue;
+      if(!edge.target||cutEntry&&edge.dynamic&&(file==='js/v2/registry.js'&&edge.target===boot||
+        entries.has(edge.target)&&edge.rewritable))continue;
       seen.add(edge.target);
     }
     return seen;
   }
-  const throughBoot=closure([boot]);
+  const throughBoot=closure([boot,...entries]);
   for(const [file,info]of graph){
-    if(throughBoot.has(file)&&!info.movable)roots.add(file);
+    if(throughBoot.has(file)&&!info.movable&&!entries.size)roots.add(file);
     for(const edge of info.edges)if(edge.target&&(
-      edge.url||/[?#]/.test(edge.spec)||edge.dynamic&&!throughBoot.has(file)&&!(file==='js/v2/registry.js'&&edge.target===boot)
+      edge.url&&!(entries.size&&edge.rewritable)||/[?#]/.test(edge.spec)||
+      edge.dynamic&&!throughBoot.has(file)&&!(entries.has(edge.target)&&edge.rewritable)&&!(file==='js/v2/registry.js'&&edge.target===boot)
     ))roots.add(edge.target);
   }
   const shared=closure(roots,true);
@@ -181,7 +200,7 @@ function releaseGraph(files,read,extra){
 
 /** root is an isolated release export. A Git checkout is read at HEAD through
  * blobs too, including when the caller has unrelated uncommitted edits. */
-export async function bundleI1Boot({root,outFile,externals=[]}){
+export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
   root=path.resolve(root);
   const gitRoot=fs.existsSync(path.join(root,'.git'));
   const git=args=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:64*1024*1024});
@@ -202,31 +221,66 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
       files=selectFiles(files,compileRules(JSON.parse(read(manifest)))).files;
     }
   }else files=exportedFiles(root);
-  const {resolve,exclusive,graph}=releaseGraph(files,read,externals);
+  const entrySet=new Set(entries.filter(file=>files.includes(file)));
+  const {resolve,exclusive,graph}=releaseGraph(files,read,externals,entrySet);
+  const loaders=new Map([...entrySet].filter(file=>exclusive.has(file)&&file!==boot).sort()
+    .map((file,i)=>[file,'load'+i]));
   const external=new Set();
+  function importAt(file,edge,inside){
+    const target=edge.target;
+    if(!inside&&loaders.has(target)){
+      return `import(${JSON.stringify(relativeModule(file,bundleFile))}).then(m=>m.${loaders.get(target)}())`;
+    }
+    return `import(${JSON.stringify(relativeModule(file,target))})`;
+  }
+  function moduleSource(file,inside){
+    const source=read(file),edits=[],handled=new Set(),info=graph.get(file);
+    for(const edge of info.edges){
+      if(!edge.rewritable||!edge.target||handled.has(edge.start)||/[?#]/.test(edge.spec))continue;
+      if(edge.phone||edge.choice){
+        const options=info.edges.filter(e=>e.start===edge.start);
+        if(!inside&&!options.some(e=>loaders.has(e.target)))continue;
+        const text=edge.phone
+          ? `({${options.map(e=>JSON.stringify(e.target)+':()=>'+importAt(file,e,inside)).join(',')}})[app.module]()`
+          : `(${source.slice(edge.choice.test.start,edge.choice.test.end)}?${importAt(file,options[0],inside)}:${importAt(file,options[1],inside)})`;
+        edits.push({...edge,text});
+      }else if(inside&&edge.url||!inside&&loaders.has(edge.target)){
+        edits.push({...edge,text:importAt(file,edge,inside)});
+      }else continue;
+      handled.add(edge.start);
+    }
+    if(inside&&entrySet.size&&source.includes('import.meta')){
+      // Preserve the original base for data, CSS, sprites and worker URLs,
+      // including unknown suffixes and deployments below a subdirectory.
+      walk(parse(source),node=>{
+        if(metaUrl(node)&&!edits.some(e=>e.start<=node.start&&e.end>=node.end))
+          edits.push({start:node.start,end:node.end,text:`new URL(${JSON.stringify(relativeModule(bundleFile,file))},import.meta.url).href`});
+      });
+    }
+    return replaceRanges(source,edits);
+  }
+  const wrapper=[
+    `export * from ${JSON.stringify('/'+boot)};`,
+    ...[...loaders].map(([file,name])=>`export const ${name}=()=>import(${JSON.stringify('/'+file)});`),
+  ].join('\n');
   const {outputFiles,metafile}=await requireQA('esbuild').build({
-    entryPoints:[boot],bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
+    stdin:{contents:wrapper},bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
     plugins:[{name:'i1-original-urls',setup(build){
       build.onResolve({filter:/.*/},args=>{
-        if(args.kind==='entry-point')return {path:boot,namespace:exclusive.has(boot)?'i1':'forward'};
-        if(args.namespace==='forward'){external.add(boot);return {path:'./boot.js',external:true};}
         const target=resolve(args.importer,args.path);
         if(!target)return {path:args.path,external:true};
         if(exclusive.has(target))return {path:target,namespace:'i1'};
         external.add(target);
-        let spec=path.posix.relative(bootDir,target);
-        if(!spec.startsWith('.'))spec='./'+spec;
-        return {path:spec+(args.path.match(/[?#].*$/)?.[0]??''),external:true};
+        return {path:relativeModule(bundleFile,target)+(args.path.match(/[?#].*$/)?.[0]??''),external:true};
       });
-      build.onLoad({filter:/.*/,namespace:'i1'},args=>({contents:read(args.path),loader:'js'}));
-      build.onLoad({filter:/.*/,namespace:'forward'},()=>({contents:"export * from './boot.js';"}));
+      build.onLoad({filter:/.*/,namespace:'i1'},args=>({contents:moduleSource(args.path,true),loader:'js'}));
     }}],
   });
   const inputs=Object.keys(metafile.inputs).filter(p=>p.startsWith('i1:')).map(p=>p.slice(3)).sort();
   // esbuild leaves native URL imports and worker constructors in the output.
   for(const file of inputs){
     const info=graph.get(file);
-    for(const edge of info.edges)if(edge.url&&edge.target)external.add(edge.target);
+    for(const edge of info.edges)if(edge.url&&edge.target&&!(entrySet.size&&edge.rewritable))external.add(edge.target);
     for(const spec of info.workers){const target=resolve(file,spec);if(target)external.add(target);}
   }
   for(const file of external){
@@ -234,7 +288,25 @@ export async function bundleI1Boot({root,outFile,externals=[]}){
   }
   if(inputs.some(file=>!exclusive.has(file)||external.has(file)))throw Error('i1_bundle_shared_input');
   fs.mkdirSync(path.dirname(outFile),{recursive:true});fs.writeFileSync(outFile,outputFiles[0].contents);
-  return {exclusive:inputs,externals:[...external].sort()};
+  const meta={exclusive:inputs,externals:[...external].sort()};
+  if(entrySet.size){
+    // Build-only provenance. Pages verifies these bytes against the inputs it
+    // checked under their original paths before accepting the generated ESM.
+    const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+    meta.sources=Object.fromEntries(inputs.map(file=>[file,sha(read(file))]));
+    meta.outputHash=sha(outputFiles[0].contents);
+    meta.callers=[];
+    for(const file of files.filter(jsFile)){
+      if(exclusive.has(file))continue;
+      const rewritten=moduleSource(file,false);
+      if(rewritten!==read(file)){
+        fs.writeFileSync(path.join(root,file),rewritten);
+        meta.callers.push(file);
+      }
+    }
+    meta.callers.sort();
+  }
+  return meta;
 }
 
 async function main(args){
@@ -250,11 +322,7 @@ async function main(args){
   const bytes=JSON.stringify(pack)+'\n';
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
-    // The release text analyzer follows argument values across local calls.
-    // Keep these physics modules and their large design table at their original
-    // URLs so the existing bounded analysis can verify each module in full.
-    const externals=['js/shared/v2/jobs/port/crane_physics.js','js/shared/v2/jobs/port/pilot.js'];
-    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),externals});
+    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries});
     fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(meta));
   }else if(root&&fs.existsSync(path.join(root,packFile))&&fs.readFileSync(path.join(root,packFile),'utf8')!==bytes){
     throw Error('i1_pack_mismatch');
