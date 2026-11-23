@@ -399,7 +399,7 @@ export async function auditV2IconClosure(options = {}) {
     const phone = await moduleAt('js/v2/phone/kit.js');
     for (const row of phone?.I1_PHONE_KIT_APPS ?? []) record({subsystem: 'phone', key: row.glyph, route: 'kit', producer: anchor('js/v2/phone/kit.js', row.id, '/I1_PHONE_KIT_APPS/' + row.id), consumer: anchor('js/v2/phone/lifecycle.js', 'header.prepend(phone.glyph'), owner: 'I1'});
   }
-  if (d2.sprite) record({subsystem: 'd2-sprite', key: d2.sprite, href: d2.sprite, expectedFile: D2, producer: anchor('assets/v2/d2-icons.json', '"sprite"', '/sprite'), consumer: anchor('js/v2/world.js', "const sprite = new URL('../../assets/v2/d2-icons.svg'"), owner: 'D2'});
+  if (d2.sprite) record({subsystem: 'd2-sprite', key: d2.sprite, href: d2.sprite, expectedFile: D2, producer: anchor('assets/v2/d2-icons.json', '"sprite"', '/sprite'), consumer: anchor('js/v2/world.js', 'const sprite = '), owner: 'D2'});
   const d2Ids = new Set();
   for (const [i, row] of (d2.icons ?? []).entries()) {
     if (d2Ids.has(row.id)) addGap('DUPLICATE_D2_KEY', 'World Map would overwrite a duplicate requested key', {owner: 'D2', requestedKey: row.id, producer: anchor('assets/v2/d2-icons.json', '"' + row.id + '"', `/icons/${i}`)});
@@ -457,7 +457,7 @@ export async function auditV2IconClosure(options = {}) {
       return anchor('content/v2/so16/art.json', '"kite"', '/derived/kite/' + field);
     };
     for (const field of ['tile', 'plate', 'plateFile', 'overlay', 'overlayTile']) if (row.art?.[field]) record({subsystem: 'so', key: row.id + '/' + field, href: row.art[field], producer: producerFor(field), composedFrom, consumer: anchor('js/v2/so_view.js', field.startsWith('overlay') ? 'const over=detail?' : 'const file=detail?'), owner: 'G16/D6', classification: 'NON_ICON_ASSET'});
-    if (row.art?.icon) record({subsystem: 'so', key: row.art.icon, route: 'so', producer: producerFor('icon'), composedFrom, consumer: anchor('js/v2/so_view.js', "d2Use(document,'d2-'+name)"), owner: 'G16/D2', note: row.id + ': so_view constructs the fragment without its own existence check; extra kite names are composed by the real catalog from the recorded ID'});
+    if (row.art?.icon) record({subsystem: 'so', key: row.art.icon, route: 'so', producer: producerFor('icon'), composedFrom, consumer: anchor('js/v2/so_view.js', 'function d2(parent,name'), owner: 'G16/D2', note: row.id + ': so_view constructs the fragment without its own existence check; extra kite names are composed by the real catalog from the recorded ID'});
     if (row.fallbackIcon) addGap('SO_ART_FALLBACK', 'Composed Sổ row retains an artwork fallback', {owner: 'G16/D2', requestedKey: row.id, producer: producerFor('icon')});
     if (row.art?.filter) record({subsystem: 'so', key: row.id + '/filter', producer: producerFor('filter'), composedFrom, consumer: anchor('js/v2/so_view.js', "a.filter==='sepia'"), classification: 'CSS_STYLE', note: row.art.filter});
   }

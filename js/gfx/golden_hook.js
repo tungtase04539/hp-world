@@ -3,7 +3,7 @@ import { qaAllowed } from '../qagate.js';
 import { LM } from '../mapdata.js';
 import { WEATHER_WET_U } from '../weather.js';
 import { on } from '../gamehooks.js';
-import { pendingShopSigns, updateCameraSigns } from './golden_signs.js';
+import { pendingShopSigns, updateCameraSigns } from '../shopsign_readiness.js';
 export const version = 'hp-golden-hook/1';
 export const isInert = () => !qaAllowed();
 // Kept local because this shipped module must not depend on QA tools.

@@ -66,6 +66,8 @@ test('NPCIDLE4 female, legacy variants and standing phase policy retain dispatch
     assert.equal(hash(source(file)), hash(file === 'js/character.js' ? withShuttlePlayClip(base(file)) : base(file)), file);
   // VETCAM1 owner 17/11 requires hook chaining; retain the byte pin everywhere else.
   const npcBefore = base('js/npc4.js')
+    // V2DEFFIX1 reads the actual pending count at the shared entry boundary.
+    .replace('    stats: () => ({ ...stats, enabled }), actors, catalog, budget,', '    get pendingTemplates() { return npc4PendingTemplates.size; },\n    stats: () => ({ ...stats, enabled }), actors, catalog, budget,')
     .replace('        material.onBeforeCompile = shader => {', '        const compile = material.onBeforeCompile, cacheKey = material.customProgramCacheKey();\n        material.onBeforeCompile = function(shader, renderer) {\n          compile.call(this, shader, renderer);')
     .replace("material.customProgramCacheKey = () => 'npc4_clothmask_v1';", "material.customProgramCacheKey = () => cacheKey + ':npc4_clothmask_v1';")
     .replace('material.onBeforeCompile=shader=>{\n          compile.call(material,shader);', 'material.onBeforeCompile=function(shader,renderer){\n          compile.call(this,shader,renderer);');

@@ -86,7 +86,7 @@ export function traceDraws(h,{classify=()=> 'unclassified'}={}){
 async function installPageTrace({traceSource}){
   if(window.__v2defbr4Capture)throw Error('CAPTURE_ALREADY_INSTALLED');
   const assets=await import('/js/assets.js');
-  const {pendingShopSigns}=await import('/js/gfx/golden_signs.js');
+  const {pendingShopSigns}=await import('/js/shopsign_readiness.js');
   const {classifier}=await import('/tools/qa/gfx/diet_classify.mjs');
   const h=window.__hp,trace=(0,eval)('('+traceSource+')')(h,{classify:classifier(h)});
   function snapshot(){
@@ -148,7 +148,7 @@ export async function settleView(pg,view,options={}){
   const setup=options.setupView??(async(page,camera,settings)=>{
     await setupView(page,camera,settings);
     const signs=await page.evaluate(async ms=>{
-      const {drainCameraSigns}=await import('/js/gfx/golden_signs.js');
+      const {drainCameraSigns}=await import('/js/shopsign_readiness.js');
       const h=window.__hp,atlas=h.world.shopSignAtlas,start=performance.now();
       const before=atlas?.mesh.count??0,ready=await drainCameraSigns(h,ms);
       return {ready,ms:performance.now()-start,before,after:atlas?.mesh.count??0,
