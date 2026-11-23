@@ -14,9 +14,21 @@ Giá mua nguyên liệu cũ là 500 đ/đơn vị, tối đa 10 đơn vị mỗi
 
 ## Byte G21KHO1 ghi
 
-Dùng `m = legacyQuanToShop(row)`. Kiểm tra `m.ok !== false`, rồi gán **một lần** `data.ingredients = m.ingredients` trong cùng giao dịch tạo holder và biên nhận. G21 đã ghi `dishId` và `stock`. Khi tiếp tục một lần chuyển dở, đối chiếu biên nhận và hàng đích dưới khóa chủ xe trước khi ghi. Gán cộng dồn hoặc chép lại số dư nguồn sau khi chủ đã nấu sẽ nhân đôi kho. Bộ đọc G8 và các lần mở lại chỉ dùng trạng thái holder.
+Dùng `m = legacyQuanToShop(row)` và kiểm tra `m.ok !== false`. Khi tạo holder mới, gán **một lần** `data.ingredients = m.ingredients` trong cùng giao dịch ghi biên nhận. G21 đã ghi `dishId` và `stock`.
 
-Fixture `dish_id="banh_da_cua", ingredients=3, stock=2` có thể ghi nguyên đối tượng JSON sau vào `data` của holder. Giữ `account_id` của chủ, `kind='cart'`, `open=false` và khóa xe theo G21. JSONB so sánh theo trường và giá trị.
+Với xe G21 **đã chuyển**, phần cần bổ sung cho nguồn 3 đơn vị chỉ là `{"ingredients":3}`. G21KHO1 đối chiếu biên nhận, nguồn và holder dưới khóa chủ xe, rồi có thể dùng câu lệnh sau ngay trong giao dịch. Ba tham số lần lượt là UUID chủ, ID xe trên biên nhận và `m.ingredients`.
+
+```sql
+UPDATE v2_shop4_holders
+   SET data = jsonb_set(data, '{ingredients}', to_jsonb($3::integer), true)
+ WHERE account_id = $1 AND lot_id = $2 AND kind = 'cart'
+   AND NOT (data ? 'ingredients')
+RETURNING lot_id, data->'ingredients' AS ingredients;
+```
+
+Điều kiện kiểm tra sự có mặt của trường trong JSONB. Số 0 có thể là số dư đã dùng hết. Ghi lại từ nguồn khi đó sẽ nhân đôi kho. Lệnh chỉ bổ sung trường còn thiếu và giữ các phần đã mua, giá, thực đơn cùng dữ liệu hiện tại của xe. View riêng luôn trả một con số nên G21KHO1 kiểm tra điều kiện ghi trên holder.
+
+Fixture `dish_id="banh_da_cua", ingredients=3, stock=2` dùng đối tượng JSON sau cho `data` lúc tạo holder. Giữ `account_id` của chủ, `kind='cart'`, `open=false` và khóa xe theo G21. JSONB so sánh theo trường và giá trị.
 
 ```json
 {"dishId":"banh_da_cua","shopType":null,"price":0,"priceFactor":1,"helpers":0,"hours":{"start":6,"end":18},"decor":[],"stock":[{"id":"banh_da_cua","quantity":2}],"ingredients":3,"feeDays":{},"accruedAt":1793941200000,"temporaryClosed":false}
