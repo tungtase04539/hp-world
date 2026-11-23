@@ -2710,8 +2710,8 @@
       "id": "so.ca.ca01",
       "page": "ca",
       "title": {
-        "vi": "Dáng bạc cửa sông",
-        "en": "Silver at the river mouth"
+        "vi": "Cá đối mục",
+        "en": "Flathead grey mullet"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca01",
@@ -2723,8 +2723,8 @@
       "id": "so.ca.ca02",
       "page": "ca",
       "title": {
-        "vi": "Vệt vây gần bờ",
-        "en": "A fin beside the bank"
+        "vi": "Cá rô phi vằn",
+        "en": "Nile tilapia"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca02",
@@ -2736,8 +2736,8 @@
       "id": "so.ca.ca03",
       "page": "ca",
       "title": {
-        "vi": "Vảy chép dưới nước",
-        "en": "Carp scales underwater"
+        "vi": "Cá chép",
+        "en": "Common carp"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca03",
@@ -2749,8 +2749,8 @@
       "id": "so.ca.ca04",
       "page": "ca",
       "title": {
-        "vi": "Bóng nhỏ đáy sông",
-        "en": "A small shadow on the riverbed"
+        "vi": "Cá bống cát",
+        "en": "Tank goby"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca04",
@@ -2762,8 +2762,8 @@
       "id": "so.ca.ca05",
       "page": "ca",
       "title": {
-        "vi": "Chiếc vây dựng",
-        "en": "The raised fin"
+        "vi": "Cá rô đồng",
+        "en": "Climbing perch"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca05",
@@ -2775,8 +2775,8 @@
       "id": "so.ca.ca06",
       "page": "ca",
       "title": {
-        "vi": "Ngọn cỏ ven nước",
-        "en": "Grass by the water"
+        "vi": "Cá trắm cỏ",
+        "en": "Grass carp"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca06",
@@ -2788,8 +2788,8 @@
       "id": "so.ca.ca07",
       "page": "ca",
       "title": {
-        "vi": "Lưng xám mặt nước",
-        "en": "A gray back near the surface"
+        "vi": "Cá mè trắng Hoa Nam",
+        "en": "Silver carp"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca07",
@@ -2801,8 +2801,8 @@
       "id": "so.ca.ca08",
       "page": "ca",
       "title": {
-        "vi": "Vệt loang của cá mè",
-        "en": "The mottled carp"
+        "vi": "Cá mè hoa",
+        "en": "Bighead carp"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca08",
@@ -2814,8 +2814,8 @@
       "id": "so.ca.ca09",
       "page": "ca",
       "title": {
-        "vi": "Hàng vảy trôi",
-        "en": "The scales of a mud carp"
+        "vi": "Cá trôi ta",
+        "en": "Mud carp"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca09",
@@ -2827,8 +2827,8 @@
       "id": "so.ca.ca10",
       "page": "ca",
       "title": {
-        "vi": "Râu cá dưới bóng râm",
-        "en": "Whiskers in the shade"
+        "vi": "Cá trê phi",
+        "en": "African sharptooth catfish"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca10",
@@ -2840,8 +2840,8 @@
       "id": "so.ca.ca11",
       "page": "ca",
       "title": {
-        "vi": "Dáng dài trong lau",
-        "en": "A long shape among the reeds"
+        "vi": "Cá lóc",
+        "en": "Striped snakehead"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca11",
@@ -2853,8 +2853,8 @@
       "id": "so.ca.ca12",
       "page": "ca",
       "title": {
-        "vi": "Vảy nhỏ ánh đồng",
-        "en": "Small coppery scales"
+        "vi": "Cá diếc",
+        "en": "Goldfish"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca12",
@@ -2866,8 +2866,8 @@
       "id": "so.ca.ca13",
       "page": "ca",
       "title": {
-        "vi": "Bóng tròn lướt qua",
-        "en": "A rounded flash"
+        "vi": "Cá tráp vây vàng",
+        "en": "Yellowfin seabream"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca13",
@@ -2879,8 +2879,8 @@
       "id": "so.ca.ca14",
       "page": "ca",
       "title": {
-        "vi": "Vệt sáng trên mặt hồ",
-        "en": "A flash across the lake"
+        "vi": "Cá mương xanh",
+        "en": "Sharpbelly"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca14",
@@ -2892,8 +2892,8 @@
       "id": "so.ca.ca15",
       "page": "ca",
       "title": {
-        "vi": "Dáng nhỏ dưới bùn",
-        "en": "A small shape in the mud"
+        "vi": "Cá chạch đồng",
+        "en": "Pond loach"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca15",
@@ -2905,8 +2905,8 @@
       "id": "so.ca.ca16",
       "page": "ca",
       "title": {
-        "vi": "Vân trên mình cá",
-        "en": "Patterns on a fish"
+        "vi": "Cá sặc rằn",
+        "en": "Snakeskin gourami"
       },
       "interimFile": "content/v2/so/ca.json",
       "interimId": "ca16",

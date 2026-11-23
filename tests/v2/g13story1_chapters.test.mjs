@@ -513,10 +513,21 @@ for (const legacy of [false, true]) test('ch5 preference, refusal and alternate 
   assert.deepEqual(reopened.shop4.state().places.find(l => l.id === lot).helperNpcIds, [npc]);
   const sharedCommand = {kind: 'helpers', lotId: lot, count: 1, requestId: crypto.randomUUID()};
   assert.deepEqual(reopened.shop4.command(sharedCommand).state.places.find(l => l.id === lot).helperNpcIds, [npc]);
+  // Both kinds of receipt can predate raw stock. Rebuild the visible lot on replay.
+  const signedIntent = other.store.get('shop4.receipt.' + signed.requestId).intent;
+  for (const intent of [signedIntent, sharedCommand]) {
+    const key = 'shop4.receipt.' + intent.requestId, receipt = other.store.get(key);
+    delete receipt.result.state.places.find(l => l.id === lot).ingredients;
+    other.store.set(key, receipt);
+    const replay = reopened.shop4.command(intent).state.places.find(l => l.id === lot);
+    assert.equal(replay.ingredients, 0);
+    assert.deepEqual(replay.helperNpcIds, [npc]);
+    assert.deepEqual(other.store.get(key), receipt);
+  }
   const defaultShop = session(other.data, other.now()).shop4;
   assert.deepEqual(defaultShop.state().places.find(l => l.id === lot).helperNpcIds, []);
   assert.deepEqual(defaultShop.command(sharedCommand).state.places.find(l => l.id === lot).helperNpcIds, []);
-  assert.equal(defaultShop.command(other.store.get('shop4.receipt.' + signed.requestId).intent).code, 'idempotency_conflict');
+  assert.equal(defaultShop.command(signedIntent).code, 'idempotency_conflict');
   assert.equal(other.store.get('story.ch5.s03.hire'), undefined);
   diagnostic(t, q.id, {profile: 'separate_profile', profilePoints: 260, defaultPoints: 259,
     hired: signed.npcId, ...claim(t, reopened, q)});

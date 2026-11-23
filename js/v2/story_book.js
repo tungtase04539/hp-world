@@ -1,6 +1,5 @@
 import { eligible, dialogueNodeAllowed } from '../shared/quest3.js';
 import { story2Flags } from '../shared/story2.js';
-import { createStoryPresence, storyTargets } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { LEGACY_SIDE_ARC } from '../shared/v2/story/side_arcs.js';
 import { chapterQuestId, sideQuestId, GROUP_IDS } from '../shared/v2/story/ids.js';
@@ -27,6 +26,9 @@ import ch4 from '../../content/v2/story/ch4.json' with {type: 'json'};
 import ch5 from '../../content/v2/story/ch5.json' with {type: 'json'};
 import ch6 from '../../content/v2/story/ch6.json' with {type: 'json'};
 import placeTable from '../../content/v2/places.json' with {type: 'json'};
+
+// dot3q imports this module when the player opens the notebook or a scene.
+const { createStoryPresence, storyTargets } = await import('../shared/story3.js');
 
 const unlockCopy = contentTable(actionCopy, 'content/v2/story/unlock_copy.json');
 const actions = unlockCopy.actions;

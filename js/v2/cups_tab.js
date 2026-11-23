@@ -1,5 +1,5 @@
 import {v2Online,v2Account} from './net_binding.js';
-import {mountI1Phone,phoneRequest} from './phone/lifecycle.js';
+const {mountI1Phone,phoneRequest}=await import('./phone/lifecycle.js');
 import {freezeData} from '../shared/v2/econ.js';
 import {WEEKLY_CUPS, BOARDS} from '../shared/v2/rep.js';
 import {vnWeekday} from '../shared/v2/clock.js';

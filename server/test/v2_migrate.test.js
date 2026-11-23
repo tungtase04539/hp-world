@@ -121,7 +121,7 @@ for (const schema of ['public','game']) {
       assert.equal(cart.open,false); assert.equal(cart.position,undefined); assert.equal(cart.dishId,old.dish_id);
       assert.equal(cart.stock.reduce((n,s)=>n+s.quantity,0),old.stock);
       if (old.stock) assert.equal(cart.stock[0].id,old.dish_id);
-      assert.equal(cart.ingredients,undefined); // G8 raw-unit gap is explicitly PARTIAL.
+      assert.equal(cart.ingredients,0); // G8 reads a missing holder balance as zero until G21KHO1 writes it.
     }
     assert.equal((await shop.state(accounts.cap)).places.length,loadShop4Tables().shops.limits.cart);
     await assert.rejects(shop.state(accounts.banned),/not_eligible/);

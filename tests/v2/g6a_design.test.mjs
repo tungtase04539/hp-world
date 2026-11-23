@@ -192,7 +192,14 @@ test('G6a serialized source material references pass the raw audit without chang
 test('RGCLEAN3b exact service projection changes only the approved ID, pair and two colors', () => {
   const base = 'c189e81ceb28a6e4f6498526b72524ed6d7530d2';
   const before = file => execFileSync('git', ['show', `${base}:${file}`], { cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 32 * 1024 * 1024 });
-  const expected = JSON.parse(before('content/v2/jobs_service.json'));
+  const fish = read('content/v2/fish.json').rows;
+  const hashes = Object.fromEntries(['fish.json', 'so/ca.json', 'so_index.json'].map(file =>
+    ['repo:content/v2/' + file, sha(fs.readFileSync(new URL('content/v2/' + file, root)))]));
+  function updateSources(projection) {
+    for (const [file, hash] of Object.entries(hashes)) projection.sources[file].sha256 = hash;
+    return projection;
+  }
+  const expected = updateSources(JSON.parse(before('content/v2/jobs_service.json')));
   const boat = expected.props.river_boat_ghe;
   assert.equal(boat.vi, 'Ghe câu nhỏ'); assert.equal(boat.en, 'Small fishing boat');
   assert.equal(boat.parts.find(p => p[0] === 'canopy')[2], 's.bamboo');
@@ -204,12 +211,18 @@ test('RGCLEAN3b exact service projection changes only the approved ID, pair and 
   for (const row of expected.rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
   assert.equal(fs.readFileSync(new URL('content/v2/jobs_service.json', root), 'utf8'), JSON.stringify(expected, null, 2) + '\n');
   const line = before('js/shared/v2/jobs/service/design.js').split('\n').find(s => s.startsWith('export const SERVICE_DESIGN = freezeData('));
-  const runtime = JSON.parse(line.slice('export const SERVICE_DESIGN = freezeData('.length, -2));
+  const runtime = updateSources(JSON.parse(line.slice('export const SERVICE_DESIGN = freezeData('.length, -2)));
   runtime.props = Object.fromEntries(Object.entries(runtime.props).map(([id, prop]) => [id === 'river_boat_ghe' ? 'wooden_river_boat' : id, prop]));
   runtime.props.wooden_river_boat.ref = 'port.wooden_river_boat';
   for (const row of runtime.rows) row.props = row.props.map(id => id === 'river_boat_ghe' ? 'wooden_river_boat' : id);
   assert.deepEqual(SERVICE_DESIGN, runtime);
-  assert.equal(fs.readFileSync(new URL('content/v2/fish_river.json', root), 'utf8'), before('content/v2/fish_river.json'));
+  const river = updateSources(JSON.parse(before('content/v2/fish_river.json')));
+  for (const row of river.rows) {
+    row.scientificName = fish.find(slot => slot.id === row.id).scientificName;
+    row.rulesSource.sha256 = hashes[row.rulesSource.file];
+    row.identitySource.sha256 = hashes[row.identitySource.file];
+  }
+  assert.equal(fs.readFileSync(new URL('content/v2/fish_river.json', root), 'utf8'), JSON.stringify(river, null, 2) + '\n');
   assert.deepEqual(boat.source, JSON.parse(before('content/v2/jobs_service.json')).props.river_boat_ghe.source);
   assert.deepEqual(boat.boatSource, JSON.parse(before('content/v2/jobs_service.json')).props.river_boat_ghe.boatSource);
 });
