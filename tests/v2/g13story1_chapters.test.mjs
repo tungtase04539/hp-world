@@ -16,6 +16,9 @@ const {createSoloHome, createSoloHomeCostSource} = await import('../../js/v2/sol
 const {createSoloNeeds} = await import('../../js/v2/solo/needs.js');
 const {createSoloShop4} = await import('../../js/v2/solo/shop4.js');
 const {createSoloSo} = await import('../../js/v2/solo/so.js');
+const {festivalData, maiAt, musicInputs, nextFestival} = await import('./g13/festival.mjs');
+const {createSoloStreetHelp} = await import('../../js/v2/solo/street_help.js');
+const {jobOfferable} = await import('../../js/shared/v2/jobs/rank.js');
 const {createSoloWorld} = await import('../../js/v2/solo/world.js');
 const {loadSoCatalog} = await import('../../server/src/game/so.js');
 const {createSoloTransportPolicies} = await import('../../js/v2/solo/transport.js');
@@ -48,7 +51,7 @@ const candidates = ['npc.n21_chi_yen', 'npc.n23_co_thoa', 'npc.n24_co_ngan'];
 const records = tables.npc_index.rows.filter(r => candidates.includes(r.id)).map(r => fromInterim(read(r.interimFile), r));
 const anchors = read('content/v2/npc80/anchors.json'), paths = read('content/v2/npc80/paths.json');
 const diagnostic = (t, scene, receipt) => t.diagnostic('CHAPTER_RECEIPT ' + JSON.stringify({authority: 'solo', scene, ...receipt}));
-function session(data = new Map(), at = start) {
+function session(data = new Map(), at = start, profile = 'solo') {
   const storage = {getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value)};
   const store = createLocalSoloStore({storage}), now = () => at;
   const solo = createQuest3Solo({storage, now});
@@ -58,8 +61,8 @@ function session(data = new Map(), at = start) {
   const needs = createSoloNeeds({store, tables, wallet, now, playtime: {usedTodayS: () => 600}});
   needs.registerSource('home', createSoloHomeCostSource({tables}));
   const fleet = createSoloFleet({store, wallet, tables: fleetTables, transportLevel: () => 10, now});
-  const shop4 = createSoloShop4({store, tables, wallet, now});
-  const npc = {store, state: () => ({status: 'ready', records, states: records.map(r => npcStateAt(r, anchors, paths,
+  const shop4 = createSoloShop4({store, tables, wallet, now, npcAccountId: profile});
+  const npc = {store, accountId: profile, state: () => ({status: 'ready', records, states: records.map(r => npcStateAt(r, anchors, paths,
     {...gameTime(at), hourFloat: gameHourFloat(at)}, {raining: false}))})};
   const jobs4 = createSoloJobs4({store, tables, now, rng: () => trace.seed / 2 ** 32, plugins: [welderPlugin, ...transport.plugins],
     policies: {...createSoloTransportPolicies({wallet, tables, fleetTables, transportTable: transport.table, plugins: transport.plugins}),
@@ -372,7 +375,7 @@ test('ch2 reports the first licence decision from the fleet registered by the so
   const f = session(), registry = createV2Registry().init({v2: {buildFlag: true}});
   const origin = createSoloOrigin({getState: () => f.solo.state, save: f.solo.save, tables, now: f.now, registry});
   f.solo.useV2(origin);
-  const game = {pState: {pos: {x: 0, z: 0}}, net: null, v2Origin: origin};
+  const game = {pState: {pos: {x: 0, z: 0}}, net: {hudIdentity: () => ({playerId: 'applicant'})}, v2Origin: origin};
   const integrated = await createI1Solo({game, registry, tables: prepared, storage: f.storage, now: f.now});
   t.after(() => integrated.dispose());
   assert.equal(registry.solo('origin').store, integrated.store);
@@ -380,48 +383,44 @@ test('ch2 reports the first licence decision from the fleet registered by the so
   const policies = createSoloTransportPolicies({wallet, tables, fleetTables, transportTable: transport.table, plugins: transport.plugins});
   const jobs = createSoloJobs4({store, tables, now: f.now, rng: () => 0.5, plugins: transport.plugins, policies});
   assert.equal(registry.registerSolo('jobs4', jobs), true);
-  store.set('v2.jobs4.account.solo', {tasks: [], xp: {xe_tai: 10500}, serial: 0});
-  assert.ok(wallet.credit('ch2_integrated_funds', 1500000, 'fixture').ok);
+  const shop = registry.solo('shop4'), helper = candidates[1];
+  store.set('npc80:solo', {state: {npcs: {[helper]: {points: 260}}}});
+  assert.deepEqual(shop.state().helperCandidates, []);
+  store.set('npc80:applicant', {state: {npcs: {[helper]: {points: 260}}}});
+  assert.deepEqual(shop.state().helperCandidates, [helper]);
+  assert.ok(f.solo.save({...f.solo.state, jobs: {xeom: {xp: 10500, level: 10}}}).ok);
+  assert.equal(fleet.state().licenceEligible, true, 'old save with a level-10 transport job');
+  const setXp = xp => store.set('v2.jobs4.account.solo', {tasks: [], xp, serial: 0});
   const q = quest('ch2.s02'), step = q.steps.find(s => s.kind === 'job');
   f.resume(q, step);
-  const balance = wallet.balance(), initial = fleet.state();
-  assert.equal(initial.vehicles.length, 0);
+  assert.ok(wallet.credit('ch2_integrated_funds', 1500000, 'fixture').ok);
+  const balance = wallet.balance(), licence = {action: 'licence', requestId: 'chapter_first_licence'};
+  setXp({xe_tai: 10499, xe_om: 800, tho_han: 10500});
+  assert.equal(fleet.state().transportLevel, 9);
+  assert.equal(fleet.transact(licence).code, 'licence_rank_required');
+  assert.equal(wallet.balance(), balance);
+  setXp({xe_tai: 10500, xe_om: 800});
   assert.equal(origin.facts().ranks.xe_tai, 'tho_ca');
-  const result = fleet.transact({action: 'licence', requestId: 'chapter_first_licence'});
-  if (initial.licenceEligible) {
-    assert.equal(result.ok, true);
-    assert.equal(fleet.transact({action: 'buy', kind: 'motorbike', requestId: 'chapter_first_bike'}).ok, true);
-  } else {
-    assert.equal(result.code, 'licence_rank_required');
-    assert.equal(wallet.balance(), balance);
-    assert.equal(fleet.state().vehicles.length, 0);
-  }
-  origin.advanceFacts([q]);
-  assert.equal(f.progress(q).stepId, step.id);
-  assert.equal(f.solo.claimQuest(q).ok, false);
-  diagnostic(t, q.id, {provider: 'I1 registered fleet', numericLevel: 10, rank: 'tho_ca',
-    firstLicence: result.ok ? 'granted' : result.code, vehicles: [0, fleet.state().vehicles.length],
-    balances: [balance, wallet.balance()], claims: [0, 0]});
-  if (!initial.licenceEligible) {
-    // Separate historical save: the G9 command already issued the licence.
-    // Reopen it in the registered phone, purchase there, then use G5 and Quest3.
-    assert.ok(f.fleet.transact({action: 'licence', requestId: 'previous_licence'}).ok);
-    const licensedBalance = wallet.balance();
-    const purchase = {action: 'buy', kind: 'motorbike', requestId: 'previous_licence_bike'};
-    const bought = fleet.transact(purchase);
-    assert.ok(bought.ok, bought.code);
-    assert.deepEqual(fleet.transact(purchase), bought);
-    const paidBalance = wallet.balance();
-    const saved = store.get('v2.jobs4.account.solo');
-    store.set('v2.jobs4.account.solo', {...saved, xp: {...saved.xp, xe_om: 800}});
-    const shift = drive(f);
-    assert.ok(origin.advanceFacts([q]).length);
-    finishStory(f, q);
-    assert.equal(fleet.state().vehicles.length, 1);
-    diagnostic(t, q.id, {provider: 'I1 registered fleet', historicalLicence: true,
-      vehicles: [0, 1, fleet.state().vehicles.length], balances: [licensedBalance, paidBalance, wallet.balance()],
-      ownWage: shift.money, ...claim(t, f, q)});
-  }
+  const initial = fleet.state();
+  assert.equal(initial.transportLevel, 10);
+  assert.equal(initial.licenceEligible, true);
+  assert.equal(initial.licencePrice, tables.fleet.licencePrice);
+  const granted = fleet.transact(licence);
+  assert.equal(granted.ok, true);
+  assert.deepEqual(fleet.transact(licence), granted);
+  assert.equal(wallet.balance(), balance - initial.licencePrice);
+  const licensedBalance = wallet.balance(), purchase = {action: 'buy', kind: 'motorbike', requestId: 'chapter_first_bike'};
+  const bought = fleet.transact(purchase);
+  assert.ok(bought.ok, bought.code);
+  assert.deepEqual(fleet.transact(purchase), bought);
+  const paidBalance = wallet.balance();
+  assert.equal(origin.advanceFacts([q]).length, 0);
+  const shift = drive(f);
+  assert.equal(origin.advanceFacts([q]).length, 1);
+  finishStory(f, q);
+  diagnostic(t, q.id, {provider: 'I1 registered fleet', numericLevels: [9, 10], rank: 'tho_ca',
+    licencePrice: initial.licencePrice, vehicles: [0, fleet.state().vehicles.length],
+    balances: [balance, licensedBalance, paidBalance, wallet.balance()], ownWage: shift.money, ...claim(t, f, q)});
 });
 test('ch2 keeps an owned cargo tricycle when G5 supplies the vehicle for the shift', t => {
   const f = session(), q = quest('ch2.s02'), step = q.steps.find(s => s.kind === 'job');
@@ -434,8 +433,35 @@ test('ch2 keeps an owned cargo tricycle when G5 supplies the vehicle for the shi
   assert.deepEqual(f.fleet.state().vehicles.map(v => v.kind), ['ba_gac']);
   assert.equal(f.progress(q).stepId, step.id);
   assert.equal(f.solo.claimQuest(q).ok, false);
-  diagnostic(t, q.id, {onlyVehicle: 'ba_gac', jobProvided: 'xe_tai', wages: [paid.money],
-    balances: [before, f.wallet.balance()], vehicles: [1, 1], claims: [0, 0]});
+  const view = sceneView(t, f, 'vi');
+  view.view.show(q.id);
+  assert.ok(view.button(read('content/v2/story/unlock_copy.json').actions.tricycle.vi));
+  assert.ok(f.fleet.transact({action: 'buy', kind: 'motorbike', requestId: 'trike_next_bike'}).ok);
+  const jobs = f.store.get('v2.jobs4.account.solo');
+  f.store.set('v2.jobs4.account.solo', {...jobs, xp: {...jobs.xp, xe_om: 800}});
+  f.time(f.now() + 21 * 60000);
+  const bikeShift = drive(f);
+  assert.equal(f.origin.advanceFacts([q]).length, 1);
+  finishStory(f, q);
+  assert.deepEqual(f.fleet.state().vehicles.map(v => v.kind), ['ba_gac', 'motorbike']);
+  diagnostic(t, q.id, {initialVehicle: 'ba_gac', jobProvided: 'xe_tai', truckWage: paid.money, workerShift: bikeShift.money,
+    balances: [before, f.wallet.balance()], vehicles: [1, 2], ...claim(t, f, q)});
+});
+test('ch3 and ch4 gates read the active profile, scored shifts and transport rank', t => {
+  const f = session(new Map(), start, 'matrix_profile');
+  const snapshot = () => {const {ch3, ch4} = f.origin.v2State().v2Gates; return [ch3, ch4];};
+  assert.deepEqual(snapshot(), [false, false]);
+  const npcs = Object.fromEntries(candidates.map(id => [id, {points: 260}]));
+  f.store.set('npc80:matrix_profile', {state: {npcs}});
+  const tasks = Array.from({length: 10}, (_, i) => ({taskId: 'matrix.' + i, status: 'done', result: {valid: true, quality: 1}}));
+  const saved = (count, xp) => f.store.set('v2.jobs4.account.solo', {tasks: tasks.slice(0, count), xp});
+  saved(9, {xe_om: 800, giao_hang: 800});
+  assert.deepEqual(snapshot(), [false, false]);
+  saved(10, {xe_om: 800, giao_hang: 800});
+  assert.deepEqual(snapshot(), [true, false]);
+  saved(10, {xe_om: 800, phu_bep: 800});
+  assert.deepEqual(snapshot(), [true, true]);
+  diagnostic(t, 'ch3/ch4', {qualityShifts: [9, 10], relationships: 3, workerGroups: [1, 2], gates: snapshot()});
 });
 for (const legacy of [false, true]) test('ch5 preference, refusal and alternate hire, historical done = ' + legacy, async t => {
   const f = session(), original = quest('ch5.s03'), id = 'ch5.s03.c1.', npc = candidates[1];
@@ -470,8 +496,7 @@ for (const legacy of [false, true]) test('ch5 preference, refusal and alternate 
   command('helpers', {lotId: lot, count: 1});
   const before = s.wallet.balance();
   points(260);
-  const other = session(new Map(s.data), s.now());
-  other.domains.npc.accountId = 'separate_profile';
+  const other = session(new Map(s.data), s.now(), 'separate_profile');
   assert.equal(other.origin.hireHelper(id + 'b').ok, false);
   assert.deepEqual(other.shop4.state().places.find(l => l.id === lot).helperNpcIds, []);
   const relationships = other.store.get('npc80:solo');
@@ -479,10 +504,22 @@ for (const legacy of [false, true]) test('ch5 preference, refusal and alternate 
   relationships.state.npcs[npc].points = 259;
   other.store.set('npc80:solo', relationships);
   const profileHire = other.origin.hireHelper(id + 'b');
-  diagnostic(t, q.id, {profile: 'separate_profile', profilePoints: 260, shopPoints: 259,
-    hire: profileHire.ok ? 'hired' : profileHire.code ?? 'unavailable', claims: [0, 0]});
-  assert.deepEqual(other.shop4.state().places.find(l => l.id === lot).helperNpcIds, profileHire.ok ? [npc] : []);
-  if (!profileHire.ok) assert.equal(other.solo.claimQuest(q).ok, false);
+  assert.ok(profileHire.ok, profileHire.code);
+  assert.ok(other.origin.hireHelper(id + 'b').ok);
+  const signed = other.store.get('story.ch5.s03.hire:separate_profile');
+  assert.equal(signed.npcId, npc);
+  assert.equal(other.store.get('shop4.receipt.' + signed.requestId).npcAccountId, 'separate_profile');
+  const reopened = session(other.data, other.now(), 'separate_profile');
+  assert.deepEqual(reopened.shop4.state().places.find(l => l.id === lot).helperNpcIds, [npc]);
+  const sharedCommand = {kind: 'helpers', lotId: lot, count: 1, requestId: crypto.randomUUID()};
+  assert.deepEqual(reopened.shop4.command(sharedCommand).state.places.find(l => l.id === lot).helperNpcIds, [npc]);
+  const defaultShop = session(other.data, other.now()).shop4;
+  assert.deepEqual(defaultShop.state().places.find(l => l.id === lot).helperNpcIds, []);
+  assert.deepEqual(defaultShop.command(sharedCommand).state.places.find(l => l.id === lot).helperNpcIds, []);
+  assert.equal(defaultShop.command(other.store.get('shop4.receipt.' + signed.requestId).intent).code, 'idempotency_conflict');
+  assert.equal(other.store.get('story.ch5.s03.hire'), undefined);
+  diagnostic(t, q.id, {profile: 'separate_profile', profilePoints: 260, defaultPoints: 259,
+    hired: signed.npcId, ...claim(t, reopened, q)});
   points(259); assert.equal(s.origin.hireHelper(id + 'b').ok, false);
   points(260); s.time(start); assert.equal(s.origin.hireHelper(id + 'b').ok, false);
   s.time(evening); assert.equal(s.origin.hireHelper(id + 'a').ok, false);
@@ -502,41 +539,65 @@ for (const legacy of [false, true]) test('ch5 preference, refusal and alternate 
   diagnostic(t, q.id, {legacy, preferred: candidates[0], hired: npc, points: [259, 260], helpers: [0, 1, 1],
     balances: [before, s.wallet.balance()], ...claim(t, s, q)});
 });
-test('ch6 keeps map preview, registered ID, and gameplay release separate', t => {
+for (const ready of [false, true]) test('ch6 confirms G15 music and follows local world release ' + ready, t => {
   const registry = read('content/v2/zones_ext.json'), chapter = chapters.find(c => c.id === 'ch6');
-  assert.deepEqual(chapter.unlocks.zones, []);
-  const q = quest(chapter.scenes.at(-1).id), f = session();
-  f.resume(q, q.steps.find(s => s.kind === 'v2_bus'));
-  assert.equal(f.origin.advanceFacts([q]).length, 0);
-  assert.equal(f.solo.claimQuest(q).ok, false);
-  for (const search of ['', '?doson=0', '?doson=1', '?unknown=1']) {
-    const flags = {doson: dosonEnabled(search)};
-    assert.equal(extZones(registry, flags).length, search === '?doson=1' ? 1 : 0);
-    assert.deepEqual(chapterZones(['ch6'], registry, {flags, zoneIds: []}), []);
-    assert.deepEqual(chapterZones(['ch6'], registry, {flags, zoneIds: ['unknown']}), []);
-    assert.deepEqual(f.origin.chapterZones(), []);
+  const q = quest(chapter.scenes.at(-1).id), step = q.steps.find(s => s.kind === 'v2_bus');
+  const f = session(new Map(), start, 'festival_profile');
+  const old = legacyQuest(q, pin => {pin.steps.find(s => s.id === step.id).fact = {bus: 'none', from: 'event'};});
+  const scene = ready ? old : q;
+  const worldTables = {...tables, world_v2: {...festivalData.tables.world_v2, regionFlags: {doson: ready}}};
+  const world = createSoloWorld({tables: worldTables, store: f.store, wallet: f.wallet, nowMs: f.now, player: {pos: () => maiAt(f.now())}});
+  f.domains.world = {store: f.store, ...world};
+  f.completePrior(scene);
+  assert.ok(f.solo.startQuest(scene, {dialogues}).ok);
+  finishStory(f, scene);
+  assert.equal(f.progress(scene).stepId, step.id);
+  assert.equal(f.origin.advanceFacts([scene]).length, 0);
+  assert.equal(f.solo.claimQuest(scene).ok, false);
+  const {at, row} = nextFestival(f.now());
+  const help = accountId => createSoloStreetHelp({store: f.store, accountId, current: () => true, data: festivalData,
+    now: f.now, position: () => maiAt(f.now()), weather: () => false});
+  f.time(at);
+  const elsewhere = help('solo'), owner = help('festival_profile');
+  const begin = producer => producer.start({occurrenceId: row.id, requestId: crypto.randomUUID()});
+  const started = begin(owner), foreign = begin(elsewhere);
+  assert.ok(started.ok, started.code);
+  assert.equal(started.task.jobId, 'nghe_si');
+  const submit = (producer, task) => producer.submit({helpId: task.helpId, requestId: crypto.randomUUID(), events: musicInputs(task.task)});
+  assert.equal(submit(owner, started).ok, false);
+  f.time(at + started.task.durationMs);
+  assert.ok(submit(elsewhere, foreign).ok);
+  assert.equal(f.origin.advanceFacts([scene]).length, 0, 'foreign and pending work give no credit');
+  const result = submit(owner, started);
+  assert.ok(result.ok, result.code);
+  assert.ok(submit(owner, started).replayed);
+  assert.equal(f.origin.advanceFacts([scene]).length, 1);
+  assert.equal(f.origin.advanceFacts([scene]).length, 0);
+  finishStory(f, scene);
+  const claimed = claim(t, f, scene);
+  assert.deepEqual(f.origin.chapterZones(), [], 'earlier chapter scenes are missing');
+  const history = {...f.solo.state.quests};
+  for (const earlier of chapter.scenes.slice(0, -2)) {
+    const prior = quest(earlier.id);
+    history[prior.id + ':once'] = {questId: prior.id, version: prior.version, cycle: 'once',
+      status: 'done', stepId: null, counters: {}, eventIds: [], choices: {definition: prior}};
   }
-  for (const [claims, ids, access] of [[null, registry, null], [[], registry, {}], [['ch6'], null, {}],
-    [['ch6'], registry, {flags: {}, zoneIds: ['DS']}]]) assert.deepEqual(chapterZones(claims, ids, access), []);
+  assert.ok(f.solo.save({...f.solo.state, quests: history}).ok);
+  assert.deepEqual(f.origin.chapterZones(), ready ? ['DS'] : []);
+  assert.equal(dosonEnabled('?doson=1'), true);
+  assert.deepEqual(chapterZones(['ch6'], registry, {flags: {doson: true}, zoneIds: ['unknown']}), []);
   assert.deepEqual(chapterUnlockNotice(chapter, {}, {}, 'vi', ['unknown']).zones, []);
-  diagnostic(t, q.id, {zones: f.origin.chapterZones(), releaseProvider: null, missingHelp: 'dem_nhac', claims: [0, 0]});
-  const old = session();
-  old.domains.world = {store: old.store, ...createSoloWorld({tables, store: old.store, wallet: old.wallet,
-    nowMs: old.now, player: {pos: () => ({x: 0, z: 0})}})};
-  old.resume(q, q.steps.at(-1));
-  finishStory(old, q);
-  const claimed = claim(t, old, q);
-  assert.deepEqual(old.origin.chapterZones(), [], 'earlier chapter scenes are missing');
-  const history = {...old.solo.state.quests};
-  for (const scene of chapter.scenes.slice(0, -2)) {
-    const previous = quest(scene.id);
-    history[previous.id + ':once'] = {questId: previous.id, version: previous.version, cycle: 'once',
-      status: 'done', stepId: null, counters: {}, eventIds: [], choices: {definition: previous}};
-  }
-  assert.ok(old.solo.save({...old.solo.state, quests: history}).ok);
-  const access = old.domains.world.regionAccess?.();
-  assert.deepEqual(old.origin.chapterZones(), chapterZones(['ch6'], registry, access));
-  diagnostic(t, q.id, {fixture: 'historical progress', releaseProvider: !!access, zones: old.origin.chapterZones(), ...claimed});
+  assert.equal(jobOfferable(tables, {jobId: 'ngu_dan_bien', flags: world.regionAccess().flags}), false);
+  diagnostic(t, q.id, {ready, legacy: ready, occurrence: row.id, helpId: result.receipt.helpId, event: result.receipt.eventType,
+    zones: f.origin.chapterZones(), sea: false, ...claimed});
+});
+
+test('historic solo festival progress past the music step still claims once', t => {
+  const f = session(), q = legacyQuest(quest('ch6.s05'), pin => {
+    pin.steps.find(s => s.kind === 'v2_bus').fact = {bus: 'none', from: 'event'};
+  });
+  f.resume(q, q.steps.at(-1)); finishStory(f, q);
+  diagnostic(t, q.id, {historicAfterFestival: true, ...claim(t, f, q)});
 });
 
 function sceneView(t, f, lang, qnet = null) {

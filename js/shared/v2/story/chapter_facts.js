@@ -6,6 +6,7 @@ import {validateSoEntry} from '../so.js';
 import {chapterReceiptScene, factMatchesEvent} from '../../quest3.js';
 
 const helperScene = 'v2story.ch5.s03';
+export const musicNightFact = freezeData({bus: 'v2.street_help.succeeded', event: 'dem_nhac'});
 const openingRoom = /^v2story\.ch0_[a-z_]+\.s03$/;
 export const firstMeal = Object.freeze((q, step) => q?.v2?.source === 'G13b' && openingRoom.test(q.id) &&
   step?.kind === 'consume' && typeof step.target?.landmarkId === 'string');
@@ -20,6 +21,10 @@ const hireStep = freezeData({id: 'ch5.s03.hire', kind: 'own', fact: {what: 'shop
 // pinned saves. Keep the saved version, dialogue nodes, step IDs and counters.
 export const chapterDefinition = Object.freeze(q => {
   if (q?.v2?.source !== 'G13b') return q;
+  if (q.id === 'v2story.ch6.s05' && q.version) {
+    const festival = q.steps.find(s => s.id === 'ch6.s05.step1' && s.fact?.bus === 'none' && s.fact.from === 'event');
+    return festival ? {...q, steps: q.steps.map(s => s === festival ? {...s, fact: musicNightFact} : s)} : q;
+  }
   const shift = /^v2story\.ch0_[a-z_]+\.s02$/.test(q.id) ? 'paid_shift'
     : q.id === 'v2story.ch1.s02' ? 'different_group' : q.id === 'v2story.ch2.s02' ? 'owned_vehicle' : null;
   const room = openingRoom.test(q.id);
@@ -36,8 +41,12 @@ export const chapterStep = Object.freeze((q, id) => {
   if (q?.v2?.source !== 'G13b') return null;
   const s = q.steps.find(step => step.id === id);
   const landmarks = q.id === 'v2story.ch1.s02' && s?.fact?.bus === 'v2.so.confirmed' && s.fact.category === 'dia_danh';
-  return firstMeal(q, s) || landmarks || s?.fact?.chapterShift || ['rented_room', 'shop_helper'].includes(s?.fact?.what) ? s : null;
+  const festival = q.id === 'v2story.ch6.s05' && s?.fact?.bus === 'v2.street_help.succeeded';
+  return firstMeal(q, s) || landmarks || festival || s?.fact?.chapterShift || ['rented_room', 'shop_helper'].includes(s?.fact?.what) ? s : null;
 });
+
+export const festivalEvent = Object.freeze((step, receipt) => receipt ?
+  {kind: 'v2_bus', fact: step.fact, eventId: 'help:' + receipt.helpId, serverAt: receipt.completedAt} : null);
 
 // A confirmed G16 entry survives reconnect and can count only once, with the
 // same identity as the original bus delivery. Imported, unconfirmed marks wait.

@@ -110,12 +110,20 @@
       "en": "Finish a shift in a different job group from your first completed shift."
     },
     "fleet": {
-      "vi": "Mở Đội xe để mua xe. Giấy phép đội xe yêu cầu cấp 10 của một nghề vận tải.",
-      "en": "Open Fleet to buy a vehicle. A fleet licence requires level 10 in a transport job."
+      "vi": "Mở Đội xe để mua xe máy chạy xe ôm, giao hàng hoặc mua ô tô chạy taxi. Giấy phép yêu cầu cấp 10 của một nghề vận tải.",
+      "en": "Open Fleet to buy a motorbike for rides or deliveries, or a car for taxi work. The licence requires level 10 in a transport job."
     },
     "owned_vehicle": {
       "vi": "Ở bậc Thợ hoặc Thợ cả, dùng xe máy riêng chạy xe ôm hoặc giao hàng, hay dùng ô tô riêng chạy taxi. Ca xe tải hiện dùng xe được cấp.",
       "en": "At Worker or Foreperson rank, use your motorbike for rides or deliveries, or your car for taxi work. Truck shifts currently supply the vehicle."
+    },
+    "tricycle": {
+      "vi": "Nếu chỉ có ba gác, mở Đội xe để mua xe máy chạy xe ôm hoặc giao hàng, hoặc mua ô tô chạy taxi.",
+      "en": "If you only have a cargo tricycle, open Fleet to buy a motorbike for rides or deliveries, or a car for taxi work."
+    },
+    "festival": {
+      "vi": "Khi có Đêm nhạc Nhà hát ở K1, đến gặp Chị Mai và chọn Đệm nhạc để giúp chị biểu diễn.",
+      "en": "During Theatre music night in K1, find Chị Mai and choose Play accompaniment to help her perform."
     },
     "shop": {
       "vi": "Quản lý chỗ phụ việc trong cửa hàng của bạn.",

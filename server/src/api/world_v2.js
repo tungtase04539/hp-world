@@ -6,6 +6,7 @@ import { isUuid } from '../chat/util.js';
 import { ledger } from '../game/quest3_store.js';
 import { createStreetScheduler } from '../game/street_events.js';
 import { BOARDING_AVAILABLE, sessionPurchaseEligibility } from '../game/transit.js';
+import { worldRegionAccess } from '../../../js/shared/v2/world/region_access.js';
 import { quote, worldObjects } from '../../../js/shared/v2/world/objects.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
 import { REL_LEVELS } from '../../../js/shared/v2/npc.js';
@@ -21,7 +22,7 @@ const plain = value => value && typeof value === 'object' && [Object.prototype, 
 const conflict = () => { throw httpError(409, 'idempotency_conflict'); };
 
 export function loadWorldTables() {
-  return Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects', 'events', 'economy', 'needs'].map(name =>
+  return Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects', 'events', 'economy', 'needs', 'zones_ext'].map(name =>
     [name, JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))]));
 }
 
@@ -252,7 +253,8 @@ export async function register(app, opts = {}) {
   };
   try {
     await scheduler.start();
-    const service = Object.freeze({ buy, state, scheduler, stop });
+    const regionAccess = () => worldRegionAccess(tables.zones_ext, { doson: app.config?.quest3?.dosonReady === true });
+    const service = Object.freeze({ buy, state, scheduler, regionAccess, stop });
     app.provide('worldV2', service); app.onStop(stop);
     app.http.get('/v1/world/state', safe(async req => state(await identity(req))));
     app.http.post('/v1/world/buy', safe(async req => buy(await identity(req), req.json)), { bodyLimit: 1024 });

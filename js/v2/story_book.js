@@ -352,7 +352,7 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       });
       openPhone(app);
     });
-    if (step.kind === 'v2_bus') node('p', el, label('landmarks'));
+    if (step.kind === 'v2_bus') node('p', el, label(step.fact.event === 'dem_nhac' ? 'festival' : 'landmarks'));
     else if (firstMeal(q, step)) {
       for (const {foodId, price} of breakfastMenu) {
         const food = foods.rows.find(row => row.id === foodId);
@@ -375,7 +375,10 @@ export function createV2StoryView({ ctx, host, solo, qnet, catalog, progress, or
       const shift = step.fact.chapterShift;
       const facts = qnet ? qnet.state?.()?.v2Facts : origin()?.facts?.();
       if (shift === 'owned_vehicle' && facts?.owns?.vehicle !== true) phone('fleet', 'fleet');
-      else phone(shift, 'jobs4');
+      else {
+        phone(shift, 'jobs4');
+        if (shift === 'owned_vehicle') phone('tricycle', 'fleet');
+      }
     }
     button(el, label('refresh'), () => act('refresh', q, undefined, scene));
     return true;

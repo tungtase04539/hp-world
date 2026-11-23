@@ -3597,8 +3597,8 @@
       "speaker": "n43_chi_binh",
       "voiceRole": "f_adult",
       "emotion": "neutral",
-      "vi": "Có xe rồi thì dùng chiếc đang sở hữu, khỏi đổi chiếc khác.",
-      "en": "If you already own one, use it. There is no need to replace it.",
+      "vi": "Chỉ có ba gác à? Vào Đội xe mua xe máy rồi chạy xe ôm nhé.",
+      "en": "Only have a cargo tricycle? Buy a motorbike in Fleet, then use it for a motorbike taxi shift.",
       "estSec": 3.9,
       "nl_intentional": []
     },

@@ -42,10 +42,7 @@ function needsObservation(game,now,events){
 }
 
 export function createI1Solo(options={}){
-  const {registry,game=registry,tables,now=Date.now,storage,transportLevel=()=>{
-    const ranks=game.v2Origin?.facts?.().ranks??{};
-    return tables.jobs.rows.some(row=>row.group==='transport'&&ranks[row.id]==='chu')?10:0;
-  }}=options;
+  const {registry,game=registry,tables,now=Date.now,storage,transportLevel}=options;
   if(!registry?.registerSolo||!game||typeof game!=='object')throw TypeError('i1_solo_registry_required');
   if(registry.enabled?.()!==true||v2Online(game))return Promise.resolve(Object.freeze({enabled:false,dispose(){}}));
   const cached=instances.get(game);
@@ -95,7 +92,8 @@ export function createI1Solo(options={}){
     }};
     const passive=adapters.passive=registry.solo('passive')??register('passive',createSoloPassive({store,tables,now,wallet:checkedWallet}));
     const home=register('home',createSoloHome({store,wallet,tables,now,storage}));
-    const fleet=register('fleet',createSoloFleet({store,wallet,tables,now,transportLevel,passive}));
+    const fleet=register('fleet',createSoloFleet({store,wallet,tables,now,transportLevel,passive,
+      legacyJobLevel:id=>game.v2Origin?.legacyJobLevel?.(id)}));
     // G8 samples command time before requesting position. A wall clock read
     // later in that synchronous command would look like future evidence.
     let commandAt;
@@ -107,7 +105,7 @@ export function createI1Solo(options={}){
     });
     const existingShop=registry.solo('shop4');
     if(existingShop&&existingShop.store!==store)throw Error('i1_solo_shop_store_mismatch');
-    const shop=existingShop??createSoloShop4({store,wallet,tables,now:shopNow,passive,position,
+    const shop=existingShop??createSoloShop4({store,wallet,tables,now:shopNow,passive,position,npcAccountId:accountId,
       frontDoors:explicit?.frontDoors??geometry.frontDoors,hotspots:explicit?.hotspots??geometry.hotspots,
       capSources:[fleet.capSource],weather:()=>game.weather?.current?.state??'clear',demand:createLotDemand(tables)});
     const publish=state=>{for(const fn of shopListeners)try{fn(state);}catch{}};

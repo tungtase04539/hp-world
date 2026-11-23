@@ -37,7 +37,7 @@ COPY content/v2/jobs_transport.json content/v2/jobs.json content/v2/needs.json c
 COPY content/v2/npc_vendors.json content/v2/objects.json content/v2/places.json content/v2/ranks.json /app/content/v2/
 COPY content/v2/recipes.json content/v2/shop_world.json content/v2/shops.json content/v2/so_index.json /app/content/v2/
 COPY content/v2/street_help.json content/v2/transit_geo.json content/v2/transit.json content/v2/world_copy.json /app/content/v2/
-COPY content/v2/world_v2.json /app/content/v2/
+COPY content/v2/world_v2.json content/v2/zones_ext.json /app/content/v2/
 COPY content/v2/collectibles/kite_policy.json content/v2/collectibles/kite_rewards.json /app/content/v2/collectibles/
 COPY content/v2/npc/n01_linh.json content/v2/npc/n02_chi_thao.json content/v2/npc/n03_bac_truc.json content/v2/npc/n04_chi_mai.json /app/content/v2/npc/
 COPY content/v2/npc/n05_co_ba.json content/v2/npc/n06_anh_phuc.json content/v2/npc/n07_bac_toan.json content/v2/npc/n08_minh.json /app/content/v2/npc/

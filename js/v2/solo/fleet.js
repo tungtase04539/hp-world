@@ -1,11 +1,20 @@
 import {assertSoloStore} from '../../shared/v2/index.js';
 import {freezeData} from '../../shared/v2/econ.js';
-import {initialFleet, accrueFleet, applyFleet, fleetView, validateFleetIntent} from '../../shared/v2/fleet.js';
+import {initialFleet, accrueFleet, applyFleet, fleetView, transportLicenceLevel, validateFleetIntent} from '../../shared/v2/fleet.js';
+import {jobLevel} from '../../shared/jobs3.js';
+import {LEGACY_MAPS} from '../../shared/v2/ids.js';
 import {vnDay} from '../../shared/v2/clock.js';
 
 // G20/G11: all feature keys use fleet.; wallet mutations use the injected G20
 // wallet in this SAME SoloStore transaction. No legacy or economy_* save fork.
-export function createSoloFleet({store, wallet, tables, now = Date.now, transportLevel = () => 0, passive = null}) {
+export function createSoloFleet({store, wallet, tables, now = Date.now, legacyJobLevel = () => 0, passive = null,
+  transportLevel = () => {
+    const xp = store.get('v2.jobs4.account.solo')?.xp ?? {};
+    const current = Object.entries(xp).map(([job_id, value]) => ({job_id, level: jobLevel(value)}));
+    const legacy = Object.entries(LEGACY_MAPS.jobs).filter(([, id]) => !Object.hasOwn(xp, id))
+      .map(([job_id]) => ({job_id, level: legacyJobLevel(job_id)}));
+    return transportLicenceLevel([...current, ...legacy], tables.jobs);
+  }}) {
   if (assertSoloStore(store) !== true || !wallet?.debit || !wallet?.credit || !wallet?.balance) throw new TypeError('invalid_solo_fleet');
   tables = freezeData(structuredClone(tables));
   const abort = result => { throw Object.assign(new Error(result.code), {result}); };

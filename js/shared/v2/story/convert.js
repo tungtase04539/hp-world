@@ -2,7 +2,7 @@ import { freezeData } from '../econ.js';
 import { npcId, fromInterimNpc } from '../npc.js';
 import { NPC_IDS } from '../../quest3_catalog.js';
 import { chapterQuestId, sideQuestId, taskQuestId, dialogueId, storyId, jobId, assertInjectiveIds } from './ids.js';
-import { chapterDefinition } from './chapter_facts.js';
+import { chapterDefinition, musicNightFact } from './chapter_facts.js';
 import { landmarkId } from './places.js';
 
 const copy = value => structuredClone(value);
@@ -132,6 +132,8 @@ function action(source, scene, id, tables) {
     step.fact = { what: source.what };
   } else if (source.kind === 'so') {
     step.kind = 'v2_bus'; step.fact = { bus: 'v2.so.confirmed', category: source.category };
+  } else if (scene.id === 'ch6.s05' && source.kind === 'event' && source.event === musicNightFact.event) {
+    step.kind = 'v2_bus'; step.fact = musicNightFact;
   } else if (['fish', 'ride', 'gift', 'event'].includes(source.kind)) {
     step.kind = 'v2_bus'; step.fact = { bus: 'none', from: source.kind };
   }

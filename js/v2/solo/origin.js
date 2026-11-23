@@ -6,10 +6,10 @@ import { freezeData } from '../../shared/v2/econ.js';
 import { vnDay } from '../../shared/v2/clock.js';
 import { getV2Enabled, solo } from '../registry.js';
 import { chapterDefinition, chapterStep, chapterZones, firstMeal, mealKey, pendingLegacyHire, pendingChapterClaim, legacyReceiptStep, withChapterReceipt, helperForOption, helperAvailable, helperAssignment, preferredHelper } from '../../shared/v2/story/chapter_facts.js';
-import regions from '../../../content/v2/zones_ext.json' with {type: 'json'};
 import { resolveStoryNpcTarget } from '../../shared/v2/story/npc_targets.js';
 import { triKyEligible } from '../../shared/v2/npc80/tri_ky.js';
-import { createSoloStoryFactsReader, soloChapterEvent, breakfastMenu } from './story_facts.js';
+import { createSoloStoryFactsReader, soloChapterEvent, breakfastMenu, chapterHireKey } from './story_facts.js';
+import { soloNpcProfile } from './npc_identity.js';
 import { createSoloNpcCompletions } from './npc_completions.js';
 
 /** Solo authority, injected into the existing quest save/runtime by useV2.
@@ -89,6 +89,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
     getState().onboarding?.spawnAtStation === false || Object.keys(getState().quests ?? {}).length);
   const progress = () => Object.values(getState().quests ?? {});
   const adapter = {
+    legacyJobLevel(id) { return getState().jobs?.[id]?.level; },
     attach(questApi) { api = questApi; scheduleNpcDrain(); },
     state() {
       drainNpcClaims();
@@ -177,7 +178,8 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
           ['done', 'claimed'].includes(p.status)))) return [];
       const host = hostForStory(), world = host?.solo('world');
       if (host?.store?.status?.().persistent !== true || world?.store !== host.store) return [];
-      return chapterZones(adapter.facts().chaptersDone, regions, world.regionAccess?.());
+      const access = world.regionAccess?.();
+      return chapterZones(adapter.facts().chaptersDone, access?.zonesExt, access);
     },
     hireHelper(optionId) {
       const row = progress().find(p => p.questId === 'v2story.ch5.s03');
@@ -185,23 +187,23 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       const step = pendingLegacyHire(row) ? q.steps.at(-1) : chapterStep(q, row?.stepId);
       const npc = helperForOption(q, optionId), host = hostForStory(), store = host?.store;
       const shop = host?.solo('shop4'), contacts = host?.solo('npc');
-      if (!npc || !store?.status?.().persistent || shop?.store !== store || contacts?.store !== store ||
-          contacts.current?.() === false) return {ok: false};
-      if (step?.fact?.what !== 'shop_helper') return {ok: store.get('story.ch5.s03.hire')?.npcId === npc, replay: true};
+      const account = soloNpcProfile(contacts);
+      if (!npc || !account || !store?.status?.().persistent || shop?.store !== store || contacts?.store !== store ||
+          (shop.npcAccountId ?? 'solo') !== account) return {ok: false};
+      const hireKey = chapterHireKey(account);
+      if (step?.fact?.what !== 'shop_helper') return {ok: store.get(hireKey)?.npcId === npc, replay: true};
       const assignHelper = () => {
-        const prior = store.get('story.ch5.s03.hire');
+        const prior = store.get(hireKey);
         if (prior) return {ok: prior.npcId === npc};
         const state = resolveStoryNpcTarget({npcId: npc}, {snapshot: contacts.state?.()});
-        const account = Object.hasOwn(contacts, 'accountId') ? contacts.accountId : 'solo';
         if (!helperAvailable(state)) return {ok: false, code: 'helper_unavailable'};
-        if (typeof account !== 'string' || !account ||
-            !triKyEligible(store.get('npc80:' + account)?.state?.npcs?.[npc]?.points)) return {ok: false, code: 'helper_not_tri_ky'};
-        const assignment = helperAssignment(Object.values(store.get('shop4.state')?.lots ?? {}), 'solo', npc);
+        if (!triKyEligible(store.get('npc80:' + account)?.state?.npcs?.[npc]?.points)) return {ok: false, code: 'helper_not_tri_ky'};
+        const assignment = helperAssignment(shop.state()?.places ?? [], 'solo', npc);
         if (!assignment) return {ok: false, code: 'helper_limit'};
         const requestId = crypto.randomUUID();
         const hire = shop.command({kind: 'helper_npcs', requestId, ...assignment});
         if (!hire.ok) return hire;
-        store.set('story.ch5.s03.hire', {npcId: npc, lotId: assignment.lotId, requestId, at: now()});
+        store.set(hireKey, {npcId: npc, lotId: assignment.lotId, requestId, at: now()});
         return {ok: true};
       };
       const result = store.tx(assignHelper);
@@ -211,7 +213,7 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
         if (!event) return {ok: false};
         const current = getState(), key = Object.keys(current.quests).find(key => current.quests[key] === row);
         return save({...current, quests: {...current.quests, [key]: {...row, choices: {...row.choices,
-          preferredHelper: preferredHelper(q, row), chapterHire: store.get('story.ch5.s03.hire')}, counters: {...row.counters, [step.id]: 1},
+          preferredHelper: preferredHelper(q, row), chapterHire: store.get(hireKey)}, counters: {...row.counters, [step.id]: 1},
           eventIds: [...row.eventIds, event.eventId]}}});
       }
       if (result.ok) adapter.advanceFacts([q]);

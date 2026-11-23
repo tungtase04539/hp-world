@@ -1,4 +1,4 @@
-import {chapterShiftEvent, landmarkEvents, shiftVehicleKind} from '../../../../js/shared/v2/story/chapter_facts.js';
+import {festivalEvent, chapterShiftEvent, landmarkEvents, shiftVehicleKind} from '../../../../js/shared/v2/story/chapter_facts.js';
 import {LEGACY_MAPS} from '../../../../js/shared/v2/ids.js';
 import { freezeData } from '../../../../js/shared/v2/econ.js';
 import { jobRankState } from '../../../../js/shared/v2/jobs/rank.js';
@@ -55,6 +55,14 @@ export async function readV2StoryFacts(q, account, { tables, venues } = {}) {
 // holding its quest transaction. Keep the shift history out of the wire state.
 export async function readChapterEvents(q, account, progress, step, facts, tables, now) {
   const at = progress.status === 'done' ? progress.choices?.startedAt ?? 0 : progress.choices?.stepStartedAt ?? progress.choices?.startedAt;
+  if (step.fact?.bus === 'v2.street_help.succeeded') {
+    if (!Number.isFinite(at)) return [];
+    const row = await q.one(`SELECT help_id AS "helpId", completed_at AS "completedAt" FROM v2_street_help
+      WHERE account_id=$1 AND event_type=$2 AND area='K1' AND lead_npc_id='npc.n04_chi_mai'
+        AND status='succeeded' AND started_at >= $3 AND completed_at <= $4
+      ORDER BY completed_at,help_id LIMIT 1`, [account, step.fact.event, Math.ceil(at), Math.floor(now)]);
+    return row ? [festivalEvent(step, row)] : [];
+  }
   if (step.kind === 'v2_bus') {
     const entries = (await q.query(`SELECT entry FROM v2_so_entry WHERE account_id=$1 AND entry->>'page'='landmarks'
       AND entry->>'state'='confirmed' ORDER BY entry_id`, [account])).rows;

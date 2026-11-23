@@ -12,6 +12,8 @@ const {fixture, tables: jobTables, fleetTables, recording} = await import('../..
 const {createJobs4} = await import('../src/game/jobs4/index.js');
 const {createTransportServer} = await import('../src/game/jobs4/transport.js');
 const {loadSoCatalog} = await import('../src/game/so.js');
+const {nextFestival, maiAt, musicInputs} = await import('../../tests/v2/g13/festival.mjs');
+const {jobOfferable} = await import('../../js/shared/v2/jobs/rank.js');
 const {chapterZones} = await import('../../js/shared/v2/story/chapter_facts.js');
 const {createDom} = await import('../../tests/v2/fixtures/g12_dom.mjs');
 const {createV2StoryView} = await import('../../js/v2/story_book.js');
@@ -434,8 +436,34 @@ test('ch2 distinguishes the G5 supplied truck from a matching vehicle owned by t
   assert.deepEqual(holdings.rows.map(v => v.kind), ['ba_gac']);
   const after = await f.wallet();
   assert.equal(after - before, wage);
-  diagnostic(t, q.id, {onlyVehicle: 'ba_gac', jobProvided: 'xe_tai', wages: [wage],
-    balances: [before, after], vehicles: [1, 1], claims: [0, 0]});
+  assert.equal((await fleet({action: 'buy', kind: 'motorbike', requestId: 'trike_next_bike'})).status, 200);
+  await f.db.query("INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,'xe_om',800,4) ON CONFLICT(account_id,job_id) DO UPDATE SET xp=800,level=4", [f.account]);
+  f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 8)));
+  const bikeWage = await drive((await jobs.offers(f.account, context)).find(o => o.jobId === 'xe_om'));
+  await f.get('/v1/quest3/state');
+  await finishNarrative(f, q);
+  diagnostic(t, q.id, {initialVehicle: 'ba_gac', jobProvided: 'xe_tai', truckWage: wage,
+    workerShift: bikeWage, balances: [before, after, await f.wallet()], vehicles: [1, 2], ...await claim(f, q)});
+});
+test('ch3 and ch4 HTTP gates read the account relationships, scored shifts and distinct groups', async t => {
+  const f = await launch(t);
+  const snapshot = async () => {const {ch3, ch4} = (await f.get('/v1/quest3/state')).v2Gates; return [ch3, ch4];};
+  assert.deepEqual(await snapshot(), [false, false]);
+  for (const npc of ['npc.n21_chi_yen', 'npc.n23_co_thoa', 'npc.n24_co_ngan']) {
+    await f.db.query('INSERT INTO v2_npc_rel(account_id,npc_id,points) VALUES($1,$2,260)', [f.account, npc]);
+  }
+  const job = id => f.db.query(`INSERT INTO v2_job_xp(account_id,job_id,xp,level) VALUES($1,$2,800,4)
+    ON CONFLICT(account_id,job_id) DO UPDATE SET xp=800,level=4`, [f.account, id]);
+  await job('xe_om'); await job('giao_hang');
+  const shifts = (first, last) => f.db.query(`INSERT INTO v2_jobs4_task(account_id,task_id,job_id,rank,seed,task,status,valid,quality,expires_at,min_duration_s)
+    SELECT $1,'j4:'||gen_random_uuid(),'xe_om','tho','matrix','{}','done',true,1,now(),0 FROM generate_series($2::int,$3::int) i`, [f.account, first, last]);
+  await shifts(1, 9);
+  assert.deepEqual(await snapshot(), [false, false]);
+  await shifts(10, 10);
+  assert.deepEqual(await snapshot(), [true, false]);
+  await job('phu_bep');
+  assert.deepEqual(await snapshot(), [true, true]);
+  diagnostic(t, 'ch3/ch4', {qualityShifts: [9, 10], relationships: 3, workerGroups: [1, 2], gates: await snapshot()});
 });
 for (const legacy of [false, true]) test('ch5 HTTP commits one eligible alternate, historical done = ' + legacy, async t => {
   const f = await launch(t), q = structuredClone(quest('ch5.s03')), prefix = 'ch5.s03.c1.', npc = 'npc.n23_co_thoa';
@@ -505,16 +533,41 @@ for (const ready of [false, true]) test('ch6 release flag ' + ready + ' uses reg
     assert.deepEqual(chapterZones(['ch6'], regions, {flags: {doson: true}, zoneIds: [registered.id]}, releaseFlags), [],
       'even reported world access cannot open a region disabled in the launcher');
   }
-  assert.equal(world.supportsQuest(q), false, 'the music event has no registered G15 completion');
+  assert.equal(world.supportsQuest(q), true);
   const state = () => f.get('/v1/quest3/state?doson=1');
   assert.deepEqual((await state()).v2ChapterZones, []);
-  const previous = quest(c.scenes.at(-2).id);
-  await f.store.saveProgress(f.account, {questId: previous.id, version: previous.version, status: 'done', stepId: null,
-    choices: {definition: previous}, counters: {}, eventIds: []});
-  assert.equal((await f.intent(q, 'start')).status, 503, 'a new player cannot start the unverified festival');
-  // A historic save past the festival is distinct from a newly playable festival.
-  await f.resume(q, q.steps.at(-1));
-  f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 10)));
+  await f.completePrior(q);
+  f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 18)));
+  atTarget(f, q.giver);
+  const entry = await f.intent(q, 'start');
+  assert.equal(entry.status, 200, JSON.stringify(entry.body));
+  await finishNarrative(f, q);
+  const step = q.steps.find(s => s.kind === 'v2_bus');
+  assert.equal((await f.row(q)).step_id, step.id);
+  const {at, row} = nextFestival(f.s.app.nowMs());
+  const player = f.s.app.get('sessions').byAccount.get(f.account);
+  function atMai(time) {
+    f.time(time);
+    const rain = f.s.app.get('worldclock').weather(time).intensity > .15, pos = maiAt(time, rain);
+    Object.assign(player.entity, {x: pos.x, z: pos.z});
+    player.lastAcceptT = time;
+  }
+  atMai(at);
+  const reserved = await f.cmd('/v1/street-help/start', {occurrenceId: row.id, requestId: crypto.randomUUID()});
+  assert.equal(reserved.status, 200, JSON.stringify(reserved.body));
+  const task = reserved.body.task;
+  assert.equal(task.jobId, 'nghe_si');
+  assert.equal((await f.intent(q, 'claim')).status, 403);
+  const submit = {helpId: reserved.body.helpId, requestId: crypto.randomUUID(), events: musicInputs(task)};
+  assert.equal((await f.cmd('/v1/street-help/submit', submit)).status, 409);
+  assert.equal((await f.row(q)).step_id, step.id);
+  atMai(at + task.durationMs);
+  const result = await f.cmd('/v1/street-help/submit', submit);
+  assert.equal(result.status, 200, JSON.stringify(result.body));
+  assert.equal((await f.cmd('/v1/street-help/submit', submit)).body.replayed, true);
+  await f.reconnect(); await state();
+  assert.equal((await f.row(q)).counters[step.id], 1);
+  f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 18)));
   await finishNarrative(f, q);
   const claimed = await claim(f, q);
   assert.deepEqual((await state()).v2ChapterZones, [], 'missing earlier scenes');
@@ -525,7 +578,19 @@ for (const ready of [false, true]) test('ch6 release flag ' + ready + ' uses reg
   const zones = (await state()).v2ChapterZones;
   const owner = f.s.app.get('worldV2');
   const access = await f.db.tx(tx => owner.regionAccess?.(tx, f.account));
-  assert.deepEqual(zones, chapterZones(['ch6'], access?.zonesExt, access, releaseFlags));
+  assert.deepEqual(access.zoneIds, ready ? ['DS'] : []);
+  assert.deepEqual(zones, ready ? ['DS'] : []);
+  assert.equal(jobOfferable(tables, {jobId: 'ngu_dan_bien', flags: access.flags}), false);
   await f.reconnect(); assert.deepEqual((await state()).v2ChapterZones, zones);
-  diagnostic(t, q.id, {ready, releaseProvider: !!access, zones, newPlayer: 'dem_nhac unavailable', fixture: 'historical progress', ...claimed});
+  diagnostic(t, q.id, {ready, occurrence: row.id, helpId: result.body.receipt.helpId, event: result.body.receipt.eventType, zones, sea: false, ...claimed});
+});
+
+test('historic online festival progress past the music step still claims once', async t => {
+  const f = await launch(t), q = structuredClone(quest('ch6.s05'));
+  q.steps.find(s => s.kind === 'v2_bus').fact = {bus: 'none', from: 'event'};
+  q.version = contentVersion(q);
+  await f.resume(q, q.steps.at(-1));
+  f.time(Math.ceil(f.s.app.nowMs() + realMsUntilGameHour(f.s.app.nowMs(), 18)));
+  await finishNarrative(f, q);
+  diagnostic(t, q.id, {historicAfterFestival: true, ...await claim(f, q)});
 });

@@ -12,6 +12,12 @@
       "zone": "K5",
       "leadNpcId": "npc.n45_anh_dat",
       "action": "repair_vehicle"
+    },
+    {
+      "eventType": "dem_nhac",
+      "zone": "K1",
+      "leadNpcId": "npc.n04_chi_mai",
+      "action": "play_music"
     }
   ]
 }
