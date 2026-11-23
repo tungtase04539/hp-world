@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import {cut,scratch} from './post_yaw.mjs';
 import {ffmpeg,sharedRoot} from './session.mjs';
 
-const before=process.argv.includes('--before'),name=before?'HENEP3':'HENEP3F';
+const before=process.argv.includes('--before'),name=before?'HENEP3':process.argv.includes('--owner-cut')?'HENEP3G':'HENEP3F';
 const file=path.join(sharedRoot,'jobs-out',name,'hen_tap3_picture_1080x1920.mp4');
 const w=1080,h=576,total=w*h,frame=Buffer.allocUnsafe(total);
 const rows=cut.beats.filter(b=>b.start<b.end).map(b=>({...b,count:0,sum:0,squares:0,lineSquares:0,minLine:Infinity,minFrame:null}));

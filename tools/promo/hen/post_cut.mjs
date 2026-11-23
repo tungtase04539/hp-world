@@ -3,6 +3,8 @@ export const fps=30;
 export const frameAt=t=>Math.round(t*fps);
 export const smooth=x=>{const q=Math.min(1,Math.max(0,x));return q*q*(3-2*q);};
 export const sampleUnit=n=>((Math.sin(n*73.124+3.49)*43758.5453)%1+1)%1;
+export const distantCast=['P1_l2_f1','P2_l2_f0','P3_l2_f1','P4_l2_f0','P5_l2_f1','P6_l2_f0','P7_l2_f1','P8_l2_f0'];
+export const nearCast=['P9','P3','P11','P7','P13','P14','P15','P2','P10','P5','P12','P6'].map(p=>p+'_l0_f0');
 export function squarePosition(i){
   const ix=i%42,iz=Math.floor(i/42);
   return {x:-24+1.13*ix+.56*(iz%2)+.54*(sampleUnit(i)-.5),
@@ -11,8 +13,8 @@ export function squarePosition(i){
 const cutaways={
   '1':[['dial'],['facade',4.38]],
   '2':[['arrival']],
-  '3':[['rush'],['fastDial',16.34],['late',18.38]],
-  '4':[['cafe'],['slowDial',27.05],['sip',29.28]],
+  '3':[['rush'],['fastDial',16.34],['late',17.88]],
+  '4':[['cafe'],['slowDial',27.05],['sip',29.28],['tvLead',30]],
   '5':[['penalty'],['ball',33.80],['stopDial','stop']],
   '5b':[['goal'],['restart',39.65]],
   '6':[['children']], '7':[['grand']], '8':[['scratch']],
@@ -20,14 +22,14 @@ const cutaways={
   '10':[['count'],['spinDial','spin']],
   '11':[['horn'],['mc',72.0]], '12':[['alarm'],['panicDial',78.34]],
   '13':[['trapped'],['bread',84.54]], '14':[['stepBite']],
-  '15':[['turn'],['wave',95.28]], '16':[['syncDial']],
-  '17':[['realize']], '18':[['memoryRush'],['memoryBall',113.18],['memoryScreen',115.24],['memorySquare',116.36]],
-  '19':[['wait'],['smile',123.45]],
+  '15':[['turn'],['wave',94.4]], '16':[['syncDial']],
+  '17':[['realize']], '18':[['memoryRush'],['memoryTower',111.12],['memoryBall',112],['memoryScreen',114.70],['memorySquare',115.86]],
+  '19':[['wait'],['smile',123.45],['countLead',124.9]],
   '20':[['countdown'],['midnightDial',127.24]],
   '21':[['strike'],['fireworks','burst']],
   '22':[['together']], '23':[['lane'],['watch',142.65],['farewell',144.87]],
 };
-const memories={memoryRush:['rush',.07],memoryBall:['penalty',.30],memoryScreen:['ball',.05],memorySquare:['wave',.15]};
+const memories={memoryRush:['rush',.07],memoryTower:['syncDial',.10],memoryBall:['penalty',0],memoryScreen:['ball',0],memorySquare:['wave',.15]};
 export function edit(timeline){
   const events=Object.fromEntries(Object.entries(timeline.sfx).map(([k,v])=>[k,frameAt(v)]));
   events.burst=frameAt(timeline.sfx.midnight+.6);

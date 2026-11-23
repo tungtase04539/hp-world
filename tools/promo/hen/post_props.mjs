@@ -33,7 +33,7 @@ export function dial(site){
     c.font='bold 82px Georgia, serif';c.textAlign='center';c.textBaseline='middle';
     nums.forEach((n,i)=>{const a=i*Math.PI/6;c.fillText(n,Math.sin(a)*384,-Math.cos(a)*384+4);});
   });
-  add(g,new T.CircleGeometry(r,120),new T.MeshBasicMaterial({map:texture,toneMapped:false}));
+  const dialFace=add(g,new T.CircleGeometry(r,120),new T.MeshBasicMaterial({map:texture,toneMapped:false}));
   for(const [radius,tube,col,z] of [[r,.037,0x493c2d,-.01],[r-.024,.012,0xc4a76a,.013]]){
     add(g,new T.TorusGeometry(radius,tube,10,100),finish(col,.45),0,0,z);
   }
@@ -51,7 +51,7 @@ export function dial(site){
   const ghosts=[.14,.07].map((opacity,i)=>hand(.756,.031,.017+i*.002,new T.MeshBasicMaterial({color:0x463f36,transparent:true,opacity,depthWrite:false})));
   add(g,new T.CircleGeometry(.059,32),finish(0xca9f53,.5),0,0,.065);
   add(g,new T.CircleGeometry(.027,28),basic(0x25272b),0,0,.068);
-  return {group:g,update(d){
+  return {group:g,floodlit(night){dialFace.material.color.set(night?0xdfc69e:0xffffff);},update(d){
     const rad=Math.PI/180;[hour,minute,second].forEach((h,i)=>h.rotation.z=-d.angles[i]*rad);
     ghosts.forEach((h,i)=>{h.visible=['spin','brake'].includes(d.mode)&&d.rate>.05;h.rotation.z=minute.rotation.z+(i+1)*d.rate*2*Math.PI/150;});
     return [hour,minute,second].map(h=>((-h.rotation.z/rad%360)+360)%360);
@@ -90,7 +90,7 @@ export function television(){
   const g=new T.Group(),cab=finish(0x4a3932),trim=finish(0x242b2b),metal=finish(0x9b9c89,.45);
   const w=1.04;
   box(g,0,.5,0,1.19,.10,.53,finish(0x795537));
-  for(const x of [-.48,.48])for(const z of [-.16,.16])box(g,x,.24,z,.065,.48,.065,trim);
+  for(const x of [-.48,.48])for(const z of [-.16,.16])box(g,x,.24,z,.080,.48,.080,finish(0x8e7759));
   box(g,0,.94,0,1.15,.79,.50,cab);box(g,-.07,.96,.253,.93,.64,.024,trim);
   for(let j=0;j<11;j++)box(g,.47,.77+j*.025,.259,.095,.008,.016,trim);
   for(const y of [1.13,1.21]){const knob=ball(g,.47,y,.266,.035,metal);knob.scale.z=.5;}
@@ -100,17 +100,54 @@ export function television(){
     c.fillStyle='#528451';c.fillRect(0,0,w,h);
     for(let i=0;i<8;i++){c.fillStyle=i%2?'#558a53':'#609256';c.fillRect(i*48,0,48,h);}
     c.strokeStyle='#b8cfa4';c.lineWidth=2;c.strokeRect(243,42,200,164);c.strokeRect(328,90,122,72);
-    for(const [x,y] of [[60,55],[54,189],[123,111],[310,57],[330,173],[353,116]]){
-      c.fillStyle='#253e37';c.beginPath();c.arc(x,y-7,2.9,0,Math.PI*2);c.fill();
-      c.fillRect(x-3,y-4,6,9);c.fillRect(x-3,y+4,2,7);c.fillRect(x+1,y+4,2,7);
-    }
-    c.fillStyle='#fffae4';c.beginPath();c.arc(180+goal*155,145-goal*36,5,0,Math.PI*2);c.fill();tex.needsUpdate=true;
+    const x=180+goal*155,y=145-goal*36;
+    c.fillStyle='#fff8db';c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill();
+    c.fillStyle='#384944';c.beginPath();c.arc(x+1,y,2.4,0,Math.PI*2);c.fill();tex.needsUpdate=true;
   }
   draw(0);return {group:g,screen,draw};
 }
+// A narrow striped canvas awning, rolling shutter and produce crates sit against
+// the existing shop. The adjoining pavement, kerb and carriageway are the city.
+export function shopfront(){
+  const group=new T.Group(),timber=finish(0x564330),frame=finish(0x52574c),shutter=finish(0x667b74);
+  box(group,0,1.62,0,4.54,3.26,.18,finish(0xb39d72));
+  box(group,-.72,1.37,.116,2.55,2.75,.12,shutter);
+  for(let i=0;i<26;i++)box(group,-.72,.12+i*.101,.19,2.54,.015,.027,frame);
+  box(group,1.45,1.35,.135,1.13,2.7,.13,timber);
+  box(group,1.45,1.88,.215,.88,1.17,.02,finish(0x333f41));
+  for(const x of [-1.99,.6,2.06])box(group,x,1.47,.19,.10,2.94,.13,timber);
+  for(let i=0;i<17;i++){
+    const cloth=finish(i%2?0xbaab83:0x496a69),x=(i-8)*.28;
+    const top=box(group,x,3.02,.66,.281,.05,1.51,cloth);top.rotation.x=.16;
+    box(group,x,2.81,1.39,.28,.22,.045,cloth);
+  }
+  for(const [i,x] of [[0,-1.80],[1,-1.10]]){
+    box(group,x,.22,.53,.61,.42,.48,timber);
+    for(let j=0;j<3;j++)box(group,x,.10+j*.13,.79,.63,.078,.043,finish(0xa88458));
+    for(let j=0;j<8;j++)ball(group,x+((j%4)-1.5)*.13,.45+(j%3)*.016,.46+Math.floor(j/4)*.15,.083,finish(i?0xca8e37:0x728447));
+  }
+  const lamp=add(group,new T.BoxGeometry(.45,.06,.10),basic(0xffdc9a),-.82,2.78,.56);
+  const spill=new T.PointLight(0xffcf91,12,7);spill.position.copy(lamp.position);group.add(spill);
+  // The real sidewalk runs east-west. These set pavers and its kerb catch
+  // light from the shop, including in the empty lower caption area.
+  const stone=[0x606875,0x66707a,0x596270,0x6c7179].map(finishStone=>finish(finishStone));
+  const grain=canvasTexture(64,64,(ctx,w,h)=>{
+    const image=ctx.createImageData(w,h);let seed=3203;
+    for(let i=0;i<w*h;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      const v=201+(seed>>>27);image.data.set([v,v,v,255],4*i);}
+    ctx.putImageData(image,0,0);
+  });
+  for(const mat of stone)mat.map=grain;
+  for(let row=0;row<7;row++)for(let col=0;col<49;col++){
+    const tile=stone[(col*7+row+Math.floor(col/4))%stone.length];
+    box(group,-12+col*.59+.295*(row%2),.018,.52+row*.46,.581,.046,.451,tile);
+  }
+  for(let col=0;col<36;col++)box(group,-12.0+col*.80,.012,3.65,.792,.115,.20,stone[col%4]);
+  return group;
+}
 export function festivalSet(){
   const group=new T.Group(),bulbs=[],metal=finish(0x455050,.40),cable=basic(0x3c3531);
-  const runs=[[-16,35,16,35],[-20,45,22,45],[-22,58,24,58],[-20,68,23,68],[-20,35,-20,68],[22,35,22,68]];
+  const runs=[[-16,35,16,35],[-20,45,22,45],[-20,56,22,56],[-20,35,-20,68],[22,35,22,68]];
   for(const [x,z,xx,zz] of runs){
     for(const [a,b] of [[x,z],[xx,zz]])add(group,new T.CylinderGeometry(.062,.104,6,12),metal,a,5.0,b);
     const pts=[];
@@ -126,11 +163,11 @@ export function festivalSet(){
       bulbs.push(V(tree.x+Math.cos(a)*r,y+.65+u*4.8,tree.z+Math.sin(a)*r));
     }
   }
-  const light=new T.InstancedMesh(new T.SphereGeometry(.117,10,8),new T.MeshBasicMaterial({color:0xffe3a0,toneMapped:false}),bulbs.length);
+  const light=new T.InstancedMesh(new T.SphereGeometry(.045,10,8),new T.MeshBasicMaterial({color:0xffe3a0,toneMapped:false}),bulbs.length);
   bulbs.forEach((p,i)=>light.setMatrixAt(i,new T.Matrix4().makeTranslation(...p.toArray())));group.add(light);
   const tex=canvasTexture(64,64,c=>{const g=c.createRadialGradient(32,32,1,32,32,31);
     g.addColorStop(0,'rgba(255,236,177,.91)');g.addColorStop(.16,'rgba(255,215,137,.48)');g.addColorStop(.48,'rgba(255,185,96,.15)');g.addColorStop(1,'rgba(255,173,81,0)');c.fillStyle=g;c.fillRect(0,0,64,64);});
-  const coords=new T.BufferGeometry().setFromPoints(bulbs),halos=new T.Points(coords,new T.PointsMaterial({size:1.06,map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
+  const coords=new T.BufferGeometry().setFromPoints(bulbs),halos=new T.Points(coords,new T.PointsMaterial({size:.26,map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));
   group.add(halos);
   return group;
 }
@@ -151,18 +188,16 @@ export function organiserProps(){
 // Centres and radii are in city metres. The first shell opens on the first
 // frame of the wide. Later shells overlap at different heights and depths.
 const shells=[
-  [0,    -8,35,32,12.0,0xffbe55,'willow'],
-  [.42,   9,31,34, 8.2,0xff578c,'peony'],
-  [.91, 1.4,39,25,11.5,0x62eccf,'peony'],
+  [0,    -8,35,32,12.0,0xffbd36,'willow'],
+  [.42,   9,31,34, 8.2,0xff447c,'peony'],
+  [.91, 1.4,39,25,11.5,0x30cce1,'peony'],
   [1.33, -9,30,35, 8.0,0xff9b55,'ring'],
-  [1.79, 10,36,26,10.4,0xc4a2ff,'willow'],
+  [1.79, 10,36,26,10.4,0x9867ff,'willow'],
   [2.21,  0,31,38, 8.5,0xffcc75,'peony'],
   [2.72,-10,37,23,10.0,0xff7095,'peony'],
   [3.10,  9,32,34, 8.9,0x63dfef,'ring'],
   [3.62, -1,38,27,12.7,0xffcc68,'willow'],
   [3.98,-10,31,31, 7.0,0xff9b81,'peony'],
-  [5.28,  9,34,28, 9.0,0xffbe76,'peony'],
-  [6.60, -5,34,30,10.0,0xffd18f,'willow'],
 ];
 export function fireworks(city,stage){
   const group=new T.Group(),rays=126,tail=13,life=2.12;
@@ -185,7 +220,7 @@ export function fireworks(city,stage){
     c.fillStyle=glow;c.fillRect(0,0,64,64);
   });
   const points=(g,size)=>new T.Points(g,new T.PointsMaterial({...additive,size,map:flare}));
-  for(const obj of [streak,points(trail,.51),points(heads,1.06)]){obj.frustumCulled=false;group.add(obj);}
+  for(const obj of [streak,points(trail,.30),points(heads,.62)]){obj.frustumCulled=false;group.add(obj);}
   const lamps=Array.from({length:maxActive},()=>{
     const world=new T.PointLight(0xffffff,0,115),cast=world.clone();
     city.add(world);stage.add(cast);return [world,cast];
@@ -203,7 +238,7 @@ export function fireworks(city,stage){
       if(age<0||age>life)continue;
       const envelope=(.76*Math.exp(-age*4.8)+.68*Math.exp(-age*.78))*(1-age/life);
       for(const lamp of lamps[i]){
-        lamp.position.set(x,y,z);lamp.color.set(color);lamp.intensity=16500*envelope;
+        lamp.position.set(x,y,z);lamp.color.set(color);lamp.intensity=420*envelope;
       }
       i++;
     }
@@ -213,7 +248,7 @@ export function fireworks(city,stage){
     let n=0,edges=0,ash=0;
     for(const [j,[start,x,y,z,radius,color,style]] of shells.entries()){
       const age=time-start,glow=blooms[j];glow.visible=age>=0&&age<.55;
-      if(glow.visible){glow.scale.setScalar(9+age*9);glow.material.opacity=.92*(1-age/.55)**2;}
+      if(glow.visible){glow.scale.setScalar(2.8+age*4);glow.material.opacity=.62*(1-age/.55)**2;}
       if(age<0||age>life)continue;
       for(let i=0;i<rays;i++){
         const h=style==='ring'&&i<80?0:1-2*(i+.5)/rays;
