@@ -406,19 +406,8 @@ function checkReleaseContent(p, src, rules, orig, checkedInputs) {
     if (m) errors.push(`${p}:${lineOf(src, m.index)}: nội dung bị CẤM (${d.why})`);
   }
   const hits = [...src.matchAll(PROVENANCE_ALL)];
-  // For linked code the checked module paths own the same exact phrases.
-  // Cap each allowance at its actual occurrences in those checked inputs.
-  const phrases = policy => {
-    if (!checkedInputs) return policy?.get(p) ?? [];
-    const limits = new Map();
-    for (const [file, source] of checkedInputs) for (const row of policy?.get(file) ?? []) {
-      const count = Math.min(row.maxHits, source.split(row.text).length - 1);
-      limits.set(row.text, (limits.get(row.text) ?? 0) + count);
-    }
-    return [...limits].map(([text, maxHits]) => ({text, maxHits}));
-  };
-  const tokens = phrases(rules.provenanceAck);
-  const authTokens = phrases(rules.authenticationAllowed);
+  const tokens = (rules.provenanceAck || new Map()).get(p) || [];
+  const authTokens = (rules.authenticationAllowed || new Map()).get(p) || [];
   const spans = [];   // vùng của từng cụm đã duyệt
   for (const t of [...tokens, ...authTokens]) {
     let n = 0;
@@ -1192,7 +1181,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
             errors.push(...checkContent(p,released.check,rules,source).errors);
           }
         }
-        if (sources.length && built.compilerEdits) checkedInputs=sources.map(([p])=>[p,text.get(p)]);
+        if (sources.length && built.compilerEdits) checkedInputs=i1Bundle.sources;
       }
       inspect(entry, null, {checkedInputs});
       plan.push(entry);
