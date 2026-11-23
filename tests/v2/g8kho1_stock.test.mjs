@@ -181,9 +181,12 @@ test('Owner phone in VI/EN displays stock, saves a menu, cancels and cooks again
    assert.ok(card().textContent.includes(copy.recipe_unmapped));
    assert.equal(findButton(copy.confirmCook),undefined);
    assert.ok(card().textContent.includes(lang==='vi'?'Bánh đa cua':'Crab rice-noodle soup'));
+   findButton(copy.save).closest('details').open=true;
    await findButton(copy.save).onclick();
    assert.equal(calls[0].kind,'menu');
    const action=findButton(copy.confirmCook),form=action.closest('details');
+   assert.equal(findButton(copy.save).closest('details').open,true,'saving keeps the menu open');
+   assert.ok(!form.open,'cooking opens only when the owner chooses it');
    form.open=true;form.querySelector('select').value=2;
    await findButton(copy.cancelCook).onclick();
    assert.equal(form.open,false);assert.deepEqual(calls.map(b=>b.kind),['menu']);

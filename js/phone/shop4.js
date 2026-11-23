@@ -260,11 +260,13 @@ export function mount(host,ctx={},params={}){
     else label.append(legacy[lang]);
    }
   }
+  // The phone restores open details by index after a menu save.
+  const form=node(card,'details');
   if(!maxQuantity){
+   form.hidden=true;
    if(reason&&(place.ingredients>0||place.dishId))node(card,'p',copy(reason));
    return;
   }
-  const form=node(card,'details');
   node(form,'summary',copy('cook'));
   const label=node(form,'label',copy('quantity')+' '),amount=node(label,'select');
   for(let n=1;n<=maxQuantity;n++)node(amount,'option',String(n)).value=n;
