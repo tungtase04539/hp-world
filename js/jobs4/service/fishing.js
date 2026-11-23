@@ -229,7 +229,8 @@ export function mountFisher(options) {
   const actor=(id,kind,x,y,z,sx,sy,sz)=>({id,kind,position:{x,y,z},size:{x:sx,y:sy,z:sz}});
   scene?.set?.({origin:{x:0,y:0,z:0},actors:[actor('fisher','player',0,.9,0,.6,1.8,.5),...task.slots.filter(s=>s.id!==task.role).map((s,i)=>actor(s.id,'npc',-1+i,.9,-1,.6,1.8,.5)),actor('basket','prop',-1,.2,0,.35,.3,.35),...(task.boat?[actor('ghe','boat',0,.1,1,task.boat.LOA,task.boat.depth,task.boat.beam),actor('bow-eye-placeholder','bowEye',2.8,.6,1,.24,.18,1)]:[])]});
   const presentation=frame.own(createFishingPresentation({root:view,task,tier:options.tier,bowEye:options.bowEye,profile:options.profile,settings:frame.settings,lang:options.lang}));
-  const log=[];let held=false,pointer=null,finished=false,lastCard='',cameraSide=0,receipt=null;
+  const log=[...(options.draft?.data.events??[])];
+  let held=log.at(-1)?.kind==='press',pointer=null,finished=log.at(-1)?.kind==='complete',lastCard='',cameraSide=0,receipt=null;
   const now=()=>Math.round(clock.now());
   const progress=()=>fishingProgress(log,task,Math.min(task.maxDurationMs,now()));
   function action(detail=progress()){
@@ -246,7 +247,8 @@ export function mountFisher(options) {
     const e={atMs,reactionMs:0,kind,payload:{...p,role:task.role}},origin=fishingCue(task,e,log);e.reactionMs=atMs-origin;
     if(!Number.isFinite(origin)||e.reactionMs<task.validation.minReactionMs)return false;
     const result=fishingProgress([...log,e],task,atMs);if(!result.state){frame.feedback('soft_fail');return false;}
-    runner.record(e);log.push(e);frame.setQuality(result.quality);
+    if(runner.record(e)===false)return false;
+    log.push(e);frame.setQuality(result.quality);
     const changedId=kind==='pull'?p.beatId:kind==='hook'?`${p.roundId}:rod`:kind==='release'?`${p.roundId}:power`:kind==='spread'?`${p.roundId}:spread`:null;
     if(kind!=='press')frame.feedback(kind==='complete'?'task_done':changedId?result.beats.find(b=>b.id===changedId)?.grade||'miss':'step_done',{step:copy.word(kind==='read_water'?'read_step':'retrieve_step')});
     if(kind==='complete'){finished=true;const result=runner.finish();if(result?.then)result.then(value=>{if(!frame.disposed){receipt=value;renderCards();}}).catch(()=>{});else receipt=result;}
