@@ -186,6 +186,18 @@ if (path.resolve(process.argv[1]) === self && process.argv[2] === '--fixture') {
     assert.deepEqual(p.public[0].tiers, [1, 0]);
   });
 
+  test('an explicitly selected tier retains six repetitions and both FLIP arms', () => {
+    const p = createPlan([2]);
+    assert.deepEqual(p.matrix.map(j => j.name), [
+      'HEAD_T2_default_r1', 'HEAD_T2_default_r2', 'HEAD_T2_default_r3',
+      'HEAD_T2_on_r1', 'HEAD_T2_on_r2', 'HEAD_T2_on_r3', 'FLIP_T2_default', 'FLIP_T2_off',
+    ]);
+    assert.deepEqual(Object.keys(p.budgets.programsOverBase), ['2']);
+    assert.deepEqual(assessMatrix(p, []).gates.map(g => [g.gate, g.tier, g.validCapture]), [
+      ['G1', 2, false], ['G2', 2, false], ['COST', 2, false],
+    ]);
+  });
+
   test('CLI freezes the actual git HEAD and entry bytes, and dispatches each auxiliary schedule independently', async t => {
     const dir = scratch(t), args = setup(dir, 'plan'), head = path.resolve(path.dirname(runner), '../..');
     args[1] = head;
