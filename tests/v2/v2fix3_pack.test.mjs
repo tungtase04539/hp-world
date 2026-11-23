@@ -205,3 +205,15 @@ test('V2 release callers share lazy module instances and preserve original data 
   const nested=await bundleI1Boot({root:dir,outFile:path.join(dir,bundle),entries:[boot,entry]});
   assert.ok(nested.externals.includes(entry));assert.ok(!nested.exclusive.includes(entry));
 });
+
+test('the pack recorder can check exported ports without importing the browser bundle',async()=>{
+  const contents=await source('js/v2/integration/ports.js');
+  const exported=contents
+    .replace("'../../shared/v2/econ.js'","'../../shared/v2/econ.js?rev=1#cache'")
+    .replace("import('../i1_pack.js')","import('./boot.bundle.js').then(m=>m.loadReader())");
+  const readFile=file=>{
+    assert.notEqual(file,'js/v2/integration/boot.bundle.js');
+    return file==='js/v2/integration/ports.js'?exported:source(file);
+  };
+  assert.deepEqual(await buildI1Pack({readFile}),await pack());
+});

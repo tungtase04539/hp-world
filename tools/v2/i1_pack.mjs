@@ -25,16 +25,23 @@ export async function buildI1Pack({readFile}){
     bundle:true,format:'esm',platform:'node',write:false,logLevel:'silent',
     define:{'import.meta.url':JSON.stringify(recordingRoot+'js/v2/integration/ports.js')},
     plugins:[{name:'i1-commit-blobs',setup(build){
-      build.onResolve({filter:/.*/},({path:spec,importer})=>{
+      build.onResolve({filter:/.*/},({path:spec,importer,kind})=>{
         if(isBuiltin(spec))return {path:spec,external:true};
+        // URL revisions select distinct ESM instances, but Git and release
+        // exports store the bytes at the path before the query or fragment.
+        const suffix=spec.match(/[?#].*$/)?.[0]??'';
+        spec=spec.slice(0,spec.length-suffix.length);
         let file;
         if(spec==='three')file='lib/three.module.js';
         else if(spec.startsWith('three/addons/'))file='lib/jsm/'+spec.slice('three/addons/'.length);
         else if(/^[./]/.test(spec))file=resolveFrom(importer,spec);
         else throw Error('i1_pack_unknown_import:'+spec);
+        // An exported ports module can fetch its pack reader through the
+        // browser bundle. Recording runs with pack:null and never calls it.
+        if(file===bundleFile&&kind==='dynamic-import')return {path:recordingRoot+file,external:true};
         // Neither renderer participates in the two content consumers.
         if(file==='js/world.js'||file==='js/device.js')return {path:file,external:true,sideEffects:false};
-        return {path:file,namespace:'commit',sideEffects:false};
+        return {path:file,suffix,namespace:'commit',sideEffects:false};
       });
       build.onLoad({filter:/.*/,namespace:'commit'},async({path:file})=>({contents:await readFile(file),loader:file.endsWith('.json')?'json':'js'}));
     }}],
