@@ -1,11 +1,12 @@
 import { eligible, dialogueNodeAllowed } from '../shared/quest3.js';
 import { story2Flags } from '../shared/story2.js';
-import { createStoryPresence, storyTargets } from '../shared/story3.js';
 import { questNpcPublicPoints } from '../quest_mapbridge.js';
 import { LEGACY_SIDE_ARC } from '../shared/v2/story/side_arcs.js';
 import { chapterQuestId, sideQuestId, GROUP_IDS } from '../shared/v2/story/ids.js';
 import { vnDay } from '../shared/v2/clock.js';
 import { resolveStoryNpcTarget } from '../shared/v2/story/npc_targets.js';
+// The book is optional. Its shared presence helpers belong to the open-book path.
+const { createStoryPresence, storyTargets } = await import('../shared/story3.js');
 
 const tr = (lang, vi, en) => lang === 'en' ? en : vi;
 const text = (value, lang) => typeof value === 'string' ? value : value?.[lang] ?? value?.vi ?? '';

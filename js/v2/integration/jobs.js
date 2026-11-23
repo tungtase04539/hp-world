@@ -23,7 +23,6 @@ import {mountFoodJob} from '../../jobs4/food/index.js';
 import {createFoodPresentation} from '../../jobs4/food/presentation.js';
 import {createTraDaPresentation} from '../../jobs4/food/tra_da.js';
 import {mountTransportJob} from '../../jobs4/transport/index.js';
-import {mountServiceJob} from '../../jobs4/service/index.js';
 import {createV2Kit} from '../../ui/v2kit.js';
 import {venuesFor} from '../../shared/v2/jobs/venues.js';
 
@@ -252,6 +251,7 @@ async function install(game,options){
     check();if(!host.plugin(jobId))fail('unknown_job');
     if(activeRunner&&!activeRunner.snapshot().result)fail('runner_busy');
     activeRunner?.dispose();let ui,viewRoot,transportMount,serviceMount,dead=false,origin=null,capture=null;
+    let mountServiceJob;
     const removeStation=()=>{if(viewRoot&&viewRoot===stationRoot){stationRoot.remove();stationRoot=null;}};
     const readClock=()=>capture??clock();
     let core;
@@ -308,6 +308,8 @@ async function install(game,options){
             if(jobId==='chup_anh'&&(typeof serviceMount?.clock?.captureToElapsedMs!=='function'||
               typeof serviceMount?.camera?.read!=='function'||typeof serviceMount?.camera?.setPose!=='function'||
               typeof serviceMount?.openCamera!=='function'&&typeof serviceMount?.camera?.capture!=='function'))fail('service_capture_port_required');
+            ({mountServiceJob}=await import('../../jobs4/service/index.js'));
+            check();
           }
           return await core.start(offer,args);
         }catch(error){facade.dispose();throw error;}
