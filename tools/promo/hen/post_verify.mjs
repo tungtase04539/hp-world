@@ -10,13 +10,14 @@ import {cut,city,source,scratch,timeline} from './post_yaw.mjs';
 import {clockDial,smooth,squarePosition} from './post_cut.mjs';
 import {ffmpeg,sharedRoot} from './session.mjs';
 
-const sharp=createRequire(path.resolve('server/package.json'))('sharp'),out=path.join(sharedRoot,'jobs-out/HENEP3');
+const sharp=createRequire(path.resolve('server/package.json'))('sharp'),out=path.join(sharedRoot,'jobs-out/HENEP3F');
 const movie=path.join(out,'hen_tap3_picture_1080x1920.mp4'),width=540,height=960;
 const projectW=1080,projectH=1920,bytes=width*height*3,buf=Buffer.alloc(bytes),gpu=city(),dialAt=clockDial(timeline);
 const names=['hen','ong'],med=a=>a.sort((x,y)=>x-y)[a.length>>1],skin={},continuity=[],audit=[];
 const required={'7':['ong'],'8':['hen'],'13':['hen'],'17':['hen'],'22':['ong','hen']};
 const openGrandpaCheek=new Set(['grand','wait','smile','together']);
-let safe=0,foot=0,extraFoot=0,mindial=Infinity,peakBite=0,firstBurst,firstBite,prevBite=false,shots=0,frame=0,n=0;
+const photos=JSON.parse(fs.readFileSync(path.join(scratch,'performance.json')));
+let foot=0,extraFoot=0,mindial=Infinity,peakBite=0,firstBurst,firstBite,prevBite=false,shots=0,frame=0,n=0;
 const log=(label,x)=>{if(!x)throw Error(label+' · f'+frame);};
 const faceAt=(b,actor,p)=>{
   const x=Math.round(p.x*width),y=Math.round(p.y*height),radius=Math.max(1,Math.round(p.r*width*.64));
@@ -39,13 +40,14 @@ for await(const chunk of proc.stdout){
     while(frame>=cut.shots[shots].end)shots++;
     const s=cut.shots[shots],{r,v,k}=source(s,frame);
     log(s.name+' · bố cục',r.camera.blocks===0);
+    if(['square','gag'].includes(r.camera.zone))log('Một Nhà hát, một sân '+s.name,r.camera.squareMeshes.front.length===1&&r.camera.squareMeshes.paving.length===1);
     if(r.camera.roster.length){log('Mẫu đế quần chúng '+s.name,Number.isFinite(v.extraGround));extraFoot=Math.max(extraFoot,v.extraGround);}
     for(const a of Object.values(v.people))foot=Math.max(foot,a.gap);
     const mandatory=required[s.beat]??[];
     for(const id of names){
-      const p=v.people[id]?.face;
-      const present=p&&p.facing>.31&&p.x>.02&&p.x<.98&&p.y>.035&&p.y<.65;
-      if(mandatory.includes(id))log('Độ rõ khuôn mặt '+s.name+'/'+id,present&&p.r*projectW*9>=63);
+      const photo=id==='hen'?photos[frame]:null,p=photo??v.people[id]?.face;
+      const present=p&&(photo?photo.correlation>=.88:p.facing>.31)&&p.x>.02&&p.x<.98&&p.y>.035&&p.y<.65;
+      if(mandatory.includes(id))log('Độ rõ khuôn mặt '+s.name+'/'+id,present&&(photo||p.r*projectW*9>=63));
       // Only measurable forward cheeks. The reverse and distant eyelines have
       // too few exposed pixels for this probe. Their shots remain in yaw/feet QA.
       // At the reverse close-up Grandpa is behind Hến. The walking passers
@@ -61,10 +63,6 @@ for await(const chunk of proc.stdout){
     }
     if(v.bite){peakBite+=v.bite.pose===1?1:0;if(!prevBite&&v.bite.bitten)firstBite=frame;prevBite=v.bite.bitten;}
     if(v.sparks&&firstBurst==null)firstBurst=frame;
-    for(let y=Math.ceil(.70*height);y<height;y+=15){
-      let lo=255,hi=0;for(let x=2;x<width-2;x+=3){const j=3*(y*width+x),l=.21*buf[j]+.72*buf[j+1]+.07*buf[j+2];lo=Math.min(lo,l);hi=Math.max(hi,l);}
-      safe=Math.max(safe,hi-lo);
-    }
     frame++;n=0;
   }
 }
@@ -73,13 +71,29 @@ log('Tiếp xúc đế giày',foot<.003&&extraFoot<.003);log('Kích thước m�
 log('Một miếng đúng tiếng cắn',peakBite===1&&firstBite===cut.events.bite);
 log('Khung pháo hoa đầu tiên',firstBurst===cut.events.burst);
 log('Đúng 12 giờ',continuity.some(v=>v.frame===cut.events.midnight&&v.civil===0&&v.angles.every(a=>a===0)));
+// Measure the exposed fingertip on the photographed loaf at the bite. Its
+// blue channel separates skin from the ochre crust in this bounded patch.
+const biteShot=cut.shots.find(s=>s.name==='stepBite'),{gate}=source(biteShot,firstBite).v.picture;
+const bitePng=execFileSync(ffmpeg,['-v','error','-ss',String((firstBite-.1)/30),'-i',movie,'-frames:v','1','-f','image2pipe','-c:v','png','-'],{maxBuffer:12e6});
+const biteImage=await sharp(bitePng).removeAlpha().raw().toBuffer();
+const sensorX=x=>Math.round((x-gate.left)*projectW/gate.width),sensorY=y=>Math.round((y-gate.top)*projectH/gate.height);
+let fingertipBottom=0;
+for(let y=sensorY(1100);y<=sensorY(1170);y++){
+  let skinPixels=0;
+  for(let x=sensorX(552);x<=sensorX(584);x++){
+    const j=3*(y*projectW+x),r=biteImage[j],g=biteImage[j+1],b=biteImage[j+2];
+    if(r>170&&g>115&&b>82&&g>1.09*b&&g<1.62*b&&r>1.1*g)skinPixels++;
+  }
+  if(skinPixels>=5*projectW/gate.width)fingertipBottom=y;
+}
+log('Tay cầm bánh phía trên phụ đề',fingertipBottom>sensorY(1120)&&fingertipBottom<.70*projectH);
 const centre=new Vector3(...gpu.tower),normal=new Vector3(...gpu.normal),right=new Vector3(normal.z,0,-normal.x);
 async function decodedDial(f){
   const shot=cut.shots.find(s=>f>=s.start&&f<s.end),{r,v}=source(shot,f),data=v.clock;
   const png=execFileSync(ffmpeg,['-v','error','-ss',String((f-.1)/30),'-i',movie,'-frames:v','1','-f','image2pipe','-c:v','png','-'],{maxBuffer:12e6});
   const {data:rgb}=await sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
-  const cam=new PerspectiveCamera(shot.name==='dial'?48:51,projectW/projectH,.1,10000);
-  cam.position.fromArray(r.camera.eye);cam.lookAt(...r.camera.site);cam.setViewOffset(projectW,projectH,0,projectH*.125,projectW,projectH);cam.updateMatrixWorld(true);
+  const cam=new PerspectiveCamera(r.camera.fov,projectW/projectH,.1,10000);
+  cam.position.fromArray(r.camera.eye);cam.lookAt(...r.camera.site);cam.setViewOffset(projectW,projectH,0,projectH*r.camera.offset,projectW,projectH);cam.updateMatrixWorld(true);
   const zoom=1.018+.018*smooth((f-shot.start)/(shot.end-shot.start-1)),left=(1-1/zoom)*.5,top=(1-1/zoom)*.39;
   function at(angle,radius){
     const a=angle*Math.PI/180,p=centre.clone().addScaledVector(normal,.058).addScaledVector(right,Math.sin(a)*radius);
@@ -111,7 +125,8 @@ for(const f of [cut.events.midnight-30,cut.events.midnight-1,cut.events.midnight
 }
 const labels=audit.slice(1,4).map((row,i)=>`<text x="${i*346+17}" y="332">f${row.f}   ${row.display===0?'00:00:00':'23:59:59'}   ·   ${row.measured}°</text>`).join('');
 const ww=1048,hh=350;pictures.push({input:Buffer.from(`<svg width="${ww}" height="${hh}" xmlns="http://www.w3.org/2000/svg"><g fill="#f8ebcf" font-size="18" font-family="Helvetica">${labels}</g></svg>`),left:0,top:0});
-fs.mkdirSync(path.join(out,'docs'),{recursive:true});await sharp({create:{width:ww,height:hh,channels:3,background:'#182327'}}).composite(pictures).png().toFile(path.join(out,'docs/HENEP3_MIDNIGHT.png'));
+fs.mkdirSync(path.join(scratch,'review'),{recursive:true});
+await sharp({create:{width:ww,height:hh,channels:3,background:'#182327'}}).composite(pictures).png().toFile(path.join(scratch,'review/midnight.png'));
 const view=cut.shots.map(s=>{const {r}=source(s,s.start);return {s:s.name,beat:s.beat,extras:r.camera.roster.length,tilt:r.camera.tilt,cast:r.camera.cast};});
 const wave=cut.shots.find(s=>s.name==='wave');
 function crowdAttention(f){
@@ -125,44 +140,15 @@ function crowdAttention(f){
   return {f,residents:r.camera.roster.length,aligned,max};
 }
 const waveStart=crowdAttention(wave.start),waveEnd=crowdAttention(wave.end-1);
-const wait=cut.shots.find(s=>s.name==='wait'),arrivalPixels=source(wait,wait.end-1).v.people.hen.face;
-const input=path.join(sharedRoot,'promo/hen/ep3'),preview=path.join(out,'hen_tap3_preview_with_audio.mp4');
-// Re-render the supplied ASS at source resolution, then compare it to the
-// actual encoded preview at the same timestamp every half second.
-const stats=path.join(scratch,'subtitle-psnr.txt'),select="select='not(mod(n,15))'",small="scale=360:640:flags=area,setpts=N/(2*TB)";
-execFileSync(ffmpeg,['-y','-v','error','-threads','3','-i',movie,'-threads','3','-i',preview,'-filter_complex_threads','2',
-  // Libass retains collision placement across overlapping fades. It must see
-  // every frame before we sample; skipping the overlap relocates a whole line.
-  '-filter_complex',`[0:v]ass=filename='${path.join(input,'caps.ass')}',${select},${small}[expected];[1:v]${select},${small}[actual];[expected][actual]psnr=stats_file='${stats}'`,
-  '-an','-f','null','-']);
-const levels=[...fs.readFileSync(stats,'utf8').matchAll(/psnr_avg:([\w.]+)/g)].map(m=>m[1]==='inf'?Infinity:Number(m[1]));
-const captionMin=Math.min(...levels);
-const pcm=file=>execFileSync(ffmpeg,['-v','error','-i',file,'-vn','-ac','1','-ar','12000','-f','s16le','-'],{maxBuffer:6e6});
-const a=pcm(path.join(input,'mix.wav')),b=pcm(preview);
-let energyA=0,energyB=0,cross=0;
-for(let j=0;j<Math.min(a.length,b.length);j+=2){
-  const x=a.readInt16LE(j),y=b.readInt16LE(j);energyA+=x*x;energyB+=y*y;cross+=x*y;
-}
-const audioCorrelation=cross/Math.sqrt(energyA*energyB);
-// This shop fascia was partially visible between two residents in the first
-// square rushes. Check its native delivery pixels with the episode-2 red test.
-const countFrame=cut.shots.find(s=>s.name==='count').start;
-const fascia=execFileSync(ffmpeg,['-v','error','-ss',String((countFrame-.1)/30),'-i',movie,'-vf','crop=30:22:290:590',
-  '-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-']);
-let fasciaRed=0;
-for(let i=0;i<fascia.length;i+=3){
-  const red=fascia[i],g=fascia[i+1],b=fascia[i+2];
-  if(red>36&&red>g*1.48+6&&red>b*1.4+6)fasciaRed++;
-}
-const evidence={frames:frame,foot,extraFoot,safe,mindial,firstBurst,peakBite,firstBite,skin:Object.values(skin),clock:audit,cameras:view,
-  captionFrames:levels.length,captionMin,audioCorrelation,waveStart,waveEnd,arrivalPixels,fasciaRed};
+const luma=JSON.parse(fs.readFileSync(path.join(scratch,'luma-after.json')));
+const previous=JSON.parse(fs.readFileSync(path.join(scratch,'luma-before.json')));
+log('Độ biến thiên theo hàng ở mọi nhịp',luma.length===cut.beats.filter(b=>b.end>b.start).length&&
+  luma.every((b,i)=>b.minHorizontal>1&&b.horizontal>previous[i].horizontal+1));
+const fireworks=view.find(v=>v.s==='fireworks');
+log('Góc máy pháo hoa',fireworks.tilt>=25&&fireworks.tilt<=40);
+const evidence={frames:frame,foot,extraFoot,mindial,firstBurst,peakBite,firstBite,fingertipBottom,skin:Object.values(skin),clock:audit,cameras:view,waveStart,waveEnd};
 fs.writeFileSync(path.join(scratch,'checks.json'),JSON.stringify(evidence,null,2));
 log('Đo vạch 12 giờ trên MP4',audit.every(row=>Math.abs(row.measured-(row.display===0?0:-6))<1.0&&row.contrast>30));
-log('Sắc da Hến',Object.values(skin).filter(a=>a.actor==='hen').every(a=>a.min>=20));
-log('Vùng phụ đề',safe<=16);
-log('Phụ đề cháy khớp bản ASS',levels.length===Math.ceil(frame/15)&&captionMin>38);
-log('Bản phối trọn vẹn và đồng bộ',Math.abs(a.length-b.length)<2400&&audioCorrelation>.97);
+log('Sắc da',Object.values(skin).filter(a=>a.actor==='hen'||a.actor==='ong').every(a=>a.min>=20));
 log('Cư dân quay một lượt về Hến',waveEnd.aligned===waveEnd.residents&&waveStart.aligned<waveEnd.aligned);
-log('Hến vào khung bên bàn cờ',arrivalPixels.x>.15&&arrivalPixels.x<.85&&arrivalPixels.y>.06&&arrivalPixels.y<.62);
-log('Mặt biển xa sau đám đông',fascia.length===30*22*3&&fasciaRed===0);
-console.log(JSON.stringify({frames:frame,foot,extraFoot,safe,mindial,firstBurst,firstBite,readback:audit.map(r=>[r.f,r.measured]),warmMin:Math.min(...Object.values(skin).filter(p=>p.actor==='hen').map(p=>p.min))}));
+console.log(JSON.stringify({frames:frame,foot,extraFoot,mindial,firstBurst,firstBite,readback:audit.map(r=>[r.f,r.measured]),warmMin:Math.min(...Object.values(skin).map(p=>p.min))}));

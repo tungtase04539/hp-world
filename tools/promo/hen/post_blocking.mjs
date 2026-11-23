@@ -13,22 +13,22 @@ export function shotSetup(s,site,ground){
   function lens(point,dx,dz,height,bearing,distance,elevation,fov,offset=.11,clear=.84){
     const x=point.x+dx,z=point.z+dz,y=ground(x,z)+height,a=bearing*pi/180;
     const look=[x,y,z],eye=[x+Math.sin(a)*distance,y+elevation,z+Math.cos(a)*distance];
-    return {eye,look,fov,offset,focus:{x,y,z,clear}};
+    return {eye,look,fov,offset:offset+.045,focus:{x,y,z,clear}};
   }
   const sq=(x,z,h,b,d,e,f,o,c)=>lens(square,x,z,h,b,d,e,f,o,c);
   const ch=(x,z,h,b,d,e,f,o,c)=>lens(lake,x,z,h,b,d,e,f,o,c);
   const st=(x,z,h,b,d,e,f,o,c)=>lens(street,x,z,h,b,d,e,f,o,c);
   const out=(l,h,zone,cast=[],props=[])=>({...l,hour:h,zone,cast,props});
   if(dialShots.has(n)){
-    const c=site.centre,N=site.normal,right=[N.z,-N.x],dist=n==='dial'?6.8:n==='strike'?4.65:5.42;
+    const c=site.centre,N=site.normal,right=[N.z,-N.x],dist=n==='dial'?7.0:n==='strike'?4.95:5.65;
     const side=n==='dial'?1.03:n==='panicDial'?-.71:.22;
-    return out({eye:[c.x+N.x*dist+right[0]*side,c.y-.48,c.z+N.z*dist+right[1]*side],
-      look:c.toArray(),fov:n==='dial'?48:51,offset:.125,focus:{x:c.x,y:c.y,z:c.z,clear:0}},dayDial[n]??23.97,'none',[],['clock']);
+    return out({eye:[c.x+N.x*dist+right[0]*side,c.y-.78,c.z+N.z*dist+right[1]*side],
+      look:c.toArray(),fov:n==='dial'?48:51,offset:.15,focus:{x:c.x,y:c.y,z:c.z,clear:0}},dayDial[n]??23.97,'none',[],['clock']);
   }
   switch(n){
   case 'facade': {
     const c=site.centre,N=site.normal;
-    return out({look:[c.x,7.1,c.z],eye:[c.x+N.x*41+4,9.8,c.z+N.z*41+2],fov:47,offset:.07,focus:{x:c.x,y:2,z:c.z}},10.1,'facade',[],['clock']);
+    return out({look:[c.x,7.1,c.z],eye:[c.x+N.x*41+4,9.8,c.z+N.z*41+2],fov:47,offset:.10,focus:{x:c.x,y:2,z:c.z}},10.1,'facade',[],['clock']);
   }
   case 'arrival': return out(ch(1.12,.82,.85,37,6.1,.62,49,.11,0),15.75,'lake',['hen','ong']);
   case 'rush': return out(st(.20,2.55,1.16,-66,12.8,2.12,52,.095,0),8.12,'rush',['so_mi','cong_nhan']);
@@ -56,7 +56,7 @@ export function shotSetup(s,site,ground){
   case 'realize': return out(sq(0,4.60,1.48,14,1.72,.06,43,.11,.8),23.96,'square',['hen','ban_ca','cong_nhan'],['lights','bread']);
   case 'wait': return out(ch(1.15,-.10,.89,32,6.15,.53,50,.13,0),16.65,'none',['ong','hen']);
   case 'smile': return out(ch(.05,-.95,1.15,-8,1.83,.24,42,.10,0),16.65,'none',['ong','hen']);
-  case 'fireworks': return out(sq(2,-21,4.4,10,54.0,26.3,76,.012,0),23.99,'square',[],['lights','fire']);
+  case 'fireworks': return out(sq(2,-25,5.0,3.0,49,27.4,77,-.10,0),23.99,'square',[],['lights','fire']);
   case 'together': return out(sq(.00,4.65,1.45,9,2.72,.15,49,.11,.9),23.99,'square',['hen','ong'],['lights','bread','fire']);
   case 'lane': return out(sq(0,-6,.95,2,17.8,4.8,51,.11,0),22.5,'gag',['hen','so_mi'],['lights','bread','watch']);
   case 'watch': return out(sq(2.57,-3.75,1.31,-13,2.33,.28,43,.09,.73),22.5,'gag',['so_mi','hen'],['lights','bread','watch']);

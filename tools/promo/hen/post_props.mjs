@@ -148,40 +148,101 @@ export function organiserProps(){
   box(glass,0,.008,.001,.0016,.016,.001,basic(0x1b2325));box(glass,.006,.001,.001,.012,.002,.001,basic(0x1b2325));
   return {mast,mic,watch};
 }
-export function fireworks(){
-  const group=new T.Group(),count=344,tail=8,arrays=new Float32Array(count*tail*2*3),colors=new Float32Array(arrays.length);
-  const geom=new T.BufferGeometry();geom.setAttribute('position',new T.BufferAttribute(arrays,3).setUsage(T.DynamicDrawUsage));geom.setAttribute('color',new T.BufferAttribute(colors,3).setUsage(T.DynamicDrawUsage));
-  const lines=new T.LineSegments(geom,new T.LineBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));lines.frustumCulled=false;group.add(lines);
-  const heads=new T.BufferGeometry(),vtx=new Float32Array(count*3),col=new Float32Array(count*3);
-  heads.setAttribute('position',new T.BufferAttribute(vtx,3));heads.setAttribute('color',new T.BufferAttribute(col,3));
+// Centres and radii are in city metres. The first shell opens on the first
+// frame of the wide. Later shells overlap at different heights and depths.
+const shells=[
+  [0,    -8,35,32,12.0,0xffbe55,'willow'],
+  [.42,   9,31,34, 8.2,0xff578c,'peony'],
+  [.91, 1.4,39,25,11.5,0x62eccf,'peony'],
+  [1.33, -9,30,35, 8.0,0xff9b55,'ring'],
+  [1.79, 10,36,26,10.4,0xc4a2ff,'willow'],
+  [2.21,  0,31,38, 8.5,0xffcc75,'peony'],
+  [2.72,-10,37,23,10.0,0xff7095,'peony'],
+  [3.10,  9,32,34, 8.9,0x63dfef,'ring'],
+  [3.62, -1,38,27,12.7,0xffcc68,'willow'],
+  [3.98,-10,31,31, 7.0,0xff9b81,'peony'],
+  [5.28,  9,34,28, 9.0,0xffbe76,'peony'],
+  [6.60, -5,34,30,10.0,0xffd18f,'willow'],
+];
+export function fireworks(city,stage){
+  const group=new T.Group(),rays=126,tail=13,life=2.12;
+  const maxActive=Math.max(...shells.map(([t])=>shells.filter(([start])=>start<=t&&t-start<=life).length));
+  const capacity=maxActive*rays,stars=new Float32Array(capacity*3),starColors=new Float32Array(stars.length);
+  const pos=new Float32Array(capacity*tail*2*3),colors=new Float32Array(pos.length);
+  const embers=new Float32Array(capacity*tail*3),emberColors=new Float32Array(embers.length);
+  function particles(positions,tints){
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage));
+    g.setAttribute('color',new T.BufferAttribute(tints,3).setUsage(T.DynamicDrawUsage));
+    return g;
+  }
+  const lines=particles(pos,colors),heads=particles(stars,starColors),trail=particles(embers,emberColors);
+  const additive={vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false};
+  const streak=new T.LineSegments(lines,new T.LineBasicMaterial(additive));
   const flare=canvasTexture(64,64,c=>{
-    const glow=c.createRadialGradient(32,32,.2,32,32,32);
-    for(const [r,a] of [[0,1],[.11,1],[.23,.68],[.44,.26],[.72,.07],[1,0]])glow.addColorStop(r,'rgba(255,255,255,'+a+')');
+    const glow=c.createRadialGradient(32,32,0,32,32,32);
+    for(const [r,a] of [[0,1],[.10,.99],[.20,.66],[.39,.23],[.66,.055],[1,0]])glow.addColorStop(r,'rgba(255,255,255,'+a+')');
     c.fillStyle=glow;c.fillRect(0,0,64,64);
   });
-  const glitter=new T.Points(heads,new T.PointsMaterial({size:1.20,map:flare,vertexColors:true,transparent:true,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false}));glitter.frustumCulled=false;group.add(glitter);
-  const shells=[[0,-4,33,33,7.3,0xffcd74],[.87,9,35.5,24,7,0xffa5ba],[1.84,-12,34,28,6.9,0x9fffe0],[2.72,2.4,37,22,8.2,0xffdd8a],[3.92,-7,32,36,6.5,0xe2b5ff],[5.28,10,34,24,7.0,0xffc187],[6.60,-5,33,28,7.3,0xffdda6]];
-  const glows=shells.map(s=>{const o=new T.Sprite(new T.SpriteMaterial({map:flare,color:s[5],transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));o.position.set(s[1],s[2],s[3]);group.add(o);return o;});
+  const points=(g,size)=>new T.Points(g,new T.PointsMaterial({...additive,size,map:flare}));
+  for(const obj of [streak,points(trail,.51),points(heads,1.06)]){obj.frustumCulled=false;group.add(obj);}
+  const lamps=Array.from({length:maxActive},()=>{
+    const world=new T.PointLight(0xffffff,0,115),cast=world.clone();
+    city.add(world);stage.add(cast);return [world,cast];
+  });
+  const blooms=shells.map(s=>{
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:flare,color:s[5],transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false}));
+    sprite.position.set(s[1],s[2],s[3]);group.add(sprite);return sprite;
+  });
+  const tip=V(),previous=V(),rgb=new T.Color(),ivory=new T.Color(0xffedbd);
+  function illuminate(time){
+    let i=0;
+    for(const pair of lamps)for(const lamp of pair)lamp.visible=time>=0;
+    for(const [start,x,y,z,,color] of shells){
+      const age=time-start;
+      if(age<0||age>life)continue;
+      const envelope=(.76*Math.exp(-age*4.8)+.68*Math.exp(-age*.78))*(1-age/life);
+      for(const lamp of lamps[i]){
+        lamp.position.set(x,y,z);lamp.color.set(color);lamp.intensity=16500*envelope;
+      }
+      i++;
+    }
+    for(;i<lamps.length;i++)for(const lamp of lamps[i])lamp.intensity=0;
+  }
   function update(time){
-    let l=0,k=0;
-    for(const [j,s] of shells.entries()){
-      const age=time-s[0],glow=glows[j];glow.visible=age>=0&&age<.60;
-      if(glow.visible){glow.scale.setScalar(5+age*7);glow.material.opacity=.97*(1-age/.60)**2;}
-      if(age<0||age>2.25)continue;
-      const tint=new T.Color(s[5]);const n=86;
-      for(let i=0;i<n;i++){
-        const z=1-2*(i+.5)/n,a=2.39996*i+j,q=Math.sqrt(1-z*z),speed=s[4]*1.37*(.85+.15*Math.sin(i*14));
-        const pos=t=>{const rr=speed*(1-Math.exp(-1.64*t));return [s[1]+q*Math.cos(a)*rr,s[2]+z*rr-1.25*t*t,s[3]+q*Math.sin(a)*rr];};
-        const p=pos(age);vtx.set(p,k*3);const intensity=Math.max(0,1-age/2.25)*(.80+.20*Math.cos(age*19+i));
-        col.set(tint.toArray().map(c=>c*intensity),k++*3);
-        for(let t=0;t<tail;t++)for(const edge of [t,t+1]){
-          arrays.set(pos(Math.max(0,age-edge*.051)),l*3);colors.set(tint.toArray().map(c=>c*(1-edge/(tail+1))*intensity),l++*3);
+    let n=0,edges=0,ash=0;
+    for(const [j,[start,x,y,z,radius,color,style]] of shells.entries()){
+      const age=time-start,glow=blooms[j];glow.visible=age>=0&&age<.55;
+      if(glow.visible){glow.scale.setScalar(9+age*9);glow.material.opacity=.92*(1-age/.55)**2;}
+      if(age<0||age>life)continue;
+      for(let i=0;i<rays;i++){
+        const h=style==='ring'&&i<80?0:1-2*(i+.5)/rays;
+        const a=style==='ring'&&i<80?i*Math.PI/40:2.399963*i+j,radial=Math.sqrt(1-h*h);
+        const dx=radial*Math.cos(a),dy=style==='ring'&&i<80?.84*Math.sin(a):h;
+        const dz=style==='ring'&&i<80?.54*Math.sin(a):radial*Math.sin(a);
+        const speed=radius*(.80+.20*Math.sin(i*17+j)**2)*(i%6===0?.60:1),drop=style==='willow'?2.50:1.08;
+        const at=(t,v)=>{
+          const d=speed*(1-Math.exp(-2.25*t));
+          return v.set(x+dx*d+.48*t*t,y+dy*d-drop*t*t,z+dz*d);
+        };
+        const energy=(1-age/life)**.66*(.82+.18*Math.cos(age*22+i));
+        rgb.set(color).lerp(ivory,i%6===0?.65:.09);
+        at(age,tip).toArray(stars,n*3);
+        starColors.set([rgb.r*energy*1.9,rgb.g*energy*1.9,rgb.b*energy*1.9],n++*3);
+        for(let t=0;t<tail;t++){
+          const dt=style==='willow'?.070:.042;
+          at(Math.max(0,age-(t+1)*dt),previous);
+          tip.toArray(pos,edges*3);previous.toArray(pos,(edges+1)*3);
+          const light=energy*(1-t/tail)**1.22;
+          for(const k of [1,.85])colors.set([rgb.r*light*k,rgb.g*light*k,rgb.b*light*k],edges++*3);
+          tip.toArray(embers,ash*3);emberColors.set([rgb.r*light*.67,rgb.g*light*.67,rgb.b*light*.67],ash++*3);
+          tip.copy(previous);
         }
       }
     }
-    group.visible=k>0;geom.setDrawRange(0,l);heads.setDrawRange(0,k);
-    for(const a of [geom,heads])for(const key of ['position','color'])a.attributes[key].needsUpdate=true;
-    return k;
+    group.visible=n>0;lines.setDrawRange(0,edges);heads.setDrawRange(0,n);trail.setDrawRange(0,ash);
+    for(const g of [lines,heads,trail])for(const key of ['position','color'])g.attributes[key].needsUpdate=true;
+    return n;
   }
-  return {group,update};
+  return {group,update,illuminate,lamps:lamps.map(([world])=>world)};
 }

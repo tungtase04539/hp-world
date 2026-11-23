@@ -18,10 +18,15 @@ const mainLight=new T.DirectionalLight(0xffead0,2.25),rim=new T.DirectionalLight
 stage.add(root,mainLight,mainLight.target,rim,rim.target,new T.HemisphereLight(0xffecdb,0xbea08a,1.25));
 const plate=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter,depthBuffer:true});
 plate.depthTexture=new T.DepthTexture(W,H,T.UnsignedIntType);
-const copy=new T.ShaderMaterial({uniforms:{image:{value:plate.texture},depth:{value:plate.depthTexture},squareBackdrop:{value:0}},depthFunc:T.AlwaysDepth,depthWrite:true,
-  vertexShader:'varying vec2 pp;void main(){pp=uv;gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:`uniform sampler2D image,depth;uniform float squareBackdrop;varying vec2 pp;
+const spillPlate=new T.WebGLRenderTarget(W,H,{type:T.HalfFloatType});
+const copy=new T.ShaderMaterial({uniforms:{image:{value:plate.texture},lit:{value:plate.texture},depth:{value:plate.depthTexture},plateSize:{value:new T.Vector2(W,H)},squareBackdrop:{value:0},
+  flash:{value:0},unproject:{value:c.projectionMatrixInverse},eyeToWorld:{value:c.matrixWorld},shellPos:{value:[]},shellLight:{value:[]}},depthFunc:T.AlwaysDepth,depthWrite:true,
+  vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',
+  fragmentShader:`uniform sampler2D image,lit,depth;uniform vec2 plateSize;uniform float squareBackdrop;
+  uniform float flash;uniform mat4 unproject,eyeToWorld;
+  uniform vec3 shellPos[SHELL_COUNT],shellLight[SHELL_COUNT];
   void main(){
+    vec2 pp=gl_FragCoord.xy/plateSize;
     vec3 city=texture2D(image,pp).rgb;
     // Some distant static shop details are printed in secondary building
     // textures. Dress saturated red paint into the warm stone palette on the
@@ -29,18 +34,34 @@ const copy=new T.ShaderMaterial({uniforms:{image:{value:plate.texture},depth:{va
     float other=max(city.g,city.b);
     float ink=smoothstep(1.4,2.1,city.r/max(other,0.001))*smoothstep(0.018,0.09,sqrt(max(0.,city.r))-sqrt(max(0.,other)));
     float l=dot(city,vec3(.2126,.7152,.0722));
-    gl_FragColor=vec4(mix(city,l*vec3(1.06,1.0,.90),squareBackdrop*ink),1.);gl_FragDepth=texture2D(depth,pp).r;
+    vec3 reflection=max(texture2D(lit,pp).rgb-city,vec3(0.));
+    vec3 stone=mix(city,l*vec3(1.06,1.0,.90),squareBackdrop*ink);
+    float z=texture2D(depth,pp).r;
+    // The landmark's baked night materials include their own floodlights.
+    // Reconstruct the photographed surface so a shell lights the cornice,
+    // arches and paving according to their location and orientation.
+    if(flash>0.5){
+      vec4 eye=unproject*vec4(pp*2.-1.,z*2.-1.,1.);
+      vec3 p=(eyeToWorld*vec4(eye.xyz/eye.w,1.)).xyz;
+      vec3 normal=cross(dFdx(p),dFdy(p));normal/=max(length(normal),0.00001);
+      vec3 flux=vec3(0.);
+      for(int i=0;i<SHELL_COUNT;i++){
+        vec3 light=shellPos[i]-p;
+        float d2=max(dot(light,light),1.),lambert=max(0.,dot(normal,light*inversesqrt(d2)));
+        flux+=shellLight[i]*(.26+.74*lambert)*min(1.7,550./(d2+75.));
+      }
+      if(z<.99999)reflection+=flux*(.05+1.28*sqrt(clamp(stone,0.,1.)));
+    }
+    gl_FragColor=vec4(stone+reflection,1.);gl_FragDepth=z;
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
   }`});
 const back=new T.Mesh(new T.PlaneGeometry(2,2),copy);back.frustumCulled=false;back.renderOrder=-10000;stage.add(back);
 const frame=document.createElement('canvas');frame.width=W;frame.height=H;
-const ctx=frame.getContext('2d',{alpha:false,willReadFrequently:true});
-const colors=document.createElement('canvas');colors.width=2;colors.height=3;
-const colorCtx=colors.getContext('2d',{willReadFrequently:true});
+const ctx=frame.getContext('2d',{alpha:false});
 const resident={ong:['P9',1.64],so_mi:['P15',1.68],ban_ca:['P11',1.57],cong_nhan:['P14',1.71],be_trai:['P12',1.37],be_gai:['P13',1.41]};
 const forbidden=/banner|slogan|arcsign|v1_kedong_board|lake_poster|^mural$|shop_?sign|shopfront_sign|advert|billboard|posterpanel|props_signs|sign_board|^props_flags|^lmp_school_flags|^ngo80_flags/i;
-let site,clock,tv,bread,celebration,crowd,shot,settings,events,timeDial,roster,shade,dark;
+let site,clock,tv,bread,celebration,crowd,shot,settings,events,timeDial,roster;
 const banned=new Set(),lightSource=new T.DirectionalLight(0xffc476,0);
 // The city also paints fascia lettering directly into its procedural wall
 // material. A sidewalk take sees those surfaces even with the sign meshes off.
@@ -92,23 +113,26 @@ function cleanCity(){
   });
   henStage.hideLabels();
 }
-export async function init(descriptor,timeline){
+function addActor(id,a){
+  actors[id]=a;root.add(a.group);
+  const shadow=new T.Mesh(new T.PlaneGeometry(.63,.37),shadowMaterial());
+  shadow.rotation.x=-Math.PI/2;stage.add(shadow);shadows[id]=shadow;
+}
+export async function init(timeline){
   await h.world.lmProc.done;
   __promoClock.engage(30);h.traffic.setEnabled(false);h.traffic.setWalkCap(0);h.traffic.setWalkDensity(0);
-  clearRoofCloth();cleanCity();site=tower();clock=dial(site);tv=television();bread=baguette();celebration=fireworks();
+  clearRoofCloth();cleanCity();site=tower();clock=dial(site);tv=television();bread=baguette();celebration=fireworks(h.scene,stage);
+  copy.defines={SHELL_COUNT:celebration.lamps.length};
+  copy.uniforms.shellPos.value=celebration.lamps.map(l=>l.position);
+  copy.uniforms.shellLight.value=celebration.lamps.map(()=>new T.Vector3());
   Object.assign(props,{clock:clock.group,tv:tv.group,bread:bread.group,lights:festivalSet(),fire:celebration.group,...organiserProps()});
   stage.add(...Object.values(props));h.scene.add(lightSource,lightSource.target);
   const table=h.scene.getObjectByName('life_chess-lake'),board=table?.getObjectByName('board3d_ambient');
   if(!board?.children.some(p=>p.isInstancedMesh&&p.instanceMatrix.count===32))throw Error('Thiếu 32 quân ở Tam Bạc');
-  actors.hen=await loadHen(descriptor,soleSet);
   for(const [id,[profile,height]] of Object.entries(resident)){
     const a=await loadPlayer(id,{name:id,height},{url:'/assets/npc4_'+profile+'_l0_f0.glb',animation:'Idle'},castLoader(r));
     // The lower shoe sample is shared with the hero's screen/ground checks.
-    a.soles=soleSet(a);actors[id]=a;
-  }
-  for(const [id,a] of Object.entries(actors)){
-    root.add(a.group);const o=new T.Mesh(new T.PlaneGeometry(.63,.37),shadowMaterial());
-    o.rotation.x=-Math.PI/2;stage.add(o);shadows[id]=o;
+    a.soles=soleSet(a);addActor(id,a);
   }
   props.crumbs=new T.InstancedMesh(new T.DodecahedronGeometry(.0065),new T.MeshStandardMaterial({color:0xead09b}),5);
   props.crumbs.frustumCulled=false;stage.add(props.crumbs);
@@ -120,12 +144,18 @@ function camera(){
   c.clearViewOffset();henStage.pose=settings;
   c.setViewOffset(W,H,0,H*settings.offset,W,H);c.updateMatrixWorld(true);
 }
-function stillPlate(){
+function stillPlate(target=plate){
   camera();
-  const save=r.getRenderTarget();r.setRenderTarget(plate);r.clear();r.render(h.scene,c);r.setRenderTarget(save);
+  const save=r.getRenderTarget();r.setRenderTarget(target);r.clear();r.render(h.scene,c);r.setRenderTarget(save);
 }
-export async function prepare(s){
+export async function prepare(s,setPlate=false){
   shot=s;settings=shotSetup(s,site,floor);henStage.activate(settings.eye,settings.look,settings.hour,settings.fov);
+  if(setPlate){
+    settings.cast=settings.cast.filter(id=>id!=='hen');
+    settings.props=settings.props.filter(id=>id!=='bread');
+    settings.setPlate=true;
+  }
+  if(settings.cast.includes('hen')&&!actors.hen)addActor('hen',await loadHen(await window.postHenDescriptor(),soleSet));
   const night=settings.hour>18;
   h.dayNight.update(0,h.pState.pos,c);henStage.action=null;
   for(let i=0;i<13;i++)henStage.step();
@@ -135,7 +165,20 @@ export async function prepare(s){
   if(night){h.dayNight.hemi.intensity=Math.max(h.dayNight.hemi.intensity,.43);}
   r.toneMappingExposure=night?1.22:1.08;
   plainFascia.value=1;
-  copy.uniforms.squareBackdrop.value=settings.zone==='square'||settings.zone==='gag'?1:0;
+  const inSquare=settings.zone==='square'||settings.zone==='gag';
+  copy.uniforms.squareBackdrop.value=inSquare?1:0;
+  if(inSquare){
+    // The gameplay distance culler can still remember the preceding clock
+    // insert. The hero wide uses the one authored front and its original paving.
+    for(const name of ['lmp_nhahat_nh_portrait','lm_opera_square_paving']){
+      const matches=h.scene.getObjectsByProperty('name',name);
+      if(matches.length!==1)throw Error('Sai số lượng '+name+': '+matches.length);
+      matches[0].visible=true;
+    }
+  }
+  celebration.illuminate(-1);
+  copy.uniforms.flash.value=0;
+  copy.uniforms.lit.value=s.name==='fireworks'?spillPlate.texture:plate.texture;
   dressShopfronts();camera();stillPlate();
   for(const [k,o] of Object.entries(props))o.visible=settings.props.includes(k);
   if(settings.cast.some(k=>k==='hen')&&['children'].includes(s.name))props.bread.visible=true;
@@ -148,7 +191,14 @@ export async function prepare(s){
   props.mast.position.set(1,floor(1,58),58);
   roster=crowd.prepare(s,c,settings.focus,settings.zone);
   stage.updateMatrixWorld(true);
-  return {roster,cast:settings.cast,zone:settings.zone,site:settings.look,eye:settings.eye,
+  const squareMeshes={front:[],paving:[]};
+  if(settings.zone==='square'||settings.zone==='gag')h.scene.traverseVisible(o=>{
+    if(!o.isMesh||!o.layers.test(c.layers))return;
+    if(o.name==='lmp_nhahat_nh_portrait'||o.material.name==='lm_nhahat_portrait')squareMeshes.front.push(o.name);
+    if(o.name==='lm_opera_square_paving')squareMeshes.paving.push(o.name);
+  });
+  return {roster,cast:settings.cast,zone:settings.zone,site:settings.look,eye:settings.eye,fov:settings.fov,offset:settings.offset,
+    squareMeshes,
     tilt:Math.atan2(settings.eye[1]-settings.look[1],Math.hypot(settings.eye[0]-settings.look[0],settings.eye[2]-settings.look[2]))*180/Math.PI,
     blocks:[...banned].filter(o=>o.layers.test(c.layers)).length};
 }
@@ -229,27 +279,14 @@ function compose(f){
     zoom=1.85+.10*tilt-.80*wide;left=(1-1/zoom)*.51;top=(1-1/zoom)*((1-tilt)*.99+tilt*(.085+.28*wide));
   }
   ctx.drawImage(r.domElement,left*W,top*H,W/zoom,H/zoom,0,0,W,H);
-  const night=settings.hour>18;
-  if(!shade){
-    colorCtx.drawImage(frame,0,0,2,3);
-    const rgb=colorCtx.getImageData(1,2,1,1).data;
-    const palette=Array.from(rgb.slice(0,3),v=>Math.round(v*(night?.23:.35)));
-    const [red,green,blue]=palette,dest=[Math.round(red*.48+4),Math.round(green*.51+5),Math.round(blue*.59+8)];
-    shade=ctx.createLinearGradient(0,H*.63,0,H);
-    for(const [a,alpha] of [[0,0],[.10,.13],[.19,1]])shade.addColorStop(a,'rgba('+palette.join(',')+','+alpha+')');
-    shade.addColorStop(1,'rgb('+dest.join(',')+')');
-    dark=ctx.createRadialGradient(W*.48,H*.35,W*.24,W*.48,H*.39,H*.70);
-    dark.addColorStop(0,'rgba(28,19,21,0)');dark.addColorStop(1,'rgba(13,17,23,.23)');
-  }
-  ctx.fillStyle=dark;ctx.fillRect(0,0,W,H);ctx.fillStyle=shade;ctx.fillRect(0,H*.63,W,H*.37);
   return {zoom,left,top};
 }
 export function expose(f,voice=0){
-  if(f===shot.start||!shade)shade=null;
   const m=marks(shot,f,events),active={},people={};
+  if(settings.setPlate&&shot.name==='together')m.ong.x+=.49;
   for(const id of settings.cast){active[id]=actors[id];people[id]=place(id,m[id],f,voice);}
   const crumbTime=(f-events.bite)/30;
-  props.crumbs.visible=shot.name==='stepBite'&&crumbTime>=0&&crumbTime<.46;
+  props.crumbs.visible=!settings.setPlate&&shot.name==='stepBite'&&crumbTime>=0&&crumbTime<.46;
   if(props.crumbs.visible){
     const lips=headAxes(actors.hen);lips.origin.addScaledVector(lips.up,.057).addScaledVector(lips.front,.114);
     for(let i=0;i<5;i++){
@@ -263,6 +300,12 @@ export function expose(f,voice=0){
   const d=timeDial(f),angles=clock.update(d);
   if(props.tv.visible)tv.draw(smooth((f-events.stop-95)/12));
   const particles=settings.props.includes('fire')?celebration.update((f-events.burst)/30):0;
+  if(shot.name==='fireworks'){
+    celebration.illuminate((f-events.burst)/30);
+    copy.uniforms.flash.value=1;
+    celebration.lamps.forEach((l,i)=>copy.uniforms.shellLight.value[i].set(l.color.r,l.color.g,l.color.b).multiplyScalar(l.intensity/10500));
+    stillPlate(spillPlate);
+  }
   const room=crowd.update(f,events,shot);
   if(shot.name==='together'){
     const t=(f-events.burst)/30,flash=[3.92,5.28,6.60].reduce((a,b)=>a+(t>=b?Math.exp(-(t-b)*2.7):0),0);
@@ -285,7 +328,6 @@ export function expose(f,voice=0){
   return {metrics,headings:room.headings};
 }
 export function startTake(){
-  shade=null;
   for(const id of ['ong','so_mi']){
     const key=id+'Cup';if(!props[key]){
       const glaze=new T.MeshStandardMaterial({color:0x7caaa1,roughness:.36});
@@ -296,3 +338,26 @@ export function startTake(){
   }
 }
 export function still(){return frame.toDataURL('image/png').split(',')[1];}
+
+export function unlitFireworks(f){
+  celebration.illuminate(-1);props.fire.visible=false;copy.uniforms.flash.value=0;copy.uniforms.lit.value=plate.texture;
+  try{r.render(stage,c);compose(f);return still();}
+  finally{copy.uniforms.lit.value=spillPlate.texture;}
+}
+
+// Coverage of the relocated grandfather in the tighter two-shot. The same
+// camera and crop are used for his RGB and silhouette, including his voiced jaw.
+const silhouette=new T.MeshBasicMaterial({color:0xffffff,toneMapped:false,side:T.DoubleSide});
+export function grandfatherMask(f){
+  const save=stage.children.filter(o=>o.visible&&o!==root&&!o.isLight);
+  for(const o of save)o.visible=false;
+  const color=r.getClearColor(new T.Color()),alpha=r.getClearAlpha();
+  r.setClearColor(0,1);stage.overrideMaterial=silhouette;
+  try{
+    r.render(stage,c);compose(f);
+    return still();
+  }finally{
+    stage.overrideMaterial=null;r.setClearColor(color,alpha);
+    for(const o of save)o.visible=true;
+  }
+}

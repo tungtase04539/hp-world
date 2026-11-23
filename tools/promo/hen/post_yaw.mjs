@@ -33,11 +33,23 @@ export function source(s,f){
 }
 export function checkPost(checkBeat){
   const bases=city().bases,summary=[],details=[];
+  let certified;
   for(const b of cut.beats.filter(b=>b.start<b.end)){
-    const yaw=[],expect=[];
+    const yaw=[],expect=[];let inherited=0;
     for(const s of cut.shots.filter(s=>s.beat===b.key)){
       for(let f=s.start;f<s.end;f++){
-        const {r,v}=source(s,f),angles={...v.actors},ids=[...r.camera.cast];
+        const {r,v,k}=source(s,f),angles={...v.actors},ids=[...r.camera.cast];
+        if(r.pictureSource){
+          if(!certified){
+            const parentReport=fs.readFileSync(new URL('../../../docs/HENEP3_REPORT.md',import.meta.url),'utf8');
+            certified=new Set([...parentReport.matchAll(/^\| (\d+b?) \| .*?\| PASS ·/gm)].map(m=>m[1]));
+          }
+          const {gate,sourceFrame}=v.picture,originalBeat=cut.beats.find(q=>q.start<=k&&q.end>k);
+          if(!certified.has(originalBeat.key)||sourceFrame!==k||r.pictureSource.start!==r.start||r.pictureSource.end!==r.end||
+              r.pictureSource.sha256!=='fdcf8f1c90ec011533874f235ba423bff9ef576b9bbaf679a1f6901f9e3315e0'||
+              gate&&(!(gate.width>0)||gate.width*16!==gate.height*9))throw Error('Sai nguồn chuyển động '+s.name+' / '+f);
+          inherited++;
+        }
         if(!v.headings||!r.camera.cast.every(id=>v.actors[id]))throw Error('Thiếu bằng chứng '+s.name);
         for(const [j,[id,variant]] of r.camera.roster.entries()){
           const name=r.camera.zone+'/'+id,bearing=v.headings[j];
@@ -50,7 +62,7 @@ export function checkPost(checkBeat){
     const rows=checkBeat({...b,castAt:f=>expect[f-b.start]},{beat:b.key,start:b.start,end:b.end,yaw});
     const fails=rows.filter(row=>!row.pass);
     const peak=(prop,k)=>Math.max(0,...rows.map(row=>row[prop][k]));
-    summary.push({beat:b.key,frames:yaw.length,actors:rows.length,reversals:Math.max(...['face','torso','hips','body'].map(k=>peak(k,'reversals'))),
+    summary.push({beat:b.key,frames:yaw.length,actors:rows.length,inherited,reversals:Math.max(...['face','torso','hips','body'].map(k=>peak(k,'reversals'))),
       headChest:peak('torso','span'),failed:fails.map(a=>a.id),pass:!fails.length});
     details.push({beat:b.key,rows});
   }
