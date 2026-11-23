@@ -396,7 +396,7 @@ export function signFindings(p, src, rules, shipped = null, context = null) {
 export function checkContent(p, src, rules, orig = null) {
   return checkReleaseContent(p, src, rules, orig, false);
 }
-function checkReleaseContent(p, src, rules, orig, sourcesChecked) {
+function checkReleaseContent(p, src, rules, orig, checkedInputs) {
   const errors = [];
 
 
@@ -405,8 +405,19 @@ function checkReleaseContent(p, src, rules, orig, sourcesChecked) {
     if (m) errors.push(`${p}:${lineOf(src, m.index)}: nội dung bị CẤM (${d.why})`);
   }
   const hits = [...src.matchAll(PROVENANCE_ALL)];
-  const tokens = (rules.provenanceAck || new Map()).get(p) || [];
-  const authTokens = (rules.authenticationAllowed || new Map()).get(p) || [];
+  // For linked code the checked module paths own the same exact phrases.
+  // Cap each allowance at its actual occurrences in those checked inputs.
+  const phrases = policy => {
+    if (!checkedInputs) return policy?.get(p) ?? [];
+    const limits = new Map();
+    for (const [file, source] of checkedInputs) for (const row of policy?.get(file) ?? []) {
+      const count = Math.min(row.maxHits, source.split(row.text).length - 1);
+      limits.set(row.text, (limits.get(row.text) ?? 0) + count);
+    }
+    return [...limits].map(([text, maxHits]) => ({text, maxHits}));
+  };
+  const tokens = phrases(rules.provenanceAck);
+  const authTokens = phrases(rules.authenticationAllowed);
   const spans = [];   // vùng của từng cụm đã duyệt
   for (const t of [...tokens, ...authTokens]) {
     let n = 0;
@@ -434,7 +445,7 @@ function checkReleaseContent(p, src, rules, orig, sourcesChecked) {
     }
   }
   let signKnown = 0;
-  if (!sourcesChecked && /\.(js|html)$/.test(p)) {
+  if (!checkedInputs && /\.(js|html)$/.test(p)) {
     const source = orig ?? src;
     const context = classifySourceText({path: p, source, publicPlaces: rules.publicPlaces, modules: rules.sourceModules});
     const sf = signFindings(p, source, rules, orig != null ? src : null, context);
@@ -1073,7 +1084,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
 
   // 5. tham chiếu tương đối phải có trong bản dựng
   const text = new Map(), assetText = new Map(), provenance = [], provenanceHits = {}, signKnown = {}, signLiterals = {}, pathDataSkipped = {};
-  const inspect = (e, raw, { sourcesChecked = false, rewritten = false } = {}) => {
+  const inspect = (e, raw, { checkedInputs = null, rewritten = false } = {}) => {
     if (e.kind === 'glb' || e.kind === 'hlod' || e.kind === 'audio') return;
     if (e.kind === 'bin') {
       // không gán e.content (buildPages chép blob nguyên byte); lưới nội dung chạy trên latin1 (1 byte = 1 ký tự, không mất
@@ -1129,11 +1140,11 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
     if (/\.(js|html)$/.test(e.path)) text.set(e.path, src);
     if (/\.(js|json|css|html)$/.test(e.path)) assetText.set(e.path, src);
     // 6. lưới nội dung trên MỌI tệp không phải GLB (mã, css, json, tệp sinh)
-    const c = checkReleaseContent(e.path, check, rules, e.kind === 'code' ? orig : null, sourcesChecked);
+    const c = checkReleaseContent(e.path, check, rules, e.kind === 'code' ? orig : null, checkedInputs);
     errors.push(...c.errors);
     if (c.provenance) { provenance.push(e.path); provenanceHits[e.path] = c.provenance; }
     if (c.signKnown) signKnown[e.path] = c.signKnown;
-    if (!sourcesChecked && /\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
+    if (!checkedInputs && /\.(js|html)$/.test(e.path)) signLiterals[e.path] = signFindings(e.path, orig, { ...rules, signBaseline: new Map() }, e.kind === 'code' ? check : null).fresh;
     if (/\.(js|html)$/.test(e.path)) {
       const skipped = pathDataLiterals(orig, e.kind === 'code' ? check : null).length;
       if (skipped) pathDataSkipped[e.path] = skipped;
@@ -1158,7 +1169,7 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       inspect(entry, null, {rewritten:true});
     }
     for (const entry of built.entries) {
-      let sourcesChecked=false;
+      let checkedInputs;
       if (entry.path===i1Outputs[1] && i1Bundle.sources) {
         const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
         const sources=Object.entries(i1Bundle.sources);
@@ -1169,9 +1180,9 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
         // inspect() already checked every contributing module at its committed
         // path with the full source-module resolver. Keep byte-level policies,
         // brand checks, stripping and reference checks on the linked output.
-        sourcesChecked=true;
+        checkedInputs=sources.map(([p])=>[p,text.get(p)]);
       }
-      inspect(entry, null, {sourcesChecked});
+      inspect(entry, null, {checkedInputs});
       plan.push(entry);
     }
     i1Inputs.clear();

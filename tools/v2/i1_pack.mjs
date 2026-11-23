@@ -322,7 +322,9 @@ async function main(args){
   const bytes=JSON.stringify(pack)+'\n';
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
-    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries});
+    // NPCM has its own opt-in asset manifest and is never started by V2 boot.
+    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries,
+      externals:['js/npc80/npcm_bridge.js']});
     fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(meta));
   }else if(root&&fs.existsSync(path.join(root,packFile))&&fs.readFileSync(path.join(root,packFile),'utf8')!==bytes){
     throw Error('i1_pack_mismatch');
