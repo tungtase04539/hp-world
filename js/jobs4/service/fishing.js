@@ -4,8 +4,9 @@ import { fisherPlugin, fishingCue, fishingProgress, isFishingTask, rodPhase } fr
 import { rollCatches } from '../../shared/v2/jobs/service/fish_catch.js';
 import { scoreLog } from '../../shared/v2/jobs_api.js';
 import { SERVICE_DESIGN, RIVER_FISH } from '../../shared/v2/jobs/service/design.js';
-import { FishKinematics } from '../../hobby/fish_sim.js';
 import { setRiverFishText } from '../../v2/river_fish_text.js';
+// The legacy hobby owns this shared module. Load it when the service UI opens.
+const { FishKinematics } = await import('../../hobby/fish_sim.js');
 
 const limit = (t, beat, grade) => t.tolerances[beat][grade].predicates.find(p => p.metric === 'timingErrorMs')?.value;
 const powerWindow = (t, grade) => t.tolerances.power[grade].predicates.find(p => p.metric === 'powerRatio');
