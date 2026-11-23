@@ -3,6 +3,7 @@ import path from 'node:path';
 import {gunzipSync} from 'node:zlib';
 import {sharedRoot} from './session.mjs';
 import {edit} from './post_cut.mjs';
+import {checkPhotoAngle} from './post_restore_poses.mjs';
 
 export const scratch=path.resolve('E/ep3'),takeDir=path.join(scratch,'takes');
 export const timeline=JSON.parse(fs.readFileSync(path.join(sharedRoot,'promo/hen/ep3/timeline.json')));
@@ -44,8 +45,10 @@ export function checkPost(checkBeat){
             const parentReport=fs.readFileSync(new URL('../../../docs/HENEP3_REPORT.md',import.meta.url),'utf8');
             certified=new Set([...parentReport.matchAll(/^\| (\d+b?) \| .*?\| PASS ·/gm)].map(m=>m[1]));
           }
-          const {gate,sourceFrame}=v.picture,originalBeat=cut.beats.find(q=>q.start<=k&&q.end>k);
-          if(!certified.has(originalBeat.key)||sourceFrame!==k||r.pictureSource.start!==r.start||r.pictureSource.end!==r.end||
+          const {gate,sourceFrame}=v.picture;
+          const exposure=v.picture.angle?checkPhotoAngle(r.name,k,v.picture).frame:k;
+          const originalBeat=cut.beats.find(q=>q.start<=exposure&&q.end>exposure);
+          if(!certified.has(originalBeat.key)||sourceFrame!==exposure||r.pictureSource.start!==r.start||r.pictureSource.end!==r.end||
               r.pictureSource.sha256!=='fdcf8f1c90ec011533874f235ba423bff9ef576b9bbaf679a1f6901f9e3315e0'||
               gate&&(!(gate.width>0)||gate.width*16!==gate.height*9))throw Error('Sai nguồn chuyển động '+s.name+' / '+f);
           inherited++;

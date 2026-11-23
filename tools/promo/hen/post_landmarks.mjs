@@ -49,7 +49,9 @@ export function prepareLandmarks(scene,clock){
         if(filmMatte>.5&&painted>.96)outgoingLight=vec3(filmMatte>1.5?8.:0.);
         #include <opaque_fragment>`);
     };
-    mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-ep3-landmark-paint';
+    // The tower adds its own falloff in the fragment shader. Compiling it first
+    // must not put that program on the theatre during a clean-plate replay.
+    mat.customProgramCacheKey=()=>source.customProgramCacheKey()+'-ep3-landmark-paint-'+id;
     mesh.material=mat;mesh.userData.filmPlaster=true;
   }
   const roof=scene.getObjectByName('lmp_nhahat_slate');

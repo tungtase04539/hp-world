@@ -6,32 +6,49 @@ import {execFileSync} from 'node:child_process';
 import {ffmpeg,ffprobe,sharedRoot} from './session.mjs';
 import {edit} from './post_cut.mjs';
 
-const input=path.join(sharedRoot,'promo/hen/ep3'),out=path.join(sharedRoot,'jobs-out/HENEP3G'),dir=path.resolve('E/ep3/takes');
+const restored=process.argv.includes('--restore');
+const edition=restored?'HENEP3H':'HENEP3G',previous=restored?'HENEP3G':'HENEP3F';
+const input=path.join(sharedRoot,'promo/hen/ep3'),out=path.join(sharedRoot,'jobs-out',edition),dir=path.resolve('E/ep3',restored?'restored':'takes');
 const {shots,end}=edit(JSON.parse(fs.readFileSync(path.join(input,'timeline.json'))));
 const run=(...a)=>execFileSync(ffmpeg,['-nostdin','-v','error','-xerror','-y','-threads','3','-filter_threads','2',...a],{maxBuffer:12e6});
 const probe=(file,parameters=false)=>JSON.parse(execFileSync(ffprobe,['-v','error','-show_streams','-show_format',...(parameters?['-show_data']:[]),'-of','json',file]));
 const encode=preset=>['-c:v','libx264','-preset',preset,'-threads','4','-crf','15','-profile:v','high','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv','-video_track_timescale','15360'];
 const file=s=>path.join(dir,s.name+'.mp4');
 const flashback=s=>s.name==='wait'||s.name==='smile';
-const edited=s=>flashback(s)?path.join(dir,s.name+'-memory.mp4'):file(s);
+const painted=new Set(['arrival','children','scratch','trapped','bread','stepBite','turn','wave','realize','memorySquare','wait','together','lane','farewell']);
+const edited=s=>restored?(painted.has(s.name)?file(s):path.resolve('E/ep3/g-cut',s.name+'.mp4')):flashback(s)?path.join(dir,s.name+'-memory.mp4'):file(s);
 const body=path.join(out,'hen_tap3_picture_1080x1920.mp4');
 const original=process.argv.find(a=>a.startsWith('--before='))?.slice(9);
 const beforeFrames=process.argv.find(a=>a.startsWith('--before-frames='))?.slice(16);
-const comparison=[5,20,33,60,68,88,96,125,131,139].map(t=>t*30);
+const comparison=(restored?[10,42,50,82,88,96,105,115,135,145]:[5,20,33,60,68,88,96,125,131,139]).map(t=>t*30);
+if(restored&&!original)throw Error('Cần MP4 G để đối chiếu');
 if(Boolean(original)===Boolean(beforeFrames))throw Error('Chọn một nguồn đối chiếu: --before hoặc --before-frames');
 if(beforeFrames)for(const f of comparison)fs.accessSync(path.join(beforeFrames,f+'.png'),fs.constants.R_OK);
 if(original){
   const digest=createHash('sha256');for await(const chunk of fs.createReadStream(original))digest.update(chunk);
-  if(digest.digest('hex')!=='2b221638be61f9a3b417f66d15e7f3c8dccfb3dc1d78f34eeb91eda574f673c8')throw Error('Sai bản hình HENEP3F đối chiếu');
+  const expected=restored?'3d9bddda38427ae0da9abdb73c102c4796bf9a907ea6281bc37693db2dc2c106':'2b221638be61f9a3b417f66d15e7f3c8dccfb3dc1d78f34eeb91eda574f673c8';
+  if(digest.digest('hex')!==expected)throw Error('Sai bản hình đối chiếu '+previous);
 }
 fs.mkdirSync(out,{recursive:true});
+if(restored){
+  const heads=JSON.parse(fs.readFileSync(path.resolve('E/ep3/g-cut/prefix.json')));
+  for(const [name,count] of Object.entries(heads)){
+    if(!count)continue;
+    const parts=path.join(dir,name+'-parts.ffconcat');
+    const head=path.resolve('E/ep3/g-cut',name+'-head.mp4'),tail=path.join(dir,name+'-tail.mp4');
+    const quote=p=>"'"+p.replaceAll("'","'\\''")+"'";
+    fs.writeFileSync(parts,'ffconcat version 1.0\nfile '+quote(head)+'\nduration '+(Math.round(count*1000/30)/1000).toFixed(3)+'\nfile '+quote(tail)+'\n');
+    run('-f','concat','-safe','0','-auto_convert','0','-i',parts,'-an','-c:v','copy',
+      '-bsf:v','setts=pts=round(PTS/512)*512:dts=round(DTS/512)*512','-video_track_timescale','15360',path.join(dir,name+'.mp4'));
+  }
+}
 let elapsed=0,parameters;
 for(const s of shots){
-  if(s.source){
+  if(s.source&&!restored){
     const source=shots.find(k=>k.name===s.source),offset=s.sourceFrame-source.start;
     run('-i',file(source),'-vf',`trim=start_frame=${offset}:end_frame=${offset+s.end-s.start},setpts=PTS-STARTPTS${s.source==='wave'?'':',eq=saturation=0.86'}`,'-an',...encode('veryfast'),file(s));
   }
-  if(flashback(s))run('-i',file(s),'-vf','eq=saturation=0.84','-an',...encode('veryfast'),edited(s));
+  if(flashback(s)&&!restored)run('-i',file(s),'-vf','eq=saturation=0.84','-an',...encode('veryfast'),edited(s));
   const v=probe(edited(s),true).streams[0];if(+v.nb_frames!==s.end-s.start||v.width!==1080||v.height!==1920||v.r_frame_rate!=='30/1')throw Error('Sai cuộn '+s.name);
   parameters??=v.extradata;
   if(!parameters||v.extradata!==parameters)throw Error('SPS/PPS khác cuộn đầu ở '+s.name);
@@ -77,7 +94,7 @@ for(const [i,f] of moments.entries()){
 }
 await sheet('hen_tap3_contact.jpg',1628,82+Math.ceil(moments.length/10)*295,tiles,labels);
 const pairs=[],captions=[label(22,37,'ĐỒNG HỒ BƯU ĐIỆN   /   ĐỐI CHIẾU',24,gold,700),
-  label(22,65,beforeFrames?'Trước · dựng lại góc máy HENEP3F      /      Sau · HENEP3G':'Trước · HENEP3F      /      Sau · HENEP3G',16)];
+  label(22,65,beforeFrames?'Trước · dựng lại góc máy HENEP3F      /      Sau · HENEP3G':'Trước · '+previous+'      /      Sau · '+edition,16)];
 for(const [i,f] of comparison.entries()){
   const x=22+i%5*444,y=102+Math.floor(i/5)*438;
   const left=original?frameImage(original,f,207,368):await sharp(path.join(beforeFrames,f+'.png')).resize(207,368).png().toBuffer();
