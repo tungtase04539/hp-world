@@ -98,6 +98,7 @@ function buildI1Release(inputs, show) {
     return {
       entries: i1Outputs.map(file => ({path: file, kind: 'code', content: fs.readFileSync(path.join(root, file), 'utf8')})),
       graph, callers,
+      compilerEdits: graph.compilerHashes ? JSON.parse(fs.readFileSync(path.join(root,'i1-compiler-edits.json'),'utf8')) : null,
     };
   } finally { fs.rmSync(root, {recursive: true, force: true}); }
 }
@@ -1180,7 +1181,18 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
         // inspect() already checked every contributing module at its committed
         // path with the full source-module resolver. Keep byte-level policies,
         // brand checks, stripping and reference checks on the linked output.
-        if (sources.length) checkedInputs=sources.map(([p])=>[p,text.get(p)]);
+        if (built.compilerEdits) {
+          const edits=Object.entries(built.compilerEdits);
+          if (!Object.hasOwn(built.compilerEdits,entry.path) || edits.length!==Object.keys(i1Bundle.compilerHashes).length)
+            throw Error('I1 compiler input manifest mismatch');
+          for (const [p,source] of edits) {
+            if (p!==entry.path&&!Object.hasOwn(i1Bundle.sources,p) || hash(source)!==i1Bundle.compilerHashes[p])
+              throw Error('I1 compiler input mismatch: '+p);
+            const released=releaseText(p,source);
+            errors.push(...checkContent(p,released.check,rules,source).errors);
+          }
+        }
+        if (sources.length && built.compilerEdits) checkedInputs=sources.map(([p])=>[p,text.get(p)]);
       }
       inspect(entry, null, {checkedInputs});
       plan.push(entry);

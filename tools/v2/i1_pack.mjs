@@ -275,6 +275,7 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
     `export * from ${JSON.stringify('/'+boot)};`,
     ...[...loaders].map(([file,name])=>`export const ${name}=()=>import(${JSON.stringify('/'+file)});`),
   ].join('\n');
+  const transformed={};
   const {outputFiles,metafile}=await requireQA('esbuild').build({
     stdin:{contents:wrapper},bundle:true,write:false,metafile:true,format:'esm',platform:'browser',target:'esnext',charset:'utf8',logLevel:'silent',
     plugins:[{name:'i1-original-urls',setup(build){
@@ -285,7 +286,11 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
         external.add(target);
         return {path:relativeModule(bundleFile,target)+(args.path.match(/[?#].*$/)?.[0]??''),external:true};
       });
-      build.onLoad({filter:/.*/,namespace:'i1'},args=>({contents:moduleSource(args.path,true),loader:'js'}));
+      build.onLoad({filter:/.*/,namespace:'i1'},({path:file})=>{
+        const contents=moduleSource(file,true);
+        if(contents!==read(file))transformed[file]=contents;
+        return {contents,loader:'js'};
+      });
     }}],
   });
   const inputs=Object.keys(metafile.inputs).filter(p=>p.startsWith('i1:')).map(p=>p.slice(3)).sort();
@@ -306,6 +311,11 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
     // checked under their original paths before accepting the generated ESM.
     const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
     meta.sources=Object.fromEntries(inputs.map(file=>[file,sha(read(file))]));
+    if(Object.keys(metafile.inputs).some(file=>file!=='<stdin>'&&!file.startsWith('i1:')))throw Error('i1_unknown_compiler_input');
+    // Include the generated entry and every changed compiler input so the
+    // source checker also sees code introduced by URL and import rewriting.
+    meta.compilerEdits={...transformed,[bundleFile]:wrapper};
+    meta.compilerHashes=Object.fromEntries(Object.entries(meta.compilerEdits).map(([p,src])=>[p,sha(src)]));
     meta.outputHash=sha(outputFiles[0].contents);
     meta.rewrites={};
     for(const file of files.filter(jsFile)){
@@ -333,8 +343,9 @@ async function main(args){
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
     // NPCM has its own opt-in asset manifest and is never started by V2 boot.
-    const {rewrites,...graph}=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries,
+    const {rewrites,compilerEdits,...graph}=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries,
       externals:['js/npc80/npcm_bridge.js']});
+    fs.writeFileSync(path.join(root,'i1-compiler-edits.json'),JSON.stringify(compilerEdits));
     graph.callers=Object.keys(rewrites).sort();
     for(const file of graph.callers)fs.writeFileSync(path.join(root,file),rewrites[file]);
     fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(graph));
