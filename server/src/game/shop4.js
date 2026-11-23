@@ -7,7 +7,7 @@ import {vnDay,isDayPlayed,gameHourFloat,realMsUntilGameHour} from '../../../js/s
 import {dailyCap,rankOf,freezeData,ledgerLimit} from '../../../js/shared/v2/econ.js';
 import {LEGACY_MAPS,validId} from '../../../js/shared/v2/ids.js';
 import {triKyEligible} from '../../../js/shared/v2/npc80/tri_ky.js';
-import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopAccount,SHOP_TYPE_META,
+import {applyShopIntent,validateShopIntent,shopFingerprint,shopView,shopPlaceView,stockForSale,shopAccount,SHOP_TYPE_META,
  customersPerGameHour,tillStep,counterShift,recordShopSale,JOB_DAILY_CAP_SOURCES,JOB_DAILY_CAP_QUEST_KEY,shopIncomeStep,shopIntervalEnd,counterPositionOk,shopTrafficFactors} from '../../../js/shared/v2/shop_sim.js';
 import {ledger} from './quest3_store.js';
 import {createPassive} from './passive.js';
@@ -26,7 +26,8 @@ const plainJSON=value=>JSON.stringify(value);
 const stamp=day=>Date.parse(day+'T00:00:00+07:00');
 const rows=async(q,sql,args=[]) => (await q.query(sql,args)).rows;
 const device=value=>value?createHash('sha256').update(value).digest('hex'):'';
-export function loadShop4Tables(){return Object.fromEntries(['economy','shops','fleet','jobs','places'].map(name=>[name,JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`,import.meta.url),'utf8'))]));}
+const shopTable=name=>JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`,import.meta.url),'utf8'));
+export function loadShop4Tables(){return Object.fromEntries(['economy','shops','fleet','jobs','places'].map(name=>[name,shopTable(name)]));}
 
 const unpaidFail=code=>{throw Object.assign(new Error(code),{code,status:409});};
 const unpaidTarget=(target,shift,order)=>target&&Object.keys(target).sort().join(',')==='food_id,lot_id,order_id,seam,shift_id'&&
@@ -111,7 +112,9 @@ export async function readUnpaidCustomerOrder(q,{sellerId,buyerId,lotId,shiftId,
 export function createShop4({db,position=async()=>null,now=Date.now,tables=loadShop4Tables(),adapter,
  lotDoor=()=>null,frontDoors=()=>[],hotspots=()=>tables.places?.cartHotspots??[],weather=()=> 'clear',demand=()=>1,
  passive:sharedPassive,capSources=[],soState=async()=>null,bus=v2bus,transitGeo,playerRep=playerRepFor(db)}={}){
- tables=freezeData(structuredClone(tables));
+ const serviceTables=freezeData(structuredClone(tables));
+ tables=freezeData({...serviceTables,recipes:serviceTables.recipes??shopTable('recipes'),
+  shopJobs:serviceTables.shopJobs??serviceTables.jobs_food?.shopJobs??shopTable('jobs_food').shopJobs});
  let occupancyGeo=transitGeo;
  const occupancyKey=randomUUID();
  const passive=sharedPassive??createPassive({tables,now});
@@ -277,7 +280,10 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
    const prior=await q.one('SELECT intent,result FROM v2_shop4_commands WHERE account_id=$1 AND request_id=$2',[id,body.requestId]);
    if(prior){
     if(shopFingerprint(prior.intent)!==shopFingerprint(body))shop4Fail('idempotency_conflict');
-    return prior.result?.state?{...prior.result,state:{...prior.result.state,helperCandidates:await helperCandidates(q,id)}}:prior.result;
+    const view=prior.result?.state;
+    if(!view)return prior.result;
+    const places=view.places.map(l=>l.ingredients===undefined?shopPlaceView(tables,l):l);
+    return {...prior.result,state:{...view,places,helperCandidates:await helperCandidates(q,id)}};
    }
    const time=Math.floor(now());await flush(q,id);let before=await read(q,id);
    before=await accrue(q,id,before,time,emits);
@@ -323,7 +329,7 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
      emits.push(['v2.till.filled',{accountId:id,shopId:original.id,amount:credit.applied}]);
     }
     cursor=end;if(!s.lots[original.id].open)break;
-    if(!s.lots[original.id].stock?.some(row=>row.id===s.lots[original.id].shopType&&row.quantity>0))break;
+    if(!stockForSale(tables,s.lots[original.id]))break;
    }
    s.lots[original.id].accruedAt=time;
   }
@@ -372,5 +378,5 @@ export function createShop4({db,position=async()=>null,now=Date.now,tables=loadS
   for(const id of ids)await locked([id],async(q,emits)=>{await accrue(q,id,await read(q,id),Math.floor(now()),emits);});
   return {ok:true,accounts:ids.length};
  }
- return Object.freeze({occupancy,state,command,tables,now,db,read,save,pay,flush,locked,passive,earnedToday,lotDoor,accrue,tick});
+ return Object.freeze({occupancy,state,command,tables:serviceTables,now,db,read,save,pay,flush,locked,passive,earnedToday,lotDoor,accrue,tick});
 }

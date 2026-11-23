@@ -94,8 +94,11 @@ export const counterShift = Object.freeze((tables,adapter,args={})=>{
  const pay=counterShiftPay(tables.economy,{...payArgs,quality,customers});
  return freezeData({ok:true,pay,quality,reputation:customers*PROPOSALS.reputationPerCustomer*PROPOSALS.counterReputationMultiplier,customers});
 });
+// player_quan CHECKs (151_player_quan.sql) and the legacy cook command.
+const RAW_CAP=80,PREPARED_CAP=40,COOK_BATCH=5;
+const legacyUnits=(value,cap)=>(typeof value==='number'||typeof value==='string'&&/^[0-9]+$/.test(value))&&money(Number(value))&&Number(value)<=cap;
 export const legacyQuanToShop = ruleFunction(row=>{
- if(!row||!['cart','indoor','mall'].includes(row.mode??'cart')||!money(Number(row.stock))||!money(Number(row.ingredients))||typeof row.dish_id!=='string')return ruleError('invalid_legacy_quan');
+ if(!row||!['cart','indoor','mall'].includes(row.mode??'cart')||!legacyUnits(row.stock,PREPARED_CAP)||!legacyUnits(row.ingredients,RAW_CAP)||typeof row.dish_id!=='string')return ruleError('invalid_legacy_quan');
  const mode=row.mode??'cart';if(mode==='cart'&&![row.x,row.z].every(Number.isFinite))return ruleError('invalid_legacy_quan');
  return freezeData({placeKind:'cart',legacyMode:mode,legacyFacade:mode==='cart'?null:row.facade??null,
   position:mode==='cart'?{x:row.x,z:row.z}:null,dishId:row.dish_id,stock:Number(row.stock),ingredients:Number(row.ingredients),
@@ -128,7 +131,7 @@ const commands=freezeData({
  menu:['lotId','shopType','price'],hours:['lotId','start','end'],decor:['lotId','item'],helpers:['lotId','count'],
  helper_npcs:['lotId','npcIds'],
  upgrade:[],collect:['lotId'],queue_join:['zone'],queue_leave:['zone'],offer_accept:['lotId','hold'],offer_decline:['lotId'],
- counter_start:['lotId'],counter_submit:['shiftId','events'],counter_heartbeat:['shiftId'],restock:['lotId','quantity'],
+ counter_start:['lotId'],counter_submit:['shiftId','events'],counter_heartbeat:['shiftId'],restock:['lotId','quantity'],cook:['lotId','quantity'],
 });
 export const validateShopIntent = ruleFunction(body=>{
  if(!body||typeof body!=='object'||Array.isArray(body)||!Object.hasOwn(commands,body.kind)||
@@ -137,6 +140,7 @@ export const validateShopIntent = ruleFunction(body=>{
  if(commands[body.kind].includes('lotId')&&(!validId('lot',body.lotId)||body.lotId.startsWith('lot.hq.')||body.lotId.length>96))return ruleError('bad_request');
  if(commands[body.kind].includes('hold')&&!['buy','rent'].includes(body.hold))return ruleError('bad_request');
  if(commands[body.kind].includes('zone')&&!/^(k[1-8]|cho_sat)$/.test(body.zone))return ruleError('bad_request');
+ if(body.kind==='cook'&&(!Number.isInteger(body.quantity)||body.quantity<1||body.quantity>COOK_BATCH))return ruleError('bad_request');
  if(commands[body.kind].includes('shiftId')&&(typeof body.shiftId!=='string'||!/^[a-z0-9_:-]{1,100}$/.test(body.shiftId)))return ruleError('bad_request');
  if(body.kind==='counter_submit'&&(!Array.isArray(body.events)||body.events.length>2000||JSON.stringify(body.events).length>240000))return ruleError('bad_request');
  if(body.kind==='helper_npcs'&&(!Array.isArray(body.npcIds)||new Set(body.npcIds).size!==body.npcIds.length||
@@ -145,8 +149,42 @@ export const validateShopIntent = ruleFunction(body=>{
 });
 export const shopAccount = ruleFunction((state,id)=>({shopLevel:state.accounts[id]?.shopLevel??1,
  shops:Object.values(state.lots).filter(l=>l.holder===id).map(l=>({place:l.kind,open:l.open===true})),fleet:state.accounts[id]?.fleet??[]}));
+
+function menuDish(tables,lot){
+ if(lot.kind!=='cart'||!lot.dishId||!lot.shopType)return null;
+ const catalog=tables.shopJobs??tables.jobs_food?.shopJobs;
+ const matches=recipe=>{
+  if(recipe.foodId!==lot.dishId||!recipe.jobId)return false;
+  if(catalog)return catalog[lot.shopType]?.includes(recipe.jobId)===true;
+  // Standalone G8 has each counter's primary job. These two menus also serve the kitchen worker's recipes.
+  return recipe.jobId===SHOP_TYPE_META[lot.shopType]?.jobId||
+   recipe.jobId==='phu_bep'&&['banh_da_cua','nem_hai_san'].includes(lot.shopType);
+ };
+ return tables.recipes?.rows?.some(matches)||tables.recipes?.remainingRows?.some(matches)?lot.dishId:null;
+}
+const units=rows=>rows.reduce((sum,row)=>sum+row.quantity,0);
+// Paid stock is keyed by shop type. Preserved/cooked portions keep their dish ID.
+const saleRows=(lot,dishId)=>(lot.stock??[]).filter(row=>
+ lot.kind==='cart'&&lot.dishId&&row.id===lot.dishId?row.id===dishId:row.id===lot.shopType);
+export const stockForSale = ruleFunction((tables,lot)=>units(saleRows(lot,menuDish(tables,lot))));
+
+function cartCooking(tables,lot,quantity=1){
+ const dishId=menuDish(tables,lot),raw=lot.ingredients??0;
+ const prepared=units(lot.stock??[]);
+ let reason=null;
+ if(!dishId)reason='recipe_unmapped';
+ else if(!money(raw)||raw>RAW_CAP||!money(prepared))reason='invalid_stock';
+ else if(quantity>raw)reason='no_ingredients';
+ else if(quantity+prepared>PREPARED_CAP)reason='stock_full';
+ return {prepared,reason,maxQuantity:reason?0:Math.min(COOK_BATCH,raw,PREPARED_CAP-prepared)};
+}
+export const shopPlaceView = ruleFunction((tables,lot)=>{
+ const ingredients=lot.ingredients??0;
+ const hasStock=lot.dishId||ingredients>0||lot.stock?.length>0;
+ return freezeData({...lot,ingredients,...(lot.kind==='cart'&&hasStock?{cooking:cartCooking(tables,lot)}:{})});
+});
 export const shopView = ruleFunction((tables,state,id,now)=>freezeData({ok:true,solo:state.solo,level:state.accounts[id]?.shopLevel??1,
- wallet:state.accounts[id]?.wallet??0,storage:state.accounts[id]?.storage??[],places:Object.values(state.lots).filter(l=>l.holder===id),
+ wallet:state.accounts[id]?.wallet??0,storage:state.accounts[id]?.storage??[],places:Object.values(state.lots).filter(l=>l.holder===id).map(l=>shopPlaceView(tables,l)),
  available:Object.values(state.lots).filter(l=>!l.holder&&l.kind!=='cart'&&!l.id.startsWith('lot.hq.')).map(({id,kind,zone})=>({id,kind,zone})),
  queues:Object.fromEntries([...Object.keys(tables.shops.counts.frontsByZone),tables.shops.queue.stallZone].map(zone=>[zone,queuePosition(state,id,zone)])),
  offers:Object.values(state.offers).filter(o=>o.accountId===id),notices:state.mail.filter(m=>m.accountId===id),
@@ -221,6 +259,13 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    const index=(account.storage??[]).findIndex(item=>item?.id===body.item&&item?.kind==='decor');
    if(typeof body.item!=='string'||index<0)return ruleError('decor_not_owned');
    (lot.decor??=[]).push(account.storage.splice(index,1)[0]);
+  }else if(kind==='cook'){
+   const {reason}=cartCooking(tables,lot,body.quantity);
+   if(reason)return ruleError(reason);
+   lot.ingredients-=body.quantity;
+   const portion=(lot.stock??=[]).find(row=>row.id===lot.dishId);
+   if(portion)portion.quantity+=body.quantity;
+   else lot.stock.push({id:lot.dishId,quantity:body.quantity});
   }else if(kind==='restock'){
    if(!money(body.quantity)||body.quantity<1||body.quantity>100||!lot.shopType)return ruleError('bad_request');
    const cost=ingredientCost(tables,lot.price)*body.quantity;
@@ -232,7 +277,7 @@ export const applyShopIntent = ruleFunction((tables,input,id,body,facts={})=>{
    account.wallet+=lot.till;lot.till=0;
   }
  }
- if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,helperNpcIds:[],hours:{start:6,end:18},decor:[],stock:[],feeDays:{},accruedAt:time,temporaryClosed:false});
+ if(lot&&['buy_cart','claim','offer_accept'].includes(kind))Object.assign(lot,{shopType:null,price:0,priceFactor:1,helpers:0,helperNpcIds:[],hours:{start:6,end:18},decor:[],stock:[],ingredients:0,feeDays:{},accruedAt:time,temporaryClosed:false});
  for(const entry of s.ledger.slice(input.ledger.length))moves.push({key:entry.key,accountId:entry.accountId,source:entry.kind,amount:entry.amount,flow:entry.kind==='front_refund'?'refund':entry.amount<0?'expense':'income',...(entry.kind==='front_refund'?{reference:{lotId:entry.lotId,purchaseKey:entry.purchaseKey}}:{})});
  return freezeData({ok:true,state:s,moves,lotId:lot?.id??body.lotId??null});
 });
@@ -282,7 +327,7 @@ export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,we
  const factors=shopTrafficFactors(lot);
  const customers=active?customersPerGameHour(tables,{placeKind:lot.kind,shopType:lot.shopType,gameHour:hour,weather,demand,priceFactor:lot.priceFactor,...factors}):0;
  const expected=customers*(until-from)/(GAME_DAY_S*1000/24)+(lot.customerRemainder??0);
- const stocked=(lot.stock??[]).filter(r=>r.id===lot.shopType).reduce((sum,r)=>sum+r.quantity,0);
+ const dishId=menuDish(tables,lot),stocked=units(saleRows(lot,dishId));
  const sold=Math.min(Math.floor(expected),stocked);
  lot.customerRemainder=expected-Math.floor(expected);
  if(sold<=0)return freezeData({ok:true,state:s,moves:[],amount:0,sold:0});
@@ -290,7 +335,7 @@ export const shopIncomeStep = ruleFunction((tables,input,id,lotId,{from,until,we
  if(!sale.ok){lot.open=false;return freezeData({ok:true,state:s,moves:[],amount:0,sold:0,closed:true});}
  s=structuredClone(sale.state);lot=s.lots[lotId];
  let remaining=sold;
- for(const row of lot.stock){if(row.id!==lot.shopType)continue;const take=Math.min(row.quantity,remaining);row.quantity-=take;remaining-=take;}
+ for(const row of saleRows(lot,dishId)){const take=Math.min(row.quantity,remaining);row.quantity-=take;remaining-=take;}
  lot.stock=lot.stock.filter(r=>r.quantity>0);lot.reputation=(lot.reputation??0)+sold*PROPOSALS.reputationPerCustomer;
  const result=tillStep(tables,{account:{...shopAccount(s,id),fleet},vnDay:vnDay(from),placeKind:lot.kind,till:lot.till,aggregateTill,earnedPassive,shopEarned,
   minutes:(until-from)/60000,customers,priceFactor:lot.priceFactor,...factors});
