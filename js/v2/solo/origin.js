@@ -5,7 +5,11 @@ import { setV2StoryFlag, v2StoryFlags } from '../../shared/v2/story/flags.js';
 import { freezeData } from '../../shared/v2/econ.js';
 import { vnDay } from '../../shared/v2/clock.js';
 import { getV2Enabled, solo } from '../registry.js';
-import { createSoloStoryFactsReader } from './story_facts.js';
+import { chapterDefinition, chapterStep, chapterZones, firstMeal, mealKey, pendingLegacyHire, pendingChapterClaim, legacyReceiptStep, withChapterReceipt, helperForOption, helperAvailable, helperAssignment, preferredHelper } from '../../shared/v2/story/chapter_facts.js';
+import { resolveStoryNpcTarget } from '../../shared/v2/story/npc_targets.js';
+import { triKyEligible } from '../../shared/v2/npc80/tri_ky.js';
+import { createSoloStoryFactsReader, soloChapterEvent, breakfastMenu, chapterHireKey } from './story_facts.js';
+import { soloNpcProfile } from './npc_identity.js';
 import { createSoloNpcCompletions } from './npc_completions.js';
 
 /** Solo authority, injected into the existing quest save/runtime by useV2.
@@ -71,23 +75,21 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
     try { return storyContext !== undefined || registry.enabled() === true; }
     catch { return true; } // A failing flag resolver must not restore legacy done gates.
   };
-  const readFacts = createSoloStoryFactsReader({ getState, tables, getDurableState: () => api?.getDurableState?.(),
-    context: () => {
-      if (storyContext !== undefined) {
-        const host = storyContext();
-        return { store: host?.store, solo: name => host?.solo?.(name) };
-      }
-      if (registry.enabled() !== true) return null;
-      const store = registry.solo('wallet')?.store, owner = registry.solo('origin');
-      if (!owner || ('store' in owner && owner.store !== store) ||
-          ('current' in owner && owner.current() !== true) || !snapshots.has(owner.state())) return null;
-      return { store, solo: name => registry.solo(name) };
-    } });
+  const hostForStory = () => {
+    if (storyContext !== undefined) return storyContext();
+    if (registry.enabled() !== true) return null;
+    const store = registry.solo('wallet')?.store, owner = registry.solo('origin');
+    if (!owner || ('store' in owner && owner.store !== store) ||
+        ('current' in owner && owner.current() !== true) || !snapshots.has(owner.state())) return null;
+    return { store, solo: name => registry.solo(name) };
+  };
+  const readFacts = createSoloStoryFactsReader({ getState, tables, getDurableState: () => api?.getDurableState?.(), context: hostForStory });
   const played = () => (getState().v2?.playedS ?? 0) + pendingS;
   const legacy = () => getState().v2?.legacy ?? !!(getState().updatedAt || getState().onboarding?.finished ||
     getState().onboarding?.spawnAtStation === false || Object.keys(getState().quests ?? {}).length);
   const progress = () => Object.values(getState().quests ?? {});
   const adapter = {
+    legacyJobLevel(id) { return getState().jobs?.[id]?.level; },
     attach(questApi) { api = questApi; scheduleNpcDrain(); },
     state() {
       drainNpcClaims();
@@ -143,6 +145,80 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
         });
       } catch { return facts; }
     },
+    chapterDefinition, chapterStep, pendingChapterClaim, withChapterReceipt,
+    chapterEvent(row, step) {
+      const host = hostForStory();
+      return host ? soloChapterEvent(host, row, step, adapter.facts(), tables, now()) : null;
+    },
+    eatMeal(questId, foodId, ctx) {
+      const row = progress().find(p => p.questId === questId);
+      const q = row?.choices?.definition, step = q?.steps.find(s => firstMeal(q, s));
+      const dish = breakfastMenu.find(d => d.foodId === foodId);
+      const host = hostForStory(), store = host?.store;
+      const needs = host?.solo('needs'), funds = host?.solo('wallet');
+      if (!step || !dish || !store?.status?.().persistent || needs?.store !== store || funds?.store !== store) return {ok: false};
+      const key = mealKey(q, step), paid = store.get('v2needs:solo:receipt:' + key);
+      if (paid?.intent?.id === foodId && row.eventIds.includes(key)) return {ok: true, replay: true};
+      if (row.status !== 'active' || row.stepId !== step.id || !ctx.presence?.verify(ctx.position, step.target)) return {ok: false};
+      const purchaseMeal = () => {
+        if (paid) return {ok: paid.intent.id === foodId};
+        const debit = funds.wallet.debit(key, dish.price, 'story_meal');
+        if (!debit.ok) return debit;
+        needs.consume({kind: 'food', id: foodId, key});
+        return {ok: true};
+      };
+      const result = store.tx(purchaseMeal);
+      if (!result.ok || !store.status().persistent) return {ok: false};
+      adapter.advanceFacts([q]);
+      return {ok: progress().some(p => p.questId === questId && p.eventIds.includes(key))};
+    },
+    chapterZones() {
+      const chapter = tables.chapters?.find(c => c.id === 'ch6'), rows = Object.values(api?.getDurableState?.()?.quests ?? {});
+      if (!chapter?.scenes.length || !chapter.scenes.every(s => rows.some(p => p.questId === 'v2story.' + s.id &&
+          ['done', 'claimed'].includes(p.status)))) return [];
+      const host = hostForStory(), world = host?.solo('world');
+      if (host?.store?.status?.().persistent !== true || world?.store !== host.store) return [];
+      const access = world.regionAccess?.();
+      return chapterZones(adapter.facts().chaptersDone, access?.zonesExt, access);
+    },
+    hireHelper(optionId) {
+      const row = progress().find(p => p.questId === 'v2story.ch5.s03');
+      const q = chapterDefinition(row?.choices?.definition);
+      const step = pendingLegacyHire(row) ? q.steps.at(-1) : chapterStep(q, row?.stepId);
+      const npc = helperForOption(q, optionId), host = hostForStory(), store = host?.store;
+      const shop = host?.solo('shop4'), contacts = host?.solo('npc');
+      const account = soloNpcProfile(contacts);
+      if (!npc || !account || !store?.status?.().persistent || shop?.store !== store || contacts?.store !== store ||
+          (shop.npcAccountId ?? 'solo') !== account) return {ok: false};
+      const hireKey = chapterHireKey(account);
+      if (step?.fact?.what !== 'shop_helper') return {ok: store.get(hireKey)?.npcId === npc, replay: true};
+      const assignHelper = () => {
+        const prior = store.get(hireKey);
+        if (prior) return {ok: prior.npcId === npc};
+        const state = resolveStoryNpcTarget({npcId: npc}, {snapshot: contacts.state?.()});
+        if (!helperAvailable(state)) return {ok: false, code: 'helper_unavailable'};
+        if (!triKyEligible(store.get('npc80:' + account)?.state?.npcs?.[npc]?.points)) return {ok: false, code: 'helper_not_tri_ky'};
+        const assignment = helperAssignment(shop.state()?.places ?? [], 'solo', npc);
+        if (!assignment) return {ok: false, code: 'helper_limit'};
+        const requestId = crypto.randomUUID();
+        const hire = shop.command({kind: 'helper_npcs', requestId, ...assignment});
+        if (!hire.ok) return hire;
+        store.set(hireKey, {npcId: npc, lotId: assignment.lotId, requestId, at: now()});
+        return {ok: true};
+      };
+      const result = store.tx(assignHelper);
+      if (!store.status().persistent) return {ok: false};
+      if (result.ok && pendingLegacyHire(row)) {
+        const event = adapter.chapterEvent(row, step);
+        if (!event) return {ok: false};
+        const current = getState(), key = Object.keys(current.quests).find(key => current.quests[key] === row);
+        return save({...current, quests: {...current.quests, [key]: {...row, choices: {...row.choices,
+          preferredHelper: preferredHelper(q, row), chapterHire: store.get(hireKey)}, counters: {...row.counters, [step.id]: 1},
+          eventIds: [...row.eventIds, event.eventId]}}});
+      }
+      if (result.ok) adapter.advanceFacts([q]);
+      return result;
+    },
     v2State() {
       const facts = adapter.facts();
       return { v2Origin: facts.origin, v2Gates: chapterGates(tables.chapters, tables.sides, facts, tables), flags: v2StoryFlags(progress()) };
@@ -150,6 +226,8 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
     storyProgress(row, intent) {
       if (intent.kind !== 'choice') return row;
       const d = row.choices?.dialogueDefinition, node = d?.nodes.find(n => n.id === row.choices?.dialogue?.nodeId);
+      const npc = helperForOption(row.choices?.definition, intent.optionId);
+      if (npc && node?.options?.some(o => o.id === intent.optionId)) return {...row, choices: {...row.choices, preferredHelper: npc}};
       const effect = node?.options.find(o => o.id === intent.optionId)?.effect;
       return effect?.type === 'setLocalFlag' ? { ...row, choices: { ...row.choices,
         flags: setV2StoryFlag({ ...adapter.v2State().flags, ...row.choices.flags }, effect.value, [d]) } } : row;
@@ -158,14 +236,24 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       if (!api?.observeQuest) return [];
       const results = [];
       for (const quest of quests) {
+        const old = progress().find(p => p.questId === quest.id && legacyReceiptStep(p));
+        if (old) {
+          const proof = adapter.chapterEvent(old, legacyReceiptStep(old));
+          if (proof) {
+            const current = getState(), key = quest.id + ':' + old.cycle;
+            const saved = save({...current, quests: {...current.quests, [key]: withChapterReceipt(old, proof)}});
+            if (saved.ok) results.push(saved);
+          }
+          continue;
+        }
         for (let guard = 0; guard < quest.steps.length; guard++) {
           const row = progress().find(p => p.questId === quest.id && p.status === 'active');
           if (!row) break;
-          const definition = row?.choices?.definition ?? quest, step = definition.steps.find(s => s.id === row?.stepId);
-          const fragment = stateEventForStep(step, adapter.facts(), tables);
+          const definition = chapterDefinition(row?.choices?.definition ?? quest), step = definition.steps.find(s => s.id === row?.stepId);
+          const fragment = chapterStep(definition, step?.id) ? adapter.chapterEvent(row, step) : stateEventForStep(step, adapter.facts(), tables);
           if (!row || !fragment) break;
-          const result = api.observeQuest(definition, { ...fragment, verified: true, serverAt: now(), eventId: `fact:${quest.id}:${step.id}:${row.cycle}` });
-          if (!result.ok || !result.events?.length) break;
+          const result = api.observeQuest(definition, { verified: true, serverAt: now(), eventId: `fact:${quest.id}:${step.id}:${row.cycle}`, ...fragment });
+          if (!result.ok || !result.events?.length && !progress().some(p => p.questId === quest.id && p.eventIds.includes(fragment.eventId))) break;
           results.push(result);
         }
       }
@@ -178,7 +266,8 @@ export function createSoloOrigin({ getState, save, tables, now = Date.now, story
       return quests.flatMap(q => {
         const row = progress().find(p => p.questId === q.id && p.status === 'active');
         if (!row) return [];
-        const definition = row?.choices?.definition ?? q, step = definition.steps.find(s => s.id === row?.stepId);
+        const definition = chapterDefinition(row?.choices?.definition ?? q), step = definition.steps.find(s => s.id === row?.stepId);
+        if (chapterStep(definition, step?.id)) return payload?.accountId === 'solo' ? adapter.advanceFacts([definition]) : [];
         const fragment = busEventForStep(step, kind, payload, adapter.facts(), tables);
         return fragment ? [api.observeQuest(definition, { ...fragment, verified: true, serverAt: now(), eventId: `bus:${kind}:${receiptId}` })] : [];
       });

@@ -240,6 +240,7 @@
 !content/v2/transit.json
 !content/v2/world_copy.json
 !content/v2/world_v2.json
+!content/v2/zones_ext.json
 !js/bridges.js
 !js/hobby/kite_pose.js
 !js/hobby/kite_sim.js

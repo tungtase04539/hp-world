@@ -129,9 +129,10 @@ function moduleInfo(file,source,dynamicTargets){
 // Every caller of an entry uses the same lazy ESM namespace. The normal
 // page, worker and import-map roots still own their static dependencies.
 const phoneApps=FROZEN_COMPUTED_EDGES.find(row=>row.file==='js/phone/apps.js');
-// Ranked cups is opened by the club tab. Keep its path-scoped account copy
-// with the pane and share the phone lifecycle when the pane is first opened.
-const gatedEntries=V2_GATED_EDGES.map(row=>resolveFrom(row.file,row.specifier)).filter(file=>file!=='js/v2/cups_tab.js');
+// The club and notebook open these modules on demand. Bundling their entry
+// points would hoist their static JSON imports into the V2 boot module.
+const onDemandPanes=new Set(['js/v2/cups_tab.js','js/v2/story_book.js']);
+const gatedEntries=V2_GATED_EDGES.map(row=>resolveFrom(row.file,row.specifier)).filter(file=>!onDemandPanes.has(file));
 const clientEntries=[...new Set([...gatedEntries,...phoneApps.targets,'js/v2/phone/lifecycle.js','js/ui/photo4.js','js/v2/i1_pack.js'])];
 function relativeModule(from,to){
   const rel=path.posix.relative(path.posix.dirname(from),to);

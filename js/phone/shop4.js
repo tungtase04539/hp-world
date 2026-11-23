@@ -1,4 +1,4 @@
-import {v2Online,v2Account} from '../v2/net_binding.js';
+import {v2Online,v2Account,v2NpcAccount} from '../v2/net_binding.js';
 import {mountI1Phone,unwrapPhoneResult,phoneEnabled} from '../v2/phone/lifecycle.js';
 import {PriceBandModel} from '../ui/v2kit.js';
 import {createSoloShop4} from '../v2/solo/shop4.js';
@@ -146,7 +146,7 @@ export async function prepareShop4(ctx,params={},readyClient){
     const shopNow=()=>commandAt??now();
     const explicit=params.position?(await awaitShop(import('../v2/shop_geometry.js'),controller.signal,check)).shopGeometryPositionPorts(params.position):null;
     check();
-    const shop=createSoloShop4({store:shared.store,wallet:shared.wallet,tables,now:shopNow,passive,
+    const shop=createSoloShop4({store:shared.store,wallet:shared.wallet,tables,now:shopNow,passive,npcAccountId:v2NpcAccount(game),
      capSources:[()=>registry?.solo?.('fleet')?.capSource?.()??{}],weather:()=>game.weather?.current?.state??'clear',
      position:explicit?.position??(()=>{const p=game.pState?.pos;return geometry.position(()=>p?{x:p.x,z:p.z,at:shopNow(),room:game.interior?.snapshot?.location,sidewalk:game.shop4Geometry?.sidewalk?.(p.x,p.z)===true}:null);}),
      frontDoors:explicit?.frontDoors??geometry.frontDoors,hotspots:explicit?.hotspots??geometry.hotspots});

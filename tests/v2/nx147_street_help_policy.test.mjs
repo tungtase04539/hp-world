@@ -16,6 +16,7 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 const expectedRows = [
   { eventType: 'xe_chet_may', zone: 'K2', leadNpcId: 'npc.n18_chu_tam', action: 'repair_vehicle' },
   { eventType: 'xe_chet_may', zone: 'K5', leadNpcId: 'npc.n45_anh_dat', action: 'repair_vehicle' },
+  { eventType: 'dem_nhac', zone: 'K1', leadNpcId: 'npc.n04_chi_mai', action: 'play_music' },
 ];
 let api;
 await test('NX147 contract: authored policy, schema and synchronous shared API must exist before import', async () => {
@@ -96,8 +97,8 @@ if (api) {
     assert.deepEqual(schema.required.slice().sort(), ['rows', 'schema']);
     assert.deepEqual(Object.keys(schema.properties).sort(), ['rows', 'schema']);
     assert.equal(schema.properties.schema.const, policy.schema);
-    assert.equal(schema.properties.rows.minItems, 2);
-    assert.equal(schema.properties.rows.maxItems, 2);
+    assert.equal(schema.properties.rows.minItems, 3);
+    assert.equal(schema.properties.rows.maxItems, 3);
     assert.equal(schema.properties.rows.uniqueItems, true);
     assert.equal(schema.properties.rows.items, false);
     assert.deepEqual(schema.properties.rows.prefixItems.map(row => row.const), expectedRows);
@@ -108,7 +109,7 @@ if (api) {
     }
     for (const [i, row] of policy.rows.entries()) {
       assert.equal(rows[i].interimFile, `content/v2/npc/${row.leadNpcId.slice(4)}.json`);
-      const canonicalHashes = ['d4d5913c691d6fcda0fc5175d694741eac3829de6b5c0c9e892cf8bf88895a8f', 'e7124204b12997ef45a4d0cf8ef04aa46d7c0139e1b4730ba9a33a8919427046'];
+      const canonicalHashes = ['d4d5913c691d6fcda0fc5175d694741eac3829de6b5c0c9e892cf8bf88895a8f', 'e7124204b12997ef45a4d0cf8ef04aa46d7c0139e1b4730ba9a33a8919427046', '4e9206442a355cf91c894670b4f4ca9c064a082674aaccecf7528d0ac1d4892c'];
       assert.equal(sha(fs.readFileSync(new URL(rows[i].interimFile, root))), canonicalHashes[i]);
       assert.equal(rows[i].id, row.leadNpcId);
       assert.equal(records[i].id, row.leadNpcId);

@@ -61,11 +61,8 @@ async function client(ctx, params, view) {
     const shared = await initSolo({tables});
     if (!shared.ok) throw Error('unavailable');
     await game.prepareV2Story?.();
-    const transportLevel = () => {
-      const ranks = game.v2Origin?.facts?.().ranks ?? {};
-      return tables.jobs.rows.some(row => row.group === 'transport' && ranks[row.id] === 'chu') ? 10 : 0;
-    };
-    const adapter = createSoloFleet({store: shared.store, wallet: shared.wallet, tables, transportLevel});
+    const adapter = createSoloFleet({store: shared.store, wallet: shared.wallet, tables,
+      legacyJobLevel: id => game.v2Origin?.legacyJobLevel?.(id)});
     return {account: 'solo', current: () => !v2Online(game),
       state: () => ({ok: true, data: adapter.state()}),
       transact: body => { const result = adapter.transact(body); return result.ok ? {ok: true, data: result} : {...result, error: result.code}; }};

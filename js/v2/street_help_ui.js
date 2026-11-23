@@ -36,6 +36,8 @@ export function startStreetHelpUI(game, options = {}) {
   let disposed = false, active = null, binding = null, content = null, probingModal = false;
   const lang = doc?.documentElement?.lang === 'en' ? 'en' : 'vi', en = lang === 'en';
   const text = (vi, english) => lang === 'en' ? english : vi;
+  const helpLabel = offer => offer.occurrence.type === 'dem_nhac' ?
+    text('Đệm nhạc', 'Play accompaniment') : text('Giúp sửa xe', 'Help repair the vehicle');
   const hobbyActive = () => ['hobby-active', 'kite-active'].some(name => doc?.body?.classList?.contains(name) === true);
   const raining = () => {
     const precipitation = game.weather?.current?.precipitation;
@@ -150,7 +152,7 @@ export function startStreetHelpUI(game, options = {}) {
     if (busy()) return;
     for (const offer of offers()) {
       const id = 'street-help:' + offer.occurrence.id;
-      ctx.prompt.show(id, text('Giúp sửa xe', 'Help repair the vehicle'), 'E', () => open(offer)); promptIds.add(id);
+      ctx.prompt.show(id, helpLabel(offer), 'E', () => open(offer)); promptIds.add(id);
     }
   }
   async function loadContent(item) {
@@ -191,7 +193,7 @@ export function startStreetHelpUI(game, options = {}) {
   async function request(item, operation, body) {
     checkBinding(item);
     if (!online) return item.producer[operation](body);
-    const result = await abortable(item.ready.ports.request({ method: 'POST', path: '/v1/street_help/' + operation,
+    const result = await abortable(item.ready.ports.request({ method: 'POST', path: '/v1/street-help/' + operation,
       body, expectedAccount: accountId, signal: item.controller.signal }), item.controller.signal);
     checkBinding(item);
     if (!result?.ok || result.data?.ok !== true) throw unavailable();
@@ -211,7 +213,10 @@ export function startStreetHelpUI(game, options = {}) {
       finished.add(item.offer.occurrence.id);
       const persistent = online || item.npc.store.status?.().persistent === true;
       close();
-      if (current()) ctx.toast(persistent ? text('Đã giúp sửa xe.', 'Vehicle repair help recorded.') :
+      if (current() && item.offer.occurrence.type === 'dem_nhac') ctx.toast(persistent ?
+        text('Đã xác nhận buổi đệm nhạc.', 'Your performance was recorded.') :
+        text('Đã đệm nhạc · chỉ lưu tạm trong phiên này.', 'Your performance was recorded for this session only.'));
+      else if (current()) ctx.toast(persistent ? text('Đã giúp sửa xe.', 'Vehicle repair help recorded.') :
         text('Đã giúp sửa xe · chỉ lưu tạm trong phiên này.', 'Vehicle repair help recorded for this session only.'));
     } catch {
       if (owns(item)) message(item, text('Tạm thời chưa xác nhận được.', 'Confirmation is temporarily unavailable.'), () => submit(item));
@@ -250,7 +255,7 @@ export function startStreetHelpUI(game, options = {}) {
       }
       item.start = result; item.status.replaceChildren(); item.pendingCancel.remove();
       const kit = presentation.createV2Kit({ doc, tables: loaded.tables, lang: en ? 'en' : 'vi', tier: ctx.tier });
-      item.mount = service.mountServiceJob({ enabled: true, jobId: 'sua_xe', hobbyActive, root: item.root, task: result.task, kit,
+      item.mount = service.mountServiceJob({ enabled: true, jobId: result.task.jobId, hobbyActive, root: item.root, task: result.task, kit,
         tables: loaded.tables, tier: ctx.tier, input: { target: item.root },
         clock: { now: () => Math.max(0, ctx.nowMs() - result.startedAt) },
         runner: {
@@ -266,7 +271,7 @@ export function startStreetHelpUI(game, options = {}) {
       if (item.mount?.ok === false) throw unavailable();
       checkBinding(item);
     } catch {
-      if (owns(item)) message(item, text('Giúp sửa xe tạm thời chưa dùng được.', 'Vehicle repair help is temporarily unavailable.'), () => launch(item));
+      if (owns(item)) message(item, text('Việc giúp tạm thời chưa dùng được.', 'This help task is temporarily unavailable.'), () => launch(item));
     } finally { item.sending = false; }
   }
   async function open(offer) {
@@ -274,7 +279,7 @@ export function startStreetHelpUI(game, options = {}) {
     if (!offers().some(next => next.leadNpcId === offer.leadNpcId && sameOccurrence(next.occurrence, offer.occurrence))) return;
     hide();
     const root = node('section', undefined); root.setAttribute('data-street-help', ''); root.setAttribute('role', 'dialog');
-    root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', text('Giúp sửa xe', 'Help repair the vehicle'));
+    root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', helpLabel(offer));
     root.style.cssText = 'position:fixed;inset:0;z-index:100;pointer-events:auto;background:var(--bg);color:var(--ink)';
     root.tabIndex = 0;
     const item = { offer, root, previous: doc.activeElement, releases: [], controller: new AbortController(), events: [], sending: false,
@@ -300,7 +305,7 @@ export function startStreetHelpUI(game, options = {}) {
     });
     for (const name of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'click', 'wheel']) listen(item, root, name, event => event.stopPropagation());
     doc.body.append(root); game.releaseKeys?.(); root.focus();
-    message(item, text('Đang chuẩn bị việc giúp…', 'Preparing vehicle repair help…'));
+    message(item, text('Đang chuẩn bị việc giúp…', 'Preparing the help task…'));
     await launch(item);
   }
   releases.push(hooks.on('frame', tick));

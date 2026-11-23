@@ -6,6 +6,7 @@ import { isUuid } from '../chat/util.js';
 import { ledger } from '../game/quest3_store.js';
 import { createStreetScheduler } from '../game/street_events.js';
 import { BOARDING_AVAILABLE, sessionPurchaseEligibility } from '../game/transit.js';
+import { worldRegionAccess } from '../../../js/shared/v2/world/region_access.js';
 import { quote, worldObjects } from '../../../js/shared/v2/world/objects.js';
 import { validateBusEvent } from '../../../js/shared/v2/bus_events.js';
 import { REL_LEVELS } from '../../../js/shared/v2/npc.js';
@@ -20,9 +21,13 @@ const exact = (regex, value) => typeof value === 'string' && regex.exec(value)?.
 const plain = value => value && typeof value === 'object' && [Object.prototype, null].includes(Object.getPrototypeOf(value));
 const conflict = () => { throw httpError(409, 'idempotency_conflict'); };
 
+function readWorldTable(name) {
+  return JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'));
+}
+
 export function loadWorldTables() {
-  return Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects', 'events', 'economy', 'needs'].map(name =>
-    [name, JSON.parse(fs.readFileSync(new URL(`../../../content/v2/${name}.json`, import.meta.url), 'utf8'))]));
+  return Object.fromEntries(['transit', 'transit_geo', 'world_v2', 'objects', 'events', 'economy', 'needs']
+    .map(name => [name, readWorldTable(name)]));
 }
 
 export function loadVendorData() {
@@ -80,6 +85,7 @@ function intent(tables, raw) {
 export async function register(app, opts = {}) {
   if ((opts.enabled ?? app.config?.v2?.enabled ?? parseBool(process.env.V2_ENABLED)) !== true) return;
   const tables = opts.tables ?? loadWorldTables(), db = app.db, now = () => Math.floor(app.nowMs());
+  const zonesExt = tables.zones_ext ?? readWorldTable('zones_ext');
   // An unreadable vendor file must not stop the route plugin: fall back to full price (null lookup).
   let vendor;
   try { vendor = createVendorLookup(opts.vendorData ?? loadVendorData()); }
@@ -252,7 +258,8 @@ export async function register(app, opts = {}) {
   };
   try {
     await scheduler.start();
-    const service = Object.freeze({ buy, state, scheduler, stop });
+    const regionAccess = () => worldRegionAccess(zonesExt, { doson: app.config?.quest3?.dosonReady === true });
+    const service = Object.freeze({ buy, state, scheduler, regionAccess, stop });
     app.provide('worldV2', service); app.onStop(stop);
     app.http.get('/v1/world/state', safe(async req => state(await identity(req))));
     app.http.post('/v1/world/buy', safe(async req => buy(await identity(req), req.json)), { bodyLimit: 1024 });

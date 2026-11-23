@@ -33,7 +33,7 @@ const closed = q => q.steps.flatMap(step=>{
   if(branches.some(branch=>branch.target?.serviceId?.startsWith('v2.unmapped.'))) reasons.push('G12/D7 named place');
   if(step.kind==='choice' && !NPC_IDS.includes(q.giver.npcId)) reasons.push('G12 giver point');
   if(step.kind==='photo') reasons.push('G16 photo evidence');
-  if(step.kind==='own') reasons.push(step.fact.what==='room'?'G7 room':'G8 ownership');
+  if(step.kind==='own' && !['rented_room','shop_helper'].includes(step.fact.what)) reasons.push(step.fact.what==='room'?'G7 room':'G8 ownership');
   if(step.kind==='job' && step.fact.players) reasons.push('G2/G3 group evidence');
   if(step.kind==='v2_bus') reasons.push(step.fact.bus==='none'?({fish:'G6 fishing',ride:'G5/G15 ride',gift:'G12 gift',event:'G15 street help'}[step.fact.from]):'G16 confirmation');
   return reasons.length?[{quest:q.id,step:step.id,kind:step.kind,reasons}]:[];

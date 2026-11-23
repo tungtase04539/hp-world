@@ -81,6 +81,30 @@ test('NX150 ready NPC states place prompt at the actual scheduled NPC, with busy
   f.game.npc80.snapshot = original; f.h.frame(); assert.ok(action(f)); assert.equal(f.fetches.length, 0);
 });
 
+test('music-night prompt opens the musician controls and records the live performance', async t => {
+  const {festivalData, maiAt, nextFestival} = await import('./g13/festival.mjs');
+  const f = await session(); t.after(() => f.dispose());
+  const {at, row} = nextFestival(f.now());
+  f.game.npc80.snapshot = () => ({status: 'ready', records: festivalData.records, states: [maiAt(f.now())]});
+  const move = time => { Object.assign(f.game.pState.pos, maiAt(time)); f.setTime(time, false); };
+  move(at);
+  const world = await boot(f); t.after(() => world.dispose());
+  await action(f).run();
+  const root = mounted(f);
+  assert.ok(root.querySelector('[data-service-job="nghe_si"]'));
+  assert.match(root.getAttribute('aria-label'), /Đệm nhạc|Play accompaniment/);
+  const doc = f.store.get('v2.street_help:A'), task = doc.tasks[doc.occurrences[row.id]].task;
+  for (const beat of task.stimuli) {
+    move(at + beat.targetAtMs);
+    root.dispatchEvent({type: 'keydown', code: beat.lane ? 'KeyJ' : 'KeyF'});
+  }
+  move(at + task.durationMs);
+  root.dispatchEvent({type: 'keydown', code: 'Enter'});
+  await settle(() => list(f.store, 'A').length === 1);
+  assert.equal(list(f.store, 'A')[0].eventType, 'dem_nhac');
+  assert.equal(mounted(f), null);
+});
+
 for (const mismatch of ['wallet', 'I1 store', 'I1 lease', 'NPC lease', 'snapshot lease']) test('NX150 ' + mismatch + ' ownership loss refuses the shared-store action without a fallback', async t => {
   const f = await session(); t.after(() => f.dispose()); let registry = f.registry, ready = f.ready;
   if (mismatch === 'wallet') registry = { solo: name => name === 'wallet' ? { store: createLocalSoloStore({ storage: null }) } : f.registry.solo(name) };
@@ -137,11 +161,11 @@ async function onlineFixture() {
 
 test('NX150 online borrows real ready.ports.request, sends exact intents/expected account and unwraps result.data', async t => {
   const f = await onlineFixture(); t.after(() => f.dispose()); assert.ok(action(f)); await action(f).run();
-  assert.equal(f.wire.length, 1); assert.equal(f.wire[0].path, '/v1/street_help/start');
+  assert.equal(f.wire.length, 1); assert.equal(f.wire[0].path, '/v1/street-help/start');
   assert.deepEqual(Object.keys(f.wire[0].body).sort(), ['occurrenceId', 'requestId']); assert.ok(f.wire[0].signal);
   const doc = f.authorityStore.get('v2.street_help:A'), task = doc.tasks[doc.occurrences[occurrenceAt(f.now()).id]];
   finish(f, task); await settle(() => list(f.authorityStore, 'A').length === 1); await settle(() => !mounted(f));
-  assert.equal(f.wire[1].path, '/v1/street_help/submit'); assert.deepEqual(Object.keys(f.wire[1].body).sort(), ['events', 'helpId', 'requestId']);
+  assert.equal(f.wire[1].path, '/v1/street-help/submit'); assert.deepEqual(Object.keys(f.wire[1].body).sort(), ['events', 'helpId', 'requestId']);
   assert.equal(f.fetches.length, 3); assert.equal(f.store.get('v2.street_help:A'), undefined, 'online never records success in the client solo document');
 });
 
