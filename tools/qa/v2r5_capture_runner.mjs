@@ -23,7 +23,7 @@ const iso = () => new Date().toISOString();
 const assert = (ok, message) => { if (!ok) throw Error(message); };
 const successfulExit = r => r.exit === 0 && r.code === 0 && r.signal === null && r.timedOut === false && !r.spawnError;
 
-export function createPlan() {
+export function createPlan(matrixTiers = tiers) {
   const catalog = read(path.join(kit, 'tools/qa/views_std.json'));
   const views = viewIds.map(id => {
     const match = catalog.filter(v => v.id === id);
@@ -31,7 +31,7 @@ export function createPlan() {
     return match[0];
   });
   const matrix = [];
-  for (const tier of tiers) {
+  for (const tier of matrixTiers) {
     for (const [tree, variant, query, repeats] of [
       ['H', 'default', '', 3], ['H', 'on', '&v2=1', 3], ['FLIP', 'default', '', 1], ['FLIP', 'off', '&v2=0', 1],
     ]) {
@@ -51,7 +51,7 @@ export function createPlan() {
     entry: '/index.html', query: 'qa=1&qaTier={tier}&perfstatic=1&timefreeze=1&time=13.2&weather=clear&traffic=off&aq=0&seed=314159',
     budgets: {viewMs: 90000, stableRenders: 3, stableSpanMs: 1000, maxUnsettledRetries: 1,
       envelope: {rangeFactor: 1, medianFactor: 0.01, minimum: 2}, calls: 10, trianglesOffFactor: 0.05,
-      programsOverBase: Object.fromEntries(tiers.map(t => [t, BUDGET[provisionalProfileFromTier(t)].programsOverBase])),
+      programsOverBase: Object.fromEntries(matrixTiers.map(t => [t, BUDGET[provisionalProfileFromTier(t)].programsOverBase])),
       t0HeapBytes: 64 * 1024 * 1024, horizonDelta: 0, childMs: {matrix: 900000, server: 1200000, progress: 600000, public: 600000}},
   };
 }
@@ -125,7 +125,7 @@ function freeze(options) {
       files.push(file);
     }
   }
-  const plan = createPlan();
+  const plan = createPlan(options.matrixTier === undefined ? tiers : [options.matrixTier]);
   const manifest = {version: 1, node: {executable: process.execPath, version: process.version}, options, provenance,
     childArgv: [process.execPath, entry, '--child', '{attemptDirectory}/input.json'],
     files: [...new Set(files)].sort().map(fileStamp), trees: {
@@ -400,7 +400,10 @@ function networkProof(controls, candidate, groups, scope) {
   const control = counts(controls[0]), actual = counts(candidate), differences = [], excluded = [];
   for (const key of new Set([...Object.keys(control), ...Object.keys(actual), ...witnesses.keys()])) {
     const row = {key, control: control[key] ?? 0, candidate: actual[key] ?? 0};
-    if (fixed(key.slice(key.indexOf(' ') + 1))) excluded.push({...row, reason: 'R4 fixed exclusion'});
+    // SVG <use> belongs to the shared HUD. Chromium can issue this GET when
+    // a symbol is painted in any phase. Keep its full-boot request proof.
+    if (scope && key === 'GET /assets/ui3/icons.svg') excluded.push({...row, reason: 'shared UI sprite counted over the whole boot'});
+    else if (fixed(key.slice(key.indexOf(' ') + 1))) excluded.push({...row, reason: 'R4 fixed exclusion'});
     else if (witnesses.has(key)) excluded.push({...row, witnesses: witnesses.get(key)});
     else if (row.control !== row.candidate) differences.push(row);
   }
@@ -477,7 +480,7 @@ export function assessMatrix(plan, attempts) {
       attempts: history.map(a => a.receipt)});
   }
   const gates = [];
-  for (const tier of tiers) {
+  for (const tier of new Set(plan.matrix.map(job => job.tier))) {
     const controls = variant => [1, 2, 3].map(i => boots.get(`HEAD_T${tier}_${variant}_r${i}`));
     const base = controls('default'), enabled = controls('on'), on = boots.get(`FLIP_T${tier}_default`), off = boots.get(`FLIP_T${tier}_off`);
     for (const [gate, required] of [['G1', [...base, off]], ['G2', [...enabled, on]], ['COST', [...base, on, off]]]) {
@@ -501,9 +504,9 @@ export function assessMatrix(plan, attempts) {
 function parse(argv) {
   const [suite, ...args] = argv;
   assert(['plan', 'matrix', 'server', 'progress', 'public'].includes(suite),
-    'use plan|matrix|server|progress|public --head DIR --flip DIR --out DIR --adapter FILE --provenance FILE [--child-ms MS]');
+    'use plan|matrix|server|progress|public --head DIR --flip DIR --out DIR --adapter FILE --provenance FILE [--child-ms MS] [--matrix-tier 0..3]');
   const {values} = parseArgs({args, options: Object.fromEntries(
-    ['head', 'flip', 'out', 'adapter', 'provenance', 'child-ms'].map(k => [k, {type: 'string'}]))});
+    ['head', 'flip', 'out', 'adapter', 'provenance', 'child-ms', 'matrix-tier'].map(k => [k, {type: 'string'}]))});
   const options = {suite, argv};
   for (const k of ['head', 'flip', 'out', 'adapter', 'provenance']) {
     assert(values[k], '--' + k + ' required');
@@ -511,6 +514,11 @@ function parse(argv) {
     options[k] = fs.realpathSync(values[k]);
   }
   assert(options.head !== options.flip && ![options.head, options.flip].includes(options.out), 'distinct H, FLIP and OUT required');
+  if (values['matrix-tier'] !== undefined) {
+    assert((suite === 'plan' || suite === 'matrix') && /^[0-3]$/.test(values['matrix-tier']),
+      '--matrix-tier requires plan or matrix and one tier from 0 to 3');
+    options.matrixTier = Number(values['matrix-tier']);
+  }
   if (values['child-ms'] !== undefined) {
     options.childMs = Number(values['child-ms']);
     assert(Number.isSafeInteger(options.childMs) && options.childMs > 0 && options.childMs < 2 ** 31, 'invalid child budget');

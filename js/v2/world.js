@@ -1,3 +1,4 @@
+import { d2SpriteURL, d2Use, loadD2Sprite } from './d2_sprite.js';
 import {v2Online} from './net_binding.js';
 import { isV2Enabled, getV2Enabled } from './registry.js';
 import { activeBenches, setBenchesV2 } from '../shared/benches.js';
@@ -38,23 +39,22 @@ export function normalizeWorldBuy(result) {
 }
 export function createWorldIcons(manifest, doc = globalThis.document) {
   const rows = new Map((manifest?.icons || []).map(row => [row.id,row]));
-  const sprite = new URL('../../assets/v2/d2-icons.svg',import.meta.url).href;
-  const images = new Map(), abort = new AbortController(); let source = null, disposed = false;
+  const sprite = d2SpriteURL;
+  const images = new Map(); let disposed = false;
   function resolve(id) { const row = rows.get(id); return row ? { id:row.id, symbol:row.symbol, href:`${sprite}#${row.symbol}` } : null; }
   function element(id) {
     const ref = resolve(id) || resolve('tr-lich-gio'); if (!ref || !doc?.createElementNS) return null;
     const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
     for(const [k,v]of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.75','aria-hidden':'true',focusable:'false'}))svg.setAttribute(k,v);
-    const use=doc.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',ref.href);svg.append(use);return svg;
+    svg.append(d2Use(doc,ref.symbol));return svg;
   }
   function image(id, colour = '#243233') {
     const ref=resolve(id); if(disposed||!ref||!doc?.createElementNS||typeof globalThis.Image!=='function')return null;
     const key=`${ref.symbol}:${colour}`;
     if(!images.has(key)) {
       const img=new Image(24,24);images.set(key,img);
-      source ||= fetch(sprite,{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('world_sprite_unavailable');return r.text();}).then(s=>new DOMParser().parseFromString(s,'image/svg+xml')).catch(()=>null);
-      source.then(svgDoc=>{
-        if(disposed)return;const symbol=svgDoc?.getElementById(ref.symbol);if(!symbol)return;
+      loadD2Sprite(doc).then(spriteEl=>{
+        if(disposed)return;const symbol=spriteEl?.getElementById(ref.symbol);if(!symbol)return;
         const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),g=doc.createElementNS('http://www.w3.org/2000/svg','g');
         for(const attr of symbol.attributes)if(!['id','viewBox'].includes(attr.name))g.setAttribute(attr.name,attr.value);
         for(const child of symbol.childNodes)g.append(doc.importNode(child,true));
@@ -64,7 +64,7 @@ export function createWorldIcons(manifest, doc = globalThis.document) {
     }
     const img=images.get(key);return img.complete&&img.naturalWidth>0?img:null;
   }
-  return Object.freeze({resolve,element,image,sprite,dispose(){disposed=true;abort.abort();for(const img of images.values())img.src='';images.clear();}});
+  return Object.freeze({resolve,element,image,sprite,dispose(){disposed=true;for(const img of images.values())img.src='';images.clear();}});
 }
 export function createWorldContext(gameCtx, { tables, map, icons, soloWorld, nowMs, prompt, uiState } ) {
   const ports=gameCtx.worldV2Ports || {},solo=v2Online(gameCtx)!==true;

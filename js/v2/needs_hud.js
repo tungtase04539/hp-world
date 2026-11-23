@@ -1,3 +1,4 @@
+import { d2Use } from './d2_sprite.js';
 import { getV2Enabled } from './registry.js';
 import { effects, lazyValue } from '../shared/v2/needs.js';
 import { STAT, S2C } from '../shared/protocol.js';
@@ -36,9 +37,8 @@ export function mountNeedsHud({ host, tables, enabled = getV2Enabled(), viewerId
       const ns = 'http://www.w3.org/2000/svg', icon = doc.createElementNS(ns, 'svg');
       icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('width', '18'); icon.setAttribute('height', '18');
       icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false'); icon.style.verticalAlign = 'middle';
-      const use = doc.createElementNS(ns, 'use'), sprite = new URL('../../assets/v2/d2-icons.svg', import.meta.url);
-      sprite.hash = stat === 'hunger' ? 'd2-need-bung-no' : 'd2-need-suc';
-      use.setAttribute('href', sprite.href); icon.appendChild(use); label.appendChild(icon);
+      icon.appendChild(d2Use(doc, stat === 'hunger' ? 'd2-need-bung-no' : 'd2-need-suc'));
+      label.appendChild(icon);
     }
     const status = doc.createElement('span'); status.className = 'v2-need-status';
     group.appendChild(ring); group.appendChild(label); group.appendChild(status); rings.appendChild(group);
