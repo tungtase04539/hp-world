@@ -1,264 +1,269 @@
-# Đối chiếu 16 mục cá sông trước khi mở câu
+# Định danh 16 loài cá sông Hải Phòng
 
-**Quyết định ngày 21-11-2026 · NO-GO.** Bảy mục đạt theo loài gồm ca03, ca05, ca06, ca08, ca10, ca15 và ca16. Tám mục cần định danh gồm ca01, ca02, ca04, ca07, ca09, ca11, ca13, ca14. Riêng ca12 có xung đột khi tra theo tên Việt và tên Anh chính. Trong V2, bảng bắt cá có thể chọn cả 16 mục và tính tiến độ Sổ khi ghi nhận lượt bắt. Bản mặc định vẫn dùng V1.
+Ngày đối chiếu **23-11-2026**. Cả 16 ID có tên Việt, tên Anh và danh pháp riêng. Bảy loài đã định danh ở vòng đầu được giữ lại sau khi tra thêm IUCN. Tám tên rộng đã được chốt đến loài, còn ca12 dùng *Carassius auratus* cho cả hai ngôn ngữ. Ca13 dùng cá tráp vây vàng ở vùng nước lợ Hải Phòng.
 
-## Tên và mapping đang được tính
+## Bảng loài và mục Sổ
 
-BASE `d3c5d36784496212f403b83d2b726b9516199765`. Node nối `content/v2/so/ca.json` (tên, mô tả, nước và khu) với `content/v2/fish.json` theo `soId`, rồi so ID từng slot với `content/v2/fish_river.json`, `RIVER_FISH` trong `js/shared/v2/jobs/service/design.js` và `countsTowardProgress` trong `content/v2/so_index.json`. Kiểm thử dựng catalog G16 từ dữ liệu đã ghép, xác nhận từng lượt bắt rồi kiểm tra tiến độ tăng từ 0 lên 16 mục riêng. Cột **Hiếm trong game** phản ánh trọng số lượt bắt. Bốn giá trị “có” là ca06, ca08, ca11 và ca15.
+| ID | Tên VI | Tên EN | Khu | Nước | Legacy ID | ID bắt | Mục Sổ | Hiếm trong game | Tên khoa học | IUCN | Nguồn đánh giá và ghi nhận |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ca01 | Cá đối mục | Flathead grey mullet | K4 | cua_song | fish_ca_doi | fish_ca_doi | so.ca.ca01 | không | Mugil cephalus | LC | [IUCN](https://www.iucnredlist.org/species/135567/155662225) · [Phù Long, Cát Hải, bảng 1, dòng 15](https://tapchi.vnua.edu.vn/wp-content/uploads/old/172014-100-107.pdf) |
+| ca02 | Cá rô phi vằn | Nile tilapia | K3 | ho | fish_ca_ro_phi | fish_ca_ro_phi | so.ca.ca02 | không | Oreochromis niloticus | LC | [IUCN](https://www.iucnredlist.org/species/166975/244856058) · [Tân Dân, An Lão, bảng 6, cá nuôi](https://doc.edu.vn/tai-lieu/de-tai-nghien-cuu-kha-nang-phat-chuyen-doi-tu-nuoi-thuy-san-truyen-thong-sang-nuoi-thuy-san-huu-co-tai-xa-tan-dan-an-lao-49272/) |
+| ca03 | Cá chép | Common carp | K3 | song_tam_bac | fish_ca_chep | fish_ca_chep | so.ca.ca03 | không | Cyprinus carpio | LC | [IUCN](https://www.iucnredlist.org/species/6181/3107721) · [Hải Phòng, khảo sát môi trường nước đô thị](https://cdn.haiphong.gov.vn/gov-hpg/1/tintuc/2026/1/1.-bao-cao-danh-gia-tac-dong-moi-truong-va-xa-hoi-esia-ban-tieng-viet-639051316249187449.pdf) |
+| ca04 | Cá bống cát | Tank goby | K4 | cua_song | fish_ca_bong | fish_ca_bong | so.ca.ca04 | không | Glossogobius giuris | LC | [IUCN](https://www.iucnredlist.org/species/225469534/225189538) · [Tiên Lãng, mẫu bảo tàng](https://www.gbif.org/occurrence/1211699908) |
+| ca05 | Cá rô đồng | Climbing perch | K3 | ho | ∅ | river_05 | so.ca.ca05 | không | Anabas testudineus | LC | [IUCN](https://www.iucnredlist.org/species/166543/174787197) · [Kinh Môn, vùng đê sông Kinh Thầy](https://tnmt2.haiduong.gov.vn/vi-vn/2024/Documents/DTM%20duong%20ket%20noi%20QL%2017B%20va%20TL%20352%20cuoi%20nen.pdf) |
+| ca06 | Cá trắm cỏ | Grass carp | K3 | song_tam_bac | ∅ | river_06 | so.ca.ca06 | có | Ctenopharyngodon idella | LC | [IUCN](https://www.iucnredlist.org/species/61295/3102796) · [Hải Phòng, khảo sát môi trường nước đô thị](https://cdn.haiphong.gov.vn/gov-hpg/1/tintuc/2026/1/1.-bao-cao-danh-gia-tac-dong-moi-truong-va-xa-hoi-esia-ban-tieng-viet-639051316249187449.pdf) |
+| ca07 | Cá mè trắng Hoa Nam | Silver carp | K4 | song_cam | ∅ | river_07 | so.ca.ca07 | không | Hypophthalmichthys molitrix | NT | [IUCN](https://www.iucnredlist.org/species/166081/6168056) · [Tân Dân, An Lão, bảng 6, cá nuôi](https://doc.edu.vn/tai-lieu/de-tai-nghien-cuu-kha-nang-phat-chuyen-doi-tu-nuoi-thuy-san-truyen-thong-sang-nuoi-thuy-san-huu-co-tai-xa-tan-dan-an-lao-49272/) |
+| ca08 | Cá mè hoa | Bighead carp | K4 | song_cam | ∅ | river_08 | so.ca.ca08 | có | Hypophthalmichthys nobilis | DD | [IUCN](https://www.iucnredlist.org/species/166172/1116524) · [Hồ An Dương và Triều Dương, thành phố Hải Phòng](https://namthanhmien.haiphong.gov.vn/di-san-van-hoa-78115/5215d0b077cb7f62777a3af08e87f79c-768876) |
+| ca09 | Cá trôi ta | Mud carp | K3 | song_tam_bac | ∅ | river_09 | so.ca.ca09 | không | Disymphia molitorella | NT | [IUCN](https://www.iucnredlist.org/species/166016/6168828) · [Đồng bằng sông Hồng, danh lục cá vùng nước ngọt](https://documents1.worldbank.org/curated/en/219021480496124522/pdf/SFG2701-V2-REVISED-EA-P159426-Box402904B-PUBLIC-Disclosed-4-27-2017.pdf) |
+| ca10 | Cá trê phi | African sharptooth catfish | K3 | ho | ∅ | river_10 | so.ca.ca10 | không | Clarias gariepinus | LC | [IUCN](https://www.iucnredlist.org/species/166023/155051767) · [Tân Dân, An Lão, bảng 6, cá nuôi](https://doc.edu.vn/tai-lieu/de-tai-nghien-cuu-kha-nang-phat-chuyen-doi-tu-nuoi-thuy-san-truyen-thong-sang-nuoi-thuy-san-huu-co-tai-xa-tan-dan-an-lao-49272/) |
+| ca11 | Cá lóc | Striped snakehead | K3 | song_tam_bac | ∅ | river_11 | so.ca.ca11 | có | Channa striata | LC | [IUCN](https://www.iucnredlist.org/species/166563/60591113) · [Tiên Lãng, mẫu ROMI072325](https://www.gbif.org/occurrence/1211699861) |
+| ca12 | Cá diếc | Goldfish | K3 | ho | ∅ | river_12 | so.ca.ca12 | không | Carassius auratus | LC | [IUCN](https://www.iucnredlist.org/species/166083/1110472) · [Hải Phòng, khảo sát môi trường nước đô thị](https://cdn.haiphong.gov.vn/gov-hpg/1/tintuc/2026/1/1.-bao-cao-danh-gia-tac-dong-moi-truong-va-xa-hoi-esia-ban-tieng-viet-639051316249187449.pdf) |
+| ca13 | Cá tráp vây vàng | Yellowfin seabream | K4 | song_cam | ∅ | river_13 | so.ca.ca13 | không | Acanthopagrus latus | DD | [IUCN](https://www.iucnredlist.org/species/170263/1304848) · [Nghiên cứu cá tráp tại vùng nước lợ Hải Phòng](https://www.emiclib.com/Item/ItemDetail/771679) |
+| ca14 | Cá mương xanh | Sharpbelly | K3 | ho | ∅ | river_14 | so.ca.ca14 | không | Hemiculter leucisculus | LC | [IUCN](https://www.iucnredlist.org/species/166193/1118671) · [Hành lang đường thủy 1, mục 4.4.4](https://documents1.worldbank.org/curated/en/396891468339064743/pdf/E17990vol101201081020081VN01PUBLIC1.pdf) |
+| ca15 | Cá chạch đồng | Pond loach | K3 | song_tam_bac | ∅ | river_15 | so.ca.ca15 | có | Misgurnus anguillicaudatus | LC | [IUCN](https://www.iucnredlist.org/species/166158/1115635) · [Đồng bằng sông Hồng, danh lục cá vùng nước ngọt](https://documents1.worldbank.org/curated/en/219021480496124522/pdf/SFG2701-V2-REVISED-EA-P159426-Box402904B-PUBLIC-Disclosed-4-27-2017.pdf) |
+| ca16 | Cá sặc rằn | Snakeskin gourami | K3 | ho | ∅ | river_16 | so.ca.ca16 | không | Trichopodus pectoralis | LC | [IUCN](https://www.iucnredlist.org/species/188087/1852593) · [Giống cá nuôi tại Hải Phòng, QĐ 528, tr. 51](https://cdn.haiphong.gov.vn/gov-hpg/6781/tintuc/2026/2/quyet-dinh-528639065047562064713.pdf) |
 
-| ID | Tên VI | Tên EN | Khu | Nước | Legacy ID | ID bắt | Mục Sổ | Hiếm trong game |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ca01 | Cá đối | Mullet | K4 | cua_song | fish_ca_doi | fish_ca_doi | so.ca.ca01 | không |
-| ca02 | Cá rô phi | Tilapia | K3 | ho | fish_ca_ro_phi | fish_ca_ro_phi | so.ca.ca02 | không |
-| ca03 | Cá chép | Common carp | K3 | song_tam_bac | fish_ca_chep | fish_ca_chep | so.ca.ca03 | không |
-| ca04 | Cá bống | Goby | K4 | cua_song | fish_ca_bong | fish_ca_bong | so.ca.ca04 | không |
-| ca05 | Cá rô đồng | Climbing perch | K3 | ho | ∅ | river_05 | so.ca.ca05 | không |
-| ca06 | Cá trắm cỏ | Grass carp | K3 | song_tam_bac | ∅ | river_06 | so.ca.ca06 | có |
-| ca07 | Cá mè trắng | Silver carp | K4 | song_cam | ∅ | river_07 | so.ca.ca07 | không |
-| ca08 | Cá mè hoa | Bighead carp | K4 | song_cam | ∅ | river_08 | so.ca.ca08 | có |
-| ca09 | Cá trôi | Mud carp | K3 | song_tam_bac | ∅ | river_09 | so.ca.ca09 | không |
-| ca10 | Cá trê phi | African sharptooth catfish | K3 | ho | ∅ | river_10 | so.ca.ca10 | không |
-| ca11 | Cá quả | Snakehead | K3 | song_tam_bac | ∅ | river_11 | so.ca.ca11 | có |
-| ca12 | Cá diếc | Crucian carp | K3 | ho | ∅ | river_12 | so.ca.ca12 | không |
-| ca13 | Cá chim trắng nước ngọt | Freshwater pacu | K4 | song_cam | ∅ | river_13 | so.ca.ca13 | không |
-| ca14 | Cá mương | Sharpbelly | K3 | ho | ∅ | river_14 | so.ca.ca14 | không |
-| ca15 | Cá chạch đồng | Pond loach | K3 | song_tam_bac | ∅ | river_15 | so.ca.ca15 | có |
-| ca16 | Cá sặc rằn | Snakeskin gourami | K3 | ho | ∅ | river_16 | so.ca.ca16 | không |
+## Phạm vi đối chiếu
 
-`waterPool` đưa `ho` vào các hồ, `song_tam_bac` vào sông Tam Bạc, `song_cam` và `cua_song` vào sông Cấm. Sông Đào Hạ Lý và Lạch Tray dùng cả ba nhóm nước sông. `∅` là JSON null. Giờ, thời tiết và khoảng cân nặng thiết kế của từng lượt nằm trong `OUT/inventory.json`. Bảng cá biển có 0 hàng. Địa điểm trong bảng là nơi game tính lượt bắt. Các hồ sơ bên dưới dẫn riêng những ghi nhận ngoài tự nhiên dùng để định danh.
+Hạng IUCN trong bảng là đánh giá **toàn cầu**. LC là ít quan ngại, NT là sắp bị đe dọa, DD là thiếu dữ liệu. Cá mè trắng Hoa Nam và cá trôi ta ở hạng NT. Cá mè hoa và cá tráp vây vàng ở hạng DD. Từng đường dẫn IUCN định vị cả loài lẫn lần đánh giá. Đã kiểm chéo hạng qua FishBase 2025-2 và bản ghi IUCN tại GBIF. Đánh giá năm 2024 của cá chép đã thay cho hạng VU năm 2008. [Đánh giá cá chép năm 2024](https://www.iucnredlist.org/species/6181/3107721)
 
-## Cách đọc kết quả
+Nguồn ở cột cuối ghi rõ nơi lấy mẫu hoặc phạm vi danh lục. Khảo sát Phù Long và mẫu bảo tàng Tiên Lãng định danh trực tiếp cá cửa sông. Báo cáo môi trường Hải Phòng ghi tên khoa học của cá chép, cá diếc và cá trắm cỏ. Bảng 6 Tân Dân ghi cá nuôi ở An Lão. Với cá sặc rằn, thành phố ghi tên trong bảng cá giống và trò chơi xếp loài này ở hồ. Phân bố tự nhiên được mô tả cho lưu vực Mê Kông và Chao Phraya. Các ghi nhận cấp lưu vực và đối chiếu ở Đồng Rui, Quảng Ninh, chỉ xác định phân bố vùng. Điểm câu và trọng số trong game là dữ liệu thiết kế. [Hồ sơ địa phương](https://cdn.haiphong.gov.vn/gov-hpg/6781/tintuc/2026/2/quyet-dinh-528639065047562064713.pdf) · [Cá sặc rằn, CAS](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19479) · [Danh lục Đồng Rui, bảng 4.1](https://www.quangninh.gov.vn/So/sotainguyenmt/Lists/TinTuc/Attachments/9237/Du%20thao%20BAO%20CAO%2008-07%20final.pdf)
 
-Viện Hàn lâm Khoa học và Công nghệ Việt Nam, GS.TS. Nguyễn Quảng Trường chủ biên, *Sách Đỏ Việt Nam* (2024), tập 1 *Động vật*, NXB Khoa học tự nhiên và Công nghệ. VAST xác nhận tập Động vật có 742 loài và toàn bộ các loài được đánh giá đã được nhập vào CSDL do Viện Sinh thái và Tài nguyên sinh vật chủ trì. Đã đọc bản công bố trực tuyến **Version 2024-1**, 60 hồ sơ nước ngọt trên 5 trang và 70 hồ sơ nước mặn trên 6 trang. Số trang web, tên khoa học và URL định vị từng hồ sơ. Mã FS có thể lặp giữa hai nhóm cá. Chưa đối chiếu số trang in của tập sách. [AN] [VAST] [GT] [N] [M]
+Đã đối chiếu tên hiện dùng, đồng danh và phạm vi chi/họ với 60 hồ sơ cá nước ngọt và 70 hồ sơ cá biển trong Sách Đỏ Việt Nam 2024, bản số VAST 2024-1. “Không thấy” trong hồ sơ dưới đây là kết quả tra danh mục. Hạng LC, NT hoặc DD chỉ lấy từ IUCN. [VAST] [GT] [N] [M]
 
-“Không thấy” chỉ có nghĩa là các tên ghi ở hàng đó không khớp trong phạm vi đã nêu. Đã dò tên chính, đồng danh và tên phổ thông trên 130 hồ sơ, cùng các mục cấp chi/họ trong phụ lục. VAST công bố NT, VU, EN, CR, EW và EX. Không thể suy ra hạng LC từ một kết quả tra vắng. VU là *Sẽ nguy cấp*. Phụ lục IV của TT16 là danh mục loài thủy sản được phép kinh doanh tại Việt Nam. Ở đây phụ lục cung cấp cặp tên Việt – khoa học. Danh pháp dùng Eschmeyer’s Catalog of Fishes (California Academy of Sciences, bản trực tuyến 18-11-2026) và tên EN dùng các trang loài của FishBase. [GT] [TEN]
+Đã tra phụ lục I của TT85/2025, gồm cột ưu tiên bảo vệ và các nhóm IB/IIB, cùng cả hai nhóm I và II của phụ lục III theo bản hợp nhất 79/VBHN-BNNMT (TT88/2025, sửa bằng TT33/2026). Phụ lục III của Luật Đầu tư điều chỉnh mẫu vật tự nhiên. Phụ lục II của TT69/2025 là danh mục ngoại lai xâm hại tại ngày đối chiếu. TT47/2026 thay danh mục từ 15-12-2026. Trong TT69, rô phi đen là *Oreochromis mossambicus*. Bảng chọn rô phi vằn *O. niloticus*. [UT] [TS] [KD] [XL] [MOI]
 
-**Căn cứ pháp luật tại ngày tra.** Điều 4.4 TT85 dẫn đến phụ lục I, trong đó cột X ghi ưu tiên bảo vệ. Điều 39 thay TT27/2025. NĐ43 Điều 40.2.d,e chấm dứt NĐ160/2013 và NĐ64/2019 từ 26-01-2026. Đã rà toàn bộ phụ lục I, gồm động vật và giống vật nuôi. [UT] [T85] [H43]
-
-Thủy sản áp dụng TT88/2025 (thay TT19/2018 ở Điều 33), đã sửa bởi TT33/2026, đọc theo bản hợp nhất 79 ngày 27-08-2026. Điều 13.4 dẫn phụ lục III. Đã đọc cả A, B, điều kiện khai thác và chú thích sửa đổi, gồm việc thêm cá trà sóc vào A.33a. Điều 14.2–3 quy định mục đích và thủ tục ngoại lệ. NĐ41 Điều 56.3 chấm dứt NĐ26/2019, NĐ12/2020, NĐ37/2024 và NĐ309/2025 từ 25-01-2026. [TS] [PL3] [H41]
-
-Luật Đầu tư Điều 6.1.c và phụ lục III điều chỉnh **kinh doanh mẫu vật nguồn gốc tự nhiên**. TT69, phụ lục II là danh mục **ngoại lai xâm hại** hiện hành. Hai chế độ này có mục đích riêng. TT47 sẽ thay TT69 từ 15-12-2026. Luật 24/2026 có các mốc áp dụng năm 2027 và sửa phụ lục IV. Đã kiểm chéo đợt rà soát của Bộ tính đến 01-10-2026 và các văn bản ban hành sau đợt này khi tra ngày 21-11. [KD] [KD24] [XL] [MOI] [RS]
+Mỗi lượt bắt dùng một ID ổn định và một khóa tiến độ `so.ca.caNN`. Bắt lại cùng loài giữ nguyên số mục đã xác nhận. Các dòng trống ở cột legacy (`∅`) là ID V2. Có thể sinh lại phần cá từ bảng thiết kế đã nhập bằng `node tools/v2/gen_g6_design.mjs --river-only` và kiểm byte với `--check`. `V2_DEFAULT=false`.
 
 ## Hồ sơ từng ID
 
-### ca01 · Cá đối / Mullet
+### ca01 · Cá đối mục / Flathead grey mullet
 
-- **Mô tả VI** Thân cá ánh bạc, dáng thuôn gọn. Ở vùng nước lợ cửa sông, một đàn cá đối lướt qua có thể để lại những vòng sóng nhỏ trên mặt nước.
-- **Mô tả EN** Silver scales cover a streamlined body. In the brackish river mouth, a shoal of mullet passing by can leave small rings on the surface.
-- **Tên tra** Cá đối, cá đối mục, mullet, Mugilidae, Mugil cephalus, Mugil lauvergnii, Mugil affinis, Liza affinis, Planiliza affinis, Planiliza lauvergnii.
-- **Định danh** Cần định danh. Phù Long, Cát Hải có cả Mugil cephalus và “M. affinis” ở bảng 1 dòng 15–16. Mục 97 của danh mục giống gọi loài thứ nhất là cá đối mục. Với tên thứ hai, CAS 33667 xếp Mugil affinis vào đồng danh của Planiliza lauvergnii. Thân bạc và đàn cá nước lợ phù hợp với cả hai. [HP] [TEN] [CAS 19549](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19549) · [CAS 33607](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=33607) · [CAS 33667](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=33667)
-- **Sách Đỏ** Không thấy. Dò bỏ dấu trả về “Cá dơi” (Mobula eregoodoo, cá đuối, hồ sơ biển FS55). Tên và họ của loài này khác các ứng viên cá đối. [FS55] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Đã tra cả Mugilidae và hai chi của các khả năng địa phương. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá đối mục có đầu rộng, hơi dẹt và hai vây lưng cách xa nhau. Đàn cá thường vào kiếm ăn ở cửa sông.
+- **Mô tả EN** This mullet has a broad, flattened head and two widely separated dorsal fins. Shoals feed in estuaries.
+- **Tên tra** Cá đối mục, Flathead grey mullet, Mugil cephalus.
+- **Định danh** Đã xác minh. Mục 97 của danh mục giống và mẫu khảo sát Phù Long cùng ghi cá đối mục. [CAS 19549](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19549) · [FishBase](https://www.fishbase.se/summary/Mugil-cephalus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/135567/155662225)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. G13d cần xác định cá đối nào nằm sau fish_ca_doi trước khi dùng tên loài hoặc hình nhận dạng trong lượt bắt cửa sông.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca01`.
 
-### ca02 · Cá rô phi / Tilapia
+### ca02 · Cá rô phi vằn / Nile tilapia
 
-- **Mô tả VI** Cá rô phi thân dẹt, vây lưng dài. Nhìn dọc sống lưng trước rồi tới phần mình, bạn sẽ dễ nhớ dáng cá hơn. Bên hồ yên, người câu còn ngó khoảng nước sát bờ trước khi thả mồi.
-- **Mô tả EN** Tilapia have flat bodies and long dorsal fins. Look along the back and then the body to remember the shape. By a quiet lake, anglers watch the water near the bank before casting.
-- **Tên tra** Cá rô phi, rô phi vằn, rô phi xanh, rô phi đen, tilapia, Oreochromis, Oreochromis niloticus, Perca nilotica, Oreochromis aureus, Chromis aureus, Oreochromis mossambicus, Chromis mossambicus, Tilapia mossambica.
-- **Định danh** Cần định danh. Bộ ghi rô phi vằn và rô phi xanh tại dòng 250–251, còn rô phi đen có dòng riêng trong danh mục ngoại lai. Thân dẹt và vây lưng dài chưa phân biệt được ba loài. [TEN] [XL] [CAS 19780](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19780) · [CAS 38612](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=38612) · [CAS 16622](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=16622) · [FishBase Oreochromis niloticus](https://fishbase.se/summary/Oreochromis-niloticus.html)
-- **Sách Đỏ** Không thấy. Ba loài Oreochromis đều vắng trong hai chỉ mục cá. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Không có dòng cho ba loài trong phụ lục thủy sản nguy cấp. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
-- **Ngoại lai** Khớp một khả năng. Phụ lục II.B dòng 5 ghi “Cá rô phi đen — Oreochromis mossambicus”. Đây là diện quản lý ngoại lai xâm hại, không phải lệnh cấm đánh bắt mọi cá rô phi. [XL]
-- **Câu bắt** Chưa đạt. Chủ nội dung phải tách tên loài ở hồ và rà lời mời thả hoặc phát tán cá nếu định danh ra rô phi đen.
+- **Mô tả VI** Những dải sẫm chạy ngang qua vây đuôi của cá rô phi vằn. Dọc lưng cá là một chiếc vây dài có gai ở phần trước.
+- **Mô tả EN** Dark bands cross the tail fin of the Nile tilapia. Spines line the front of its long dorsal fin.
+- **Tên tra** Cá rô phi vằn, Nile tilapia, Oreochromis niloticus, Perca nilotica.
+- **Định danh** Đã xác minh. Mục 250 và bảng 6 ở Tân Dân định danh rô phi vằn. Rô phi đen trong TT69 là loài khác. [CAS 19780](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19780) · [FishBase](https://www.fishbase.se/summary/Oreochromis-niloticus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166975/244856058)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
+- **Ngoại lai** Không thấy. [XL]
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca02`.
 
 ### ca03 · Cá chép / Common carp
 
-- **Mô tả VI** Những hàng vảy lớn của cá chép hiện rõ lúc cá lên gần mặt nước. Nhìn được vảy rồi cũng đừng lơi tay: cá còn khỏe. Giữ cần chắc, chờ cho ổn rồi hãy ngắm tiếp lớp vảy ấy.
-- **Mô tả EN** A carp's large scales show clearly near the surface. Keep a firm hold even while looking; the fish is strong. Wait for it to settle before studying the scales again.
-- **Tên tra** Cá chép, common carp, Cyprinus carpio, Cyprinus carpio communis.
-- **Định danh** Đã xác minh. Tên EN “Common carp” và tên VI trùng mục 59 “Cá chép — Cyprinus carpio”. C. carpio communis là tên đồng danh trong CAS. Vảy lớn riêng lẻ chỉ giúp nhận dạng sơ bộ. [TEN] [CAS 3028](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3028) · [CAS 67338](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=67338) · [FishBase Cyprinus carpio](https://fishbase.se/summary/Cyprinus-carpio.html)
-- **Sách Đỏ** Không thấy. FS28 và FS29 xếp Cyprinus dai và Cyprinus hyperdorsalis hạng CR. Đó là cá trữ và cá lợ thân cao, hai loài khác ca03. [FS28] [FS29] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Các dòng nhóm I số 14, 17–18 và 26 ghi Procypris merus, hai cá lợ và cá trữ. Tên chi gần hoặc chữ “chép” không tạo khớp với C. carpio. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. Dòng 17 và 26 có hai loài Cyprinus khác. [KD]
+- **Mô tả VI** Cá chép có hai đôi râu ở mép miệng, đôi phía sau dài hơn. Khi kiếm ăn sát đáy, cá có thể thò miệng ra để hút thức ăn.
+- **Mô tả EN** Common carp have two pairs of barbels at the mouth. The rear pair is longer. The mouth extends to draw in food from the bottom.
+- **Tên tra** Cá chép, Common carp, Cyprinus carpio, Cyprinus carpio communis.
+- **Định danh** Đã xác minh. Mục 59 và báo cáo môi trường của thành phố cùng ghi Cyprinus carpio. Đánh giá IUCN năm 2024 xếp LC, thay cho VU năm 2008. [CAS 3028](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3028) · [FishBase](https://www.fishbase.se/summary/Cyprinus-carpio.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/6181/3107721)
+- **Sách Đỏ** Không thấy. Các hồ sơ FS28 và FS29 ghi hai loài Cyprinus khác. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Cặp tên và nội dung giữ cần ở Tam Bạc có thể giữ cho ca03.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca03`.
 
-### ca04 · Cá bống / Goby
+### ca04 · Cá bống cát / Tank goby
 
-- **Mô tả VI** Cá bống có dáng nhỏ, thường ở gần đáy. Giữa vùng cửa sông, màu thân kín đáo khiến nó khó thấy hơn lớp nước phía trên.
-- **Mô tả EN** The little goby tends to stay close to the bottom. Its subdued coloring makes it harder to spot beneath the water at the river mouth.
-- **Tên tra** Cá bống, goby, cá bống cát, cá bống bớp, Gobiidae, Butidae, Eleotridae, Gobius giuris, Glossogobius giuris, Gobius viridipunctatus, Acentrogobius viridipunctatus, Gobius fuscus, Bathygobius fuscus, Bostrichthys sinensis, Bostrychus sinensis.
-- **Định danh** Cần định danh. Khảo sát Phù Long ghi Acentrogobius viridipunctatus và Bathygobius fuscus ở bảng 1 dòng 40–41. Tác giả ghi cá bống bớp từng có ở ngư trường Cát Bà – Long Châu nhưng vắng trong mẫu khảo sát (tr. 387, 391). Phụ lục IV dòng 14–15 phân biệt Bostrichthys sinensis với Glossogobius giuris. CAS dùng Bostrychus sinensis cho cá bống bớp thuộc Butidae. Tên “Goby” còn bao quát nhiều loài bống khác. [HP] [TEN] [CAS 18735](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=18735) · [CAS 18617](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=18617) · [CAS 18644](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=18644) · [CAS 19952](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19952)
-- **Sách Đỏ** Không thấy. Dò bỏ dấu trả về “Cá bông lau” (Pangasius krempfi, hồ sơ nước ngọt FS53). Đây là loài thuộc họ cá tra. Dáng cá nhỏ gần đáy trong game vẫn phù hợp với nhiều loài bống. [FS53] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Không ghép chữ “bống” với cá bỗng Spinibarbus denticulatus ở nhóm II dòng 1. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá bống cát có đầu hơi dẹt và miệng rộng. Hai vây bụng liền nhau thành một đĩa ở mặt dưới thân cá.
+- **Mô tả EN** The tank goby has a flattened head and a broad mouth. Its pelvic fins join to form a disc beneath the body.
+- **Tên tra** Cá bống cát, Tank goby, Glossogobius giuris, Gobius giuris.
+- **Định danh** Đã xác minh. Mục 15 ghép cá bống cát với đúng tên trên mẫu bảo tàng thu ở Tiên Lãng. [CAS 18735](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=18735) · [FishBase](https://www.fishbase.se/summary/Glossogobius-giuris.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/225469534/225189538)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. Cần tên VI đủ hẹp, tên EN tương ứng và dấu hiệu nhìn được cho fish_ca_bong trước khi tính lượt bắt cửa sông.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca04`.
 
 ### ca05 · Cá rô đồng / Climbing perch
 
-- **Mô tả VI** Cá rô đồng thân chắc, có vây lưng gai. Lúc gỡ cá, người chơi cần nâng nhẹ và để ý phần vây thay vì nắm vội.
-- **Mô tả EN** The sturdy climbing perch has a spiny dorsal fin. When unhooking one, lift it gently and mind the fin instead of grabbing hastily.
-- **Tên tra** Cá rô đồng, climbing perch, Anabas testudineus, Anthias testudineus, Anabantidae.
-- **Định danh** Đã xác minh. So khớp tên “Climbing perch”, tên gốc Anthias testudineus và dòng 249 “Cá rô đồng — Anabas testudineus”. Vây lưng gai trong Sổ phù hợp. [TEN] [CAS 51814](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=51814) · [FishBase Anabas testudineus](https://fishbase.se/summary/Anabas-testudineus.html)
-- **Sách Đỏ** Không thấy. Đã dò cả hai tổ hợp tên testudineus. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Không có dòng cùng tên hoặc dòng áp dụng cho họ Anabantidae. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Vây lưng của cá rô đồng có một hàng gai cứng. Cá có thể ngoi lên đớp không khí khi sống ở ao hoặc ruộng ít ôxy.
+- **Mô tả EN** A row of stiff spines runs along the dorsal fin. The climbing perch can gulp air at the surface of a poorly oxygenated pond.
+- **Tên tra** Cá rô đồng, Climbing perch, Anabas testudineus, Anthias testudineus.
+- **Định danh** Đã xác minh. Mục 249 và đánh giá môi trường Kinh Môn ghi cùng loài cá rô đồng. [CAS 51814](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=51814) · [FishBase](https://www.fishbase.se/summary/Anabas-testudineus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166543/174787197)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ nội dung gỡ cá và lưu ý vây lưng cho ca05.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca05`.
 
 ### ca06 · Cá trắm cỏ / Grass carp
 
-- **Mô tả VI** Cá trắm cỏ thân dài, vảy rõ từng hàng. Bạn thử lần mắt từ đầu tới đuôi rồi nhìn lại lớp vảy, hai nét ấy dễ nhớ hơn cái tên trên Sổ. Bóng cây cỏ bên bờ vẫn nằm trên mặt nước quanh chỗ câu.
-- **Mô tả EN** Grass carp have long bodies with clear rows of scales. Follow the shape from head to tail, then study the scales. Reflections of the bankside plants lie on the water around the fishing spot.
-- **Tên tra** Cá trắm cỏ, grass carp, Ctenopharyngodon idella, Ctenopharyngodon idellus, Leuciscus idella.
-- **Định danh** Đã xác minh. Grass carp và “Cá trắm cỏ — Ctenopharyngodon idella” ở dòng 288 cùng chỉ một loài. Tên gốc Leuciscus idella. Dòng 289 dành cho cá trắm đen. [TEN] [CAS 30285](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=30285) · [FishBase Ctenopharyngodon idella](https://fishbase.se/summary/Ctenopharyngodon-idella.html)
-- **Sách Đỏ** Không thấy. Đã dò tên hiện dùng, tên gốc và cách viết idellus. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Dòng tên của cá trắm cỏ thuộc bảng giống không tạo hạn chế theo phụ lục nguy cấp. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá trắm cỏ có thân dài, vảy lớn viền sẫm và miệng không râu. Cá trưởng thành ăn nhiều thực vật thủy sinh.
+- **Mô tả EN** Grass carp have an elongated body, large dark-edged scales and no barbels. Adults feed heavily on aquatic plants.
+- **Tên tra** Cá trắm cỏ, Grass carp, Ctenopharyngodon idella, Leuciscus idella, Ctenopharyngodon idellus.
+- **Định danh** Đã xác minh. Tên theo mục 288. Báo cáo thành phố ghi nhận loài này cùng cá chép và cá diếc. [CAS 30285](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=30285) · [FishBase](https://www.fishbase.se/summary/Ctenopharyngodon-idella.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/61295/3102796)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ ca06 trong nhóm khó gặp của trò chơi.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca06`.
 
-### ca07 · Cá mè trắng / Silver carp
+### ca07 · Cá mè trắng Hoa Nam / Silver carp
 
-- **Mô tả VI** Cá mè trắng thân dẹt, màu sáng. Đứng ở chỗ câu bên sông Cấm, nhìn ngang phần mình rồi đối chiếu lại dáng trong Sổ. Mặt nước rộng dễ làm mắt đi xa, chiếc phao trước mặt vẫn cần để ý đấy.
-- **Mô tả EN** Silver carp have flat, pale bodies. At a fishing spot on the Cấm, compare the side of the fish with its notebook shape. The broad water may draw your gaze away, but keep an eye on the float.
-- **Tên tra** Cá mè trắng, mè trắng Hoa Nam, mè trắng Việt Nam, silver carp, Hypophthalmichthys molitrix, Leuciscus molitrix, Hypophthalmichthys harmandi.
-- **Định danh** Cần định danh. Dòng 187 ghi mè trắng Hoa Nam, dòng 188 ghi mè trắng Việt Nam. CAS công nhận H. molitrix và H. harmandi là hai loài. “Silver carp” nghiêng về loài thứ nhất, tên VI và hình thân dẹt màu sáng chưa phân biệt. [TEN] [CAS 3213](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3213) · [CAS 53181](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=53181) · [FishBase Hypophthalmichthys molitrix](https://fishbase.se/summary/Hypophthalmichthys-molitrix.html)
-- **Sách Đỏ** Không thấy. Hai loài và tên gốc Leuciscus molitrix đều không có mục. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Cá mè Huế ở nhóm I dòng 21 mang tên Chanodichthys flavipinnis. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Mắt cá mè trắng Hoa Nam nằm thấp hơn miệng. Dọc bụng có một gờ sắc kéo từ vùng ngực đến trước vây hậu môn.
+- **Mô tả EN** The eyes of a silver carp sit below its mouth. A narrow keel runs along the belly from the chest to the anal fin.
+- **Tên tra** Cá mè trắng Hoa Nam, Silver carp, Hypophthalmichthys molitrix, Leuciscus molitrix.
+- **Định danh** Đã xác minh. Mục 187 chỉ mè trắng Hoa Nam. Mè trắng Việt Nam có dòng riêng ở mục 188. [CAS 3213](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3213) · [FishBase](https://www.fishbase.se/summary/Hypophthalmichthys-molitrix.html)
+- **IUCN** NT. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166081/6168056)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. G13d cần xác nhận tên Việt có định ngữ và căn cứ cho loài được mô tả trên sông Cấm.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca07`.
 
 ### ca08 · Cá mè hoa / Bighead carp
 
-- **Mô tả VI** Cá mè hoa có đầu lớn và những vệt màu không đều trên thân. Trong trang cá, đây là mục khó gặp. Thấy rồi thì nhìn kỹ mảng màu cạnh đầu, đừng chỉ nhớ mỗi dáng cá lướt qua.
-- **Mô tả EN** Bighead carp have large heads and uneven markings. This is a rare entry in the game's fish page. When you see one, study the marks beside its head as well as its outline.
-- **Tên tra** Cá mè hoa, bighead carp, Hypophthalmichthys nobilis, Aristichthys nobilis, Leuciscus nobilis.
-- **Định danh** Đã xác minh. Dòng 184 ghép cá mè hoa với Hypophthalmichthys nobilis. Tên gốc Leuciscus nobilis và tổ hợp cũ Aristichthys nobilis cùng dẫn tới bighead carp. Đầu lớn, thân loang phù hợp với hồ sơ. [TEN] [CAS 3642](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3642) · [FishBase Hypophthalmichthys nobilis](https://fishbase.se/summary/Hypophthalmichthys-nobilis.html)
-- **Sách Đỏ** Không thấy. Ba tổ hợp tên nobilis đã được dò. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Tên khoa học ở dòng cá mè Huế khác cả ba tổ hợp. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá mè hoa có đầu to, mắt nằm thấp và nhiều mảng sẫm loang trên sườn. Cá lọc sinh vật phù du trong nước làm thức ăn.
+- **Mô tả EN** Bighead carp have a large head, low-set eyes and dark blotches along their sides. They filter plankton from the water.
+- **Tên tra** Cá mè hoa, Bighead carp, Hypophthalmichthys nobilis, Aristichthys nobilis, Leuciscus nobilis.
+- **Định danh** Đã xác minh. Mục 184 và hồ sơ IUCN xác nhận cá mè hoa. Danh sách tại hai hồ dùng tên Việt. [CAS 3642](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3642) · [FishBase](https://www.fishbase.se/summary/Hypophthalmichthys-nobilis.html)
+- **IUCN** DD. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166172/1116524)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ câu nói về mục khó gặp trong Sổ cho ca08.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca08`.
 
-### ca09 · Cá trôi / Mud carp
+### ca09 · Cá trôi ta / Mud carp
 
-- **Mô tả VI** Cá trôi thân thuôn, hàng vảy xếp đều. Lúc nhìn gần, thử theo một hàng vảy dọc mình cá cho khỏi lẫn dáng. Bên sông Tam Bạc có buổi mưa nhẹ, tiếng nước rơi chen vào lúc người câu ngồi chờ.
-- **Mô tả EN** Mud carp have streamlined bodies and even rows of scales. Follow a row along the fish to remember its form. On a lightly rainy day by the Tam Bạc, drops join the sound of an angler's wait.
-- **Tên tra** Cá trôi, cá trôi ta, trôi mrigal, trôi Ấn Độ, mud carp, Disymphia molitorella, Cirrhinus molitorella, Leuciscus molitorella, Cirrhinus cirrhosus, Cyprinus cirrhosus, Cirrhinus mrigala, Labeo rohita, Cyprinus rohita, Henicorhynchus thaitui, Cirrhinus microlepis, Cirrhina microlepis.
-- **Định danh** Cần định danh. “Mud carp” và Tam Bạc ủng hộ cá trôi ta. Dòng 303 ghi Cirrhinus molitorella, CAS 2049 hiện dùng Disymphia molitorella cho loài lưu vực sông Hồng. Tên VI còn có trôi Ấn Độ và trôi mrigal ở dòng 300, 302. Hàng vảy trong Sổ chưa phân biệt ba khả năng. [TEN] [CAS 2049](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2049) · [CAS 3037](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3037) · [CAS 2263](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2263) · [FishBase Cirrhinus molitorella](https://fishbase.se/summary/Cirrhinus-molitorella.html)
-- **Sách Đỏ** Chỉ khớp tên gần. Cá trôi thái tự ở Phong Nha – Kẻ Bàng là VU D2 (FS32). Small scale mud carp là cá duồng xanh, VU A2ade ở lưu vực Đồng Nai và Mê Kông (FS27). Hai hồ sơ này không xác nhận sự hiện diện của các loài đó ở Tam Bạc. [FS32] [FS27] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Chỉ khớp tên gần. Cirrhinus microlepis thuộc nhóm II dòng 13, cấm 01/4–31/8, cỡ tối thiểu 30 cm. Các tên cá trôi ta, mrigal và rohita không có trong hai nhóm. [PL3] [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá trôi ta có miệng nằm thấp dưới mõm. Khi kiếm ăn gần đáy, cá ăn tảo và cả mùn hữu cơ lẫn trong bùn.
+- **Mô tả EN** The mud carp has a mouth set low on its snout. It feeds near the bottom on algae and organic matter in the sediment.
+- **Tên tra** Cá trôi ta, Mud carp, Disymphia molitorella, Cirrhinus molitorella, Cirrhina molitorella, Leuciscus molitorella.
+- **Định danh** Đã xác minh. CAS dùng Disymphia molitorella. IUCN và mục 303 dùng tổ hợp cũ Cirrhinus molitorella cho cùng loài. [CAS 2049](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2049) · [FishBase](https://www.fishbase.se/summary/Cirrhinus-molitorella.html)
+- **IUCN** NT. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166016/6168828)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. Cần bằng chứng để chốt cặp tên cá trôi ở Tam Bạc trước khi mở bắt. Không áp mùa hoặc kích thước của cá duồng cho cả nhóm.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca09`.
 
 ### ca10 · Cá trê phi / African sharptooth catfish
 
-- **Mô tả VI** Cá trê phi có râu và làn da trơn. Nhìn kỹ quanh miệng cá sẽ thấy những sợi râu nhỏ, khác hẳn dáng cá có vảy bên cạnh.
-- **Mô tả EN** African sharptooth catfish have whiskers and smooth skin. Look around the mouth for the fine barbels, quite unlike the scales on neighboring fish.
-- **Tên tra** Cá trê phi, African sharptooth catfish, North African catfish, Clarias gariepinus, Silurus gariepinus, Heterobranchus gariepinus, Clarias lazera.
-- **Định danh** Đã xác minh. Dòng 297 ghi cá trê phi là Clarias gariepinus. Danh pháp gốc Silurus (Heterobranchus) gariepinus, Clarias lazera là đồng danh. Kết quả khớp đến loài ở cả hai ngôn ngữ. [TEN] [CAS 4652](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4652) · [CAS 4658](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4658) · [FishBase Clarias gariepinus](https://fishbase.se/ComNames/CommonNamesList.php?ID=1934&GenusName=Clarias&SpeciesName=gariepinus&StockCode=2130)
-- **Sách Đỏ** Không thấy. Đã dò tên hiện dùng, tên gốc và tên cũ lazera. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Nhóm I dòng 34–35 ghi Clarias meladerma và C. batrachus. Cả hai là loài khác. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
-- **Ngoại lai** Không thấy. Dòng 6 mục B của phụ lục II cũ có C. gariepinus. Điều 7 TT69 đã thay TT35 từ 15-01-2026. [CU] [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ mô tả râu và da trơn của ca10.
-
-### ca11 · Cá quả / Snakehead
-
-- **Mô tả VI** Cá quả có thân dài, đầu bè. Cứ nhìn phần đầu trước rồi đưa mắt dọc mình, bạn sẽ thấy hai nét này đi với nhau rõ thế nào. Ghi dáng cá nước ngọt ấy vào Sổ, còn lúc chờ cá thì đừng nóng ruột.
-- **Mô tả EN** Snakehead have long bodies and broad, flat heads. Look at the head first, then along the body to see the two shapes together. Note this freshwater fish in the book and stay patient while waiting for a catch.
-- **Tên tra** Cá quả, cá lóc, cá chuối, cá chuối hoa, cá trèo đồi, snakehead, Channa striata, Ophicephalus striatus, Channa maculata, Bostrychus maculatus, Ophiocephalus maculatus, Channa maculate, Channa asiatica, Gymnotus asiaticus, Channa hoaluensis, Channa ninhbinhensis, Chana asiatica.
-- **Định danh** Cần định danh. FishBase ghi “Cá quả” cho Channa striata. Dòng 81–82 phân biệt cá chuối hoa và cá chuối/cá sộp/cá lóc. Phụ lục in “Channa maculate/Ophiocephalus maculatus” ở dòng 81, CAS dùng C. maculata. Tên EN cấp nhóm và dấu đầu bè chưa loại được cá trèo đồi của đồng bằng lưu vực sông Hồng. [TEN] [FS60] [CAS 19505](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19505) · [CAS 19491](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19491) · [CAS 19487](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19487) · [FishBase Channa striata](https://fishbase.se/ComNames/CommonNamesList.php?ID=343&GenusName=Channa&SpeciesName=striata&StockCode=357)
-- **Sách Đỏ** Khớp một khả năng. FS60 ghi Channa asiatica hạng VU A2cd, kèm C. hoaluensis và C. ninhbinhensis. Hai ứng viên striata và maculata không có hồ sơ trong các trang đã tra. [FS60] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Khớp một khả năng. Phụ lục III.A.II dòng 36, tr. 59 bản hợp nhất, ghi “Cá trèo đồi — Channa asiatica”. Điều 14 khoản 1–3 cấm khai thác nhóm I ngoài thực tế, trừ một số mục đích chuyên biệt cần chấp thuận bằng văn bản. [PL3] [TS]
-- **Kinh doanh** Khớp một khả năng. PL III phần thủy sản nhóm I, lớp cá xương, dòng 36 tr. PDF 62 in “Cá trèo đồi — Chana asiatica”. Đối chiếu cùng tên Việt và dòng 36 của TT88 ghi Channa asiatica. Điều 6.1.c cấm kinh doanh mẫu vật khai thác từ tự nhiên thuộc diện này. [KD]
+- **Mô tả VI** Cá trê phi có da trơn, đầu bè và bốn đôi râu quanh miệng. Vây lưng và vây hậu môn đều dài, tách khỏi vây đuôi.
+- **Mô tả EN** This scaleless catfish has a broad head and four pairs of barbels. Its long dorsal and anal fins are separate from the tail.
+- **Tên tra** Cá trê phi, African sharptooth catfish, Clarias gariepinus, Clarias lazera, Silurus gariepinus.
+- **Định danh** Đã xác minh. Mục 297 và bảng 6 ở Tân Dân ghi cá trê phi. Giữ tên Anh đã dùng ở vòng trước. [CAS 4652](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4652) · [FishBase](https://www.fishbase.se/summary/Clarias-gariepinus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166023/155051767)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. Không cho ca11 thành phần thưởng câu nếu còn có thể là C. asiatica. Chủ nội dung phải chứng minh loài hoặc quyết định xử lý mục câu rồi sửa cả VI/EN.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca10`.
 
-### ca12 · Cá diếc / Crucian carp
+### ca11 · Cá lóc / Striped snakehead
 
-- **Mô tả VI** Cá diếc thân dẹt, vảy ánh vàng nâu. Khi nhìn bên mình, để ý sắc vảy ấy trước khi gọi tên cá. Bên hồ, phao có đứng yên lâu thì cứ chờ; nhìn bóng cây một chút rồi lại xem phao nhá.
-- **Mô tả EN** Crucian carp have flat bodies and golden-brown scales. Notice that color before naming the fish. By the lake, wait if the float stays still; glance at the tree reflections, then back to the float.
-- **Tên tra** Cá diếc, crucian carp, goldfish, Carassius auratus, Cyprinus auratus, Carassius carassius, Cyprinus carassius.
-- **Định danh** Xung đột VI/EN. Dòng 87 gọi Carassius auratus là “Cá diếc”. Tên chính trên FishBase là “Crucian carp” cho C. carassius và “Goldfish” cho C. auratus. FishBase cũng ghi “Crucian carp” là tên địa phương của C. auratus tại Úc (hạng tên 3). Vì thế tên Việt và tên Anh dẫn tới hai hồ sơ khi tra theo tên chính, dù tên phổ thông có giao nhau. CAS công nhận cả hai loài. Màu vàng nâu và dáng dẹt chưa đủ để chốt loài định mô tả. [TEN] [DIEC] [CAS 2009](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2009) · [CAS 3101](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3101) · [FishBase Carassius carassius](https://fishbase.se/summary/Carassius-carassius.html) · [FishBase Carassius auratus](https://fishbase.se/summary/Carassius-auratus.html)
-- **Sách Đỏ** Không thấy. Đã dò hai loài Carassius và hai tổ hợp gốc thuộc Cyprinus. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Không có mục khớp với hai loài đang tranh chấp. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá lóc có đầu bè, vây lưng dài và những vạch sẫm xiên trên sườn. Cá thường rình mồi giữa đám cây thủy sinh ở vùng nước lặng.
+- **Mô tả EN** The striped snakehead has a broad head, a long dorsal fin and slanting dark bands on its flanks. It ambushes prey among water plants.
+- **Tên tra** Cá lóc, Striped snakehead, Channa striata, Ophicephalus striatus, Ophiocephalus striatus.
+- **Định danh** Đã xác minh. Mục 82 ghi cá lóc. Mẫu ROMI072325 do Bảo tàng Hoàng gia Ontario lưu giữ được thu ở Tiên Lãng năm 2000. Cá trèo đồi thuộc hồ sơ FS60. [CAS 19505](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19505) · [FishBase](https://www.fishbase.se/summary/Channa-striata.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166563/60591113)
+- **Sách Đỏ** Không thấy. FS60 ghi cá trèo đồi Channa asiatica. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. Biên tập và bản địa hóa phải thống nhất một loài ở cả hai bản trước khi sửa nhãn cá bắt được.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca11`.
 
-### ca13 · Cá chim trắng nước ngọt / Freshwater pacu
+### ca12 · Cá diếc / Goldfish
 
-- **Mô tả VI** Cá chim trắng nước ngọt có thân dẹt, trông gần như tròn khi nghiêng mình. Tên gọi quen thuộc dễ làm người mới nhầm với cá biển.
-- **Mô tả EN** The freshwater pacu has a flat body that looks almost round from the side. Its familiar Vietnamese name can lead newcomers to confuse it with sea fish.
-- **Tên tra** Cá chim trắng nước ngọt, cá chim trắng toàn thân, freshwater pacu, pacu, Piaractus brachypomus, Myletes brachypomus, Colossoma brachypomum, Colossoma macropomum, Myletes macropomus.
-- **Định danh** Cần định danh. Dòng 68 chỉ về Piaractus brachypomus, dòng 67 là cá chim trắng biển Pampus argenteus. FishBase ghi “Pacu” cho cả P. brachypomus và Colossoma macropomum. Dáng tròn, dẹt và chữ nước ngọt chỉ loại được cá biển. Chưa có chứng cứ về loài pacu thứ hai ở điểm câu sông Cấm. [TEN] [CAS 4274](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4274) · [CAS 4048](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=4048) · [FishBase Piaractus brachypomus](https://fishbase.se/ComNames/CommonNamesList.php?ID=5808&GenusName=Piaractus&SpeciesName=brachypomus&StockCode=6104) · [FishBase Colossoma macropomum](https://fishbase.se/ComNames/CommonNamesList.php?ID=263&GenusName=Colossoma&SpeciesName=macropomum&StockCode=277)
-- **Sách Đỏ** Không thấy. Các tên Piaractus, Colossoma và tổ hợp gốc đã nêu đều không có hồ sơ cá tương ứng. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Đã dò hai loài nước ngọt, không dùng Pampus argenteus để quyết định ca13. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
-- **Ngoại lai** Không thấy. TT35 cũ ghi Piaractus brachypomus (Colossoma brachypomum) tại phụ lục II.B.1. Tên Colossoma macropomum chỉ loài khác. TT69 hiện hành không liệt kê hai ứng viên này. [CU] [XL]
-- **Câu bắt** Chưa đạt. Cần xác nhận loài pacu và sửa tên EN đủ hẹp cho sông Cấm. Không chuyển ID sang cá chim biển.
-
-### ca14 · Cá mương / Sharpbelly
-
-- **Mô tả VI** Cá mương nhỏ và thon, ánh bạc khi bắt sáng. Một đàn lướt gần mặt nước trông như những nét ngắn vừa vẽ rồi xóa.
-- **Mô tả EN** Sharpbellies are small and slender, flashing silver in the light. A shoal near the surface looks like short strokes appearing and vanishing.
-- **Tên tra** Cá mương, cá dầu sông thân mỏng, sharpbelly, Hemiculter leucisculus, Culter leucisculus, Pseudohemiculter dispar, Hemiculter dispar.
-- **Định danh** Cần định danh. EN “Sharpbelly” khớp Hemiculter leucisculus. VAST ghi nguyên văn “Cá mương, Cá dầu thân mỏng” cho Pseudohemiculter dispar. Thân bạc và tập tính theo đàn chưa đủ để gạt hồ sơ thứ hai chỉ theo tên EN. [FS47] [CAS 3208](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3208) · [CAS 52907](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=52907) · [FishBase Hemiculter leucisculus](https://fishbase.se/summary/Hemiculter-leucisculus.html)
-- **Sách Đỏ** Khớp một khả năng. FS47 xếp Pseudohemiculter dispar hạng VU A2cde, ghi nhận ở các lưu vực miền Bắc và miền Trung. Hemiculter leucisculus không có mục trong hai chỉ mục cá. [FS47] [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Cả hai loài và các tổ hợp gốc đều vắng trong phụ lục III. Đề xuất bảo tồn của FS47 không phải một dòng cấm khai thác. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá diếc có thân dẹp và miệng nhỏ không râu. Cá sống ngoài tự nhiên thường có màu nâu ôliu hoặc ánh đồng.
+- **Mô tả EN** Wild goldfish are typically olive-brown or bronze. They have a deep, flattened body and a small mouth without barbels.
+- **Tên tra** Cá diếc, Goldfish, Carassius auratus, Cyprinus auratus.
+- **Định danh** Đã xác minh. Mục 87 và báo cáo địa phương đều dùng Carassius auratus. Tên Anh Goldfish khớp loài này. [CAS 2009](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2009) · [FishBase](https://www.fishbase.se/summary/Carassius-auratus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166083/1110472)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Chưa đạt. Không đưa cá mương hạng VU vào phần thưởng câu hồ. G13d cần bằng chứng phân biệt loài, sau đó thống nhất cả hai tên và phần mô tả.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca12`.
+
+### ca13 · Cá tráp vây vàng / Yellowfin seabream
+
+- **Mô tả VI** Cá tráp vây vàng có thân dẹp, sườn ánh bạc. Vây bụng và vây hậu môn màu vàng nổi bật khi cá xoay mình trong nước lợ.
+- **Mô tả EN** This seabream has a deep, silvery body. Its yellow pelvic and anal fins stand out when it turns in brackish water.
+- **Tên tra** Cá tráp vây vàng, Yellowfin seabream, Acanthopagrus latus, Sparus latus.
+- **Định danh** Đã xác minh. Mục 287 và nghiên cứu của Cao Văn Hạnh ở Hải Phòng ghép cùng cặp tên. CAS xác nhận vùng phân bố ở Việt Nam. [CAS 15706](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=15706) · [FishBase](https://www.fishbase.se/summary/Acanthopagrus-latus.html)
+- **IUCN** DD. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/170263/1304848)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
+- **Ngoại lai** Không thấy. [XL]
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca13`.
+
+### ca14 · Cá mương xanh / Sharpbelly
+
+- **Mô tả VI** Cá mương xanh có thân thon dẹp, hai bên sườn ánh bạc. Dọc bụng có gờ sắc, còn miệng nhỏ hướng chếch lên trên.
+- **Mô tả EN** The sharpbelly has a slender, silvery body and a pronounced keel along its belly. Its small mouth angles upwards.
+- **Tên tra** Cá mương xanh, Sharpbelly, Hemiculter leucisculus, Culter leucisculus.
+- **Định danh** Đã xác minh. Khảo sát cá Hành lang 1 ghi Hemiculter leucisculus ở đồng bằng sông Hồng. Tên Việt và tên khoa học cùng xuất hiện ở Đồng Rui, bảng 4.1 dòng 4. Cá dầu thân mỏng trong hồ sơ FS47 là một loài khác. [CAS 3208](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=3208) · [FishBase](https://www.fishbase.se/summary/Hemiculter-leucisculus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166193/1118671)
+- **Sách Đỏ** Không thấy. FS47 ghi cá dầu thân mỏng Pseudohemiculter dispar. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
+- **Ngoại lai** Không thấy. [XL]
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca14`.
 
 ### ca15 · Cá chạch đồng / Pond loach
 
-- **Mô tả VI** Cá chạch đồng thân dài, nhỏ, sống ở nước ngọt và ở sát đáy. Đây là mục khó gặp trong Sổ. Nhìn kỹ thân mảnh của cá rồi mới lật trang; phần dáng ấy dễ bị bỏ qua nếu xem vội.
-- **Mô tả EN** Pond loaches are small, long freshwater fish found near the bottom. This is a rare notebook entry. Study the slender body before turning the page; its shape is easy to miss in a hurry.
-- **Tên tra** Cá chạch đồng, cá chạch bùn, pond loach, Misgurnus anguillicaudatus, Cobitis anguillicaudata.
-- **Định danh** Đã xác minh. Tạp chí Thủy sản Việt Nam ghi trực tiếp “Cá chạch đồng (chạch bùn)”, kèm Misgurnus anguillicaudatus. FishBase ghi “Pond loach” và phụ lục IV dòng 48 dùng tên chạch bùn. Ba căn cứ cùng dẫn tới một loài. [DONG] [TEN] [CAS 2327](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2327) · [FishBase Misgurnus anguillicaudatus](https://fishbase.se/summary/Misgurnus-anguillicaudatus.html)
-- **Sách Đỏ** Không thấy. Không chuyển hạng của các loài chạch đá hoặc chạch hang thuộc chi khác sang chạch đồng. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Tên Misgurnus anguillicaudatus và tổ hợp gốc không có ở hai nhóm. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Cá chạch đồng có thân dài như chiếc đũa và năm đôi râu ngắn quanh miệng. Cá dùng râu dò thức ăn trên nền bùn mềm.
+- **Mô tả EN** The pond loach has a slender body and five pairs of short barbels around its mouth. It uses them to find food on soft mud.
+- **Tên tra** Cá chạch đồng, Pond loach, Misgurnus anguillicaudatus, Cobitis anguillicaudata.
+- **Định danh** Đã xác minh. CAS và FishBase ghép đúng tên loài với Pond loach. Danh sách Đồng Rui ghi đồng danh tiếng Việt cá chạch bùn ở dòng 14. [CAS 2327](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=2327) · [FishBase](https://www.fishbase.se/summary/Misgurnus-anguillicaudatus.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/166158/1115635)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ ca15 là mục khó gặp trong Sổ ở Tam Bạc.
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca15`.
 
 ### ca16 · Cá sặc rằn / Snakeskin gourami
 
-- **Mô tả VI** Cá sặc rằn thân dẹt, có vệt sẫm trên mình. Bạn nhìn những vệt ấy trước, rồi so với đường viền thân cá nước ngọt này. Chưa nhớ tên thì cứ mở lại Sổ, mảng sẫm vẫn là nét để nhận ra.
-- **Mô tả EN** Snakeskin gourami have flat bodies with dark markings. Look at those patches and then the outline of this freshwater fish. If the name slips your mind, the markings help you find it again in the notebook.
-- **Tên tra** Cá sặc rằn, snakeskin gourami, Trichopodus pectoralis, Trichogaster pectoralis.
-- **Định danh** Đã xác minh. Dòng 255 in “Cá sặc rằn — Trichogaster pectoralis”. CAS ghi tên gốc và tên hiện dùng Trichopodus pectoralis Regan, 1910. Cùng một loài với “Snakeskin gourami”. [TEN] [CAS 19479](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19479) · [FishBase Trichopodus pectoralis](https://fishbase.se/summary/Trichopodus-pectoralis.html)
-- **Sách Đỏ** Không thấy. Đã dò cả hai tên chi với định danh pectoralis. [N] [M]
-- **Ưu tiên bảo vệ** Không thấy. Các tên đã tra không khớp cột ưu tiên bảo vệ (X). [UT]
-- **Thủy sản** Không thấy. Không có dòng khớp với hai tổ hợp danh pháp. [TS]
-- **Kinh doanh** Không thấy tên ứng viên ở phụ lục III. [KD]
+- **Mô tả VI** Trên sườn cá sặc rằn có những vạch sẫm xiên qua một dải dọc thân. Hai vây bụng mảnh như sợi chỉ giúp cá thăm dò xung quanh.
+- **Mô tả EN** Dark slanting bars cross a lengthwise stripe on the snakeskin gourami. Its threadlike pelvic fins help it feel its surroundings.
+- **Tên tra** Cá sặc rằn, Snakeskin gourami, Trichopodus pectoralis, Trichogaster pectoralis.
+- **Định danh** Đã xác minh. Mục 255 dùng tổ hợp cũ Trichogaster pectoralis. Thành phố có định mức cá giống cho loài này. [CAS 19479](https://researcharchive.calacademy.org/research/ichthyology/catalog/fishcatget.asp?spid=19479) · [FishBase](https://www.fishbase.se/summary/Trichopodus-pectoralis.html)
+- **IUCN** LC. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/188087/1852593)
+- **Sách Đỏ** Không thấy. [N] [M]
+- **Ưu tiên bảo vệ** Không thấy. [UT]
+- **Thủy sản** Không thấy. [TS]
+- **Kinh doanh** Không thấy. [KD]
 - **Ngoại lai** Không thấy. [XL]
-- **Câu bắt** Đạt theo loài. Có thể giữ nhận dạng theo vân sẫm và liên kết cuối bảng river_16.
-
-## Bàn giao G13d, bản địa hóa và G6/G16
-
-1. Chủ nội dung chốt định danh cho ca01, ca02, ca04, ca07, ca09, ca11, ca13 và ca14, xử lý cặp tên xung đột của ca12. Với ca11 và ca14, cần đặc điểm phân biệt được ứng viên có hồ sơ VU. Với ca02, phải phân biệt rô phi đen. Nếu loài đích thuộc diện cần tránh khi câu, chuyển quyết định bỏ, đổi hoặc chuyển thành mục quan sát cho chủ nội dung.
-2. Sau quyết định, sửa nguồn tên, mô tả VI/EN, nhãn kết quả bắt và hình nhận dạng tương ứng ở Sổ, bảng cá, bản địa hóa. Nếu cần đổi hoặc rút một loài, G6/G16 xử lý slot, ID legacy, tiến độ Sổ đã lưu và phần thưởng ở cả phiên đơn lẫn máy chủ.
-3. Sinh lại bảng cá sông và bảng chạy thật bằng `tools/v2/gen_g6_design.mjs` với bộ đầu vào G6 đã duyệt. Đối chiếu catalog G16 bằng `tools/v2/gen_so16.mjs`, chạy kiểm tra các tệp đã sinh, thử lại cả hai tên trong hồ sơ và phụ lục hiện hành, chạy bốn hồi quy G13FISH1. Chỉ trình mở câu sau khi đối chiếu đủ 16 mục và xử lý xong các ID chưa đạt. Nếu ngày mở từ 15-12-2026, tra lại ca02, ca10 và ca13 theo phụ lục ngoại lai của TT47. Giữ `V2_DEFAULT=false` và cổng câu biển theo Q9. [MOI]
-4. Đánh giá này theo loài. Công văn 4559 của Hải Phòng định vị riêng vùng cấm theo mùa, trong đó có đoạn sông Rạng – Văn Úc (01/3–30/6). Khi rà điểm câu thật, cần so tọa độ và ngày với ranh giới ghi trong phụ lục. [VUNG]
+- **Câu bắt** Đạt theo loài. Mục Sổ `so.ca.ca16`.
 
 ## Sổ nguồn
 
-Tra công khai ngày **21-11-2026**. Các số trang PDF đếm từ 1. Dấu · trong trích dẫn nối hai ô của cùng hàng. SHA-256 là của PDF đầy đủ hoặc của trích xuất web UTF-8 được lưu tại `OUT/originals/`. `OUT/sources.json` có URL, trang, tên, băm bản tải, kết quả dò và kết luận từng ID. Các trường hợp chỉ khớp một phần tên được xét lại theo hồ sơ gốc.
+Bảng dưới ghi phiên bản và bản băm của các tài liệu Việt Nam thu ở vòng G13FISH1 ngày 21-11-2026. Bản số hóa và tệp gốc nằm trong `jobs-out/G13FISH1/originals/`. Ngày 23-11 đã dò lại danh mục theo đúng 16 loài đã chọn. Các đường dẫn ở bảng loài dẫn tới hồ sơ IUCN và tài liệu địa phương tương ứng.
 
 | Mã | Loại nguồn | Ấn bản hoặc văn bản | Trang hoặc mục | Ngày áp dụng hoặc phiên bản | Trích ngắn | SHA-256 |
 | --- | --- | --- | --- | --- | --- | --- |

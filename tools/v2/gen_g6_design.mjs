@@ -195,6 +195,66 @@ function envelope(body) {
   return { version: 1, owner: 'G6', schema: Object.fromEntries(Object.entries(body).map(([key, value]) => [key, Array.isArray(value) ? 'array' : typeof value])), rowOwners: { rows: 'G6', sources: 'respective source owners', proposals: 'G6 proposal; editable, not owner decision' }, ...body };
 }
 
+const fishFile = 'content/v2/fish.json';
+const notebookFile = 'content/v2/so/ca.json';
+const indexFile = 'content/v2/so_index.json';
+
+function riverSpecies(design, slot, entry, indexRow, rulesSource, identitySource) {
+  if (!design || !entry || design.id !== slot.id || design.soId !== slot.soId || slot.soId !== 'so.ca.' + entry.id
+    || slot.water !== entry.water || slot.rare !== entry.rare || slot.legacy !== entry.legacy
+    || indexRow?.interimId !== entry.id || indexRow.unlockKind !== 'fish' || !indexRow.countsTowardProgress
+    || !/^[A-Z][a-z]+ [a-z]+$/.test(slot.scientificName)
+    || ['vi', 'en'].some(lang => !slot.name[lang] || slot.name[lang] !== entry.name[lang]
+      || slot.name[lang] !== entry.title[lang] || slot.name[lang] !== indexRow.title[lang])) {
+    throw Error('Fish/Sổ species mismatch: ' + slot.id);
+  }
+  const { id, soId, weightG, art, look, mesh, tex, icon, source, weightStatus } = design;
+  const catchRules = { water: entry.water, bestPeriods: entry.bestPeriods, bestWeather: entry.bestWeather };
+  return { id, soId, rare: slot.rare, weightG, catchRules, art, look, mesh, tex, icon, price: slot.legacy ? slot.price : null,
+    source, rulesSource, identitySource, weightStatus, scientificName: slot.scientificName };
+}
+
+function checkRiverSpecies(rows) {
+  for (const key of ['id', 'soId', 'scientificName']) {
+    if (rows.length !== 16 || new Set(rows.map(row => row[key])).size !== 16) throw Error('Expected sixteen distinct river ' + key);
+  }
+}
+
+function runtimeCode(runtime, fishRows, tourEntries) {
+  return `${HEADER}import { freezeData } from '../../econ.js';\nexport const SERVICE_DESIGN = freezeData(${JSON.stringify(runtime)});\nexport const RIVER_FISH = freezeData(${JSON.stringify(fishRows)});\nexport const TOUR_ENTRIES = freezeData(${JSON.stringify(tourEntries)});\n`;
+}
+
+// A notebook edit needs only the published D5 art/geometry and the three live G0/G13 tables.
+// Use the full --input path when changing the D5 design itself.
+async function refreshRiver() {
+  const read = file => fs.readFileSync(path.join(ROOT, file));
+  const river = JSON.parse(read('content/v2/fish_river.json'));
+  const service = JSON.parse(read('content/v2/jobs_service.json'));
+  const { SERVICE_DESIGN, TOUR_ENTRIES } = await import('../../js/shared/v2/jobs/service/design.js');
+  const updatedSources = {};
+  function content(file) {
+    const bytes = read(file);
+    updatedSources['repo:' + file] = { sha256: sha(bytes) };
+    return JSON.parse(bytes);
+  }
+  const fish = content(fishFile), notebook = content(notebookFile), index = content(indexFile);
+  const ref = (file, pointer) => ({ file: 'repo:' + file, pointer, ...updatedSources['repo:' + file] });
+  const media = new Map(river.rows.map(row => [row.id, row]));
+  if (media.size !== 16 || river.rows.length !== 16) throw Error('Expected sixteen D5 river slots');
+  const rows = fish.rows.map((slot, i) => {
+    const j = notebook.entries.findIndex(entry => 'so.ca.' + entry.id === slot.soId);
+    return riverSpecies(media.get(slot.id), slot, notebook.entries[j], index.rows.find(row => row.id === slot.soId),
+      ref(notebookFile, '/entries/' + j), ref(fishFile, '/rows/' + i));
+  });
+  checkRiverSpecies(rows);
+  const withSources = table => ({ ...table, sources: { ...table.sources, ...updatedSources } });
+  return new Map([
+    ['content/v2/jobs_service.json', Buffer.from(json(withSources(service)))],
+    ['content/v2/fish_river.json', Buffer.from(json(withSources({ ...river, rows })))],
+    ['js/shared/v2/jobs/service/design.js', Buffer.from(runtimeCode(withSources(SERVICE_DESIGN), rows, TOUR_ENTRIES))],
+  ]);
+}
+
 export function buildDesign({ input, root = ROOT }) {
   input = path.resolve(input); root = path.resolve(root);
   const outputs = new Map(), sources = {};
@@ -227,9 +287,9 @@ export function buildDesign({ input, root = ROOT }) {
   const budgets = data('D5/data/budgets.json'), sounds = data('D5/data/sound_cues.json');
   const gaps = data('D5/data/d2_icons_add.json'), d2 = data('D2/icons.json');
   const activities = data('activities3d/fish/fish.json');
-  const jobs = repoData('content/v2/jobs.json'), fish = repoData('content/v2/fish.json');
-  const ca = repoData('content/v2/so/ca.json'), buildings = repoData('content/v2/so/cong_trinh.json'), stories = repoData('content/v2/so/chuyen_cu.json');
-  const soIndex = repoData('content/v2/so_index.json');
+  const jobs = repoData('content/v2/jobs.json'), fish = repoData(fishFile);
+  const ca = repoData(notebookFile), buildings = repoData('content/v2/so/cong_trinh.json'), stories = repoData('content/v2/so/chuyen_cu.json');
+  const soIndex = repoData(indexFile);
   const sourceLookup = (page, interimId) => {
     const matches = soIndex.rows.filter(r => r.interimId === interimId && r.interimFile === `content/v2/so/${page}.json`);
     if (matches.length !== 1) throw Error(`Sổ namespace mismatch: ${page}/${interimId}`);
@@ -332,12 +392,13 @@ export function buildDesign({ input, root = ROOT }) {
     }
     if (!Array.isArray(weightG) || weightG.length !== 2 || weightG.some(n => !Number.isSafeInteger(n) || n <= 0) || weightG[0] > weightG[1]) throw Error(`Invalid fish weight: ${row.id}`);
     const glyph = d2Icons.get(icon) || gapIcons.get(icon);
-    return { id: row.id, soId: row.soId, rare: row.rare, weightG, catchRules: { water: so.water, bestPeriods: so.bestPeriods, bestWeather: so.bestWeather }, art, look, mesh, tex,
+    return riverSpecies({ id: row.id, soId: row.soId, weightG, art, look, mesh, tex,
       icon: { id: icon, symbol: glyph.symbol, sprite: 'assets/v2/d2-icons.svg', owner: gapIcons.has(icon) ? 'G16a/D5-gap' : 'G16a/D2', pendingMerge: true },
-      price: row.legacy ? row.price : null, source, rulesSource: ref('content/v2/so/ca.json', `/entries/${ca.entries.indexOf(so)}`, true), identitySource: ref('content/v2/fish.json', `/rows/${i}`, true),
-      weightStatus: 'design range; not survey data or owner economy' };
+      source, weightStatus: 'design range; not survey data or owner economy' },
+      row, so, soIndex.rows.find(r => r.id === row.soId), ref(notebookFile, `/entries/${ca.entries.indexOf(so)}`, true), ref(fishFile, `/rows/${i}`, true));
   });
-  if (fishRows.length !== 16 || new Set(fishRows.map(r => r.id)).size !== 16 || fishRows.filter(r => r.rare).length !== 4 || fishD5.species.length !== 12) throw Error('River species count mismatch');
+  checkRiverSpecies(fishRows);
+  if (fishRows.filter(r => r.rare).length !== 4 || fishD5.species.length !== 12) throw Error('River species count mismatch');
   const serviceIds = ['chup_anh', 'huong_dan', 'sua_xe', 'ban_hang_cho', 'ngu_dan_song'];
   if (d5.jobs.length !== serviceIds.length || serviceIds.some(id => !d5.jobs.some(j => j.id === id))) throw Error('D5 service job id mismatch');
   const rows = d5.jobs.map((authored, i) => {
@@ -445,7 +506,7 @@ export function buildDesign({ input, root = ROOT }) {
     mechanicFaults: { parts: mechanicFaults.parts, symptomLabels: mechanicFaults.symptomLabels, mappings: [], missingMapping: true },
     props: Object.fromEntries(Object.entries(projectedProps).map(([id, p]) => [id, Object.fromEntries(Object.entries(p).filter(([key]) => ['ref', 'dims', 'tris', 'calls', 'injectable', 'bowEye'].includes(key)))])),
   };
-  const code = `${HEADER}import { freezeData } from '../../econ.js';\nexport const SERVICE_DESIGN = freezeData(${JSON.stringify(runtime)});\nexport const RIVER_FISH = freezeData(${JSON.stringify(fishRows)});\nexport const TOUR_ENTRIES = freezeData(${JSON.stringify(tourEntries)});\n`;
+  const code = runtimeCode(runtime, fishRows, tourEntries);
   if (/\bdocument\b|\bwindow\b|\bfetch\b|localStorage|node:|Date\.now|Math\.random/.test(code)) throw Error('Forbidden ambient term in runtime projection');
   outputs.set('content/v2/jobs_service.json', Buffer.from(json(applyServiceTranslations(service))));
   outputs.set('content/v2/fish_river.json', Buffer.from(json(river)));
@@ -455,9 +516,10 @@ export function buildDesign({ input, root = ROOT }) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const args = process.argv.slice(2), ix = args.indexOf('--input');
-    if (ix < 0 || !args[ix + 1] || args.some((a, i) => a !== '--check' && a !== '--input' && i !== ix + 1)) throw Error('Usage: node tools/v2/gen_g6_design.mjs --input INPUT [--check]');
-    const outputs = buildDesign({ input: args[ix + 1] });
+    const args = process.argv.slice(2), mode = args.filter(arg => arg !== '--check');
+    const riverOnly = mode.length === 1 && mode[0] === '--river-only';
+    if (!riverOnly && !(mode.length === 2 && mode[0] === '--input' && mode[1])) throw Error('Use --river-only or --input INPUT [--check]');
+    const outputs = riverOnly ? await refreshRiver() : buildDesign({ input: mode[1] });
     verifyOutputs(outputs, { root: ROOT, check: args.includes('--check') });
     console.log(JSON.stringify({ mode: args.includes('--check') ? 'check' : 'generate', outputs: outputs.size, sha256: Object.fromEntries([...outputs].map(([file, bytes]) => [file, sha(bytes)])) }, null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }

@@ -92,9 +92,12 @@ function check(markdown) {
   for (const rows of [fish, river, RIVER_FISH]) {
     assert.deepEqual(rows.map(row => row.soId), expectedSoIds);
     unique(rows, row => row.id, 'catch ID');
+    unique(rows, row => row.scientificName, 'species');
   }
+  for (const lang of ['vi', 'en']) unique(fish, row => row.name[lang], lang + ' common name');
   const progress = unique(index, row => row.id, 'catalog ID');
   assert.deepEqual([...progress.keys()].sort(), expectedSoIds);
+  const iucnTaxa = new Set();
   for (const [i, entry] of notebook.entries()) {
     const { id } = entry;
     const slot = fish[i];
@@ -104,12 +107,23 @@ function check(markdown) {
       assert.ok(profile.fields.has(key), `${id} missing ${key}`);
       return profile.fields.get(key)[1];
     };
-    assert.deepEqual(inventory.get(id), [
+    const cells = inventory.get(id);
+    assert.equal(cells.length, 12, id + ' source line');
+    assert.deepEqual(cells.slice(0, 10), [
       id, entry.name.vi, entry.name.en, entry.zone, entry.water, entry.legacy ?? '∅',
-      slot.id, slot.soId, entry.rare ? 'có' : 'không',
+      slot.id, slot.soId, entry.rare ? 'có' : 'không', slot.scientificName,
     ], id + ' inventory mapping');
+    assert.match(slot.scientificName, /^[A-Z][a-z]+ [a-z]+$/);
+    assert.equal(catchRow.scientificName, slot.scientificName);
+    const [, taxon, assessment] = cells[11].match(/\[IUCN\]\(https:\/\/www\.iucnredlist\.org\/species\/(\d+)\/(\d+)\) · \[[^\]]+\]\(https?:\/\/[^)]+\)/) || [];
+    assert.ok(taxon && assessment, id + ' global and regional evidence');
+    assert.ok(!iucnTaxa.has(taxon), id + ' duplicate IUCN taxon');
+    iucnTaxa.add(taxon);
+    assert.match(cells[10], /^(?:LC|NT|DD)$/, id + ' IUCN status');
+    assert.equal(field('IUCN'), cells[10] + '. [Đánh giá toàn cầu](https://www.iucnredlist.org/species/' + taxon + '/' + assessment + ')');
     assert.equal(slot.slot, i + 1);
     assert.deepEqual(slot.name, entry.name);
+    assert.deepEqual(entry.title, slot.name);
     assert.equal(slot.legacy, entry.legacy);
     assert.equal(slot.water, entry.water);
     assert.equal(slot.rare, entry.rare);
@@ -122,14 +136,15 @@ function check(markdown) {
     const target = progress.get(slot.soId);
     assert.equal(target.interimId, id);
     assert.equal(target.interimFile, 'content/v2/so/ca.json');
+    assert.deepEqual(target.title, slot.name);
     assert.equal(target.countsTowardProgress, true);
     assert.equal(target.unlockKind, 'fish');
     assert.equal(profile.names, entry.name.vi + ' / ' + entry.name.en);
     assert.equal(field('Mô tả VI'), entry.body.vi);
     assert.equal(field('Mô tả EN'), entry.body.en);
     assert.ok(field('Tên tra').startsWith(entry.name.vi + ', '), id + ' search names');
-    assert.match(field('Tên tra'), /\b[A-Z][a-z]+ [a-z]{3,}\b/, id + ' scientific name');
-    assert.match(field('Định danh'), /^(Đã xác minh|Cần định danh|Xung đột VI\/EN)\. /);
+    assert.ok(field('Tên tra').includes(slot.scientificName), id + ' scientific name');
+    assert.match(field('Định danh'), /^Đã xác minh\. /);
     assert.match(field('Định danh'), /\[CAS (\d+)\]\(https:\/\/researcharchive\.calacademy\.org\/[^)]+spid=\1\)/);
     for (const [key, citations] of Object.entries(registers)) {
       const finding = field(key);
@@ -144,11 +159,8 @@ function check(markdown) {
       for (const [, ref] of value.matchAll(/\[([A-Z0-9]+)\]/g)) assert.ok(sources.has(ref), id + ' unknown ' + ref);
     }
     const decision = field('Câu bắt');
-    assert.match(decision, /^(Đạt theo loài|Chưa đạt)\. .+/);
-    if (decision.startsWith('Đạt theo loài.')) {
-      assert.ok(field('Định danh').startsWith('Đã xác minh.'));
-      for (const key of Object.keys(registers)) assert.ok(field(key).startsWith('Không thấy'), id + ' unresolved ' + key);
-    }
+    assert.equal(decision, 'Đạt theo loài. Mục Sổ `' + slot.soId + '`.');
+    for (const key of Object.keys(registers)) assert.ok(field(key).startsWith('Không thấy'), id + ' unresolved ' + key);
   }
   return { inventory, profiles };
 }
@@ -174,6 +186,8 @@ test('each river catch adds one distinct fish to the active G16 catalog', () => 
     const { confirmed, total } = soProgress(state, catalog).pages.ca;
     assert.equal(confirmed, i + 1);
     assert.equal(total, 16);
+    state = confirmEntry(state, soId, { serverConfirmed: true, kind: 'catch', atMs: i + 1 });
+    assert.equal(soProgress(state, catalog).pages.ca.confirmed, confirmed, 'repeat catch ' + soId);
   }
 });
 
@@ -198,5 +212,6 @@ test('a catch weight or a game rarity flag cannot supply the national assessment
   const stem = '- **Sách Đỏ** Không thấy.';
   assert.throws(() => check(dossier.replace(stem, '- **Sách Đỏ** rare=true.')), /ca01 Sách Đỏ/);
   assert.throws(() => check(dossier.replace(stem, stem + ' Vì rare=false.')), /game rarity in assessment/);
-  assert.throws(() => check(dossier.replace('- **Câu bắt** Chưa đạt.', '- **Câu bắt** Đạt theo loài.')));
+  assert.throws(() => check(dossier.replace('- **Định danh** Đã xác minh.', '- **Định danh** Cần định danh.')));
+  assert.throws(() => check(dossier.replace('| LC | [IUCN]', '| VU | [IUCN]')), /ca01 IUCN status/);
 });
