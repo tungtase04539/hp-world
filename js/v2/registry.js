@@ -56,11 +56,12 @@ export const init=Object.freeze(gameCtx=>{
       return npc80Options.fetch(...args);
     };
     npc80Options.fetch=waitForBoot;
-    npc80Options.loadNpcContent=async()=>{
+    const waitForNpcContent=async()=>{
       const client=await pending;
-      if(client.current?.()!==true)throw new Error('i1_session_unavailable');
-      return client.content;
+      if(client.current?.()!==true||npc80Options.loadNpcContent===waitForNpcContent)throw new Error('i1_session_unavailable');
+      return npc80Options.loadNpcContent();
     };
+    npc80Options.loadNpcContent=waitForNpcContent;
     const restoreNpc80Options=()=>{
       if(gameCtx.npc80Options!==npc80Options)return;
       if(prior)Object.defineProperty(gameCtx,'npc80Options',prior);else delete gameCtx.npc80Options;

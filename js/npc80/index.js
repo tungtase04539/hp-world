@@ -163,7 +163,7 @@ export function startNpc80({game,npcs,scene,world,questEntries=[],options={}}){
   try {
    const {npc,tables}=await (options.loadNpcContent?.()??readNpcContent());
    if(disposed)return;
-   records=npc.records;profiles=npc.profiles;anchors=npc.anchors;paths=npc.paths;
+   records=npc.records.slice();profiles=npc.profiles.slice();anchors=npc.anchors;paths=npc.paths;
    shelter=createStreetShelter(tables);status='ready';
    if(npcm){
     void Promise.resolve().then(()=> (options.npcmImport??(()=>import('./npcm_bridge.js')))()).then(m=>{

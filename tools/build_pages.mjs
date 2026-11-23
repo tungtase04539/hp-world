@@ -394,7 +394,7 @@ export function signFindings(p, src, rules, shipped = null, context = null) {
 // p: đường dẫn, src: nội dung văn bản → { errors: [], provenance: số lần nhắc (tệp đã duyệt) | 0, signKnown: số chữ biển đã biết }
 // src: bản PHÁT HÀNH (đã gỡ chú thích); orig: mã gốc (quét chữ biển theo dòng, lọc theo src) — mặc định = src
 export function checkContent(p, src, rules, orig = null) {
-  return checkReleaseContent(p, src, rules, orig, false);
+  return checkReleaseContent(p, src, rules, orig, null);
 }
 function checkReleaseContent(p, src, rules, orig, checkedInputs) {
   const errors = [];
@@ -1173,14 +1173,14 @@ export function planBuild({ repo = repoRoot(), commit = 'HEAD', manifest = null,
       if (entry.path===i1Outputs[1] && i1Bundle.sources) {
         const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
         const sources=Object.entries(i1Bundle.sources);
-        if (!sources.length || sources.length!==i1Bundle.exclusive.length ||
+        if (sources.length!==new Set(i1Bundle.exclusive).size || sources.length!==i1Bundle.exclusive.length ||
             i1Bundle.exclusive.some(p=>!Object.hasOwn(i1Bundle.sources,p)) ||
             sources.some(([p,digest])=>!text.has(p)||hash(i1Inputs.get(p))!==digest) ||
             hash(entry.content)!==i1Bundle.outputHash) throw Error('I1 bundle source manifest mismatch');
         // inspect() already checked every contributing module at its committed
         // path with the full source-module resolver. Keep byte-level policies,
         // brand checks, stripping and reference checks on the linked output.
-        checkedInputs=sources.map(([p])=>[p,text.get(p)]);
+        if (sources.length) checkedInputs=sources.map(([p])=>[p,text.get(p)]);
       }
       inspect(entry, null, {checkedInputs});
       plan.push(entry);

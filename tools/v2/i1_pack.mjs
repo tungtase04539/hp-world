@@ -80,22 +80,24 @@ const metaUrl=node=>node?.type==='MemberExpression'&&node.object.type==='MetaPro
 const newUrl=node=>node?.type==='NewExpression'&&node.callee.name==='URL'&&metaUrl(node.arguments[1]);
 function moduleInfo(file,source,dynamicTargets){
   const edges=[],workers=[],importUrls=new Set();
-  let movable=true;
+  let movable=true,opaqueDynamic=false;
   function visit(node,parent){
     if(!node?.type)return;
     if(node.type==='ImportExpression'){
-      const arg=node.source,viaUrl=arg.type==='MemberExpression'&&arg.property.name==='href'&&newUrl(arg.object);
+      const arg=node.source,viaUrl=arg.type==='MemberExpression'&&!arg.computed&&arg.property.name==='href'&&newUrl(arg.object);
+      const simple=!node.options;
       if(viaUrl)importUrls.add(arg.object);
       const spec=literal(viaUrl?arg.object.arguments[0]:arg);
-      if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl,rewritable:true,start:node.start,end:node.end});
+      if(spec!==null)edges.push({spec,dynamic:true,url:viaUrl,relativeUrl:viaUrl,rewritable:simple,start:node.start,end:node.end});
       else{
         const target=viaUrl?arg.object.arguments[0]:arg;
         const alternatives=target.type==='ConditionalExpression'?[literal(target.consequent),literal(target.alternate)]:[];
         if(alternatives.length&&alternatives.every(s=>s!==null)){
-          for(const spec of alternatives)edges.push({spec,dynamic:true,url:true,rewritable:true,start:node.start,end:node.end,choice:target});
+          for(const spec of alternatives)edges.push({spec,dynamic:true,url:true,relativeUrl:viaUrl,rewritable:simple,start:node.start,end:node.end,choice:target});
         }else{
           const expr=source.slice(arg.start,arg.end),targets=dynamicTargets(file,expr);
           const phone=file===phoneApps.file&&expr===phoneApps.expression&&targets===phoneApps.targets;
+          if(!phone)opaqueDynamic=true;
           for(const filePath of targets)edges.push({spec:'/'+filePath,dynamic:true,url:true,rewritable:phone,phone,start:node.start,end:node.end});
         }
         movable=false;
@@ -114,7 +116,7 @@ function moduleInfo(file,source,dynamicTargets){
       const spec=literal(node.arguments[0]);if(spec)workers.push(spec);
     }
   }
-  walk(parse(source),visit);return {edges,workers,movable};
+  walk(parse(source),visit);return {edges,workers,movable,opaqueDynamic};
 }
 
 // Every caller of an entry uses the same lazy ESM namespace. The normal
@@ -174,20 +176,26 @@ function releaseGraph(files,read,extra,entries){
   }
   for(const [file,info]of graph){
     for(const spec of info.workers){const target=resolve(file,spec);if(target)roots.add(target);}
-    for(const edge of info.edges)edge.target=resolve(file,edge.spec);
+    for(const edge of info.edges){
+      const spec=edge.relativeUrl&&!/^(?:[./#]|\w+:)/.test(edge.spec)?'./'+edge.spec:edge.spec;
+      edge.target=resolve(file,spec);
+    }
   }
   function closure(seeds,cutEntry=false){
     const seen=new Set(seeds);
     for(const file of seen)for(const edge of graph.get(file)?.edges??[]){
-      if(!edge.target||cutEntry&&edge.dynamic&&(file==='js/v2/registry.js'&&edge.target===boot||
-        entries.has(edge.target)&&edge.rewritable))continue;
+      if(!edge.target)continue;
+      if(cutEntry&&edge.dynamic&&jsFile(file)){
+        if(file==='js/v2/registry.js'&&edge.target===boot)continue;
+        if(entries.has(edge.target)&&edge.rewritable&&!/[?#]/.test(edge.spec))continue;
+      }
       seen.add(edge.target);
     }
     return seen;
   }
   const throughBoot=closure([boot,...entries]);
   for(const [file,info]of graph){
-    if(throughBoot.has(file)&&!info.movable&&!entries.size)roots.add(file);
+    if(throughBoot.has(file)&&(info.opaqueDynamic||!info.movable&&!entries.size))roots.add(file);
     for(const edge of info.edges)if(edge.target&&(
       edge.url&&!(entries.size&&edge.rewritable)||/[?#]/.test(edge.spec)||
       edge.dynamic&&!throughBoot.has(file)&&!(entries.has(edge.target)&&edge.rewritable)&&!(file==='js/v2/registry.js'&&edge.target===boot)
@@ -226,12 +234,15 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
   const loaders=new Map([...entrySet].filter(file=>exclusive.has(file)&&file!==boot).sort()
     .map((file,i)=>[file,'load'+i]));
   const external=new Set();
+  const redirects=file=>loaders.has(file)||entrySet.has(boot)&&exclusive.has(boot)&&file===boot;
   function importAt(file,edge,inside){
     const target=edge.target;
-    if(!inside&&loaders.has(target)){
-      return `import(${JSON.stringify(relativeModule(file,bundleFile))}).then(m=>m.${loaders.get(target)}())`;
+    if(!inside&&redirects(target)&&!/[?#]/.test(edge.spec)){
+      const load=`import(${JSON.stringify(relativeModule(file,bundleFile))})`;
+      return target===boot?load:load+'.then(m=>m.'+loaders.get(target)+'())';
     }
-    return `import(${JSON.stringify(relativeModule(file,target))})`;
+    const spec=target?relativeModule(file,target)+(edge.spec.match(/[?#].*$/)?.[0]??''):edge.spec;
+    return `import(${JSON.stringify(spec)})`;
   }
   function moduleSource(file,inside){
     const source=read(file),edits=[],handled=new Set(),info=graph.get(file);
@@ -239,12 +250,13 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
       if(!edge.rewritable||!edge.target||handled.has(edge.start)||/[?#]/.test(edge.spec))continue;
       if(edge.phone||edge.choice){
         const options=info.edges.filter(e=>e.start===edge.start);
-        if(!inside&&!options.some(e=>loaders.has(e.target)))continue;
+        if(!inside&&!options.some(e=>redirects(e.target)))continue;
         const text=edge.phone
           ? `({${options.map(e=>JSON.stringify(e.target)+':()=>'+importAt(file,e,inside)).join(',')}})[app.module]()`
           : `(${source.slice(edge.choice.test.start,edge.choice.test.end)}?${importAt(file,options[0],inside)}:${importAt(file,options[1],inside)})`;
         edits.push({...edge,text});
-      }else if(inside&&edge.url||!inside&&loaders.has(edge.target)){
+      }else if((inside&&edge.url&&entrySet.size)||
+               (!inside&&redirects(edge.target)&&resolveFrom(file,edge.spec)!==bundleFile)){
         edits.push({...edge,text:importAt(file,edge,inside)});
       }else continue;
       handled.add(edge.start);
@@ -295,16 +307,14 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
     const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
     meta.sources=Object.fromEntries(inputs.map(file=>[file,sha(read(file))]));
     meta.outputHash=sha(outputFiles[0].contents);
-    meta.callers=[];
+    meta.rewrites={};
     for(const file of files.filter(jsFile)){
       if(exclusive.has(file))continue;
       const rewritten=moduleSource(file,false);
       if(rewritten!==read(file)){
-        fs.writeFileSync(path.join(root,file),rewritten);
-        meta.callers.push(file);
+        meta.rewrites[file]=rewritten;
       }
     }
-    meta.callers.sort();
   }
   return meta;
 }
@@ -323,9 +333,11 @@ async function main(args){
   if(option('--release')){
     fs.writeFileSync(path.join(root,packFile),bytes);
     // NPCM has its own opt-in asset manifest and is never started by V2 boot.
-    const meta=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries,
+    const {rewrites,...graph}=await bundleI1Boot({root,outFile:path.join(root,bundleFile),entries:clientEntries,
       externals:['js/npc80/npcm_bridge.js']});
-    fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(meta));
+    graph.callers=Object.keys(rewrites).sort();
+    for(const file of graph.callers)fs.writeFileSync(path.join(root,file),rewrites[file]);
+    fs.writeFileSync(path.join(root,'i1-graph.json'),JSON.stringify(graph));
   }else if(root&&fs.existsSync(path.join(root,packFile))&&fs.readFileSync(path.join(root,packFile),'utf8')!==bytes){
     throw Error('i1_pack_mismatch');
   }

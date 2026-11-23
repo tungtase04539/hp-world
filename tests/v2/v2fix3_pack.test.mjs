@@ -169,3 +169,39 @@ test('release hook rewrites each source literal exactly once',()=>{
   }
   assert.equal(i1ReleaseSource('js/main.js','unchanged'),'unchanged');
 });
+
+test('V2 release callers share lazy module instances and preserve original data URLs',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'v2-entries-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const boot='js/v2/integration/boot.js',bundle='js/v2/integration/boot.bundle.js',entry='js/v2/feature.js';
+  const files={
+    'index.html':'<script type="module" src="./js/main.js"></script>',
+    'js/main.js':"export const open=()=>import('./v2/feature.js'); export {shared} from './shared.js';",
+    'js/shared.js':'export const shared={starts:0};',
+    [boot]:"export const open=()=>import(new URL('../feature.js',import.meta.url).href);",
+    [entry]:"import {shared} from '../shared.js'; shared.starts++; export {shared}; export const data=new URL('./table.json',import.meta.url);",
+  };
+  for(const [file,body] of Object.entries(files)){
+    await fs.mkdir(path.join(dir,path.dirname(file)),{recursive:true});
+    await fs.writeFile(path.join(dir,file),body);
+  }
+  const meta=await bundleI1Boot({root:dir,outFile:path.join(dir,bundle),entries:[boot,entry]});
+  assert.deepEqual(meta.exclusive,[entry,boot]);
+  assert.deepEqual(meta.externals,['js/shared.js']);
+  assert.deepEqual(Object.keys(meta.rewrites),['js/main.js']);
+  assert.equal(await fs.readFile(path.join(dir,'js/main.js'),'utf8'),files['js/main.js']);
+  assert.equal(meta.sources[entry],createHash('sha256').update(files[entry]).digest('hex'));
+  assert.equal(meta.outputHash,createHash('sha256').update(await fs.readFile(path.join(dir,bundle))).digest('hex'));
+  await fs.writeFile(path.join(dir,'js/main.js'),meta.rewrites['js/main.js']);
+  const main=await import(path.join(dir,'js/main.js')),linked=await import(path.join(dir,bundle));
+  assert.equal(main.shared.starts,0);
+  const [a,b]=await Promise.all([main.open(),linked.open()]);
+  assert.equal(a,b);assert.equal(a.shared,main.shared);assert.equal(a.shared.starts,1);
+  assert.equal(fileURLToPath(a.data),path.join(dir,'js/v2/table.json'));
+
+  // Inline scripts keep their native URL. Their modules must stay canonical.
+  await fs.writeFile(path.join(dir,'js/main.js'),files['js/main.js']);
+  await fs.writeFile(path.join(dir,'other.html'),'<script type="module">import("./js/v2/feature.js")</script>');
+  const nested=await bundleI1Boot({root:dir,outFile:path.join(dir,bundle),entries:[boot,entry]});
+  assert.ok(nested.externals.includes(entry));assert.ok(!nested.exclusive.includes(entry));
+});
