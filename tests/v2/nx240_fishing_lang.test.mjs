@@ -328,9 +328,10 @@ test('NX240 catch titles use current prose locale, weights/rare flags format wit
   assert.equal(JSON.stringify(receipt), before);
 });
 
-test('NX240 missing English prose preserves proper names and unknown prose is a labelled catch', t => {
+test('NX240 missing English prose uses the Vietnamese name and a missing prose port still identifies a known catch', t => {
   const species = RIVER_FISH[0], catches = [{ idx: 0, speciesId: species.id, soId: species.soId, rare: species.rare, weightG: 1234 }];
-  for (const [suppliedProse, expected] of [[{ get: () => ({ title: { vi: 'Cá đối', en: '' } }) }, 'Cá đối'], [null, 'Catch · ' + species.id]]) {
+  const { vi, en } = prose.get(species.soId).title;
+  for (const [suppliedProse, expected] of [[{ get: () => ({ title: { vi, en: '' } }) }, vi], [null, en]]) {
     const h = open(t, { suppliedProse, receipt: { valid: true, quality: 1.25, catches } }); run(h);
     assert.equal(h.root.querySelector('.g6-fish-card strong').textContent, expected);
     assert.equal(h.root.querySelector('.g6-fish-card img').alt, expected);

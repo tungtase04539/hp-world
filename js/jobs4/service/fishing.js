@@ -5,6 +5,7 @@ import { rollCatches } from '../../shared/v2/jobs/service/fish_catch.js';
 import { scoreLog } from '../../shared/v2/jobs_api.js';
 import { SERVICE_DESIGN, RIVER_FISH } from '../../shared/v2/jobs/service/design.js';
 import { FishKinematics } from '../../hobby/fish_sim.js';
+import { setRiverFishText } from '../../v2/river_fish_text.js';
 
 const limit = (t, beat, grade) => t.tolerances[beat][grade].predicates.find(p => p.metric === 'timingErrorMs')?.value;
 const powerWindow = (t, grade) => t.tolerances.power[grade].predicates.find(p => p.metric === 'powerRatio');
@@ -48,7 +49,6 @@ const COPY = {
   unverified_catch: { vi: 'Ca chưa đạt xác minh · chưa có cá', en: 'Shift not verified · no fish yet' },
   confirmed_catch: { vi: 'Mẻ cá đã xác nhận', en: 'Catch confirmed' },
   estimated_catch: { vi: 'Mẻ cá ước tính · chốt sau xác minh ca', en: 'Estimated catch · confirmed after shift verification' },
-  unnamed_catch: { vi: 'Cá · {id}', en: 'Catch · {id}' },
   catch_weight: { vi: '{weight} g · {rarity}', en: '{weight} g · {rarity}' },
   rare: { vi: 'Hiếm', en: 'Rare' },
   common: { vi: 'Thường', en: 'Common' },
@@ -81,8 +81,6 @@ function fishingCopy(language) {
     word: key => COPY[key][lang],
     number: value => numbers.format(value),
     line: (key, values) => COPY[key][lang].replace(/\{(\w+)\}/g, (_match, name) => String(values[name])),
-    // Prose titles can be proper species names. Retain the supplied name
-    // when its selected translation is absent; never derive one from an ID.
     supplied: (value, fallback) => [value?.[lang], value?.vi, value?.en].find(text => typeof text === 'string' && text.trim()) || fallback,
   };
 }
@@ -282,7 +280,20 @@ export function mountFisher(options) {
     const quality=receipt?.valid===true?receipt.quality:verified.quality;
     const rows=Array.isArray(receipt?.catches)?receipt.catches:rollCatches({task,quality});if(!Array.isArray(rows))return;
     const note=receipt?.catches?'confirmed_catch':'estimated_catch',key=JSON.stringify([note,rows]);if(lastCard===key)return;lastCard=key;cards.replaceChildren();cards.append(make('p','g6-fish-card-note',copy.word(note)));
-    for(const c of rows){const row=RIVER_FISH.find(r=>r.id===c.speciesId);if(!row)continue;const card=make('article','g6-fish-card'),image=make('img',''),name=copy.supplied(prose?.get?.(row.soId)?.title,copy.line('unnamed_catch',{id:row.id}));image.src=new URL('../../../'+row.art.path,import.meta.url).href;image.alt=name;image.width=64;image.height=64;card.setAttribute('data-rare',String(c.rare));card.append(image,make('strong','',name),make('span','',copy.line('catch_weight',{weight:copy.number(c.weightG),rarity:copy.word(c.rare?'rare':'common')})));cards.append(card);}
+    for (const caught of rows) {
+      const row=RIVER_FISH.find(fish=>fish.id===caught.speciesId);
+      if(!row)continue;
+      const card=make('article','g6-fish-card'),image=make('img',''),title=make('strong','');
+      const supplied=prose?.get?.(row.soId)?.title;
+      const locale=options.lang==='en'?'en':'vi';
+      const language=[locale,'vi','en'].find(lang=>typeof supplied?.[lang]==='string'&&supplied[lang].trim())??locale;
+      setRiverFishText(title,row.soId,'title',language);
+      image.src=new URL('../../../'+row.art.path,import.meta.url).href;
+      image.alt=title.textContent;image.width=64;image.height=64;
+      card.setAttribute('data-rare',String(caught.rare));
+      card.append(image,title,make('span','',copy.line('catch_weight',{weight:copy.number(caught.weightG),rarity:copy.word(caught.rare?'rare':'common')})));
+      cards.append(card);
+    }
   }
   function update(){
     if(frame.disposed)return;const n=now();if(n>task.maxDurationMs){abortHold();frame.dispose();return;}frame.update(n);const detail=progress();if(!detail.state)return;

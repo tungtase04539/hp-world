@@ -48,7 +48,7 @@ export async function prepareI1JobTables(tables,content,soContent){
   // G16 owns canonical contentRef -> authored row resolution and caches books
   // through I1c's loader. Prepare its async prose before synchronous G2 offers.
   const authored=new Map(await Promise.all((soContent?.catalog?.rows??[])
-    .filter(row=>cardIds.has(row.id)||row.page==='am_thuc')
+    .filter(row=>cardIds.has(row.id)||row.page==='am_thuc'||row.page==='ca')
     .map(async row=>[row.id,await soContent.authored(row)])));
   const prose=Object.freeze({get:id=>authored.get(id)??null});
   return Object.freeze({tables:all,tuning,catalog,prose});

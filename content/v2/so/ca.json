@@ -5,20 +5,20 @@
     {
       "id": "ca01",
       "title": {
-        "vi": "Dáng bạc cửa sông",
-        "en": "Silver at the river mouth"
+        "vi": "Cá đối mục",
+        "en": "Flathead grey mullet"
       },
       "body": {
-        "vi": "Thân cá ánh bạc, dáng thuôn gọn. Ở vùng nước lợ cửa sông, một đàn cá đối lướt qua có thể để lại những vòng sóng nhỏ trên mặt nước.",
-        "en": "Silver scales cover a streamlined body. In the brackish river mouth, a shoal of mullet passing by can leave small rings on the surface."
+        "vi": "Cá đối mục có đầu rộng, hơi dẹt và hai vây lưng cách xa nhau. Đàn cá thường vào kiếm ăn ở cửa sông.",
+        "en": "This mullet has a broad, flattened head and two widely separated dorsal fins. Shoals feed in estuaries."
       },
       "zone": "K4",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá đối",
-        "en": "Mullet"
+        "vi": "Cá đối mục",
+        "en": "Flathead grey mullet"
       },
       "legacy": "fish_ca_doi",
       "rare": false,
@@ -33,20 +33,20 @@
     {
       "id": "ca02",
       "title": {
-        "vi": "Vệt vây gần bờ",
-        "en": "A fin beside the bank"
+        "vi": "Cá rô phi vằn",
+        "en": "Nile tilapia"
       },
       "body": {
-        "vi": "Cá rô phi thân dẹt, vây lưng dài. Nhìn dọc sống lưng trước rồi tới phần mình, bạn sẽ dễ nhớ dáng cá hơn. Bên hồ yên, người câu còn ngó khoảng nước sát bờ trước khi thả mồi.",
-        "en": "Tilapia have flat bodies and long dorsal fins. Look along the back and then the body to remember the shape. By a quiet lake, anglers watch the water near the bank before casting."
+        "vi": "Những dải sẫm chạy ngang qua vây đuôi của cá rô phi vằn. Dọc lưng cá là một chiếc vây dài có gai ở phần trước.",
+        "en": "Dark bands cross the tail fin of the Nile tilapia. Spines line the front of its long dorsal fin."
       },
       "zone": "K3",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá rô phi",
-        "en": "Tilapia"
+        "vi": "Cá rô phi vằn",
+        "en": "Nile tilapia"
       },
       "legacy": "fish_ca_ro_phi",
       "rare": false,
@@ -61,12 +61,12 @@
     {
       "id": "ca03",
       "title": {
-        "vi": "Vảy chép dưới nước",
-        "en": "Carp scales underwater"
+        "vi": "Cá chép",
+        "en": "Common carp"
       },
       "body": {
-        "vi": "Những hàng vảy lớn của cá chép hiện rõ lúc cá lên gần mặt nước. Nhìn được vảy rồi cũng đừng lơi tay: cá còn khỏe. Giữ cần chắc, chờ cho ổn rồi hãy ngắm tiếp lớp vảy ấy.",
-        "en": "A carp's large scales show clearly near the surface. Keep a firm hold even while looking; the fish is strong. Wait for it to settle before studying the scales again."
+        "vi": "Cá chép có hai đôi râu ở mép miệng, đôi phía sau dài hơn. Khi kiếm ăn sát đáy, cá có thể thò miệng ra để hút thức ăn.",
+        "en": "Common carp have two pairs of barbels at the mouth. The rear pair is longer. The mouth extends to draw in food from the bottom."
       },
       "zone": "K3",
       "unlock": {
@@ -89,20 +89,20 @@
     {
       "id": "ca04",
       "title": {
-        "vi": "Bóng nhỏ đáy sông",
-        "en": "A small shadow on the riverbed"
+        "vi": "Cá bống cát",
+        "en": "Tank goby"
       },
       "body": {
-        "vi": "Cá bống có dáng nhỏ, thường ở gần đáy. Giữa vùng cửa sông, màu thân kín đáo khiến nó khó thấy hơn lớp nước phía trên.",
-        "en": "The little goby tends to stay close to the bottom. Its subdued coloring makes it harder to spot beneath the water at the river mouth."
+        "vi": "Cá bống cát có đầu hơi dẹt và miệng rộng. Hai vây bụng liền nhau thành một đĩa ở mặt dưới thân cá.",
+        "en": "The tank goby has a flattened head and a broad mouth. Its pelvic fins join to form a disc beneath the body."
       },
       "zone": "K4",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá bống",
-        "en": "Goby"
+        "vi": "Cá bống cát",
+        "en": "Tank goby"
       },
       "legacy": "fish_ca_bong",
       "rare": false,
@@ -117,12 +117,12 @@
     {
       "id": "ca05",
       "title": {
-        "vi": "Chiếc vây dựng",
-        "en": "The raised fin"
+        "vi": "Cá rô đồng",
+        "en": "Climbing perch"
       },
       "body": {
-        "vi": "Cá rô đồng thân chắc, có vây lưng gai. Lúc gỡ cá, người chơi cần nâng nhẹ và để ý phần vây thay vì nắm vội.",
-        "en": "The sturdy climbing perch has a spiny dorsal fin. When unhooking one, lift it gently and mind the fin instead of grabbing hastily."
+        "vi": "Vây lưng của cá rô đồng có một hàng gai cứng. Cá có thể ngoi lên đớp không khí khi sống ở ao hoặc ruộng ít ôxy.",
+        "en": "A row of stiff spines runs along the dorsal fin. The climbing perch can gulp air at the surface of a poorly oxygenated pond."
       },
       "zone": "K3",
       "unlock": {
@@ -145,12 +145,12 @@
     {
       "id": "ca06",
       "title": {
-        "vi": "Ngọn cỏ ven nước",
-        "en": "Grass by the water"
+        "vi": "Cá trắm cỏ",
+        "en": "Grass carp"
       },
       "body": {
-        "vi": "Cá trắm cỏ thân dài, vảy rõ từng hàng. Bạn thử lần mắt từ đầu tới đuôi rồi nhìn lại lớp vảy, hai nét ấy dễ nhớ hơn cái tên trên Sổ. Bóng cây cỏ bên bờ vẫn nằm trên mặt nước quanh chỗ câu.",
-        "en": "Grass carp have long bodies with clear rows of scales. Follow the shape from head to tail, then study the scales. Reflections of the bankside plants lie on the water around the fishing spot."
+        "vi": "Cá trắm cỏ có thân dài, vảy lớn viền sẫm và miệng không râu. Cá trưởng thành ăn nhiều thực vật thủy sinh.",
+        "en": "Grass carp have an elongated body, large dark-edged scales and no barbels. Adults feed heavily on aquatic plants."
       },
       "zone": "K3",
       "unlock": {
@@ -173,19 +173,19 @@
     {
       "id": "ca07",
       "title": {
-        "vi": "Lưng xám mặt nước",
-        "en": "A gray back near the surface"
+        "vi": "Cá mè trắng Hoa Nam",
+        "en": "Silver carp"
       },
       "body": {
-        "vi": "Cá mè trắng thân dẹt, màu sáng. Đứng ở chỗ câu bên sông Cấm, nhìn ngang phần mình rồi đối chiếu lại dáng trong Sổ. Mặt nước rộng dễ làm mắt đi xa, chiếc phao trước mặt vẫn cần để ý đấy.",
-        "en": "Silver carp have flat, pale bodies. At a fishing spot on the Cấm, compare the side of the fish with its notebook shape. The broad water may draw your gaze away, but keep an eye on the float."
+        "vi": "Mắt cá mè trắng Hoa Nam nằm thấp hơn miệng. Dọc bụng có một gờ sắc kéo từ vùng ngực đến trước vây hậu môn.",
+        "en": "The eyes of a silver carp sit below its mouth. A narrow keel runs along the belly from the chest to the anal fin."
       },
       "zone": "K4",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá mè trắng",
+        "vi": "Cá mè trắng Hoa Nam",
         "en": "Silver carp"
       },
       "legacy": null,
@@ -201,12 +201,12 @@
     {
       "id": "ca08",
       "title": {
-        "vi": "Vệt loang của cá mè",
-        "en": "The mottled carp"
+        "vi": "Cá mè hoa",
+        "en": "Bighead carp"
       },
       "body": {
-        "vi": "Cá mè hoa có đầu lớn và những vệt màu không đều trên thân. Trong trang cá, đây là mục khó gặp. Thấy rồi thì nhìn kỹ mảng màu cạnh đầu, đừng chỉ nhớ mỗi dáng cá lướt qua.",
-        "en": "Bighead carp have large heads and uneven markings. This is a rare entry in the game's fish page. When you see one, study the marks beside its head as well as its outline."
+        "vi": "Cá mè hoa có đầu to, mắt nằm thấp và nhiều mảng sẫm loang trên sườn. Cá lọc sinh vật phù du trong nước làm thức ăn.",
+        "en": "Bighead carp have a large head, low-set eyes and dark blotches along their sides. They filter plankton from the water."
       },
       "zone": "K4",
       "unlock": {
@@ -229,19 +229,19 @@
     {
       "id": "ca09",
       "title": {
-        "vi": "Hàng vảy trôi",
-        "en": "The scales of a mud carp"
+        "vi": "Cá trôi ta",
+        "en": "Mud carp"
       },
       "body": {
-        "vi": "Cá trôi thân thuôn, hàng vảy xếp đều. Lúc nhìn gần, thử theo một hàng vảy dọc mình cá cho khỏi lẫn dáng. Bên sông Tam Bạc có buổi mưa nhẹ, tiếng nước rơi chen vào lúc người câu ngồi chờ.",
-        "en": "Mud carp have streamlined bodies and even rows of scales. Follow a row along the fish to remember its form. On a lightly rainy day by the Tam Bạc, drops join the sound of an angler's wait."
+        "vi": "Cá trôi ta có miệng nằm thấp dưới mõm. Khi kiếm ăn gần đáy, cá ăn tảo và cả mùn hữu cơ lẫn trong bùn.",
+        "en": "The mud carp has a mouth set low on its snout. It feeds near the bottom on algae and organic matter in the sediment."
       },
       "zone": "K3",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá trôi",
+        "vi": "Cá trôi ta",
         "en": "Mud carp"
       },
       "legacy": null,
@@ -257,12 +257,12 @@
     {
       "id": "ca10",
       "title": {
-        "vi": "Râu cá dưới bóng râm",
-        "en": "Whiskers in the shade"
+        "vi": "Cá trê phi",
+        "en": "African sharptooth catfish"
       },
       "body": {
-        "vi": "Cá trê phi có râu và làn da trơn. Nhìn kỹ quanh miệng cá sẽ thấy những sợi râu nhỏ, khác hẳn dáng cá có vảy bên cạnh.",
-        "en": "African sharptooth catfish have whiskers and smooth skin. Look around the mouth for the fine barbels, quite unlike the scales on neighboring fish."
+        "vi": "Cá trê phi có da trơn, đầu bè và bốn đôi râu quanh miệng. Vây lưng và vây hậu môn đều dài, tách khỏi vây đuôi.",
+        "en": "This scaleless catfish has a broad head and four pairs of barbels. Its long dorsal and anal fins are separate from the tail."
       },
       "zone": "K3",
       "unlock": {
@@ -285,20 +285,20 @@
     {
       "id": "ca11",
       "title": {
-        "vi": "Dáng dài trong lau",
-        "en": "A long shape among the reeds"
+        "vi": "Cá lóc",
+        "en": "Striped snakehead"
       },
       "body": {
-        "vi": "Cá quả có thân dài, đầu bè. Cứ nhìn phần đầu trước rồi đưa mắt dọc mình, bạn sẽ thấy hai nét này đi với nhau rõ thế nào. Ghi dáng cá nước ngọt ấy vào Sổ, còn lúc chờ cá thì đừng nóng ruột.",
-        "en": "Snakehead have long bodies and broad, flat heads. Look at the head first, then along the body to see the two shapes together. Note this freshwater fish in the book and stay patient while waiting for a catch."
+        "vi": "Cá lóc có đầu bè, vây lưng dài và những vạch sẫm xiên trên sườn. Cá thường rình mồi giữa đám cây thủy sinh ở vùng nước lặng.",
+        "en": "The striped snakehead has a broad head, a long dorsal fin and slanting dark bands on its flanks. It ambushes prey among water plants."
       },
       "zone": "K3",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá quả",
-        "en": "Snakehead"
+        "vi": "Cá lóc",
+        "en": "Striped snakehead"
       },
       "legacy": null,
       "rare": true,
@@ -313,12 +313,12 @@
     {
       "id": "ca12",
       "title": {
-        "vi": "Vảy nhỏ ánh đồng",
-        "en": "Small coppery scales"
+        "vi": "Cá diếc",
+        "en": "Goldfish"
       },
       "body": {
-        "vi": "Cá diếc thân dẹt, vảy ánh vàng nâu. Khi nhìn bên mình, để ý sắc vảy ấy trước khi gọi tên cá. Bên hồ, phao có đứng yên lâu thì cứ chờ; nhìn bóng cây một chút rồi lại xem phao nhá.",
-        "en": "Crucian carp have flat bodies and golden-brown scales. Notice that color before naming the fish. By the lake, wait if the float stays still; glance at the tree reflections, then back to the float."
+        "vi": "Cá diếc có thân dẹp và miệng nhỏ không râu. Cá sống ngoài tự nhiên thường có màu nâu ôliu hoặc ánh đồng.",
+        "en": "Wild goldfish are typically olive-brown or bronze. They have a deep, flattened body and a small mouth without barbels."
       },
       "zone": "K3",
       "unlock": {
@@ -326,7 +326,7 @@
       },
       "name": {
         "vi": "Cá diếc",
-        "en": "Crucian carp"
+        "en": "Goldfish"
       },
       "legacy": null,
       "rare": false,
@@ -341,20 +341,20 @@
     {
       "id": "ca13",
       "title": {
-        "vi": "Bóng tròn lướt qua",
-        "en": "A rounded flash"
+        "vi": "Cá tráp vây vàng",
+        "en": "Yellowfin seabream"
       },
       "body": {
-        "vi": "Cá chim trắng nước ngọt có thân dẹt, trông gần như tròn khi nghiêng mình. Tên gọi quen thuộc dễ làm người mới nhầm với cá biển.",
-        "en": "The freshwater pacu has a flat body that looks almost round from the side. Its familiar Vietnamese name can lead newcomers to confuse it with sea fish."
+        "vi": "Cá tráp vây vàng có thân dẹp, sườn ánh bạc. Vây bụng và vây hậu môn màu vàng nổi bật khi cá xoay mình trong nước lợ.",
+        "en": "This seabream has a deep, silvery body. Its yellow pelvic and anal fins stand out when it turns in brackish water."
       },
       "zone": "K4",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá chim trắng nước ngọt",
-        "en": "Freshwater pacu"
+        "vi": "Cá tráp vây vàng",
+        "en": "Yellowfin seabream"
       },
       "legacy": null,
       "rare": false,
@@ -369,19 +369,19 @@
     {
       "id": "ca14",
       "title": {
-        "vi": "Vệt sáng trên mặt hồ",
-        "en": "A flash across the lake"
+        "vi": "Cá mương xanh",
+        "en": "Sharpbelly"
       },
       "body": {
-        "vi": "Cá mương nhỏ và thon, ánh bạc khi bắt sáng. Một đàn lướt gần mặt nước trông như những nét ngắn vừa vẽ rồi xóa.",
-        "en": "Sharpbellies are small and slender, flashing silver in the light. A shoal near the surface looks like short strokes appearing and vanishing."
+        "vi": "Cá mương xanh có thân thon dẹp, hai bên sườn ánh bạc. Dọc bụng có gờ sắc, còn miệng nhỏ hướng chếch lên trên.",
+        "en": "The sharpbelly has a slender, silvery body and a pronounced keel along its belly. Its small mouth angles upwards."
       },
       "zone": "K3",
       "unlock": {
         "how": "fish"
       },
       "name": {
-        "vi": "Cá mương",
+        "vi": "Cá mương xanh",
         "en": "Sharpbelly"
       },
       "legacy": null,
@@ -397,12 +397,12 @@
     {
       "id": "ca15",
       "title": {
-        "vi": "Dáng nhỏ dưới bùn",
-        "en": "A small shape in the mud"
+        "vi": "Cá chạch đồng",
+        "en": "Pond loach"
       },
       "body": {
-        "vi": "Cá chạch đồng thân dài, nhỏ, sống ở nước ngọt và ở sát đáy. Đây là mục khó gặp trong Sổ. Nhìn kỹ thân mảnh của cá rồi mới lật trang; phần dáng ấy dễ bị bỏ qua nếu xem vội.",
-        "en": "Pond loaches are small, long freshwater fish found near the bottom. This is a rare notebook entry. Study the slender body before turning the page; its shape is easy to miss in a hurry."
+        "vi": "Cá chạch đồng có thân dài như chiếc đũa và năm đôi râu ngắn quanh miệng. Cá dùng râu dò thức ăn trên nền bùn mềm.",
+        "en": "The pond loach has a slender body and five pairs of short barbels around its mouth. It uses them to find food on soft mud."
       },
       "zone": "K3",
       "unlock": {
@@ -425,12 +425,12 @@
     {
       "id": "ca16",
       "title": {
-        "vi": "Vân trên mình cá",
-        "en": "Patterns on a fish"
+        "vi": "Cá sặc rằn",
+        "en": "Snakeskin gourami"
       },
       "body": {
-        "vi": "Cá sặc rằn thân dẹt, có vệt sẫm trên mình. Bạn nhìn những vệt ấy trước, rồi so với đường viền thân cá nước ngọt này. Chưa nhớ tên thì cứ mở lại Sổ, mảng sẫm vẫn là nét để nhận ra.",
-        "en": "Snakeskin gourami have flat bodies with dark markings. Look at those patches and then the outline of this freshwater fish. If the name slips your mind, the markings help you find it again in the notebook."
+        "vi": "Trên sườn cá sặc rằn có những vạch sẫm xiên qua một dải dọc thân. Hai vây bụng mảnh như sợi chỉ giúp cá thăm dò xung quanh.",
+        "en": "Dark slanting bars cross a lengthwise stripe on the snakeskin gourami. Its threadlike pelvic fins help it feel its surroundings."
       },
       "zone": "K3",
       "unlock": {
@@ -453,7 +453,7 @@
   ],
   "meta": {
     "count": 16,
-    "viChars": 2914,
+    "viChars": 2109,
     "writtenBy": "G13d"
   }
 }
