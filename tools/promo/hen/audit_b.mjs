@@ -7,15 +7,18 @@ import {inputs,destination} from './session_b.mjs';
 import {makeCut,retakeKeys} from './edition_b.mjs';
 import {onlyLampCut} from './only_lamp_cut.mjs';
 import {timelineShots} from './light_cut.mjs';
-import {ffmpeg} from './session.mjs';
+import {ffmpeg,sharedRoot} from './session.mjs';
+import {edit} from './post_cut.mjs';
+const post=process.argv.includes('--post');
 const preview=process.argv.includes('--preview');
 const retake=process.argv.includes('--retake');
 const story=process.argv.includes('--only-lamp');
 const repair=process.argv.includes('--repair'),light=repair||process.argv.includes('--light');
 if(retake&&preview)throw Error('HENEP2F is picture-only');
-const movieDir=light?path.join(path.dirname(destination),repair?'HENEP2D':'HENEP2C'):story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
-const movie=path.join(movieDir,preview?'hen_tap2_preview_with_audio.mp4':'hen_tap2_picture_1080x1920.mp4');
-const beats=(light?timelineShots:story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,light?'v4':'','timeline.json'))));
+const movieDir=post?path.join(sharedRoot,'jobs-out/HENEP3'):light?path.join(path.dirname(destination),repair?'HENEP2D':'HENEP2C'):story?path.join(path.dirname(destination),'HENEP2B'):retake?path.join(path.dirname(destination),'HENEP2F'):destination;
+const episode=post?'hen_tap3':'hen_tap2';
+const movie=path.join(movieDir,episode+(preview?'_preview_with_audio.mp4':'_picture_1080x1920.mp4'));
+const beats=post?edit(JSON.parse(fs.readFileSync(path.join(sharedRoot,'promo/hen/ep3/timeline.json')))).beats.filter(b=>b.end>b.start):(light?timelineShots:story?onlyLampCut:makeCut)(JSON.parse(fs.readFileSync(path.join(inputs,light?'v4':'','timeline.json'))));
 const w=360,h=640,ratio=3,nativeWidth=w*ratio,nativeHeight=h*ratio;
 const size=w*h,mask=new Uint8Array(size),visited=new Uint8Array(size),queue=new Int32Array(size);
 function boxes(rgb){
@@ -65,7 +68,7 @@ function crop(rgb,b){
   }
   return dst;
 }
-const decoder=spawn(ffmpeg,['-v','error','-xerror','-threads','3','-i',movie,'-an','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],{stdio:['ignore','pipe','inherit']});
+const decoder=spawn(ffmpeg,['-v','error','-xerror','-threads','3',...(post?['-filter_threads','2']:[]),'-i',movie,'-an','-pix_fmt','rgb24','-f','rawvideo','pipe:1'],{stdio:['ignore','pipe','inherit']});
 const done=new Promise(resolve=>decoder.on('close',resolve));let frame=0,beat=0,raw=Buffer.alloc(nativeWidth*nativeHeight*3),used=0,active=[],tracks=[];
 for await(const chunk of decoder.stdout){
   for(let start=0;start<chunk.length;){
@@ -83,9 +86,9 @@ for await(const chunk of decoder.stdout){
     frame++;used=0;
   }
 }
-const expected=beats.at(-1).end+(preview&&!story&&!light?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
+const expected=beats.at(-1).end+(preview&&!post&&!story&&!light?JSON.parse(fs.readFileSync('E/finish/audit.json')).extra:0);
 if(await done!==0||used||frame!==expected)throw Error('Incomplete image audit '+frame);
-const reviewRoot=repair?'E/repair':light?'E/light':'E';
+const reviewRoot=post?'E/ep3':repair?'E/repair':light?'E/light':'E';
 const out=path.resolve(reviewRoot,retake?'retake/sign-review':preview?'preview-sign-review':'sign-review');fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(path.join(out,'tracks.json'),JSON.stringify({frames:frame,width:w,height:h,nativeWidth,nativeHeight,tracks},null,2));
 const reviewed=retake?beats.filter(s=>retakeKeys.includes(s.key)).reduce((n,s)=>n+s.end-s.start,0):frame;

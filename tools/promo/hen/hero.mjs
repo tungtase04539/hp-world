@@ -71,7 +71,7 @@ export async function loadHen(data,soleSet) {
   const shoutFeet=partial('shout planted stance','breath',lower);
   const chest=bones.get('spine02'),hipPose=new T.Quaternion(),chestPose=new T.Quaternion();
   let current,origin,cleanHead,bodyAimed;
-  return {id:'hen',external:true,rig,group,head,hips,blocking,soles,metrics:{},
+  return {id:'hen',external:true,rig,group,head,hips,blocking,soles,setJaw,metrics:{},
     start(key){
       setJaw(0);
       if(!actions.has(key))throw Error('Hến handoff lacks '+key);

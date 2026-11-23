@@ -70,6 +70,12 @@ export function yawTable(beats,read){
   return {table:lines.join('\n'),pass};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  if(process.argv.includes('--post')){
+    const {checkPost}=await import('./post_yaw.mjs');
+    const rows=checkPost(checkBeat);
+    for(const r of rows)console.log(r.beat,r.frames,r.actors,r.pass?'PASS':'FAIL '+r.failed.join(','));
+    process.exit(rows.every(r=>r.pass)?0:1);
+  }
   if(process.argv.includes('--repair')){
     const {repairYaw}=await import('./repair_yaw.mjs');
     console.log(repairYaw(yawTable));process.exit(0);
