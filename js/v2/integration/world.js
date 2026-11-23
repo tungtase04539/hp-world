@@ -158,7 +158,7 @@ export async function startI1World(game,{content,solo,ports,now,signal,uiState,n
         const modules=await Promise.all([import('../world_objects.js'),import('../street_events.js'),import('../world_meshes.js'),
           import('../solo/world.js'),import('../../gamehooks.js'),import('../../map2/index.js'),import('../../phone/registry.js')]);
         const meshModule=modules[2];
-        modules[2]={...meshModule,startWorldMeshes:(ctx,host)=>shareI1StreetPrograms(meshModule.startWorldMeshes(ctx,host),ctx.tier)};
+        modules[2]={...meshModule,startWorldMeshes:(ctx,host)=>shareI1StreetPrograms(meshModule.startWorldMeshes(ctx,host,{batchLowTier:true}),ctx.tier)};
         if(solo)modules[3]={createSoloWorld:()=>solo.adapters.world};
         return modules;
       })});

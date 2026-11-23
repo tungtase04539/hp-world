@@ -15,7 +15,7 @@ const empty = { moveMul: .9, canRun: false, heavyTaskMul: .9 };
 function assertGlyphs(state, origin, labels = ['Bụng no', 'Sức']) {
   assert.equal(state.uses.length, 2, 'the actual HUD must install exactly two approved D2 use nodes');
   assert.deepEqual(state.uses, ['d2-need-bung-no', 'd2-need-suc'].map(symbol => ({
-    href: new URL(`/assets/v2/d2-icons.svg#${symbol}`, origin).href, namespace: svgNS,
+    href: `#${symbol}`, namespace: svgNS,
   })));
   assert.equal(state.forbidden, 0, 'glyphs contain no copied paths, images or SVG text');
   assert.deepEqual(state.groups.map(group => group.label), labels);
@@ -71,6 +71,9 @@ test('NX276: approved D2 needs glyphs in the actual browser DOM preserve HUD con
         const { hud } = rig.mount(); await rig.ready(); return fixture.snapshot(hud);
       });
       assertGlyphs(state, origin);
+      await page.waitForFunction(() => !!rig.doc.getElementById('d2-need-suc'));
+      assert.equal(await page.evaluate(() => rig.doc.querySelectorAll('svg[data-d2-source]').length), 1);
+      assert.equal(requests.filter(p => p === '/assets/v2/d2-icons.svg').length, 1);
       assert.deepEqual(state.groups.map(group => group.value), [String(tables.needs.max), String(tables.needs.max)]);
       for (const { geometry: g } of state.groups) {
         for (const rect of [g.ring, g.value, g.label, g.icon]) {
@@ -175,7 +178,7 @@ test('NX276: approved D2 needs glyphs in the actual browser DOM preserve HUD con
         b.hud.dispose(); b.hud.dispose(); a.hud.update({ bungNo: 0, suc: 0 });
         a.receive({ op: fixture.S2C.STATS, mask: 5, v: [0, 0, 0] });
         return { separate, staleSilent, aState, bState, afterA,
-          afterB: { dom: rig.doc.body.children.length, links: rig.doc.head.querySelectorAll('link').length,
+          afterB: { dom: rig.doc.body.querySelectorAll(':scope > :not(svg[data-d2-source])').length, links: rig.doc.head.querySelectorAll('link').length,
             uses: rig.doc.querySelectorAll('use').length, off: b.off, effects: fixture.needsEffects() } };
       });
       assertGlyphs(result.aState, origin); assertGlyphs(result.bState, origin);

@@ -3,6 +3,7 @@ import { qaAllowed } from '../qagate.js';
 import { LM } from '../mapdata.js';
 import { WEATHER_WET_U } from '../weather.js';
 import { on } from '../gamehooks.js';
+import { pendingShopSigns, updateCameraSigns } from './golden_signs.js';
 export const version = 'hp-golden-hook/1';
 export const isInert = () => !qaAllowed();
 // Kept local because this shipped module must not depend on QA tools.
@@ -78,7 +79,7 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
     const result=visual(()=>fn.apply(this,args));
     // The chained callback includes the atlas. Re-run its public update on
     // scheduling time, after tree sway has consumed the fixed visual phase.
-    h.world.shopSignAtlas?.update(h.renderer,h._aerialCam||h.camera);
+    updateCameraSigns(h);
     signFade();
     if(applied){hideDynamics();if(shadowPending){h.renderer.shadowMap.needsUpdate=true;shadowPending=false;}}
     return result;
@@ -116,7 +117,7 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
     const city=h.cityx?.stats?.(),horizon=h.horizonCity?.stats?.();
     const signs=h.world.shopSignAtlas?.stats;
     return {landmarks:h.world.lmProc?.pending||0, assets:!!assetBusy(),
-      shopSigns:(signs?.pending||0)+Math.max(0,(signs?.required||0)-(signs?.resident||0)),
+      shopSigns:pendingShopSigns(signs),
       cityx:city?.pending??(!h.cityx&&!h.cityxError&&new URLSearchParams(location.search).get('cityx')==='1'),
       cityxTransitions:(city?.handoff?.transitioning||0)+(city?.retiring||0),
       horizon:horizon?.pending||0, cityxError:h.cityxError||city?.error||null,
@@ -139,7 +140,7 @@ export function install(h=globalThis.window?.__hp, {assetController=null}={}) {
       assetApi.updateAssets(1/30,h.pState.pos);assetApi.pumpAssetUploads(8);
       h.cityx?.update(h.pState.pos,h._aerialCam,h.dayNight.night,1/30,[]);
       h.horizonCity?.update(h._aerialCam,h.dayNight.night,1/30);
-      h.world.shopSignAtlas?.update(h.renderer,h._aerialCam);
+      updateCameraSigns(h);
       const fade=signFade();
       const n=h.npc4?.stats?.(),models=JSON.stringify([n?.modelLoads,n?.residentBases,n?.sourceModels,n?.riderModels]);
       const q=queues();quiet=models===lastModels&&!q.landmarks&&!q.assets&&!q.shopSigns&&!q.cityx&&!q.cityxTransitions&&!q.horizon?quiet+1:0;lastModels=models;

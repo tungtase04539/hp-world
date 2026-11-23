@@ -1,3 +1,4 @@
+import { d2Use } from './d2_sprite.js';
 import {node,action,toggle,loadApps4Style} from '../phone/apps4-ui.js';
 import {icon} from '../ui3/icon.js';
 import {resolveSoPlace} from '../shared/v2/so16/places.js';
@@ -78,7 +79,7 @@ function assetLease(path,doc,metrics){
 }
 function d2(parent,name,size=45){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width',String(size));svg.setAttribute('height',String(size));svg.setAttribute('aria-hidden','true');svg.classList.add('so16-d2');
- const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',src('assets/v2/d2-icons.svg')+'#d2-'+name);svg.append(use);parent.append(svg);
+ svg.append(d2Use(document,'d2-'+name));parent.append(svg);
 }
 function art(parent,row,detail,metrics,cleanups){
  const a=row.art,box=node(parent,'div',null,'so16-art'+(detail?' so16-art-detail':''));

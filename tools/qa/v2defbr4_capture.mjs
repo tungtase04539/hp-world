@@ -4,6 +4,35 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const stable=value=>JSON.stringify(value);
 const unsettled=(tier,view)=>Object.assign(Error(`UNSETTLED T${tier} ${view.id}`),{code:'UNSETTLED'});
 
+// Keep the request recorder in entry while the native actor selection starts
+// and installs its serial GLB requests. RAF is already paused by the adapter.
+export async function settleEntryActors(page) {
+  return page.evaluate(async () => {
+    const h=window.__hp, game=window.__v2defGame, assets=await import('/js/assets.js');
+    const start=performance.now();
+    let previous, quietSince=start, samples=0, peakPending=0;
+    while (performance.now()-start < 90000) {
+      const r=h.renderer, composer=h.post.composer, render=r.render, compose=composer?.render;
+      r.render=()=>{}; if(composer)composer.render=()=>{};
+      try { window.__dietQA.step(); assets.pumpAssetUploads(8); }
+      finally { r.render=render; if(composer)composer.render=compose; }
+      const npc=h.npc4, pending=npc?.pendingTemplates??0;
+      const actors=(npc?.actors??[]).filter(a=>a.lod&&a.lod!=='hidden')
+        .map(a=>[a.id,a.lod,a.model?.visible===true,a.modelSourceKey??null]);
+      const story=game.npcs.filter(n=>n.rig.group.visible).map(n=>n.npc80Record?.id??n.data.id);
+      const state=JSON.stringify([actors,story,npc?.stats().modelLoads]);
+      const storyReady=!game.npcs.npc80||game.npc80?.snapshot().status==='ready';
+      const now=performance.now();
+      samples++; peakPending=Math.max(peakPending,pending);
+      if(pending||!storyReady||state!==previous)quietSince=now;
+      if(now-quietSince>=1000)return {samples,ms:now-start,pending,peakPending,actors,story};
+      previous=state;
+      await new Promise(resolve=>setTimeout(resolve,50));
+    }
+    throw Error('NPC_ENTRY_UNSETTLED');
+  });
+}
+
 // Also used by the Node fakes. Instrument only this context/renderer; preserve
 // own descriptors so teardown restores inherited methods as well as values.
 export function traceDraws(h,{classify=()=> 'unclassified'}={}){
@@ -57,6 +86,7 @@ export function traceDraws(h,{classify=()=> 'unclassified'}={}){
 async function installPageTrace({traceSource}){
   if(window.__v2defbr4Capture)throw Error('CAPTURE_ALREADY_INSTALLED');
   const assets=await import('/js/assets.js');
+  const {pendingShopSigns}=await import('/js/gfx/golden_signs.js');
   const {classifier}=await import('/tools/qa/gfx/diet_classify.mjs');
   const h=window.__hp,trace=(0,eval)('('+traceSource+')')(h,{classify:classifier(h)});
   function snapshot(){
@@ -75,7 +105,8 @@ async function installPageTrace({traceSource}){
     }
     visit(h.scene,true);visible.sort((a,b)=>a[0].localeCompare(b[0]));
     const exported=trace.export();
-    const ready=(!lm||lm.complete===true&&lm.pending===0)&&!assets.assetsBusy()&&!lod.liteLoading&&
+    const ready=!pendingShopSigns(h.world.shopSignAtlas?.stats)&&!h.npc4?.pendingTemplates&&
+      (!lm||lm.complete===true&&lm.pending===0)&&!assets.assetsBusy()&&!lod.liteLoading&&
       !lod.pairs.some(p=>p.lite==='pending'||p.lite==='loading')&&
       (!h.horizonCity||horizon?.enabled===false||h.horizonCity.ready&&horizon?.pending===0);
     return {ready,tier:h.tier,gpu:h.gpu,
@@ -113,9 +144,21 @@ async function installed(pg,body,b){
 }
 
 export async function settleView(pg,view,options={}){
-  const b=budget(options,view),setup=options.setupView??setupView,render=options.measure??measure,wait=options.wait??delay;
+  const b=budget(options,view),render=options.measure??measure,wait=options.wait??delay;
+  const setup=options.setupView??(async(page,camera,settings)=>{
+    await setupView(page,camera,settings);
+    const signs=await page.evaluate(async ms=>{
+      const {drainCameraSigns}=await import('/js/gfx/golden_signs.js');
+      const h=window.__hp,atlas=h.world.shopSignAtlas,start=performance.now();
+      const before=atlas?.mesh.count??0,ready=await drainCameraSigns(h,ms);
+      return {ready,ms:performance.now()-start,before,after:atlas?.mesh.count??0,
+        pending:atlas?.stats.pending??0,required:atlas?.stats.required??0,resident:atlas?.stats.resident??0};
+    },b.remaining());
+    if(!signs.ready)throw b.error();
+    return {signs};
+  });
   return installed(pg,async()=>{
-    await bounded(()=>setup(pg,view,{horizonTimeoutMs:Math.max(1,b.remaining()-1800)}),b);
+    const setupResult=await bounded(()=>setup(pg,view,{horizonTimeoutMs:Math.max(1,b.remaining()-1800)}),b);
     let previous=null,firstAt=0,count=0;const observations=[];
     for(;;){
       await bounded(()=>pg.evaluate(()=>{window.__v2defbr4Capture.tick();window.__v2defbr4Capture.trace.reset();}),b);
@@ -128,7 +171,7 @@ export async function settleView(pg,view,options={}){
       const signature=stable(sample.signature);observations.push({at,ready:sample.ready,signature:sample.signature});
       if(!sample.ready||signature!==previous){count=sample.ready?1:0;firstAt=at;previous=signature;}else count++;
       if(sample.ready&&count>=3&&at-firstAt>=1000){
-        return {settled:true,signature:sample.signature,trace:sample.trace,tier:sample.tier,gpu:sample.gpu,
+        return {settled:true,signs:setupResult?.signs,signature:sample.signature,trace:sample.trace,tier:sample.tier,gpu:sample.gpu,
           horizon:{...sample.signature.horizon,settled:true,waitMs:at-b.start},observations,settleMs:at-b.start,deadline:b.end};
       }
       await bounded(()=>wait(Math.min(510,b.remaining())),b);

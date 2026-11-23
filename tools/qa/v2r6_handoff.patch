@@ -1,0 +1,62 @@
+--- a/adapter.mjs
++++ b/adapter.mjs
+@@ -54,2 +54,4 @@
+   if(report.gameplayVisible.originPicker||report.gameplayVisible.dialogs||!report.gameplayVisible.storyLegacy||!report.gameplayVisible.storyV2||report.gameplayVisible.blocking)throw Error('gameplay remains covered after native controls and public modal close callbacks');
++  const {settleEntryActors}=await import(pathToFileURL(path.join(input.kit,'tools/qa/v2defbr4_capture.mjs')));
++  report.entryActors=await settleEntryActors(box.pg);
+   tally();
+--- a/server_mode.mjs
++++ b/server_mode.mjs
+@@ -25,3 +25,3 @@
+  try{
+-  const query=new URLSearchParams({quality:tier===3?'full':'lite',qa:'1',qaTier:String(tier),perfstatic:'1',aq:'0',time:'10:00',timefreeze:'1',weather:'clear',traffic:'off',server:unreachable?'ws://127.0.0.1:9/play':online?server.ws+'/play':'off'});
++  const query=new URLSearchParams({quality:tier===3?'full':'lite',qa:'1',qaTier:String(tier),perfstatic:'1',aq:'0',time:'13.2',timefreeze:'1',weather:'clear',traffic:'off',server:unreachable?'ws://127.0.0.1:9/play':online?server.ws+'/play':'off'});
+   row.url=serveRoot.url+'/index.html?'+query;row.phase='boot';save();await page.goto(row.url,{waitUntil:'domcontentloaded',timeout:300000});
+@@ -59,2 +59,10 @@
+   row.originAfterStart=await page.evaluate(()=>({pickerClosed:!document.querySelector('.v2-origin-layer'),state:__i1QAGame.v2Origin?.state?.()??null}));row.originStartPresses=row.originActions.filter(a=>a.key==='start'&&!a.error).length;
++  if(row.originStartPresses===1&&row.originAfterStart.pickerClosed){
++   const chapter=page.locator('#v2-story-scene:not([hidden])');
++   const close=chapter.getByRole('button',{name:/^(Đóng|Close)$/});
++   await close.waitFor({state:'visible',timeout:60000});
++   await close.focus();await page.keyboard.press('Enter');
++   await chapter.waitFor({state:'hidden',timeout:10000});
++   row.chapterClosed=true;
++  }
+   row.phase='legacy actions';await page.evaluate(()=>{for(const node of document.querySelectorAll('#v2-story-scene button,#story3-panel button'))if(/^(Đóng|Close)$/.test(node.textContent.trim()))node.click();for(const d of document.querySelectorAll('dialog[open]')){const b=[...d.querySelectorAll('button')].find(b=>/^(Đóng|Close)$/.test(b.textContent.trim()));if(b)b.click();else d.close();}document.querySelector('[data-coach="resident.later"]')?.click();document.activeElement?.blur();});
+@@ -65,2 +73,3 @@
+   row.gameplayVisible=await page.evaluate(()=>({originPicker:!!document.querySelector('.v2-origin-layer'),dialogs:document.querySelectorAll('dialog[open]').length,storyV2:!!document.querySelector('#v2-story-scene:not([hidden])'),blocking:__i1QAGame.ui.isAnyModalOpen()}));row.gameplayVisible.uncovered=!row.gameplayVisible.originPicker&&!row.gameplayVisible.dialogs&&!row.gameplayVisible.storyV2&&!row.gameplayVisible.blocking;
++  if(!row.gameplayVisible.uncovered)throw Error('GAMEPLAY_COVERED');
+   const before=await page.evaluate(()=>({x:__hp.pState.pos.x,z:__hp.pState.pos.z}));row.walkSegments=[];let walked=before;
+@@ -70,5 +79,12 @@
+   const after=walked;row.inputAfterWalk=await page.evaluate(async()=>({input:{...(await import('/js/input.js')).input},cineActive:__hp.cine.active,modal:__i1QAGame.ui.isAnyModalOpen()}));const distance=Math.hypot(after.x-before.x,after.z-before.z);row.actions.push({kind:'walk',before,after,distance,pass:distance>=2});
+-  row.npcCameraProbe=await page.evaluate(async()=>{const h=__hp,g=__i1QAGame;if(g.npc80?.ready)await Promise.race([g.npc80.ready,new Promise(resolve=>setTimeout(resolve,20000))]);const snap=g.npc80?.snapshot?.(),p=g.pState.pos;const candidates=(snap?.states??[]).map((state,i)=>({id:snap.records[i]?.id,...state,distance:Math.hypot(state.x-p.x,state.z-p.z)})).filter(s=>s.activity!=='sleep'&&Number.isFinite(s.distance)&&s.distance<=150).sort((a,b)=>a.distance-b.distance||a.id.localeCompare(b.id));const legacy=g.npcs.find(n=>n.data.id==='guide')??g.npcs[0];const target=candidates[0]??(legacy?{id:legacy.data.id,x:legacy.rig.group.position.x,z:legacy.rig.group.position.z}:null);const before={player:p.toArray(),camera:h.camera.position.toArray()};if(target){h.camera.position.set(target.x+12,p.y+8,target.z+12);h.camera.lookAt(target.x,p.y+1.5,target.z);h.cine.free();}const instant=Date.now(),canonical=(await import('/js/shared/v2/clock.js')).gameTime(instant);return {instantUTC:new Date(instant).toISOString(),canonical,awakeCandidatesWithin150:candidates.length,method:'QA free camera, 12m x/z from closest awake scheduled story NPC within 150m; player is untouched; same algorithm for every mode',target:target?{id:target.id,x:target.x,z:target.z,distance:target.distance}:null,before,after:{player:p.toArray(),camera:h.camera.position.toArray()},poolReady:snap?.status,source:'js/npc80/index.js:109-113 + js/npc4_policy.js:14-20'};});
+-  if(!control)await page.waitForFunction(()=>{const s=__i1QAGame.npc80?.snapshot?.();return s?.status==='ready'&&(s.stats?.visible??0)>0;},null,{timeout:20000,polling:500}).catch(e=>{row.npcProbeWait=e.message;});
+-  row.storyNpcs=await page.evaluate(()=>{const g=__i1QAGame,p=g.pState.pos;const all=g.npcs.map(n=>{const o=n.rig.group;let visible=true;for(let a=o;a;a=a.parent)visible&&=a.visible;return {id:n.npc80Record?.id??n.data.id,assigned:!!n.npc80Record,visible,distance:Math.hypot(o.position.x-p.x,o.position.z-p.z),position:o.position.toArray()};});return {probe:'game.npcs rig groups; effective ancestor visibility; distance from player <=150m',visibleWithin150:all.filter(n=>n.visible&&n.distance<=150).length,all,disposeCalls:__npcDisposeCalls,snapshot:(()=>{const s=g.npc80?.snapshot?.();return s?{status:s.status,relationshipStatus:s.relationshipStatus,stats:s.stats}:null;})(),probeErrors:__probeErrors};});await shot('story-npcs');row.npcCameraProbe.playerAfter=await page.evaluate(()=>__hp.pState.pos.toArray());await page.evaluate(()=>__hp.cine.stop());
++  const {probeStoryNpcs,recordedSpawns}=await import(pathToFileURL(path.join(kit,'tools/qa/v2r6_npc_probe.mjs')));
++  const native=await probeStoryNpcs(page);
++  row.npcCameraProbe=native.camera;row.storyNpcs=native.story;await shot('story-npcs');
++  row.recordedProbes={};
++  const locations=mode==='online-off'?['church']:mode==='online-off_T3'?['market']:control?['church']:[];
++  for(const place of locations){
++   row.recordedProbes[place]=await probeStoryNpcs(page,recordedSpawns[place]);
++   await shot('story-npcs-'+place);
++  }
++  await page.evaluate(()=>__hp.cine.stop());
+   const phone=await page.evaluate(async()=>{const p=await import('/js/phone/registry.js');const opened=p.openPhone();return {opened,visible:!!document.querySelector('#phone:not([hidden])')};});row.actions.push({kind:'phone',...phone,pass:phone.opened!==false&&phone.visible});await shot('phone');
+@@ -87,3 +103,3 @@
+   Object.assign(row,await page.evaluate(()=>({tier:__hp.tier,gpu:__hp.gpu,online:__i1QAGame.net?.online===true,v2Enabled:__i1QAGame.v2?.getV2Enabled?.()??false,npcDisposeCallsWhilePlaying:__npcDisposeCalls})));await chips('final');row.allObservedChips=await page.evaluate(()=>__seenChips);row.finalReadiness=await page.evaluate(async()=>{const g=__i1QAGame;if(!g.v2)return {enabled:false};try{const r=await g.v2.whenV2Ready(g);return {enabled:r.enabled,current:r.current?.()??null,soloCurrent:r.solo?.current?.()??null,signalAborted:r.signal?.aborted??null};}catch(e){return {error:e.message};}});
+-  row.checks={observedTier:row.tier===tier,noOrigin404:!row.httpErrors.some(e=>e.path==='/v1/origin'&&e.status===404),noPageErrors:row.errors.length===0,noSessionUnavailable:!/(?:i1_)?session_unavailable/.test(JSON.stringify([row.consoleErrors,row.sessionUnavailableConsole,row.chips,row.allObservedChips,row.readiness,row.finalReadiness,row.features])),identityPinned:control||row.identityPinned,preJoinOffline:control||!online||row.devicePreJoin.online===false,deviceAccountStable:control||row.deviceAccountStable,deviceNpcAccountStable:control||row.deviceNpcAccountStable,originOneStart:control||!row.origin.offered||row.originStartPresses===1&&row.originAfterStart.pickerClosed,deviceBinding:control||row.binding.kind==='device'&&row.binding.account==='solo',npcNotDisposed:row.npcDisposeCallsWhilePlaying===0,npcsVisible:control||unreachable||row.storyNpcs.visibleWithin150>0,actions:row.actions.every(a=>a.pass)&&row.gameplayVisible.uncovered,failedRequestRate:row.maxFailuresPerMinute<=10,v2Ready:control||row.readiness.current===true&&row.finalReadiness.current===true,apps:control||unreachable||row.features.filter(f=>['jobs4','shop4','fleet','house'].includes(f.feature)).every(f=>f.mounted&&f.uiOnTop&&f.appRootFound&&f.availability!=='false'&&f.text.trim().length>0&&!f.loadFailure&&!f.errors.length&&!f.loading),origin:control||unreachable||row.origin.offered||online&&row.origin.state?.available===false&&row.origin.state.reason==='device_origin_not_ready',serverOnly:control||unreachable||row.features.filter(f=>['services','cups'].includes(f.feature)).every(f=>f.mounted&&f.unavailable&&!f.retry&&!f.loading&&!f.busy),consoleErrors:unreachable?null:row.consoleErrors.length===0};
++  row.checks={observedTier:row.tier===tier,noOrigin404:!row.httpErrors.some(e=>e.path==='/v1/origin'&&e.status===404),noPageErrors:row.errors.length===0,noSessionUnavailable:!/(?:i1_)?session_unavailable/.test(JSON.stringify([row.consoleErrors,row.sessionUnavailableConsole,row.chips,row.allObservedChips,row.readiness,row.finalReadiness,row.features])),identityPinned:control||row.identityPinned,preJoinOffline:control||!online||row.devicePreJoin.online===false,deviceAccountStable:control||row.deviceAccountStable,deviceNpcAccountStable:control||row.deviceNpcAccountStable,originOneStart:control||!row.origin.offered||row.originStartPresses===1&&row.originAfterStart.pickerClosed,deviceBinding:control||row.binding.kind==='device'&&row.binding.account==='solo',npcNotDisposed:row.npcDisposeCallsWhilePlaying===0,npcsVisible:(control||unreachable||row.storyNpcs.pass)&&Object.values(row.recordedProbes).every(p=>p.story.pass),actions:row.actions.every(a=>a.pass)&&row.gameplayVisible.uncovered,failedRequestRate:row.maxFailuresPerMinute<=10,v2Ready:control||row.readiness.current===true&&row.finalReadiness.current===true,apps:control||unreachable||row.features.filter(f=>['jobs4','shop4','fleet','house'].includes(f.feature)).every(f=>f.mounted&&f.uiOnTop&&f.appRootFound&&f.availability!=='false'&&f.text.trim().length>0&&!f.loadFailure&&!f.errors.length&&!f.loading),origin:control||unreachable||row.origin.offered||online&&row.origin.state?.available===false&&row.origin.state.reason==='device_origin_not_ready',serverOnly:control||unreachable||row.features.filter(f=>['services','cups'].includes(f.feature)).every(f=>f.mounted&&f.unavailable&&!f.retry&&!f.loading&&!f.busy),consoleErrors:unreachable?null:row.consoleErrors.length===0};
+   row.pass=Object.values(row.checks).every(v=>v!==false);row.phase='complete';
+--- a/pin-inputs.mjs
++++ b/pin-inputs.mjs
+@@ -32,3 +32,3 @@
+   for(const [t,dir] of Object.entries({H,FLIP})){
+-    trees[t]={kind:'git',sha:git(dir,['rev-parse','HEAD']).trim(),files:['index.html','js/brand.js','js/demo.js','js/main.js','js/assets.js','js/v2/flag.js','tests/v2/v2def_flag.test.mjs']};
++    trees[t]={kind:'git',sha:git(dir,['rev-parse','HEAD']).trim(),files:['index.html','js/brand.js','js/demo.js','js/main.js','js/assets.js','js/v2/flag.js','tests/v2/v2def_flag.test.mjs','js/npc80/schedule.js','js/npc4.js','js/gfx/golden_signs.js','js/v2/d2_sprite.js','js/v2/needs_hud.js','js/v2/world.js','js/v2/so_view.js','js/v2/world_meshes.js','js/v2/integration/world.js']};
+   }
+@@ -44,3 +44,3 @@
+   const helpers=['adapter.mjs','browser.mjs','program_owners.mjs','progress.mjs','server_mode.mjs','server_compare.mjs','i1_internal.mjs'];
+-  const files=[...helpers.map(f=>path.join(here,f)),...['tools/qa/i1_offparity.mjs','tools/qa/i1_offgraph.mjs'].map(f=>path.join(kit,f)),
++  const files=[...helpers.map(f=>path.join(here,f)),...['tools/qa/i1_offparity.mjs','tools/qa/i1_offgraph.mjs','tools/qa/v2r6_npc_probe.mjs'].map(f=>path.join(kit,f)),
+     playwright,path.join(path.dirname(playwright),'package.json'),chromium,...(legacySave ? [legacySave] : [])];

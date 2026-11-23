@@ -1,0 +1,25 @@
+--- a/adapter.mjs
++++ b/adapter.mjs
+@@ -32,13 +32,21 @@
+   report.enterGameplay=[];
+   await box.pg.evaluate(()=>__dietQA.resume());
+   const picker=box.pg.locator('.v2-origin-layer .v2-origin');
++  let chapter;
+   if(await picker.count()){
+    const selected=await picker.locator('.v2-origin-card[aria-checked="true"]').getAttribute('data-origin');
+    await picker.locator('.v2-origin-footer > button').focus();await box.pg.keyboard.press('Enter');
+    await box.pg.waitForFunction(()=>!document.querySelector('.v2-origin-layer'),null,{timeout:60000});
+-   await box.pg.waitForTimeout(800);report.enterGameplay.push({action:'origin choice through native Enter',selected});
++   // The fresh origin picker closes before chapter zero finishes loading.
++   chapter = box.pg.locator('#v2-story-scene:not([hidden])');
++   await chapter.getByRole('button', {name: /^(Đóng|Close)$/}).waitFor({state: 'visible', timeout: 60000});
++   report.enterGameplay.push({action:'origin choice through native Enter',selected});
+   }
+   await box.pg.evaluate(()=>{for(const d of document.querySelectorAll('dialog[open]')){const b=[...d.querySelectorAll('button')].find(b=>/^(Đóng|Close)$/.test(b.textContent.trim()));if(b)b.click();else d.close();}for(const b of document.querySelectorAll('#v2-story-scene button,#story3-panel button'))if(/^(Đóng|Close)$/.test(b.textContent.trim()))b.click();document.querySelector('[data-coach="resident.later"]')?.click();document.activeElement?.blur();});
++  if (chapter) {
++    await chapter.waitFor({state: 'hidden', timeout: 10000});
++    report.enterGameplay.push({action:'chapter zero closed through its Close button'});
++  }
+   await box.pg.keyboard.press('Escape');await box.pg.waitForTimeout(500);
+   report.closedModalCount=await box.pg.evaluate(()=>{let n=0;while(n<10&&__v2defGame.ui.isAnyModalOpen()&&__v2defGame.ui.closeTopModal())n++;document.activeElement?.blur();return n;});
+   await box.pg.evaluate(()=>__dietQA.pause());
