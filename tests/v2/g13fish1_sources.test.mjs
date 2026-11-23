@@ -171,12 +171,16 @@ test('all sixteen source records match the notebook, river catches and counted c
   assert.deepEqual(inventory.get('ca16').slice(5, 8), ['∅', 'river_16', 'so.ca.ca16']);
 });
 
-test('each river catch adds one distinct fish to the active G16 catalog', () => {
-  const catalog = buildSoCatalog({
+function fishCatalog() {
+  return buildSoCatalog({
     index: soIndex, rows16: content('so16/rows'), overlay: content('so16/overlay'),
     missions: content('so16/missions_src'), kites: content('so16/kites_extra'),
     art: { ...content('so16/art'), layout: content('so16/layout'), frames: content('so16/frames'), rewards: content('so16/rewards') },
   });
+}
+
+test('each river catch adds one distinct fish to the active G16 catalog', () => {
+  const catalog = fishCatalog();
   let state = { entries: {} };
   for (const [i, { soId }] of RIVER_FISH.entries()) {
     const row = catalog.byId[soId];
@@ -188,6 +192,30 @@ test('each river catch adds one distinct fish to the active G16 catalog', () => 
     assert.equal(total, 16);
     state = confirmEntry(state, soId, { serverConfirmed: true, kind: 'catch', atMs: i + 1 });
     assert.equal(soProgress(state, catalog).pages.ca.confirmed, confirmed, 'repeat catch ' + soId);
+  }
+});
+
+test('the open journal shows the species name and description of every fish in either language', async t => {
+  const { mountJournal } = await import('../../js/v2/so_view.js');
+  const { createTestDocument } = await import('../../tools/qa/i1d_test_support.mjs');
+  const document = createTestDocument(), previous = globalThis.document;
+  globalThis.document = document;
+  t.after(() => { globalThis.document = previous; });
+  const catalog = fishCatalog(), host = document.createElement('main');
+  document.body.append(host);
+  const service = {
+    enabled: true, status: 'ready', current: () => true, ready: Promise.resolve(), subscribe: () => () => {},
+    content: { catalog, authored: row => notebook.find(entry => entry.id === row.interimId) },
+    state: { entries: Object.fromEntries(fish.map(row => [row.soId, { state: 'confirmed' }])) },
+  };
+  for (const lang of ['vi', 'en']) for (const [i, row] of fish.entries()) {
+    const close = mountJournal(host, { lang }, { page: 'ca', entryId: row.soId }, service);
+    try {
+      await new Promise(resolve => setImmediate(resolve));
+      const sheet = host.querySelector('.so16-detail');
+      assert.equal(sheet.querySelector('h3').textContent, row.name[lang]);
+      assert.equal(sheet.querySelector('.so16-prose').textContent, notebook[i].body[lang]);
+    } finally { close(); }
   }
 });
 

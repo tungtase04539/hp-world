@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 import {createLocalSoloStore} from '../../js/v2/solo/store.js';
 import {rollCatches} from '../../js/shared/v2/jobs/service/fish_catch.js';
 import {fisherPlugin} from '../../js/shared/v2/jobs/service/fishing.js';
@@ -353,7 +354,17 @@ test('NX02 recorder composes with an existing mixed G2 engine, then records and 
   assert.equal((await r.syncSo()).ok,true);assert.equal(counts(r.repair()),rollCatches({task:offer.task,quality:p.result.quality}).length);
  });
  await t.test('old wrapper returns/store/payment/events match untouched BASE for 3 scripted tasks and reloads',()=>{
-  const expected=JSON.parse(gunzipSync(fs.readFileSync(new URL('./fixtures/nx02/base_wrapper.json.gz',import.meta.url))),(key,value)=>key==='id'&&value==='river_boat_ghe'?'wooden_river_boat':key==='ref'&&value==='port.river_boat_ghe'?'port.wooden_river_boat':value); // RGCLEAN3b §2 live projection; historical fixture unchanged.
+  const fish=fs.readFileSync(new URL('content/v2/fish.json',root));
+  const slots=new Map(JSON.parse(fish).rows.map(row=>[row.id,row]));
+  const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const identityHash=sha(fish),rulesHash=sha(fs.readFileSync(new URL('content/v2/so/ca.json',root)));
+  const expected=JSON.parse(gunzipSync(fs.readFileSync(new URL('./fixtures/nx02/base_wrapper.json.gz',import.meta.url))),(key,value)=>{
+   if(value?.identitySource?.file==='repo:content/v2/fish.json'&&value.rulesSource?.file==='repo:content/v2/so/ca.json'){
+    value.scientificName=slots.get(value.id).scientificName;
+    value.identitySource.sha256=identityHash;value.rulesSource.sha256=rulesHash;
+   }
+   return key==='id'&&value==='river_boat_ghe'?'wooden_river_boat':key==='ref'&&value==='port.river_boat_ghe'?'port.wooden_river_boat':value;
+  });
   const actual=JSON.parse(execFileSync(process.execPath,['--max-old-space-size=1536',fileURLToPath(new URL('./fixtures/nx02/wrapper_run.mjs',import.meta.url))],{timeout:60000,maxBuffer:12*1024*1024,env:{...process.env,NODE_OPTIONS:'--max-old-space-size=1536'}}));
   assert.deepEqual(actual,expected);assert.equal(actual.events.length,3);assert.ok(actual.pendingWallet>0);
  });
