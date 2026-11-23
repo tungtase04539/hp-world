@@ -269,6 +269,22 @@ if (path.resolve(process.argv[1]) === self && process.argv[2] === '--fixture') {
     assert.equal(gate(missing, 'G1', 3).pass, false);
     assert.equal(gate(missing, 'COST', 3).pass, false);
     const on = all.find(a => a.name === 'FLIP_T0_default'), off = all.find(a => a.name === 'FLIP_T0_off');
+    const sprite = {method: 'GET', path: '/assets/ui3/icons.svg', view: 'entry'};
+    const legacyControls = all.filter(a => a.name.startsWith('HEAD_T0_default_'));
+    for (const control of legacyControls) control.data.network.push(sprite);
+    off.data.network.push({...sprite, view: 'pano_014_h180'});
+    assert.equal(gate(assessMatrix(plan, all), 'G1', 0).pass, true);
+    off.data.network.pop();
+    const missingSprite = gate(assessMatrix(plan, all), 'G1', 0);
+    assert.equal(missingSprite.pass, false);
+    assert.deepEqual(missingSprite.network.differences, [{key: 'GET /assets/ui3/icons.svg', control: 1, candidate: 0}]);
+    for (const different of [{...sprite, method: 'POST'}, {...sprite, path: sprite.path + '?v=1'}, {...sprite, path: '/assets/v2/d2-icons.svg'}]) {
+      for (const control of legacyControls) control.data.network[control.data.network.length - 1] = different;
+      off.data.network.push({...different, view: 'pano_014_h180'});
+      assert.equal(gate(assessMatrix(plan, all), 'G1', 0).entryNetwork.pass, false);
+      off.data.network.pop();
+    }
+    for (const control of legacyControls) control.data.network.pop();
     on.rows[0].heapGc.postBytes = off.rows[0].heapGc.postBytes + 67108864;
     assert.equal(gate(assessMatrix(plan, all), 'COST', 0).pass, true);
     on.rows[0].heapGc.postBytes++;

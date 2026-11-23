@@ -400,7 +400,10 @@ function networkProof(controls, candidate, groups, scope) {
   const control = counts(controls[0]), actual = counts(candidate), differences = [], excluded = [];
   for (const key of new Set([...Object.keys(control), ...Object.keys(actual), ...witnesses.keys()])) {
     const row = {key, control: control[key] ?? 0, candidate: actual[key] ?? 0};
-    if (fixed(key.slice(key.indexOf(' ') + 1))) excluded.push({...row, reason: 'R4 fixed exclusion'});
+    // SVG <use> belongs to the shared HUD. Chromium can issue this GET when
+    // a symbol is painted in any phase. Keep its full-boot request proof.
+    if (scope && key === 'GET /assets/ui3/icons.svg') excluded.push({...row, reason: 'shared UI sprite counted over the whole boot'});
+    else if (fixed(key.slice(key.indexOf(' ') + 1))) excluded.push({...row, reason: 'R4 fixed exclusion'});
     else if (witnesses.has(key)) excluded.push({...row, witnesses: witnesses.get(key)});
     else if (row.control !== row.candidate) differences.push(row);
   }
