@@ -217,3 +217,30 @@ test('the pack recorder can check exported ports without importing the browser b
   };
   assert.deepEqual(await buildI1Pack({readFile}),await pack());
 });
+
+test('an OFF camera click stays standalone and a later V2 job shares its namespace',async t=>{
+  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'v2-camera-'));
+  t.after(()=>fs.rm(dir,{recursive:true,force:true}));
+  const boot='js/v2/integration/boot.js',bundle='js/v2/integration/boot.bundle.js',photo='js/ui/photo4.js';
+  const files={
+    'index.html':'<script type="module" src="./js/main.js"></script>',
+    'js/main.js':"export const camera=()=>import('./ui/photo4.js');",
+    'js/v2/flag.js':'export const v2Requested=()=>false;',
+    [boot]:"export const job=()=>import('../../ui/photo4.js');",
+    [photo]:'export const cameraState={};',
+  };
+  for(const [file,body] of Object.entries(files)){
+    await fs.mkdir(path.join(dir,path.dirname(file)),{recursive:true});
+    await fs.writeFile(path.join(dir,file),body);
+  }
+  const result=await bundleI1Boot({root:dir,outFile:path.join(dir,bundle),entries:[boot,photo]});
+  for(const [file,body] of Object.entries(result.rewrites))await fs.writeFile(path.join(dir,file),body);
+  // Removing the generated file proves the legacy entry works before any link
+  // to V2. Restore it for the subsequent enabled job in the same module realm.
+  const linked=await fs.readFile(path.join(dir,bundle));
+  await fs.unlink(path.join(dir,bundle));
+  const main=await import(path.join(dir,'js/main.js')),legacy=await main.camera();
+  assert.equal(legacy,await import(path.join(dir,photo)));
+  await fs.writeFile(path.join(dir,bundle),linked);
+  assert.equal(await (await import(path.join(dir,bundle))).job(),legacy);
+});

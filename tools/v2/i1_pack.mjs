@@ -241,9 +241,16 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
   const loaders=new Map([...entrySet].filter(file=>exclusive.has(file)&&file!==boot).sort()
     .map((file,i)=>[file,'load'+i]));
   const external=new Set();
+  // Photo4 also serves the legacy camera. Resolve once per document so an
+  // OFF camera click stays small and a later I1 job can reuse that instance.
+  const photo='js/ui/photo4.js',flag='js/v2/flag.js';
+  const shareCamera=loaders.has(photo)&&graph.has(flag)&&!exclusive.has(flag);
   const redirects=file=>loaders.has(file)||entrySet.has(boot)&&exclusive.has(boot)&&file===boot;
   function importAt(file,edge,inside){
     const target=edge.target;
+    if(shareCamera&&target===photo){
+      return `import(${JSON.stringify(relativeModule(file,flag))}).then(m=>m.loadI1Photo(${inside}))`;
+    }
     if(!inside&&redirects(target)&&!/[?#]/.test(edge.spec)){
       const load=`import(${JSON.stringify(relativeModule(file,bundleFile))})`;
       return target===boot?load:load+'.then(m=>m.'+loaders.get(target)+'())';
@@ -262,7 +269,7 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
           ? `({${options.map(e=>JSON.stringify(e.target)+':()=>'+importAt(file,e,inside)).join(',')}})[app.module]()`
           : `(${source.slice(edge.choice.test.start,edge.choice.test.end)}?${importAt(file,options[0],inside)}:${importAt(file,options[1],inside)})`;
         edits.push({...edge,text});
-      }else if((inside&&edge.url&&entrySet.size)||
+      }else if((inside&&edge.url&&entrySet.size)||(inside&&shareCamera&&edge.target===photo)||
                (!inside&&redirects(edge.target)&&resolveFrom(file,edge.spec)!==bundleFile)){
         edits.push({...edge,text:importAt(file,edge,inside)});
       }else continue;
@@ -327,7 +334,18 @@ export async function bundleI1Boot({root,outFile,externals=[],entries=[]}){
     meta.rewrites={};
     for(const file of files.filter(jsFile)){
       if(exclusive.has(file))continue;
-      const rewritten=moduleSource(file,false);
+      let rewritten=moduleSource(file,false);
+      if(shareCamera&&file===flag){
+        rewritten+=`
+let i1PhotoModule;
+export function loadI1Photo(fromV2){
+  return i1PhotoModule??=(fromV2||v2Requested()
+    ? import(${JSON.stringify(relativeModule(flag,bundleFile))}).then(m=>m.${loaders.get(photo)}())
+    : import(${JSON.stringify(relativeModule(flag,photo))})
+  ).catch(error=>{i1PhotoModule=undefined;throw error;});
+}
+`;
+      }
       if(rewritten!==read(file)){
         meta.rewrites[file]=rewritten;
       }
